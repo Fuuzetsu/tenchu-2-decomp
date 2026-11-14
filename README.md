@@ -1,0 +1,32 @@
+# Tenchu 2 (Japan) decompilation
+
+Work in progress toward readable C that rebuilds the Japanese PlayStation game
+**Rittai Ninja Katsugeki: Tenchu 2 (SLPS-03040)** byte for byte.
+
+The initial target is `TENCHU2/GAME.EXE`, followed by its loadable modules,
+the menu, save/ending flow, editor/trial and boot executable. See [PLAN.md](PLAN.md)
+for actual coverage and unresolved work. Assembly-backed or raw-byte coverage
+does not count as decompiled C.
+
+Use the user's original disc; no game content is supplied by this repository.
+The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
+Source provenance is recorded in [SOURCES.md](SOURCES.md).
+
+```sh
+./dev.sh python3 tools/extract.py '/path/to/Rittai Ninja Katsugeki - Tenchu 2 (Japan).zip'
+./dev.sh ./Build check         # GAME.EXE
+./dev.sh ./Build check-all     # five executables and eight modules
+./dev.sh ./Build test          # parser/tool regression tests and Python lint
+```
+
+The importer also accepts a CUE, raw BIN, ISO or extracted disc directory.
+Inputs go under ignored `discs/jp/`; output images, ELF files and linker maps
+go under ignored `.build/`. Each build verifies the input revision, compiles
+declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
+the user's image, links them at retail addresses, and checks every output byte.
+Source units must occupy their declared spans; unowned data/BSS fails the link.
+
+At bootstrap, all thirteen images rebuild exactly from preserved spans and
+**zero bytes are recovered C**. This establishes the matching gate, not game
+completion. `config/images.json` records identities; `config/units.json` records
+the C spans which progressively replace raw coverage.

@@ -1,0 +1,108 @@
+{
+  "slps_030.40": {
+    "disc_path": "SLPS_030.40",
+    "path": "discs/jp/slps_030.40",
+    "load": "0x80012000",
+    "entry": "0x8002e65c",
+    "gp": "0x800362fc",
+    "header_size": 2048,
+    "size": 151552,
+    "sha256": "36fe40823dff11eff002421769d6dad76d4161aa4be294fa310a9e89f8ca5205"
+  },
+  "game.exe": {
+    "disc_path": "TENCHU2/GAME.EXE",
+    "path": "discs/jp/game.exe",
+    "load": "0x80012000",
+    "entry": "0x800810c0",
+    "gp": "0x8008e464",
+    "header_size": 2048,
+    "size": 514048,
+    "sha256": "3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b"
+  },
+  "menu.exe": {
+    "disc_path": "TENCHU2/MENU.EXE",
+    "path": "discs/jp/menu.exe",
+    "load": "0x80100000",
+    "entry": "0x8012bb04",
+    "gp": "0x80139320",
+    "header_size": 2048,
+    "size": 237568,
+    "sha256": "11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8"
+  },
+  "save.exe": {
+    "disc_path": "TENCHU2/SAVE.EXE",
+    "path": "discs/jp/save.exe",
+    "load": "0x8018e000",
+    "entry": "0x801adc00",
+    "gp": "0x801b98a0",
+    "header_size": 2048,
+    "size": 182272,
+    "sha256": "1de3bd005e8613f837739b2ad7a1b1b0e7504b431b17995c46f86af0fc129128"
+  },
+  "trial.exe": {
+    "disc_path": "TENCHU2/TRIAL.EXE",
+    "path": "discs/jp/trial.exe",
+    "load": "0x80012000",
+    "entry": "0x800595f8",
+    "gp": "0x80083a44",
+    "header_size": 2048,
+    "size": 471040,
+    "sha256": "68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e"
+  },
+  "game/datamng.bin": {
+    "volume_path": "o:\\cdimage\\game\\module\\datamng.bin",
+    "path": "discs/jp/modules/game/datamng.bin",
+    "header_size": 0,
+    "size": 35228,
+    "sha256": "e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b"
+  },
+  "game/event.bin": {
+    "volume_path": "o:\\cdimage\\game\\module\\event.bin",
+    "path": "discs/jp/modules/game/event.bin",
+    "header_size": 0,
+    "size": 32794,
+    "sha256": "2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a"
+  },
+  "game/movie.bin": {
+    "volume_path": "o:\\cdimage\\game\\module\\movie.bin",
+    "path": "discs/jp/modules/game/movie.bin",
+    "header_size": 0,
+    "size": 78636,
+    "sha256": "cbb929ecfa8b1b3b162f05548eacade56ed6d0b2e0cad2de2f2f1c9f235dcd19"
+  },
+  "menu/movie.bin": {
+    "volume_path": "o:\\cdimage\\menu\\module\\movie.bin",
+    "path": "discs/jp/modules/menu/movie.bin",
+    "header_size": 0,
+    "size": 78636,
+    "sha256": "fdd7239fc15d33d80eb69a50fcfc400c70e1bcd029178823dcc6e96bbfb65713"
+  },
+  "open/movie.bin": {
+    "volume_path": "o:\\cdimage\\open\\module\\movie.bin",
+    "path": "discs/jp/modules/open/movie.bin",
+    "header_size": 0,
+    "size": 78636,
+    "sha256": "ec0b79125551b7a114e309a842dc574be732bef7e747e4805ba39039fb403581"
+  },
+  "trial/datamng.bin": {
+    "volume_path": "o:\\cdimage\\trial\\module\\datamng.bin",
+    "path": "discs/jp/modules/trial/datamng.bin",
+    "header_size": 0,
+    "size": 55248,
+    "sha256": "6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674"
+  },
+  "trial/mapmake.bin": {
+    "volume_path": "o:\\cdimage\\trial\\module\\mapmake.bin",
+    "path": "discs/jp/modules/trial/mapmake.bin",
+    "header_size": 0,
+    "size": 34880,
+    "sha256": "6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528"
+  },
+  "trial/menulay.bin": {
+    "volume_path": "o:\\cdimage\\trial\\module\\menulay.bin",
+    "path": "discs/jp/modules/trial/menulay.bin",
+    "header_size": 0,
+    "size": 33020,
+    "sha256": "24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266"
+  }
+}

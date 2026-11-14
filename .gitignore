@@ -1,0 +1,9 @@
+/.build/
+/discs/
+/private/
+/scratch/
+/.direnv/
+__pycache__/
+*.pyc
+/.ruff_cache/
+/result
