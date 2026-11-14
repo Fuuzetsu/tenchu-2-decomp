@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-six recovered
-C functions / 31,396 text bytes**, plus 124 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-eight recovered
+C functions / 38,476 text bytes**, plus 244 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -70,6 +70,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_recovery.py    # recovery, defeat statistics and optional JP scene replay
 ./dev.sh python3 tools/check_actor_ledge.py       # ledge entry/control edges and optional JP ledge replay
 ./dev.sh python3 tools/check_audio.py             # sound, voice banks, rumble and optional JP audio replay
+./dev.sh python3 tools/check_actor_damage.py      # hit resolution, parries, resurrection and optional JP damage replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -228,3 +229,15 @@ fixture passes 1,360 owned cases and all 8,000 existing JP audio operations,
 including original ambient calls through the recovered playback function. SPU
 key-on/off is supplied; mathematical SDK code and the recovered vibration setter
 execute normally. This does not establish hardware output or ordinary play.
+
+`actor_damage.c` now matches the full 6,956-byte damage controller and its
+120-byte jump table; `actor_stealth.c` matches the 124-byte eligibility helper.
+They preserve item and weapon hit ordering, short arithmetic, parry RNG,
+armor/difficulty scaling, drain attacks, death/resurrection, action overrides
+and JP mission triggers. The fixture passes 408 damage edge cases, 2,048
+eligibility cases and all 41,400 existing JP damage records across 23 maps.
+Private replay executes actual terrain, motion selection, movement and RNG;
+root publication, effects, feedback and defeat handling retain the existing
+oracle's supplied boundaries. Use `--private <campaign-directory> --volume
+<VOLUME.DAT>` for those records. Effects and ordinary play remain outside this
+fixture's evidence.

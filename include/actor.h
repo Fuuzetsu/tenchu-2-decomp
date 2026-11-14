@@ -9,7 +9,7 @@
 typedef struct Actor Actor;
 
 typedef struct AttackDefinition {
-    unsigned char unknown00[12];
+    unsigned char unknown00[2], power, unknown03[9];
     unsigned int part_mask;
 } AttackDefinition;
 
@@ -47,7 +47,7 @@ typedef struct ActorTexturePlacement {
 /* Reviewed prefix; later mission-statistics fields are not yet recovered. */
 typedef struct MissionStatistics {
     unsigned char unknown00[5];
-    unsigned char killed, stealth_kills, combat_kills, unknown08, innocents;
+    unsigned char killed, stealth_kills, combat_kills, drain_attacks, innocents;
     unsigned short effort;
 } MissionStatistics;
 

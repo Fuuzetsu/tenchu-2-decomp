@@ -1,0 +1,17 @@
+#include "actor_damage.h"
+
+short IsActorStealthVulnerable(Actor *actor)
+{
+    switch (actor->kind & 0xf0)
+    {
+    case 0:
+    case 0x10:
+    case 0x60:
+    case 0xe0:
+    case 0xf0:
+        return 0;
+    }
+    if (actor->health <= 0 || (actor->flags & 0x40))
+        return 0;
+    return 1;
+}

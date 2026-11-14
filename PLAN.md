@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is ninety-six C functions / 31,396 text bytes in fifty-nine units,
-plus 124 bytes of C-generated read-only data. Six reviewed handwritten functions
+Current recovery is ninety-eight C functions / 38,476 text bytes in sixty-one units,
+plus 244 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
@@ -1460,3 +1460,46 @@ Next: damage and input/AI control, actor drawing and remaining collision/effect
 lifetimes. Resolve entry/terrain/collision/physics compiler differences, recover
 all remaining GAME.EXE systems and other executable/module source, then complete
 the boundary and whole-game validation audits. The complete-game goal is active.
+
+
+Actor feedback work committed as `4bd9a97` (Codex). The complete damage
+controller, `800202bc..80021de8`, now matches all 6,956 text bytes and its
+120-byte jump table at `800122b4`. `IsActorStealthVulnerable`,
+`800200d4..80020150`, matches another 124 bytes. Both are in `src/game.exe`;
+matching coverage is ninety-eight C functions / 38,476 text bytes / sixty-one
+units, plus 244 C rodata bytes. All thirteen images remain byte-exact.
+
+The controller preserves player/control/action gates, item hiding and weapon
+contact ordering, object-type fallthrough, root publication, direction timing,
+short ray-vector narrowing, RNG and parry thresholds, signed skill remainder,
+armor scaling and NPC/player damage attribution. Drain attacks decrement the
+attacker's health and wrap their statistics byte. Defeat accounting precedes
+resurrection; water determines healing versus the resurrection routine. Death
+motion selection can change state before the later water-action override.
+Animal overrides, map-12 blood suppression and player death-track selection
+retain their order. Map 19 doubles inventory slots 1..20 with byte wrapping and
+twenty sound calls on its first trigger, then clears those slots on later hits.
+
+Exact compilation follows the retail switch order and reuses its short working
+value for inventory indexing, ray steps and parry results. Yaw updates
+in movement arguments, inline resurrection branches and paired action/speed
+stores recover the original allocation/scheduling without special flags,
+padding or generated assembly. The attack power byte, armor flag byte and drain
+counter now have names; their surrounding layouts retain the original offsets.
+The damage death-music path is a separate string address from the physics path.
+The health-display boundary takes Actor *, as confirmed by the callee.
+
+`check_actor_damage.py` passes 408 owned damage cases, 2,048 eligibility cases
+and all 41,400 existing JP damage records on 23 maps. It reuses the existing
+damage oracle, motion-library loader and MCD relocation, comparing complete
+retained actor/model/control/context buffers, collision/terrain state, RNG,
+saved registers and call order. Actual motion selection, terrain, direction,
+velocity and RNG execute. Root publication, feedback, effects and defeat
+handling retain the prior oracle's supplied boundaries; parameter traces add
+checks beyond the saved call schema. No assets or generated exports enter
+Git. These checks establish instruction behavior, not ordinary play.
+
+Next: input/AI and remaining action handlers, actor drawing and collision/effect
+lifetimes. Resolve entry/terrain/collision/physics compiler differences and
+continue all other GAME.EXE systems, executables/modules and whole-game
+capture/replay validation. The complete-game goal remains active.

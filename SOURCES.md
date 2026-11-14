@@ -1080,3 +1080,54 @@ original ratan2 divide-by-zero traps before playback. The fixture checks those
 exact instructions and unchanged audio state instead of silently normalizing
 the input. No assets, generated outputs or records are committed. Hardware
 sound/vibration and ordinary play are outside this instruction-level evidence.
+
+
+## Damage controller and stealth eligibility (2026-11-15)
+
+`src/game.exe/actor_damage.c` reconstructs JP `800202bc..80021de8` and its
+30-word table at `800122b4`, exactly. `actor_stealth.c` reconstructs
+`800200d4..80020150`, exactly. T1 `src/main.exe/MOTION.C::DamageControl` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed read-only for behavior
+and naming context. T2 changes hit dispatch, thresholds, parrying, scaling,
+death and mission effects substantially; this is not a relocated T1 body.
+PC `crates/tenchu-core/src/tenchu2/control/damage.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates common-case algorithms.
+Its optional gameplay modifiers and runtime architecture are not imported.
+The existing private `jp-game/c/800202bc.c` and `800200d4.c` are analysis seeds.
+JP instructions, callers and the retail jump table determine the final source.
+
+The working short holds inventory indices, ray subdivision steps and parry
+results in different phases. Preserving that lifetime, the source switch order,
+inline revival branches and branch-local action/speed pairs reproduces the
+88-byte frame and every instruction using the standard compiler profile.
+Compound yaw assignments in movement arguments reproduce both store order and
+register allocation. No padding, volatile accesses, barriers or compiler
+exceptions are introduced. Names and local types are reconstructed; no T2
+debug symbols are claimed.
+
+AttackDefinition.power is byte 2, MissionStatistics.drain_attacks is byte 8,
+and the armor flags are read with LBU from save offset `0x7be`. All layouts
+retain their prior size and offsets. DamageFocusActor (`8008e7fc`) is distinct
+from TrackedActor (`8008e7dc`). DamageDeathMusicPath (`80012294`) duplicates the
+physics path's contents at a distinct address. ShowActorHealth (`80062264`)
+consumes the supplied Actor * and registers it in its display slots; the call
+is not a no-argument current-actor operation. Other new bindings are reviewed
+caller/callee ABI boundaries, not additional recovered source bodies.
+
+`tools/check_actor_damage.py` adapts the existing private `damage-oracle.py`
+layout and reads `jp-damage-oracle.jsonl`, `jp-attacks.bin`, character/motion
+metadata and disc MCDs in place. It shares the established motion and terrain
+loaders, executes real motion selection, terrain, direction, velocity and RNG,
+and preserves the oracle's supplied root-publication, effect, audio/vibration,
+defeat, tangent and model-world-point boundaries. Additional traces check
+previously omitted call arguments, including health-display identity and the
+death-music path. Full retained buffers, collision/terrain state, saved registers,
+RNG counts and saved expected records are compared for all 41,400 operations.
+
+Owned cases add 2,048 eligibility checks and 408 damage cases covering signed
+gates, item timing, short ray deltas, parry angle boundaries and failed motion
+selection, skill remainder, armor and power edges, resurrection/defeat order,
+drain-counter and story-total wrap, self-hit pointer identity, action precedence,
+death tracks, blood suppression and map-19 inventory wrapping/sound counts.
+Private records/assets and generated analysis stay outside Git. These fixtures
+do not establish effect internals, hardware feedback or ordinary-play completion.

@@ -540,6 +540,32 @@
       ]
     },
     {
+      "start": "0xe8d4",
+      "size": 124,
+      "source": "src/game.exe/actor_stealth.c",
+      "functions": [
+        "IsActorStealthVulnerable"
+      ]
+    },
+    {
+      "start": "0xeabc",
+      "size": 6956,
+      "source": "src/game.exe/actor_damage.c",
+      "functions": [
+        "ControlCurrentActorDamage"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput",
+        "DamageFocusActor"
+      ],
+      "rodata": {
+        "start": "0xab4",
+        "size": 120
+      }
+    },
+    {
       "start": "0x105e8",
       "size": 372,
       "source": "src/game.exe/actor_falling.c",
