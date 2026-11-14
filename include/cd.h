@@ -26,6 +26,8 @@ int CdSync(int mode, unsigned char *result);
 int CdRead(int sectors, unsigned long *buffer, int mode);
 int CdReadSync(int mode, unsigned char *result);
 CdlLOC *CdIntToPos(int sector, CdlLOC *position);
+int CdPosToInt(CdlLOC *position);
+CdlFILE *CdSearchFile(CdlFILE *file, char *name);
 int CdControl(unsigned char command, unsigned char *parameters, unsigned char *result);
 int CdControlB(unsigned char command, unsigned char *parameters, unsigned char *result);
 int VSyncCallback(VSyncHandler callback);

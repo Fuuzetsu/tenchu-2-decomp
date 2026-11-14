@@ -39,6 +39,8 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_geometry.py          # original-instruction edge cases
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
+./dev.sh python3 tools/check_volume.py            # original versus nonmatching lookup draft
+./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation
 ```
@@ -47,3 +49,8 @@ T1 comparisons require its existing exact build and use its compiler relocation
 records. The optional instruction-shape pass also allows immediate changes and
 reports ambiguity in both directions. Candidate names are never adopted automatically. Generated m2c/Ghidra
 output needs review of types, boundaries and arithmetic before entering `src/`.
+
+`nonmatching/game.exe/file_disc.c` is a reviewed volume-lookup draft. It passes
+bounded cache/retry fixtures and 40 resource-path lookups from the Japanese disc,
+but its stack layout and some instructions still differ. It is compiled separately
+for comparison and does not replace original bytes or increase matching C coverage.

@@ -24,6 +24,32 @@ typedef struct VolumeFile {
     FileKey key;
 } VolumeFile;
 
+typedef struct VolumeDirectory {
+    unsigned int hash;
+    int first_file;
+} VolumeDirectory;
+
+typedef struct VolumeHeader {
+    unsigned int magic;
+    unsigned int unknown04;
+    int file_count;
+    int directory_count;
+    VolumeDirectory directories[1];
+} VolumeHeader;
+
+extern int VolumeFileCount;
+extern int VolumeDirectoryCount;
+extern VolumeDirectory VolumeDirectories[];
+extern unsigned char VolumeCache[8][2048];
+extern int VolumeCacheSectors[8];
+extern short VolumeCacheLRU[8];
+extern short VolumeCacheSlot;
+extern VolumeFile *VolumePage;
+extern int VolumeSector;
+extern CdlLOC VolumeSeekPosition;
+extern CdlFILE VolumeDiscFile;
+extern char VolumeDiscPath[];
+
 enum FileReadPhase {
     FILE_READ_IDLE = -1,
     FILE_READ_SEEK = 0,

@@ -148,3 +148,22 @@ bit and skips already-marked tables. Release delegates to the allocator only for
 a marked table; an interior pointer is consequently ignored by the allocator.
 The names are descriptive. Fixtures cover wraparound, repeated relocation, empty
 tables and both allocated/interior release paths.
+
+## Volume lookup draft (2026-11-15)
+
+`nonmatching/game.exe/file_disc.c` reconstructs JP `800155c0..80015b24` from
+original instructions and the prior PC `jp-game/c/800155c0.c` export. The PC
+`tenchu2/volume.rs` reader corroborates header counts, directory entries and file
+records. Names for the directory index, LRU cache and current page are descriptive.
+The header word at offset four is not interpreted. SDK `CdSearchFile` and position
+conversion declarations follow T1's minimal libcd ABI, with JP call addresses
+verified in the original lookup.
+
+`tools/check_volume.py` reuses the existing bounded MIPS runner and compile/link
+pipeline. Its generated volume spans ten record sectors, exercising cache eviction
+and page boundaries. Optional real-disc checks read only metadata sectors and
+derive resource names from the user's executable/configuration; no disc records,
+names or bytes are embedded in fixtures. The C draft is linked at a spare RAM
+address for original/draft comparisons, never into the matching image. Stack-layout
+and instruction differences remain documented in PLAN.md; this is humanisation
+progress, not verified matching C coverage or ordinary-play validation.

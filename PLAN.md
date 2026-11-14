@@ -143,7 +143,7 @@ now retain ambiguity on both sides; tiny unrelated wrappers and aliases must not
 inflate identities or coverage. A future near-match search needs instruction/
 call-graph similarity, not indiscriminate immediate masking.
 
-Next: recover disc/volume lookup (`800155c0`),
+Next: resolve the disc/volume lookup (`800155c0`) compiler-layout differences,
 review executable launch and saved-state initialization, then controller/actor/
 animation and the fuller function inventory. `LoadFilePack` (`8001515c`, 240 bytes)
 has a readable draft in ignored `scratch/file_pack_load-draft.c`; its original
@@ -169,7 +169,7 @@ slot), cached sectors at `80093490`, LRU shorts at `800934b0`, VOLUME.DAT's SDK
 file record at `800934c0`, and directory-index entries beginning `8008ec90`.
 The next function scans sorted 16-byte volume records with 128 entries per sector.
 Its complete 1380-byte span and prior JP export are available locally; no C
-recovery of that lookup or its transport has yet been counted.
+replacement of that lookup or its transport has yet been counted.
 
 The same increment also recovers pointer-bundle relocation and release at
 `80015b24..80015bbc` (104 + 48 bytes), corroborated by image and effect callers.
@@ -177,3 +177,33 @@ The count's high bit prevents a second relocation and gates release; relocation
 keeps its signed short loop index and unsigned pointer arithmetic. Empty bundles
 are marked, and freeing a bundle inside another allocation relies on vfree's
 existing unknown-pointer behavior. Focused fixtures preserve those distinctions.
+
+Disc lookup now has a reviewed draft in `nonmatching/game.exe/file_disc.c`.
+It preserves lazy header/directory loading, eight-sector LRU replacement, retry
+loops, page-last-key skipping, sorted record early exits, pathname restoration
+and conversion of volume-relative sectors to absolute sectors. Directory entries
+are 8 bytes; volume records are 16 bytes, 128 per sector. The mode word is reused
+as the signed file/directory loop index, with an unsigned shift for page selection.
+
+`tools/check_volume.py` compiles this draft at a spare fixture RAM address using
+the normal pinned compiler profile. Thirty synthetic lookups (including lowercase
+paths, cache hits/eviction, missing files/directories, page boundaries, failed
+search/seek/read retry and drive-not-ready) match original results, cache contents
+and CD calls. Forty paths from GAME.EXE/module metadata also resolve against the
+user's Japanese VOLUME.DAT with matching records and cache/transport traces.
+Only CD transport is stubbed; hashing and SDK position conversions run normally.
+These fixtures are not ordinary-play evidence.
+
+The draft emits 1,384 bytes against retail's 1,380. Its frame is 56 bytes against
+retail's 64: key words stay at sp+16/+20, but the mode/index moves from sp+32 to
+sp+24. Header-load scheduling also differs; the page-skip subtraction matches
+when its next-page calculation is kept as two assignments.
+The unused eight-byte stack extent remains unexplained; do not add dummy locals,
+padding or exceptional flags to manufacture a match. Matching coverage remains
+22 functions / 4,180 bytes. The draft is versioned separately so the recovered
+algorithm and verification survive while this boundary remains open.
+
+Next independent work: controller initialization, reading, repeat/edge handling
+and vibration at `80015bbc..80016390`, using T1 PAD code as a naming/reference
+source and T2 layouts/instructions as authority. Then return to executable launch,
+saved-state initialization and the broader game function inventory.
