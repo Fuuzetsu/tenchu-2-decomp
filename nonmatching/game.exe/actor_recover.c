@@ -1,0 +1,25 @@
+#include "actor_control.h"
+
+void RecoverCurrentActor(void)
+{
+    switch (CurrentActor->state)
+    {
+    case 0:
+    case 1:
+    case 9:
+        CommitActorRootPosition();
+        break;
+    }
+    if (CurrentActor->health == 0)
+        CurrentAction = 0xb00;
+    else if ((CurrentInput & 0x800) &&
+             (short)CurrentActor->height >= CurrentActor->terrain.height)
+        CurrentAction = 0x200;
+    else if (CurrentActor->flags & 0x40)
+        CurrentAction = 0x100;
+    else
+        CurrentAction = 0;
+    CurrentActionSpeed = 1;
+    CurrentActorMotion->mask = -1;
+    CurrentActorRotation->vx = CurrentActorRotation->vz = 0;
+}

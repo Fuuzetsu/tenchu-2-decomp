@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-nine recovered
-C functions / 28,572 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **ninety recovered
+C functions / 28,896 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -67,6 +67,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_collision_iterator.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
+./dev.sh python3 tools/check_actor_recovery.py    # recovery, defeat statistics and optional JP scene replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -139,7 +140,7 @@ outside matching source coverage.
 responses, fatal falls and ordered actor/prop contacts. Its separate instruction
 fixture passes 331 owned edge cases, all 17,250 existing JP terrain records and
 all 20,000 existing JP contact records. Terrain queries, collision iteration,
-RNG, direction and velocity execute normally; transforms, death/audio and
+RNG, direction and velocity execute normally; transforms, defeat statistics/audio and
 knockback motion selection are supplied boundaries. The draft emits 4,476 bytes
 against 4,416, with an 80-byte frame against 104 and unresolved register/control
 flow differences. It remains outside matching coverage and is not play evidence.
@@ -187,3 +188,16 @@ remains outside matching coverage.
 including null-offset fallback, separate shared buffers, retained pads and signed
 screen-depth shift/narrowing. The model-drawing fixture adds 108 helper cases
 with SDK matrices, transforms and projection supplied as explicit boundaries.
+
+
+`src/game.exe/actor_defeat.c` matches mission defeat accounting, including
+victim/killer attribution, special categories, byte wrapping and stealth-only
+script reset. The earlier `KillActor(Actor *, short)` binding is corrected to
+`RecordActorDefeat(Actor *, Actor *)`; this routine does not change actor health.
+`nonmatching/game.exe/actor_recover.c` reconstructs root commitment, recovery
+action, motion-mask and pitch/roll resets. It emits the original 256 bytes but
+differs in final scheduling and branch delay slots. Its fixture passes 616 owned
+recovery cases and all 7,000 existing JP scene operations, executing the original
+coordinate-cache routines with the prior bounded MVMVA model. Another 2,304
+calls cover defeat statistics and repeated-call wrapping. These are instruction
+fixtures, not ordinary-play evidence; the recovery draft stays outside coverage.

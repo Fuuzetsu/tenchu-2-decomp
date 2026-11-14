@@ -46,7 +46,8 @@ typedef struct ActorTexturePlacement {
 
 /* Reviewed prefix; later mission-statistics fields are not yet recovered. */
 typedef struct MissionStatistics {
-    unsigned char unknown00[10];
+    unsigned char unknown00[5];
+    unsigned char killed, stealth_kills, combat_kills, unknown08, innocents;
     unsigned short effort;
 } MissionStatistics;
 
@@ -150,7 +151,7 @@ void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
-void KillActor(Actor *actor, short mode);
+void RecordActorDefeat(Actor *victim, Actor *killer);
 int NextModelCollision(ModelPart *part, short index);
 void ComputeActorCollisions(void);
 extern short ModelCollisionCursor;

@@ -2,7 +2,7 @@
 """Compare the physics draft with retail instructions and existing JP oracles.
 
 Terrain queries, collision iteration, RNG, direction and velocity execute
-normally. World transforms, death/audio and knockback motion selection are
+normally. World transforms, defeat statistics/audio and knockback motion selection are
 supplied boundaries. Private terrain replay uses the user's MCD resources;
 private body replay uses the prior oracle's flat cell and ordered contacts.
 This does not establish ordinary play or byte matching of the draft.
@@ -36,7 +36,7 @@ from disc import File, name_hash, volume_files
 PHYSICS, DRAFT = 0x8001D1D8, 0x80190000
 TERRAIN, TERRAIN_SCRATCH, MAP = 0x8008E804, 0x800C3008, 0x80100000
 CONTACTS, CONTACT_CURSOR, CONTACT_DISTANCE = 0x8002EDC4, 0x8008EAE0, 0x8008EAF0
-EFFECT, DEATH, VOICE = 0x8005E1B8, 0x8002D4F8, 0x8001EC68
+EFFECT, DEFEAT_STATS, VOICE = 0x8005E1B8, 0x8002D4F8, 0x8001EC68
 MUSIC, MUSIC_START, CHANGE = 0x80016B9C, 0x80016C68, 0x8001F304
 CAMERA, DEATH_MODE, SEED = 0x8008EBC8, 0x8008EB66, 0x800D05E0
 ACTOR, POSITION, ROTATION = 0x801B0000, 0x801B1000, 0x801B1020
@@ -66,7 +66,7 @@ class PhysicsMachine(Machine):
             WORLD_POINT,
             EFFECT,
             CONTACTS,
-            DEATH,
+            DEFEAT_STATS,
             VOICE,
             MUSIC,
             MUSIC_START,
@@ -102,7 +102,8 @@ class PhysicsMachine(Machine):
             if "slots" in self.row:
                 return
             result = -1
-        elif address == DEATH:
+        elif address == DEFEAT_STATS:
+            # The existing oracle names the defeat-recording call "death".
             self.observed["death"] = True
         elif address in (VOICE, MUSIC, MUSIC_START):
             self.observed["sounds"] += 1

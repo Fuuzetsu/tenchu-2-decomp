@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-nine C functions / 28,572 text bytes in fifty-three units,
+Current recovery is ninety C functions / 28,896 text bytes in fifty-four units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1322,3 +1322,46 @@ and projection remain supplied, so these do not establish full GTE or ordinary
 play. Next: continue actor recovery/ledge/damage and input/AI, resolve remaining
 compiler differences, then the remaining game systems, executable/module source
 and whole-game validation. The goal remains active.
+
+
+Model-coordinate helpers committed as `cc44b9d` (Codex). Defeat accounting now
+matches exactly: `RecordActorDefeat`, `8002d4f8..8002d63c`, 324 bytes, in
+`src/game.exe/actor_defeat.c`. The old `KillActor(Actor *, short)` name/prototype
+was incorrect: the second argument is the killer Actor pointer and the routine
+only updates mission statistics and, for player stealth kills, ScriptMode. The
+physics draft's null-killer call is corrected without changing its instructions.
+Statistics bytes 5/6/7/9 are now killed/stealth/combat/innocent counts; unknown
+bytes retain their offsets. Matching coverage is ninety C functions / 28,896
+text bytes in fifty-four units.
+
+The routine excludes category 0x70; 0x10/0x60 only credit player-caused deaths
+as innocent kills, except player kind 2 on maps >=12 counts combat instead.
+Other nonplayer victims increment killed regardless of killer; player kills
+then select combat versus stealth by the victim's weapon-drawn flag. Counter
+increments wrap at eight bits, repeated calls count again, and health is neither
+read nor changed. `check_actor_recovery.py` passes 2,304 paired defeat calls
+covering all kinds, attribution, map boundaries, byte wrap and repeated calls.
+
+`nonmatching/game.exe/actor_recover.c` reconstructs `8001f628..8001f728`. It
+commits root X/Z only for states 0, 1 and 9 before selecting dead/crouched/ready/
+normal action; nonzero negative health is alive. Crouching compares the signed
+height halfword against terrain height. Action speed becomes one, all motion
+mask bits become set and pitch/roll clear while yaw/pad remain. The draft emits
+256 bytes with the original 24-byte frame. Final constant/global-pointer
+scheduling and branch delay slots differ. Separate rotation assignments, tail
+ordering, nested condition and ternary forms were examined; no forced scheduling
+or exceptional compiler flags are retained.
+
+The recovery fixture passes 616 owned state/health/crouch/retained-field cases.
+All 7,000 existing JP scene operations pass: 2,032 matrix queries, 971 updates,
+962 direct translations, 1,041 epoch ticks, 1,014 recovery calls and 980 root
+commits. Actual SDK coordinate caching, matrix setup and RotTrans execute with
+the existing oracle's bounded MVMVA model. The matching world-point/root wrappers
+run, and the recovery draft is linked separately. Complete coordinate/actor/
+context/shared-point/GTE-boundary state is compared while carrying state across
+records. SDK source itself remains unrecovered and this is not ordinary play.
+The physics fixture still passes 331 owned cases after the binding correction.
+
+Next: resolve recovery and other compiler differences while recovering damage,
+ledge and input/AI control; continue remaining GAME.EXE systems, all other
+executable/module source and whole-game validation. The goal remains active.

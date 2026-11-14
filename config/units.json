@@ -521,6 +521,14 @@
       ]
     },
     {
+      "start": "0x1bcf8",
+      "size": 324,
+      "source": "src/game.exe/actor_defeat.c",
+      "functions": [
+        "RecordActorDefeat"
+      ]
+    },
+    {
       "start": "0x1ce54",
       "size": 676,
       "source": "src/game.exe/terrain_ray.c",

@@ -952,3 +952,37 @@ T2 debug-symbol provenance. The existing model-drawing fixture now checks these
 wrappers and full output/input/pad/guard state with supplied SDK matrix, transform
 and projection calls. It also checks result/input aliasing and preserved registers.
 This validates the wrapper ABI and arithmetic, not SDK projection accuracy or play.
+
+
+## Actor recovery, defeat accounting and scene replay (2026-11-15)
+
+`src/game.exe/actor_defeat.c` reconstructs JP `8002d4f8..8002d63c` exactly.
+Original instructions establish the victim/killer pointer ABI, category and
+player gates, signed map comparison, byte statistics fields, repeated-call wrap
+and stealth-only ScriptMode reset. PC
+`crates/tenchu-core/src/tenchu2/world/controls/injury.rs::credit` and
+`tenchu2/world.rs::Statistics` at the recorded revision corroborate the counters
+and late Tatsumaru rule. Its ownership/API and boolean shortcuts are not copied.
+The previous `KillActor` name/short second parameter are corrected to the
+descriptive `RecordActorDefeat(Actor *, Actor *)`. Physics's private oracle still
+calls this event "death"; its saved schema remains unchanged. This function
+does not set health, remove the actor or prevent repeated credit.
+
+`nonmatching/game.exe/actor_recover.c` recovers JP `8001f628..8001f728`; PC
+`crates/tenchu-core/src/tenchu2/actor.rs::normal_motion` corroborates recovery
+selection and root commitment. Original signed-height loads, health zero test,
+state switch, stores and ABI determine the C draft. Final scheduling differs
+despite equal length/frame, so the draft is excluded from matching coverage.
+
+`check_actor_recovery.py` reuses existing owned action-machine boundaries and
+adds read-only replay of private `jp-scene-oracle.jsonl` from `scene-oracle.py`.
+The latter's bounded COP2 register-transfer/MVMVA model is adapted directly,
+including 44-bit accumulation, signed translation, shift and IR saturation.
+Unsupported command modes fail explicitly. Original GsGetLw caching and SDK
+matrix/RotTrans instructions execute; this is a narrower boundary than supplying
+world positions, but not a full GTE implementation. The matching world-point and
+root helpers and separately linked recovery draft are compared across all saved
+scene records with actual cache/epoch state retained. Owned cases separately
+cover high-bit states, signed height, negative health, complete actor/context
+buffers and defeat-attribution/counter edges. No captures, generated exports
+or binary data are committed, and no ordinary-play claim is made.

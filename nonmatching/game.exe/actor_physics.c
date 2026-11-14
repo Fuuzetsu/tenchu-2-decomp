@@ -46,7 +46,7 @@ void UpdateCurrentActorPhysics(void)
              terrain->height < 20000 && CurrentActor->health != 0)
     {
 death:
-        KillActor(CurrentActor, 0);
+        RecordActorDefeat(CurrentActor, 0);
         CurrentActor->health = 0;
         CurrentActor->previous.vx = query->vx;
         CurrentActor->previous.vy = terrain->floor;
