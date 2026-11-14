@@ -1,6 +1,18 @@
 {
   "game.exe": [
     {
+      "start": "0x2be8",
+      "size": 296,
+      "source": "src/game.exe/memory_release.c",
+      "functions": [
+        "vfree",
+        "vsize"
+      ],
+      "gp_externs": [
+        "LastAllocation"
+      ]
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",

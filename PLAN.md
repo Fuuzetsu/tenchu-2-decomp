@@ -47,8 +47,8 @@ Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets; their load addresses still need review.
 
-The first four C functions occupy 812 bytes in GAME.EXE and all thirteen images
-remain byte-exact:
+Current recovery is six C functions / 1,108 bytes in five units. All thirteen
+images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
   172 bytes) reuse T1 EFFECT.C. Only compiler-proven call relocations differ.
@@ -80,3 +80,22 @@ T2 layouts and existing PC analysis. Prior Ghidra export contains only 373
 game-side entries before tentative SDK start `0x80066410`; spim also merges
 some functions. Neither automatic export is a completion denominator. The local
 disassembler is reproducible via `tools/disassemble.py`; all outputs stay ignored.
+
+The subsequent allocator increment recovers `vfree` (`800143e8`, 192 bytes) and
+`vsize` (`800144a8`, 104 bytes) as a single readable C unit. T2 places the next
+pointer before the size/used word (the reverse of T1). Freeing walks the list,
+coalesces previous then next, ignores unknown/interior/repeated pointers, returns
+null, and leaves `LastAllocation` unchanged. `vsize(NULL)` returns the largest
+free span only after initialization. These are T2 behaviors, not T1 assumptions.
+Original/rebuilt checks cover four coalescing/query scenarios and eleven calls
+through the original, still-unrecovered allocator before freeing through C.
+
+Allocator work remains active. `valloc` (284 bytes), `vrealloc` (528 bytes) and
+`vmemoryGC` (408 bytes) are not recovered C. A readable valloc draft and bounded
+experiments live in ignored `scratch/`. Initial-header memcpy matches the original
+unaligned block-copy form, but GCC currently hoists an additional `count + 2`
+value, changing subtraction scheduling and temporary registers. Resolve the
+source expression/type evidence rather than adding dummy operations or changing
+compiler flags per function. `tools/match.py` isolates a source span, applies the
+same 4-byte subalignment as the full build, and saves comparison listings locally.
+The build excludes the nonmatching allocation draft and stays exact.

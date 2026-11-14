@@ -61,3 +61,17 @@ contains disc sectors, executable bytes, captured RAM or game assets.
   `private/tenchu2-campaign-20261108/math-oracle.py`. Inputs are generated from
   arithmetic edges and a fixed seed; no captured state or original bytes are
   embedded. Its scope is these scalar routines, not a PS1 emulator framework.
+
+## Allocator release and size recovery (2026-11-15)
+
+`src/game.exe/memory_release.c` and `include/memory.h` use the T1
+`src/main.exe/{VALLOC.C,vmemory.h}` naming/algorithm reference, then reconstruct
+JP `800143e8..80014510` from original instructions. T2 reverses the two header
+fields, changes release traversal/coalescing and return value, and combines the
+allocated-size and maximum-free queries. No T1 memory layout or error handling is
+copied into those routines. `LastAllocation` at `8008e464` is source-derived.
+
+`tools/check_memory.py` reuses the bounded instruction runner already adapted
+for geometry; synthetic lists and actual retail allocation calls exercise the
+recovered release/query operations. Neither these tests nor the original
+allocator used to set them up count as recovered allocation/reallocation code.
