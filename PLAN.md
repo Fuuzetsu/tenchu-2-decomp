@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is thirty-three C functions / 7,276 text bytes in twenty units,
+Current recovery is thirty-nine C functions / 8,492 text bytes in twenty-four units,
 plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
@@ -296,3 +296,41 @@ Next: recover the loading screen and its image/sprite types, then extend the
 GAME.EXE function inventory and T1 near-match comparisons into actor/animation/
 mission logic. Volume lookup, LoadFilePack and the save initializer still have
 explicit unresolved matching boundaries.
+
+Launch/save review was committed as `d4ccf5e` (Codex). The next increment recovers
+six exact loading/image functions (1,216 bytes): the loading screen `8001473c`,
+TIM upload `80017600`, bundle upload `8001779c`, sprite creation `80017848`,
+sprite drawing `80017944` and sprite release `8001796c`.
+
+The loading screen clears VRAM with the display disabled, loads the TIM named
+by `8001200c`, creates a sprite, frees the file allocation and draws nine slices
+at x = -80..80 in steps of twenty, y = 88. Each slice uses image height / 9 and
+advances its byte texture v coordinate by that truncated height. It presents,
+swaps the display buffer, frees the sprite and enables display. T2's sequence
+differs from the T1 loading splash.
+
+TIM upload parses through the real SDK GsIMAGE ABI, uploads pixels first, then
+handles an optional CLUT. It examines sixteen or 256 entries according to mode.
+Any colored entry with bit 15 already set preserves the entire authored palette;
+otherwise each nonzero entry in that first bank gets bit 15. Zero stays transparent
+and `8000` does not trigger mixed-palette preservation. Additional palette banks
+are uploaded unchanged. The loader masks its shared descriptor's mode to two bits
+and waits for DrawSync only when the signed defer flag is zero.
+
+Image-bundle loading relocates the pointer table, defers individual waits, uploads
+each image, clears the defer flag, frees the bundle and waits once. Sprite creation
+allocates the SDK's 36-byte structure, derives dimensions/page/UV/palette coordinates,
+sets centered pivots, unit scale and neutral RGB, and preserves the padding byte.
+T1 provides the verified SDK layouts and algorithm context; all six T2 functions
+rebuild with the ordinary compiler profile, including the short palette count/index.
+
+`tools/check_graphics.py` passes 48 TIM/palette cases, fifteen sprite cases, six
+relocated/unrelocated bundle cases and two complete loading sequences. TIM parsing,
+texture-page calculation and allocation/free execute normally. GPU calls, frame
+presentation and the loading-screen file read are stubbed. These checks establish
+state and call ordering, not rendered output, frame timing or ordinary play.
+
+Next: build a fuller GAME.EXE function inventory and compare instruction sequences
+with T1 even when registers, layouts and small blocks differ. Use the results to
+prioritize actor/animation/mission recovery; the three recorded nonmatching utility
+boundaries remain open.

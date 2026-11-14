@@ -230,3 +230,24 @@ original/draft save checks use real SDK memset and validate the entire state,
 surrounding guards and clear-call sequence. The save draft's instruction mismatch
 remains documented in PLAN.md and excluded from matching coverage. No ordinary-play
 or cross-executable runtime verification is claimed.
+
+## TIM, sprite and loading-screen recovery (2026-11-15)
+
+`loading_screen.c`, `image_load.c`, `image_bundle.c` and `sprite.c` reconstruct
+the six spans in `reference/game-functions.tsv`. T1 `src/main.exe/IMAGES.C` and
+`include/psxsdk/{libgs,libgpu}.h` provide the GsIMAGE/GsSPRITE/ordering-table/RECT
+ABIs and initialization context. T1 `FILEIO.C`'s loading splash is substantially
+different; no T1 splash behavior is substituted into T2.
+
+Original JP instructions and the existing PC `jp-game/c/` exports establish the
+T2-specific palette mutation, bundle lifetime and loading sequence. The PC
+`crates/tenchu-assets/src/tenchu2/texture.rs` and `docs/tenchu2-reuse.md` independently
+record the palette rule and pixels-before-palette upload order. The prior JP
+function inventory identifies SDK GsGetTimInfo, GsSortSprite and GsSwapDispBuff;
+their ABI/use is corroborated by the callers and original instructions.
+
+`tools/check_graphics.py` creates synthetic TIMs and uses the existing bounded
+runner. It compares complete palette/source buffers, parsed descriptors, sprite
+fields (including untouched padding), allocator lifetimes and GPU-call snapshots.
+Only transport/presentation/file acquisition are stubbed. No game pixels or TIM
+files are embedded, and no rendered or ordinary-play evidence is claimed.

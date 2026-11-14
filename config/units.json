@@ -27,6 +27,14 @@
       ]
     },
     {
+      "start": "0x2f3c",
+      "size": 308,
+      "source": "src/game.exe/loading_screen.c",
+      "functions": [
+        "ShowLoadingScreen"
+      ]
+    },
+    {
       "start": "0x3070",
       "size": 288,
       "source": "src/game.exe/executable.c",
@@ -187,6 +195,41 @@
       ],
       "gp_externs": [
         "PadActuatorsAligned"
+      ]
+    },
+    {
+      "start": "0x5e00",
+      "size": 412,
+      "source": "src/game.exe/image_load.c",
+      "functions": [
+        "LoadTimImage"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x5f9c",
+      "size": 172,
+      "source": "src/game.exe/image_bundle.c",
+      "functions": [
+        "LoadTimBundle"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x6048",
+      "size": 324,
+      "source": "src/game.exe/sprite.c",
+      "functions": [
+        "CreateSprite",
+        "DrawSprite",
+        "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
       ]
     },
     {

@@ -5,6 +5,7 @@
 800144a8	104	vsize	T1 naming reference; JP null maximum-free query and exact C
 80014510	408	vmemoryGC	T1 naming reference; JP earlier-gap/overlapping slide algorithm and exact C
 800146a8	148	RegisterCleanupCallback	Descriptive name; JP duplicate suppression/insertion/RNG seed and exact C
+8001473c	308	ShowLoadingScreen	Descriptive name; JP nine-slice TIM arrangement, VRAM clear and display sequence; exact C
 80014870	288	LaunchExecutable	Descriptive name; JP cleanup traversal, CD retries, callback and EXEC stack setup; exact C
 80014acc	36	SystemOut	T1 naming reference; JP debug-menu/exit wrapper and exact C
 80014ee4	64	InitFileSystem	Descriptive name; JP CdInit/mode and globals; exact C
@@ -28,6 +29,11 @@
 80016534	256	SetCommand	T1 naming reference; JP reverse pattern injection with releases; exact C
 80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
 800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
+80017600	412	LoadTimImage	T1 TIM ABI and PC texture reference; JP palette blend-bit mutation/upload ordering; exact C
+8001779c	172	LoadTimBundle	Descriptive name; JP pointer-bundle relocation, deferred draw sync and release; exact C
+80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
+80017944	40	DrawSprite	Descriptive name; JP current ordering table and unsigned priority forwarding; exact C
+8001796c	32	FreeSprite	Descriptive name; JP allocator release wrapper and sprite callers; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

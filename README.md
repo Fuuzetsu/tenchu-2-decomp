@@ -28,8 +28,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-three recovered
-C functions / 7,276 text bytes**, plus 28 bytes of C-generated read-only data;
+All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-nine recovered
+C functions / 8,492 text bytes**, plus 28 bytes of C-generated read-only data;
 the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
@@ -46,6 +46,7 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
 ./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
+./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation
 ./dev.sh python3 tools/match.py src/game.exe/pad_read.c \
