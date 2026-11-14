@@ -167,3 +167,25 @@ names or bytes are embedded in fixtures. The C draft is linked at a spare RAM
 address for original/draft comparisons, never into the matching image. Stack-layout
 and instruction differences remain documented in PLAN.md; this is humanisation
 progress, not verified matching C coverage or ordinary-play validation.
+
+## Controller lifecycle and commands (2026-11-15)
+
+`pad_{control,reset,input,history,vibration}.c` reconstruct the nine JP spans in
+`reference/game-functions.tsv`. T1 `src/main.exe/PADCMD.C`, `padcmd.h`,
+`game_types.h` and `include/psxsdk/libpad.h` provide naming, protocol constants,
+SDK declarations and history/command context. Existing PC JP Ghidra exports and
+the original instructions establish the different T2 data layout and behavior;
+no T1 port record or command-table layout is imported.
+
+The report copy and SDK buffer/actuator pointers establish the 38-byte port records
+at `800934e8`. Input consumers establish the axes at input offset 8 and seven-word
+history at offset 12. Unknown input/header fields stay unnamed beyond their offsets.
+The vibration-disable byte is `8001000e`; saved analog mode is `800107df`.
+`PadConsumeUpdateFlag` at `8007cf70` reads/clears `8008e340`, which SDK communication
+at `8007db28` sets. This is a descriptive name, not a recovered SDK symbol.
+
+`check_pad.py` uses finite direct-state instruction fixtures. SDK transport and
+VSync are stubbed only for setup/shutdown/reset checks; those routines still call
+the unrecovered retail packet decoder. Analog mapping, history/command and vibration
+checks execute directly and assert their boundary behavior. They are not a new
+raw-input replay workflow or evidence of ordinary play.

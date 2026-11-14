@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is twenty-two C functions / 4,180 bytes in thirteen units. All thirteen
+Current recovery is thirty-one C functions / 5,828 bytes in eighteen units. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -199,11 +199,39 @@ retail's 64: key words stay at sp+16/+20, but the mode/index moves from sp+32 to
 sp+24. Header-load scheduling also differs; the page-skip subtraction matches
 when its next-page calculation is kept as two assignments.
 The unused eight-byte stack extent remains unexplained; do not add dummy locals,
-padding or exceptional flags to manufacture a match. Matching coverage remains
+padding or exceptional flags to manufacture a match. Matching coverage at that increment remained
 22 functions / 4,180 bytes. The draft is versioned separately so the recovered
 algorithm and verification survive while this boundary remains open.
 
-Next independent work: controller initialization, reading, repeat/edge handling
-and vibration at `80015bbc..80016390`, using T1 PAD code as a naming/reference
-source and T2 layouts/instructions as authority. Then return to executable launch,
-saved-state initialization and the broader game function inventory.
+Controller recovery now adds nine exact functions (1,648 bytes) in five units:
+initialization/shutdown, reset, input extraction, history update, command lookup/
+injection, vibration request and actuator-alignment reset. T1 PADCMD.C supplied
+names/algorithm context; T2's records and logic differ substantially.
+
+T2 stores four 38-byte port records, each with a signed state, a 34-byte report
+and two motor bytes. The first two are decoded ports; the other two receive SDK
+reports. Reset clears all four, then waits serially for port states 0, 2 or 6,
+running VSync/ReadPadPorts each iteration. Initialization registers the shutdown
+callback and retries mode requests; shutdown persists the current mode only in
+state 6. `8007cf70` reads and clears an SDK update flag; its descriptive name
+`PadConsumeUpdateFlag` records that side effect, not a persistent active status.
+
+Input extraction accepts ports 0/1, copies four axis bytes, treats digital -1 as
+zero and ORs direction bits from the sign/magnitude axes into the port's own button
+word. Its return is signed 16-bit. History stores seven nonzero transitions;
+unchanged or released input increments a signed short age and clears history only
+at exactly eight. Command patterns contain an ID and seven shorts, terminated by
+zero within a row and ID -1 between rows. A match clears only history[0]; command
+injection replays each nonzero pattern backwards with an intervening release.
+Vibration preserves raw motor bytes/durations and returns the previous duration.
+
+The instruction suite passes 517 analog/input cases, eight history edges including
+signed wrap, command matching/injection/empty-pattern cases, 31 vibration cases
+and seven lifecycle scenarios. SDK transport is stubbed for lifecycle fixtures;
+the low-level packet decoder still executes original instructions and is not
+counted as recovered. All thirteen images and tool checks remain required.
+
+Next: recover `ReadPadPorts` (`80015d38`, 1,160 bytes). Its switch uses the seven-word
+jump table at `80012088`; the build needs explicit ownership/verification of C
+read-only data before that routine can replace the original. Then continue with
+executable launch, saved-state initialization and the broader game inventory.

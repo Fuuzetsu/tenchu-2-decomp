@@ -17,6 +17,15 @@
 80015508	184	HashFileName	Descriptive name; PC volume hashing and JP SDK toupper/nibble-position sum; exact C
 80015b24	104	RelocatePointerBundle	Descriptive name; JP offset-table relocation, signed count marker and asset callers; exact C
 80015b8c	48	FreePointerBundle	Descriptive name; JP relocated-marker gate and allocator handoff; exact C
+80015bbc	216	InitPadControl	T1 naming reference; JP direct buffers, actuator registration and mode retry; exact C
+80015c94	164	StopPadControl	Descriptive name; JP mode persistence, wait/reset/stop order; exact C
+800161c0	208	ResetPadPorts	Descriptive name; JP four-record clear, serial readiness wait and analog flags; exact C
+80016290	256	GetPadInput	Descriptive name; JP port validation, signed-magnitude axis bits and packet mutation; exact C
+80016390	200	UpdatePadHistory	T1 algorithm reference; JP seven-entry history, eight-tick expiry and signed wrap; exact C
+80016458	220	GetCommand	T1 naming reference; JP fixed seven-entry patterns and consume-on-match; exact C
+80016534	256	SetCommand	T1 naming reference; JP reverse pattern injection with releases; exact C
+80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
+800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

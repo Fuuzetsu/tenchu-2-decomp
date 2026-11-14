@@ -111,6 +111,59 @@
       ]
     },
     {
+      "start": "0x43bc",
+      "size": 380,
+      "source": "src/game.exe/pad_control.c",
+      "functions": [
+        "InitPadControl",
+        "StopPadControl"
+      ],
+      "gp_externs": [
+        "PadPortNumbers"
+      ]
+    },
+    {
+      "start": "0x49c0",
+      "size": 208,
+      "source": "src/game.exe/pad_reset.c",
+      "functions": [
+        "ResetPadPorts"
+      ]
+    },
+    {
+      "start": "0x4a90",
+      "size": 256,
+      "source": "src/game.exe/pad_input.c",
+      "functions": [
+        "GetPadInput"
+      ]
+    },
+    {
+      "start": "0x4b90",
+      "size": 676,
+      "source": "src/game.exe/pad_history.c",
+      "functions": [
+        "UpdatePadHistory",
+        "GetCommand",
+        "SetCommand"
+      ],
+      "gp_externs": [
+        "PadCommands"
+      ]
+    },
+    {
+      "start": "0x4e34",
+      "size": 128,
+      "source": "src/game.exe/pad_vibration.c",
+      "functions": [
+        "SetPadVibration",
+        "ResetPadActuators"
+      ],
+      "gp_externs": [
+        "PadActuatorsAligned"
+      ]
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",
