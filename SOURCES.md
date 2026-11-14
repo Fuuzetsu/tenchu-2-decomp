@@ -434,3 +434,28 @@ RTPT batches. `tools/check_model_vertices.py` explicitly supplies RTPT outputs a
 checks the surrounding load/read pipeline, rounded output triples and final
 lookahead against synthetic data. Full RTPT arithmetic and scene rendering remain
 outside this fixture; neither ordinary-play nor a complete renderer is claimed.
+
+
+## Handwritten model face renderer (2026-11-15)
+
+`model_faces.s` and its three semantic macro includes reconstruct the complete JP
+`80018e6c..8001a534` span, including the inline seven-mode table. Original branches
+and the recovered motion entry at `8001a534` establish the final extent; the prior
+Ghidra 5,776-byte extent cuts off 56 bytes of the quad subdivision link tail.
+The manual register contract, shared non-ABI handlers, inline table and directly
+scheduled COP2 instructions support handwritten provenance. No generated listing
+is committed or counted as C. T1's distinct `DrawTMD.c` remains only context.
+
+PC `crates/tenchu-assets/src/tenchu2/model.rs` corroborates the 28-byte face record,
+UV/page/palette and shade fields at the recorded PC revision. JP signed offset
+loads establish the broader negative-fourth-offset triangle test. The PC scenery
+renderer comments also corroborate the two-pass fog interpretation; retail
+instructions determine the packet fields, opaque exceptions, subdivision,
+ordering and retained writes. SDK instructions at `80073c68..80073c6c` establish
+the ZSF3 initialization used by the fixture.
+
+`tools/check_model_faces.py` extends the existing bounded instruction-machine
+workflow with synthetic MDL faces/projected vertices and complete packet/ordering
+comparisons. NCLIP and AVSZ3 are the only COP2 commands implemented there. It does
+not import captured RAM, disc assets, generated code or another input framework,
+and does not establish full GTE arithmetic, rendered output or ordinary play.

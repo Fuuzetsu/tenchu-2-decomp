@@ -49,8 +49,9 @@ hash and remain separate targets. The game module load addresses are now verifie
 menu/open/trial module addresses still need review.
 
 Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
-plus 56 bytes of C-generated read-only data. Five reviewed handwritten functions
-add 2,332 assembly text bytes, counted separately. All thirteen images remain
+plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
+add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
+separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -642,6 +643,43 @@ fixture does not implement RTPT arithmetic or validate a rendered scene.
 
 Next: recover the 5,832-byte face packet pipeline at `80018e6c`, including its
 in-text dispatch table and triangle/quad variants, then actor construction.
-The previous Ghidra extent is only 5,776 bytes, so include the trailing return
-handler when assigning source ownership. Full renderer and ordinary-play
+The previous Ghidra extent is only 5,776 bytes, so include the trailing quad-chain
+link instructions when assigning source ownership. Full renderer and ordinary-play
 verification remain outstanding.
+
+
+Batched projector recovery committed as `df72922` (Codex). The full handwritten
+face renderer now replaces `80018e6c..8001a534`: 5,832 exact bytes, including its
+56-byte in-text dispatch table. The final 56 bytes omitted by the old Ghidra extent
+continue the quad subdivision chain; they are not a separate function. Named
+handlers and shared packet/fog/subdivision macros preserve manual register use,
+COP2 command words, instruction scheduling and delay slots.
+
+`ModelFace` now records the verified 28-byte layout. Its vertex offsets are signed
+byte offsets into projected records; any negative fourth offset denotes a triangle.
+The renderer rejects a common clip flag or nonpositive signed NCLIP result before
+dispatch. Only modes 0..6 have table entries; nonempty higher modes read beyond
+the table, with no fallback. Existing dispatcher fixtures that stubbed faces do
+not establish that these modes are safe through the full renderer.
+
+Textured, faded, two-pass fog, opaque near geometry, fixed-depth quad and wireframe
+paths retain their different depth arithmetic and packet ordering. Mode 2's page
+bit 15 selects its opaque path. Fog-path colors beyond the final cursor are still
+written in opaque mode 3. The triangle fog packet leaves an eight-byte gap before
+its draw-mode command. Near triangles/quads split into four packets below depth
+400; equality takes the unsplit path. Quad edge midpoints move one pixel away
+from the center. New subdivision colors use original shade-index averages while
+corner colors retain their depth fade. These distinctions are preserved.
+
+`check_model_faces.py` passes 315 synthetic complete-buffer cases for original and
+rebuilt instructions. It checks all seven modes, fog/subdivision boundaries, page
+flags, common clipping, winding/area overflow, signed empty counts, packet fields,
+retained padding/scratch writes, full ordering links, cursor and saved state. Its
+bounded COP2 implementation supplies only NCLIP and AVSZ3, with SDK startup's
+ZSF3=0x155. There is no rasterization, GPU/DMA timing or ordinary-play claim.
+
+Next: actor construction and lifetime beginning at `8001b5ac`, reusing T1 HUMAN
+context and the existing T2 analysis while verifying structure offsets/callers.
+The presentation/control layer preceding model setup, much gameplay, SDK and all
+other image sources remain unrecovered. Full renderer and ordinary-play evidence
+are still outstanding.

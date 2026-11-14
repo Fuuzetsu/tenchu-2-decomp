@@ -47,6 +47,7 @@
 80018688	560	ProjectModelVertices	Descriptive name; JP RTPT pipeline, unsigned starting index, clipping flags and triple lookahead; reviewed handwritten assembly
 800188b8	636	ProjectModelVerticesSoftware	Descriptive name; JP mode-five caller, CPU transform/perspective and count+1 loop; reviewed handwritten assembly
 80018b34	824	ProjectModelVerticesClamped	Descriptive name; JP shared RTPT pipeline and zero-depth XY clamping; reviewed handwritten assembly
+80018e6c	5832	DrawModelFaces	Descriptive name; JP seven-mode packet dispatcher, internal handlers, fog and subdivision; reviewed handwritten assembly including 56-byte inline table
 8001a534	260	LoadMotion	T1 naming context; JP path selection, null-terminated library relocation and common registrations; exact C
 8001a638	220	SetupMotionRegist	T1 naming context; JP first-match scan, negative action terminator and null-entry read; exact C
 8001a714	272	SetupMotionManager	T1 naming context; JP combined registry/control setup and ownership-marker release; exact C

@@ -333,6 +333,15 @@
       ]
     },
     {
+      "kind": "asm",
+      "start": "0x766c",
+      "size": 5832,
+      "source": "src/game.exe/model_faces.s",
+      "functions": [
+        "DrawModelFaces"
+      ]
+    },
+    {
       "start": "0x8d34",
       "size": 1960,
       "source": "src/game.exe/motion_setup.c",

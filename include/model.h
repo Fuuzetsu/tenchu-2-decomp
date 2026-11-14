@@ -26,12 +26,19 @@ typedef struct ModelPartHeader {
     SVECTOR *vertices;
 } ModelPartHeader;
 
+typedef struct ModelFace {
+    unsigned short palette, texture_page;
+    unsigned char uv[4][2];
+    unsigned char shade[4][2]; /* First byte indexes the model color bank. */
+    short vertex_offset[4]; /* Byte offsets; any negative fourth offset is a triangle. */
+} ModelFace;
+
 typedef struct ModelHeader {
     unsigned int signature;
     short relocated;
     short part_count;
     short vertex_count, face_count;
-    void *faces;
+    ModelFace *faces;
     ModelPartHeader parts[1];
 } ModelHeader;
 
