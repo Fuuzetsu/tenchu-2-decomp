@@ -30,9 +30,11 @@ typedef struct WeaponDefinition {
     ModelHeader *model;
 } WeaponDefinition;
 
+typedef short (*ActorThinkingFunction)(void);
+
 typedef struct ActorThinking {
     unsigned char unknown00[0x4c];
-    void *functions[4];
+    ActorThinkingFunction functions[4];
 } ActorThinking;
 
 typedef struct ActorLootDefinition {

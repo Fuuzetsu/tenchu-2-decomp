@@ -13,7 +13,7 @@ enum ActorWaterDepth {
 extern unsigned short CurrentInput;
 extern short CurrentActionSpeed;
 extern int GameTick, ScriptMode, CameraMode;
-extern short StoryState;
+extern short StoryState, GameDifficulty;
 extern short LedgeCheckResult;
 extern Actor *CameraActor;
 extern void (*ActorStateHandlers[])(void);

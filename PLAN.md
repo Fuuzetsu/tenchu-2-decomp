@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is ninety-eight C functions / 38,476 text bytes in sixty-one units,
-plus 244 bytes of C-generated read-only data. Six reviewed handwritten functions
+Current recovery is 103 C functions / 39,040 text bytes in sixty-four units,
+plus 316 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
@@ -1502,4 +1502,33 @@ Git. These checks establish instruction behavior, not ordinary play.
 Next: input/AI and remaining action handlers, actor drawing and collision/effect
 lifetimes. Resolve entry/terrain/collision/physics compiler differences and
 continue all other GAME.EXE systems, executables/modules and whole-game
+capture/replay validation. The complete-game goal remains active.
+
+
+Damage/stealth work committed as `457231f` (Codex). AI assignment now matches
+`8002fb20..8002fce4` (452 text bytes, 72-byte table at `8001299c`), and the
+disabled, player-one, player-two and stationary input entries match another
+112 bytes. Matching coverage is 103 C functions / 39,040 text bytes /
+sixty-four units, plus 316 C rodata bytes. All thirteen images remain byte-exact.
+
+T2's single registration table replaces T1's four direct-index tables. Modes
+0..2 change only the first callback; modes >=3 scan all four masked nibbles and
+return perception flag 16. Missions 2, 3, 9, 10, 11, 12, 16, 18 and 19 may
+change look-around to sleep on hard difficulty (one RNG draw) or sleep to
+look-around on easy difficulty (no RNG). The original unbounded registry scan,
+signed index conversions and callback identities remain unchanged. Thinking
+slots now have a short-returning function-pointer type instead of void *.
+
+`check_actor_thinking.py` passes 1,848 owned assignment cases and all 31,104
+saved JP assignments, comparing complete thinking buffers, preserved slots,
+RNG seed/call order, globals and saved registers. Another 66 cases execute the
+actual pad decoder through both actor-controller wrappers, checking signed
+returns, actor-axis writes, retained history and the other port. Disabled and
+stationary remain distinct functions and read no actor/pad state. Actor-creation
+and pad regression fixtures also pass; no ordinary-play claim follows.
+
+Next: recover the AI state-transition/behavior dispatcher and its idle,
+perception, combat and search programs using the existing behavior/runtime
+oracles, alongside remaining action handlers, drawing and effects. Resolve the
+remaining nonmatching code, other executable/module source and whole-game
 capture/replay validation. The complete-game goal remains active.

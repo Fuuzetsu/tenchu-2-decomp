@@ -701,6 +701,39 @@
       ]
     },
     {
+      "start": "0x1e320",
+      "size": 452,
+      "source": "src/game.exe/actor_thinking_setup.c",
+      "functions": [
+        "SetupActorThinking"
+      ],
+      "gp_externs": [
+        "GameDifficulty"
+      ],
+      "rodata": {
+        "start": "0x119c",
+        "size": 72
+      }
+    },
+    {
+      "start": "0x210c4",
+      "size": 104,
+      "source": "src/game.exe/actor_player_input.c",
+      "functions": [
+        "IgnoreActorInput",
+        "ReadCurrentActorPad1",
+        "ReadCurrentActorPad2"
+      ]
+    },
+    {
+      "start": "0x21960",
+      "size": 8,
+      "source": "src/game.exe/actor_stationary.c",
+      "functions": [
+        "ThinkActorStationary"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

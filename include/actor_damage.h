@@ -4,12 +4,10 @@
 #include "actor_control.h"
 
 extern Actor *DamageFocusActor;
-extern short GameDifficulty;
 extern int StoryDamage;
 extern char DamageDeathMusicPath[];
 
 short IsActorStealthVulnerable(Actor *actor);
-int IgnoreActorInput(void);
 void DropHeldActorItem(Actor *actor, short mode, short item);
 void HideHeldActorItem(void);
 void SpawnHitSparks(VECTOR *position, int impact);

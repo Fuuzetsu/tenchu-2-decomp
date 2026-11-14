@@ -1131,3 +1131,35 @@ drain-counter and story-total wrap, self-hit pointer identity, action precedence
 death tracks, blood suppression and map-19 inventory wrapping/sound counts.
 Private records/assets and generated analysis stay outside Git. These fixtures
 do not establish effect internals, hardware feedback or ordinary-play completion.
+
+
+## AI assignment and controller entries (2026-11-15)
+
+`actor_thinking_setup.c`, `actor_player_input.c` and `actor_stationary.c`
+recover JP `8002fb20..8002fce4`, `800328c4..8003292c` and
+`80033160..80033168` exactly, with the 18-word mission table at `8001299c`.
+T1 `src/main.exe/THINK.C::{SetupThinkFunction,ThinkBasicNone,ThinkBasicHuman1,
+ThinkBasicHuman2}` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed
+read-only. It provides four-phase AI and controller ABI context; T2 replaces
+the four direct-index tables with a single scanned registry and adds mission/
+difficulty overrides. T1's extra player-one filtering is absent in these T2
+entry points and is not imported.
+
+PC `crates/tenchu-core/src/tenchu2/ai.rs::{Program::from_code,Programs::assign}`
+at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates the code mapping and
+nine override missions. Its error-handling/runtime architecture is not copied;
+the C source retains retail's unbounded table search and partial assignment for
+modes 0..2. The private `jp-game/c/8002fb20.c` is an analysis seed. Retail
+instructions and callers establish the return conversions and pointer offsets.
+The reconstructed ActorThinkingFunction type returns short; no T2 debug-symbol
+or original identifier claim is made. The registry itself remains original data.
+
+`tools/check_actor_thinking.py` reuses private `ai-oracle.py`'s 31,104 records
+from `jp-ai-oracle.tsv`. It executes real RNG and compares complete thinking
+buffers, callback identities, retained slots, globals, seed/call order and saved
+registers. Its 1,848 owned cases add signed map/difficulty boundaries, high input
+bits and both hard-mode RNG outcomes. The 66 controller cases run the existing
+matching GetPadInput, checking selected-port writes, signed output, axes and
+retained actor/history/other-port bytes. Disabled and stationary programs remain
+distinct addresses despite identical instructions. All records and binary data
+remain private; nontrivial AI bodies and ordinary play require further work.

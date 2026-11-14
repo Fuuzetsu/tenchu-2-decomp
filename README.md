@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-eight recovered
-C functions / 38,476 text bytes**, plus 244 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **103 recovered
+C functions / 39,040 text bytes**, plus 316 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -71,6 +71,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_ledge.py       # ledge entry/control edges and optional JP ledge replay
 ./dev.sh python3 tools/check_audio.py             # sound, voice banks, rumble and optional JP audio replay
 ./dev.sh python3 tools/check_actor_damage.py      # hit resolution, parries, resurrection and optional JP damage replay
+./dev.sh python3 tools/check_actor_thinking.py    # AI assignment, controller entry points and optional JP assignment replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -241,3 +242,10 @@ root publication, effects, feedback and defeat handling retain the existing
 oracle's supplied boundaries. Use `--private <campaign-directory> --volume
 <VOLUME.DAT>` for those records. Effects and ordinary play remain outside this
 fixture's evidence.
+
+AI-program assignment, both controller entries and both empty input programs
+match another 564 text bytes and a 72-byte mission table. The assignment fixture
+passes 1,848 boundary cases and all 31,104 existing JP records; 66 checks cover
+controller selection, analog decoding and the two distinct empty programs.
+Human-controller assignment preserves the other three AI slots. The larger
+AI program bodies and their complete runtime integration remain to be recovered.

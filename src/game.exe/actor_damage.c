@@ -1,3 +1,4 @@
+#include "actor_ai.h"
 #include "actor_damage.h"
 #include "audio.h"
 #include "save_state.h"
@@ -27,7 +28,7 @@ void ControlCurrentActorDamage(void)
         return;
     if (CurrentActor == PlayerActor)
     {
-        if (CurrentActor->thinking.functions[0] == (void *)IgnoreActorInput)
+        if (CurrentActor->thinking.functions[0] == IgnoreActorInput)
             return;
         CurrentActor->target = 0;
         CameraMode = 0;
