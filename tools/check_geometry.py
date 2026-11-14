@@ -138,7 +138,7 @@ class Machine:
             raise ValueError(f"unsupported GTE operation at {address:#x}")
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
-    def call(self, address, *arguments):
+    def call(self, address, *arguments, instruction_limit=100000):
         self.sqrt_inputs.clear()
         cpu = self.cpu
         for index in range(4):
@@ -149,7 +149,7 @@ class Machine:
         cpu.reg_write(mips.UC_MIPS_REG_SP, 0x801FF000)
         cpu.reg_write(mips.UC_MIPS_REG_GP, 0x8008E464)
         cpu.reg_write(mips.UC_MIPS_REG_RA, RETURN)
-        cpu.emu_start(address, RETURN, count=100000)
+        cpu.emu_start(address, RETURN, count=instruction_limit)
         if cpu.reg_read(mips.UC_MIPS_REG_PC) != RETURN:
             raise ValueError(f"instruction budget exceeded at {address:#x}")
         return signed(cpu.reg_read(mips.UC_MIPS_REG_V0))

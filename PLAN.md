@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-four C functions / 26,372 text bytes in forty-nine units,
+Current recovery is eighty-five C functions / 27,360 text bytes in fifty units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1138,3 +1138,33 @@ bodies execute original instructions. Those bodies and ordinary play are not
 new source recovery. Next: resolve this small compiler difference while
 recovering contact generation and terrain queries, then continue the remaining
 physics and game-control work. The complete-game goal remains active.
+
+
+Collision iterator review committed as `8d0f963` (Codex). Contact generation and
+compaction now match exactly: `ComputeActorCollisions`, `8002e9e8..8002edc4`,
+988 bytes in `src/game.exe/collision_compute.c`, under the normal compiler profile.
+Matching coverage is eighty-five C functions / 27,360 text bytes in fifty units.
+
+Removal fills holes from the last surviving slot and repairs the moved model's
+index, preserving the inactive tail. Disabled slots retain position, mask and
+count; enabled slots clear their mask, transform their offset and enter a signed-
+short index list. A matrix and cached position share scratchpad 0x1f800000 in
+separate phases, with the active list at 0x1f800020. Pairs sharing a nonnull owner
+are skipped. Inclusive overlap checks retain Y/X/Z order, signed extent sums and
+wrapped subtraction/INT_MIN abs behavior. Both bit masks and counts are updated.
+These differ from T1's storage layout, result bytes and model flag rules.
+
+The collision fixture now checks the rebuilt generator as well as the separately
+linked iterator draft. All 1,500 saved JP sequences, 6,000 generation/compaction
+steps and 89,806 iterator/direct-query pairs pass. Sixty-nine owned generation
+cases add removal order, model index repair, frozen/retained buffers, shared/null
+owners, inclusive bounds, signed extents, INT_MIN and dense 64-slot masks/counts.
+Complete slot/model/scratchpad state and SDK call order agree. Dense all-overlap
+generation exceeds the fixture's default 100,000-instruction budget, so these
+calls use an explicit bounded 300,000 limit; other calls retain the default.
+SDK world-matrix/local-screen/transform operations remain supplied boundaries.
+No ordinary-play or complete collision subsystem claim is made.
+
+Next: recover terrain queries supporting physics, resolve the remaining iterator
+and physics compiler differences, then contact allocation/cover, recovery/ledge/
+damage, input/AI and drawing. The full executable/module goal remains active.

@@ -89,6 +89,14 @@ typedef struct ActorCollision {
     unsigned char contact_bits[8];
 } ActorCollision;
 
+enum ActorCollisionFlags {
+    COLLISION_REMOVED = 0x400,
+    COLLISION_OBJECT = 0x1000,
+    COLLISION_BODY = 0x2000,
+    COLLISION_WEAPON = 0x4000,
+    COLLISION_DISABLED = 0x8000
+};
+
 extern ActorDefinition ActorDefinitions[];
 extern WeaponDefinition WeaponDefinitions[];
 extern AttackDefinition *AttackDefinitions;
@@ -144,6 +152,7 @@ void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
 void KillActor(Actor *actor, short mode);
 int NextModelCollision(ModelPart *part, short index);
+void ComputeActorCollisions(void);
 extern short ModelCollisionCursor;
 extern SVECTOR CurrentCollisionDistance;
 

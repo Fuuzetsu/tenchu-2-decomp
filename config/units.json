@@ -521,6 +521,17 @@
       ]
     },
     {
+      "start": "0x1d1e8",
+      "size": 988,
+      "source": "src/game.exe/collision_compute.c",
+      "functions": [
+        "ComputeActorCollisions"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount"
+      ]
+    },
+    {
       "start": "0x1d91c",
       "size": 400,
       "source": "src/game.exe/model_dimensions.c",

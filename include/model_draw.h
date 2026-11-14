@@ -27,7 +27,6 @@ void ProjectModelVerticesSoftware(ModelPartHeader *part, MATRIX *matrix);
 void DrawModelFaces(ModelHeader *header);
 
 void GsGetLs(GsCOORDINATE2 *coordinate, MATRIX *matrix);
-void GsSetLsMatrix(MATRIX *matrix);
 unsigned char *GsGetWorkBase(void);
 long RotTransPers(SVECTOR *vector, long *screen, long *perspective, long *flags);
 

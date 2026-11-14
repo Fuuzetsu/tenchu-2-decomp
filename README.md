@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-four recovered
-C functions / 26,372 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-five recovered
+C functions / 27,360 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -142,5 +142,6 @@ flow differences. It remains outside matching coverage and is not play evidence.
 scanning and explicit slot queries. It emits the original 320 bytes but differs
 in eight instructions involving the initial cursor and loop registers. Its
 fixture passes 317 owned edges and the existing 1,500 JP collision sequences,
-including 89,806 iterator/direct-query pairs. Allocation, contact generation and
-cover queries remain original code; this draft also stays outside C coverage.
+including 89,806 iterator/direct-query pairs. Contact generation is now matching
+C in `src/game.exe/collision_compute.c`; allocation and cover queries remain
+original code. The iterator draft itself stays outside C coverage.

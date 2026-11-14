@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check collision iteration and replay the existing JP contact oracle.
 
-The iterator draft is linked separately. Allocation, compaction/contact detection
-and cover queries execute original instructions. Private replay uses the prior
+The iterator draft is linked separately; contact generation runs original/rebuilt
+C bodies. Allocation and cover queries remain original. Private replay uses the prior
 oracle's bounded SDK matrix/transform hooks, not a complete GTE or play session.
 """
 
@@ -40,6 +40,7 @@ class CollisionMachine(Machine):
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.matrices = {}
         self.matrix = None
+        self.events = []
         for address in (WORLD_MATRIX, LOCAL_SCREEN, TRANSFORM):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.sdk, begin=address, end=address
@@ -47,6 +48,13 @@ class CollisionMachine(Machine):
 
     def sdk(self, cpu, address, size, data):
         source, destination = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
+        self.events.append(
+            (address, source)
+            if address == LOCAL_SCREEN
+            else (address, source, destination)
+            if address == WORLD_MATRIX
+            else (address, source, destination, cpu.reg_read(mips.UC_MIPS_REG_A2))
+        )
         if address == WORLD_MATRIX:
             self.matrix = self.matrices[(source - PARTS) // 0x80]
             payload = struct.pack(
@@ -71,6 +79,165 @@ class CollisionMachine(Machine):
 def query(machine, part, index):
     result = machine.call(machine.entry, part, index)
     return result, read(machine, CURSOR, "<h")[0], read(machine, DISTANCE, "<4h")
+
+
+def compute_state(machine):
+    return (
+        get(machine, COLLISION_COUNT, 2),
+        get(machine, COLLISIONS - 8, 64 * 48 + 16),
+        tuple(
+            get(machine, PARTS + index * 0x80, 0x80)
+            for index in sorted(machine.matrices)
+        ),
+        bytes(machine.cpu.mem_read(0x1F800000, 0xA0)),
+        get(machine, CURSOR, 2),
+        get(machine, DISTANCE, 8),
+        machine.events[:],
+    )
+
+
+def compute(machines, slots, count=None):
+    snapshots = []
+    for machine in machines:
+        machine.matrices.clear()
+        machine.events.clear()
+        put(machine, COLLISIONS - 8, b"\x69" * 8 + b"\x5a" * (64 * 48) + b"\x96" * 8)
+        machine.cpu.mem_write(0x1F800000, b"\x71" * 0x1000)
+        write(machine, CURSOR, "<h", 37)
+        write(machine, DISTANCE, "<4h", 11, 22, 33, 44)
+        write(machine, COLLISION_COUNT, "<h", len(slots) if count is None else count)
+        for index, slot in enumerate(slots):
+            address, part = COLLISIONS + index * 48, PARTS + index * 0x80
+            flags = slot.get("flags", 0)
+            put(machine, part, b"\x53" * 0x80)
+            write(machine, part + 0x56, "<h", -1 if flags & 0x400 else index)
+            write(
+                machine,
+                address,
+                "<I4i",
+                part,
+                *slot.get("retained", [101, 102, 103]),
+                7,
+            )
+            write(
+                machine,
+                address + 0x14,
+                "<3hH4hI",
+                *slot.get("offset", [0, 0, 0]),
+                flags,
+                *slot.get("size", [10, 10, 10]),
+                -5432,
+                slot.get("owner", 0),
+            )
+            write(machine, address + 0x28, "<Q", 0x1234000000005678)
+            machine.matrices[index] = dict(
+                rotation=slot.get("rotation", IDENTITY),
+                translation=slot.get("position", [0, 0, 0]),
+            )
+        before = get(machine, COLLISIONS, 64 * 48)
+        machine.call(COMPUTE, instruction_limit=300000)
+        length = read(machine, COLLISION_COUNT, "<h")[0]
+        if (
+            get(machine, COLLISIONS - 8, 8) != b"\x69" * 8
+            or get(machine, COLLISIONS + 64 * 48, 8) != b"\x96" * 8
+        ):
+            raise ValueError("contact generation overwrote table guards")
+        if (
+            length >= 0
+            and get(machine, COLLISIONS + length * 48, (64 - length) * 48)
+            != before[length * 48 :]
+        ):
+            raise ValueError("compaction changed the vacated or inactive tail")
+        if read(machine, CURSOR, "<h")[0] != 37 or read(machine, DISTANCE, "<4h") != (
+            11,
+            22,
+            33,
+            44,
+        ):
+            raise ValueError("contact generation changed iterator context")
+        snapshots.append(compute_state(machine))
+    if snapshots[0] != snapshots[1]:
+        raise ValueError(f"original/rebuilt contact generation differs: {slots}")
+    machine = machines[0]
+    return [
+        dict(
+            model=(read(machine, COLLISIONS + i * 48, "<I")[0] - PARTS) // 0x80,
+            position=list(read(machine, COLLISIONS + i * 48 + 4, "<3i")),
+            count=read(machine, COLLISIONS + i * 48 + 0x10, "<i")[0],
+            mask=read(machine, COLLISIONS + i * 48 + 0x28, "<Q")[0],
+        )
+        for i in range(max(0, read(machine, COLLISION_COUNT, "<h")[0]))
+    ]
+
+
+def check_generation(machines):
+    cases = 0
+    for count in (-32768, -1, 0):
+        if compute(machines, [], count):
+            raise ValueError("empty collision table gained contacts")
+        cases += 1
+    for count, removed, expected in (
+        (1, (), [0]),
+        (1, (0,), []),
+        (4, (1, 3), [0, 2]),
+        (5, (0, 2, 4), [3, 1]),
+        (6, (0, 1), [5, 4, 2, 3]),
+        (6, (5,), [0, 1, 2, 3, 4]),
+        (6, tuple(range(6)), []),
+    ):
+        result = compute(
+            machines, [dict(flags=0x400 if i in removed else 0) for i in range(count)]
+        )
+        if [slot["model"] for slot in result] != expected:
+            raise ValueError("tail replacement changed collision ordering")
+        for machine in machines:
+            if any(
+                read(machine, PARTS + model * 0x80 + 0x56, "<h")[0] != index
+                for index, model in enumerate(expected)
+            ):
+                raise ValueError("compaction failed to repair a model's slot index")
+        cases += 1
+    for axis, distance, owners in itertools.product(
+        (1, 0, 2),
+        (-21, -20, 0, 20, 21, -2147483648),
+        ((0, 0), (1, 1), (1, 2)),
+    ):
+        position = [0, 0, 0]
+        position[axis] = distance
+        result = compute(
+            machines, [dict(owner=owners[0]), dict(owner=owners[1], position=position)]
+        )
+        touching = owners != (1, 1) and (abs(distance) <= 20 or distance == -2147483648)
+        if [slot["mask"] for slot in result] != ([2, 1] if touching else [0, 0]):
+            raise ValueError(
+                "inclusive overlap, owner exclusion or INT_MIN arithmetic differs"
+            )
+        if [slot["count"] for slot in result] != [int(touching)] * 2:
+            raise ValueError("overlap contact counts differ")
+        cases += 1
+    for size, expected in ((-1, [0, 0]), (0, [2, 1]), (32767, [2, 1])):
+        result = compute(machines, [dict(size=[size] * 3), dict(size=[size] * 3)])
+        if [slot["mask"] for slot in result] != expected:
+            raise ValueError("signed collision extents were clamped or narrowed")
+        cases += 1
+    result = compute(
+        machines, [dict(flags=0x8000, position=[8000, 9000, 10000]), {}, {}]
+    )
+    if result[0] != dict(
+        model=0, position=[101, 102, 103], count=7, mask=0x1234000000005678
+    ):
+        raise ValueError("disabled collision lost its frozen position or contacts")
+    if [slot["mask"] for slot in result[1:]] != [4, 2]:
+        raise ValueError("disabled collision entered the active pair list")
+    cases += 1
+    result = compute(machines, [{} for _ in range(64)])
+    if any(
+        slot["mask"] != (0xFFFFFFFFFFFFFFFF ^ (1 << i)) or slot["count"] != 63
+        for i, slot in enumerate(result)
+    ):
+        raise ValueError("64-slot contact mask or count differs")
+    cases += 1
+    return cases
 
 
 def check_edges(machines):
@@ -180,7 +347,8 @@ def replay(machines, directory):
                     elif op == "remove":
                         machine.call(ALLOCATE, PARTS + event["model"] * 0x80, 0)
                     elif op == "compute":
-                        machine.call(COMPUTE)
+                        machine.events.clear()
+                        machine.call(COMPUTE, instruction_limit=300000)
                         if read(machine, COLLISION_COUNT, "<h")[0] != len(
                             event["slots"]
                         ):
@@ -232,6 +400,11 @@ def replay(machines, directory):
                     else:
                         raise ValueError(f"unknown oracle operation: {op}")
                 if op == "compute":
+                    snapshots = [compute_state(machine) for machine in machines]
+                    if snapshots[0] != snapshots[1]:
+                        raise ValueError(
+                            "contact generation changed retained slots, models, scratchpad or SDK call order"
+                        )
                     updates += 1
                 elif op == "contacts":
                     queries += 1
@@ -269,6 +442,10 @@ def main():
     put(machines[1], DRAFT, draft)
     print(
         f"Collision iterator: {check_edges(machines)} gate, bit order, direct-slot and signed-distance edges pass original/draft instructions",
+        flush=True,
+    )
+    print(
+        f"Contact generation: {check_generation(machines)} compaction, frozen-state, overlap and mask cases pass original/rebuilt instructions",
         flush=True,
     )
     if args.private:

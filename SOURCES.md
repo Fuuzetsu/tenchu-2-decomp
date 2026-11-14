@@ -753,3 +753,30 @@ indices outside the active prefix, negative requests, zero/nonzero count gates,
 signed position differences and unchanged distance/pad on failed queries. These
 checks do not establish original contact generation as C, full GTE transforms or
 ordinary play. No saved records, binary resources or generated output are committed.
+
+
+## Contact generation and compaction (2026-11-15)
+
+`src/game.exe/collision_compute.c` recovers JP `8002e9e8..8002edc4` exactly.
+T1 `src/main.exe/CONFLICT.C::ComputeAllConflict` at the recorded reference revision
+provides the transform-and-pair-testing algorithm context. T2's original code
+establishes its compact 48-byte slot layout, two scratchpad phases, removal and
+disabled-slot rules, owner exclusion, Y/X/Z overlap order and contact bit masks.
+PC `crates/tenchu-core/src/tenchu2/collision.rs` corroborates these behaviors;
+its expandable arrays, multi-target behavior and Rust ownership are not copied.
+The private `jp-game/c/8002e9e8.c` remains an analysis seed outside Git.
+
+SDK declarations for GsGetLw and RotTrans follow T1's pinned
+`include/psxsdk/libgs.h` and `libgte.h`, corroborated by T2 call arguments and the
+prior SDK-address export. GsSetLsMatrix's existing declaration moves to the common
+model header because collision generation also uses it. Only reviewed collision
+flag bits are named. Original 48-byte structure copies, full VECTOR copies and
+signed loop counters are retained under the existing compiler profile.
+
+The existing collision fixture now exercises the rebuilt contact generator in
+all saved sequences, retaining its matrix/transform boundaries and original
+allocation/cover calls. Additional owned cases check inactive-tail preservation,
+compaction indices, disabled records, shared-owner exclusion, signed overlaps,
+INT_MIN, 64-bit masks and full SDK/scratchpad/model/slot buffers. Its dense case
+uses a bounded 300,000-instruction allowance; all other helpers still default to
+100,000. This is isolated instruction evidence, not ordinary-play validation.

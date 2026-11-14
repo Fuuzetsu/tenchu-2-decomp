@@ -26,6 +26,7 @@ long SquareRoot0(long value);
 long VectorNormal(VECTOR *input, VECTOR *output);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
+void RotTrans(SVECTOR *input, VECTOR *output, long *flags);
 
 void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);
 void RotateVectorS(SVECTOR *vector, int rx, int ry, int rz);
