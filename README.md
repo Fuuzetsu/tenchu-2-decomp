@@ -71,6 +71,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_dispatch.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_update.py      # actor tick order, visibility, travel, feet and head tracking
 ./dev.sh python3 tools/check_actor_update.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_physics.py     # original versus separately linked physics draft
+./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_weapon_trails.py     # ribbon sampling, signed decay and quad data
 ./dev.sh python3 tools/check_weapon_trails.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_equipment.py --private /path/to/existing/tenchu2-campaign-20261108
@@ -124,3 +126,12 @@ The draft and original both occupy 1,524 bytes but differ in register allocation
 loop induction and a 160-versus-168-byte frame. Its separate fixture checks caches,
 pack ownership, six-slot placement and complete GPU-upload call data. It remains
 outside matching source coverage.
+
+`nonmatching/game.exe/actor_physics.c` reconstructs integration, terrain/water
+responses, fatal falls and ordered actor/prop contacts. Its separate instruction
+fixture passes 331 owned edge cases, all 17,250 existing JP terrain records and
+all 20,000 existing JP contact records. Terrain queries, collision iteration,
+RNG, direction and velocity execute normally; transforms, death/audio and
+knockback motion selection are supplied boundaries. The draft emits 4,476 bytes
+against 4,416, with an 80-byte frame against 104 and unresolved register/control
+flow differences. It remains outside matching coverage and is not play evidence.

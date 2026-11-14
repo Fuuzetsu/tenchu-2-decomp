@@ -4,6 +4,7 @@
 #include "motion.h"
 #include "pad.h"
 #include "effect.h"
+#include "terrain.h"
 
 typedef struct Actor Actor;
 
@@ -49,16 +50,9 @@ typedef struct MissionStatistics {
     unsigned short effort;
 } MissionStatistics;
 
-typedef struct ActorTerrain {
-    unsigned char unknown00[4];
-    int height;
-    unsigned short material;
-    unsigned char unknown0a[6];
-} ActorTerrain;
-
 struct Actor {
     unsigned int flags;
-    unsigned char kind, state, unknown06, breath;
+    unsigned char kind, state, hit_collision, breath;
     short health, max_health;
     unsigned short width, height;
     short sight_range, skill, turn, last_vertical_velocity;
@@ -75,7 +69,7 @@ struct Actor {
     ActorThinking thinking;
     PadInput pad;
     short unknown10a;
-    ActorTerrain terrain;
+    TerrainProbe terrain;
     WeaponDefinition *weapon;
     VECTOR foot_points[2];
     WeaponTrail *weapon_trails[4];
@@ -148,5 +142,8 @@ void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
+void KillActor(Actor *actor, short mode);
+short NextModelCollision(ModelPart *part, short index);
+extern SVECTOR CurrentCollisionDistance;
 
 #endif

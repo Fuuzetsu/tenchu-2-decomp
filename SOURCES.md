@@ -700,3 +700,34 @@ wrap, excluded kinds and effect ordering. State, damage, motion, ledge/recovery,
 dimensions, item and audio/effect calls retain the earlier supplied boundaries.
 Passing these checks does not establish those bodies, actual physics integration
 or ordinary play. No disc data, captures or generated analysis are committed.
+
+
+## Actor terrain physics and ordered contacts (2026-11-15)
+
+`nonmatching/game.exe/actor_physics.c` reconstructs JP `8001d1d8..8001e318` from
+the original instructions and callers. T1 `src/main.exe/HUMAN.C::DefaultActionHumanoid`
+at the recorded T1 revision supplies terrain, wall and contact algorithm context.
+PC `crates/tenchu-core/src/tenchu2/physics.rs`, `physics/contacts.rs`,
+`terrain/probe.rs` and `terrain.rs` at the recorded PC revision corroborate T2
+behavior and structure meanings. No Rust driver, optional gameplay changes or
+T1 arithmetic thresholds are imported. All names are descriptive reconstructions.
+The prior private JP `jp-game/c/8001d1d8.c` is an analysis seed, not committed C.
+
+Original loads/stores establish the 16-byte terrain probe, signed blocked index,
+combined lower/higher step-mask word and collision hit byte at actor offset six.
+The signed wall-angle table uses -1 as its sentinel. Physics reads only the Y
+halfword of a 16-byte terrain node, so its other fields stay opaque. Death and XA
+declarations describe reviewed caller arguments; those bodies remain unrecovered.
+The 104-byte retail frame is not reproduced by inserting unused storage.
+
+`check_actor_physics.py` reuses private `physics-oracle.py` and `body-oracle.py`
+boundaries, reads `jp-physics-oracle.jsonl` and `jp-body-oracle.jsonl` in place,
+and loads terrain resources from the user's VOLUME.DAT with the existing volume
+reader. The synthetic flat MCD follows the prior body oracle. The original
+terrain queries, collision iterator, RNG, direction and velocity execute; world
+transforms, death/audio and knockback motion selection are supplied. Owned cases
+extend signed arithmetic, water narrowing, fatal-fall gates, audio branches,
+ordered contacts and JP's knockback-angle/prop-push interaction. Full compared
+buffers and boundary sequences agree, but the draft remains nonmatching and
+these checks do not establish transforms, audio, contact detection or ordinary
+play. No assets, saved records or generated output enter Git.

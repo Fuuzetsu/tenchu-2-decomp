@@ -1073,3 +1073,39 @@ play are not established by these checks.
 Next: recover normal recovery/ledge transitions, damage handling and the larger
 physics/input bodies, followed by actor drawing and remaining collision/effect
 lifetimes. Other executable/module source and whole-game validation remain open.
+
+
+The complete physics routine `8001d1d8..8001e318` now has a reviewed readable
+draft in `nonmatching/game.exe/actor_physics.c`. It emits 4,476 bytes versus
+4,416 and uses an 80-byte frame versus 104. The retail local VECTOR copy occupies
+stack 0x28..0x34, while 0x18..0x24 and 0x38..0x3c have no observed accesses.
+Register allocation and several branch/temporary expressions also differ.
+Do not add dummy locals, padding or special flags to force those differences.
+Matching coverage remains eighty-four functions / 26,372 text bytes.
+
+Physics preserves X/Z/Y integration order, signed actor dimensions, full previous
+position copies, fatal-fall division and velocity thresholds, hazard death,
+water-depth halfword wrap, ceiling/wall/step handling, wall turn and motion-mask
+gates, alternate body parts, weapon-hit precedence and sequential contact pushes.
+In JP, a knockback angle overwrites the variable later controlling prop pushes;
+angle zero enables a push even without an earlier prop landing. The draft retains
+that behavior. TerrainProbe's floor, height, material, blocked direction and
+combined corner-step masks are named; other terrain-node fields remain opaque.
+Actor byte six is the selected hit-collision index. Audio/death names are caller-
+level reconstructions and do not establish those callees' implementations.
+
+`check_actor_physics.py` links the draft at a separate fixture address. Original
+and draft agree on complete actor/position/model/contact/context buffers, terrain
+cursors, selected results and boundary call order for all 17,250 existing JP
+terrain updates and 20,000 contact responses, including 1,323 knockbacks. The
+fixture reads saved records and MCDs in place. It also passes 331 owned cases for
+signed widths/turns, health, water thresholds/wrap/fallback, fatal fall thresholds,
+death/audio selection, hit precedence, body-part selection and the knockback/prop
+interaction. Terrain, RNG, direction, velocity and collision iterator instructions
+execute normally; world transforms, death/audio and knockback motion selection
+remain supplied boundaries. No ordinary-play claim follows from these checks.
+
+Next: recover the collision iterator and terrain query bodies supporting physics,
+then resolve the remaining physics compiler differences, recovery/ledge/damage,
+input/AI and actor drawing. All other executable/module source and complete-game
+validation remain required. The goal is still active.

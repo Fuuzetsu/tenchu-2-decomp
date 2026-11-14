@@ -1,0 +1,309 @@
+#include "actor_control.h"
+#include "audio.h"
+
+int abs(int value);
+int rand(void);
+
+void UpdateCurrentActorPhysics(void)
+{
+    TerrainProbe *terrain = &CurrentActor->terrain;
+    ModelPart *body = &CurrentActor->model->parts[0];
+    VECTOR *query;
+    TerrainProbe *probe;
+    Actor *other;
+    SVECTOR *rotation;
+    VECTOR previous;
+    short result, index, contact_mode;
+    int turn, yaw;
+    unsigned short material, flags;
+
+    if (ProbeTerrain(CurrentActorPosition->vx,
+                     CurrentActorPosition->vy - (short)CurrentActor->height,
+                     CurrentActorPosition->vz, (short)CurrentActor->width, 0)->blocked == 0)
+        CurrentActor->previous = *CurrentActorPosition;
+    CurrentActorPosition->vx += CurrentActorVelocity->vx;
+    CurrentActorPosition->vz += CurrentActorVelocity->vz;
+    CurrentActorPosition->vy += CurrentActorVelocity->vy;
+    CurrentActorRotation->vy &= 0xfff;
+    CurrentActor->last_vertical_velocity = CurrentActorVelocity->vy;
+    CurrentActor->hit_collision = 255;
+    CurrentActor->flags &= 0xff300fff;
+    if (CurrentActor->state == 9)
+        query = GetModelWorldPoint(&body->coord, 0);
+    else
+        query = CurrentActorPosition;
+    TerrainCurrentNode = 0;
+    ProbeTerrain(query->vx, CurrentActorPosition->vy - (short)CurrentActor->height,
+                 query->vz, (short)CurrentActor->width, terrain);
+    if (CurrentActor->health != 0 && CurrentActorMotion->action == 0x702 &&
+        terrain->height / 1000 == 25 && CurrentActorVelocity->vy >= 380)
+    {
+        if (CurrentActor == PlayerActor)
+            CameraMode = 19;
+        goto death;
+    }
+    else if ((terrain->material & 0xf00) == 0x400 && GetTerrainEffect(terrain) == 19 &&
+             terrain->height < 20000 && CurrentActor->health != 0)
+    {
+death:
+        KillActor(CurrentActor, 0);
+        CurrentActor->health = 0;
+        CurrentActor->previous.vx = query->vx;
+        CurrentActor->previous.vy = terrain->floor;
+        CurrentActor->previous.vz = query->vz;
+        if (CurrentActor == PlayerActor && DeathVoiceMode == 0)
+        {
+            LoadXaArchive(DeathMusicPath, DeathMusicTracks);
+            PlayXaTrack(CurrentActor->kind * 2 + 15);
+        }
+        else
+            PlayActorVoice(CurrentActor, 15);
+    }
+    CurrentWaterDepth = -1;
+    material = terrain->material & 0xf00;
+    if (material == 0x200 || material == 0x300)
+    {
+        CurrentWaterSurface = terrain->floor;
+        if (material == 0x300)
+        {
+            CurrentWaterDepth = WATER_SUBMERGED;
+            CurrentWaterBottom = CurrentWaterSurface;
+            CurrentActor->flags |= 0x2000;
+        }
+        else if (terrain->height <= (short)CurrentActor->height)
+        {
+            CurrentWaterBottom = GetTerrainHeight(query->vx, CurrentWaterSurface + 10, query->vz, 2);
+            if (CurrentWaterBottom == (int)0x80000000)
+                CurrentWaterBottom = CurrentWaterSurface;
+            result = CurrentWaterBottom - CurrentWaterSurface;
+            if (result < 501)
+                CurrentWaterDepth = WATER_SHALLOW;
+            else
+            {
+                CurrentWaterDepth = WATER_WADING;
+                if (result > 1000)
+                    CurrentWaterDepth = WATER_SWIMMING;
+            }
+            if (terrain->height <= (short)CurrentActor->height)
+            {
+                if (CurrentWaterDepth < WATER_SWIMMING)
+                {
+                    terrain->floor = CurrentWaterBottom;
+                    terrain->height = CurrentWaterBottom -
+                                      (CurrentActorPosition->vy - (short)CurrentActor->height);
+                }
+                CurrentActor->flags |= 0x2000;
+            }
+        }
+    }
+    if (material == 0x100)
+    {
+        CurrentActor->flags |= 0x4000;
+        CurrentActorPosition->vy = TerrainLastNode->y + (short)CurrentActor->height / 2;
+        if (CurrentActorVelocity->vy < 0)
+            CurrentActorVelocity->vy = 20;
+    }
+    else if (material == 0x300)
+    {
+        if (terrain->floor - CurrentActorPosition->vy <= (short)CurrentActor->height)
+        {
+            CurrentActorPosition->vy = terrain->floor - (short)CurrentActor->height;
+            CurrentActorVelocity->vy = 0;
+        }
+    }
+    else if (!(CurrentActor->flags & 4) && terrain->height > (short)CurrentActor->height)
+    {
+        if (!(CurrentActor->flags & 0x2000))
+            CurrentActor->flags |= 0x1000;
+        if (CurrentActorVelocity->vy < 400)
+            CurrentActorVelocity->vy += 20;
+    }
+    else if (CurrentActorVelocity->vy > 0 ||
+             (CurrentActorVelocity->vy == 0 && terrain->height < (short)CurrentActor->height))
+    {
+        if (CurrentActorVelocity->vy > 0)
+            CurrentActor->flags |= 0x10000;
+        if (terrain->floor != (int)0x80000000)
+            CurrentActorPosition->vy = terrain->floor;
+        CurrentActorVelocity->vy = 0;
+    }
+    if (terrain->edge_steps != 0)
+    {
+        CurrentActor->flags |= 0x20000;
+        if (terrain->height < (short)CurrentActor->height)
+            CurrentActorPosition->vy = terrain->floor;
+    }
+    if (terrain->blocked != 0)
+    {
+        CurrentActor->flags |= 0x8000;
+        if (terrain->floor == (int)0x80000000)
+        {
+            *CurrentActorPosition = CurrentActor->previous;
+            probe = ProbeTerrain(CurrentActorPosition->vx,
+                                 CurrentActorPosition->vy - (short)CurrentActor->height,
+                                 CurrentActorPosition->vz, 200, 0);
+            if (probe->blocked != 0)
+            {
+                CurrentActorPosition->vx += TerrainEscapeDirections[probe->blocked][0] * 64;
+                CurrentActorPosition->vz += TerrainEscapeDirections[probe->blocked][1] * 64;
+            }
+        }
+        else
+        {
+            previous = CurrentActor->previous;
+            previous.vy = CurrentActorPosition->vy - (short)CurrentActor->height;
+            result = ProbeTerrain(CurrentActorPosition->vx, previous.vy, previous.vz,
+                                  (short)CurrentActor->width, 0)->blocked;
+            if (result != 0)
+            {
+                if (CurrentActorVelocity->vx * TerrainEscapeDirections[result][0] < 0)
+                    CurrentActorPosition->vx = previous.vx;
+                if (CurrentActorVelocity->vx == 0 && CurrentActorVelocity->vz == 0)
+                    CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * 256;
+            }
+            result = ProbeTerrain(previous.vx, previous.vy, CurrentActorPosition->vz,
+                                  (short)CurrentActor->width, 0)->blocked;
+            if (result != 0)
+            {
+                if (CurrentActorVelocity->vz * TerrainEscapeDirections[result][1] < 0)
+                    CurrentActorPosition->vz = previous.vz;
+                if (CurrentActorVelocity->vx == 0 && CurrentActorVelocity->vz == 0)
+                    CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * 256;
+            }
+            if (TerrainWallAngles[terrain->blocked] != -1 &&
+                (CurrentActor->state < 2 || CurrentActor->state == 6 || CurrentActor->state == 2))
+            {
+                result = CurrentActorRotation->vy - TerrainWallAngles[terrain->blocked];
+                if (abs(result) > 2047)
+                    result += result > 0 ? -4096 : 4096;
+                if (abs(result) < 1800 || CurrentActor != PlayerActor || terrain->height != 0)
+                {
+                    turn = CurrentActor->turn;
+                    if (CurrentActor->state == 6 || CurrentActor->state == 2)
+                        turn /= 4;
+                    CurrentActorRotation->vy = result > 0
+                                              ? CurrentActorRotation->vy - turn
+                                              : CurrentActorRotation->vy + turn;
+                    UpdateActorVelocity(1);
+                    if (CurrentActor->state == 6 || CurrentActor->state == 2)
+                    {
+                        CurrentActorVelocity->vx >>= 1;
+                        CurrentActorVelocity->vz >>= 1;
+                    }
+                }
+            }
+            if (query == CurrentActorPosition)
+                query = GetModelWorldPoint(&body->coord, 0);
+            if (ProbeTerrain(query->vx, query->vy - (short)CurrentActor->height,
+                             query->vz, (short)CurrentActor->width, 0)->blocked != 0 ||
+                CurrentActor->state == 9)
+                CurrentActor->motion.mask &= 0x7fffffff;
+        }
+        if (!(CurrentActor->flags & 0x4000) && CurrentActor->state > 1 &&
+            CurrentActor->state != 6 && CurrentActor->state != 2)
+            CurrentActorVelocity->vx = CurrentActorVelocity->vz = 0;
+        if (CurrentActorVelocity->vy < 0)
+            CurrentActorVelocity->vy = 0;
+    }
+    if (CurrentActor->health < 0)
+        return;
+    switch (CurrentActor->kind)
+    {
+    case 0x71:
+    case 0x75:
+    case 0xe5:
+        body = &CurrentActor->model->parts[1];
+        break;
+    }
+    NextModelCollision(0, 0);
+    contact_mode = 1;
+    while ((index = NextModelCollision(body, -1)) >= 0)
+    {
+        flags = ActorCollisions[index].offset.flags;
+        if (flags & 0x4000)
+        {
+            if (!(CurrentActor->flags & 0x80000) || !(flags & 0x1000))
+            {
+                CurrentActor->hit_collision = index;
+                CurrentActor->flags |= 0x80000;
+            }
+        }
+        else if (flags & 0x2000)
+        {
+            other = ActorCollisions[index].owner;
+            if (CurrentActorMotion->action == 0xb09)
+                continue;
+            CurrentActor->flags |= 0x40000;
+            CurrentActorPosition->vx -= (CurrentCollisionDistance.vx >= 0
+                                        ? (short)CurrentActor->width : -(short)CurrentActor->width) / 8;
+            CurrentActorPosition->vz -= (CurrentCollisionDistance.vz >= 0
+                                        ? (short)CurrentActor->width : -(short)CurrentActor->width) / 8;
+            rotation = CurrentActorRotation;
+            yaw = rotation->vy;
+            turn = CurrentActor->turn;
+            rotation->vy = GetDirection(CurrentCollisionDistance.vx, CurrentCollisionDistance.vz, yaw) < 0
+                           ? yaw + turn : yaw - turn;
+            if (CurrentActor->state < 2 && (unsigned short)other->motion.action - 0xa21U < 2)
+            {
+                PlayActorVoice(CurrentActor, (rand() & 1) + 13);
+                CurrentActorMotion->action = -1;
+                /* Retail also uses this angle as the later prop-response gate. */
+                contact_mode = GetDirection(other->position->vx - CurrentActorPosition->vx,
+                                            other->position->vz - CurrentActorPosition->vz,
+                                            CurrentActorRotation->vy);
+                if (abs(contact_mode) < 1024)
+                {
+                    ChangeCurrentActorAction(0xa21, 0);
+                    CurrentActorRotation->vy = contact_mode + CurrentActorRotation->vy;
+                    GetMoveSpeed(CurrentActorVelocity, -100, 0, CurrentActorRotation->vy);
+                }
+                else
+                {
+                    ChangeCurrentActorAction(0xa22, 0);
+                    CurrentActorRotation->vy += 2048;
+                    CurrentActorRotation->vy = contact_mode + CurrentActorRotation->vy;
+                    GetMoveSpeed(CurrentActorVelocity, 100, 0, CurrentActorRotation->vy);
+                }
+                if ((CurrentActor->health -= 5) < 0)
+                    CurrentActor->health = 0;
+            }
+            if (CurrentActorVelocity->vx != 0 || CurrentActorVelocity->vz != 0)
+                UpdateActorVelocity(1);
+            if (other == PlayerActor)
+                CurrentActor->flags |= 0x400000;
+        }
+        else if (!(flags & 0x200))
+        {
+            SVECTOR *extent = &ActorCollisions[index].size;
+            if (CurrentCollisionDistance.vy > 0 &&
+                abs(CurrentCollisionDistance.vx) < extent->vx &&
+                abs(CurrentCollisionDistance.vz) < extent->vz)
+            {
+                if ((CurrentActor->state != 6 && CurrentActorMotion->action != 0x804) ||
+                    (CurrentActorMotion->count > 5 && abs(CurrentCollisionDistance.vy) <= (short)CurrentActor->height / 2))
+                {
+                    CurrentActor->flags = (CurrentActor->flags & ~0x1000) | 0x10000;
+                    CurrentActorPosition->vy = terrain->floor = ActorCollisions[index].position.vy - ActorCollisions[index].size.vy + 200;
+                    terrain->height = (short)CurrentActor->height;
+                    CurrentActorVelocity->vy = 0;
+                    contact_mode = 0;
+                }
+            }
+            else if (contact_mode == 0)
+            {
+                CurrentActor->flags |= 0x40000;
+                CurrentActorPosition->vx -= (CurrentCollisionDistance.vx >= 0
+                                            ? (short)CurrentActor->width : -(short)CurrentActor->width) / 8;
+                CurrentActorPosition->vz -= (CurrentCollisionDistance.vz >= 0
+                                            ? (short)CurrentActor->width : -(short)CurrentActor->width) / 8;
+                rotation = CurrentActorRotation;
+                yaw = rotation->vy;
+                turn = CurrentActor->turn;
+                rotation->vy = GetDirection(CurrentCollisionDistance.vx, CurrentCollisionDistance.vz, yaw) < 0
+                               ? yaw + turn : yaw - turn;
+                if (CurrentActorVelocity->vx != 0 || CurrentActorVelocity->vz != 0)
+                    UpdateActorVelocity(1);
+            }
+        }
+    }
+}
