@@ -568,3 +568,31 @@ actor/model/control buffers agree between original and rebuilt instructions.
 Additional owned fixtures isolate failed fallback, signed/counter edges, context
 retention and X/Z-only root commits. No exported data or captured state enters
 Git; these checks do not establish contact handling, transforms or ordinary play.
+
+
+## Actor weapon equipment, attack contacts and model swaps (2026-11-15)
+
+`actor_equipment.c` reconstructs JP `8001f768..8001fcbc` exactly. T1
+`src/main.exe/APPEAR.C::{SetupWeapon,EquipWeapon}` provides context at the recorded
+T1 revision, not copied code or T2 symbol evidence. Original JP instructions
+establish mode meanings, kind groups, collision-field stores, signed-short
+indices and voice-call ordering. The attack record's reviewed prefix remains
+opaque except for its mask at offset 12. The actor's attack index and four trail
+pointers are corroborated by the existing PC private weapon oracle and assets
+`crates/tenchu-assets/src/tenchu2/weapons.rs` at the recorded PC revision.
+
+Original `8003c888` establishes that a null point clears trail offset 0xc2 and
+returns without freeing memory. Its nonnull ring-buffer path is not recovered
+in this increment. The contact loop's SLLV establishes mask repetition for bones
+32..63; the matching source retains that target-compiler behavior rather than
+claiming portable C shift semantics for out-of-range indices.
+
+`check_actor_equipment.py` reuses private `weapon-oracle.py` and reads its existing
+`jp-weapon-oracle.jsonl`, `jp-characters.json` and `jp-attacks.bin` in place. Weapon
+rows come from the hash-verified disc executable. It retains voice/identity-world-
+transform boundaries, while executing the real null-point trail updater instead
+of replacing it. The old oracle's `freed` field is a call counter, not evidence
+of deallocation. Additional owned fixtures check complete buffers/guards, field
+retention, signed arguments, mask wrap, repeated weapon parts and zero radii.
+No tables, captures or generated output enter Git, and no ordinary-play result
+is claimed.

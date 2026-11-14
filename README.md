@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **seventy-four recovered
-C functions / 19,944 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **seventy-seven recovered
+C functions / 21,308 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -66,6 +66,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
+./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
+./dev.sh python3 tools/check_actor_equipment.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_actions.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_queries.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_helpers.py --private /path/to/existing/tenchu2-campaign-20261108

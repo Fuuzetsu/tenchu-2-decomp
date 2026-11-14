@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is seventy-four C functions / 19,944 text bytes in forty-three units,
+Current recovery is seventy-seven C functions / 21,308 text bytes in forty-four units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -887,3 +887,39 @@ Next: actor drawing/update and attack-contact/equipment lifetimes, followed by
 AI/physics dispatch. Continue preserving the low-level action/overlay semantics
 and use the existing weapon/runtime oracles. All outstanding nonmatching drafts
 and the remaining executable/module recovery stay open.
+
+
+Actor action changes committed as `4419ddf` (Codex). Equipment/contact recovery
+now covers three exact C functions at `8001f768..8001fcbc` (1,364 bytes): equip
+the current actor's weapon, set attack contacts, and exchange weapon model slots.
+T1 APPEAR.C supplies algorithm context, but its modes, layouts and weapon-kind
+dispatch differ. T2 instructions and existing JP weapon records determine this
+implementation. No exceptional flags or artificial matching operations are used.
+
+Equip modes zero/one toggle bit 0x40 only when the drawn state changes, exchanging
+slots 0/3 for kind group 0x100 and both 0/3 and 1/4 for group 0x200. Zero/two
+register nonzero-radius rows of the contiguous weapon group; repeated parts reuse
+their collision slot, with the last row's center/radius/owner replacing earlier
+values. Other modes disable registered weapon collisions. Mode two does not
+change drawn state or model slots. The existing actor wrapper restores context.
+
+Contacts read the attack definition before the drawn-state guard. Mode zero
+activates only masked parts; all nonzero modes set all weapon collision flags
+to 0xc000. Both stores replace the entire flags halfword. The original R3000
+variable shift wraps bone indices modulo 32; fixtures include bones 32 and 63.
+Only mode one calls the trail updater with NULL and clears four actor pointers.
+That callee clears the trail activity halfword at 0xc2; it does not free memory.
+Swap modes one/two conditionally clear/set bit 0x200000 and call the voice helper
+before changing it. Other modes swap unconditionally, with signed-short indices.
+
+`check_actor_equipment.py` passes 192 equip/context, 240 contact/trail and 144
+swap/voice cases, plus all 23,920 operations from the existing private JP weapon
+oracle. Full actor/model/collision/trail buffers and guards agree. Real collision
+registration/compaction and null-point trail updates execute; voice output and
+identity world transforms are explicit boundaries inherited from the old oracle.
+Its historical `freed` counter counts trail-update calls, not allocator releases.
+These checks do not establish bone transforms, audio playback or ordinary play.
+
+Next: actor update/drawing and trail/collision lifetimes, then AI/physics dispatch.
+All nonmatching compiler residuals and remaining executable/module recovery remain
+open; matching coverage and behavior evidence stay separate from completion.

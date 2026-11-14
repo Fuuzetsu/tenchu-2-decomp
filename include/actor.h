@@ -5,6 +5,12 @@
 #include "pad.h"
 
 typedef struct Actor Actor;
+typedef struct WeaponTrail WeaponTrail;
+
+typedef struct AttackDefinition {
+    unsigned char unknown00[12];
+    unsigned int part_mask;
+} AttackDefinition;
 
 typedef struct ActorDefinition {
     short kind, health;
@@ -49,7 +55,7 @@ struct Actor {
     short health, max_health;
     unsigned short width, height;
     short sight_range, skill, turn, last_vertical_velocity;
-    unsigned char unknown18, voice_bank, selected, unknown1b;
+    unsigned char attack_index, voice_bank, selected, unknown1b;
     VECTOR previous;
     VECTOR *position;
     SVECTOR *rotation;
@@ -65,7 +71,7 @@ struct Actor {
     unsigned char terrain[0x10];
     WeaponDefinition *weapon;
     VECTOR foot_points[2];
-    unsigned char unknown140[0x10];
+    WeaponTrail *weapon_trails[4];
     unsigned char inventory[21];
     unsigned char unknown165[3];
 };
@@ -75,7 +81,7 @@ typedef struct ActorCollision {
     VECTOR position;
     struct {
         short vx, vy, vz;
-        unsigned short flags;
+        short flags;
     } offset;
     SVECTOR size;
     Actor *owner;
@@ -84,6 +90,7 @@ typedef struct ActorCollision {
 
 extern ActorDefinition ActorDefinitions[];
 extern WeaponDefinition WeaponDefinitions[];
+extern AttackDefinition *AttackDefinitions;
 extern short ActorCount, ActiveActorLimit, ActorUnknownE7D8;
 extern Actor *Actors[], *TrackedActor;
 extern ActorCollision ActorCollisions[];
@@ -125,5 +132,8 @@ short SetupActorThinking(ActorThinking *thinking, unsigned short mode);
 int FindNearbyCollision(short id, VECTOR *origin);
 void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);
+void SwapCurrentActorWeapons(short first, short second, short mode);
+void PlayActorVoice(Actor *actor, short voice);
+void UpdateWeaponTrail(WeaponTrail *trail, void *point);
 
 #endif

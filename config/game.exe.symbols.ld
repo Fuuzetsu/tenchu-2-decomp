@@ -217,3 +217,7 @@ PROVIDE(MissionStats = 0x8008e46c);
 PROVIDE(SetActorWeaponContacts = 0x8001fa14);
 PROVIDE(GetMoveSpeed = 0x8002f2ac);
 PROVIDE(OverlayMotion = 0x8001ab10);
+PROVIDE(AttackDefinitions = 0x800d74e0);
+PROVIDE(SwapCurrentActorWeapons = 0x8001fba8);
+PROVIDE(PlayActorVoice = 0x8001ec68);
+PROVIDE(UpdateWeaponTrail = 0x8003c888);
