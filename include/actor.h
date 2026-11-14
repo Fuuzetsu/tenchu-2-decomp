@@ -109,7 +109,7 @@ extern Actor *PlayerActor;
 extern VECTOR *CurrentActorPosition;
 extern MotionManager *CurrentActorMotion;
 extern SVECTOR *CurrentActorRotation, *CurrentActorVelocity;
-extern short CurrentOverlayAction;
+extern short CurrentAction;
 extern MissionStatistics *MissionStats;
 extern short CurrentSequence, CurrentCharacter, CurrentMap;
 extern Actor *VisibleActors[];

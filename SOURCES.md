@@ -651,3 +651,31 @@ Physics, input/AI, state control, pose/projection, coordinate and terrain bodies
 are supplied boundaries; square root and direction run normally except explicit
 direction-result edges. No captures or generated analysis enter Git. This is
 bounded instruction evidence, not ordinary-play or complete actor simulation.
+
+
+## Actor state dispatch, breath and camera input (2026-11-15)
+
+`actor_dispatch.c` reconstructs JP `8001ee58..8001f304` exactly under the normal
+compiler profile. The retail branch tree, signed-short drain interval, stores
+and indirect state call establish the source and ABI. PC
+`crates/tenchu-core/src/tenchu2/control/dispatch.rs`, at the recorded PC revision,
+corroborates the priority, breathing and camera/item behavior. Its Rust driver
+architecture and optional invulnerability path are not imported. T1's actor
+control work remains context; this routine is recovered from T2 evidence.
+
+JP's drowning call sign-extends a narrowed 16-bit vibration strength before
+calling `80016634`; its large-motor parameter declaration is corrected to short.
+The matching callee still stores only its low byte. `8008eada` is now named
+CurrentAction because both state dispatch and overlays set this request. Script
+and camera modes are loaded as complete words here; the old private setup wrote
+only the script halfword, so owned fixtures also check nonzero upper halves.
+
+`check_actor_dispatch.py` reads existing `jp-dispatch-oracle.jsonl` and clip
+durations from `jp-motion-library.json` in place, following `dispatch-oracle.py`.
+The real falling/water helpers execute during private replay; state, damage,
+motion, ledge, recovery, dimensions, item and sound/vibration are supplied
+boundaries. Owned cases isolate helper priority and return narrowing, breath and
+health wrap, rumble argument width, synchronous death-action ordering, camera
+filtering and item-button precedence. Complete actor/model/context buffers and
+boundary arguments agree. No captured records or generated exports are committed;
+this does not prove state-handler bodies, audio output or ordinary play.

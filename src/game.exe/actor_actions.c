@@ -34,7 +34,7 @@ short OverlayCurrentActorAction(short action)
         return -1;
     if (OverlayMotion(CurrentActorMotion, action, 0xe3e) < 0)
         return -1;
-    CurrentOverlayAction = action;
+    CurrentAction = action;
     CurrentActorMotion->action = action;
     CurrentActor->state = action >> 8;
     CurrentActorMotion->loop = 0;

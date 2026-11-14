@@ -1,0 +1,81 @@
+#include "actor_control.h"
+
+int DispatchCurrentActorState(void)
+{
+    short interval;
+
+    CurrentInput = CurrentActor->pad.buttons;
+    CurrentAction = CurrentActorMotion->action;
+    CurrentActionSpeed = 0;
+    if (CurrentActor->flags & 0x80000)
+        ControlCurrentActorDamage();
+    else if (CurrentActor->flags & 0x1000)
+        ControlCurrentActorFalling();
+    else if ((CurrentActor->flags & 0x2000) && ControlCurrentActorWater())
+        return 0;
+
+    if (CurrentActor == PlayerActor &&
+        (CurrentActor->state == 5 || CurrentActor->breath != 100))
+    {
+        switch (CurrentActorMotion->action)
+        {
+        case 0xb08:
+            break;
+        case 0xa04:
+        case 0xa16:
+            if (CurrentActor->breath != 0)
+                CurrentActor->breath--;
+            /* These hurt actions also perform the periodic underwater drain. */
+        case 0x530:
+        case 0x531:
+        case 0x532:
+        case 0x533:
+        case 0x534:
+        case 0x535:
+            interval = 10;
+            if (CurrentActorMotion->action == 0x534)
+                interval = 6;
+            if (CurrentActor->breath != 0)
+            {
+                if (GameTick % interval == 0)
+                    CurrentActor->breath--;
+                if (CurrentActor->breath != 0)
+                    break;
+            }
+            if (GameTick % 3 == 0)
+            {
+                SetPadVibration(0, 1, (CurrentActor->max_health - CurrentActor->health) * 2, 5);
+                if (--CurrentActor->health <= 0)
+                {
+                    CurrentActor->health = 0;
+                    CurrentActor->height = GetModelDimensions(CurrentActor->model)->vy + 200;
+                    ChangeCurrentActorAction(CurrentAction = 0xb08, CurrentActionSpeed = 1);
+                }
+            }
+            break;
+        default:
+            if (GameTick % 3 == 0 && ++CurrentActor->breath > 99)
+                CurrentActor->breath = 100;
+            break;
+        }
+    }
+    if (CurrentActor == CameraActor)
+    {
+        if (ScriptMode == 3)
+            CurrentInput = 0;
+        if (CameraMode == 20 || CameraMode == 6)
+            CurrentInput &= ~0xf0;
+        if ((((CurrentInput & 0x100) && (~CurrentActor->pad.previous & 0x100)) ||
+             ((CurrentInput & 0x200) && (~CurrentActor->pad.previous & 0x200))) &&
+            CurrentActor->state != 11 && CurrentActor->state != 10 &&
+            CurrentActor->state != 8 && CurrentActorMotion->action != 0x514)
+        {
+            SelectActorItem(CurrentActor, ((CurrentInput >> 8) ^ 1) & 1);
+            PlayActorSound(0, 5);
+        }
+    }
+    ActorStateHandlers[CurrentActor->state]();
+    if (CurrentActorMotion->action != CurrentAction || CurrentActionSpeed != 0)
+        ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
+    return 0;
+}

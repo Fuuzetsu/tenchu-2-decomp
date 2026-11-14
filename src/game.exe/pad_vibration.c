@@ -1,6 +1,6 @@
 #include "pad.h"
 
-short SetPadVibration(short port, unsigned char small, unsigned char large, short ticks)
+short SetPadVibration(short port, unsigned char small, short large, short ticks)
 {
     short previous;
 

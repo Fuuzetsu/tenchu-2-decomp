@@ -450,6 +450,19 @@
       ]
     },
     {
+      "start": "0xd658",
+      "size": 1196,
+      "source": "src/game.exe/actor_dispatch.c",
+      "functions": [
+        "DispatchCurrentActorState"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
       "start": "0xdb04",
       "size": 804,
       "source": "src/game.exe/actor_actions.c",
@@ -461,7 +474,7 @@
         "CommitActorRootPosition"
       ],
       "gp_externs": [
-        "CurrentOverlayAction"
+        "CurrentAction"
       ]
     },
     {

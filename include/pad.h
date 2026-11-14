@@ -81,7 +81,7 @@ short GetPadInput(PadInput *input, short port);
 short UpdatePadHistory(PadInput *input, short buttons);
 short GetCommand(PadInput *input);
 short SetCommand(PadInput *input, short command);
-short SetPadVibration(short port, unsigned char small, unsigned char large, short ticks);
+short SetPadVibration(short port, unsigned char small, short large, short ticks);
 int ResetPadActuators(void);
 
 #endif

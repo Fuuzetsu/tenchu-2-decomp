@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-one C functions / 23,704 text bytes in forty-six units,
+Current recovery is eighty-two C functions / 24,900 text bytes in forty-seven units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -996,3 +996,41 @@ exactly and the existing action fixtures still pass after the statistic rename.
 Next: recover actor state dispatch and physics/input bodies, then actor drawing
 and remaining collision/effect lifetimes. Keep other executable/module recovery,
 nonmatching compiler residuals and whole-game validation open.
+
+
+Actor update recovery committed as `236ffec` (Codex). State dispatch at
+`8001ee58..8001f304` now matches as 1,196 bytes of C. The dispatcher initializes
+input and action/speed requests, prioritizes damage over falling over water, and
+returns early for a nonzero signed-short water result. Its state handlers and
+those three environment helpers remain original code, not newly recovered C.
+
+Breathing is player-only, gated by swimming state or non-full breath. Hurt actions
+0xa04/0xa16 drain immediately and then use the normal periodic underwater path.
+Action 0x534 drains every six ticks; the other underwater cases use ten. Zero
+breath damages health every three ticks, with signed-short health wrap retained.
+Death updates height from model dimensions, immediately requests action 0xb08,
+and still reaches state dispatch. Recovery increments the byte before capping
+at 100, so 255 wraps to zero; action 0xb08 suppresses recovery.
+
+The vibration caller proves its large-motor argument narrows to signed short
+before the helper stores a byte; the former unsigned-char declaration was too
+narrow. The helper itself remains byte-identical. The request at 8008eada is
+shared by ordinary state dispatch and overlays, so CurrentOverlayAction is now
+CurrentAction. Camera mode and script mode are full signed words at this caller,
+not halfwords. Item-button edge checks retain first-button direction precedence,
+action/state exclusions, and selection-before-sound order. State dispatch uses
+the original table; changed action or any nonzero speed requests a final commit.
+
+`check_actor_dispatch.py` passes 55 priority/action, 1,732 breathing and 488
+camera/item cases, plus all 24,000 existing private JP dispatch records. Private
+replay executes the original falling/water helpers and supplies the prior
+oracle's state, damage, motion, ledge, recovery, dimensions, item and audio
+boundaries. Owned cases also check negative ticks, byte/short wrap, full-width
+camera/script gates and repeated death requests with synchronous motion changes.
+These checks do not establish controller bodies, actual audio or ordinary play.
+
+All thirteen images remain byte-exact. Existing pad, action and actor-update
+fixtures pass with the declaration/name corrections. Next: recover falling/water
+control and the larger physics/input bodies, then actor drawing, collision/effect
+lifetimes and the remaining executable/module source. Whole-game completion and
+ordinary-play evidence remain outstanding.
