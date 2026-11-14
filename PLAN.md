@@ -1200,3 +1200,37 @@ using the existing terrain records and reviewed MCD layouts; resolve probe,
 iterator and physics compiler differences. Contact allocation/cover and the
 remaining game systems, executables/modules and complete-game validation are
 still required. The goal remains active.
+
+
+Terrain-probe reconstruction committed as `67f8d5c` (Codex). The supporting
+height query now has a reviewed C draft, `nonmatching/game.exe/terrain_height.c`,
+for `8002d960..8002ded0`. Its current output is 1,412 bytes against 1,392, with
+the original 16-byte frame. In-place height-argument reuse reproduces the initial
+division/register lifetime; remaining differences include cache/index register
+allocation and the positive-dy containment branch. An explicit maximum-height
+temporary/inline helper changed the frame to 24 bytes and kept node fields live
+longer; neither variant is retained. Do not insert forced reloads or padding.
+
+The query names the map header, cell descriptor, three quarter-bucket starts and
+all node fields. It preserves division by ten, signed short query height/grid
+indices/differences, exclusive upper bounds, signed occupancy-mask shifts and
+the 0x8000/0xc000 slope modes. Flat masked holes stop scanning; nonzero slope
+bits permit continuing. Base mode ignores occupancy and preserves the old index;
+cache reuse requires a full -1 mask and reports local index zero for surface
+queries. Early cell failures leave both cursor pointers untouched. A failed
+node scan copies current to last, then clears current. Material 0x100 filtering
+happens after a node is selected, so the last node and material remain observable.
+
+`check_terrain_height.py` passes 921 owned arithmetic/mask/slope/bucket/cache
+cases. It also replays both existing JP terrain datasets completely. Each has
+46,000 floor queries, 11,500 rays and 17,250 probes; the search dataset adds
+11,500 traversals. Original ray/traversal/probe bodies call the separately linked
+height draft through a fixture-only entry redirect. Actual cursor state carries
+through every record; complete context and saved results agree. VectorNormal's
+bounded original-oracle GTE operations remain supplied, and no ordinary-play
+claim is made. Matching coverage stays eighty-five C functions / 27,360 bytes.
+
+Next: resolve the height/probe compiler differences and recover traversal/ray,
+contact allocation/cover and remaining physics. Continue through the outstanding
+game-control systems, other executable/module source and full-game validation.
+The complete-game goal remains active.

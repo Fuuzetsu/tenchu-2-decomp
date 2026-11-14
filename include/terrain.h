@@ -12,9 +12,31 @@ typedef struct TerrainProbe {
 } TerrainProbe;
 
 typedef struct TerrainNode {
-    short y;
-    unsigned char unknown02[14];
+    short y, dy;
+    short x1, z1, x2, z2;
+    short material, division;
 } TerrainNode;
+
+typedef struct TerrainCell {
+    short minimum, maximum, count;
+    short starts[3];
+    TerrainNode *nodes;
+} TerrainCell;
+
+typedef struct TerrainMap {
+    unsigned int unknown00;
+    short origin_x, origin_z, columns, rows, cell_size, cell_count;
+    TerrainCell cells[1];
+} TerrainMap;
+
+enum TerrainHeightMode {
+    TERRAIN_HEIGHT_BASE = 0,
+    TERRAIN_HEIGHT_SURFACE = 1,
+    TERRAIN_HEIGHT_UNCACHED = 2,
+    TERRAIN_HEIGHT_RELATIVE = 3
+};
+
+#define TERRAIN_MISSING ((int)0x80000000)
 
 extern short TerrainAvoidWater;
 extern TerrainNode *TerrainCurrentNode, *TerrainLastNode;
@@ -24,6 +46,8 @@ extern short TerrainCorners[4][2];
 extern unsigned char TerrainBlockedTransitions[16];
 extern unsigned short TerrainMaterial, TerrainOptions;
 extern TerrainProbe TerrainDefaultProbe;
+extern TerrainMap *CurrentTerrain;
+extern int TerrainNodeIndex;
 
 int GetTerrainHeight(int x, int y, int z, short mode);
 TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *result);

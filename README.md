@@ -77,6 +77,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_terrain_probe.py     # separately linked probe, scratchpad stack and terrain edges
 ./dev.sh python3 tools/check_terrain_probe.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_terrain_height.py    # height-query draft, MCD cells, masks, slopes and cache
+./dev.sh python3 tools/check_terrain_height.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_weapon_trails.py     # ribbon sampling, signed decay and quad data
 ./dev.sh python3 tools/check_weapon_trails.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_equipment.py --private /path/to/existing/tenchu2-campaign-20261108
@@ -155,3 +157,12 @@ existing JP sequential probes with original height queries. The original six
 scratchpad stack-switch instructions are retained as reviewed inline assembly.
 The draft emits 760 bytes against 772, with unresolved option reloads, scheduling
 and register choices. It remains outside matching coverage and is not play evidence.
+
+`nonmatching/game.exe/terrain_height.c` reconstructs map-cell and quarter-bucket
+lookup, cached nodes, signed occupancy masks, slope interpolation and relative
+heights. It passes 921 owned cases and both existing JP terrain datasets. Each
+dataset contains 46,000 floor queries, 11,500 rays and 17,250 probes; the search
+dataset adds 11,500 traversal cases. Original ray/probe callers execute with the
+draft height entry, with bounded VectorNormal GTE operations supplied. The draft
+emits 1,412 bytes against 1,392 with the original 16-byte frame; register and
+branch differences remain. Neither dataset is ordinary-play evidence.

@@ -281,3 +281,5 @@ PROVIDE(TerrainMaterial = 0x8008e814);
 PROVIDE(TerrainOptions = 0x8008e818);
 PROVIDE(TerrainCorners = 0x800835dc);
 PROVIDE(TerrainBlockedTransitions = 0x800835ec);
+PROVIDE(CurrentTerrain = 0x8008e804);
+PROVIDE(TerrainNodeIndex = 0x8008e81c);

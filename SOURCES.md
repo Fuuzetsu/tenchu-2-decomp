@@ -818,3 +818,44 @@ The 760-byte draft still differs from the 772-byte original in register choices,
 instruction scheduling and reuse of an option value that retail reloads. It
 remains outside matching coverage; no forced loads or special compiler flags
 are introduced. No game data, captures or generated analysis enter Git.
+
+
+## Terrain height query and map layout (2026-11-15)
+
+`nonmatching/game.exe/terrain_height.c` reconstructs JP `8002d960..8002ded0`.
+T1 `CONFLICT.C::GetAreaMapLevel` and `ComputeAreaLevel` provide algorithm context,
+but T2 changes the cell index, quarter-height starts, cache eligibility, mask
+sampling, slope modes and return filtering. PC
+`crates/tenchu-core/src/tenchu2/terrain.rs` and
+`crates/tenchu-assets/src/tenchu2/collision.rs` at the recorded revision corroborate
+those meanings. The prior private `jp-game/c/8002d960.c` is an analysis seed;
+all operations and early-return state were checked against retail instructions.
+No Rust architecture, optional map editing or additional input validation is
+imported into the original query.
+
+The query establishes all eight halfwords of TerrainNode, the 16-byte cell
+descriptor and the map header's signed grid fields. The PC MCD parser supplies
+the unused row-dimension meaning. Node coordinates, divisions, cell counts and
+three quarter-bucket starts are signed where retail uses signed loads. The
+material field is signed in the node but copied into the unsigned material
+global. TerrainNodeIndex is a full word, including its zero value on cache reuse.
+The header's first word remains unnamed because this query does not use it.
+
+`check_terrain_height.py` reuses `terrain-oracle.py` and
+`terrain-search-oracle.py` plus the existing fixture/volume reader. It reads both
+JP JSONL datasets and MCDs in place, carrying actual state through floor, ray,
+traversal and probe sequences rather than seeding each result. A fixture-only
+entry redirect retains original callers while executing the separately linked
+C height body. VectorNormal's signed IR transfers, SQR and GPF follow the bounded
+private oracle; the existing square-root leading-zero hook is reused. Unknown
+GTE operations fail. Ray/traversal calls have a bounded 500,000-instruction limit.
+Those callers and SDK bodies remain unrecovered original instructions.
+
+Owned cases cover signed division and halfword narrowing, exclusive upper bounds,
+large wrapped spans and mask shifts, unsupported slope bits, ordered flat holes,
+quarter starts, negative/zero counts, relative/base modes and cache transitions.
+They compare complete context, read-only map buffers and saved registers; private
+replay additionally compares each saved result and cursor. The draft remains
+nonmatching (1,412 versus 1,392 bytes, both with 16-byte frames); no compiler-only
+loads, padding or flags are added. All captured data and generated output remain
+outside Git. This is instruction-level behavior evidence, not ordinary play.
