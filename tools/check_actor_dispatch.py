@@ -2,7 +2,7 @@
 """Check state dispatch and reuse the existing JP dispatch-oracle records.
 
 Owned cases isolate priority, breathing, camera gates and action boundaries.
-Private replay executes the original falling/water helpers with the old oracle's
+Private replay executes the falling/water helpers with the old oracle's
 state, damage, motion, ledge, recovery, dimensions, item and audio boundaries.
 These are instruction checks, not ordinary-play input replay.
 """
@@ -146,7 +146,7 @@ def initialize(machine, row):
     put(machine, CLIP, bytes(128))
     write(machine, CLIP + 2, "<h", row.get("clip_duration", 31))
     write(machine, ACTOR, "<I", row["flags"])
-    write(machine, ACTOR + 4, "<2B", row["kind"], row["action"] >> 8)
+    write(machine, ACTOR + 4, "<2B", row["kind"], row.get("state", row["action"] >> 8))
     write(machine, ACTOR + 7, "<B", row["breath"])
     write(machine, ACTOR + 8, "<2h", row["health"], row.get("max_health", 100))
     write(machine, ACTOR + 0xE, "<h", row["height"])
@@ -189,11 +189,15 @@ def initialize(machine, row):
         write(machine, address, "<I", value & 0xFFFFFFFF)
 
 
-def run(machines, row):
+def run(machines, row, entry=DISPATCH):
     snapshots = []
     for machine in machines:
         initialize(machine, row)
-        if machine.call(DISPATCH) != 0:
+        if entry != DISPATCH:
+            write(machine, INPUT, "<H", row["input"])
+            write(machine, ACTION, "<2h", row["action"], -1234)
+        returned = machine.call(entry)
+        if entry == DISPATCH and returned != 0:
             raise ValueError("dispatch did not return zero")
         observation = dict(
             action=read(machine, ACTION, "<h")[0],
@@ -210,6 +214,8 @@ def run(machines, row):
             camera=read(machine, CAMERA, "<i")[0],
             calls=list(machine.calls),
         )
+        if entry == WATER:
+            observation["returned"] = returned
         snapshots.append(
             (
                 observation,
@@ -407,6 +413,229 @@ def check_camera(machines):
     return count
 
 
+def check_falling(machines):
+    for machine in machines:
+        machine.stub_environment = False
+    count = 0
+    for state, loops, action, edges in itertools.product(
+        (1, 2, 3, 4, 6),
+        (-1, 0, 1),
+        (0x100, 0x607, 0x702, 0x804, 0x911, 0xA21, 0xA22, 0xA23),
+        (
+            (1800, 3600, 100),
+            (1800, 3601, 100),
+            (-32768, -1, 0),
+            (-100, 100, 0),
+            (-100, 101, 0),
+            (0, 1, -1),
+        ),
+    ):
+        height, ground, health = edges
+        row = case(
+            state=state,
+            loops=loops,
+            action=action,
+            height=height,
+            ground=ground,
+            health=health,
+            apply_motion=True,
+        )
+        result = run(machines, row, FALLING)
+        ledge = state != 4 and (
+            (state == 2 and loops == 0)
+            or (state == 6 and action != 0x607)
+            or (state != 6 and action == 0x702)
+        )
+        falling = (
+            not ledge
+            and state != 4
+            and not (state == 6 and action == 0x607)
+            and action not in (0x804, 0x911, 0xA21, 0xA22)
+            and ground > height * 2
+        )
+        stopped = falling and health == 0 and ground < 101
+        changed = falling and not stopped
+        expected_calls = (
+            [["ledge"]] if ledge else [["motion", 0x702, 0]] if changed else []
+        )
+        expected_velocity = list(row["velocity"])
+        if stopped:
+            expected_velocity[1] = 0
+        if result["calls"] != expected_calls or result["velocity"] != expected_velocity:
+            raise ValueError(
+                f"falling ledge/exclusion/height/health gate differs: {row}"
+            )
+        if (result["action"], result["mode"], result["frame"], result["mask"]) != (
+            0x702 if changed else action,
+            0 if changed else -1234,
+            -5 if changed and state == 3 else 7,
+            0xFFFFFFFF if changed and state == 3 else 0x12345,
+        ):
+            raise ValueError(
+                "falling action commit or pre-transition wall pose differs"
+            )
+        count += 1
+    return count
+
+
+def check_water(machines):
+    # depth, action, state, held, resulting action, recovery, voice, lunge
+    scenarios = [
+        (-1, 0x100, 1, 0, 0x100, False, False, False),
+        (0, 0x500, 5, 0, 0x100, True, False, False),
+        (0, 0x100, 5, 0, 0x100, True, False, False),
+        (0, 0x100, 1, 0, 0x100, False, False, False),
+        (1, 3, 0, 0, 0x500, False, False, False),
+        (1, 4, 0, 0, 0x501, False, False, False),
+        (1, 0x103, 1, 0, 0x500, False, False, False),
+        (1, 0x104, 1, 0, 0x501, False, False, False),
+        (1, 0x513, 5, 0, 0x513, False, False, False),
+        (2, 0x500, 5, 0, 0x512, False, False, False),
+        (2, 0x200, 2, 0, 0x536, False, True, False),
+        (2, 0x100, 1, 0, 0x522, False, False, True),
+        (2, 0x533, 5, 0, 0x510, False, False, False),
+        (2, 0x533, 5, 0x800, 0x536, False, False, False),
+        (2, 0x534, 5, 0, 0x513, False, False, False),
+        (2, 0x534, 5, 0x800, 0x536, False, False, False),
+        (3, 0x536, 5, 0, 0x530, False, False, False),
+        (3, 0x600, 6, 0, 0x530, False, False, False),
+    ]
+    scenarios += [
+        (1, action, 5, 0, 0x100, True, False, False)
+        for action in (0x510, 0x511, 0x512, *range(0x530, 0x538))
+    ]
+    scenarios += [
+        (2, action, 5, 0, 0x510, False, False, False)
+        for action in (0x530, 0x531, 0x532, 0x535, 0x537)
+    ]
+    scenarios += [
+        (2, action, action >> 8, 0, action, False, False, False)
+        for action in (
+            *range(0x510, 0x516),
+            *range(0x520, 0x523),
+            0x536,
+            0x606,
+            0x804,
+            0xA16,
+        )
+    ]
+    scenarios += [
+        (3, action, action >> 8, 0, action, False, False, False)
+        for action in (*range(0x530, 0x536), 0x537, 0x521, 0xA04)
+    ]
+    for machine in machines:
+        machine.stub_environment = False
+    count = 0
+    for player, scenario in itertools.product((False, True), scenarios):
+        depth, action, state, held, target, recover, voice, lunge = scenario
+        row = case(
+            water=depth,
+            action=action,
+            state=state,
+            input=held,
+            health=-1,
+            player=player,
+            camera=20,
+            apply_motion=True,
+            position=[0x7FFFFFFF, -789, -0x80000000],
+            velocity=[32767, 123, -32768],
+            model_height=32760,
+        )
+        result = run(machines, row, WATER)
+        changed = action != target
+        expected_calls = [["recover"]] if recover else [["voice", 26]] if voice else []
+        if changed:
+            expected_calls.append(["motion", target, 1])
+        position, rotation, velocity = (
+            list(row["position"]),
+            list(row["rotation"]),
+            list(row["velocity"]),
+        )
+        if recover:
+            position[1] = 1000
+        if depth == 1 and action in range(0x530, 0x538):
+            rotation[0] = 0
+        if depth == 2:
+            position[1] = -1000
+            velocity[1] = 0
+            if lunge:
+                position[0] = signed(position[0] + velocity[0] * 2)
+                position[2] = signed(position[2] + velocity[2] * 2)
+            if action in (0x533, 0x534) and held & 0x800:
+                rotation[0] = 0
+        reset_frame = changed and (recover or (depth == 2 and action == 0x500))
+        expected = (
+            expected_calls,
+            target,
+            1 if recover else -1234,
+            int(changed),
+            position,
+            rotation,
+            velocity,
+            0 if reset_frame else 7,
+            short(32760 + 200) if changed else row["height"],
+            0 if player and lunge else 20,
+        )
+        actual = tuple(
+            result[k]
+            for k in (
+                "calls",
+                "action",
+                "mode",
+                "returned",
+                "position",
+                "rotation",
+                "velocity",
+                "frame",
+                "height",
+                "camera",
+            )
+        )
+        if actual != expected:
+            raise ValueError(
+                f"water transition, surface snap, restart or retained request differs: {scenario}: {actual} != {expected}"
+            )
+        count += 1
+    for kind, action, duration in itertools.product(
+        (0, 0x70, 0x75), (0x100, 0xB08, 0xB0A), (-32768, 0, 31)
+    ):
+        row = case(
+            kind=kind,
+            action=action,
+            health=0,
+            water=2,
+            clip_duration=duration,
+            apply_motion=True,
+        )
+        result = run(machines, row, WATER)
+        changed = kind != 0x75 and action not in (0xB08, 0xB0A)
+        target = 0xB0A if kind == 0x70 else 0xB08
+        expected_calls = [["motion", target, 1], ["splash", 1]] if changed else []
+        if (
+            result["calls"],
+            result["returned"],
+            result["frame"],
+            result["action"],
+            result["mode"],
+        ) != (
+            expected_calls,
+            int(changed),
+            short(duration - 1) if changed else 7,
+            target if changed else action,
+            1 if changed else -1234,
+        ):
+            raise ValueError(
+                "water corpse/kind gate, clip-end narrowing or splash order differs"
+            )
+        if (
+            result["position"] != row["position"]
+            or result["velocity"] != row["velocity"]
+        ):
+            raise ValueError("dead or excluded water actor was surface-snapped")
+        count += 1
+    return count
+
+
 def replay(machines, directory):
     clips = json.loads((directory / "jp-motion-library.json").read_text())
     for machine in machines:
@@ -442,6 +671,10 @@ def main():
     )
     print(
         f"Actor dispatch: {priority} priority/action, {breathing} breathing and {camera} camera/item cases pass original/rebuilt instructions"
+    )
+    falling, water = check_falling(machines), check_water(machines)
+    print(
+        f"Actor environment control: {falling} falling and {water} water cases pass original/rebuilt instructions"
     )
     if args.private:
         print(

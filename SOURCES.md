@@ -679,3 +679,24 @@ health wrap, rumble argument width, synchronous death-action ordering, camera
 filtering and item-button precedence. Complete actor/model/context buffers and
 boundary arguments agree. No captured records or generated exports are committed;
 this does not prove state-handler bodies, audio output or ordinary play.
+
+
+## Falling and water actor controllers (2026-11-15)
+
+`actor_falling.c` and `actor_water.c` recover JP `80021de8..80021f5c` and
+`80022998..80022de4` exactly. The same PC `control/dispatch.rs` supplies reviewed
+algorithm context, while original instruction/control-flow and caller checks
+establish the C types, ordering, branch exclusions and signed arithmetic. The
+named water depths follow that existing PC analysis. No Rust driver architecture
+or alternative physics is imported. The newly named terrain height word is
+at actor offset 0x110; surrounding unreviewed fields remain opaque.
+
+`check_actor_dispatch.py` now exercises these C bodies both directly and through
+the dispatcher, continuing to read all 24,000 private JP dispatch records in
+place. Additional owned cases check signed height thresholds, captured wall state
+across a synchronous action change, zero-health versus negative health, unchanged-
+action surface/bottom movement, request retention, displacement/height/clip-frame
+wrap, excluded kinds and effect ordering. State, damage, motion, ledge/recovery,
+dimensions, item and audio/effect calls retain the earlier supplied boundaries.
+Passing these checks does not establish those bodies, actual physics integration
+or ordinary play. No disc data, captures or generated analysis are committed.

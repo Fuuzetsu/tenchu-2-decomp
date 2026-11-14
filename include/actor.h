@@ -50,7 +50,8 @@ typedef struct MissionStatistics {
 } MissionStatistics;
 
 typedef struct ActorTerrain {
-    unsigned char unknown00[8];
+    unsigned char unknown00[4];
+    int height;
     unsigned short material;
     unsigned char unknown0a[6];
 } ActorTerrain;

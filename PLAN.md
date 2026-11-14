@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-two C functions / 24,900 text bytes in forty-seven units,
+Current recovery is eighty-four C functions / 26,372 text bytes in forty-nine units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1034,3 +1034,42 @@ fixtures pass with the declaration/name corrections. Next: recover falling/water
 control and the larger physics/input bodies, then actor drawing, collision/effect
 lifetimes and the remaining executable/module source. Whole-game completion and
 ordinary-play evidence remain outstanding.
+
+
+State dispatch recovery committed as `9ac515d` (Codex). Its falling and water
+controllers now also match: `80021de8` (372 bytes) and `80022998` (1,100 bytes),
+under the same compiler profile. The terrain height word at actor offset 0x110
+is now named; the preceding word and later unknown terrain fields remain opaque.
+
+Falling preserves ledge delegation, action exclusions, signed actor-height
+doubling, and the strict terrain-height threshold. A zero-health actor near the
+ground stops only vertical velocity. Other eligible actors request action 0x702
+without replacing velocity. The pre-transition wall state enables every motion
+part and starts at frame -5, even when the action change updates actor state.
+
+Water control distinguishes shallow, wading, swimming and submerged depths.
+Kind 0x75 bypasses it. Zero-health actors choose the appropriate drowning action,
+jump to the selected clip's last frame and splash, unless already in either
+drowning action. Living transitions preserve recovery, pitch reset, voice order,
+entry displacement with signed wrap and the player-only camera reset. Swimming
+always snaps Y to the surface and clears vertical velocity, even when the action
+is unchanged and the function returns zero. Recovery may similarly move Y to
+the bottom without resetting the frame if no action change follows.
+
+Living water action changes update actor height and call with speed mode one,
+but do not themselves overwrite the global speed request. Only the death branch
+and delegated recovery may do that. Frame zero is applied only after a changed
+action on a path marked for restart. Preserve those distinctions from a generic
+water-state or physics implementation.
+
+The dispatch fixture adds 720 falling and 139 water edge cases, including
+pre-transition wall state, negative heights/health, unchanged-action side effects,
+position/height/frame wrap, kind exclusions and request retention. All 24,000
+saved JP dispatch records pass with the recovered helpers, as do the earlier
+dispatcher cases. Motion selection, ledge/recovery, dimensions and effects/audio
+remain explicit boundaries. Physics integration, state handlers and ordinary
+play are not established by these checks.
+
+Next: recover normal recovery/ledge transitions, damage handling and the larger
+physics/input bodies, followed by actor drawing and remaining collision/effect
+lifetimes. Other executable/module source and whole-game validation remain open.
