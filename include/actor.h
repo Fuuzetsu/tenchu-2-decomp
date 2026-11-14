@@ -28,6 +28,11 @@ typedef struct ActorThinking {
     void *functions[4];
 } ActorThinking;
 
+typedef struct ActorLootDefinition {
+    short kind;
+    unsigned char amount[6];
+} ActorLootDefinition;
+
 struct Actor {
     unsigned int flags;
     unsigned char kind, state, unknown06, breath;
@@ -72,15 +77,23 @@ extern WeaponDefinition WeaponDefinitions[];
 extern short ActorCount, ActiveActorLimit, ActorUnknownE7D8;
 extern Actor *Actors[], *TrackedActor;
 extern ActorCollision ActorCollisions[];
+extern short ActorCollisionCount;
+extern char CollisionOverflowMessage[];
+extern ActorLootDefinition ActorLootDefinitions[];
+extern unsigned char ActorLootItems[6];
+extern Actor *CurrentActor;
 extern short CurrentSequence, CurrentCharacter, CurrentMap;
 extern short MapActorKinds[][3][16];
 extern char ModelFileFormat[], WeaponDirectory[];
 
 Actor *CreateActor(short kind, VECTOR *position);
+void SetupActorInventory(Actor *actor);
+int UsesRelocatedActorTextures(short kind);
 short SetModelPartCollision(ModelPart *part, short enabled);
 void SetActorCollision(Actor *actor, short enabled);
 short SetupActorThinking(ActorThinking *thinking, unsigned short mode);
 int FindNearbyCollision(short id, VECTOR *origin);
 void SetActorWeapon(Actor *actor, short mode);
+void EquipCurrentActorWeapon(short mode);
 
 #endif

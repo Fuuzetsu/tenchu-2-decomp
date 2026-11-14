@@ -1,0 +1,27 @@
+#include "actor.h"
+#include "system.h"
+
+void *memset(void *target, int value, unsigned int bytes);
+
+short SetModelPartCollision(ModelPart *part, short enabled)
+{
+    short index;
+
+    if (enabled)
+    {
+        if (ActorCollisionCount >= 64)
+            SystemOut(CollisionOverflowMessage);
+        if (part->rotation.pad >= 0)
+            return part->rotation.pad;
+        index = ActorCollisionCount++;
+        memset(&ActorCollisions[index], 0, sizeof(ActorCollision));
+        part->rotation.pad = index;
+        ActorCollisions[index].part = part;
+    }
+    else if (part->rotation.pad >= 0)
+    {
+        ActorCollisions[part->rotation.pad].offset.flags |= 0x400;
+        part->rotation.pad = -1;
+    }
+    return part->rotation.pad;
+}

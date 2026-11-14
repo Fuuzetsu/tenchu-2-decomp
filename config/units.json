@@ -385,6 +385,38 @@
       ]
     },
     {
+      "start": "0xa4d4",
+      "size": 420,
+      "source": "src/game.exe/actor_inventory.c",
+      "functions": [
+        "SetupActorInventory"
+      ]
+    },
+    {
+      "start": "0xa678",
+      "size": 92,
+      "source": "src/game.exe/actor_texture_kind.c",
+      "functions": [
+        "UsesRelocatedActorTextures"
+      ]
+    },
+    {
+      "start": "0xd344",
+      "size": 292,
+      "source": "src/game.exe/actor_collision.c",
+      "functions": [
+        "SetActorCollision"
+      ]
+    },
+    {
+      "start": "0xdf28",
+      "size": 64,
+      "source": "src/game.exe/actor_weapon.c",
+      "functions": [
+        "SetActorWeapon"
+      ]
+    },
+    {
       "start": "0x1d91c",
       "size": 400,
       "source": "src/game.exe/model_dimensions.c",

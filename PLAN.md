@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is sixty-three C functions / 17,208 text bytes in thirty-six units,
+Current recovery is sixty-seven C functions / 18,076 text bytes in forty units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -727,3 +727,47 @@ actor bytes and shared heap/collision state are compared. This is not play evide
 Next: actor loot/resource selection and lifetime/control, followed by the existing
 T2 motion/AI/physics oracles. The constructor's collision/thinking callees still
 execute original source-unrecovered spans; do not count them as recovered C yet.
+
+
+Actor construction/dimensions committed as `aeb1218` (Codex). Four more exact C
+functions add 868 bytes: `SetupActorInventory` (420), `UsesRelocatedActorTextures`
+(92), `SetActorCollision` (292) and the `SetActorWeapon` context wrapper (64).
+All use the normal compiler profile. The texture classifier is established by
+both resource-loader callers, which relocate non-special kinds into six available
+texture slots; it does not classify actor AI or player ownership.
+
+Inventory setup clears 21 bytes, gives kind groups 0x20/0x30 a preliminary random
+slot-15 amount, then scans a sentinel-terminated six-field definition table.
+Zero fields consume no RNG or stores. High-bit amounts become their byte-negated
+fixed counts; other fields use `rand() % (2*amount+1)`. The table's destination
+indices can repeat or overwrite slot 15, and later writes win. The existing PC
+loot oracle's 13,000 JP records pass for full inventory and final RNG seed against
+original/rebuilt instructions, reading the verified disc module in place.
+
+Body collision sizes reinterpret unsigned width/height as signed shorts before
+division toward zero. Exactly zero health quarters the already-halved height;
+negative health does not. Existing slots are reused, owner/flags are replaced,
+and disabling delegates to the slot helper. The weapon wrapper restores the
+previous global actor after forwarding a signed-short mode to the still-unrecovered
+equip implementation.
+
+`nonmatching/game.exe/model_part_collision.c` records the slot helper without
+claiming a match. It emits 236 against 240 bytes; the only normalized instruction
+difference is retail's `lhu v0; ... move s1,v0` versus the compiler's direct
+`lhu s1`. Do not add a dummy move, special flags or a handwritten exception to
+hide this compiler-generated residual. The helper checks capacity before even
+reusing an existing index, zeroes a new 48-byte record, and increments the count.
+Disabling marks bit 0x400 and clears the part's signed index without decrementing
+the count or reclaiming the slot.
+
+`check_actor_helpers.py` passes 80 synthetic loot/RNG cases, 265 signed texture
+classifications, seven equip-context calls, nine collision lifecycle/capacity
+steps and 45 body-collision calls. Collision cases also run the separately linked
+draft. The existing complete actor setup suite still passes. File/equip/fatal-call
+boundaries are explicit; none of these fixtures establishes ordinary play.
+
+Next: recover `LoadActorResources` at `8001bed4` (descriptive working name), then
+actor lookup/lifetime/control and the motion/AI/physics chain. Preserve the loader's
+cache aliases and temporary-model lifetime quirks while reviewing its texture
+relocation and two-pass resource order. The collision helper's four-byte residual
+and other documented nonmatching boundaries remain open.

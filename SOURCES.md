@@ -483,3 +483,29 @@ synthetic model/allocator fixtures. It exercises real model, motion and collisio
 callees with owned synthetic resources, stubbing only weapon file transport and
 the terminal equip operation. No asset definitions, model data, RAM captures or
 generated decompiler output are committed, and no ordinary-play claim is made.
+
+
+## Actor inventory, texture classification and collision setup (2026-11-15)
+
+`actor_inventory.c`, `actor_texture_kind.c`, `actor_collision.c` and
+`actor_weapon.c` reconstruct JP `8001bcd4..8001bed4`, `8001eb44..8001ec68`
+and `8001f728..8001f768`. Original instructions determine their types, arithmetic,
+RNG sequence and globals. The classifier's two callers in `8001bed4` establish
+texture-slot relocation; actor voice-bank assignment is separate. The original
+compiler's access form requires a signed-short loot amount and PsyQ vector macro
+address expressions, with no exceptional build flags.
+
+PC `crates/tenchu-assets/src/tenchu2/loot.rs` corroborates the six destination
+indices and eight-byte module rows. Existing private `loot-oracle.py` and
+`jp-loot-oracle.jsonl` supply 13,000 prior JP state/RNG records, replayed read-only
+by `check_actor_helpers.py` using the imported, hash-checked data module. Synthetic
+cases separately check the 21st cleared byte, repeated destinations, high-bit
+fixed counts and unrelated actor bytes. No rows or recorded states enter Git.
+
+T1 `HUMAN.C::CreateHumanoid` and the PC private `weapon-oracle.py` provide body
+collision context. `nonmatching/game.exe/model_part_collision.c` reconstructs
+JP `8002e8f8..8002e9e8` but remains four bytes shorter due to a register-copy
+difference. It is linked only into a third instruction fixture for lifecycle and
+body checks, never treated as matching C or reclassified as handwritten assembly.
+The terminal equip operation and fatal error are explicit fixture boundaries;
+collision stores, memset and original SDK RNG execute normally.
