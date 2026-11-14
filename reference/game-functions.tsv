@@ -34,6 +34,11 @@
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
 80017944	40	DrawSprite	Descriptive name; JP current ordering table and unsigned priority forwarding; exact C
 8001796c	32	FreeSprite	Descriptive name; JP allocator release wrapper and sprite callers; exact C
+8001a534	260	LoadMotion	T1 naming context; JP path selection, null-terminated library relocation and common registrations; exact C
+8001a638	220	SetupMotionRegist	T1 naming context; JP first-match scan, negative action terminator and null-entry read; exact C
+8001a714	272	SetupMotionManager	T1 naming context; JP combined registry/control setup and ownership-marker release; exact C
+8001a824	748	UpdateMotion	T1 ACTION.C and PC motion reference; JP registry fallback, restart, setup and rotation normalization; exact C
+8001ab10	460	OverlayMotion	Descriptive name; PC partial-overlay evidence and JP final-bone preservation bug; exact C
 8001acdc	164	PlayMotion	T1 ACTION.C naming and PC motion reference; JP counter/loop/skip semantics; exact C
 8001ad80	716	SweepMotion	T1 naming; JP inline model parts, mask and narrowed blend denominator; exact C
 8001b04c	336	HoldMotion	T1 naming; JP current control keys, frozen loop and unchanged count; exact C

@@ -301,3 +301,27 @@ IR outputs. Matrix publication is stubbed while its calls/rotation arguments are
 checked. Complete synthetic state buffers and padding/guards are compared, plus
 optional previously recorded pose states. No input replay framework is introduced,
 and this is not ordinary-play evidence.
+
+
+## Motion library, manager and selection recovery (2026-11-15)
+
+`motion_setup.c` reconstructs JP `8001a534..8001acdc`. T1 ACTION.C supplies
+LoadMotion/SetupMotionRegist/SetupMotionManager/UpdateMotion naming and algorithm
+context, but its library format, setup signatures and selection semantics differ.
+The JP instruction spans, PC `jp-game/c/` exports and `tenchu2/motion.rs` establish
+T2 layouts, local/common lookup, repeat selection, normalization and the partial
+overlay's final-bone bug. `OverlayMotion` is a descriptive recovered name.
+
+The loader's only prefix-table cross-reference reads it; `const unsigned char`
+reproduces the original scheduling under the normal compiler profile. Path strings
+and the common registry at `800d2f68` remain address-bound original data. The latter
+belongs to the already identified game data module and is not claimed as recovered
+GAME.EXE data. Registry terminator ownership and dangling manager fields follow
+original instruction reads/writes, including the null-entry id read on a miss.
+
+`tools/check_motion_setup.py` extends the existing bounded motion and allocator
+fixtures with synthetic clips and registries. It uses real sprintf/allocator and
+stubs only file acquisition. Complete-buffer and heap checks cover setup/release,
+missing/duplicate registrations, local/common lookup, zero/negative part counts,
+16-bit blend edges, normalization and selective restoration. Existing private
+pose replay exercises the newly compiled selection/overlay functions unchanged.

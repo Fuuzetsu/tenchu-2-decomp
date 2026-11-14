@@ -34,6 +34,17 @@ typedef struct MotionManager {
     SplineControl *control;
 } MotionManager;
 
+extern MotionData **MotionLibrary;
+extern MotionRegistry *CommonMotionRegistry;
+extern MotionRegistry CommonMotionRegistrations[];
+extern char MotionFileFormat[], MotionDirectory[];
+extern const unsigned char MotionFilePrefixes[];
+
+void LoadMotion(short character, short stage);
+MotionRegistry *SetupMotionRegist(MotionRegistry *registry);
+void SetupMotionManager(MotionManager *manager, MotionRegistry *registry, ModelInstance *model);
+short UpdateMotion(MotionManager *manager, short action);
+short OverlayMotion(MotionManager *manager, short action, unsigned int mask);
 short PlayMotion(MotionManager *manager, short skip_pose);
 void SweepMotion(MotionManager *manager);
 void HoldMotion(MotionManager *manager);

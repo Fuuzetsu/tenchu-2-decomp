@@ -233,6 +233,22 @@
       ]
     },
     {
+      "start": "0x8d34",
+      "size": 1960,
+      "source": "src/game.exe/motion_setup.c",
+      "functions": [
+        "LoadMotion",
+        "SetupMotionRegist",
+        "SetupMotionManager",
+        "UpdateMotion",
+        "OverlayMotion"
+      ],
+      "gp_externs": [
+        "MotionLibrary",
+        "CommonMotionRegistry"
+      ]
+    },
+    {
       "start": "0x94dc",
       "size": 2256,
       "source": "src/game.exe/motion.c",

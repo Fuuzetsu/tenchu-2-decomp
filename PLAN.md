@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is forty-seven C functions / 11,044 text bytes in twenty-seven units,
+Current recovery is fifty-two C functions / 13,004 text bytes in twenty-eight units,
 plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
@@ -412,3 +412,51 @@ outside Git.
 
 Next: recover motion selection/overlay, registration and manager setup using the
 now-verified types, then continue into actor/model and mission callers.
+
+
+Movement/playback recovery committed as `e3424eb` (Codex). Motion setup now adds
+five exact functions / 1,960 bytes in `motion_setup.c`, completing the contiguous
+`8001a534..8001b5ac` group (eleven functions, 4,216 bytes).
+
+Library loading formats a character/stage path, relocates a null-terminated
+array of motion pointers and each root/bone track pointer relative to the library
+base, then resolves the common registrations supplied by the game data module
+at `800d2f68`. The prefix table at `8008e4fc` is read-only in reviewed references;
+its const qualification preserves the original compiler scheduling. Registration
+uses signed-short indices, stops at any negative action and selects the first
+matching motion id. On a missing id it still reads the null entry's id before
+storing null, as the original does; no host-style null guard is substituted.
+
+Manager setup always resets the mask. A supplied registry is resolved in place;
+a null registry requests release only when the terminator's motion field marks
+ownership, then clears that marker through the retained pointer. A supplied
+model allocates (model part count + 1) controls without releasing prior controls;
+a null model releases controls without clearing the manager pointer. Fixtures
+retain these lifetime/dangling-field behaviors and execute the real allocator.
+
+Selection checks the local registry before the optional common registry. Failure
+returns -1 without changing state. Action -1 restarts the current motion; selecting
+the current action also restarts. It returns the clip id, negates blend into a
+short, clamps bone count to the model, initializes controls and normalizes only
+the selected bone rotations. The original signed remainder and narrowing are
+preserved; mask bit 31 is enabled.
+
+Partial overlay saves the manager and 21 controls on the stack, selects the new
+clip, then restores only the previous action/count/loop/clip fields. New part count,
+mask and rotation normalization remain. Controls outside the requested mask are
+restored only through the penultimate selected bone, leaving the last bone
+replaced regardless of its bit. Different track durations remain per-control.
+The stack capacity is retail's 20 model bones plus root, not a new safety limit.
+
+`check_motion_setup.py` passes 152 selection/overlay cases, four registration
+cases, eight allocator/lifecycle combinations and six synthetic library loads.
+It checks full state/control/model buffers, guards, unchanged failure paths,
+local/common precedence, held clips, negative counts and actual heap layout.
+Only file acquisition is stubbed for library tests; real SDK sprintf and all
+relocation/registration code run. Existing pose replay is repeated after replacing
+selection/overlay with C. No ordinary-play or overlay-module initialization proof
+is implied by these isolated cases.
+
+Next: recover model-coordinate publication and model/actor setup, then continue
+into the larger gameplay callers. The library's data-module table still needs
+ownership recovery alongside that module.
