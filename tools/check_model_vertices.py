@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check the handwritten CPU vertex projector with synthetic matrices/vertices.
+"""Check handwritten vertex projection with synthetic matrices and GTE results.
 
-The sole COP2 read is supplied as a raw H-register read value. All transform,
-perspective, clipping and store instructions execute; this is not GTE emulation
-or a rendered-output check. Input count+1 behavior is intentionally retained.
+The CPU path receives a raw H-register read value; its transform, perspective,
+clipping and stores execute. Batched paths receive RTPT outputs while real COP2
+loads/reads, clipping, lookahead and stores run. This is not full GTE emulation
+or a rendered-output check. Original count/pipeline behavior is retained.
 """
 
 from contextlib import contextmanager
@@ -20,6 +21,9 @@ from check_graphics import get, put
 from check_motion import divide
 
 PROJECT = 0x800188B8
+BATCH = 0x80018688
+CLAMPED = 0x80018B34
+DRAW_MODE = 0x8008E4F0
 READ_H = 0x80018A70
 CLIP_DEPTH = 0x80018AD4
 DEPTH_LIMIT = 0x8008EA98
@@ -222,6 +226,138 @@ def check_depth_trap(machines):
             machine.cpu.hook_del(handle)
 
 
+@contextmanager
+def projected_triangles(machine, entry, results):
+    """Supply RTPT results while checking the pipeline's real COP2 loads/reads."""
+    registers, inputs = [0] * 32, []
+
+    def hook(cpu, address, size, data):
+        instruction = struct.unpack("<I", get(machine, address, 4))[0]
+        opcode = instruction >> 26
+        rt, rd, rs = (
+            (instruction >> 16) & 31,
+            (instruction >> 11) & 31,
+            (instruction >> 21) & 31,
+        )
+        if opcode == 0x32:
+            source = (
+                cpu.reg_read(mips.UC_MIPS_REG_0 + rs) + short(instruction)
+            ) & 0xFFFFFFFF
+            registers[rt] = struct.unpack("<I", get(machine, source, 4))[0]
+        elif opcode == 0x12:
+            if rs == 0:
+                cpu.reg_write(mips.UC_MIPS_REG_0 + rt, registers[rd])
+            elif instruction == 0x4A280030:
+                batch = len(inputs)
+                if batch >= len(results):
+                    raise ValueError("unexpected additional RTPT lookahead")
+                inputs.append(struct.pack("<6I", *registers[:6]))
+                for index, (x, y, z) in enumerate(results[batch]):
+                    registers[12 + index] = (x & 65535) | ((y & 65535) << 16)
+                    registers[17 + index] = z
+            else:
+                raise ValueError(f"unexpected batch COP2 instruction: {instruction:#x}")
+        else:
+            return
+        cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
+
+    extent = 560 if entry == BATCH else 824
+    handle = machine.cpu.hook_add(
+        unicorn.UC_HOOK_CODE, hook, begin=entry, end=entry + extent - 4
+    )
+    try:
+        yield inputs
+    finally:
+        machine.cpu.hook_del(handle)
+
+
+def batch_record(x, y, z, mode, limit, clamped):
+    flags = 0
+    if not mode & 0x4000:
+        if z == 0:
+            flags = 65535
+            if clamped:
+                x, y = max(-1023, min(1023, x)), max(-511, min(511, y))
+        else:
+            far = 0x8000 if mode & 4 else limit
+            flags = 2 if signed((z >> 4) - far) >= 0 else 0
+            flags |= 4 if x < -160 else 8 if x >= 160 else 0
+            flags |= 16 if y < -128 else 32 if y >= 128 else 0
+    return struct.pack("<2h2H", x, y, z, flags)
+
+
+def check_batches(machines):
+    triples = [
+        [(-160, -128, 1599), (159, 127, 1600), (160, 128, 1601)],
+        [(-161, -129, 1), (0, 0, 65535), (137, -211, 0)],
+        [(-1024, -512, 0), (1024, 512, 0), (-1023, -511, 0)],
+        [(1023, 511, 0), (-32768, 32767, 0), (32767, -32768, 0)],
+    ]
+    cases = [
+        (count, 0, 100, 7, triples) for count in (-128, -1, 0, 1, 2, 3, 4, 5, 6, 7)
+    ]
+    cases += [
+        (9, mode, limit, 0, triples)
+        for mode in (0, 4, 0x4000, 0x4004, 0x8000)
+        for limit in (-0x80000000, -1, 0, 100, 0x7FFFFFFF)
+    ]
+    cases += [
+        (1, 0, 100, index, [triple, triple])
+        for index in (0, 7, 65535)
+        for triple in triples
+    ]
+    for entry in (BATCH, CLAMPED):
+        for count, mode, limit, index, results in cases:
+            groups = max(1, (count + 2) // 3)
+            vertices = bytearray((i * 19 + 31) & 255 for i in range((groups + 1) * 24))
+            struct.pack_into("<H", vertices, 6, index)
+            part = struct.pack(
+                "<4hII", 123, -456, 789, -1, count & 0xFFFFFFFF, VERTICES
+            )
+            expected = b"".join(
+                batch_record(*vertex, mode, limit, entry == CLAMPED)
+                for triple in results[:groups]
+                for vertex in triple
+            )
+            before = b"\xa5" * (index * 8)
+            inputs_expected = [
+                vertices[offset : offset + 24] for offset in range(0, len(vertices), 24)
+            ]
+            for machine in machines:
+                put(machine, PART - 8, b"\x69" * 8 + part + b"\x96" * 8)
+                put(machine, VERTICES - 8, b"\x69" * 8 + vertices + b"\x96" * 8)
+                put(
+                    machine,
+                    OUTPUT - 8,
+                    b"\x69" * 8 + before + b"\xa5" * len(expected) + b"\x96" * 8,
+                )
+                put(machine, VERTEX_BUFFER, struct.pack("<I", OUTPUT))
+                put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
+                put(machine, DRAW_MODE, struct.pack("<H", mode))
+                machine.cpu.reg_write(mips.UC_MIPS_REG_S2, 0x71717171)
+                with projected_triangles(machine, entry, results) as inputs:
+                    machine.call(entry, PART)
+                if (
+                    get(machine, OUTPUT - 8, len(before) + len(expected) + 16)
+                    != b"\x69" * 8 + before + expected + b"\x96" * 8
+                    or inputs != inputs_expected
+                ):
+                    raise ValueError(
+                        f"batched projection/clipping/lookahead differs: {entry:#x}, {count}, {mode:#x}, {limit}, {index}"
+                    )
+                if (
+                    get(machine, PART - 8, 32) != b"\x69" * 8 + part + b"\x96" * 8
+                    or get(machine, VERTICES - 8, len(vertices) + 16)
+                    != b"\x69" * 8 + vertices + b"\x96" * 8
+                    or machine.cpu.reg_read(mips.UC_MIPS_REG_S2) != 0x71717171
+                    or machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
+                ):
+                    raise ValueError(
+                        "batched projector changed input/guards/saved state"
+                    )
+    return len(cases) * 2
+
+
 def main():
     original = (ROOT / "discs/jp/game.exe").read_bytes()
     rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
@@ -230,9 +366,10 @@ def main():
         raise ValueError("run the exact GAME.EXE build before vertex checks")
     machines = [Machine(original), Machine(rebuilt)]
     count = check_software(machines)
+    batches = check_batches(machines)
     check_depth_trap(machines)
     print(
-        f"Model vertices: {count} software projection cases and depth-overflow trap pass original/rebuilt instructions"
+        f"Model vertices: {count} software, {batches} batched projection cases and depth-overflow trap pass original/rebuilt instructions"
     )
 
 

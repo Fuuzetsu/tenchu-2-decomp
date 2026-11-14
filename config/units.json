@@ -307,11 +307,29 @@
     },
     {
       "kind": "asm",
+      "start": "0x6e88",
+      "size": 560,
+      "source": "src/game.exe/model_project_batch.s",
+      "functions": [
+        "ProjectModelVertices"
+      ]
+    },
+    {
+      "kind": "asm",
       "start": "0x70b8",
       "size": 636,
       "source": "src/game.exe/model_project_software.s",
       "functions": [
         "ProjectModelVerticesSoftware"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x7334",
+      "size": 824,
+      "source": "src/game.exe/model_project_clamped.s",
+      "functions": [
+        "ProjectModelVerticesClamped"
       ]
     },
     {

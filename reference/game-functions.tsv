@@ -44,7 +44,9 @@
 800183c0	572	DrawModelInstance	T1 drawing context and JP model/mode callers; signed counts, scratchpad, packet budget and projection dispatch; exact C and jump table
 800185fc	32	FreeModelInstance	Descriptive name; JP model ownership/callers and allocator wrapper; exact C
 8001861c	108	CompactOrderingTable	Descriptive name; JP presentation callers and DMA link traversal; reviewed handwritten assembly
+80018688	560	ProjectModelVertices	Descriptive name; JP RTPT pipeline, unsigned starting index, clipping flags and triple lookahead; reviewed handwritten assembly
 800188b8	636	ProjectModelVerticesSoftware	Descriptive name; JP mode-five caller, CPU transform/perspective and count+1 loop; reviewed handwritten assembly
+80018b34	824	ProjectModelVerticesClamped	Descriptive name; JP shared RTPT pipeline and zero-depth XY clamping; reviewed handwritten assembly
 8001a534	260	LoadMotion	T1 naming context; JP path selection, null-terminated library relocation and common registrations; exact C
 8001a638	220	SetupMotionRegist	T1 naming context; JP first-match scan, negative action terminator and null-entry read; exact C
 8001a714	272	SetupMotionManager	T1 naming context; JP combined registry/control setup and ownership-marker release; exact C

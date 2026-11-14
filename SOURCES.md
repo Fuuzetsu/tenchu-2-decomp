@@ -416,3 +416,21 @@ instruction. The source-kind manifest counts it only as handwritten assembly.
 `tools/check_model_vertices.py` extends the existing bounded instruction-machine
 workflow with synthetic input buffers and a single raw H-read boundary. It uses
 no assets, captured RAM, copied generated listing or new input-replay framework.
+
+
+## Batched GTE model projection (2026-11-15)
+
+`model_project_batch.s` and `model_project_clamped.s` reconstruct JP
+`80018688..800188b8` and `80018b34..80018e6c`. Original instruction review and
+verified draw-dispatch callers establish the normal/clamped variants. Their
+register layout, directly scheduled COP2 operations, unused scratch initialization
+and shared body support handwritten provenance. `include/model_project_batch.inc`
+names the common pipeline and per-vertex clipping operations; expansion preserves
+all delay slots, RTPT command words and complete linked spans.
+
+The existing PC `visibility-oracle.py` was inspected read-only for its projection
+boundaries. Its actor RTPS/scenery fixture is not reused as proof of these distinct
+RTPT batches. `tools/check_model_vertices.py` explicitly supplies RTPT outputs and
+checks the surrounding load/read pipeline, rounded output triples and final
+lookahead against synthetic data. Full RTPT arithmetic and scene rendering remain
+outside this fixture; neither ordinary-play nor a complete renderer is claimed.

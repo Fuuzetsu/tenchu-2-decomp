@@ -49,8 +49,8 @@ hash and remain separate targets. The game module load addresses are now verifie
 menu/open/trial module addresses still need review.
 
 Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
-plus 56 bytes of C-generated read-only data. Three reviewed handwritten functions
-add 948 assembly text bytes, counted separately. All thirteen images remain
+plus 56 bytes of C-generated read-only data. Five reviewed handwritten functions
+add 2,332 assembly text bytes, counted separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -616,3 +616,32 @@ the fixture does not emulate GTE register-write semantics or rendering.
 Next: recover the two remaining GTE batch projectors, preserving their three-
 vertex batching/lookahead, then the face-packet builder. Those original spans
 remain necessary and no complete renderer or ordinary-play result is claimed.
+
+
+CPU projector recovery committed as `fb38b01` (Codex). Both GTE batch projectors
+now add 1,384 exact assembly bytes (560 normal, 824 clamped). Their shared
+annotated pipeline and flag macros express the repeated instructions once;
+separate source units instantiate the normal and clamped entry points.
+
+The first vertex's unsigned pad supplies the output starting index. Both routines
+always store a triple, round positive counts up to triples, and load/project one
+additional triple before storing the final results. Zero and ordinary negative
+counts still store three vertices. Mode bit 2 selects a 0x8000 depth threshold;
+bit 14 bypasses all flag generation and zero-depth clamping. Other bits are
+ignored within these routines. Nonzero depths test shifted depth and the
+[-160,160)/[-128,128) viewport, setting separate far/left/right/top/bottom bits.
+Zero depth sets all flag bits; only the clamped variant first limits screen XY
+to symmetric ±1023/±511. No normal path saturation or rounding is invented.
+
+Ninety-four additional vertex fixtures pass both original/rebuilt routines. They
+supply projected triples while executing/checking every COP2 load/read, all CPU
+clipping instructions, output words, prefix/guards, saved state and exact final
+lookahead inputs. Cases cover count boundaries, index 65535, signed depth-limit
+wrap, all viewport edges, zero-depth extrema and mode bypasses. This boundary
+fixture does not implement RTPT arithmetic or validate a rendered scene.
+
+Next: recover the 5,832-byte face packet pipeline at `80018e6c`, including its
+in-text dispatch table and triangle/quad variants, then actor construction.
+The previous Ghidra extent is only 5,776 bytes, so include the trailing return
+handler when assigning source ownership. Full renderer and ordinary-play
+verification remain outstanding.
