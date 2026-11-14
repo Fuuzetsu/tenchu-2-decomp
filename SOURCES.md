@@ -185,7 +185,23 @@ The vibration-disable byte is `8001000e`; saved analog mode is `800107df`.
 at `8007db28` sets. This is a descriptive name, not a recovered SDK symbol.
 
 `check_pad.py` uses finite direct-state instruction fixtures. SDK transport and
-VSync are stubbed only for setup/shutdown/reset checks; those routines still call
-the unrecovered retail packet decoder. Analog mapping, history/command and vibration
-checks execute directly and assert their boundary behavior. They are not a new
-raw-input replay workflow or evidence of ordinary play.
+VSync are stubbed for port/lifecycle checks. Analog mapping, history/command and
+vibration checks execute directly and assert their boundary behavior. They are not
+a new raw-input replay workflow or evidence of ordinary play.
+
+## Controller packet decoder and read-only data (2026-11-15)
+
+`pad_read.c` reconstructs the complete JP `80015d38..800161c0` decoder and its
+seven-entry dispatch table at `80012088`. The earlier PC `jp-game/c/80015d38.c`
+export guides control-flow review; original instructions establish signed/unsigned
+halfword and byte operations. T1's report/state protocol names are reused, while
+the T2 sign/magnitude conversion, mapping table and actuator/update behavior remain
+T2-specific. No SDK code or jump-table bytes are copied into source.
+
+The normal compiler generates the dispatch table. `config/units.json` records
+ownership of its 28-byte read-only span; the linker places it at the original
+address and the complete-image comparison verifies it. Added fixtures cover
+connection-state branches, all 256 axis byte values, timer boundaries, multi-bit
+physical mappings and alignment-result/update-flag interactions. Both original and
+rebuilt executions use the real SDK read-and-clear flag routine, with transport
+responses stubbed at their SDK entry points.

@@ -48,8 +48,8 @@ typedef struct PadCommand {
 } PadCommand;
 
 typedef struct PadButtonMap {
-    unsigned short physical;
-    unsigned short logical;
+    short physical;
+    short logical;
 } PadButtonMap;
 
 extern PadPort PadPorts[4];

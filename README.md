@@ -25,9 +25,12 @@ go under ignored `.build/`. Each build verifies the input revision, compiles
 declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
+Units can declare an additional `rodata` span for compiler-generated read-only
+data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-one recovered
-C functions / 5,828 text bytes**; the remaining spans are preserved from the disc.
+All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-two recovered
+C functions / 6,988 text bytes**, plus 28 bytes of C-generated read-only data;
+the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
 
@@ -44,6 +47,9 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation
+./dev.sh python3 tools/match.py src/game.exe/pad_read.c \
+  --address 0x80015d38 --size 1160 --gp-extern PadButtonMapping \
+  --rodata-address 0x80012088 --rodata-size 28
 ```
 
 T1 comparisons require its existing exact build and use its compiler relocation

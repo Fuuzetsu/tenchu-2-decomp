@@ -19,6 +19,7 @@
 80015b8c	48	FreePointerBundle	Descriptive name; JP relocated-marker gate and allocator handoff; exact C
 80015bbc	216	InitPadControl	T1 naming reference; JP direct buffers, actuator registration and mode retry; exact C
 80015c94	164	StopPadControl	Descriptive name; JP mode persistence, wait/reset/stop order; exact C
+80015d38	1160	ReadPadPorts	Descriptive name; JP report copy, connection states, signed-magnitude axes, remapping and actuator expiry; exact C and jump table
 800161c0	208	ResetPadPorts	Descriptive name; JP four-record clear, serial readiness wait and analog flags; exact C
 80016290	256	GetPadInput	Descriptive name; JP port validation, signed-magnitude axis bits and packet mutation; exact C
 80016390	200	UpdatePadHistory	T1 algorithm reference; JP seven-entry history, eight-tick expiry and signed wrap; exact C

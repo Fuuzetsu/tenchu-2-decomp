@@ -74,22 +74,33 @@ def compile_c(source, work, gp_externs=()):
     return obj
 
 
-def units_for(target, spec):
-    path = Path("config/units.json")
-    units = json.loads(path.read_text()).get(target, []) if path.exists() else []
-    cursor = spec["header_size"]
+def owned_spans(units, spec):
+    """Validate all source sections together, including data preceding its code."""
+    spans = []
     sources = set()
-    for unit in units:
-        start = int(unit["start"], 0)
-        if start < cursor or start % 4 or unit["size"] <= 0 or unit["size"] % 4:
-            raise ValueError(f"invalid/overlapping source span: {unit}")
+    for index, unit in enumerate(units):
         if unit["source"] in sources:
             raise ValueError("duplicate source unit")
         sources.add(unit["source"])
-        cursor = start + unit["size"]
-        if cursor > spec["size"]:
-            raise ValueError("source span exceeds image")
-    return units
+        sections = [(".text", unit)]
+        if "rodata" in unit:
+            sections.append((".rodata", unit["rodata"]))
+        for section, span in sections:
+            start, size = int(span["start"], 0), span["size"]
+            if start < spec["header_size"] or start % 4 or size <= 0 or size % 4:
+                raise ValueError(f"invalid source span: {unit['source']} {section}")
+            if start + size > spec["size"]:
+                raise ValueError("source span exceeds image")
+            spans.append((index, section, start, size))
+    spans.sort(key=lambda span: span[2])
+    cursor = spec["header_size"]
+    for index, section, start, size in spans:
+        if start < cursor:
+            raise ValueError(
+                f"overlapping source span: {units[index]['source']} {section}"
+            )
+        cursor = start + size
+    return spans
 
 
 def build(target, spec):
@@ -97,7 +108,11 @@ def build(target, spec):
     data = original.read_bytes()
     if len(data) != spec["size"] or hashlib.sha256(data).hexdigest() != spec["sha256"]:
         raise ValueError(f"unsupported or modified input: {original}")
-    units = units_for(target, spec)
+    manifest = Path("config/units.json")
+    units = (
+        json.loads(manifest.read_text()).get(target, []) if manifest.exists() else []
+    )
+    spans = owned_spans(units, spec)
     work = Path(".build") / target
     work.mkdir(parents=True, exist_ok=True)
     base = int(spec.get("load", "0"), 0) - spec["header_size"]
@@ -121,26 +136,28 @@ def build(target, spec):
         raw_count += 1
 
     for index, unit in enumerate(units):
-        start = int(unit["start"], 0)
-        raw(cursor, start - cursor)
         obj = compile_c(
             unit["source"], work / f"unit{index}", unit.get("gp_externs", [])
         )
         inputs.append(obj)
+    for index, section, start, size in spans:
+        unit, obj = units[index], inputs[index + 1]
+        raw(cursor, start - cursor)
+        label = f"__unit{index}_{section[1:]}"
         sections.extend(
             [
-                f"    __unit{index}_start = .;",
-                f'    "{obj}"(.text)',
-                f"    __unit{index}_end = .;",
+                f"    {label}_start = .;",
+                f'    "{obj}"({section})',
+                f"    {label}_end = .;",
             ]
         )
         assertions.extend(
             [
-                f'ASSERT(__unit{index}_start == {base + start:#x}, "{unit["source"]}: shifted start")',
-                f'ASSERT(__unit{index}_end - __unit{index}_start == {unit["size"]}, "{unit["source"]}: wrong text size")',
+                f'ASSERT({label}_start == {base + start:#x}, "{unit["source"]} {section}: shifted start")',
+                f'ASSERT({label}_end - {label}_start == {size}, "{unit["source"]} {section}: wrong section size")',
             ]
         )
-        cursor = start + unit["size"]
+        cursor = start + size
     raw(cursor, len(data) - cursor)
     assembly = work / "raw.s"
     assembly.write_text("\n".join(raw_lines) + "\n")
@@ -184,8 +201,10 @@ def build(target, spec):
             f"{target}: byte mismatch at file {first:#x}; {len(mismatches)} differing bytes"
         )
     c_bytes = sum(unit["size"] for unit in units)
+    c_rodata = sum(unit.get("rodata", {}).get("size", 0) for unit in units)
     print(
-        f"{target:22} exact {len(data):7} bytes; C text {c_bytes:6} bytes / {len(units)} units",
+        f"{target:22} exact {len(data):7} bytes; C text {c_bytes:6} bytes / {len(units)} units"
+        + (f"; C rodata {c_rodata} bytes" if c_rodata else ""),
         flush=True,
     )
     return {
@@ -193,6 +212,7 @@ def build(target, spec):
         "sha256": hashlib.sha256(rebuilt).hexdigest(),
         "c_text_bytes": c_bytes,
         "c_units": len(units),
+        "c_rodata_bytes": c_rodata,
     }
 
 

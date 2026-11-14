@@ -20,6 +20,8 @@ def main():
     parser.add_argument("--size", required=True, type=lambda value: int(value, 0))
     parser.add_argument("--target", default="game.exe")
     parser.add_argument("--gp-extern", action="append", default=[])
+    parser.add_argument("--rodata-address", type=lambda value: int(value, 0))
+    parser.add_argument("--rodata-size", type=lambda value: int(value, 0))
     args = parser.parse_args()
     os.chdir(ROOT)
     spec = json.loads(Path("config/images.json").read_text())[args.target]
@@ -35,6 +37,21 @@ def main():
         or args.address % 4
     ):
         raise ValueError("comparison span outside executable text")
+    if (args.rodata_address is None) != (args.rodata_size is None):
+        parser.error("rodata address and size must be specified together")
+    rodata_start = None
+    if args.rodata_address is not None:
+        rodata_start = args.rodata_address - int(spec["load"], 0) + spec["header_size"]
+        if (
+            rodata_start < spec["header_size"]
+            or rodata_start + args.rodata_size > len(original)
+            or args.rodata_size <= 0
+            or args.rodata_size % 4
+            or args.rodata_address % 4
+            or max(start, rodata_start)
+            < min(start + args.size, rodata_start + args.rodata_size)
+        ):
+            raise ValueError("invalid/overlapping rodata comparison span")
     work = Path(".build/match") / args.source.stem
     obj = compile_c(args.source, work, args.gp_extern)
     script = work.with_suffix(".ld")
@@ -43,6 +60,11 @@ def main():
         f"_gp = {spec['gp']};\n"
         + (f'INCLUDE "{symbols}"\n' if symbols.exists() else "")
         + f'SECTIONS {{ .text {args.address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
+        + (
+            f'  .rodata {args.rodata_address:#x} : SUBALIGN(4) {{ "{obj}"(.rodata) }}\n'
+            if rodata_start is not None
+            else ""
+        )
         + "  .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         + 'ASSERT(SIZEOF(.unexpected) == 0, "unowned source data/BSS")\n'
@@ -51,10 +73,16 @@ def main():
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
     run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
     expected, actual = original[start : start + args.size], binary.read_bytes()
-    if expected == actual:
-        print(f"{args.source}: exact {args.size} bytes at {args.address:#x}")
-        return 0
-    print(f"{args.source}: expected {len(expected)} bytes; compiled {len(actual)}")
+    rodata_matches = True
+    if rodata_start is not None:
+        rodata = work.with_suffix(".rodata.bin")
+        run([PREFIX + "objcopy", "-O", "binary", "-j", ".rodata", elf, rodata])
+        expected_rodata = original[rodata_start : rodata_start + args.rodata_size]
+        actual_rodata = rodata.read_bytes()
+        rodata_matches = expected_rodata == actual_rodata
+        print(
+            f"C rodata: expected {args.rodata_size} bytes; compiled {len(actual_rodata)}; {'exact' if rodata_matches else 'differs'}"
+        )
     disassembler = Cs(CS_ARCH_MIPS, CS_MODE_MIPS32 | CS_MODE_LITTLE_ENDIAN)
 
     def instructions(data):
@@ -70,6 +98,10 @@ def main():
 
     for kind, data in [("original", expected), ("compiled", actual)]:
         work.with_suffix(f".{kind}.s").write_text("\n".join(instructions(data)) + "\n")
+    if expected == actual and rodata_matches:
+        print(f"{args.source}: exact {args.size} text bytes at {args.address:#x}")
+        return 0
+    print(f"{args.source}: expected {len(expected)} text bytes; compiled {len(actual)}")
     print(f"Instruction listings: {work}.{{original,compiled}}.s")
     return 1
 

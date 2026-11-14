@@ -48,7 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is thirty-one C functions / 5,828 bytes in eighteen units. All thirteen
+Current recovery is thirty-two C functions / 6,988 text bytes in nineteen units,
+plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -203,7 +204,7 @@ padding or exceptional flags to manufacture a match. Matching coverage at that i
 22 functions / 4,180 bytes. The draft is versioned separately so the recovered
 algorithm and verification survive while this boundary remains open.
 
-Controller recovery now adds nine exact functions (1,648 bytes) in five units:
+The controller helper increment (`1be9c6c`) added nine exact functions (1,648 bytes) in five units:
 initialization/shutdown, reset, input extraction, history update, command lookup/
 injection, vibration request and actuator-alignment reset. T1 PADCMD.C supplied
 names/algorithm context; T2's records and logic differ substantially.
@@ -228,10 +229,32 @@ Vibration preserves raw motor bytes/durations and returns the previous duration.
 The instruction suite passes 517 analog/input cases, eight history edges including
 signed wrap, command matching/injection/empty-pattern cases, 31 vibration cases
 and seven lifecycle scenarios. SDK transport is stubbed for lifecycle fixtures;
-the low-level packet decoder still executes original instructions and is not
-counted as recovered. All thirteen images and tool checks remain required.
+that increment still used original bytes for the low-level packet decoder.
 
-Next: recover `ReadPadPorts` (`80015d38`, 1,160 bytes). Its switch uses the seven-word
-jump table at `80012088`; the build needs explicit ownership/verification of C
-read-only data before that routine can replace the original. Then continue with
-executable launch, saved-state initialization and the broader game inventory.
+`ReadPadPorts` is now exact too (`80015d38`, 1,160 bytes), including its seven-word
+C-generated jump table at `80012088`. The build accepts an explicit `rodata` span
+per source unit, validates overlap/bounds across all text and data spans, places
+both at their original addresses and verifies both sizes/bytes. Data coverage
+is reported separately. Three new ownership checks bring the tool suite to 14.
+The isolated matcher also accepts a rodata address/size and always refreshes its
+instruction listings, including successful matches.
+
+The decoder copies all 34 report bytes, decrements only positive vibration timers,
+and distinguishes disconnected/find-pad/find-CTP1/request-info/execute/stable states.
+States 4/5 process input without replacing the previous stored state. Other unknown
+states retain the copied report while clearing actuator alignment. Stable processing
+consumes the SDK update flag; with both ports aligned and one update pending, the
+first port consumes it and the second requests alignment again. Preserve that order.
+
+The 0x73 report's four axes use sign/magnitude encoding: raw 128 maps to 0, raw 127
+to 128 (negative zero), raw 0 to 255, raw 255 to 127. Find-CTP1 and other report IDs
+clear axes. Button remapping tests any matching physical bit, combines logical bits
+and maps the all-bits-set result to zero. Signed short map fields and an unsigned
+short temporary reproduce the original arithmetic/register choices without special
+flags. An additional 342 direct-state decoder fixtures cover all 256 axis bytes,
+connection-state branches, timer expiry, remapping and successful/failed alignment.
+Lifecycle checks now run the recovered decoder too.
+
+Next: executable launch and saved-state initialization, then fuller function
+inventory/T1 near-match comparisons and actor/animation/mission logic. Volume lookup
+and LoadFilePack compiler-layout differences remain open; do not count them as C.

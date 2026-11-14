@@ -2,8 +2,8 @@
 """Check isolated pad transitions against original/rebuilt MIPS instructions.
 
 Finite state fixtures stub the SDK transport, not a raw-input replay framework.
-The low-level port decoder is still retail code; these checks cover the recovered
-setup/reset, history/commands, analog direction synthesis and vibration setters.
+These checks cover port decoding, setup/reset, history/commands, analog direction
+synthesis and vibration setters.
 """
 
 from contextlib import contextmanager
@@ -20,6 +20,7 @@ from check_memory import read, write
 
 INIT = 0x80015BBC
 STOP = 0x80015C94
+READ_PORTS = 0x80015D38
 RESET = 0x800161C0
 GET_INPUT = 0x80016290
 UPDATE_HISTORY = 0x80016390
@@ -178,7 +179,7 @@ def check_vibration(machines):
 
 
 @contextmanager
-def transport(machine, states, ids=(0x41, 0x41), modes=()):
+def transport(machine, states, ids=(0x41, 0x41), modes=(), align=1):
     pending_states, pending_modes = list(states), list(modes)
     calls = []
 
@@ -212,6 +213,7 @@ def transport(machine, states, ids=(0x41, 0x41), modes=()):
             assert args in ((0, PORTS + 36, 2), (16, PORTS + 74, 2))
         elif address == PAD_ALIGN:
             assert args[:2] in ((0, 0x8008E4C0), (16, 0x8008E4C0))
+            result = align
         elif address == PAD_MODE:
             assert args == (0, 1, 0) and pending_modes
             result = pending_modes.pop(0)
@@ -227,6 +229,90 @@ def transport(machine, states, ids=(0x41, 0x41), modes=()):
         assert not pending_states and not pending_modes
     finally:
         machine.cpu.hook_del(handle)
+
+
+def check_port_reads(machines):
+    mapping = [(1, 0x100), (2, 0x200), (3, 0x400), (0x8000, 0x8000), (4, 0xFFFF)]
+    cases = [
+        (state, identifier, ticks, 0x7FFC, (0, 127, 128, 255), 1)
+        for state, identifier, ticks in itertools.product(
+            (-1, 0, 1, 2, 3, 4, 5, 6, 7, 0x10006), (0x41, 0x73), (-1, 0, 1, 2)
+        )
+    ]
+    cases += [
+        (6, 0x73, 2, 0xFFFE, (value, 255 - value, value, 255 - value), 1)
+        for value in range(256)
+    ]
+    cases += [
+        (6, 0x73, 1, raw_buttons, (128,) * 4, 0)
+        for raw_buttons in (0, 0xFFFF, 0xFFFE, 0xFFFD, 0xFFFB, 0x7FFF)
+    ]
+    for sdk_state, identifier, ticks, raw_buttons, axes, aligned in cases:
+        state = signed_short(sdk_state)
+        logical = 0
+        for physical, mask in mapping:
+            if (~raw_buttons & 0xFFFF) & physical:
+                logical |= mask
+        if logical == 0xFFFF:
+            logical = 0
+        for machine in machines:
+            put(
+                machine,
+                COMMANDS,
+                b"".join(halfwords(*row) for row in mapping) + halfwords(0, 0),
+            )
+            write(machine, 0x8008E4BC, COMMANDS)
+            write(machine, 0x8008E340, 1)
+            put(machine, 0x8008E4B8, b"\1\1")
+            put(machine, 0x8008E4B4, halfwords(ticks, ticks))
+            packet = (
+                bytes((0, identifier))
+                + halfwords(raw_buttons)
+                + bytes(axes)
+                + b"\xab" * 26
+            )
+            initial = halfwords(0x1234) + b"\x5a" * 34 + b"\x81\xee"
+            raw = halfwords(0x2468) + packet + b"\xcd\xef"
+            put(machine, PORTS, initial * 2 + raw * 2)
+            with transport(
+                machine, [(0, sdk_state), (16, sdk_state)], align=aligned
+            ) as calls:
+                result = machine.call(READ_PORTS)
+            expected = bytearray(initial)
+            expected[2:36] = packet
+            if ticks == 1:
+                expected[36:38] = b"\0\0"
+            expected_alignment = b"\0\0"
+            if state == 1:
+                expected = bytearray(halfwords(1) + b"\0" * 36)
+            elif state == 0:
+                expected[:2] = halfwords(0)
+                expected[4:6] = halfwords(-1)
+            elif state in (2, 4, 5, 6):
+                expected_alignment = b"\1\1"
+                if state in (2, 6):
+                    expected[:2] = halfwords(state)
+                expected[4:6] = halfwords(logical)
+                expected[6:10] = (
+                    bytes(
+                        value - 128 if value >= 128 else 255 - value for value in axes
+                    )
+                    if identifier == 0x73 and state != 2
+                    else bytes(4)
+                )
+                if state == 6:
+                    expected_alignment = bytes((1, aligned))
+            assert get(machine, PORTS, 152) == bytes(expected) * 2 + raw * 2
+            assert get(machine, 0x8008E4B8, 2) == expected_alignment
+            assert get(machine, 0x8008E4B4, 4) == halfwords(
+                *([ticks - 1 if ticks > 0 else ticks] * 2)
+            )
+            assert result == struct.unpack_from("<h", expected, 4)[0]
+            assert sum(address == PAD_ALIGN for address, value in calls) == int(
+                state == 6
+            )
+            assert read(machine, 0x8008E340) == (0 if state == 6 else 1,)
+    return len(cases)
 
 
 def check_lifecycle(images):
@@ -285,9 +371,10 @@ def check():
     inputs = check_inputs(machines)
     histories = check_history(machines)
     vibrations = check_vibration(machines)
+    ports = check_port_reads(machines)
     lifecycle = check_lifecycle((original, rebuilt))
     print(
-        f"Pad: {inputs} input cases, {histories} history edges, command recognition/injection, {vibrations} vibration cases and {lifecycle} lifecycle cases pass original/rebuilt instructions"
+        f"Pad: {ports} port-decoder cases, {inputs} input cases, {histories} history edges, command recognition/injection, {vibrations} vibration cases and {lifecycle} lifecycle cases pass original/rebuilt instructions"
     )
 
 

@@ -123,6 +123,21 @@
       ]
     },
     {
+      "start": "0x4538",
+      "size": 1160,
+      "source": "src/game.exe/pad_read.c",
+      "functions": [
+        "ReadPadPorts"
+      ],
+      "gp_externs": [
+        "PadButtonMapping"
+      ],
+      "rodata": {
+        "start": "0x888",
+        "size": 28
+      }
+    },
+    {
       "start": "0x49c0",
       "size": 208,
       "source": "src/game.exe/pad_reset.c",
