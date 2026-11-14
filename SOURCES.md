@@ -1163,3 +1163,47 @@ matching GetPadInput, checking selected-port writes, signed output, axes and
 retained actor/history/other-port bytes. Disabled and stationary programs remain
 distinct addresses despite identical instructions. All records and binary data
 remain private; nontrivial AI bodies and ordinary play require further work.
+
+## Idle AI, steering and watch input
+
+`src/game.exe/actor_{movement_input,item_input,look_around,wander,sleep,watch}.c`
+reconstructs JP GAME.EXE `80031e74..80032068`, `80032a88..80032aa0`,
+`80032b54..80033160`, `80033168..80033394` and `80033fd8..8003419c`.
+The six functions compile byte-for-byte with the standard pinned toolchain:
+3,080 text bytes, no new rodata. Names and thinking-field labels describe the
+verified T2 behavior; they are not debug-symbol discoveries. The registration
+table, dispatcher and these callees establish callback identities and offsets.
+
+T1 `src/main.exe/THINK.C::{GotoPosition,Think1random,Think1watch,Think1sleep}`
+and `UPDATE_IDLE_LOOK_PAD`, at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+were reviewed read-only. GotoPosition supplies the useful cached-height early
+return/control-flow comparison, verified against JP instructions. T2 changes
+turn/forward tolerances, replaces immediate terrain probes with cached flank
+heights, and derives packed sidestep durations from turn speed. Its idle and
+sleep state machines differ substantially from T1. T1 timing/constants and
+sleep-input synthesis are not imported.
+
+PC `crates/tenchu-core/src/tenchu2/ai/{sentry,sleep,wander,behavior}.rs` and
+`ai.rs`, at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`, corroborate T2
+timers, program identities and transitions. These are behavior references;
+the C retains retail shared state, byte/halfword wrapping, short-circuit RNG,
+division traps, failed-action behavior and VECTOR padding. Optional PC profiles
+and Rust error handling are not copied. The unchanged research/viewer revisions
+remain `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` and
+`677cdc1f37710eec17b0479e7714dc3be09f2003`.
+
+`tools/check_actor_idle.py` adapts the existing private `sentry-oracle.py`,
+`idle-oracle.py` and `sleep-oracle.py` (including the latter's setup from
+`stealth-oracle.py`). It replays `jp-sentry-oracle.tsv` (320,000 persistent
+updates), the wandering/steering portions of `jp-idle-oracle.jsonl` (20,000 each),
+and `jp-sleep-oracle.jsonl` (25,400). Its 2,992 owned cases add signed boundaries,
+timer wrapping, preserved fields, notice bearing, item selection and zero-turn
+traps. Sentry/idle action changes are supplied as in their saved oracle; private
+sleep runs real action/motion selection with supplied tangent/contact boundaries.
+RNG, direction, steering and item-input code execute directly. The shared
+`load_actor_motions` loader checks the original data-module identity and reuses
+the private character/clip metadata. Complete retained actor/thinking/context and
+sleep model/control buffers, RNG/call traces and saved registers are compared.
+The unrecovered forced-input dispatcher fragment is explicitly skipped. No
+records, assets or generated analysis enter Git; this is instruction evidence,
+not ordinary-play validation or complete AI recovery.

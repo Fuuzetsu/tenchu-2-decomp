@@ -1,0 +1,46 @@
+#include "actor_ai.h"
+
+int abs(int value);
+
+short ThinkActorSleep(void)
+{
+    short input = 0;
+
+    if (abs(CurrentActorPosition->vx - CurrentActor->home.vx) < 5000 &&
+        abs(CurrentActorPosition->vz - CurrentActor->home.vz) < 5000 &&
+        !(CurrentActor->flags & 0x100))
+    {
+        if ((CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100) &&
+            CurrentActorMotion->loop > 0 && !ActorAlertTimer)
+            ChangeCurrentActorAction(0x70c, 1);
+    }
+    else if (CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100)
+    {
+        if (CurrentActor->flags & 0x100)
+            CurrentActorThinking->idle_wait = 0;
+        else if (CurrentActorThinking->idle_wait > 450 && !ActorAlertTimer)
+        {
+            ChangeCurrentActorAction(0x70c, 1);
+            CurrentActorThinking->idle_wait = 0;
+        }
+        else
+            CurrentActorThinking->idle_wait++;
+    }
+
+    if (CurrentActorMotion->action == 0x70c)
+    {
+        if (ActorAlertTimer || (CurrentActor->flags & 0x40000))
+        {
+            CurrentActor->destination = *CurrentActor->position;
+            input = 0x2000;
+        }
+        else
+        {
+            ActorVisibility = -1;
+            CurrentActorThinking->visibility = -1;
+        }
+    }
+    else
+        input = ThinkActorLookAround();
+    return input;
+}

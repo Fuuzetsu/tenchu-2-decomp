@@ -716,6 +716,18 @@
       }
     },
     {
+      "start": "0x20674",
+      "size": 500,
+      "source": "src/game.exe/actor_movement_input.c",
+      "functions": [
+        "GetActorMovementInput"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorThinkingFlags"
+      ]
+    },
+    {
       "start": "0x210c4",
       "size": 104,
       "source": "src/game.exe/actor_player_input.c",
@@ -726,11 +738,67 @@
       ]
     },
     {
+      "start": "0x21288",
+      "size": 24,
+      "source": "src/game.exe/actor_item_input.c",
+      "functions": [
+        "GetActorItemInput"
+      ]
+    },
+    {
+      "start": "0x21354",
+      "size": 424,
+      "source": "src/game.exe/actor_look_around.c",
+      "functions": [
+        "ThinkActorLookAround"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
+      ]
+    },
+    {
+      "start": "0x214fc",
+      "size": 1124,
+      "source": "src/game.exe/actor_wander.c",
+      "functions": [
+        "ThinkActorWander"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
+      ]
+    },
+    {
       "start": "0x21960",
       "size": 8,
       "source": "src/game.exe/actor_stationary.c",
       "functions": [
         "ThinkActorStationary"
+      ]
+    },
+    {
+      "start": "0x21968",
+      "size": 556,
+      "source": "src/game.exe/actor_sleep.c",
+      "functions": [
+        "ThinkActorSleep"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorAlertTimer",
+        "ActorVisibility"
+      ]
+    },
+    {
+      "start": "0x227d8",
+      "size": 452,
+      "source": "src/game.exe/actor_watch.c",
+      "functions": [
+        "ThinkActorWatch"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "GameDifficulty"
       ]
     },
     {

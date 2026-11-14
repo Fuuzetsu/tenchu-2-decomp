@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 103 C functions / 39,040 text bytes in sixty-four units,
+Current recovery is 109 C functions / 42,120 text bytes in seventy units,
 plus 316 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1532,3 +1532,43 @@ perception, combat and search programs using the existing behavior/runtime
 oracles, alongside remaining action handlers, drawing and effects. Resolve the
 remaining nonmatching code, other executable/module source and whole-game
 capture/replay validation. The complete-game goal remains active.
+
+AI assignment/controller entries committed as `7e46e62` (Codex). Idle AI now
+matches six more complete functions: movement input (`80031e74`, 500 bytes),
+item input (`80032a88`, 24), look-around (`80032b54`, 424), wandering
+(`80032cfc`, 1,124), sleeping (`80033168`, 556) and watch (`80033fd8`, 452).
+These 3,080 bytes bring coverage to 109 C functions / 42,120 text bytes in
+seventy units. C rodata remains 316 bytes; all thirteen images are byte-exact.
+
+The thinking record now exposes verified timer/state, angle, terrain, distance,
+visibility and packed-input offsets while retaining its 92-byte size and four
+callback slots. Look-around preserves byte wrapping and freezes during action
+0x707. Wandering preserves the asymmetric X/Z distance expression and its RNG
+short-circuit order, 700/turn packed sidesteps, retained destination padding and
+branch-decision codes. Steering uses two/three times turn speed for turn/forward
+thresholds and 600/turn + 1 sidesteps from cached flank heights. These differ
+from T1's tolerances, probes and timing. Zero turn speed still traps where retail
+divides; negative quotients retain their original packed-word effects.
+
+Sleeping retains strict 5,000-unit home bounds, the INT_MIN absolute-value edge,
+signed 16-bit wait wrapping, failed-action fallback, alert/poison gates and full
+VECTOR destination copies on wake. Watch retains script look-around fallback,
+notice-position bearing, signed facing/distance tests, easy-difficulty item
+selection and both ordered RNG draws; selection does not consume inventory.
+
+`check_actor_idle.py` passes 2,992 owned edge/retention cases and reuses all
+320,000 saved JP sentry updates, 20,000 wandering cases, 20,000 steering cases
+and 25,400 sleep records. Sentry state and RNG persist between updates. RNG,
+direction, movement and item helpers execute directly; private sleep also runs
+actual motion selection with the prior oracle's tangent/contact boundaries.
+Full actor/thinking/context buffers, sleep model/control buffers, RNG traces,
+action arguments and saved registers are checked. Supplied action changes in
+sentry/idle recordings remain explicit. The 20,000 forced-input fragment records
+are not covered by this recovery. No ordinary-play claim follows these fixtures.
+All 22 tool tests/Python lint and actor assignment/creation regressions pass.
+
+Next: recover patrol, perception and remaining AI program dependencies, then
+the complete state-transition dispatcher using existing behavior/runtime records.
+Remaining action handlers, drawing/effects, nonmatching compiler boundaries,
+other executable/module source and whole-game capture/replay remain open.
+The complete-game goal remains active.

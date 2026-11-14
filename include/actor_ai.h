@@ -9,12 +9,21 @@ typedef struct ActorThinkingRegistration {
 } ActorThinkingRegistration;
 
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
+extern ActorThinking *CurrentActorThinking;
+extern short ActorAlertTimer, ActorVisibility;
+extern int ActorFacingAngle;
+extern unsigned int ActorThinkingFlags;
+extern VECTOR ActorNoticePosition;
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
 short ReadCurrentActorPad2(void);
 short ThinkActorStationary(void);
 short ThinkActorLookAround(void);
+short ThinkActorWander(void);
 short ThinkActorSleep(void);
+short ThinkActorWatch(void);
+short GetActorMovementInput(int x, int z);
+short GetActorItemInput(unsigned char item);
 
 #endif
