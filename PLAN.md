@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is sixty-seven C functions / 18,076 text bytes in forty units,
+Current recovery is sixty-nine C functions / 19,140 text bytes in forty-two units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -813,3 +813,38 @@ Full heap state and GPU-upload records agree. No ordinary-play proof is claimed.
 Next: actor drawing/lifetime/control and the existing motion/AI/physics oracles.
 Revisit the documented loader and collision-helper compiler residuals with new
 evidence; source recovery and all executable/module boundaries remain incomplete.
+
+
+Resource-loader draft and fixtures committed as `e6dd3ff` (Codex). `FindActor`
+(`8001c4c8`, 624 bytes) and `FindAimTarget` (`8001c738`, 440 bytes) now match
+as C under the normal compiler profile, adding two functions / 1,064 bytes.
+T1's separate kind/nearest helpers provide context; T2 combines two query modes
+and has different filtering and distance arithmetic.
+
+`FindActor` treats absolute values 0..255 as kinds, returning the first match
+without reading the origin, health, suspension flags or player pointer. Larger
+magnitudes select the nearest actor within the inclusive radius, excluding self
+and bit 8. Negative ranges also exclude the player, nonpositive health and kind
+groups 0x00/0x10/0x60. These filters do not apply to negative kind queries.
+Distances include Y, use wrapping full-word products/sums and SDK `SquareRoot0`;
+only X/Z have the signed absolute-value 32767 guard. INT_MIN's wrapping absolute
+value is preserved. Strict nearer comparisons keep the first actor on ties.
+
+Aim selection obtains the world point of model part one even for an empty
+registry. It excludes self, bit 8 and states 10/11, without a health/kind filter.
+Its X/Z guard is inclusive 16000. `VectorNormal` narrows components to signed
+shorts through GTE input registers and returns their squared length, not its
+square root; this determines closest-target ranking. The cone compares the
+wrapping horizontal dot against 0xddb3d7 strictly, ignoring direction Y.
+
+`check_actor_queries.py` passes 4,028 kind/range cases and 188 aim cases, plus all
+1,000 existing private JP aim-target records, against original/rebuilt code.
+Cases check tie order, exact cone threshold, health versus state filters, empty
+and negative registry counts, overflow and Y narrowing. Actor/registry/input
+bytes remain unchanged. SDK instructions execute with the existing PC oracle's
+bounded LZCS/SQR/GPF implementation; only the bone-world-point result is supplied.
+This does not prove bone transforms, full GTE or ordinary play.
+
+Next: recover actor drawing/control and motion-action transitions, reusing the
+existing T2 behavior oracles. Loader, collision-slot, file-lookup, save-state and
+color-bank drafts retain their documented matching boundaries.

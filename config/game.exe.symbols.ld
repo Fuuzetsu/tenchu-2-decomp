@@ -205,3 +205,6 @@ PROVIDE(UsesRelocatedActorTextures = 0x8001be78);
 PROVIDE(FreeModelInstance = 0x800185fc);
 PROVIDE(LoadFilePack = 0x8001515c);
 PROVIDE(strcmp = 0x8007fb30);
+PROVIDE(PlayerActor = 0x8008e9c4);
+PROVIDE(GetModelWorldPoint = 0x8002f05c);
+PROVIDE(VectorNormal = 0x8006fdf0);

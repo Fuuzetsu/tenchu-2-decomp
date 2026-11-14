@@ -528,3 +528,22 @@ pack, palette and SDK code; only file transport/existence and GPU uploads are
 supplied. Original, exact rebuild and separately linked C draft agree in 120
 cases, including retained CLUT descriptors and an empty-cast dangling pack. It
 commits no assets or captures and does not claim rendered output or ordinary play.
+
+
+## Actor queries and aim selection (2026-11-15)
+
+`actor_find.c` and `actor_aim.c` recover JP `8001c4c8..8001c8f0` exactly.
+T1 `HUMAN.C::{GetHumanoid,GetNearestHumanoid}` supplies naming/algorithm context,
+not directly imported code. PC `tenchu2/control.rs::find_target` and
+`tenchu2/items/aim.rs::target` corroborate eligibility, cone and squared-length
+semantics. Original instructions determine the combined signed query, type
+widths, vector arithmetic, part-one origin and tie order.
+
+`check_actor_queries.py` reuses the bounded instruction-machine workflow and the
+LZCS/SQR/GPF subset of PC private `camera-oracle.py`, also used by its existing
+`aim-target-oracle.py`. Its optional replay reads all 1,000 saved
+`jp-aim-target-oracle.jsonl` records in place. SDK normalization/square-root code
+executes; only the world-point helper is supplied, as in the original oracle.
+Synthetic cases add signed counts, direct-kind queries, state/health distinctions,
+wrapping edges and exact dot-threshold neighbors. No snapshots/assets enter Git,
+and no transformed model or ordinary-play result is claimed.

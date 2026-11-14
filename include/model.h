@@ -62,6 +62,7 @@ void UpdateModelPartZYX(ModelPart *part);
 ModelInstance *CreateModelInstance(ModelHeader *header);
 void FreeModelInstance(ModelInstance *model);
 SVECTOR *GetModelDimensions(ModelInstance *model);
+VECTOR *GetModelWorldPoint(GsCOORDINATE2 *coordinate, SVECTOR *offset);
 extern SVECTOR ModelDimensions;
 
 void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);

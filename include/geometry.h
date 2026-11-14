@@ -23,6 +23,7 @@ long ratan2(long y, long x);
 int rsin(int angle);
 int rcos(int angle);
 long SquareRoot0(long value);
+long VectorNormal(VECTOR *input, VECTOR *output);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
 
