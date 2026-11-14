@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-five C functions / 27,360 text bytes in fifty units,
+Current recovery is eighty-six C functions / 28,036 text bytes in fifty-one units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1234,3 +1234,39 @@ Next: resolve the height/probe compiler differences and recover traversal/ray,
 contact allocation/cover and remaining physics. Continue through the outstanding
 game-control systems, other executable/module source and full-game validation.
 The complete-game goal remains active.
+
+
+Height-query reconstruction committed as `dd83853` (Codex). `TraceTerrainRay`
+(`8002e654..8002e8f8`, 676 bytes) now matches exactly in `src/game.exe/terrain_ray.c`.
+Matching coverage is eighty-six C functions / 28,036 bytes in fifty-one units.
+The routine preserves complete vector copies, signed input-count narrowing,
+normalized 256-unit steps for nonpositive counts, unsigned length/256 selection,
+small-horizontal-step cache bypass, asymmetric submerged/water transitions and
+unconditional blocked-position backtracking. Its postdecrement count test advances
+once even when the previous remaining count is zero.
+
+`TraverseTerrainRay` (`8002e1d4..8002e654`) has a reviewed draft. Its boundary
+selection, signed divisions, minimum step, halfword count wrap, position update,
+500-unit cache reset and conditional backtracking agree with retail. A separate
+chosen-step variable preserves both axis candidates and reproduces the register
+choices. The draft emits 1,148 bytes against 1,152 with the same 48-byte frame.
+One `lui` is moved into the first-query branch delay slot rather than retaining
+retail's duplicate at `8002e62c`; epilogue addresses consequently shift. Early
+returns, a common return label and a positive initial-query block were examined.
+Do not add a forced instruction or barrier for this difference.
+
+`check_terrain_rays.py` passes 809 owned map/normalization/count/material/boundary/
+skip cases. Extreme normalized vectors preserve the SDK's signed-add exceptions
+at `8006fe70`/`8006fe74` before any shared result or terrain query. Scripted height
+responses expose the traversal's zero-occupancy-mask skip branch, which ordinary
+successful surface queries do not return; these cases are not ordinary map play.
+Both existing JP terrain datasets pass rebuilt ray and separately linked traversal
+instructions: 46,000 floors, 11,500 rays and 17,250 probes in each, with 11,500
+additional traversals in the search dataset. Both shared VECTOR buffers and pads
+are compared. Original height code and the bounded prior GTE model remain the
+fixture boundaries. No ordinary-play claim follows from this work.
+
+Next: resolve the traversal, height and probe compiler differences, recover
+contact allocation/cover and complete the physics dependencies; continue actor
+recovery/ledge/damage, input/AI, game-control and the remaining executables/modules.
+The full-game goal remains active.

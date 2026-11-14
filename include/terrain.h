@@ -1,6 +1,8 @@
 #ifndef TENCHU2_TERRAIN_H
 #define TENCHU2_TERRAIN_H
 
+#include "geometry.h"
+
 typedef struct TerrainProbe {
     int floor, height;
     unsigned short material;
@@ -48,9 +50,12 @@ extern unsigned short TerrainMaterial, TerrainOptions;
 extern TerrainProbe TerrainDefaultProbe;
 extern TerrainMap *CurrentTerrain;
 extern int TerrainNodeIndex;
+extern VECTOR TerrainRayPosition, TerrainTraversalPosition;
 
 int GetTerrainHeight(int x, int y, int z, short mode);
 TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *result);
 short GetTerrainEffect(TerrainProbe *probe);
+VECTOR *TraceTerrainRay(VECTOR *position, SVECTOR *direction, short count);
+VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count);
 
 #endif

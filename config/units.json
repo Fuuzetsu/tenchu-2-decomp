@@ -521,6 +521,17 @@
       ]
     },
     {
+      "start": "0x1ce54",
+      "size": 676,
+      "source": "src/game.exe/terrain_ray.c",
+      "functions": [
+        "TraceTerrainRay"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode"
+      ]
+    },
+    {
       "start": "0x1d1e8",
       "size": 988,
       "source": "src/game.exe/collision_compute.c",

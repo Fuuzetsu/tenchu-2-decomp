@@ -24,6 +24,7 @@ int rsin(int angle);
 int rcos(int angle);
 long SquareRoot0(long value);
 long VectorNormal(VECTOR *input, VECTOR *output);
+long VectorNormalSS(SVECTOR *input, SVECTOR *output);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
 void RotTrans(SVECTOR *input, VECTOR *output, long *flags);

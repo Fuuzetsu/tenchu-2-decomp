@@ -304,7 +304,7 @@ def replay(machines, records, files):
                 ids = load_map(machines, files, map_id)
                 for machine in machines:
                     initialize(machine)
-                    put(machine, HIT, bytes(16))
+                    put(machine, HIT - 16, bytes(32))
             for machine in machines:
                 machine.events.clear()
                 if row["reset"]:
@@ -329,7 +329,7 @@ def replay(machines, records, files):
                     results.append(
                         (
                             result,
-                            get(machine, HIT, 16),
+                            get(machine, HIT - 16, 32),
                             get(machine, TERRAIN, 28),
                             get(machine, POSITION, 24),
                         )

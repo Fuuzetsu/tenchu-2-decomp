@@ -859,3 +859,51 @@ replay additionally compares each saved result and cursor. The draft remains
 nonmatching (1,412 versus 1,392 bytes, both with 16-byte frames); no compiler-only
 loads, padding or flags are added. All captured data and generated output remain
 outside Git. This is instruction-level behavior evidence, not ordinary play.
+
+
+## Terrain ray stepping and traversal (2026-11-15)
+
+`src/game.exe/terrain_ray.c::TraceTerrainRay` recovers JP `8002e654..8002e8f8`
+exactly under the existing compiler profile. The companion
+`nonmatching/game.exe/terrain_traversal.c` reconstructs `8002e1d4..8002e654`.
+T1 `CONFLICT.C::GetAreaMapPassage` supplies stepping/backtracking context; PC
+`crates/tenchu-core/src/tenchu2/terrain.rs::{passage,traverse,ray_step,ray_query}`
+corroborates T2's distinct count, normalization and water rules. Original JP
+instructions and callers establish both signatures and shared result buffers.
+The private `jp-game/c/8002e654.c` and `8002e1d4.c` are analysis seeds only.
+The function and global names are descriptive reconstructions, not T2 symbols.
+
+VectorNormalSS's signature follows T1's pinned `include/psxsdk/libgte.h` and
+the reviewed T2 entry at `8006fe20`. Count <=0 uses it and SquareRoot0 before
+shifting the normalized components; count zero also derives length/256 through
+an unsigned result shift. Positive counts copy the complete SVECTOR. The two
+function bodies retain their independently scheduled original normalization
+and exit paths. Ray stepping uses the previous count in its termination test;
+traversal uses the decremented signed halfword. Traversal's zero-mask branch
+may skip beyond the requested remaining count, narrow the count on the next
+test, and clear the node cache at an absolute height difference >=500. Its
+blocked return backs up only when the current node is nonnull. These are
+retail behaviors, not interchangeable generic raycasts.
+
+`check_terrain_rays.py` reuses the height fixture, existing private terrain
+records and MCD reader. It executes matching ray C and a separately linked
+traversal draft with original height queries. Complete input/result/context
+buffers, map state, SDK arguments and height-query order agree. Scripted height
+responses isolate water transitions and the zero-mask skip branch: ordinary
+successful surface queries require a set occupancy bit and do not expose that
+branch. The two private datasets run without those scripted height responses.
+The shared replay now compares both ray/traversal VECTOR buffers, including pads.
+
+Owned extreme vectors demonstrate signed-overflow exceptions at the normalizer's
+real MIPS `add` instructions `8006fe70` and `8006fe74`. The fixture checks the
+exact instruction reached and that no result or terrain query precedes the
+exception, following the existing projection-depth exception check. It does
+not replace the exception with wrapping arithmetic. GTE transfers/SQR/GPF remain
+the prior bounded model; the SDK normalizer itself remains original code.
+
+The traversal draft's only remaining instruction difference, apart from shifted
+epilogue targets, is a result-address `lui`: the compiler moves it into the
+initial-query branch delay slot instead of retail's second copy at `8002e62c`.
+It is 1,148 versus 1,152 bytes with the same 48-byte frame and is not matching
+coverage. No forced instruction, barrier or special flag is introduced. No
+private data or generated analysis enters Git; these fixtures are not play evidence.
