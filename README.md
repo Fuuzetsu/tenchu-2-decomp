@@ -31,7 +31,7 @@ data. Its address, size and bytes are checked independently of text coverage.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **sixty-one recovered
 C functions / 14,976 text bytes**, plus 56 bytes of C-generated read-only data.
-Two reviewed handwritten functions / 312 text bytes are tracked separately;
+Three reviewed handwritten functions / 948 text bytes are tracked separately;
 the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -58,6 +58,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_model_draw.py        # projection gates, sprite scaling and draw dispatch
 ./dev.sh python3 tools/check_ordering.py          # handwritten DMA-chain compaction
+./dev.sh python3 tools/check_model_vertices.py    # CPU vertex projection arithmetic and clipping
 ./dev.sh python3 tools/check_motion.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation

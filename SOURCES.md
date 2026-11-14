@@ -399,3 +399,20 @@ whole DMA lists without running the GPU. `tools/check_motion.py` continues to
 use the PC oracle's bounded MVMVA implementation, now with direct signed-edge
 cases and unchanged private pose replay. No SDK binary, generated disassembly
 or game data is imported into versioned files.
+
+
+## CPU model vertex projection (2026-11-15)
+
+`model_project_software.s` reconstructs JP `800188b8..80018b34`. The verified
+`DrawModelInstance` mode-five caller establishes its input ABI. Original
+instructions and PC `jp-game/c/800188b8.c` establish matrix scaling, individual
+64-bit product shifts, low-word perspective multiplication, halfword output,
+count+1 behavior and clipping. T1's distinct renderer is not substituted.
+
+The hand-planned register use, direct COP2 H read, explicit zero-immediate and
+trapping subtraction distinguish this from a compiler-generated C residual.
+Reviewed product/row macros express repeated arithmetic while retaining every
+instruction. The source-kind manifest counts it only as handwritten assembly.
+`tools/check_model_vertices.py` extends the existing bounded instruction-machine
+workflow with synthetic input buffers and a single raw H-read boundary. It uses
+no assets, captured RAM, copied generated listing or new input-replay framework.

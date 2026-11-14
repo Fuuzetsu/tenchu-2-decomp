@@ -49,8 +49,8 @@ hash and remain separate targets. The game module load addresses are now verifie
 menu/open/trial module addresses still need review.
 
 Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
-plus 56 bytes of C-generated read-only data. Two reviewed handwritten functions
-add 312 assembly text bytes, counted separately. All thirteen images remain
+plus 56 bytes of C-generated read-only data. Three reviewed handwritten functions
+add 948 assembly text bytes, counted separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -585,3 +585,34 @@ and private clip/state replay also exercise the newly assembled implementation.
 Next: continue with the three handwritten vertex projection routines and face
 packet pipeline, then actor construction. The rest of the renderer still uses
 original spans; assembly recovery does not establish rendered output or play.
+
+
+Ordering/spline recovery and separate assembly accounting committed as `3f9c162`
+(Codex). The mode-five software vertex projector now adds 636 exact assembly
+bytes. Its handwritten register plan, direct H read, explicit 64-bit product
+extraction, zero-immediate form and trapping SUB are preserved. Two small
+assembly macros name repeated product/row operations without altering scheduling.
+
+Each matrix coefficient is shifted left ten before multiplication; each full
+signed product is shifted right twelve separately before row sums and translation
+wrap to 32 bits. Perspective multiplication keeps its low word and signed division
+truncates toward zero. Nonpositive transformed Z writes zero XY and flags seven.
+Positive Z retains the signed X range test, periodic low-halfword Y mask and
+`Z - (ModelDepthLimit*16 - 4000)` test. The latter uses trapping SUB: replacing it
+with wrapping arithmetic would erase the original overflow exception. Output
+XYZ narrow to halfwords; there is no GTE saturation or clamp in this path.
+
+The projector ignores input vertex pad/index values and writes from the start of
+the selected output buffer. Its do/decrement/bgez loop processes count+1 records
+for nonnegative counts, and one for negative counts except INT_MIN, whose decrement
+wraps positive. This is retained rather than replaced with a normal count loop.
+
+`check_model_vertices.py` passes 133 synthetic matrix/vertex cases plus the
+depth-overflow exception case. It checks per-term rounding, 64-bit products,
+perspective overflow, screen edges, Y wrap, cutoff equality, extra output, input
+immutability, guards and saved registers. Only the raw CFC2 H read is supplied;
+the fixture does not emulate GTE register-write semantics or rendering.
+
+Next: recover the two remaining GTE batch projectors, preserving their three-
+vertex batching/lookahead, then the face-packet builder. Those original spans
+remain necessary and no complete renderer or ordinary-play result is claimed.

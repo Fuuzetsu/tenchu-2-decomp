@@ -306,6 +306,15 @@
       ]
     },
     {
+      "kind": "asm",
+      "start": "0x70b8",
+      "size": 636,
+      "source": "src/game.exe/model_project_software.s",
+      "functions": [
+        "ProjectModelVerticesSoftware"
+      ]
+    },
+    {
       "start": "0x8d34",
       "size": 1960,
       "source": "src/game.exe/motion_setup.c",
