@@ -1207,3 +1207,37 @@ sleep model/control buffers, RNG/call traces and saved registers are compared.
 The unrecovered forced-input dispatcher fragment is explicitly skipped. No
 records, assets or generated analysis enter Git; this is instruction evidence,
 not ordinary-play validation or complete AI recovery.
+
+## Patrol route input and program wrapper
+
+`src/game.exe/actor_patrol_input.c` matches JP `800322ac..800327a8` (1,276
+bytes); `actor_patrol.c` matches `80033850..80033928` (216). Retail accesses
+establish the inline eight-byte ActorPatrol at actor +0xd8, twelve-byte waypoint
+stride, byte turn code and signed wait/index fields. The argument actor supplies
+route, action, health and position, while later steering/turns use current-actor
+globals; that distinction is retained. The patrol wrapper's discarded
+SquareRoot0 result is not grounds for removing the call.
+
+T1 `src/main.exe/HUMAN.C::ControlTraceLine`, `THINK.C::Think1trace` and
+`game_types.h::{TraceLine,TracePoint}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were inspected read-only. The
+route-record structure and point-coordinate idiom are useful candidates, but
+T2 replaces range/pad semantics with turn/pause, embeds the route state and adds
+taunts, pauses, cached terrain avoidance and turn-duration arithmetic. T1's
+count direction, arrival ranges and pad synthesis are not imported. PC
+`crates/tenchu-core/src/tenchu2/ai/patrol.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates those T2 semantics;
+its owned-route construction and error handling are not copied into the C.
+
+`tools/check_actor_patrol.py` adapts private `patrol-oracle.py` and replays all
+100,000 `jp-patrol-oracle.tsv` records, retaining route index/wait, turn ticks,
+input and RNG between ticks. The existing `Machine` SquareRoot0/GTE hook and
+idle fixture context are reused; direction, square root and RNG run directly.
+Action changes remain supplied as in the saved oracle. Its 1,214 owned cases
+check empty/frozen routes, RNG before timers, signed wait/index wrapping, byte
+turn counts, low-byte waypoint codes, route/current-context separation, distance
+cutoffs, terrain/blocked gates, wrapper action order and three division traps.
+Complete actor/thinking/context buffers, preserved waypoint bytes, RNG/action
+traces, square-root arguments and saved registers are compared. These checks
+establish instruction behavior, not ordinary play; private records/assets and
+generated analysis remain outside Git.

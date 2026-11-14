@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **109 recovered
-C functions / 42,120 text bytes**, plus 316 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **111 recovered
+C functions / 43,612 text bytes**, plus 316 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -73,6 +73,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_damage.py      # hit resolution, parries, resurrection and optional JP damage replay
 ./dev.sh python3 tools/check_actor_thinking.py    # AI assignment, controller entry points and optional JP assignment replay
 ./dev.sh python3 tools/check_actor_idle.py        # look-around, wander, sleep, watch and optional JP idle replay
+./dev.sh python3 tools/check_actor_patrol.py      # patrol routes, turns, pauses and optional persistent JP patrol replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates

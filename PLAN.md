@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 109 C functions / 42,120 text bytes in seventy units,
+Current recovery is 111 C functions / 43,612 text bytes in seventy-two units,
 plus 316 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1572,3 +1572,35 @@ the complete state-transition dispatcher using existing behavior/runtime records
 Remaining action handlers, drawing/effects, nonmatching compiler boundaries,
 other executable/module source and whole-game capture/replay remain open.
 The complete-game goal remains active.
+
+Idle AI committed as `c095cc9` (Codex). Patrol route input now matches
+`800322ac..800327a8` (1,276 bytes), with the registered patrol wrapper at
+`80033850..80033928` (216). Coverage reaches 111 C functions / 43,612 text bytes
+in seventy-two units. All thirteen images remain byte-exact; C rodata is 316
+bytes and reviewed handwritten coverage is unchanged.
+
+The inline ActorPatrol at actor offset 0xd8 has signed index/wait halfwords and
+a waypoint pointer. Waypoints are twelve bytes; arrival reads a byte turn code
+at +8 and signed pause at +10, advances the index before handling the old point,
+and loops on pause -1. A zero pause advances without applying the turn code.
+Retained input ticks precede the signed post-decrement pause check, but the
+`rand() % 18000 == 0` taunt check and target-distance calculation precede both timers.
+The 32,767-axis cutoff, 500-unit arrival test, signed timers, byte turn duration
+and distinct 600/turn and 1100/turn forced inputs match retail exactly. The
+route/position argument and current actor/thinking globals remain distinct.
+
+The wrapper retains its unused player-distance square-root call before the
+forced-input gate. An armed, living actor requests action 0x701 before route
+processing; the route may then request 0x707. `check_actor_patrol.py` passes
+1,187 route/arithmetic/retention cases, 24 wrapper cases, three zero-speed traps
+and all 100,000 saved JP patrol steps with persistent route state and RNG.
+It reuses the existing patrol oracle, idle fixture context and bounded SDK GTE
+hook. Real direction/square-root/RNG execute; action changes remain supplied.
+Whole buffers, route bytes, call order, RNG and saved registers are checked.
+All 22 tool tests/Python checks and idle/assignment/creation regressions pass.
+
+Next: remaining AI helpers and perception/notice/combat/search programs, then
+complete the dispatcher (`8002fce4`) and existing behavior/runtime replay.
+The unrelated helper at `80033394` precedes patrol but is not part of its
+216-byte callback. The complete-game goal remains active, including the other
+systems, executables/modules, nonmatching code and ordinary-play verification.

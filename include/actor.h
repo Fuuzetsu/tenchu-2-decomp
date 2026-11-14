@@ -32,6 +32,17 @@ typedef struct WeaponDefinition {
 
 typedef short (*ActorThinkingFunction)(void);
 
+typedef struct ActorWaypoint {
+    int x, z;
+    unsigned char turn, unknown09;
+    short wait;
+} ActorWaypoint;
+
+typedef struct ActorPatrol {
+    short index, wait;
+    ActorWaypoint *points;
+} ActorPatrol;
+
 typedef struct ActorThinking {
     short id, target_angle;
     unsigned char input_ticks, pause_ticks, unknown06, phase;
@@ -42,7 +53,8 @@ typedef struct ActorThinking {
     int target_distance;
     int floor_height, unknown20, left_floor_height, right_floor_height;
     unsigned int forced_input;
-    unsigned char unknown30[0x1c];
+    unsigned char unknown30[0x14];
+    ActorPatrol patrol;
     ActorThinkingFunction functions[4];
 } ActorThinking;
 

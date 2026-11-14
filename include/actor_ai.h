@@ -21,9 +21,11 @@ short ReadCurrentActorPad2(void);
 short ThinkActorStationary(void);
 short ThinkActorLookAround(void);
 short ThinkActorWander(void);
+short ThinkActorPatrol(void);
 short ThinkActorSleep(void);
 short ThinkActorWatch(void);
 short GetActorMovementInput(int x, int z);
 short GetActorItemInput(unsigned char item);
+short GetActorPatrolInput(Actor *actor);
 
 #endif

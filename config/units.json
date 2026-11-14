@@ -728,6 +728,17 @@
       ]
     },
     {
+      "start": "0x20aac",
+      "size": 1276,
+      "source": "src/game.exe/actor_patrol_input.c",
+      "functions": [
+        "GetActorPatrolInput"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
+      ]
+    },
+    {
       "start": "0x210c4",
       "size": 104,
       "source": "src/game.exe/actor_player_input.c",
@@ -786,6 +797,17 @@
         "CurrentActorThinking",
         "ActorAlertTimer",
         "ActorVisibility"
+      ]
+    },
+    {
+      "start": "0x22050",
+      "size": 216,
+      "source": "src/game.exe/actor_patrol.c",
+      "functions": [
+        "ThinkActorPatrol"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
       ]
     },
     {
