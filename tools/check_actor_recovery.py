@@ -16,7 +16,6 @@ from pathlib import Path
 import unicorn
 from unicorn import mips_const as mips
 
-from build import compile_fixture
 from check_actor_actions import (
     ACTOR,
     COMMIT_ROOT,
@@ -38,7 +37,7 @@ from check_actor_setup import read, write
 from check_geometry import ROOT, Machine, short, signed
 from check_graphics import get, put
 
-RECOVER, DRAFT, DEFEAT = 0x8001F628, 0x801A0000, 0x8002D4F8
+RECOVER, DEFEAT = 0x8001F628, 0x8002D4F8
 INPUT, ACTION, SPEED = 0x8008EAD8, 0x8008EADA, 0x8008EADC
 CURRENT_MAP, SCRIPT = 0x8008E9C2, 0x8008E974
 EPOCH, GET_LW = 0x800CEE68, 0x80074550
@@ -370,7 +369,7 @@ def replay_scene(machines, directory):
                     )
                 if snapshots[0] != snapshots[1]:
                     raise ValueError(
-                        "original/draft scene buffers or GTE boundary state differ"
+                        "original/rebuilt scene buffers or GTE boundary state differ"
                     )
                 counts[op] += 1
     return counts
@@ -385,15 +384,9 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before recovery checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_recover.c",
-        DRAFT,
-        ("CurrentInput", "CurrentAction", "CurrentActionSpeed"),
-    )
-    machines = [(ActionMachine(original), RECOVER), (ActionMachine(rebuilt), DRAFT)]
-    put(machines[1][0], DRAFT, draft)
+    machines = [(ActionMachine(image), RECOVER) for image in (original, rebuilt)]
     print(
-        f"Actor recovery: {check_recovery(machines)} state, health, crouch and retained-field cases pass original/draft instructions",
+        f"Actor recovery: {check_recovery(machines)} state, health, crouch and retained-field cases pass original/rebuilt instructions",
         flush=True,
     )
     print(
@@ -401,11 +394,10 @@ def main():
         flush=True,
     )
     if args.private:
-        scenes = [SceneMachine(original, RECOVER), SceneMachine(rebuilt, DRAFT)]
-        put(scenes[1], DRAFT, draft)
+        scenes = [SceneMachine(image, RECOVER) for image in (original, rebuilt)]
         counts = replay_scene(scenes, args.private)
         print(
-            f"Existing JP scene oracle: {sum(counts.values())} operations pass original/rebuilt/draft instructions: {counts}",
+            f"Existing JP scene oracle: {sum(counts.values())} operations pass original/rebuilt instructions: {counts}",
             flush=True,
         )
 

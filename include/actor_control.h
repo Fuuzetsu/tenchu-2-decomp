@@ -13,6 +13,8 @@ enum ActorWaterDepth {
 extern unsigned short CurrentInput;
 extern short CurrentActionSpeed;
 extern int GameTick, ScriptMode, CameraMode;
+extern short StoryState;
+extern short LedgeCheckResult;
 extern Actor *CameraActor;
 extern void (*ActorStateHandlers[])(void);
 extern int CurrentWaterDepth, CurrentWaterSurface;
@@ -20,10 +22,12 @@ extern int CurrentWaterDepth, CurrentWaterSurface;
 void ControlCurrentActorDamage(void);
 void ControlCurrentActorFalling(void);
 short ControlCurrentActorWater(void);
-void ControlCurrentActorLedge(void);
+short ControlCurrentActorLedge(void);
+void UpdateCurrentActorLedge(void);
 void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
 void SelectActorItem(Actor *actor, short previous);
-void PlayActorSound(Actor *actor, short sound);
+void PlayActorSound(VECTOR *position, short sound);
+void RumbleActor(Actor *actor, short action, short strength);
 
 #endif

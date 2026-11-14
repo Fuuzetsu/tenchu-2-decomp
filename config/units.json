@@ -478,6 +478,19 @@
       ]
     },
     {
+      "start": "0xde28",
+      "size": 256,
+      "source": "src/game.exe/actor_recover.c",
+      "functions": [
+        "RecoverCurrentActor"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
       "start": "0xdf28",
       "size": 64,
       "source": "src/game.exe/actor_weapon.c",
@@ -519,6 +532,24 @@
         "CurrentActionSpeed",
         "CurrentInput"
       ]
+    },
+    {
+      "start": "0x14900",
+      "size": 1252,
+      "source": "src/game.exe/actor_ledge.c",
+      "functions": [
+        "UpdateCurrentActorLedge"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "LedgeCheckResult"
+      ],
+      "rodata": {
+        "start": "0xd64",
+        "size": 68
+      }
     },
     {
       "start": "0x1bcf8",

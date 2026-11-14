@@ -46,6 +46,7 @@ extern short TerrainEscapeDirections[][2];
 extern short TerrainWallAngles[];
 extern short TerrainCorners[4][2];
 extern unsigned char TerrainBlockedTransitions[16];
+extern unsigned char TerrainLedgeTransitions[16];
 extern unsigned short TerrainMaterial, TerrainOptions;
 extern TerrainProbe TerrainDefaultProbe;
 extern TerrainMap *CurrentTerrain;

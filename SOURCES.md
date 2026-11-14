@@ -968,11 +968,12 @@ descriptive `RecordActorDefeat(Actor *, Actor *)`. Physics's private oracle stil
 calls this event "death"; its saved schema remains unchanged. This function
 does not set health, remove the actor or prevent repeated credit.
 
-`nonmatching/game.exe/actor_recover.c` recovers JP `8001f628..8001f728`; PC
+The initial `nonmatching/game.exe/actor_recover.c` draft recovered JP
+`8001f628..8001f728`; PC
 `crates/tenchu-core/src/tenchu2/actor.rs::normal_motion` corroborates recovery
 selection and root commitment. Original signed-height loads, health zero test,
-state switch, stores and ABI determine the C draft. Final scheduling differs
-despite equal length/frame, so the draft is excluded from matching coverage.
+state switch, stores and ABI determined the C draft. Final scheduling initially
+differed despite equal length/frame; the matching resolution is recorded below.
 
 `check_actor_recovery.py` reuses existing owned action-machine boundaries and
 adds read-only replay of private `jp-scene-oracle.jsonl` from `scene-oracle.py`.
@@ -986,3 +987,54 @@ scene records with actual cache/epoch state retained. Owned cases separately
 cover high-bit states, signed height, negative health, complete actor/context
 buffers and defeat-attribution/counter edges. No captures, generated exports
 or binary data are committed, and no ordinary-play claim is made.
+
+
+## Recovery matching and ledge control (2026-11-15)
+
+T1 `src/main.exe/humanoid.h::SET_MOTION` and
+`src/main.exe/MOTION.C::{HangCheck,ActHANG}` at the recorded T1 revision were
+reviewed read-only. T1 explicitly labels the action/speed macro as reconstruction
+shorthand. Preserving those paired requests within each T2 recovery branch
+produces the exact original 256 bytes under unchanged compiler flags. This
+supports the statement grouping, not a claim that T2 used that particular macro
+or original identifier. The matching source is now `src/game.exe/actor_recover.c`.
+
+`src/game.exe/actor_ledge.c` reconstructs JP `80026100..800265e4` and the
+17-word compiler jump table at `80012564` exactly. Reusing one scalar for the
+check interval and release position reproduces retail register allocation.
+A separate base-Y value and default 300-unit offset, conditionally
+replaced by 600, reproduce retail load/branch scheduling naturally. T2's lateral
+terrain probes, cached 5/30-tick check, input priority, nonplayer catch behavior,
+climb speeds/frames and voice timing differ from T1 and come from JP instructions.
+
+`nonmatching/game.exe/actor_ledge_entry.c` reconstructs JP `80021f5c..800227d8`.
+The private JP exports (`jp-game/c/80021f5c.c`,
+`jp-controllers/c/80026100.c`) are analysis seeds. PC
+`crates/tenchu-core/src/tenchu2/control/ledge.rs` at the recorded revision
+corroborates the algorithm and map-23 unlock, without importing its architecture.
+JP instructions determine structure offsets, signed loads/return, table indexing,
+node-cache handling, fan/search order and wrapping arithmetic. The draft's
+2,164-byte text/96-byte frame differ from retail's 2,172/120; it is not matching
+coverage and receives no padding or exceptional compiler flags.
+
+`PlayActorSound`'s VECTOR * first parameter is corrected from its JP body at
+`8001ecb4` and call sites. StoryState, LedgeCheckResult and TerrainLedgeTransitions
+are descriptive reconstructed names. RumbleActor's pointer/two-short call ABI
+is observed here; audio/rumble bodies remain original code in the image.
+
+`check_actor_ledge.py` adapts the existing private `ledge-oracle.py` replay
+layout and reads `jp-ledge-oracle.jsonl`, motion metadata and disc MCDs in place.
+It reuses the owned motion-library loader and MCD relocation code. Private
+replay executes actual height, movement, action selection and recovery routines,
+with the old oracle's root, voice, positional sound, rumble and tangent stubs.
+A fixture-only entry redirect makes matching controller calls execute the C
+entry draft. Full retained buffers, saved registers, terrain query/context and
+call order are compared in addition to the saved expected schema.
+
+Owned supplied-height and supplied-entry cases isolate category/material gates,
+signed dimensions, threshold/overflow arithmetic, two-of-three and retry rules,
+local release-Y lifetime, short-return narrowing, action precedence, timer wrap,
+camera identity, sound timing and hidden-mission coordinate boundaries. Supplied
+responses are explicit ABI boundaries, not physical map-play claims. The scene
+fixture now uses matching recovery directly. No private data is committed and
+none of these instruction checks establishes ordinary-play completeness.

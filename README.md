@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **ninety recovered
-C functions / 28,896 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-two recovered
+C functions / 30,404 text bytes**, plus 124 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -68,6 +68,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
 ./dev.sh python3 tools/check_actor_recovery.py    # recovery, defeat statistics and optional JP scene replay
+./dev.sh python3 tools/check_actor_ledge.py       # ledge entry/control edges and optional JP ledge replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -194,10 +195,26 @@ with SDK matrices, transforms and projection supplied as explicit boundaries.
 victim/killer attribution, special categories, byte wrapping and stealth-only
 script reset. The earlier `KillActor(Actor *, short)` binding is corrected to
 `RecordActorDefeat(Actor *, Actor *)`; this routine does not change actor health.
-`nonmatching/game.exe/actor_recover.c` reconstructs root commitment, recovery
-action, motion-mask and pitch/roll resets. It emits the original 256 bytes but
-differs in final scheduling and branch delay slots. Its fixture passes 616 owned
+`src/game.exe/actor_recover.c` matches root commitment, recovery action,
+motion-mask and pitch/roll resets. Keeping action/speed requests paired inside
+each branch, as in T1, resolves the earlier scheduling differences. Its fixture passes 616 owned
 recovery cases and all 7,000 existing JP scene operations, executing the original
 coordinate-cache routines with the prior bounded MVMVA model. Another 2,304
 calls cover defeat statistics and repeated-call wrapping. These are instruction
-fixtures, not ordinary-play evidence; the recovery draft stays outside coverage.
+fixtures, not ordinary-play evidence.
+
+`src/game.exe/actor_ledge.c` matches the hanging controller's 1,252 text bytes
+and 68-byte jump table. It preserves lateral input filtering, periodic ledge
+checks, release/climb/shimmy priority, camera reset, voice timing and velocity
+changes. `nonmatching/game.exe/actor_ledge_entry.c` reconstructs the grab check,
+three-point fan, diagonal retry, material gates, existing-hang adjustment and
+map-23 unlock. The entry draft emits 2,164 bytes against 2,172 with a 96-byte
+frame against 120; it remains outside matching coverage.
+
+The ledge fixture passes 188 owned entry cases, 312 controller cases and all
+32,200 existing JP ledge records (23,000 entry, 9,200 control). Private replay
+executes actual terrain queries, motion selection, recovery and movement;
+root-position commitment, audio, rumble and tangents retain the prior oracle's
+supplied boundaries. It reads the user's MCDs and records in place using
+`--private <campaign-directory> --volume <VOLUME.DAT>` and establishes no
+ordinary-play claim.

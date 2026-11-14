@@ -11,15 +11,26 @@ void RecoverCurrentActor(void)
         break;
     }
     if (CurrentActor->health == 0)
+    {
         CurrentAction = 0xb00;
+        CurrentActionSpeed = 1;
+    }
     else if ((CurrentInput & 0x800) &&
              (short)CurrentActor->height >= CurrentActor->terrain.height)
+    {
         CurrentAction = 0x200;
+        CurrentActionSpeed = 1;
+    }
     else if (CurrentActor->flags & 0x40)
+    {
         CurrentAction = 0x100;
+        CurrentActionSpeed = 1;
+    }
     else
+    {
         CurrentAction = 0;
-    CurrentActionSpeed = 1;
+        CurrentActionSpeed = 1;
+    }
     CurrentActorMotion->mask = -1;
     CurrentActorRotation->vx = CurrentActorRotation->vz = 0;
 }

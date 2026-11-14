@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is ninety C functions / 28,896 text bytes in fifty-four units,
-plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
+Current recovery is ninety-two C functions / 30,404 text bytes in fifty-six units,
+plus 124 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
@@ -1365,3 +1365,55 @@ The physics fixture still passes 331 owned cases after the binding correction.
 Next: resolve recovery and other compiler differences while recovering damage,
 ledge and input/AI control; continue remaining GAME.EXE systems, all other
 executable/module source and whole-game validation. The goal remains active.
+
+
+Recovery/defeat/scene work committed as `b225513` (Codex). Recovery now matches
+all 256 bytes at `8001f628`: each branch keeps its action and speed stores
+paired, following the T1 reconstructed SET_MOTION idiom. The former common
+speed store changed GCC's instruction scheduling. No compiler exception,
+barrier or padding is needed. The source moves to `src/game.exe/actor_recover.c`;
+all 616 owned cases and 7,000 private scene operations pass rebuilt instructions.
+
+`UpdateCurrentActorLedge`, `80026100..800265e4`, also matches exactly: 1,252
+text bytes and its 68-byte jump table at `80012564`, in `actor_ledge.c`.
+It runs both lateral terrain queries before masking input, distinguishes
+player/nonplayer catch completion, resets camera mode 19 only for the camera
+actor, uses signed short cached check values and returns, and retains down/up/
+right/left input priority. Releasing a direction can override a failed shimmy
+check's falling request. Release descent keeps its own incrementing Y even
+when a successful check adjusts actor Y. Climb motion retains frame 40,
+signed duration-halving and terrain-height gates. Matching coverage is now
+ninety-two functions / 30,404 text bytes / fifty-six units, plus 124 C rodata bytes.
+
+`ControlCurrentActorLedge`, `80021f5c..800227d8`, has a readable draft in
+`nonmatching/game.exe/actor_ledge_entry.c`. It emits 2,164 bytes against 2,172,
+with a 96-byte frame against 120. Retail's local SVECTOR begins at sp+32
+instead of sp+16; loop pointer spills and register allocation also differ.
+The leading 16-byte local extent is unexplained; do not add dummy storage or
+forced scheduling. The routine returns short, not void. The positional sound
+helper's first argument is VECTOR *, not Actor *; existing null calls retain
+their instructions. Its body and rumble remain unrecovered boundaries.
+
+Entry preserves signed width/height, wrapped abs including INT_MIN, initial
+floor gating, the three-angle probe fan, ordered material transitions and
+centre-node capture even when that probe fails eligibility. A cardinal retry
+discards its centre node and requires equal outer heights. The two-of-three
+exception requires an unmasked centre rectangle at least 200 units in both
+axes. Existing hangs adjust Y without selecting an action or emitting sound.
+New grabs search up to fifteen distances, use the earlier offset on success,
+and retain the map-23 story/save-bit trigger and truncating coordinate division.
+
+`check_actor_ledge.py` passes 188 owned entry and 312 controller edge cases.
+All 32,200 existing JP ledge records pass (23,000 entry, 9,200 control), comparing
+complete actor/model/control/context buffers, terrain state and boundary/query
+order. The matching controller calls the separately linked entry draft. Actual
+terrain, movement, motion selection and recovery instructions execute; root
+commitment, audio, rumble and tangents are supplied as in the existing oracle.
+The shared motion-library loader also passes all 12,132 saved actor transitions.
+No assets, records or generated analysis enter Git; these are instruction
+fixtures, not ordinary-play validation. All thirteen images remain byte-exact.
+
+Next: recover positional audio/rumble and damage/input/AI control while resolving
+entry, terrain, collision and physics compiler differences. Continue all remaining
+GAME.EXE systems, other executable/module source and whole-game validation.
+The complete-game goal remains active.

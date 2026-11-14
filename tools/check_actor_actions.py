@@ -307,7 +307,7 @@ def check_velocity_and_root(machines):
     return count
 
 
-def replay_actions(machines, directory):
+def load_actor_motions(machines, directory, clip_base=CLIPS):
     spec = json.loads((ROOT / "config/images.json").read_text())["game/datamng.bin"]
     original_module = (ROOT / spec["path"]).read_bytes()
     if hashlib.sha256(original_module).hexdigest() != spec["sha256"]:
@@ -324,16 +324,15 @@ def replay_actions(machines, directory):
         offset = address - base
         while struct.unpack_from("<h", module, offset)[0] >= 0:
             identity = struct.unpack_from("<h", module, offset + 2)[0]
-            struct.pack_into("<I", module, offset + 4, CLIPS + identity * 128)
+            struct.pack_into("<I", module, offset + 4, clip_base + identity * 128)
             offset += 8
     for machine in machines:
-        machine.replies = None
         put(machine, base, bytes(module))
         write(machine, 0x8008E4F8, "<I", base + 0x2958)
         for identity, clip in clips.items():
             put(
                 machine,
-                CLIPS + int(identity) * 128,
+                clip_base + int(identity) * 128,
                 struct.pack(
                     "<6h",
                     int(identity),
@@ -345,6 +344,13 @@ def replay_actions(machines, directory):
                 )
                 + bytes(100),
             )
+    return registries
+
+
+def replay_actions(machines, directory):
+    registries = load_actor_motions(machines, directory)
+    for machine in machines:
+        machine.replies = None
     count = 0
     with (directory / "jp-actor-oracle.jsonl").open() as records:
         for line in records:
