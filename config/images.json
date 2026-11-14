@@ -54,21 +54,24 @@
     "path": "discs/jp/modules/game/datamng.bin",
     "header_size": 0,
     "size": 35228,
-    "sha256": "e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b"
+    "sha256": "e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b",
+    "load": "0x800d0610"
   },
   "game/event.bin": {
     "volume_path": "o:\\cdimage\\game\\module\\event.bin",
     "path": "discs/jp/modules/game/event.bin",
     "header_size": 0,
     "size": 32794,
-    "sha256": "2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a"
+    "sha256": "2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a",
+    "load": "0x800d0610"
   },
   "game/movie.bin": {
     "volume_path": "o:\\cdimage\\game\\module\\movie.bin",
     "path": "discs/jp/modules/game/movie.bin",
     "header_size": 0,
     "size": 78636,
-    "sha256": "cbb929ecfa8b1b3b162f05548eacade56ed6d0b2e0cad2de2f2f1c9f235dcd19"
+    "sha256": "cbb929ecfa8b1b3b162f05548eacade56ed6d0b2e0cad2de2f2f1c9f235dcd19",
+    "load": "0x800d0610"
   },
   "menu/movie.bin": {
     "volume_path": "o:\\cdimage\\menu\\module\\movie.bin",

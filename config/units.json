@@ -16,6 +16,77 @@
       ]
     },
     {
+      "start": "0x2ea8",
+      "size": 148,
+      "source": "src/game.exe/cleanup.c",
+      "functions": [
+        "RegisterCleanupCallback"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x32cc",
+      "size": 36,
+      "source": "src/game.exe/system_error.c",
+      "functions": [
+        "SystemOut"
+      ]
+    },
+    {
+      "start": "0x36e4",
+      "size": 252,
+      "source": "src/game.exe/file_load.c",
+      "functions": [
+        "InitFileSystem",
+        "LoadFile",
+        "FileExists"
+      ],
+      "gp_externs": [
+        "FileVSyncCallback",
+        "FileDirectory"
+      ]
+    },
+    {
+      "start": "0x37e0",
+      "size": 380,
+      "source": "src/game.exe/file_pack.c",
+      "functions": [
+        "FindPackedFile"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x3a4c",
+      "size": 328,
+      "source": "src/game.exe/file_begin.c",
+      "functions": [
+        "LoadModule",
+        "LoadDiscFile",
+        "BeginFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FixedFileReadBuffer",
+        "FileReadBuffer",
+        "FileReadSectorCount",
+        "FileReadInitialSectors",
+        "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x3d08",
+      "size": 184,
+      "source": "src/game.exe/file_hash.c",
+      "functions": [
+        "HashFileName"
+      ]
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",

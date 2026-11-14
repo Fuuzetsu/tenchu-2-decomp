@@ -90,3 +90,32 @@ The bounded memory fixture now exercises allocation rounding and split threshold
 null/zero resize, seven grow/shrink/relocation cases, and seven compaction cases.
 Payload checks include overlapping downward slides. These are isolated allocator
 checks against both original and rebuilt code, not ordinary-play evidence.
+
+## System and file recovery (2026-11-15)
+
+`cleanup.c`, `system_error.c`, `file_{hash,load,pack,begin}.c` reconstruct the
+reviewed JP spans recorded in `reference/game-functions.tsv`. Existing PC
+`jp-game/c/` analysis supplies control-flow hints, checked against the original
+instructions. Names other than the T1-derived `SystemOut` are descriptive,
+not recovered debug symbols. `include/cd.h` uses the ABI layouts and constants
+from T1 `include/psxsdk/libcd.h` and the `VSyncCallback` declaration in `libetc.h`.
+
+`HashFileName` matches the ASCII path hashes used by the existing PC volume
+reader. The game implementation retains the SDK `toupper` call and byte truncation:
+high-byte behavior must not be replaced with ASCII-only or Unicode case mapping.
+`check_files.py` compares 333 hashes, packed lookup/size/path restoration, cleanup
+duplicate/RNG effects and eight read-setup branches. The read-setup cases stub
+only disc lookup and polling; they do not validate actual CD transport.
+
+GAME.EXE `8001524c` copies the pointer at `800128e0` (`800d0610`) into the fixed
+read buffer. Its callers at `8006325c`, `80063418`, `80064a8c` pass the movie,
+event and datamng module paths at `80013180`, `800131c4`, `8001328c`, respectively.
+This establishes all three game module load addresses. Other module addresses
+and overlay GP/data ownership remain under review.
+
+The optional broader comparison in `tools/t1_candidates.py` adapts the
+normalization rule from T1 `tools/xbuildnames.py`: preserve R/COP words and
+relative branches, mask jump targets and other I-type immediates. It records
+nonrelocation changes and competing source names. Tiny wrappers can match despite
+unrelated behavior; in particular, T1 TIM-loading wrappers also match T2's
+`80072f60` SDK wrapper. No name transfer is justified by that shape alone.

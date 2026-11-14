@@ -47,7 +47,7 @@ Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets; their load addresses still need review.
 
-Current recovery is nine C functions / 2,328 bytes in five units. All thirteen
+Current recovery is nineteen C functions / 3,656 bytes in eleven units. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -106,9 +106,46 @@ including payload preservation under overlapping moves. All pass against origina
 and rebuilt instructions. `tools/match.py` isolates a source span with the same
 four-byte subalignment as the full build and saves listings locally.
 
-Next after this increment: review the cleanup/launch/error routines following
-the allocator (`800146a8` onward), then expand the GAME.EXE function inventory and
-recover controller/actor/animation work using the existing JP analysis. The next
-function at `800146a8` registers cleanup callbacks and seeds RNG; it is not an
-allocator initializer. Function boundaries around the non-returning error wrapper
-at `80014acc` need manual correction (both automatic exports merge adjacent code).
+Allocator completion committed as `95f6044` (Codex).
+
+System/file recovery now adds ten functions:
+
+- Cleanup registration (`800146a8`) preserves insertion order, duplicate
+  suppression and reseeding only on insertion. Its counter is signed 16-bit.
+- `SystemOut` is the 36-byte non-returning wrapper at `80014acc`, separate from
+  the debug menu beginning `80014af0`. The prior Ghidra function table has this
+  boundary; its C export and spim's span merge the wrapper/menu.
+- File initialization, packed/disc fallback, existence retry, packed-file hash
+  lookup, fixed-buffer module loading, blocking begin/poll and read setup match.
+  Read setup copies the name even when busy and reserves `size / 2048 + 1`
+  sectors, including one extra for exact sector multiples. A poll can change the
+  full sector count before the return truncates it to signed 16-bit.
+- The pack lookup temporarily terminates the directory substring, restores the
+  separator, hashes directory/name separately and calculates size from the next
+  pointer or pack extent. Leading/forward slashes are not silently normalized.
+- Hashing retains SDK toupper behavior for high bytes. The importer's ASCII-only
+  hash is suitable for disc paths, not a replacement runtime character conversion.
+
+`tools/check_files.py` passes 333 hashes, pack lookup/path restoration, eight
+read-setup cases (disc calls stubbed) and cleanup/RNG checks on original and C.
+Tool regression checks now total eleven. No ordinary-play validation is claimed.
+
+The game module load address is now verified as `800d0610` for movie/event/datamng
+through the matching loader and all three caller strings; configuration records
+it. Overlay GP/BSS and the other five module load addresses still need review.
+
+The broader T1 instruction-shape search covers SDK candidates too: 21 source
+functions have candidates, with 12 one-to-one proposals. No new game functions
+were identified by exact shape beyond the first two geometry matches. Reports
+now retain ambiguity on both sides; tiny unrelated wrappers and aliases must not
+inflate identities or coverage. A future near-match search needs instruction/
+call-graph similarity, not indiscriminate immediate masking.
+
+Next: finish the file reader (`80015394`) and disc/volume lookup (`800155c0`),
+review executable launch and saved-state initialization, then controller/actor/
+animation and the fuller function inventory. `LoadFilePack` (`8001515c`, 240 bytes)
+has a readable draft in ignored `scratch/file_pack_load-draft.c`; its original
+112-byte frame includes 80 bytes with no observed accesses. Do not add a dummy
+array just to force that frame. Its matching lookup is already recovered in
+`file_pack.c`; loading the pack itself remains original bytes. Debug menu,
+launch screen and the launch routine are also still unrecovered.
