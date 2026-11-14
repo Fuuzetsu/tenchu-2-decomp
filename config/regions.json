@@ -1,0 +1,8 @@
+{
+  "game.exe": {
+    "text_start": "0x800140bc",
+    "text_end": "0x80081244",
+    "sdk_start": "0x80066410",
+    "evidence": "Existing JP Ghidra export plus startup/call inspection; game/SDK classification remains provisional."
+  }
+}

@@ -1,0 +1,28 @@
+#ifndef TENCHU2_GEOMETRY_H
+#define TENCHU2_GEOMETRY_H
+
+/* PsyQ ABI declarations, adapted from tenchu-decomp; see SOURCES.md. */
+typedef struct {
+    long vx, vy, vz, pad;
+} VECTOR;
+
+typedef struct {
+    short vx, vy, vz, pad;
+} SVECTOR;
+
+typedef struct {
+    short m[3][3];
+    long t[3];
+} MATRIX;
+
+long ratan2(long y, long x);
+long SquareRoot0(long value);
+MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
+SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
+
+void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);
+void RotateVectorS(SVECTOR *vector, int rx, int ry, int rz);
+long GetVectorLength(long dx, long dy, long dz);
+int VectorCosineS(SVECTOR *first, SVECTOR *second);
+
+#endif

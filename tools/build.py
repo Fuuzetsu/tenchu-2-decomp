@@ -23,7 +23,6 @@ ASFLAGS = [
 CCFLAGS = [
     "-mcpu=3000",
     "-quiet",
-    "-fno-builtin",
     "-G8",
     "-O2",
     "-funsigned-char",
@@ -67,7 +66,7 @@ def compile_c(source, work, gp_externs=()):
     with compiler_asm.open("rb") as stdin, assembly.open("wb") as stdout:
         options = [option for name in gp_externs for option in ("--gp-extern", name)]
         run(
-            ["maspsx", "--aspsx-version=2.77", "-G8", *options],
+            ["maspsx", "--aspsx-version=2.77", "--expand-div", "-G8", *options],
             stdin=stdin,
             stdout=stdout,
         )

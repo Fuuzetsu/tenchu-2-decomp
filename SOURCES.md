@@ -36,3 +36,28 @@ and visualization references. No code from those repositories is imported yet.
 All game bytes come from the user's Japanese disc, stored only in ignored local
 directories. Public configuration records hashes, addresses and sizes. It never
 contains disc sectors, executable bytes, captured RAM or game assets.
+
+## First geometry recovery (2026-11-15)
+
+- `src/game.exe/vector_rotation.c` and `rotate_vector.c` adapt
+  `../tenchu-decomp/src/main.exe/EFFECT.C:4105` and `:4220`, at the revision
+  above. `geometry.h` uses its minimal `include/psxsdk/libgte.h` ABI declarations.
+  T1 compiler relocations prove exact full-span identities at T2 `8005ee14`
+  and `80060268`; rebuilding the complete T2 executable verifies the imports.
+- `vector_length.c` consults the adjacent T1 `GetVectorLength` but changes the
+  algorithm only as established by JP `8005eec0..8005ef90`: builtin absolute
+  value, threshold 32767 and arithmetic right shift by eight.
+- `vector_cosine.c` is reconstructed from JP `8005ef90..8005f094`, with typed
+  SVECTOR operands. A private m2c draft incorrectly inferred the length routine's
+  arguments as signed halfwords; direct instruction review and overflow/threshold
+  cases establish full 32-bit arguments.
+- `tools/t1_candidates.py` dynamically reuses the reference checkout's
+  `tools/shared_symbols.py` (`infer_symbols`, image/symbol readers) and its
+  `ElfObject`/`Relocation` definitions, with bytecode writes disabled. It checks
+  the existing T1 output against retail and checks the linked ELF spans. The
+  report remains a proposal until T2 caller/data review and exact compilation.
+- `tools/check_geometry.py` adapts the original-instruction setup and bounded
+  leading-zero GTE hook from the PC port's ignored
+  `private/tenchu2-campaign-20261108/math-oracle.py`. Inputs are generated from
+  arithmetic edges and a fixed seed; no captured state or original bytes are
+  embedded. Its scope is these scalar routines, not a PS1 emulator framework.

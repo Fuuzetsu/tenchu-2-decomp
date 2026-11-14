@@ -1,1 +1,36 @@
-{}
+{
+  "game.exe": [
+    {
+      "start": "0x4d614",
+      "size": 172,
+      "source": "src/game.exe/vector_rotation.c",
+      "functions": [
+        "GetVectorRotation"
+      ]
+    },
+    {
+      "start": "0x4d6c0",
+      "size": 208,
+      "source": "src/game.exe/vector_length.c",
+      "functions": [
+        "GetVectorLength"
+      ]
+    },
+    {
+      "start": "0x4d790",
+      "size": 260,
+      "source": "src/game.exe/vector_cosine.c",
+      "functions": [
+        "VectorCosineS"
+      ]
+    },
+    {
+      "start": "0x4ea68",
+      "size": 172,
+      "source": "src/game.exe/rotate_vector.c",
+      "functions": [
+        "RotateVectorS"
+      ]
+    }
+  ]
+}

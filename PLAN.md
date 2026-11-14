@@ -43,19 +43,40 @@ distinct. The goal remains active after individual milestones.
 
 ## Current work
 
-The bootstrap importer reads the actual CUE/BIN disc and independently verifies
-the five executables and all eight module paths. All three movie modules differ
-in hash, so they remain separate targets. Their load addresses still need review.
-The pinned build assembles and links all thirteen files byte-exactly. All source
-coverage is currently raw preservation: zero C units, zero C text bytes.
+Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
+produce the same thirteen image identities. All three movie modules differ in
+hash and remain separate targets; their load addresses still need review.
 
-Seven synthetic regression tests cover raw-sector boundaries, bounded slices,
-CUE layout rejection, ISO directory/endian checks, the volume hash/index,
-PS-X size/GP parsing and refusal to build a modified input. Python format/lint
-pass. ZIP extraction is being cross-checked against direct disc extraction.
+The first four C functions occupy 812 bytes in GAME.EXE and all thirteen images
+remain byte-exact:
 
-Next: seed the GAME.EXE function inventory from prior analysis plus executable
-control flow, compare with T1 without erasing behavioral immediates, and compile
-the first reviewed utility functions. Prior Ghidra export contains only 373
-game-side entries before the tentative SDK start at `0x80066410`; merged/missing
-functions mean this is not yet a complete coverage denominator.
+- `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
+  172 bytes) reuse T1 EFFECT.C. Only compiler-proven call relocations differ.
+- `GetVectorLength` (`8005eec0`, 208 bytes) retains T2's threshold 32767 and
+  signed right shifts. T1's 4096 threshold and division would change behavior.
+  T2 enables GCC's builtin abs; the T1 build's `-fno-builtin` is not appropriate
+  here. Four functions compile with the same default T2 flags. Division macros
+  expand with the source's zero/overflow traps, as in the T1 EFFECT profile.
+- `VectorCosineS` (`8005ef90`, 260 bytes) is a descriptive recovered name, not
+  an original symbol. Preserve its positive-only dot-product rescaling and
+  overflow: opposite `(4096,0,0)` vectors return zero, not mathematical -4096.
+
+The instruction fixture reuses the PC math oracle's bounded Unicorn/GTE
+leading-zero implementation: 345 length cases (including INT_MIN and negative
+rescale edges) and 304 cosine cases pass for original/rebuilt code. It does not
+claim full GTE or ordinary-play validation. Nine synthetic tool tests also pass.
+
+`tools/t1_candidates.py` reuses T1's ELF and relocation comparison utilities
+read-only. Five T1 functions have strict candidates, two unique. The coordinate
+helpers are ambiguous until their distinct SDK callees are corroborated. Reject
+the tiny return-to-menu wrapper matches: they include unrelated wrappers and
+even interior spans. The prior JP function export independently names the
+second coordinate rotation callee `RotMatrixZYX`; do not blindly assign T1's
+`RotMatrix` name based on the wrapper shape.
+
+Next: complete GAME.EXE's candidate boundary inventory and larger similarity
+searches, then recover allocator/file/actor/animation/controller modules using
+T2 layouts and existing PC analysis. Prior Ghidra export contains only 373
+game-side entries before tentative SDK start `0x80066410`; spim also merges
+some functions. Neither automatic export is a completion denominator. The local
+disassembler is reproducible via `tools/disassemble.py`; all outputs stay ignored.

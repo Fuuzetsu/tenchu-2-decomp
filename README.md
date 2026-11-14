@@ -26,7 +26,17 @@ declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
 
-At bootstrap, all thirteen images rebuild exactly from preserved spans and
-**zero bytes are recovered C**. This establishes the matching gate, not game
-completion. `config/images.json` records identities; `config/units.json` records
-the C spans which progressively replace raw coverage.
+All thirteen images rebuild exactly. GAME.EXE currently contains **four recovered
+C functions / 812 text bytes**; the remaining spans are preserved from the disc.
+This is an initial recovery, not game completion. `config/images.json` records
+identities; `config/units.json` records the C spans replacing raw coverage.
+
+```sh
+./dev.sh python3 tools/disassemble.py             # local analysis, not committed
+./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
+./dev.sh python3 tools/check_geometry.py          # original-instruction edge cases
+```
+
+T1 comparisons require its existing exact build and use its compiler relocation
+records. Candidate names are never adopted automatically. Generated m2c/Ghidra
+output needs review of types, boundaries and arithmetic before entering `src/`.
