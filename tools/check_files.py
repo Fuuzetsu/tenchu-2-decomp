@@ -15,7 +15,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_geometry import ROOT, Machine
-from check_memory import initialize, read, write
+from check_memory import expect_layout, initialize, read, write
 from disc import name_hash
 
 HASH = 0x80015508
@@ -24,6 +24,14 @@ BEGIN_READ = 0x800152D0
 FIND_DISC = 0x800155C0
 POLL_READ = 0x80015394
 REGISTER_CLEANUP = 0x800146A8
+RELOCATE_BUNDLE = 0x80015B24
+FREE_BUNDLE = 0x80015B8C
+CD_READY = 0x8006A6F0
+CD_CONTROL = 0x800696C0
+CD_CONTROL_B = 0x80069930
+CD_SYNC = 0x80069660
+CD_READ = 0x8006A1B0
+CD_READ_SYNC = 0x8006A34C
 PACK = 0x801E0000
 NAME = 0x801E8000
 
@@ -52,6 +60,122 @@ def read_setup_stubs(machine, size, final_sectors=None):
         yield calls
     finally:
         machine.cpu.hook_del(handle)
+
+
+@contextmanager
+def cd_poll_stubs(machine, replies):
+    pending = {address: list(values) for address, values in replies.items()}
+    calls = []
+
+    def hook(cpu, address, count, data):
+        if address not in (
+            CD_READY,
+            CD_CONTROL,
+            CD_CONTROL_B,
+            CD_SYNC,
+            CD_READ,
+            CD_READ_SYNC,
+        ):
+            return
+        if not pending.get(address):
+            raise ValueError(f"unexpected CD poll call: {address:#x}")
+        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
+        parameters = None
+        if address in (CD_CONTROL, CD_CONTROL_B) and args[1]:
+            parameters = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 3))
+        calls.append((address, args, parameters))
+        cpu.reg_write(mips.UC_MIPS_REG_V0, pending[address].pop(0) & 0xFFFFFFFF)
+        cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+
+    handle = machine.cpu.hook_add(unicorn.UC_HOOK_CODE, hook)
+    try:
+        yield calls
+        if any(pending.values()):
+            raise ValueError("poll did not make the expected CD calls")
+    finally:
+        machine.cpu.hook_del(handle)
+
+
+def check_poll(machines):
+    cases = [
+        (-2, {}, -2, 7),
+        (-1, {}, -1, 7),
+        (3, {}, 3, 7),
+        (0, {CD_READY: [0]}, 0, 7),
+        (0, {CD_READY: [2], CD_CONTROL_B: [0, 0, 1], CD_CONTROL: [0]}, 1, 7),
+        (1, {CD_SYNC: [0]}, 1, 7),
+        (1, {CD_SYNC: [5]}, 0, 7),
+        (1, {CD_SYNC: [2], CD_READ: [0]}, 0, 7),
+        (1, {CD_SYNC: [2], CD_READ: [1]}, 2, 7),
+        (2, {CD_READ_SYNC: [-1]}, 0, 0xFFFFFFFF),
+        (2, {CD_READ_SYNC: [3]}, 2, 3),
+    ]
+    for machine in machines:
+        for state, replies, next_state, remaining in cases:
+            write_short(machine, 0x8008E48C, state)
+            write_short(machine, 0x8008E494, 1)
+            write(machine, 0x8008E490, PACK)
+            write(machine, 0x8008E4A0, 2, 7)
+            write(machine, 0x800934D8, 456, 20)
+            with cd_poll_stubs(machine, replies) as calls:
+                if machine.call(POLL_READ) != 0:
+                    raise ValueError("unfinished file read returned a buffer")
+            current_state = struct.unpack("<h", machine.cpu.mem_read(0x8E48C, 2))[0]
+            if current_state != next_state or read(machine, 0x8008E4A4) != (remaining,):
+                raise ValueError("file polling state/progress differs")
+            if bytes(machine.cpu.mem_read(0x8E494, 2)) != b"\1\0":
+                raise ValueError("unfinished read cleared fixed-buffer ownership")
+            for address, args, parameters in calls:
+                if address in (CD_READY, CD_SYNC, CD_READ_SYNC) and args[0] != 1:
+                    raise ValueError("poll used a blocking SDK status query")
+                if address == CD_CONTROL_B and (
+                    args[0] != 14 or parameters != b"\x80\0\0"
+                ):
+                    raise ValueError(
+                        "poll did not retry the original speed-mode command"
+                    )
+                if address == CD_CONTROL and (
+                    args[0] != 0x15 or parameters != b"\0\x08\x06"
+                ):
+                    raise ValueError("poll did not seek to the file's absolute sector")
+                if address == CD_READ and args != (2, PACK, 0x80):
+                    raise ValueError(
+                        "poll did not read the requested sectors/buffer/mode"
+                    )
+        for fixed in (False, True):
+            blocks = initialize(machine, [(32, False), (1024, True), (16, True)])
+            pointer = blocks[1] + 8
+            payload = bytes(range(20))
+            machine.cpu.mem_write(pointer & 0x1FFFFF, payload)
+            write_short(machine, 0x8008E48C, 2)
+            write_short(machine, 0x8008E494, int(fixed))
+            write(machine, 0x8008E490, pointer)
+            write(machine, 0x8008E4A0, 2, 2)
+            write(machine, 0x800934D8, 456, len(payload))
+            with cd_poll_stubs(machine, {CD_READ_SYNC: [0], CD_CONTROL: [1]}) as calls:
+                result = machine.call(POLL_READ) & 0xFFFFFFFF
+            expected = pointer if fixed else 0x80141008
+            if result != expected or read(machine, 0x8008E490) != (expected,):
+                raise ValueError(
+                    "read completion did not retain/compact the correct buffer"
+                )
+            if bytes(machine.cpu.mem_read(result & 0x1FFFFF, len(payload))) != payload:
+                raise ValueError("read completion changed the payload")
+            if bytes(machine.cpu.mem_read(0x8E48C, 2)) != b"\xff\xff":
+                raise ValueError("completed read did not return to idle")
+            if bytes(machine.cpu.mem_read(0x8E494, 2)) != b"\0\0" or read(
+                machine, 0x8008E4A4
+            ) != (0,):
+                raise ValueError("completion did not clear fixed-buffer flag/progress")
+            if calls[-1][1] != (9, 0, 0):
+                raise ValueError("completion did not pause the drive")
+            expect_layout(
+                machine,
+                [(32, False), (1024, True), (16, True)]
+                if fixed
+                else [(5, True), (1051, False), (16, True)],
+            )
+    return len(cases) + 2
 
 
 def check_hashes(machines):
@@ -187,6 +311,37 @@ def check_cleanup(machines):
             raise ValueError("cleanup count/seed differs")
 
 
+def check_bundles(machines):
+    for machine in machines:
+        write(machine, PACK, 3, 0, 16, 0xFFFFFFFC)
+        expected = (0x80000003, PACK + 4, PACK + 20, PACK)
+        for _ in range(2):
+            if machine.call(RELOCATE_BUNDLE, PACK) & 0xFFFFFFFF != PACK:
+                raise ValueError("pointer bundle relocation changed its base")
+            if read(machine, PACK, 4) != expected:
+                raise ValueError("relative pointers or repeated relocation differ")
+        write(machine, PACK, 0, 0x12345678)
+        machine.call(RELOCATE_BUNDLE, PACK)
+        if read(machine, PACK, 2) != (0x80000000, 0x12345678):
+            raise ValueError(
+                "empty bundle must mark relocation without touching entries"
+            )
+        for relocated in (False, True):
+            addresses = initialize(machine, [(8, True), (32, False)])
+            pointer = addresses[0] + 8
+            write(machine, pointer, 0x80000000 if relocated else 0)
+            if machine.call(FREE_BUNDLE, pointer) != 0:
+                raise ValueError("bundle release must return null")
+            expect_layout(
+                machine, [(42, False)] if relocated else [(8, True), (32, False)]
+            )
+        initialize(machine, [(16, True), (32, False)])
+        pointer = 0x8014100C
+        write(machine, pointer, 0x80000000)
+        machine.call(FREE_BUNDLE, pointer)
+        expect_layout(machine, [(16, True), (32, False)])
+
+
 def check():
     original = (ROOT / "discs/jp/game.exe").read_bytes()
     rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
@@ -197,10 +352,13 @@ def check():
     hashes = check_hashes(machines)
     check_packs(machines)
     check_read_setup(machines)
+    polls = check_poll(machines)
     check_cleanup(machines)
+    check_bundles(machines)
     print(
         f"Files: {hashes} hashes, pack lookup/path restoration, eight read-setup "
-        "branches and cleanup/RNG registration pass original/rebuilt instructions"
+        f"branches, {polls} poll/completion cases, pointer bundles and cleanup/RNG registration "
+        "pass original/rebuilt instructions"
     )
 
 

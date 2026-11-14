@@ -13,7 +13,10 @@
 8001524c	52	LoadModule	Descriptive name; three caller paths and fixed overlay buffer; exact C
 80015280	80	LoadDiscFile	Descriptive name; JP begin/poll retry loop; exact C
 800152d0	196	BeginFileRead	Descriptive name; JP busy/retry states, sector policy and buffer setup; exact C
+80015394	372	PollFileRead	Descriptive name; JP seek/read/retry/completion states and exact C
 80015508	184	HashFileName	Descriptive name; PC volume hashing and JP SDK toupper/nibble-position sum; exact C
+80015b24	104	RelocatePointerBundle	Descriptive name; JP offset-table relocation, signed count marker and asset callers; exact C
+80015b8c	48	FreePointerBundle	Descriptive name; JP relocated-marker gate and allocator handoff; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

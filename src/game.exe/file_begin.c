@@ -33,7 +33,7 @@ short BeginFileRead(char *name)
     int size;
 
     strcpy(FileReadName, name);
-    if (FileReadState != -1)
+    if (FileReadState != FILE_READ_IDLE)
         return -1;
     size = FindDiscFile(name);
     if (size < 0)
@@ -44,7 +44,7 @@ short BeginFileRead(char *name)
     TotalReadSectors += FileReadSectorCount;
     if (!FixedFileReadBuffer)
         FileReadBuffer = valloc(FileReadSectorCount * 2048);
-    FileReadState = 0;
+    FileReadState = FILE_READ_SEEK;
     PollFileRead();
-    return FileReadInitialSectors = FileReadSectorCount;
+    return FileReadRemainingSectors = FileReadSectorCount;
 }

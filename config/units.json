@@ -74,8 +74,23 @@
         "FixedFileReadBuffer",
         "FileReadBuffer",
         "FileReadSectorCount",
-        "FileReadInitialSectors",
+        "FileReadRemainingSectors",
         "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x3b94",
+      "size": 372,
+      "source": "src/game.exe/file_poll.c",
+      "functions": [
+        "PollFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FileReadSectorCount",
+        "FileReadBuffer",
+        "FileReadRemainingSectors",
+        "FixedFileReadBuffer"
       ]
     },
     {
@@ -84,6 +99,15 @@
       "source": "src/game.exe/file_hash.c",
       "functions": [
         "HashFileName"
+      ]
+    },
+    {
+      "start": "0x4324",
+      "size": 152,
+      "source": "src/game.exe/pointer_bundle.c",
+      "functions": [
+        "RelocatePointerBundle",
+        "FreePointerBundle"
       ]
     },
     {

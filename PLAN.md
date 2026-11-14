@@ -45,9 +45,10 @@ distinct. The goal remains active after individual milestones.
 
 Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
-hash and remain separate targets; their load addresses still need review.
+hash and remain separate targets. The game module load addresses are now verified;
+menu/open/trial module addresses still need review.
 
-Current recovery is nineteen C functions / 3,656 bytes in eleven units. All thirteen
+Current recovery is twenty-two C functions / 4,180 bytes in thirteen units. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -64,7 +65,7 @@ images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 The instruction fixture reuses the PC math oracle's bounded Unicorn/GTE
 leading-zero implementation: 345 length cases (including INT_MIN and negative
 rescale edges) and 304 cosine cases pass for original/rebuilt code. It does not
-claim full GTE or ordinary-play validation. Nine synthetic tool tests also pass.
+claim full GTE or ordinary-play validation. The tool regression suite now contains eleven checks.
 
 `tools/t1_candidates.py` reuses T1's ELF and relocation comparison utilities
 read-only. Five T1 functions have strict candidates, two unique. The coordinate
@@ -81,14 +82,15 @@ game-side entries before tentative SDK start `0x80066410`; spim also merges
 some functions. Neither automatic export is a completion denominator. The local
 disassembler is reproducible via `tools/disassemble.py`; all outputs stay ignored.
 
-The subsequent allocator increment recovers `vfree` (`800143e8`, 192 bytes) and
+The historical release/query increment (`3fe5019`) recovered `vfree` (`800143e8`, 192 bytes) and
 `vsize` (`800144a8`, 104 bytes) as a single readable C unit. T2 places the next
 pointer before the size/used word (the reverse of T1). Freeing walks the list,
 coalesces previous then next, ignores unknown/interior/repeated pointers, returns
 null, and leaves `LastAllocation` unchanged. `vsize(NULL)` returns the largest
 free span only after initialization. These are T2 behaviors, not T1 assumptions.
 Original/rebuilt checks cover four coalescing/query scenarios and eleven calls
-through the original, still-unrecovered allocator before freeing through C.
+through the then-unrecovered allocator before freeing through C. All five allocator
+routines are now recovered, as recorded below.
 
 Allocator recovery is now complete for `800140bc..800146a8` (five functions,
 1,516 bytes in `src/game.exe/memory.c`). `valloc` (284), `vrealloc` (528) and
@@ -141,7 +143,7 @@ now retain ambiguity on both sides; tiny unrelated wrappers and aliases must not
 inflate identities or coverage. A future near-match search needs instruction/
 call-graph similarity, not indiscriminate immediate masking.
 
-Next: finish the file reader (`80015394`) and disc/volume lookup (`800155c0`),
+Next: recover disc/volume lookup (`800155c0`),
 review executable launch and saved-state initialization, then controller/actor/
 animation and the fuller function inventory. `LoadFilePack` (`8001515c`, 240 bytes)
 has a readable draft in ignored `scratch/file_pack_load-draft.c`; its original
@@ -149,3 +151,29 @@ has a readable draft in ignored `scratch/file_pack_load-draft.c`; its original
 array just to force that frame. Its matching lookup is already recovered in
 `file_pack.c`; loading the pack itself remains original bytes. Debug menu,
 launch screen and the launch routine are also still unrecovered.
+
+The file state-machine increment recovers `PollFileRead` (`80015394`, 372 bytes).
+Its named phases are idle (-1), seek (0), wait-seek (1), and data (2). Seek/read
+errors restart at phase 0; completion pauses the drive and either retains a fixed
+buffer or shrinks and compacts an owned allocation. The command location buffer
+is 16 bytes, inferred from its stack extent and the following mode word.
+
+Two earlier type/name assumptions are corrected: `DiscFile` is a 16-byte volume
+record, separate from the preceding 24-byte SDK CdlFILE; `8008e4a4` is remaining
+sectors, so its name is now `FileReadRemainingSectors`. Thirteen poll/completion
+fixtures pass with stubbed CD transport and real position conversion/allocator.
+The full file suite still passes all prior hash, pack, read-setup and RNG cases.
+
+Disc lookup review shows an eight-slot LRU cache at `8008f490` (2048 bytes per
+slot), cached sectors at `80093490`, LRU shorts at `800934b0`, VOLUME.DAT's SDK
+file record at `800934c0`, and directory-index entries beginning `8008ec90`.
+The next function scans sorted 16-byte volume records with 128 entries per sector.
+Its complete 1380-byte span and prior JP export are available locally; no C
+recovery of that lookup or its transport has yet been counted.
+
+The same increment also recovers pointer-bundle relocation and release at
+`80015b24..80015bbc` (104 + 48 bytes), corroborated by image and effect callers.
+The count's high bit prevents a second relocation and gates release; relocation
+keeps its signed short loop index and unsigned pointer arithmetic. Empty bundles
+are marked, and freeing a bundle inside another allocation relies on vfree's
+existing unknown-pointer behavior. Focused fixtures preserve those distinctions.

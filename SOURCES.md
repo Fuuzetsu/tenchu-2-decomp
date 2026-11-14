@@ -119,3 +119,32 @@ relative branches, mask jump targets and other I-type immediates. It records
 nonrelocation changes and competing source names. Tiny wrappers can match despite
 unrelated behavior; in particular, T1 TIM-loading wrappers also match T2's
 `80072f60` SDK wrapper. No name transfer is justified by that shape alone.
+
+## File polling (2026-11-15)
+
+`file_poll.c` reconstructs JP `80015394..80015508`, using the original state
+dispatch and existing PC Ghidra export as control-flow evidence. SDK calls retain
+their original polling modes, retry loops, seek/pause commands and buffer lifetime.
+The 16-byte command-location buffer's extent is inferred from the frame and the
+following mode word; it is passed to both position conversion and seek control.
+
+This review corrects `DiscFile` at `800934d8` to a 16-byte volume record containing
+an absolute sector, byte size and directory/name hashes. The separate SDK
+`CdlFILE` for VOLUME.DAT begins at `800934c0`; its 24-byte extent ends at that
+record. It also identifies `8008e4a4` as the remaining-sector counter, initialized
+by BeginFileRead and updated by CdReadSync, rather than an immutable initial count.
+
+Thirteen additional instruction fixtures cover idle/invalid states, drive readiness,
+mode retry, seek completion/errors, read submission/errors, remaining sectors and
+completion. CD transport responses are stubbed; position conversion and the
+recovered allocator execute normally. Completion checks include real shrink and
+downward compaction with preserved payload, plus fixed-buffer ownership retention.
+
+`pointer_bundle.c` reconstructs adjacent JP `80015b24..80015bbc`. Calls in the
+image-list loader at `8001779c` and asset/effect consumers at `8001c320`,
+`8003a4a0`, `8004cee4`, `8004d434` and `800520b0` corroborate a count followed by
+relative pointers. Relocation adds the table base plus four, sets the count's high
+bit and skips already-marked tables. Release delegates to the allocator only for
+a marked table; an interior pointer is consequently ignored by the allocator.
+The names are descriptive. Fixtures cover wraparound, repeated relocation, empty
+tables and both allocated/interior release paths.

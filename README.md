@@ -26,8 +26,8 @@ declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **nineteen recovered
-C functions / 3,656 text bytes**; the remaining spans are preserved from the disc.
+All thirteen images rebuild exactly. GAME.EXE currently contains **twenty-two recovered
+C functions / 4,180 text bytes**; the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
 
