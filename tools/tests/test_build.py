@@ -57,11 +57,31 @@ class SourceOwnershipTest(unittest.TestCase):
                 "c_text_bytes": 128,
                 "c_units": 1,
                 "c_rodata_bytes": 28,
+                "c_sdata_bytes": 0,
                 "asm_text_bytes": 64,
                 "asm_units": 1,
                 "asm_rodata_bytes": 8,
+                "asm_sdata_bytes": 0,
             },
         )
+
+    def test_small_data_keeps_exact_length_without_owning_padding(self):
+        unit = dict(self.unit, sdata={"start": "0x940", "size": 6})
+        spans = owned_spans([unit], self.spec)
+        self.assertIn((0, ".sdata", 0x940, 6), spans)
+        coverage = source_coverage([unit])
+        self.assertEqual(coverage["c_sdata_bytes"], 6)
+        self.assertEqual(coverage["c_text_bytes"], self.unit["size"])
+        self.assertEqual(coverage["c_rodata_bytes"], 28)
+        self.assertEqual(coverage["c_units"], 1)
+        for sdata in (
+            {"start": "0x918", "size": 4},
+            {"start": "0x1ffc", "size": 5},
+            {"start": "0x942", "size": 6},
+            {"start": "0x940", "size": 0},
+        ):
+            with self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, sdata=sdata)], self.spec)
 
     def test_unknown_source_kind_and_ignored_compiler_options_are_rejected(self):
         for options in ({"kind": "raw"}, {"kind": "asm", "gp_externs": ["Global"]}):

@@ -14,6 +14,7 @@ extern short ActorAlertTimer, ActorVisibility;
 extern int ActorFacingAngle;
 extern unsigned int ActorThinkingFlags;
 extern VECTOR ActorNoticePosition;
+extern short ActorAlertDurations[3];
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -27,5 +28,9 @@ short ThinkActorWatch(void);
 short GetActorMovementInput(int x, int z);
 short GetActorItemInput(unsigned char item);
 short GetActorPatrolInput(Actor *actor);
+void AlertActorDamage(void);
+void SetActorAlert(short cause);
+int GetActorRadarValue(int range, int distance);
+short ThinkActorVictory(void);
 
 #endif

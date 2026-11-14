@@ -716,6 +716,34 @@
       }
     },
     {
+      "start": "0x1fd74",
+      "size": 72,
+      "source": "src/game.exe/actor_alert_damage.c",
+      "functions": [
+        "AlertActorDamage"
+      ],
+      "gp_externs": [
+        "GameDifficulty",
+        "ActorAlertTimer"
+      ],
+      "sdata": {
+        "start": "0x7d050",
+        "size": 6
+      }
+    },
+    {
+      "start": "0x1fdbc",
+      "size": 200,
+      "source": "src/game.exe/actor_alert.c",
+      "functions": [
+        "SetActorAlert"
+      ],
+      "gp_externs": [
+        "GameDifficulty",
+        "ActorAlertTimer"
+      ]
+    },
+    {
       "start": "0x20674",
       "size": 500,
       "source": "src/game.exe/actor_movement_input.c",
@@ -725,6 +753,14 @@
       "gp_externs": [
         "CurrentActorThinking",
         "ActorThinkingFlags"
+      ]
+    },
+    {
+      "start": "0x20a04",
+      "size": 168,
+      "source": "src/game.exe/actor_radar.c",
+      "functions": [
+        "GetActorRadarValue"
       ]
     },
     {

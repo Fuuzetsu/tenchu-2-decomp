@@ -23,6 +23,8 @@ def main():
     parser.add_argument("--gp-extern", action="append", default=[])
     parser.add_argument("--rodata-address", type=lambda value: int(value, 0))
     parser.add_argument("--rodata-size", type=lambda value: int(value, 0))
+    parser.add_argument("--sdata-address", type=lambda value: int(value, 0))
+    parser.add_argument("--sdata-size", type=lambda value: int(value, 0))
     args = parser.parse_args()
     if args.kind == "asm" and args.gp_extern:
         parser.error("gp-extern is a C compiler option, not an assembly option")
@@ -40,21 +42,30 @@ def main():
         or args.address % 4
     ):
         raise ValueError("comparison span outside executable text")
-    if (args.rodata_address is None) != (args.rodata_size is None):
-        parser.error("rodata address and size must be specified together")
-    rodata_start = None
-    if args.rodata_address is not None:
-        rodata_start = args.rodata_address - int(spec["load"], 0) + spec["header_size"]
+    data_sections = []
+    spans = [(start, start + args.size)]
+    for section in ("rodata", "sdata"):
+        address = getattr(args, section + "_address")
+        size = getattr(args, section + "_size")
+        if (address is None) != (size is None):
+            parser.error(f"{section} address and size must be specified together")
+        if address is None:
+            continue
+        data_start = address - int(spec["load"], 0) + spec["header_size"]
         if (
-            rodata_start < spec["header_size"]
-            or rodata_start + args.rodata_size > len(original)
-            or args.rodata_size <= 0
-            or args.rodata_size % 4
-            or args.rodata_address % 4
-            or max(start, rodata_start)
-            < min(start + args.size, rodata_start + args.rodata_size)
+            data_start < spec["header_size"]
+            or data_start + size > len(original)
+            or size <= 0
+            or (section == "rodata" and size % 4)
+            or address % 4
+            or any(
+                max(data_start, first) < min(data_start + size, last)
+                for first, last in spans
+            )
         ):
-            raise ValueError("invalid/overlapping rodata comparison span")
+            raise ValueError(f"invalid/overlapping {section} comparison span")
+        spans.append((data_start, data_start + size))
+        data_sections.append((section, address, size, data_start))
     work = Path(".build/match") / args.source.stem
     obj = (
         compile_assembly(args.source, work)
@@ -67,10 +78,9 @@ def main():
         f"_gp = {spec['gp']};\n"
         + (f'INCLUDE "{symbols}"\n' if symbols.exists() else "")
         + f'SECTIONS {{ .text {args.address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
-        + (
-            f'  .rodata {args.rodata_address:#x} : SUBALIGN(4) {{ "{obj}"(.rodata) }}\n'
-            if rodata_start is not None
-            else ""
+        + "".join(
+            f'  .{section} {address:#x} : SUBALIGN(1) {{ "{obj}"(.{section}) }}\n'
+            for section, address, _, _ in data_sections
         )
         + "  .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
@@ -80,15 +90,18 @@ def main():
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
     run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
     expected, actual = original[start : start + args.size], binary.read_bytes()
-    rodata_matches = True
-    if rodata_start is not None:
-        rodata = work.with_suffix(".rodata.bin")
-        run([PREFIX + "objcopy", "-O", "binary", "-j", ".rodata", elf, rodata])
-        expected_rodata = original[rodata_start : rodata_start + args.rodata_size]
-        actual_rodata = rodata.read_bytes()
-        rodata_matches = expected_rodata == actual_rodata
+    data_matches = True
+    for section, _, size, data_start in data_sections:
+        section_file = work.with_suffix(f".{section}.bin")
+        run(
+            [PREFIX + "objcopy", "-O", "binary", "-j", "." + section, elf, section_file]
+        )
+        expected_data = original[data_start : data_start + size]
+        actual_data = section_file.read_bytes()
+        matches = expected_data == actual_data
+        data_matches &= matches
         print(
-            f"{args.kind} rodata: expected {args.rodata_size} bytes; built {len(actual_rodata)}; {'exact' if rodata_matches else 'differs'}"
+            f"{args.kind} {section}: expected {size} bytes; built {len(actual_data)}; {'exact' if matches else 'differs'}"
         )
     disassembler = Cs(CS_ARCH_MIPS, CS_MODE_MIPS32 | CS_MODE_LITTLE_ENDIAN)
 
@@ -105,7 +118,7 @@ def main():
 
     for kind, data in [("original", expected), ("compiled", actual)]:
         work.with_suffix(f".{kind}.s").write_text("\n".join(instructions(data)) + "\n")
-    if expected == actual and rodata_matches:
+    if expected == actual and data_matches:
         print(f"{args.source}: exact {args.size} text bytes at {args.address:#x}")
         return 0
     print(f"{args.source}: expected {len(expected)} text bytes; compiled {len(actual)}")

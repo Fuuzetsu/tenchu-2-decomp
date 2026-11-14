@@ -1158,7 +1158,7 @@ or original identifier claim is made. The registry itself remains original data.
 from `jp-ai-oracle.tsv`. It executes real RNG and compares complete thinking
 buffers, callback identities, retained slots, globals, seed/call order and saved
 registers. Its 1,848 owned cases add signed map/difficulty boundaries, high input
-bits and both hard-mode RNG outcomes. The 66 controller cases run the existing
+bits and both GameDifficulty-3 RNG outcomes. The 66 controller cases run the existing
 matching GetPadInput, checking selected-port writes, signed output, axes and
 retained actor/history/other-port bytes. Disabled and stationary programs remain
 distinct addresses despite identical instructions. All records and binary data
@@ -1241,3 +1241,46 @@ Complete actor/thinking/context buffers, preserved waypoint bytes, RNG/action
 traces, square-root arguments and saved registers are compared. These checks
 establish instruction behavior, not ordinary play; private records/assets and
 generated analysis remain outside Git.
+
+## Alert timers, radar value and victory draft
+
+`src/game.exe/actor_alert_damage.c` and `actor_alert.c` reconstruct JP
+`80031574..80031684` (72 and 200 text bytes); `actor_radar.c` reconstructs
+`80032204..800322ac` (168). All text and the compiler's six-byte automatic-array
+initializer at `8008e850` match. The separate alert table at `8008e840` remains
+original data; unchecked indexing and local-copy padding are preserved. New
+build/matcher `.sdata` ownership counts only the emitted six bytes, without
+credit for trailing padding or raw tables.
+
+`nonmatching/game.exe/actor_victory.c` reconstructs `8003292c..80032a88`.
+All 348 emitted bytes match except the four stack-frame/RA-slot instructions:
+retail reserves 32 bytes, the draft 24. Its early returns and signed flags test
+are supported by retail branches and opcodes. It is not part of source coverage.
+The private `jp-game/c/8003292c.c` supplied an analysis seed, verified against
+the original instructions and registered callback.
+
+T1 `src/main.exe/THINK.C::reset_alert_duration` and
+`INFOVIEW.C::PutStrain` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`
+were reviewed read-only. They corroborate alert-duration and radar concepts but
+use different globals, constants and presentation structure. T2's separate
+range-parameter helper, return sentinels, two duration tables and exact signed
+arithmetic come from its own instructions. PC
+`crates/tenchu-core/src/tenchu2/ai/status.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` is a behavior reference;
+its bounds validation and owned-state structure are not copied.
+
+The PC frontend's difficulty labels are not authoritative: retail loader
+`8002f6f4` stores `3 - *(unsigned char *)0x80010009` in `0x8008e82e`.
+This contradicts assuming the saved option and gameplay value share an order.
+Earlier notes now use numeric GameDifficulty values pending menu-label review.
+
+`tools/check_actor_status.py` adapts private `status-oracle.py` and its inherited
+setup from `stealth-oracle.py`/`combat-oracle.py`. It replays 10,000 records each
+for alert reset, alert raising, radar and victory from `jp-status-oracle.jsonl`;
+20,000 dispatcher fragments are excluded. Another 2,660 owned cases compare
+signed bounds, unchecked table indices, six-byte stack copy/padding, timers,
+behavior/phase transitions, preserved actor/thinking/global state and saved
+registers. RNG executes directly; victory action changes retain the saved
+oracle's supplied boundary. The victory draft is separately linked and injected
+only into the rebuilt fixture machine. No captured data or generated code is
+committed; the checks establish instruction behavior, not ordinary play.

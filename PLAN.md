@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 111 C functions / 43,612 text bytes in seventy-two units,
-plus 316 bytes of C-generated read-only data. Six reviewed handwritten functions
+Current recovery is 114 C functions / 44,052 text bytes in seventy-five units,
+plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Geometry recovery committed as `16304cb` (Codex):
@@ -1514,8 +1514,8 @@ sixty-four units, plus 316 C rodata bytes. All thirteen images remain byte-exact
 T2's single registration table replaces T1's four direct-index tables. Modes
 0..2 change only the first callback; modes >=3 scan all four masked nibbles and
 return perception flag 16. Missions 2, 3, 9, 10, 11, 12, 16, 18 and 19 may
-change look-around to sleep on hard difficulty (one RNG draw) or sleep to
-look-around on easy difficulty (no RNG). The original unbounded registry scan,
+change look-around to sleep at GameDifficulty 3 (one RNG draw) or sleep to
+look-around at GameDifficulty 1 (no RNG). The original unbounded registry scan,
 signed index conversions and callback identities remain unchanged. Thinking
 slots now have a short-returning function-pointer type instead of void *.
 
@@ -1553,7 +1553,7 @@ divides; negative quotients retain their original packed-word effects.
 Sleeping retains strict 5,000-unit home bounds, the INT_MIN absolute-value edge,
 signed 16-bit wait wrapping, failed-action fallback, alert/poison gates and full
 VECTOR destination copies on wake. Watch retains script look-around fallback,
-notice-position bearing, signed facing/distance tests, easy-difficulty item
+notice-position bearing, signed facing/distance tests, GameDifficulty-1 item
 selection and both ordered RNG draws; selection does not consume inventory.
 
 `check_actor_idle.py` passes 2,992 owned edge/retention cases and reuses all
@@ -1604,3 +1604,41 @@ complete the dispatcher (`8002fce4`) and existing behavior/runtime replay.
 The unrelated helper at `80033394` precedes patrol but is not part of its
 216-byte callback. The complete-game goal remains active, including the other
 systems, executables/modules, nonmatching code and ordinary-play verification.
+
+Patrol recovery committed as `0f0f12c` (Codex). Alert reset (`80031574`, 72
+bytes), alert raising (`800315bc`, 200) and radar value (`80032204`, 168) now
+match. Coverage is 114 C functions / 44,052 text bytes / seventy-five units,
+316 C rodata bytes and six C small-data bytes. All thirteen images remain exact.
+The build/matcher now own `.sdata` separately with its exact length; the reset's
+six-byte initializer at `8008e850` leaves the two following padding bytes raw.
+The alert-raising table at `8008e840` remains distinct original data.
+
+Alert helpers retain unchecked difficulty indices, signed shifts and halfword
+wrapping, including negating -32768. Radar retains INT_MAX/no-value sentinels,
+asymmetric signed bounds, wrapped multiplication and truncating division.
+The victory program at `8003292c` is reconstructed under `nonmatching/`: its
+348-byte output differs only in four frame instructions (24-byte frame/RA+16
+versus retail 32/RA+24). No artificial padding is added. The shared behavior byte
+at thinking +6 now has a name; victory uses marker 100 and four phases.
+
+`check_actor_status.py` passes 80 alert, 180 radar and 2,400 victory cases plus
+all 40,000 complete-function records in `jp-status-oracle.jsonl`. It checks
+stack/table identity and retained padding, signed/overflow boundaries, complete
+retained state, RNG, action order and saved registers. RNG executes directly;
+victory action changes remain supplied as in the existing oracle. The 20,000
+advance/visibility dispatcher fragments remain explicitly excluded. All 23
+tool tests, Python lint/format checks and damage/idle/assignment regressions pass.
+No ordinary-play evidence is implied.
+
+Difficulty-label correction: the retail loader at `8002f6f4` computes
+`GameDifficulty = 3 - SaveState->difficulty_option` (`8002f71c..8002f748`).
+Earlier easy/hard labels borrowed from the PC frontend were not established by
+retail evidence and have been replaced above with actual numeric values. Menu
+option labels/order still need verification. Matching source and instruction
+fixtures already used numeric values and are unchanged by this correction.
+
+Next: remaining AI helpers, perception and notice/combat/search programs, then
+the complete state-transition dispatcher and its existing behavior/runtime
+records. Resolve victory and other nonmatching compiler differences, remaining
+GAME.EXE systems, other executable/module source and whole-game capture/replay.
+The complete-game goal remains active.

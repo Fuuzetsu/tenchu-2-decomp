@@ -26,11 +26,13 @@ declared C units with GCC 2.8.1 and maspsx, assembles reviewed handwritten
 source directly, preserves remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
-Units can declare an additional `rodata` span for compiler-generated read-only
-data. Its address, size and bytes are checked independently of text coverage.
+Units can declare additional `rodata` and `sdata` spans for compiler-generated
+data. Their addresses, sizes and bytes are checked independently of text coverage;
+small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **111 recovered
-C functions / 43,612 text bytes**, plus 316 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **114 recovered
+C functions / 44,052 text bytes**, plus 316 bytes of C-generated read-only data
+and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -74,6 +76,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_thinking.py    # AI assignment, controller entry points and optional JP assignment replay
 ./dev.sh python3 tools/check_actor_idle.py        # look-around, wander, sleep, watch and optional JP idle replay
 ./dev.sh python3 tools/check_actor_patrol.py      # patrol routes, turns, pauses and optional persistent JP patrol replay
+./dev.sh python3 tools/check_actor_status.py      # alert/radar, victory draft and optional JP status replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -249,5 +252,15 @@ AI-program assignment, both controller entries and both empty input programs
 match another 564 text bytes and a 72-byte mission table. The assignment fixture
 passes 1,848 boundary cases and all 31,104 existing JP records; 66 checks cover
 controller selection, analog decoding and the two distinct empty programs.
-Human-controller assignment preserves the other three AI slots. The larger
-AI program bodies and their complete runtime integration remain to be recovered.
+Human-controller assignment preserves the other three AI slots. Idle and patrol
+programs now match; perception, combat, search and complete AI integration remain open.
+
+Alert reset/raising and radar-value calculation match another 440 text bytes.
+The reset's six-byte local initializer is rebuilt as compiler small data, with
+its separate global duration table and unchecked indexing preserved. Their
+fixture passes 80 alert and 180 radar edge cases. A separately linked victory
+draft passes 2,400 state/timer cases but retains four stack-frame instruction
+differences; it remains outside matching coverage. All 40,000 complete-function
+records in the existing JP status oracle pass; its 20,000 dispatcher-fragment
+records remain outside this fixture. Action changes are supplied as in that
+oracle, while RNG runs directly. These checks do not establish ordinary play.

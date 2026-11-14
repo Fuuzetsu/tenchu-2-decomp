@@ -95,13 +95,14 @@ def source_coverage(units):
     coverage = {
         f"{kind}_{metric}": 0
         for kind in ("c", "asm")
-        for metric in ("text_bytes", "units", "rodata_bytes")
+        for metric in ("text_bytes", "units", "rodata_bytes", "sdata_bytes")
     }
     for unit in units:
         kind = source_kind(unit)
         coverage[f"{kind}_text_bytes"] += unit["size"]
         coverage[f"{kind}_units"] += 1
         coverage[f"{kind}_rodata_bytes"] += unit.get("rodata", {}).get("size", 0)
+        coverage[f"{kind}_sdata_bytes"] += unit.get("sdata", {}).get("size", 0)
     return coverage
 
 
@@ -139,9 +140,16 @@ def owned_spans(units, spec):
         sections = [(".text", unit)]
         if "rodata" in unit:
             sections.append((".rodata", unit["rodata"]))
+        if "sdata" in unit:
+            sections.append((".sdata", unit["sdata"]))
         for section, span in sections:
             start, size = int(span["start"], 0), span["size"]
-            if start < spec["header_size"] or start % 4 or size <= 0 or size % 4:
+            if (
+                start < spec["header_size"]
+                or start % 4
+                or size <= 0
+                or (section != ".sdata" and size % 4)
+            ):
                 raise ValueError(f"invalid source span: {unit['source']} {section}")
             if start + size > spec["size"]:
                 raise ValueError("source span exceeds image")
@@ -221,12 +229,13 @@ def build(target, spec):
     run([PREFIX + "as", *ASFLAGS, "-o", inputs[0], assembly])
     symbols = Path("config") / (target.replace("/", "_") + ".symbols.ld")
     linker = work / "image.ld"
+    # Source starts are validated above; raw gaps after small data may be unaligned.
     linker.write_text(
         "OUTPUT_ARCH(mips)\n"
         + f"_gp = {spec.get('gp', '0')};\n"
         + (f'INCLUDE "{symbols}"\n' if symbols.exists() else "")
         + "\n".join(f'INPUT("{obj}")' for obj in inputs)
-        + f"\nSECTIONS {{\n  .image {base:#x} : SUBALIGN(4) {{\n"
+        + f"\nSECTIONS {{\n  .image {base:#x} : SUBALIGN(1) {{\n"
         + "\n".join(sections)
         + "\n  }\n  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
@@ -267,6 +276,8 @@ def build(target, spec):
             )
             if coverage[f"{kind}_rodata_bytes"]:
                 summary += f"; {label} rodata {coverage[f'{kind}_rodata_bytes']} bytes"
+            if coverage[f"{kind}_sdata_bytes"]:
+                summary += f"; {label} sdata {coverage[f'{kind}_sdata_bytes']} bytes"
     print(
         summary,
         flush=True,

@@ -45,7 +45,7 @@ typedef struct ActorPatrol {
 
 typedef struct ActorThinking {
     short id, target_angle;
-    unsigned char input_ticks, pause_ticks, unknown06, phase;
+    unsigned char input_ticks, pause_ticks, behavior, phase;
     short idle_wait, visibility;
     short unknown0c, decision_code;
     unsigned short floor_material;
