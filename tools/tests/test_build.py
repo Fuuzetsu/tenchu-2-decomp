@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import owned_spans
+from build import owned_spans, source_coverage
 
 
 class SourceOwnershipTest(unittest.TestCase):
@@ -40,6 +40,33 @@ class SourceOwnershipTest(unittest.TestCase):
             unit = dict(self.unit, rodata={"start": hex(start), "size": size})
             with self.assertRaises(ValueError):
                 owned_spans([unit], self.spec)
+
+    def test_handwritten_assembly_is_not_c_coverage(self):
+        assembly = {
+            "source": "handwritten.s",
+            "kind": "asm",
+            "start": "0x1800",
+            "size": 64,
+            "rodata": {"start": "0x1900", "size": 8},
+        }
+        units = [self.unit, assembly]
+        self.assertEqual(len(owned_spans(units, self.spec)), 4)
+        self.assertEqual(
+            source_coverage(units),
+            {
+                "c_text_bytes": 128,
+                "c_units": 1,
+                "c_rodata_bytes": 28,
+                "asm_text_bytes": 64,
+                "asm_units": 1,
+                "asm_rodata_bytes": 8,
+            },
+        )
+
+    def test_unknown_source_kind_and_ignored_compiler_options_are_rejected(self):
+        for options in ({"kind": "raw"}, {"kind": "asm", "gp_externs": ["Global"]}):
+            with self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, **options)], self.spec)
 
 
 if __name__ == "__main__":

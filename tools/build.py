@@ -74,6 +74,37 @@ def compile_c(source, work, gp_externs=()):
     return obj
 
 
+def compile_assembly(source, work):
+    """Assemble reviewed handwritten source without compiler transformations."""
+    work.parent.mkdir(parents=True, exist_ok=True)
+    obj = work.with_suffix(".o")
+    run([PREFIX + "as", *ASFLAGS, "-o", obj, source])
+    return obj
+
+
+def source_kind(unit):
+    kind = unit.get("kind", "c")
+    if kind not in ("c", "asm"):
+        raise ValueError(f"unknown source kind: {kind}")
+    if kind == "asm" and unit.get("gp_externs"):
+        raise ValueError("gp_externs is a C compiler option, not an assembly option")
+    return kind
+
+
+def source_coverage(units):
+    coverage = {
+        f"{kind}_{metric}": 0
+        for kind in ("c", "asm")
+        for metric in ("text_bytes", "units", "rodata_bytes")
+    }
+    for unit in units:
+        kind = source_kind(unit)
+        coverage[f"{kind}_text_bytes"] += unit["size"]
+        coverage[f"{kind}_units"] += 1
+        coverage[f"{kind}_rodata_bytes"] += unit.get("rodata", {}).get("size", 0)
+    return coverage
+
+
 def compile_fixture(source, address, gp_externs=()):
     """Link a standalone GAME.EXE draft into a bounded fixture RAM reservation."""
     work = ROOT / ".build/fixtures" / source.stem
@@ -101,6 +132,7 @@ def owned_spans(units, spec):
     spans = []
     sources = set()
     for index, unit in enumerate(units):
+        source_kind(unit)
         if unit["source"] in sources:
             raise ValueError("duplicate source unit")
         sources.add(unit["source"])
@@ -158,9 +190,12 @@ def build(target, spec):
         raw_count += 1
 
     for index, unit in enumerate(units):
-        obj = compile_c(
-            unit["source"], work / f"unit{index}", unit.get("gp_externs", [])
-        )
+        if source_kind(unit) == "asm":
+            obj = compile_assembly(unit["source"], work / f"unit{index}")
+        else:
+            obj = compile_c(
+                unit["source"], work / f"unit{index}", unit.get("gp_externs", [])
+            )
         inputs.append(obj)
     for index, section, start, size in spans:
         unit, obj = units[index], inputs[index + 1]
@@ -222,19 +257,24 @@ def build(target, spec):
         raise ValueError(
             f"{target}: byte mismatch at file {first:#x}; {len(mismatches)} differing bytes"
         )
-    c_bytes = sum(unit["size"] for unit in units)
-    c_rodata = sum(unit.get("rodata", {}).get("size", 0) for unit in units)
+    coverage = source_coverage(units)
+    summary = f"{target:22} exact {len(data):7} bytes"
+    for kind, label in (("c", "C"), ("asm", "handwritten asm")):
+        if kind == "c" or coverage[f"{kind}_units"]:
+            summary += (
+                f"; {label} text {coverage[f'{kind}_text_bytes']:6} bytes"
+                f" / {coverage[f'{kind}_units']} units"
+            )
+            if coverage[f"{kind}_rodata_bytes"]:
+                summary += f"; {label} rodata {coverage[f'{kind}_rodata_bytes']} bytes"
     print(
-        f"{target:22} exact {len(data):7} bytes; C text {c_bytes:6} bytes / {len(units)} units"
-        + (f"; C rodata {c_rodata} bytes" if c_rodata else ""),
+        summary,
         flush=True,
     )
     return {
         "target": target,
         "sha256": hashlib.sha256(rebuilt).hexdigest(),
-        "c_text_bytes": c_bytes,
-        "c_units": len(units),
-        "c_rodata_bytes": c_rodata,
+        **coverage,
     }
 
 

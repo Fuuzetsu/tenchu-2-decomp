@@ -64,5 +64,6 @@ GsSPRITE *CreateSprite(GsIMAGE *image);
 void DrawSprite(GsSPRITE *sprite, short priority);
 void FreeSprite(GsSPRITE *sprite);
 short PresentFrame(short interval);
+void CompactOrderingTable(void);
 
 #endif

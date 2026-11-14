@@ -49,8 +49,9 @@ hash and remain separate targets. The game module load addresses are now verifie
 menu/open/trial module addresses still need review.
 
 Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
-plus 56 bytes of C-generated read-only data. All thirteen
-images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
+plus 56 bytes of C-generated read-only data. Two reviewed handwritten functions
+add 312 assembly text bytes, counted separately. All thirteen images remain
+byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
   172 bytes) reuse T1 EFFECT.C. Only compiler-proven call relocations differ.
@@ -547,3 +548,40 @@ validate GTE projection, generated polygon packets or rendered/ordinary play.
 Next: review and recover the handwritten vertex/face pipeline and ordering-table
 compaction separately from C coverage, then continue into actor construction.
 The already-tested spline evaluator is another handwritten assembly boundary.
+
+
+Projection/dispatch recovery committed as `e465938` (Codex). The build now accepts
+explicit handwritten assembly units and reports their text/data/units separately
+from C, including the verification JSON. Unknown kinds and C-only GP options on
+assembly are rejected. Text/rodata ownership, sizes, overlap and full-image
+identity remain equally enforced for both source forms.
+
+Two reviewed assembly routines replace raw spans: `CompactOrderingTable` (108
+bytes) and `EvaluateSpline` (204 bytes). The former uses a manually planned
+register layout and `addiu t9,zero,0`, unlike the verified compiler's zero move;
+its two callers are presentation paths. The latter is the T2 form of T1's
+handwritten GTE Hermite helper, with adjacent keys and unsaturated MAC reads.
+These are source-form decisions supported by instructions and callers, not
+failed C attempts counted as decompiled code. Sources have named labels,
+register/ABI contracts, algorithm comments and preserved delay slots.
+
+Ordering compaction starts at entry 2047 and stops before processing entry zero.
+It bypasses gaps only when a later positive-count packet is found, preserving
+the final empty tail and packet payloads. The count-byte test is signed, so
+128..255 are treated as empty. Twenty-two whole-chain fixtures cover empty lists,
+multiple packets per depth, leading/interior/trailing gaps, signed counts,
+entry-zero exclusion and both cached/uncached descriptor aliases. All tags,
+payloads, guards, descriptor fields and saved registers are checked. No DMA or
+GPU timing is simulated.
+
+The spline evaluator constructs a GTE matrix from adjacent keys and the first
+tangent, uses MVMVA for the first three basis coefficients, reads unsaturated
+MAC1..3, and adds the fourth tangent product after a separate logical shift.
+It preserves output pad and input state. The existing pose fixture now includes
+152 direct evaluator cases spanning all 33 original basis rows, signed extremes,
+MAC-versus-IR saturation and separate-term rounding. Existing tangent/playback
+and private clip/state replay also exercise the newly assembled implementation.
+
+Next: continue with the three handwritten vertex projection routines and face
+packet pipeline, then actor construction. The rest of the renderer still uses
+original spans; assembly recovery does not establish rendered output or play.

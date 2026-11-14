@@ -375,3 +375,27 @@ are stubbed explicitly; the work-base accessor and sprite wrapper run normally.
 Artificial negative SDK depths expose wrapper signedness, without implying that
 retail's SZ depth register produces negative values. No new raw-input framework,
 asset data or generated disassembly is committed.
+
+
+## Handwritten ordering and spline source (2026-11-15)
+
+`ordering_compact.s` reconstructs JP `8001861c..80018688`. The exact DMA tag
+layout, fixed 2,048-entry table and presentation callers at `800173c4`/`80017538`
+establish its purpose. Its manual temporary-register plan and `addiu t9,zero,0`
+are assembly provenance evidence; the descriptive name is not a T2 symbol.
+The source is reviewed and annotated rather than importing a generated listing.
+
+`spline_evaluate.s` reconstructs JP `8002f628..8002f6f4`, using T1
+`src/main.exe/eval_spline_gte_.c` and `docs/gte-policy.md` for algorithm/provenance
+context at the recorded reference revision. T2's 204-byte implementation differs
+from T1's 220-byte helper: its second key is adjacent to the first, following
+T2's verified `SplineControl` layout. Original JP instructions determine all
+loads, GTE command bits, CPU shifts and MAC-result reads. T1 classification alone
+is not treated as proof for unrelated T2 routines.
+
+The manifest's `kind: "asm"` separates these reviewed assembly spans from C and
+from still-preserved original bytes. `tools/check_ordering.py` compares synthetic
+whole DMA lists without running the GPU. `tools/check_motion.py` continues to
+use the PC oracle's bounded MVMVA implementation, now with direct signed-edge
+cases and unchanged private pose replay. No SDK binary, generated disassembly
+or game data is imported into versioned files.

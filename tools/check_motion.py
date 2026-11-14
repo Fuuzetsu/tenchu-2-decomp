@@ -237,6 +237,73 @@ def check_splines(machines):
     return checked
 
 
+def check_evaluator(machines):
+    rows = machines[0].basis + [
+        (32767,) * 4,
+        (-32768,) * 4,
+        (0, 0, 0, 4096),
+        (0, 0, 0, -4096),
+        (1, -1, 1, -1),
+    ]
+    patterns = [
+        ((0, 0, 0),) * 4,
+        ((32767, 32767, 32767),) * 4,
+        ((-32768, -32768, -32768),) * 4,
+        (
+            (1234, -3141, 32767),
+            (-32768, -457, 1982),
+            (32767, -32768, -1),
+            (-32768, 32767, 1),
+        ),
+    ]
+    for row in rows:
+        for first, second, start, end in patterns:
+            keys = struct.pack("<8h", *first, 0, *second, 20)
+            control = struct.pack("<I8h", CLIP, *start, 0x1357, *end, 0x2468)
+            basis = struct.pack("<4h", *row)
+            expected = struct.pack(
+                "<4h",
+                *(
+                    short(
+                        (
+                            (
+                                first[axis] * row[0]
+                                + second[axis] * row[1]
+                                + start[axis] * row[2]
+                            )
+                            >> 12
+                        )
+                        + ((end[axis] * row[3] & 0xFFFFFFFF) >> 12)
+                    )
+                    for axis in range(3)
+                ),
+                0x4321,
+            )
+            inputs = ((CLIP, keys), (CONTROLS, control), (CLIP + 0x100, basis))
+            for machine in machines:
+                for address, data in inputs:
+                    put(machine, address - 8, b"\x69" * 8 + data + b"\x96" * 8)
+                put(
+                    machine,
+                    OUTPUT - 8,
+                    b"\x69" * 8
+                    + struct.pack("<4h", 123, -456, 789, 0x4321)
+                    + b"\x96" * 8,
+                )
+                machine.call(EVALUATE, OUTPUT, CONTROLS, CLIP + 0x100)
+                if get(machine, OUTPUT - 8, 24) != b"\x69" * 8 + expected + b"\x96" * 8:
+                    raise ValueError(
+                        f"spline MAC/narrowing/output guard differs: {row}, {first, second, start, end}"
+                    )
+                for address, data in inputs:
+                    if (
+                        get(machine, address - 8, len(data) + 16)
+                        != b"\x69" * 8 + data + b"\x96" * 8
+                    ):
+                        raise ValueError("spline evaluator input/guard changed")
+    return len(rows) * len(patterns)
+
+
 def check_pose_case(machine, tracks, duration, count, loops, mask, skip):
     bones = len(tracks) - 1
     clip = dict(
@@ -474,10 +541,11 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before motion checks")
     machines = [MotionMachine(original), MotionMachine(rebuilt)]
+    evaluations = check_evaluator(machines)
     splines = check_splines(machines)
     poses = check_poses(machines)
     print(
-        f"Motion: {splines} tangent/seek cases and {poses} playback cases pass original/rebuilt"
+        f"Motion: {evaluations} evaluator, {splines} tangent/seek and {poses} playback cases pass original/rebuilt"
     )
     if args.private:
         replay_private(machines, args.private)

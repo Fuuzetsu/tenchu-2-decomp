@@ -22,17 +22,21 @@ Source provenance is recorded in [SOURCES.md](SOURCES.md).
 The importer also accepts a CUE, raw BIN, ISO or extracted disc directory.
 Inputs go under ignored `discs/jp/`; output images, ELF files and linker maps
 go under ignored `.build/`. Each build verifies the input revision, compiles
-declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
+declared C units with GCC 2.8.1 and maspsx, assembles reviewed handwritten
+source directly, preserves remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **sixty-one recovered
-C functions / 14,976 text bytes**, plus 56 bytes of C-generated read-only data;
+C functions / 14,976 text bytes**, plus 56 bytes of C-generated read-only data.
+Two reviewed handwritten functions / 312 text bytes are tracked separately;
 the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
-identities; `config/units.json` records the C spans replacing raw coverage.
+identities; `config/units.json` records source spans replacing raw coverage. Units default
+to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
+increase C coverage. Source-kind and ownership checks reject ambiguous options.
 
 ```sh
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed
@@ -53,6 +57,7 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection
 ./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_model_draw.py        # projection gates, sprite scaling and draw dispatch
+./dev.sh python3 tools/check_ordering.py          # handwritten DMA-chain compaction
 ./dev.sh python3 tools/check_motion.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation

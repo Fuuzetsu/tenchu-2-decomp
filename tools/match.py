@@ -10,7 +10,7 @@ import sys
 
 from capstone import CS_ARCH_MIPS, CS_MODE_LITTLE_ENDIAN, CS_MODE_MIPS32, Cs
 
-from build import PREFIX, ROOT, compile_c, run
+from build import PREFIX, ROOT, compile_assembly, compile_c, run
 
 
 def main():
@@ -19,10 +19,13 @@ def main():
     parser.add_argument("--address", required=True, type=lambda value: int(value, 0))
     parser.add_argument("--size", required=True, type=lambda value: int(value, 0))
     parser.add_argument("--target", default="game.exe")
+    parser.add_argument("--kind", choices=("c", "asm"), default="c")
     parser.add_argument("--gp-extern", action="append", default=[])
     parser.add_argument("--rodata-address", type=lambda value: int(value, 0))
     parser.add_argument("--rodata-size", type=lambda value: int(value, 0))
     args = parser.parse_args()
+    if args.kind == "asm" and args.gp_extern:
+        parser.error("gp-extern is a C compiler option, not an assembly option")
     os.chdir(ROOT)
     spec = json.loads(Path("config/images.json").read_text())[args.target]
     original = Path(spec["path"]).read_bytes()
@@ -53,7 +56,11 @@ def main():
         ):
             raise ValueError("invalid/overlapping rodata comparison span")
     work = Path(".build/match") / args.source.stem
-    obj = compile_c(args.source, work, args.gp_extern)
+    obj = (
+        compile_assembly(args.source, work)
+        if args.kind == "asm"
+        else compile_c(args.source, work, args.gp_extern)
+    )
     script = work.with_suffix(".ld")
     symbols = Path("config") / (args.target.replace("/", "_") + ".symbols.ld")
     script.write_text(
@@ -81,7 +88,7 @@ def main():
         actual_rodata = rodata.read_bytes()
         rodata_matches = expected_rodata == actual_rodata
         print(
-            f"C rodata: expected {args.rodata_size} bytes; compiled {len(actual_rodata)}; {'exact' if rodata_matches else 'differs'}"
+            f"{args.kind} rodata: expected {args.rodata_size} bytes; built {len(actual_rodata)}; {'exact' if rodata_matches else 'differs'}"
         )
     disassembler = Cs(CS_ARCH_MIPS, CS_MODE_MIPS32 | CS_MODE_LITTLE_ENDIAN)
 

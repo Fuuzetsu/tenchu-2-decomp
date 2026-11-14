@@ -161,3 +161,4 @@ PROVIDE(GsGetLs = 0x80074890);
 PROVIDE(GsSetLsMatrix = 0x80072f60);
 PROVIDE(GsGetWorkBase = 0x80073fa0);
 PROVIDE(RotTransPers = 0x80070310);
+PROVIDE(CompactOrderingTable = 0x8001861c);

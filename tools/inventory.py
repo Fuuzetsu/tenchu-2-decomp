@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reconcile function-boundary proposals without treating them as a completed audit.
 
-Reviewed C spans override automatic extents. Other windows remain provisional;
+Reviewed function spans override automatic extents. Other windows remain provisional;
 conflicting extents, uncovered bytes and calls/pointers without entries are kept
 in the report for review. Inputs/outputs contain metadata, never copied game code.
 """
