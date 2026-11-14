@@ -1,0 +1,153 @@
+#include "actor.h"
+#include "model_draw.h"
+#include "terrain.h"
+
+int abs(int value);
+
+void UpdateActor(Actor *actor)
+{
+    ModelInstance *model;
+    VECTOR *feet;
+    short result, pitch, foot;
+    int magnitude;
+    ModelPart *head;
+
+    CurrentActor = actor;
+    if (actor->flags & 8)
+        return;
+    CurrentActorPosition = actor->position;
+    CurrentActorRotation = actor->rotation;
+    CurrentActorVelocity = &actor->velocity;
+    CurrentActorMotion = &actor->motion;
+    model = actor->model;
+    if (actor != PlayerActor && actor->health != 0)
+    {
+        switch (CurrentMap)
+        {
+        case 0:
+        case 9:
+        case 16:
+        case 18:
+            break;
+        default:
+            if (CurrentActorMotion->action != 0x606 &&
+                !(CurrentActor->terrain.material & 0xf00))
+                TerrainAvoidWater = 1;
+            break;
+        }
+    }
+    UpdateCurrentActorPhysics();
+    TerrainAvoidWater = 0;
+    UpdateCurrentActorInput();
+    DispatchCurrentActorState();
+    UpdateModelPart(&model->root);
+    if (CurrentActor == PlayerActor)
+    {
+        PlayerTravel += SquareRoot0(CurrentActorVelocity->vx * CurrentActorVelocity->vx +
+                                    CurrentActorVelocity->vy * CurrentActorVelocity->vy +
+                                    CurrentActorVelocity->vz * CurrentActorVelocity->vz);
+        if (PlayerTravel > 2000)
+        {
+            MissionStats->effort++;
+            PlayerTravel %= 2000;
+        }
+        result = 1;
+    }
+    else
+    {
+        if (ProjectModelPoint(&model->parts[0].coord, 0) < 0)
+        {
+            if (CurrentActor->state == 7 || CurrentActor->state == 9 ||
+                CurrentActor->state == 10 || CurrentActor->state == 11)
+                result = -1;
+            else
+                result = 0;
+        }
+        else
+            result = 1;
+    }
+    /* Offscreen states with result -1 still need their pose updated. */
+    PlayMotion(CurrentActorMotion, result == 0);
+    if (result != 1)
+    {
+        CurrentActor->flags &= ~0x100000;
+        return;
+    }
+    VisibleActors[VisibleActorCount++] = CurrentActor;
+    CurrentActor->flags |= 0x100000;
+    if (actor->health == 0 || (actor->kind & 0xf0) == 0x70)
+        return;
+
+    if (CurrentActor->state == 5 || CurrentActor->kind == 0x1a)
+        foot = 11;
+    else
+        foot = 14;
+    feet = CurrentActor->foot_points;
+    feet[0] = *GetModelWorldPoint(&model->parts[8].coord, 0);
+    feet[1] = *GetModelWorldPoint(&model->parts[foot].coord, 0);
+    switch (CurrentActor->terrain.material & 0xf00)
+    {
+    case 0x200:
+        feet[0].vy = feet[1].vy = CurrentWaterBottom - 400;
+        break;
+    case 0x300:
+        break;
+    default:
+        feet[0].vy -= 500;
+        feet[1].vy -= 500;
+        break;
+    }
+    feet[0].pad = GetTerrainHeight(feet[0].vx, feet[0].vy, feet[0].vz, 1);
+    feet[1].pad = GetTerrainHeight(feet[1].vx, feet[1].vy, feet[1].vz, 1);
+
+    if (CurrentActor == PlayerActor)
+    {
+        actor = TrackedActor;
+        if (!actor)
+            return;
+        if (actor->motion.loop == -32768 || !(actor->flags & 0x100000))
+        {
+            head = &model->parts[2];
+            model->parts[2].rotation.vy = 0;
+            head->rotation.vx = 0;
+            UpdateModelPart(head);
+            TrackedActor = 0;
+            return;
+        }
+        switch (CurrentActor->state)
+        {
+        case 0:
+        case 1:
+        case 4:
+            goto track;
+        case 9:
+            if (CurrentActorMotion->action > 0x91f)
+                return;
+            goto track;
+        }
+    }
+    actor = CurrentActor->target;
+    if (!actor || (CurrentActor->flags & 0xf03) != 2 ||
+        (CurrentActor->state != 1 && CurrentActor->state != 9))
+        return;
+track:
+    result = model->parts[0].rotation.vy + model->parts[1].rotation.vy;
+    result = GetDirection(actor->position->vx - CurrentActorPosition->vx,
+                         actor->position->vz - CurrentActorPosition->vz,
+                         (short)(CurrentActorRotation->vy + result));
+    magnitude = abs(result);
+    if (magnitude < 1800)
+    {
+        head = &model->parts[2];
+        if (magnitude > 900)
+            head->rotation.vy = magnitude * 900 / result;
+        else
+            head->rotation.vy = result;
+        pitch = (actor->position->vy - CurrentActorPosition->vy) / 2;
+        if (pitch != 0)
+        {
+            head->rotation.vx = pitch < -500 ? -500 : pitch > 100 ? 100 : pitch;
+        }
+        UpdateModelPart(head);
+    }
+}

@@ -21,7 +21,7 @@ short ChangeCurrentActorAction(short action, short speed_mode)
                 UpdateMotion(CurrentActorMotion, 0x100);
         }
         if (CurrentActor == PlayerActor)
-            MissionStats->motion_changes++;
+            MissionStats->effort++;
         CurrentActor->state = action >> 8;
     }
     UpdateActorVelocity(speed_mode);

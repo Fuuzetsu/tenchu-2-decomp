@@ -423,6 +423,25 @@
       ]
     },
     {
+      "start": "0xb3b8",
+      "size": 1568,
+      "source": "src/game.exe/actor_update.c",
+      "functions": [
+        "UpdateActor"
+      ],
+      "gp_externs": [
+        "CurrentActor",
+        "CurrentActorPosition",
+        "CurrentActorRotation",
+        "CurrentActorMotion",
+        "CurrentActorVelocity",
+        "PlayerTravel",
+        "VisibleActorCount",
+        "TrackedActor",
+        "CurrentWaterBottom"
+      ]
+    },
+    {
       "start": "0xd344",
       "size": 292,
       "source": "src/game.exe/actor_collision.c",

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty C functions / 22,136 text bytes in forty-five units,
+Current recovery is eighty-one C functions / 23,704 text bytes in forty-six units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -958,3 +958,41 @@ remain outside this evidence.
 Next: actor update/drawing and effect-pool/collision lifetimes, then AI/physics
 dispatch. Keep the outstanding compiler residuals and all other executable/module
 recovery open.
+
+
+Ribbon recovery committed as `e1360e9` (Codex). Actor update orchestration at
+`8001cbb8..8001d1d8` now matches as 1,568 bytes of C. T1's ControlHumanoid gives
+useful head-tracking context, but T2's tick order, actor layout and pose policy
+come from its own instructions. The normal compiler profile is unchanged.
+
+Suspended actors set only CurrentActor. Other actors establish context, optionally
+enable the water-avoidance probe for living nonplayers on eligible maps, run
+physics, clear that option, run input/AI and state control, then update the root.
+The incoming water option is retained until physics if no enabling condition
+applies. This option is water avoidance, not general drop avoidance.
+
+Players accumulate three-component velocity length and increment the 16-bit
+effort statistic once when travel exceeds 2,000, retaining the remainder. The
+same statistic also counts accepted action changes; its former motion_changes
+name was too narrow. Ordinary offscreen actors skip posing, while states 7, 9,
+10 and 11 still pose. Only visible actors enter the draw list and update feet or
+head tracking; zero health and kind group 0x70 also suppress those tail operations.
+Negative health is not treated as zero by this gate.
+
+Foot queries preserve part selection, water-bottom offsets, full VECTOR copies
+and terrain-height results in pad. Tracked-player retirement clears pitch/yaw
+before state eligibility is considered. Head tracking preserves the signed-short
+yaw sum, strict 1,800 cone, 900 yaw clamp, pitch narrowing before [-500,100]
+clamping, and retention of the old pitch when the new pitch is zero.
+
+`check_actor_update.py` passes 320 ordering/context, 432 visibility/foot,
+30 travel and 793 head-tracking cases, plus all 10,000 existing private JP
+actor-tail records. Real SDK square root and direction execute except explicit
+angle edge cases. Physics, input/AI, state control, pose/projection, coordinates
+and terrain remain supplied boundaries; these checks do not establish their
+internal behavior, rendered results or ordinary play. All thirteen images rebuild
+exactly and the existing action fixtures still pass after the statistic rename.
+
+Next: recover actor state dispatch and physics/input bodies, then actor drawing
+and remaining collision/effect lifetimes. Keep other executable/module recovery,
+nonmatching compiler residuals and whole-game validation open.

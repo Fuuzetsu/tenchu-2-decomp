@@ -622,3 +622,32 @@ texture-field retention, guards and signed counter edges. The loop uses recovere
 signed-short ring indices and explicitly narrowed color results under the normal
 compiler profile. No captured states, generated exports or assets are committed.
 These checks do not establish projection, pool pressure, GPU output or ordinary play.
+
+
+## Actor update orchestration and head tracking (2026-11-15)
+
+`actor_update.c` recovers JP `8001cbb8..8001d1d8` exactly. T1
+`src/main.exe/HUMAN.C::ControlHumanoid`, at the recorded T1 revision, supplies
+head-tracking algorithm context. T2's instructions establish its different
+physics/control/pose order, map exceptions, draw registration and foot processing.
+Names remain descriptive reconstructions, not T2 debug symbols. The short result
+temporary is reused for pose eligibility and then relative head direction, with
+no padding, dummy operations or exceptional compiler flags.
+
+PC `crates/tenchu-core/src/tenchu2/world/update.rs` corroborates the actor tail and
+effort counter. `terrain/probe.rs`, together with JP `8002ded0`'s material-0x200
+branch, establishes that `8008e808` requests water avoidance. Only the material
+halfword at actor offset 0x114 is newly named in the terrain record; other fields
+retain unknown storage. The previously named motion_changes field at statistics
+offset ten also receives distance increments and is now named effort.
+
+`check_actor_update.py` reuses the private `actor-tail-oracle.py` boundaries and
+reads its 10,000 `jp-actor-tail-oracle.jsonl` records in place. Owned edge fixtures
+add suspended-context retention, option lifetime/order, negative health, visibility
+exceptions, distinct foot results, strict travel threshold and overflow, angle
+clamps/narrowing, zero-pitch retention and target retirement. Full actor/model/
+statistics/list buffers and call order agree between original/rebuilt instructions.
+Physics, input/AI, state control, pose/projection, coordinate and terrain bodies
+are supplied boundaries; square root and direction run normally except explicit
+direction-result edges. No captures or generated analysis enter Git. This is
+bounded instruction evidence, not ordinary-play or complete actor simulation.
