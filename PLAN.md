@@ -771,3 +771,45 @@ actor lookup/lifetime/control and the motion/AI/physics chain. Preserve the load
 cache aliases and temporary-model lifetime quirks while reviewing its texture
 relocation and two-pass resource order. The collision helper's four-byte residual
 and other documented nonmatching boundaries remain open.
+
+
+Actor helper recovery committed as `dd6199d` (Codex). The resource loader is now
+readable in `nonmatching/game.exe/actor_resources.c`, with 120 passing synthetic
+cases against original/rebuilt instructions and its independently linked C draft.
+It emits the correct 1,524-byte length, but register allocation, face/alias loop
+induction and the 160-versus-168-byte frame still differ. Do not count it as
+matching or force the residual with padding, dummy work or exceptional flags.
+
+The first pass always visits the selected hero, then the sentinel-terminated map
+cast. It loads uncached models, creates/frees a temporary to relocate their
+headers, and still reads that freed temporary before another allocation. Matching
+filenames share a model pointer across the entire definition table, overwriting
+even an existing alias cache. Map 12 permanently changes kind 0x65's filename to
+`mati_m`, including when that definition already has a cached model.
+
+Non-special uncached kinds receive at most six slots. Face palette coordinates
+are decoded with a signed Y shift, rebased from slot five, and narrowed to shorts.
+The texture page retains its upper bits; even slots add 128 to all four V bytes.
+The second pass loads the hero archive first, then opens the NPC texture pack on
+the first cast entry. Each assigned slot is consumed once; cached/aliased or
+over-capacity kinds without an assigned slot skip their texture archive. Fixed
+texture kinds still load normally. Each relocated TIM uploads once at its authored
+coordinates, then again at the shifted coordinates, including an unconditional
+CLUT upload using retained descriptor fields for a palette-less TIM.
+
+Only the hero archive is freed individually; the stage pack owns NPC archives.
+The final unload restores only the saved `PackedFiles` pointer, leaving the new
+`FilePackSize`. If the cast is empty, no new pack was opened, so the unload frees
+the incoming pack before restoring that same dangling pointer. This is retail
+behavior, not a correction opportunity.
+
+Fixtures exercise all three heroes, repeated kinds, alias cache replacement,
+cached models, fixed kinds, slot overflow, map-12 names, zero/negative face counts,
+signed coordinate overflow, empty archives and three deferred-sync settings.
+The real allocator, model setup/free, pack relocation/free, TIM parser and SDK
+string/page code execute; file transport/existence and GPU calls are boundaries.
+Full heap state and GPU-upload records agree. No ordinary-play proof is claimed.
+
+Next: actor drawing/lifetime/control and the existing motion/AI/physics oracles.
+Revisit the documented loader and collision-helper compiler residuals with new
+evidence; source recovery and all executable/module boundaries remain incomplete.

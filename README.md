@@ -63,6 +63,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
 ./dev.sh python3 tools/check_actor_helpers.py     # loot/RNG, texture classes and collision lifecycle
+./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_helpers.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_motion.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
@@ -104,3 +105,10 @@ unexplained, so the draft does not contribute to matching coverage.
 and disabling. Lifecycle and body fixtures agree with retail, but one register-copy
 instruction remains different (236 emitted bytes against 240). It is compiled only
 for a separate fixture and does not replace or increase matching source coverage.
+
+
+`nonmatching/game.exe/actor_resources.c` recovers model/texture resource loading.
+The draft and original both occupy 1,524 bytes but differ in register allocation,
+loop induction and a 160-versus-168-byte frame. Its separate fixture checks caches,
+pack ownership, six-slot placement and complete GPU-upload call data. It remains
+outside matching source coverage.

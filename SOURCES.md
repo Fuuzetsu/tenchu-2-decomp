@@ -509,3 +509,22 @@ difference. It is linked only into a third instruction fixture for lifecycle and
 body checks, never treated as matching C or reclassified as handwritten assembly.
 The terminal equip operation and fatal error are explicit fixture boundaries;
 collision stores, memset and original SDK RNG execute normally.
+
+
+## Actor model/texture resource loader (2026-11-15)
+
+`nonmatching/game.exe/actor_resources.c` recovers JP `8001bed4..8001c4c8`.
+Original instructions and the two classifier callers establish the six-slot
+texture placement table, signed-short classifier return and two-pass ownership.
+T1's model/image helpers provide context but have a different resource layout;
+no T1 loader is copied. The PC private JP export is an analysis seed only.
+The draft retains the freed temporary model read, filename-wide cache updates,
+map-12 replacement and pack-pointer/size lifetime quirks. Register/stack/induction
+differences remain explicitly nonmatching despite the equal emitted byte count.
+
+`check_actor_resources.py` extends the existing bounded instruction fixtures with
+owned synthetic MDL, TIM, ARC and CAB data. It executes the real model, allocator,
+pack, palette and SDK code; only file transport/existence and GPU uploads are
+supplied. Original, exact rebuild and separately linked C draft agree in 120
+cases, including retained CLUT descriptors and an empty-cast dangling pack. It
+commits no assets or captures and does not claim rendered output or ordinary play.

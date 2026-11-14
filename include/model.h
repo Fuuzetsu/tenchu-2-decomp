@@ -27,7 +27,8 @@ typedef struct ModelPartHeader {
 } ModelPartHeader;
 
 typedef struct ModelFace {
-    unsigned short palette, texture_page;
+    unsigned short palette;
+    short texture_page;
     unsigned char uv[4][2];
     unsigned char shade[4][2]; /* First byte indexes the model color bank. */
     short vertex_offset[4]; /* Byte offsets; any negative fourth offset is a triangle. */

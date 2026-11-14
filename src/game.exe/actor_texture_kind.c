@@ -1,6 +1,6 @@
 #include "actor.h"
 
-int UsesRelocatedActorTextures(short kind)
+short UsesRelocatedActorTextures(short kind)
 {
     switch (kind)
     {

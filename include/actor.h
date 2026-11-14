@@ -33,6 +33,10 @@ typedef struct ActorLootDefinition {
     unsigned char amount[6];
 } ActorLootDefinition;
 
+typedef struct ActorTexturePlacement {
+    short image_x, image_y, clut_x, clut_y;
+} ActorTexturePlacement;
+
 struct Actor {
     unsigned int flags;
     unsigned char kind, state, unknown06, breath;
@@ -85,10 +89,16 @@ extern Actor *CurrentActor;
 extern short CurrentSequence, CurrentCharacter, CurrentMap;
 extern short MapActorKinds[][3][16];
 extern char ModelFileFormat[], WeaponDirectory[];
+extern ActorTexturePlacement ActorTexturePlacements[6];
+extern short ActorTextureKinds[6];
+extern char ActorDirectory[], ActorArchiveFormat[], ActorPackFormat[], ActorPackDirectory[];
+extern char MapTwelveModelName[];
+extern unsigned char ActorPackPrefixes[];
 
 Actor *CreateActor(short kind, VECTOR *position);
 void SetupActorInventory(Actor *actor);
-int UsesRelocatedActorTextures(short kind);
+short UsesRelocatedActorTextures(short kind);
+void LoadActorResources(void);
 short SetModelPartCollision(ModelPart *part, short enabled);
 void SetActorCollision(Actor *actor, short enabled);
 short SetupActorThinking(ActorThinking *thinking, unsigned short mode);
