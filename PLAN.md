@@ -334,3 +334,38 @@ Next: build a fuller GAME.EXE function inventory and compare instruction sequenc
 with T1 even when registers, layouts and small blocks differ. Use the results to
 prioritize actor/animation/mission recovery; the three recorded nonmatching utility
 boundaries remain open.
+
+Image/loading recovery committed as `3037aaf` (Codex). Inventory tooling now
+reconciles the fresh spim candidates with both the older PC `jp-game/functions.tsv`
+and the more complete `jp-current-functions.tsv` (449 game entries, versus 373
+in the older export). The combined report has 520 provisional game entries,
+including the reviewed split between SystemOut and DebugMenu, and 941 SDK-region
+entries. Those SDK entries include short internal labels; neither count is an
+audited function denominator.
+
+The provisional game windows cover the entire candidate game text without gaps
+or cross-window branches. Two extent conflicts remain visible: spim merges
+SystemOut/DebugMenu, and the old Ghidra export truncates `80018e6c` by 56 bytes
+relative to spim/current analysis. There are 110 gaps in the SDK-region metadata,
+286 conflicting SDK extents and 234 data-pointer targets without entries (including
+internal dispatch labels). Ten direct-call targets lack an entry, all outside
+GAME.EXE text; eight match the previously recorded game-module entry points and
+two are called from SDK-region code. Indirect-call/data ownership still needs audit.
+
+`tools/t1_similar.py` adapts T1's mnemonic four-gram search, then compares full
+sequences for a bounded shortlist. It compares 469 T2 windows of at least 64 bytes
+against 590 exact T1 C functions by default. Candidates retain alternative names,
+boundary status, source object, sequence/four-gram scores and named-call differences.
+T1 call-relocation names disambiguate SDK aliases; a repeated single free call is
+not several distinct supporting callees. No name or code is adopted automatically.
+
+The search independently recovers the movement/direction/motion relationships
+already documented in PC `docs/tenchu2-reuse.md`: `8002f2ac` / GetMoveSpeed,
+`8002f4ac` / GetDirection and `8001acdc` / PlayMotion. These are useful next targets,
+with explicit T2 parameter/arithmetic/update differences. Other high-scoring free
+wrappers remain ambiguous. The strict relocation and instruction-shape tools still
+produce their previous 5/2 and 21/12 candidate/one-to-one counts after sharing the
+reference loader. Six tool checks bring the regression suite to twenty.
+
+Next: recover those movement/direction/motion functions using the T1 C and prior
+T2 behavior evidence, then their larger animation-manager and actor callers.

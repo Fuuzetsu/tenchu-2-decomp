@@ -10,12 +10,11 @@ it is weaker evidence and must never be mistaken for a relocation-only identity.
 import argparse
 from collections import defaultdict
 import hashlib
-import importlib
 import json
 from pathlib import Path
 import struct
-import subprocess
-import sys
+
+from t1_reference import load_reference
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -106,16 +105,7 @@ def main():
     parser.add_argument("--include-sdk", action="store_true")
     args = parser.parse_args()
     reference = args.reference.resolve()
-    # Imported T1 utilities remain unmodified, including their bytecode caches.
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(reference / "tools"))
-    shared = importlib.import_module("shared_symbols")
-    original = (reference / "disks/tenchu/main.exe").read_bytes()
-    rebuilt = (reference / ".shake/build/tenchu/main.exe").read_bytes()
-    if original != rebuilt:
-        raise ValueError("T1 build is not byte-identical to its original")
-    linked = shared.ElfObject(reference / ".shake/build/tenchu/main.exe.elf")
-    symbols = shared.load_source_symbols("main.exe")
+    shared, symbols, functions, revision = load_reference(reference, args.include_sdk)
     target = (ROOT / "discs/jp/game.exe").read_bytes()
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(target).hexdigest() != spec["sha256"]:
@@ -130,96 +120,63 @@ def main():
     window = target[text_start:text_end]
     normalized = shape_bytes(window) if args.instruction_shape else None
     proposals = []
-    for path in sorted((reference / ".shake/build/main.exe").glob("*.c.o")):
-        obj = shared.ElfObject(path)
-        relocations = (
-            obj.relocations(".rel.text")
-            if any(s.name == ".rel.text" for s in obj.sections)
-            else []
+    for function in functions:
+        body, relocs = function["body"], function["relocations"]
+        if any(r.type not in (4, 5, 6, 7, 10) for r in relocs):
+            continue
+        masks = {
+            r.offset: 0x3FFFFFF if r.type == 4 else 0 if r.type == 10 else 0xFFFF
+            for r in relocs
+        }
+        matches = []
+        offsets = (
+            shape_offsets(body, normalized)
+            if args.instruction_shape
+            else candidate_offsets(body, window, masks)
         )
-        for function in obj.symbols:
-            if not function.size or function.size < 32 or function.size % 4:
-                continue
-            if (
-                function.section_index >= len(obj.sections)
-                or obj.sections[function.section_index].name != ".text"
-            ):
-                continue
-            address = symbols.get(function.name)
-            if address is None or address < 0x80016134:
-                continue
-            if not args.include_sdk and address >= 0x800601D4:
-                continue
-            body = shared.image_span(original, address, function.size)
-            if linked.bytes_at_address(address, function.size) != body:
-                raise ValueError(
-                    f"T1 linked ELF disagrees with its image at {function.name}"
+        for offset in offsets:
+            candidate = text_start + offset
+            candidate_body = target[candidate : candidate + function["size"]]
+            unexplained = [
+                index * 4
+                for index, (old, new) in enumerate(
+                    zip(
+                        struct.iter_unpack("<I", body),
+                        struct.iter_unpack("<I", candidate_body),
+                    )
                 )
-            relocs = [
-                shared.Relocation(r.offset - function.value, r.type, r.symbol)
-                for r in relocations
-                if function.value <= r.offset < function.value + function.size
+                if (old[0] ^ new[0]) & (~masks.get(index * 4, 0) & 0xFFFFFFFF)
             ]
-            if any(r.type not in (4, 5, 6, 7, 10) for r in relocs):
-                continue
-            masks = {
-                r.offset: 0x3FFFFFF if r.type == 4 else 0 if r.type == 10 else 0xFFFF
-                for r in relocs
-            }
-            matches = []
-            offsets = (
-                shape_offsets(body, normalized)
-                if args.instruction_shape
-                else candidate_offsets(body, window, masks)
+            try:
+                names = shared.infer_symbols(
+                    body,
+                    candidate_body,
+                    relocs,
+                    symbols,
+                    old_gp,
+                    new_gp,
+                )
+            except ValueError:
+                if not args.instruction_shape:
+                    continue
+                names = {}
+            matches.append(
+                {
+                    "address": hex(target_base + candidate),
+                    "symbols": {n: hex(v) for n, v in names.items()},
+                    "nonrelocation_changes": [hex(offset) for offset in unexplained],
+                }
             )
-            for offset in offsets:
-                candidate = text_start + offset
-                candidate_body = target[candidate : candidate + function.size]
-                unexplained = [
-                    index * 4
-                    for index, (old, new) in enumerate(
-                        zip(
-                            struct.iter_unpack("<I", body),
-                            struct.iter_unpack("<I", candidate_body),
-                        )
-                    )
-                    if (old[0] ^ new[0]) & (~masks.get(index * 4, 0) & 0xFFFFFFFF)
-                ]
-                try:
-                    names = shared.infer_symbols(
-                        body,
-                        candidate_body,
-                        relocs,
-                        symbols,
-                        old_gp,
-                        new_gp,
-                    )
-                except ValueError:
-                    if not args.instruction_shape:
-                        continue
-                    names = {}
-                matches.append(
-                    {
-                        "address": hex(target_base + candidate),
-                        "symbols": {n: hex(v) for n, v in names.items()},
-                        "nonrelocation_changes": [
-                            hex(offset) for offset in unexplained
-                        ],
-                    }
-                )
-            if matches:
-                proposals.append(
-                    {
-                        "name": function.name,
-                        "source_object": str(path.relative_to(reference)),
-                        "source_address": hex(address),
-                        "size": function.size,
-                        "matches": matches,
-                    }
-                )
-    revision = subprocess.check_output(
-        ["git", "-C", str(reference), "rev-parse", "HEAD"], text=True
-    ).strip()
+        if matches:
+            proposals.append(
+                {
+                    "name": function["name"],
+                    "source_object": function["source_object"],
+                    "source_address": hex(function["address"]),
+                    "size": function["size"],
+                    "matches": matches,
+                }
+            )
     annotate_ambiguity(proposals)
     report = {
         "reference_revision": revision,

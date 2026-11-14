@@ -251,3 +251,26 @@ runner. It compares complete palette/source buffers, parsed descriptors, sprite
 fields (including untouched padding), allocator lifetimes and GPU-call snapshots.
 Only transport/presentation/file acquisition are stubbed. No game pixels or TIM
 files are embedded, and no rendered or ordinary-play evidence is claimed.
+
+## Function inventory and broader T1 comparison (2026-11-15)
+
+`tools/inventory.py` reads the target's local spim metadata and optional prior
+function TSVs. The PC ignored `jp-current-functions.tsv` supplies later boundary
+work absent from its older `jp-game/functions.tsv`; metadata input hashes are
+recorded in the generated report. Reviewed local spans override automatic windows,
+while discarded internal entries, inconsistent extents and gaps remain visible.
+Direct-call and data-pointer observations are derived from the user's verified
+image. Reports remain ignored and are not an audited completion count.
+
+`tools/t1_reference.py` factors the existing read-only T1 object/image/ELF checks
+out of `t1_candidates.py`. `t1_similar.py` adapts mnemonic four-gram Jaccard ranking
+from T1 `tools/findsimilar.py`, adding bounded sequence comparison, preserved GTE
+command words, explicit alternative candidates and call-name differences. The
+named-callee approach also consults T1 `tools/callmatch.py`; this tool makes weaker
+proposals, without its unique-signature identity claim. T1 object call relocations
+supply names when address aliases would otherwise hide SDK callees.
+
+PC `docs/tenchu2-reuse.md` supplies an independent control for the newly ranked
+GetMoveSpeed/GetDirection/PlayMotion relationships and records the behavioral
+differences. Similarity never overrides that T2 evidence. No reference source,
+names or build files are modified by these tools.

@@ -36,9 +36,11 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 
 ```sh
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed
+./dev.sh python3 tools/inventory.py --ghidra /path/to/jp-current-functions.tsv
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
+./dev.sh python3 tools/t1_similar.py ../tenchu-decomp # broader, non-identifying sequence search
 ./dev.sh python3 tools/check_geometry.py          # original-instruction edge cases
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
@@ -58,6 +60,13 @@ T1 comparisons require its existing exact build and use its compiler relocation
 records. The optional instruction-shape pass also allows immediate changes and
 reports ambiguity in both directions. Candidate names are never adopted automatically. Generated m2c/Ghidra
 output needs review of types, boundaries and arithmetic before entering `src/`.
+
+The inventory reconciles disassembler proposals, optional prior Ghidra exports
+and reviewed spans. It retains extent conflicts, gaps and unresolved call/pointer
+targets. Its provisional entries are not a completion denominator. The broader
+T1 search ranks mnemonic sequences and four-grams, ignores ordinary operands,
+preserves GTE command words and reports named-callee differences and alternatives.
+It never adopts names or source automatically; search limits are in its report.
 
 `nonmatching/game.exe/file_disc.c` is a reviewed volume-lookup draft. It passes
 bounded cache/retry fixtures and 40 resource-path lookups from the Japanese disc,

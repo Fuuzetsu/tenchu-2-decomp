@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Reconcile function-boundary proposals without treating them as a completed audit.
+
+Reviewed C spans override automatic extents. Other windows remain provisional;
+conflicting extents, uncovered bytes and calls/pointers without entries are kept
+in the report for review. Inputs/outputs contain metadata, never copied game code.
+"""
+
+import argparse
+from collections import defaultdict
+import csv
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def tsv_rows(path):
+    rows = []
+    for line in path.read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        address, size, name, *_ = line.split("\t")
+        rows.append((int(address, 16), int(size), name))
+    return rows
+
+
+def reconcile(sources, reviewed, start, end):
+    entries = defaultdict(list)
+    for source, rows in sources.items():
+        for address, size, name in rows:
+            if not start <= address < end:
+                continue
+            if address % 4 or size < 4 or size % 4 or address + size > end:
+                raise ValueError(f"invalid {source} function span at {address:#x}")
+            entries[address].append({"source": source, "size": size, "name": name})
+    known = {address: (size, name) for address, size, name in reviewed}
+    for address, (size, name) in known.items():
+        if address % 4 or size % 4 or not start <= address < address + size <= end:
+            raise ValueError(f"invalid reviewed span at {address:#x}")
+        entries[address].append({"source": "reviewed", "size": size, "name": name})
+    internal = []
+    for address in sorted(entries):
+        owner = next(
+            (base for base, (size, _) in known.items() if base < address < base + size),
+            None,
+        )
+        if owner is not None:
+            if address in known:
+                raise ValueError("overlapping reviewed functions")
+            internal.append(
+                {
+                    "address": hex(address),
+                    "inside_reviewed": hex(owner),
+                    "proposals": entries.pop(address),
+                }
+            )
+    addresses = sorted(entries)
+    result, gaps, cursor = [], [], start
+    for index, address in enumerate(addresses):
+        proposals = entries[address]
+        next_address = addresses[index + 1] if index + 1 < len(addresses) else end
+        size = (
+            known[address][0]
+            if address in known
+            else min(next_address - address, max(p["size"] for p in proposals))
+        )
+        if address > cursor:
+            gaps.append({"address": hex(cursor), "size": address - cursor})
+        cursor = address + size
+        sizes = sorted({p["size"] for p in proposals})
+        agreement = len(proposals) > 1 and sizes == [size]
+        result.append(
+            {
+                "address": hex(address),
+                "size": size,
+                "name": known[address][1] if address in known else None,
+                "status": "reviewed"
+                if address in known
+                else "agreement"
+                if agreement
+                else "candidate",
+                "extent_conflict": sizes != [size],
+                "proposals": proposals,
+            }
+        )
+    if cursor < end:
+        gaps.append({"address": hex(cursor), "size": end - cursor})
+    return result, gaps, internal
+
+
+def direct_calls(data, address):
+    calls = []
+    for index, (word,) in enumerate(struct.iter_unpack("<I", data)):
+        pc = address + index * 4
+        if word >> 26 == 3:
+            calls.append((pc, ((pc + 4) & 0xF0000000) | ((word & 0x3FFFFFF) << 2)))
+    return calls
+
+
+def branch_targets(data, address):
+    branches = []
+    for index, (word,) in enumerate(struct.iter_unpack("<I", data)):
+        pc = address + index * 4
+        opcode = word >> 26
+        if opcode == 2:
+            target = ((pc + 4) & 0xF0000000) | ((word & 0x3FFFFFF) << 2)
+        elif opcode in (1, 4, 5, 6, 7):
+            target = (pc + 4 + ((word & 0x7FFF) - (word & 0x8000)) * 4) & 0xFFFFFFFF
+        else:
+            continue
+        branches.append((pc, target))
+    return branches
+
+
+def build_report(image, spec, region, sources, reviewed):
+    start, end, sdk = (
+        int(region[name], 0) for name in ("text_start", "text_end", "sdk_start")
+    )
+    base = int(spec["load"], 0) - spec["header_size"]
+    functions, gaps, internal = reconcile(sources, reviewed, start, end)
+    by_address = {int(row["address"], 0): row for row in functions}
+    calls = defaultdict(list)
+    for caller, target in direct_calls(image[start - base : end - base], start):
+        calls[target].append(hex(caller))
+    branches = branch_targets(image[start - base : end - base], start)
+    pointers = defaultdict(list)
+    for low, high in ((spec["header_size"], start - base), (end - base, len(image))):
+        for offset in range(low, high - 3, 4):
+            target = struct.unpack_from("<I", image, offset)[0]
+            if start <= target < end and target % 4 == 0:
+                pointers[target].append(hex(base + offset))
+    for address, row in by_address.items():
+        limit = address + row["size"]
+        row["scope"] = "game" if address < sdk else "sdk"
+        row["incoming_calls"] = calls.get(address, [])
+        row["data_pointer_words"] = pointers.get(address, [])
+        row["branches_into_window"] = [
+            {"from": hex(caller), "to": hex(target)}
+            for caller, target in branches
+            if address <= target < limit and not address <= caller < limit
+        ]
+        row["calls"] = [
+            {"from": hex(caller), "to": hex(target)}
+            for caller, target in direct_calls(
+                image[address - base : limit - base], address
+            )
+        ]
+    return {
+        "target_sha256": spec["sha256"],
+        "status": "provisional inventory, not a completion denominator",
+        "functions": functions,
+        "gaps": gaps,
+        "entries_inside_reviewed_functions": internal,
+        "calls_without_entry": [
+            {
+                "address": hex(address),
+                "callers": callers,
+                "inside_text": start <= address < end,
+            }
+            for address, callers in sorted(calls.items())
+            if address not in by_address
+        ],
+        "data_pointers_without_entry": [
+            {"address": hex(address), "words": words}
+            for address, words in sorted(pointers.items())
+            if address not in by_address
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ghidra", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--spim", type=Path, default=ROOT / ".build/disasm/game.exe/functions.csv"
+    )
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / ".build/game-inventory.json"
+    )
+    args = parser.parse_args()
+    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
+    region = json.loads((ROOT / "config/regions.json").read_text())["game.exe"]
+    image = (ROOT / spec["path"]).read_bytes()
+    if hashlib.sha256(image).hexdigest() != spec["sha256"]:
+        raise ValueError("wrong JP GAME.EXE revision")
+    with args.spim.open() as stream:
+        spim = [
+            (int(row["address"], 0), int(row["length"], 0), row["name"])
+            for row in csv.DictReader(stream)
+        ]
+    sources = {"spim": spim}
+    sources.update({str(path): tsv_rows(path) for path in args.ghidra})
+    reviewed_path = ROOT / "reference/game-functions.tsv"
+    report = build_report(image, spec, region, sources, tsv_rows(reviewed_path))
+    report["metadata_inputs"] = {
+        str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (args.spim, *args.ghidra, reviewed_path)
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    for scope in ("game", "sdk"):
+        rows = [row for row in report["functions"] if row["scope"] == scope]
+        print(
+            f"{scope}: {len(rows)} provisional entries, {sum(row['status'] == 'reviewed' for row in rows)} reviewed, {sum(row['extent_conflict'] for row in rows)} conflicting extents"
+        )
+    print(
+        f"{len(report['gaps'])} gaps; {len(report['calls_without_entry'])} call targets and {len(report['data_pointers_without_entry'])} data pointer targets without entries (may include overlays or internal labels)"
+    )
+    print(f"Review report: {args.output}")
+
+
+if __name__ == "__main__":
+    main()
