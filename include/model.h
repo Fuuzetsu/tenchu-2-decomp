@@ -60,6 +60,8 @@ void UpdateModelPart(ModelPart *part);
 void UpdateModelPartZYX(ModelPart *part);
 ModelInstance *CreateModelInstance(ModelHeader *header);
 void FreeModelInstance(ModelInstance *model);
+SVECTOR *GetModelDimensions(ModelInstance *model);
+extern SVECTOR ModelDimensions;
 
 void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
 MATRIX *RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);

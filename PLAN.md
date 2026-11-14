@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
+Current recovery is sixty-three C functions / 17,208 text bytes in thirty-six units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -683,3 +683,47 @@ context and the existing T2 analysis while verifying structure offsets/callers.
 The presentation/control layer preceding model setup, much gameplay, SDK and all
 other image sources remain unrecovered. Full renderer and ordinary-play evidence
 are still outstanding.
+
+
+Face renderer recovery committed as `6594415` (Codex). `CreateActor` at
+`8001b5ac` (1,832 bytes) and `GetModelDimensions` at `8002f11c` (400 bytes) now
+match as C with the unchanged compiler profile. PsyQ's comma-expression
+`setVector` macro explains the original collision-field address calculations;
+no extra locals, padding or compiler switches are used to force the match.
+
+The constructor establishes the 360-byte actor, 24-byte character definition,
+36-byte weapon row and 48-byte collision record layouts. Reviewed fields are
+named; remaining thinking/terrain/actor fields retain explicit unknown spans.
+Voice-bank assignment follows map/hero cast order (five plus index, default four),
+corroborated by its voice callers. The signed input kind searches the definition
+table before narrowing to the actor's byte kind. Definition/weapon searches have
+no missing-entry guard, and actor registration has no capacity guard.
+
+Initialization lowers spawn Y by ten, copies complete VECTORs including pad,
+narrows yaw and sight range, and preserves character-specific collision shapes.
+Kind 0x68 permanently sets its shared definition's health to 32767. Player-like
+byte kinds set the activation limit to six and modify the shared dimension result.
+Weapons load through shared definition caches, create independent model instances
+and attach their roots to the specified actor parts. The -1 reset clears the
+registry count, tracked actor and weapon cache pointers; it does not free actors
+or cached models, and still reads the supplied position first.
+
+Dimensions use accumulated parent-chain bone translations, not mesh vertices.
+Each addition and subsequent absolute/negative value narrows to a signed short,
+so -32768 remains negative after negation and can fail to increase an extent.
+The result begins with `ProjectionOrigin` and retains its pad. Actor width
+clamping compares the narrowed signed value; collision half-sizes divide toward
+zero. Default/ready motion selection, thinking assignment, collision registration
+and initial equip ordering remain intact.
+
+`check_actor_setup.py` passes 94 bone-dimension, three cache-reset and 36 complete
+actor cases against original/rebuilt instructions. Model, allocator, matrix,
+motion, thinking and collision callees execute normally; only weapon file loading
+and the terminal equip operation are supplied. Cases include parent chains,
+short/position overflow, byte-kind truncation, signed registration-count wrap,
+health-zero collision height, shared weapon caches and attachment parents. Full
+actor bytes and shared heap/collision state are compared. This is not play evidence.
+
+Next: actor loot/resource selection and lifetime/control, followed by the existing
+T2 motion/AI/physics oracles. The constructor's collision/thinking callees still
+execute original source-unrecovered spans; do not count them as recovered C yet.

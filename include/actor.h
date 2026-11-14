@@ -1,0 +1,86 @@
+#ifndef TENCHU2_ACTOR_H
+#define TENCHU2_ACTOR_H
+
+#include "motion.h"
+#include "pad.h"
+
+typedef struct Actor Actor;
+
+typedef struct ActorDefinition {
+    short kind, health;
+    char *model_name;
+    MotionRegistry *motions;
+    short weapon, turn, sight_penalty, skill;
+    ModelHeader *model;
+} ActorDefinition;
+
+typedef struct WeaponDefinition {
+    short kind, unknown02;
+    char *model_name;
+    short trail_start[3], part;
+    short trail_end[3], slot;
+    short center[3], radius;
+    ModelHeader *model;
+} WeaponDefinition;
+
+typedef struct ActorThinking {
+    unsigned char unknown00[0x4c];
+    void *functions[4];
+} ActorThinking;
+
+struct Actor {
+    unsigned int flags;
+    unsigned char kind, state, unknown06, breath;
+    short health, max_health;
+    unsigned short width, height;
+    short sight_range, skill, turn, last_vertical_velocity;
+    unsigned char unknown18, voice_bank, selected, unknown1b;
+    VECTOR previous;
+    VECTOR *position;
+    SVECTOR *rotation;
+    SVECTOR velocity;
+    VECTOR home, destination;
+    Actor *target;
+    ModelInstance *model;
+    ModelInstance *weapons[5];
+    MotionManager motion;
+    ActorThinking thinking;
+    PadInput pad;
+    short unknown10a;
+    unsigned char terrain[0x10];
+    WeaponDefinition *weapon;
+    VECTOR foot_points[2];
+    unsigned char unknown140[0x10];
+    unsigned char inventory[21];
+    unsigned char unknown165[3];
+};
+
+typedef struct ActorCollision {
+    ModelPart *part;
+    VECTOR position;
+    struct {
+        short vx, vy, vz;
+        unsigned short flags;
+    } offset;
+    SVECTOR size;
+    Actor *owner;
+    unsigned char unknown28[8];
+} ActorCollision;
+
+extern ActorDefinition ActorDefinitions[];
+extern WeaponDefinition WeaponDefinitions[];
+extern short ActorCount, ActiveActorLimit, ActorUnknownE7D8;
+extern Actor *Actors[], *TrackedActor;
+extern ActorCollision ActorCollisions[];
+extern short CurrentSequence, CurrentCharacter, CurrentMap;
+extern short MapActorKinds[][3][16];
+extern char ModelFileFormat[], WeaponDirectory[];
+
+Actor *CreateActor(short kind, VECTOR *position);
+short SetModelPartCollision(ModelPart *part, short enabled);
+void SetActorCollision(Actor *actor, short enabled);
+short SetupActorThinking(ActorThinking *thinking, unsigned short mode);
+int FindNearbyCollision(short id, VECTOR *origin);
+void SetActorWeapon(Actor *actor, short mode);
+
+#endif

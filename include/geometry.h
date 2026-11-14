@@ -15,6 +15,10 @@ typedef struct {
     long t[3];
 } MATRIX;
 
+/* PsyQ LIBGTE's component-assignment macro. */
+#define setVector(v, x, y, z) \
+    (v)->vx = (x), (v)->vy = (y), (v)->vz = (z)
+
 long ratan2(long y, long x);
 int rsin(int angle);
 int rcos(int angle);

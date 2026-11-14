@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **sixty-one recovered
-C functions / 14,976 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **sixty-three recovered
+C functions / 17,208 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -61,6 +61,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_ordering.py          # handwritten DMA-chain compaction
 ./dev.sh python3 tools/check_model_vertices.py    # CPU projection and batched GTE clipping/lookahead
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
+./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
 ./dev.sh python3 tools/check_motion.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation

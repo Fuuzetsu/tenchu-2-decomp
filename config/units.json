@@ -371,6 +371,31 @@
       ]
     },
     {
+      "start": "0x9dac",
+      "size": 1832,
+      "source": "src/game.exe/actor_create.c",
+      "functions": [
+        "CreateActor"
+      ],
+      "gp_externs": [
+        "ActorCount",
+        "ActiveActorLimit",
+        "ActorUnknownE7D8",
+        "TrackedActor"
+      ]
+    },
+    {
+      "start": "0x1d91c",
+      "size": 400,
+      "source": "src/game.exe/model_dimensions.c",
+      "functions": [
+        "GetModelDimensions"
+      ],
+      "gp_externs": [
+        "ModelDimensions"
+      ]
+    },
+    {
       "start": "0x1daac",
       "size": 200,
       "source": "src/game.exe/move_speed.c",

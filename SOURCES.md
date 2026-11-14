@@ -459,3 +459,27 @@ workflow with synthetic MDL faces/projected vertices and complete packet/orderin
 comparisons. NCLIP and AVSZ3 are the only COP2 commands implemented there. It does
 not import captured RAM, disc assets, generated code or another input framework,
 and does not establish full GTE arithmetic, rendered output or ordinary play.
+
+
+## Actor creation and bone dimensions (2026-11-15)
+
+`actor_create.c` and `model_dimensions.c` reconstruct JP `8001b5ac..8001bcd4`
+and `8002f11c..8002f2ac`. T1 `src/main.exe/HUMAN.C::CreateHumanoid` supplies
+algorithm/type context only; T2's table-driven creation, inline models/motion,
+weapon loading and kind-specific rules are independently recovered. The standard
+`setVector` macro is adapted from T1 `include/psxsdk/libgte.h`, preserving its
+comma-expression form. All sources match with the normal T2 compiler flags.
+
+PC `crates/tenchu-assets/src/tenchu2/{registry,weapons}.rs` corroborate the
+character/weapon/cast layouts. `crates/tenchu-core/src/tenchu2/actor.rs` supplies
+the dimension algorithm context; existing private `physics-oracle.py` and
+`runtime-oracle.py` establish previous/home/destination and velocity field usage.
+The private JP C exports seed instruction review, without being copied into source.
+JP voice entry `8001ec68` and PC `tenchu2/world.rs` establish actor offset 0x19
+as the voice bank, not a texture slot. Unknown fields retain their offsets.
+
+`tools/check_actor_setup.py` reuses the bounded instruction-machine and existing
+synthetic model/allocator fixtures. It exercises real model, motion and collision
+callees with owned synthetic resources, stubbing only weapon file transport and
+the terminal equip operation. No asset definitions, model data, RAM captures or
+generated decompiler output are committed, and no ordinary-play claim is made.
