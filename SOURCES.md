@@ -274,3 +274,30 @@ PC `docs/tenchu2-reuse.md` supplies an independent control for the newly ranked
 GetMoveSpeed/GetDirection/PlayMotion relationships and records the behavioral
 differences. Similarity never overrides that T2 evidence. No reference source,
 names or build files are modified by these tools.
+
+
+## Movement and motion playback recovery (2026-11-15)
+
+`move_speed.c`, `direction.c` and `motion.c` use T1 `HUMAN.C`/`ACTION.C` for
+names and algorithm context at the reference revision recorded above. The T1
+similarity report independently locates movement, direction and stepping. T2's
+instructions determine every parameter order, changed layout, branch and arithmetic
+boundary; T1 behavior is not substituted. `include/model.h` uses the SDK
+GsCOORDINATE2 ABI from T1's `include/psxsdk/libgs.h`; model prefix meanings are
+limited to fields corroborated by T2 consumers.
+
+PC `docs/tenchu2-reuse.md`, `crates/tenchu-core/src/tenchu2/motion.rs`, shared
+`crates/tenchu-core/src/motion.rs` and `crates/tenchu-assets/src/tenchu2/motions.rs`
+provide independent movement/pose/clip-format evidence. The existing ignored
+`private/tenchu2-campaign-20261108/pose-oracle.py` supplies the bounded MVMVA hook,
+clip loading and recorded-event format reused by `tools/check_motion.py`.
+Its optional JP motion library and pose records are read in place, never copied
+into Git or rewritten. The new synthetic cases cover original signed-short
+negation at -32768, which the PC scalar model currently widens instead.
+
+The fixture reads the user's Hermite table and runs the original GTE evaluator
+with only its COP2 operations implemented; it checks MAC results, not saturated
+IR outputs. Matrix publication is stubbed while its calls/rotation arguments are
+checked. Complete synthetic state buffers and padding/guards are compared, plus
+optional previously recorded pose states. No input replay framework is introduced,
+and this is not ordinary-play evidence.

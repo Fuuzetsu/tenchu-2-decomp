@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is thirty-nine C functions / 8,492 text bytes in twenty-four units,
+Current recovery is forty-seven C functions / 11,044 text bytes in twenty-seven units,
 plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
@@ -369,3 +369,46 @@ reference loader. Six tool checks bring the regression suite to twenty.
 
 Next: recover those movement/direction/motion functions using the T1 C and prior
 T2 behavior evidence, then their larger animation-manager and actor callers.
+
+
+Movement and motion playback now add eight exact functions (2,552 bytes). Six
+contiguous motion functions share `motion.c`; movement/direction have separate
+spans. All compile with the unchanged default profile and no compiler-only code.
+
+T2's model parts are inline 88-byte records, with an 80-byte SDK coordinate and
+SVECTOR rotation. The motion manager is 28 bytes with a 32-bit mask, and each
+spline control is 20 bytes with one key pointer and adjacent next key. These
+layouts differ from T1. Only established model fields are named; the unrecovered
+prefix remains opaque. Movement preserves vector y/padding, and direction adds
+a half-turn before subtracting the full rotation, narrows for comparison and
+folds only once.
+
+PlayMotion advances its signed short count even when pose work is skipped;
+negative loop values stop it. HoldMotion sets loop -2 without changing count,
+then PlayMotion's completion can make that -1. Blending uses the current control
+key and a signed short negated count: count -32768 therefore divides by -32768,
+not +32768. The existing PC model widens that edge before negation; the decomp
+preserves the original instructions. Root translation and bone zero share mask
+bit zero. Active poses clear root x/z when bit 31 is unset; blending/held poses
+do not. MIPS shifts also wrap bone indices modulo 32.
+
+Spline tangents retain the signed-byte interval, signed-short slopes, 32-bit
+products and interleaved component stores. Seeking can move both backward and
+forward; a count beyond the control duration leaves output/control untouched.
+The GTE evaluator at `8002f628` is still original assembly. Its MAC calculation
+and separately shifted fourth Hermite term are preserved by the bounded fixture
+hook reused from the existing PC pose oracle.
+
+Geometry checks now cover 345 length, 304 cosine, 336 movement and 345 direction
+cases. Motion checks cover 110 tangent/seek cases and 176 playback cases, including
+complete model/manager/control buffers, guards, publication order, signed wrap,
+held poses, masks and 33 bones. Matrix publication is stubbed, and the GTE hook
+implements only the evaluator's operations; these checks do not validate rendering
+or ordinary play. Existing private replay passes all 1,191 clips / 13,213 recorded pose states
+against original and rebuilt code, including selection, skip/seek and partial
+overlay events. Selection/overlay still execute original bytes in this increment.
+The replay is available through `check_motion.py --private`; its data remains
+outside Git.
+
+Next: recover motion selection/overlay, registration and manager setup using the
+now-verified types, then continue into actor/model and mission callers.

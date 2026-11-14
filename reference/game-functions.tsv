@@ -34,6 +34,14 @@
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
 80017944	40	DrawSprite	Descriptive name; JP current ordering table and unsigned priority forwarding; exact C
 8001796c	32	FreeSprite	Descriptive name; JP allocator release wrapper and sprite callers; exact C
+8001acdc	164	PlayMotion	T1 ACTION.C naming and PC motion reference; JP counter/loop/skip semantics; exact C
+8001ad80	716	SweepMotion	T1 naming; JP inline model parts, mask and narrowed blend denominator; exact C
+8001b04c	336	HoldMotion	T1 naming; JP current control keys, frozen loop and unchanged count; exact C
+8001b19c	320	ActiveMotion	T1 naming and PC pose evidence; JP mask, root-motion bit and spline sequence; exact C
+8001b2dc	396	UpdateSplineControl	T1 algorithm and PC signed-interval evidence; JP single key pointer and interleaved stores; exact C
+8001b468	324	GetSpline	T1 naming; JP bidirectional seek, duration guard and direct basis selection; exact C
+8002f2ac	200	GetMoveSpeed	T1 HUMAN.C similarity and PC evidence; JP argument order and untouched vy/pad; exact C
+8002f4ac	96	GetDirection	T1 HUMAN.C similarity and PC evidence; JP half-turn addition and one-fold signed result; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

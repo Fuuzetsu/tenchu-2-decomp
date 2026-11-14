@@ -233,6 +233,35 @@
       ]
     },
     {
+      "start": "0x94dc",
+      "size": 2256,
+      "source": "src/game.exe/motion.c",
+      "functions": [
+        "PlayMotion",
+        "SweepMotion",
+        "HoldMotion",
+        "ActiveMotion",
+        "UpdateSplineControl",
+        "GetSpline"
+      ]
+    },
+    {
+      "start": "0x1daac",
+      "size": 200,
+      "source": "src/game.exe/move_speed.c",
+      "functions": [
+        "GetMoveSpeed"
+      ]
+    },
+    {
+      "start": "0x1dcac",
+      "size": 96,
+      "source": "src/game.exe/direction.c",
+      "functions": [
+        "GetDirection"
+      ]
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",

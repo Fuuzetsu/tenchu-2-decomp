@@ -19,12 +19,85 @@ ROOT = Path(__file__).resolve().parent.parent
 LENGTH = 0x8005EEC0
 COSINE = 0x8005EF90
 SQRT = 0x8006FCC0
+MOVE_SPEED = 0x8002F2AC
+DIRECTION = 0x8002F4AC
+SIN = 0x8006FB50
+COS = 0x8006FC20
+ATAN = 0x80070B50
 RETURN = 0x80010000
 
 
 def signed(value):
     value &= 0xFFFFFFFF
     return value if value < 0x80000000 else value - 0x100000000
+
+
+def short(value):
+    return ((value + 32768) & 65535) - 32768
+
+
+def check_movement(machines, rng):
+    inputs = [
+        (forward, side, angle)
+        for forward, side in ((0, 0), (4096, 0), (0, 4096), (-32768, 32767))
+        for angle in (-32768, -4096, -2048, -1, 0, 1024, 2048, 4095, 32767)
+    ]
+    inputs += [
+        tuple(rng.randrange(-32768, 32768) for _ in range(3)) for _ in range(300)
+    ]
+    for forward, side, angle in inputs:
+        sine = short(-machines[0].call(SIN, angle))
+        cosine = short(-machines[0].call(COS, angle))
+        expected = struct.pack(
+            "<4h",
+            short(signed(sine * forward - cosine * side) >> 12),
+            -23456,
+            short(signed(cosine * forward + sine * side) >> 12),
+            0x4321,
+        )
+        for machine in machines:
+            machine.cpu.mem_write(
+                0x1F0000, struct.pack("<4h", 111, -23456, 222, 0x4321)
+            )
+            machine.call(MOVE_SPEED, 0x801F0000, forward, side, angle)
+            if machine.cpu.mem_read(0x1F0000, 8) != expected:
+                raise ValueError(
+                    f"movement speed/untouched fields differ: {forward, side, angle}"
+                )
+    directions = [
+        (dx, dz, rotation)
+        for dx, dz in ((0, 0), (0, 4096), (4096, 0), (-4096, 0), (0, -4096))
+        for rotation in (
+            -0x80000000,
+            -32768,
+            -2048,
+            -1,
+            0,
+            2048,
+            4096,
+            32767,
+            0x7FFFFFFF,
+        )
+    ]
+    directions += [
+        (
+            rng.randrange(-32768, 32768),
+            rng.randrange(-32768, 32768),
+            rng.randrange(-100000, 100000),
+        )
+        for _ in range(300)
+    ]
+    for dx, dz, rotation in directions:
+        difference = signed(machines[0].call(ATAN, dx, dz) + 2048 - rotation)
+        folded = short(difference)
+        if folded > 2048:
+            folded = short(difference - 4096)
+        elif folded <= -2048:
+            folded = short(difference + 4096)
+        for machine in machines:
+            if machine.call(DIRECTION, dx, dz, rotation) != folded:
+                raise ValueError(f"relative direction differs: {dx, dz, rotation}")
+    return len(inputs), len(directions)
 
 
 class Machine:
@@ -154,8 +227,10 @@ def check():
             raise ValueError("positive collinear cosine differs")
         if machine.cosine((4096, 0, 0), (-4096, 0, 0)) != 0:
             raise ValueError("negative collinear overflow no longer matches retail")
+    movement, directions = check_movement(machines, rng)
     print(
-        f"Geometry: {len(vectors)} length edges and {len(pairs)} cosine cases pass original/rebuilt instructions"
+        f"Geometry: {len(vectors)} length, {len(pairs)} cosine, {movement} movement and "
+        f"{directions} direction cases pass original/rebuilt instructions"
     )
 
 

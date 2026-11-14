@@ -16,6 +16,8 @@ typedef struct {
 } MATRIX;
 
 long ratan2(long y, long x);
+int rsin(int angle);
+int rcos(int angle);
 long SquareRoot0(long value);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
@@ -24,5 +26,7 @@ void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);
 void RotateVectorS(SVECTOR *vector, int rx, int ry, int rz);
 long GetVectorLength(long dx, long dy, long dz);
 int VectorCosineS(SVECTOR *first, SVECTOR *second);
+void GetMoveSpeed(SVECTOR *vector, short forward, short side, short rotation);
+short GetDirection(long dx, long dz, long rotation);
 
 #endif
