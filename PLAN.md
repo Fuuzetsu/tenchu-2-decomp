@@ -1109,3 +1109,32 @@ Next: recover the collision iterator and terrain query bodies supporting physics
 then resolve the remaining physics compiler differences, recovery/ledge/damage,
 input/AI and actor drawing. All other executable/module source and complete-game
 validation remain required. The goal is still active.
+
+
+Physics reconstruction and its fixtures committed as `2c16a3a` (Codex).
+The supporting iterator `8002edc4..8002ef04` now has a reviewed C draft in
+`nonmatching/game.exe/collision_iterator.c`. It emits 320 bytes, equal to retail,
+but eight instructions at `8002ee18..8002ee54` still differ: the initial cursor is
+kept in a different register and the second candidate is formed from the first
+candidate rather than the incoming cursor. The rest is byte-identical under
+the normal compiler profile. No exceptional flags or assembly substitutions
+are used. It does not increase matching coverage.
+
+The routine resets a shared cursor for a null part; an unregistered part or zero
+contact count returns without changing cursor/distance. Negative requests scan
+the 64-bit contact mask in ascending order. Explicit nonnegative indices bypass
+that mask and the active collision count, so retained slots beyond the active
+prefix remain observable. Out-of-range requests still update the cursor but
+retain distance. Differences use the low halfwords of the 32-bit positions and
+leave the distance vector's pad untouched. The collision position's pad is the
+computed contact count; offset 0x28 is now named contact_bits.
+
+`check_collision_iterator.py` passes 317 owned gate, mask, direct-slot, signed-
+distance and retained-field cases. It replays all 1,500 existing JP contact
+sequences: 6,000 original contact-generation/compaction steps and 89,806 paired
+iterator/direct queries, including retained inactive slots. It reproduces the
+prior oracle's SDK matrix/transform boundaries; allocator, generator and cover
+bodies execute original instructions. Those bodies and ordinary play are not
+new source recovery. Next: resolve this small compiler difference while
+recovering contact generation and terrain queries, then continue the remaining
+physics and game-control work. The complete-game goal remains active.

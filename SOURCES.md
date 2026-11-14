@@ -731,3 +731,25 @@ ordered contacts and JP's knockback-angle/prop-push interaction. Full compared
 buffers and boundary sequences agree, but the draft remains nonmatching and
 these checks do not establish transforms, audio, contact detection or ordinary
 play. No assets, saved records or generated output enter Git.
+
+
+## Collision contact iterator (2026-11-15)
+
+JP `8002edc4..8002ef04` and its physics/equipment callers establish the cursor,
+64-bit contact mask, contact-count gate, explicit-index behavior and signed
+halfword differences in `nonmatching/game.exe/collision_iterator.c`. The PC
+`crates/tenchu-core/src/tenchu2/collision.rs` at the recorded revision corroborates
+retained slots beyond the active prefix. Its expandable storage and multi-target
+extensions are not copied. The iterator's original initial-loop register choices
+remain unresolved despite equal text length; the draft is not matching coverage.
+
+`check_collision_iterator.py` follows private `contacts-oracle.py` and reads
+`jp-contacts-oracle.jsonl` in place. It executes the actual allocator, contact
+generator/compactor and cover query, preserving inactive-tail state instead of
+reconstructing it from expected query results. Only the prior bounded SDK world-
+matrix, local-screen and 44-bit transform hooks are supplied. The iterator runs
+at a separate address for C comparison. Owned cases check mask order, explicit
+indices outside the active prefix, negative requests, zero/nonzero count gates,
+signed position differences and unchanged distance/pad on failed queries. These
+checks do not establish original contact generation as C, full GTE transforms or
+ordinary play. No saved records, binary resources or generated output are committed.

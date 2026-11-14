@@ -271,4 +271,5 @@ PROVIDE(LoadXaArchive = 0x80016b9c);
 PROVIDE(PlayXaTrack = 0x80016c68);
 PROVIDE(NextModelCollision = 0x8002edc4);
 PROVIDE(CurrentCollisionDistance = 0x8008eaf0);
+PROVIDE(ModelCollisionCursor = 0x8008eae0);
 PROVIDE(UpdateActorVelocity = 0x8001f564);

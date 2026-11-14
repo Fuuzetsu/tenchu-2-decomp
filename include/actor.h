@@ -79,14 +79,14 @@ struct Actor {
 
 typedef struct ActorCollision {
     ModelPart *part;
-    VECTOR position;
+    VECTOR position; /* pad is the computed contact count */
     struct {
         short vx, vy, vz;
         short flags;
     } offset;
     SVECTOR size;
     Actor *owner;
-    unsigned char unknown28[8];
+    unsigned char contact_bits[8];
 } ActorCollision;
 
 extern ActorDefinition ActorDefinitions[];
@@ -143,7 +143,8 @@ void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
 void KillActor(Actor *actor, short mode);
-short NextModelCollision(ModelPart *part, short index);
+int NextModelCollision(ModelPart *part, short index);
+extern short ModelCollisionCursor;
 extern SVECTOR CurrentCollisionDistance;
 
 #endif

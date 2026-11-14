@@ -63,6 +63,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
 ./dev.sh python3 tools/check_actor_helpers.py     # loot/RNG, texture classes and collision lifecycle
+./dev.sh python3 tools/check_collision_iterator.py # original versus separately linked contact iterator
+./dev.sh python3 tools/check_collision_iterator.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
@@ -135,3 +137,10 @@ RNG, direction and velocity execute normally; transforms, death/audio and
 knockback motion selection are supplied boundaries. The draft emits 4,476 bytes
 against 4,416, with an 80-byte frame against 104 and unresolved register/control
 flow differences. It remains outside matching coverage and is not play evidence.
+
+`nonmatching/game.exe/collision_iterator.c` reconstructs ordered contact-bit
+scanning and explicit slot queries. It emits the original 320 bytes but differs
+in eight instructions involving the initial cursor and loop registers. Its
+fixture passes 317 owned edges and the existing 1,500 JP collision sequences,
+including 89,806 iterator/direct-query pairs. Allocation, contact generation and
+cover queries remain original code; this draft also stays outside C coverage.
