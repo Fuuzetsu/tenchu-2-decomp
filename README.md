@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-two recovered
-C functions / 30,404 text bytes**, plus 124 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **ninety-six recovered
+C functions / 31,396 text bytes**, plus 124 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -69,6 +69,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
 ./dev.sh python3 tools/check_actor_recovery.py    # recovery, defeat statistics and optional JP scene replay
 ./dev.sh python3 tools/check_actor_ledge.py       # ledge entry/control edges and optional JP ledge replay
+./dev.sh python3 tools/check_audio.py             # sound, voice banks, rumble and optional JP audio replay
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -218,3 +219,12 @@ root-position commitment, audio, rumble and tangents retain the prior oracle's
 supplied boundaries. It reads the user's MCDs and records in place using
 `--private <campaign-directory> --volume <VOLUME.DAT>` and establishes no
 ordinary-play claim.
+
+Actor voice selection, positional sound, sound-effect playback and actor rumble
+now match exactly (992 text bytes). T2 listens from the camera actor, shares the
+model depth limit for audible distance, throttles selected tones per program and
+retains signed arithmetic, voice-slot wrapping and SDK error behavior. The audio
+fixture passes 1,360 owned cases and all 8,000 existing JP audio operations,
+including original ambient calls through the recovered playback function. SPU
+key-on/off is supplied; mathematical SDK code and the recovered vibration setter
+execute normally. This does not establish hardware output or ordinary play.

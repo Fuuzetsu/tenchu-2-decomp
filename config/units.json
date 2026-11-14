@@ -198,6 +198,20 @@
       ]
     },
     {
+      "start": "0x5214",
+      "size": 392,
+      "source": "src/game.exe/audio_play.c",
+      "functions": [
+        "PlaySoundEffect"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel",
+        "SoundEffectBank",
+        "SoundEffectNote",
+        "NextSoundVoice"
+      ]
+    },
+    {
       "start": "0x5e00",
       "size": 412,
       "source": "src/game.exe/image_load.c",
@@ -450,6 +464,15 @@
       ]
     },
     {
+      "start": "0xd468",
+      "size": 496,
+      "source": "src/game.exe/actor_audio.c",
+      "functions": [
+        "PlayActorVoice",
+        "PlayActorSound"
+      ]
+    },
+    {
       "start": "0xd658",
       "size": 1196,
       "source": "src/game.exe/actor_dispatch.c",
@@ -506,6 +529,14 @@
         "EquipCurrentActorWeapon",
         "SetActorWeaponContacts",
         "SwapCurrentActorWeapons"
+      ]
+    },
+    {
+      "start": "0xe4bc",
+      "size": 104,
+      "source": "src/game.exe/actor_rumble.c",
+      "functions": [
+        "RumbleActor"
       ]
     },
     {

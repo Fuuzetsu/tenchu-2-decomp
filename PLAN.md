@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is ninety-two C functions / 30,404 text bytes in fifty-six units,
+Current recovery is ninety-six C functions / 31,396 text bytes in fifty-nine units,
 plus 124 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1417,3 +1417,46 @@ Next: recover positional audio/rumble and damage/input/AI control while resolvin
 entry, terrain, collision and physics compiler differences. Continue all remaining
 GAME.EXE systems, other executable/module source and whole-game validation.
 The complete-game goal remains active.
+
+
+Recovery/ledge work committed as `0991226` (Codex). Four feedback routines now
+match under the standard compiler profile: PlayActorVoice (`8001ec68`, 76),
+PlayActorSound (`8001ecb4`, 420), RumbleActor (`8001fcbc`, 104), and
+PlaySoundEffect (`80016a14`, 392). Matching coverage is ninety-six C functions /
+31,396 text bytes / fifty-nine units, with 124 C rodata bytes. All thirteen images
+remain byte-exact. Explicit listener-position caching avoids alias-driven reloads;
+a four-field level record and scalar reuse reproduce playback's stack stores,
+register lifetime and signed result conversion without padding or special flags.
+
+Voice IDs below signed 16 receive the actor's voice-bank nibble, including
+negative IDs. Positional sound requires a camera actor even for null sources;
+null or identical position pointers bypass distance and direction calculations.
+Equal coordinates in distinct objects still run those calculations. Spatial
+bounds are X/Z 32767 and Y 16383 inclusive, with wrapped abs and squared sums.
+Distance is the SDK square root shifted four, capped by ModelDepthLimit; yaw
+subtraction and packed direction are not normalized. Extreme INT_MIN X or Z
+passes wrapped abs then traps in the actual ratan2 division at `80070be0` or
+`80070c68`. This original behavior is preserved.
+
+Playback treats every negative int sound ID as all-key-off. Programs >=5,
+tones 6..9 use a signed wrapped 30-tick cooldown. Packed level masks to seven
+bits, scales by the signed global level and pans through rsin. All key-on
+attempts update the program timestamp and advance the signed short voice slot,
+even if the SDK returns an error; slots reaching 24 reset to 4. Rumble is gated
+only by actor/player pointer equality. Strength*63 and duration*5 narrow to
+short before choosing the small motor and passing the byte-valued large motor.
+The existing vibration-disabled flag remains enforced by SetPadVibration.
+
+`check_audio.py` passes 528 rumble, 120 voice-bank, 620 playback and 92 spatial
+cases, including the exact INT_MIN exception boundaries. All 8,000 existing JP
+audio records pass: 2,672 playback, 2,653 spatial, 2,675 ambient. Actual SDK
+SquareRoot0/ratan2/rsin, RNG and original ambient instructions execute; the
+existing bounded leading-zero GTE model and SPU key-on/off replies are supplied.
+Full retained buffers, voice/program state, RNG, SDK arguments and call order
+are compared. The ambient source, SPU internals and hardware output remain
+unrecovered/unvalidated; this is not ordinary-play evidence.
+
+Next: damage and input/AI control, actor drawing and remaining collision/effect
+lifetimes. Resolve entry/terrain/collision/physics compiler differences, recover
+all remaining GAME.EXE systems and other executable/module source, then complete
+the boundary and whole-game validation audits. The complete-game goal is active.

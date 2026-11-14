@@ -28,6 +28,6 @@ void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
 void SelectActorItem(Actor *actor, short previous);
 void PlayActorSound(VECTOR *position, short sound);
-void RumbleActor(Actor *actor, short action, short strength);
+void RumbleActor(Actor *actor, short strength, short duration);
 
 #endif

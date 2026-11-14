@@ -1038,3 +1038,45 @@ camera identity, sound timing and hidden-mission coordinate boundaries. Supplied
 responses are explicit ABI boundaries, not physical map-play claims. The scene
 fixture now uses matching recovery directly. No private data is committed and
 none of these instruction checks establishes ordinary-play completeness.
+
+
+## Actor feedback and sound playback (2026-11-15)
+
+`src/game.exe/actor_audio.c`, `actor_rumble.c` and `audio_play.c` recover JP
+`8001ec68..8001ee58`, `8001fcbc..8001fd24` and `80016a14..80016b9c` exactly.
+T1 `src/main.exe/SEMNG.C::{Sound,SoundEx}`, `AUDIO.C::PlaySE` and
+`include/psxsdk/libsnd.h` were reviewed read-only at the recorded revision.
+They provide sound-bank/position/SDK ABI context. T2 removes T1's voice-suppression
+gates and changes listener, distance, panning, cooldown and voice allocation;
+those algorithms come from JP instructions, not an unverified T1 copy.
+PC `crates/tenchu-core/src/tenchu2/audio.rs::{Listener::parameters,Audio::play}`
+corroborates T2's common cases. JP instructions establish pointer-identity bypass,
+negative IDs and level fields, halfword wrapping, unnormalized packed direction,
+SDK error effects and precise operation order. Private JP exports seed review only.
+
+The positional helper's VECTOR delta and cached listener pointer reproduce its
+48-byte frame and loads. Playback's four observed stack words are represented
+as named total/attenuation/left/right levels. Its scalar first holds direction
+then the SDK voice result, reproducing allocation and two signed conversions.
+These are readable reconstruction choices, not recovered T2 local names/types
+from debug symbols. No padding, forced reloads or compiler exceptions are used.
+The depth global at `8008ea98` is the existing ModelDepthLimit used by projection;
+no duplicate sound-range global is invented. Rumble's parameters are now named
+strength and duration from their proven motor/tick scaling.
+
+`tools/check_audio.py` reuses the private `audio-oracle.py` record layout and
+`jp-audio-oracle.jsonl` read-only. It carries voice slots, per-program ticks,
+ambient state and RNG across all 8,000 saved operations, resetting at the same
+run boundaries. The ambient caller remains original instructions; its passing
+records do not count as new source recovery. SDK key-on/off is the explicit
+output boundary. Existing bounded leading-zero GTE support executes the real
+SquareRoot0, while ratan2 and rsin execute directly. Rumble calls the matching
+SetPadVibration body and compares port buffers, timers and disabled behavior.
+
+Owned cases add SDK failure returns, signed cooldown/slot wrap, volume scaling,
+voice-bank high bits, null/same/equal-position distinctions, spatial limits,
+squared-sum overflow and full call order. INT_MIN X/Z differences reach the
+original ratan2 divide-by-zero traps before playback. The fixture checks those
+exact instructions and unchanged audio state instead of silently normalizing
+the input. No assets, generated outputs or records are committed. Hardware
+sound/vibration and ordinary play are outside this instruction-level evidence.
