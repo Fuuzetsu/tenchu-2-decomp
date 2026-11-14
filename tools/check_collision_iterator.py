@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check collision iteration and replay the existing JP contact oracle.
 
-The iterator draft is linked separately; contact generation runs original/rebuilt
-C bodies. Allocation and cover queries remain original. Private replay uses the prior
+Iterator and allocation drafts are linked separately; contact generation and
+nearby-object queries run original/rebuilt C bodies. Private replay uses the prior
 oracle's bounded SDK matrix/transform hooks, not a complete GTE or play session.
 """
 
@@ -22,7 +22,9 @@ from check_geometry import ROOT, Machine, short, signed
 from check_graphics import get, put
 
 ITERATOR, DRAFT = 0x8002EDC4, 0x801A0000
+ALLOCATE_DRAFT = 0x801B0000
 CURSOR, DISTANCE = 0x8008EAE0, 0x8008EAF0
+EXCLUDED, CACHED, ORIGIN = 0x8008EAE2, 0x8008EAE4, 0x8008EAE8
 ALLOCATE, COMPUTE, COVER, TICK = 0x8002E8F8, 0x8002E9E8, 0x8002EF04, 0x8008EAA4
 WORLD_MATRIX, LOCAL_SCREEN, TRANSFORM = 0x80074550, 0x80072F60, 0x800703A0
 PARTS, QUERY = 0x80180000, 0x80170000
@@ -34,17 +36,27 @@ def physical(address):
 
 
 class CollisionMachine(Machine):
-    def __init__(self, image, entry):
+    def __init__(self, image, entry, allocation_draft=False):
         super().__init__(image)
         self.entry = entry
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.matrices = {}
         self.matrix = None
         self.events = []
+        if allocation_draft:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                self.allocate,
+                begin=ALLOCATE,
+                end=ALLOCATE,
+            )
         for address in (WORLD_MATRIX, LOCAL_SCREEN, TRANSFORM):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.sdk, begin=address, end=address
             )
+
+    def allocate(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, ALLOCATE_DRAFT)
 
     def sdk(self, cpu, address, size, data):
         source, destination = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
@@ -303,8 +315,156 @@ def check_edges(machines):
     return count
 
 
+def nearby_setup(
+    machines, slots, *, count=None, excluded=-1, cached=23, position=(0, 0, 0)
+):
+    for machine in machines:
+        put(machine, CURSOR - 8, b"\x57" * 40)
+        write(machine, EXCLUDED, "<h", excluded)
+        write(machine, CACHED, "<h", cached)
+        write(machine, ORIGIN, "<I", QUERY)
+        put(
+            machine,
+            QUERY - 8,
+            b"\x69" * 8 + struct.pack("<4i", *position, -12345) + b"\x96" * 8,
+        )
+        put(machine, COLLISIONS - 8, b"\x69" * 8 + b"\x5a" * (64 * 48) + b"\x96" * 8)
+        write(machine, COLLISION_COUNT, "<h", len(slots) if count is None else count)
+        for index, slot in enumerate(slots):
+            address = COLLISIONS + index * 48
+            write(machine, address + 4, "<3i", *slot.get("position", (0, 0, 0)))
+            write(machine, address + 0x1A, "<H", slot.get("flags", 0x1000))
+
+
+def nearby_call(machines, tick, expected, *, excluded=12345, origin=0):
+    for machine in machines:
+        write(machine, TICK, "<I", tick & 0xFFFFFFFF)
+        context = bytearray(get(machine, CURSOR - 8, 40))
+        struct.pack_into("<h", context, CACHED - (CURSOR - 8), expected)
+        if origin:
+            struct.pack_into("<h", context, EXCLUDED - (CURSOR - 8), short(excluded))
+            struct.pack_into("<I", context, ORIGIN - (CURSOR - 8), origin)
+        untouched = (
+            get(machine, COLLISIONS - 8, 64 * 48 + 16),
+            get(machine, QUERY - 8, 32),
+            get(machine, COLLISION_COUNT, 2),
+            get(machine, TICK, 4),
+            bytes(machine.cpu.mem_read(0x1F800000, 0xA0)),
+            machine.events[:],
+        )
+        saved = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
+        for index, register in enumerate(saved):
+            machine.cpu.reg_write(register, 0x13570000 + index)
+        result = machine.call(COVER, excluded, origin)
+        if result != expected or get(machine, CURSOR - 8, 40) != context:
+            raise ValueError(
+                f"nearby-object result/context differs: {tick, expected, result}"
+            )
+        if (
+            get(machine, COLLISIONS - 8, 64 * 48 + 16),
+            get(machine, QUERY - 8, 32),
+            get(machine, COLLISION_COUNT, 2),
+            get(machine, TICK, 4),
+            bytes(machine.cpu.mem_read(0x1F800000, 0xA0)),
+            machine.events[:],
+        ) != untouched:
+            raise ValueError(
+                "nearby-object query changed slots, origin, tick or SDK state"
+            )
+        if (
+            machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
+            or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+            or any(
+                machine.cpu.reg_read(register) != 0x13570000 + index
+                for index, register in enumerate(saved)
+            )
+        ):
+            raise ValueError("nearby-object query changed preserved registers")
+    return 1
+
+
+def check_nearby(machines):
+    cases = 0
+    for excluded in (-32768, -1, 0, 63, 32767, 65536, 65537):
+        nearby_setup(machines, [{}])
+        cases += nearby_call(machines, 0, -1, excluded=excluded, origin=QUERY)
+        cases += nearby_call(machines, 64, -1 if short(excluded) == 0 else 0)
+    # Initialization stores the pointer without reading it; cached calls do not
+    # touch it either, even when it cannot be dereferenced and the table is empty.
+    nearby_setup(machines, [])
+    cases += nearby_call(machines, 0, -1, origin=0xDEADBEEF)
+    cases += nearby_call(machines, 1, -1)
+    for cached, tick in itertools.product((-32768, -1, 0, 63, 32767), (1, 63, 65, -1)):
+        nearby_setup(machines, [], cached=cached)
+        cases += nearby_call(machines, tick, cached)
+    for count, expected in ((-32768, 0), (-1, 0), (0, -1)):
+        nearby_setup(machines, [], count=count)
+        cases += nearby_call(machines, -64, expected)
+    for flags in (0, 0x240, 0xFFFF, *(0x1000 | (1 << bit) for bit in range(16))):
+        nearby_setup(machines, [dict(flags=flags)])
+        cases += nearby_call(
+            machines, 0, 0 if flags & 0x1000 and not flags & 0x8240 else -1
+        )
+    for axis, origin, delta in itertools.product(
+        range(3),
+        (0, -2147483648, 2147483647),
+        (
+            -2147483648,
+            -2147483647,
+            -2001,
+            -2000,
+            -1999,
+            0,
+            1999,
+            2000,
+            2001,
+            2147483647,
+        ),
+    ):
+        position, point = [0, 0, 0], [0, 0, 0]
+        point[axis], position[axis] = origin, signed(origin + delta)
+        nearby_setup(machines, [dict(position=position)], position=point)
+        cases += nearby_call(
+            machines, 0, 0 if abs(delta) < 2000 or delta == -2147483648 else -1
+        )
+    # It selects the first eligible index, not the closest point. All three
+    # bounds are independent, so this corner is outside a 2000-unit sphere.
+    nearby_setup(machines, [dict(position=[1999] * 3), {}])
+    cases += nearby_call(machines, 0, 0)
+    nearby_setup(machines, [{} for _ in range(64)], excluded=0)
+    cases += nearby_call(machines, 0, 1)
+    nearby_setup(machines, [dict(flags=0) for _ in range(63)] + [{}])
+    cases += nearby_call(machines, 0, 63)
+    nearby_setup(machines, [dict(flags=0) for _ in range(64)])
+    cases += nearby_call(machines, 0, -1)
+
+    # Retain real context across table changes and origin movement. Neither a
+    # cached index nor an initial -1 is revalidated between refresh ticks.
+    nearby_setup(machines, [{}, {}])
+    cases += nearby_call(machines, 0, -1, excluded=0, origin=QUERY)
+    cases += nearby_call(machines, 0, 1)
+    for machine in machines:
+        write(machine, COLLISION_COUNT, "<h", 0)
+    cases += nearby_call(machines, 1, 1)
+    cases += nearby_call(machines, 63, 1)
+    cases += nearby_call(machines, 64, -1)
+    for machine in machines:
+        write(machine, COLLISION_COUNT, "<h", 2)
+    cases += nearby_call(machines, 65, -1)
+    cases += nearby_call(machines, 128, 1)
+    cases += nearby_call(machines, 128, -1, excluded=1, origin=QUERY)
+    cases += nearby_call(machines, 192, 0)
+    for machine in machines:
+        write(machine, QUERY, "<3i", 5000, 0, 0)
+    cases += nearby_call(machines, 256, -1)
+    for machine in machines:
+        write(machine, COLLISIONS + 4, "<3i", 5000, 0, 0)
+    cases += nearby_call(machines, 320, 0)
+    return cases
+
+
 def replay(machines, directory):
-    sequences = updates = queries = 0
+    sequences = updates = queries = allocations = covers = 0
     with (directory / "jp-contacts-oracle.jsonl").open() as records:
         for line in records:
             for machine in machines:
@@ -420,8 +580,27 @@ def replay(machines, directory):
                         raise ValueError(
                             "iterator context or retained collision slots differ"
                         )
+                elif op in ("add", "remove", "cover_init", "cover"):
+                    snapshots = [
+                        (
+                            get(machine, COLLISION_COUNT, 2),
+                            get(machine, COLLISIONS, 64 * 48),
+                            get(machine, CURSOR - 8, 40),
+                            tuple(
+                                get(machine, PARTS + index * 0x80, 0x80)
+                                for index in sorted(machine.matrices)
+                            ),
+                        )
+                        for machine in machines
+                    ]
+                    if snapshots[0] != snapshots[1]:
+                        raise ValueError("allocation or nearby-object context differs")
+                    if op in ("add", "remove"):
+                        allocations += 1
+                    else:
+                        covers += 1
             sequences += 1
-    return sequences, updates, queries
+    return sequences, updates, queries, allocations, covers
 
 
 def main():
@@ -438,8 +617,17 @@ def main():
         DRAFT,
         ("ModelCollisionCursor", "CurrentCollisionDistance"),
     )
-    machines = [CollisionMachine(original, ITERATOR), CollisionMachine(rebuilt, DRAFT)]
+    allocation = compile_fixture(
+        ROOT / "nonmatching/game.exe/model_part_collision.c",
+        ALLOCATE_DRAFT,
+        ("ActorCollisionCount",),
+    )
+    machines = [
+        CollisionMachine(original, ITERATOR),
+        CollisionMachine(rebuilt, DRAFT, allocation_draft=True),
+    ]
     put(machines[1], DRAFT, draft)
+    put(machines[1], ALLOCATE_DRAFT, allocation)
     print(
         f"Collision iterator: {check_edges(machines)} gate, bit order, direct-slot and signed-distance edges pass original/draft instructions",
         flush=True,
@@ -448,10 +636,16 @@ def main():
         f"Contact generation: {check_generation(machines)} compaction, frozen-state, overlap and mask cases pass original/rebuilt instructions",
         flush=True,
     )
+    print(
+        f"Nearby-object query: {check_nearby(machines)} pointer, tick, cache, flag and wrapped-boundary cases pass original/rebuilt instructions",
+        flush=True,
+    )
     if args.private:
-        sequences, updates, queries = replay(machines, args.private)
+        sequences, updates, queries, allocations, covers = replay(
+            machines, args.private
+        )
         print(
-            f"Existing JP contacts oracle: {sequences} sequences, {updates} collision updates and {queries} iterator/direct-query pairs pass original/draft instructions",
+            f"Existing JP contacts oracle: {sequences} sequences, {updates} collision updates, {queries} iterator/direct-query pairs, {allocations} allocation/removal calls and {covers} nearby-object calls pass original/rebuilt/draft instructions",
             flush=True,
         )
 

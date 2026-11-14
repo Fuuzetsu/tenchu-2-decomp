@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-six recovered
-C functions / 28,036 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-seven recovered
+C functions / 28,380 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -149,8 +149,11 @@ scanning and explicit slot queries. It emits the original 320 bytes but differs
 in eight instructions involving the initial cursor and loop registers. Its
 fixture passes 317 owned edges and the existing 1,500 JP collision sequences,
 including 89,806 iterator/direct-query pairs. Contact generation is now matching
-C in `src/game.exe/collision_compute.c`; allocation and cover queries remain
-original code. The iterator draft itself stays outside C coverage.
+C in `src/game.exe/collision_compute.c`. The matching nearby-object query in
+`collision_nearby.c` preserves its retained origin pointer, 64-tick cache and
+wrapped strict bounds. The fixture adds 163 nearby-query cases and replays 52,748
+allocation/removal calls plus 19,500 nearby-object calls. Allocation now uses the
+separately linked draft in this replay too; both drafts remain outside C coverage.
 
 `nonmatching/game.exe/terrain_probe.c` reconstructs centre/corner probing, material
 transitions, step masks, cache resets and the shared fallback result. Its fixture

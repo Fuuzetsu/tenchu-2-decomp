@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-six C functions / 28,036 text bytes in fifty-one units,
+Current recovery is eighty-seven C functions / 28,380 text bytes in fifty-two units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1270,3 +1270,34 @@ Next: resolve the traversal, height and probe compiler differences, recover
 contact allocation/cover and complete the physics dependencies; continue actor
 recovery/ledge/damage, input/AI, game-control and the remaining executables/modules.
 The full-game goal remains active.
+
+
+Terrain ray/traversal work committed as `4afa07e` (Codex). The nearby-object
+query `FindNearbyCollision` (`8002ef04..8002f05c`, 344 bytes) now matches exactly
+in `src/game.exe/collision_nearby.c`. Matching coverage is eighty-seven C
+functions / 28,380 text bytes in fifty-two units. Nonnull initialization stores
+the origin pointer and narrowed excluded index, clears the cached result to -1
+and returns without scanning. Null calls refresh only on ticks divisible by 64;
+other ticks return the signed cached index without validating it. Refresh picks
+the first eligible object with strict X/Y/Z absolute differences below 2000.
+Only flag mask 0x8240 excludes object records; the removed flag 0x400 does not.
+Wrapped INT_MIN absolute differences pass, and negative active counts return
+index zero rather than the empty-table -1. These original edges are retained.
+
+The collision fixture passes 163 new pointer/flag/count/coordinate/cache cases,
+including live origin movement and stale results after table changes. Private
+replay now also redirects allocation to its reviewed draft and compares complete
+context and retained slot/model buffers after allocation/removal and nearby
+queries. All 1,500 existing JP sequences pass: 6,000 generation updates, 89,806
+iterator/direct-query pairs, 52,748 allocation/removal calls and 19,500 nearby
+initialization/query calls. The 317 iterator and 69 generation cases still pass.
+SDK transforms remain bounded supplied operations; this is not ordinary play.
+
+Allocation still emits 236 bytes against 240, missing the retail load-to-saved-
+register copy. Unsigned-count/signed-index separation (as in T1), int return or
+index types, an explicit slot pointer, early count loading and separate increment
+were examined without an exact natural match. The existing simple draft is kept;
+no padding, barriers or exceptional flags were added. Next: recover model world/
+screen-point helpers, then remaining physics, actor recovery/ledge/damage, input/
+AI, game-control and the other executable/module source. Resolve outstanding
+compiler differences and complete-game validation; the goal remains active.

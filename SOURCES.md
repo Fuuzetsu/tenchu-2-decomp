@@ -907,3 +907,30 @@ initial-query branch delay slot instead of retail's second copy at `8002e62c`.
 It is 1,148 versus 1,152 bytes with the same 48-byte frame and is not matching
 coverage. No forced instruction, barrier or special flag is introduced. No
 private data or generated analysis enters Git; these fixtures are not play evidence.
+
+
+## Nearby-object query and allocation replay (2026-11-15)
+
+`src/game.exe/collision_nearby.c` recovers JP `8002ef04..8002f05c` exactly under
+the normal compiler profile. Original instructions establish the retained VECTOR
+pointer, signed excluded/cache fields, tick mask, table order, flag gates and
+wrapped absolute-distance bounds. The descriptive name was already corroborated
+by actor-control callers. PC `crates/tenchu-core/src/tenchu2/collision.rs::Cover`
+at the recorded revision supplies algorithm context; its owned state, optional
+indices and expandable collision storage are not copied. The private JP C export
+is an analysis seed only. Low flag bits in 0x8240 remain unnamed.
+
+T1 `src/main.exe/CONFLICT.C::{InsertConflict,DeleteConflict}` was reviewed for
+the allocation compiler difference. T2 combines registration/removal, clears a
+48-byte slot, checks capacity before an existing registration and defers removal
+compaction; no T1 allocator is imported. The one-copy difference remains open.
+
+`check_collision_iterator.py` now runs the separately linked allocation draft
+alongside the iterator draft throughout the existing private JP contact records.
+Generation and nearby-query bodies run matching C. Additional original/rebuilt
+nearby cases cover full context and input preservation, pointer initialization,
+signed cached results, stale indices, live origin movement, count edges, strict
+axis bounds, overflow, exclusion and all flag bits. Private comparisons include
+complete retained slot/model buffers and shared query state after add/remove/
+nearby operations. No assets or records enter Git and no ordinary-play claim
+follows from these instruction fixtures.

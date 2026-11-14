@@ -155,5 +155,7 @@ int NextModelCollision(ModelPart *part, short index);
 void ComputeActorCollisions(void);
 extern short ModelCollisionCursor;
 extern SVECTOR CurrentCollisionDistance;
+extern short NearbyCollisionExcluded, NearbyCollisionIndex;
+extern VECTOR *NearbyCollisionOrigin;
 
 #endif

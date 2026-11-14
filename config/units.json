@@ -543,6 +543,20 @@
       ]
     },
     {
+      "start": "0x1d704",
+      "size": 344,
+      "source": "src/game.exe/collision_nearby.c",
+      "functions": [
+        "FindNearbyCollision"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount",
+        "NearbyCollisionExcluded",
+        "NearbyCollisionIndex",
+        "NearbyCollisionOrigin"
+      ]
+    },
+    {
       "start": "0x1d91c",
       "size": 400,
       "source": "src/game.exe/model_dimensions.c",
