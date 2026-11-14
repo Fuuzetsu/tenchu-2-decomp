@@ -233,6 +233,43 @@
       ]
     },
     {
+      "start": "0x6534",
+      "size": 260,
+      "source": "src/game.exe/model_color_effect.c",
+      "functions": [
+        "SetModelColorEffect"
+      ],
+      "gp_externs": [
+        "ModelColorEffect"
+      ]
+    },
+    {
+      "start": "0x676c",
+      "size": 196,
+      "source": "src/game.exe/model_coordinates.c",
+      "functions": [
+        "InitModelPart",
+        "UpdateModelPart",
+        "UpdateModelPartZYX"
+      ]
+    },
+    {
+      "start": "0x69a4",
+      "size": 540,
+      "source": "src/game.exe/model_create.c",
+      "functions": [
+        "CreateModelInstance"
+      ]
+    },
+    {
+      "start": "0x6dfc",
+      "size": 32,
+      "source": "src/game.exe/model_free.c",
+      "functions": [
+        "FreeModelInstance"
+      ]
+    },
+    {
       "start": "0x8d34",
       "size": 1960,
       "source": "src/game.exe/motion_setup.c",

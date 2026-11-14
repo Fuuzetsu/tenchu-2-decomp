@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is fifty-two C functions / 13,004 text bytes in twenty-eight units,
+Current recovery is fifty-eight C functions / 14,032 text bytes in thirty-two units,
 plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
@@ -460,3 +460,52 @@ is implied by these isolated cases.
 Next: recover model-coordinate publication and model/actor setup, then continue
 into the larger gameplay callers. The library's data-module table still needs
 ownership recovery alongside that module.
+
+
+Motion setup committed as `0ebf6ef` (Codex). Model recovery now adds six exact
+functions / 1,028 bytes: two-bank color effect, coordinate initialization, both
+rotation publication conventions, model creation and instance release.
+
+The model prefix is now identified: a header pointer followed by one 88-byte root
+coordinate/rotation record, then inline bone records. `root.rotation.pad` is the
+motion-height scale formerly exposed as `root_height`; motion code still rebuilds
+exactly after the type refinement. The MDL header contains signature, relocation
+state, bone/vertex/face counts, face pointer and 16-byte bone headers with position,
+parent, vertex count and vertex pointer. PC asset parsing corroborates this layout.
+
+Creation relocates pointers only when the entire relocation short is zero, sets
+bit 15, and initializes both grayscale color banks only in that branch when the
+first word is 255. It retains signed-short allocation sizing. It clears the new
+instance, initializes root and bones, supports forward parent references through
+SDK child links, copies bone translations and stores bone zero's Y as root height.
+Release frees only the instance, retaining the shared relocated header.
+
+Coordinate initialization clears all 88 bytes only for a new allocation. Supplied
+records retain rotation, working matrix, parameter and child fields except those
+touched by the real SDK initializer. Matrix publication uses RotMatrixYXZ or the
+reviewed T2 RotMatrixZYX callee and clears the coordinate dirty flag. Tests run both
+SDK routines rather than stubbing publication for this group.
+
+The color effect saves both 256-entry RGB banks, adds 32 to the first bank's blue
+channel with saturation at 247, drops its high byte and copies that result into
+both banks. It runs only when the integer mode changes. A transition between two
+nonzero modes saves/applies again; disabling restores the latest backup. This is
+preserved rather than simplified to a boolean toggle.
+
+`SetModelColors` at `80017e38` has a separate readable nonmatching draft. It selects
+one bank, fills grayscale or packs 768 input RGB bytes, then backs up both banks.
+The draft emits 292 bytes versus retail's 308, with no frame versus an unexplained
+32-byte retail frame and different loop scheduling. No dummy locals/padding or
+exceptional flags are introduced. The original function remains in the exact build.
+
+`check_models.py` passes 13 color transitions, eighteen coordinate cases and sixteen
+creation/release cases against original/rebuilt code and the separately linked
+color draft. It checks entire records, parent/child links, headers/guards, color
+backups and allocator layout; memset and SDK coordinate/rotation code execute
+normally. Motion setup and all 1,191 clips / 13,213 recorded pose states also pass
+after the type refinement. These remain isolated state checks, not drawing or
+ordinary-play validation.
+
+Next: continue through model projection/drawing and actor construction, using the
+verified MDL/coordinate layouts. Resolve the color loader's compiler boundary when
+source context explains it; do not count its tested draft as matching C.

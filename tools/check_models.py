@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Check model allocation/coordinates and vertex-color state with synthetic data.
+
+The real allocator, memset, coordinate initialization and SDK rotation routines
+execute. A third fixture redirects color loading to its separately linked C draft.
+No drawing, hardware timing or ordinary-play validation is claimed.
+"""
+
+import hashlib
+import json
+import struct
+
+from build import compile_fixture
+from check_geometry import ROOT, Machine, short
+from check_memory import BASE, expect_layout, initialize
+from check_motion import get, put
+
+COLORS = 0x80081544
+BACKUP = 0x800C26A8
+CURRENT = 0x8008EAA8
+MODE = 0x8008E4E0
+SET_COLORS = 0x80017E38
+SET_EFFECT = 0x80017D34
+INIT_PART = 0x80017F6C
+UPDATE = 0x80017FD0
+UPDATE_ZYX = 0x80018000
+CREATE = 0x800181A4
+FREE = 0x800185FC
+IDENTITY = 0x800CEF18
+HEADER = 0x80110000
+PART = 0x80160000
+PARENT = 0x80161000
+RGB = 0x80180000
+DRAFT = 0x801A0000
+IDENTITY_MATRIX = struct.pack("<9h2x3i", 4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 0, 0, 0)
+GRAY_BANK = b"".join(struct.pack("<I", value * 0x10101) for value in range(256))
+
+
+def set_colors(machine, first=0x12345678):
+    colors = bytearray(struct.pack("<I", first))
+    colors += b"".join(
+        struct.pack("<I", (index * 0x10107 + 0x71000000) & 0xFFFFFFFF)
+        for index in range(1, 512)
+    )
+    backup = bytes((index * 13 + 7) & 255 for index in range(2048))
+    put(machine, COLORS, colors)
+    put(machine, BACKUP, backup)
+    put(machine, CURRENT, struct.pack("<I", 0))
+    put(machine, MODE, struct.pack("<i", 0))
+    return colors, backup
+
+
+def check_colors(machines):
+    checked = 0
+    for machine in machines:
+        colors, _ = set_colors(machine)
+        for bank, pattern in ((0, None), (1, 1), (0, 2), (1, None)):
+            if pattern is None:
+                expected_bank = GRAY_BANK
+                source = 0
+            else:
+                raw = bytes((index * (17 + pattern) + 31) & 255 for index in range(768))
+                put(machine, RGB - 8, b"\x69" * 8 + raw + b"\x96" * 8)
+                expected_bank = b"".join(
+                    raw[i : i + 3] + b"\0" for i in range(0, len(raw), 3)
+                )
+                source = RGB
+            colors[bank * 1024 : (bank + 1) * 1024] = expected_bank
+            result = machine.call(SET_COLORS, bank, source) & 0xFFFFFFFF
+            if result != COLORS + bank * 1024 or get(
+                machine, CURRENT, 4
+            ) != struct.pack("<I", result):
+                raise ValueError("color-bank selection/result differs")
+            if (
+                get(machine, COLORS, 2048) != colors
+                or get(machine, BACKUP, 2048) != colors
+            ):
+                raise ValueError("color conversion/whole-table backup differs")
+            if source and get(machine, RGB - 8, 784) != b"\x69" * 8 + raw + b"\x96" * 8:
+                raise ValueError("color input/guards changed")
+        colors, backup = set_colors(machine)
+        mode = 0
+        for requested in (0, 1, 1, 2, 0, 0, -1, -1, 0):
+            if mode != requested:
+                if requested:
+                    backup = bytes(colors)
+                    transformed = bytearray()
+                    for (value,) in struct.iter_unpack("<I", colors[:1024]):
+                        blue = min((value & 0xFF0000) + 0x200000, 0xF70000)
+                        transformed += struct.pack("<I", (value & 0xFFFF) | blue)
+                    colors = transformed * 2
+                else:
+                    colors = bytearray(backup)
+                mode = requested
+            machine.call(SET_EFFECT, requested)
+            if (
+                get(machine, COLORS, 2048) != colors
+                or get(machine, BACKUP, 2048) != backup
+            ):
+                raise ValueError(f"color effect/save/restore differs: mode {requested}")
+            if get(machine, MODE, 4) != struct.pack("<i", mode):
+                raise ValueError("color effect state differs")
+        checked = 13
+    return checked
+
+
+def check_coordinates(machines):
+    checked = 0
+    for parent in (0, 1, PARENT):
+        for allocated in (False, True):
+            for machine in machines:
+                initialize(machine, [(256, False)])
+                put(machine, IDENTITY, IDENTITY_MATRIX)
+                put(machine, PARENT, b"\x96" * 88)
+                before = bytes((index * 19 + 7) & 255 for index in range(88))
+                if not allocated:
+                    put(machine, PART - 8, b"\x69" * 8 + before + b"\x96" * 8)
+                result = (
+                    machine.call(INIT_PART, parent, 0 if allocated else PART)
+                    & 0xFFFFFFFF
+                )
+                if result != (BASE + 8 if allocated else PART):
+                    raise ValueError("coordinate allocation/result differs")
+                expected = bytearray(88) if allocated else bytearray(before)
+                expected[4:36] = IDENTITY_MATRIX
+                struct.pack_into("<I", expected, 0, 0)
+                struct.pack_into("<I", expected, 72, parent)
+                # Obtain SDK's matrix for the supplied rotation independently of the wrapper.
+                put(machine, RGB, expected)
+                machine.call(0x80070490, RGB + 80, RGB + 4)
+                expected[4:36] = get(machine, RGB + 4, 32)
+                if get(machine, result, 88) != expected:
+                    raise ValueError("coordinate initialization/retained fields differ")
+                if parent == PARENT:
+                    expected_parent = bytearray(b"\x96" * 88)
+                    struct.pack_into("<I", expected_parent, 76, result)
+                    if get(machine, PARENT, 88) != expected_parent:
+                        raise ValueError("parent child-link update differs")
+                if allocated:
+                    expect_layout(machine, [(22, True), (232, False)])
+                elif (
+                    get(machine, PART - 8, 8) != b"\x69" * 8
+                    or get(machine, PART + 88, 8) != b"\x96" * 8
+                ):
+                    raise ValueError("coordinate guards changed")
+            checked += 1
+    for entry, sdk in ((UPDATE, 0x80070490), (UPDATE_ZYX, 0x80070720)):
+        for angles in (
+            (0, 0, 0),
+            (1024, 0, 0),
+            (0, 1024, 0),
+            (0, 0, 1024),
+            (2137, -3141, 691),
+            (-32768, 32767, -2049),
+        ):
+            for machine in machines:
+                before = bytearray((index * 17 + 31) & 255 for index in range(88))
+                struct.pack_into("<3h", before, 80, *angles)
+                put(machine, PART, before)
+                put(machine, RGB, before)
+                machine.call(sdk, RGB + 80, RGB + 4)
+                expected = bytearray(get(machine, RGB, 88))
+                struct.pack_into("<I", expected, 0, 0)
+                machine.call(entry, PART)
+                if get(machine, PART, 88) != expected:
+                    raise ValueError(
+                        f"rotation convention/retained state differs: {entry:#x}, {angles}"
+                    )
+            checked += 1
+    return checked
+
+
+def check_creation(machines):
+    checked = 0
+    for parents in (
+        (-1,),
+        (-1, 0, 0),
+        (2, -1, 1),
+        tuple([-1] + [i // 2 for i in range(1, 20)]),
+    ):
+        count = len(parents)
+        for flag, initialize_colors in (
+            (0, False),
+            (0, True),
+            (-32768, True),
+            (1, False),
+        ):
+            for machine in machines:
+                initialize(machine, [(2048, False)])
+                put(machine, IDENTITY, IDENTITY_MATRIX)
+                colors, backup = set_colors(
+                    machine, 0xFF if initialize_colors else 0x12345678
+                )
+                size = 0x5C + count * 88
+                model_address = BASE + 8
+                header = bytearray(16 + count * 16 + 64)
+                face_offset = 16 + count * 16
+                struct.pack_into(
+                    "<IhhHHI",
+                    header,
+                    0,
+                    0x99000000,
+                    flag,
+                    count,
+                    0,
+                    0,
+                    face_offset + (HEADER if flag else 0),
+                )
+                positions = []
+                for index, parent in enumerate(parents):
+                    position = (
+                        short(index * 713 - 32768),
+                        short(-640 - index * 17),
+                        short(32767 - index * 1047),
+                    )
+                    positions.append(position)
+                    struct.pack_into(
+                        "<4hII",
+                        header,
+                        16 + index * 16,
+                        *position,
+                        parent,
+                        0,
+                        face_offset + (HEADER if flag else 0),
+                    )
+                put(machine, HEADER - 8, b"\x69" * 8 + header + b"\x96" * 8)
+                expected_header = bytearray(header)
+                if not flag:
+                    struct.pack_into("<h", expected_header, 4, -32768)
+                    struct.pack_into("<I", expected_header, 12, HEADER + face_offset)
+                    for index in range(count):
+                        struct.pack_into(
+                            "<I", expected_header, 28 + index * 16, HEADER + face_offset
+                        )
+                    if initialize_colors:
+                        colors, backup = GRAY_BANK * 2, GRAY_BANK * 2
+                expected = bytearray(size)
+                struct.pack_into("<I", expected, 0, HEADER)
+                for index in range(count + 1):
+                    offset = 4 + index * 88
+                    expected[offset + 4 : offset + 36] = IDENTITY_MATRIX
+                    struct.pack_into("<h", expected, offset + 86, -1)
+                    if index:
+                        parent = parents[index - 1]
+                        parent_offset = 4 if parent == -1 else 0x5C + parent * 88
+                        struct.pack_into(
+                            "<3i", expected, offset + 24, *positions[index - 1]
+                        )
+                        struct.pack_into(
+                            "<I", expected, offset + 72, model_address + parent_offset
+                        )
+                        struct.pack_into(
+                            "<I", expected, parent_offset + 76, model_address + offset
+                        )
+                struct.pack_into("<h", expected, 0x5A, positions[0][1])
+                result = machine.call(CREATE, HEADER) & 0xFFFFFFFF
+                if result != model_address or get(machine, result, size) != expected:
+                    raise ValueError(
+                        f"created model/root/parent links differ: {parents}, {flag}"
+                    )
+                if (
+                    get(machine, HEADER - 8, len(header) + 16)
+                    != b"\x69" * 8 + expected_header + b"\x96" * 8
+                ):
+                    raise ValueError("model relocation/guards differ")
+                if (
+                    get(machine, COLORS, 2048) != colors
+                    or get(machine, BACKUP, 2048) != backup
+                ):
+                    raise ValueError("model lazy color initialization differs")
+                words = size // 4
+                expect_layout(machine, [(words, True), (2048 - words - 2, False)])
+                machine.call(FREE, result)
+                expect_layout(machine, [(2048, False)])
+                if get(machine, HEADER, len(header)) != expected_header:
+                    raise ValueError("model release changed shared header")
+            checked += 1
+    return checked
+
+
+def main():
+    original = (ROOT / "discs/jp/game.exe").read_bytes()
+    rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
+    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
+    if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
+        raise ValueError("run the exact GAME.EXE build before model checks")
+    machines = [Machine(original), Machine(rebuilt)]
+    draft = Machine(rebuilt)
+    code = compile_fixture(
+        ROOT / "nonmatching/game.exe/model_color_table.c", DRAFT, ["CurrentModelColors"]
+    )
+    put(draft, DRAFT, code)
+    put(
+        draft,
+        SET_COLORS,
+        struct.pack("<II", 0x08000000 | ((DRAFT >> 2) & 0x3FFFFFF), 0),
+    )
+    machines.append(draft)
+    colors = check_colors(machines)
+    coordinates = check_coordinates(machines)
+    models = check_creation(machines)
+    print(
+        f"Models: {colors} color transitions, {coordinates} coordinate cases and {models} creation/release cases pass original/rebuilt/color draft"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -20,19 +20,41 @@ typedef struct ModelPart {
     SVECTOR rotation;
 } ModelPart;
 
-/* Only the header/model fields used by motion playback are identified here. */
+typedef struct ModelPartHeader {
+    short x, y, z, parent;
+    unsigned int vertex_count;
+    SVECTOR *vertices;
+} ModelPartHeader;
+
 typedef struct ModelHeader {
-    unsigned short unknown00, unknown02, unknown04;
+    unsigned int signature;
+    short relocated;
     short part_count;
+    unsigned short vertex_count, face_count;
+    void *faces;
+    ModelPartHeader parts[1];
 } ModelHeader;
 
 typedef struct ModelInstance {
     ModelHeader *header;
-    unsigned char unknown04[0x56];
-    short root_height;
+    ModelPart root; /* root.rotation.pad scales motion root Y */
     ModelPart parts[1];
 } ModelInstance;
 
+extern unsigned int ModelColorTables[2][256];
+extern unsigned int SavedModelColorTables[2][256];
+extern unsigned int *CurrentModelColors;
+extern int ModelColorEffect;
+
+void SetModelColorEffect(int mode);
+unsigned int *SetModelColors(short bank, unsigned char *rgb);
+ModelPart *InitModelPart(GsCOORDINATE2 *parent, ModelPart *part);
 void UpdateModelPart(ModelPart *part);
+void UpdateModelPartZYX(ModelPart *part);
+ModelInstance *CreateModelInstance(ModelHeader *header);
+void FreeModelInstance(ModelInstance *model);
+
+void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
+MATRIX *RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);
 
 #endif

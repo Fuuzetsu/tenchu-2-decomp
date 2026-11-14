@@ -325,3 +325,28 @@ stubs only file acquisition. Complete-buffer and heap checks cover setup/release
 missing/duplicate registrations, local/common lookup, zero/negative part counts,
 16-bit blend edges, normalization and selective restoration. Existing private
 pose replay exercises the newly compiled selection/overlay functions unchanged.
+
+
+## Models, coordinates and vertex colors (2026-11-15)
+
+`model_color_effect.c`, `model_coordinates.c`, `model_create.c` and `model_free.c`
+recover the spans recorded in the reviewed function table. T1 `3DCTRL.C`'s
+UpdateCoordinate/UpdateCoordinate2 and SDK libgs/libgte headers establish coordinate
+context and ABI. T2's reviewed SDK names distinguish RotMatrixYXZ at `80070490`
+from RotMatrixZYX at `80070720`; generic T1 wrapper similarity alone is insufficient.
+The remaining names in this group are descriptive.
+
+PC `crates/tenchu-assets/src/tenchu2/model.rs` validates the MDL header, 16-byte bone
+records, packed vertices and parent/position fields. Original JP instructions and
+`jp-game/c/{80017d34,80017e38,800181a4}.c` establish relocation, model-root layout,
+allocation, lifetime and color-bank behavior. The constructor proves that the
+motion Y scale is the root rotation's pad field; the model header now replaces the
+previous opaque prefix with that verified structure.
+
+`nonmatching/game.exe/model_color_table.c` retains the understood RGB conversion
+and backup algorithm without fabricating retail's unexplained 32-byte stack frame.
+`tools/check_models.py` links it at reserved fixture RAM and redirects its original
+entry only in a third emulator instance. Synthetic model/color/coordinate fixtures
+compare complete state and heap layouts. SDK initialization and both rotation
+routines execute with a synthetic identity matrix representing their initialized
+startup state. No MDL, color data, RAM capture or generated binary is committed.

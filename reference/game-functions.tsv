@@ -34,6 +34,12 @@
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
 80017944	40	DrawSprite	Descriptive name; JP current ordering table and unsigned priority forwarding; exact C
 8001796c	32	FreeSprite	Descriptive name; JP allocator release wrapper and sprite callers; exact C
+80017d34	260	SetModelColorEffect	Descriptive name; JP two-bank backup, blue saturation and mode transition; exact C
+80017f6c	100	InitModelPart	T1 coordinate context; JP optional allocation, supplied-record retention and SDK parent linking; exact C
+80017fd0	48	UpdateModelPart	T1 UpdateCoordinate algorithm; JP inline part layout and RotMatrixYXZ; exact C
+80018000	48	UpdateModelPartZYX	T1 UpdateCoordinate2 context; reviewed JP RotMatrixZYX callee and inline layout; exact C
+800181a4	540	CreateModelInstance	Descriptive name; PC MDL format and JP relocation, parent setup, height and allocation; exact C
+800185fc	32	FreeModelInstance	Descriptive name; JP model ownership/callers and allocator wrapper; exact C
 8001a534	260	LoadMotion	T1 naming context; JP path selection, null-terminated library relocation and common registrations; exact C
 8001a638	220	SetupMotionRegist	T1 naming context; JP first-match scan, negative action terminator and null-entry read; exact C
 8001a714	272	SetupMotionManager	T1 naming context; JP combined registry/control setup and ownership-marker release; exact C

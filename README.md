@@ -28,8 +28,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **fifty-two recovered
-C functions / 13,004 text bytes**, plus 28 bytes of C-generated read-only data;
+All thirteen images rebuild exactly. GAME.EXE currently contains **fifty-eight recovered
+C functions / 14,032 text bytes**, plus 28 bytes of C-generated read-only data;
 the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
@@ -51,6 +51,7 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection
+./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_motion.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation
@@ -80,3 +81,9 @@ for comparison and does not replace original bytes or increase matching C covera
 and inventory defaults. Complete-buffer fixtures pass, but one byte-array loop
 and constant scheduling still differ from the original instructions. Unknown
 saved fields retain their offsets rather than speculative names.
+
+
+`nonmatching/game.exe/model_color_table.c` recovers vertex-color bank loading and
+backup. Synthetic conversion and model-construction fixtures agree with retail;
+the original's unused 32-byte stack frame and some loop instructions remain
+unexplained, so the draft does not contribute to matching coverage.

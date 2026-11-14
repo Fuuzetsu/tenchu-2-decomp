@@ -34,7 +34,7 @@ void SweepMotion(MotionManager *manager)
         part->coord.coord.t[2] +=
             (control->key->z - part->coord.coord.t[2]) / count;
         part->coord.coord.t[1] +=
-            (((control->key->y * manager->model->root_height) >> 12) -
+            (((control->key->y * manager->model->root.rotation.pad) >> 12) -
              part->coord.coord.t[1]) / count;
     }
     for (index = 0, control++; index < manager->part_count; index++, control++, part++)
@@ -61,7 +61,7 @@ void HoldMotion(MotionManager *manager)
         part->coord.coord.t[0] = control->key->x;
         part->coord.coord.t[2] = control->key->z;
         part->coord.coord.t[1] =
-            (control->key->y * manager->model->root_height) >> 12;
+            (control->key->y * manager->model->root.rotation.pad) >> 12;
     }
     for (index = 0, control++; index < manager->part_count; index++, control++, part++)
     {
@@ -94,7 +94,7 @@ void ActiveMotion(MotionManager *manager)
         GetSpline(&vector, control, manager->count);
         part->coord.coord.t[0] = vector.vx;
         part->coord.coord.t[2] = vector.vz;
-        part->coord.coord.t[1] = (vector.vy * manager->model->root_height) >> 12;
+        part->coord.coord.t[1] = (vector.vy * manager->model->root.rotation.pad) >> 12;
     }
     if ((int)manager->mask >= 0)
     {
