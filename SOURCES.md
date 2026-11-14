@@ -547,3 +547,24 @@ executes; only the world-point helper is supplied, as in the original oracle.
 Synthetic cases add signed counts, direct-kind queries, state/health distinctions,
 wrapping edges and exact dot-threshold neighbors. No snapshots/assets enter Git,
 and no transformed model or ordinary-play result is claimed.
+
+
+## Actor action changes, overlays and context (2026-11-15)
+
+`actor_actions.c` reconstructs JP `8001f304..8001f628` exactly. T1 ACTION.C remains
+context for the already-recovered selectors; the actor-level wrappers are reviewed
+from T2 instructions. PC `tenchu2/actor.rs::{change_motion,overlay_motion,
+update_velocity}` corroborates behavior. Its additional port features are not
+imported. Original stores establish the current actor/motion/rotation/velocity
+globals, overlay marker and the reviewed mission-statistics prefix at offset 0x0a.
+The remaining statistics fields are explicitly unknown.
+
+`check_actor_actions.py` reads the existing private `jp-actor-oracle.jsonl`
+(12,132 records), `jp-characters.json` and `jp-motion-library.json` in place.
+Registry relocation and synthetic clip headers follow `actor-oracle.py`, using
+the verified original JP data module and retaining that oracle's tangent/contact
+boundaries. Real selection/overlay and SDK velocity arithmetic execute, and full
+actor/model/control buffers agree between original and rebuilt instructions.
+Additional owned fixtures isolate failed fallback, signed/counter edges, context
+retention and X/Z-only root commits. No exported data or captured state enters
+Git; these checks do not establish contact handling, transforms or ordinary play.

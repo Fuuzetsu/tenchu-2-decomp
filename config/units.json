@@ -431,6 +431,21 @@
       ]
     },
     {
+      "start": "0xdb04",
+      "size": 804,
+      "source": "src/game.exe/actor_actions.c",
+      "functions": [
+        "ChangeCurrentActorAction",
+        "OverlayCurrentActorAction",
+        "SetActorAction",
+        "UpdateActorVelocity",
+        "CommitActorRootPosition"
+      ],
+      "gp_externs": [
+        "CurrentOverlayAction"
+      ]
+    },
+    {
       "start": "0xdf28",
       "size": 64,
       "source": "src/game.exe/actor_weapon.c",

@@ -37,6 +37,12 @@ typedef struct ActorTexturePlacement {
     short image_x, image_y, clut_x, clut_y;
 } ActorTexturePlacement;
 
+/* Reviewed prefix; later mission-statistics fields are not yet recovered. */
+typedef struct MissionStatistics {
+    unsigned char unknown00[10];
+    unsigned short motion_changes;
+} MissionStatistics;
+
 struct Actor {
     unsigned int flags;
     unsigned char kind, state, unknown06, breath;
@@ -87,6 +93,11 @@ extern ActorLootDefinition ActorLootDefinitions[];
 extern unsigned char ActorLootItems[6];
 extern Actor *CurrentActor;
 extern Actor *PlayerActor;
+extern VECTOR *CurrentActorPosition;
+extern MotionManager *CurrentActorMotion;
+extern SVECTOR *CurrentActorRotation, *CurrentActorVelocity;
+extern short CurrentOverlayAction;
+extern MissionStatistics *MissionStats;
 extern short CurrentSequence, CurrentCharacter, CurrentMap;
 extern short MapActorKinds[][3][16];
 extern char ModelFileFormat[], WeaponDirectory[];
@@ -102,6 +113,12 @@ short UsesRelocatedActorTextures(short kind);
 void LoadActorResources(void);
 Actor *FindActor(Actor *actor, int kind_or_range);
 Actor *FindAimTarget(Actor *actor, VECTOR *direction);
+short ChangeCurrentActorAction(short action, short speed_mode);
+short OverlayCurrentActorAction(short action);
+short SetActorAction(Actor *actor, short action, short speed_mode);
+void UpdateActorVelocity(short mode);
+void CommitActorRootPosition(void);
+void SetActorWeaponContacts(Actor *actor, short mode);
 short SetModelPartCollision(ModelPart *part, short enabled);
 void SetActorCollision(Actor *actor, short enabled);
 short SetupActorThinking(ActorThinking *thinking, unsigned short mode);

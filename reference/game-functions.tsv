@@ -65,6 +65,11 @@
 8001c4c8	624	FindActor	T1 HUMAN.C and PC control context; JP dual kind/radius query, filters, full-word distance arithmetic and stable ties; exact C
 8001c738	440	FindAimTarget	PC aim/oracle and JP origin-part, GTE-normalized cone and signed-halfword squared-distance ranking; exact C
 8001eb44	292	SetActorCollision	T1 HUMAN.C context and PC weapon/body oracle; JP signed half-sizes, health-zero quarter height and registration; exact C
+8001f304	356	ChangeCurrentActorAction	PC actor transition oracle and JP contact reset, asymmetric missing-motion fallback, player counter and velocity order; exact C
+8001f468	160	OverlayCurrentActorAction	PC actor overlay context; JP frame gate, fixed mask, marker, state/action/loop updates and untouched velocity; exact C
+8001f508	92	SetActorAction	JP actor context installation, signed forwarding and retained globals; exact C
+8001f564	116	UpdateActorVelocity	JP signed mode switch, clip speeds/yaw and retained vertical velocity/pad; exact C
+8001f5d8	80	CommitActorRootPosition	JP part-zero world-point request and X/Z-only actor position commit; exact C
 8001f728	64	SetActorWeapon	JP current-actor context save/restore and signed mode forwarding; exact C
 8002f11c	400	GetModelDimensions	PC bone-dimension algorithm and JP parent-chain halfword arithmetic, shared result and signed extrema; exact C
 8002f2ac	200	GetMoveSpeed	T1 HUMAN.C similarity and PC evidence; JP argument order and untouched vy/pad; exact C

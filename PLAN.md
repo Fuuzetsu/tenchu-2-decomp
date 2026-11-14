@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is sixty-nine C functions / 19,140 text bytes in forty-two units,
+Current recovery is seventy-four C functions / 19,944 text bytes in forty-three units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -848,3 +848,42 @@ This does not prove bone transforms, full GTE or ordinary play.
 Next: recover actor drawing/control and motion-action transitions, reusing the
 existing T2 behavior oracles. Loader, collision-slot, file-lookup, save-state and
 color-bank drafts retain their documented matching boundaries.
+
+
+Actor queries committed as `5c35322` (Codex). Five action/context helpers at
+`8001f304..8001f628` now match as one 804-byte C unit: change current action,
+overlay current action, install an actor's context/change action, update horizontal
+velocity, and commit the model's root X/Z position. No exceptional compiler flags
+or artificial operations are used.
+
+Changing a different action first resets attack contacts when state is nine and
+the current motion has not completed a loop. A failed request other than 0x110
+returns immediately without updating state, statistics or velocity. Missing 0x110
+falls back to zero when unarmed, checking that second lookup; with bit 0x40 set
+it falls back to 0x100 and deliberately ignores the second lookup's failure.
+Accepted changes increment the player's 16-bit motion counter and derive the
+byte state from the action's high byte. Repeating the current action still applies
+the requested velocity mode but does not select a clip or increment the counter.
+
+Overlay requests require motion count below four and use mask 0xe3e. A successful
+overlay records the action marker, replaces the visible action/state and resets
+loops, while retaining frame, base clip, velocity and statistics according to
+the existing low-level overlay behavior. The actor wrapper installs motion,
+rotation, actor and velocity globals without restoring their previous values;
+it does not change the position global. Signed negative speed modes clear only
+X/Z; zero preserves velocity; positive modes use clip speeds and current yaw.
+Root commit queries part zero and writes only position X/Z, preserving Y and pad.
+
+`check_actor_actions.py` passes 96 action/context, 36 overlay and nine velocity/root
+cases, including failed fallback asymmetry, counter wrap, signed argument narrowing
+and retained fields. The existing private JP actor oracle's 12,132 transitions
+also pass original/rebuilt instructions, with full actor/model/control comparisons.
+Its original tangent/contact boundaries are retained; selectors, overlay logic,
+SDK trigonometry and movement arithmetic execute. Synthetic cases separately
+supply selector outcomes and world points to isolate caller branches. Contact
+implementation, bone transforms and ordinary play remain outside these checks.
+
+Next: actor drawing/update and attack-contact/equipment lifetimes, followed by
+AI/physics dispatch. Continue preserving the low-level action/overlay semantics
+and use the existing weapon/runtime oracles. All outstanding nonmatching drafts
+and the remaining executable/module recovery stay open.
