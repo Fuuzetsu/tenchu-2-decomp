@@ -26,8 +26,8 @@ declared source units with GCC 2.8.1 and maspsx, assembles remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **six recovered
-C functions / 1,108 text bytes**; the remaining spans are preserved from the disc.
+All thirteen images rebuild exactly. GAME.EXE currently contains **nine recovered
+C functions / 2,328 text bytes**; the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
 
@@ -35,9 +35,9 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/check_geometry.py          # original-instruction edge cases
-./dev.sh python3 tools/check_memory.py            # free-list transitions and size queries
-./dev.sh python3 tools/match.py src/game.exe/memory_release.c \
-  --address 0x800143e8 --size 296 --gp-extern LastAllocation
+./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
+./dev.sh python3 tools/match.py src/game.exe/memory.c \
+  --address 0x800140bc --size 1516 --gp-extern LastAllocation
 ```
 
 T1 comparisons require its existing exact build and use its compiler relocation

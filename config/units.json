@@ -1,12 +1,15 @@
 {
   "game.exe": [
     {
-      "start": "0x2be8",
-      "size": 296,
-      "source": "src/game.exe/memory_release.c",
+      "start": "0x28bc",
+      "size": 1516,
+      "source": "src/game.exe/memory.c",
       "functions": [
+        "valloc",
+        "vrealloc",
         "vfree",
-        "vsize"
+        "vsize",
+        "vmemoryGC"
       ],
       "gp_externs": [
         "LastAllocation"

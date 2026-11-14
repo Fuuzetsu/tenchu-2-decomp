@@ -1,6 +1,9 @@
 # address\tsize\tname\tidentity evidence
+800140bc	284	valloc	T1 naming reference; JP first-fit layout/rounding/split policy and exact C
+800141d8	528	vrealloc	T1 naming reference; JP null/zero handling and in-place/moving resize; exact C
 800143e8	192	vfree	T1 naming reference; changed JP header/coalescing/return semantics; exact C
 800144a8	104	vsize	T1 naming reference; JP null maximum-free query and exact C
+80014510	408	vmemoryGC	T1 naming reference; JP earlier-gap/overlapping slide algorithm and exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

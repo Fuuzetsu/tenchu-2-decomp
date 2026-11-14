@@ -64,7 +64,7 @@ contains disc sectors, executable bytes, captured RAM or game assets.
 
 ## Allocator release and size recovery (2026-11-15)
 
-`src/game.exe/memory_release.c` and `include/memory.h` use the T1
+`src/game.exe/memory.c` (initially `memory_release.c`) and `include/memory.h` use the T1
 `src/main.exe/{VALLOC.C,vmemory.h}` naming/algorithm reference, then reconstruct
 JP `800143e8..80014510` from original instructions. T2 reverses the two header
 fields, changes release traversal/coalescing and return value, and combines the
@@ -72,6 +72,21 @@ allocated-size and maximum-free queries. No T1 memory layout or error handling i
 copied into those routines. `LastAllocation` at `8008e464` is source-derived.
 
 `tools/check_memory.py` reuses the bounded instruction runner already adapted
-for geometry; synthetic lists and actual retail allocation calls exercise the
-recovered release/query operations. Neither these tests nor the original
-allocator used to set them up count as recovered allocation/reallocation code.
+for geometry. The initial release/query increment used the unrecovered retail
+allocator for setup; that setup was not counted as recovered C.
+
+## Complete allocator recovery (2026-11-15)
+
+`memory.c` now recovers the complete contiguous `800140bc..800146a8` allocator:
+allocation, resize, release, size query and compaction. JP instruction review and
+the existing PC `jp-game/c/{800140bc,800141d8,80014510}.c` analysis establish T2's
+changed behavior. The readable source uses the default GCC 2.8.1 profile throughout.
+Header-size subtraction occurs before requested-size subtraction; retaining those
+as two assignments reproduces the original code without exceptional flags.
+The external `memcpy` address `8007f960` is corroborated by its instructions and
+the prior JP SDK identification.
+
+The bounded memory fixture now exercises allocation rounding and split thresholds,
+null/zero resize, seven grow/shrink/relocation cases, and seven compaction cases.
+Payload checks include overlapping downward slides. These are isolated allocator
+checks against both original and rebuilt code, not ordinary-play evidence.

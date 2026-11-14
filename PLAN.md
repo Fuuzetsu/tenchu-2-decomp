@@ -47,7 +47,7 @@ Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets; their load addresses still need review.
 
-Current recovery is six C functions / 1,108 bytes in five units. All thirteen
+Current recovery is nine C functions / 2,328 bytes in five units. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -90,12 +90,25 @@ free span only after initialization. These are T2 behaviors, not T1 assumptions.
 Original/rebuilt checks cover four coalescing/query scenarios and eleven calls
 through the original, still-unrecovered allocator before freeing through C.
 
-Allocator work remains active. `valloc` (284 bytes), `vrealloc` (528 bytes) and
-`vmemoryGC` (408 bytes) are not recovered C. A readable valloc draft and bounded
-experiments live in ignored `scratch/`. Initial-header memcpy matches the original
-unaligned block-copy form, but GCC currently hoists an additional `count + 2`
-value, changing subtraction scheduling and temporary registers. Resolve the
-source expression/type evidence rather than adding dummy operations or changing
-compiler flags per function. `tools/match.py` isolates a source span, applies the
-same 4-byte subalignment as the full build, and saves comparison listings locally.
-The build excludes the nonmatching allocation draft and stays exact.
+Allocator recovery is now complete for `800140bc..800146a8` (five functions,
+1,516 bytes in `src/game.exe/memory.c`). `valloc` (284), `vrealloc` (528) and
+`vmemoryGC` (408) match under the unchanged default compiler profile. Two-step
+header/request subtraction preserves the original expression boundaries; a named
+next-block capacity preserves resize's sum order. No dummy code, volatile barriers
+or exceptional flags are needed. Initial-header memcpy retains the original
+unaligned block-copy form. T2 rounds before resize's zero test, allocates even for
+`vrealloc(NULL, 0)`, and may slide an allocation into a smaller adjacent gap using
+forward memcpy. Preserve those cases.
+
+Memory checks now cover release/query edges, eleven allocation sizes, both split
+threshold sides, null/zero resize, seven resize and seven compaction scenarios,
+including payload preservation under overlapping moves. All pass against original
+and rebuilt instructions. `tools/match.py` isolates a source span with the same
+four-byte subalignment as the full build and saves listings locally.
+
+Next after this increment: review the cleanup/launch/error routines following
+the allocator (`800146a8` onward), then expand the GAME.EXE function inventory and
+recover controller/actor/animation work using the existing JP analysis. The next
+function at `800146a8` registers cleanup callbacks and seeds RNG; it is not an
+allocator initializer. Function boundaries around the non-returning error wrapper
+at `80014acc` need manual correction (both automatic exports merge adjacent code).
