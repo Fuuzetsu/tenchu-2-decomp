@@ -78,6 +78,9 @@
 8002f2ac	200	GetMoveSpeed	T1 HUMAN.C similarity and PC evidence; JP argument order and untouched vy/pad; exact C
 8002f4ac	96	GetDirection	T1 HUMAN.C similarity and PC evidence; JP half-turn addition and one-fold signed result; exact C
 8002f628	204	EvaluateSpline	T1 eval_spline_gte_ context; JP adjacent keys, GTE MAC path and separate fourth term; reviewed handwritten assembly
+8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
+8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
+8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

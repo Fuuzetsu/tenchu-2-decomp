@@ -596,3 +596,29 @@ of deallocation. Additional owned fixtures check complete buffers/guards, field
 retention, signed arguments, mask wrap, repeated weapon parts and zero radii.
 No tables, captures or generated output enter Git, and no ordinary-play result
 is claimed.
+
+
+## Weapon/projectile ribbon lifecycle and drawing (2026-11-15)
+
+`weapon_trail.c` recovers JP `8003c848..8003cb84` exactly. Original instruction
+review establishes the 12-byte samples, 204-byte payload, signed halfword counters,
+registration order, draw-time mutation and deferred removal. The effect allocator
+at `8003b2bc` clears 248 bytes; its list helpers establish the link at offset eight.
+Only the reviewed header and opaque payload storage are declared for generic
+effects; their allocator/list implementation remains original coverage.
+
+PC `crates/tenchu-core/src/tenchu2/effects/ribbon.rs` corroborates sampling, decay,
+geometry and color behavior, and the shared use by weapons/projectiles/transformations.
+Its owned Rust architecture is not copied. T1's effect sources provide context
+but no direct ribbon implementation was identified. `POLY_GT4` and `setRGB0..3`
+are adapted from T1 `include/psxsdk/libgpu.h` at the recorded T1 revision; original
+T2 quad offsets and `80043a68` corroborate that ABI and the semitransparency flag.
+
+`check_weapon_trails.py` reads the existing private `jp-ribbon-oracle.jsonl` in
+place, following `ribbon-oracle.py`'s allocation/list/submission boundaries. It
+executes original/rebuilt trail and clamp instructions, compares all saved states,
+lifetimes and drawing records, and additionally checks full effect/quad buffers,
+texture-field retention, guards and signed counter edges. The loop uses recovered
+signed-short ring indices and explicitly narrowed color results under the normal
+compiler profile. No captured states, generated exports or assets are committed.
+These checks do not establish projection, pool pressure, GPU output or ordinary play.

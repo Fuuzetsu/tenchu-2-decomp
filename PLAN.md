@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is seventy-seven C functions / 21,308 text bytes in forty-four units,
+Current recovery is eighty C functions / 22,136 text bytes in forty-five units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -923,3 +923,38 @@ These checks do not establish bone transforms, audio playback or ordinary play.
 Next: actor update/drawing and trail/collision lifetimes, then AI/physics dispatch.
 All nonmatching compiler residuals and remaining executable/module recovery remain
 open; matching coverage and behavior evidence stay separate from completion.
+
+
+Weapon equipment/contact recovery committed as `a894744` (Codex). Three trail
+routines at `8003c848..8003cb84` now match as 828 bytes of C: creation, sampling
+or deactivation, and drawing/decay. The same payload supports weapon, projectile
+and transformation ribbons. The effect allocator/list operations and final quad
+submission remain unrecovered callees; the new source does not count them.
+
+The payload contains sixteen 12-byte projected samples and six signed counters.
+Creation registers the zeroed effect before setting interval four. Appending a
+sample overwrites the next ring slot; after fifteen samples it advances the oldest
+index instead of increasing the count. NULL sets only the interval to zero.
+Sampling after that does not reactivate the ribbon or clear its finished marker.
+
+Drawing compares the age before increment against the interval, then advances
+the oldest index and decrements positive counts on decay. An empty stopped ribbon
+becomes finished; removal happens after drawing and also honors a previously set
+finished flag. The initial colors use the count before decay. Segment generation
+starts one slot after oldest and omits the final prospective pair. It mutates the
+second sample's edge coordinates using signed differences/right shifts, so later
+segments and later calls observe that shrinkage. Quad texture fields are retained,
+and ordering depth comes from the first sample without a clamp here.
+
+`check_weapon_trails.py` passes 48 sampling, 240 decay/lifetime and six quad cases,
+plus all 1,200 saved JP ribbon sequences / 175,759 operations. Checks cover signed
+age/count edges, stop-versus-sampling retention, complete record/quad buffers and
+draw-before-removal order. All thirteen images rebuild exactly; the 22 tool tests,
+Python lint/format and existing equipment fixture pass. Effect allocation/list operations and
+final packet submission are supplied boundaries, matching the old oracle's scope.
+Projected sample generation, actual pool pressure, GPU output and ordinary play
+remain outside this evidence.
+
+Next: actor update/drawing and effect-pool/collision lifetimes, then AI/physics
+dispatch. Keep the outstanding compiler residuals and all other executable/module
+recovery open.

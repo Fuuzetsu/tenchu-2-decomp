@@ -41,6 +41,32 @@ typedef struct GsOT {
     GsOT_TAG *tag;
 } GsOT;
 
+/* PsyQ textured Gouraud quad layout and color assignment macros. */
+typedef struct POLY_GT4 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned char r1, g1, b1, p1;
+    short x1, y1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned char r2, g2, b2, p2;
+    short x2, y2;
+    unsigned char u2, v2;
+    unsigned short pad2;
+    unsigned char r3, g3, b3, p3;
+    short x3, y3;
+    unsigned char u3, v3;
+    unsigned short pad3;
+} POLY_GT4;
+
+#define setRGB0(p, r, g, b) (p)->r0 = (r), (p)->g0 = (g), (p)->b0 = (b)
+#define setRGB1(p, r, g, b) (p)->r1 = (r), (p)->g1 = (g), (p)->b1 = (b)
+#define setRGB2(p, r, g, b) (p)->r2 = (r), (p)->g2 = (g), (p)->b2 = (b)
+#define setRGB3(p, r, g, b) (p)->r3 = (r), (p)->g3 = (g), (p)->b3 = (b)
+
 void SetDispMask(int mask);
 int ClearImage(RECT *rect, unsigned char r, unsigned char g, unsigned char b);
 int DrawSync(int mode);
@@ -65,5 +91,6 @@ void DrawSprite(GsSPRITE *sprite, short priority);
 void FreeSprite(GsSPRITE *sprite);
 short PresentFrame(short interval);
 void CompactOrderingTable(void);
+void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
 
 #endif

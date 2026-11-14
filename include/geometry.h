@@ -33,5 +33,6 @@ long GetVectorLength(long dx, long dy, long dz);
 int VectorCosineS(SVECTOR *first, SVECTOR *second);
 void GetMoveSpeed(SVECTOR *vector, short forward, short side, short rotation);
 short GetDirection(long dx, long dz, long rotation);
+int ClampInt(int minimum, int maximum, int value);
 
 #endif

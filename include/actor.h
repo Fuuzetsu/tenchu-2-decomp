@@ -3,9 +3,9 @@
 
 #include "motion.h"
 #include "pad.h"
+#include "effect.h"
 
 typedef struct Actor Actor;
-typedef struct WeaponTrail WeaponTrail;
 
 typedef struct AttackDefinition {
     unsigned char unknown00[12];
@@ -134,6 +134,5 @@ void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
-void UpdateWeaponTrail(WeaponTrail *trail, void *point);
 
 #endif

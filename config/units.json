@@ -500,6 +500,16 @@
       ]
     },
     {
+      "start": "0x2b048",
+      "size": 828,
+      "source": "src/game.exe/weapon_trail.c",
+      "functions": [
+        "CreateWeaponTrail",
+        "UpdateWeaponTrail",
+        "DrawWeaponTrail"
+      ]
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",
