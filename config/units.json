@@ -254,12 +254,39 @@
       ]
     },
     {
+      "start": "0x6830",
+      "size": 372,
+      "source": "src/game.exe/model_project.c",
+      "functions": [
+        "ProjectModelPoint",
+        "DrawProjectedSprite"
+      ]
+    },
+    {
       "start": "0x69a4",
       "size": 540,
       "source": "src/game.exe/model_create.c",
       "functions": [
         "CreateModelInstance"
       ]
+    },
+    {
+      "start": "0x6bc0",
+      "size": 572,
+      "source": "src/game.exe/model_draw.c",
+      "functions": [
+        "DrawModelInstance"
+      ],
+      "gp_externs": [
+        "ModelVertexBuffer",
+        "ModelDrawMode",
+        "ModelOrderingBias",
+        "CurrentModelColors"
+      ],
+      "rodata": {
+        "start": "0x970",
+        "size": 28
+      }
     },
     {
       "start": "0x6dfc",

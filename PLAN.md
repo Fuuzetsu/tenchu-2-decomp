@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is fifty-eight C functions / 14,032 text bytes in thirty-two units,
-plus 28 bytes of C-generated read-only data. All thirteen
+Current recovery is sixty-one C functions / 14,976 text bytes in thirty-four units,
+plus 56 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
@@ -509,3 +509,41 @@ ordinary-play validation.
 Next: continue through model projection/drawing and actor construction, using the
 verified MDL/coordinate layouts. Resolve the color loader's compiler boundary when
 source context explains it; do not count its tested draft as matching C.
+
+
+Model construction recovery committed as `5103526` (Codex). Projection and draw
+dispatch add three exact functions / 944 bytes, plus a 28-byte switch table.
+The default compiler profile remains unchanged. Array indexing of bone headers
+reproduces the original loop induction; no manual scheduling or padding is used.
+
+`ProjectModelPoint` obtains and publishes the coordinate matrix, projects the
+global origin and shifts the SDK depth again by two. It rejects zero depth, depth
+above the signed limit, or screen coordinates outside inclusive ±320/±240. An
+optional output is written only after those gates. `DrawProjectedSprite` writes
+XY through that helper, narrows both scales to short, then draws only when depth
+is at least 300 or the narrowed signed scale exceeds 4096. Thus scale wrap and
+the skipped 75..299 depth range remain; no continuous perspective-size substitute
+is introduced. Priority is narrowed signed at this caller and forwarded unsigned
+to the SDK by the existing sprite wrapper.
+
+The draw dispatcher uses signed model vertex/face counts, refining their header
+types. Fewer than 126 vertices selects scratchpad storage; other counts select
+the 1,024-record buffer. Modes 0/1/6 normally check bone-zero visibility and an
+unsigned packet budget using signed face-count division. Bit 15 bypasses both
+gates. Each bone is then projected and color bank zero selected. Modes 2..5 use
+bank one and only the first bone; the software mode sets ordering bias to -1
+while drawing, then clears it rather than restoring the previous value. Exact
+comparisons against whole modes 4/5 occur after the low-nibble switch, so flagged
+versions take the clamped path. Unhandled low modes still draw faces with the
+existing color bank. Failure still leaves the selected vertex-buffer pointer.
+
+`check_model_draw.py` passes 38 projection, 21 sprite and 132 dispatch cases,
+including boundary rejection, output guards, scale wrap, signed counts, both
+drawing pages, unsigned budget wrap and full-mode comparisons. Matrix/projection
+SDK calls and handwritten polygon routines are checked call boundaries. The
+retail work-base accessor and sprite wrapper execute. These fixtures do not
+validate GTE projection, generated polygon packets or rendered/ordinary play.
+
+Next: review and recover the handwritten vertex/face pipeline and ordering-table
+compaction separately from C coverage, then continue into actor construction.
+The already-tested spline evaluator is another handwritten assembly boundary.

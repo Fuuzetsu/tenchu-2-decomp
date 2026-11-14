@@ -38,7 +38,10 @@
 80017f6c	100	InitModelPart	T1 coordinate context; JP optional allocation, supplied-record retention and SDK parent linking; exact C
 80017fd0	48	UpdateModelPart	T1 UpdateCoordinate algorithm; JP inline part layout and RotMatrixYXZ; exact C
 80018000	48	UpdateModelPartZYX	T1 UpdateCoordinate2 context; reviewed JP RotMatrixZYX callee and inline layout; exact C
+80018030	196	ProjectModelPoint	T1 depth-helper context and PC visibility evidence; JP projection, inclusive screen bounds and depth gate; exact C
+800180f4	176	DrawProjectedSprite	Descriptive name; JP projection, narrowed scales and near-depth draw gate; exact C
 800181a4	540	CreateModelInstance	Descriptive name; PC MDL format and JP relocation, parent setup, height and allocation; exact C
+800183c0	572	DrawModelInstance	T1 drawing context and JP model/mode callers; signed counts, scratchpad, packet budget and projection dispatch; exact C and jump table
 800185fc	32	FreeModelInstance	Descriptive name; JP model ownership/callers and allocator wrapper; exact C
 8001a534	260	LoadMotion	T1 naming context; JP path selection, null-terminated library relocation and common registrations; exact C
 8001a638	220	SetupMotionRegist	T1 naming context; JP first-match scan, negative action terminator and null-entry read; exact C

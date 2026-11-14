@@ -61,7 +61,7 @@ extern char LoadingImagePath[];
 GsIMAGE *LoadTimImage(unsigned long *data);
 short LoadTimBundle(void *data);
 GsSPRITE *CreateSprite(GsIMAGE *image);
-void DrawSprite(GsSPRITE *sprite, unsigned short priority);
+void DrawSprite(GsSPRITE *sprite, short priority);
 void FreeSprite(GsSPRITE *sprite);
 short PresentFrame(short interval);
 

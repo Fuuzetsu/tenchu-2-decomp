@@ -350,3 +350,28 @@ entry only in a third emulator instance. Synthetic model/color/coordinate fixtur
 compare complete state and heap layouts. SDK initialization and both rotation
 routines execute with a synthetic identity matrix representing their initialized
 startup state. No MDL, color data, RAM capture or generated binary is committed.
+
+
+## Model projection and draw dispatch (2026-11-15)
+
+`model_project.c` and `model_draw.c` reconstruct JP `80018030..800181a4` and
+`800183c0..800185fc`, including the switch table at `80012170`. T1 `3DCTRL.C`
+GetModelDrawDepth/DrawModel/DrawClip give algorithm context only: T2's header,
+mode flags, return values, scratchpad policy and renderer differ. Names are
+descriptive, not recovered T2 symbols. PC `tenchu2/visibility.rs` independently
+corroborates the actor origin depth scale and ±320/±240 bounds; original JP
+instructions and callers establish the sprite and dispatcher details.
+
+Signed vertex/face count loads refine `ModelHeader`; caller sign extension
+refines the sprite wrapper's priority parameter while its SDK forwarding remains
+unsigned. `model_draw.h` records the eight-byte projected vertex record and
+reviewed draw-state addresses. The three vertex projectors and large face
+renderer remain original handwritten instructions, not claimed as recovered C.
+
+`tools/check_model_draw.py` reuses the existing bounded instruction fixture and
+checks complete model/sprite buffers, output guards, call order and global state
+with synthetic projection results. SDK matrices/projection and polygon routines
+are stubbed explicitly; the work-base accessor and sprite wrapper run normally.
+Artificial negative SDK depths expose wrapper signedness, without implying that
+retail's SZ depth register produces negative values. No new raw-input framework,
+asset data or generated disassembly is committed.

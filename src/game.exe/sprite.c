@@ -21,7 +21,7 @@ GsSPRITE *CreateSprite(GsIMAGE *image)
     return sprite;
 }
 
-void DrawSprite(GsSPRITE *sprite, unsigned short priority)
+void DrawSprite(GsSPRITE *sprite, short priority)
 {
     GsSortSprite(sprite, CurrentOrderingTable, priority);
 }

@@ -30,7 +30,7 @@ typedef struct ModelHeader {
     unsigned int signature;
     short relocated;
     short part_count;
-    unsigned short vertex_count, face_count;
+    short vertex_count, face_count;
     void *faces;
     ModelPartHeader parts[1];
 } ModelHeader;
