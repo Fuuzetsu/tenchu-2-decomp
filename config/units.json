@@ -27,6 +27,17 @@
       ]
     },
     {
+      "start": "0x3070",
+      "size": 288,
+      "source": "src/game.exe/executable.c",
+      "functions": [
+        "LaunchExecutable"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
       "start": "0x32cc",
       "size": 36,
       "source": "src/game.exe/system_error.c",

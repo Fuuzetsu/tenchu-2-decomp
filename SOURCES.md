@@ -205,3 +205,28 @@ connection-state branches, all 256 axis byte values, timer boundaries, multi-bit
 physical mappings and alignment-result/update-flag interactions. Both original and
 rebuilt executions use the real SDK read-and-clear flag routine, with transport
 responses stubbed at their SDK entry points.
+
+## Executable launch and saved-state initialization (2026-11-15)
+
+`executable.c` reconstructs JP `80014870..80014990`; T1 `FILEIO.C`'s
+`LoadExecEx` provides context, but T2's cleanup traversal, retry sequence and
+stack setup come from its own instructions. `include/executable.h` uses the
+60-byte EXEC ABI in T1 `include/psxsdk/libapi.h`, plus the CD/callback declarations
+from `libcd.h` and `libetc.h`. The launch name is descriptive. Its loading-screen
+callee at `8001473c` remains original bytes in this increment.
+
+`nonmatching/game.exe/save_state.c` reconstructs JP `80014990..80014acc` from
+original instructions. The PC port's `crates/tenchu-core/src/tenchu2/progress.rs`
+corroborates the eight-byte mission record and initial stock/record values;
+`jp-menu-code/c/{8010bb40,8010ff30}.c` corroborate record access. Game consumers
+`8002f6f4`, `80016784`, `80062310` and `80064494` identify the difficulty option,
+effects volume, save-enabled flag and game-over idle timeout. Saved fields without
+verified meanings retain offset-based names. The original stock stride is thirty
+bytes even though the PC model currently exposes twenty-one item slots.
+
+`tools/check_system.py` reuses the bounded MIPS runner. Seven original/rebuilt
+launch scenarios stub the loading screen and SDK/callback environment. Four
+original/draft save checks use real SDK memset and validate the entire state,
+surrounding guards and clear-call sequence. The save draft's instruction mismatch
+remains documented in PLAN.md and excluded from matching coverage. No ordinary-play
+or cross-executable runtime verification is claimed.

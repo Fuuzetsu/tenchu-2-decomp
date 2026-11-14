@@ -74,6 +74,28 @@ def compile_c(source, work, gp_externs=()):
     return obj
 
 
+def compile_fixture(source, address, gp_externs=()):
+    """Link a standalone GAME.EXE draft into a bounded fixture RAM reservation."""
+    work = ROOT / ".build/fixtures" / source.stem
+    obj = compile_c(source, work, gp_externs)
+    script = work.with_suffix(".ld")
+    script.write_text(
+        "_gp = 0x8008e464;\n"
+        f'INCLUDE "{ROOT / "config/game.exe.symbols.ld"}"\n'
+        f'SECTIONS {{ .text {address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
+        " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
+        " /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
+        'ASSERT(SIZEOF(.unexpected) == 0, "unowned draft data/BSS")\n'
+    )
+    elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
+    run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
+    run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
+    code = binary.read_bytes()
+    if len(code) > 0x10000:
+        raise ValueError("draft exceeds fixture RAM reservation")
+    return code
+
+
 def owned_spans(units, spec):
     """Validate all source sections together, including data preceding its code."""
     spans = []

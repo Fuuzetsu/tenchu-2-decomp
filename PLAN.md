@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is thirty-two C functions / 6,988 text bytes in nineteen units,
+Current recovery is thirty-three C functions / 7,276 text bytes in twenty units,
 plus 28 bytes of C-generated read-only data. All thirteen
 images remain byte-exact. Geometry recovery committed as `16304cb` (Codex):
 
@@ -258,3 +258,41 @@ Lifecycle checks now run the recovered decoder too.
 Next: executable launch and saved-state initialization, then fuller function
 inventory/T1 near-match comparisons and actor/animation/mission logic. Volume lookup
 and LoadFilePack compiler-layout differences remain open; do not count them as C.
+
+Executable launch is exact at `80014870` (288 bytes). It displays the loading
+screen, disables VSync callbacks, waits ten frames, walks cleanup callbacks in
+insertion order, flushes/reinitializes CD, installs the requested VSync callback,
+retries the speed-mode command and executable read, stops callbacks, waits ten
+frames and invokes Exec with initial stack address `801ffff0` and stack size zero.
+The signed short cleanup count is reloaded during traversal: a callback can extend
+or shorten that traversal. The two modified EXEC fields are at offsets 32/36;
+the later saved runtime SP/FP/GP fields are distinct.
+
+`tools/check_system.py` passes seven launch scenarios, including signed negative
+counts, count changes during cleanup and repeated mode/read failures. Loading
+screen, cleanup callbacks and SDK transport are stubbed. This verifies the launch
+sequence and header mutation, not an actual executable handoff or ordinary play.
+
+Saved-state initialization at `80014990` is a reviewed nonmatching draft. The
+2,088-byte region at `80010000` contains settings, three 30-byte stock arrays,
+three arrays of eleven 8-byte mission records, 32 groups of three 16-byte slots,
+and further partly unidentified fields. The draft zeroes the entire region,
+sets the signature/default options and 180-second idle timeout, marks the first
+mission record for each hero with time 59999, initializes the 96 slot leading
+words to -1, clears the 32 bytes at offset `79c`, and assigns the stock defaults.
+The PC progress implementation and menu/game consumers corroborate the named
+record/stock fields. The byte at offset 9 is a difficulty option: game setup
+converts it to `3 - option`. The unknown slot contents and byte flags stay unnamed.
+
+Four complete-buffer fixtures (zero, all-one, seeded dirty and initialized input)
+pass against retail, including untouched surrounding bytes and real SDK memset
+call extents/order. The draft emits 312 bytes against retail's 316 with the same
+48-byte frame. Its flag loop recomputes base + index instead of decrementing a
+pointer; two constant loads are also reordered. Do not count this draft as matching
+C. Standalone draft linking is shared with the volume fixture; its 30 synthetic
+and 40 Japanese-disc path checks still pass.
+
+Next: recover the loading screen and its image/sprite types, then extend the
+GAME.EXE function inventory and T1 near-match comparisons into actor/animation/
+mission logic. Volume lookup, LoadFilePack and the save initializer still have
+explicit unresolved matching boundaries.

@@ -28,8 +28,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-two recovered
-C functions / 6,988 text bytes**, plus 28 bytes of C-generated read-only data;
+All thirteen images rebuild exactly. GAME.EXE currently contains **thirty-three recovered
+C functions / 7,276 text bytes**, plus 28 bytes of C-generated read-only data;
 the remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records the C spans replacing raw coverage.
@@ -45,6 +45,7 @@ identities; `config/units.json` records the C spans replacing raw coverage.
 ./dev.sh python3 tools/check_volume.py            # original versus nonmatching lookup draft
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
+./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
 ./dev.sh python3 tools/match.py src/game.exe/memory.c \
   --address 0x800140bc --size 1516 --gp-extern LastAllocation
 ./dev.sh python3 tools/match.py src/game.exe/pad_read.c \
@@ -61,3 +62,8 @@ output needs review of types, boundaries and arithmetic before entering `src/`.
 bounded cache/retry fixtures and 40 resource-path lookups from the Japanese disc,
 but its stack layout and some instructions still differ. It is compiled separately
 for comparison and does not replace original bytes or increase matching C coverage.
+
+`nonmatching/game.exe/save_state.c` recovers the initial settings, campaign records
+and inventory defaults. Complete-buffer fixtures pass, but one byte-array loop
+and constant scheduling still differ from the original instructions. Unknown
+saved fields retain their offsets rather than speculative names.

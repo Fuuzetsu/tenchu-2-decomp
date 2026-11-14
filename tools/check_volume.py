@@ -19,7 +19,7 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from build import PREFIX, ROOT, compile_c, run
+from build import ROOT, compile_fixture
 from check_files import (
     CD_CONTROL,
     CD_CONTROL_B,
@@ -51,24 +51,9 @@ GP_SYMBOLS = (
 
 
 def compile_draft():
-    work = ROOT / ".build/fixtures/file_disc"
-    obj = compile_c(ROOT / "nonmatching/game.exe/file_disc.c", work, GP_SYMBOLS)
-    script = work.with_suffix(".ld")
-    script.write_text(
-        "_gp = 0x8008e464;\n"
-        f'INCLUDE "{ROOT / "config/game.exe.symbols.ld"}"\n'
-        f'SECTIONS {{ .text {DRAFT_ADDRESS:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
-        " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
-        " /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
-        'ASSERT(SIZEOF(.unexpected) == 0, "unowned draft data/BSS")\n'
+    return compile_fixture(
+        ROOT / "nonmatching/game.exe/file_disc.c", DRAFT_ADDRESS, GP_SYMBOLS
     )
-    elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
-    run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
-    run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
-    code = binary.read_bytes()
-    if len(code) > 0x10000:
-        raise ValueError("draft exceeds fixture RAM reservation")
-    return code
 
 
 def position(sector):
