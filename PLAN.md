@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is eighty-seven C functions / 28,380 text bytes in fifty-two units,
+Current recovery is eighty-nine C functions / 28,572 text bytes in fifty-three units,
 plus 56 bytes of C-generated read-only data. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1301,3 +1301,24 @@ no padding, barriers or exceptional flags were added. Next: recover model world/
 screen-point helpers, then remaining physics, actor recovery/ledge/damage, input/
 AI, game-control and the other executable/module source. Resolve outstanding
 compiler differences and complete-game validation; the goal remains active.
+
+
+Nearby-object/allocation replay work committed as `f21e18a` (Codex). Both model
+coordinate helpers now match in `src/game.exe/model_points.c`: GetModelWorldPoint
+(`8002f05c`, 88 bytes) and GetModelScreenPoint (`8002f0b4`, 104 bytes). They obtain
+world/local-screen matrices respectively, install that matrix, and use the shared
+ProjectionOrigin when the offset is null. The world helper returns a shared VECTOR
+and preserves pad. The screen helper returns a separate shared SVECTOR, stores
+packed X/Y and the signed SDK result shifted right two then narrowed to short,
+and preserves pad. Neither adds culling or restores the previously installed matrix.
+Matching coverage is eighty-nine C functions / 28,572 text bytes in fifty-three units.
+
+`check_model_draw.py` adds 108 original/rebuilt helper cases for default/custom/
+output-alias offsets, separate result buffers, pad/guard preservation, SDK call
+order, matrix publication and signed result edges. Negative/extreme SDK return
+values are supplied ABI boundaries, not claims about normal GTE output. Existing
+38 projection, 21 sprite and 132 draw-dispatch cases pass. Coordinate transforms
+and projection remain supplied, so these do not establish full GTE or ordinary
+play. Next: continue actor recovery/ledge/damage and input/AI, resolve remaining
+compiler differences, then the remaining game systems, executable/module source
+and whole-game validation. The goal remains active.

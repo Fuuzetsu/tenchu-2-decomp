@@ -557,6 +557,18 @@
       ]
     },
     {
+      "start": "0x1d85c",
+      "size": 192,
+      "source": "src/game.exe/model_points.c",
+      "functions": [
+        "GetModelWorldPoint",
+        "GetModelScreenPoint"
+      ],
+      "gp_externs": [
+        "ModelScreenPoint"
+      ]
+    },
+    {
       "start": "0x1d91c",
       "size": 400,
       "source": "src/game.exe/model_dimensions.c",

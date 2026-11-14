@@ -63,7 +63,10 @@ ModelInstance *CreateModelInstance(ModelHeader *header);
 void FreeModelInstance(ModelInstance *model);
 SVECTOR *GetModelDimensions(ModelInstance *model);
 VECTOR *GetModelWorldPoint(GsCOORDINATE2 *coordinate, SVECTOR *offset);
+SVECTOR *GetModelScreenPoint(GsCOORDINATE2 *coordinate, SVECTOR *offset);
 extern SVECTOR ModelDimensions;
+extern VECTOR ModelWorldPoint;
+extern SVECTOR ModelScreenPoint;
 
 void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
 void GsGetLw(GsCOORDINATE2 *coordinate, MATRIX *matrix);

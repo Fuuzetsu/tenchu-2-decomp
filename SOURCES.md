@@ -934,3 +934,21 @@ axis bounds, overflow, exclusion and all flag bits. Private comparisons include
 complete retained slot/model buffers and shared query state after add/remove/
 nearby operations. No assets or records enter Git and no ordinary-play claim
 follows from these instruction fixtures.
+
+
+## Model world- and screen-point helpers (2026-11-15)
+
+`src/game.exe/model_points.c` recovers JP `8002f05c..8002f11c` exactly. T1
+`src/main.exe/3DCTRL.C::GetAbsolutePosition` at the recorded revision provides
+the world-coordinate algorithm context; T2 accepts an optional vector pointer
+instead of three scalar coordinates. T1's DrawClip/projection helpers and SDK
+headers corroborate GsGetLs and RotTransPers. Existing local T2 declarations and
+SDK addresses are retained. The private JP exports seed instruction review only.
+
+Original instructions establish the distinct shared VECTOR/SVECTOR buffers,
+default ProjectionOrigin, complete MATRIX lifetime, transform argument order
+and signed screen-depth shift/narrowing. Names are descriptive and do not claim
+T2 debug-symbol provenance. The existing model-drawing fixture now checks these
+wrappers and full output/input/pad/guard state with supplied SDK matrix, transform
+and projection calls. It also checks result/input aliasing and preserved registers.
+This validates the wrapper ABI and arithmetic, not SDK projection accuracy or play.

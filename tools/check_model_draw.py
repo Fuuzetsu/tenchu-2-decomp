@@ -8,6 +8,7 @@ control flow and state, not GTE projection accuracy, rendered output or play.
 
 from contextlib import contextmanager
 import hashlib
+import itertools
 import json
 import struct
 
@@ -26,8 +27,12 @@ SOFTWARE = 0x800188B8
 CLAMPED = 0x80018B34
 FACES = 0x80018E6C
 GET_LS = 0x80074890
+GET_LW = 0x80074550
 SET_LS = 0x80072F60
-ROT_TRANS = 0x80070310
+ROT_TRANS_PERS = 0x80070310
+ROT_TRANS = 0x800703A0
+WORLD_POINT, SCREEN_POINT = 0x8002F05C, 0x8002F0B4
+WORLD_RESULT, SCREEN_RESULT = 0x800C3C38, 0x8008EAF8
 GET_WORK = 0x80073FA0
 WORK_BASE = 0x800CEFF0
 ORIGIN = 0x8008E4E4
@@ -47,6 +52,7 @@ SPRITE = 0x80114000
 SCREEN = 0x80115000
 OT = 0x80116000
 INITIAL_COLORS = 0x80117000
+OFFSET = 0x80118000
 
 
 def word(machine, address):
@@ -54,13 +60,24 @@ def word(machine, address):
 
 
 @contextmanager
-def drawing(machine, xy=(137, -211), sdk_depth=1600):
+def drawing(
+    machine,
+    xy=(137, -211),
+    sdk_depth=1600,
+    *,
+    offset=ORIGIN,
+    input_vector=None,
+    world_xyz=(12345, -67890, 100000),
+    matrix=IDENTITY_MATRIX,
+):
     calls = []
 
     def hook(cpu, address, size, data):
         if address not in (
             GET_LS,
+            GET_LW,
             SET_LS,
+            ROT_TRANS_PERS,
             ROT_TRANS,
             GET_WORK,
             SORT_SPRITE,
@@ -72,19 +89,27 @@ def drawing(machine, xy=(137, -211), sdk_depth=1600):
             return
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
         result = 0
-        if address == GET_LS:
-            calls.append(("matrix", args[0]))
-            put(machine, args[1], IDENTITY_MATRIX)
+        if address in (GET_LS, GET_LW):
+            calls.append(("matrix" if address == GET_LS else "world_matrix", args[0]))
+            put(machine, args[1], matrix)
         elif address == SET_LS:
-            if get(machine, args[0], 32) != IDENTITY_MATRIX:
+            if get(machine, args[0], 32) != matrix:
                 raise ValueError("matrix publication differs")
             calls.append(("set_matrix",))
-        elif address == ROT_TRANS:
-            if (args[0], args[2], args[3]) != (ORIGIN, 0, 0):
+        elif address in (ROT_TRANS, ROT_TRANS_PERS):
+            if (args[0], args[2]) != (offset, 0) or (
+                address == ROT_TRANS_PERS and args[3] != 0
+            ):
                 raise ValueError("origin/projection output arguments differ")
-            put(machine, args[1], struct.pack("<2h", *xy))
-            calls.append(("point",))
-            result = sdk_depth & 0xFFFFFFFF
+            if input_vector is not None and get(machine, args[0], 8) != input_vector:
+                raise ValueError("transform input vector changed")
+            if address == ROT_TRANS:
+                put(machine, args[1], struct.pack("<3i", *world_xyz))
+                calls.append(("world_point",))
+            else:
+                put(machine, args[1], struct.pack("<2h", *xy))
+                calls.append(("point",))
+                result = sdk_depth & 0xFFFFFFFF
         elif address == GET_WORK:
             calls.append(("work_base",))
             return  # Execute the real accessor.
@@ -116,6 +141,100 @@ def drawing(machine, xy=(137, -211), sdk_depth=1600):
 
 def point_calls(coordinate):
     return [("matrix", coordinate), ("set_matrix",), ("point",)]
+
+
+def check_coordinate_helpers(machines):
+    cases = [
+        (WORLD_POINT, position, 0)
+        for position in (
+            (0, 0, 0),
+            (123456, -654321, 987654),
+            (-2147483648, 2147483647, -1),
+        )
+    ]
+    cases += [
+        (SCREEN_POINT, xy, depth)
+        for xy, depth in itertools.product(
+            ((0, 0), (-32768, 32767), (321, -241)),
+            (-2147483648, -5, -4, -1, 0, 3, 4, 65535, 131071, 131072, 2147483647),
+        )
+    ]
+    coordinate = bytes((i * 37 + 11) & 255 for i in range(80))
+    matrix = struct.pack(
+        "<9h2x3i", -4096, 11, 23, 37, 4096, -41, 53, -67, 4096, 91, -101, 111
+    )
+    origin = struct.pack("<4h", -21, 35, 67, -91)
+    custom = struct.pack("<4h", 32767, -32768, -4097, 12345)
+    saved = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
+    for entry, values, depth in cases:
+        target = WORLD_RESULT if entry == WORLD_POINT else SCREEN_RESULT
+        for offset in (0, OFFSET, target):
+            for machine in machines:
+                put(machine, MODEL - 8, b"\x69" * 8 + coordinate + b"\x96" * 8)
+                put(machine, OFFSET - 8, b"\x69" * 8 + custom + b"\x96" * 8)
+                put(machine, ORIGIN, origin)
+                before = {
+                    WORLD_RESULT: bytes(range(16)),
+                    SCREEN_RESULT: bytes(range(8)),
+                }
+                for address, data in before.items():
+                    put(machine, address - 8, b"\x69" * 8 + data + b"\x96" * 8)
+                source = offset or ORIGIN
+                for index, register in enumerate(saved):
+                    machine.cpu.reg_write(register, 0x13570000 + index)
+                with drawing(
+                    machine,
+                    xy=values if entry == SCREEN_POINT else (0, 0),
+                    sdk_depth=depth,
+                    offset=source,
+                    input_vector=get(machine, source, 8),
+                    world_xyz=values if entry == WORLD_POINT else (0, 0, 0),
+                    matrix=matrix,
+                ) as calls:
+                    result = machine.call(entry, MODEL, offset) & 0xFFFFFFFF
+                expected = (
+                    struct.pack("<3i", *values) + before[target][12:]
+                    if entry == WORLD_POINT
+                    else struct.pack("<3h", *values, short(depth >> 2))
+                    + before[target][6:]
+                )
+                expected_calls = [
+                    ("world_matrix" if entry == WORLD_POINT else "matrix", MODEL),
+                    ("set_matrix",),
+                    ("world_point" if entry == WORLD_POINT else "point",),
+                ]
+                if result != target or calls != expected_calls:
+                    raise ValueError(
+                        "world/screen helper result pointer or SDK sequence differs"
+                    )
+                for address, data in before.items():
+                    if (
+                        get(machine, address - 8, len(data) + 16)
+                        != b"\x69" * 8
+                        + (expected if address == target else data)
+                        + b"\x96" * 8
+                    ):
+                        raise ValueError(
+                            f"world/screen helper output, pad or guards differ: {entry:#x}, {values}, {depth}"
+                        )
+                if (
+                    get(machine, MODEL - 8, 96)
+                    != b"\x69" * 8 + coordinate + b"\x96" * 8
+                    or get(machine, OFFSET - 8, 24)
+                    != b"\x69" * 8 + custom + b"\x96" * 8
+                    or get(machine, ORIGIN, 8) != origin
+                ):
+                    raise ValueError("world/screen helper changed its input data")
+                if (
+                    machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
+                    or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+                    or any(
+                        machine.cpu.reg_read(register) != 0x13570000 + index
+                        for index, register in enumerate(saved)
+                    )
+                ):
+                    raise ValueError("world/screen helper changed preserved registers")
+    return len(cases) * 3
 
 
 def check_points(machines):
@@ -346,11 +465,12 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before model draw checks")
     machines = [Machine(original), Machine(rebuilt)]
+    coordinates = check_coordinate_helpers(machines)
     points = check_points(machines)
     sprites = check_sprites(machines)
     models = check_models(machines)
     print(
-        f"Model drawing: {points} projection, {sprites} sprite and {models} dispatch cases pass original/rebuilt instructions"
+        f"Model drawing: {coordinates} world/screen coordinate, {points} projection, {sprites} sprite and {models} dispatch cases pass original/rebuilt instructions"
     )
 
 

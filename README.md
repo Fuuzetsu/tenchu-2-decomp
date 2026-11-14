@@ -29,8 +29,8 @@ Source units must occupy their declared spans; unowned data/BSS fails the link.
 Units can declare an additional `rodata` span for compiler-generated read-only
 data. Its address, size and bytes are checked independently of text coverage.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-seven recovered
-C functions / 28,380 text bytes**, plus 56 bytes of C-generated read-only data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **eighty-nine recovered
+C functions / 28,572 text bytes**, plus 56 bytes of C-generated read-only data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -181,3 +181,9 @@ differently. The shared fixture passes 809 owned cases, including the SDK's
 signed-add overflow exceptions, and both existing JP terrain datasets. Original
 height queries execute normally; bounded GTE operations are supplied. Traversal
 remains outside matching coverage.
+
+
+`src/game.exe/model_points.c` recovers the world- and screen-point helpers,
+including null-offset fallback, separate shared buffers, retained pads and signed
+screen-depth shift/narrowing. The model-drawing fixture adds 108 helper cases
+with SDK matrices, transforms and projection supplied as explicit boundaries.
