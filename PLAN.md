@@ -1168,3 +1168,35 @@ No ordinary-play or complete collision subsystem claim is made.
 Next: recover terrain queries supporting physics, resolve the remaining iterator
 and physics compiler differences, then contact allocation/cover, recovery/ledge/
 damage, input/AI and drawing. The full executable/module goal remains active.
+
+
+Contact generation/compaction committed as `9bde982` (Codex). The terrain probe
+`8002ded0..8002e1d4` now has a reviewed draft in
+`nonmatching/game.exe/terrain_probe.c`. It emits 760 bytes against 772 with the
+same 56-byte frame. Remaining differences include S4/S5 assignment, initial
+table/store scheduling and the compiler retaining an option bit that retail
+loads twice. Integer/short category, table-index ordering and bit-field option
+representations were examined; no compiler-only padding, volatile option loads
+or exceptional flags are used. The simple mask representation is retained.
+
+The draft preserves centre and four-corner query order, material transition
+direction, signed width, strict 500-unit step and width*4 thresholds, water
+avoidance, lower/higher masks and cache reset at previous height >=2000 or
+nonzero combined masks. Null results use the shared buffer and clear only its
+previous material before cache decisions. The six original scratchpad stack
+instructions are reviewed inline assembly (24 bytes), with a 24-byte call area
+below saved SP at `0x1f8000fc`; provenance is recorded separately from T1.
+
+The fixture passes 371 owned supplied-height cases, 144 synthetic-map cases and
+17,250 sequential probes from the existing JP terrain oracle. Private replay
+executes the original height body, seeds each map's initial cursor from the
+preceding saved ray and carries actual probe cursors thereafter. It does not
+claim new floor/ray or ordinary-play validation. Full results, cache/material/
+index, query arguments, stack switching and saved registers agree. Matching
+coverage remains eighty-five C functions / 27,360 text bytes.
+
+Next: recover `GetTerrainHeight` (`8002d960..8002ded0`) and traversal/ray bodies,
+using the existing terrain records and reviewed MCD layouts; resolve probe,
+iterator and physics compiler differences. Contact allocation/cover and the
+remaining game systems, executables/modules and complete-game validation are
+still required. The goal remains active.

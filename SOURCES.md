@@ -780,3 +780,41 @@ compaction indices, disabled records, shared-owner exclusion, signed overlaps,
 INT_MIN, 64-bit masks and full SDK/scratchpad/model/slot buffers. Its dense case
 uses a bounded 300,000-instruction allowance; all other helpers still default to
 100,000. This is isolated instruction evidence, not ordinary-play validation.
+
+
+## Terrain probing and scratchpad stack (2026-11-15)
+
+`nonmatching/game.exe/terrain_probe.c` reconstructs JP `8002ded0..8002e1d4`.
+T1 `src/main.exe/CONFLICT.C::GetAreaMapVector` at the recorded revision provides
+the centre/four-neighbour algorithm context. PC
+`crates/tenchu-core/src/tenchu2/terrain/probe.rs` corroborates T2's category table,
+step thresholds and masks. T2 instructions establish the signed width, cache
+reset, shared fallback buffer, material bits, query order and scratchpad stack.
+The private `jp-game/c/8002ded0.c` is an analysis seed only. The two step masks
+now share a named union with the combined word used by physics and cache reset.
+Other terrain-node fields remain opaque until their consumers are reviewed.
+
+`include/scratchpad.h` adapts the SetSpadStack/ResetSpadStack inline-assembly
+form from read-only `../mgs_reversing/src/common.h`, revision
+`483f8b274deabb46bdd95e24d86f37eeb88bb0d9`. This is a separate implementation
+reference, not a macro found in T1's SDK headers. T2's original instructions
+reserve 24 bytes below `0x1f8000fc`, whereas that reference reserves four below
+`0x1f8003fc`. The six hardware instructions are 24 bytes of reviewed inline
+assembly, not compiler-generated C; the address load is emitted by the compiler.
+They perform a real stack relocation, with the original stack restored before
+the C epilogue. No game code from the MGS repository is imported.
+
+`check_terrain_probe.py` reuses the existing terrain oracle's MCD relocation and
+cursor meanings through the physics fixture and volume reader. It reads
+`jp-terrain-oracle.jsonl` in place. Each map's initial probe cursor is seeded from
+the immediately preceding saved ray; subsequent probes carry actual state,
+comparing the complete result, cursors and material/index against saved records.
+The earlier floor/ray records are not newly revalidated. Owned cases supply
+height-query results to isolate category/step/water/cache decisions and signed
+arithmetic; synthetic flat maps execute real height queries. Query arguments,
+scratchpad stack use, restored registers, complete result/default buffers and
+adjacent context agree. These are isolated instruction checks, not ordinary play.
+The 760-byte draft still differs from the 772-byte original in register choices,
+instruction scheduling and reuse of an option value that retail reloads. It
+remains outside matching coverage; no forced loads or special compiler flags
+are introduced. No game data, captures or generated analysis enter Git.

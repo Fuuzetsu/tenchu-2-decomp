@@ -75,6 +75,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_update.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_physics.py     # original versus separately linked physics draft
 ./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_terrain_probe.py     # separately linked probe, scratchpad stack and terrain edges
+./dev.sh python3 tools/check_terrain_probe.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_weapon_trails.py     # ribbon sampling, signed decay and quad data
 ./dev.sh python3 tools/check_weapon_trails.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_equipment.py --private /path/to/existing/tenchu2-campaign-20261108
@@ -145,3 +147,11 @@ fixture passes 317 owned edges and the existing 1,500 JP collision sequences,
 including 89,806 iterator/direct-query pairs. Contact generation is now matching
 C in `src/game.exe/collision_compute.c`; allocation and cover queries remain
 original code. The iterator draft itself stays outside C coverage.
+
+`nonmatching/game.exe/terrain_probe.c` reconstructs centre/corner probing, material
+transitions, step masks, cache resets and the shared fallback result. Its fixture
+passes 371 supplied-height boundaries, 144 synthetic-map cases and all 17,250
+existing JP sequential probes with original height queries. The original six
+scratchpad stack-switch instructions are retained as reviewed inline assembly.
+The draft emits 760 bytes against 772, with unresolved option reloads, scheduling
+and register choices. It remains outside matching coverage and is not play evidence.

@@ -127,7 +127,7 @@ death:
             CurrentActorPosition->vy = terrain->floor;
         CurrentActorVelocity->vy = 0;
     }
-    if (terrain->edge_steps != 0)
+    if (terrain->steps.all != 0)
     {
         CurrentActor->flags |= 0x20000;
         if (terrain->height < (short)CurrentActor->height)

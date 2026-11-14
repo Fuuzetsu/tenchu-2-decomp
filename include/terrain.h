@@ -5,7 +5,10 @@ typedef struct TerrainProbe {
     int floor, height;
     unsigned short material;
     short blocked;
-    unsigned int edge_steps; /* combined lower/higher corner masks */
+    union {
+        unsigned int all;
+        struct { unsigned short lower, higher; } side;
+    } steps;
 } TerrainProbe;
 
 typedef struct TerrainNode {
@@ -17,6 +20,10 @@ extern short TerrainAvoidWater;
 extern TerrainNode *TerrainCurrentNode, *TerrainLastNode;
 extern short TerrainEscapeDirections[][2];
 extern short TerrainWallAngles[];
+extern short TerrainCorners[4][2];
+extern unsigned char TerrainBlockedTransitions[16];
+extern unsigned short TerrainMaterial, TerrainOptions;
+extern TerrainProbe TerrainDefaultProbe;
 
 int GetTerrainHeight(int x, int y, int z, short mode);
 TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *result);

@@ -1,0 +1,53 @@
+#include "terrain.h"
+#include "scratchpad.h"
+
+TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *result)
+{
+    unsigned short category;
+    int height, bit;
+    short corner;
+
+    if (result == 0)
+    {
+        result = &TerrainDefaultProbe;
+        result->material = 0;
+    }
+    if (result->steps.all != 0 || result->height >= 2000)
+        TerrainCurrentNode = 0;
+    result->floor = GetTerrainHeight(x, y, z, 2);
+    category = (TerrainMaterial >> 12) & 3;
+    if (TerrainBlockedTransitions[category | ((result->material >> 10) & 12)])
+        result->floor = (int)0x80000000;
+    result->material = TerrainMaterial;
+    if (result->floor == (int)0x80000000)
+    {
+        result->height = 0;
+        result->blocked = 15;
+        result->steps.side.lower = result->steps.side.higher = 0;
+        return result;
+    }
+    result->height = result->floor - y;
+    SetScratchpadStack(0x1f8000fc);
+    corner = 0;
+    bit = 1;
+    result->blocked = result->steps.side.lower = result->steps.side.higher = 0;
+    for (; corner < 4; corner++, bit <<= 1)
+    {
+        height = GetTerrainHeight(x + TerrainCorners[corner][0] * width, y,
+                                  z + TerrainCorners[corner][1] * width, 2);
+        if (TerrainAvoidWater && (TerrainMaterial & 0xf00) == 0x200)
+            height = (int)0x80000000;
+        if (height == (int)0x80000000 ||
+            (!(TerrainOptions & 1) &&
+             TerrainBlockedTransitions[((TerrainMaterial >> 12) & 3) + category * 4]) ||
+            (result->height < width * 4 && !(TerrainOptions & 1) &&
+             result->floor - height > 500 && !((result->material | TerrainMaterial) & 0x8000)))
+            result->blocked |= bit;
+        else if (result->floor < height)
+            result->steps.side.lower |= bit;
+        else if (height < result->floor)
+            result->steps.side.higher |= bit;
+    }
+    ResetScratchpadStack();
+    return result;
+}
