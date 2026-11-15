@@ -119,6 +119,7 @@ void *UseActorTeleport(Actor *actor);
 void UseActorFireBreath(Actor *actor);
 ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction);
 void *SpawnActorCaltrops(Actor *actor);
+void ControlCaltrops(ItemSlot *slot);
 void *ThrowActorGrenade(Actor *actor, VECTOR *direction);
 void *ThrowActorSmokeBomb(Actor *actor);
 void *ThrowActorPoisonedRice(Actor *actor);

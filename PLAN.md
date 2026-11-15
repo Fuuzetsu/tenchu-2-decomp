@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 349 C functions / 203,252 text bytes in 255 units,
+Current recovery is 350 C functions / 203,596 text bytes in 256 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5474,3 +5474,45 @@ lint/format checks pass. Exact coverage remains 349 C functions / 203,252 text
 bytes in 255 units, with 355 reviewed game inventory entries. Continue other
 projectile/item controllers while retaining the explicit stack-layout boundaries.
 The complete game and multi-image goal remains active.
+
+
+Blade controller drafts were committed as `97aec61` (Codex). ControlCaltrops
+`800553d0`/344 now matches normal C. SpawnActorCaltrops `80055084`/844 has a
+complete behavior-checked draft compiling to 836 bytes: the compiler forwards the
+random speed into the velocity products, whereas retail stores and reloads it.
+Other instructions and stack layout agree. A slot-based store reproduces that
+reload but changes the slot/payload register allocation and store addressing; it
+was not retained. No barriers, casts used only to obstruct optimization, register
+pins or exceptional flags have been added.
+
+Scatter caches horizontal camera direction before allocating four item-five/
+handler-two records. Actions 0x310/0x311 use opposite quarter-vector spreads and
+model parts five/eleven, double the hand offset from actor X/Z, normalize and
+clear Y again. Other actions scatter relative to facing yaw in 256-unit steps.
+Each iteration resamples actor action/model/position, advances the real RNG and
+scales velocity by (random&255)+52, then sets gravity 16 and actor-owned 400-unit
+collision boxes with flags 0x5005. Normalization traps preserve partially allocated
+ownership; the returned payload belongs to the fourth item.
+
+The controller moves only unsettled items. Missing/out-of-bounds motion removes
+collision and item ownership; landing plays sound 53 before clearing collision/
+payload owners and publishing settled state one. Settled records skip movement
+but still draw and process contacts. Any body contact removes the item; other
+contacts clear speed unless the pickup flag 0x200 is present. Iterator behavior
+and callback reloads are preserved.
+
+`check_caltrops.py` passes 67 spawn cases (two normalization traps), 87 control
+cases and thirteen lifecycle steps, including 32 spawned items and oldest-item
+recycling. All 1,000 existing private caltrop records pass four-item construction,
+final RNG and control-state/cue replay with actual terrain/motion. Complete owned
+records, guards, collision ownership, callback ordering and ABI agree across
+retail, rebuilt and independently linked C. World attachments, final drawing,
+water effects and audio remain explicit boundaries. The replay uses existing
+MCD import and instruction helpers; it is not ordinary-play capture/replay.
+
+All thirteen images are byte-exact; all 24 tool tests and 127-file Python lint/
+format checks pass. Exact recovery is 350 C functions / 203,596 text bytes in 256
+units, with 356 reviewed game inventory entries. Other coverage and inventory
+boundaries remain unchanged. Continue placement, explosive and remaining
+projectile/item controllers while tracking the explicit spawn and blade matching
+boundaries. The complete game and multi-image goal remains active.

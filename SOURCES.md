@@ -4568,3 +4568,29 @@ retail, rebuilt and independently linked C, with additional full owned-buffer,
 callback-order and ABI comparisons. Projection outputs and final graphics/effect/
 audio calls remain bounded; these are not ordinary-play recordings or pixel proof.
 No private records, game assets or generated analysis are committed.
+
+
+## Caltrop scatter and settling (2026-11-16)
+
+`src/game.exe/caltrop_control.c` exactly recovers ControlCaltrops
+`800553d0`/344. `nonmatching/game.exe/caltrop_spawn.c` reconstructs
+SpawnActorCaltrops `80055084`/844 but emits 836 bytes under the normal profile;
+speed-store forwarding remains unresolved and the draft replaces no retail text.
+Private JP `jp-controllers/c/80055084.c` and `jp-items/800553d0.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied the analysis seeds. Retail
+instructions, actor use sites and handler table entry two establish identities,
+four-item allocation, animation-specific scatter and field/callback behavior.
+The PC scalar `crates/tenchu-core/src/tenchu2/items/caltrop.rs` and existing
+`caltrop-oracle.py` were reviewed as behavior references; no architecture or T1
+function body was imported.
+
+`tools/check_caltrops.py` extends the blade/item/collision, SDK normalization,
+scalar trigonometry, RNG and guarded-state fixtures. Actual ownership and collision
+allocation/removal run; expected state independently tracks the four scatter
+iterations, callback-time changes and settled/contact state transitions. Optional
+replay consumes the existing private `jp-caltrop-oracle.jsonl`, comparing all 1,000
+four-item launch results, final seeds and subsequent control states/cues with
+actual MCD terrain/motion instructions. All variants compare full relevant owned
+buffers and ABI as well. World attachments, projection/final drawing, water
+submission and audio are bounded inputs/observations. These are instruction
+records, not ordinary-play sessions; private records and assets remain outside Git.

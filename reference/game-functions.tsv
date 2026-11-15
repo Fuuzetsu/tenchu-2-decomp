@@ -334,6 +334,7 @@
 80054804	12	GetGrapplePosition	Descriptive name; JP shared grapple position accessor; exact C
 80054d14	404	DrawGrappleRope	Descriptive name; JP hand/hook projection and depth-colored line, retaining far-blue near-depth calculation; exact C
 80054ea8	476	UpdateGrappleTrail	Descriptive name; JP append-before-limit rope samples, mutable count and depth-colored segments; exact C
+800553d0	344	ControlCaltrops	Descriptive name; JP handler-two flight/settling and body contact removal; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C
