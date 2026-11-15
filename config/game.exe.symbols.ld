@@ -552,6 +552,7 @@ PROVIDE(PlaceActorColoredRice = 0x80055528);
 PROVIDE(ControlColoredRice = 0x8005577c);
 PROVIDE(ColoredRiceModels = 0x800c69f8);
 PROVIDE(FireActorPoisonDart = 0x800566ec);
+PROVIDE(ControlPoisonDart = 0x80056898);
 PROVIDE(FireActorFireArrow = 0x80056b10);
 PROVIDE(UseActorInvisibility = 0x800583f4);
 PROVIDE(UseActorConfusionPowder = 0x80058918);

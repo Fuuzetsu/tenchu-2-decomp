@@ -4758,3 +4758,29 @@ resource immutability and ABI. Item/collision ownership and SDK normalization
 execute; world attachments, final gas submission, graphics and audio remain
 explicit boundaries. This is instruction evidence, not ordinary play or rendered
 gas validation. Private resources and recordings remain outside Git.
+
+
+## Poison-dart launch, full controller draft and JP replay (2026-11-16)
+
+`src/game.exe/poison_dart_launch.c` recovers FireActorPoisonDart `800566ec`/428.
+`nonmatching/game.exe/poison_dart_control.c` reconstructs ControlPoisonDart
+`80056898`/632; its only remaining difference is retail's additional eight-byte
+frame interval, also present in shuriken/kunai control. It replaces no retail text.
+Private `jp-controllers/c/800566ec.c`, `jp-items/80056898.c`, `dart-oracle.py`
+and PC scalar `crates/tenchu-core/src/tenchu2/items/dart.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior references.
+Retail instructions, item-use callers and handler slot ten establish constructor
+stores, 700-unit distance accumulation, projection gates, cleanup differences
+and collision ownership. T1 ITEM.C projectile paths were reviewed but no body
+was imported; names are descriptive, not recovered T2 debug symbols.
+
+`tools/check_poison_darts.py` combines existing blade launch/flight observers and
+item/effect/collision/SDK fixtures. The expectation independently tracks launch,
+range, projection samples, real trail-ring updates and cleanup. Actual item/effect
+allocation, recycling, collision iteration and SDK normalization execute. Optional
+replay consumes all 1,524 retained `jp-dart-oracle.jsonl` rows with user MCD terrain
+and real ballistic motion, supplementing captured states/cues with full guarded
+state, callback order, resource immutability and ABI checks. The source generator
+excluded 76 undefined-read inputs; they are not claimed as recordings. World
+attachments and projection/presentation are supplied boundaries, not ordinary-
+play or rendered-trail proof. Private records, terrain and outputs stay untracked.

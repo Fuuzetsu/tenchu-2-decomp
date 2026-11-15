@@ -116,6 +116,7 @@ void ControlMine(ItemSlot *slot);
 void *PlaceActorColoredRice(Actor *actor);
 void ControlColoredRice(ItemSlot *slot);
 void *FireActorPoisonDart(Actor *actor, VECTOR *direction);
+void ControlPoisonDart(ItemSlot *slot);
 void *FireActorFireArrow(Actor *actor, VECTOR *direction);
 void *UseActorInvisibility(Actor *actor);
 void *UseActorConfusionPowder(Actor *actor);

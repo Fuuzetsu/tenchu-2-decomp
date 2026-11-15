@@ -2857,6 +2857,14 @@
       ]
     },
     {
+      "start": "0x44eec",
+      "size": 428,
+      "source": "src/game.exe/poison_dart_launch.c",
+      "functions": [
+        "FireActorPoisonDart"
+      ]
+    },
+    {
       "start": "0x45c44",
       "size": 1068,
       "source": "src/game.exe/smoke_bomb_launch.c",

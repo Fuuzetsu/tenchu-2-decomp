@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 360 C functions / 210,804 text bytes in 262 units,
+Current recovery is 361 C functions / 211,232 text bytes in 263 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5780,3 +5780,49 @@ All thirteen image checks, 24 tool regression tests and 133-file Python lint/
 format checks pass. Inventory remains 519 provisional game entries and 449 SDK
 entries, with one conflicting extent, one gap, 37 unresolved call targets and
 329 unresolved data-pointer targets; these are not a completion denominator.
+
+
+Sleeping-bomb recovery was committed as `114f050` (Codex). FireActorPoisonDart
+`800566ec`/428 now matches the normal profile in `src/game.exe/poison_dart_launch.c`.
+It samples the part-eleven world pointer before registration, then copies the full
+identity and position, normalizes/scales velocity by 700 with wrapped products,
+and initializes zero gravity and owner. The explicit repeated gravity assignment
+retains retail's stores. Actual trail allocation sets interval two, and an
+actor-owned 400-unit collider uses flags 0x5008.
+
+ControlPoisonDart `80056898`/632 has a complete behavior-checked draft. All body
+instructions and local offsets match; its 104-byte frame differs from retail's
+112-byte frame in the saved-register locations, stack adjustment and restoration.
+This is the same unexplained eight-byte interval found in the blade controllers.
+No unused arrays, padding or exceptional flags were introduced; the draft replaces
+no retail text and remains outside exact coverage.
+
+Control runs ballistic motion first. A negative result removes without shutting
+down the trail. Otherwise its distance counter wraps upward by 700; landing, zero
+speed or exceeding ModelDepthLimit<<4 removes and stops the trail without clearing
+its payload pointer. Live darts clear coordinate flags but do not call DrawItem.
+Projection uses velocity shifted by four, paired edges and signed depth/short
+narrowing; depth >=1024 stops and clears the trail pointer. Contacts ignore the
+owner and pickup class 0x200; other contacts remove/stop while retaining the
+original continued-iteration behavior. No controller damage/poison callback was
+invented; actor response belongs to the existing collision/damage path.
+
+`check_poison_darts.py` passes 35 launches (three SDK traps), 304 controls and 69
+lifetime/oldest-item recycling steps against retail, rebuilt and independent C.
+All 1,524 retained private JP dart records pass construction and updates with
+actual MCD terrain and ballistic motion; the original 1,600-input generator
+excluded 76 undefined-read cases. Owned checks cover full effect/item ownership,
+effect exhaustion/replacement, range overflow, projection thresholds, trail-ring
+wrap, contacts, aliasing and callback-time mutations. Full guarded state, callback
+order, resource immutability and ABI supplement recorded state/removal/water cues.
+World points and final projection/presentation remain boundaries. The checks do
+not establish ordinary play or rendered-trail accuracy.
+
+Exact recovery is 361 C functions / 211,232 text bytes in 263 units, with 367
+reviewed game entries. Continue fire arrows and the remaining game/engine item
+paths, retaining the three trail-frame and three bounce-schedule boundaries.
+The complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 134-file Python lint/format checks
+pass. The inventory retains its previous unresolved extent, gap, call-target and
+data-pointer boundaries.
