@@ -2080,6 +2080,14 @@
       ]
     },
     {
+      "start": "0x3191c",
+      "size": 56,
+      "source": "src/game.exe/screen_overlay.c",
+      "functions": [
+        "DrawScreenOverlay"
+      ]
+    },
+    {
       "start": "0x31954",
       "size": 964,
       "source": "src/game.exe/effect_texture.c",
@@ -2207,6 +2215,27 @@
       ]
     },
     {
+      "start": "0x34284",
+      "size": 276,
+      "source": "src/game.exe/fragment_effect.c",
+      "functions": [
+        "CreateFragmentEffect",
+        "DrawFragmentEffect"
+      ]
+    },
+    {
+      "start": "0x34a50",
+      "size": 992,
+      "source": "src/game.exe/fragment_draw.c",
+      "functions": [
+        "DrawModelFragments"
+      ],
+      "rodata": {
+        "start": "0x122c",
+        "size": 32
+      }
+    },
+    {
       "start": "0x34e30",
       "size": 416,
       "source": "src/game.exe/dispersing_spawn.c",
@@ -2220,6 +2249,14 @@
       "source": "src/game.exe/sprite_dispersing.c",
       "functions": [
         "DrawDispersingSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x35394",
+      "size": 360,
+      "source": "src/game.exe/story_sprite.c",
+      "functions": [
+        "DrawStorySprite"
       ]
     },
     {

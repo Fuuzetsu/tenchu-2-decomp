@@ -31,6 +31,15 @@ SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
 void RotTrans(SVECTOR *input, VECTOR *output, long *flags);
 long RotTransPers3(SVECTOR *a, SVECTOR *b, SVECTOR *c,
                    long *xy0, long *xy1, long *xy2, long *perspective, long *flags);
+long RotTransPers4(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d,
+                   long *xy0, long *xy1, long *xy2, long *xy3,
+                   long *perspective, long *flags);
+void PushMatrix(void);
+void PopMatrix(void);
+void OuterProduct12(VECTOR *a, VECTOR *b, VECTOR *result);
+MATRIX *RotMatrixX(long angle, MATRIX *matrix);
+MATRIX *MulMatrix(MATRIX *matrix, MATRIX *right);
+extern MATRIX IdentityMatrix;
 
 void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);
 void RotateVectorS(SVECTOR *vector, int rx, int ry, int rz);

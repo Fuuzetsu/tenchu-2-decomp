@@ -54,6 +54,7 @@ void SetDrawMove(DR_MOVE *packet, RECT *rectangle, int x, int y);
 #define setPolyF4(p) setlen((p), GPU_PACKET_LENGTH(POLY_F4)), setcode((p), 0x28)
 #define setPolyG4(p) setlen((p), GPU_PACKET_LENGTH(POLY_G4)), setcode((p), 0x38)
 #define setPolyFT4(p) setlen((p), GPU_PACKET_LENGTH(POLY_FT4)), setcode((p), 0x2c)
+#define setPolyGT3(p) setlen((p), GPU_PACKET_LENGTH(POLY_GT3)), setcode((p), 0x34)
 #define setPolyGT4(p) setlen((p), GPU_PACKET_LENGTH(POLY_GT4)), setcode((p), 0x3c)
 #define setDrawTPage(p, dfe, dtd, tpage) \
     setlen((p), GPU_PACKET_LENGTH(DR_TPAGE)), \

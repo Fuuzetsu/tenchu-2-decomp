@@ -242,6 +242,7 @@
 80042dc4	84	SetSnowDensity	Descriptive name; JP signed block count, MIPS shift and original signed division traps; exact C
 80042e18	548	DrawSnow	Descriptive name; JP random shared velocity, positive-age gating, prefix density and block respawn; exact C
 8004303c	224	ResetSnowBlock	Descriptive name; JP sixteen camera-relative ground targets, retained terrain cache and RNG; exact C
+8004311c	56	DrawScreenOverlay	Descriptive name; JP packed RGB/padding, signed scale and priority-one wrapper; exact C
 80043154	248	InitEffectSprite	Descriptive name; JP image dimensions, attribute bits and sprite defaults; exact C
 8004324c	376	InitEffectGouraudQuad	Descriptive name; JP zeroed Gouraud template, narrow UV arithmetic and texture/CLUT packing; exact C
 800433c4	340	InitEffectFlatQuad	Descriptive name; JP zeroed flat template, narrow UV arithmetic and texture/CLUT packing; exact C
@@ -267,8 +268,12 @@
 8004547c	536	SpawnConfusionPowder	Descriptive name; JP directional smoke and five weighted point bursts, packed colors and retained stack padding; exact C and twenty-byte color initializer
 80045694	364	SpawnSleepGas	Descriptive name; JP wrapped nine-step angular spread, two-tick delays, height adjustment and gas callback; exact C
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
+80045a84	172	CreateFragmentEffect	Descriptive name; JP pool registration, fragment allocation arguments and payload layout; exact C
+80045b30	104	DrawFragmentEffect	Descriptive name; JP draw/integrate before post-increment lifetime test and heap/list cleanup; exact C
+80046250	992	DrawModelFragments	Descriptive name; JP triangle/quad projection packets, cumulative rotation and narrowed gravity; exact C plus 32-byte identity initializer
 80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C
 800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C
+80046b94	360	DrawStorySprite	Descriptive name; JP story caller, extended depth gate, fixed-point scaling and scale restoration; exact C
 80046cfc	568	SpawnLeaves	PC leaves reference; JP signed count, concentrated spread, RNG order and delayed quad batches; exact C
 80046f34	488	SpawnWindDebris	Descriptive texture-variant name; JP wide spread and shared wind callback; exact C
 8004711c	236	UpdateWindQuads	JP delayed start, halfword rotations/movement and asymmetric signed acceleration; exact C

@@ -16,8 +16,11 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_geometry import ROOT, Machine, short
+from check_geometry import signed
 from check_graphics import SORT_SPRITE, get, put
 from check_models import IDENTITY_MATRIX
+from check_actor_thinking import ThinkingMachine
+from check_sprite_effects import divide
 
 POINT = 0x80018030
 SPRITE_DRAW = 0x800180F4
@@ -53,6 +56,7 @@ SCREEN = 0x80115000
 OT = 0x80116000
 INITIAL_COLORS = 0x80117000
 OFFSET = 0x80118000
+STORY_SPRITE, SCREEN_OVERLAY, OVERLAY_SPRITE = 0x80046B94, 0x8004311C, 0x800C53E8
 
 
 def word(machine, address):
@@ -69,6 +73,8 @@ def drawing(
     input_vector=None,
     world_xyz=(12345, -67890, 100000),
     matrix=IDENTITY_MATRIX,
+    on_project=None,
+    on_sort=None,
 ):
     calls = []
 
@@ -110,11 +116,15 @@ def drawing(
                 put(machine, args[1], struct.pack("<2h", *xy))
                 calls.append(("point",))
                 result = sdk_depth & 0xFFFFFFFF
+                if on_project:
+                    on_project()
         elif address == GET_WORK:
             calls.append(("work_base",))
             return  # Execute the real accessor.
         elif address == SORT_SPRITE:
             calls.append(("sprite", get(machine, args[0], 36), args[1], args[2]))
+            if on_sort:
+                on_sort(args[0])
         elif address == FACES:
             calls.append(
                 (
@@ -353,6 +363,143 @@ def check_sprites(machines):
     return len(cases)
 
 
+def check_effect_sprites(machines):
+    cases = [
+        ((137, -211), raw, limit)
+        for raw, limit in (
+            (-8, 400),
+            (-4, 400),
+            (0, 400),
+            (3, 400),
+            (4, 400),
+            (7, 400),
+            (2799, 400),
+            (2800, 400),
+            (2803, 400),
+            (2804, 400),
+            (131072, 32768),
+            (2147483647, 2147483347),
+            (4, 2147483647),
+            (4, -2147483648),
+        )
+    ] + [
+        ((x, y), 1600, 400) for x, y in ((-320, -240), (320, 240), (321, 0), (0, -241))
+    ]
+    checked = 0
+    position = struct.pack("<4i", 2147483647, -2147483648, -1234567, 73)
+    local_part = 0x801FEF98
+    for (xy, raw, limit), scales, mutation in itertools.product(
+        cases, ((4096, 4096), (32767, -32768), (-1, 0), (219, -511)), (0, 17)
+    ):
+        for machine in machines:
+            sprite = bytearray((i * 17 + 31) & 255 for i in range(36))
+            struct.pack_into("<2h", sprite, 28, *scales)
+            put(machine, MODEL - 8, b"\x69" * 8 + position + b"\x96" * 8)
+            put(machine, SPRITE - 8, b"\x69" * 8 + bytes(sprite) + b"\x96" * 8)
+            put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
+            put(machine, CURRENT_OT, struct.pack("<I", OT))
+            part_calls = []
+
+            def inspect(cpu, address, size, data):
+                coordinate = cpu.reg_read(mips.UC_MIPS_REG_A0)
+                part_calls.append(
+                    (
+                        coordinate,
+                        get(machine, coordinate, 88),
+                        word(machine, DEPTH_LIMIT),
+                    )
+                )
+
+            def project_mutation():
+                put(
+                    machine,
+                    DEPTH_LIMIT,
+                    struct.pack("<i", signed(limit + 300 + mutation)),
+                )
+
+            def sprite_mutation(address):
+                if mutation:
+                    put(machine, address + 20, b"\x5b")
+                    put(machine, address + 28, bytes.fromhex("efbefeca"))
+
+            handle = machine.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, inspect, begin=POINT, end=POINT
+            )
+            try:
+                with drawing(
+                    machine,
+                    xy,
+                    raw,
+                    on_project=project_mutation,
+                    on_sort=sprite_mutation,
+                ) as calls:
+                    machine.checked_call(STORY_SPRITE, MODEL, SPRITE)
+            finally:
+                machine.cpu.hook_del(handle)
+            coordinate = bytearray(88)
+            coordinate[4:36] = IDENTITY_MATRIX
+            coordinate[24:36] = position[:12]
+            if part_calls != [
+                (local_part, bytes(coordinate), (limit + 300) & 0xFFFFFFFF)
+            ]:
+                raise ValueError(
+                    "story sprite coordinate or expanded depth limit differs"
+                )
+            depth = raw >> 2
+            projected = (
+                depth != 0
+                and depth <= signed(limit + 300 + mutation)
+                and abs(xy[0]) <= 320
+                and abs(xy[1]) <= 240
+            )
+            if projected:
+                struct.pack_into("<2h", sprite, 4, *xy)
+            expected_calls = point_calls(local_part)
+            if projected and depth > 0:
+                drawn = bytearray(sprite)
+                struct.pack_into(
+                    "<2h",
+                    drawn,
+                    28,
+                    *(
+                        short(divide(signed((scale * 75) << 10), signed(depth * 4)))
+                        for scale in scales
+                    ),
+                )
+                expected_calls.append(("sprite", bytes(drawn), OT, depth & 65535))
+                if mutation:
+                    sprite[20] = 91
+            if (
+                calls != expected_calls
+                or word(machine, DEPTH_LIMIT) != (limit + mutation) & 0xFFFFFFFF
+                or get(machine, SPRITE - 8, 52) != b"\x69" * 8 + sprite + b"\x96" * 8
+                or get(machine, MODEL - 8, 32) != b"\x69" * 8 + position + b"\x96" * 8
+            ):
+                raise ValueError(
+                    f"story sprite fields/scale restoration differ: {xy}, {raw}, {limit}, {scales}, {mutation}"
+                )
+        checked += 1
+    for scale, color in itertools.product(
+        (-32768, -1, 0, 4096, 32767, 65537), (0, 0x12345678, 0xFFFFFFFF)
+    ):
+        for machine in machines:
+            sprite = bytearray((i * 23 + 11) & 255 for i in range(36))
+            put(machine, OVERLAY_SPRITE - 8, b"\x69" * 8 + bytes(sprite) + b"\x96" * 8)
+            put(machine, CURRENT_OT, struct.pack("<I", OT))
+            struct.pack_into("<I", sprite, 20, color)
+            struct.pack_into("<2h", sprite, 28, short(scale), short(scale))
+            with drawing(machine) as calls:
+                machine.checked_call(SCREEN_OVERLAY, scale, color)
+            if (
+                calls != [("sprite", bytes(sprite), OT, 1)]
+                or get(machine, OVERLAY_SPRITE - 8, 52)
+                != b"\x69" * 8 + sprite + b"\x96" * 8
+            ):
+                raise ValueError("screen overlay color/pad/scales or priority differs")
+        checked += 1
+    return checked
+
+
 def packet_limit(faces):
     half = abs(faces) // 2 * (-1 if faces < 0 else 1)
     return (0x14000 - half * 52) & 0xFFFFFFFF
@@ -469,8 +616,11 @@ def main():
     points = check_points(machines)
     sprites = check_sprites(machines)
     models = check_models(machines)
+    effects = check_effect_sprites(
+        [ThinkingMachine(original), ThinkingMachine(rebuilt)]
+    )
     print(
-        f"Model drawing: {coordinates} world/screen coordinate, {points} projection, {sprites} sprite and {models} dispatch cases pass original/rebuilt instructions"
+        f"Model drawing: {coordinates} world/screen coordinate, {points} projection, {sprites} sprite, {models} dispatch and {effects} story/overlay sprite cases pass original/rebuilt instructions"
     )
 
 

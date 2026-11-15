@@ -4030,3 +4030,67 @@ bytes in 206 units, with other coverage totals unchanged. Continue the remaining
 effect paths and game/engine recovery; complete image/module recovery remains
 active beyond this increment. All 24 tool tests and 94-file Python checks pass;
 the provisional inventory now has 285 reviewed game entries.
+
+
+Shadow/geometry recovery was committed as `ae14c40` (Codex). Five further
+functions / 1,684 text bytes now match: screen-overlay drawing (`8004311c`, 56),
+fragment-effect creation and dispatch (`80045a84..80045b98`, 276), model-fragment
+drawing/integration (`80046250`, 992) and story-sprite drawing (`80046b94`, 360).
+The fragment draw unit owns its 32-byte identity-matrix initializer at `80012a2c`.
+
+FragmentEffect owns an age, external translation velocity and allocated system.
+Creation registers priority 10 / handler 11 before constructing the system.
+Dispatch draws/integrates before testing the previous age against 60, so the
+normal lifetime draws 62 times, then frees the system and removes the effect.
+The draw routine keeps a zeroed coordinate, projects either three or four local
+vertices, stores their screen coordinates, and emits a copied packet only when
+raw depth is less than 8192. Zero/negative depths are not separately rejected.
+SDK X rotation accumulates in one local matrix across fragments, resets at the
+next draw call, and is multiplied into each fragment matrix. Translation adds
+short velocity and external velocity with source wrapping; gravity narrows back
+to a short. SDK MulMatrix's final word write also replaces the matrix pad.
+
+`nonmatching/game.exe/fragment_init.c` recovers the complete 1,720-byte constructor
+algorithm but is not yet an exact unit: 30 instruction words differ, primarily
+initial constant placement and register allocation. No compiler exception,
+register pinning or padding is used. It allocates 64 128-byte records plus a
+four-byte header; preserves untouched allocation bytes; distributes matrix
+positions on the original grid; recenters three random flat vertices; and builds
+orthogonal directions with the real SDK normalization/cross product. All six
+random UV interpolations overwrite the same u0 byte, intentionally retaining
+that retail bug. The unused bounds-midpoint computation, 16 RNG calls per
+fragment, delayed face advancement and zero-face division trap remain intact.
+This draft is separately linked and executed by the fixture, not counted as C
+coverage or quietly substituted into the exact image.
+
+`check_fragment_effects.py` passes 42 construction/exhaustion/trap cases,
+240 drawing/motion/cleanup cases and the complete 62-tick lifetime of a newly
+created 64-fragment system, for retail, rebuilt and separately linked draft.
+Cases include signed face counts, vertical/zero normalization directions, UV
+retention, narrow speed/gravity, cumulative rotation, both primitive types,
+negative/raw-depth boundaries, age overflow and free-list coalescing. Actual
+pool/heap, RNG, normalization, matrix stack, X rotation, matrix multiplication
+and packet accessors execute. The existing bounded COP2 model is extended for
+cross-product and saturated matrix-vector operations; camera composition and
+projection remain supplied boundaries. No saved fragment capture, GPU pixels
+or ordinary-play claim is made.
+
+The story sprite wrapper clears and updates a model coordinate, temporarily
+adds 300 to the model depth limit, projects, then reloads/subtracts the limit.
+Positive accepted depth scales each original signed sprite scale by 75*1024 /
+(depth*4) for submission, then restores both original scales. Screen overlay
+writes packed RGB plus the following pad byte, both signed scales, and draws at
+priority one. The existing model-draw fixture adds 162 cases for these helpers,
+including screen edges, depth/scale overflow, projection-time limit mutation,
+draw-time sprite mutation, scale restoration, untouched fields, guards and ABI.
+
+All thirteen images remain exact. Recovery is 284 C functions / 156,536 text
+bytes in 210 units, 1,530 rodata bytes and twelve sdata bytes. The six handwritten
+functions / 8,164 text-section bytes and 48 inline stack-switch bytes remain
+separately disclosed. Continue constructor matching, broader game/engine work,
+controller/terrain drafts and the remaining executables/modules. The provisional
+inventory is not a completion denominator; this increment does not complete the
+active goal.
+
+All 24 tool tests and 95-file Python checks pass for this increment. The
+provisional inventory remains 519 game entries with 290 reviewed.

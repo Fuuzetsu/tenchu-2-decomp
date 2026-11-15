@@ -3495,3 +3495,46 @@ SDK normalization supplies its verified table arithmetic. Owned projection
 responses exercise the caller's culling and depth calculations, including a
 template mutation before its late copy. This is bounded CPU/ABI evidence, not
 saved actor-shadow captures, rendered pixels or ordinary play.
+
+
+## Model fragments and remaining sprite wrappers (2026-11-15)
+
+`src/game.exe/{fragment_effect,fragment_draw,screen_overlay,story_sprite}.c`
+recover five functions / 1,684 bytes at `80045a84`, `80045b30`, `80046250`,
+`8004311c` and `80046b94`. Fragment drawing also recovers its 32-byte local
+identity-matrix initializer at `80012a2c`. The complete initializer at `80045b98`
+is retained separately in `nonmatching/game.exe/fragment_init.c`; its instruction
+fixture agreement does not make it an exact source unit.
+
+Retail instruction inspection and private analysis seeds
+`jp-controllers/c/{80045a84,80045b30,80045b98,80046250,8004311c}.c` establish
+layout, widths, operation/call order, lifetime, packet and UV behavior. The
+story-sprite body was reconstructed from direct disassembly; read-only PC
+`crates/tenchu-core/src/tenchu2/story/effects.rs::animate_sprites` corroborates
+its caller and scaling/depth extension, reviewed at PC revision
+`4c06c1c7d511db5034e68b6cf31ad4287f85fe2f`. ModelInstance/ModelFace reuse previously
+verified T2 layouts. IdentityMatrix at `80083d24` is a separate raw data dependency.
+No matching T1 fragment routine or existing private fragment capture was found;
+no shared game-function identity is claimed.
+
+T1 `include/psxsdk/{libgpu,libgte}.h` was reviewed read-only at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` for PsyQ packet/matrix ABI and macros.
+The GT3 layout/setPolyGT3 macro follows that ABI and T2 accesses. New SDK bindings
+are verified at their T2 call targets; their bodies remain raw dependencies.
+Generated decompiler C, binary bytes and original assets are not imported.
+
+`tools/check_fragment_effects.py` reuses the existing effect-pool, allocator,
+RNG, packet-link, short normalization, spline COP2 and saved-register fixtures.
+Its narrow COP2 extension handles SDK matrix-stack control transfers, fixed-point
+cross product and saturated matrix multiplication. Independent scalar geometry,
+packet and lifetime expectations check the retail image, exact rebuilt image,
+and separately linked initializer draft. Normalization uses the verified SDK
+instruction/table path. Camera composition and projected coordinates/depths are
+supplied. Heap payload patterns expose the original unwritten UVs/vertices/pads;
+full-system lifetime replay verifies final draw-before-free ordering. These are
+owned CPU fixtures, not an ordinary-play replay or full GTE/GPU validation.
+
+`tools/check_model_draw.py` reuses its existing projection/submission boundaries
+for the sprite wrappers. Real coordinate initialization/SDK rotation and sprite
+wrapper execute, with controlled mutations establishing limit reload and scale
+restoration. Existing world/model checks remain in place.

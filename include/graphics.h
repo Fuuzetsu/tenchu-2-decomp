@@ -113,7 +113,23 @@ typedef struct POLY_FT4 {
     unsigned short pad3;
 } POLY_FT4;
 
-/* PsyQ textured Gouraud quad layout and color assignment macros. */
+/* PsyQ textured Gouraud primitive layouts and color assignment macros. */
+typedef struct POLY_GT3 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned char r1, g1, b1, p1;
+    short x1, y1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned char r2, g2, b2, p2;
+    short x2, y2;
+    unsigned char u2, v2;
+    unsigned short pad2;
+} POLY_GT3;
+
 typedef struct POLY_GT4 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
