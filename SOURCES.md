@@ -1644,3 +1644,42 @@ item-division trap. Action/voice boundaries remain supplied; RNG, chase, steerin
 commands, combo and item helpers execute directly. The existing dog-caller
 records now enter recovered unarmed C too. No private assets/records enter Git;
 instruction fixtures still do not establish ordinary play.
+
+## Waiting and pursuit
+
+`actor_wait.c` (`800383fc..80038844`, 1,096 bytes) and `actor_pursue.c`
+(`80038844..80038ef0`, 1,708) reconstruct every original instruction, with
+private `jp-controllers/c/800383fc.c` and `80038844.c` as analysis references.
+Both match completely. `800387fc` is the wait function's internal cleanup path,
+not a separate function; the existing oracle observes entry to it as `finished`.
+
+PC `crates/tenchu-core/src/tenchu2/ai/search.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` supplies behavior comparisons.
+T1 `src/main.exe/THINK.C::Think4abandon`, `Think4contact` and `Think4chase`
+at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide algorithm context;
+T2's extra counters, phase transitions, detours and flag width are recovered
+independently. Its direct scalar state layout and original branch/return paths
+are retained rather than importing the port's phase-enum architecture.
+
+Waiting truncates cached flags to a signed halfword before writing them back,
+while pursuit's recognition path preserves the upper bits. Search turns retain
+byte wrapping, post-increment thresholds and zero-turn division traps. Pursuit
+checks X before Z with signed-short detour distances, writes only coordinates
+for a successful detour, and copies all four VECTOR words from the actor's own
+position pointer when both detours fail. This differs from the shared position
+pointer used for its distance and detour arithmetic. The shared counter path
+keeps arrival's reset followed by increment, and a transition to phase 4 still
+executes the phase-3 look logic for that tick.
+
+`check_actor_search.py` reuses the existing alert/idle fixture, MCD loader and
+`HeightMachine.normal` SDK GTE hook. All 41,400 private `jp-search-oracle.jsonl`
+records pass across 23 maps (13,800 wait, 27,600 pursuit), following
+`search-oracle.py` with supplied action requests and real terrain/RNG/steering.
+Its 1,272 owned cases cover visibility/flags, boss alerts, alignment timeout,
+search timers, signed turns, all six reachable turn-division traps, separate
+thinking/rotation/position buffers, X/Z ordering, short detour truncation,
+retained padding, arrival timers and real flat-map traversal. Supplied traversal
+results isolate selected branch edges; private replay always executes terrain.
+Terrain traversal still runs original assembly and has a separately verified
+nonmatching draft. No records or assets enter Git, and ordinary play remains
+unproven.

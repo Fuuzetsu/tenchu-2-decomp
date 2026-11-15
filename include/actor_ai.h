@@ -77,5 +77,7 @@ short ThinkActorDog(void);
 short ThinkActorHeavy(void);
 short ThinkActorBlade(void);
 short ThinkActorUnarmed(void);
+short ThinkActorWait(void);
+short ThinkActorPursue(void);
 
 #endif

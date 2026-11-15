@@ -1095,6 +1095,36 @@
       ]
     },
     {
+      "start": "0x26bfc",
+      "size": 1096,
+      "source": "src/game.exe/actor_wait.c",
+      "functions": [
+        "ThinkActorWait"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorVisibility",
+        "ActorAlertTimer"
+      ]
+    },
+    {
+      "start": "0x27044",
+      "size": 1708,
+      "source": "src/game.exe/actor_pursue.c",
+      "functions": [
+        "ThinkActorPursue"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorVisibility",
+        "ActorAlertTimer"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

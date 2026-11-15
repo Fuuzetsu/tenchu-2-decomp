@@ -1,0 +1,105 @@
+#include "actor_ai.h"
+
+int rand(void);
+int abs(int value);
+
+short ThinkActorWait(void)
+{
+    short input = 0;
+    short flags = ActorThinkingFlags & 0xff7c;
+
+    if ((CurrentActor->kind & 0xe0) == 0xe0)
+        ActorAlertTimer = 10;
+    if (ActorAlertTimer)
+    {
+        CurrentActorThinking->pause_ticks = 0;
+        if (ActorVisibility == 1)
+            ActorThinkingFlags = (short)(flags | 2);
+        if (CurrentActorThinking->input_ticks)
+        {
+            input = CurrentActor->pad.buttons;
+            CurrentActorThinking->input_ticks--;
+        }
+        else if (!CurrentActor->pad.buttons)
+        {
+            if (CurrentActorThinking->target_distance > 4000)
+            {
+                if (CurrentActor->motion.loop > 0)
+                {
+                    input = rand() & 1 ? 0x20 : 0x80;
+                    CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
+                }
+            }
+            else if (!(CurrentActor->flags & 0x100000))
+            {
+                ActorFacingAngle = 0;
+                CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
+                CurrentActorThinking->target_angle = 0;
+            }
+            else if (CurrentActor->motion.loop > 0)
+            {
+                if (abs(CurrentActorThinking->target_angle) > 200 && (rand() & 1))
+                {
+                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    CurrentActorThinking->input_ticks =
+                        abs(CurrentActorThinking->target_angle) / CurrentActor->turn + 1;
+                }
+                else
+                {
+                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
+                }
+                if (CurrentActorThinking->target_distance < 2000 && (rand() & 1))
+                {
+                    input = 0x10;
+                    CurrentActorThinking->input_ticks = 31;
+                }
+            }
+        }
+        return input;
+    }
+    else
+    {
+        ActorThinking *thinking;
+
+        if (CurrentActorThinking->functions[3] == ThinkActorWait)
+        {
+            input = GetActorMovementInput(0, 0) & 0xa0;
+            if (CurrentActorThinking->pause_ticks++ < 250)
+            {
+                if (input)
+                    return input;
+            }
+            else
+                CurrentActorThinking->pause_ticks = 250;
+        }
+        switch (ActorVisibility)
+        {
+        case -2:
+        case -1:
+            ActorThinkingFlags = flags;
+            if (CurrentActor->flags & 0x40)
+                ChangeCurrentActorAction(0x701, 1);
+            goto forget;
+        case 1:
+            ActorThinkingFlags = (short)(flags | 2);
+            break;
+        case 2:
+            ActorThinkingFlags = (short)(flags | 1);
+            if (CurrentActor->flags & 0x40)
+                ChangeCurrentActorAction(0x701, 1);
+        forget:
+            thinking = CurrentActorThinking;
+            thinking->input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;
+            thinking = CurrentActorThinking;
+            thinking->idle_wait = 0;
+            thinking->chase_offset.vx = 0;
+            thinking->chase_offset.vy = 0;
+            thinking->chase_offset.vz = 0;
+            break;
+        default:
+            break;
+        }
+        return 0;
+    }
+}

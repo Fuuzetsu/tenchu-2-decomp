@@ -48,12 +48,13 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 135 C functions / 60,932 text bytes in ninety-five units,
+Current recovery is 137 C functions / 63,736 text bytes in ninety-seven units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: wait/search/pursuit
-and the complete AI dispatcher. Historical recovery notes follow.
+byte-exact. Next source recovery: the complete AI dispatcher and its existing
+behavior/runtime records. Prioritize game/engine functions. Historical recovery
+notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
 
@@ -2012,3 +2013,33 @@ Next: wait/search/pursuit (`800383fc`, `80038844`), then the full AI dispatcher.
 The user reiterated prioritizing game/engine functions; SDK source recovery is
 lower priority. All remaining images/modules, nonmatching compiler differences
 and whole-game evidence stay in the active complete-game goal.
+
+Unarmed combat committed as `8039314` (Codex). Waiting and pursuit now match
+all 2,804 bytes at `800383fc..80038ef0`, bringing coverage to 137 C functions /
+63,736 text bytes in ninety-seven units. Waiting's internal cleanup address
+`800387fc` remains part of that routine, not a separate function entry.
+The original compiler merges shared return/cleanup paths and detour counters;
+readable labels and ordinary scalar assignments reproduce this without fixed
+registers or artificial stack content.
+
+Waiting preserves signed-halfword flag truncation, special actor alerts,
+post-increment alignment timeout and byte turn counters. Pursuit retains full
+flag width on recognition, signed horizontal arithmetic, X-before-Z terrain
+traversals, short detour distances and separate actor/global position pointers.
+Successful detours preserve destination padding; both failures copy the full
+actor position VECTOR. Arrival resets then increments its timer, and switching
+from looking to waiting still runs that tick's look logic. Division by zero at
+all six search-turn sites remains unchanged.
+
+All 1,272 owned search cases pass (739 waiting, 533 pursuit), as do all 41,400
+existing JP search records across 23 maps. The shared SDK normalization hook
+and MCD loader are reused; private replay executes terrain, steering and RNG
+with the saved oracle's supplied action boundary. These checks are not ordinary
+play. Terrain traversal still uses original code in the matching image; its
+separately verified C draft remains nonmatching.
+All thirteen image checks, 23 tool tests, Python formatting/lint and inventory
+reconciliation pass. The inventory has 143 reviewed entries; the preexisting
+SystemOut/debug-routine extent conflict is unchanged. Next: complete AI dispatcher
+`8002fce4..80031574` and its existing behavior/runtime records, while keeping the
+user's game/engine priority. Remaining source drafts, every other executable/
+module and whole-game evidence remain in the active goal.
