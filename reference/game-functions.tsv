@@ -326,6 +326,10 @@
 800534e4	80	RemoveItem	Descriptive name; JP null guard, unlink and LIFO free-slot push; exact C
 8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
 80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
+80054404	956	LaunchActorGrapple	Descriptive name; JP active-grapple gate, compensated launch, aim-tick variation and orientation; exact C
+800547c0	36	GetGrappleStatus	Descriptive name; JP active payload state or negative sentinel; exact C
+800547e4	32	ReleaseGrapple	Descriptive name; JP state-two publication or negative sentinel; exact C
+80054804	12	GetGrapplePosition	Descriptive name; JP shared grapple position accessor; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C

@@ -2767,6 +2767,23 @@
       ]
     },
     {
+      "start": "0x42c04",
+      "size": 1036,
+      "source": "src/game.exe/grapple_launch.c",
+      "functions": [
+        "LaunchActorGrapple",
+        "GetGrappleStatus",
+        "ReleaseGrapple",
+        "GetGrapplePosition"
+      ],
+      "gp_externs": [
+        "ActiveGrapple",
+        "GrapplePointCount",
+        "GrappleTicks",
+        "ItemAimTicks"
+      ]
+    },
+    {
       "start": "0x441ec",
       "size": 160,
       "source": "src/game.exe/item_medicine.c",

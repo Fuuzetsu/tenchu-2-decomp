@@ -4453,3 +4453,32 @@ Full buffers, guards, ABI and callback observations agree on retail, rebuilt and
 independently linked C, including spawn/collect/recheck/reset and pool-exhaustion
 sequences. These are bounded instruction checks, not ordinary-play evidence;
 no game assets, captures or generated analysis are committed.
+
+
+## Grapple launch and state helpers (2026-11-16)
+
+`src/game.exe/grapple_launch.c` exactly recovers LaunchActorGrapple
+`80054404`/956, GetGrappleStatus `800547c0`/36, ReleaseGrapple `800547e4`/32
+and GetGrapplePosition `80054804`/12. The private JP
+`jp-controllers/c/80054404.c` export at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied the launcher analysis seed.
+Retail instructions establish all bodies, shared globals, exact arithmetic,
+callback reloads and return values. Recovered actor/swimming callers corroborate
+the API roles. No T1 function body was imported; existing SDK declarations and
+model/item types retain their earlier provenance.
+
+ActiveGrapple is `8008e970`, GrapplePointCount `8008e978`, GrappleTicks
+`8008e97c`, and GrapplePosition `800c6430`. These are reviewed descriptive names.
+The launcher's frame-dependent alternating angular variation, modified-X Z
+calculation, signed overflow behavior and normalization traps are retained.
+The same compiler profile matches without instruction scaffolding.
+
+`tools/check_grapple_launch.py` reuses item ownership, fragment-effect cross
+products, SDK normalization/trigonometry and owned-state/ABI helpers. The bounded
+GTE OP(1) implementation models signed-short inputs and saved rotation-control
+restoration while the surrounding SDK instructions execute. An independent launch
+state model calls SDK normalization and trigonometry as separate components;
+full records, callback observations and trapping state agree across retail,
+rebuilt and independently linked C. World points and sound remain explicit
+boundaries. Launch/status/release sequences do not establish flight, rendered
+rope or ordinary-play behavior. No asset, capture or generated analysis is added.

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 341 C functions / 200,300 text bytes in 251 units,
+Current recovery is 345 C functions / 201,336 text bytes in 252 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5311,3 +5311,44 @@ provisional inventory audit with 347 reviewed game entries out of 519; its one
 extent conflict, one gap and unresolved target counts remain unchanged. Continue the
 grapple launcher, its state helpers and travel controller, then other projectile
 and item controllers. The full game and multi-image goal remains active.
+
+
+Mission unlock placement/collection was committed as `a7e53d5` (Codex). Complete
+LaunchActorGrapple `80054404`/956 and its GetGrappleStatus/ReleaseGrapple/
+GetGrapplePosition helpers `800547c0..80054810`/80 now match ordinary C. Keeping
+the squared launch-drop calculation in a separate temporary reproduces retail
+register allocation; explicit absent-grapple exits reproduce the helper branches.
+
+Launch first resolves model part one's world point, even when a grapple already
+exists. It then returns the active payload or rejects non-upward aim, a negative
+horizontal-distance marker or zero total target distance, playing sound six on
+failure. Successful launch allocates handler six/item zero, publishes the payload,
+copies identity/world coordinates and derives signed travel ticks from target
+distance divided by 600. The launch drop retains wrapped square/product/shift
+arithmetic. Aim ticks increment with wrap, choose an alternating angular variation,
+and adjust travel duration. The second horizontal rotation assignment uses the
+already updated X component, preserving the original non-simultaneous rotation.
+
+SDK normalization, trigonometry and cross products construct the velocity and
+three negated matrix columns, including the vertical-vector alternative up axis.
+The payload retains velocity pad four, its owner and speed 600. A second world
+point query resamples actor model state and copies all four words into the shared
+grapple position; point count clears last. Helpers report the full status word,
+publish state two on release without unlinking, and always expose the shared
+position. Absent status/release returns -1. Normalization traps retain partially
+constructed item ownership rather than introducing cleanup absent from retail.
+
+`check_grapple_launch.py` passes 170 launch cases (including eleven normalization
+overflow traps) and fifteen helper/launch/release sequences on retail, rebuilt and
+independently linked C. It reuses actual item ownership and SDK arithmetic with
+the existing bounded GTE cross-product/normalization model. Full records, guards,
+ABI, callback order, preserved GTE controls and trapping state are compared.
+World-space attachment replies and sound remain supplied/observed boundaries;
+this is not flight, rope rendering or ordinary-play capture/replay evidence.
+
+All thirteen image checks, 24 tool tests and 123-file Python lint/format checks
+pass. Exact recovery is 345 C functions / 201,336 text bytes in 252 units, with
+351 reviewed game inventory entries. Other coverage and inventory boundaries are
+unchanged. Continue the complete grapple travel controller at `80054810`, its
+rope helpers `80054d14`/`80054ea8`, then the remaining projectile controllers.
+The complete game and multi-image goal remains active.
