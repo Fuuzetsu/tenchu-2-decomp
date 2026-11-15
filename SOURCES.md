@@ -1802,6 +1802,36 @@ No private records/assets are committed, and instruction replay is not ordinary
 play or complete-game evidence.
 
 
+## Controller status effects
+
+`actor_control_status.c` reconstructs all 944 bytes of JP
+`8001fd24..800200d4` from the complete instruction listing and private
+`jp-controllers/c/8001fd24.c`. PC
+`crates/tenchu-core/src/tenchu2/control.rs::Actor::update_status` and
+`tenchu2/actor/flags.rs` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` provide
+behavior/flag naming context; the port's optional invulnerability behavior is
+not imported. T2's branches, halfword arithmetic, call order and returned status
+code are recovered directly. There is no inferred original T1 symbol identity.
+
+The handler distinguishes the disabled player from disabled NPCs, processes
+burning before poison/confusion, applies poison only at its original animation
+gate, and preserves wrapped subtraction before testing health. It records death,
+chooses XA music or a voice, then displays NPC health before the action-change
+notification. Confusion can clear its flag and return zero after changing the
+action. Kind-specific overrides and status clearing require an action change;
+the original health/material-based death-action choices remain intact.
+
+`check_actor_standing.py` adds 2,435 direct status cases to its 1,175 controller
+cases and replays all 40,000 existing JP standing/ready records through matching
+status C. Checks include all byte-valued actor kinds, signed health wrap, poison
+skill/RNG thresholds, exact zero/nonzero returns, unchanged-action suppression,
+attack-state loop exceptions, the complete saved actor/model state and ABI, RNG
+seed/count, and ordered notification arguments (including victim/killer and XA
+archive/tracks). The existing presentation/notification/action boundaries remain
+supplied as in `standing-oracle.py`. No records or assets are committed, and no
+ordinary-play claim follows from these instruction checks.
+
+
 ## Ready, guard, dash and carrying controller
 
 `src/game.exe/actor_ready.c` recovers JP `80023f98..80024b40` (2,984 bytes)

@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 142 C functions / 75,388 text bytes in 102 units,
+Current recovery is 143 C functions / 76,332 text bytes in 103 units,
 plus 468 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: controller status handling and crouching controls,
+byte-exact. Next source recovery: crouching controls and action starters,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
@@ -2189,3 +2189,31 @@ boundaries remain supplied. No ordinary-play evidence is claimed.
 All thirteen images remain exact; 23 tool tests and formatting/lint pass.
 Next: `UpdateCurrentActorStatus` (`8001fd24..800200d4`) and crouching
 (`80024b40..80025440`), followed by every remaining game/engine/module boundary.
+
+
+Ready controls committed as `c7931c5` (Codex). The shared controller status
+handler (`8001fd24..800200d4`, 944 bytes) now matches. Coverage is 143 C
+functions / 76,332 text bytes in 103 units; rodata/small-data totals are unchanged.
+The reviewed flag and return-code names distinguish burning, poison and confusion.
+
+The code preserves the disabled-player-only bypass, burning priority, poison's
+frame/loop/attack-state gate, RNG/skill comparison, signed-short health wrap,
+death/statistics/music/voice/health-display order, and confusion's return-zero
+path that still changes the requested action. Rumble, kind-specific status
+clearing and death-action substitutions occur only when the requested action
+changed. Existing action requests are not simplified into unconditional immunity.
+
+The standing fixture adds 2,435 direct status cases with complete return/ABI,
+field preservation, RNG and notification-argument checks. They include all 256
+actor kinds, unchanged-action gates, signed health extremes, skill thresholds,
+poison death notifications, disabled player versus disabled NPC, negative loops
+in attack state, and both confusion outcomes. All 1,175 standing cases and all
+40,000 saved JP standing/ready records pass again through the newly recovered
+handler. Presentation, death-statistics notifications and action/ledge decisions
+retain the existing oracle's supplied boundaries; these are not play recordings.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass.
+Next: the complete crouch controller (`80024b40..80025440`, 2,304 bytes), its
+existing private records, then jump/attack/item starters and other game/engine
+functions. Every remaining image/module and ordinary-play boundary stays in the
+active complete-game goal.

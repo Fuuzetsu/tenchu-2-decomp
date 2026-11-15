@@ -10,6 +10,13 @@ enum ActorWaterDepth {
     WATER_SUBMERGED = 3
 };
 
+enum ActorStatusResult {
+    ACTOR_STATUS_NONE,
+    ACTOR_STATUS_BURNING,
+    ACTOR_STATUS_POISONED,
+    ACTOR_STATUS_CONFUSED
+};
+
 extern unsigned short CurrentInput;
 extern short CurrentActionSpeed;
 extern int GameTick, ScriptMode, CameraMode;

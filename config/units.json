@@ -540,6 +540,18 @@
       ]
     },
     {
+      "start": "0xe524",
+      "size": 944,
+      "source": "src/game.exe/actor_control_status.c",
+      "functions": [
+        "UpdateCurrentActorStatus"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
       "start": "0xe8d4",
       "size": 124,
       "source": "src/game.exe/actor_stealth.c",

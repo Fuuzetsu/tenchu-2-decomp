@@ -1,0 +1,89 @@
+#include "actor_ai.h"
+#include "actor_damage.h"
+#include "audio.h"
+
+int rand(void);
+
+short UpdateCurrentActorStatus(void)
+{
+    short previous = CurrentAction;
+    short result = ACTOR_STATUS_NONE;
+
+    if (CurrentActor == PlayerActor && CurrentActor->thinking.functions[0] == IgnoreActorInput)
+        return ACTOR_STATUS_NONE;
+    if (CurrentActor->flags & ACTOR_BURNING)
+    {
+        CurrentAction = 0xa10;
+        CurrentActionSpeed = 1;
+        result = ACTOR_STATUS_BURNING;
+    }
+    else if ((CurrentActor->flags & ACTOR_POISONED) && CurrentActorMotion->count == 1)
+    {
+        if (CurrentActorMotion->loop < 1 && CurrentActor->state != 9)
+            return ACTOR_STATUS_NONE;
+        if (rand() % 10 <= CurrentActor->skill)
+            CurrentActor->flags &= ~ACTOR_POISONED;
+        CurrentActor->health -= 5;
+        if (CurrentActor->health <= 0)
+        {
+            CurrentAction = 0xb07;
+            CurrentActor->health = 0;
+            CurrentActionSpeed = 1;
+            RecordActorDefeat(CurrentActor, 0);
+            if (CurrentActor == PlayerActor && !DeathVoiceMode)
+            {
+                LoadXaArchive(DamageDeathMusicPath, DeathMusicTracks);
+                PlayXaTrack(CurrentActor->kind * 2 + 14);
+            }
+            else
+                PlayActorVoice(CurrentActor, 15);
+        }
+        else
+        {
+            CurrentAction = 0xa11;
+            CurrentActionSpeed = 1;
+        }
+        result = ACTOR_STATUS_POISONED;
+        if (CurrentActor != PlayerActor)
+            ShowActorHealth(CurrentActor);
+    }
+    else if ((CurrentActor->flags & ACTOR_CONFUSED) && rand() % 3 == 0)
+    {
+        if (!(rand() & 1))
+            CurrentActor->flags &= ~ACTOR_CONFUSED;
+        else
+            result = ACTOR_STATUS_CONFUSED;
+        CurrentAction = 0xa15;
+        CurrentActionSpeed = 1;
+    }
+    if (previous != CurrentAction)
+    {
+        RumbleActor(CurrentActor, 4, 1);
+        if ((CurrentActor->kind & 0xf0) == 0xe0 || (CurrentActor->kind & 0xf0) == 0xf0)
+            CurrentActor->flags &= ~0xf00;
+        if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
+            CurrentActor->kind == 0x1a)
+        {
+            if (CurrentActor->health == 0)
+            {
+                if (CurrentActor->terrain.material & 0xf00)
+                {
+                    CurrentAction = 0xb0a;
+                    CurrentActionSpeed = 1;
+                }
+                else
+                {
+                    CurrentAction = 0xb00;
+                    CurrentActionSpeed = 1;
+                }
+            }
+            else
+            {
+                CurrentAction = 0xa00;
+                CurrentActionSpeed = 1;
+            }
+            CurrentActor->flags &= ~0xf00;
+        }
+    }
+    return result;
+}

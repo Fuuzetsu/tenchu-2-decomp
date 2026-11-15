@@ -8,6 +8,12 @@
 
 typedef struct Actor Actor;
 
+enum ActorStatusFlag {
+    ACTOR_POISONED = 0x100,
+    ACTOR_BURNING = 0x200,
+    ACTOR_CONFUSED = 0x400
+};
+
 typedef struct AttackDefinition {
     unsigned char unknown00[2], power, unknown03, combo_frame, unknown05[7];
     unsigned int part_mask;

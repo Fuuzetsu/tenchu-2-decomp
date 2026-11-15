@@ -92,6 +92,7 @@ class StandingMachine(ThinkingMachine):
             args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + index) for index in range(3)]
             if address in STATUS_CALLS:
                 self.calls.append(["status", STATUS_CALLS.index(address)])
+                self.arguments.append(("status", [STATUS_CALLS.index(address), *args]))
             else:
                 name = BOUNDARIES[address]
                 self.arguments.append((name, args))
@@ -147,7 +148,14 @@ def setup(machine, row, clip=CLIP):
     machine.arguments.clear()
     machine.random.clear()
     machine.ledge_contexts.clear()
-    write(machine, A, "<IBB", row["flags"], row["kind"], int(row["variant"] == "ready"))
+    write(
+        machine,
+        A,
+        "<IBB",
+        row["flags"],
+        row["kind"],
+        row.get("state", int(row["variant"] == "ready")),
+    )
     write(machine, A + 8, "<h", row["health"])
     write(machine, A + 14, "<H", row["height"])
     write(machine, A + 0x12, "<2h", row["skill"], row["turn"])
@@ -172,6 +180,7 @@ def setup(machine, row, clip=CLIP):
     write(machine, SEED, "<I", row["seed"])
     write(machine, STORY, "<h", int(row["trigger"]))
     write(machine, SECRET, "<i", row.get("secret", 0))
+    write(machine, 0x8008EB66, "<h", row.get("death_voice", 0))
 
 
 def observation(machine):
@@ -220,7 +229,7 @@ def base(**changes):
     )
 
 
-def owned_case(machines, row, changes, *, status=None):
+def owned_case(machines, row, changes, *, status=None, entry=None, result=None):
     for machine in machines:
         context(machine)
         setup(machine, row)
@@ -228,7 +237,11 @@ def owned_case(machines, row, changes, *, status=None):
         expected = dict(observation(machine), **changes)
         buffers = [(A - 8, 376), (M - 8, 0x70), (C - 8, 28), (T - 8, 0x410)]
         before = [bytearray(get(machine, address, size)) for address, size in buffers]
-        machine.checked_call(NORMAL if row["variant"] == "normal" else READY)
+        value = machine.checked_call(
+            entry or (NORMAL if row["variant"] == "normal" else READY)
+        )
+        if result is not None and value != result:
+            raise ValueError(f"standing status result differs: {value} != {result}")
         assert_record(observation(machine), expected, f"owned standing {row}")
         for (address, size), wanted in zip(buffers, before):
             for key, (field, fmt) in FIELDS.items():
@@ -258,6 +271,18 @@ def owned_case(machines, row, changes, *, status=None):
                 )
             if name == "dust" and arguments != [P, A + 0x34, 0]:
                 raise ValueError("dash dust did not use global position/velocity")
+            if name == "status":
+                index, *args = arguments
+                expected_args = (
+                    [A, 0],
+                    [0x80012294, 0x80081244],
+                    [row["kind"] * 2 + 14],
+                    [A],
+                )[index]
+                if args[: len(expected_args)] != expected_args:
+                    raise ValueError(
+                        "status notification actor, archive or track arguments differ"
+                    )
         machine.status_result = None
 
 
@@ -547,6 +572,135 @@ def owned_ready(machines):
     return count
 
 
+def owned_status(machines):
+    count = 0
+
+    def check(changes, expected, result):
+        nonlocal count
+        row = base(**changes)
+        owned_case(machines, row, expected, entry=STATUS, result=result)
+        count += 1
+
+    def random(seed):
+        seed = (seed * 0x41C64E6D + 12345) & 0xFFFFFFFF
+        return seed, seed >> 16 & 32767
+
+    for flags, kind in itertools.product((0x100, 0x200, 0x400, 0xF00), (0, 0x70, 0xE5)):
+        check(
+            dict(flags=flags, kind=kind, enabled=False, frame=1, loops=1, health=4),
+            {},
+            0,
+        )
+    for kind, health, material, previous in itertools.product(
+        range(256), (0, 1), (0, 0x200), (0, 0xA10)
+    ):
+        flags = 0xA5000F00
+        expected = dict(action=0xA10, mode=1)
+        if previous != 0xA10:
+            expected["calls"] = [["rumble", 4, 1]]
+            if kind & 0xF0 in (0x70, 0xE0, 0xF0) or kind == 0x1A:
+                expected["flags"] = flags & ~0xF00
+            if kind & 0xF0 == 0x70 or kind in (0x1A, 0xE5):
+                expected["action"] = 0xA00 if health else 0xB0A if material else 0xB00
+        check(
+            dict(
+                flags=flags,
+                kind=kind,
+                health=health,
+                material=material,
+                action=previous,
+                player=False,
+                enabled=False,
+            ),
+            expected,
+            1,
+        )
+    for health, skill, player, voice, seed in itertools.product(
+        (-32768, -32767, -1, 0, 4, 5, 6, 32767),
+        (-1, 0, 7, 8, 9),
+        (False, True),
+        (0, 1),
+        (0, 1),
+    ):
+        next_seed, roll = random(seed)
+        after = short(health - 5)
+        calls = []
+        if after <= 0:
+            calls.append(["status", 0])
+            calls += (
+                [["status", 1], ["status", 2]]
+                if player and not voice
+                else [["voice", 15]]
+            )
+        if not player:
+            calls.append(["status", 3])
+        calls.append(["rumble", 4, 1])
+        expected = dict(
+            flags=0 if roll % 10 <= skill else 0x100,
+            health=max(after, 0),
+            action=0xB07 if after <= 0 else 0xA11,
+            mode=1,
+            seed=next_seed,
+            random=1,
+            calls=calls,
+        )
+        check(
+            dict(
+                flags=0x100,
+                health=health,
+                skill=skill,
+                player=player,
+                kind=0 if player else 0x20,
+                death_voice=voice,
+                seed=seed,
+                frame=1,
+                loops=1,
+            ),
+            expected,
+            2,
+        )
+    for seed, previous in itertools.product(range(24), (0, 0xA15)):
+        next_seed, roll = random(seed)
+        expected = dict(seed=next_seed, random=1)
+        result = 0
+        if roll % 3 == 0:
+            next_seed, choice = random(next_seed)
+            result = 3 if choice & 1 else 0
+            expected.update(
+                seed=next_seed,
+                random=2,
+                action=0xA15,
+                mode=1,
+                flags=0x400 if result else 0,
+            )
+            if previous != 0xA15:
+                expected["calls"] = [["rumble", 4, 1]]
+        check(dict(flags=0x400, seed=seed, action=previous), expected, result)
+    for flags, frame, loops in (
+        (0x100, 0, 1),
+        (0x100, 2, 1),
+        (0x500, 1, -1),
+        (0x500, 1, 0),
+    ):
+        check(dict(flags=flags, frame=frame, loops=loops, state=0), {}, 0)
+    next_seed, _ = random(0)
+    for loops in (-32768, -1, 0):
+        check(
+            dict(flags=0x100, frame=1, loops=loops, state=9),
+            dict(
+                flags=0,
+                health=45,
+                action=0xA11,
+                mode=1,
+                seed=next_seed,
+                random=1,
+                calls=[["rumble", 4, 1]],
+            ),
+            2,
+        )
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private", type=Path)
@@ -567,6 +721,7 @@ def main():
         f"Standing: {owned(machines) + owned_ready(machines)} owned cases pass",
         flush=True,
     )
+    print(f"Controller status: {owned_status(machines)} owned cases pass", flush=True)
     if args.private:
         print(
             f"Existing JP standing: {replay(machines, args.private, args.variants)} pass",

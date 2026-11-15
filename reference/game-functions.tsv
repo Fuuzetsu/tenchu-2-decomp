@@ -81,6 +81,7 @@
 8001fa14	404	SetActorWeaponContacts	JP mask/flags replacement, R3000 shift wrap and mode-one trail deactivation without freeing; exact C
 8001fba8	276	SwapCurrentActorWeapons	JP signed slot indices, conditional flag transitions and prior-state voice calls; exact C
 8001fcbc	104	RumbleActor	Descriptive name; exact JP C in src/game.exe/actor_rumble.c; instruction/oracle provenance in SOURCES.md
+8001fd24	944	UpdateCurrentActorStatus	Descriptive name; JP poison/burning/confusion gates, health/RNG, death notifications and kind-specific actions; exact C
 800200d4	124	IsActorStealthVulnerable	Descriptive name; exact JP C in src/game.exe/actor_stealth.c; instruction/oracle provenance in SOURCES.md
 800202bc	6956	ControlCurrentActorDamage	Descriptive name; exact JP C in src/game.exe/actor_damage.c; instruction/oracle provenance in SOURCES.md
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
