@@ -129,6 +129,7 @@
 80035740	308	GetActorComboInput	Descriptive name; exact JP C in src/game.exe/actor_combo_input.c; instruction/oracle provenance in SOURCES.md
 80035874	948	ChooseActorCombatItem	Descriptive name; exact JP C in src/game.exe/actor_combat_items.c; instruction/oracle provenance in SOURCES.md
 80035c28	3364	ThinkActorBlade	Descriptive name; exact JP C in src/game.exe/actor_blade.c; instruction/oracle provenance in SOURCES.md
+8003694c	3052	ThinkActorUnarmed	Descriptive name; exact JP C in src/game.exe/actor_unarmed.c; instruction/oracle provenance in SOURCES.md
 80037538	2360	ThinkActorHeavy	Descriptive name; exact JP C in src/game.exe/actor_heavy.c; instruction/oracle provenance in SOURCES.md
 80037e70	1144	ThinkActorRanged	Descriptive name; exact JP C in src/game.exe/actor_ranged.c; instruction/oracle provenance in SOURCES.md
 800382e8	276	ThinkActorDog	Descriptive name; exact JP C in src/game.exe/actor_dog.c; instruction/oracle provenance in SOURCES.md

@@ -1616,3 +1616,31 @@ early returns, retained padding/offsets, RNG order and the unchecked difficulty
 -1 guard-division trap. The existing private action boundary remains supplied;
 RNG, chase, steering, command history and item/combo helpers run directly. No
 assets or records enter Git, and these checks do not establish ordinary play.
+
+## Unarmed combat
+
+`src/game.exe/actor_unarmed.c` reconstructs the complete JP
+`8003694c..80037538` (3,052 matching bytes) from the original instruction
+listing and private `jp-controllers/c/8003694c.c`. PC
+`crates/tenchu-core/src/tenchu2/ai/combat/unarmed.rs` and shared `combat.rs`
+helpers at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate behavior.
+The inline guard chance and shared guard destination compile to the original
+tail merging and thinking-pointer reload without explicit register controls.
+T1 combat remains general context; no unverified weapon-specific equivalence
+or port architecture is imported.
+
+The reconstruction preserves the forced gate before dog delegation, delegation
+before state gates, 2500/1000 combo limits, phase-zero frame/angle decisions,
+short frame remainder, 300-degree-unit close attack threshold and timer wrapping.
+Retreat preserves chase offsets and can overwrite item input with movement after
+selecting the item. The 0xe9 attacks, direct item priority, command-history
+effects, diagnostic stores and unsuppressed held attacks are retained.
+
+The shared combat fixture adapts private `unarmed-oracle.py` and passes all
+40,000 existing JP unarmed records. Its 1,361 new owned cases cover these gates,
+thresholds, special attacks, separate rotation/thinking buffers, retained offsets,
+negative frames, signed health comparisons and the unchanged difficulty-zero
+item-division trap. Action/voice boundaries remain supplied; RNG, chase, steering,
+commands, combo and item helpers execute directly. The existing dog-caller
+records now enter recovered unarmed C too. No private assets/records enter Git;
+instruction fixtures still do not establish ordinary play.

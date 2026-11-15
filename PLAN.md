@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 134 C functions / 57,880 text bytes in ninety-four units,
+Current recovery is 135 C functions / 60,932 text bytes in ninety-five units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: unarmed combat, then wait/search/pursuit
+byte-exact. Next source recovery: wait/search/pursuit
 and the complete AI dispatcher. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
@@ -1982,3 +1982,33 @@ All thirteen image checks, 23 tool tests and Python formatting/lint pass.
 Next: unarmed (`8003694c..80037538`), wait/search/pursuit and the full AI
 dispatcher, then all remaining game/image/module and whole-game boundaries.
 The complete-game goal remains active.
+
+Blade recovery committed as `b9f34f2` (Codex). Unarmed combat
+(`8003694c..80037538`, 3,052 bytes) now matches, bringing coverage to
+135 C functions / 60,932 text bytes in ninety-five units. All six weapon
+program table entries now resolve to matching C, including repeated heavy/blade
+entries and the unarmed-owned dog delegation. This closes that table's source
+boundary, not the AI subsystem or whole game.
+
+Unarmed preserves dog/forced/state gate order, short frame remainders, 2500/1000
+combo limits, initial +/-500 steering, the 300 close-attack facing threshold,
+extra jump-command chance between decision frames and 0xe9's directional attacks.
+Retreat clears phase while retaining chase offsets, and beyond 5000 overwrites
+input with forward movement even after an item has been selected. The inline
+mid-angle guard chance allows the compiler to merge its tail while retaining the
+original subsequent thinking-pointer reload; no artificial reload is inserted.
+
+The fixture passes 1,361 new unarmed cases and the full 6,634 owned combat suite.
+All 40,000 saved JP unarmed records pass, as do 130,000 affected fighter/home/
+flank/dog-caller records replayed through the new source. The shared fixture now
+supports 304,000 distinct saved combat/tactics records, with supplied action/voice
+boundaries and direct RNG, steering, chase, commands, combo and item helpers.
+These are instruction checks, not ordinary-play evidence. The chase source draft
+still has separate compiler differences and does not replace original image code.
+All thirteen images, 23 tool tests and Python formatting/lint pass. Inventory
+reconciliation records 141 reviewed entries (135 C plus six assembly); the existing
+SystemOut/debug-routine extent conflict remains unchanged.
+Next: wait/search/pursuit (`800383fc`, `80038844`), then the full AI dispatcher.
+The user reiterated prioritizing game/engine functions; SDK source recovery is
+lower priority. All remaining images/modules, nonmatching compiler differences
+and whole-game evidence stay in the active complete-game goal.

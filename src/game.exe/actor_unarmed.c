@@ -1,0 +1,243 @@
+#include "actor_ai.h"
+
+int rand(void);
+int abs(int value);
+
+short ThinkActorUnarmed(void)
+{
+    short input = 0;
+    short decision_frame;
+
+    if (CurrentActorThinking->forced_input)
+        return 0;
+    if (CurrentActor->kind == 0x1a)
+        return ThinkActorDog();
+    if (CurrentActor->state == 8)
+        return 0;
+    if (CurrentActor->state == 9)
+        return GetActorComboInput(2500, 1000);
+    if (CurrentActor->state == 6)
+    {
+        int jump_input = (short)0x8000;
+        if (CurrentActorThinking->target_distance >= 3000)
+            jump_input = 0;
+        return jump_input;
+    }
+    if (CurrentActor->motion.action == 0x916)
+        return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
+    if ((CurrentActor->motion.action == 0x113 || CurrentActor->motion.action == 0x114) &&
+        ActorFacingAngle < 200)
+    {
+        ActorFacingAngle = 0;
+        CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
+        CurrentActorThinking->target_angle = 0;
+    }
+    if (CurrentActor->flags & 0x80000)
+        CurrentActorThinking->input_ticks += 10;
+    if (!CurrentActorThinking->phase)
+    {
+        if (CurrentActorThinking->target_distance < 2500 && ActorFacingAngle < 1000)
+        {
+            decision_frame = CurrentActor->motion.count % 10;
+            if (!decision_frame)
+            {
+                if (CurrentActorThinking->target_angle > 500)
+                    input = 0x20;
+                else if (CurrentActorThinking->target_angle < -500)
+                    input = 0x80;
+                input |= 0x8000;
+                CurrentActorThinking->phase = 1;
+                CurrentActorThinking->decision_code = 100;
+            }
+        }
+        else
+        {
+            input = GetActorChaseInput(2000);
+            if (!input || (ActorThinkingFlags & 0x80000))
+                CurrentActorThinking->phase = 1;
+            if (CurrentActorThinking->target_distance > 5000 && ActorFacingAngle < 100 &&
+                !(rand() & 31))
+            {
+                input = 0x10;
+                CurrentActorThinking->decision_code = 200;
+            }
+            CurrentActorThinking->input_ticks = 0;
+        }
+    }
+    else
+    {
+        if (CurrentActorThinking->target_angle > 200)
+            input = 0x20;
+        else if (CurrentActorThinking->target_angle < -200)
+            input = 0x80;
+        CurrentActorThinking->decision_code = 555;
+        decision_frame = CurrentActor->motion.count % 10;
+        if (decision_frame)
+        {
+            input = CurrentActor->pad.buttons & 0xefff;
+            if (CurrentActorThinking->target_distance < 2000)
+            {
+                if (CurrentActor->target->state == 9 &&
+                    abs(CurrentActorThinking->player_angle) < 512)
+                {
+                    if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                        input |= 0x40;
+                }
+                else if (ActorFacingAngle < 200)
+                {
+                    if ((GameDifficulty == 0 && abs(CurrentActorThinking->player_angle) > 512) ||
+                        !(rand() & 3))
+                    {
+                        input = 0x8000;
+                        CurrentActorThinking->decision_code = 10;
+                        if (!(rand() & 3))
+                            input = 0x8050;
+                    }
+                }
+                else if (!(rand() & 31))
+                    input = GetActorCommandInput(0x910);
+            }
+            CurrentActorThinking->decision_code = 777;
+            return input;
+        }
+        if (CurrentActorThinking->target_distance > 4000)
+        {
+            if (CurrentActor->inventory[1] &&
+                CurrentActor->health < (CurrentActor->max_health >> 1))
+                input = GetActorItemInput(1);
+            else if (ActorFacingAngle < 500 && GameDifficulty != 3)
+                input = ChooseActorCombatItem(2);
+            CurrentActorThinking->phase = 0;
+            if (CurrentActorThinking->target_distance > 5000)
+                input = 0x10;
+            CurrentActorThinking->decision_code = 1;
+        }
+        else
+        {
+            if (ActorThinkingFlags & 0x8000)
+                CurrentActorThinking->phase = 0;
+            if (CurrentActorThinking->target_distance < 2000)
+            {
+                if (ActorFacingAngle < 300)
+                {
+                    if ((CurrentActorThinking->input_ticks > GameDifficulty * 10 ||
+                         (GameDifficulty < 2 && abs(CurrentActorThinking->player_angle) > 512)) &&
+                        (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                    {
+                        input = 0x8000;
+                        CurrentActorThinking->decision_code = 10;
+                        if (!(rand() & 3))
+                            input = 0x8050;
+                    }
+                    else
+                        goto defend;
+                }
+                else if (ActorFacingAngle < 512)
+                {
+                defend:
+                    if (CurrentActor->target->state == 9)
+                        goto guard;
+                    else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
+                        input = ChooseActorCombatItem(1);
+                }
+                else if (ActorFacingAngle < 1280)
+                {
+                    if (CurrentActor->target->state == 9 &&
+                        abs(CurrentActorThinking->player_angle) < 512)
+                    {
+                        if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                            input |= 0x40;
+                    }
+                    else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
+                             (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                    {
+                        CurrentActorThinking->decision_code = 10;
+                        if (!(rand() & 3))
+                            input = 0x8050;
+                        else
+                            input |= 0x8000;
+                    }
+                }
+                else if (abs(CurrentActorThinking->player_angle) < 512)
+                    input = 0x10;
+                else
+                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+            }
+            else if (CurrentActorThinking->target_distance < 3000)
+            {
+                if (!(rand() & 15) && ActorFacingAngle < 500)
+                    input = ChooseActorCombatItem(1);
+                if (input & 0x1000)
+                    return input;
+                if (ActorFacingAngle < 512)
+                {
+                    if (CurrentActor->health < (CurrentActor->max_health >> 1) &&
+                        (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                    {
+                        input = ChooseActorCombatItem(3);
+                        if (!input || CurrentActor->target->state == 10)
+                            input = 0x8000;
+                    }
+                    else if (CurrentActor->target->state == 9 &&
+                             abs(CurrentActorThinking->player_angle) < 512)
+                    {
+                    guard:
+                        if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
+                            input |= 0x40;
+                    }
+                    else if (rand() & 3)
+                        input = 0x10;
+                }
+                else
+                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+            }
+            else
+            {
+                if (CurrentActor->kind == 0xe9 && (rand() & 1))
+                {
+                    if (ActorFacingAngle < 512)
+                        input = 0x8050;
+                    else
+                        input = CurrentActorThinking->target_angle > 0 ? 0x8020 : 0x8080;
+                }
+                else if (ActorFacingAngle < 500 && CurrentActorThinking->target_distance > 3500)
+                {
+                    if (abs(CurrentActorThinking->player_angle) < 200 && !(rand() & 3))
+                        ChangeCurrentActorAction(0x70d, 1);
+                    else if (rand() & 1)
+                    {
+                        if (CurrentActorThinking->floor_height != (int)0x80000000 &&
+                            CurrentActorThinking->floor_height < 3000)
+                            input = GetActorCommandInput(0x111);
+                    }
+                    else if (rand() & 1)
+                        input = GetActorCommandInput(0x910);
+                    else if (CurrentActor->inventory[1] &&
+                             CurrentActor->health < (CurrentActor->max_health >> 1))
+                        input = GetActorItemInput(1);
+                    else if (CurrentActor->inventory[4])
+                        input = GetActorItemInput(4);
+                    else if (CurrentActor->inventory[6])
+                        input = GetActorItemInput(6);
+                    else if (CurrentActor->inventory[10])
+                        input = GetActorItemInput(10);
+                    else if (CurrentActor->inventory[8])
+                        input = GetActorItemInput(8);
+                }
+                else
+                {
+                    if ((rand() & 1) && ActorFacingAngle < 500)
+                        input = 0x4010;
+                    else if (rand() & 1)
+                        input |= 0x10;
+                    else if (CurrentActor->inventory[6] && ActorFacingAngle < 500)
+                        input = GetActorItemInput(6);
+                    else if (CurrentActor->inventory[10] && ActorFacingAngle < 500)
+                        input = GetActorItemInput(10);
+                }
+                CurrentActorThinking->decision_code = 20;
+            }
+        }
+    }
+    return input;
+}

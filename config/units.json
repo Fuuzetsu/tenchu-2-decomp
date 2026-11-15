@@ -1039,6 +1039,21 @@
       ]
     },
     {
+      "start": "0x2514c",
+      "size": 3052,
+      "source": "src/game.exe/actor_unarmed.c",
+      "functions": [
+        "ThinkActorUnarmed"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorPlayerInput",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x25d38",
       "size": 2360,
       "source": "src/game.exe/actor_heavy.c",

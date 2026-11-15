@@ -273,6 +273,7 @@ PROVIDE(ThinkActorRanged = 0x80037e70);
 PROVIDE(ThinkActorDog = 0x800382e8);
 PROVIDE(ThinkActorHeavy = 0x80037538);
 PROVIDE(ThinkActorBlade = 0x80035c28);
+PROVIDE(ThinkActorUnarmed = 0x8003694c);
 PROVIDE(GetActorChaseInput = 0x80032068);
 PROVIDE(GetActorCommandInput = 0x800327a8);
 PROVIDE(ActorStandingCommands = 0x80083410);

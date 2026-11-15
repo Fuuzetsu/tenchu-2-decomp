@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Check combat tactics/items against retail and the existing JP oracles.
 
-The unarmed program remains original assembly. It executes as a caller/callee
-of the recovered functions, not additional recovered coverage.
 Action requests retain the saved oracle's supplied boundary; RNG, steering,
 combo, item selection and mathematical SDK functions execute directly.
 """
@@ -52,6 +50,7 @@ FUNCTIONS = dict(
     dog_caller=0x8003694C,
     heavy=0x80037538,
     blade=0x80035C28,
+    unarmed=0x8003694C,
 )
 TABLE, ODDS, PHASE, CALLBACK = 0x80083684, 0x8008E85C, 0x8008E85A, 0x801E8000
 SEPARATE_MOTION = 0x801E6000
@@ -463,6 +462,7 @@ def owned(machines, modes):
     cases.extend(ranged_dog_cases())
     cases.extend(heavy_cases())
     cases.extend(blade_cases())
+    cases.extend(unarmed_cases())
     counts = Counter()
     for row in cases:
         if row["mode"] not in modes:
@@ -1249,6 +1249,217 @@ def blade_cases():
     return cases
 
 
+def unarmed_cases():
+    cases = [
+        row | dict(mode="unarmed")
+        for row in heavy_cases()
+        if "wanted" not in row and "trap" not in row
+    ]
+    for distance, facing, frame, angle in itertools.product(
+        (2499, 2500), (999, 1000), (-11, -10, 0, 1), (-501, -500, 500, 501)
+    ):
+        wanted = {}
+        if distance == 2499 and facing == 999:
+            deciding = frame % 10 == 0
+            turn = 0x20 if angle > 500 else 0x80 if angle < -500 else 0
+            wanted = dict(
+                held=0x8000 | turn if deciding else 0,
+                phase=int(deciding),
+                decision=100 if deciding else -123,
+                random=0,
+                delay=4,
+            )
+        cases.append(
+            base(
+                mode="unarmed",
+                phase=0,
+                distance=distance,
+                facing=facing,
+                frame=frame,
+                angle=angle,
+                flags=0x80000,
+                delay=250,
+                wanted=wanted,
+            )
+        )
+    for facing, distance, angle, seed in itertools.product(
+        (499, 500, 511, 512),
+        (2999, 3000, 3500, 3501, 4000, 4001),
+        (-1, 0, 1),
+        (0, 1, 3),
+    ):
+        cases.append(
+            base(
+                mode="unarmed",
+                phase=1,
+                kind=0xE9,
+                facing=facing,
+                distance=distance,
+                angle=angle,
+                seed=seed,
+            )
+        )
+    for action, facing in itertools.product(
+        (-32768, -1, 0x112, 0x113, 0x114, 0x115, 32767), (199, 200)
+    ):
+        aligned = action in (0x113, 0x114) and facing < 200
+        cases.append(
+            base(
+                mode="unarmed",
+                phase=1,
+                action=action,
+                facing=facing,
+                angle=301,
+                yaw=123,
+                separate_rotation=True,
+                other_yaw=32767,
+                distance=4001,
+                difficulty=3,
+                wanted=dict(
+                    yaw=123,
+                    actor_yaw=-32468 if aligned else 32767,
+                    angle=0 if aligned else 301,
+                    facing=0 if aligned else facing,
+                ),
+            )
+        )
+    for selected in (1, 4, 6, 10, 8):
+        priority = (1, 4, 6, 10, 8)
+        stock = [0] * 20
+        for item in priority[priority.index(selected) :]:
+            stock[item] = 1
+        cases.append(
+            base(
+                mode="unarmed",
+                phase=1,
+                distance=3501,
+                bearing=200,
+                health=0,
+                seed=0,
+                stock=stock,
+                wanted=dict(
+                    held=0x1000,
+                    selected=selected,
+                    items=[selected],
+                    random=2,
+                    decision=20,
+                ),
+            )
+        )
+    for distance in (4001, 5000, 5001):
+        cases.append(
+            base(
+                mode="unarmed",
+                phase=1,
+                distance=distance,
+                health=0,
+                separate_brain=True,
+                wanted=dict(
+                    held=0x10 if distance > 5000 else 0x1000,
+                    selected=1,
+                    items=[1],
+                    phase=0,
+                    offset=[10000, 1000, 19000],
+                    decision=1,
+                    random=0,
+                ),
+            )
+        )
+    cases += [
+        base(
+            mode="unarmed",
+            forced=1,
+            kind=0x1A,
+            phase=90,
+            flags=0x80000,
+            delay=250,
+            wanted=dict(held=0, delay=250, decision=-123, phase=90, random=0),
+        ),
+        base(
+            mode="unarmed",
+            kind=0x1A,
+            state=8,
+            phase=90,
+            wanted=dict(held=0x8000, phase=90, decision=-123, random=0),
+        ),
+        base(
+            mode="unarmed",
+            state=9,
+            wanted=dict(held=0x8000, combos=[(2500, 1000)], decision=-123),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=2000,
+            frame=1,
+            held=0xFFFF,
+            wanted=dict(held=0xEFFF, random=0, decision=777, phase=1),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=1999,
+            facing=200,
+            frame=1,
+            wanted=dict(random=1, decision=777, phase=1),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=1999,
+            facing=299,
+            delay=31,
+            wanted=dict(held=0x8050, random=2, decision=10),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=1999,
+            facing=300,
+            delay=31,
+            wanted=dict(held=0, random=0, decision=555),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=3000,
+            kind=0xE9,
+            seed=3,
+            facing=511,
+            wanted=dict(held=0x8050, random=1, decision=20),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=3000,
+            kind=0xE9,
+            seed=3,
+            facing=512,
+            angle=1,
+            wanted=dict(held=0x8020, random=1, decision=20),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=3000,
+            kind=0xE9,
+            seed=3,
+            facing=512,
+            angle=0,
+            wanted=dict(held=0x8080, random=1, decision=20),
+        ),
+        base(
+            mode="unarmed",
+            phase=1,
+            distance=2000,
+            difficulty=0,
+            trap=TRAPS[0],
+            wanted=dict(random=2, decision=555),
+        ),
+    ]
+    return cases
+
+
 def replay(machines, directory, modes):
     attacks = (directory / "jp-attacks.bin").read_bytes()
     if len(attacks) > 0x10000:
@@ -1266,6 +1477,7 @@ def replay(machines, directory, modes):
         "jp-dog-oracle.jsonl",
         "jp-heavy-oracle.jsonl",
         "jp-blade-oracle.jsonl",
+        "jp-unarmed-oracle.jsonl",
     ):
         with (directory / filename).open() as records:
             for line in records:
@@ -1273,10 +1485,12 @@ def replay(machines, directory, modes):
                 if filename == "jp-dog-oracle.jsonl":
                     row["mode"] = "dog_caller"
                     row["phase"] = row["waiting"]
-                elif filename in ("jp-heavy-oracle.jsonl", "jp-blade-oracle.jsonl"):
-                    row["mode"] = (
-                        "heavy" if filename == "jp-heavy-oracle.jsonl" else "blade"
-                    )
+                elif filename in (
+                    "jp-heavy-oracle.jsonl",
+                    "jp-blade-oracle.jsonl",
+                    "jp-unarmed-oracle.jsonl",
+                ):
+                    row["mode"] = filename.split("-")[1]
                     row["phase"] = int(row["engaged"])
                 if row["mode"] not in modes:
                     continue
