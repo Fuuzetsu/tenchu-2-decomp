@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 327 C functions / 193,280 text bytes in 243 units,
+Current recovery is 330 C functions / 194,628 text bytes in 244 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5044,3 +5044,60 @@ All thirteen images remain byte-exact. All 24 tool tests and 116-file Python
 format/lint checks pass. The provisional inventory has 333 reviewed game entries;
 other totals and unresolved boundaries are unchanged. All 412 motion/24 drawing
 cases and the existing 90 pool/205 pickup/94 lifecycle checks pass.
+
+
+Item motion/drawing was committed as `ede2a14` (Codex). The complete thrown,
+collectible and falling pickup handlers at `8005b98c..8005bed0` now match all
+1,348 bytes (276/844/228) as one ordinary C unit. Signed short iterator results
+and separately scoped contact-bit tests preserve the source branches. No GP
+shortcuts or exceptional compilation options are used.
+
+Thrown pickups remove collision/list ownership on a negative motion result.
+Landing clears only collision ownership, changes handler to 24 and resets ticks;
+payload owner remains. Drawing clears contact coordinate flags first. Contacts
+without bits 0x200 or 0x2000 stop movement state. Falling pickups likewise clear
+coordinate flags before drawing; non-body contacts immediately return to handler
+24 without moving Y. Otherwise Y advances by 180 with signed wrap, clamping and
+changing handler only when strictly greater than the saved floor.
+
+Collectible pickups query Y-300 and retain the latest valid floor; a differing
+height changes handler to 25 before drawing. Body contacts first obey the owner
+restriction when the pickup collider has bit 0x4000. CurrentActor is then published
+even for an actor rejected by later filters. Kind family 0x70, kinds 0xe5/0x1a,
+flags 0xf00, actor state >=6, motion 0x513 and unavailable player stock all reject.
+Save-state byte +0x7bc is now selected_character; the campaign loader at 80066244
+copies it to CurrentCharacter, corroborating this pickup stock-table indexing.
+
+Allowed pickups publish current motion/rotation pointers. Camera modes 17/19
+and actor flag 0x1000 suppress the action change; motions 0x533..0x535 request
+0x535, all others 0x800. Inventory increments as a byte after resampling CurrentActor
+and the item after that callback. Selection refresh, player notification/sound,
+collision removal and list removal follow, then collision iteration continues;
+the real iterator stops when removal has made the part index negative. A non-body
+0x100 contact on item 6 instead changes handler to 3, sets ticks 0x100 and collider
+bits 0x4100, then emits explosion and cause-two alert at the current item position.
+
+`RefreshActorItemSelection` at `80051a94` has a complete readable draft in
+nonmatching: 80 versus 88 retail bytes. It calls forward selection then backward
+selection when the selected quantity was nonzero, or only forward selection when
+empty. The remaining difference is redundant actor/zero argument moves around
+the two calls; it stays outside exact C coverage. Callback quantity changes do
+not change the original branch's decision for the second call.
+
+`check_pickup_control.py` checks owned state, guards, ABI and callback order for
+all three handlers and the refresh draft. It executes real collision iteration,
+removal, list unlink/free-stack updates, notification queue and alert publication.
+Motion result, terrain, model draw, actor action/selection, sound and explosion
+are explicit supplied/observed boundaries. These checks are separate from the
+previously verified motion/drawing bodies and do not establish ordinary play.
+
+Exact recovery is 330 C functions / 194,628 text bytes in 244 units. Continue the
+item-selection/count/availability path around `8005176c..80051aec`, preserving
+the refresh matching difference and all earlier boundaries. The full game and
+multi-image goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 117-file Python
+format/lint checks pass. The provisional inventory has 336 reviewed game entries;
+other totals and unresolved boundaries are unchanged. The pickup fixture passes
+404 handler cases and 18 standalone refresh cases across the three instruction
+builds. The refresh draft remains excluded from exact coverage.

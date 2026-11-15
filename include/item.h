@@ -37,6 +37,10 @@ void RemoveItem(ItemSlot *slot);
 int UpdateItemMotion(ItemObject *object);
 int UpdateItemScaledMotion(ItemObject *object);
 int DrawItem(ItemSlot *slot);
+void ControlThrownPickup(ItemSlot *slot);
+void ControlItemPickup(ItemSlot *slot);
+void ControlFallingPickup(ItemSlot *slot);
+void RefreshActorItemSelection(Actor *actor);
 ItemObject *PlaceItemPickup(VECTOR *position, short item);
 ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 

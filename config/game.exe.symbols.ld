@@ -807,3 +807,7 @@ PROVIDE(UpdateItemScaledMotion = 0x8005b054);
 PROVIDE(DrawItem = 0x8005b41c);
 PROVIDE(ItemModels = 0x800c6978);
 PROVIDE(UpdateModelPartZYX = 0x80018000);
+PROVIDE(ControlThrownPickup = 0x8005b98c);
+PROVIDE(ControlItemPickup = 0x8005baa0);
+PROVIDE(ControlFallingPickup = 0x8005bdec);
+PROVIDE(RefreshActorItemSelection = 0x80051a94);

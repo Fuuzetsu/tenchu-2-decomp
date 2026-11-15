@@ -4275,3 +4275,36 @@ multiple ticks and model-selection changes. Existing scalar SDK rotation supplie
 an independently invoked component expectation; terrain/ray replies and effect/
 model submission are bounded interfaces. Original, rebuilt and independently
 linked C agree. No GPU pixels or ordinary-play capture/replay is claimed.
+
+
+## Pickup handlers and selection refresh (2026-11-16)
+
+`src/game.exe/item_pickup_control.c` exactly recovers thrown, collectible and
+falling handlers `8005b98c`/276, `8005baa0`/844 and `8005bdec`/228 bytes. Private
+JP `jp-controllers/c/{8005b98c,8005baa0,8005bdec,80051a94}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis seeds. Retail loads,
+branches, arguments and indirect callback-table words at `80083f5c..80083f64`
+establish the complete bodies. Actor, collision, item payload and SDK types reuse
+already reviewed interfaces; no T1 gameplay body was transplanted.
+
+Save-state +0x7bc is named selected_character using both the pickup's 30-byte
+stock-row lookup and the campaign loader `jp-controllers/c/80066244.c`, which
+copies it to CurrentCharacter. The pickup does not use the current-character
+global for this particular availability gate. All actor filters, current-context
+publication, byte quantity wrapping and callback-time rereads are retained.
+Owner-guarded body collection, grenade explosion contacts and strict falling
+clamps preserve their retail control flow.
+
+`nonmatching/game.exe/item_refresh.c` is a full behavior-checked draft of
+`80051a94`, producing 80 versus 88 bytes. The only current instruction gap is
+argument-register move placement/redundancy; no padding or forced registers were
+added. Its source is not counted as exact recovery.
+
+`tools/check_pickup_control.py` extends the existing item/owned-state fixtures
+with real collision iteration/removal, list/free-stack operations, notification
+queue and alert publication. It compares retail, rebuilt and independently linked
+C across actor/type/state/stock gates, byte wrapping, contact ownership, terrain
+and position thresholds, multiple contacts, callback mutations and repeated
+settling. Motion results, drawing, terrain replies, action/selection callbacks,
+sound and explosions are explicit bounded interfaces. It does not claim full
+renderer execution or ordinary-play capture/replay.

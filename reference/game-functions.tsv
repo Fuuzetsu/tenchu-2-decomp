@@ -326,6 +326,9 @@
 8005b41c	288	DrawItem	Descriptive name; JP shared item-model rotation/coordinate copy, ZYX update and resampled drawing; exact C
 8005b65c	280	PlaceItemPickup	Descriptive name; JP stationary pickup coordinate copy, collision size/flags and payload return; exact C
 8005b774	536	DropHeldActorItem	Descriptive name; JP actor/explicit placement, random launch, terrain fallback and collision ownership; exact C
+8005b98c	276	ControlThrownPickup	Descriptive name; JP motion outcome, landed ownership and object-contact stopping; exact C
+8005baa0	844	ControlItemPickup	Descriptive name; JP terrain settling, actor/stock eligibility, inventory and grenade contact explosion; exact C
+8005bdec	228	ControlFallingPickup	Descriptive name; JP contact stopping and 180-unit floor approach; exact C
 8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table
 8005e110	168	FindMapObjectAction	Descriptive name; JP first kind/target lookup, signed-short arguments and negative-count result; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C

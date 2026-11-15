@@ -2748,6 +2748,16 @@
       ]
     },
     {
+      "start": "0x4a18c",
+      "size": 1348,
+      "source": "src/game.exe/item_pickup_control.c",
+      "functions": [
+        "ControlThrownPickup",
+        "ControlItemPickup",
+        "ControlFallingPickup"
+      ]
+    },
+    {
       "start": "0x4bf8c",
       "size": 2436,
       "source": "src/game.exe/map_object_actions.c",
