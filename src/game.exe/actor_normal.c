@@ -1,5 +1,6 @@
 #include "actor_ai.h"
 #include "audio.h"
+#include "model_draw.h"
 
 int rand(void);
 
@@ -43,7 +44,7 @@ void ControlCurrentActorNormal(void)
             CurrentActorPosition->vy / 1000 == -15 && CurrentActorMotion->loop == 5)
         {
             StoryState = 1;
-            HiddenMissionCode = 0x6d6;
+            ModelDepthLimit = 0x6d6;
             PlayActorSound(0, 1);
         }
         break;

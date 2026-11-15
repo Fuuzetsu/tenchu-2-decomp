@@ -4335,3 +4335,38 @@ All thirteen images remain byte-exact. All 24 tool tests and 100-file Python
 checks pass. The 171 cell cases, 14 file lifecycle ticks, three XA handoff updates
 and 30 mission initializer cases pass. The provisional game inventory now has
 302 reviewed entries, with its unresolved-boundary totals unchanged.
+
+
+Full map-cell streaming recovery was committed as `4709ccc` (Codex). Work in
+progress: `LoadStoryMap` at `80048e5c` is the alternate initializer called by the
+event module's `800d1150` setup wrapper. The readable draft emits 4,792 bytes
+against 4,868 retail, with frame 112 instead of 136; backgrounds already match
+apart from frame offsets. It handles EVT/header or multiple region bounds,
+resource-specific overrides and draw-distance additions. An owned fixture is
+being added using the existing map-loader setup/model/cache evidence. The draft
+is not yet validated or included in matching coverage.
+
+This review also corrects the historical HiddenMissionCode alias at `8008ea98`
+to the already established ModelDepthLimit in normal actor control. The map-eight
+trigger sets the shared draw-distance limit to 1,750; it does not write a separate
+mission identifier. The pending rename preserves addresses and behavior.
+
+
+The complete story-map draft now passes 80 owned initialization cases against
+retail and rebuilt instructions, including multi-region cache resets, overlapping
+regions, X-only termination, first-match overrides, signed/unsigned bounds,
+alternate scenery, missing cells and post-object depth/resource sampling. The
+mission fixture's setup is shared; its 30 cases still pass. Original/rebuilt/draft
+full owned state, guards, call order and ABI agree. The story draft remains 4,792
+bytes against 4,868, with a 112-byte frame against 136; loop rotation and register
+allocation/spills are unresolved. An explicit sentinel-break loop variant also
+failed to match and was discarded. No matching coverage is claimed for this draft.
+
+The ModelDepthLimit alias correction retains exact normal-control instructions.
+Next: map-object loading and the view/culling path, alongside remaining matching
+work for both complete initializers. The full-game goal remains active.
+
+All thirteen images remain byte-exact; all 24 tool tests and 101-file Python
+format/lint checks pass. Normal/ready controls pass 1,175 owned cases, 2,435
+status cases and the existing 40,000 JP standing records after the alias rename.
+Exact coverage remains 296 C functions / 162,976 text bytes in 218 units.

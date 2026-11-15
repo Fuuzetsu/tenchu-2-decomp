@@ -3692,3 +3692,34 @@ responses and supplied file lookup, then actual cache/model setup. A coupled XA
 handoff uses the recovered fading and stop controls. These are CPU ownership and
 algorithm checks, not interrupt-timing, physical transport, rendered pixels or
 ordinary-play evidence.
+
+
+## Complete story map initializer draft (2026-11-16)
+
+`nonmatching/game.exe/map_story.c` reconstructs `80048e5c..8004a160` (4,868
+retail bytes) from direct retail disassembly. The private event-module exports
+`jp-event/c/800d1150.c` and `800d1c78.c` establish the caller, EVT header pointer
+and region table at the script-relative offset stored at byte 68. The main-image
+routine establishes the six bounds at header bytes 24..47 and the nine 20-byte
+resource override rows. The reviewed prefix agrees with the independent parser
+in the PC checkout's `crates/tenchu-assets/src/tenchu2/story.rs`, read at
+`e365f77e930781c51f749a3562a01f98195d7203`. Later header fields remain outside the
+new type. No original asset contents or generated decompiler output are imported.
+
+The draft compiles to 4,792 bytes under the normal profile; loop rotation,
+register allocation/spilling and the shared layout-count scheduling still differ.
+It remains outside matching coverage. This review also corrects the earlier
+HiddenMissionCode alias in `actor_normal.c`: `8008ea98` is ModelDepthLimit, shared
+by map initialization and rendering. The map-eight trigger writes 1,750 to that
+draw-distance field. The rename changes no compiled bytes.
+
+`tools/check_map_story.py` reuses the mission loader's owned-resource preparation
+and actual string/color/model/cache/release execution. Synthetic EVT headers,
+region rows and override tables check the complete original, rebuilt and separately
+compiled draft. Cases cover single/multiple-region decisions, the two-X-field
+terminator, first-match overrides including unknown targets, resident retention,
+signed/unsigned bounds, short narrowing, alternate fog/background sequences,
+missing cells and late resource/settings sampling. File acquisition, model heap
+acquisition/release and object initialization remain supplied boundaries. This is
+CPU state, call-order and ABI evidence, not GPU output, physical-disc transport or
+ordinary-play validation.

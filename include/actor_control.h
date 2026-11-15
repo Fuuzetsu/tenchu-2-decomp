@@ -46,7 +46,6 @@ extern short LedgeCheckResult;
 extern Actor *CameraActor;
 extern void (*ActorStateHandlers[])(void);
 extern int CurrentWaterDepth, CurrentWaterSurface;
-extern int HiddenMissionCode;
 extern TerrainProbe ActorWallProbe;
 
 short UpdateCurrentActorStatus(void);

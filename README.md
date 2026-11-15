@@ -80,6 +80,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_map_cells.py         # full streaming updater, file retries/cache cycle and XA handoff
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order
 ./dev.sh python3 tools/check_map_loading.py       # complete mission initializer draft, backgrounds and resident-cell loading
+./dev.sh python3 tools/check_map_story.py         # complete story initializer draft, EVT bounds and resource overrides
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches

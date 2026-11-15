@@ -26,6 +26,19 @@ extern char MapDirectoryFormat[], MapStageDirectory[];
 extern char MapTextureArchive[], MapBackgroundArchive[], MapAlternateBackgroundArchive[];
 extern char MapFogFile[], MapBackdropFile[], MapBackgroundFile[], MapSecondBackgroundSuffix[];
 extern char MapLayoutFile[], MapPackFormat[], MapPackDirectory[], MapCellFileFormat[];
+extern char MapAlternateFogFile[], MapAlternateBackgroundFile[], MapAlternateBackgroundSuffix[];
+extern char MapStoryPackFormat[];
+
+typedef struct MapBounds {
+    int min_x, min_y, min_z, max_x, max_y, max_z;
+} MapBounds;
+
+typedef struct StoryMapOverride {
+    int min_x, min_z, max_x, max_z;
+    short resource, target;
+} StoryMapOverride;
+
+extern StoryMapOverride StoryMapOverrides[9];
 
 extern ModelInstance *MapBackdrop, *MapBackground, *MapSecondBackground;
 extern short MapPlaneSize, MapCellCount, MapPresentCells, MapAllCellsLoaded;
@@ -53,6 +66,7 @@ void InitMapTextureAnimations(short map);
 int CacheMapModel(int bytes, short x, short y, short z);
 void LoadMapTextures(short map);
 void LoadMissionMap(short map);
+void LoadStoryMap(short map);
 void UpdateMapStreaming(short reset);
 void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);

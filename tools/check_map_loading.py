@@ -274,9 +274,8 @@ def view_window(position, origin, dimensions, map_id):
     return start, end, (center[0], center[2])
 
 
-def loading_case(
+def prepare_loading(
     machines,
-    trigonometry,
     *,
     map_id=0,
     resident=False,
@@ -313,7 +312,7 @@ def loading_case(
                 (SETTINGS + map_index * 20 - 8, 36),
                 (SEQUENCES + sequence * 16 - 8, 32),
                 (ANIMATION_TABLE + map_index * 8 - 8, 24),
-                (0x8008E950, 20),
+                (0x8008E954, 16),
                 (0x8008E45C, 36),
                 (FILE_BUFFER - 8, 24),
                 (DISC_SIZE - 8, 20),
@@ -381,6 +380,46 @@ def loading_case(
         for address, data in expected.items():
             put(machine, address, bytes(data))
 
+    return expected, files, directory, entries
+
+
+def loading_case(
+    machines,
+    trigonometry,
+    *,
+    map_id=0,
+    resident=False,
+    flags=0,
+    sequence=0,
+    kind=0,
+    position=(8000, -8000, 8000),
+    origin=(0, 0, 0),
+    dimensions=(3, 2, 3),
+    fog=0,
+    mission_kind=0,
+    pack_sequence=None,
+    final_distance=None,
+    missing=(),
+    extra_entries=0,
+):
+    map_index = short(map_id)
+    expected, files, directory, entries = prepare_loading(
+        machines,
+        map_id=map_id,
+        resident=resident,
+        flags=flags,
+        sequence=sequence,
+        kind=kind,
+        position=position,
+        origin=origin,
+        dimensions=dimensions,
+        fog=fog,
+        mission_kind=mission_kind,
+        pack_sequence=pack_sequence,
+        final_distance=final_distance,
+        missing=missing,
+        extra_entries=extra_entries,
+    )
     events = [("animations", map_index), ("stream_reset", 1)]
     if mission_kind not in (3, 4):
         half(expected, 0x8008E958, -1)
