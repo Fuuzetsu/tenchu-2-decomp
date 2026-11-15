@@ -1,0 +1,26 @@
+#include "actor_ai.h"
+
+int SetActorBait(Actor *actor, VECTOR *position)
+{
+    ActorThinking *thinking = &actor->thinking;
+
+    actor->thinking.functions[0] = ThinkActorBait;
+    actor->thinking.bait = position;
+    actor->target = 0;
+    actor->thinking.input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;
+    actor->thinking.idle_wait = 0;
+    return 0;
+}
+
+int RestoreActorIdleThinking(Actor *actor)
+{
+    ActorPlacement *placement = &ActorPlacements[actor->thinking.id];
+    int index;
+
+    for (index = 0; (placement->thinking & 15) != ActorThinkingRegistrations[index].code; index++)
+        ;
+    actor->thinking.functions[0] = ActorThinkingRegistrations[index].function;
+    actor->thinking.bait = 0;
+    actor->target = PlayerActor;
+    return 0;
+}

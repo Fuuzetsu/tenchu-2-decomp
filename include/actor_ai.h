@@ -12,6 +12,13 @@ typedef struct ActorSightRange {
     int notice, recognize, forget;
 } ActorSightRange;
 
+typedef struct ActorPlacement {
+    short kind, route;
+    unsigned short thinking;
+    short yaw;
+    int x, y, z, actor_index;
+} ActorPlacement;
+
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
 extern ActorThinking *CurrentActorThinking;
 extern short ActorAlertTimer, ActorVisibility;
@@ -21,6 +28,8 @@ extern VECTOR ActorNoticePosition;
 extern short ActorAlertDurations[3];
 extern PadCommand ActorStandingCommands[], ActorJumpingCommands[];
 extern ActorSightRange ActorSightRanges[2];
+extern short CorpseObserverIndex;
+extern ActorPlacement ActorPlacements[];
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -44,5 +53,9 @@ int IsInsideOpenRange(int value, int lower, int upper);
 short GetActorChaseInput(int reach);
 short GetActorCommandInput(short command);
 int CheckActorSight(Actor *actor);
+int NoticeCurrentActorCorpse(void);
+short ThinkActorBait(void);
+int SetActorBait(Actor *actor, VECTOR *position);
+int RestoreActorIdleThinking(Actor *actor);
 
 #endif

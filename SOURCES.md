@@ -1360,3 +1360,40 @@ water/crouch height, signed halving and the SDK ratan2 division trap at
 Both machines compare complete retained buffers, globals, ray output/cache,
 call arguments/order and saved registers. The draft is separately linked into
 the rebuilt machine; recordings, assets and generated analysis remain private.
+
+## Bait setup, idle restoration and corpse notice
+
+`src/game.exe/actor_bait_setup.c` reconstructs JP `80032aa0..80032b54` from
+original instructions. Both functions and all 180 bytes match. The retained
+thinking pointer at +0x30 and signed placement index are verified at their
+consumers. PC `crates/tenchu-assets/src/tenchu2/layout.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` documents the 24-byte actor records.
+Retail `8002f6f4` loads forty records; `80039358` reads their kind, route,
+thinking, yaw and position, then writes the runtime actor index at +0x14.
+Those callers and the private `jp-game/c/8002f6f4.c`/`80039358.c` exports
+corroborate ActorPlacement; export names alone do not establish its fields.
+
+`nonmatching/game.exe/actor_corpse_notice.c` reconstructs `80033394..80033850`
+using original disassembly and the private `jp-game/c/80033394.c` analysis seed.
+Its 1,200 emitted bytes remain outside matching coverage: retail has 1,212 bytes,
+a larger frame and additional saved-register/scheduling instructions.
+T1 `src/main.exe/THINK.C::register_character_death` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` corroborates the one-observer scan,
+recognition flags, terrain visibility and voice. T2 changes the scan/gate order,
+distance dimensions/cutoff, view angle, eye height, ray scaling and follow-up
+state writes. T1's 900-angle gate, horizontal distance and full-height eye are
+not imported. PC `crates/tenchu-core/src/tenchu2/ai/corpses.rs` at the revision
+above is a behavioral reference; its optional animated-position and second-ray
+paths are not retail behavior and are not copied.
+
+`tools/check_actor_notice.py` adapts private `corpse-oracle.py`, replaying all
+32,200 `jp-corpse-oracle.jsonl` records against both original and separately
+linked draft instructions. It reuses the existing sight/idle/GTE fixtures and
+MCD loader. Direction, square root and terrain execute directly; private voice
+and alert retain the original oracle's supplied boundaries. Owned cases run the
+matching alert helper and add signed scan wrapping/division traps, strict SDK
+distance boundaries, excluded actors, height/step narrowing, callback order and
+full retained-field checks. Another 164 cases verify matching bait setup/restore,
+including an extended registry entry to expose the retail unbounded scan.
+No captures, assets or generated output are committed; these are not ordinary-play
+records.

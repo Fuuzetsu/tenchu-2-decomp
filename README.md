@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **119 recovered
-C functions / 44,528 text bytes**, plus 316 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **121 recovered
+C functions / 44,708 text bytes**, plus 316 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -80,6 +80,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_ai_helpers.py  # movement vectors, alert position, commands and chase draft
 ./dev.sh python3 tools/check_actor_sight.py       # sight draft, timing/range/stance edges and optional JP sight replay
 ./dev.sh python3 tools/check_actor_sight.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_actor_notice.py      # bait setup/restore, corpse draft and optional JP corpse replay
+./dev.sh python3 tools/check_actor_notice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -283,3 +285,11 @@ It emits 1,836 bytes with 37 stack-relative differences: frame 104 instead of
 all 34,500 existing JP sight records across 23 maps, running actual terrain rays,
 height queries and direction/square-root code. Nearby cover retains the prior
 oracle's supplied boundary. This draft remains outside matching coverage.
+
+Bait diversion setup and idle-program restoration match another 180 text bytes.
+Their 164 instruction checks cover pointer retention, timer resets and the
+unbounded low-nibble registry lookup through signed mission-layout indices.
+The corpse-notice draft passes 72 owned cases and all 32,200 existing JP corpse
+records with actual terrain queries. It emits 1,200 bytes against retail 1,212,
+with frame, saved-register and scheduling differences; it remains outside
+matching coverage. Neither fixture establishes ordinary play.

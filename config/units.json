@@ -833,6 +833,15 @@
       ]
     },
     {
+      "start": "0x212a0",
+      "size": 180,
+      "source": "src/game.exe/actor_bait_setup.c",
+      "functions": [
+        "SetActorBait",
+        "RestoreActorIdleThinking"
+      ]
+    },
+    {
       "start": "0x21354",
       "size": 424,
       "source": "src/game.exe/actor_look_around.c",

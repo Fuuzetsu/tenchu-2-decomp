@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 119 C functions / 44,528 text bytes in eighty units,
+Current recovery is 121 C functions / 44,708 text bytes in eighty-one units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1712,3 +1712,41 @@ combat/search programs; then the complete dispatcher with behavior/runtime
 replay. Sight, chase, victory and the other documented compiler differences
 still require resolution. Full GAME.EXE, other executable/module source and
 ordinary-play verification remain in the active goal.
+
+Sight recovery/replay committed as `70cd4d9` (Codex). Bait diversion setup
+(`80032aa0`, 52 bytes) and idle restoration (`80032ad4`, 128) now match exactly.
+Coverage is 121 C functions / 44,708 text bytes in eighty-one units. C data and
+handwritten totals remain unchanged; all thirteen images remain byte-exact.
+Thinking +0x30 is a retained bait VECTOR pointer. Setup changes only the first
+callback, bait/target and six timer/state bytes. Restore scans the registration
+table without a bound using the mission placement's low behavior nibble; it
+preserves timers and the other three callbacks and applies no difficulty override.
+The 24-byte ActorPlacement layout is verified by loading, spawning and restoring
+callers, including the runtime actor index at +0x14.
+
+`nonmatching/game.exe/actor_corpse_notice.c` reconstructs the complete corpse
+notice routine (`80033394..80033850`). It emits 1,200 bytes against retail 1,212,
+with frame 64 versus 96, an additional retail S1 save/initialization/restore and
+remaining scheduling/register differences. No artificial local padding or dead
+register machinery is added. The signed scan increment/remainder, zero-count
+division trap, category/state/action gates, difficulty-3 suppression, three-axis
+wrapped squared distance, 700-angle gate, half-height eye and short ray scaling
+are retained. Successful discovery raises alert before voice, marks both actors,
+copies the full corpse VECTOR into the observer's chase storage and resets six
+timer/state bytes. The SDK square root returns 2996 for a 3000-unit axis distance;
+the strict range boundary is tested against that actual result.
+
+`check_actor_notice.py` passes 164 setup/restore and 72 owned corpse cases,
+plus all 32,200 existing JP corpse records across 23 maps. It reuses the prior
+oracle, MCD loader and bounded GTE hook; terrain queries execute directly.
+Private replay supplies voice and alert callbacks as before; owned cases run
+the matching alert helper. Full actor buffers, retained fields, scan wrapping,
+terrain pointers/results, square-root inputs, callback order and saved registers
+are compared. These are instruction fixtures, not ordinary-play validation.
+All thirteen image checks, 23 tool tests, Python formatting/lint and the
+AI-helper/assignment regressions pass for this increment.
+
+Next: the full bait program (`80033928`) and existing JP bait oracle, followed
+by notice/search/combat programs and complete AI dispatch/runtime replay. Resolve
+the documented nonmatching routines and all remaining GAME.EXE/module/image
+source and ordinary-play boundaries. The complete-game goal remains active.
