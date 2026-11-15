@@ -1502,3 +1502,32 @@ approach/ranged callers through their recovered helpers. Other weapon programs
 also remain original callees. Action changes are supplied as in the saved oracle;
 RNG, steering, combo/items, pad commands and mathematical SDK code run directly.
 No private tables/records or generated output enter Git. Ordinary play is unproven.
+
+## Complete combat approach
+
+`src/game.exe/actor_approach.c` reconstructs JP `80034974..800350fc` from the
+complete original instruction listing and private `jp-controllers/c/80034974.c`.
+All 1,928 bytes match. The two five-element range rows match the original
+`+0`/`+10` addressing; category 5's cross-row access and following sentinel read
+remain unchecked. Only names/declarations are added for this still-original data.
+The named guard/defend branches retain the shared original control flow.
+
+T1 `src/main.exe/THINK.C::Think3attack` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides a related combat algorithm,
+but T2's behavior is independently recovered. PC
+`crates/tenchu-core/src/tenchu2/ai/combat/approach.rs` and its shared
+`combat.rs` helpers at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`
+corroborate the gameplay decisions; direct memory contexts, decision-code stores,
+short arithmetic and original RNG ordering are retained instead of copying that
+port's architecture. The existing combat asset parser corroborates the overlapping
+six-category reads; it does not justify bounding the retail indices.
+
+`check_actor_combat.py --mode approach` passes 1,490 owned cases and all 30,000
+existing JP tactics-oracle approach records. New checks distinguish the actor's
+embedded motion from CurrentActorMotion, preserve chase early returns, exercise
+close/far and facing thresholds, negative odd health, special actor kinds,
+rotation overflow and selection of item 5 with zero stock. The full owned combat
+suite passes 2,154 cases. The existing oracle's action boundary remains supplied;
+chase/steering, RNG, combo/items and mathematical SDK code execute normally.
+These instruction fixtures do not establish ordinary play or additional weapon
+program recovery, and private assets/records remain outside Git.

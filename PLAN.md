@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 129 C functions / 48,808 text bytes in eighty-nine units,
+Current recovery is 130 C functions / 50,736 text bytes in ninety units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1863,3 +1863,30 @@ All thirteen image checks, 23 tool tests, Python formatting/lint and the alert/
 combo/shared-AI regressions pass. Next: full approach (`80034974`), weapon
 programs, wait/search/pursuit and the AI dispatcher; all remaining images/modules,
 compiler differences and whole-game validation remain in the active goal.
+
+Combat tactics/items committed as `908d6c3` (Codex). The complete approach
+program (`80034974..800350fc`, 1,928 bytes) now matches, bringing coverage to
+130 C functions / 50,736 text bytes in ninety units. Its range data is two
+five-short rows at `800836ac`, corroborated by the original base/displacement
+accesses. Category 5 still runs past a row, sharing reach with the first close
+value and reading the following -1 as its close limit. The masked four-bit
+category differs from the combat wrapper's signed shift; neither is clamped.
+
+Approach preserves item/attack early exits, burning-target chase engagement,
+visibility thresholds, shared guard/defend paths, decision-code stores, RNG
+order, unchecked remote item 5 selection and special 0xe0/0xe2/0xee behavior.
+Its low-health comparison uses signed right shift, whereas the item chooser
+uses division. Ranged attack alignment happens before held-attack suppression.
+Far decisions use CurrentActorMotion, while taunt/fallback gates use the actor's
+embedded motion; the contexts are deliberately not combined.
+
+The combat fixture adds 1,490 owned approach cases, including threshold edges,
+negative health, burning-target pursuit, signed category masking, yaw wrapping,
+independent motion/thinking records and unstocked item selection. All 30,000
+saved JP approach records pass through the recovered routine. The full owned
+combat suite now passes 2,154 cases. All thirteen images, 23 tool tests and
+Python formatting/lint pass. Weapon programs and chase still execute original
+assembly in these matching-image runs; chase also has its separate verified
+draft. No ordinary-play claim is made. Next: ranged (`80037e70`), then the
+remaining weapon programs, wait/search/pursuit and full AI dispatch. The complete
+game and all other image/module boundaries remain in the active goal.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check combat tactics/items against retail and the existing JP oracles.
 
-The weapon programs and approach remain original assembly. They execute as
-callers/callees of the recovered functions, not additional recovered coverage.
+The weapon programs remain original assembly. They execute as callers/callees
+of the recovered functions, not additional recovered coverage.
 Action requests retain the saved oracle's supplied boundary; RNG, steering,
 combo, item selection and mathematical SDK functions execute directly.
 """
@@ -25,6 +25,7 @@ from check_actor_alert_programs import (
     base,
     setup,
 )
+from check_actor_actions import MOTION_GLOBAL
 from check_actor_idle import (
     A,
     BRAIN_GLOBAL,
@@ -49,6 +50,7 @@ FUNCTIONS = dict(
     archer=0x80037E70,
 )
 TABLE, ODDS, PHASE, CALLBACK = 0x80083684, 0x8008E85C, 0x8008E85A, 0x801E8000
+SEPARATE_MOTION = 0x801E6000
 TRAPS = (0x800358E0, 0x80035978, 0x80035A3C, 0x80035AD4, 0x80035B8C)
 
 
@@ -98,6 +100,17 @@ def run(machines, row, private=False):
         setup(machine, row, private)
         machine.row = row
         brain = read(machine, BRAIN_GLOBAL, "<I")[0]
+        put(machine, SEPARATE_MOTION, b"\x73" * 28)
+        if row.get("separate_motion"):
+            write(machine, MOTION_GLOBAL, "<I", SEPARATE_MOTION)
+            write(
+                machine,
+                SEPARATE_MOTION,
+                "<3h",
+                0,
+                row["other_frame"],
+                row["other_loops"],
+            )
         if "program" in row:
             category = short(row["weapon"]) >> 12
             write(machine, TABLE + category * 4, "<I", CALLBACK + (category + 8) * 8)
@@ -110,6 +123,7 @@ def run(machines, row, private=False):
             get(machine, WEAPON, 36),
             get(machine, ATTACKS + row["attack"] * 16, 16),
             get(machine, TABLE - 32, 96),
+            get(machine, SEPARATE_MOTION, 28),
         )
         actor_before = bytearray(get(machine, A - 8, 376))
         args = (row["choices"],) if row["mode"] == "items" else ()
@@ -131,6 +145,7 @@ def run(machines, row, private=False):
             get(machine, WEAPON, 36),
             get(machine, ATTACKS + row["attack"] * 16, 16),
             get(machine, TABLE - 32, 96),
+            get(machine, SEPARATE_MOTION, 28),
         ):
             raise ValueError(
                 "combat changed retained target/weapon/attack/dispatch data"
@@ -142,6 +157,7 @@ def run(machines, row, private=False):
             delay=read(machine, brain + 4, "<B")[0],
             return_delay=read(machine, brain + 5, "<B")[0],
             phase=phase,
+            decision=read(machine, brain + 0xE, "<h")[0],
             engaged=bool(phase),
             used=bool(phase),
             roaming=bool(read(machine, brain + 6, "<B")[0]),
@@ -159,6 +175,7 @@ def run(machines, row, private=False):
             actions=machine.actions[:],
             items=[event[1] for event in machine.events if event[0] == "item"],
             dispatch=[event[1:] for event in machine.events if event[0] == "dispatch"],
+            combos=[event[1:] for event in machine.events if event[0] == "combo"],
         )
         wanted = row["expected"] if private else row.get("wanted", {})
         selected = {key: actual[key] for key in wanted}
@@ -184,7 +201,7 @@ def run(machines, row, private=False):
         raise ValueError(f"original/rebuilt combat state differs: {row}")
 
 
-def owned(machines):
+def owned(machines, modes):
     cases = []
     for kind, tick, delay, state, program, held in itertools.product(
         (0x30, 0xDF, 0xE0, 0xFF),
@@ -428,14 +445,182 @@ def owned(machines):
         base(mode=mode, separate_brain=True, choices=3)
         for mode in ("fighter", "items", "home", "flank")
     )
+    cases.extend(approach_cases())
     counts = Counter()
     for row in cases:
+        if row["mode"] not in modes:
+            continue
         run(machines, row)
         counts[row["mode"]] += 1
     return dict(counts)
 
 
-def replay(machines, directory):
+def approach_cases():
+    cases = []
+    for category, state, distance, visibility in itertools.product(
+        (0, 1, 4, 5, 8, 15), (8, 9), (1000, 10000, 14000), (-2, 1)
+    ):
+        wanted = dict(visibility=visibility, decision=-123 if state == 8 else 10)
+        if state == 8:
+            wanted |= dict(held=0, random=0, combos=[])
+        else:
+            wanted["combos"] = [(20000, 500) if category == 4 else (3000, 1200)]
+        cases.append(
+            base(
+                mode="approach",
+                weapon=category << 12,
+                state=state,
+                distance=distance,
+                visibility=visibility,
+                wanted=wanted,
+            )
+        )
+    for category, distance, facing, seed in itertools.product(
+        (0, 1, 4, 5),
+        (1999, 2000, 2249, 2250, 3499, 3500, 4000, 8000, 9999, 10000, 13999, 14000),
+        (199, 200, 399, 400, 511, 512, 1200, 1201, 1279, 1280),
+        (0, 3),
+    ):
+        cases.append(
+            base(
+                mode="approach",
+                weapon=category << 12,
+                distance=distance,
+                facing=facing,
+                seed=seed,
+            )
+        )
+    for kind, health, maximum, target_state, bearing in itertools.product(
+        (0x30, 0xE0, 0xE2, 0xEE),
+        (-2, 0, 49, 50),
+        (-3, 100),
+        (0, 9),
+        (-512, -511, 511, 512),
+    ):
+        cases.append(
+            base(
+                mode="approach",
+                kind=kind,
+                health=health,
+                max_health=maximum,
+                target_state=target_state,
+                bearing=bearing,
+                facing=512,
+                stock=[0] * 20,
+                seed=0,
+            )
+        )
+    for phase, flags, distance, angle, facing in itertools.product(
+        (0, 1), (0, 0x80000), (3299, 3300), (-201, 0, 201), (0, 300)
+    ):
+        cases.append(
+            base(
+                mode="approach",
+                target_flags=0x200,
+                phase=phase,
+                cached=flags,
+                distance=distance,
+                angle=angle,
+                facing=facing,
+            )
+        )
+    for bearing, player_held, loops, count in itertools.product(
+        (-1401, -1400, 1400, 1401), (0, 0x40, 0x8000), (2, 3, 5, 6), (0, 1, 8)
+    ):
+        cases.append(
+            base(
+                mode="approach",
+                bearing=bearing,
+                player_held=player_held,
+                loops=loops,
+                frame=count,
+                distance=4500,
+                facing=0,
+                seed=3,
+            )
+        )
+    cases += [
+        base(mode="approach", separate_brain=True, target_flags=0x200, distance=3300),
+        base(
+            mode="approach",
+            state=8,
+            distance=1000,
+            wanted=dict(decision=-123, visibility=1),
+        ),
+        base(
+            mode="approach",
+            frame=0,
+            distance=10000,
+            seed=0,
+            loops=6,
+            wanted=dict(actions=[0x70D], random=2),
+        ),
+        base(
+            mode="approach",
+            frame=0,
+            distance=10000,
+            facing=1280,
+            seed=3,
+            stock=[0] * 20,
+            wanted=dict(selected=5, items=[5], decision=44),
+        ),
+        base(
+            mode="approach",
+            kind=0xEE,
+            facing=1280,
+            held=0x8000,
+            wanted=dict(held=0x50, decision=0),
+        ),
+        base(
+            mode="approach",
+            kind=0xE2,
+            facing=1280,
+            distance=999,
+            wanted=dict(held=0x8050),
+        ),
+        base(
+            mode="approach",
+            kind=0xE2,
+            facing=1280,
+            distance=1000,
+            wanted=dict(held=0x10),
+        ),
+        base(
+            mode="approach",
+            weapon=0x4000,
+            facing=1280,
+            kind=0xEE,
+            angle=301,
+            yaw=32767,
+            held=0x8000,
+            wanted=dict(held=0x50, angle=0, yaw=-32468),
+        ),
+        base(
+            mode="approach",
+            frame=0,
+            separate_motion=True,
+            other_frame=1,
+            other_loops=6,
+            distance=4400,
+            seed=3,
+            wanted=dict(items=[], actions=[]),
+        ),
+        base(
+            mode="approach",
+            frame=1,
+            separate_motion=True,
+            other_frame=0,
+            other_loops=3,
+            distance=4400,
+            seed=3,
+            difficulty=1,
+            wanted=dict(items=[6], actions=[]),
+        ),
+    ]
+    return cases
+
+
+def replay(machines, directory, modes):
     attacks = (directory / "jp-attacks.bin").read_bytes()
     if len(attacks) > 0x10000:
         raise ValueError("attack table exceeds fixture extent")
@@ -450,7 +635,7 @@ def replay(machines, directory):
         with (directory / filename).open() as records:
             for line in records:
                 row = json.loads(line)
-                if row["mode"] not in FUNCTIONS:
+                if row["mode"] not in modes:
                     continue
                 combined = base() | row | dict(weapon=weapons[row["kind"]])
                 del combined["combo_frame"]
@@ -464,6 +649,7 @@ def replay(machines, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private", type=Path)
+    parser.add_argument("--mode", action="append", choices=FUNCTIONS)
     args = parser.parse_args()
     original = (ROOT / "discs/jp/game.exe").read_bytes()
     rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
@@ -471,10 +657,13 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before combat checks")
     machines = [CombatMachine(original), CombatMachine(rebuilt)]
-    print(f"Combat tactics/items: {owned(machines)} owned cases pass", flush=True)
+    modes = args.mode or FUNCTIONS
+    print(
+        f"Combat tactics/items: {owned(machines, modes)} owned cases pass", flush=True
+    )
     if args.private:
         print(
-            f"Existing JP combat/tactics: {replay(machines, args.private)} pass",
+            f"Existing JP combat/tactics: {replay(machines, args.private, modes)} pass",
             flush=True,
         )
 

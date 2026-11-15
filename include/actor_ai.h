@@ -33,6 +33,8 @@ extern ActorPlacement ActorPlacements[];
 extern ActorThinkingFunction ActorCombatPrograms[];
 extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
+extern short ActorCombatRanges[2][5];
+extern short ActorPlayerInput;
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -69,5 +71,6 @@ short ThinkActorCombat(void);
 short ChooseActorCombatItem(short choices);
 short ThinkActorGuardHome(void);
 short ThinkActorFlank(void);
+short ThinkActorApproach(void);
 
 #endif

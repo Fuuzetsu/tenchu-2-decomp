@@ -957,6 +957,22 @@
       ]
     },
     {
+      "start": "0x23174",
+      "size": 1928,
+      "source": "src/game.exe/actor_approach.c",
+      "functions": [
+        "ThinkActorApproach"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorVisibility",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorPlayerInput",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x238fc",
       "size": 1004,
       "source": "src/game.exe/actor_guard_home.c",
