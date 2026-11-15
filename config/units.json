@@ -2959,6 +2959,30 @@
       ]
     },
     {
+      "start": "0x4ab04",
+      "size": 852,
+      "source": "src/game.exe/arrow_launch.c",
+      "functions": [
+        "SpawnArrow"
+      ]
+    },
+    {
+      "start": "0x4ae58",
+      "size": 1020,
+      "source": "src/game.exe/arrow_control.c",
+      "functions": [
+        "ControlArrow"
+      ]
+    },
+    {
+      "start": "0x4b254",
+      "size": 88,
+      "source": "src/game.exe/arrow_embedded.c",
+      "functions": [
+        "ControlEmbeddedArrow"
+      ]
+    },
+    {
       "start": "0x4bf8c",
       "size": 2436,
       "source": "src/game.exe/map_object_actions.c",

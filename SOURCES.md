@@ -4825,3 +4825,44 @@ Private captures/assets and generated analysis remain outside Git.
 The PC reference HEAD was rechecked at `63c82b53e5b250de947b6e508a29a3a32eecbe29`;
 its dart, sleeping-bomb and arrow source files are unchanged from the cited
 `e365f77e930781c51f749a3562a01f98195d7203`. Sibling worktrees remain read-only.
+
+
+## Ordinary-arrow construction, embedding and lifetime (2026-11-16)
+
+`src/game.exe/arrow_launch.c`, `arrow_control.c` and `arrow_embedded.c` recover
+SpawnArrow `8005c304`/852, ControlArrow `8005c658`/1020 and
+ControlEmbeddedArrow `8005ca54`/88. Private JP `jp-controllers/c/8005c304.c`,
+`8005c658.c`, `8005ca54.c`, the item exports, `ranged-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/arrow.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis/behavior references.
+Retail instructions, item-use callers and handler slots 16/17 establish the
+ownerless constructor, mutable distance, cached-bone embedding and postincrement
+lifetime. T1 `src/main.exe/ITEM.C` ProcItemArrow/ReqItemArrow at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; T2's structures and controller
+flow differ and no function body was imported. Names are descriptive, not symbols.
+The existing SDK ABI declarations now include TransposeMatrix and GsMulCoord2,
+whose retail entry points and callers were reviewed directly.
+
+`tools/check_arrows.py` reuses the fire-arrow, explosive, blade, item/collision,
+terrain and SDK fixtures. It independently models compensation/RNG, basis
+columns, contact priority, cached-parent rotation, wrapped clamp arithmetic and
+complete embedded lifetimes. Real SDK transpose/composition, item ownership and
+collision iteration/removal execute. The existing bounded COP2 implementation is
+extended for the two IR-vector MVMVA forms in the SDK long-vector rotation helper.
+Independent saturated matrix arithmetic checks the composed rotation and padding.
+Uninitialized inverse-translation words are intentionally excluded from boundary
+observations because the controller overwrites all composed translation words;
+distinct stale stack patterns verify that they do not escape into owned state.
+No stale translation value is normalized or patched in the running game code.
+
+All 1,013 Arrow rows from `jp-ranged-oracle.jsonl` replay with user MCD terrain and
+actual ballistic motion. Recorded launch/update state, RNG, cues, collision flags/
+geometry/ownership and removal are supplemented by full guarded state, ordered
+callbacks, ABI and immutable-resource checks. Captured disable retains the
+recorder's collision index; a separate pass uses the actual disable helper.
+Owned cases extend this to multiple contacts, clamp overflow, sentinel mutation,
+input aliases, complete lifetimes and oldest-item recycling. The shared recorded
+cue converter now preserves impact position/direction. Drawing, sound and final
+impact emission remain boundaries, not ordinary-play or rendered-output evidence.
+Private records/assets and generated analysis stay outside Git; sibling trees
+remain read-only.

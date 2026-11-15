@@ -1,0 +1,90 @@
+#include "item.h"
+
+void ControlArrow(ItemSlot *slot)
+{
+    VECTOR along, up, backward;
+    MATRIX inverse;
+    ItemObject *object = &slot->object;
+    int result, collision;
+    unsigned short flags;
+
+    result = UpdateItemMotion(object);
+    if (result < 0) {
+        SetModelPartCollision(&object->part, 0);
+        RemoveItem(slot);
+        return;
+    }
+    if (result || !object->state) {
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+        ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfbf;
+        SetModelPartCollision(&object->part, 0);
+        slot->handler = 17;
+        object->ticks = 0;
+        object->part.coord.flg = 0;
+        DrawItem(slot);
+        return;
+    }
+    VectorNormal(&object->velocity, &backward);
+    backward.vx = -backward.vx;
+    backward.vy = -backward.vy;
+    backward.vz = -backward.vz;
+    if (backward.vx == 0 && backward.vz == 0) {
+        setVector(&up, 0, 0, -backward.vy);
+    } else {
+        setVector(&up, 0, -4096, 0);
+    }
+    OuterProduct12(&up, &backward, &along);
+    VectorNormal(&along, &along);
+    OuterProduct12(&backward, &along, &up);
+    VectorNormal(&up, &up);
+    object->part.coord.coord.m[0][0] = along.vx;
+    object->part.coord.coord.m[1][0] = along.vy;
+    object->part.coord.coord.m[2][0] = along.vz;
+    object->part.coord.coord.m[0][1] = up.vx;
+    object->part.coord.coord.m[1][1] = up.vy;
+    object->part.coord.coord.m[2][1] = up.vz;
+    object->part.coord.coord.m[0][2] = backward.vx;
+    object->part.coord.coord.m[1][2] = backward.vy;
+    object->part.coord.coord.m[2][2] = backward.vz;
+    object->part.coord.flg = 0;
+    DrawItem(slot);
+    if (ActorCollisions[object->part.rotation.pad].position.pad) {
+        NextModelCollision(0, 0);
+        while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
+            flags = ActorCollisions[collision].offset.flags;
+            if (flags & 0x2000) {
+                PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                object->part.coord.super = &ActorCollisions[collision].part->coord;
+                TransposeMatrix(&object->part.coord.super->workm, &inverse);
+                up.vy = object->part.coord.coord.t[1];
+                object->part.coord.coord.m[0][0] = -along.vx;
+                object->part.coord.coord.m[1][0] = -along.vy;
+                object->part.coord.coord.m[2][0] = -along.vz;
+                object->part.coord.coord.m[0][2] = -backward.vx;
+                object->part.coord.coord.m[1][2] = -backward.vy;
+                object->part.coord.coord.m[2][2] = -backward.vz;
+                GsMulCoord2(&inverse, &object->part.coord.coord);
+                object->part.coord.coord.t[0] = 0;
+                object->part.coord.coord.t[1] = ClampInt(-512, 512,
+                    up.vy - object->part.coord.super->workm.t[1]);
+                object->part.coord.coord.t[2] = -200;
+                ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfff;
+                SetModelPartCollision(&object->part, 0);
+                slot->handler = 17;
+                object->model_rotation.vy = 2048;
+                object->ticks = 0;
+            } else if (flags & 0x4000) {
+                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & 0x1000)) {
+                    setVector(&along, object->part.coord.coord.t[0],
+                        object->part.coord.coord.t[1], object->part.coord.coord.t[2]);
+                    SpawnImpactParticles(&along, &object->velocity);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 31);
+                }
+                SetModelPartCollision(&object->part, 0);
+                RemoveItem(slot);
+            } else if (!(flags & 0x200)) {
+                object->state = 0;
+            }
+        }
+    }
+}

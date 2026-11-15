@@ -94,6 +94,8 @@ void HideHeldActorItem(void);
 void *ThrowActorShuriken(Actor *actor, VECTOR *direction);
 void *ThrowActorKunai(Actor *actor, VECTOR *direction);
 void *SpawnArrow(VECTOR *position, VECTOR *direction);
+void ControlArrow(ItemSlot *slot);
+void ControlEmbeddedArrow(ItemSlot *slot);
 void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction);
 void *LaunchActorGrapple(Actor *actor, VECTOR *direction);
 int GetGrappleStatus(void);

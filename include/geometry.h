@@ -40,6 +40,7 @@ void PopMatrix(void);
 void OuterProduct12(VECTOR *a, VECTOR *b, VECTOR *result);
 MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 MATRIX *MulMatrix(MATRIX *matrix, MATRIX *right);
+MATRIX *TransposeMatrix(MATRIX *matrix, MATRIX *transpose);
 extern MATRIX IdentityMatrix;
 
 void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);

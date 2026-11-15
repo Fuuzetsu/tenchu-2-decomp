@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 363 C functions / 213,588 text bytes in 265 units,
+Current recovery is 366 C functions / 215,548 text bytes in 268 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5885,3 +5885,64 @@ division traps combined) and 32 complete lifecycle steps. All thirteen image
 checks, 24 tool tests and 135-file Python lint/format checks pass. Inventory
 remains 519 provisional game entries / 449 SDK entries, with the same unresolved
 extent, gap, call-target and data-pointer boundaries.
+
+
+Fire-arrow recovery was committed as `9c9443b` (Codex). SpawnArrow
+`8005c304`/852, ControlArrow `8005c658`/1020 and ControlEmbeddedArrow
+`8005ca54`/88 now match the normal profile in three readable C units. Reusing
+cached payload ownership before the constructor's sentinel test and spelling
+its collision-flag selection as branches preserves retail scheduling. No compiler
+exceptions, padding or register pins were introduced.
+
+Ordinary construction is ownerless, uses item 22/handler 16, and uses the signed
+minimum distance sentinel to request item nine/handler seven instead. It copies
+the full position, normalizes and scales by 400, sets gravity four, then applies
+negative-distance or randomized long-range vertical compensation. The long-range
+path changes the caller's distance word in place; both the 2048 threshold and the
+mask 8191 remain exact. Its backward basis is normalized after compensation,
+unlike actor fire-arrow construction. Collision setup resamples the sentinel,
+uses 400/200/400 extents and retains null ownership. Input aliasing and callback
+changes are checked, including differing model and collision flags when the
+sentinel changes after the first test.
+
+Flight moves first. Outside-map removal returns; landing/stopping clears collision
+bits, switches to handler 17 and draws the same tick. Flying arrows normalize their
+basis and draw before iterating contacts. Body contacts take priority, play sound
+50, parent the arrow to the struck part and transpose its cached work matrix.
+The saved flight basis has its first/third columns negated before SDK composition.
+Local position becomes (0, clamped relative height, -200), yaw becomes 2048 and age
+resets. The existing clamp uses wrapping subtraction, so extreme positive inputs
+can select the lower bound. No generic clamp was substituted. Weapon contacts
+preserve index ordering and flag gates for impact/sound 31 before removal; other
+non-pickup contacts stop speed. Embedded control compares the old age against 150,
+then increments with wrapping arithmetic and still draws after removing the item.
+
+`check_arrows.py` passes 42 launches, 111 flight controls and nine embedded updates
+(including eight SDK normalization traps), plus 532 complete lifetime/recycling
+steps. Owned checks include body/weapon precedence, original-owner contacts,
+multiple contacts, three cached rotations including saturated values, clamp edges,
+distinct stale stack contents, callback changes, input aliases and 33 successive
+launches through the 30-active-item limit. SDK TransposeMatrix leaves translation
+words untouched; GsMulCoord2 reads them but the caller replaces all three output
+translations before observing them. The fixture varies stale stack bytes and
+checks that none escape. The bounded GTE model runs the actual SDK coordinate
+composition instructions, including its split long-vector multiply.
+
+All 1,013 ordinary-arrow rows from the existing private ranged oracle pass launch
+and update state, RNG, cues, collider and removal checks with user MCD terrain and
+actual ballistic motion. Captured collision disable retains the recorder's index;
+a separate pass executes real disable/iteration/removal and compares full guarded
+state and callbacks across retail, rebuilt and independently linked C. ABI and
+terrain immutability also pass. These checks do not establish ordinary play or
+rendered attachment accuracy. The existing cue conversion now also records impact
+vectors, shared by arrow and upcoming gun replay.
+
+Exact recovery is 366 C functions / 215,548 text bytes in 268 units, with 372
+reviewed game entries. Continue gun launch/control and remaining game/engine item
+paths. The older matching boundaries remain open; the complete multi-image goal
+remains active.
+
+All thirteen image checks, 24 tool tests and 136-file Python lint/format checks
+pass. The fire-arrow owned cases and all 1,043 Fire/FirePlayer records pass again
+after sharing impact-cue conversion. Inventory retains one conflicting extent,
+one gap, 37 unresolved call targets and 329 unresolved data-pointer targets.

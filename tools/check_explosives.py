@@ -506,6 +506,8 @@ def recorded_cues(events):
             cues.append(["alert", list(struct.unpack("<3i", event[3][:12])), event[1]])
         elif event[0] == "splash":
             cues.append(["splash", list(event[1])])
+        elif event[0] == "impact":
+            cues.append(["impact", list(event[1]), list(event[2])])
         elif event[0] == "smoke":
             cues.append(["smoke", list(struct.unpack("<3i", event[1][:12])), event[2]])
     return cues
