@@ -28,6 +28,8 @@ long VectorNormalSS(SVECTOR *input, SVECTOR *output);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
 void RotTrans(SVECTOR *input, VECTOR *output, long *flags);
+long RotTransPers3(SVECTOR *a, SVECTOR *b, SVECTOR *c,
+                   long *xy0, long *xy1, long *xy2, long *depth, long *flags);
 
 void GetVectorRotation(VECTOR *start, VECTOR *end, int *rx, int *ry);
 void RotateVectorS(SVECTOR *vector, int rx, int ry, int rz);

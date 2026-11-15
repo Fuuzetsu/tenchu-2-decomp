@@ -1476,6 +1476,39 @@
       ]
     },
     {
+      "start": "0x2b644",
+      "size": 780,
+      "source": "src/game.exe/point_draw.c",
+      "functions": [
+        "DrawPointEffect"
+      ]
+    },
+    {
+      "start": "0x2b950",
+      "size": 64,
+      "source": "src/game.exe/rectangle_create.c",
+      "functions": [
+        "CreateRectangleEffect"
+      ]
+    },
+    {
+      "start": "0x2bb44",
+      "size": 580,
+      "source": "src/game.exe/rectangle_draw.c",
+      "functions": [
+        "DrawRectangleEffect"
+      ]
+    },
+    {
+      "start": "0x2bd88",
+      "size": 304,
+      "source": "src/game.exe/effect_transform.c",
+      "functions": [
+        "SetEffectTransform",
+        "SetRotatedEffectTransform"
+      ]
+    },
+    {
       "start": "0x2beb8",
       "size": 80,
       "source": "src/game.exe/sprite_effect.c",

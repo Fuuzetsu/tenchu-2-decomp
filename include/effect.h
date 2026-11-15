@@ -78,9 +78,15 @@ Effect *AllocateEffect(void);
 void RegisterEffect(Effect *effect);
 void RemoveEffect(Effect *effect);
 PointEffect *CreatePointEffect(void);
+PointEffect *CreateRectangleEffect(void);
 SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
 void DrawEmberSpriteEffect(SpriteEffect *effect);
+void DrawPointEffect(Effect *effect);
+void DrawRectangleEffect(Effect *effect);
+void SetEffectTransform(VECTOR *position, struct GsCOORDINATE2 *parent);
+void SetRotatedEffectTransform(VECTOR *position, SVECTOR *rotation,
+                               struct GsCOORDINATE2 *parent);
 WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);

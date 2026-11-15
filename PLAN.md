@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 177 C functions / 107,784 text bytes in 131 units,
+Current recovery is 182 C functions / 109,512 text bytes in 135 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -57,8 +57,9 @@ wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
 The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
 Point/ripple construction, four-burst water spray, sprite construction and the
-composite water splash now match as well.
-Next: effect updates and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+composite water splash now match as well. Point/rectangle particle updates and
+effect transform setup also match and pass the existing saved JP particle states.
+Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3008,3 +3009,53 @@ and formatting/lint of 76 Python files pass. Inventory remains 519 provisional
 game entries (183 reviewed), 449 SDK entries, one extent conflict, one gap,
 37 call targets and 329 pointer targets. Next: effect updates and remaining
 game/engine functions; all nonmatching drafts and whole-goal work remain active.
+
+
+Composite splash recovery was committed as `0c6b94d` (Codex). Five further
+engine functions now match 1,728 bytes under the default profile: point update/
+draw (`8003ce44`, 780), rectangle allocation (`8003d150`, 64), rectangle update/
+draw (`8003d344`, 580), origin transform setup (`8003d588`, 128), and rotated
+transform setup (`8003d608`, 176).
+
+Both particle updaters integrate all 48 halfwords, including SVECTOR padding,
+then project four groups of three particles. Point drawing applies gravity
+before signed depth/screen culling and submission; rectangle drawing submits
+all three before gravity, leaving clipping to its packet routine. Age-negative
+particles skip integration/presentation. Removal compares the pre-increment
+signed age with lifetime, retaining the final update and halfword wrap. Color
+clamps, signed blend, and rectangle width/height bit patterns are preserved.
+The transform helpers clear an 88-byte ModelPart, set origin/parent and optional
+three-axis rotation, run the original rotation update, then obtain/publish the
+local-screen matrix. The input VECTOR/SVECTOR padding is not copied.
+
+The natural pointer increments in the integration for-clause reproduce the
+original load order. Moving them into the body changes register scheduling.
+Attempts to share color/integration through inline helpers introduce a tile
+pointer or change the loop-counter lifetime; those experiments were discarded.
+The two distinct update routines retain straightforward scalar C and their
+observably different projection/gravity/submission order.
+
+`check_point_effects.py` passes three fresh/full-pool rectangle constructors,
+48 transforms and 240 owned updates. It checks full guarded pool/global/input
+state, registration, actual removal, preserved registers and payload snapshots
+at projection/submission. SDK memset, rotation and clamp execute directly;
+SDK matrix composition/projection and final packet submission remain explicit
+boundaries, with controlled results exercising clipping and negative depths.
+The original point renderer accepts a negative depth when it is nonzero and
+below the signed limit; the fixture does not impose a new positive-depth gate.
+
+Existing JP surface/sprite records supply 1,153 point-bearing cases, 4,395
+initial descriptors and 70,425 particle updates. Only point descriptor evolution
+is replayed, not the surrounding mixed-effect scenes. Surface records cover
+4,033 point descriptors; sprite records contribute 362 rectangles. The sprite
+oracle invokes the rectangle updater for both handlers, so its 327 size-less
+point descriptors are deliberately excluded from this function-specific claim.
+No rendering, whole-scene or ordinary-play completion is inferred.
+
+All thirteen builds remain exact. Recovery is 182 C functions / 109,512 text
+bytes in 135 units, with 1,332 rodata and six small-data bytes. The 23 tool tests
+and formatting/lint of 77 Python files pass. Inventory remains 519 provisional
+game entries (188 reviewed), 449 SDK entries, one extent conflict, one gap,
+37 call targets and 329 pointer targets. Next: remaining particle setup and
+sprite/surface handlers, alongside all earlier nonmatching game/engine work.
+The complete executable/module recovery goal remains active.

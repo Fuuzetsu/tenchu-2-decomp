@@ -2709,3 +2709,42 @@ its pointer and the callback address; it neither imports sprite pixels nor
 executes the ember renderer. Private before-update descriptors and final RNG
 seed are compared, including mixed ripple/splash records. No private/generated
 records, runtime assets or new input framework are committed.
+
+
+## Point/rectangle updates and effect transforms (2026-11-15)
+
+`point_draw.c`, `rectangle_create.c`, `rectangle_draw.c` and `effect_transform.c`
+independently recover JP `8003ce44..8003d190` and `8003d344..8003d6b8` (1,728
+bytes across five functions). Original instructions establish 48-halfword
+integration including padding, the two gravity/submission orders, signed depth
+and screen gates, old-age lifetime comparison, rectangle dimensions and the
+88-byte ModelPart used for local-screen transform setup. Names are descriptive;
+no T2 debug-symbol identity is asserted. TILE and RotTransPers3 declarations use
+the PsyQ ABI corroborated by the existing T1 headers and the JP call sites.
+
+PC `crates/tenchu-core/src/tenchu2/effects/points.rs::{Points::update,Drawing}`
+at `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` supplies behavior context. Its owned
+position/projection structures are not copied. In particular, the JP memory
+loop integrates vector padding, and its point/rectangle implementations place
+gravity on different sides of packet submission. T1 EFFECT.C's snow and generic
+coordinate-based sprite paths at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were
+reviewed as transform/lifetime context; they use a different particle pool and
+are not source matches for these T2 handlers.
+
+`tools/check_point_effects.py` extends the existing bounded instruction/pool
+fixtures and reads existing private JP surface/sprite JSONL records. Owned cases
+cover three rectangle allocations, 48 transforms and 240 updates, checking
+whole guarded state, ABI and payload snapshots at rendering boundaries. Actual
+pool removal, SDK clears/clamps and matrix rotation execute; GsGetLs,
+GsSetLsMatrix, RotTransPers3 and final tile submission receive controlled fixture
+results or capture arguments. Matrix rotation expectations reuse the separately
+checked SDK routine, not an approximate trigonometric model.
+
+The optional replay verifies point-only state evolution from 1,153 saved records
+(4,395 initial descriptors / 70,425 updates): 4,033 surface-oracle point bursts
+and 362 sprite-oracle rectangle bursts. It does not replay other effect types
+or claim mixed-scene ownership/rendering. The sprite oracle directs all points
+to `8003d344`; its 327 unsized descriptors are excluded rather than attributed
+to `8003ce44`. Parent identities are represented by owned fixture pointers and
+checked for retention, without evaluating parent scene transforms. No private
+records, generated data, assets or new input replay framework are committed.

@@ -41,6 +41,13 @@ typedef struct GsOT {
     GsOT_TAG *tag;
 } GsOT;
 
+typedef struct TILE {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned short w, h;
+} TILE;
+
 /* PsyQ textured Gouraud quad layout and color assignment macros. */
 typedef struct POLY_GT4 {
     unsigned long tag;
@@ -92,5 +99,7 @@ void FreeSprite(GsSPRITE *sprite);
 short PresentFrame(short interval);
 void CompactOrderingTable(void);
 void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
+void DrawPointTile(TILE *tile, int blend, int depth);
+void DrawRectangleTile(TILE *tile, int blend, int depth);
 
 #endif
