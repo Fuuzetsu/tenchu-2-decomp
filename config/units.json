@@ -1566,6 +1566,34 @@
       ]
     },
     {
+      "start": "0x2d388",
+      "size": 236,
+      "source": "src/game.exe/hit_sparks.c",
+      "functions": [
+        "SpawnHitSparks"
+      ]
+    },
+    {
+      "start": "0x2dd80",
+      "size": 404,
+      "source": "src/game.exe/actor_burn.c",
+      "functions": [
+        "SpawnActorBurn"
+      ],
+      "rodata": {
+        "start": "0x1208",
+        "size": 14
+      }
+    },
+    {
+      "start": "0x2df14",
+      "size": 200,
+      "source": "src/game.exe/flame_spawn.c",
+      "functions": [
+        "SpawnFlame"
+      ]
+    },
+    {
       "start": "0x2dfdc",
       "size": 740,
       "source": "src/game.exe/sprite_healing.c",

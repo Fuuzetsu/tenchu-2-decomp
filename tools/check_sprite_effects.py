@@ -562,7 +562,7 @@ def encode_sprite(row):
     return bytes(state)
 
 
-def decode_sprite(machine, record, parent):
+def decode_sprite(machine, record, parent, images=None):
     payload = record + 12
     state = get(machine, payload, 236)
     motion = next(
@@ -582,6 +582,10 @@ def decode_sprite(machine, record, parent):
     def v(offset):
         return dict(zip("xyz", struct.unpack_from("<3h", state, offset), strict=True))
 
+    def image(index):
+        pointer = read(machine, payload + 0x2C + index * 4, "<I")[0]
+        return (pointer - IMAGES) // IMAGE_STRIDE if images is None else images[pointer]
+
     return dict(
         position=vector(state),
         parent=parent,
@@ -593,8 +597,7 @@ def decode_sprite(machine, record, parent):
         ],
         frames=[
             dict(
-                image=(read(machine, payload + 0x2C + i * 4, "<I")[0] - IMAGES)
-                // IMAGE_STRIDE,
+                image=image(i),
                 duration=0 if dust else read(machine, payload + 0x4C + i * 2, "<h")[0],
             )
             for i in range(read(machine, payload + 0x28, "<i")[0])

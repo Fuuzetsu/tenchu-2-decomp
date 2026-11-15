@@ -505,3 +505,7 @@ PROVIDE(SwimProbeCorners = 0x8008355c);
 PROVIDE(DrawHealingSpriteEffect = 0x8003f7dc);
 PROVIDE(DrawSleepGasSpriteEffect = 0x80045800);
 PROVIDE(DrawDispersingSpriteEffect = 0x800467d0);
+PROVIDE(HitSparkSprite = 0x800c5268);
+PROVIDE(WeaponSparkSprite = 0x800c5610);
+PROVIDE(FlameSprites = 0x800c5138);
+PROVIDE(SpawnFlame = 0x8003f714);

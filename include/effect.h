@@ -67,7 +67,8 @@ typedef struct WeaponTrail {
 } WeaponTrail;
 
 extern POLY_GT4 WeaponTrailQuad;
-extern GsSPRITE WaterSplashSprite;
+extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
+extern GsSPRITE FlameSprites[4];
 extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[64];
 extern Effect **EffectFreeCursor;
@@ -101,6 +102,7 @@ WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
 void DrawScreenBlend(int intensity, int unused, int blend, int depth);
+void SpawnFlame(VECTOR *position, int size, int lifetime);
 void SpawnWaterSplash(VECTOR *position, int size);
 void SpawnWaterRipple(VECTOR *position, int speed);
 void SpawnWaterSpray(VECTOR *position, int size);

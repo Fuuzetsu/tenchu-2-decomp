@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 192 C functions / 116,368 text bytes in 144 units,
-plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 195 C functions / 117,208 text bytes in 147 units,
+plus 1,346 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -62,7 +62,8 @@ effect transform setup also match and pass the existing saved JP particle states
 Weighted point/rectangle bursts and directed spread now match as well.
 Sprite dispatch/linear updates and ember, smoke, dust, healing, dispersing and
 sleep-gas callbacks now match, with saved JP sprite-state/submission replay across
-all seven known motion modes.
+all seven known motion modes. Hit-spark, stationary-flame and burning-actor
+construction now match, including the fourteen-bone selection table.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3212,3 +3213,42 @@ entries (198 reviewed), 449 SDK entries and unchanged open extent/gap/37-call/
 329-pointer boundaries. Next: sprite construction, surface effects and remaining
 game/engine functions. The earlier nonmatching drafts and all executable/module
 recovery remain active.
+
+
+Healing/dispersing/sleep-gas recovery was committed as `597d583` (Codex).
+Hit-spark construction (`8003eb88`, 236 bytes), burning-actor construction
+(`8003f580`, 404) and a stationary four-image flame (`8003f714`, 200) now match
+with default flags. The fourteen-byte bone-selection initializer at `80012a08`
+is recovered as C-generated rodata. The build and isolated matcher now accept
+exact byte lengths for rodata, retaining aligned starts, bounds/overlap checks
+and instruction alignment. The following two original padding bytes remain raw.
+No artificial array padding or compiler exceptions are added.
+
+Hit sparks choose image/size only for impact 0/1. Other impact values still
+allocate/register a one-particle record with a null frame; the constructor does
+not add a fallback. Position copies sample twelve bytes after allocation and
+parent clearing. Stationary flame size and lifetime narrow to halfwords, with
+four consecutive image descriptors. Actor burning filters the original fourteen
+bone indices against the signed model count on every iteration, retaining the
+original index for paired delays even when bones are skipped. The packed interval
+is unsigned low-half; duration is signed high-half. Each eligible bone gets a
+parent coordinate, fixed size 1024, zero local origin and depth bias -16.
+
+`check_sprite_spawns.py` reuses the existing guarded pool/construction fixture.
+It passes 63 spark, 189 stationary-flame, 329 actor-burn and 34 alias cases.
+Actual allocation/eviction/registration/memset execute, with registration snapshots,
+whole pool/global/model/image/input state and ABI checked. Cases include missing/
+negative bone counts, full pools and repeated single-slot eviction, extreme
+packed values and allocation-overlapping positions. A model count stored in the
+next free record becomes zero on allocation; the loop correctly creates only
+its first eligible flame, proving the count is reread. Existing JP sprite/sleep-
+gas/powder records add 156 supported construction cases / 176 calls / 1,082
+descriptors, compared with their saved pre-update state and unchanged RNG seed.
+No drawing or ordinary-play completion is inferred from construction checks.
+
+All thirteen builds remain exact. Recovery is 195 C functions / 117,208 text
+bytes in 147 units, 1,346 rodata and six small-data bytes. All 24 tool tests and
+80-file Python formatting/lint pass. Inventory is 519 provisional game entries
+(201 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call targets
+and 329 pointer targets still open. Next: remaining sprite constructors, surface
+effects and all outstanding game/engine and executable/module recovery.

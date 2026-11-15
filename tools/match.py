@@ -56,7 +56,6 @@ def main():
             data_start < spec["header_size"]
             or data_start + size > len(original)
             or size <= 0
-            or (section == "rodata" and size % 4)
             or address % 4
             or any(
                 max(data_start, first) < min(data_start + size, last)

@@ -179,6 +179,9 @@
 8003e260	544	DrawDustSpriteEffect	Descriptive name; JP fixed first image, radial spread, per-particle size growth and retained rotation; exact C
 8003e480	840	DrawSmokeSpriteEffect	Descriptive name; JP half-rate grayscale fade, delayed vertical offset and animation-before-submission; exact C
 8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
+8003eb88	236	SpawnHitSparks	Descriptive name; JP impact-selective image/size initialization after sprite registration; exact C
+8003f580	404	SpawnActorBurn	Descriptive name; JP filtered fourteen-bone sequence, unsigned interval, signed duration and attached four-frame flames; exact C
+8003f714	200	SpawnFlame	Descriptive name; JP one stationary sprite, four flame images and halfword size/lifetime; exact C
 8003f7dc	740	DrawHealingSpriteEffect	Descriptive name; JP two-phase wrapping RGB, retained rotation, fixed depth bias and post-draw animation; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C

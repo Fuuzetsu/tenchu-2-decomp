@@ -2887,3 +2887,42 @@ made. Shared image state is retained across mixed supported motions. Actual
 pool removal, SDK memset/clamp/rotation and recovered callbacks execute; projection
 and final sprite submission are explicit boundaries. Assets/private records and
 generated output are not committed, and whole-game recovery remains incomplete.
+
+
+## Combat sparks and burning-actor construction (2026-11-15)
+
+`src/game.exe/{hit_sparks,actor_burn,flame_spawn}.c` recover JP
+`8003eb88..8003ec74`, `8003f580..8003f714` and `8003f714..8003f7dc`
+(840 text bytes). Original instructions and exact compilation verify argument
+widths, copied position extent, initialization order, packed burn parameters,
+bone filtering, parent coordinate calculation and sprite image addresses.
+Existing recovered actor-damage callers corroborate SpawnHitSparks and
+SpawnActorBurn names. SpawnFlame is a descriptive name for the separate static
+position constructor; no original symbol or currently active caller is claimed.
+
+The fourteen bone indices at `80012a08` are directly recovered algorithm data,
+emitted by the local C array initializer and verified separately as fourteen
+rodata bytes. The build/matcher now accept non-word-multiple data lengths while
+keeping aligned starts and all overlap/bounds/text checks. The original two-byte
+padding following the array stays outside C coverage. Image descriptors at
+`800c5138` (four frames), `800c5268` and `800c5610` are named externs; no pixels,
+palette data or captured descriptors are copied into source.
+
+PC `effects/spawn.rs::{Effects::burn,Effects::flash}` and the existing private
+`sprite-oracle.py` at the previously recorded PC revision supply behavior and
+serialization context. The original constructor retains unrecognized impact
+values with a null image, and rereads the model's signed part count each loop.
+The paired burn delay uses the full source-table index, without compacting skipped
+bones. Whole-image matching verifies the rodata and all new text together.
+
+`tools/check_sprite_spawns.py` reuses WaterMachine/pool construction and the sprite
+decoder with explicit JP image identifiers. Its 615 owned cases cover constructor
+state/ABI, source overlap, missing bones, integer/halfword edges, full pools and
+single-slot reuse. An owned model-count alias in an allocated record verifies
+post-allocation count reload. The existing three sprite/sleep-gas/powder cohorts
+contribute 156 supported construction records / 176 calls / 1,082 descriptors;
+mixed unsupported constructor sequences are excluded. Registration snapshots,
+guarded model/input/image/pool/global state and RNG preservation are checked.
+These checks execute actual pool code without presentation stubs but do not
+execute drawing or establish ordinary play. Private records and generated output
+remain outside Git.

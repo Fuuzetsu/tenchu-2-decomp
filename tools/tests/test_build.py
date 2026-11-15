@@ -29,17 +29,29 @@ class SourceOwnershipTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "overlapping source span"):
                 owned_spans(units, self.spec)
 
-    def test_readonly_data_must_fit_payload_and_word_alignment(self):
+    def test_readonly_data_must_fit_payload_and_start_alignment(self):
         for start, size in (
             (0x7FC, 4),
             (0x900, 0),
             (0x901, 4),
-            (0x900, 5),
             (0x1FFC, 8),
         ):
             unit = dict(self.unit, rodata={"start": hex(start), "size": size})
             with self.assertRaises(ValueError):
                 owned_spans([unit], self.spec)
+
+    def test_byte_arrays_keep_exact_length_without_owning_padding(self):
+        unit = dict(self.unit, rodata={"start": "0x900", "size": 14})
+        other = {"source": "next.c", "start": "0x910", "size": 4}
+        spans = owned_spans([unit, other], self.spec)
+        self.assertEqual(spans[:2], [(0, ".rodata", 0x900, 14), (1, ".text", 0x910, 4)])
+        self.assertEqual(source_coverage([unit, other])["c_rodata_bytes"], 14)
+        for invalid in (
+            dict(unit, size=127),
+            dict(unit, rodata={"start": "0x90c", "size": 5}),
+        ):
+            with self.assertRaises(ValueError):
+                owned_spans([invalid, other], self.spec)
 
     def test_handwritten_assembly_is_not_c_coverage(self):
         assembly = {

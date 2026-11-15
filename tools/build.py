@@ -158,7 +158,7 @@ def owned_spans(units, spec):
                 start < spec["header_size"]
                 or start % 4
                 or size <= 0
-                or (section != ".sdata" and size % 4)
+                or (section == ".text" and size % 4)
             ):
                 raise ValueError(f"invalid source span: {unit['source']} {section}")
             if start + size > spec["size"]:
