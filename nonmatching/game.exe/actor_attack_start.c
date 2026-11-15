@@ -1,0 +1,130 @@
+#include "actor_damage.h"
+#include "geometry.h"
+
+int abs(int value);
+
+void StartCurrentActorAttack(void)
+{
+    Actor *target;
+    short style;
+    int health, speed_mode;
+    short direction, motion_action, index;
+
+    if (CurrentActor == PlayerActor && !(CurrentActor->flags & 0x2e000) &&
+        (target = FindActor(CurrentActor, (short)CurrentActor->height)) &&
+        IsActorStealthVulnerable(target) && (target->kind & 0xf0) != 0x70 &&
+        !(target->flags & 0x2f000) && target->motion.action != 0x70c &&
+        target->motion.action != 0xa13 && !CurrentActor->terrain.blocked)
+    {
+        if (!(CurrentActor->flags & 0x40) && CurrentActor->kind < 2)
+            EquipCurrentActorWeapon(0);
+        direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
+            CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
+        if ((CurrentActor->state == 6 || CurrentAction == 0x702) &&
+            CurrentActorPosition->vy < target->position->vy)
+            style = STEALTH_FALLING;
+        else
+        {
+            if (CurrentActorPosition->vy != target->position->vy ||
+                (CurrentActor->flags & 0x1000))
+                goto normal;
+            if (target->motion.action == 0x700)
+                style = STEALTH_DRAWING;
+            else if (CurrentActor->state == 2)
+                style = STEALTH_CROUCHING;
+            else if (abs((int)direction) < 512)
+                style = STEALTH_FRONT;
+            else if (abs((int)direction) > 1536)
+                style = STEALTH_BACK;
+            else if (direction > 0)
+                style = STEALTH_RIGHT;
+            else
+                style = STEALTH_LEFT;
+        }
+        if (CurrentActor->kind == 2)
+        {
+            if (CurrentMap == 12)
+            {
+                if (style == STEALTH_FALLING)
+                    goto normal;
+                style = STEALTH_DRAWING;
+            }
+            else
+            {
+                if ((style == STEALTH_FALLING || style == STEALTH_FRONT || style == STEALTH_BACK) &&
+                    target->kind >= 0x56 && target->kind < 0x5b)
+                    goto normal;
+                if (style == STEALTH_DRAWING)
+                    style = STEALTH_BACK;
+            }
+        }
+        if ((style == STEALTH_DRAWING || style == STEALTH_FALLING) &&
+            MissionStats->drain_attacks && (CurrentActor->flags & 2))
+            MissionStats->drain_attacks -= 1;
+        CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
+        if (!CurrentStealthEvent->effect && (target->flags & 3) == 2)
+            CurrentStealthEvent += 1;
+        CurrentActor->target = target;
+        target->rotation->vy = CurrentActorRotation->vy;
+        target->position->vx = CurrentActorPosition->vx;
+        target->position->vz = CurrentActorPosition->vz;
+        health = target->health;
+        CurrentActionSpeed = 1;
+        target->health = 0;
+        StealthAttackOrigin = *CurrentActorPosition;
+        StoryDamage += (health + 100) * 10;
+        CurrentAction = StealthActions[style][0];
+        SetActorWeapon(target, 3);
+        SetActorCollision(target, 0);
+        motion_action = StealthActions[style][1];
+        for (index = 0; CurrentActorMotion->registry[index].action != motion_action; index++)
+            ;
+        target->motion.motion = CurrentActorMotion->registry[index].motion;
+        UpdateMotion(&target->motion, -1);
+        target->state = 11;
+        target->motion.action = motion_action;
+        GetMoveSpeed(&target->velocity, target->motion.motion->forward_speed,
+            target->motion.motion->side_speed, target->rotation->vy);
+        RecordActorDefeat(target, CurrentActor);
+        return;
+    }
+normal:
+    if (!(CurrentActor->flags & 0x40))
+    {
+        if (CurrentActor->flags & 0x1000)
+            return;
+        CurrentAction = 0x700;
+        CurrentActionSpeed = 1;
+        if (CurrentActor->state == 2 && ChangeCurrentActorAction(0x700, 1) >= 0)
+            CurrentActorMotion->count = -10;
+        return;
+    }
+    if ((CurrentActor->flags & 0x1000) && CurrentActor->terrain.blocked)
+        return;
+    speed_mode = 1;
+    motion_action = CurrentActorMotion->action;
+    if (CurrentActor->state == 6 || CurrentAction == 0x702)
+    {
+        CurrentAction = 0x911;
+        speed_mode = 0;
+    }
+    else if (CurrentActor->state == 2)
+        CurrentAction = 0x914;
+    else if (CurrentAction == 0x111)
+        CurrentAction = 0x910;
+    else if (CurrentAction == 0x112)
+        CurrentAction = 0x913;
+    else if (CurrentInput & 0x10)
+        CurrentAction = CurrentInput & 0x40 ? 0x915 : 0x900;
+    else if (CurrentInput & 0x20)
+        CurrentAction = 0x907;
+    else if (CurrentInput & 0x80)
+        CurrentAction = 0x90a;
+    else
+        CurrentAction = 0x900;
+    if (ChangeCurrentActorAction(CurrentAction, speed_mode) < 0)
+        CurrentAction = motion_action;
+    else
+        CommitActorRootPosition();
+    CurrentActionSpeed = 0;
+}

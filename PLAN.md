@@ -54,7 +54,9 @@ add 8,164 assembly text-section bytes (including a 56-byte dispatch table), coun
 separately. All thirteen images remain
 byte-exact. Next source recovery: attack/item starters and further controls,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
-The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
+The complete AI dispatcher and navigation helpers now match. The complete attack
+starter has a verified nonmatching draft; its remaining event-table register
+allocation difference is recorded at the end of this plan. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
 
@@ -2317,3 +2319,43 @@ SystemOut/debug extent conflict and gap unchanged. Next: the complete attack
 starter (`80023010..8002364c`) including its stealth branches, then item initiation
 and further game/engine controls. The complete-game goal remains active across
 all images/modules and unresolved validation boundaries.
+
+
+Jump initiation committed as `838cbb3` (Codex). The complete attack starter
+(`80023010..8002364c`, 1,596 bytes) is recovered in
+`nonmatching/game.exe/actor_attack_start.c`. Its text size, frame, branches and
+operation order agree; eight instruction operands still differ in the allocation
+of A0/V1 during the stealth event-table lookup. No padding, fixed registers or
+exceptional flags were added. It remains outside matching coverage, which stays
+149 C functions / 80,224 text bytes in 109 units.
+
+The source names all seven stealth variants and the four-byte event records,
+three character banks, paired actions and saved origin. It preserves the early
+weapon draw even after later rejection, strict directional thresholds, Tatsumaru
+map/type restrictions, penalty decrement and event skip, all sixteen origin bytes,
+wrapped story damage, attacker-registry search past terminators, victim equipment/
+collision/motion/velocity/kill order and normal attack failure restoration.
+
+`check_actor_attack_start.py` reuses the existing starter machine and motion
+loader. All 30,480 JP attack-entry records pass; 93 retain the original saved
+internal stop at `800232ac` and are explicitly distinguished from full returns.
+The existing `stealth-oracle.py` supplies a separate 5,176 JP paired-stealth records;
+all execute through return with real UpdateMotion and velocity and match every
+saved field. Target search, root, equipment, collision and kill notification
+boundaries remain supplied as in those original oracles. Full guarded buffers,
+ordered calls and state at equipment/collision/selection/kill agree between the
+retail routine and the independently compiled draft at spare RAM.
+
+The 3,072 normal and 655 paired owned cases cover priority/failure behavior,
+all byte-valued target kinds, all seven variants and three characters, directional
+thresholds and narrowed replies, event/penalty gates, signed health/height/blend,
+wrapped damage, draw-before-rejection and ignored registry terminators. They
+check untouched fields, complete origin padding and saved-register ABI. These
+are instruction fixtures, not ordinary-play evidence.
+
+Next: item initiation/consumption and further actor controls, while keeping the
+eight-instruction attack allocation boundary open. The complete-game goal remains
+active across all remaining game/engine functions, images and modules.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass for this
+increment. Matching coverage and the existing inventory boundaries are unchanged.

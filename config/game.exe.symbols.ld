@@ -414,3 +414,7 @@ PROVIDE(TerrainRayPosition = 0x800c3028);
 PROVIDE(TerrainTraversalPosition = 0x800c3018);
 PROVIDE(TraceTerrainRay = 0x8002e654);
 PROVIDE(TraverseTerrainRay = 0x8002e1d4);
+PROVIDE(CurrentStealthEvent = 0x8008e7f8);
+PROVIDE(StealthEventTables = 0x800d7430);
+PROVIDE(StealthActions = 0x80083540);
+PROVIDE(StealthAttackOrigin = 0x800c2ff8);

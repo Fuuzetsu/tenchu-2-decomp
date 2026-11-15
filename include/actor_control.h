@@ -17,6 +17,20 @@ enum ActorStatusResult {
     ACTOR_STATUS_CONFUSED
 };
 
+typedef struct StealthEvent {
+    short frame;
+    unsigned char effect, parameter;
+} StealthEvent;
+
+enum StealthStyle {
+    STEALTH_DRAWING, STEALTH_FALLING, STEALTH_CROUCHING, STEALTH_FRONT,
+    STEALTH_BACK, STEALTH_RIGHT, STEALTH_LEFT
+};
+
+extern StealthEvent *StealthEventTables[3][7], *CurrentStealthEvent;
+extern short StealthActions[7][2];
+extern VECTOR StealthAttackOrigin;
+
 extern unsigned short CurrentInput;
 extern short CurrentActionSpeed;
 extern int GameTick, ScriptMode, CameraMode;

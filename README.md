@@ -100,6 +100,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_crouch.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_start.py # jump initiation, command priority and motion fallback
 ./dev.sh python3 tools/check_actor_start.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_attack_start.py # attack draft and complete paired stealth setup
+./dev.sh python3 tools/check_actor_attack_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates

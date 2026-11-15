@@ -1998,3 +1998,54 @@ request-equality handling, yaw and height edges, player-only secondary voice,
 water-flag gates, preserved Y/speed mode, buffer guards and register/stack ABI.
 No assets, captured state or private records are committed. These checks do not
 establish ordinary play or whole-game completion.
+
+
+## Attack initiation and paired stealth setup
+
+`nonmatching/game.exe/actor_attack_start.c` reconstructs the complete JP
+`80023010..8002364c` from retail instructions and the saved
+`jp-controllers/c/80023010.c` analysis. T1 `src/main.exe/MOTION.C::AttackControl`
+at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplied comparison context, but
+T2's seven variants, eligibility and paired setup differ and are verified from
+T2. PC `tenchu2/control/entry.rs`, `control/stealth.rs` and
+`tenchu-assets/src/tenchu2/registry/stealth.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate algorithms/data only;
+their owned-state architecture is not imported.
+
+Retail `8002cdd0..8002d060` independently verifies event frame, unsigned effect
+and parameter fields and four-byte advancement. `800d7430` holds three groups
+of seven event pointers in game/datamng; `80083540` holds the seven attacker/
+victim action pairs. `8008e7f8` is the current event pointer, and `800c2ff8` saves
+the full VECTOR including padding. Naming is descriptive, not recovered symbols.
+The prototype uses real T2 actor/motion structures and the already verified
+vulnerability, weapon, collision, motion, direction and defeat helpers.
+
+The default profile emits 1,596 bytes with the original 32-byte frame. Eight
+instructions differ only in A0/V1 allocation around the event-table lookup.
+The signed-short variant and motion-action locals, full-width saved health and
+ordered scalar operations reproduce the rest. This is a nonmatching draft and
+adds no matching-C coverage; do not paper over the remaining difference with
+register declarations, padding or exceptional compiler flags.
+
+`check_actor_attack_start.py` extends the existing starter machine and uses the
+hash-checked `check_actor_actions.load_actor_motions` loader. Its 30,480 private
+`jp-attack-entry-oracle.jsonl` records retain the earlier shared entry setup,
+including 93 calls stopped at the original internal stealth marker. These partial
+records are not treated as complete stealth execution. Separately, the existing
+`stealth-oracle.py` and its 5,176 `jp-stealth-oracle.jsonl` records initialize both
+actors and replay the full starter through return. Motion selection and SDK
+velocity execute directly; search, tangent, root, equipment, collision and kill
+notifications retain the original supplied boundaries. Every saved field and
+original/draft guarded actor/model/control/statistics/origin buffer agrees, as
+do ordered call arguments and state at the paired-setup notifications.
+
+The 3,072 owned normal cases isolate mode, direction, crouch/jump/dash precedence,
+failed restoration to the motion action and signed selector replies. The 655
+owned paired cases cover all 256 victim kinds, all variants/characters, strict
+512/1536 thresholds and narrowed direction/vulnerability replies, map-12 and
+boss-type restrictions, penalty underflow suppression, first-voice event skips,
+signed health/height/blend and wrapped story damage. They also preserve draw
+side effects before rejection, the attacker registry's scan past negative action
+entries, full origin padding, untouched fields and returning-call ABI. No private
+records, binaries or captured state are committed. Ordinary-play and whole-game
+validation remain open.
