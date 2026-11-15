@@ -241,6 +241,8 @@
 80043a68	264	DrawTexturedQuad	Descriptive name; JP 52-byte textured Gouraud quad, DMA links/work-base advancement and exact C
 80043b70	268	DrawFlatTexturedQuad	Descriptive name; JP 40-byte flat textured quad, DMA links/work-base advancement and exact C
 80043c7c	244	DrawFlatQuad	Descriptive name; JP 24-byte flat quad, DMA links/work-base advancement and exact C
+80043d70	80	CreateQuadEffect	JP priority 11/handler 12 constructor and count/parent/motion defaults; exact C
+80043dc0	552	DrawQuadEffect	JP template snapshot, motion/lifetime order, four-corner projection and culling; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
@@ -251,6 +253,11 @@
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
 80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C
 800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C
+80046cfc	568	SpawnLeaves	PC leaves reference; JP signed count, concentrated spread, RNG order and delayed quad batches; exact C
+80046f34	488	SpawnWindDebris	Descriptive texture-variant name; JP wide spread and shared wind callback; exact C
+8004711c	236	UpdateWindQuads	JP delayed start, halfword rotations/movement and asymmetric signed acceleration; exact C
+80047208	300	SpawnAmbientWaterRipple	PC ambient-water reference; JP camera/RNG offsets, material selection and height commit; exact C
+80047334	260	SpawnAmbientImpact	JP normalized random direction, directional-particle call and lifetime override; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

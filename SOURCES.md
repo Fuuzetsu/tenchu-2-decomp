@@ -3374,3 +3374,41 @@ pool construction and mission setup execute rather than supplying constructor
 returns. The source oracle and its records are read in place from the existing
 private PC analysis directory. They remain instruction evidence, not captured
 GPU output or ordinary-play input/state replay. No data/assets were imported.
+
+
+## Quad particles, wind and ambient emission (2026-11-15)
+
+`src/game.exe/{quad_effect,quad_draw,wind_spawn,wind_update,ambient_effects}.c`
+recover `80043d70..80043fe8` and `80046cfc..80047438`: seven functions /
+2,484 bytes. Retail instructions, the effect dispatch table and existing map
+callers establish the descriptive identities and QuadEffect layout. All match
+under the unchanged default compiler profile. The existing PsyQ vector/quad
+layouts and SDK declarations are reused; no new header or asset bytes are
+imported. T1 EFFECT.C was reviewed for context, without claiming a shared T1
+quad-function identity.
+
+Read-only PC `crates/tenchu-core/src/tenchu2/effects/{paper,water}.rs` supplies
+algorithm/naming context for leaves and ambient ripples. Private Ghidra exports
+`jp-controllers/c/{80043dc0,80046cfc,80046f34,80047208,80047334}.c` were consulted
+as analysis seeds. T2 instructions establish actual batch delay (-4 times the
+requested count), nine RNG calls per particle, concentrated spread and variant
+template addresses. WindDebrisQuad is deliberately descriptive; its texture
+identity is not inferred from an address. No PC architecture or generated C is
+copied. Existing PC/T1 revisions remain the ones recorded above.
+
+`check_quad_effects.py` reuses the pool, particle/transform, RNG and ABI fixtures.
+Actual allocation/removal, RNG, SDK rotation and recovered transform setup run;
+projection/composition and submission remain boundaries. It also reads the
+existing `jp-paper-oracle.jsonl` in place, following `paper-oracle.py`'s delayed
+ages and update order from its saved initial states. The recovered dispatcher
+and original paper motion bodies reproduce all 240 after-states over 28,038
+calls. Paper motion/constructor C recovery and its saved construction/seed
+comparisons remain outstanding; these records do not establish GPU or play.
+
+`check_ambient_effects.py` reuses blood/impact/ripple construction expectations
+and the existing HeightMachine normalization emulation. Real VectorNormal,
+weighted-particle construction, SDK RNG and pool functions execute. Owned terrain
+responses and deliberate camera/player mutations isolate the wrapper's sampling
+order, material gate and lifetime override. This is bounded CPU evidence, not
+saved ambient captures or ordinary-play validation. No private records or assets
+are committed.

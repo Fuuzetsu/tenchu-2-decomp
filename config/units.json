@@ -2051,6 +2051,22 @@
       ]
     },
     {
+      "start": "0x32570",
+      "size": 80,
+      "source": "src/game.exe/quad_effect.c",
+      "functions": [
+        "CreateQuadEffect"
+      ]
+    },
+    {
+      "start": "0x325c0",
+      "size": 552,
+      "source": "src/game.exe/quad_draw.c",
+      "functions": [
+        "DrawQuadEffect"
+      ]
+    },
+    {
       "start": "0x32fe8",
       "size": 64,
       "source": "src/game.exe/ripple_create.c",
@@ -2132,6 +2148,32 @@
       "source": "src/game.exe/sprite_dispersing.c",
       "functions": [
         "DrawDispersingSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x354fc",
+      "size": 1056,
+      "source": "src/game.exe/wind_spawn.c",
+      "functions": [
+        "SpawnLeaves",
+        "SpawnWindDebris"
+      ]
+    },
+    {
+      "start": "0x3591c",
+      "size": 236,
+      "source": "src/game.exe/wind_update.c",
+      "functions": [
+        "UpdateWindQuads"
+      ]
+    },
+    {
+      "start": "0x35a08",
+      "size": 560,
+      "source": "src/game.exe/ambient_effects.c",
+      "functions": [
+        "SpawnAmbientWaterRipple",
+        "SpawnAmbientImpact"
       ]
     },
     {

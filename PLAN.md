@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 256 C functions / 145,960 text bytes in 194 units,
+Current recovery is 263 C functions / 148,444 text bytes in 199 units,
 plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -84,7 +84,9 @@ The five complete screen-blend functions now match, including cached fade
 patterns, packed-color overlays, mask preparation and framebuffer blending.
 Map effect initialization/update/clearing and the main effect dispatcher now match,
 along with texture-effect construction/removal and complete animation/scroll
-callbacks. Next: remaining effect initialization, ambient emitters and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+callbacks. Quad construction/drawing, both wind emitters, wind motion and ambient
+ripple/impact spawning also match. Next: paper motion/construction, remaining
+effect initialization and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3862,3 +3864,45 @@ All thirteen images remain exact; recovery is 256 C functions / 145,960 text
 bytes in 194 units, with rodata/sdata/handwritten totals unchanged. Full-image
 and tool checks pass. Continue the ambient/quad effect functions and remaining
 game/engine work; complete executable/module recovery remains the active goal.
+
+
+Texture animation/scrolling was committed as `d61d628` (Codex). Seven more
+functions / 2,484 bytes now match: quad allocation/drawing, both wind emitters,
+wind motion and ambient ripple/impact spawning. The QuadEffect payload keeps
+8-byte offset/radius records, 6-byte rotations/velocities, four shared corners,
+a template/parent, signed count/blend, 32-bit lifetime and motion callback.
+The allocator defaults count to one. Drawing snapshots the template before
+calling motion, increments age afterward, applies the signed depth and culling
+gates and preserves the original lifetime/removal order. Negative nonzero depth
+can pass; the submitted depth averages the fourth and first-three projections.
+
+Leaves select wide or concentrated spread; the other template variant always
+uses wide spread. Each batch emits eight particles and consumes 72 RNG values,
+retaining per-particle wind reloads and age = -4 * requested batch count.
+Signed nonpositive counts allocate nothing. Wind motion preserves delayed starts,
+rotation wrap, arithmetic movement shifts and X/Z acceleration by signed shift.
+Ambient ripples keep the optional camera-relative scatter, base-height query,
+water-material mask and height store only on an eligible surface. Ambient impact
+reloads the player's position after RNG, normalizes its direction in place,
+quarters only X/Z and overrides the emitted particle lifetime to 120.
+
+`check_quad_effects.py` passes 219 constructor/exhaustion cases, 30 wind updates
+and 864 callback/lifetime/culling/template cases, including signed count/age
+edges, halfword movement wrap, pool reuse and template mutation during motion.
+The existing rotation/transform helpers execute; matrix composition, projection
+and final submission are observed/supplied boundaries. From saved initial paper
+states, 240 existing JP cases / 28,038 dispatcher calls also pass. Their four
+paper motion bodies remain raw dependencies, explicitly outside this C batch;
+the paper constructor's saved before/seed records are not replayed here.
+
+`check_ambient_effects.py` passes 320 ripple/terrain cases and 36 impact cases,
+including pool exhaustion and mutation of camera/player state during root RNG
+calls. Actual RNG, SDK normalization (with the existing bounded GTE oracle),
+ripple/directional-particle emitters and allocation execute. Terrain results are
+supplied. Neither fixture claims GPU output or ordinary play.
+
+All thirteen images remain byte-exact. Recovery is 263 C functions / 148,444
+text bytes in 199 units; other coverage totals are unchanged. All 24 tool tests
+and 91-file Python checks pass. Continue paper motion/construction and remaining
+effect/engine recovery, then the outstanding controllers/terrain, SDK audit and
+other executable/module work toward the complete active goal.

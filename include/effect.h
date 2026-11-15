@@ -52,6 +52,18 @@ typedef struct PointEffect {
     short width, height;
 } PointEffect;
 
+typedef struct QuadEffect {
+    VECTOR position;
+    SVECTOR offsets[8];
+    struct { short vx, vy, vz; } rotation[8], velocity[8];
+    SVECTOR corners[4];
+    POLY_FT4 *quad;
+    struct GsCOORDINATE2 *parent;
+    short blend, count;
+    int age, lifetime;
+    void (*motion)(void *payload);
+} QuadEffect;
+
 /* Blood drops, blood pools and ripples share this surface-particle layout. */
 typedef struct SurfaceEffect {
     /* Blood drops retain the last floor height in position[i].pad. */
@@ -89,6 +101,7 @@ extern GsSPRITE FlameSprites[5];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
 extern GsSPRITE BubbleSprite, HealingSprite;
 extern GsSPRITE ExplosionSprites[5], EmberSprite;
+extern POLY_FT4 LeavesQuad, WindDebrisQuad;
 extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[64];
 extern Effect **EffectFreeCursor;
@@ -112,6 +125,9 @@ void InitPointBurst(PointEffect *points, VECTOR *position, SVECTOR *controls, in
 void InitDirectedPointBurst(PointEffect *points, VECTOR *position, SVECTOR *direction, short spread);
 void InitRectangleBurst(PointEffect *points, VECTOR *position, SVECTOR *controls, int gravity);
 SpriteEffect *CreateSpriteEffect(void);
+QuadEffect *CreateQuadEffect(void);
+void DrawQuadEffect(Effect *effect);
+void UpdateWindQuads(void *payload);
 SurfaceEffect *CreateWaterRipple(void);
 SurfaceEffect *CreateBloodPool(void);
 SurfaceEffect *CreateBloodEffect(void);
