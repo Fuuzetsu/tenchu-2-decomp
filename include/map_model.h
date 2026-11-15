@@ -40,6 +40,14 @@ typedef struct StoryMapOverride {
 
 extern StoryMapOverride StoryMapOverrides[9];
 
+typedef struct MapViewWindow {
+    int min_x, min_z, max_x, max_z;
+} MapViewWindow;
+
+extern MapViewWindow MapViewWindows[8];
+extern MATRIX MapViewRotation;
+extern short MapScreenLimitX, MapScreenLimitY;
+
 extern ModelInstance *MapBackdrop, *MapBackground, *MapSecondBackground;
 extern short MapPlaneSize, MapCellCount, MapPresentCells, MapAllCellsLoaded;
 extern short MapCellsX, MapCellsY, MapCellsZ, MapCacheCenterX, MapCacheCenterZ;
@@ -69,6 +77,8 @@ void LoadMissionMap(short map);
 void LoadStoryMap(short map);
 void MarkNearbyMapModels(VECTOR *position);
 long GetMapVectorLength(long dx, long dy, long dz);
+short IsMapCellOnScreen(short x, short y, short z);
+void UpdateMapVisibility(void);
 void UpdateMapStreaming(short reset);
 void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);

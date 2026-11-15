@@ -13,6 +13,7 @@ import struct
 
 from check_actor_thinking import ThinkingMachine
 from check_effect_pool import patch, verify, word
+from check_water_effects import peek
 from check_geometry import ROOT, short, signed
 from check_graphics import put
 from check_map_models import (
@@ -33,7 +34,7 @@ SLOTS, HEADERS, CELLS, POSITION = 0x80150008, 0x80160008, 0x80170008, 0x80190008
 CAPACITY = 256
 
 
-def nearby_case(
+def prepare_nearby(
     machines,
     *,
     position=(0, 0, 0),
@@ -54,7 +55,7 @@ def nearby_case(
             (CELLS - 8, CAPACITY * 2 + 16),
             (POSITION - 8, 32),
             (RESIDENT - 8, 20),
-            (0x8008EB38, 80),
+            (0x8008EB30, 88),
         ),
     )
     word(expected, SLOTS_POINTER, SLOTS)
@@ -94,6 +95,20 @@ def nearby_case(
         for address, region in expected.items():
             put(machine, address, bytes(region))
 
+    return expected, cells, pages
+
+
+def expect_nearby(expected, cells, pages, position=None):
+    if position is None:
+        position = struct.unpack("<3i", peek(expected, POSITION, 12))
+    origin = tuple(
+        struct.unpack("<h", peek(expected, address, 2))[0]
+        for address in (ORIGIN_X, ORIGIN_Y, ORIGIN_Z)
+    )
+    resident, height, plane, count = (
+        struct.unpack("<h", peek(expected, address, 2))[0]
+        for address in (RESIDENT, HEIGHT, PLANE, COUNT)
+    )
     rounded = []
     for axis in (0, 2):
         # Ties at half a cell remain on the truncation-toward-zero side.
@@ -126,6 +141,11 @@ def nearby_case(
                     continue
             if active(neighbor):
                 word(expected, HEADERS + cells[neighbor] * 64, 1)
+
+
+def nearby_case(machines, **options):
+    expected, cells, pages = prepare_nearby(machines, **options)
+    expect_nearby(expected, cells, pages)
     for machine in machines:
         machine.checked_call(NEARBY, POSITION)
     verify(machines, expected)

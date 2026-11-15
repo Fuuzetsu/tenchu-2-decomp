@@ -3755,3 +3755,36 @@ cell flags, adjacent-cell selection, degenerate dimensions/counts and full-width
 coordinate overflow. Complete owned state and guards agree with retail/rebuilt
 code. The geometry fixture now checks 345 vector cases at each of the two actual
 length entry points. Neither check asserts GPU output or ordinary play.
+
+
+## Complete map view-window and culling update (2026-11-16)
+
+`src/game.exe/map_visibility.c` recovers all 1,924 bytes at `8004b53c..8004bcc0`.
+Direct retail review and the private JP `jp-controllers/c/8004b53c.c` seed establish
+the eight direction windows, camera-actor versus story-target choice, resident-map
+four/nine vertical exceptions, distance gates and screen-predicate arguments. The
+retail renderer at `8004c764` consumes these visibility words and invokes streaming;
+`8004be14` consumes the published bounds. No raw export or original table contents
+are imported. The reviewed eight-row table is still supplied by the user's image.
+
+`include/gte_matrix.h` expresses the routine's 64 bytes of SDK-style inline GTE
+matrix loads, reviewed directly against the original control-register writes.
+The declared scratch registers/clobbers describe the actual hardware interface;
+ordinary C selects all game-state registers. The translation matrix is zeroed,
+and the rotation is loaded from `800ceef8`. These inline instructions remain
+identified within the C text count, distinct from handwritten function coverage.
+The first clear loop, direction index and cell index share their source counter;
+center coordinates become upper bounds before separate scan counters are used.
+This reproduces the normal compiler's register allocation without exceptional flags.
+
+`tools/check_map_culling.py` reuses the existing nearby owned-state preparation,
+ABI machine, scalar trigonometry and SDK square-root instruction handling. It runs
+actual nearby marking and distance helpers; GTE matrix-control writes are observed
+and the screen-projection predicate is a supplied boundary. Its 213 cases cover
+all direction sectors, alternate-mode narrowing, map-four transition thresholds,
+map-nine lower clipping, short versus full-width bounds, distance/shrink thresholds,
+signed abs/multiply wrapping and predicate-return narrowing. All active header
+words must be cleared before nearby marking. Full cache/header/camera/global state,
+guards, matrix write order/retained controls, distance/projection calls and ABI agree
+with retail/rebuilt code. This is selection/CPU evidence, not actual RTPT projection,
+GPU pixels or ordinary play. The latter projection routine remains to be recovered.

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 298 C functions / 164,104 text bytes in 220 units,
+Current recovery is 299 C functions / 166,028 text bytes in 221 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4391,3 +4391,34 @@ active beyond these helpers.
 All thirteen images remain byte-exact. All 24 tool tests and 102-file Python
 format/lint checks pass. Nearby visibility and both scalar length entries pass
 the focused owned-state/arithmetic checks described above.
+
+
+Nearby visibility and the renderer length helper were committed as `6dc3fe0`
+(Codex). The complete `UpdateMapVisibility` at `8004b53c` now matches 1,924 bytes,
+including 64 reviewed SDK inline GTE matrix-load bytes. Initial clear/direction/cell
+index reuse and center-to-upper-bound reuse reproduce retail register allocation.
+The first-page check precedes assigning the current slot pointer, preserving the
+original conditional move. No padding or exceptional compiler flags are involved.
+
+The routine clears active model visibility, preserves nearby models, computes the
+eight-sector camera window and map-specific vertical bounds, then applies axis,
+length and screen tests. Streaming's published maximum Y uses >= clipping and an
+extra map-four row; the actual local culling scan clips only when maxY > height.
+A maxY equal to height can therefore reach the next flattened row. Story mode
+still consults the camera actor in the map-four layer-one height comparison.
+These retail behaviors are retained rather than normalized into one generic bound.
+
+The culling fixture passes 213 complete owned cases with actual nearby marking,
+trigonometry and length instructions. Matrix control writes, clear-before-nearby
+order, depth bands, callback arguments/return narrowing, full state and ABI agree.
+Screen-projection replies are supplied; no projected-pixel or ordinary-play claim
+is made. The shared nearby preparation still passes all 621 cases.
+
+Coverage is now 299 C functions / 166,028 text bytes in 221 units. Next: the
+36-point map-cell screen predicate at `8004a160`, then world rendering and map
+objects. Loader/other matching drafts remain open, and the full goal stays active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 103-file Python
+format/lint checks pass, along with 213 culling and 621 nearby-model cases.
+The provisional inventory now has 305 reviewed game entries; its other totals
+and unresolved boundary counts are unchanged.

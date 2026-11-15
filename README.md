@@ -30,10 +30,11 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **298 recovered
-C functions / 164,104 text bytes**, plus 1,530 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **299 recovered
+C functions / 166,028 text bytes**, plus 1,530 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
-inline stack-switch instruction bytes within its C unit.
+inline stack-switch instruction bytes within its C unit. Map visibility includes
+64 reviewed SDK inline GTE matrix-load bytes within its C unit.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -77,6 +78,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_fragment_effects.py # fragments, initializer draft, matrix motion, packets and complete lifetime
 ./dev.sh python3 tools/check_map_resources.py     # map texture selection, archive upload and cleanup
 ./dev.sh python3 tools/check_map_models.py        # map cache allocation/compaction, model rebasing, release and animations
+./dev.sh python3 tools/check_map_culling.py       # full view windows, distance gates and projection dispatch
 ./dev.sh python3 tools/check_map_visibility.py    # nearby-model marking, grid rounding and neighbor fallback
 ./dev.sh python3 tools/check_map_cells.py         # full streaming updater, file retries/cache cycle and XA handoff
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order

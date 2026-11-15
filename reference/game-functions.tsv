@@ -291,6 +291,7 @@
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
 8004b0d4	920	MarkNearbyMapModels	Descriptive name; JP grid rounding, active slot marking and adjacent vertical-cell fallback; exact C
 8004b46c	208	GetMapVectorLength	Descriptive name; separate retail copy of general length helper with identical arithmetic; exact C
+8004b53c	1924	UpdateMapVisibility	Descriptive name; JP view windows, map-specific height rules, nearby marking and distance/projection culling; exact C with SDK inline GTE loads
 8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
