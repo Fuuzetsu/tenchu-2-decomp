@@ -9,10 +9,11 @@ typedef struct ItemNotification {
 
 /* Shared payload; unnamed words retain item-specific state. */
 typedef struct ItemObject {
-    int ticks, unknown04;
+    int ticks;
+    unsigned int flags;
     ModelPart part;
     VECTOR velocity;
-    int unknown70, unknown74;
+    SVECTOR model_rotation;
     Actor *owner;
     int unknown7c, state, floor_height, unknown88;
 } ItemObject;
@@ -27,11 +28,15 @@ extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
 extern short ItemResetPending;
 extern VECTOR *ItemMarkerPositions[6];
+extern ModelInstance *ItemModels[];
 
 void ResetItems(void);
 ItemSlot *AllocateItem(void);
 void RegisterItem(ItemSlot *slot);
 void RemoveItem(ItemSlot *slot);
+int UpdateItemMotion(ItemObject *object);
+int UpdateItemScaledMotion(ItemObject *object);
+int DrawItem(ItemSlot *slot);
 ItemObject *PlaceItemPickup(VECTOR *position, short item);
 ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 324 C functions / 191,212 text bytes in 240 units,
+Current recovery is 327 C functions / 193,280 text bytes in 243 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4990,3 +4990,57 @@ other totals and unresolved boundaries are unchanged. The new fixture passes
 90 pool cases, 205 pickup cases and 94 complete lifecycle transitions across all
 three instruction builds. Existing 765 contact/225 lookup and 2,048 stealth/408
 damage checks pass after the shared item declaration/layout changes.
+
+
+Item pool/pickup construction was committed as `65ce5c4` (Codex). Complete
+`UpdateItemMotion` (`8005ad28`, 812 bytes), `UpdateItemScaledMotion` (`8005b054`,
+968 bytes) and `DrawItem` (`8005b41c`, 288 bytes) now match as ordinary C. The
+payload +4 word is now flags; +112 is an SVECTOR model rotation. These refinements
+preserve the established 140-byte payload and all earlier constructor offsets.
+
+Unscaled motion copies all four position words, integrates full X/Y/Z velocity,
+then queries terrain mode two. Nonzero state enables material/wall processing;
+state above 500 traces the prior position with narrowed velocity. A hit copies
+only XYZ and stops horizontal velocity/state. Missing ground rolls X/Z back,
+uses an inclusive floor contact test and rolls Y back; if still above the floor
+it stops horizontal motion. Water 0x200 probes 100 units below the first height;
+0x300 also sets the water branch. Gravity is added before checking landing.
+Landing clears gravity and clamps Y. Crossing a water surface sets flags bit one,
+then emits ripple/splash at the next X/Z position with the old position pad.
+
+Scaled motion multiplies each velocity by state with wrapped 32-bit products
+and arithmetic shift twelve, adds the velocity pad directly to Y, and retains
+velocity components on a ray hit. Missing terrain zeros scale, reverses X/Z,
+uses a strict floor comparison and subtracts only the pad from Y; the original
+zero-scale vertical subtraction still stores unchanged Y first. It probes 300
+units below water. Landing keeps the pad. Its splash Z intentionally uses X
+velocity again. Both variants return 1 on landing, 0 while active and -1 when
+absolute coordinates exceed 0x1000000; signed INT_MIN retains the original
+negative absolute value behavior. The out-of-range branch clears the pad and
+stores current Y as the floor. Callback-time state/node/velocity changes and
+post-effect bounds checks retain the retail order.
+
+Drawing copies the payload's model rotation to the selected model's first part,
+copies the complete 88-byte contact part into its root, clears root flags, updates
+the first part with ZYX rotation and submits with draw mode one. Item/model lookup
+is reloaded after the update callback. Existing parent pointers, matrix padding,
+root rotation pad and unrelated model fields survive. A full payload pointer is
+not confused with the enclosing slot argument.
+
+`check_item_motion.py` passes 412 motion and 24 drawing cases on retail/rebuilt/
+independently linked C. Cases cover all state/water/height branches, complete
+records/guards and ABI, signed extremes and narrowing, repeated flight/landing
+and water sequences, callback mutations, retained pads and the splash-coordinate
+bug. Drawing runs actual scalar SDK ZYX rotation and compares submission state;
+terrain/ray replies and effect/model submission are supplied/observed boundaries.
+These are bounded CPU checks, not rendering or ordinary-play evidence.
+
+Exact recovery is 327 C functions / 193,280 text bytes in 243 units. Continue
+pickup flight/collection/settling handlers at `8005b98c`, `8005baa0`, `8005bdec`,
+then remaining projectile/item controllers. Earlier nonmatching boundaries and
+the full multi-image goal remain active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 116-file Python
+format/lint checks pass. The provisional inventory has 333 reviewed game entries;
+other totals and unresolved boundaries are unchanged. All 412 motion/24 drawing
+cases and the existing 90 pool/205 pickup/94 lifecycle checks pass.

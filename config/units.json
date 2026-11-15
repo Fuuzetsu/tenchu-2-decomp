@@ -2715,6 +2715,30 @@
       ]
     },
     {
+      "start": "0x49528",
+      "size": 812,
+      "source": "src/game.exe/item_motion.c",
+      "functions": [
+        "UpdateItemMotion"
+      ]
+    },
+    {
+      "start": "0x49854",
+      "size": 968,
+      "source": "src/game.exe/item_scaled_motion.c",
+      "functions": [
+        "UpdateItemScaledMotion"
+      ]
+    },
+    {
+      "start": "0x49c1c",
+      "size": 288,
+      "source": "src/game.exe/item_draw.c",
+      "functions": [
+        "DrawItem"
+      ]
+    },
+    {
       "start": "0x49e5c",
       "size": 816,
       "source": "src/game.exe/item_pickups.c",

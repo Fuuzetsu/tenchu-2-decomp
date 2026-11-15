@@ -321,6 +321,9 @@
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C
 80055a7c	16	RestoreActorBreath	JP underwater medicine helper; restore byte breath to 100 and return zero; exact C
+8005ad28	812	UpdateItemMotion	Descriptive name; JP unscaled integration, wall/water/landing and missing terrain handling; exact C
+8005b054	968	UpdateItemScaledMotion	Descriptive name; JP scaled integration, distinct rollback/gravity and original splash X/Z velocity bug; exact C
+8005b41c	288	DrawItem	Descriptive name; JP shared item-model rotation/coordinate copy, ZYX update and resampled drawing; exact C
 8005b65c	280	PlaceItemPickup	Descriptive name; JP stationary pickup coordinate copy, collision size/flags and payload return; exact C
 8005b774	536	DropHeldActorItem	Descriptive name; JP actor/explicit placement, random launch, terrain fallback and collision ownership; exact C
 8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table

@@ -4241,3 +4241,37 @@ registration, arithmetic edges and callback data changes. A full creation,
 recycling and cleanup sequence exercises constructors with the actual pool.
 Terrain and model-world-point replies remain explicit bounded inputs. These are
 CPU/resource checks, not GPU evidence or ordinary-play replay.
+
+
+## Item motion and shared model drawing (2026-11-16)
+
+`src/game.exe/item_motion.c`, `item_scaled_motion.c` and `item_draw.c` exactly
+recover `8005ad28`/812, `8005b054`/968 and `8005b41c`/288 bytes. The corresponding
+private JP `jp-controllers/c/*.c` exports at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded instruction review. Previously
+verified T2 item/model/collision layouts and the T1-derived SDK VECTOR/SVECTOR/
+MATRIX declarations supply types; no T1 gameplay body was imported. The retail
+scalar operations and callers establish separate scaled/unscaled motion semantics.
+
+Arithmetic, stores and callbacks preserve source ordering. The scaled routine's
+missing-ground path retains an unchanged-Y store after zeroing the scale, its
+landing branch keeps the vertical pad, and the splash's Z calculation reads X
+velocity. The unscaled variant instead adds gravity to velocity and clears it
+on landing, with different missing-ground comparison and wall-hit behavior.
+Both preserve INT_MIN absolute-value wrap, water-node rereads, the four-word
+previous-position copy and three-word ray-hit copy. Ordinary branch structure
+and shared fields yield exact code with no instruction padding, pinning, barriers
+or unusual compiler options.
+
+Drawing establishes payload +112 as an SVECTOR rotation and +4 as motion flags.
+It copies the whole contact part to model root and uses SDK ZYX rotation on the
+first model part. Selection is resampled before submission. The otherwise unused
+YXZ drawing variant at `8005b53c` remains unclaimed by this increment.
+
+`tools/check_item_motion.py` extends the existing item/owned-state/ABI fixtures.
+It checks 412 motion and 24 drawing cases, including complete owned state,
+callback event/input order, overflow/threshold edges, water flags, retained pads,
+multiple ticks and model-selection changes. Existing scalar SDK rotation supplies
+an independently invoked component expectation; terrain/ray replies and effect/
+model submission are bounded interfaces. Original, rebuilt and independently
+linked C agree. No GPU pixels or ordinary-play capture/replay is claimed.

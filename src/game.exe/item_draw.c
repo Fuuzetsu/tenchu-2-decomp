@@ -1,0 +1,13 @@
+#include "item.h"
+#include "model_draw.h"
+
+int DrawItem(ItemSlot *slot)
+{
+    ItemModels[slot->item]->parts[0].rotation = slot->object.model_rotation;
+    ItemModels[slot->item]->root = slot->object.part;
+    ItemModels[slot->item]->root.coord.flg = 0;
+    UpdateModelPartZYX(&ItemModels[slot->item]->parts[0]);
+    ModelDrawMode = 1;
+    DrawModelInstance(ItemModels[slot->item]);
+    return 0;
+}
