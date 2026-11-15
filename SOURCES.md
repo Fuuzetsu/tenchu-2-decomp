@@ -3964,3 +3964,46 @@ allocation, idempotence, complete register/remove cycles and pointer/field
 resampling across the four trigonometric calls. Complete memory and call order
 agree across retail/rebuilt and independently linked registration source. This
 does not establish collision-driven ordinary play or GPU output.
+
+
+## Mission object contacts and action lookup (2026-11-16)
+
+`src/game.exe/map_object_contacts.c` reconstructs `8004e124..8004f168` (4,164
+bytes), including its 84-byte jump table at `80012c2c`. The 168-byte helper at
+`8005e110` is `src/game.exe/map_object_find_action.c`. Both match exactly. Retail
+instructions and private JP `jp-controllers/c/{8004e124,8005e110}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` establish the control flow; the current
+verified object loader/layout, collision iterator, model-fragment interface and
+terrain node structures establish the types. Names are descriptive. Existing T1
+model/collision knowledge was reused through these reviewed declarations and
+fixtures; no unverified T1 object handler was substituted for this T2 behavior.
+
+The handler preserves door/action activation, fragment bounds and timing,
+explosion and player-switch predicates, conditional drop RNG, terrain changes and
+all global reloads. The second projectile exclusion in the explosive-object case
+uses the outer object index, as confirmed by `8004edb0..8004edd0`. Player switch
+exclusions test complete bit patterns. The full four-word translation copy includes
+its trailing word; the span-vector pad remains untouched. Lookup narrows both
+arguments, selects the first matching row and retains the negative-count result
+of zero. Zero count and exhausted positive searches return -1.
+
+`DropHeldActorItem`'s second parameter was corrected from short mode to VECTOR
+*position. Its retail body `8005b800..8005b88c` copies a supplied vector or obtains
+the held-item position when an actor and null position are supplied. Recovered
+actor callers already passed zero and remain byte-identical; object destruction
+supplies the translated position pointer. This review does not claim the unrecovered
+item-creation body as matching C.
+
+The ordinary branch scopes, signed packed-target promotion and shared integer
+temporary reproduce register allocation, narrowing and tail sharing with the
+pinned compiler. There are no compiler-only barriers, register constraints,
+padding or exceptional flags.
+
+`tools/check_map_object_contacts.py` extends the existing owned-state MIPS,
+collision, geometry, RNG and ABI fixtures with 765 contact and 225 action-lookup
+cases. Retail/rebuilt/independent C execute actual iteration/removal, lookup,
+alert updates, random generation and scalar math. Complete state/guards, call
+arguments and order cover all switch arms, packed/signed edges, masks, repeat
+contacts, drop outcomes, callback-time mutations and retained fields. Rumble,
+sound, fragment/explosion/item creation and terrain queries are supplied boundaries.
+This is bounded CPU/state evidence, not hardware effects, pixels or ordinary play.

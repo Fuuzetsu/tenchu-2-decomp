@@ -42,6 +42,7 @@ extern MapObjectAction *MapObjectActions;
 extern ModelPart MapFlameContact;
 extern int PreviousMapFlameCollision;
 extern GsSPRITE MapObjectEffectSprites[4], MapObjectSecondarySprites[3], MapObjectSprite7;
+extern VECTOR MapObjectFragmentBounds[2];
 extern char MapObjectStringFormat[], MapObjectStageDirectory[], MapObjectDirectoryFormat[];
 extern char MapObjectEffectArchive[];
 extern char MapObjectLayoutFile[], MapObjectSecondLayoutFile[];
@@ -56,6 +57,7 @@ void DrawMapObjects(int distance);
 void DrawStaticMapObjects(int distance);
 void DrawDynamicMapObjects(int distance);
 void UpdateMapObjectContacts(void);
+int FindMapObjectAction(short kind, short target);
 void UpdateMapObjectActions(void);
 void FreeMapObjects(void);
 

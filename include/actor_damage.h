@@ -8,7 +8,7 @@ extern int StoryDamage;
 extern char DamageDeathMusicPath[];
 
 short IsActorStealthVulnerable(Actor *actor);
-void DropHeldActorItem(Actor *actor, short mode, short item);
+void DropHeldActorItem(Actor *actor, VECTOR *position, short item);
 void HideHeldActorItem(void);
 void SpawnHitSparks(VECTOR *position, int impact);
 void SpawnActorBurn(Actor *actor, int parameters);

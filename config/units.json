@@ -2540,6 +2540,25 @@
       ]
     },
     {
+      "start": "0x3c924",
+      "size": 4164,
+      "source": "src/game.exe/map_object_contacts.c",
+      "functions": [
+        "UpdateMapObjectContacts"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapDynamicObjectCount",
+        "MapObjectActions",
+        "MapObjectModels",
+        "MapObjectDimensions"
+      ],
+      "rodata": {
+        "start": "0x142c",
+        "size": 84
+      }
+    },
+    {
       "start": "0x3fc10",
       "size": 416,
       "source": "src/game.exe/map_object_dispatch.c",
@@ -2581,6 +2600,14 @@
         "UseActorAntidote",
         "UseActorHealingRice",
         "RestoreActorBreath"
+      ]
+    },
+    {
+      "start": "0x4c910",
+      "size": 168,
+      "source": "src/game.exe/map_object_find_action.c",
+      "functions": [
+        "FindMapObjectAction"
       ]
     },
     {

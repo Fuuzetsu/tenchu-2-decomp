@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 305 C functions / 174,684 text bytes in 226 units,
-plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 307 C functions / 179,016 text bytes in 228 units,
+plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -4617,3 +4617,51 @@ All thirteen images remain byte-exact. All 24 tool tests and 107-file Python
 format/lint checks pass. The provisional inventory has 311 reviewed game entries;
 its other totals and unresolved boundaries are unchanged. The expanded object
 fixture passes all 175 dispatch, sixteen cleanup and 333 bounds/removal cases.
+
+
+Object collision removal and the registration draft were committed as `b1a4c6e`
+(Codex). Complete `UpdateMapObjectContacts` at `8004e124..8004f168` now matches
+4,164 text bytes and its 84-byte switch table. `FindMapObjectAction` at `8005e110`
+also matches all 168 bytes. Both use the ordinary pinned compiler profile.
+
+The contact handler preserves inactive/model/cell gates, actual iterator order,
+self-removal, paired door direction signs, action-state activation, player-only
+switches, barrel explosions, fragmentation, conditional item drops and kind-20
+terrain-material clearing. The explosion projectile exclusion deliberately reads
+ActorCollisions[object_index], not the current contact. Player switch exclusions
+are full bit-pattern tests, not projectile-code comparisons. Fragments copy the
+fourth translation word and retain the second bounds vector's pad. Signed extents,
+trig shifts, the unused second local velocity initialization and call-time global
+reloads remain intact. A negative action count returns zero from the lookup;
+a zero/exhausted count returns -1. Duplicate rows select the first match.
+
+The item-drop declaration now takes VECTOR *position as its second parameter.
+Retail `8005b774` dereferences this argument when supplied and otherwise uses the
+actor's held-item position. All previously recovered callers pass zero, so their
+instructions remain unchanged. No item-creation body is newly claimed as C.
+
+Keeping each destruction branch's terrain/drop operation in its original scope
+reproduces instruction tail sharing. The signed packed door target is promoted
+before extracting the low byte and shifting the high byte. Ordinary scalar reuse
+then reproduces register allocation without barriers, register pinning or padding.
+
+`check_map_object_contacts.py` passes 765 owned contact cases and 225 action
+lookups across retail, rebuilt and independently linked C. Actual collision
+iteration/removal, action lookup, alert publication, RNG and scalar trig execute.
+Checks include all recovered switch arms, negative/unknown types, all 64 player
+switch codes, duplicate/packed door targets, signed dimension/distance extremes,
+RNG drop outcomes, terrain masks, cell/model/count/sentinel gates, multiple and
+high-bit contacts, callback-time pointer/owner/yaw/count changes, complete owned
+state, guards and caller ABI. Sound, rumble, effect/item creation and terrain
+queries are observed/supplied boundaries. These are CPU/state checks, not rendered
+pixels or ordinary-play evidence.
+
+Exact coverage is now 307 C functions / 179,016 text bytes in 228 units, with
+1,614 C rodata bytes. Continue object projection, static/dynamic drawing and action
+updates. Registration and map loader/renderer matching gaps remain open; the full
+goal remains active beyond this milestone.
+
+All thirteen images remain byte-exact. All 24 tool tests and 108-file Python
+format/lint checks pass. The provisional inventory now has 313 reviewed game
+entries; its other totals and unresolved boundaries are unchanged. All 765
+contact cases and 225 action lookups pass on the three instruction builds.
