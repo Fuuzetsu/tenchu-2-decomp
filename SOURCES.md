@@ -4424,3 +4424,32 @@ real-cell cases execute retail GetTerrainHeight and compare full relevant state
 across retail, rebuilt and independently linked draft code. This is bounded CPU
 evidence, not ordinary-play or complete grapple behavior. No game data or generated
 analysis is committed.
+
+
+## Mission item unlock lifecycle (2026-11-16)
+
+`src/game.exe/item_mission_unlock.c` exactly recovers PlaceMissionItemUnlocks
+`80051dac`/440. `src/game.exe/item_unlock.c` covers PlaceItemUnlock
+`8005a9ec`/320 and ControlItemUnlock `8005ab2c`/508. The private JP
+`jp-controllers/c/80051dac.c` and `8005a9ec.c` exports at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded placement/construction review;
+the collection controller was recovered directly from retail instructions and
+compared with the already recovered ordinary pickup path. Retail instructions
+establish the second constructor argument omitted by the mission-placement export,
+all field widths, call ordering and the continuing contact loop after removal.
+No T1 body was imported.
+
+MissionItemPlacements at `80083f70` contains four unsigned bytes (X/Y/Z/item);
+MissionItemIndices at `80083fd0` selects a record for each map/character. These
+are descriptive reviewed names, not debug symbols. Stock ownership and selected
+character use the previously verified save-state layout. The unusual duplicate
+map-13/character-2 placement and untouched local pad are retained.
+
+`tools/check_item_unlock.py` extends the existing item pool and pickup CPU
+fixtures. Actual ownership, collision iteration, notification and refresh
+instructions run alongside an independent expected-state model. Terrain replies,
+model drawing, action changes, selection and sound remain explicit boundaries.
+Full buffers, guards, ABI and callback observations agree on retail, rebuilt and
+independently linked C, including spawn/collect/recheck/reset and pool-exhaustion
+sequences. These are bounded instruction checks, not ordinary-play evidence;
+no game assets, captures or generated analysis are committed.

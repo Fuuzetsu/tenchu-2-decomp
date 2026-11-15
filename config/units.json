@@ -2709,6 +2709,14 @@
       ]
     },
     {
+      "start": "0x405ac",
+      "size": 440,
+      "source": "src/game.exe/item_mission_unlock.c",
+      "functions": [
+        "PlaceMissionItemUnlocks"
+      ]
+    },
+    {
       "start": "0x40e28",
       "size": 972,
       "source": "src/game.exe/item_aim_trace.c",
@@ -2767,6 +2775,15 @@
         "UseActorAntidote",
         "UseActorHealingRice",
         "RestoreActorBreath"
+      ]
+    },
+    {
+      "start": "0x491ec",
+      "size": 828,
+      "source": "src/game.exe/item_unlock.c",
+      "functions": [
+        "PlaceItemUnlock",
+        "ControlItemUnlock"
       ]
     },
     {

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 338 C functions / 199,032 text bytes in 249 units,
+Current recovery is 341 C functions / 200,300 text bytes in 251 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5267,3 +5267,47 @@ mission-item placement and collectible controllers while retaining this explicit
 matching boundary and the full multi-image goal.
 All thirteen image checks, 24 tool tests and 121-file Python lint/format checks
 pass for this increment.
+
+
+The grapple targeting draft was committed as `2a1f44b` (Codex). Mission unlock
+placement and collection now match exactly: PlaceMissionItemUnlocks
+`80051dac`/440, PlaceItemUnlock `8005a9ec`/320 and ControlItemUnlock
+`8005ab2c`/508. Direct table indexing preserves the original placement scheduling;
+an integer temporary preserves the signed item load around drawing. No compiler
+exceptions are used.
+
+Placement caches the saved character, indexes the byte map/character table and
+accepts record indices below 127. A saved stock byte of 255 causes a spawn at
+(byte_coordinate-127)*1000+500; the fourth local position word remains untouched.
+Map 13/character 2 independently checks placement record five after the first
+spawn, including when that duplicates the primary placement. The map and second
+record/stock are resampled after the callback; character remains cached.
+
+Construction allocates/registers handler 27, copies the identity and all four
+position words, queries surface height 2000 units above and snaps Y unless terrain
+is missing. It creates a 400-unit collision box with item|0x1200 flags and no
+owner. Collection temporarily substitutes display item 31 around DrawItem, then
+restores the signed item. Only player contacts in state below six and outside
+motion 0x513 qualify; the ordinary pickup's kind/stock/flags eligibility filters
+do not apply. The existing camera/action gate chooses the pickup action, followed
+by sound, saved stock zeroing, byte inventory increment, notification, selection
+refresh, collision removal and unlinking. Shared actor/item/save values are
+resampled at their original callback boundaries, and contact iteration continues
+after removal.
+
+`check_item_unlock.py` passes 118 construction cases, 233 mission-placement cases,
+233 collection cases and 44 lifecycle steps across retail, rebuilt and independently
+linked C. It reuses item/collision allocation, contact iteration, notification and
+refresh instructions with full owned records/guards and ordered calls. Cases cover
+signed and wrapped inputs, source aliasing, callback changes, duplicate placements,
+post-collection respawn suppression and oldest-item recycling after 30 active
+slots. Terrain, drawing, action, selection and sound remain observed/supplied
+boundaries; this is not ordinary-play capture/replay.
+
+All thirteen images are byte-exact; all 24 tool tests and 122-file Python
+lint/format checks pass. Recovery is 341 C functions / 200,300 text bytes in 251
+units; read-only/small-data and handwritten totals are unchanged. Continue the
+provisional inventory audit with 347 reviewed game entries out of 519; its one
+extent conflict, one gap and unresolved target counts remain unchanged. Continue the
+grapple launcher, its state helpers and travel controller, then other projectile
+and item controllers. The full game and multi-image goal remains active.

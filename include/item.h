@@ -29,6 +29,10 @@ typedef struct MapExplorationLayer {
     unsigned short origin;
 } MapExplorationLayer;
 
+typedef struct MissionItemPlacement {
+    unsigned char x, y, z, item;
+} MissionItemPlacement;
+
 extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
 extern short ItemResetPending;
@@ -67,6 +71,10 @@ extern VECTOR ItemAimPosition;
 VECTOR *TraceItemAim(VECTOR *position, SVECTOR *direction, short count);
 VECTOR *TraceGrappleAim(VECTOR *position, VECTOR *attachment, SVECTOR *direction, short count);
 void PlaceMissionItemUnlocks(void);
+extern MissionItemPlacement MissionItemPlacements[];
+extern unsigned char MissionItemIndices[][3];
+ItemObject *PlaceItemUnlock(VECTOR *position, short item);
+void ControlItemUnlock(ItemSlot *slot);
 void UpdateItems(void);
 
 int NotifyItemPickup(int item);
