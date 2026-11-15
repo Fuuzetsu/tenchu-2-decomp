@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 356 C functions / 207,748 text bytes in 260 units,
+Current recovery is 359 C functions / 210,032 text bytes in 261 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5680,3 +5680,57 @@ reviewed game inventory entries. Both bounce-controller drafts remain excluded
 from exact coverage. Other boundaries are unchanged. Continue poisoned-rice and
 remaining game/engine projectile/item controllers, then revisit the shared bounce
 scheduling difference. The complete multi-image goal remains active.
+
+
+Smoke-bomb recovery was committed as `87bd755` (Codex). ThrowActorPoisonedRice
+`80057b00`/828, FindRiceTarget `80057e3c`/424 and ControlPoisonedRice
+`80057fe4`/1032 now match normal C in `src/game.exe/poisoned_rice.c`. Storing the
+best distance before the winning actor and expressing the map-specific status
+as a conditional mask resolve the last target/controller register differences.
+The controller ends at 800583ec; the adjacent eight-byte return stub is already
+a separate provisional spim entry and remains untouched. ItemObject offset 0x7c
+is now named and typed as the rice bait target pointer; its ABI is unchanged.
+
+Construction preserves normal/wall attachment paths and sequential wall direction
+arithmetic. Both paths retain normalized 4096-scale velocity with speed 200;
+they do not prematurely scale it like grenade construction. Normal placement
+queries 500 units above and snaps to valid terrain, while wall placement only
+checks for missing terrain; failures copy the full actor position. Yaw is resampled
+after callbacks, real model-part rotation builds the basis, and collision ownership
+uses the actor with a 400-unit box and flags 0x500b.
+
+The target search excludes the owner, flag eight and states ten/eleven, keeps
+inclusive vertical 4000 and horizontal 8000 bounds (including the original abs
+INT_MIN behavior), and uses VectorNormalS's squared-length result with an actual
+normalized terrain traversal. Equal-distance candidates retain the first winner.
+The actor-count loop and origin/actor data reload at their original boundaries.
+
+Control temporarily subtracts 150 before scaled motion and leaves that offset on
+negative-result removal. Live rice restores Y, spins X by 341 while moving, adds
+gravity above its floor or loses speed according to penetration and a four-unit
+step, then clears collision ownership when stopped. One in sixteen ticks, selected
+by the payload address, checks terrain and assigns/restores bait targets. Body
+contact restores any bait before evaluating pickup/status gates. Owners regain a
+wrapped byte inventory item with notification/selection/sound; other eligible
+actors receive poison, or burning specifically on map 12. Actor-type motion
+exceptions, statuses, early collision removal and continued iteration are preserved.
+
+`check_poisoned_rice.py` passes 31 launch cases (two normalization traps), 720
+controller cases, 63 targeting cases and a 52-step settling/collection sequence.
+All 1,500 existing JP launch/update records and 1,000 nearest-target records pass
+with actual MCD terrain, scaled motion and normalized ray traversal. Complete
+owned buffers, callback order and ABI agree across retail, rebuilt and independently
+linked C, supplementing recorded geometry/state/cues and collision ownership.
+Actual item/collision ownership, SDK normalization/rotation, notification and
+selection-refresh instructions execute. Owned cases supply motion, terrain, ray
+or nearest-target outcomes; world points, bait setup/restoration, actor actions/
+selection, final drawing and audio are explicit boundaries. The previously
+recovered bait helpers remain independently covered by check_actor_notice.py;
+these item checks do not claim ordinary-play or full AI-session validation.
+
+All thirteen image checks, 24 tool tests and 132-file Python lint/format checks
+pass. Exact recovery is 359 C functions / 210,032 text bytes in 261 units, with
+365 reviewed game inventory entries. Other inventory and coverage boundaries
+remain unchanged. Revisit the shared grenade/smoke bounce scheduling difference,
+then continue the remaining game/engine projectile and item paths. The complete
+multi-image goal remains active.

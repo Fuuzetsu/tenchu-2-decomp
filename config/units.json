@@ -2865,6 +2865,16 @@
       ]
     },
     {
+      "start": "0x46300",
+      "size": 2284,
+      "source": "src/game.exe/poisoned_rice.c",
+      "functions": [
+        "ThrowActorPoisonedRice",
+        "FindRiceTarget",
+        "ControlPoisonedRice"
+      ]
+    },
+    {
       "start": "0x491ec",
       "size": 828,
       "source": "src/game.exe/item_unlock.c",

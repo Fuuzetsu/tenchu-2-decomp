@@ -4694,3 +4694,36 @@ mutations and complete 80-tick emission lifetimes. World transforms and final
 smoke/drawing/audio are bounded, matching the existing oracle's effect boundary.
 No ordinary-play or visual claim is made; excluded old oracle inputs, private
 records and copyrighted assets are not committed or counted as new captures.
+
+
+## Complete poisoned-rice placement, target search and control (2026-11-16)
+
+`src/game.exe/poisoned_rice.c` recovers ThrowActorPoisonedRice `80057b00`/828,
+FindRiceTarget `80057e3c`/424 and ControlPoisonedRice `80057fe4`/1032. Private JP
+`jp-controllers/c/80057b00.c`, `80057e3c.c` and `jp-items/80057fe4.c`, existing
+`rice-oracle.py` and PC scalar `crates/tenchu-core/src/tenchu2/items/rice.rs` at
+revision `e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior
+references. Retail instructions, handler five and actor use sites establish the
+fields, controller boundary, target search and map-specific contact reaction.
+All three complete bodies match the normal compiler profile. ItemObject offset
+0x7c is the bait target pointer. The independent 800583ec return stub is not
+included or renamed. Names are descriptive, not recovered debug symbols.
+
+T1 `src/main.exe/ITEM.C`'s ProcItemDokudango and target-restoration helpers at
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed. They use a
+rolling/search/eating/poison state machine, stored original-thinking callbacks
+and different distance/timing logic; no T1 body or PC architecture was imported.
+
+`tools/check_poisoned_rice.py` extends existing item/explosive, pickup, SDK math,
+model-coordinate, collision and guarded-buffer fixtures. Expected state models
+full placement/control and nearest selection, including call-time changes, signed
+edges, normalization traps and a complete settling/owner-collection sequence.
+Optional replay consumes all 1,500 `jp-rice-oracle.jsonl` and 1,000
+`jp-rice-target-oracle.jsonl` records using established volume/MCD loaders. Actual
+terrain, motion, ray traversal, SDK rotation/normalization and item/collision
+ownership run; full state/ABI/call-order comparisons supplement the captured
+states, target choices, cues and collision ownership. Bait/action callbacks,
+world attachments and final presentation retain explicit fixture boundaries;
+notifications and selection refresh execute with selection itself bounded.
+This is instruction evidence, not ordinary-play capture/replay. No private record,
+terrain, disc content or generated analysis is committed.
