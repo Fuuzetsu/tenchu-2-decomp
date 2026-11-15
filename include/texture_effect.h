@@ -21,5 +21,8 @@ void DrawEmptyEffect(Effect *effect);
 TextureAnimationEffect *CreateTextureAnimationEffect(void);
 TextureScrollEffect *CreateTextureScrollEffect(void);
 void RemoveTextureEffects(void);
+void DrawTextureAnimationEffect(Effect *effect);
+void InitTextureScrollEffect(Effect *effect);
+void DrawTextureScrollEffect(Effect *effect);
 
 #endif

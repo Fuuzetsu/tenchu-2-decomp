@@ -1571,6 +1571,30 @@
       ]
     },
     {
+      "start": "0x2a9e8",
+      "size": 312,
+      "source": "src/game.exe/texture_animation.c",
+      "functions": [
+        "DrawTextureAnimationEffect"
+      ]
+    },
+    {
+      "start": "0x2ab20",
+      "size": 248,
+      "source": "src/game.exe/texture_scroll_init.c",
+      "functions": [
+        "InitTextureScrollEffect"
+      ]
+    },
+    {
+      "start": "0x2ac18",
+      "size": 1072,
+      "source": "src/game.exe/texture_scroll.c",
+      "functions": [
+        "DrawTextureScrollEffect"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

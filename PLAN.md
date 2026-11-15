@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 253 C functions / 144,328 text bytes in 191 units,
+Current recovery is 256 C functions / 145,960 text bytes in 194 units,
 plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -83,8 +83,8 @@ ordering-table and work-buffer checks.
 The five complete screen-blend functions now match, including cached fade
 patterns, packed-color overlays, mask preparation and framebuffer blending.
 Map effect initialization/update/clearing and the main effect dispatcher now match,
-along with texture-effect construction/removal. Next: texture animation/scroll
-callbacks and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+along with texture-effect construction/removal and complete animation/scroll
+callbacks. Next: remaining effect initialization, ambient emitters and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3825,3 +3825,40 @@ text bytes in 191 units, plus 1,498 rodata bytes and twelve sdata bytes; the six
 handwritten-function totals remain separate. Full-image and tool checks pass.
 The complete goal remains active across all executables/modules and the open
 controller/terrain drafts.
+
+
+Mission effect selection/dispatch was committed as `db3126f` (Codex). Complete
+texture animation and scrolling now match `8003c1e8..8003c848` (three functions,
+1,632 bytes). Capturing each old byte timer in a local before the comparison,
+and the animation's frame index before resetting its timer, reproduces the
+original byte arithmetic and loads. Four chained RECT assignments preserve the
+original copies; two 0/1 split flags retain their bitwise combination. No special
+flags, assembly or compiler scaffolding are needed.
+
+Animation queues a 24-byte SDK move packet after advancing the work pointer,
+then wraps its frame through the signed remainder operation. A zero frame count
+therefore traps after packet submission. Scroll initialization copies the
+original texture to its buffer on timer zero, waits on one, and changes handler
+on later byte values. Its immediate update still sees the previous timer;
+interval reset and byte increment follow that call.
+
+Scroll drawing splits the rectangle along signed halfword buffer differences,
+queues top-left/top-right/bottom-left/bottom-right packets as needed, then updates
+X and Y with signed remainder before publishing the work pointer. Negative
+remainders, wrapped split coordinates, zero-sized SDK packets and partial state
+on width/height division traps remain unchanged. The early zero-coordinate
+source and first negative remainder in the existing water sequence are retained.
+
+`check_texture_effects.py` passes 970 returning animation cases plus 28 frame
+count stops, and 430 returning scroll cases plus 18 dimension stops. It covers
+byte countdown/interval/frame edges, invalid frame indices, all split directions,
+signed dimensions/coordinates, packet/work/ordering-table bytes, guards, ABI and
+550 persistent animation ticks. The actual SDK move-packet constructor and work
+accessors execute. All 1,200 existing JP water-scroll records (six maps, two
+layers and 100 ticks each) pass state/submission replay, using actual recovered
+map setup and pool allocation. No GPU pixels or ordinary-play claim is made.
+
+All thirteen images remain exact; recovery is 256 C functions / 145,960 text
+bytes in 194 units, with rodata/sdata/handwritten totals unchanged. Full-image
+and tool checks pass. Continue the ambient/quad effect functions and remaining
+game/engine work; complete executable/module recovery remains the active goal.

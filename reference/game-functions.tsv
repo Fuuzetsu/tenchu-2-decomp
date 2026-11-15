@@ -176,6 +176,9 @@
 8003c110	64	CreateTextureAnimationEffect	JP priority 1/handler 4 allocation, registration and payload return; exact C
 8003c150	64	CreateTextureScrollEffect	JP priority 2/handler 5 allocation, registration and payload return; exact C
 8003c190	88	RemoveTextureEffects	JP priority 1/2 removal retaining consecutive-node predecessor bug; exact C
+8003c1e8	312	DrawTextureAnimationEffect	JP byte timer, frame-index snapshot, SDK move packet and remainder trap; exact C
+8003c320	248	InitTextureScrollEffect	JP buffer-copy phase, delayed handler switch and timer wrap; exact C
+8003c418	1072	DrawTextureScrollEffect	JP halfword split, four ordered VRAM copies and signed remainder updates; exact C
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C

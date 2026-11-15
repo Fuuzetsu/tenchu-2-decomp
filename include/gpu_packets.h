@@ -20,8 +20,14 @@ typedef struct DR_STP {
     unsigned long code[2];
 } DR_STP;
 
+typedef struct DR_MOVE {
+    unsigned long tag;
+    unsigned long code[5];
+} DR_MOVE;
+
 int MargePrim(void *first, void *second);
 void SetDrawStp(DR_STP *packet, int enabled);
+void SetDrawMove(DR_MOVE *packet, RECT *rectangle, int x, int y);
 
 #define getTPage(mode, blend, x, y) \
     ((((mode) & 3) << 7) | (((blend) & 3) << 5) | \

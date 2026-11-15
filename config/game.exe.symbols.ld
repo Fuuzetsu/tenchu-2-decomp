@@ -597,3 +597,7 @@ PROVIDE(SpawnAmbientImpact = 0x80047334);
 PROVIDE(InitRain = 0x8004264c);
 PROVIDE(InitSnow = 0x80042ce0);
 PROVIDE(ClearWeather = 0x80042c18);
+PROVIDE(SetDrawMove = 0x8006f400);
+PROVIDE(DrawTextureAnimationEffect = 0x8003c1e8);
+PROVIDE(InitTextureScrollEffect = 0x8003c320);
+PROVIDE(DrawTextureScrollEffect = 0x8003c418);

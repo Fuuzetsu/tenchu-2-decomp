@@ -3349,3 +3349,28 @@ execute directly. Other named effects are observed call boundaries. There is
 no new raw-input framework, captured mission evidence, GPU output or ordinary
 play claim. The earlier terrain-probe fixture revalidates the shared stack macro
 on its owned/synthetic cases; saved terrain records are not newly replayed here.
+
+
+## Complete texture animation and water-scroll callbacks (2026-11-15)
+
+`src/game.exe/{texture_animation,texture_scroll_init,texture_scroll}.c` recover
+`8003c1e8..8003c848` (three functions / 1,632 bytes). Retail instructions and the
+previously recovered constructors/mission layer setup establish the layouts,
+byte timer transitions, split flags and signed remainder boundaries. Private
+`jp-controllers/c/{8003c1e8,8003c320,8003c418}.c` exports were consulted as
+analysis; the source is independently reconstructed and uses default flags.
+The DR_MOVE layout and SetDrawMove declaration follow the same read-only T1
+PsyQ header revision recorded above, verified against JP SDK `8006f400`.
+That SDK body remains raw, outside C coverage.
+
+`tools/check_texture_effects.py` extends the existing packet/guard, pool,
+remainder and ABI helpers. It executes real SDK move-packet/work functions,
+checking all emitted packet bytes and ordering links even for zero dimensions.
+The optional `jp-water-scroll-oracle.json` replay follows the original
+`water-scroll-oracle.py` experiment's six maps, two layers and 100 sequential
+ticks, including the initializer-to-scroll callback transition. Recorded
+rectangle fields and move submissions agree for all 1,200 records; recovered
+pool construction and mission setup execute rather than supplying constructor
+returns. The source oracle and its records are read in place from the existing
+private PC analysis directory. They remain instruction evidence, not captured
+GPU output or ordinary-play input/state replay. No data/assets were imported.
