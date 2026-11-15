@@ -5430,3 +5430,47 @@ reviewed game inventory entries. All thirteen image checks, 24 tool tests and
 are unchanged. Continue the full shuriken/kunai controllers and reuse the existing
 private projectile records for their motion/contact evidence. The complete game
 and multi-image goal remains active.
+
+
+Blade construction was committed as `d234aff` (Codex). Complete ControlShuriken
+`80053770`/1524 and ControlKunai `80053f6c`/1176 now have readable, behavior-checked
+drafts in `nonmatching/`. They compile to the original text sizes and differ in
+stack layout: shuriken uses a 152-byte frame versus retail's 160, and kunai uses
+120 versus 128. Their projection locals agree; an eight-byte interval before the
+later locals/saved registers remains unexplained. Explicit signed-short conversion
+into an integer collision index and a separate pickup-flag skip reproduce retail
+contact scheduling. No padding, unused objects, register pins or special compiler
+flags have been introduced. These drafts replace no retail text.
+
+Both controllers cache pre-motion velocity/speed, run scaled movement, preserve
+speed decay/gravity thresholds and emit the original impact, sound and alert
+sequence when motion stops. They project opposite ribbon edges, preserve signed
+shift/narrowing and the depth threshold, and update the actual trail ring. Shuriken
+spins by 227 per tick and rebuilds its resting basis when landing, then changes to
+the collectible handler while retaining item ownership. Kunai removes itself on
+landing. Negative motion removes without stopping the trail; body/weapon contacts
+stop it without clearing the payload pointer. Those distinctions follow retail.
+
+Contacts preserve body-owner exclusion, weapon index ordering, wrapped midpoint
+arithmetic, object/pickup flags and continued iterator calls after removal.
+Projectile speed clears on non-pickup object contact. Source callbacks may change
+owner, position, speed, velocity or trail state; reload boundaries remain intact.
+Shuriken's far-depth branch always calls trail shutdown, while kunai resamples the
+pointer first. The mismatch is not hidden with a unified replacement helper.
+
+`check_blade_control.py` passes 462 owned cases, including one SDK normalization
+trap, and twelve slowing/landing/removal steps on retail, rebuilt and independently
+linked C. Existing private projectile records also pass: 785 shuriken and 815 kunai
+cases (all 1,600), with actual terrain queries and scaled motion on the user's MCD
+resources. Recorded state, sounds/impacts/alerts/water cues, collision ownership,
+complete owned buffers, ABI and callback order agree. Owned cases supply motion
+and projection replies; record replay retains the old projection/final graphics,
+impact and audio boundaries. Collision iteration/removal, trail-ring updates,
+alert publication and bounded SDK math execute. This is instruction evidence,
+not ordinary-play capture/replay or rendered output.
+
+All thirteen images remain byte-exact; all 24 tool tests and 126-file Python
+lint/format checks pass. Exact coverage remains 349 C functions / 203,252 text
+bytes in 255 units, with 355 reviewed game inventory entries. Continue other
+projectile/item controllers while retaining the explicit stack-layout boundaries.
+The complete game and multi-image goal remains active.

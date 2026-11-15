@@ -98,6 +98,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_grapple_launch.py # grapple launch, original steering/basis arithmetic and state helpers
 ./dev.sh python3 tools/check_grapple_control.py # travel draft, exact rope helpers and complete launch-to-removal sequences
 ./dev.sh python3 tools/check_blade_launch.py # shuriken/kunai basis, collision/trail allocation and pool recycling
+./dev.sh python3 tools/check_blade_control.py # complete shuriken/kunai drafts, impacts, trail lifetime and pickup handoff
+./dev.sh python3 tools/check_blade_control.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_item_update.py # item dispatch, held models, aim feedback and explored-map marking
 ./dev.sh python3 tools/check_item_unlock.py # mission unlock placement, player collection, saved stock and recycling
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup

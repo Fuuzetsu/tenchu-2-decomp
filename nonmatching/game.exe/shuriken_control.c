@@ -1,0 +1,134 @@
+#include "actor_ai.h"
+#include "actor_control.h"
+#include "item.h"
+
+void ControlShuriken(ItemSlot *slot)
+{
+    VECTOR direction;
+    TrailPoint point;
+    ScreenPoint screen[3];
+    SVECTOR right, left;
+    VECTOR along, up;
+    ItemObject *object = &slot->object;
+    int speed;
+    int result, depth;
+    int collision;
+    unsigned short flags;
+
+    object->model_rotation.vy += 227;
+    speed = object->state;
+    setVector(&direction, -object->velocity.vx, -object->velocity.vy, -object->velocity.vz);
+    result = UpdateItemScaledMotion(object);
+    if (result < 0) {
+        SetModelPartCollision(&object->part, 0);
+        RemoveItem(slot);
+        return;
+    }
+    if (object->state > 250)
+        object->state--;
+    else if (object->state) {
+        object->velocity.pad += 2;
+        object->state--;
+    } else
+        object->velocity.pad += 16;
+    if (object->state && object->trail) {
+        SetEffectTransform((VECTOR *)object->part.coord.coord.t, 0);
+        setVector(&right, object->velocity.vz >> 5, 0, -object->velocity.vx >> 5);
+        setVector(&left, -object->velocity.vz >> 5, 0, object->velocity.vx >> 5);
+        depth = RotTransPers3(&left, &right, &right,
+            (long *)&screen[1], (long *)&screen[2], (long *)&screen[0], 0, 0) >> 2;
+        if (depth < 1024) {
+            point.x0 = screen[0].x;
+            point.y0 = screen[0].y;
+            point.x1 = screen[1].x;
+            point.y1 = screen[1].y;
+            point.depth = depth;
+            UpdateWeaponTrail(object->trail, &point);
+        } else {
+            UpdateWeaponTrail(object->trail, 0);
+            object->trail = 0;
+        }
+    }
+    if (!object->state && speed) {
+        SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+        if (object->owner == PlayerActor)
+            SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+        if (object->trail) {
+            UpdateWeaponTrail(object->trail, 0);
+            object->trail = 0;
+        }
+    }
+    if (result) {
+        slot->handler = 24;
+        object->ticks = 0;
+        object->model_rotation.vz = 0;
+        if (object->velocity.vx == 0 && object->velocity.vz == 0) {
+            setVector(&up, 0, 0, -object->velocity.vy);
+        } else {
+            setVector(&up, 0, 4096, 0);
+        }
+        OuterProduct12(&up, &object->velocity, &along);
+        VectorNormal(&along, &along);
+        OuterProduct12(&object->velocity, &along, &up);
+        VectorNormal(&up, &up);
+        object->part.coord.coord.m[0][0] = -along.vx;
+        object->part.coord.coord.m[1][0] = -along.vy;
+        object->part.coord.coord.m[2][0] = -along.vz;
+        object->part.coord.coord.m[0][1] = up.vx;
+        object->part.coord.coord.m[1][1] = up.vy;
+        object->part.coord.coord.m[2][1] = up.vz;
+        object->part.coord.coord.m[0][2] = -object->velocity.vx;
+        object->part.coord.coord.m[1][2] = -object->velocity.vy;
+        object->part.coord.coord.m[2][2] = -object->velocity.vz;
+        ActorCollisions[object->part.rotation.pad].position.pad = 0;
+        ActorCollisions[object->part.rotation.pad].offset.flags &= ~0x4040;
+        ActorCollisions[object->part.rotation.pad].owner = 0;
+        if (object->trail) {
+            UpdateWeaponTrail(object->trail, 0);
+            object->trail = 0;
+        }
+    }
+    object->part.coord.flg = 0;
+    DrawItem(slot);
+    if (ActorCollisions[object->part.rotation.pad].position.pad) {
+        NextModelCollision(0, 0);
+        while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
+            flags = ActorCollisions[collision].offset.flags;
+            if (flags & 0x2000) {
+                if (ActorCollisions[collision].owner != object->owner) {
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                    SetModelPartCollision(&object->part, 0);
+                    if (object->trail)
+                        UpdateWeaponTrail(object->trail, 0);
+                    RemoveItem(slot);
+                }
+            } else if (flags & 0x4000) {
+                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & 0x1000)) {
+                    setVector(&direction,
+                        (object->part.coord.coord.t[0] + ActorCollisions[collision].part->coord.coord.t[0]) >> 1,
+                        (object->part.coord.coord.t[1] + ActorCollisions[collision].part->coord.coord.t[1]) >> 1,
+                        (object->part.coord.coord.t[2] + ActorCollisions[collision].part->coord.coord.t[2]) >> 1);
+                    SpawnImpactParticles(&direction, &object->velocity);
+                    if (object->owner == PlayerActor)
+                        SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 31);
+                }
+                SetModelPartCollision(&object->part, 0);
+                if (object->trail)
+                    UpdateWeaponTrail(object->trail, 0);
+                RemoveItem(slot);
+            } else if (flags & 0x1000) {
+                if (flags & 0x200)
+                    continue;
+                if (object->state) {
+                    SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &object->velocity);
+                    if (object->owner == PlayerActor)
+                        SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+                }
+                object->state = 0;
+            }
+        }
+    }
+}
