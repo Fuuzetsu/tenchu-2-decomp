@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 114 C functions / 44,052 text bytes in seventy-five units,
+Current recovery is 119 C functions / 44,528 text bytes in eighty units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1642,3 +1642,37 @@ the complete state-transition dispatcher and its existing behavior/runtime
 records. Resolve victory and other nonmatching compiler differences, remaining
 GAME.EXE systems, other executable/module source and whole-game capture/replay.
 The complete-game goal remains active.
+
+Alert/radar recovery committed as `8d7b5cb` (Codex). Five further helpers match:
+GetMoveVector (`8002f374`, 180 bytes), SetActorAlertPosition (`80031684`, 100),
+GetFlatMoveSpeed (`800316e8`, 64), IsInsideOpenRange (`80031728`, 32) and
+GetActorCommandInput (`800327a8`, 100). Coverage reaches 119 C functions /
+44,528 text bytes / eighty units; C data and handwritten totals are unchanged.
+All thirteen images remain byte-exact.
+
+The full vector retains unshifted signed products, clears Y and preserves pad;
+the short-vector wrapper delegates to GetMoveSpeed then clears Y. Alert-position
+publishing calls the timer helper before copying all four VECTOR words, then
+marks pad as valid. Commands narrow the ID, select the separate jumping table
+only for 0x910, and run the recovered SetCommand/UpdatePadHistory normally.
+
+The chase draft (`80032068`, 412 bytes) is under `nonmatching/`: all instructions
+match except twelve frame/RA/saved-register offsets, with frame 40 versus 48.
+It exposes thinking +0x34 as chase_offset and preserves the original target
+argument/current context, strict 500-axis bounds, INT_MIN abs behavior, signed
+reach cutoff, one-shot random offset and steering using the old offset on its
+creation tick. T2's rotation/truncation and forward-input override differ from
+T1's ChasetoTarget. No compiler-only padding is added to force the frame.
+
+`check_actor_ai_helpers.py` passes 392 vector, 216 range, 63 alert-position,
+208 command/history and 51 chase cases. It reuses the existing instruction
+fixture, real trig/RNG/steering/pad routines and a separately linked chase draft.
+Checks include exact retained buffers, current/target separation, pad/source
+aliasing, updated-alert-before-copy, saved registers and call arguments/order.
+All 23 tool tests, Python checks and status/idle/pad regressions pass. These
+owned fixtures are not ordinary play; full existing behavior/runtime replay
+still depends on recovering the complete AI dispatcher and program bodies.
+
+Next: sight/perception (`80031748`), the remaining notice/combat/search programs
+and complete state transitions, then the existing behavior/runtime records.
+The full-game goal and other previously recorded source/runtime boundaries remain open.

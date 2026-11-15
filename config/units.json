@@ -684,6 +684,14 @@
       ]
     },
     {
+      "start": "0x1db74",
+      "size": 180,
+      "source": "src/game.exe/move_vector.c",
+      "functions": [
+        "GetMoveVector"
+      ]
+    },
+    {
       "start": "0x1dcac",
       "size": 96,
       "source": "src/game.exe/direction.c",
@@ -744,6 +752,30 @@
       ]
     },
     {
+      "start": "0x1fe84",
+      "size": 100,
+      "source": "src/game.exe/actor_notice_position.c",
+      "functions": [
+        "SetActorAlertPosition"
+      ]
+    },
+    {
+      "start": "0x1fee8",
+      "size": 64,
+      "source": "src/game.exe/actor_move_flat.c",
+      "functions": [
+        "GetFlatMoveSpeed"
+      ]
+    },
+    {
+      "start": "0x1ff28",
+      "size": 32,
+      "source": "src/game.exe/actor_range.c",
+      "functions": [
+        "IsInsideOpenRange"
+      ]
+    },
+    {
       "start": "0x20674",
       "size": 500,
       "source": "src/game.exe/actor_movement_input.c",
@@ -772,6 +804,14 @@
       ],
       "gp_externs": [
         "CurrentActorThinking"
+      ]
+    },
+    {
+      "start": "0x20fa8",
+      "size": 100,
+      "source": "src/game.exe/actor_command_input.c",
+      "functions": [
+        "GetActorCommandInput"
       ]
     },
     {

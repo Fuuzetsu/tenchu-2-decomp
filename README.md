@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **114 recovered
-C functions / 44,052 text bytes**, plus 316 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **119 recovered
+C functions / 44,528 text bytes**, plus 316 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -77,6 +77,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_idle.py        # look-around, wander, sleep, watch and optional JP idle replay
 ./dev.sh python3 tools/check_actor_patrol.py      # patrol routes, turns, pauses and optional persistent JP patrol replay
 ./dev.sh python3 tools/check_actor_status.py      # alert/radar, victory draft and optional JP status replay
+./dev.sh python3 tools/check_actor_ai_helpers.py  # movement vectors, alert position, commands and chase draft
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -264,3 +265,12 @@ differences; it remains outside matching coverage. All 40,000 complete-function
 records in the existing JP status oracle pass; its 20,000 dispatcher-fragment
 records remain outside this fixture. Action changes are supplied as in that
 oracle, while RNG runs directly. These checks do not establish ordinary play.
+
+Five more AI helpers match 476 text bytes: fixed-point movement vector,
+flat movement speed, strict signed range check, alert-position publishing and
+actor command selection. The chase-input draft matches all instructions except
+twelve frame/RA/saved-register offsets (40-byte frame versus retail 48), and
+remains outside coverage. The shared helper fixture passes 930 owned cases,
+including command-history integration, vector padding, alert/source aliasing,
+wrapped arithmetic and chase RNG/steering order. Actual trig, RNG, movement and
+pad history execute directly. No ordinary-play claim follows these fixtures.

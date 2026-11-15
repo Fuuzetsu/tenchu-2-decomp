@@ -1284,3 +1284,39 @@ registers. RNG executes directly; victory action changes retain the saved
 oracle's supplied boundary. The victory draft is separately linked and injected
 only into the rebuilt fixture machine. No captured data or generated code is
 committed; the checks establish instruction behavior, not ordinary play.
+
+## AI movement, notice and command helpers
+
+`move_vector.c`, `actor_notice_position.c`, `actor_move_flat.c`, `actor_range.c`
+and `actor_command_input.c` reconstruct JP `8002f374..8002f428`,
+`80031684..80031748` and `800327a8..8003280c`: five complete functions and
+476 matching text bytes. Their names are descriptive, not T2 debug symbols.
+The command wrapper's distinct tables at `80083410` and `800834b0` remain raw
+data; recovered SetCommand and UpdatePadHistory supply their actual integration.
+
+T1 `src/main.exe/HUMAN.C::GetMoveSpeed` and `THINK.C::ChasetoTarget` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed read-only. The
+former corroborates fixed-point trig and the old yaw-first signature; T2 splits
+unshifted long-vector, retained-Y short-vector and yaw-first zero-Y wrapper.
+The chase analogy establishes intent, but T2 changes reach/blocked gates,
+rotates a masked random half-circle into current yaw, narrows both components
+before rotation and adds a forward-input override. T1's full-angle random
+choice and forced-offset refresh are not imported.
+
+`nonmatching/game.exe/actor_chase_input.c` reconstructs `80032068..80032204`
+from original instructions, the private `jp-game/c/80032068.c` analysis seed,
+and PC `crates/tenchu-core/src/tenchu2/ai/combat.rs::{Context::approach,Context::command}`
+at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`. Its twelve frame/saved-slot
+instruction differences remain explicit, and its 412 bytes are excluded from
+matching coverage. The chase VECTOR layout at thinking +0x34 is established
+by retail loads/stores and the call to GetMoveVector, including retained pad.
+
+`check_actor_ai_helpers.py` reuses the existing idle/thinking, geometry and pad
+instruction fixtures. Its 930 owned cases cover signed narrowing/overflow,
+retained vector padding, strict range limits, aliasing the notice input to its
+output or updated alert globals, actual command-history integration and chase
+cutoff/RNG/old-delta steering order. SDK trig, RNG, movement and pad routines
+execute directly; full buffers, target separation, saved registers and call
+arguments are compared. The chase draft is separately linked in the second
+machine. No new raw-input framework, assets or recorded RAM are introduced;
+ordinary play and complete dispatcher integration remain separate work.

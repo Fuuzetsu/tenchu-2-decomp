@@ -53,7 +53,8 @@ typedef struct ActorThinking {
     int target_distance;
     int floor_height, unknown20, left_floor_height, right_floor_height;
     unsigned int forced_input;
-    unsigned char unknown30[0x14];
+    int unknown30;
+    VECTOR chase_offset;
     ActorPatrol patrol;
     ActorThinkingFunction functions[4];
 } ActorThinking;

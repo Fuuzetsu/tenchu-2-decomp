@@ -15,6 +15,7 @@ extern int ActorFacingAngle;
 extern unsigned int ActorThinkingFlags;
 extern VECTOR ActorNoticePosition;
 extern short ActorAlertDurations[3];
+extern PadCommand ActorStandingCommands[], ActorJumpingCommands[];
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -32,5 +33,10 @@ void AlertActorDamage(void);
 void SetActorAlert(short cause);
 int GetActorRadarValue(int range, int distance);
 short ThinkActorVictory(void);
+void SetActorAlertPosition(short cause, VECTOR *position);
+void GetFlatMoveSpeed(SVECTOR *vector, short rotation, short forward, short side);
+int IsInsideOpenRange(int value, int lower, int upper);
+short GetActorChaseInput(int reach);
+short GetActorCommandInput(short command);
 
 #endif
