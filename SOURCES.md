@@ -1397,3 +1397,34 @@ full retained-field checks. Another 164 cases verify matching bait setup/restore
 including an extended registry entry to expose the retail unbounded scan.
 No captures, assets or generated output are committed; these are not ordinary-play
 records.
+
+## Complete bait program draft
+
+`nonmatching/game.exe/actor_bait.c` reconstructs JP `80033928..80033fd8`
+directly from original instructions. Its 1,676 text bytes remain outside matching
+coverage (retail 1,712); frame, register allocation and scheduling differ.
+The null check, alert restore call, separate context writes and inline recognition
+registry search were reviewed individually rather than combined into a generic
+restore helper. Full destination VECTOR copies retain their fourth word.
+
+T1 `src/main.exe/THINK.C::Think1target` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` corroborates the target-following
+algorithm and nearby vertical fallback. T2 adds staggered perception, terrain
+rays and mission-program restoration, changes the arrival threshold and uses
+different target storage. PC `crates/tenchu-core/src/tenchu2/ai/bait.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` is a behavior reference; its
+owned-state architecture and optional ignore-player/range profiles are not copied.
+
+`tools/check_actor_bait.py` adapts private `bait-ai-oracle.py`, including its
+`projectile-oracle.py`/`item-geometry-oracle.py` terrain setup, and replays all
+3,000 `jp-bait-ai-oracle.jsonl` records. Movement/look callbacks retain the
+saved oracle's supplied boundaries; terrain/direction/square root execute
+normally through the existing sight fixture. The generator writes placement
+mode at `base + slot * 12 + 4`, while retail restores from `base + slot * 24 + 4`.
+Replay preserves those writes and their history; callback identities are compared
+directly between original and draft, not inferred from the saved resume flag.
+The 181 owned cases add actual callback/RNG integration, separate thinking
+contexts, signed returns/heights, strict thresholds, squared-distance overflow,
+short-ray narrowing, registry choices and complete retained-state checks.
+Private assets/records and generated outputs stay outside Git; these fixtures
+do not establish ordinary play.

@@ -1750,3 +1750,39 @@ Next: the full bait program (`80033928`) and existing JP bait oracle, followed
 by notice/search/combat programs and complete AI dispatch/runtime replay. Resolve
 the documented nonmatching routines and all remaining GAME.EXE/module/image
 source and ordinary-play boundaries. The complete-game goal remains active.
+
+Bait setup/corpse recovery committed as `8cffce3` (Codex). The complete bait
+program (`80033928..80033fd8`) is now reconstructed under `nonmatching/`.
+The draft emits 1,676 bytes against retail 1,712, with frame 72 versus 80,
+register allocation/scheduling differences and an additional retail S6
+save/initialization/restore. It remains outside matching coverage; no dead
+register initialization or artificial stack padding is added to force a match.
+
+Unlike T1's Think1target, T2 restores mission behavior on alert or recognition,
+uses the actor ID to stagger its 32-tick scan, and executes stance/range/terrain
+visibility checks. It uses horizontal wrapped squared distance without the
+ordinary sight routine's 32767 cutoff, a 400-unit eye adjustment and half-height
+crouch ray adjustment. A blocked ray ends the tick before bait pursuit. Other
+failed perception gates still allow pursuit. The final 300/4000 horizontal and
+2000 vertical thresholds preserve strict comparisons and SDK square-root
+quantization. Null-bait fallback retains visibility. Alert restores the actor's
+embedded callback/bait state but resets timers through CurrentActorThinking;
+recognition restores through that thinking pointer and changes the actor's target.
+These separate contexts are retained explicitly.
+
+`check_actor_bait.py` passes 181 owned cases and all 3,000 existing JP bait
+records with actual terrain queries. Checks include strict notice/recognition
+bounds, wrapped distance/short-ray disagreement, signed heights and returns,
+independent actor/thinking records, full retained buffers and registry identity.
+Private replay supplies movement/look callbacks as before; four owned cases run
+both recovered callbacks directly with real RNG. The saved generator's 12-byte
+placement write is replayed with its history, while retail restoration correctly
+uses 24-byte records; both machines compare callback identity separately from
+the saved record's resume flag. No ordinary-play evidence is claimed.
+All thirteen image checks, 23 tool tests, Python formatting/lint and the
+bait-setup/corpse regression cases pass for this increment.
+
+Next: investigate (`8003419c`), corpse reaction (`80034298`), flee/confusion and
+combat/search programs, then the complete AI dispatcher and existing runtime
+records. Matching C remains 121 functions / 44,708 text bytes; all remaining
+source, compiler and whole-game validation boundaries stay in the active goal.

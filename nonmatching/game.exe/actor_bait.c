@@ -1,0 +1,116 @@
+#include "actor_ai.h"
+
+/* Frame, register allocation and scheduling differences remain; see PLAN.md. */
+
+int abs(int value);
+
+short ThinkActorBait(void)
+{
+    VECTOR position;
+    SVECTOR step;
+    int skip = 0;
+    int x, y, z, distance, vertical_limit, count, index;
+    short crouched;
+    ActorPlacement *placement;
+
+    position = *CurrentActorPosition;
+    if (ActorAlertTimer)
+    {
+        RestoreActorIdleThinking(CurrentActor);
+        CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+            CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+        CurrentActorThinking->idle_wait = 0;
+        ActorVisibility = 2;
+        return 0;
+    }
+    if (!CurrentActor->thinking.bait)
+        return ThinkActorLookAround();
+    ActorVisibility = -1;
+    if (!((GameTick + CurrentActorThinking->id) & 31))
+    {
+        x = PlayerActor->position->vx - CurrentActorPosition->vx;
+        z = PlayerActor->position->vz - CurrentActorPosition->vz;
+        y = PlayerActor->position->vy - CurrentActorPosition->vy;
+        distance = SquareRoot0(x * x + z * z);
+        ActorFacingAngle = abs(GetDirection(x, z, CurrentActorRotation->vy));
+        crouched = PlayerActor->state == 2 || PlayerActor->state == 3;
+        vertical_limit = distance * 3 / 5;
+        if (ScriptMode)
+        {
+            ActorVisibility = -2;
+            skip = 1;
+        }
+        else if (PlayerActor->motion.action == 0x804 || PlayerActor->motion.action == 0x400)
+        {
+            ActorVisibility = 0;
+            skip = 1;
+        }
+        else if (PlayerActor->motion.action == 0x702 && y > 0)
+        {
+            ActorVisibility = 0;
+            skip = 1;
+        }
+        else if ((PlayerActor->state == 4 && y >= 0) ||
+                 abs(y) >= vertical_limit || abs(y) > 4999 ||
+                 distance >= ActorSightRanges[crouched].forget ||
+                 ActorFacingAngle >= 700 || (ActorFacingAngle >= 350 && crouched) ||
+                 (PlayerActor->motion.action == 0x536 && CurrentActor->state != 5))
+        {
+            ActorVisibility = -2;
+            skip = 1;
+        }
+        if (!skip)
+        {
+            ActorSightRanges[0].notice = CurrentActor->sight_range;
+            ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
+            if (distance < ActorSightRanges[crouched].notice)
+            {
+                position.vy += 400 - (short)CurrentActor->height;
+                y += (short)CurrentActor->height - (short)PlayerActor->height;
+                if (PlayerActor->state == 2)
+                    y += (short)PlayerActor->height >> 1;
+                step.vx = x;
+                step.vy = y;
+                step.vz = z;
+                count = 1;
+                while (abs(step.vx) > 100 || abs(step.vy) > 100 || abs(step.vz) > 100)
+                {
+                    count <<= 1;
+                    step.vx >>= 1;
+                    step.vy >>= 1;
+                    step.vz >>= 1;
+                }
+                TerrainCurrentNode = 0;
+                if (TraceTerrainRay(&position, &step, count))
+                {
+                    ActorVisibility = -2;
+                    return 0;
+                }
+                CurrentActor->destination = *PlayerActor->position;
+                if (distance < ActorSightRanges[crouched].recognize)
+                {
+                    placement = &ActorPlacements[CurrentActorThinking->id];
+                    for (index = 0; (placement->thinking & 15) != ActorThinkingRegistrations[index].code; index++)
+                        ;
+                    CurrentActorThinking->functions[0] = ActorThinkingRegistrations[index].function;
+                    CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                        CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+                    CurrentActorThinking->idle_wait = 0;
+                    CurrentActorThinking->bait = 0;
+                    CurrentActor->target = PlayerActor;
+                    ActorVisibility = 1;
+                    return 0;
+                }
+            }
+        }
+    }
+    x = CurrentActorThinking->bait->vx - CurrentActorPosition->vx;
+    z = CurrentActorThinking->bait->vz - CurrentActorPosition->vz;
+    distance = SquareRoot0(x * x + z * z);
+    if (distance < 300)
+        return 0;
+    if (distance < 4000 &&
+        abs(CurrentActorThinking->bait->vy - CurrentActorPosition->vy) > 2000)
+        return ThinkActorLookAround();
+    return GetActorMovementInput(x, z);
+}
