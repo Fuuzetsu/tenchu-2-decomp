@@ -9,7 +9,7 @@
 typedef struct Actor Actor;
 
 typedef struct AttackDefinition {
-    unsigned char unknown00[2], power, unknown03[9];
+    unsigned char unknown00[2], power, unknown03, combo_frame, unknown05[7];
     unsigned int part_mask;
 } AttackDefinition;
 

@@ -909,6 +909,55 @@
       ]
     },
     {
+      "start": "0x2299c",
+      "size": 252,
+      "source": "src/game.exe/actor_investigate.c",
+      "functions": [
+        "ThinkActorInvestigate"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorThinkingFlags"
+      ]
+    },
+    {
+      "start": "0x22d90",
+      "size": 352,
+      "source": "src/game.exe/actor_flee.c",
+      "functions": [
+        "ThinkActorFlee"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorVisibility",
+        "ActorFacingAngle"
+      ]
+    },
+    {
+      "start": "0x22ef0",
+      "size": 328,
+      "source": "src/game.exe/actor_confusion.c",
+      "functions": [
+        "ThinkActorConfusion"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
+      ]
+    },
+    {
+      "start": "0x23f40",
+      "size": 308,
+      "source": "src/game.exe/actor_combo_input.c",
+      "functions": [
+        "GetActorComboInput"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

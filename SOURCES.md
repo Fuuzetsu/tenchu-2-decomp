@@ -1428,3 +1428,44 @@ contexts, signed returns/heights, strict thresholds, squared-distance overflow,
 short-ray narrowing, registry choices and complete retained-state checks.
 Private assets/records and generated outputs stay outside Git; these fixtures
 do not establish ordinary play.
+
+## Alert programs, combo input and corpse reaction
+
+`actor_investigate.c`, `actor_flee.c`, `actor_confusion.c` and
+`actor_combo_input.c` reconstruct JP `8003419c..80034298`,
+`80034590..800346f0`, `800346f0..80034838` and `80035740..80035874`.
+All 1,240 bytes match under the normal compiler profile. The distinct empty
+function at `80034838` is left unresolved and excluded. The private
+`jp-game/c/800346f0.c` analysis seed was checked against every original branch;
+other routines were recovered directly from their instructions.
+
+T1 `src/main.exe/THINK.C::{Think2contact,Think3escape,SuccessionAttack}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies useful comparisons for
+forced turns, fleeing and chained attacks. T2 changes forced-turn durations,
+visibility thresholds, context ownership and attack-edge suppression. T1's
+fixed eight-tick investigation turn and 16500 escape range are not imported.
+PC `crates/tenchu-core/src/tenchu2/ai/alert.rs` and
+`ai/combat.rs::Context::combo` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`
+corroborate normal behavior; their error handling and owned-state architecture
+are not copied. The same revision's
+`crates/tenchu-assets/src/tenchu2/weapons.rs::attacks` corroborates the combo
+frame at offset four of each sixteen-byte attack record.
+
+`nonmatching/game.exe/actor_corpse.c` reconstructs `80034298..80034590` from
+retail disassembly and private `jp-game/c/80034298.c`. All differences in its
+760 emitted bytes are 22 instructions involving the S0/S1/S2 allocation; the
+32-byte frame and all other instructions match. PC
+`ai/alert.rs::CorpseInvestigation::update` provides a behavior comparison, but
+retail's byte phase, signed timer, full VECTOR copies and direct callback storage
+remain explicit. No artificial register binding is introduced.
+
+`tools/check_actor_alert_programs.py` adapts private `alert-oracle.py` and the
+combo portion of `combat-oracle.py`, with the existing character/attack tables.
+All 100,000 alert and 12,000 combo records pass. It reuses the idle/geometry
+instruction machines, including real steering and RNG, and links the corpse
+draft separately into the rebuilt machine. Action/voice/alert callbacks match
+the saved oracle's supplied boundaries; owned corpse cases run the matching
+alert helper. Its 1,290 owned cases cover signed range/cone/turn bounds, byte
+timer wrapping, retained contexts, caller/callee integration, callback order,
+RNG position, target/table retention and four retail break-7 paths. No recordings,
+tables, assets or generated analysis enter Git, and no ordinary-play claim follows.

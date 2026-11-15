@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **121 recovered
-C functions / 44,708 text bytes**, plus 316 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **125 recovered
+C functions / 45,948 text bytes**, plus 316 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -84,6 +84,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_notice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_bait.py        # full bait AI draft and optional JP bait replay
 ./dev.sh python3 tools/check_actor_bait.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_actor_alert_programs.py # investigate, flee, confusion, combo and corpse-reaction draft
+./dev.sh python3 tools/check_actor_alert_programs.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -302,3 +304,11 @@ terrain queries. Movement/look callbacks are supplied in private replay; four
 owned integration cases execute them directly. The draft emits 1,676 bytes
 against retail 1,712, with frame 72 versus 80 and register/scheduling differences;
 it remains outside matching coverage.
+
+Investigation, fleeing, confusion and combo-input selection match another 1,240
+text bytes. The corpse-reaction draft emits the original 760 bytes with 22
+register-allocation differences and remains outside matching coverage. Their
+fixture passes 1,290 owned cases, all 100,000 saved JP alert decisions and
+12,000 saved JP combo decisions, including watch through the existing matching
+code. RNG, steering, item and combo helpers execute directly; action/voice
+requests are supplied. These instruction checks do not establish ordinary play.

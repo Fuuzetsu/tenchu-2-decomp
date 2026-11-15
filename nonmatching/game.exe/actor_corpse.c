@@ -1,0 +1,57 @@
+#include "actor_ai.h"
+
+/* Only 22 register-allocation instructions differ; see PLAN.md. */
+
+int rand(void);
+
+short ThinkActorCorpse(void)
+{
+    int x, z;
+    short input;
+
+    input = 0;
+    x = CurrentActorThinking->chase_offset.vx - CurrentActorPosition->vx;
+    z = CurrentActorThinking->chase_offset.vz - CurrentActorPosition->vz;
+
+    if (!CurrentActorThinking->phase)
+    {
+        if (!(CurrentActor->flags & 0x40))
+            ChangeCurrentActorAction(0x700, 1);
+        input = GetActorMovementInput(x, z);
+        if (((ActorThinkingFlags & 0x48000) && (input & 0xa0)) || ActorFacingAngle < 300)
+            input |= 0x10;
+        if (SquareRoot0(x * x + z * z) < 2000)
+        {
+            if ((unsigned)(CurrentActor->kind - 0x6a) >= 5 &&
+                (CurrentActor->kind & 0xf0) != 0x10)
+                SetActorAlert(3);
+            PlayActorVoice(CurrentActor, 9);
+            CurrentActorThinking->phase = 1;
+            CurrentActor->home = *CurrentActorPosition;
+            CurrentActorThinking->functions[0] = (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+        }
+        else if (CurrentActorThinking->idle_wait >= 300)
+        {
+            CurrentActor->home = *CurrentActorPosition;
+            CurrentActorThinking->functions[0] = (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+        }
+        else
+            CurrentActorThinking->idle_wait++;
+    }
+    else if (CurrentActorThinking->phase == 1)
+    {
+        if (CurrentActorThinking->input_ticks)
+        {
+            input = CurrentActor->pad.buttons;
+            CurrentActorThinking->input_ticks--;
+        }
+        else if (CurrentActor->motion.loop == 1 && !CurrentActor->pad.buttons)
+        {
+            input = 0x80;
+            if (rand() & 1)
+                input = 0x20;
+            CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
+        }
+    }
+    return input;
+}

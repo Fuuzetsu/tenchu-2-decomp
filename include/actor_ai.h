@@ -57,5 +57,10 @@ int NoticeCurrentActorCorpse(void);
 short ThinkActorBait(void);
 int SetActorBait(Actor *actor, VECTOR *position);
 int RestoreActorIdleThinking(Actor *actor);
+short ThinkActorInvestigate(void);
+short ThinkActorCorpse(void);
+short ThinkActorFlee(void);
+short ThinkActorConfusion(void);
+short GetActorComboInput(int reach, short cone);
 
 #endif

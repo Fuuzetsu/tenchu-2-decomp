@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 121 C functions / 44,708 text bytes in eighty-one units,
+Current recovery is 125 C functions / 45,948 text bytes in eighty-five units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1786,3 +1786,47 @@ Next: investigate (`8003419c`), corpse reaction (`80034298`), flee/confusion and
 combat/search programs, then the complete AI dispatcher and existing runtime
 records. Matching C remains 121 functions / 44,708 text bytes; all remaining
 source, compiler and whole-game validation boundaries stay in the active goal.
+
+Full bait draft/replay committed as `a5b8a7e` (Codex). Four additional functions
+now match exactly: investigation (`8003419c`, 252 bytes), fleeing (`80034590`,
+352), confusion (`800346f0`, 328) and combo input (`80035740`, 308). Coverage
+reaches 125 C functions / 45,948 text bytes in eighty-five units. C data and
+handwritten totals are unchanged. Confusion ends at `80034838`; the following
+eight-byte return-zero function is a separate unresolved entry, not padding or
+part of its source coverage. AttackDefinition +4 is now combo_frame, verified
+by retail's frame comparison and the existing attack-table parser.
+
+Investigation preserves its remembered visibility, 512/turn+1 forced input and
+cached flags. Flee uses the actor's flags instead, 1024/turn, a separate 15000
+visibility cutoff and distinct <1000/>1000 direction/forced-turn boundaries.
+Its decision-code stores, including intermediate overwritten values, remain
+source-visible. Confusion preserves byte decrement wrapping, pause/phase
+transitions, weapon-category steering and attack-edge suppression. State 9
+delegates to the complete matching combo helper, whose byte frame check precedes
+all range/RNG work. Strict reach/cone bounds, signed cone narrowing and the
+GameDifficulty+1 division trap are preserved.
+
+`nonmatching/game.exe/actor_corpse.c` reconstructs the complete 760-byte corpse
+reaction (`80034298..80034590`). Exactly 22 instructions differ by the S0/S1/S2
+register permutation; frame 32, branches, calls, arithmetic and other instructions
+match. It remains outside matching coverage. It preserves draw-before-steer,
+close-corpse alert/voice order, full home VECTOR publication, random idle callback
+selection, the signed 300-tick approach timeout and phase-1 turn retention.
+
+`check_actor_alert_programs.py` passes 1,290 owned cases: 185 investigate, 149
+flee, 446 confusion, 227 corpse, 282 combo and one separate-context watch case.
+All 100,000 existing JP alert records pass (20,000 per program), as do all 12,000
+combo records from the JP combat oracle. The other combat-oracle programs remain
+outside this fixture. Direction, square root, RNG, steering, item selection and
+combo execute directly; private action, voice and alert callbacks retain the
+original supplied boundaries. Owned corpse cases run the matching alert helper.
+Whole actor/thinking/context state, retained target/weapon/attack data, home pad,
+RNG/call order and four division-trap paths are checked. These are instruction
+records, not ordinary-play validation.
+All thirteen image checks, 23 tool tests, Python formatting/lint and the
+damage/equipment regression fixtures pass for this increment.
+
+Next: complete combat approach/guard/flank and attack-selection programs, search
+and wait/pursuit, then the AI dispatcher and existing integrated runtime records.
+Resolve the documented compiler differences and all remaining GAME.EXE, other
+images/modules and ordinary-play evidence. The complete-game goal stays active.
