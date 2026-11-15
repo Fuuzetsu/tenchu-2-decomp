@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 309 C functions / 179,532 text bytes in 230 units,
+Current recovery is 310 C functions / 181,628 text bytes in 231 units,
 plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4705,3 +4705,48 @@ All thirteen images remain byte-exact. All 24 tool tests and 109-file Python
 format/lint checks pass. The provisional inventory has 315 reviewed game entries;
 its other totals and unresolved boundaries are unchanged. The 57 screen/574 sound
 cases and existing vertex/map-cell regression cases all pass.
+
+
+Object projection and ambient timing were committed as `af851b0` (Codex).
+`DrawStaticMapObjects` at `8004fb80..800503b0` now matches all 2,096 bytes. It
+handles both negative-kind effect/sound placements and nonnegative model indices,
+using the original actor-versus-camera-target origin, signed Chebyshev distance,
+wrapped distance*3/4 threshold, camera-pitch exclusions and quantized facing test.
+Sound kinds 16/17 bypass pitch/facing checks after their distance gate. Effect
+kinds 0/1/2/6 retain their flame type/scale; 3/5 pass the third animation kind
+argument; 4 uses the separate sprite helper. Unknown effect kinds still traverse
+the facing calculation before making no drawing call.
+
+Model records use the signed header height for the 700-unit pitch exemption and
+subtract its low halfword in screen-point formation. Objects at distance <= 3000
+bypass projection; farther ones use the recovered short-coordinate predicate.
+Each admitted model receives the placed position, phase/yaw/zero rotations,
+root flag reset and draw-mode bit before UpdateModelPart and drawing. Model/list
+pointers, kinds and counts retain their original resampling across stores/calls.
+The header-height exemption ORs the draw mode, rather than assigning a constant.
+
+Declaring the view components before the loop halfword, retaining camera-first
+pitch comparisons and expressing the tall-model branch before the small-model
+exclusions reproduce the original stack layout, loads and control flow. Ordinary
+C now matches without compiler barriers, register pinning or special flags.
+
+`check_map_object_drawing.py` passes 424 owned static drawing cases and five full
+screen handoffs on retail, rebuilt and independently linked C. Actual map length,
+SDK scalar matrix rotation, model-coordinate updates, ambient RNG/timing and
+selected screen-predicate calls execute. Cases cover all effect dispatch arms,
+pitch/near/far boundaries, signed/overflowing distances, short coordinates,
+negative/large height words, rotation extremes, shared sound timing, cached view
+components and callback-time model/kind/list/count changes. Complete records,
+matrices, globals, retained fields, guards, call order and ABI agree. Effect/model
+submission, clock samples and projection outputs remain bounded supplied inputs;
+this does not establish pixels or ordinary play.
+
+Exact coverage is 310 C functions / 181,628 text bytes in 231 units. Continue
+sprite/flame helpers (`8004f27c`, `8004f57c`, `8004f750`), dynamic object drawing
+at `80050db8` and action updates. The full goal and prior matching boundaries
+remain active beyond static drawing.
+
+All thirteen images remain byte-exact. All 24 tool tests and 110-file Python
+format/lint checks pass. The inventory now has 316 reviewed game entries; its
+other provisional counts and unresolved boundaries are unchanged. All 424 static
+cases and five coupled screen handoffs pass on the three instruction builds.

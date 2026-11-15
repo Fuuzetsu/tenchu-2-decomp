@@ -4042,3 +4042,34 @@ VSync and sound calls are observed boundaries. Callback mutation, aliasing,
 interleaved object counters and repeated wraps are included. The shared RTPT
 vertex and map-cell checks still pass. This establishes bounded CPU/transport
 behavior, not complete GTE arithmetic, GPU/audio output or ordinary play.
+
+
+## Static object drawing and culling (2026-11-16)
+
+`src/game.exe/map_object_static.c` is exact at `8004fb80..800503b0` (2,096 bytes).
+The private JP `jp-controllers/c/8004fb80.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the control-flow review. Retail
+instructions, the recovered object loader's 24-byte static records, the camera
+view, model/collision layouts and existing map length/geometry implementation
+establish the types and arithmetic. Existing verified model-coordinate and
+rendering interfaces carry forward the T1-derived SDK conventions recorded above;
+this T2 static-placement routine is reconstructed from its own instructions.
+
+The exact source preserves wrapped distance arithmetic, signed absolute-value
+behavior, original pitch/near-object thresholds, integer facing acceptance,
+sound exceptions, effect dispatch and short screen coordinates. The reviewed
+animation helper at `8004f27c` takes a third kind argument. Its caller leaves 3/5
+in a2 at `8004ffb8..8004ffc0`, and the callee tests it; the private caller decompile
+omits this argument. The tall-model draw-mode update is an OR, confirmed at
+`800500a8..800500bc`, not the private output's constant assignment. Model transform
+publication retains pointer and kind reloads between writes and after callbacks.
+
+`tools/check_map_object_drawing.py` reuses the instruction/ABI, owned-state,
+geometry, model, ambient timing and COP2 fixtures. Its 424 static cases and five
+coupled screen cases run actual length, scalar SDK rotation, coordinate updates,
+ambient RNG/VSync handling and selected screen-predicate transport. Memory/call
+expectations cover all dispatch arms, pitch/range/facing gates, signed wrap,
+short/height limits, cached view values, mutable pointers/counts/kinds, matrices,
+retained fields and guards across retail/rebuilt/independent C. Model/effect
+submission, VSync samples and RTPS outputs are supplied boundaries. This is CPU
+behavior evidence, not GPU/audio output or ordinary play.

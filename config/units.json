@@ -2578,6 +2578,19 @@
       ]
     },
     {
+      "start": "0x3e380",
+      "size": 2096,
+      "source": "src/game.exe/map_object_static.c",
+      "functions": [
+        "DrawStaticMapObjects"
+      ],
+      "gp_externs": [
+        "MapStaticObjectCount",
+        "MapStaticObjects",
+        "MapObjectModels"
+      ]
+    },
+    {
       "start": "0x3fc10",
       "size": 416,
       "source": "src/game.exe/map_object_dispatch.c",
