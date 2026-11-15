@@ -2145,3 +2145,44 @@ short camera-mode release, short selector replies, and model replacement during
 selection. Actual math runs inside both instruction paths. These checks do not
 establish ordinary-play equivalence. No private records, assets or captured RAM
 are committed.
+
+
+## Jump descent, air steering, wall kicks and landing
+
+`src/game.exe/actor_jump.c` recovers `800280cc..80028704` (1,592 bytes) with the
+original 48-byte frame under the default compiler profile. T1
+`src/main.exe/MOTION.C::ActJUMP` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies comparison context; T2 changes
+its transition precedence, wall-kick eligibility, acceleration, terrain queries
+and opposing-direction handling. T2 instructions and the existing
+`jp-controllers/c/800280cc.c` establish those differences. PC
+`tenchu2/control/jump.rs` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`
+corroborates the scalar algorithm without supplying architecture. Names are
+recovered descriptions, not T2 debug symbols.
+
+The full controller retains signed short dimensions and velocities, wrapped
+position rollback and velocity sums, the shift-versus-division distinction for
+negative clip durations, and flip landing yaw on both actor and model. A failed
+wall-kick attempt still suppresses attack and steering. Only signed-short -1
+rejects action selection. The low half of terrain options is forced to one then
+zero rather than restoring its old value; the high half is untouched. Probe
+results and velocity are reread after voice/rumble callbacks. The final slope
+query rereads post-attack state, divides the X span first, and preserves the
+short-circuit Z check and original zero-divisor traps.
+
+`check_actor_jump.py` reuses `ThinkingMachine` ABI checks, the existing bounded
+normal GTE hook, ledge actor setup and MCD loader. All 13,800 records from
+`jp-jump-oracle.jsonl` / `jump-oracle.py` pass across 23 maps. Real terrain and
+SDK movement execute; action selection, attack, voice and rumble retain that
+oracle's supplied boundaries. Every saved field, complete actor/model/control
+buffer and ordered call agrees between original and rebuilt instructions.
+
+The 1,775 owned cases cover signed duration/frame/height limits, wrapped X/Z
+rollback, all directional combinations, joint steering limits, motion/request
+distinction, wall-kick eligibility and precedence, blocked/failed requests,
+full selector returns narrowed to short, signed probe dimensions, option
+halfword writes, callback-side probe/velocity changes and post-attack slope
+queries. Twelve cases stop at retail's X/Z zero-divisor trap instructions; the
+other owned cases and all private records return and restore the saved-register
+ABI. No private records, copyrighted assets or captured RAM are committed.
+Instruction verification does not establish ordinary-play equivalence.

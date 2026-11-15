@@ -95,6 +95,7 @@
 80024b40	2304	ControlCurrentActorCrouch	Descriptive name; JP crouch, corpse looting, roll and terrain/input controls; exact C and jump table
 80025440	3264	ControlCurrentActorWall	Descriptive name; JP wall alignment, sliding, items and cover release; exact C and three jump tables
 80026100	1252	UpdateCurrentActorLedge	Descriptive name; exact JP C in src/game.exe/actor_ledge.c; instruction/oracle provenance in SOURCES.md
+800280cc	1592	ControlCurrentActorJump	Descriptive name; JP jump descent, wall kick, air steering, steep-slope stop and landing transitions; exact C
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
 8002e9e8	988	ComputeActorCollisions	T1 ComputeAllConflict and PC collision context; JP retained-tail compaction, scratchpad phases, owner exclusion and wrapped Y/X/Z overlaps; exact C

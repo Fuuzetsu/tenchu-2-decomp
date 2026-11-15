@@ -336,6 +336,7 @@ PROVIDE(ActorWallProbe = 0x800c2fe8);
 PROVIDE(ItemNotifications = 0x800c6a20);
 PROVIDE(SpawnActorStepDust = 0x8003db48);
 PROVIDE(StartCurrentActorJump = 0x80022de4);
+PROVIDE(ControlCurrentActorJump = 0x800280cc);
 PROVIDE(StartCurrentActorAttack = 0x80023010);
 PROVIDE(StartCurrentActorItem = 0x8002364c);
 PROVIDE(HiddenMissionCode = 0x8008ea98);

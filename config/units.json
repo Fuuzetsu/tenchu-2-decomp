@@ -743,6 +743,19 @@
       }
     },
     {
+      "start": "0x168cc",
+      "size": 1592,
+      "source": "src/game.exe/actor_jump.c",
+      "functions": [
+        "ControlCurrentActorJump"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ]
+    },
+    {
       "start": "0x1bcf8",
       "size": 324,
       "source": "src/game.exe/actor_defeat.c",

@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 152 C functions / 84,144 text bytes in 112 units,
+Current recovery is 153 C functions / 85,736 text bytes in 113 units,
 plus 868 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: remaining jump/item/attack/action controllers,
+byte-exact. Next source recovery: remaining transition/item/attack controllers,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2452,3 +2452,45 @@ now 158 reviewed, and 449 SDK entries; its known extent conflict, gap and
 unresolved call/pointer boundaries are unchanged. Next: the remaining game-side
 jump, item and attack controllers around `800280cc..8002a450`, then remaining engine
 routines and the recorded nonmatching boundaries. The complete goal stays active.
+
+
+Wall recovery committed as `72b6189` (Codex). The complete jump controller at
+`800280cc..80028704` now matches all 1,592 text bytes, including its 48-byte
+frame and saved registers. Coverage is 153 C functions / 85,736 text bytes in
+113 units; C rodata remains 868 bytes and small data six bytes.
+
+The implementation preserves positive-loop/landed precedence over ceiling
+handling, flip yaw on the landing path, signed-height landing selection, and
+the arithmetic-right-shift apex calculation versus truncating division in the
+flip check. Negative blend frames undo horizontal motion with 32-bit wrap.
+Air steering retains down/right precedence, halfword addition before its joint
+X/Z limit, and the original motion-dependent vertical acceleration.
+
+A new jump edge during descent attempts a wall kick before attack/steering;
+even a blocked-zero or rejected attempt suppresses those alternatives. The
+probe uses signed half-height and wrapped signed width, forces the low terrain
+options halfword to one then zero, and only treats selector reply -1 as failure.
+Voice and rumble precede rereading the wall direction and current velocity.
+The uneven-ground tail rereads actor state after those calls, retains X-before-Z
+short-circuit division and the retail divide-by-zero traps, and stops only X/Z.
+
+`check_actor_jump.py` reuses the ABI machine, bounded normal GTE, actor setup and
+MCD loader. All 13,800 saved JP jump records pass across 23 maps with real
+terrain and movement instructions. Action selection, attack, voice and rumble
+retain the existing `jump-oracle.py` boundaries. All saved fields, complete
+actor/model/control buffers, call ordering and returning ABI agree with retail.
+
+The owned suite adds 1,775 cases: 652 motion/landing, 810 steering, 204 kick and
+109 slope cases. Twelve slope cases intentionally stop at the original zero-
+divisor instruction; only returning cases claim saved-register restoration.
+The suite covers signed limits, action-versus-motion selection, opposing inputs,
+wrapped positions/velocity, selection reply width, option halfword preservation,
+callback-side wall/velocity mutation and post-attack terrain queries. These remain
+instruction fixtures, not ordinary-play or complete-game evidence.
+
+All thirteen image checks, 23 tool tests and formatting/lint of 66 Python files
+pass. The primary inventory remains 519 provisional game entries, now 159 reviewed,
+and 449 SDK entries, with the same extent/gap/unresolved-target boundaries.
+Next: the `80028704` transition controller, item controls and remaining attack
+logic, then the outstanding engine/source drafts and all other images/modules.
+The complete goal remains active.
