@@ -1652,11 +1652,38 @@
       ]
     },
     {
+      "start": "0x2fcb0",
+      "size": 64,
+      "source": "src/game.exe/blood_pool_create.c",
+      "functions": [
+        "CreateBloodPool"
+      ]
+    },
+    {
+      "start": "0x2fcf0",
+      "size": 1084,
+      "source": "src/game.exe/blood_pool_draw.c",
+      "functions": [
+        "DrawBloodPool"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
       "start": "0x3012c",
       "size": 92,
       "source": "src/game.exe/corpse_blood_pool.c",
       "functions": [
         "SpawnCorpseBloodPool"
+      ]
+    },
+    {
+      "start": "0x30188",
+      "size": 348,
+      "source": "src/game.exe/blood_pool_spawn.c",
+      "functions": [
+        "SpawnBloodPool"
       ]
     },
     {

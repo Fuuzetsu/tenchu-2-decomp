@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check sloped ripple geometry, lifetime and the existing JP surface records.
+"""Check ripple/blood-pool geometry, lifetime and existing JP surface records.
 
 Reuses the particle/pool instruction fixture. Transform setup and pool removal
 execute; SDK matrix composition, projection and quad submission are observed
@@ -17,7 +17,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_actor_setup import read
-from check_effect_pool import expect_unlink, patch, run, verify, word
+from check_effect_pool import LIST, expect_unlink, patch, run, verify, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_model_draw import ROT_TRANS_PERS
@@ -29,9 +29,12 @@ from check_point_effects import (
     transform_events,
 )
 from check_sprite_effects import divide
-from check_water_effects import peek, prepare
+from check_water_effects import POSITION, construct, peek, prepare
 
 RIPPLE_DRAW, RIPPLE_QUAD, SUBMIT = 0x80044828, 0x800C5218, 0x80043B70
+POOL_CREATE, POOL_DRAW, POOL_SPAWN = 0x800414B0, 0x800414F0, 0x80041988
+POOL_QUAD, MASK_CLUT = 0x800C5010, 0x8008EB20
+HEIGHT, CURRENT_NODE, NODE = 0x8002D960, 0x8008E810, 0x801D1008
 TRAPS = {
     ("x", "zero"): 0x80044950,
     ("x", "overflow"): 0x80044968,
@@ -51,7 +54,9 @@ class SurfaceMachine(PointMachine):
         self.corners = {}
         self.draws = []
         self.origin = None
-        for entry in (ROT_TRANS_PERS, SUBMIT, *TRAPS.values()):
+        self.terrain_height = 0
+        self.terrain_changes = {}
+        for entry in (ROT_TRANS_PERS, SUBMIT, HEIGHT, *TRAPS.values()):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -63,11 +68,11 @@ class SurfaceMachine(PointMachine):
             raise SurfaceTrap(address)
         if address == ROT_TRANS_PERS:
             if args[2:] != [0, 0]:
-                raise ValueError("ripple center projection outputs differ")
+                raise ValueError("surface single-point projection outputs differ")
             self.quad = args[1] - 32
             point = read(self, args[0], "<3h")
             self.corners[3] = point
-            self.events.append(("center", point))
+            self.events.append(("project_one", point))
             xy, depth, _, _ = self.projections[self.project_index]
             self.project_index += 1
             put(self, args[1], struct.pack("<2h", *xy))
@@ -82,7 +87,7 @@ class SurfaceMachine(PointMachine):
                 0,
                 0,
             ):
-                raise ValueError("ripple corner projection destinations differ")
+                raise ValueError("surface corner projection destinations differ")
             points = tuple(read(self, source, "<3h") for source in args[:3])
             self.events.append(("corners", points))
             _, _, xy, depth = self.projections[self.project_index - 1]
@@ -91,8 +96,8 @@ class SurfaceMachine(PointMachine):
                 put(self, self.quad + 8 + index * 8, struct.pack("<2h", *screen))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
         elif address == SUBMIT:
-            if args[0] != self.quad or args[2] != 1:
-                raise ValueError("ripple quad or blend differs")
+            if args[0] != self.quad or args[2] not in (0, 1):
+                raise ValueError("surface quad or blend differs")
             packet = get(self, self.quad, 40)
             self.events.append(("quad", packet, signed(args[1]), args[2]))
             self.draws.append(
@@ -101,9 +106,19 @@ class SurfaceMachine(PointMachine):
                     position=self.origin,
                     corners=[list(self.corners[i]) for i in range(4)],
                     color=list(packet[4:7]),
-                    blend="Add",
+                    blend="Opaque"
+                    if args[2] == 0
+                    else "SubtractMask"
+                    if struct.unpack_from("<H", packet, 14)[0]
+                    == read(self, MASK_CLUT, "<H")[0]
+                    else "Add",
                 )
             )
+        elif address == HEIGHT:
+            self.events.append(("height", *map(signed, args)))
+            for target, value in self.terrain_changes.items():
+                put(self, target, value)
+            cpu.reg_write(mips.UC_MIPS_REG_V0, self.terrain_height & 0xFFFFFFFF)
         else:
             return super().boundary(cpu, address, size, data)
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
@@ -160,7 +175,7 @@ def expected_update(expected, active, record, projections, limit):
             (short(sx * radius), short(hx), 0),
             (0, 0, 0),
         )
-        events.append(("center", corners[3]))
+        events.append(("project_one", corners[3]))
         struct.pack_into("<2h", quad, 32, *xy)
         z = signed(raw_depth) >> 2
         if z == 0 or z > limit or abs(xy[0]) > 192 or abs(xy[1]) > 152:
@@ -173,7 +188,56 @@ def expected_update(expected, active, record, projections, limit):
     return events, None
 
 
-def update(machines, expected, active, record, projections, limit):
+def expected_pool_update(expected, active, record, projections, limit):
+    payload = record + 12
+    data = peek(expected, payload, 236)
+    age = struct.unpack_from("<h", data, 0x98)[0]
+    lifetime = struct.unpack_from("<h", data, 0xA8)[0]
+    next_age = short(age + 1)
+    patch(expected, payload + 0x98, struct.pack("<h", next_age))
+    if age >= lifetime:
+        expect_unlink(expected, active, record, len(active) - 1)
+        return [("remove", record)], None
+    parent = struct.unpack_from("<I", data, 0x94)[0]
+    events = transform_events(data[:12], bytes(6), parent)
+    radius = (next_age + 20) * 10 if next_age < 40 else 600
+    width, depth, rise_x, rise_z = (
+        struct.unpack_from("<h", data, offset)[0] for offset in (0x74, 0x7C, 0x84, 0x8C)
+    )
+    corners = []
+    for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, z = sx * radius, sz * radius
+        y = (
+            divide(signed(x * rise_x), width) + divide(signed(z * rise_z), depth)
+            if width and depth
+            else 0
+        )
+        corners.append((short(x), short(y), short(z)))
+    quad = bytearray(peek(expected, POOL_QUAD, 40))
+    xy, raw_depth, outer_xy, outer_depth = projections[0]
+    events.append(("project_one", corners[3]))
+    struct.pack_into("<2h", quad, 32, *xy)
+    z = signed(raw_depth) >> 2
+    if z == 0 or z > limit or abs(xy[0]) > 192 or abs(xy[1]) > 152:
+        return events, None
+    events.append(("corners", tuple(corners[i] for i in (2, 1, 0))))
+    for index, screen in zip((2, 1, 0), outer_xy, strict=True):
+        struct.pack_into("<2h", quad, 8 + index * 8, *screen)
+    ordering_depth = signed(z + (signed(outer_depth) >> 2)) >> 1
+    fade = (lifetime - next_age) * 2
+    if fade >= 128:
+        events.append(("quad", bytes(quad), ordering_depth, 0))
+    else:
+        quad[4:7] = bytes([fade & 255]) * 3
+        events.append(("quad", bytes(quad), ordering_depth, 1))
+        page = struct.unpack_from("<H", quad, 22)[0]
+        struct.pack_into("<H", quad, 22, (page & 0xFF9F) | 0x40)
+        quad[14:16] = peek(expected, MASK_CLUT, 2)
+        events.append(("quad", bytes(quad), ordering_depth, 1))
+    return events, None
+
+
+def update(machines, expected, active, record, projections, limit, pool=False):
     origin = dict(zip("xyz", struct.unpack("<3i", peek(expected, record + 12, 12))))
     for machine in machines:
         machine.record = record
@@ -181,9 +245,16 @@ def update(machines, expected, active, record, projections, limit):
         machine.projections = projections
         machine.draws.clear()
         machine.origin = origin
-    events, trap = expected_update(expected, active, record, projections, limit)
+    oracle = expected_pool_update if pool else expected_update
+    events, trap = oracle(expected, active, record, projections, limit)
     if trap is None:
-        run(machines, expected, RIPPLE_DRAW, (record,), events=events)
+        run(
+            machines,
+            expected,
+            POOL_DRAW if pool else RIPPLE_DRAW,
+            (record,),
+            events=events,
+        )
     else:
         for machine in machines:
             machine.events.clear()
@@ -207,6 +278,14 @@ def install_quad(machines, expected, private=False):
     expected[RIPPLE_QUAD - 8] = bytearray(b"\x69" * 8 + quad + b"\x96" * 8)
     for machine in machines:
         put(machine, RIPPLE_QUAD - 8, bytes(expected[RIPPLE_QUAD - 8]))
+    # The first template follows the free-slot table, including its old end guard.
+    if private:
+        struct.pack_into("<I", quad, 0, 4)
+    region = expected[LIST - 8]
+    region[POOL_QUAD - (LIST - 8) :] = quad + b"\x96" * 8
+    for machine in machines:
+        put(machine, LIST - 8, bytes(region))
+    patch(expected, MASK_CLUT, struct.pack("<H", 0xBEEF), machines)
 
 
 def state(age, lifetime, speed, plane, parent=0):
@@ -221,11 +300,11 @@ def state(age, lifetime, speed, plane, parent=0):
     return bytes(result)
 
 
-def setup(machines, data, selected=0, limit=100, private=False):
+def setup(machines, data, selected=0, limit=100, private=False, pool=False):
     expected, active = prepare(machines, 3, (1, -2, 3, -4), 1)
     record = active[selected]
     patch(expected, record + 12, data, machines)
-    word(expected, record + 4, 13, machines)
+    word(expected, record + 4, 10 if pool else 13, machines)
     install_limit(machines, expected, limit)
     install_quad(machines, expected, private)
     return expected, active, record
@@ -287,13 +366,188 @@ def check_owned(machines):
     return count, traps
 
 
+def check_pool_updates(machines):
+    count = 0
+    planes = (
+        (1, 1, 0, 0),
+        (317, 521, -701, 997),
+        (-1, -32768, 32767, -32768),
+        (0, 0, -32768, 32767),
+        (0, 17, 123, -456),
+        (17, 0, -123, 456),
+    )
+    visible = [((0, 0), 400, ((17, -23), (-31, 47), (61, -73)), 407)]
+    for age, lifetime, plane in itertools.product(
+        (
+            -32768,
+            -16405,
+            -22,
+            -21,
+            -20,
+            -2,
+            -1,
+            0,
+            1,
+            38,
+            39,
+            40,
+            234,
+            235,
+            236,
+            298,
+            299,
+            300,
+            301,
+            32767,
+        ),
+        (-32768, -1, 0, 40, 300, 32767),
+        planes,
+    ):
+        data = state(age, lifetime, 0x12345678, plane, PARENT if count % 2 else 0)
+        expected, active, record = setup(machines, data, count % 3, pool=True)
+        update(machines, expected, active, record, visible, 100, pool=True)
+        count += 1
+    edges = (
+        (0, 0),
+        (192, 152),
+        (-192, -152),
+        (193, 0),
+        (-193, 0),
+        (0, 153),
+        (0, -153),
+        (-32768, 32767),
+    )
+    depths = (0, 1, 3, 4, -1, -4, 399, 400, 403, 404, -2147483648, 2147483647)
+    for xy, z, limit, age in itertools.product(edges, depths, (-1, 0, 100), (1, 236)):
+        projections = [(xy, z, visible[0][2], depths[count % len(depths)])]
+        expected, active, record = setup(
+            machines, state(age, 300, 0, planes[1]), limit=limit, pool=True
+        )
+        update(machines, expected, active, record, projections, limit, pool=True)
+        count += 1
+    return count
+
+
+def expected_pool_spawn(expected, active, source, height, changes, events):
+    record = construct(expected, active, 9, 10, events)
+    payload = record + 12
+    word(expected, payload + 0x94, 0)
+    patch(expected, payload, peek(expected, source, 16))
+    patch(expected, payload + 0x98, bytes(2))
+    patch(expected, payload + 0xA8, struct.pack("<h", 300))
+    events.append(("height", *struct.unpack("<3i", peek(expected, source, 12)), 1))
+    for target, value in changes.items():
+        patch(expected, target, value)
+
+    def field(address, fmt="<h"):
+        return struct.unpack(fmt, peek(expected, address, struct.calcsize(fmt)))[0]
+
+    def half(offset, value):
+        patch(expected, payload + offset, struct.pack("<h", short(value)))
+
+    if height == -2147483648:
+        word(expected, payload + 4, field(source + 4, "<i"))
+        for offset, value in ((0x84, 0), (0x8C, 0), (0x74, 1), (0x7C, 1)):
+            half(offset, value)
+    else:
+        node = field(CURRENT_NODE, "<I")
+        word(expected, payload + 4, height)
+        half(0x74, field(node + 8) - field(node + 4))
+        half(0x7C, field(node + 10) - field(node + 6))
+        slope = field(node + 12) & 0xC000
+        if slope == 0x8000:
+            half(0x84, field(node + 2))
+            half(0x8C, 0)
+        elif slope == 0xC000:
+            half(0x84, 0)
+            half(0x8C, field(node + 2))
+        node = field(CURRENT_NODE, "<I")
+        if field(node + 12) & 0xF00 in (0x200, 0x300):
+            half(0x98, field(payload + 0xA8) - 128)
+    return record
+
+
+def check_pool_construction(machines):
+    count = 0
+    for initial in (0, 61, 62):
+        expected, active = prepare(machines, initial, (1, -2, 3, -4), 1)
+        events = []
+        record = construct(expected, active, 9, 10, events)
+        run(machines, expected, POOL_CREATE, result=record + 12, events=events)
+        count += 1
+
+    cases = [
+        (initial, height, slope | material, "none")
+        for initial, height, slope, material in itertools.product(
+            (0, 61, 62),
+            (-2147483648, -2147483647, 0, 2147483647),
+            (0, 0x4000, 0x8000, 0xC000),
+            (0, 0x200, 0x300, 0x400),
+        )
+    ]
+    cases += [
+        (62, height, 0x8200, alias)
+        for height, alias in itertools.product(
+            (-2147483648, 3719), ("position", "parent", "node", "query")
+        )
+    ]
+    cases += [(62, height, 0x4000, "query") for height in (-2147483648, 3719)]
+    for initial, height, material, alias in cases:
+        expected, active = prepare(
+            machines, initial, (2147483647, -2147483648, -1907, 0x12345678), 1
+        )
+        expected[NODE - 8] = bytearray(
+            b"\x69" * 8
+            + struct.pack(
+                "<6h2H", -1234, -32768, -32768, 32767, 32767, -32768, material, 0x5678
+            )
+            + b"\x96" * 8
+        )
+        expected[CURRENT_NODE - 8] = bytearray(
+            b"\x69" * 8 + struct.pack("<I", NODE) + b"\x96" * 8
+        )
+        for machine in machines:
+            for base in (NODE - 8, CURRENT_NODE - 8):
+                put(machine, base, bytes(expected[base]))
+        source = POSITION
+        target = active[4] + 12 if initial == 62 else None
+        changes = {}
+        if alias == "position":
+            source = target
+        elif alias == "parent":
+            source = target + 0x94
+        elif alias == "node":
+            word(expected, CURRENT_NODE, target + 0x70, machines)
+            changes = {
+                target + 0x70: struct.pack(
+                    "<6h2H", -1, 111, -123, 0, 32767, -15872, 0x8000, 0
+                )
+            }
+        elif alias == "query":
+            changes = {
+                POSITION + 4: struct.pack("<i", 0x76543210),
+                target + 0xA8: struct.pack("<h", -32768),
+                target + 0x84: struct.pack("<h", 1234),
+            }
+        for machine in machines:
+            machine.terrain_height = height
+            machine.terrain_changes = changes
+        events = []
+        record = expected_pool_spawn(expected, active, source, height, changes, events)
+        run(
+            machines, expected, POOL_SPAWN, (source,), result=record + 12, events=events
+        )
+        count += 1
+    return count
+
+
 def encode(row):
     plane = (*row["plane"]["extent"], *row["plane"]["slope"])
     result = bytearray(
         state(
             row["age"],
             row["lifetime"],
-            row["speed"],
+            row.get("speed", 0),
             plane,
             PARENT if row["parent"] is not None else 0,
         )
@@ -302,9 +556,9 @@ def encode(row):
     return bytes(result)
 
 
-def decode(machine, record, parent):
+def decode(machine, record, parent, pool=False):
     payload = record + 12
-    return dict(
+    result = dict(
         position=dict(zip("xyz", read(machine, payload, "<3i"))),
         parent=parent,
         age=read(machine, payload + 0x98, "<h")[0],
@@ -317,35 +571,39 @@ def decode(machine, record, parent):
         ),
         speed=read(machine, payload + 0x64, "<i")[0],
     )
+    if pool:
+        del result["speed"]
+    return result
 
 
-def replay(machines, directory):
+def replay(machines, directory, pool=False):
     drawing_records = state_records = ticks = draws = 0
+    kind = "Pool" if pool else "Ripple"
     visible = [((0, 0), 400, ((0, 0),) * 3, 400)] * 4
     for line in (
         (directory / "jp-surface-drawing-oracle.jsonl").read_text().splitlines()
     ):
         row = json.loads(line)
-        if "Ripple" not in row["before"]:
+        if kind not in row["before"]:
             continue
         expected, active, record = setup(
-            machines, encode(row["before"]["Ripple"]), private=True
+            machines, encode(row["before"][kind]), private=True, pool=pool
         )
-        update(machines, expected, active, record, visible, 100)
+        update(machines, expected, active, record, visible, 100, pool=pool)
         if any(machine.draws != row["draws"] for machine in machines):
             raise ValueError(
-                f"saved JP ripple drawing differs at record {drawing_records}"
+                f"saved JP {kind} drawing differs at record {drawing_records}"
             )
         drawing_records += 1
         draws += len(row["draws"])
 
-    def ripples(entries):
-        return [entry["Ripple"] for entry in entries if "Ripple" in entry]
+    def selected(entries):
+        return [entry[kind] for entry in entries if kind in entry]
 
     hidden = [((0, 0), 0, ((0, 0),) * 3, 0)] * 4
     for line in (directory / "jp-surface-oracle.jsonl").read_text().splitlines():
         row = json.loads(line)
-        before = ripples(row["before"])
+        before = selected(row["before"])
         if not before:
             continue
         expected, active = prepare(machines, len(before), (0, 0, 0, 0), 1)
@@ -354,21 +612,21 @@ def replay(machines, directory):
         install_quad(machines, expected)
         for record, ripple in originals.items():
             patch(expected, record + 12, encode(ripple), machines)
-            word(expected, record + 4, 13, machines)
+            word(expected, record + 4, 10 if pool else 13, machines)
         for _ in range(row["ticks"]):
             if not active:
                 break
             for record in active[:]:
-                update(machines, expected, active, record, hidden, 100)
+                update(machines, expected, active, record, hidden, 100, pool=pool)
                 ticks += 1
         for machine in machines:
             after = [
-                decode(machine, record, originals[record]["parent"])
+                decode(machine, record, originals[record]["parent"], pool)
                 for record in active
             ]
-            if after != ripples(row["after"]):
+            if after != selected(row["after"]):
                 raise ValueError(
-                    f"saved JP ripple state differs at record {state_records}"
+                    f"saved JP {kind} state differs at record {state_records}"
                 )
         state_records += 1
     return drawing_records, draws, state_records, ticks
@@ -389,11 +647,17 @@ def main():
         f"Surface effects: {count} returning ripple cases and {traps} division traps pass",
         flush=True,
     )
+    print(
+        f"Blood pools: {check_pool_construction(machines)} construction and {check_pool_updates(machines)} update cases pass",
+        flush=True,
+    )
     if args.private:
-        records, draws, states, ticks = replay(machines, args.private)
-        print(
-            f"Existing JP oracles: {records} drawing records / {draws} quads and {states} state records / {ticks} ripple updates pass"
-        )
+        for pool in (False, True):
+            records, draws, states, ticks = replay(machines, args.private, pool)
+            print(
+                f"Existing JP {'pool' if pool else 'ripple'} oracles: {records} drawing records / {draws} quads and {states} state records / {ticks} updates pass",
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

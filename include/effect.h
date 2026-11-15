@@ -72,6 +72,8 @@ typedef struct WeaponTrail {
 
 extern POLY_GT4 WeaponTrailQuad;
 extern POLY_FT4 WaterRippleQuad;
+extern POLY_FT4 BloodPoolQuad;
+extern unsigned short BloodMaskClut;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
 extern GsSPRITE FlameSprites[4];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
@@ -94,6 +96,7 @@ void InitDirectedPointBurst(PointEffect *points, VECTOR *position, SVECTOR *dire
 void InitRectangleBurst(PointEffect *points, VECTOR *position, SVECTOR *controls, int gravity);
 SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
+SurfaceEffect *CreateBloodPool(void);
 void DrawEmberSpriteEffect(void *payload);
 void DrawSmokeSpriteEffect(void *payload);
 void DrawDustSpriteEffect(void *payload);
@@ -104,6 +107,7 @@ void DrawSpriteEffect(Effect *effect);
 void DrawPointEffect(Effect *effect);
 void DrawRectangleEffect(Effect *effect);
 void DrawWaterRipple(Effect *effect);
+void DrawBloodPool(Effect *effect);
 void SetEffectTransform(VECTOR *position, struct GsCOORDINATE2 *parent);
 void SetRotatedEffectTransform(VECTOR *position, SVECTOR *rotation,
                                struct GsCOORDINATE2 *parent);
@@ -122,6 +126,6 @@ void SpawnFlame(VECTOR *position, int size, int lifetime);
 void SpawnWaterSplash(VECTOR *position, int size);
 void SpawnWaterRipple(VECTOR *position, int speed);
 void SpawnWaterSpray(VECTOR *position, int size);
-void SpawnBloodPool(VECTOR *position);
+SurfaceEffect *SpawnBloodPool(VECTOR *position);
 
 #endif

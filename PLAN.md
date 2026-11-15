@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 205 C functions / 124,988 text bytes in 157 units,
+Current recovery is 208 C functions / 126,484 text bytes in 160 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -70,6 +70,7 @@ match as well, including the six-bone initializer and rectangle particles.
 Complete explosion construction, weighted fuse sparks, confusion powder and the
 eight-particle actor flame fan now match too. Complete sloped ripple updates and
 quad geometry now match and pass the existing JP surface-state/drawing records.
+Blood-pool allocation, terrain placement, growth and fading also match.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3439,3 +3440,52 @@ Python formatting/lint pass. Inventory has 519 provisional game entries (211
 reviewed), 449 SDK entries and unchanged extent/gap/37-call/329-pointer boundaries.
 Continue blood/surface effects
 and the remaining game/engine, nonmatching and executable/module recovery.
+
+
+Ripple recovery was committed as `123436a` (Codex). CreateBloodPool (`800414b0`,
+64 bytes), DrawBloodPool (`800414f0`, 1,084 bytes) and SpawnBloodPool (`80041988`,
+348 bytes) now match under the default compiler profile. The mask palette's
+halfword access uses its verified GP-relative extern. SpawnBloodPool returns
+the payload; its former void declaration is corrected and the corpse wrapper
+continues to match. Templates/palette data stay external.
+
+Construction preserves priority 9/handler 10, the full sixteen-byte position
+copy after allocation, a 300-tick lifetime and the surface-height query. Missing
+terrain rereads input Y and installs a flat plane; otherwise bound differences
+wrap as halfwords and slope bits select X or Z rise. Other slope modes leave
+allocated values untouched. Material classes 0x200/0x300 set age to lifetime
+minus 128. The current-node pointer is sampled again before material handling,
+matching writes/reads even when a node overlaps the allocated payload.
+
+Drawing tests the previous age before expiry, including negative ages, then
+uses the incremented/wrapped age for growth. Radius is (age + 20) * 10 below
+40 and 600 afterwards. Either zero extent flattens all corners. Projection
+uses corner three and the same inclusive screen/depth gates as ripples. Fade
+below 128 submits an additive pass, changes only the blend bits and mask CLUT,
+then submits a subtractive mask; otherwise the original template color is
+submitted opaque. Repeated plane divisions, short geometry and color wrap stay
+exact. Full GAME.EXE byte comparison includes the existing corpse wrapper.
+
+The surface fixture adds 205 construction and 1,296 update cases. They cover
+three allocation/full-pool states, all four slope modes, wet/dry materials,
+missing/extreme heights, input and node overlap, post-query input/lifetime
+changes, growth/fade boundaries, signed ages/extents, zero extent fallback,
+projection gates, complete packet inputs, guards, list state and ABI. Actual
+pool, memset and model-transform code execute. Terrain queries are explicitly
+supplied/observed for constructor isolation; matrix composition, projection and
+quad submission remain explicit rendering boundaries.
+
+All 332 blood-pool records from the existing JP surface-drawing cohort match
+(327 quads). Pool-bearing state replay passes 325 records / 38,917 updates.
+Prior ripple checks still pass: 1,404 returning cases, four division traps,
+352 drawing records / 236 quads and 617 state records / 55,990 updates. Counts
+for the two state cohorts overlap by record and must not be added as unique
+records. These are instruction fixtures, not ordinary-play or GPU validation.
+
+Recovery is 208 C functions / 126,484 text bytes in 160 units; rodata, sdata
+and separately reviewed handwritten coverage are unchanged. All thirteen builds,
+24 tool tests and 81-file Python formatting/lint pass. Inventory is 519
+provisional game entries (214 reviewed), 449 SDK entries and the unchanged
+extent/gap/37-call/329-pointer boundaries. Continue blood-drop
+motion/contact, remaining effects and all unfinished game/engine controllers,
+nonmatching drafts and executable/module recovery.

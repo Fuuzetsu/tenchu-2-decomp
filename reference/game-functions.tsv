@@ -188,7 +188,10 @@
 8003f580	404	SpawnActorBurn	Descriptive name; JP filtered fourteen-bone sequence, unsigned interval, signed duration and attached four-frame flames; exact C
 8003f714	200	SpawnFlame	Descriptive name; JP one stationary sprite, four flame images and halfword size/lifetime; exact C
 8003f7dc	740	DrawHealingSpriteEffect	Descriptive name; JP two-phase wrapping RGB, retained rotation, fixed depth bias and post-draw animation; exact C
+800414b0	64	CreateBloodPool	Descriptive name; JP priority nine/handler ten allocation and registration; exact C
+800414f0	1084	DrawBloodPool	Descriptive name; JP growth, signed age, sloped/flat geometry and two-pass fade; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
+80041988	348	SpawnBloodPool	Descriptive name; JP full position copy, terrain plane and water lifetime adjustment; exact C
 80041f58	428	SpawnFuseSparks	Descriptive name; JP four randomized control heights before allocation, weighted twelve-point burst, lifetime and color; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C

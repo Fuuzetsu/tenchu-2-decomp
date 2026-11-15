@@ -3081,3 +3081,34 @@ scope. Checks include age/geometry/color overflow, signed culling, exact input
 and template preservation, list state, call order and returning ABI. This is
 instruction-oracle evidence, not GPU or ordinary-play validation. No private
 records, image templates, generated outputs or game assets are committed.
+
+
+## Blood-pool placement, growth and fading (2026-11-15)
+
+`src/game.exe/blood_pool_{create,draw,spawn}.c` recover JP
+`800414b0..8004192c` and `80041988..80041ae4` (1,496 text bytes). Original
+instructions and exact compilation establish allocation priority/handler,
+return type, full VECTOR copying, terrain sampling and repeated current-node
+reads, wrapped plane extents, material-dependent age, growth and two-pass fade.
+The image at `800c5010` and mask CLUT at `8008eb20` remain external; the latter
+has a verified GP-relative halfword access. No asset values are copied into C.
+
+PC `crates/tenchu-core/src/tenchu2/effects/blood.rs::{Pool::update,
+Effects::death_pool}`, `surface.rs` and the previously cited private
+surface-oracle sources/JSONL supply algorithm and serialization context at the
+recorded PC revision. The private Ghidra export `jp-controllers/c/800414f0.c`
+was consulted as analysis context; no generated decompiler output is imported.
+The T2-specific source, culling and ABI are recovered directly, without a T1
+function-identity claim or compiler exceptions.
+
+The existing `tools/check_surface_effects.py` machinery now also covers 205
+owned construction cases and 1,296 update cases, including pool exhaustion,
+source/node aliasing, height-query side effects, signed growth and geometry,
+flat-plane fallback, fade threshold and packet state. Terrain calls are explicit
+supplied boundaries for construction. Pool lifecycle and model-transform setup
+execute normally; SDK matrix composition, projection and quad submission are
+observed/supplied boundaries. All 332 existing JP blood-pool drawing records /
+327 quads and 325 state records / 38,917 updates pass, alongside prior ripple
+coverage. State-record sets can overlap; counts are not unique totals. These
+checks do not establish GPU rendering or ordinary play. Private records,
+templates and generated outputs stay outside Git.
