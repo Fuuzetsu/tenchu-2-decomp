@@ -2618,6 +2618,18 @@
       ]
     },
     {
+      "start": "0x3ebb0",
+      "size": 1228,
+      "source": "src/game.exe/map_object_remnant.c",
+      "functions": [
+        "CreateMapObjectRemnant",
+        "FreeMapObjectRemnant"
+      ],
+      "gp_externs": [
+        "MapObjectModels"
+      ]
+    },
+    {
       "start": "0x3f1bc",
       "size": 1020,
       "source": "src/game.exe/map_object_breaking.c",

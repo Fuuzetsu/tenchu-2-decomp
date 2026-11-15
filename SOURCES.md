@@ -4139,3 +4139,33 @@ complete state/guards, arithmetic/short boundaries, model/cell invalidation,
 creation and impact timing, final removal and all placed-flame arguments.
 Presentation, sound and remnant creation/release are bounded interfaces. This
 is CPU behavior evidence, not rendering or ordinary-play validation.
+
+
+## Broken-object remnant ownership and geometry (2026-11-16)
+
+`src/game.exe/map_object_remnant.c` exactly replaces `800503b0..8005087c`,
+containing the 1,132-byte constructor and 96-byte release function. Private
+`jp-controllers/c/{800503b0,8005081c}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the review. Retail instructions,
+the actual breaking caller, owned heap, model/header/face layouts and attacker
+rotation establish the C types. Existing verified T1-derived SDK coordinate and
+copy conventions are reused through current interfaces; this is T2 geometry logic.
+
+The constructor owns four allocations and preserves exact 32/88/88-byte header,
+root and part copies. It selects up to three faces using original source heights,
+retains the constant face count of three, shifts signed byte offsets for all four
+vertices and adjusts texture V bytes with original wrapping. Vertex Y replacement
+occurs in the copied array only. Retained parent links are not automatically fixed.
+The attacking actor remains live through part update and supplies its signed yaw
+to the copied header before the caller replaces the attacker/remnant union.
+
+`tools/check_map_object_remnant.py` reuses owned-memory/ABI, allocator, scalar
+rotation and dynamic-object fixture components for 71 cases. Real creation,
+memcpy, allocation/coalescing, rotation and cleanup execute on retail/rebuilt/
+independent C. Expected heap transitions reuse the separately verified allocator,
+while copied data, selected faces, UV changes, transforms, yaw and event sequence
+have explicit state expectations. Cases include actual breaking-caller handoffs,
+callback mutations, zero/negative face counts, short offsets, missing eligible
+faces, retained allocation bytes, invalid/duplicate release pointers, null release
+and complete guards. Model drawing is observed at its interface. These are bounded
+CPU/resource checks, not GPU rendering or ordinary-play validation.

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 315 C functions / 186,340 text bytes in 236 units,
+Current recovery is 317 C functions / 187,568 text bytes in 237 units,
 plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4845,3 +4845,46 @@ All thirteen images remain byte-exact. All 24 tool tests and 112-file Python
 format/lint checks pass. The provisional inventory now has 321 reviewed game
 entries; other totals and unresolved boundaries are unchanged. All 270 dynamic/
 153 breaking cases and the existing 765 contact/225 lookup cases pass.
+
+
+Dynamic drawing/breakage was committed as `61ffbb3` (Codex). Complete
+`CreateMapObjectRemnant` at `800503b0` (1,132 bytes) and `FreeMapObjectRemnant`
+at `8005081c` (96 bytes) now match as one ordinary C unit. The constructor
+allocates a one-part model, copied header, three faces and copied vertex array.
+It changes vertex Y -2000 to -1000, selects up to three faces with a zero-height
+vertex among their first three vertices, and adds 17 modulo 256 to each nonzero
+vertex's texture V. All four offsets are read, including a negative fourth
+vertex offset; index formation retains signed right shift by three. Header face
+count remains three even if fewer faces are selected, leaving unused face bytes
+untouched. Copied root/part links and retained coordinate fields are not rewired.
+
+The placed transform is published before updating the part. The attacker's
+current signed yaw is then stored in the copied header's first word. Source header
+is cached before allocations, while model selection for root/part copies and
+attacker rotation after UpdateModelPart are reloaded. Cleanup is null-guarded and
+releases faces, vertices, header and model in that order, reloading each header
+pointer. All 1,228 bytes match under the unchanged compiler profile.
+
+`check_map_object_remnant.py` passes 71 complete resource cases on retail,
+rebuilt and independently linked C. Actual allocator/copy/SDK rotation/release
+execute; an already verified allocator instance supplies expected component heap
+transitions. Checks cover exact cloned fields, face eligibility and early stop,
+fourth-only-zero exclusion, signed/unaligned vertex offsets, UV wrapping, retained
+unused faces, zero counts, signed rotation/placement edges, cached source versus
+resampled models, callback changes, null/duplicate release pointers, complete
+heap/guards and ABI. Actual breaking-to-constructor handoffs verify the attacker
+pointer is consumed before the union becomes the allocated remnant pointer.
+Normal cleanup coalesces the complete owned heap. Model submission is an observed
+boundary; this does not establish GPU output or ordinary play.
+
+Exact coverage is 317 C functions / 187,568 text bytes in 237 units. Adjacent
+helpers at `8005087c` (paired resource cleanup, 148 bytes) and `80050910` (texture
+page bits, 172 bytes) currently have no direct callers or data pointers in the
+provisional GAME inventory; their bodies are understood but remain uncounted.
+Continue the object-action update path at `8005d78c` and related mission logic.
+Prior matching gaps and the full multi-image goal remain active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 113-file Python
+format/lint checks pass. The provisional inventory has 323 reviewed game entries;
+other counts and unresolved boundaries are unchanged. All 71 owned remnant cases
+pass across the three instruction builds.
