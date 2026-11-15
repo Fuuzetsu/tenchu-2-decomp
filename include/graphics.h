@@ -55,6 +55,14 @@ typedef struct TILE {
     short w, h;
 } TILE;
 
+typedef struct LINE_G2 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char r1, g1, b1, pad;
+    short x1, y1;
+} LINE_G2;
+
 typedef struct POLY_FT4 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
@@ -126,5 +134,6 @@ void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
 void DrawFlatTexturedQuad(POLY_FT4 *quad, int depth, short semi_transparent);
 void DrawPointTile(TILE *tile, int blend, int depth);
 void DrawRectangleTile(TILE *tile, int blend, int depth);
+void DrawGouraudLine(LINE_G2 *line, int blend, int depth);
 
 #endif

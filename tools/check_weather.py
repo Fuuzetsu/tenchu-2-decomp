@@ -159,8 +159,16 @@ def run(machines, expected, entry, args=(), events=(), result=None, stop=None):
             if stop is not None or (result is not None and actual != result):
                 raise ValueError(f"weather result differs at {entry:#x}")
         if machine.events != list(events):
+            index, actual_event, expected_event = next(
+                (index, actual, expected)
+                for index, (actual, expected) in enumerate(
+                    itertools.zip_longest(machine.events, events)
+                )
+                if actual != expected
+            )
             raise ValueError(
-                f"weather calls differ at {entry:#x}: {machine.events} != {events}"
+                f"weather call {index} differs at {entry:#x}: "
+                f"{actual_event} != {expected_event}"
             )
         if len(machine.random) != sum(event[0] == "random" for event in events):
             raise ValueError("weather RNG draw count differs")
@@ -313,15 +321,17 @@ def check_thunder(machines):
     return cases
 
 
-def reset_block(expected, entry, delay, heights, camera_delta):
+def reset_block(
+    expected, entry, delay, heights, camera_delta, payload=PAYLOAD, query_offset=0
+):
     events = []
     patch(
         expected,
-        PAYLOAD + 192,
+        payload + 192,
         struct.pack("<3i", 0, 480 if entry == RAIN_RESET else 120, 0),
     )
     if entry == RAIN_RESET:
-        patch(expected, PAYLOAD + 204, bytes((16, 24, 24)))
+        patch(expected, payload + 204, bytes((16, 24, 24)))
     for i, height in enumerate(heights):
         time = short((i + delay) * (2 if entry == RAIN_RESET else 8))
         x = signed(
@@ -339,15 +349,15 @@ def reset_block(expected, entry, delay, heights, camera_delta):
         events.append(
             ("height", (x, -0x40000000, z, 1), integer(expected, CURRENT, "<I"))
         )
-        word(expected, CURRENT, 0x80110000 + (i + 1) * 16)
+        word(expected, CURRENT, 0x80110000 + (query_offset + i + 1) * 16)
         for offset in (12, 20):
             word(
                 expected,
                 VIEW + offset,
                 integer(expected, VIEW + offset, "<i") + camera_delta,
             )
-        patch(expected, PAYLOAD + i * 12, struct.pack("<3i", x, height, z))
-        half(expected, PAYLOAD + 220 + i * 2, -4 if height == MISSING else time)
+        patch(expected, payload + i * 12, struct.pack("<3i", x, height, z))
+        half(expected, payload + 220 + i * 2, -4 if height == MISSING else time)
     return events
 
 

@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **230 recovered
-C functions / 135,416 text bytes**, plus 1,366 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **232 recovered
+C functions / 136,768 text bytes**, plus 1,366 bytes of C-generated read-only data
 and twelve bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -148,6 +148,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_blood_spawns.py      # complete blood/impact construction, RNG and pool ownership
 ./dev.sh python3 tools/check_blood_spawns.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_weather.py           # rain/snow setup, density traps, respawning and thunder
+./dev.sh python3 tools/check_weather_drawing.py   # complete weather ticks, geometry inputs and drawing gates
 ./dev.sh python3 tools/check_particle_bursts.py   # weighted bursts, directed spread and aliased inputs
 ./dev.sh python3 tools/check_sprite_spawns.py     # combat/movement effects, explosions, healing, RNG and pool aliasing
 ./dev.sh python3 tools/check_sprite_spawns.py --private /path/to/existing/tenchu2-campaign-20261108

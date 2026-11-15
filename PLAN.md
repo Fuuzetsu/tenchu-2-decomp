@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 230 C functions / 135,416 text bytes in 177 units,
+Current recovery is 232 C functions / 136,768 text bytes in 179 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -76,8 +76,8 @@ including terrain transitions and saved JP surface-state/drawing replay.
 Both impact-particle variants, directional blood particles and the hit-blood
 wrapper also match. The complete blood emitter now matches as well: reusing the
 first loop counter for the final drop-count bound resolves its register allocation.
-Rain/snow initialization, density controls, block respawning and thunder timing
-now match; rain/snow drawing remains original code.
+Rain/snow initialization, density controls, block respawning, thunder timing and
+both complete drawing/update callbacks now match.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3662,3 +3662,42 @@ bytes in 177 units; rodata/sdata/handwritten totals are unchanged. All 24 tool
 tests and 84-file Python formatting/lint pass. Continue complete rain/snow
 drawing, remaining effects and the outstanding game/engine, nonmatching and
 executable/module work. The full-game goal remains unfinished.
+
+
+Weather setup/respawning/thunder was committed as `0de4a77` (Codex). DrawRain
+(`800427d8..80042afc`, 804 bytes) and DrawSnow (`80042e18..8004303c`, 548)
+now match under default flags, adding 1,352 text bytes. The 20-byte PsyQ LINE_G2
+layout and external Gouraud-line submission helper are declared; image templates
+remain external. The complete weather interval `8004264c..8004311c` is now C.
+
+Both callbacks decrement all visited signed countdowns and keep the previous
+value for activity. They advance the block pointer by one while advancing their
+logical count by WeatherStride: density selects a leading prefix of blocks,
+not every nth block. Exhausted blocks respawn through the recovered routines.
+Rain samples line color and short line displacement from the first block once,
+accepts negative nonzero projected line depth within the signed limit, and
+checks only the second endpoint against inclusive 192/152 screen bounds.
+The single splash tick occurs when the decremented counter equals -3; it counts
+as live even when projection rejects it. Halfword wrap and reset timing remain.
+
+Snow consumes one RNG value per previously positive flake, updates shared X/Z
+velocity from a fresh movement vector, and draws a camera-facing sprite at the
+offset position. Its last active flake leaves that velocity in the block.
+Both sprite paths retain depth-times-four wrap, signed division and zero-divisor
+stops. Model initialization/update order and retained template fields match.
+
+`tools/check_weather_drawing.py` reuses weather, model, particle and sprite
+instruction helpers. 858 returning ticks and two scale stops pass scalar
+state/trace expectations, including 320 ticks carried through complete block
+lifetimes. Cases cover delayed/expired/wrapped counters, density-prefix behavior,
+empty/negative counts, coordinates and velocity overflow, first-block sampling,
+projection/culling edges, template preservation, RNG ordering, actual respawns,
+partial state before traps, owned guards and ABI. Actual movement, model updates,
+transform setup, RNG and respawning execute. Matrix composition/projection,
+submission and terrain heights are explicit supplied/observed boundaries.
+These are not captured weather drawings or ordinary-play evidence.
+
+All thirteen images remain exact. Recovery is 232 C functions / 136,768 text
+bytes in 179 units, with other coverage totals unchanged. All 24 tool tests,
+85-file Python checks and the earlier weather fixture pass. Continue game/engine
+controllers and the remaining effect, terrain, nonmatching and image recovery.

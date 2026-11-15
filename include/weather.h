@@ -15,6 +15,7 @@ extern WeatherBlock *WeatherBlocks;
 extern short WeatherBlockCount, WeatherStride, WeatherThunderMode;
 extern short ThunderTime, ThunderDelay;
 extern void (*WeatherDraw)(void);
+extern GsSPRITE RainSplashSprite, SnowSprite;
 
 int InitRain(short thunder);
 int InitSnow(int density);

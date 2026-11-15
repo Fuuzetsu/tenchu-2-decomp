@@ -3237,3 +3237,25 @@ per-particle camera reloads. 112 initialization/allocation cases, 195 returning
 controls, 42 density traps, 10,317 thunder ticks and 112 respawns pass.
 Terrain results, final patterned drawing and sound are explicit call boundaries.
 There is no captured-weather or ordinary-play validation claim for this batch.
+
+
+## Complete rain/snow update and drawing (2026-11-15)
+
+`src/game.exe/{rain_draw,snow_draw}.c` recover `800427d8..80042afc` and
+`80042e18..8004303c` (1,352 bytes). Retail instructions, the previously recovered
+initializers/resetters, callback installation and exact default-profile builds
+establish countdown, block-stride, geometry, culling, RNG and respawn behavior.
+The source retains the nested rain splash-window checks and explicit low-half
+velocity reads. There are no compiler exceptions, assembly barriers or data
+imports. The LINE_G2 SDK layout is consistent with the project's existing PsyQ
+packet declarations and retail accesses. Rain/snow templates and the Gouraud-line
+submission body at `80043808` remain external.
+
+`tools/check_weather_drawing.py` reuses existing instruction/model/particle/sprite
+fixtures and the weather reset/RNG oracle. 858 returning ticks and two scaling
+stops pass independent scalar state and call expectations, including persistent
+block-lifetime sequences. The actual recovered movement, model updates,
+transform setup, RNG and block resetters execute. SDK trigonometry remains an
+algorithm dependency; matrix composition/projection, final submission and terrain
+heights are explicit supplied/observed boundaries. These checks establish neither
+GPU output nor ordinary play, and no saved weather capture is claimed.

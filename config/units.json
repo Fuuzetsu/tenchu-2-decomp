@@ -1825,6 +1825,19 @@
       ]
     },
     {
+      "start": "0x30fd8",
+      "size": 804,
+      "source": "src/game.exe/rain_draw.c",
+      "functions": [
+        "DrawRain"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride"
+      ]
+    },
+    {
       "start": "0x312fc",
       "size": 256,
       "source": "src/game.exe/rain_reset.c",
@@ -1863,6 +1876,19 @@
         "WeatherStride",
         "WeatherEnabled",
         "WeatherDraw"
+      ]
+    },
+    {
+      "start": "0x31618",
+      "size": 548,
+      "source": "src/game.exe/snow_draw.c",
+      "functions": [
+        "DrawSnow"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride"
       ]
     },
     {
