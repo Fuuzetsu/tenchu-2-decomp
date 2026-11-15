@@ -1,0 +1,114 @@
+#include "actor_ai.h"
+
+/* Retail reserves 120 stack bytes; this draft reserves 104. */
+
+int abs(int value);
+
+int CheckActorSight(Actor *actor)
+{
+    VECTOR delta, player_delta, position;
+    SVECTOR step;
+    Actor *target;
+    ActorThinking *thinking;
+    short crouched;
+    int height, vertical_limit, count, result;
+
+    position = *actor->position;
+    thinking = &actor->thinking;
+    if (!actor->target)
+        return 0;
+    target = actor->target;
+
+    delta.vx = target->position->vx - position.vx;
+    delta.vy = target->position->vy - position.vy;
+    delta.vz = target->position->vz - position.vz;
+    if (abs(delta.vx) >= 32767 || abs(delta.vz) >= 32767)
+        thinking->target_distance = 0x7fffffff;
+    else
+        thinking->target_distance = SquareRoot0(delta.vx * delta.vx +
+                                    delta.vy * delta.vy + delta.vz * delta.vz);
+    thinking->target_angle = GetDirection(delta.vx, delta.vz, actor->rotation->vy);
+    ActorFacingAngle = abs(thinking->target_angle);
+    player_delta.vx = actor->position->vx - PlayerActor->position->vx;
+    player_delta.vy = actor->position->vy - PlayerActor->position->vy;
+    player_delta.vz = actor->position->vz - PlayerActor->position->vz;
+    thinking->player_angle = GetDirection(player_delta.vx, player_delta.vz, PlayerActor->rotation->vy);
+    if ((GameTick + thinking->id) & 31)
+        return 0;
+    if (CurrentActor->state == 4 || target->motion.action == 0x804 ||
+        target->motion.action == 0x400 ||
+        (target->motion.action == 0x702 && delta.vy > 0))
+        return 0;
+
+    crouched = target->state == 2 || target->state == 3;
+    if (target->state == 4 && delta.vy >= 0)
+        return -2;
+    vertical_limit = thinking->target_distance * 3 / 5;
+    if ((CurrentActor->weapon->kind >> 12) != 4)
+    {
+        if (abs(delta.vy) >= vertical_limit)
+            return -2;
+        if (abs(delta.vy) <= vertical_limit && delta.vy < -3500)
+            return -2;
+    }
+    if (thinking->target_distance >= ActorSightRanges[crouched].forget)
+        return -2;
+    if (ActorFacingAngle < 700)
+    {
+        if (ActorFacingAngle >= 350 && crouched)
+            return -1;
+        if (target->motion.action == 0x536 && actor->state != 5)
+            return -2;
+        ActorSightRanges[0].notice = actor->sight_range;
+        ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
+        if (crouched && (short)FindNearbyCollision(0, 0) != -1)
+        {
+            ActorSightRanges[0].notice >>= 1;
+            ActorSightRanges[1].notice >>= 1;
+        }
+        if (thinking->target_distance >= ActorSightRanges[crouched].notice)
+            return -1;
+
+        position.vy -= (short)actor->height;
+        if (target->flags & 0x2000)
+        {
+            if (target->state != 5 || target->motion.action == 0x500 ||
+                target->motion.action == 0x501)
+                height = 1300;
+            else
+                height = 0;
+        }
+        else if (target->state == 2)
+            height = (short)actor->target->height >> 2;
+        else
+            height = (short)actor->target->height;
+        delta.vy = target->position->vy - height - position.vy;
+        step.vx = delta.vx;
+        step.vy = delta.vy;
+        step.vz = delta.vz;
+        count = 1;
+        while (abs(step.vx) > 100 || abs(step.vy) > 100 || abs(step.vz) > 100)
+        {
+            count <<= 1;
+            step.vx >>= 1;
+            step.vy >>= 1;
+            step.vz >>= 1;
+        }
+        TerrainCurrentNode = 0;
+        if (TraceTerrainRay(&position, &step, count))
+            return -2;
+        if (ScriptMode < 3 && (ScriptMode < 2 || (CurrentActor->kind & 0xe0) == 0xe0))
+            actor->destination = *actor->target->position;
+        if ((CurrentActor->weapon->kind >> 12) != 4)
+        {
+            result = thinking->target_distance < ActorSightRanges[crouched].recognize ? 1 : 2;
+        }
+        else
+        {
+            result = SquareRoot0(delta.vx * delta.vx + delta.vz * delta.vz) <
+                     ActorSightRanges[crouched].recognize - 1500 ? 1 : 2;
+        }
+        return result;
+    }
+    return -1;
+}

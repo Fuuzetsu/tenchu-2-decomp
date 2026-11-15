@@ -1676,3 +1676,39 @@ still depends on recovering the complete AI dispatcher and program bodies.
 Next: sight/perception (`80031748`), the remaining notice/combat/search programs
 and complete state transitions, then the existing behavior/runtime records.
 The full-game goal and other previously recorded source/runtime boundaries remain open.
+
+AI movement/command helpers committed as `8d58134` (Codex). The complete
+sight routine (`80031748..80031e74`, 1,836 bytes) is now reconstructed under
+`nonmatching/`. Its only 37 instruction differences are stack-relative:
+104-byte frame versus retail 120, with position/step/saved slots sixteen bytes
+lower. All branches, register allocation, arithmetic and call instructions match.
+No artificial unused vector or stack padding is introduced. Coverage remains
+119 C functions / 44,528 text bytes; all thirteen images remain byte-exact.
+
+The routine updates distance and both bearings before its 32-tick scheduling
+check. Thinking +0x0c is now player_angle. T2 uses stance-dependent range records,
+the *previous* forget range before updating notice ranges, 700/350 view angles,
+weapon-specific vertical/recognition tests, nearby-cover halving and scripted
+last-seen destination publication. The passed actor, CurrentActor and PlayerActor
+are deliberately distinct. Heights are interpreted as signed halfwords here.
+Ray components narrow to short before repeated arithmetic halving to at most
+100; the terrain cache is cleared before the actual ray. Full destination VECTOR
+copies preserve the target pad word.
+
+`check_actor_sight.py` passes 243 owned cases (including the SDK ratan2 break-7
+path for delta X=INT_MIN/Z=0) and all 34,500 existing JP sight records on 23 maps.
+It reuses `sight-oracle.py`, the existing MCD loader and bounded SquareRoot0/GTE
+hook. Private replay executes real terrain rays and height queries; nearby cover
+remains supplied as in the saved oracle. Owned cases separately supply clear or
+blocked rays to expose range, script, stance, water-height and context boundaries.
+Whole actor/target/player/context buffers, range records, terrain caches/results,
+ray arguments, square-root calls and saved registers are compared. The fixture
+uses the existing oracle's five-million-instruction bound for long terrain rays.
+All 23 tool tests/Python checks and AI-helper/assignment regressions pass.
+These instruction records do not establish ordinary play.
+
+Next: notice/corpse reaction (`80033394`), bait diversion/restore and remaining
+combat/search programs; then the complete dispatcher with behavior/runtime
+replay. Sight, chase, victory and the other documented compiler differences
+still require resolution. Full GAME.EXE, other executable/module source and
+ordinary-play verification remain in the active goal.

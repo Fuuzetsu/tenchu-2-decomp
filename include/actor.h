@@ -47,7 +47,7 @@ typedef struct ActorThinking {
     short id, target_angle;
     unsigned char input_ticks, pause_ticks, behavior, phase;
     short idle_wait, visibility;
-    short unknown0c, decision_code;
+    short player_angle, decision_code;
     unsigned short floor_material;
     unsigned char unknown12[6];
     int target_distance;

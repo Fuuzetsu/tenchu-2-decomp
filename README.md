@@ -78,6 +78,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_patrol.py      # patrol routes, turns, pauses and optional persistent JP patrol replay
 ./dev.sh python3 tools/check_actor_status.py      # alert/radar, victory draft and optional JP status replay
 ./dev.sh python3 tools/check_actor_ai_helpers.py  # movement vectors, alert position, commands and chase draft
+./dev.sh python3 tools/check_actor_sight.py       # sight draft, timing/range/stance edges and optional JP sight replay
+./dev.sh python3 tools/check_actor_sight.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
@@ -274,3 +276,10 @@ remains outside coverage. The shared helper fixture passes 930 owned cases,
 including command-history integration, vector padding, alert/source aliasing,
 wrapped arithmetic and chase RNG/steering order. Actual trig, RNG, movement and
 pad history execute directly. No ordinary-play claim follows these fixtures.
+
+The complete sight routine is reconstructed in `nonmatching/game.exe/actor_sight.c`.
+It emits 1,836 bytes with 37 stack-relative differences: frame 104 instead of
+120 bytes; all other instructions match. Its fixture passes 243 owned cases and
+all 34,500 existing JP sight records across 23 maps, running actual terrain rays,
+height queries and direction/square-root code. Nearby cover retains the prior
+oracle's supplied boundary. This draft remains outside matching coverage.

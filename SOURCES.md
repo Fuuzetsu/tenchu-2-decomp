@@ -1320,3 +1320,43 @@ execute directly; full buffers, target separation, saved registers and call
 arguments are compared. The chase draft is separately linked in the second
 machine. No new raw-input framework, assets or recorded RAM are introduced;
 ordinary play and complete dispatcher integration remain separate work.
+
+## Complete sight routine draft
+
+`nonmatching/game.exe/actor_sight.c` reconstructs JP `80031748..80031e74`.
+The 1,836-byte draft differs only in 37 stack-relative instructions: its frame
+is 104 bytes, retail's 120, with the same registers, branches and call operands.
+Its source remains excluded from matching coverage. The private
+`jp-game/c/80031748.c` was an analysis seed; every branch and access was reviewed
+against original disassembly. Retail verifies the six-word ActorSightRanges at
+`800c4b78` and thinking +0x0c as the observer's bearing from the player.
+
+T1 `src/main.exe/HUMAN.C::SearchTarget` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies a useful algorithm
+comparison: periodic sight, three range thresholds, ray scaling and recognition.
+T2 changes the signature and layouts, distance overflow cutoff, vertical gates,
+view angles, actor-specific notice distance, nearby cover, water/crouch eye
+height, component narrowing and destination publication. T1's 500/300 ray limits,
+900/450 angles and half crouch height are not imported. T2 scales short ray
+components to at most 100 and uses quarter height for its crouched target.
+
+PC `crates/tenchu-core/src/tenchu2/ai/sight.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates ordinary T2
+behavior. Its optional hidden/range-percent profiles and owned-state architecture
+are not copied. Retail reads state/weapon/kind from CurrentActor in several
+places while other fields come from the argument actor; the C keeps that
+separation. The original short cast on FindNearbyCollision's result, signed
+height interpretation, wraparound arithmetic and pre-narrowed ray are retained.
+
+`tools/check_actor_sight.py` adapts private `sight-oracle.py` and replays all
+34,500 `jp-sight-oracle.jsonl` records using the user's VOLUME.DAT/MCDs and the
+existing `check_actor_physics.load_map` loader. It inherits the established
+bounded SquareRoot0/GTE hook; direction, square root, ray stepping and terrain
+height queries execute normally. Nearby cover is supplied as in the original
+oracle. Its 243 owned cases add signed bounds, retained fields, null targets,
+update cadence, separate current/argument actors, script/kind combinations,
+water/crouch height, signed halving and the SDK ratan2 division trap at
+`80070be0`. Isolated cases supply the ray result; the private replay does not.
+Both machines compare complete retained buffers, globals, ray output/cache,
+call arguments/order and saved registers. The draft is separately linked into
+the rebuilt machine; recordings, assets and generated analysis remain private.

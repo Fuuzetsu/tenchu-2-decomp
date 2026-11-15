@@ -8,6 +8,10 @@ typedef struct ActorThinkingRegistration {
     ActorThinkingFunction function;
 } ActorThinkingRegistration;
 
+typedef struct ActorSightRange {
+    int notice, recognize, forget;
+} ActorSightRange;
+
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
 extern ActorThinking *CurrentActorThinking;
 extern short ActorAlertTimer, ActorVisibility;
@@ -16,6 +20,7 @@ extern unsigned int ActorThinkingFlags;
 extern VECTOR ActorNoticePosition;
 extern short ActorAlertDurations[3];
 extern PadCommand ActorStandingCommands[], ActorJumpingCommands[];
+extern ActorSightRange ActorSightRanges[2];
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -38,5 +43,6 @@ void GetFlatMoveSpeed(SVECTOR *vector, short rotation, short forward, short side
 int IsInsideOpenRange(int value, int lower, int upper);
 short GetActorChaseInput(int reach);
 short GetActorCommandInput(short command);
+int CheckActorSight(Actor *actor);
 
 #endif
