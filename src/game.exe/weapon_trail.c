@@ -6,8 +6,8 @@ WeaponTrail *CreateWeaponTrail(void)
     Effect *effect = AllocateEffect();
     WeaponTrail *trail = (WeaponTrail *)effect->data;
 
-    effect->kind = 0;
-    effect->unknown04 = 0;
+    effect->priority = 0;
+    effect->handler = 0;
     RegisterEffect(effect);
     trail->interval = 4;
     return trail;

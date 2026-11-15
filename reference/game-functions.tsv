@@ -158,6 +158,10 @@
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
+8003b264	88	ResetEffects	Descriptive name; JP 64-slot handler/pointer reset, retained payload and weather globals; exact C
+8003b2bc	152	AllocateEffect	Descriptive name; JP 62-slot threshold, first eligible eviction, recursive double clear and no null guard; exact C
+8003b354	60	RegisterEffect	Descriptive name; JP tail insertion, link clearing and duplicate-registration behavior; exact C
+8003b390	76	RemoveEffect	Descriptive name; JP linked-list removal, LIFO free pointer and retained record bytes; exact C
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C

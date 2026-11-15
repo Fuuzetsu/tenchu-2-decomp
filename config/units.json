@@ -1441,6 +1441,23 @@
       ]
     },
     {
+      "start": "0x29a64",
+      "size": 376,
+      "source": "src/game.exe/effect_pool.c",
+      "functions": [
+        "ResetEffects",
+        "AllocateEffect",
+        "RegisterEffect",
+        "RemoveEffect"
+      ],
+      "gp_externs": [
+        "EffectStorage",
+        "EffectFreeCursor",
+        "WeatherEnabled",
+        "WeatherAfterUpdate"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

@@ -5,7 +5,7 @@
 #include "geometry.h"
 
 typedef struct Effect {
-    int kind, unknown04;
+    int priority, handler;
     struct Effect *next;
     unsigned char data[236];
 } Effect;
@@ -22,7 +22,13 @@ typedef struct WeaponTrail {
 } WeaponTrail;
 
 extern POLY_GT4 WeaponTrailQuad;
+extern Effect *EffectStorage, EffectList;
+extern Effect *EffectFreeSlots[64];
+extern Effect **EffectFreeCursor;
+extern short WeatherEnabled;
+extern void (*WeatherAfterUpdate)(void);
 
+void ResetEffects(void);
 Effect *AllocateEffect(void);
 void RegisterEffect(Effect *effect);
 void RemoveEffect(Effect *effect);

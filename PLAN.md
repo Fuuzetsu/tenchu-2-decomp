@@ -48,14 +48,15 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 167 C functions / 105,948 text bytes in 124 units,
+Current recovery is 171 C functions / 106,324 text bytes in 125 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
-Next: recover the effect-pool lifecycle and continue game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
+Next: water-effect construction and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2906,3 +2907,37 @@ game entries (173 reviewed), 449 SDK entries, and the unchanged extent conflict,
 gap, 37 call and 329 pointer targets. Next: effect-pool allocation, registration
 and removal, followed by remaining game/engine logic. Full-game and all-image
 completion remains the goal.
+
+
+Distance/direction recovery was committed as `0ee830a` (Codex). Four shared
+effect-pool routines now match 376 bytes at `8003b264..8003b3dc`: reset, allocate,
+register and remove. The 248-byte Effect header fields are now identified as
+signed eviction priority and handler-table index; the weapon-trail constructor
+uses the reviewed names without changing its output.
+
+Reset marks 64 handlers as -1 and rebuilds all free pointers, leaving other
+record bytes untouched. It clears the list head, resets the free cursor and
+disables weather plus its post-update callback. Allocation uses only the first
+62 free slots. At capacity it unlinks the first registered priority >= 4, calls
+itself recursively and clears the selected record twice. Priorities below four,
+including negative values, are protected. There is no empty/no-eligible guard.
+Removal preserves the removed record and its stale next pointer, pushes it onto
+the free-pointer stack and ignores missing/null/sentinel requests. Registration
+appends and clears the new link without detecting duplicates; a repeated tail
+creates a self-link, while an earlier record cuts off the reachable chain.
+
+The new fixture checks six reset layouts, 139 lifecycle transitions, 15 exhaustion
+cases and three duplicate registrations against complete guarded pool/list/
+context state, call order and returning ABI. Three exhaustion cases stop at the
+first null-record read; they do not pretend that path safely returns. Six real
+weapon-trail create/finish/remove cycles exercise the recovered pool directly,
+with real SDK memset and no supplied pool operations. The older 48 sampling,
+240 decay and six quad cases also pass under their documented rendering/pool
+boundaries. No ordinary-play or effect-renderer completion is claimed.
+
+All thirteen builds remain exact. Recovery is 171 C functions / 106,324 text
+bytes in 125 units, plus 1,332 rodata and six small-data bytes. The 23 tool tests
+and Python checks pass. Inventory is 519 provisional game entries (177 reviewed),
+449 SDK entries and the unchanged conflict/gap/37 call/329 pointer boundaries.
+Next: water-effect construction and the remaining game/engine functions, keeping
+all prior nonmatching boundaries and full executable/module recovery active.

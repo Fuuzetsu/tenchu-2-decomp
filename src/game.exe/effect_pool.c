@@ -1,0 +1,61 @@
+#include "effect.h"
+
+void *memset(void *target, int value, unsigned int bytes);
+
+void ResetEffects(void)
+{
+    int i;
+    for (i = 0; i < 64; i++)
+    {
+        EffectStorage[i].handler = -1;
+        EffectFreeSlots[i] = &EffectStorage[i];
+    }
+    EffectList.next = 0;
+    EffectFreeCursor = EffectFreeSlots;
+    WeatherEnabled = 0;
+    WeatherAfterUpdate = 0;
+}
+
+Effect *AllocateEffect(void)
+{
+    Effect *effect;
+
+    if (EffectFreeCursor < EffectFreeSlots + 62)
+        effect = *EffectFreeCursor++;
+    else
+    {
+        effect = EffectList.next;
+        while (effect->priority < 4)
+            effect = effect->next;
+        RemoveEffect(effect);
+        effect = AllocateEffect();
+    }
+    memset(effect, 0, sizeof(Effect));
+    return effect;
+}
+
+void RegisterEffect(Effect *effect)
+{
+    Effect *last = &EffectList;
+
+    while (last->next != 0)
+        last = last->next;
+    effect->next = 0;
+    last->next = effect;
+}
+
+void RemoveEffect(Effect *effect)
+{
+    Effect *current = &EffectList;
+    Effect *previous;
+
+    while (previous = current, current = current->next)
+    {
+        if (current == effect)
+        {
+            previous->next = current->next;
+            *--EffectFreeCursor = current;
+            return;
+        }
+    }
+}

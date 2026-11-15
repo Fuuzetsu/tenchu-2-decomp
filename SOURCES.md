@@ -2602,3 +2602,41 @@ addresses `80070be0` / `80070c68`. The latter expose ratan2's INT_MIN/zero-axis
 division path before the direction store. Returning cases verify whole guarded
 vectors/output, aliasing, sqrt inputs, stack/GP and preserved registers. No new
 input replay framework, captured states or ordinary-play claim is introduced.
+
+
+## Shared effect-pool ownership (2026-11-15)
+
+`src/game.exe/effect_pool.c` independently recovers JP `8003b264..8003b3dc`
+(88/152/60/76 bytes) using default compiler flags. Original allocation at
+`8003a44c` requests 0x3e00 bytes, corroborating 64 records of 248 bytes. Reset
+builds 64 pointers, while the allocator's unsigned cursor comparison stops at
+slot 62. The header's first word is signed eviction priority; the second is the
+handler index consumed by `8003b134` through table `80083734`. Names are
+descriptive, not recovered symbols. `WeatherEnabled` / `WeatherAfterUpdate`
+are corroborated by the rain/snow initializers `8004264c` / `80042ce0`, weather
+controls `80042bfc..80042c28` and the gated callback dispatch in `8003b134`.
+The post-update rain callback at `80042c28` drives flash/thunder behavior.
+
+PC `crates/tenchu-core/src/tenchu2/effects.rs::{Effect::priority,Effects::insert}`
+at `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` independently corroborates the
+62-entry threshold and first priority-at-least-four replacement. Its Vec/error
+architecture is not copied: JP uses a linked list and pointer stack, clears
+reclaimed records twice through recursion, and has no null/eligible guard.
+Existing private `sprite-oracle.py` / `surface-oracle.py` use the retail reset
+and pool paths; `ribbon-oracle.py` instead supplies those boundaries.
+
+T1 `src/main.exe/EFFECT.C::{DrawEffect,reset_effects_}` and `effect.h` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, viewer `src/effects.rs` at
+`677cdc1f37710eec17b0479e7714dc3be09f2003`, and glitch-research
+`tools/tenchu-sim/src/effects.rs` at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` were reviewed read-only. They describe
+T1's 200-slot pool; that layout/architecture is not applicable to the JP T2 pool.
+
+`tools/check_effect_pool.py` reuses the existing bounded instruction machine.
+All pool routines, SDK memset and six empty-trail create/finish/remove cycles
+execute directly. Owned fixtures verify every guarded pool/list/context byte,
+ABI, allocation/clear call order, LIFO reuse, preserved stale links, signed
+priority boundaries and duplicate insertion effects. Null-record reads are
+explicit stopping boundaries for empty or fully protected exhausted lists; the
+fixture does not fabricate successful recovery. No captured RAM, generated
+code or new raw-input harness is committed, and these checks do not prove play.
