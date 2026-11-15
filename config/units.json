@@ -2688,6 +2688,22 @@
       ]
     },
     {
+      "start": "0x41bac",
+      "size": 392,
+      "source": "src/game.exe/item_pool.c",
+      "functions": [
+        "ResetItems",
+        "AllocateItem",
+        "RegisterItem",
+        "RemoveItem"
+      ],
+      "gp_externs": [
+        "ItemStorage",
+        "ItemFreeCursor",
+        "ItemResetPending"
+      ]
+    },
+    {
       "start": "0x441ec",
       "size": 160,
       "source": "src/game.exe/item_medicine.c",
@@ -2696,6 +2712,15 @@
         "UseActorAntidote",
         "UseActorHealingRice",
         "RestoreActorBreath"
+      ]
+    },
+    {
+      "start": "0x49e5c",
+      "size": 816,
+      "source": "src/game.exe/item_pickups.c",
+      "functions": [
+        "PlaceItemPickup",
+        "DropHeldActorItem"
       ]
     },
     {

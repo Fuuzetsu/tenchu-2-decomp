@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 318 C functions / 190,004 text bytes in 238 units,
+Current recovery is 324 C functions / 191,212 text bytes in 240 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4937,3 +4937,56 @@ format/lint checks pass. The provisional inventory has 324 reviewed game entries
 other counts and unresolved boundaries are unchanged. All 626 action cases pass
 across retail, rebuilt and independently linked C. Continue with dropped-item
 construction and its gameplay callers.
+
+
+Mission object actions were committed as `adbbe92` (Codex). Complete item-pool
+reset, allocation, registration and removal now match `800533ac..80053534`
+(392 bytes), alongside stationary and thrown pickup constructors
+`8005b65c..8005b98c` (816 bytes). Six new functions use ordinary scalar C and the
+unchanged compiler profile. A shared owner assignment after the actor-position
+branches resolves the thrown constructor's saved-register allocation naturally.
+
+The verified item slot is 148 bytes: an eight-byte item/handler/next header and
+140-byte shared payload. Its coordinate part starts at slot +16; velocity is
++104, owner +128, state +136 and floor height +140. Allocation clears 140 bytes
+from the slot base, retaining the final eight bytes. Reset initializes all 32 free
+pointers but the allocator consumes only the first 30. Exhaustion removes the
+oldest active item's collision and list entry, recursively allocates the returned
+slot, then clears it again. Removal preserves payload and next fields, returns
+slots in LIFO order and ignores null/absent entries. Duplicate registration keeps
+the original truncation/self-link behavior. Reset also clears six marker pointers
+and sets the deferred item-reset flag.
+
+Stationary pickups use handler 24, copy the identity matrix and all four supplied
+position words, then publish a 400-unit collider with flags item|0x1200 and no
+owner. Their floor height stays retained. Thrown pickups use handler 26 and an
+explicit position or actor model part 1's world point, retain its fourth word,
+assign owner only for a supplied actor, and set state one. Actual RNG chooses a
+12-bit yaw; scalar move-vector X/Z are arithmetically shifted by six, Y is -200
+and the velocity pad is 32. Terrain mode one supplies floor height minus 60;
+missing terrain uses the current placement Y. Collider ownership reloads the
+payload owner after collision allocation. Both return the payload pointer; prior
+callers ignore it and remain byte-exact.
+
+`check_item_pool.py` reuses existing MIPS/owned-state/ABI helpers. It checks the
+complete pool/list/free stack, collisions, retained tail bytes, guarded source and
+actor records, exact callback order and RNG state on retail, rebuilt and separately
+linked C. Cases cover alternate storage/alignment, reset patterns, 30-slot
+exhaustion/recycling, head/interior/tail removal, null/absent/duplicate entries,
+negative collision indices, item narrowing/full integer flags, position/terrain
+extremes and callback-time data changes. A complete creation/recycling/removal
+sequence checks ownership returns to the free stack. World-space attachment and
+terrain replies are supplied boundaries; this does not establish rendering or
+ordinary play.
+
+Exact recovery is 324 C functions / 191,212 text bytes in 240 units. Continue
+pickup physics/update and collection (`8005ad28`, `8005b98c`, `8005baa0`) and the
+shared item drawing path. Earlier nonmatching boundaries and the complete
+multi-image goal remain active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 115-file Python
+format/lint checks pass. The provisional inventory has 330 reviewed game entries;
+other totals and unresolved boundaries are unchanged. The new fixture passes
+90 pool cases, 205 pickup cases and 94 complete lifecycle transitions across all
+three instruction builds. Existing 765 contact/225 lookup and 2,048 stealth/408
+damage checks pass after the shared item declaration/layout changes.

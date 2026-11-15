@@ -790,3 +790,15 @@ PROVIDE(MapObjectEventArchive = 0x80012c04);
 PROVIDE(MapObjectSecondEventArchive = 0x80012bf4);
 PROVIDE(RegisterMapObjectCollision = 0x8004dea0);
 PROVIDE(UnregisterMapObjectCollision = 0x8004e0d4);
+
+PROVIDE(ItemStorage = 0x8008eba8);
+PROVIDE(ItemFreeCursor = 0x8008ebac);
+PROVIDE(ItemResetPending = 0x8008ebb4);
+PROVIDE(ItemList = 0x800c6300);
+PROVIDE(ItemFreeSlots = 0x800c63a0);
+PROVIDE(ItemMarkerPositions = 0x80083d44);
+PROVIDE(ResetItems = 0x800533ac);
+PROVIDE(AllocateItem = 0x80053420);
+PROVIDE(RegisterItem = 0x800534a8);
+PROVIDE(RemoveItem = 0x800534e4);
+PROVIDE(PlaceItemPickup = 0x8005b65c);

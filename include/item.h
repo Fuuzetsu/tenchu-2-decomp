@@ -7,11 +7,33 @@ typedef struct ItemNotification {
     short item, ticks;
 } ItemNotification;
 
-/* Reviewed object payload prefix; the remaining item state is unrecovered. */
+/* Shared payload; unnamed words retain item-specific state. */
 typedef struct ItemObject {
-    unsigned char unknown00[8];
+    int ticks, unknown04;
     ModelPart part;
+    VECTOR velocity;
+    int unknown70, unknown74;
+    Actor *owner;
+    int unknown7c, state, floor_height, unknown88;
 } ItemObject;
+
+typedef struct ItemSlot {
+    short item, handler;
+    struct ItemSlot *next;
+    ItemObject object;
+} ItemSlot;
+
+extern ItemSlot *ItemStorage, ItemList;
+extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
+extern short ItemResetPending;
+extern VECTOR *ItemMarkerPositions[6];
+
+void ResetItems(void);
+ItemSlot *AllocateItem(void);
+void RegisterItem(ItemSlot *slot);
+void RemoveItem(ItemSlot *slot);
+ItemObject *PlaceItemPickup(VECTOR *position, short item);
+ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 
 extern ItemNotification ItemNotifications[4];
 extern VECTOR ItemAim;

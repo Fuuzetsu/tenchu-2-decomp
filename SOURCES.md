@@ -4200,3 +4200,44 @@ state. Actual alert publication executes; terrain height/node replies, sound,
 rumble and fragment construction are explicit supplied/observed boundaries.
 These are bounded CPU behavior checks, not a new raw-input framework, emulator
 ordinary-play replay or rendered output.
+
+
+## Item ownership and pickup constructors (2026-11-16)
+
+`src/game.exe/item_pool.c` covers `800533ac..80053534` (116/136/60/80 bytes),
+and `item_pickups.c` covers `8005b65c..8005b98c` (280/536 bytes). Private JP
+`jp-controllers/c/{800533ac,80053420,800534a8,800534e4,8005b65c,8005b774}.c`
+at PC revision `e365f77e930781c51f749a3562a01f98195d7203` supplied analysis seeds.
+Every retail body, shared layout, call argument and return was reviewed against
+instructions. The already verified effect-pool and model/collision interfaces
+provided local patterns. T1 `src/main.exe/ITEM.C` / `ReqItemDrop` at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was compared read-only: its request,
+slot, ground check and callback architecture differ, so no T1 item body was
+transplanted. Shared SDK matrix/vector declarations remain the earlier verified
+T1-derived interfaces.
+
+T2 allocates 30 of 32 initialized 148-byte slots. The 140-byte allocation clear
+starts at the slot header, preserving the two final payload words; exhaustion
+recycles the oldest registered slot and clears twice. The expanded ItemObject
+preserves the already used coordinate prefix and leaves unrecovered words named
+by offset. Marker-pointer naming is supported by the colored-rice and teleport
+consumers `80055528`/`8005a21c`, plus the map-display consumer `80058ae0`: the first
+five track rice positions and the sixth stores the player's position. No consumer
+body is claimed as C by this change.
+
+The two pickup constructors retain full four-word position copying, model-part
+selection, original RNG use, signed shifts/height subtraction and collider
+ownership. The full integer dropped-item input, narrowed stationary item, signed collision
+result and payload-pointer returns are verified by instructions. A shared owner assignment for both actor
+placement paths gives the exact register allocation with no padding, pinning,
+barriers or special options.
+
+`tools/check_item_pool.py` uses the existing instruction machine and owned-state
+helpers for pool and constructor checks. Allocator/list operations, RNG, scalar
+SDK trigonometry, memset and collision allocation/removal execute directly.
+Independent expected states cover complete records/guards, list order, free
+cursor, stale tail retention, recursion, malformed empty exhaustion, duplicate
+registration, arithmetic edges and callback data changes. A full creation,
+recycling and cleanup sequence exercises constructors with the actual pool.
+Terrain and model-world-point replies remain explicit bounded inputs. These are
+CPU/resource checks, not GPU evidence or ordinary-play replay.
