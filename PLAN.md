@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 355 C functions / 206,680 text bytes in 259 units,
+Current recovery is 356 C functions / 207,748 text bytes in 260 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5634,3 +5634,49 @@ reviewed game inventory entries. The grenade controller draft is excluded from
 those totals. Other coverage/inventory boundaries remain unchanged. Continue
 smoke and other remaining game/engine projectile/item controllers; the same private
 explosive dataset contains 925 smoke cases. The complete multi-image goal is active.
+
+
+Grenade construction/control verification was committed as `7e954ab` (Codex).
+ThrowActorSmokeBomb `80057444`/1068 now matches the normal profile in
+`src/game.exe/smoke_bomb_launch.c`. ControlSmokeBomb `80057870`/656 has a
+complete behavior-checked draft in `nonmatching/`, with the same bounce gravity
+load/constant/store scheduling difference as the grenade controller. Its text
+size and all other instructions agree. Using unsigned-short timer samples in the
+SDK vector macro reproduces retail's collision-size loads. No barriers, artificial
+padding or special compiler flags were introduced.
+
+Construction caches owner/yaw before callbacks. Wall throws use the sequential
+camera X/Z direction adjustment, part-five/eleven attachments and 150-speed path;
+missing terrain falls back to the full actor position. Normal placement uses part
+one and facing displacement 3*velocity>>3, retries at the unshifted attachment if
+that query misses, and retains the missing-height sentinel if both fail. It then
+reads the current terrain node, including a stale node when supplied; material
+classes 0x200/0x300 suppress smoke and use flags 0x100a, otherwise flags 0x500a.
+There is no invented refund or early return. The constructor preserves retail's
+explicit wall-path flag assignment and creates an actor-owned 40/20/40 collider.
+
+Control moves/bounces only at age zero; settling starts age one. Nonzero ages draw
+before incrementing and remove after 80, including submerged records. Dry records
+emit kind-two smoke 600 units above at ages eight/40 and kind-one smoke 1500 above
+at sixteen, play sound 52 at six, and grow X/Z collision extents to age*64-800 at
+ages 33..64 while setting height 4000. Callback-time timer, wet-state and collision
+index changes are resampled at the retail boundaries. The full position pad and
+signed wrap/narrowing are preserved.
+
+`check_smoke_bombs.py` passes 167 launch cases (two SDK normalization traps),
+507 control cases and 252 complete dry/submerged/wall-thrown lifecycle steps.
+The shared explosive replay also passes all 925 existing private smoke records,
+with actual MCD terrain and ballistic motion. Together with the preceding checks,
+all 2,937 retained grenade/mine/smoke records now pass; the original oracle's
+excluded undefined-read inputs are not claimed as recordings. Full guarded state,
+callback order and ABI supplement recorded construction/update state, cues,
+collision fields and RNG. World attachments, smoke submission, final drawing and
+audio remain explicit boundaries; this is not ordinary-play or rendered smoke
+validation. The generalized replay/step helpers also retain all grenade/mine checks.
+
+All thirteen images, 24 tool tests and 131-file Python lint/format checks pass.
+Exact recovery is 356 C functions / 207,748 text bytes in 260 units, with 362
+reviewed game inventory entries. Both bounce-controller drafts remain excluded
+from exact coverage. Other boundaries are unchanged. Continue poisoned-rice and
+remaining game/engine projectile/item controllers, then revisit the shared bounce
+scheduling difference. The complete multi-image goal remains active.

@@ -2857,6 +2857,14 @@
       ]
     },
     {
+      "start": "0x45c44",
+      "size": 1068,
+      "source": "src/game.exe/smoke_bomb_launch.c",
+      "functions": [
+        "ThrowActorSmokeBomb"
+      ]
+    },
+    {
       "start": "0x491ec",
       "size": 828,
       "source": "src/game.exe/item_unlock.c",

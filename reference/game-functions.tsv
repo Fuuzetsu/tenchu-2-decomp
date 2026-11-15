@@ -344,6 +344,7 @@
 80055a8c	772	ThrowActorGrenade	Descriptive name; JP item-six normal/wall launch, sequential direction arithmetic and terrain fallback; exact C
 800560b0	512	PlaceActorMine	Descriptive name; JP item-seven placement, terrain rejection and inventory refund; exact C
 800562b0	580	ControlMine	Descriptive name; JP handler-four terrain, triggering and growing blast collision; exact C
+80057444	1068	ThrowActorSmokeBomb	Descriptive name; JP item-ten normal placement or wall throw, terrain fallback and wet material gating; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C
 8005ab2c	508	ControlItemUnlock	Descriptive name; JP temporary display item, player contact, saved stock and inventory unlock; exact C
 8005ad28	812	UpdateItemMotion	Descriptive name; JP unscaled integration, wall/water/landing and missing terrain handling; exact C

@@ -4666,3 +4666,31 @@ alert and SDK instructions run; world points and final effects/rendering/audio
 are bounded. Fuse submission retains the old oracle's four RNG draws, rather
 than pretending its particle callback was fully executed. These are instruction
 records, not ordinary-play recordings; no copyrighted/generated inputs are added.
+
+
+## Smoke-bomb placement, wall throw and complete controller draft (2026-11-16)
+
+`src/game.exe/smoke_bomb_launch.c` recovers ThrowActorSmokeBomb
+`80057444`/1068. `nonmatching/game.exe/smoke_bomb_control.c` reconstructs
+ControlSmokeBomb `80057870`/656 with one remaining bounce gravity scheduling
+region; it replaces no retail text. Private JP `jp-controllers/c/80057444.c`,
+`jp-items/80057870.c`, the existing `explosive-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/smoke.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior references.
+Retail instructions establish the terrain failure handling, owner/yaw caching,
+explicit wall-path flags, emission ages and unsigned-short collision-size loads.
+T1 `src/main.exe/ITEM.C`'s ProcItemSmoke/ReqItemSmoke at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; their fuse, particle
+and actor-search architecture differs, so no body was imported.
+
+`tools/check_smoke_bombs.py` extends the existing explosive instruction machine,
+owned-state expectations, SDK traps and record replay. The shared replay now
+accepts the 925 smoke rows from `jp-explosive-oracle.jsonl`; grenade/mine checks
+remain enabled in their existing entry point. User MCD resources drive real terrain
+and motion; complete relevant buffers, callback order and ABI agree along with
+recorded geometry, flight state, age, cues, collision size/ownership and RNG.
+Owned cases supply terrain replies and motion outcomes, including callback
+mutations and complete 80-tick emission lifetimes. World transforms and final
+smoke/drawing/audio are bounded, matching the existing oracle's effect boundary.
+No ordinary-play or visual claim is made; excluded old oracle inputs, private
+records and copyrighted assets are not committed or counted as new captures.

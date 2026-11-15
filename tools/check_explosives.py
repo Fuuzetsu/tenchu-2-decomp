@@ -45,6 +45,7 @@ from check_water_effects import peek
 from disc import File, name_hash, volume_files
 
 LAUNCH, CONTROL, FUSE = 0x80055A8C, 0x80055D90, 0x80041F58
+SMOKE_LAUNCH, SMOKE_CONTROL = 0x80057444, 0x80057870
 CODE, ROOT_POSITION = 0x801A0000, 0x80155008
 
 
@@ -187,7 +188,7 @@ class ExpectedGrenade(ExpectedMine):
         patch(self.state, NOTICE, peek(self.state, POOL + 40, 12))
         word(self.state, NOTICE + 12, 1)
 
-    def control_grenade(self, result):
+    def control(self, result):
         self.emit("motion", peek(self.state, POOL + 8, 140))
         if result < 0:
             self.collision(POOL + 16, 0)
@@ -294,7 +295,15 @@ def prepare(
     return expected
 
 
-def step(machines, expected, entry, result=0):
+def step(
+    machines,
+    expected,
+    entry,
+    result=0,
+    *,
+    launch_entry=LAUNCH,
+    launch_args=(ACTOR, POSITION),
+):
     expected.events.clear()
     expected.indices.clear()
     for machine in machines:
@@ -302,11 +311,11 @@ def step(machines, expected, entry, result=0):
         machine.normal_address = None
         machine.height, machine.material = expected.height, expected.material
         machine.motion_result = result
-    args = (ACTOR, POSITION) if entry == LAUNCH else (POOL,)
+    args = launch_args if entry == launch_entry else (POOL,)
     try:
-        value = expected.launch() if entry == LAUNCH else None
-        if entry == CONTROL:
-            expected.control_grenade(result)
+        value = expected.launch() if entry == launch_entry else None
+        if entry != launch_entry:
+            expected.control(result)
     except unicorn.UcError as fault:
         if fault.errno != unicorn.UC_ERR_EXCEPTION:
             raise
@@ -461,10 +470,11 @@ def explosive_state(machine, kind, visible):
             "floor": read(machine, POOL + 140, "<i")[0],
             "submerged": bool(read(machine, POOL + 12, "<I")[0] & 1),
         }
-        result["phase"] = {3: "Flying", 24: "Resting", 25: "Falling"}[
-            read(machine, POOL + 2, "<h")[0]
-        ]
-        result["visible"] = visible
+        if kind == "Grenade":
+            result["phase"] = {3: "Flying", 24: "Resting", 25: "Falling"}[
+                read(machine, POOL + 2, "<h")[0]
+            ]
+            result["visible"] = visible
     return result
 
 
@@ -485,17 +495,19 @@ def recorded_cues(events):
             cues.append(["alert", list(struct.unpack("<3i", event[3][:12])), event[1]])
         elif event[0] == "splash":
             cues.append(["splash", list(event[1])])
+        elif event[0] == "smoke":
+            cues.append(["smoke", list(struct.unpack("<3i", event[1][:12])), event[2]])
     return cues
 
 
-def replay(machines, math, directory, volume):
+def replay(machines, math, directory, volume, kinds=("Grenade", "Mine")):
     files = volume_files(File(volume))
     map_id, map_bytes, counts = None, None, Counter()
     with (directory / "jp-explosive-oracle.jsonl").open() as records:
         for number, line in enumerate(records):
             row = json.loads(line)
             kind = row["kind"]
-            if kind not in ("Grenade", "Mine"):
+            if kind not in kinds:
                 continue
             expected = prepare(
                 machines,
@@ -533,15 +545,15 @@ def replay(machines, math, directory, volume):
                 for machine in machines:
                     machine.real_motion = True
                     machine.attachments = (tuple(row["origin"]) + (0,),)
-                    entry = (
-                        (LAUNCH if kind == "Grenade" else MINE)
-                        if launching
-                        else (CONTROL if kind == "Grenade" else MINE_CONTROL)
-                    )
+                    entry = {
+                        "Grenade": (LAUNCH, CONTROL),
+                        "Mine": (MINE, MINE_CONTROL),
+                        "Smoke": (SMOKE_LAUNCH, SMOKE_CONTROL),
+                    }[kind][int(not launching)]
                     if not launching:
                         before = row["before"]
                         put(machine, POOL + 8, struct.pack("<i", before["age"]))
-                        if kind == "Grenade":
+                        if kind != "Mine":
                             flight = before["flight"]
                             put(
                                 machine,
@@ -649,7 +661,7 @@ def replay(machines, math, directory, volume):
                         )
             counts[kind] += 1
     if not counts:
-        raise ValueError("explosive replay received no grenade/mine records")
+        raise ValueError("explosive replay received no selected item records")
     return counts
 
 

@@ -126,6 +126,7 @@ void ControlCaltrops(ItemSlot *slot);
 void *ThrowActorGrenade(Actor *actor, VECTOR *direction);
 void ControlGrenade(ItemSlot *slot);
 void *ThrowActorSmokeBomb(Actor *actor);
+void ControlSmokeBomb(ItemSlot *slot);
 void *ThrowActorPoisonedRice(Actor *actor);
 void *ThrowActorSleepingBomb(Actor *actor, VECTOR *direction);
 
