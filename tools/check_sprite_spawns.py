@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check hit sparks, stationary flames and burning-actor sprite construction.
+"""Check combat, flame, smoke, dust and gas sprite construction.
 
 Reuses the real effect-pool fixture and saved JP sprite construction records.
 Allocation, eviction, registration and memset execute without boundary stubs.
@@ -12,34 +12,85 @@ import json
 from pathlib import Path
 import struct
 
+import unicorn
+from unicorn import mips_const as mips
+
+from check_actor_idle import next_random
 from check_actor_setup import read
 from check_actor_thinking import SEED
 from check_effect_pool import STRIDE, WEATHER, patch, run, word
-from check_geometry import ROOT, short
+from check_geometry import COS, ROOT, SIN, short, signed
 from check_graphics import get, put
-from check_sprite_effects import decode_sprite, integer
-from check_water_effects import POOL, POSITION, WaterMachine, construct, peek, prepare
+from check_sprite_effects import (
+    DISPERSING,
+    DUST,
+    SLEEP_GAS,
+    SMOKE,
+    decode_sprite,
+    integer,
+)
+from check_water_effects import (
+    POOL,
+    POSITION,
+    SPLASH_SPRITE,
+    WaterMachine,
+    construct,
+    peek,
+    prepare,
+)
 
 SPARKS, BURN, FLAME = 0x8003EB88, 0x8003F580, 0x8003F714
+SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN, MOVE_VECTOR = (
+    0x8003DDEC,
+    0x80046630,
+    0x80045694,
+    0x8002F374,
+)
 ACTOR, MODEL, HEADER = 0x801C0008, 0x801D0008, 0x801D8008
+VELOCITY = 0x801E0048
 FLAMES, HIT_IMAGE, WEAPON_IMAGE, BURN_PARTS = (
     0x800C5138,
     0x800C5268,
     0x800C5610,
     0x80012A08,
 )
-IMAGES = {FLAMES + i * 36: 12 + i for i in range(4)} | {HIT_IMAGE: 16, WEAPON_IMAGE: 18}
+DUST_IMAGE, SMOKE_IMAGE, SMALL_SMOKE_IMAGE, PUFF_IMAGE = (
+    0x800C5598,
+    0x800C53C0,
+    0x800C5448,
+    0x800C50EC,
+)
+IMAGES = {FLAMES + i * 36: 12 + i for i in range(4)} | {
+    HIT_IMAGE: 16,
+    WEAPON_IMAGE: 18,
+    DUST_IMAGE: 19,
+    SMOKE_IMAGE: 22,
+    SMALL_SMOKE_IMAGE: 23,
+    PUFF_IMAGE: 25,
+}
+
+
+class SpriteSpawnMachine(WaterMachine):
+    def __init__(self, image):
+        super().__init__(image)
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.move_vector, begin=MOVE_VECTOR, end=MOVE_VECTOR
+        )
+
+    def move_vector(self, cpu, address, size, data):
+        args = [cpu.reg_read(mips.UC_MIPS_REG_A1 + i) for i in range(3)]
+        self.events.append(("vector", *map(short, args)))
 
 
 def setup(machines, count, position, bones=16, seed=1):
     expected, active = prepare(machines, count, position, seed)
+    del expected[SPLASH_SPRITE - 8]
     for address, size in (
         (ACTOR, 0x168),
         (MODEL, 92 + 16 * 88),
         (HEADER, 16),
-        (FLAMES, 144),
-        (HIT_IMAGE, 36),
-        (WEAPON_IMAGE, 36),
+        (min(IMAGES), max(IMAGES) + 36 - min(IMAGES)),
+        (VELOCITY, 16),
     ):
         data = bytes((i * 37 + 19) & 255 for i in range(size))
         expected[address - 8] = bytearray(b"\x63" * 8 + data + b"\x36" * 8)
@@ -114,6 +165,116 @@ def burn(expected, active, parameters, events):
         set_flame(expected, payload, 1024, duration)
         half(expected, payload + 0xBC, (i >> 1) * interval)
         word(expected, payload + 0xD4, -16)
+
+
+def random15(expected, events):
+    seed = integer(expected, SEED, "<I")
+    events.append(("random", seed))
+    seed, value = next_random(seed)
+    word(expected, SEED, seed)
+    return value
+
+
+def smoke(expected, active, source, kind, events, math_machine):
+    if kind not in range(5) or (kind == 0 and integer(expected, WEATHER, "<h")):
+        return
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    patch(
+        expected,
+        payload + 0xC,
+        struct.pack("<3h", 0, (0, -40, -100, -60, -60)[kind], 0),
+    )
+    if kind:
+        end = (0, 6144, 2048, 1024, 1536)[kind]
+        patch(expected, payload + 0x20, struct.pack("<4h", 512, 512, end, end))
+    word(
+        expected,
+        payload + 0x2C,
+        (DUST_IMAGE, SMOKE_IMAGE, SMALL_SMOKE_IMAGE, PUFF_IMAGE, PUFF_IMAGE)[kind],
+    )
+    word(expected, payload + 0x28, 1)
+    half(expected, payload + 0x12, 8 if kind < 3 else 1)
+    half(expected, payload + 0xCC, (16, 128, 12, 8, 32)[kind])
+    patch(expected, payload + 0x14, bytes([64 if kind in (1, 2) else 128] * 3))
+    patch(
+        expected,
+        payload + 0x18,
+        struct.pack("<3h", *([(-8, -1, -4, -16, -4)[kind]] * 3)),
+    )
+    half(expected, payload + 0xD0, 2 if kind == 1 else 0)
+    if kind < 3:
+        for i in range(8):
+            half(expected, payload + 0xBC + i * 2, -i * (0, 8, 4)[kind])
+            if kind == 1:
+                angle = short(random15(expected, events))
+                events.append(("move", payload + 0x7C + i * 8, 127, 0, angle))
+                x = short((short(-math_machine.call(SIN, angle)) * 127) >> 12)
+                z = short((short(-math_machine.call(COS, angle)) * 127) >> 12)
+            else:
+                mask, center = (511, 256) if kind == 0 else (63, 32)
+                x = (random15(expected, events) & mask) - center
+                z = (random15(expected, events) & mask) - center
+                if kind == 0:
+                    half(
+                        expected,
+                        payload + 0x4C + i * 2,
+                        (random15(expected, events) & 255) + 128,
+                    )
+            patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
+        word(expected, payload + 0xDC, DUST if kind == 0 else SMOKE)
+
+
+def dispersing(expected, active, source, velocity, kind, events):
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    for axis in range(3):
+        half(
+            expected,
+            payload + 0xC + axis * 2,
+            integer(expected, velocity + axis * 4, "<i"),
+        )
+    patch(expected, payload + 0x20, struct.pack("<4h", 512, 512, 4608, 4608))
+    word(expected, payload + 0x2C, PUFF_IMAGE if kind == 3 else SMOKE_IMAGE)
+    half(expected, payload + 0x12, 1 if kind == 3 else 8)
+    word(expected, payload + 0x28, 1)
+    half(expected, payload + 0xCC, 64)
+    color = (64, 48, 48) if kind == 0 else (48, 64, 48) if kind == 1 else (64, 64, 64)
+    patch(expected, payload + 0x14, bytes(color))
+    patch(expected, payload + 0x18, struct.pack("<3h", -1, -1, -1))
+    for i in range(8):
+        half(expected, payload + 0xBC + i * 2, -i * 4)
+        for axis in range(3):
+            half(
+                expected,
+                payload + 0x7C + i * 8 + axis * 2,
+                (random15(expected, events) & 255) - 127,
+            )
+    word(expected, payload + 0xDC, DISPERSING)
+
+
+def sleep_gas(expected, active, source, phase, events, math_machine):
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    patch(expected, payload + 0x20, struct.pack("<4h", 512, 512, 4608, 4608))
+    word(expected, payload + 0x2C, SMOKE_IMAGE)
+    word(expected, payload + 0x28, 1)
+    half(expected, payload + 0x12, 8)
+    half(expected, payload + 0xCC, 64)
+    patch(expected, payload + 0x14, bytes((64, 64, 64)))
+    patch(expected, payload + 0x18, struct.pack("<3h", -1, -1, -1))
+    word(expected, payload + 4, integer(expected, payload + 4, "<i") - 128)
+    for i in range(8):
+        angle = short(signed(phase + i) * 576)
+        half(expected, payload + 0xBC + i * 2, -i * 2)
+        events.append(("vector", 1, 0, angle))
+        x = short(signed(-math_machine.call(SIN, angle)) >> 4)
+        z = short(signed(-math_machine.call(COS, angle)) >> 4)
+        patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
+    word(expected, payload + 0xDC, SLEEP_GAS)
 
 
 def check_owned(machines):
@@ -193,6 +354,104 @@ def decode(machine, record):
     return {"Sprites": decode_sprite(machine, record, parent, IMAGES)}
 
 
+def check_smoke_spawns(machines):
+    smokes = dispersions = gases = aliases = 0
+    positions = (
+        (0, 0, 0, 17),
+        (-1, -32768, -5, -19),
+        (2147483647, -2147483648, -17, 0x12345678),
+    )
+    for initial, seed, kind, weather in itertools.product(
+        (0, 61, 62), (0, 1, 0xFFFFFFFF), (-1, 0, 1, 2, 3, 4, 5, 65536), (-1, 0, 1)
+    ):
+        expected, active = setup(machines, initial, positions[smokes % 3], seed=seed)
+        half(expected, WEATHER, weather, machines)
+        events = []
+        smoke(expected, active, POSITION, kind, events, machines[0])
+        run(machines, expected, SMOKE_SPAWN, (POSITION, kind), events=events)
+        randoms = (
+            (24, 8, 16, 0, 0)[kind]
+            if kind in range(5) and not (kind == 0 and weather)
+            else 0
+        )
+        if any(len(machine.random) != randoms for machine in machines):
+            raise ValueError("smoke constructor RNG count differs")
+        smokes += 1
+    for kind, weather in ((-1, 0), (5, 0), (0, 1)):
+        expected, active = setup(machines, 0, positions[0])
+        half(expected, WEATHER, weather, machines)
+        events = []
+        smoke(expected, active, 0, kind, events, machines[0])
+        run(machines, expected, SMOKE_SPAWN, (0, kind), events=events)
+        smokes += 1
+    velocities = (
+        (1, -2, 3, 17),
+        (2147483647, -2147483648, -32769, -1),
+        (65536, -65537, 32768, 29),
+    )
+    for initial, seed, kind, velocity in itertools.product(
+        (0, 61, 62), (0, 1, 0xFFFFFFFF), (-1, 0, 1, 2, 3, 4, 2147483647), velocities
+    ):
+        expected, active = setup(
+            machines, initial, positions[dispersions % 3], seed=seed
+        )
+        patch(expected, VELOCITY, struct.pack("<4i", *velocity), machines)
+        events = []
+        dispersing(expected, active, POSITION, VELOCITY, kind, events)
+        run(
+            machines,
+            expected,
+            DISPERSING_SPAWN,
+            (POSITION, VELOCITY, kind),
+            events=events,
+        )
+        if any(len(machine.random) != 24 for machine in machines):
+            raise ValueError("dispersing constructor skipped hidden particle RNG draws")
+        dispersions += 1
+    phases = (
+        -2147483648,
+        -32769,
+        -32768,
+        -1024,
+        -1,
+        0,
+        1,
+        1023,
+        1024,
+        32767,
+        2147483647,
+    )
+    for initial, position, phase in itertools.product((0, 61, 62), positions, phases):
+        expected, active = setup(machines, initial, position)
+        events = []
+        sleep_gas(expected, active, POSITION, phase, events, machines[0])
+        run(machines, expected, GAS_SPAWN, (POSITION, phase), events=events)
+        gases += 1
+    for entry, value in itertools.product(
+        (SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN), (0, 1, 2, 3, 4)
+    ):
+        for initial, source in (
+            (0, POOL),
+            (0, POOL + 12),
+            (61, POOL + 60 * STRIDE),
+            (62, POOL + 4 * STRIDE + 12),
+        ):
+            expected, active = setup(machines, initial, positions[2], seed=0xFFFFFFFF)
+            events = []
+            if entry == SMOKE_SPAWN:
+                smoke(expected, active, source, value, events, machines[0])
+                args = (source, value)
+            elif entry == GAS_SPAWN:
+                sleep_gas(expected, active, source, value, events, machines[0])
+                args = (source, value)
+            else:
+                dispersing(expected, active, source, source + 8, value, events)
+                args = (source, source + 8, value)
+            run(machines, expected, entry, args, events=events)
+            aliases += 1
+    return smokes, dispersions, gases, aliases
+
+
 def replay(machines, directory):
     records = calls = descriptors = 0
     for filename in (
@@ -204,7 +463,9 @@ def replay(machines, directory):
             for line in rows:
                 row = json.loads(line)
                 if not row["commands"] or any(
-                    c["name"] not in ("flash", "burn") for c in row["commands"]
+                    c["name"]
+                    not in ("flash", "burn", "smoke", "dispersing", "sleep_gas")
+                    for c in row["commands"]
                 ):
                     continue
                 expected, active = setup(
@@ -213,15 +474,55 @@ def replay(machines, directory):
                 half(expected, WEATHER, int(row["hidden"]), machines)
                 for command in row["commands"]:
                     events = []
-                    if command["name"] == "flash":
+                    if "position" in command:
                         patch(
                             expected,
                             POSITION,
                             struct.pack("<4i", *command["position"], 0),
                             machines,
                         )
+                    if command["name"] == "flash":
                         sparks(expected, active, POSITION, command["kind"], events)
                         entry, args = SPARKS, (POSITION, command["kind"])
+                    elif command["name"] == "smoke":
+                        smoke(
+                            expected,
+                            active,
+                            POSITION,
+                            command["kind"],
+                            events,
+                            machines[0],
+                        )
+                        entry, args = SMOKE_SPAWN, (POSITION, command["kind"])
+                    elif command["name"] == "dispersing":
+                        patch(
+                            expected,
+                            VELOCITY,
+                            struct.pack("<4i", *command["velocity"], 0),
+                            machines,
+                        )
+                        dispersing(
+                            expected,
+                            active,
+                            POSITION,
+                            VELOCITY,
+                            command["kind"],
+                            events,
+                        )
+                        entry, args = (
+                            DISPERSING_SPAWN,
+                            (POSITION, VELOCITY, command["kind"]),
+                        )
+                    elif command["name"] == "sleep_gas":
+                        sleep_gas(
+                            expected,
+                            active,
+                            POSITION,
+                            command["phase"],
+                            events,
+                            machines[0],
+                        )
+                        entry, args = GAS_SPAWN, (POSITION, command["phase"])
                     else:
                         packed = (command["duration"] << 16) | command["interval"]
                         burn(expected, active, packed, events)
@@ -251,10 +552,15 @@ def main():
         raise ValueError(
             "run the exact GAME.EXE build before sprite construction checks"
         )
-    machines = [WaterMachine(original), WaterMachine(rebuilt)]
+    machines = [SpriteSpawnMachine(original), SpriteSpawnMachine(rebuilt)]
     sparks, flames, burns, aliases = check_owned(machines)
     print(
         f"Sprite construction: {sparks} hit-spark, {flames} stationary-flame, {burns} actor-burn and {aliases} alias cases pass",
+        flush=True,
+    )
+    smokes, dispersions, gases, aliases = check_smoke_spawns(machines)
+    print(
+        f"Smoke construction: {smokes} dust/smoke/puff, {dispersions} dispersing, {gases} gas and {aliases} alias cases pass",
         flush=True,
     )
     if args.private:

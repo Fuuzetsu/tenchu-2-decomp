@@ -176,6 +176,7 @@
 8003d608	176	SetRotatedEffectTransform	Descriptive name; JP explicit three-halfword rotation variant of effect transform setup; exact C
 8003d6b8	80	CreateSpriteEffect	Descriptive name; JP priority-six/handler-seven allocation, count/parent/callback initialization before registration; exact C
 8003d708	1088	DrawSpriteEffect	Descriptive name; JP callback dispatch, linear age/frames, shared descriptors, post-draw integration and last-particle expiry; exact C
+8003ddec	1140	SpawnSmoke	Descriptive name; JP five dust/smoke/puff variants, dust weather gate and mode-specific RNG/age layout; exact C
 8003e260	544	DrawDustSpriteEffect	Descriptive name; JP fixed first image, radial spread, per-particle size growth and retained rotation; exact C
 8003e480	840	DrawSmokeSpriteEffect	Descriptive name; JP half-rate grayscale fade, delayed vertical offset and animation-before-submission; exact C
 8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
@@ -188,7 +189,9 @@
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
 80045008	388	SpawnWaterSpray	Descriptive name; JP four twelve-point bursts, 240 RNG draws, signed shifts and full position copy; exact C
 8004518c	752	SpawnWaterSplash	Descriptive name; JP eight-sprite ring, four spray/ripple pairs, 240 RNG draws and delayed ripples; exact C
+80045694	364	SpawnSleepGas	Descriptive name; JP wrapped nine-step angular spread, two-tick delays, height adjustment and gas callback; exact C
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
+80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C
 800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C

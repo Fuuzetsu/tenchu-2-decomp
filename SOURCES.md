@@ -2926,3 +2926,34 @@ guarded model/input/image/pool/global state and RNG preservation are checked.
 These checks execute actual pool code without presentation stubs but do not
 execute drawing or establish ordinary play. Private records and generated output
 remain outside Git.
+
+
+## Dust, smoke and sleep-gas construction (2026-11-15)
+
+`src/game.exe/{smoke_spawn,dispersing_spawn,sleep_gas_spawn}.c` recover JP
+`8003ddec..8003e260`, `80046630..800467d0` and `80045694..80045800`
+(1,920 text bytes). Original instructions, callers and whole-image matching
+establish each branch, argument width, initialization sequence, helper call and
+RNG consumption. Descriptive names replace the narrower earlier SpawnLandingDust
+label; no original T2 symbols are claimed. Dust/large/small/puff image descriptors
+at `800c5598`, `800c53c0`, `800c5448` and `800c50ec` are externs, with no asset
+content copied into source.
+
+PC `crates/tenchu-core/src/tenchu2/effects/spawn.rs::{Effects::smoke,
+Effects::dispersing_smoke,Effects::sleep_gas}`, the existing private sprite/sleep-
+gas/powder instruction records and JP function export supply behavior context at
+the previously recorded PC revision. The retail sleep-gas argument is full-word,
+with two shifted terms before signed-halfword angle narrowing; the PC API's i16
+phase is not imported. T1 `src/main.exe/EFFECT.C::SetSmoke` was compared read-only
+at the recorded T1 revision: its pool, spread, RNG and lifetime differ, so no T1
+constructor implementation was imported.
+
+`tools/check_sprite_spawns.py` extends the existing construction/pool fixture to
+all three routines. The extra 567 owned cases bring its total to 1,182; RNG
+entry seeds, movement calls, registration snapshots, memory guards, ABI and final
+state are checked. Single-puff dispersal still consumes all 24 draws. Aliased
+position/velocity input verifies allocation/copy/read ordering. Actual RNG,
+movement and pool routines execute. Existing private cohorts now supply 398
+supported records / 560 calls / 1,770 descriptors, with saved initial sprite
+state and final seeds compared. No new raw-input framework or ordinary-play
+claim is introduced, and private inputs/generated outputs remain outside Git.

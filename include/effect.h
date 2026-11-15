@@ -4,6 +4,10 @@
 #include "graphics.h"
 #include "geometry.h"
 
+enum SmokeKind {
+    SMOKE_DUST, SMOKE_LARGE, SMOKE_FAST, SMOKE_PUFF, SMOKE_LONG_PUFF
+};
+
 typedef struct Effect {
     int priority, handler;
     struct Effect *next;
@@ -69,6 +73,7 @@ typedef struct WeaponTrail {
 extern POLY_GT4 WeaponTrailQuad;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
 extern GsSPRITE FlameSprites[4];
+extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
 extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[64];
 extern Effect **EffectFreeCursor;
@@ -102,6 +107,9 @@ WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
 void DrawScreenBlend(int intensity, int unused, int blend, int depth);
+void SpawnSmoke(VECTOR *position, int kind);
+void SpawnDispersingSmoke(VECTOR *position, VECTOR *velocity, int kind);
+void SpawnSleepGas(VECTOR *position, int first_phase);
 void SpawnFlame(VECTOR *position, int size, int lifetime);
 void SpawnWaterSplash(VECTOR *position, int size);
 void SpawnWaterRipple(VECTOR *position, int speed);

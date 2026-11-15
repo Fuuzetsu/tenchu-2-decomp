@@ -74,7 +74,6 @@ short ControlCurrentActorLedge(void);
 void UpdateCurrentActorLedge(void);
 void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
-void SpawnLandingDust(VECTOR *position, int mode);
 void SelectActorItem(Actor *actor, short previous);
 void PlayActorSound(VECTOR *position, short sound);
 void RumbleActor(Actor *actor, short strength, short duration);

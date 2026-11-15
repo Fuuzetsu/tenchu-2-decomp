@@ -1542,6 +1542,17 @@
       ]
     },
     {
+      "start": "0x2c5ec",
+      "size": 1140,
+      "source": "src/game.exe/smoke_spawn.c",
+      "functions": [
+        "SpawnSmoke"
+      ],
+      "gp_externs": [
+        "WeatherEnabled"
+      ]
+    },
+    {
       "start": "0x2ca60",
       "size": 544,
       "source": "src/game.exe/sprite_dust.c",
@@ -1642,11 +1653,27 @@
       ]
     },
     {
+      "start": "0x33e94",
+      "size": 364,
+      "source": "src/game.exe/sleep_gas_spawn.c",
+      "functions": [
+        "SpawnSleepGas"
+      ]
+    },
+    {
       "start": "0x34000",
       "size": 644,
       "source": "src/game.exe/sprite_sleep_gas.c",
       "functions": [
         "DrawSleepGasSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x34e30",
+      "size": 416,
+      "source": "src/game.exe/dispersing_spawn.c",
+      "functions": [
+        "SpawnDispersingSmoke"
       ]
     },
     {

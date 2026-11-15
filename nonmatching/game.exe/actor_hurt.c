@@ -180,7 +180,7 @@ void ControlCurrentActorHurt(void)
             }
             else if ((CurrentActor->terrain.material & 0xf00) == 0)
             {
-                SpawnLandingDust(CurrentActorPosition, 0);
+                SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
                 PlayActorVoice(CurrentActor, 24);
             }
         }

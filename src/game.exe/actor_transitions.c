@@ -126,7 +126,7 @@ void ControlCurrentActorTransitions(void)
                 SpawnCurrentActorSplash(1);
             else if (CurrentActorMotion->count == 1)
             {
-                SpawnLandingDust(CurrentActorPosition, 0);
+                SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
                 PlayActorVoice(CurrentActor, 23);
             }
         }

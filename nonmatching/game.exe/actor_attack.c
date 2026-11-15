@@ -337,7 +337,7 @@ void ControlCurrentActorAttack(void)
             }
             else
             {
-                SpawnLandingDust(CurrentActorPosition, 0);
+                SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
                 PlayActorVoice(CurrentActor, 23);
             }
         }

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 195 C functions / 117,208 text bytes in 147 units,
+Current recovery is 198 C functions / 119,128 text bytes in 150 units,
 plus 1,346 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -63,7 +63,8 @@ Weighted point/rectangle bursts and directed spread now match as well.
 Sprite dispatch/linear updates and ember, smoke, dust, healing, dispersing and
 sleep-gas callbacks now match, with saved JP sprite-state/submission replay across
 all seven known motion modes. Hit-spark, stationary-flame and burning-actor
-construction now match, including the fourteen-bone selection table.
+construction now match, including the fourteen-bone selection table. All five
+smoke/dust/puff variants, dispersing smoke and sleep-gas construction also match.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3252,3 +3253,37 @@ bytes in 147 units, 1,346 rodata and six small-data bytes. All 24 tool tests and
 (201 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call targets
 and 329 pointer targets still open. Next: remaining sprite constructors, surface
 effects and all outstanding game/engine and executable/module recovery.
+
+
+Combat spark/flame recovery was committed as `b8fb9b9` (Codex). Three more game
+effect constructors now match under default flags: SpawnSmoke (`8003ddec`, 1,140
+bytes), SpawnDispersingSmoke (`80046630`, 416) and SpawnSleepGas (`80045694`, 364).
+SpawnSmoke replaces the earlier narrow SpawnLandingDust name; all five variants
+are recovered, with dust-only weather gating and no allocation/input read for
+unsupported variants. Its large-smoke branch uses the original movement helper,
+spin two and staggered ages; the single-puff branches retain generic linear
+motion. RNG use is 24/8/16/0/0 draws for the five supported variants.
+
+Dispersing smoke narrows velocity components after copying position and always
+initializes eight random offsets (24 draws), including its one-visible-particle
+variant. Sleep gas uses no RNG, subtracts 128 from origin Y, and spreads eight
+particles with two-tick delays. Its angular expression retains the two wrapped
+shifts and signed-halfword narrowing. The original full-word phase argument is
+preserved even though the PC reference's public argument is narrower.
+
+The existing constructor fixture adds 219 smoke/dust/puff, 189 dispersing, 99 gas
+and 60 alias cases: 1,182 owned cases in total. The real pool, RNG and movement
+helpers run with guarded input/image/model/pool/global state, registration
+snapshots, argument traces and ABI checks. Null inputs on rejected/gated paths,
+wrapped angles and allocation-overlapping positions/velocities are included.
+The saved JP sprite/sleep-gas/powder cohorts now contribute 398 construction
+records / 560 calls / 1,770 descriptors; saved pre-update state and final RNG
+seeds match. Mixed unsupported constructor sequences remain excluded. These are
+instruction-oracle checks, not ordinary-play validation.
+
+All thirteen images remain byte-exact. Recovery is 198 C functions / 119,128 text
+bytes in 150 units, plus 1,346 rodata and six small-data bytes. All 24 tool tests
+and 80-file Python formatting/lint pass. Inventory remains 519 provisional game
+entries (204 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call
+targets and 329 pointer targets open. Continue remaining effect construction,
+surface effects and all outstanding game/engine and executable/module recovery.
