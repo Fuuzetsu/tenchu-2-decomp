@@ -5041,3 +5041,35 @@ varied in owned checks; no game initialization is added. World attachment and
 final explosion emission remain boundaries, with separate existing effect checks.
 These fixtures do not establish ordinary play or rendered fire. Private assets,
 records and generated analysis remain outside Git; sibling trees stay read-only.
+
+
+## Spit, smoke-trap and poison status clouds (2026-11-16)
+
+`src/game.exe/status_cloud.c` recovers SpawnSmokeTrap `8005ce94`/68,
+SpawnPoisonCloud `8005ced8`/68, SpawnSpitProjectile `8005cf1c`/340 and
+ControlStatusCloud `8005d070`/356. Private JP `jp-controllers/c/8005ce94.c`,
+`8005cf1c.c`, `8005d070.c`, `80046630.c`, `cloud-oracle.py`, `objects-oracle.py`
+and PC scalar `crates/tenchu-core/src/tenchu2/items/cloud.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis/behavior references.
+The extra poison wrapper has no private Ghidra export; retail instructions and
+its provisional spim span establish its 68-byte boundary. Its flag 0x501c selects
+the poison branch in recovered actor damage. No direct caller or data-pointer
+reference appears in the current GAME.EXE inventory, so actual use is unresolved.
+The smoke wrapper is called by the map-object path at `8005e66c`; actor spit calls
+the shared constructor and assigns the collider owner. Retail instructions verify
+full vector copies, payload return, signed age behavior and post-effect resampling.
+T1 `src/main.exe/ITEM.C` ProcItemSmoke at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed; its moving bomb/fuse and
+actor-search flow differs. No body was imported. All new names are descriptive.
+
+`tools/check_status_cloud.py` reuses item-pool/collision ownership and guarded
+instruction fixtures. Owned cases cover all three variants, aliased sources,
+fourth-word preservation, signed age wrap, post-callback age/index changes,
+complete 81-update lifetimes and oldest-item recycling. All 24 private
+`jp-cloud-oracle.jsonl` records replay their full 1,944 updates with real item and
+collision helpers, replacing the recorder's stubs while matching its saved fields.
+Full guarded state, ordered callbacks and ABI compare retail, rebuilt and
+independently linked C. The final dispersing-smoke emission is bounded, with
+separate existing recovered particle checks. No ordinary-play or rendered-output
+claim is made. Private records/assets and generated analysis remain outside Git;
+sibling repositories remain read-only.

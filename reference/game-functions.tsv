@@ -376,6 +376,10 @@
 8005c304	852	SpawnArrow	Descriptive name; JP ownerless arrow/fire sentinel, mutable distance, normalized basis and exact C
 8005c658	1020	ControlArrow	Descriptive name; JP ballistic motion, cached-parent embedding, contact/removal order and exact C
 8005ca54	88	ControlEmbeddedArrow	Descriptive name; JP postincrement age threshold, draw after removal and exact C
+8005ce94	68	SpawnSmokeTrap	Descriptive name; JP map smoke-trap variant with flags 0x500a; exact C
+8005ced8	68	SpawnPoisonCloud	Descriptive name; reviewed additional wrapper, flags 0x501c select poison damage; exact C
+8005cf1c	340	SpawnSpitProjectile	Descriptive name; JP actor spit caller, item 25/handler 20 and full position/direction copies; exact C
+8005d070	356	ControlStatusCloud	Descriptive name; JP kind-dependent smoke, resampled age, collider expansion and expiry; exact C
 8005d1d4	684	FireActorGun	Descriptive name; JP cached muzzle, target/ray traces, endpoint arithmetic and exact C
 8005d480	364	ControlGun	Descriptive name; JP postincrement delay, contact-count branching, impact/alert order and exact C
 8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table

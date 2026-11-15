@@ -3056,6 +3056,17 @@
       ]
     },
     {
+      "start": "0x4b694",
+      "size": 832,
+      "source": "src/game.exe/status_cloud.c",
+      "functions": [
+        "SpawnSmokeTrap",
+        "SpawnPoisonCloud",
+        "SpawnSpitProjectile",
+        "ControlStatusCloud"
+      ]
+    },
+    {
       "start": "0x4b9d4",
       "size": 684,
       "source": "src/game.exe/gun_launch.c",

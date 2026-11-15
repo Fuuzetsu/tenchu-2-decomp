@@ -6219,3 +6219,47 @@ SpawnSpitProjectile (`8005cf1c`) and its cloud-expansion controller (`8005d070`)
 followed by the ownerless returning projectile at `8005caf0`/`8005cd40`; their
 private exports are present, but identities/callers and saved evidence still need
 review before naming the latter.
+
+
+Fire-breath recovery was committed as `d427e70` (Codex). `status_cloud.c` now
+recovers SpawnSmokeTrap `8005ce94`/68, SpawnPoisonCloud `8005ced8`/68,
+SpawnSpitProjectile `8005cf1c`/340 and ControlStatusCloud `8005d070`/356,
+all matching the normal compiler profile. The poison wrapper was absent from
+private Ghidra exports but present as a provisional spim entry; its full boundary
+is now reviewed. It has no incoming direct calls or data pointers in the current
+GAME.EXE inventory, so its in-game use is not established. The name follows its
+0x501c collision type and the recovered actor poison response.
+
+The shared constructor registers item 25/handler 20, clears owner before copying
+identity and the full source position, clears state, and copies all four direction
+words including the velocity pad. It creates a 40/20/40 collider with null owner
+and flags 0x5012. Wrappers retain the payload return and replace flags with 0x500a
+or 0x501c. Existing actor spit code assigns the collision owner after construction.
+The controller clears coordinate validity, preincrements signed age and removes
+at age >=81. Normally it emits once at age one: collision kinds 10/28/other select
+smoke variants 2/1/0. Negative wrapped ages with low six bits equal to one also
+emit when below 20. Age is resampled after emission; ages 33..64 grow X/Z by age
+shifted six and set Y=4000. Later ages retain the last 4096/4000/4096 dimensions.
+Nested signed bounds, separate effect-call branches and the existing setVector
+macro preserve retail scheduling without special compiler settings.
+
+`check_status_cloud.py` passes 58 launches, 223 controls and 348 complete lifetime/
+recycling steps across retail, rebuilt and independently linked C. Actual pool
+allocation/registration/removal and collision setup/disable execute. Full guarded
+state and callbacks cover source aliases, complete vector copies, age wrapping,
+negative/last collision indices, callback changes and all three constructors.
+All 24 existing JP cloud records, containing 1,944 sequential updates, agree on
+flags, expansion, emissions and expiry. Their captured collision stubs are replaced
+with actual ownership operations while preserving the recorded fields. Final
+SpawnDispersingSmoke emission remains a boundary and has separate existing effect
+checks; these fixtures do not establish ordinary play or rendered clouds.
+
+Exact recovery is 383 C functions / 221,592 text bytes in 279 units, with 389
+reviewed game entries. Inventory remains at 519 provisional game entries, one
+conflicting extent, one gap, 37 unresolved call targets and 329 unresolved data
+pointers. Continue with the returning spear trap at `8005caf0`/`8005cd40`, then
+remaining game/engine paths and unresolved code-generation differences. The
+complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 142-file Python lint/format checks
+pass for the status-cloud increment.
