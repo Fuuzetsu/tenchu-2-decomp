@@ -355,6 +355,9 @@
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
 80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
 80058a90	80	ControlConfusionPowder	Descriptive name; JP postincrement 32-update lifetime and collision removal; exact C
+800594dc	276	UseActorTeleport	Descriptive name; JP item-sixteen identity/foot-point placement, target selection and paper variant; exact C
+800595f0	468	FindTeleportTarget	Descriptive name; JP eligible non-player nearest target, vertical bound and wrapped distance/range; exact C
+800597c4	368	ControlTeleport	Descriptive name; JP target-relative relocation at age 96, terrain existence and camera transition; exact C
 80059c3c	772	ThrowActorSleepingBomb	Descriptive name; JP normal/wall launch, terrain fallback, gravity eight and collision ownership; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C
 8005ab2c	508	ControlItemUnlock	Descriptive name; JP temporary display item, player contact, saved stock and inventory unlock; exact C

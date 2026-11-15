@@ -1,0 +1,33 @@
+#include "camera.h"
+#include "item.h"
+
+void ControlTeleport(ItemSlot *slot)
+{
+    VECTOR direction;
+    ItemObject *object = &slot->object;
+    VECTOR *position;
+
+    if (object->target.actor) {
+        if (object->owner->flags & 0x80000) {
+            RemoveItem(slot);
+            return;
+        }
+        if (++object->ticks != 96)
+            return;
+        GetMoveVector(&direction, 1, 0, object->target.actor->rotation->vy);
+        position = object->target.actor->position;
+        if (GetTerrainHeight(position->vx - (direction.vx >> 2),
+                position->vy - (direction.vy >> 2),
+                position->vz - (direction.vz >> 2), 1) != TERRAIN_MISSING) {
+            object->owner->position->vx =
+                object->target.actor->position->vx - (direction.vx >> 2);
+            object->owner->position->vy =
+                object->target.actor->position->vy - (direction.vy >> 2);
+            object->owner->position->vz =
+                object->target.actor->position->vz - (direction.vz >> 2);
+            CameraMode = 21;
+            object->owner->rotation->vy = object->target.actor->rotation->vy;
+        }
+    }
+    RemoveItem(slot);
+}

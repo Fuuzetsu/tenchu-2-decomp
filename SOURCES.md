@@ -4968,3 +4968,38 @@ emission are boundaries; the latter has separate recovered-C particle checks.
 No ordinary-play, guard-response or rendered-output claim is made. Private
 records/assets and generated analysis remain outside Git; sibling trees remain
 read-only.
+
+
+## Teleport activation, target selection and delayed relocation (2026-11-16)
+
+`src/game.exe/teleport_launch.c`, `teleport_target.c` and `teleport_control.c`
+recover UseActorTeleport `800594dc`/276, FindTeleportTarget `800595f0`/468
+and ControlTeleport `800597c4`/368. Private JP `jp-controllers/c/800594dc.c`,
+`800595f0.c`, `800597c4.c`, item/game exports, `teleport-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/teleport.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis and behavior references.
+Retail instructions establish the foot-point field, full-width camera store,
+reloaded pointers, equality-only timing and exact signed/wrapped arithmetic.
+T1 `src/main.exe/ITEM.C` ProcItemTeleport/ReqItemUse at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed. Its camera-aim teleport
+flow differs from T2's delayed actor-relative move; no body was imported.
+Names remain descriptive, not T2 debug symbols.
+
+`tools/check_teleport.py` reuses powder/mine, item ownership, actor-query, terrain
+and SDK fixtures. Owned expectations cover eligibility, nearest/tie selection,
+full squared-distance wrap, signed absolute bounds, resampled actor tables/counts,
+constructor callback ordering, sequential aliased writes, target-relative placement
+and complete lifetimes. Real item allocation/recycling/removal, target selection,
+SDK square root and trigonometry execute; final paper emission and world points
+remain boundaries. Constructor Y comes from the first foot point, not its floor
+probe, and effects address PlayerActor rather than necessarily the owner.
+
+All 1,600 rows of `jp-teleport-target-oracle.jsonl` and all 600 rows of
+`jp-teleport-update-oracle.jsonl` replay. Updates execute real terrain with the
+user's MCD resources. Captured targets, positions, yaw, age, camera and removal
+supplement full guarded state/callbacks, ABI and immutable terrain checks across
+retail, rebuilt and independent C. Actual item removal replaces the recorder's
+stub while retaining the saved outcomes. Paper construction has separate existing
+particle checks; these tests do not claim ordinary play or rendered teleport
+accuracy. Private records/assets and generated analysis stay outside Git, and
+sibling repositories remain read-only.

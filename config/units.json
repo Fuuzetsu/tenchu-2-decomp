@@ -2930,6 +2930,30 @@
       ]
     },
     {
+      "start": "0x47cdc",
+      "size": 276,
+      "source": "src/game.exe/teleport_launch.c",
+      "functions": [
+        "UseActorTeleport"
+      ]
+    },
+    {
+      "start": "0x47df0",
+      "size": 468,
+      "source": "src/game.exe/teleport_target.c",
+      "functions": [
+        "FindTeleportTarget"
+      ]
+    },
+    {
+      "start": "0x47fc4",
+      "size": 368,
+      "source": "src/game.exe/teleport_control.c",
+      "functions": [
+        "ControlTeleport"
+      ]
+    },
+    {
       "start": "0x4843c",
       "size": 772,
       "source": "src/game.exe/sleeping_bomb_launch.c",

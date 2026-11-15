@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 372 C functions / 218,368 text bytes in 273 units,
+Current recovery is 375 C functions / 219,480 text bytes in 276 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6097,3 +6097,59 @@ complete multi-image goal remains active.
 All thirteen image checks, 24 tool tests and 139-file Python lint/format checks
 pass. Inventory retains the same one conflicting extent, one gap, 37 unresolved
 call targets and 329 unresolved data-pointer targets.
+
+
+Confusion powder was committed as `821b9df` (Codex). UseActorTeleport
+`800594dc`/276, FindTeleportTarget `800595f0`/468 and ControlTeleport
+`800597c4`/368 now match the normal profile in three readable C units.
+The target query uses a coordinate vector, preserving its stack stores and
+subsequent actor-pointer reloads; updating best distance before the saved actor
+retains original scheduling. The controller's nested target/owner checks retain
+the shared cleanup call. No padding, register pins or compiler exceptions are used.
+
+Activation allocates/registers item 16/handler 15, obtains bone one, copies
+identity and the full world point, then replaces Y with the actor's first stored
+foot-point Y at offset 0x124. This is not terrain.floor at 0x10c. It stores the
+owner and searches within 16000; paper variant two or three is emitted on the
+current PlayerActor, which can differ from the item owner. The failed-target
+branch clears the target again after the paper callback; the successful branch
+retains callback changes. No collision allocation or explicit age reset is added.
+
+Selection excludes owner/player, missing 0x100000 or present bit eight, state 11,
+and kind high nibbles zero/0x10/0x60. It accepts vertical distance exactly 4000,
+retains wrapping subtraction and abs(INT_MIN), and passes the wrapped sum of
+three squared components directly to the real SDK square root. Ties keep the
+first actor, count is resampled each iteration, and a winning table pointer is
+resampled after square root. Health and state 10 do not independently exclude an
+otherwise eligible actor. The final signed absolute-range bound remains exact.
+
+Control removes immediately without aging for a missing target or owner bit
+0x80000. Otherwise it preincrements age and acts only on equality with 96.
+The destination is target position minus its forward move vector shifted right
+two. Mode-one terrain lookup checks existence only: successful moves retain
+relative target height rather than the returned ground height. Position writes
+remain sequential and resample owner/target pointers after terrain, preserving
+aliases. Success sets the full camera word to 21 and copies the target's current
+yaw; either terrain outcome then removes the item. Ages already past 96 continue
+until wrapping back to that value unless canceled.
+
+`check_teleport.py` passes 203 target cases, 29 launches, 154 controls and 282
+complete lifetime/recycling steps across retail, rebuilt and independently linked
+C. Checks include exclusions/ties, wrapped products/abs/ages, count/table mutation,
+source-pointer aliases, distinct paper recipients, foot-point extremes, callback
+changes, complete successful/failed/canceled lifetimes and 33 successive launches.
+All 1,600 existing JP target-selection records and 600 update records pass; the
+latter execute actual MCD terrain queries. Captured target/state/yaw/camera/removal
+checks supplement full guarded state, ordered callbacks, ABI and resource
+immutability. The old update recorder stubs RemoveItem; its saved fields agree
+with actual ownership removal, which runs here. Constructor paper and world
+attachment remain bounded and do not establish ordinary play or rendered effects.
+
+Exact recovery is 375 C functions / 219,480 text bytes in 276 units, with 381
+reviewed game entries. Continue fire-breath/blast and remaining game/engine item
+paths. Older nonmatching controllers and inventory boundaries remain open; the
+complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 140-file Python lint/format checks
+pass. Inventory retains the previous one conflicting extent, one gap, 37
+unresolved call targets and 329 unresolved data-pointer targets.

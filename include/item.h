@@ -130,6 +130,8 @@ void ControlInvisibility(ItemSlot *slot);
 void *UseActorConfusionPowder(Actor *actor);
 void ControlConfusionPowder(ItemSlot *slot);
 void *UseActorTeleport(Actor *actor);
+Actor *FindTeleportTarget(Actor *owner, int range);
+void ControlTeleport(ItemSlot *slot);
 void UseActorFireBreath(Actor *actor);
 ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction);
 void *SpawnActorCaltrops(Actor *actor);
