@@ -76,7 +76,7 @@ def gpu(machine, file_data=None):
         elif address == LOAD_FILE:
             assert file_data is not None, "unexpected file read"
             calls.append((address, args[0]))
-            result = file_data
+            result = file_data(machine, args[0]) if callable(file_data) else file_data
         elif address == SWAP:
             calls.append((address,))
         elif address == DRAW_SYNC:

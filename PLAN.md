@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 290 C functions / 159,640 text bytes in 214 units,
+Current recovery is 291 C functions / 160,040 text bytes in 215 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -94,7 +94,8 @@ story/overlay sprite helpers now match; fragment construction remains a complete
 behavior-checked draft. Map-model initialization/rebasing, storage reset, page
 release and paired texture/palette animation initialization also match. The complete
 map cache allocator/compactor now matches and passes owned allocation, overlapping
-move, exhaustion and failure/retry checks. Continue the mission streaming paths. The adjacent
+move, exhaustion and failure/retry checks. Map texture/archive selection also
+matches and passes owned upload/cleanup checks. Continue the mission streaming paths. The adjacent
 terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -4190,3 +4191,38 @@ All thirteen images remain byte-exact. All 24 tool tests and 96-file Python
 format/lint checks pass. The provisional inventory has 296 reviewed game entries
 (290 C and six handwritten functions); it remains a provisional inventory, not
 a completion denominator.
+
+
+Map cache recovery was committed as `5680bf0` (Codex). Map texture loading at
+`80047fbc` now matches all 400 bytes. It formats the shared 64-byte resource path,
+loads the main texture archive only when the signed map differs from ResidentMap,
+and independently loads background textures when map settings contain bit two.
+Sequences 16, 17, 186, 117 and 26 select mapBGe.arc; others select mapBG.arc.
+Only map -1 invalidates ResidentMap here; a normal load retains its current value.
+ModelDepthLimit samples the signed draw distance after loading and shifts by four.
+
+The 20-byte map-render settings record contains draw distance, flags and two RGB
+triples of short fields, corroborated by `8004c764` background-color accesses.
+Its data and the original path strings remain raw dependencies. Symbols and types
+have descriptive names; no original T2 symbol identity is asserted.
+
+`check_map_resources.py` passes 444 map/sequence/cache/archive cases, running real
+SDK sprintf/strrchr/strcat, bundle relocation, TIM parsing, palette processing and
+heap release through the existing graphics file/upload/sync boundaries. Owned
+archives contain zero through three images in the three texture modes. Cases
+cover signed indices/narrowing, alternate-background boundaries, bit masks,
+empty archives, signed depth shifts, resident invalidation, full path-buffer
+retention, descriptor/heap bytes, call order, guards and ABI. Controlled file-load
+mutations verify that flags, sequence and draw distance are sampled at the original
+points and that a changed resident marker is retained. No disc-transport, GPU
+pixel or ordinary-play evidence is claimed.
+
+The shared graphics fixture now accepts a file-provider callback as well as its
+existing fixed-buffer argument. Its prior 48 TIM/palette, 15 sprite, six bundle
+and two loading-screen checks also pass. Recovery is 291 C functions / 160,040
+text bytes in 215 units, with all other coverage totals unchanged. Next: the
+complete mission map initialization and streaming paths, then broader game/engine
+and the remaining executable/module work toward the active goal.
+
+All thirteen images remain byte-exact. All 24 tool tests and 97-file Python
+checks pass; the provisional inventory now contains 297 reviewed game entries.

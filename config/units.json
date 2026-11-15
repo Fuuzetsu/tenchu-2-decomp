@@ -2328,6 +2328,17 @@
       ]
     },
     {
+      "start": "0x367bc",
+      "size": 400,
+      "source": "src/game.exe/map_textures.c",
+      "functions": [
+        "LoadMapTextures"
+      ],
+      "gp_externs": [
+        "ResidentMap"
+      ]
+    },
+    {
       "start": "0x3694c",
       "size": 424,
       "source": "src/game.exe/map_texture_animation.c",

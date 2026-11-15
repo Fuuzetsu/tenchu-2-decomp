@@ -14,6 +14,17 @@ typedef struct MapModelSlot {
     short first_page, page_count;
 } MapModelSlot;
 
+typedef struct MapRenderSettings {
+    int draw_distance;
+    unsigned int flags;
+    short background_colors[2][3];
+} MapRenderSettings;
+
+extern MapRenderSettings MapSettings[];
+extern char MapResourcePath[64];
+extern char MapDirectoryFormat[], MapStageDirectory[];
+extern char MapTextureArchive[], MapBackgroundArchive[], MapAlternateBackgroundArchive[];
+
 extern MapModelSlot *MapModelSlots;
 extern unsigned char *MapModelData, *MapModelScratch;
 extern short *MapCellSlots;
@@ -28,5 +39,6 @@ int ReleaseMapModel(short index);
 void InitMapModelStorage(void);
 void InitMapTextureAnimations(short map);
 int CacheMapModel(int bytes, short x, short y, short z);
+void LoadMapTextures(short map);
 
 #endif

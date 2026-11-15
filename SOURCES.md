@@ -3587,3 +3587,24 @@ run against retail and rebuilt instructions. Full fixed storage and ownership
 regions are compared; synthetic malformed nonpositive byte sizes expose the SDK
 copy's signed-count behavior. These checks do not establish disc streaming,
 rendered output or ordinary play, and import no assets or captured data.
+
+
+## Map texture resource selection (2026-11-16)
+
+`src/game.exe/map_textures.c` recovers `80047fbc` (400 bytes), using the private
+JP export at `jp-controllers/c/80047fbc.c` as an analysis seed and retail instructions
+for the actual signed/unsigned comparisons, path operations, resource calls,
+ResidentMap handling and depth sampling. The adjacent `800482f4` mission loader
+corroborates the resident marker and shared path. `8004c764` verifies the six
+short background-color fields after distance/flags in the 20-byte settings
+record. Those exports were consulted read-only; generated C and asset bytes are
+not imported. T1 WORLD.C remains contextual reference rather than a claimed
+matching implementation for this T2 loader.
+
+`tools/check_map_resources.py` reuses the existing instruction/ABI, owned-memory,
+TIM generator/palette expectation, graphics upload boundary and heap layout.
+The graphics file boundary now accepts a provider callback so two independently
+owned archives can be returned in one call sequence. Real bundle relocation and
+freeing run, including final coalescing. Controlled configuration mutations
+establish reload order. This is CPU/ABI evidence with synthetic resources; no
+captured data, disc files or ordinary-play framework is added.
