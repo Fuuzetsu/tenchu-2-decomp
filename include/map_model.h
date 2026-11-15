@@ -24,6 +24,13 @@ extern MapRenderSettings MapSettings[];
 extern char MapResourcePath[64];
 extern char MapDirectoryFormat[], MapStageDirectory[];
 extern char MapTextureArchive[], MapBackgroundArchive[], MapAlternateBackgroundArchive[];
+extern char MapFogFile[], MapBackdropFile[], MapBackgroundFile[], MapSecondBackgroundSuffix[];
+extern char MapLayoutFile[], MapPackFormat[], MapPackDirectory[], MapCellFileFormat[];
+
+extern ModelInstance *MapBackdrop, *MapBackground, *MapSecondBackground;
+extern short MapPlaneSize, MapCellCount, MapPresentCells, MapAllCellsLoaded;
+extern short MapCellsX, MapCellsY, MapCellsZ, MapCacheCenterX, MapCacheCenterZ;
+extern short MapStreamingBusy, MapStreamAudioState, MapStreamTrack, MapAlternateLayout;
 
 extern MapModelSlot *MapModelSlots;
 extern unsigned char *MapModelData, *MapModelScratch;
@@ -40,5 +47,8 @@ void InitMapModelStorage(void);
 void InitMapTextureAnimations(short map);
 int CacheMapModel(int bytes, short x, short y, short z);
 void LoadMapTextures(short map);
+void LoadMissionMap(short map);
+void UpdateMapStreaming(short reset);
+void InitMapObjects(short map);
 
 #endif

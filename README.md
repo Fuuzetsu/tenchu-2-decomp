@@ -77,6 +77,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_fragment_effects.py # fragments, initializer draft, matrix motion, packets and complete lifetime
 ./dev.sh python3 tools/check_map_resources.py     # map texture selection, archive upload and cleanup
 ./dev.sh python3 tools/check_map_models.py        # map cache allocation/compaction, model rebasing, release and animations
+./dev.sh python3 tools/check_map_loading.py       # complete mission initializer draft, backgrounds and resident-cell loading
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
@@ -382,3 +383,13 @@ fixture passes 1,290 owned cases, all 100,000 saved JP alert decisions and
 12,000 saved JP combo decisions, including watch through the existing matching
 code. RNG, steering, item and combo helpers execute directly; action/voice
 requests are supplied. These instruction checks do not establish ordinary play.
+
+
+The complete mission map initializer is reconstructed in
+`nonmatching/game.exe/map_load.c` (2,920 bytes, three independent scheduling
+word differences). Its 30 owned-state cases cover fog/background construction,
+layout parsing, player-centered bounds, resident-cell release/reuse, sequence
+exceptions and packed/direct resource paths. Actual model, cache, coordinate,
+string and color instructions execute. File acquisition and object initialization
+are supplied boundaries; this draft remains outside matching coverage and does
+not establish active disc streaming or ordinary play.

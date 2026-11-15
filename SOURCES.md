@@ -3608,3 +3608,33 @@ owned archives can be returned in one call sequence. Real bundle relocation and
 freeing run, including final coalescing. Controlled configuration mutations
 establish reload order. This is CPU/ABI evidence with synthetic resources; no
 captured data, disc files or ordinary-play framework is added.
+
+
+## Complete mission map initializer draft (2026-11-16)
+
+`nonmatching/game.exe/map_load.c` reconstructs all of `800482f4..80048e5c`
+(2,920 bytes). The private JP `jp-controllers/c/800482f4.c` analysis seed and
+retail instructions establish layout widths, path edits, fog/background setup,
+sequence gates, bounds, resident release and packed/direct cell loading. The
+streaming consumers at `8004bcc0` and `8004be14`, and the world renderer at
+`8004c764`, corroborate the named map state. The PC reference checkout was read
+at `e365f77e930781c51f749a3562a01f98195d7203` for this review; it was not modified.
+The earlier `DeathVoiceMode` label at `8008eb66` is corrected to MapStreamingBusy
+in both recovered audio consumers. Original T2 symbol names are not available.
+
+The draft uses the normal compiler profile. All bytes except three instructions
+match: subtraction of the three layout header records is scheduled ahead of two
+independent dimension loads. It remains outside matching C coverage. The complete
+algorithm is readable scalar C, with no register pinning or padding.
+
+`tools/check_map_loading.py` reuses existing map/model/texture/ABI expectations
+and owned state. It runs real string formatting, raw color conversion, model
+setup/SDK coordinates, recovered cache/release helpers and the raw streaming
+reset path. Files, model allocation/free and object initialization are supplied
+boundaries. Independent window calculations and specified resident/cache layouts
+check full state, retained bytes and call order; controlled sequence/settings
+mutations establish reload timing. SDK formatting's internal memmove calls are
+excluded from the event list because their decimal fields live on the stack;
+the resulting path bytes and file/pack requests are checked. These synthetic
+fixtures establish no disc transport, active streaming, GPU output or ordinary
+play, and add no assets or captured data.

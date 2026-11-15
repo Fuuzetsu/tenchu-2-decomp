@@ -1,6 +1,7 @@
 #include "actor_ai.h"
 #include "actor_damage.h"
 #include "audio.h"
+#include "map_model.h"
 #include "save_state.h"
 
 int abs(int value);
@@ -483,7 +484,7 @@ void ControlCurrentActorDamage(void)
             CurrentActionSpeed = 1;
         }
     }
-    if (CurrentActor == PlayerActor && !CurrentActor->health && !DeathVoiceMode)
+    if (CurrentActor == PlayerActor && !CurrentActor->health && !MapStreamingBusy)
     {
         LoadXaArchive(DamageDeathMusicPath, DeathMusicTracks);
         PlayXaTrack(CurrentActor->kind * 2 + 14);

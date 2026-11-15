@@ -4226,3 +4226,41 @@ and the remaining executable/module work toward the active goal.
 
 All thirteen images remain byte-exact. All 24 tool tests and 97-file Python
 checks pass; the provisional inventory now contains 297 reviewed game entries.
+
+
+Map texture recovery was committed as `616f9c4`. Work in progress: the complete
+`LoadMissionMap` draft at `800482f4` emits 2,920 bytes with only three differing
+instruction words (one independent subtract-by-three scheduled before, instead
+of after, the two dimension loads). The body includes fog colors/backgrounds,
+layout reset/parsing, player-centered limits, sequence-dependent whole-map loading,
+resident-cell release, fixed/packed file copies and cache installation. It is not
+yet counted as matching C. Its owned-state fixture now passes 30 complete
+initialization cases against retail, rebuilt and separately linked draft code.
+
+Review of `8004be14` and `8004bcc0` establishes that `8008eb66`, formerly called
+DeathVoiceMode from its consumers, is MapStreamingBusy. Its audio consumers gate
+loading death music while streaming is active. The pending source rename retains
+addresses and instructions; other streaming fields now have descriptive names.
+
+
+The mission initializer fixture checks fresh/resident maps, all background rotation
+exceptions, signed map narrowing, fog/default color tables, map-four vertical
+spacing, signed position limits, whole-map sequences 1/102, special kind gates
+and their 147/179 exceptions, resident release/reuse and missing cell resources.
+A controlled pack-load sequence change checks the late full-map override, and an
+object-init settings change checks final distance sampling. Full owned cache,
+page owners, model links, colors, file buffers, path bytes, guards, events and ABI
+agree. Layout entry counts are checked independently of the dimension product.
+Real strings, color conversion, model/coordinate setup, cache/release and streaming
+reset instructions execute. File acquisition, model heap acquisition/release and
+object initialization are supplied boundaries. Streaming reset tests include its
+mission-kind early returns. No active disc streaming or ordinary play is claimed.
+
+The shared streaming-busy rename changes neither consumer's compiled bytes. Exact
+C coverage remains 291 functions / 160,040 bytes; LoadMissionMap remains a behavior-
+verified draft with the three-word independent scheduling difference. Next: recover
+the adjacent streaming audio/update paths and alternate map initialization, then
+continue full game/engine and executable/module recovery. The goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 98-file Python
+format/lint checks pass, along with the 30 mission-initialization fixture cases.

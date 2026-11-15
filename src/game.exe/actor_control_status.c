@@ -1,6 +1,7 @@
 #include "actor_ai.h"
 #include "actor_damage.h"
 #include "audio.h"
+#include "map_model.h"
 
 int rand(void);
 
@@ -30,7 +31,7 @@ short UpdateCurrentActorStatus(void)
             CurrentActor->health = 0;
             CurrentActionSpeed = 1;
             RecordActorDefeat(CurrentActor, 0);
-            if (CurrentActor == PlayerActor && !DeathVoiceMode)
+            if (CurrentActor == PlayerActor && !MapStreamingBusy)
             {
                 LoadXaArchive(DamageDeathMusicPath, DeathMusicTracks);
                 PlayXaTrack(CurrentActor->kind * 2 + 14);

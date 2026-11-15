@@ -1,0 +1,181 @@
+#include "actor.h"
+#include "file.h"
+#include "map_model.h"
+#include "memory.h"
+#include "model_draw.h"
+#include "sequence.h"
+
+void *memset(void *target, int value, unsigned int size);
+void *memcpy(void *destination, const void *source, unsigned int size);
+int sprintf(char *destination, const char *format, ...);
+char *strcat(char *destination, const char *source);
+char *strrchr(const char *string, int character);
+
+void LoadMissionMap(short map)
+{
+    short i, entry, x, y, z, cell;
+    short start_x, end_x, start_y, end_y, start_z, end_z;
+    short *layout;
+    unsigned char *data;
+
+    InitMapTextureAnimations(map);
+    UpdateMapStreaming(1);
+    MapStreamingBusy = 0;
+    MapStreamAudioState = 0;
+    MapStreamTrack = -1;
+    MapAlternateLayout = 0;
+    MapAllCellsLoaded = 0;
+    MapPresentCells = 0;
+    sprintf(MapResourcePath, MapDirectoryFormat, MapStageDirectory, map);
+    strrchr(MapResourcePath, '\\')[1] = 0;
+    strcat(MapResourcePath, MapFogFile);
+    if (FileExists(MapResourcePath)) {
+        data = LoadFile(MapResourcePath);
+        SetModelColors(0, data + 20);
+        SetModelColors(1, data + 20);
+        vfree(data);
+    } else {
+        SetModelColors(0, 0);
+        SetModelColors(1, 0);
+    }
+    if (MapSettings[map].flags & 4) {
+        strrchr(MapResourcePath, '\\')[1] = 0;
+        strcat(MapResourcePath, MapBackdropFile);
+        MapBackdrop = CreateModelInstance(LoadFile(MapResourcePath));
+        MapBackdrop->root.coord.coord.t[0] = 0;
+        MapBackdrop->root.coord.coord.t[1] = 0;
+        MapBackdrop->root.coord.coord.t[2] = 0;
+    }
+    if (MapSettings[map].flags & 2) {
+        strrchr(MapResourcePath, '\\')[1] = 0;
+        strcat(MapResourcePath, MapBackgroundFile);
+        MapBackground = CreateModelInstance(LoadFile(MapResourcePath));
+        MapBackground->root.coord.coord.t[1] = 300;
+        MapBackground->root.coord.coord.t[0] = 0;
+        MapBackground->root.coord.coord.t[2] = 0;
+        if (map == 17)
+            MapBackground->parts[0].rotation.vy = 0x680;
+        else if (map == 16)
+            MapBackground->parts[0].rotation.vy = -0x580;
+        MapBackground->root.coord.flg = 0;
+        UpdateModelPart(&MapBackground->parts[0]);
+        strrchr(MapResourcePath, '.')[-1] = 0;
+        strcat(MapResourcePath, MapSecondBackgroundSuffix);
+        MapSecondBackground = CreateModelInstance(LoadFile(MapResourcePath));
+        MapSecondBackground->root.coord.coord.t[0] = 0;
+        MapSecondBackground->root.coord.coord.t[1] = 0;
+        MapSecondBackground->root.coord.coord.t[2] = 0;
+        if (map == 21 || map == 23)
+            MapSecondBackground->parts[0].rotation.vy = 0x680;
+        else if (map == 16)
+            MapSecondBackground->parts[0].rotation.vy = -0x580;
+        MapSecondBackground->root.coord.flg = 0;
+        UpdateModelPart(&MapSecondBackground->parts[0]);
+    }
+    if (ResidentMap != map) {
+        memset(MapModelSlots, 0, 0x5c00);
+        memset(MapModelData, 0, 0x55000);
+        memset(MapCellSlots, 0, 0x2000);
+        memset(MapModelScratch, 0, 0x7000);
+        memset(MapModelPageOwners, 0xffff, sizeof(MapModelPageOwners));
+        for (i = 0; i < MAP_MODEL_SLOTS; i++)
+            MapModelSlots[i].first_page = -1;
+        strrchr(MapResourcePath, '\\')[1] = 0;
+        strcat(MapResourcePath, MapLayoutFile);
+        layout = LoadFile(MapResourcePath);
+        MapCellCount = ((unsigned int)vsize(layout) >> 2) - 3;
+        MapOriginX = layout[0];
+        MapOriginY = layout[1];
+        MapOriginZ = layout[2];
+        MapCellsX = layout[3];
+        MapCellsY = layout[4];
+        MapCellsZ = layout[5];
+        MapPlaneSize = MapCellsZ * MapCellsY;
+        /* Three four-byte header records precede the cell descriptions. */
+        for (i = 0, entry = 3; i < MapCellCount; i++, entry++) {
+            MapCellSlots[i] = 0xc000;
+            if (layout[entry * 2]) {
+                MapCellSlots[i] = 0x4000;
+                MapPresentCells++;
+            }
+        }
+        vfree(layout);
+    }
+    end_x = (unsigned int)((short)(PlayerActor->position->vx / 1000) - MapOriginX) >> 4;
+    end_z = (unsigned int)((short)(PlayerActor->position->vz / 1000) - MapOriginZ) >> 4;
+    if (map == 4)
+        end_y = (MapOriginY - (short)(PlayerActor->position->vy / 1000)) / 6;
+    else
+        end_y = (unsigned int)(MapOriginY - (short)(PlayerActor->position->vy / 1000)) >> 4;
+    start_x = end_x >= 2 ? end_x - 2 : 0;
+    start_y = end_y >= 2 ? end_y - 2 : 0;
+    start_z = end_z >= 2 ? end_z - 2 : 0;
+    if (start_x == 0)
+        end_x = 2;
+    if (start_z == 0)
+        end_z = 2;
+    MapCacheCenterX = end_x;
+    MapCacheCenterZ = end_z;
+    end_x = end_x + 3 < MapCellsX ? end_x + 3 : MapCellsX;
+    end_y = end_y + 3 < MapCellsY ? end_y + 3 : MapCellsY;
+    end_z = end_z + 3 < MapCellsZ ? end_z + 3 : MapCellsZ;
+    if (end_x == MapCellsX && end_x - 3 >= 0)
+        MapCacheCenterX = MapCellsX - 3;
+    if (end_z == MapCellsZ && end_z - 3 >= 0)
+        MapCacheCenterZ = MapCellsZ - 3;
+
+    if (((SequenceRecords[CurrentSequence].kind & 15) == 3 ||
+         (SequenceRecords[CurrentSequence].kind & 15) == 4) &&
+        CurrentSequence != 147 && CurrentSequence != 179) {
+        ResidentMap = map;
+        InitMapObjects(map);
+        ModelDepthLimit = MapSettings[map].draw_distance >> 4;
+    } else {
+        if (ResidentMap == map && CurrentSequence != 1 && CurrentSequence != 102) {
+            for (x = 0; x < MapCellsX; x++) {
+                for (z = 0; z < MapCellsZ; z++) {
+                    if (z < MapCacheCenterZ - 2 || z >= MapCacheCenterZ + 3 ||
+                        x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
+                        for (y = 0; y < MapCellsY; y++) {
+                            cell = y + (x * MapPlaneSize + z * MapCellsY);
+                            if (!(MapCellSlots[cell] & 0xf000))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                        }
+                    }
+                }
+            }
+        }
+        sprintf(MapResourcePath, MapPackFormat, MapPackDirectory, CurrentSequence);
+        LoadFilePack(MapResourcePath);
+        sprintf(MapResourcePath, MapDirectoryFormat, MapStageDirectory, map);
+        ResidentMap = map;
+        if (CurrentSequence == 1 || CurrentSequence == 102) {
+            start_x = start_y = start_z = 0;
+            end_x = MapCellsX;
+            end_z = MapCellsZ;
+            end_y = MapCellsY;
+        }
+        for (x = start_x; x < end_x; x++) {
+            for (z = start_z; z < end_z; z++) {
+                for (y = start_y; y < end_y; y++) {
+                    cell = y + (x * MapPlaneSize + z * MapCellsY);
+                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                        strrchr(MapResourcePath, '\\')[1] = 0;
+                        sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
+                        FixedFileReadBuffer = 1;
+                        FileReadBuffer = MapModelScratch;
+                        data = LoadFile(MapResourcePath);
+                        if (data) {
+                            if (data != MapModelScratch)
+                                memcpy(MapModelScratch, data, DiscFile.size);
+                            MapCellSlots[cell] = CacheMapModel(DiscFile.size, x, y, z);
+                        }
+                    }
+                }
+            }
+        }
+        LoadFilePack(0);
+        InitMapObjects(map);
+        ModelDepthLimit = MapSettings[map].draw_distance >> 4;
+    }
+}
