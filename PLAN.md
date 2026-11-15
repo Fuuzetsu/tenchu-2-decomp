@@ -48,14 +48,14 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 166 C functions / 105,764 text bytes in 123 units,
+Current recovery is 167 C functions / 105,948 text bytes in 124 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
-Next: resolve the adjacent terrain-query drafts and continue game/engine recovery. Complete attack
+Next: recover the effect-pool lifecycle and continue game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2866,9 +2866,43 @@ Full guarded pool/map state, preserved query context, path arguments and return
 ABI agree. This does not establish disc transport or ordinary play.
 
 All thirteen image builds, 23 tool tests and formatting/lint of 74 Python files
-pass. Matching recovery is 166 C functions / 105,764 text bytes in 123 units,
+pass. Matching recovery is 167 C functions / 105,948 text bytes in 124 units,
 with 1,332 rodata and six small-data bytes; handwritten coverage is unchanged.
 The provisional inventory has 519 game entries (172 reviewed) and 449 SDK entries,
 with the same extent conflict, gap, 37 call targets and 329 pointer targets.
 Next: revisit the adjacent height/probe/traversal matching boundaries, then
 continue remaining game/engine source. The full executable/module goal remains active.
+
+
+Terrain initialization was committed as `102de5b` (Codex). The adjacent height
+query retains its original behavior-checked draft: making the per-node maximum
+explicit removes the extra branch but grows the frame to 24 bytes, including
+with an early continue. Expression-only forms retain the 20-byte excess or grow
+further. These experiments were reverted; no compiler-only workaround is kept.
+The model-part collision draft likewise retains its previous 236-byte form: a
+named slot pointer, separate count increment and unsigned count variant do not
+recover the missing register copy. Computing the slot before taking the old
+count shrinks it further to 232 bytes. None changes matching coverage.
+
+`GetHorizontalDistanceAndDirection` at `8002f50c..8002f5c4` now matches all
+184 bytes under the default profile. It snapshots wrapped X/Z deltas, narrows
+rotation to signed short, writes the folded direction, then applies the 32767
+component saturation / SDK square-root path. This is a descriptive name; T1's
+GetTargetDistance is only an algorithm reference with a different interface.
+
+The geometry fixture adds 900 returning cases and 24 explicit SDK division-trap
+cases, covering guarded source/output memory, aliased outputs, wrapped origins,
+signed argument truncation, saturation and ABI preservation on return. With an
+INT_MIN delta and the other axis zero, the existing ratan2 reaches BREAK 7 before
+writing the output. The fixture stops at that instruction rather than repairing
+this retail behavior. Other INT_MIN combinations can return through the wrapped
+square path. Existing 345 length, 304 cosine, 336 movement and 345 direction
+cases still pass. These are bounded instruction checks, not ordinary play.
+
+All thirteen image builds remain exact. The 23 tool tests and formatting/lint of
+74 Python files pass. Recovery is 167 C functions / 105,948 text bytes in 124
+units, plus 1,332 rodata and six small-data bytes. Inventory is 519 provisional
+game entries (173 reviewed), 449 SDK entries, and the unchanged extent conflict,
+gap, 37 call and 329 pointer targets. Next: effect-pool allocation, registration
+and removal, followed by remaining game/engine logic. Full-game and all-image
+completion remains the goal.

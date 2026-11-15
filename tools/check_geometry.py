@@ -21,6 +21,7 @@ COSINE = 0x8005EF90
 SQRT = 0x8006FCC0
 MOVE_SPEED = 0x8002F2AC
 DIRECTION = 0x8002F4AC
+DISTANCE_DIRECTION = 0x8002F50C
 SIN = 0x8006FB50
 COS = 0x8006FC20
 ATAN = 0x80070B50
@@ -98,6 +99,138 @@ def check_movement(machines, rng):
             if machine.call(DIRECTION, dx, dz, rotation) != folded:
                 raise ValueError(f"relative direction differs: {dx, dz, rotation}")
     return len(inputs), len(directions)
+
+
+def check_distance_direction(machines):
+    pairs = [
+        (0, 0),
+        (3, 4),
+        (-3, -4),
+        (1000, 0),
+        (32766, 32766),
+        (32767, 0),
+        (-32767, 0),
+        (0, -32768),
+        (-2147483648, 1000),
+        (2147483647, -2147483648),
+    ]
+    rotations = (-32768, -2048, -1, 0, 2048, 32767, 0x10000, 0x18000, 0x7FFFFFFF)
+    base = 0x801F0000
+    saved = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
+    saved_values = [0x12340000 + i * 17 for i in range(len(saved))]
+    count = 0
+    for dx, dz in pairs:
+        saturated = signed(abs(dx)) >= 32767 or signed(abs(dz)) >= 32767
+        square = (dx * dx + dz * dz) & 0xFFFFFFFF
+        distance = 32767 if saturated else machines[0].call(SQRT, square)
+        for rotation in rotations:
+            angle = signed(machines[0].call(ATAN, dx, dz) + 2048 - short(rotation))
+            direction = short(angle)
+            if direction > 2048:
+                direction = short(angle - 4096)
+            elif direction <= -2048:
+                direction = short(angle + 4096)
+            for x, z in ((0, 0), (2147483647, -2147483648)):
+                before = bytearray((i * 29 + 71) & 255 for i in range(96))
+                struct.pack_into("<4i", before, 8, x, -123456, z, 17)
+                struct.pack_into(
+                    "<4i", before, 40, signed(x + dx), 654321, signed(z + dz), -19
+                )
+                # Aliased outputs must not alter the already sampled X/Z deltas.
+                for output in (72, 8, 16, 40, 48):
+                    expected = bytearray(before)
+                    struct.pack_into("<h", expected, output, direction)
+                    for machine in machines:
+                        machine.cpu.mem_write(base & 0x1FFFFF, bytes(before))
+                        for register, value in zip(saved, saved_values):
+                            machine.cpu.reg_write(register, value)
+                        actual = machine.call(
+                            DISTANCE_DIRECTION,
+                            base + 8,
+                            base + 40,
+                            rotation,
+                            base + output,
+                        )
+                        if (
+                            actual != distance
+                            or machine.sqrt_inputs != ([] if saturated else [square])
+                            or machine.cpu.mem_read(base & 0x1FFFFF, 96) != expected
+                        ):
+                            raise ValueError(
+                                f"distance/direction, bounds or alias differs: {dx, dz, rotation, x, z, output}"
+                            )
+                        if (
+                            machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
+                            or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+                            or [machine.cpu.reg_read(r) for r in saved] != saved_values
+                        ):
+                            raise ValueError(
+                                "distance/direction did not restore the ABI"
+                            )
+                    count += 1
+
+    # abs(INT_MIN) stays negative in ratan2, selecting a zero denominator when
+    # the other axis is zero. Stop at the SDK's explicit BREAK 7 instruction.
+    class SDKArithmeticTrap(Exception):
+        pass
+
+    def arithmetic_trap(cpu, address, size, data):
+        raise SDKArithmeticTrap(address)
+
+    hooks = [
+        [
+            machine.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, arithmetic_trap, begin=entry, end=entry
+            )
+            for entry in (0x80070BE0, 0x80070C68)
+        ]
+        for machine in machines
+    ]
+    try:
+        for dx, dz, trap in (
+            (-2147483648, 0, 0x80070BE0),
+            (0, -2147483648, 0x80070C68),
+        ):
+            for rotation in (0, 32767, 0x18000):
+                for x, z in ((0, 0), (2147483647, -2147483648)):
+                    before = bytearray(b"\x5a" * 96)
+                    struct.pack_into("<4i", before, 8, x, -123456, z, 17)
+                    struct.pack_into(
+                        "<4i", before, 40, signed(x + dx), 654321, signed(z + dz), -19
+                    )
+                    for output in (72, 8):
+                        for machine in machines:
+                            machine.cpu.mem_write(base & 0x1FFFFF, bytes(before))
+                            try:
+                                machine.call(
+                                    DISTANCE_DIRECTION,
+                                    base + 8,
+                                    base + 40,
+                                    rotation,
+                                    base + output,
+                                )
+                            except SDKArithmeticTrap as failure:
+                                if failure.args != (trap,):
+                                    raise ValueError(
+                                        "unexpected SDK division trap"
+                                    ) from failure
+                            else:
+                                raise ValueError(
+                                    "distance/direction bypassed SDK division trap"
+                                )
+                            if (
+                                machine.sqrt_inputs
+                                or machine.cpu.mem_read(base & 0x1FFFFF, 96) != before
+                            ):
+                                raise ValueError(
+                                    "distance/direction wrote before the SDK trap"
+                                )
+                        count += 1
+    finally:
+        for machine, handles in zip(machines, hooks):
+            for handle in handles:
+                machine.cpu.hook_del(handle)
+    return count
 
 
 class Machine:
@@ -228,9 +361,11 @@ def check():
         if machine.cosine((4096, 0, 0), (-4096, 0, 0)) != 0:
             raise ValueError("negative collinear overflow no longer matches retail")
     movement, directions = check_movement(machines, rng)
+    distance_directions = check_distance_direction(machines)
     print(
         f"Geometry: {len(vectors)} length, {len(pairs)} cosine, {movement} movement and "
-        f"{directions} direction cases pass original/rebuilt instructions"
+        f"{directions} direction and {distance_directions} distance/direction cases "
+        "pass original/rebuilt instructions"
     )
 
 

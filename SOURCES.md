@@ -2577,3 +2577,28 @@ wrapped offsets, repeated relocation, callback changes and reset ordering.
 Complete guarded map/pool buffers, untouched cursor/options/index fields, paths
 and returning ABI agree. These are initialization fixtures, not disc-transport
 or ordinary-play validation; no map data is committed.
+
+
+## Horizontal distance with relative direction (2026-11-15)
+
+`src/game.exe/distance_direction.c` reconstructs JP `8002f50c..8002f5c4`
+(184 bytes) directly from the hash-checked original instructions. It uses the
+existing verified GetDirection and SDK SquareRoot0 bindings. The descriptive
+name is inferred from the arguments, output store and arithmetic, not a debug
+symbol. No direct caller has been identified in the current GAME.EXE scan.
+
+T1 `src/main.exe/HUMAN.C::GetTargetDistance` at reference revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed for algorithm context;
+its actor-specific interface and direction arithmetic are not copied. PC
+`crates/tenchu-core/src/tenchu2.rs::horizontal_distance` at
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` corroborates the signed wrapped-abs
+threshold and low-word square arithmetic. This helper takes end-minus-start
+deltas because the same values also determine direction.
+
+`tools/check_geometry.py` extends the existing PC math-oracle-derived bounded
+Unicorn/GTE fixture, executing actual direction, ratan2 and square-root code.
+It checks 900 returning cases and 24 cases stopped at the original SDK BREAK 7
+addresses `80070be0` / `80070c68`. The latter expose ratan2's INT_MIN/zero-axis
+division path before the direction store. Returning cases verify whole guarded
+vectors/output, aliasing, sqrt inputs, stack/GP and preserved registers. No new
+input replay framework, captured states or ordinary-play claim is introduced.

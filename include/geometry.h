@@ -36,6 +36,8 @@ int VectorCosineS(SVECTOR *first, SVECTOR *second);
 void GetMoveSpeed(SVECTOR *vector, short forward, short side, short rotation);
 void GetMoveVector(VECTOR *vector, short forward, short side, short rotation);
 int GetHorizontalDistance(VECTOR *start, VECTOR *end);
+int GetHorizontalDistanceAndDirection(VECTOR *start, VECTOR *end,
+                                      short rotation, short *direction);
 short GetDirection(long dx, long dz, long rotation);
 VECTOR *GetVectorDifference(VECTOR *start, VECTOR *end);
 extern VECTOR VectorDifference;

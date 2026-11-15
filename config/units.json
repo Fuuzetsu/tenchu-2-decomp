@@ -957,6 +957,14 @@
       ]
     },
     {
+      "start": "0x1dd0c",
+      "size": 184,
+      "source": "src/game.exe/distance_direction.c",
+      "functions": [
+        "GetHorizontalDistanceAndDirection"
+      ]
+    },
+    {
       "start": "0x1ddc4",
       "size": 64,
       "source": "src/game.exe/vector_difference.c",

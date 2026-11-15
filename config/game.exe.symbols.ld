@@ -365,6 +365,7 @@ PROVIDE(SpawnCorpseBloodPool = 0x8004192c);
 PROVIDE(SpawnBloodPool = 0x80041988);
 PROVIDE(CorpseProbeCorners = 0x8008356c);
 PROVIDE(GetHorizontalDistance = 0x8002f428);
+PROVIDE(GetHorizontalDistanceAndDirection = 0x8002f50c);
 PROVIDE(DrawScreenBlend = 0x8003b3dc);
 PROVIDE(SpawnWaterSplash = 0x8004518c);
 PROVIDE(SpawnWaterRipple = 0x80044f98);
