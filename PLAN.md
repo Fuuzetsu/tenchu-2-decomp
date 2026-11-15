@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 307 C functions / 179,016 text bytes in 228 units,
+Current recovery is 309 C functions / 179,532 text bytes in 230 units,
 plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4665,3 +4665,43 @@ All thirteen images remain byte-exact. All 24 tool tests and 108-file Python
 format/lint checks pass. The provisional inventory now has 313 reviewed game
 entries; its other totals and unresolved boundaries are unchanged. All 765
 contact cases and 225 action lookups pass on the three instruction builds.
+
+
+Object contacts and action lookup were committed as `39a843a` (Codex).
+`IsMapObjectOnScreen` at `8004f168` now matches 276 bytes and
+`UpdateMapObjectSound` at `8004fa90` matches 240 bytes. Projection narrows the
+three coordinates into scratch RAM, sets zero translation and the current map
+rotation, calls the original single-point RTPS SDK helper, stores SXY2 and applies
+inclusive absolute XY bounds of 320/256. Depth is not tested. The existing SDK
+matrix macros plus one screen store account for 68 inline instruction bytes;
+these remain disclosed within the C unit. Input padding and unrelated scratch
+words/control registers remain untouched.
+
+Object sound kind 16 runs only during sequence 128, increments a seven-bit phase,
+uses RNG on wrap and either delays by 63 or plays sound 0x2e before setting phase
+one. Kind 17 adds the elapsed global VSync count to the current short phase,
+publishes the full new timestamp, masks the reloaded phase to seven bits and
+plays/reset at 24 or above. The timestamp is shared between objects. Other full
+integer kinds do nothing; counters and sequence retain their halfword behavior.
+
+`check_map_object_presentation.py` passes 57 screen and 574 sound cases across
+retail, rebuilt and independently linked C. It extends the existing COP2 fixture
+for RTPS responses and control writes, preserving actual transport instructions.
+Tests cover narrowing, signed bounds, ignored depth, scratch/control retention,
+late limit changes, sequence gating, RNG paths, repeated/wrapped clocks, shared
+counters, callback-time updates, overlapping phase/timestamp state and ABI.
+Projection arithmetic, VSync sampling and sound playback are supplied boundaries.
+Existing vertex checks (133 scalar, 94 batched and the depth trap) and map screen
+checks (291 samples and eight complete culling handoffs) still pass.
+
+Exact coverage is now 309 C functions / 179,532 text bytes in 230 units. Continue
+`DrawStaticMapObjects` at `8004fb80`, its sprite/flame helpers, dynamic drawing and
+action updates. The static caller passes the full third kind parameter (3 or 5)
+to `8004f27c`, even though the private caller decompile omits that argument;
+the assembly keeps it in a2 and the callee distinguishes the two values. The full
+goal remains active, including prior registration/map-loader/renderer gaps.
+
+All thirteen images remain byte-exact. All 24 tool tests and 109-file Python
+format/lint checks pass. The provisional inventory has 315 reviewed game entries;
+its other totals and unresolved boundaries are unchanged. The 57 screen/574 sound
+cases and existing vertex/map-cell regression cases all pass.

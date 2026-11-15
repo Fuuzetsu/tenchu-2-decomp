@@ -4007,3 +4007,38 @@ arguments and order cover all switch arms, packed/signed edges, masks, repeat
 contacts, drop outcomes, callback-time mutations and retained fields. Rumble,
 sound, fragment/explosion/item creation and terrain queries are supplied boundaries.
 This is bounded CPU/state evidence, not hardware effects, pixels or ordinary play.
+
+
+## Object screen predicate and ambient timing (2026-11-16)
+
+`src/game.exe/map_object_screen.c` is exact at `8004f168` (276 bytes), and
+`src/game.exe/map_object_sound.c` is exact at `8004fa90` (240 bytes). Private
+`jp-controllers/c/{8004f168,8004fa90,8004fb80}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the review; retail instructions
+verify all branches, signed accesses, calling conventions and side effects.
+`DrawStaticMapObjects` supplies both callers. The SDK helper at `80070d60` is
+identified from its two LWC2 input words and RTPS command. It remains original
+SDK coverage, distinct from recovered game C.
+
+The projection helper reuses the reviewed PsyQ matrix-load conventions in
+`include/gte_matrix.h`, originating from the T1 SDK reference recorded above.
+The one-word SXY2 store added to `gte_projection.h` follows the same existing
+screen-triple convention. These are 68 SDK inline bytes within the C function,
+not game logic implemented with compiler barriers or register constraints.
+The rest is ordinary C: signed-short input, scratch limits, retained pad fields
+and inclusive XY acceptance independent of depth.
+
+The ambient helper preserves sequence 128's random delayed phase, the shared
+VSync timestamp, full integer kind comparison, short arithmetic and seven-bit
+counter wrap. Store/reload order is observable when a phase aliases the global
+timestamp and is retained. The timestamp is named PreviousMapObjectVSync from
+these accesses and its static-object caller.
+
+`tools/check_map_object_presentation.py` uses the existing MIPS/ABI, RNG,
+owned-state and COP2 fixtures. Its 57 screen and 574 sound cases compare complete
+owned state and event order on retail, rebuilt and separately linked source.
+RTPS outputs are supplied while real matrix/input/screen transport executes;
+VSync and sound calls are observed boundaries. Callback mutation, aliasing,
+interleaved object counters and repeated wraps are included. The shared RTPT
+vertex and map-cell checks still pass. This establishes bounded CPU/transport
+behavior, not complete GTE arithmetic, GPU/audio output or ordinary play.

@@ -2559,6 +2559,25 @@
       }
     },
     {
+      "start": "0x3d968",
+      "size": 276,
+      "source": "src/game.exe/map_object_screen.c",
+      "functions": [
+        "IsMapObjectOnScreen"
+      ]
+    },
+    {
+      "start": "0x3e290",
+      "size": 240,
+      "source": "src/game.exe/map_object_sound.c",
+      "functions": [
+        "UpdateMapObjectSound"
+      ],
+      "gp_externs": [
+        "PreviousMapObjectVSync"
+      ]
+    },
+    {
       "start": "0x3fc10",
       "size": 416,
       "source": "src/game.exe/map_object_dispatch.c",

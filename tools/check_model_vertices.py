@@ -227,8 +227,8 @@ def check_depth_trap(machines):
 
 
 @contextmanager
-def projected_triangles(machine, entry, results, *, code_ranges=None):
-    """Supply RTPT results while checking the pipeline's real COP2 loads/reads."""
+def projected_triangles(machine, entry, results, *, code_ranges=None, controls=None):
+    """Supply RTPT/RTPS results while checking real COP2 register transport."""
     registers, inputs = [0] * 32, []
 
     def hook(cpu, address, size, data):
@@ -263,14 +263,20 @@ def projected_triangles(machine, entry, results, *, code_ranges=None):
         elif opcode == 0x12:
             if rs == 0:
                 cpu.reg_write(mips.UC_MIPS_REG_0 + rt, registers[rd])
-            elif instruction == 0x4A280030:
+            elif rs == 6 and controls is not None:
+                controls[rd] = cpu.reg_read(mips.UC_MIPS_REG_0 + rt)
+            elif instruction in (0x4A280030, 0x4A180001):
                 batch = len(inputs)
                 if batch >= len(results):
-                    raise ValueError("unexpected additional RTPT lookahead")
-                inputs.append(struct.pack("<6I", *registers[:6]))
+                    raise ValueError("unexpected additional projection lookahead")
+                count = 3 if instruction == 0x4A280030 else 1
+                if len(results[batch]) != count:
+                    raise ValueError("projection response has the wrong vertex count")
+                inputs.append(struct.pack(f"<{count * 2}I", *registers[: count * 2]))
                 for index, (x, y, z) in enumerate(results[batch]):
-                    registers[12 + index] = (x & 65535) | ((y & 65535) << 16)
-                    registers[17 + index] = z
+                    slot = index if count == 3 else 2
+                    registers[12 + slot] = (x & 65535) | ((y & 65535) << 16)
+                    registers[17 + slot] = z
             else:
                 raise ValueError(f"unexpected batch COP2 instruction: {instruction:#x}")
         else:
