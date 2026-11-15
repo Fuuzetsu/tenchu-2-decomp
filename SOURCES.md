@@ -4073,3 +4073,34 @@ short/height limits, cached view values, mutable pointers/counts/kinds, matrices
 retained fields and guards across retail/rebuilt/independent C. Model/effect
 submission, VSync samples and RTPS outputs are supplied boundaries. This is CPU
 behavior evidence, not GPU/audio output or ordinary play.
+
+
+## Placed-object sprite animation and flame contacts (2026-11-16)
+
+`src/game.exe/map_object_{animation,sprite,flame}.c` reconstruct the exact retail
+spans `8004f27c..8004f57c`, `8004f57c..8004f750` and `8004f750..8004fa90`.
+Private JP `jp-controllers/c/{8004f27c,8004f57c,8004f750}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the review. Retail instructions,
+static/dynamic callers, the verified object loader and collision dispatcher
+establish the types, template indices and phase/contact semantics. Existing
+verified model-coordinate, sprite and collision interfaces reuse the T1-derived
+SDK declarations and scalar rotation conventions recorded above. No unverified
+T1 game algorithm is substituted for these T2 routines.
+
+The animation helper distinguishes full integer kind 3, not just its low halfword.
+Secondary animation scale starts at 3082. Color reads use unsigned low-byte phase;
+rotation reloads the signed halfword after projection. Flame scale has signed
+height branches and wrapped products; contact timing proceeds independently of
+screen acceptance. The shared part is acquired only for pad -1, retains untouched
+coordinate fields, and uses a saved integer sentinel across UpdateModelPart.
+All three scale paths narrow to signed halfword before negative saturation.
+
+`tools/check_map_object_sprites.py` reuses the existing owned-memory MIPS/ABI,
+model, sprite and object-contact fixtures for 405 sprite/animation cases, 274
+flame cases and a complete flame-to-dispatch-to-reuse cycle. Retail/rebuilt/
+independent C execute actual memset, rotation, registration, iteration and removal.
+Full state and call expectations include phase wraps, overflow/traps, short
+scales, template retention, callback mutation and the contact's original placement.
+Projection/sprite submission and actor burn/sound are supplied or observed
+boundaries. These checks establish bounded CPU behavior, not rendered pixels,
+audio output or ordinary play.

@@ -2567,6 +2567,33 @@
       ]
     },
     {
+      "start": "0x3da7c",
+      "size": 768,
+      "source": "src/game.exe/map_object_animation.c",
+      "functions": [
+        "DrawMapObjectAnimation"
+      ]
+    },
+    {
+      "start": "0x3dd7c",
+      "size": 468,
+      "source": "src/game.exe/map_object_sprite.c",
+      "functions": [
+        "DrawMapObjectSprite"
+      ]
+    },
+    {
+      "start": "0x3df50",
+      "size": 832,
+      "source": "src/game.exe/map_object_flame.c",
+      "functions": [
+        "DrawMapObjectFlame"
+      ],
+      "gp_externs": [
+        "PreviousMapFlameCollision"
+      ]
+    },
+    {
       "start": "0x3e290",
       "size": 240,
       "source": "src/game.exe/map_object_sound.c",

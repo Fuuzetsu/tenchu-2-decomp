@@ -300,6 +300,9 @@
 8004e0d4	80	UnregisterMapObjectCollision	Descriptive name; JP full signed index/count gate, exact -1 sentinel and collision removal; exact C
 8004e124	4164	UpdateMapObjectContacts	Descriptive name; JP dynamic object contact dispatch, breakables, door/action state and original index bug; exact C
 8004f168	276	IsMapObjectOnScreen	Descriptive name; JP short scratch point, matrix control writes and inclusive screen bounds; exact C with 68 SDK inline bytes
+8004f27c	768	DrawMapObjectAnimation	Descriptive name; JP six-bit animation phase, two sprite tables and height/color/scale arithmetic; exact C
+8004f57c	468	DrawMapObjectSprite	Descriptive name; JP eight-phase sprite scaling and attribute/color updates; exact C
+8004f750	832	DrawMapObjectFlame	Descriptive name; JP height/scale branches, shared flame contact creation and signed phase reset; exact C
 8004fa90	240	UpdateMapObjectSound	Descriptive name; JP sequence-gated random phase and shared VSync-counter sound timing; exact C
 8004fb80	2096	DrawStaticMapObjects	Descriptive name; JP distance/pitch/facing culling, effect and sound dispatch, model transform publication; exact C
 80051410	268	DrawMapObjects	Descriptive name; JP pending flame contacts, actor burn/sound and static/dynamic dispatch; exact C

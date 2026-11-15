@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 310 C functions / 181,628 text bytes in 231 units,
+Current recovery is 313 C functions / 183,696 text bytes in 234 units,
 plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4750,3 +4750,48 @@ All thirteen images remain byte-exact. All 24 tool tests and 110-file Python
 format/lint checks pass. The inventory now has 316 reviewed game entries; its
 other provisional counts and unresolved boundaries are unchanged. All 424 static
 cases and five coupled screen handoffs pass on the three instruction builds.
+
+
+Static drawing was committed as `7b14194` (Codex). The three placed-object sprite
+helpers now match: `DrawMapObjectAnimation` at `8004f27c` (768 bytes),
+`DrawMapObjectSprite` at `8004f57c` (468) and `DrawMapObjectFlame` at `8004f750`
+(832). They use ordinary C and the unchanged compiler profile. Explicit low-byte
+phase reads, short animation-table indices, X-before-Y scale stores and an
+integer temporary for the saved collision sentinel reproduce retail codegen.
+
+Animation preserves the two three-frame tables, six-bit counter, exact 3082
+secondary scale bias, full-width kind comparison, unsigned sprite height,
+signed/truncated vertical displacement and phase reload for rotation. Sprite7
+preserves the eight-phase counter, unequal axis scales, color and attribute bits.
+Both advance phases before projection, including offscreen frames. Scaling narrows
+to short before negative-value saturation, and the division traps remain intact.
+
+Flames preserve five height/offset branches, high-bit horizontal-offset selection,
+phase advancement with bit 7 cleared, signed upper-byte comparison against the
+previous collision and the single shared contact slot. Type-zero flames create a
+contact after phase 45 even offscreen, with large bounds only for scale 4096.
+The global coordinate uses the original placement, not the sprite-adjusted point.
+The saved -1 sentinel is restored after coordinate update, and the current slot
+is packed back into the phase after registration.
+
+`check_map_object_sprites.py` passes 405 animation/sprite and 274 flame cases,
+plus one full registration/contact-dispatch/removal/reuse cycle, on retail,
+rebuilt and independently linked C. Actual memset, model-coordinate/scalar SDK
+rotation, collision allocation, iteration and removal execute. Checks cover
+phase/height/kind/scale edges, signed overflow, offscreen timing, zero-divisor
+traps, repeated cycles, final collision slot, retained descriptor fields,
+callback-time phase/position/template updates, complete matrices/state, guards
+and ABI. The lifecycle case checks actor-kind/burn-flag eligibility and reuse by
+a second flame. Projection, drawing, burn and sound outputs are bounded call
+interfaces; this is not GPU output or ordinary-play validation.
+
+Exact coverage is 313 C functions / 183,696 text bytes in 234 units. Continue
+`DrawDynamicMapObjects` at `80050db8`, its kind-14 breakable helper at `800509bc`,
+and object-action updates. Prior matching gaps and the complete multi-image goal
+remain active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 111-file Python
+format/lint checks pass. The provisional inventory now has 319 reviewed game
+entries; other totals and unresolved boundaries are unchanged. All new sprite/
+flame checks and the existing 175 dispatch, sixteen cleanup and 333 object
+registration/removal cases pass.
