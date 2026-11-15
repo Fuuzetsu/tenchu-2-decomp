@@ -869,3 +869,5 @@ PROVIDE(UpdateGrappleTrail = 0x80054ea8);
 PROVIDE(SpawnImpactParticles = 0x80041ae4);
 PROVIDE(UpdateItems = 0x800529f4);
 PROVIDE(GrappleAimTracePosition = 0x800c62f0);
+PROVIDE(PlayActorVoiceRelativeTo = 0x8005d5ec);
+PROVIDE(PlayActorSoundRelativeTo = 0x8005d638);

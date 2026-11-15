@@ -74,6 +74,8 @@ void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
 void SelectActorItem(Actor *actor, int previous);
 void PlayActorSound(VECTOR *position, short sound);
+void PlayActorVoiceRelativeTo(Actor *actor, VECTOR *reference, short voice);
+void PlayActorSoundRelativeTo(VECTOR *position, VECTOR *reference, short sound);
 void RumbleActor(Actor *actor, short strength, short duration);
 
 #endif

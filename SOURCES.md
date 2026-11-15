@@ -5110,3 +5110,32 @@ lifetimes run with actual terrain from saved launch inputs. Final drawing/sound
 are boundaries, so no ordinary-play or rendered-output claim follows. Private
 records/assets and generated analysis stay outside Git; reference trees remain
 read-only.
+
+
+## Explicit-reference resurrection voice playback (2026-11-16)
+
+`src/game.exe/actor_audio_relative.c` recovers PlayActorVoiceRelativeTo
+`8005d5ec`/76 and PlayActorSoundRelativeTo `8005d638`/340. Private JP
+`jp-controllers/c/8005d5ec.c`, `8005d638.c`, `8005a5f0.c` and
+`resurrection-oracle.py` at PC revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` establish the explicit-reference
+arguments and resurrection callers. The existing recovered `actor_audio.c`
+provides the common voice-bank/spatial shape; retail instructions verify the
+changed reference origin and omitted per-axis bounds. PC `tenchu2/audio.rs`
+provides the ordinary listener/playback reference, not this helper's unbounded
+input policy. T1 `src/main.exe/SEMNG.C` SoundEx and `AUDIO.C` PlaySE at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; distance/pan policy
+and backend differ and no body was imported. New names are descriptive.
+
+`tools/check_relative_audio.py` reuses the audio/SPU, SDK and guarded instruction
+fixtures. Real math and sound dispatch run; final SPU hardware calls are bounded.
+Owned cases cover all arguments, pointer bypasses, distinct reference/camera,
+wrapped squared arithmetic, bank truncation, callback resampling and both known
+INT_MIN ratan2 traps. Guarded state, ordered calls and ABI compare retail, rebuilt
+and independent C. The 8,000-operation `jp-audio-oracle.jsonl` sequence also passes
+with 1,392 equivalent spatial operations adapted to the explicit-reference entry.
+The shared replay snapshot check now includes all supplied machines. This adapted
+sequence preserves recorded sound/state outcomes but is not a recording of this
+entry or the resurrection sequence; the latter is subsequent work. No audible
+output or ordinary-play claim is made. Private records/assets and generated
+analysis remain outside Git, and sibling repositories remain read-only.

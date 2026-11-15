@@ -3092,6 +3092,15 @@
       ]
     },
     {
+      "start": "0x4bdec",
+      "size": 416,
+      "source": "src/game.exe/actor_audio_relative.c",
+      "functions": [
+        "PlayActorVoiceRelativeTo",
+        "PlayActorSoundRelativeTo"
+      ]
+    },
+    {
       "start": "0x4bf8c",
       "size": 2436,
       "source": "src/game.exe/map_object_actions.c",

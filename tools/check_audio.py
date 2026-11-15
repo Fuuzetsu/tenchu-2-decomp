@@ -454,8 +454,8 @@ def replay_audio(machines, directory):
                         f"saved audio operation differs: {row}; {state(machine)}; {sound}"
                     )
                 snapshots.append(snapshot(machine))
-            if snapshots[0] != snapshots[1]:
-                raise ValueError("original/rebuilt audio state or call order differs")
+            if any(value != snapshots[0] for value in snapshots[1:]):
+                raise ValueError("audio builds differ in state or call order")
             counts[row["kind"]] += 1
     return counts
 

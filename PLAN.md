@@ -6314,3 +6314,44 @@ recovery despite exact rebuilds from preserved bytes.
 
 All thirteen image checks, 24 tool tests and 143-file Python lint/format checks
 pass for the spear-trap increment.
+
+
+Spear-trap recovery was committed as `19ef1f1` (Codex). The adjacent voice pair
+is now recovered in `actor_audio_relative.c`: PlayActorVoiceRelativeTo
+`8005d5ec`/76 and PlayActorSoundRelativeTo `8005d638`/340, exact with the normal
+profile. Their two incoming callers are the resurrection controller. Voice IDs
+are signed shorts; IDs below 16 are ORed with the actor's byte bank shifted four.
+The actor's position and supplied reference are forwarded unchanged.
+
+Spatial audio requires CameraActor. A null source or pointer identity with that
+actor's position bypasses distance and uses centered volume 127, without reading
+the reference. Otherwise delta is source minus the supplied reference, with full
+wrapped XYZ squared distance and no ordinary spatial helper's per-axis gates.
+SDK square root shifted four is rejected at >=ModelDepthLimit; accepted distance
+sets linear attenuation. Pan uses cached delta X/Z and the camera actor/yaw
+resampled after ratan2. Signed shifts, packed parameters, source arithmetic and
+INT_MIN SDK division traps remain exact. The current camera is still relevant
+even when the reference point belongs to the resurrection object.
+
+`check_relative_audio.py` passes 180 voice forwards, 195 spatial/dispatch cases
+and two matching SDK traps across retail, rebuilt and independent C. Real SDK
+math and recovered PlaySoundEffect execute, with SPU calls bounded. It checks
+pointer bypasses, separate camera/reference positions, absent camera, vertical
+and overflowing distances, age/cooldown state via playback, bank truncation,
+callback changes and full guarded state/ABI. The existing 8,000-operation audio
+sequence also passes with 1,392 equivalent camera-relative spatial calls adapted
+to the new entry. Other calls preserve the existing entry. This is explicitly an
+adapted playback replay, not captured resurrection-audio evidence. The shared
+replayer now compares guarded snapshots for every supplied build, including the
+independently linked C, rather than only its first two machines.
+
+Exact recovery is 387 C functions / 222,940 text bytes in 281 units, with 393
+reviewed game entries. Continue the actual resurrection constructor `8005a21c`
+and controller `8005a5f0`, now identified through their voice calls and existing
+`resurrection.rs`/`jp-resurrection-oracle.jsonl` evidence. Their gameplay/reentry
+state, marker selection, actor-face flags and streaming boundary need recovery.
+The complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 144-file Python lint/format checks
+pass. Inventory retains one conflicting extent, one gap, 37 unresolved calls
+and 329 unresolved data pointers.
