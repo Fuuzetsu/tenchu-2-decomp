@@ -502,3 +502,6 @@ PROVIDE(UseActorFireBreath = 0x80059934);
 PROVIDE(ControlCurrentActorSwimming = 0x800265e4);
 PROVIDE(RestoreActorBreath = 0x80055a7c);
 PROVIDE(SwimProbeCorners = 0x8008355c);
+PROVIDE(DrawHealingSpriteEffect = 0x8003f7dc);
+PROVIDE(DrawSleepGasSpriteEffect = 0x80045800);
+PROVIDE(DrawDispersingSpriteEffect = 0x800467d0);

@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **189 recovered
-C functions / 114,020 text bytes**, plus 1,332 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **192 recovered
+C functions / 116,368 text bytes**, plus 1,332 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -142,7 +142,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_point_effects.py     # particle updates, lifetime, projection gates and transforms
 ./dev.sh python3 tools/check_point_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_particle_bursts.py   # weighted bursts, directed spread and aliased inputs
-./dev.sh python3 tools/check_sprite_effects.py    # linear/ember/smoke/dust motion, shared sprites, timing and traps
+./dev.sh python3 tools/check_sprite_effects.py    # seven sprite motions, shared images, frame timing and traps
 ./dev.sh python3 tools/check_sprite_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_weapon_trails.py     # ribbon sampling, signed decay and quad data
 ./dev.sh python3 tools/check_weapon_trails.py --private /path/to/existing/tenchu2-campaign-20261108

@@ -1566,6 +1566,14 @@
       ]
     },
     {
+      "start": "0x2dfdc",
+      "size": 740,
+      "source": "src/game.exe/sprite_healing.c",
+      "functions": [
+        "DrawHealingSpriteEffect"
+      ]
+    },
+    {
       "start": "0x3012c",
       "size": 92,
       "source": "src/game.exe/corpse_blood_pool.c",
@@ -1603,6 +1611,22 @@
       "source": "src/game.exe/water_splash.c",
       "functions": [
         "SpawnWaterSplash"
+      ]
+    },
+    {
+      "start": "0x34000",
+      "size": 644,
+      "source": "src/game.exe/sprite_sleep_gas.c",
+      "functions": [
+        "DrawSleepGasSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x34fd0",
+      "size": 964,
+      "source": "src/game.exe/sprite_dispersing.c",
+      "functions": [
+        "DrawDispersingSpriteEffect"
       ]
     },
     {

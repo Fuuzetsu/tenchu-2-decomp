@@ -179,11 +179,14 @@
 8003e260	544	DrawDustSpriteEffect	Descriptive name; JP fixed first image, radial spread, per-particle size growth and retained rotation; exact C
 8003e480	840	DrawSmokeSpriteEffect	Descriptive name; JP half-rate grayscale fade, delayed vertical offset and animation-before-submission; exact C
 8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
+8003f7dc	740	DrawHealingSpriteEffect	Descriptive name; JP two-phase wrapping RGB, retained rotation, fixed depth bias and post-draw animation; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
 80045008	388	SpawnWaterSpray	Descriptive name; JP four twelve-point bursts, 240 RNG draws, signed shifts and full position copy; exact C
 8004518c	752	SpawnWaterSplash	Descriptive name; JP eight-sprite ring, four spray/ripple pairs, 240 RNG draws and delayed ripples; exact C
+80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
+800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

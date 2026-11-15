@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 189 C functions / 114,020 text bytes in 141 units,
+Current recovery is 192 C functions / 116,368 text bytes in 144 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -60,8 +60,9 @@ Point/ripple construction, four-burst water spray, sprite construction and the
 composite water splash now match as well. Point/rectangle particle updates and
 effect transform setup also match and pass the existing saved JP particle states.
 Weighted point/rectangle bursts and directed spread now match as well.
-Sprite dispatch/linear updates and ember, smoke and dust callbacks also match,
-including saved JP state and sprite-submission records.
+Sprite dispatch/linear updates and ember, smoke, dust, healing, dispersing and
+sleep-gas callbacks now match, with saved JP sprite-state/submission replay across
+all seven known motion modes.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3176,4 +3177,38 @@ and 79-file Python formatting/lint pass. Inventory is 519 provisional game entri
 (195 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call targets
 and 329 pointer targets still open. Next: remaining sprite callbacks/constructors
 and game/engine functions; earlier nonmatching work and full executable/module
+recovery remain active.
+
+
+Smoke/dust recovery was committed as `d62e756` (Codex). Three more sprite-motion
+callbacks now match under default flags: healing (`8003f7dc`, 740 bytes), sleep
+gas (`80045800`, 644), and dispersing smoke (`800467d0`, 964). Together with the
+dispatcher, this covers the seven motion modes identified in the current PC/JP
+sprite analysis; it does not establish that every effect callback is inventoried.
+
+Healing computes a two-phase color pulse around signed lifetime/2, stores byte
+wrap rather than clamping, keeps rotation unchanged, subtracts a fixed 16 from
+projection depth and advances frames after drawing. A named integer color keeps
+the full intermediate across the three channel stores and matches without extra
+loads. Sleep gas preserves vertical offsets, rotation and frame/clock state;
+it clamps the raw red value separately from raw-minus-eight for green/blue.
+Dispersing smoke uses three different base colors with the same signed half-rate
+fade, expands all three axes, advances animation before drawing, then integrates
+the emitter origin even when no particle drew. It does not apply linear gravity.
+
+The instruction fixture passes 1,737 returning cases and 42 division-trap cases
+across seven modes. Saved surface/sprite/sleep-gas/powder records contribute 2,052
+sprite-bearing cases / 21,388 descriptors / 174,540 updates. All 283,392 sprite
+submissions in 1,716 records match, including mixed supported modes sharing image
+descriptors. Full guarded state, intermediate snapshots, signed arithmetic,
+retained fields, trap-stage writes, removals and ABI are checked. These are the
+existing instruction-oracle records, not ordinary-play validation; projection and
+GPU submission remain supplied boundaries.
+
+All thirteen builds remain exact. Recovery is 192 C functions / 116,368 text
+bytes in 144 units, plus 1,332 rodata and six small-data bytes. All 23 tool tests
+and Python formatting/lint of 79 files pass. Inventory is 519 provisional game
+entries (198 reviewed), 449 SDK entries and unchanged open extent/gap/37-call/
+329-pointer boundaries. Next: sprite construction, surface effects and remaining
+game/engine functions. The earlier nonmatching drafts and all executable/module
 recovery remain active.

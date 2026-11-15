@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check sprite dispatch, linear/ember/smoke/dust motion, frame timing and lifetime.
+"""Check sprite dispatch, seven motion modes, frame timing and lifetime.
 
 Reuses the existing effect-pool and JP sprite/surface instruction fixtures.
 Pool removal, memset, clamp and SDK rotation execute. ProjectModelPoint and
@@ -25,8 +25,26 @@ from check_water_effects import peek, prepare
 
 DRAW, EMBERS, PROJECT, SUBMIT = 0x8003D708, 0x8003E7C8, 0x80018030, 0x80017944
 SMOKE, DUST = 0x8003E480, 0x8003E260
-MODES = {"Linear": 0, "Embers": EMBERS, "Smoke": SMOKE, "Dust": DUST}
-STAGES = {0: "linear", EMBERS: "ember", SMOKE: "smoke", DUST: "dust"}
+HEALING, DISPERSING, SLEEP_GAS = 0x8003F7DC, 0x800467D0, 0x80045800
+MODES = {
+    "Linear": 0,
+    "Embers": EMBERS,
+    "Smoke": SMOKE,
+    "Dust": DUST,
+    "Healing": HEALING,
+    "Dispersing": DISPERSING,
+    "SleepGas": SLEEP_GAS,
+}
+CALLBACKS = tuple(entry for entry in MODES.values() if entry)
+STAGES = {
+    0: "linear",
+    EMBERS: "ember",
+    SMOKE: "smoke",
+    DUST: "dust",
+    HEALING: "healing",
+    DISPERSING: "dispersing",
+    SLEEP_GAS: "sleep_gas",
+}
 CUSTOM, PARENT, IMAGES = 0x801DF000, 0x801D0000, 0x80180008
 IMAGE_COUNT, IMAGE_STRIDE = 35, 64
 TRAPS = {
@@ -40,6 +58,14 @@ TRAPS = {
     "smoke_frames": 0x8003E754,
     "dust_lifetime": 0x8003E2F4,
     "dust_scale": 0x8003E3E0,
+    "healing_lifetime": 0x8003F88C,
+    "healing_scale": 0x8003F970,
+    "healing_frames": 0x8003FA5C,
+    "dispersing_lifetime": 0x80046870,
+    "dispersing_scale": 0x800469C0,
+    "dispersing_frames": 0x80046AF0,
+    "sleep_gas_lifetime": 0x800458A4,
+    "sleep_gas_scale": 0x8004599C,
 }
 
 
@@ -82,9 +108,7 @@ class SpriteMachine(PoolMachine):
             UPDATE,
             PROJECT,
             SUBMIT,
-            EMBERS,
-            SMOKE,
-            DUST,
+            *CALLBACKS,
             CUSTOM,
             *TRAPS.values(),
         ):
@@ -104,7 +128,7 @@ class SpriteMachine(PoolMachine):
         if address in TRAPS.values():
             self.events.append(("trap", address))
             raise SpriteTrap(address)
-        if address in (EMBERS, SMOKE, DUST):
+        if address in CALLBACKS:
             self.events.append(("motion", args[0]))
             return
         if address == CUSTOM:
@@ -180,8 +204,9 @@ def expected_update(expected, active, record, projection, changes, direct=None):
         for offset, value in changes.items():
             patch(expected, payload + offset, value)
     else:
-        linear, ember, smoke, dust = (
-            motion == entry for entry in (0, EMBERS, SMOKE, DUST)
+        linear, ember, smoke, dust, healing, dispersing, gas = (
+            motion == entry
+            for entry in (0, EMBERS, SMOKE, DUST, HEALING, DISPERSING, SLEEP_GAS)
         )
         if motion not in STAGES:
             raise ValueError("unsupported sprite motion in fixture")
@@ -211,15 +236,30 @@ def expected_update(expected, active, record, projection, changes, direct=None):
                 return trap(f"{stage}_lifetime")
             fraction = divide(signed(age << 12), lifetime)
             for axis in range(3):
-                source_axis = axis if linear else 0
-                fade = field(0x18 + source_axis * 2) * age
-                color = field(0x14 + source_axis, "<B") + (fade >> 1 if smoke else fade)
-                patch(expected, sprite + 20 + axis, bytes((min(255, max(0, color)),)))
+                if healing:
+                    color = (
+                        field(0x18) * age
+                        if age < (lifetime >> 1)
+                        else 32 - field(0x18) * (age - (lifetime >> 1))
+                    )
+                    if axis:
+                        color += field(0x18 + axis * 2)
+                    color &= 255
+                else:
+                    fade = field(0x18 + (axis * 2 if linear else 0)) * age
+                    color = field(0x14 + (axis if linear or dispersing else 0), "<B")
+                    color += fade >> 1 if smoke or dispersing else fade
+                    if gas and axis:
+                        color -= 8
+                    color = min(255, max(0, color))
+                patch(expected, sprite + 20 + axis, bytes((color,)))
             xyz = []
             for axis in range(3):
                 offset = field(0x7C + i * 8 + axis * 2)
-                if axis != 1:
-                    if ember or smoke:
+                if dispersing:
+                    offset = (offset * age) >> 2
+                elif axis != 1:
+                    if ember or smoke or gas:
                         offset = offset * (4 if ember else 0) + ((offset * age) >> 2)
                     elif dust:
                         offset += (offset * age) >> 3
@@ -241,7 +281,8 @@ def expected_update(expected, active, record, projection, changes, direct=None):
             raw_depth, xy = projection
             if xy is not None:
                 patch(expected, sprite + 4, struct.pack("<2h", *xy))
-            depth = signed(raw_depth + (0 if dust else field(0xD4, "<i")))
+            bias = -16 if healing else 0 if dust else field(0xD4, "<i")
+            depth = signed(raw_depth + bias)
             if depth <= 0:
                 continue
 
@@ -279,7 +320,7 @@ def expected_update(expected, active, record, projection, changes, direct=None):
                     sprite + 28 + axis * 2,
                     struct.pack("<h", short(size * scale)),
                 )
-            if not dust:
+            if not (dust or healing or gas):
                 rotation = field(0xD0) * field(0xBC + i * 2)
                 rotation = signed((rotation - divide(rotation, 360) * 360) << 12)
                 patch(expected, sprite + 32, struct.pack("<i", rotation))
@@ -295,20 +336,21 @@ def expected_update(expected, active, record, projection, changes, direct=None):
                     half(0x5C + i * 2, 0)
                 return True
 
-            if smoke and not advance_frame():
-                return trap("smoke_frames")
+            if (smoke or dispersing) and not advance_frame():
+                return trap(f"{stage}_frames")
             descriptor = peek(expected, sprite, 36)
             events.append(("draw", sprite, short(depth), descriptor, snapshot()))
             draws.append(
                 drawing(sprite, descriptor, depth, dict(zip("xyz", xyz, strict=True)))
             )
-            if not dust and not smoke and not advance_frame():
+            if (linear or ember or healing) and not advance_frame():
                 return trap(f"{stage}_frames")
-        if linear:
+        if linear or dispersing:
             for axis in range(3):
                 position = signed(field(axis * 4, "<i") + field(0xC + axis * 2))
                 patch(expected, payload + axis * 4, struct.pack("<i", position))
-            half(0xE, field(0xE) + field(0xCE))
+            if linear:
+                half(0xE, field(0xE) + field(0xCE))
     if (
         direct is None
         and field(0xCC) >= 0
@@ -420,6 +462,14 @@ def check_owned(machines):
         ("smoke_frames", SMOKE),
         ("dust_lifetime", DUST),
         ("dust_scale", DUST),
+        ("healing_lifetime", HEALING),
+        ("healing_scale", HEALING),
+        ("healing_frames", HEALING),
+        ("dispersing_lifetime", DISPERSING),
+        ("dispersing_scale", DISPERSING),
+        ("dispersing_frames", DISPERSING),
+        ("sleep_gas_lifetime", SLEEP_GAS),
+        ("sleep_gas_scale", SLEEP_GAS),
     ):
         state = bytearray(owned_state(1, 16, 1, motion, 0))
         struct.pack_into("<h", state, 0x5C, 0)
@@ -434,6 +484,8 @@ def check_owned(machines):
             struct.pack_into("<h", state, 0xCC, 0)
         expected, active, record = setup_owned(machines, bytes(state))
         depth = 0x40000000 if stage == "dust_scale" else 1
+        if motion == HEALING:
+            depth = 0x40000010 if stage == "healing_scale" else 17
         _, trap = update(machines, expected, active, record, (depth, (5, -7)))
         if trap != TRAPS[stage]:
             raise ValueError(f"wrong explicit sprite trap: {stage}")
@@ -451,15 +503,15 @@ def check_owned(machines):
         )
         update(machines, expected, active, record, (0, None), changed)
         returning += 1
-    for motion, count, age in itertools.product(
-        (EMBERS, SMOKE, DUST), (-1, 0, 8), (-1, 16)
-    ):
+    for motion, count, age in itertools.product(CALLBACKS, (-1, 0, 8), (-1, 16)):
         expected, active, record = setup_owned(
             machines, owned_state(count, 16, age, motion, 3)
         )
         update(machines, expected, active, record, (16, None), direct=motion)
         returning += 1
-    for motion, fade in itertools.product((SMOKE, DUST), (-3, -1, 1, 3)):
+    for motion, fade in itertools.product(
+        (SMOKE, DUST, HEALING, DISPERSING, SLEEP_GAS), (-3, -1, 1, 3)
+    ):
         state = bytearray(owned_state(8, 32, 1, motion, 3))
         state[0x14] = 128
         struct.pack_into("<h", state, 0x18, fade)
@@ -566,7 +618,12 @@ def decode_sprite(machine, record, parent):
 
 def replay(machines, directory):
     records = descriptors = ticks = draw_records = draw_calls = 0
-    for filename in ("jp-surface-oracle.jsonl", "jp-sprite-oracle.jsonl"):
+    for filename in (
+        "jp-surface-oracle.jsonl",
+        "jp-sprite-oracle.jsonl",
+        "jp-sleep-gas-oracle.jsonl",
+        "jp-powder-particles-oracle.jsonl",
+    ):
         with (directory / filename).open() as rows:
             for line in rows:
                 row = json.loads(line)

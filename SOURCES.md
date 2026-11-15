@@ -2854,3 +2854,36 @@ and frame-count failure before submission. SDK memset/clamp/rotation and pool
 removal execute; projection and final submission remain explicit boundaries.
 Private records, generated output and game assets remain outside Git. No full
 rendering, ordinary-play or whole-game completion is claimed.
+
+
+## Healing, dispersing and sleep-gas sprite callbacks (2026-11-15)
+
+`src/game.exe/{sprite_healing,sprite_dispersing,sprite_sleep_gas}.c` recover
+`8003f7dc..8003fac0`, `800467d0..80046b94` and `80045800..80045a84`
+(2,348 text bytes). Original JP instructions and default-profile exact compilation
+establish each function. The healing and sleep-gas constructor callback stores
+at `8003f3e8..8003f3f0` and `800457cc..800457d4`, existing JP sprite-oracle
+motion map and PC `effects/{sprites,spawn}.rs` corroborate their descriptive names.
+PC revision remains `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`; T1 EFFECT.C
+continues to supply broad sprite/coordinate context, without importing its layout.
+
+The original healing callback leaves rotation untouched, unlike the current PC
+reference's zero assignment. Its two-phase RGB values wrap to bytes. Keeping a
+named full integer intermediate reproduces the exact stores and avoids repeated
+red-channel loads. Sleep gas clamps raw color and raw-minus-eight separately,
+and retains image rotation and animation state. Dispersing smoke uses one fade
+slope for three distinct base colors, expands XYZ, advances frames before draw
+and integrates the emitter origin without gravity. All source-derived narrowing,
+operation order, old-age gating and invalid-division traps are retained.
+
+`tools/check_sprite_effects.py` extends the same pool/Unicorn fixture to seven
+modes, with 1,737 returning cases and 42 trap cases. Existing private
+`jp-{surface,sprite,sleep-gas,powder-particles}-oracle.jsonl` records contribute
+2,052 sprite-bearing cases, 21,388 descriptors and 174,540 updates; 1,716 records
+also compare all 283,392 sprite submissions. The sleep-gas cohort substitutes
+sleep gas for dispersing smoke in its saved scenarios; powder adds another
+constructor cohort. No claim of independently captured ordinary-play inputs is
+made. Shared image state is retained across mixed supported motions. Actual
+pool removal, SDK memset/clamp/rotation and recovered callbacks execute; projection
+and final sprite submission are explicit boundaries. Assets/private records and
+generated output are not committed, and whole-game recovery remains incomplete.
