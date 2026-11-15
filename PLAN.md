@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 272 C functions / 153,236 text bytes in 203 units,
+Current recovery is 279 C functions / 154,852 text bytes in 206 units,
 plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -88,7 +88,8 @@ callbacks. Quad construction/drawing, both wind emitters, wind motion and ambien
 ripple/impact spawning also match. Complete paper construction and all four motion
 callbacks now match too, with construction, RNG and update record replay. Next:
 the remaining effect paths and game/engine recovery. Texture template setup and
-the complete effect resource initializer now match as well. The adjacent terrain-query drafts remain open. Complete attack
+the complete effect resource initializer now match as well. Line-trail, projected-quad
+and actor-shadow allocation/update/drawing also match. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3985,3 +3986,47 @@ All 24 tool tests and 93-file Python checks pass; provisional reviewed entries
 now total 278 (272 C plus six handwritten functions). Continue the remaining
 effect paths, then controller/terrain and broader engine work toward every
 executable/module in the active goal.
+
+
+Resource initialization was committed as `07b5b14` (Codex). Seven functions /
+1,616 bytes now recover the contiguous `8003fac0..80040110` range: line-trail
+allocation/drawing/sampling, projected-quad allocation/drawing and actor/foot
+shadow drawing. The previously provisional AlternateWeaponTrailQuad is now
+ActorShadowQuad, verified by its foot-based geometry and actor rendering caller.
+The existing resource initializer uses that established name without changing code.
+
+Line trails retain 48 packed screen points, saturating per-segment RGB increments
+and removal only after drawing when marked finished. Sampling writes at the
+signed current count before deciding whether to increment it; count saturates at
+47, so repeated full writes use the last slot while drawing still uses count-1
+segments. Null samples mark completion and return the retained signed count.
+Malformed negative/oversized counts retain their original aliasing behavior.
+
+Projected quads retain four external position pointers, an opaque 68-byte payload
+region, a Gouraud template, parent and signed blend. Each position is transformed
+and projected at the zero local vector; the wrapped sum of four raw depths is
+shifted by four. This callback has no culling/lifetime/removal path.
+
+Actor shadows forward the two foot records and signed width. Each foot Y takes
+the larger of its position and stored floor height. Geometry preserves wrapped
+midpoints, three-quarter short extents, the absolute-Y <= 1024 gate, real SDK
+normalization, squared-width expansion and half-width perpendicular construction.
+The fourth corner controls depth/screen rejection, then the other three are
+projected and the template is copied after projection. Negative nonzero depths
+can pass the original signed gate; averaged submission depth remains unchanged.
+
+`check_effect_geometry.py` passes six constructor/exhaustion cases, 28 line
+samples, 72 line draws/removals, 24 projected quads and 648 shadow cases. It checks
+unaligned/overlapping samples, counts that alias metadata, RGB saturation,
+INT32/INT16 arithmetic edges, floor selection, slope boundary, signed width,
+zero/negative depths, culling edges, late template sampling, guards and ABI.
+Real pool/clamp/transform/rotation and SDK normalization execute; normalization
+reuses the existing bounded COP2 model, and projection/composition/submission
+remain supplied or observed boundaries. No saved shadow capture, GPU output or
+ordinary-play evidence is claimed.
+
+All thirteen images remain exact. Recovery is 279 C functions / 154,852 text
+bytes in 206 units, with other coverage totals unchanged. Continue the remaining
+effect paths and game/engine recovery; complete image/module recovery remains
+active beyond this increment. All 24 tool tests and 94-file Python checks pass;
+the provisional inventory now has 285 reviewed game entries.

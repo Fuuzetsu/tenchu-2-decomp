@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Check line trails, projected quads and actor-shadow geometry.
+
+Uses the existing pool, transform and bounded SDK normalization fixtures.
+Projection values and final submissions are explicit boundaries; no GPU or
+ordinary-play validation is claimed.
+"""
+
+import hashlib
+import itertools
+import json
+import struct
+
+import unicorn
+from unicorn import mips_const as mips
+
+from check_actor_setup import read
+from check_effect_pool import MEMSET, expect_unlink, patch, run, word
+from check_geometry import ROOT, short, signed
+from check_graphics import get, put
+from check_model_draw import ROT_TRANS_PERS
+from check_point_effects import PROJECT, PointMachine, install_limit, transform_events
+from check_quad_effects import field
+from check_sprite_spawns import half
+from check_terrain_height import NORMAL, HeightMachine
+from check_water_effects import construct, peek, prepare
+
+LINE_CREATE, LINE_DRAW, LINE_PUSH = 0x8003FAC0, 0x8003FAFC, 0x8003FC50
+QUAD_CREATE, QUAD_DRAW, ACTOR_SHADOW, SHADOW = (
+    0x8003FCA8,
+    0x8003FCEC,
+    0x8003FDB8,
+    0x8003FDDC,
+)
+LINE_SUBMIT, QUAD_SUBMIT, SHADOW_QUAD = 0x80043808, 0x80043A68, 0x800C5510
+SOURCE, POINTS, ACTOR, MATH_INPUT, MATH_OUTPUT = (
+    0x801A0008,
+    0x801A0108,
+    0x801C0008,
+    0x801B0008,
+    0x801B0028,
+)
+
+
+class GeometryMachine(PointMachine):
+    normal = HeightMachine.normal
+
+    def __init__(self, image):
+        super().__init__(image)
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.normal, begin=NORMAL, end=NORMAL + 0xF0
+        )
+        for entry in (NORMAL, ROT_TRANS_PERS, LINE_SUBMIT, QUAD_SUBMIT):
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
+            )
+        self.shadow = False
+        self.mutation = None
+
+    def observe(self, cpu, address, size, data):
+        if address == MEMSET and cpu.reg_read(mips.UC_MIPS_REG_A2) == 8:
+            self.events.append(("clear_origin", cpu.reg_read(mips.UC_MIPS_REG_A1), 8))
+        else:
+            super().observe(cpu, address, size, data)
+
+    def boundary(self, cpu, address, size, data):
+        args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
+        if address == NORMAL:
+            self.events.append(("normal", read(self, args[0], "<3h")))
+            return
+        if address == LINE_SUBMIT:
+            self.events.append(
+                (
+                    "line",
+                    get(self, args[0] + 4, 3),
+                    read(self, args[0] + 8, "<2h"),
+                    get(self, args[0] + 12, 3),
+                    read(self, args[0] + 16, "<2h"),
+                    signed(args[1]),
+                    signed(args[2]),
+                )
+            )
+        elif address == QUAD_SUBMIT:
+            self.events.append(
+                ("quad", get(self, args[0], 52), signed(args[1]), signed(args[2]))
+            )
+        elif address == ROT_TRANS_PERS:
+            self.events.append(("project", read(self, args[0], "<3h")))
+            xy, depth = self.projections[self.project_index]
+            self.project_index += 1
+            if not args[2] or not args[3]:
+                raise ValueError("effect projection lost its perspective/flag outputs")
+            put(self, args[1], struct.pack("<2h", *xy))
+            put(self, args[2], struct.pack("<I", 0x12345678))
+            put(self, args[3], struct.pack("<I", 0xFEDCBA98))
+            cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
+        elif address == PROJECT and self.shadow:
+            self.events.append(
+                ("triple", tuple(read(self, target, "<3h") for target in args[:3]))
+            )
+            extra = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<4I")
+            for target, xy in zip((args[3], *extra[:2]), self.triple_xy, strict=True):
+                put(self, target, struct.pack("<2h", *xy))
+            if not extra[2] or not extra[3]:
+                raise ValueError(
+                    "shadow triple projection lost optional output pointers"
+                )
+            put(self, extra[2], struct.pack("<I", 0x76543210))
+            put(self, extra[3], struct.pack("<I", 0x89ABCDEF))
+            if self.mutation:
+                put(self, SHADOW_QUAD + 4, self.mutation)
+            cpu.reg_write(mips.UC_MIPS_REG_V0, self.triple_depth & 0xFFFFFFFF)
+        else:
+            return super().boundary(cpu, address, size, data)
+        cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+
+
+def setup(machines, count=0):
+    expected, active = prepare(machines, count, (0, 0, 0, 0), 1)
+    for base, size in (
+        (SOURCE - 8, 64),
+        (POINTS - 8, 80),
+        (ACTOR - 8, 0x180),
+        (SHADOW_QUAD - 8, 68),
+    ):
+        expected[base] = bytearray((i * 47 + 19) & 255 for i in range(size))
+        for machine in machines:
+            put(machine, base, bytes(expected[base]))
+    for machine in machines:
+        machine.project_index = 0
+        machine.shadow = False
+        machine.mutation = None
+    return expected, active
+
+
+def check_construction(machines):
+    count = 0
+    for entry, priority, handler in ((LINE_CREATE, 3, 3), (QUAD_CREATE, 7, 8)):
+        for initial in (0, 61, 62):
+            expected, active = setup(machines, initial)
+            events = []
+            record = construct(expected, active, priority, handler, events)
+            run(machines, expected, entry, result=record + 12, events=events)
+            count += 1
+    return count
+
+
+def check_lines(machines):
+    samples = draws = 0
+    for amount, source_kind in itertools.product(
+        (-1, 0, 1, 46, 47, 48, 52), ("external", "unaligned", "overlap", "stop")
+    ):
+        expected, active = setup(machines, 1)
+        data = active[0] + 12
+        half(expected, data + 0xD0, amount)
+        for machine in machines:
+            put(machine, data + 0xD0, struct.pack("<h", amount))
+        source = {
+            "external": SOURCE,
+            "unaligned": SOURCE + 1,
+            "overlap": data + 4,
+            "stop": 0,
+        }[source_kind]
+        if source:
+            patch(expected, data + amount * 4, peek(expected, source, 4))
+            current = field(expected, data + 0xD0)
+            if current < 47:
+                half(expected, data + 0xD0, current + 1)
+        else:
+            half(expected, data + 0xCE, 1)
+        run(
+            machines,
+            expected,
+            LINE_PUSH,
+            (data, source),
+            result=field(expected, data + 0xD0) & 0xFFFFFFFF,
+        )
+        samples += 1
+    for amount, finished, steps in itertools.product(
+        (-32768, -1, 0, 1, 2, 47, 48, 49),
+        (0, 1, -1),
+        ((0, 0, 0), (-32768, 32767, -1), (17, -19, 257)),
+    ):
+        expected, active = setup(machines, 3)
+        record = active[1]
+        data = record + 12
+        patch(expected, data + 0xC0, bytes((5, 128, 250, 0x71)), machines)
+        patch(expected, data + 0xC4, struct.pack("<3h", *steps), machines)
+        patch(expected, data + 0xCC, struct.pack("<3h", -3, finished, amount), machines)
+        colors = [5, 128, 250]
+        events = []
+        for i in range(max(0, amount - 1)):
+            following = [
+                max(0, min(255, value + step))
+                for value, step in zip(colors, steps, strict=True)
+            ]
+            events.append(
+                (
+                    "line",
+                    bytes(colors),
+                    struct.unpack("<2h", peek(expected, data + i * 4, 4)),
+                    bytes(following),
+                    struct.unpack("<2h", peek(expected, data + (i + 1) * 4, 4)),
+                    -3,
+                    1,
+                )
+            )
+            colors = following
+        if finished:
+            expect_unlink(expected, active, record, 2)
+            events.append(("remove", record))
+        run(machines, expected, LINE_DRAW, (record,), events=events)
+        draws += 1
+    return samples, draws
+
+
+def check_projected(machines):
+    count = 0
+    for parent, blend, depths in itertools.product(
+        (0, 0x801D0100),
+        (-32768, 0, 1, 32767),
+        ((4, 8, 12, 16), (0, -1, -4, -2147483648), (2147483647,) * 4),
+    ):
+        expected, active = setup(machines, 1)
+        record = active[0]
+        data = record + 12
+        patch(
+            expected,
+            data,
+            struct.pack("<4I", *(POINTS + i * 16 for i in range(4))),
+            machines,
+        )
+        word(expected, data + 0x88, parent, machines)
+        patch(expected, data + 0x8C, struct.pack("<h", blend), machines)
+        projections = [
+            ((short(i * 8192 - 32768), short(32767 - i * 53)), depth)
+            for i, depth in enumerate(depths)
+        ]
+        events = [("clear_origin", 0, 8)]
+        for i, (xy, _) in enumerate(projections):
+            events += transform_events(
+                peek(expected, POINTS + i * 16, 12), bytes(6), parent
+            )
+            events.append(("project", (0, 0, 0)))
+            patch(expected, data + 0x54 + 8 + i * 12, struct.pack("<2h", *xy))
+        events.append(
+            ("quad", peek(expected, data + 0x54, 52), signed(sum(depths)) >> 4, blend)
+        )
+        for machine in machines:
+            machine.projections = projections
+        run(machines, expected, QUAD_DRAW, (record,), events=events)
+        count += 1
+    return count
+
+
+def shadow_geometry(feet, width, math_machine):
+    first, second = feet
+    heights = [max(foot[1], foot[3]) for foot in feet]
+    position = (
+        signed(first[0] + second[0]) >> 1,
+        signed(sum(heights)) >> 1,
+        signed(first[2] + second[2]) >> 1,
+    )
+    along = tuple(
+        short(signed(delta * 3) >> 2)
+        for delta in (
+            signed(second[0] - first[0]),
+            signed(heights[1] - heights[0]),
+            signed(second[2] - first[2]),
+        )
+    )
+    if abs(along[1]) > 1024:
+        return None
+    put(math_machine, MATH_INPUT, struct.pack("<4h", *along, 0))
+    squared = math_machine.call(NORMAL, MATH_INPUT, MATH_OUTPUT)
+    normal = read(math_machine, MATH_OUTPUT, "<3h")
+    scaled = tuple(short((component * width) >> 12) for component in normal)
+    original = along
+    if squared < width * width:
+        along = scaled
+    across = (short(-scaled[2] >> 1), 0, scaled[0] >> 1)
+
+    def negative(vector):
+        return tuple(short(-component) for component in vector)
+
+    return position, original, (negative(along), negative(across), across, along)
+
+
+def check_shadows(machines, math_machine):
+    cases = 0
+    feet_cases = [
+        ((0, 0, 0, -2147483648), (x, y, z, floor))
+        for x, y, z, floor in (
+            (0, 0, 0, -1),
+            (128, 0, 256, -1),
+            (10, -100, -20, 50),
+            (512, 1365, -512, 0),
+            (512, 1366, -512, 0),
+            (512, 1367, -512, 0),
+            (50000, -1367, -50000, -2000),
+            (2147483647, -2147483648, -2147483648, -1),
+        )
+    ]
+    feet_cases.append(
+        (
+            (2147483647, 2147483647, -2147483648, 0),
+            (2147483647, 2147483647, 2147483647, 0),
+        )
+    )
+    samples = (
+        ((0, 0), 0),
+        ((-192, -152), 4),
+        ((192, 152), 400),
+        ((193, 0), 4),
+        ((0, -153), 4),
+        ((0, 0), -1),
+    )
+    for feet, width, projection, limit in itertools.product(
+        feet_cases, (-32768, -1, 0, 1, 512, 32767), samples, (-1, 100)
+    ):
+        expected, _ = setup(machines)
+        patch(expected, ACTOR + 0x120, struct.pack("<8i", *feet[0], *feet[1]), machines)
+        patch(expected, ACTOR + 12, struct.pack("<h", width), machines)
+        install_limit(machines, expected, limit)
+        geometry = shadow_geometry(feet, width, math_machine)
+        triple = ((-32768, 32767), (12, -34), (-512, 511))
+        raw_triple = -2147483648 if cases % 2 else 2147483647
+        mutation = b"\x12\x34\x56" if cases % 3 == 0 else None
+        events = []
+        if geometry:
+            position, original, corners = geometry
+            events.append(("normal", original))
+            events += transform_events(struct.pack("<3i", *position), bytes(6), 0)
+            events.append(("project", corners[3]))
+            xy, raw = projection
+            depth = signed(raw) >> 2
+            if (
+                depth != 0
+                and depth <= limit
+                and abs(xy[0]) <= 192
+                and abs(xy[1]) <= 152
+            ):
+                events.append(("triple", (corners[1], corners[2], corners[0])))
+                if mutation:
+                    patch(expected, SHADOW_QUAD + 4, mutation)
+                quad = bytearray(peek(expected, SHADOW_QUAD, 52))
+                for i, point in enumerate((triple[2], triple[0], triple[1], xy)):
+                    struct.pack_into("<2h", quad, 8 + i * 12, *point)
+                events.append(
+                    ("quad", bytes(quad), signed(depth + (raw_triple >> 2)) >> 1, 1)
+                )
+        for machine in machines:
+            machine.shadow = True
+            machine.projections = [projection]
+            machine.triple_xy = triple
+            machine.triple_depth = raw_triple
+            machine.mutation = mutation
+        entry, args = (
+            (ACTOR_SHADOW, (ACTOR,)) if cases % 2 else (SHADOW, (ACTOR + 0x120, width))
+        )
+        run(machines, expected, entry, args, events=events)
+        cases += 1
+    return cases
+
+
+def main():
+    original = (ROOT / "discs/jp/game.exe").read_bytes()
+    rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
+    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
+    if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
+        raise ValueError("run the exact GAME.EXE build before geometry checks")
+    machines = [GeometryMachine(original), GeometryMachine(rebuilt)]
+    constructors = check_construction(machines)
+    samples, lines = check_lines(machines)
+    quads = check_projected(machines)
+    shadows = check_shadows(machines, GeometryMachine(original))
+    print(
+        f"Effect geometry: {constructors} constructors, {samples} line samples, {lines} line draws, {quads} projected quads and {shadows} shadow cases pass"
+    )
+
+
+if __name__ == "__main__":
+    main()

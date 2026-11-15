@@ -1804,6 +1804,34 @@
       ]
     },
     {
+      "start": "0x2e2c0",
+      "size": 488,
+      "source": "src/game.exe/line_trail.c",
+      "functions": [
+        "CreateLineTrail",
+        "DrawLineTrail",
+        "UpdateLineTrail"
+      ]
+    },
+    {
+      "start": "0x2e4a8",
+      "size": 272,
+      "source": "src/game.exe/projected_quad.c",
+      "functions": [
+        "CreateProjectedQuadEffect",
+        "DrawProjectedQuadEffect"
+      ]
+    },
+    {
+      "start": "0x2e5b8",
+      "size": 856,
+      "source": "src/game.exe/actor_shadow.c",
+      "functions": [
+        "DrawActorShadow",
+        "DrawFootShadow"
+      ]
+    },
+    {
       "start": "0x2e910",
       "size": 64,
       "source": "src/game.exe/blood_create.c",

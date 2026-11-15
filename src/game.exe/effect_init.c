@@ -8,7 +8,6 @@
 extern short EffectImagesPending;
 extern char EffectArchivePath[];
 extern GsSPRITE ExtraHitSparkSprite, EffectSprite20, ScreenOverlaySprite, SmallDigitSprite;
-extern POLY_GT4 AlternateWeaponTrailQuad;
 
 void InitEffects(void)
 {
@@ -81,7 +80,7 @@ void InitEffects(void)
         image = LoadTimImage((unsigned long *)images->entries[0]);
         InitEffectGouraudQuad(&WeaponTrailQuad, image, 5);
         image = LoadTimImage((unsigned long *)images->entries[28]);
-        InitEffectGouraudQuad(&AlternateWeaponTrailQuad, image, 6);
+        InitEffectGouraudQuad(&ActorShadowQuad, image, 6);
         image = LoadTimImage((unsigned long *)images->entries[1]);
         InitEffectSprite(&BloodDropSprite, image, 0);
         image = LoadTimImage((unsigned long *)images->entries[2]);

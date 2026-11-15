@@ -3469,3 +3469,29 @@ SDK sprite primitive initialization and effect reset execute. Expected template
 bytes and ordered uploads are checked for both retail and rebuilt images. No
 captured data, generated C, binary bytes or original assets are imported, and no
 ordinary-play or rendered-pixel claim is made.
+
+
+## Line trails, projected quads and actor shadows (2026-11-15)
+
+`src/game.exe/{line_trail,projected_quad,actor_shadow}.c` recover
+`8003fac0..80040110` (seven functions / 1,616 bytes). Retail instructions and the
+dispatch table establish allocation priorities, payload field widths, packed
+coordinates and callback behavior. Private Ghidra exports
+`jp-controllers/c/{8003fafc,8003fcec,8003fdb8,8003fddc}.c` were consulted as
+analysis seeds. The missing constructor/sampling exports were reconstructed
+from direct disassembly. The projected-quad payload's unaccessed interior remains
+opaque rather than assigning an unsupported structure meaning.
+
+Read-only PC `crates/tenchu-core/src/tenchu2/effects/shadow.rs`, at the previously
+recorded revision, corroborates the foot/floor maxima, squared-length comparison,
+geometry and image entry 28. The actual T2 wrapper verifies actor offsets and
+signed width; this establishes ActorShadowQuad at `800c5510` and supersedes its
+provisional trail-template label. No PC architecture or generated C is imported.
+
+`tools/check_effect_geometry.py` extends the existing pool/transform fixtures,
+reusing `HeightMachine.normal` for SDK short-vector normalization. Expectations
+independently construct colors, corners, coordinate writes and list transitions;
+SDK normalization supplies its verified table arithmetic. Owned projection
+responses exercise the caller's culling and depth calculations, including a
+template mutation before its late copy. This is bounded CPU/ABI evidence, not
+saved actor-shadow captures, rendered pixels or ordinary play.

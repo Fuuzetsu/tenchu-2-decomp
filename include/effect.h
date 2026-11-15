@@ -81,6 +81,25 @@ typedef struct TrailPoint {
     int depth;
 } TrailPoint;
 
+typedef struct ScreenPoint {
+    short x, y;
+} ScreenPoint;
+
+typedef struct LineTrail {
+    ScreenPoint points[48];
+    unsigned char color[3], pad;
+    SVECTOR color_step;
+    short blend, finished, count;
+} LineTrail;
+
+typedef struct ProjectedQuadEffect {
+    VECTOR *points[4];
+    unsigned char unknown10[68];
+    POLY_GT4 quad;
+    struct GsCOORDINATE2 *parent;
+    short blend;
+} ProjectedQuadEffect;
+
 typedef struct WeaponTrail {
     /* The same ribbon payload is used for projectile and transformation trails. */
     TrailPoint points[16];
@@ -88,6 +107,7 @@ typedef struct WeaponTrail {
 } WeaponTrail;
 
 extern POLY_GT4 WeaponTrailQuad;
+extern POLY_GT4 ActorShadowQuad;
 extern POLY_FT4 WaterRippleQuad;
 extern POLY_FT4 BloodPoolQuad;
 extern unsigned short BloodMaskClut;
@@ -160,6 +180,12 @@ void SetRotatedEffectTransform(VECTOR *position, SVECTOR *rotation,
 WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
+LineTrail *CreateLineTrail(void);
+short UpdateLineTrail(LineTrail *trail, ScreenPoint *point);
+void DrawLineTrail(Effect *effect);
+ProjectedQuadEffect *CreateProjectedQuadEffect(void);
+void DrawProjectedQuadEffect(Effect *effect);
+void DrawFootShadow(VECTOR *feet, short width);
 void DrawScreenBlend(short intensity, int unused, int blend, int depth);
 void DrawPatternedScreenBlend(short intensity, short pattern, short blend, int depth);
 void SpawnSmoke(VECTOR *position, int kind);

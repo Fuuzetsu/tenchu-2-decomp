@@ -105,7 +105,7 @@ struct Actor {
     short unknown10a;
     TerrainProbe terrain;
     WeaponDefinition *weapon;
-    VECTOR foot_points[2];
+    VECTOR foot_points[2]; /* pad stores the floor height for each foot */
     WeaponTrail *weapon_trails[4];
     unsigned char inventory[21];
     unsigned char unknown165[3];
@@ -185,6 +185,7 @@ void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
 void SpawnActorPaper(Actor *actor, int kind);
+void DrawActorShadow(Actor *actor);
 void RecordActorDefeat(Actor *victim, Actor *killer);
 int NextModelCollision(ModelPart *part, short index);
 void ComputeActorCollisions(void);
