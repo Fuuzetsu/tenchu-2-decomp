@@ -118,19 +118,19 @@ void ControlPoisonedRice(ItemSlot *slot)
         object->velocity.pad += 16;
     }
     if ((GameTick & 15) == (((unsigned int)object >> 2) & 15)) {
-        target = object->target;
+        target = object->target.actor;
         if (!target) {
             result = GetTerrainHeight(object->part.coord.coord.t[0],
                 object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
             if (result != TERRAIN_MISSING && !(TerrainCurrentNode->material & 0x200)) {
                 target = FindRiceTarget(object->owner, (VECTOR *)object->part.coord.coord.t);
-                object->target = target;
+                object->target.actor = target;
                 if (target && target->state != 11 && !(target->flags & 3))
                     SetActorBait(target, (VECTOR *)object->part.coord.coord.t);
             }
         } else if (target->state == 11 || (target->flags & 3)) {
             RestoreActorIdleThinking(target);
-            object->target = 0;
+            object->target.actor = 0;
         }
     }
     object->part.coord.flg = 0;
@@ -140,8 +140,8 @@ void ControlPoisonedRice(ItemSlot *slot)
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
             if (flags & 0x2000) {
-                if (object->target)
-                    RestoreActorIdleThinking(object->target);
+                if (object->target.actor)
+                    RestoreActorIdleThinking(object->target.actor);
                 CurrentActor = ActorCollisions[collision].owner;
                 if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < 6 &&
                     CurrentActor->motion.action != 0x513 &&

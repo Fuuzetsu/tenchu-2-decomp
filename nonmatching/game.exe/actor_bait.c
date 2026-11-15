@@ -35,7 +35,7 @@ short ThinkActorBait(void)
         ActorFacingAngle = abs(GetDirection(x, z, CurrentActorRotation->vy));
         crouched = PlayerActor->state == 2 || PlayerActor->state == 3;
         vertical_limit = distance * 3 / 5;
-        if (ScriptMode)
+        if (ConcealmentMode)
         {
             ActorVisibility = -2;
             skip = 1;

@@ -2899,6 +2899,28 @@
       ]
     },
     {
+      "start": "0x46bf4",
+      "size": 188,
+      "source": "src/game.exe/invisibility_launch.c",
+      "functions": [
+        "UseActorInvisibility"
+      ],
+      "gp_externs": [
+        "ConcealmentMode"
+      ]
+    },
+    {
+      "start": "0x46cb0",
+      "size": 1128,
+      "source": "src/game.exe/invisibility_control.c",
+      "functions": [
+        "ControlInvisibility"
+      ],
+      "gp_externs": [
+        "ConcealmentMode"
+      ]
+    },
+    {
       "start": "0x4843c",
       "size": 772,
       "source": "src/game.exe/sleeping_bomb_launch.c",

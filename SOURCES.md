@@ -4901,3 +4901,41 @@ real disable helper, which executes in every gun check. The three ranged fixture
 now consume all 2,600 retained records; none are ordinary-play or rendered-output
 proof. Private records/assets and generated analysis stay untracked, and sibling
 repositories remain read-only.
+
+
+## Invisibility activation, projected trail and concealment lifetime (2026-11-16)
+
+`src/game.exe/invisibility_launch.c` and `invisibility_control.c` recover
+UseActorInvisibility `800583f4`/188 and ControlInvisibility `800584b0`/1128.
+Private JP `jp-controllers/c/800583f4.c`, `800584b0.c`, the item/game exports,
+`invisibility-oracle.py` and PC scalar `crates/tenchu-core/src/tenchu2/items/invisibility.rs`
+at revision `63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis and captured
+behavior references. The scalar reference covers age/mode/face transitions; the
+retail instructions additionally establish projected geometry, actual trail
+ownership, callback resampling and invalid early null-trail reads. T1
+`src/main.exe/ITEM.C` at revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was
+consulted; no function body was imported. Names are descriptive, not debug symbols.
+
+The full-word global at `8008e974` is now ConcealmentMode throughout existing
+actor C and drafts. The constructor writes one, the age-60 branch writes two,
+and cleanup clears it; existing actor/AI consumers corroborate concealment use.
+Other values remain accepted exactly as before. ItemObject.target now names its
+actor/model alternatives without changing layout; invisibility stores a model,
+while arrows, guns and poisoned rice retain their actor member.
+
+`tools/check_invisibility.py` reuses dart/blade, item/effect ownership and trail
+fixtures. Actual pool allocation/recycling and trail ring instructions execute.
+Owned expectations independently model mode gates, wrapped ages, face masks,
+geometry narrowing, callback ordering, complete lifetimes and repeated activation.
+World transforms/points, projection and final quad submission remain boundaries.
+The saved `jp-invisibility-oracle.jsonl` contributes all 1,200 existing records.
+A captured pass preserves the recorder's no-op trail helper and projection
+without output writes, checking its saved states. A separate real-trail pass
+compares full guarded state and ordered callbacks across retail, rebuilt and
+independent C: 861 return; 339 reach the actual null+0xc6 read. The latter compare
+partial state/fault location and make no return/ABI claim. Normal returns also
+check ABI preservation. The source retains post-removal rendering/reactivation
+and unconditional early trail appends rather than repairing original behavior.
+These are instruction fixtures, not ordinary-play or rendered-output evidence.
+Private captures/assets and generated analysis remain outside Git; sibling
+repositories remain read-only.

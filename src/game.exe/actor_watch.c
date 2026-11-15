@@ -7,7 +7,7 @@ short ThinkActorWatch(void)
     short input;
     unsigned char item;
 
-    if (ScriptMode >= 2)
+    if (ConcealmentMode >= 2)
         input = ThinkActorLookAround();
     else if (ActorNoticePosition.pad)
         input = GetActorMovementInput(ActorNoticePosition.vx - CurrentActorPosition->vx,

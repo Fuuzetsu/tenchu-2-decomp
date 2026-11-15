@@ -5,7 +5,7 @@ void StartCurrentActorItem(void)
 {
     int action = -1;
 
-    if (ScriptMode && CurrentActor->selected)
+    if (ConcealmentMode && CurrentActor->selected)
     {
         if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000))
             PlayActorSound(0, 6);

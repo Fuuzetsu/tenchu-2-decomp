@@ -61,7 +61,7 @@ int DispatchCurrentActorState(void)
     }
     if (CurrentActor == CameraActor)
     {
-        if (ScriptMode == 3)
+        if (ConcealmentMode == 3)
             CurrentInput = 0;
         if (CameraMode == 20 || CameraMode == 6)
             CurrentInput &= ~0xf0;

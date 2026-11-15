@@ -30,12 +30,12 @@ void *FireActorFireArrow(Actor *actor, VECTOR *direction)
         object->state = 400;
         distance = direction->pad;
         if (actor == PlayerActor) {
-            object->target = FindAimTarget(actor, &object->velocity);
+            object->target.actor = FindAimTarget(actor, &object->velocity);
             object->velocity.vx = object->velocity.vx * object->state >> 12;
             object->velocity.vy = object->velocity.vy * object->state >> 12;
             object->velocity.vz = object->velocity.vz * object->state >> 12;
-            if (object->target) {
-                distance = GetHorizontalDistance(object->owner->position, object->target->position) - 500;
+            if (object->target.actor) {
+                distance = GetHorizontalDistance(object->owner->position, object->target.actor->position) - 500;
                 if (distance < 0)
                     distance = 0;
             }

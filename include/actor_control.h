@@ -40,7 +40,7 @@ extern VECTOR StealthAttackOrigin;
 
 extern short CurrentInput;
 extern short CurrentActionSpeed;
-extern int GameTick, ScriptMode;
+extern int GameTick, ConcealmentMode;
 extern short StoryState, GameDifficulty;
 extern short LedgeCheckResult;
 extern Actor *CameraActor;

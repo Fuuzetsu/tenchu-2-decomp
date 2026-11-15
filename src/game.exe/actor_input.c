@@ -209,7 +209,7 @@ short UpdateCurrentActorInput(void)
     }
     if (!LOCAL_ALERT_ACTOR(CurrentActor))
     {
-        if (ScriptMode >= 3 || (ScriptMode >= 2 && (CurrentActor->kind & 0xe0) != 0xe0))
+        if (ConcealmentMode >= 3 || (ConcealmentMode >= 2 && (CurrentActor->kind & 0xe0) != 0xe0))
             ActorVisibility = -2;
         else if (ActorAlertTimer)
         {
@@ -259,7 +259,7 @@ short UpdateCurrentActorInput(void)
                     (CurrentActor->kind & 0xf0) != 0xf0 &&
                     (CurrentActor->kind & 0xf0) != 0xe0 &&
                     (CurrentActor->kind & 0xf0) != 0x70 &&
-                    CurrentActor->target == PlayerActor && !ScriptMode && CurrentSequence != 200)
+                    CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;
                     SaveState->detections++;
@@ -331,7 +331,7 @@ short UpdateCurrentActorInput(void)
                     (CurrentActor->kind & 0xf0) != 0xf0 &&
                     (CurrentActor->kind & 0xf0) != 0xe0 &&
                     (CurrentActor->kind & 0xf0) != 0x70 &&
-                    CurrentActor->target == PlayerActor && !ScriptMode && CurrentSequence != 200)
+                    CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;
                     SaveState->detections++;
@@ -381,7 +381,7 @@ short UpdateCurrentActorInput(void)
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
-            if ((rand() & 1) && !ScriptMode)
+            if ((rand() & 1) && !ConcealmentMode)
                 PlayActorVoice(CurrentActor, 9);
         }
         if (CurrentActorThinking->forced_input)
@@ -430,7 +430,7 @@ short UpdateCurrentActorInput(void)
                 thinking->chase_offset.vy = 0;
                 thinking->chase_offset.vz = 0;
             }
-            if ((rand() & 1) && !ScriptMode)
+            if ((rand() & 1) && !ConcealmentMode)
                 PlayActorVoice(CurrentActor, 8);
         }
         break;

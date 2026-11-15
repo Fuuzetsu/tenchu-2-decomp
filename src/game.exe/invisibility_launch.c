@@ -1,0 +1,24 @@
+#include "actor_control.h"
+#include "item.h"
+
+void *UseActorInvisibility(Actor *actor)
+{
+    VECTOR *position;
+    ItemSlot *slot;
+    ItemObject *object;
+
+    position = GetModelWorldPoint(&actor->model->parts[1].coord, 0);
+    if (ConcealmentMode)
+        return 0;
+    slot = AllocateItem();
+    slot->item = 13;
+    slot->handler = 13;
+    RegisterItem(slot);
+    object = &slot->object;
+    *(VECTOR *)object->part.coord.coord.t = *position;
+    object->owner = actor;
+    object->target.model = actor->model;
+    object->trail = CreateWeaponTrail();
+    ConcealmentMode = 1;
+    return object;
+}

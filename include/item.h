@@ -15,7 +15,10 @@ typedef struct ItemObject {
     VECTOR velocity;
     SVECTOR model_rotation;
     Actor *owner;
-    Actor *target;
+    union {
+        Actor *actor;
+        ModelInstance *model;
+    } target;
     int state, floor_height;
     WeaponTrail *trail;
 } ItemObject;
@@ -123,6 +126,7 @@ void ControlPoisonDart(ItemSlot *slot);
 void *FireActorFireArrow(Actor *actor, VECTOR *direction);
 void ControlFireArrow(ItemSlot *slot);
 void *UseActorInvisibility(Actor *actor);
+void ControlInvisibility(ItemSlot *slot);
 void *UseActorConfusionPowder(Actor *actor);
 void *UseActorTeleport(Actor *actor);
 void UseActorFireBreath(Actor *actor);

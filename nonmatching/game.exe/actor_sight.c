@@ -97,7 +97,7 @@ int CheckActorSight(Actor *actor)
         TerrainCurrentNode = 0;
         if (TraceTerrainRay(&position, &step, count))
             return -2;
-        if (ScriptMode < 3 && (ScriptMode < 2 || (CurrentActor->kind & 0xe0) == 0xe0))
+        if (ConcealmentMode < 3 && (ConcealmentMode < 2 || (CurrentActor->kind & 0xe0) == 0xe0))
             actor->destination = *actor->target->position;
         if ((CurrentActor->weapon->kind >> 12) != 4)
         {

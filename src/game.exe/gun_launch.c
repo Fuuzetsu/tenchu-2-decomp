@@ -22,7 +22,7 @@ void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction)
     object->velocity.pad = 0;
     object->owner = actor;
     object->ticks = 0;
-    object->target = target;
+    object->target.actor = target;
     if (target) {
         object->state = GetHorizontalDistance(object->owner->position, target->position) - 600;
         if (object->state < 0)

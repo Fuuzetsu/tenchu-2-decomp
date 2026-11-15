@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 368 C functions / 216,596 text bytes in 270 units,
+Current recovery is 370 C functions / 217,912 text bytes in 272 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6004,3 +6004,53 @@ matching boundaries remain open; the complete multi-image goal remains active.
 
 All thirteen image checks, 24 tool tests and 137-file Python lint/format checks
 pass. Inventory retains the previous extent/gap and unresolved target boundaries.
+
+
+Gun recovery was committed as `e60d633` (Codex). UseActorInvisibility
+`800583f4`/188 and ControlInvisibility `800584b0`/1128 now match the normal
+profile in two readable C units. Their shared word at `8008e974` is now named
+ConcealmentMode, replacing provisional ScriptMode in existing C and drafts. It
+remains a full 32-bit word. ItemObject.target is an actor/model union because the
+constructor stores a model there; existing actor-target users remain byte-exact.
+ScreenPoint fields retain unsigned packed loads, and indexed face access retains
+the original addressing. No frame padding, register pins or compiler exceptions
+were introduced.
+
+Activation reads bone one before checking the mode, then allocates/registers
+item 13/handler 13, copies the full cached world point, stores actor/model pointers,
+creates the real trail and sets mode one. Control preserves short-circuit age
+updates, removal when the old age exceeds 900 and continued execution after
+cleanup. Face translucency begins at age 60, the trail stops and clears at 70,
+and a normal activation is removed on update 902. Early drawing samples bones
+11/5/14/8 around two effect-transform calls, truncates relative coordinates,
+projects in 1/2/3/0 order, appends a trail edge and copies the quad template after
+the trail callback. Signed depth shifts and unconditional submission remain exact.
+Face work uses the owner's current model, not the constructor's cached model.
+
+Cleanup does not return: clearing mode at age 60 removes the item, then the same
+call renders and enables translucency/mode two again. Early null trail pointers
+are also dereferenced without a guard. The fixture stops at the actual null+0xc6
+index read and compares partial state and callback order; it does not turn that
+path into a successful controller return. Age overflow, negative face counts,
+texture-bit preservation, callback changes, root arithmetic and effect/item pool
+recycling are covered.
+
+`check_invisibility.py` passes 26 launches, 191 controls (24 explicit invalid
+null-trail reads) and 2,111 lifetime/recycling steps across retail, rebuilt and
+independently linked C. All 1,200 existing JP invisibility records pass captured
+activation/update state, mode, face flags and removal checks. The original
+recorder makes trail updates no-ops and leaves projection outputs unwritten;
+that captured pass retains those boundaries. A separate pass uses real trail
+updates and bounded written projection results: 861 inputs return and 339 reach
+the original invalid null-trail read, with identical guarded state/callbacks in
+all three builds. Return paths additionally preserve the ABI. These fixtures
+are not ordinary-play or rendered-translucency evidence.
+
+Exact recovery is 370 C functions / 217,912 text bytes in 272 units, with 376
+reviewed game entries. Continue confusion powder, teleport and remaining game/
+engine item paths. The older matching and inventory boundaries remain open;
+the complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 138-file Python lint/format checks
+pass. Inventory retains one conflicting extent, one gap, 37 unresolved call
+targets and 329 unresolved data-pointer targets.
