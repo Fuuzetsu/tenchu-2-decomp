@@ -2675,3 +2675,37 @@ signed extrema, plus 132 pure-ripple records read from the existing private
 JP surface oracle. The latter compare saved construction descriptors and seed
 only; later update/render state and mixed-effect records are deliberately not
 claimed. No game data or generated records are committed.
+
+
+## Sprite allocation and composite water splash (2026-11-15)
+
+`sprite_effect.c` and `water_splash.c` independently recover JP
+`8003d6b8..8003d708` and `8004518c..8004547c` (832 bytes). Original instructions
+establish the sprite constructor's pre-registration payload initialization,
+the twelve-byte position and six-byte velocity fields, eight-particle/frame
+arrays, the four spray/ripple pairs, signed size shifts and 240-call RNG order.
+`80043154` initializes the 36-byte splash sprite descriptor at `800c5570`;
+`8003d708` dispatches the payload motion callback, and `8003e7c8` corroborates
+the ember callback's payload layout. Those dispatch/update routines are not
+counted as recovered by this increment.
+
+PC `crates/tenchu-core/src/tenchu2/effects/{water,sprites}.rs` at
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` supplies splash/Embers behavior and
+field context. Existing private JP Ghidra output was an analysis seed; original
+instructions and byte-exact default-profile compilation are the evidence.
+The T1 SetSplash comparison recorded above remains contextual: no T1 sprite
+ownership or pool layout is imported. `include/water_effect.h` shares the
+identical per-particle RNG arithmetic with the previously recovered water spray.
+
+`tools/check_water_effects.py` extends its existing owned pool/RNG fixture to
+480 cases and replays 284 existing JP surface-oracle construction records.
+Original SDK trigonometry and the recovered GetMoveSpeed run directly. The
+expected radial offsets use those separately checked SDK results, preserving
+halfword narrowing and signed shifts; no trigonometric approximation is used.
+Tests cover signed extrema, reused/aliased source records, ordered registration
+snapshots, and single-eligible-slot exhaustion that erases a point burst before
+the ripple reads it. The fixture checks a synthetic guarded sprite descriptor,
+its pointer and the callback address; it neither imports sprite pixels nor
+executes the ember renderer. Private before-update descriptors and final RNG
+seed are compared, including mixed ripple/splash records. No private/generated
+records, runtime assets or new input framework are committed.

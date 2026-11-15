@@ -1476,6 +1476,14 @@
       ]
     },
     {
+      "start": "0x2beb8",
+      "size": 80,
+      "source": "src/game.exe/sprite_effect.c",
+      "functions": [
+        "CreateSpriteEffect"
+      ]
+    },
+    {
       "start": "0x3012c",
       "size": 92,
       "source": "src/game.exe/corpse_blood_pool.c",
@@ -1505,6 +1513,14 @@
       "source": "src/game.exe/water_spray.c",
       "functions": [
         "SpawnWaterSpray"
+      ]
+    },
+    {
+      "start": "0x3398c",
+      "size": 752,
+      "source": "src/game.exe/water_splash.c",
+      "functions": [
+        "SpawnWaterSplash"
       ]
     },
     {

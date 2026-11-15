@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 175 C functions / 106,952 text bytes in 129 units,
+Current recovery is 177 C functions / 107,784 text bytes in 131 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -56,8 +56,9 @@ byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
 The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
-Point/ripple construction and the four-burst water spray now match as well.
-Next: the composite water splash and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+Point/ripple construction, four-burst water spray, sprite construction and the
+composite water splash now match as well.
+Next: effect updates and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2974,3 +2975,36 @@ game entries (181 reviewed), 449 SDK entries and the unchanged open conflict,
 gap, 37 call targets and 329 pointer targets. Next: composite splash construction
 and remaining game/engine functions; all nonmatching and whole-goal work remains
 active.
+
+
+Water ripple/spray recovery was committed as `1989610` (Codex). Sprite-effect
+allocation (`8003d6b8`, 80 bytes) and the composite water splash (`8004518c`,
+752 bytes) now match under default flags. The sprite constructor initializes
+count, parent and callback before registration. Splash creates an eight-sprite
+ring, followed by four twelve-point sprays and four ripples. Its point lifetime
+is 20, while the separate spray utility retains 32; ripple start ages are -15,
+-19, -23 and -27. Sprite origin copies twelve bytes, point origin copies all
+sixteen VECTOR bytes, and each ripple writes coordinates separately.
+
+The random-particle initializer is shared without changing the existing spray's
+388-byte output. Keeping size/lifetime setup at each call site avoids an extra
+saved constant. The natural delay expression `i * -4 - 15` recovers the original
+induction-variable setup order; no assembly or exceptional flags are used.
+
+All 480 owned construction cases pass: nine constructors, 81 ripple, 144 spray,
+198 splash and 48 aliased-source cases. They execute actual pool allocation,
+registration, eviction, SDK memset, movement/trigonometry and RNG. Single-eligible
+slot cases preserve the retail behavior where each new ripple evicts and clears
+the point record before reading its offsets. Registration snapshots, entire
+guarded pool/global/input state, events and ABI are checked. The existing private
+JP surface oracle adds 284 construction records: 132 ripple-only, 126 splash-only
+and 26 mixed. Saved descriptors and seed match; later particle updates, rendering
+and ordinary play are outside this check. The ember motion callback is identified
+and stored by the splash but remains unrecovered.
+
+All thirteen builds remain exact. Recovery is 177 C functions / 107,784 text
+bytes in 131 units, with 1,332 rodata and six small-data bytes. The 23 tool tests
+and formatting/lint of 76 Python files pass. Inventory remains 519 provisional
+game entries (183 reviewed), 449 SDK entries, one extent conflict, one gap,
+37 call targets and 329 pointer targets. Next: effect updates and remaining
+game/engine functions; all nonmatching drafts and whole-goal work remain active.

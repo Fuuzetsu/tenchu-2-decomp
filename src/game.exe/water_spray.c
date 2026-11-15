@@ -1,6 +1,4 @@
-#include "effect.h"
-
-int rand(void);
+#include "water_effect.h"
 
 void SpawnWaterSpray(VECTOR *position, int size)
 {
@@ -14,18 +12,7 @@ void SpawnWaterSpray(VECTOR *position, int size)
         points->position = *position;
         points->position.vy -= size >> 2;
         for (j = 0; j < 12; j++)
-        {
-            points->points[j].vx = (rand() & 63) + 64;
-            if (rand() & 1)
-                points->points[j].vx = -points->points[j].vx;
-            points->points[j].vy = rand() & 511;
-            points->points[j].vz = (rand() & 63) + 64;
-            if (rand() & 1)
-                points->points[j].vz = -points->points[j].vz;
-            points->velocity[j].vy = -80;
-            points->velocity[j].vx = points->points[j].vx >> 2;
-            points->velocity[j].vz = points->points[j].vz >> 2;
-        }
+            InitWaterSprayParticle(points, j);
         points->gravity = 8;
         points->lifetime = 32;
         points->color[0] = 127;

@@ -12,6 +12,27 @@ typedef struct Effect {
 
 struct GsCOORDINATE2;
 
+typedef struct EffectPosition {
+    int vx, vy, vz;
+} EffectPosition;
+
+typedef struct SpriteEffect {
+    EffectPosition position;
+    struct { short vx, vy, vz; } velocity;
+    short count;
+    unsigned char color[3], pad;
+    SVECTOR color_step;
+    short size[2][2];
+    int frame_count;
+    GsSPRITE *frames[8];
+    short durations[8], clocks[8], frame[8];
+    SVECTOR offsets[8];
+    short age[8], lifetime, spin, gravity, unknownD2;
+    int depth_offset;
+    struct GsCOORDINATE2 *parent;
+    void (*motion)(struct SpriteEffect *effect);
+} SpriteEffect;
+
 typedef struct PointEffect {
     VECTOR position;
     SVECTOR points[12], velocity[12];
@@ -45,6 +66,7 @@ typedef struct WeaponTrail {
 } WeaponTrail;
 
 extern POLY_GT4 WeaponTrailQuad;
+extern GsSPRITE WaterSplashSprite;
 extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[64];
 extern Effect **EffectFreeCursor;
@@ -56,7 +78,9 @@ Effect *AllocateEffect(void);
 void RegisterEffect(Effect *effect);
 void RemoveEffect(Effect *effect);
 PointEffect *CreatePointEffect(void);
+SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
+void DrawEmberSpriteEffect(SpriteEffect *effect);
 WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
