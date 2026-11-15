@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 182 C functions / 109,512 text bytes in 135 units,
+Current recovery is 185 C functions / 110,588 text bytes in 137 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -59,6 +59,7 @@ The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
 Point/ripple construction, four-burst water spray, sprite construction and the
 composite water splash now match as well. Point/rectangle particle updates and
 effect transform setup also match and pass the existing saved JP particle states.
+Weighted point/rectangle bursts and directed spread now match as well.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3059,3 +3060,36 @@ game entries (188 reviewed), 449 SDK entries, one extent conflict, one gap,
 37 call targets and 329 pointer targets. Next: remaining particle setup and
 sprite/surface handlers, alongside all earlier nonmatching game/engine work.
 The complete executable/module recovery goal remains active.
+
+
+Point-update/transform recovery was committed as `d0db993` (Codex). The weighted
+point initializer (`8003cbc4`, 436), directed point initializer (`8003cd78`, 204)
+and weighted rectangle initializer (`8003d190`, 436) now match with default
+flags. The two weighted routines share one inline scalar implementation and
+retain their distinct parameter-table addresses. Those tables remain in the
+user's executable and are not added to source coverage.
+
+Initialization copies the full origin VECTOR, then computes twelve velocities
+from four control vectors and signed 32-bit weights. Products/additions retain
+low-word arithmetic, signed right shift by four, and halfword narrowing before
+the separate variable left shift that seeds each point. The directed wrapper
+forms four X/Z spread corners, uses signed short spread for Y, ignores the
+input direction's Y/pad, and invokes the point initializer with zero gravity.
+Velocity/point padding and unrelated payload fields remain untouched. Aliased
+controls are reread after each output store, including after the initial origin
+copy; the directed wrapper instead snapshots its controls on the stack first.
+
+`check_particle_bursts.py` passes 192 weighted and 120 directed cases with the
+actual functions. It checks complete guarded pool/global/input/table memory and
+ABI using both original tables and owned synthetic overflow/shift patterns.
+Coverage includes original shift counts, low-five-bit masking for counts at/
+beyond 32 or with bit 31 set, extreme coefficients/spread/gravity, input/output
+aliasing and retained padding. No table bytes or generated fixtures are committed.
+
+All thirteen builds remain exact. Recovery is 185 C functions / 110,588 text
+bytes in 137 units, with 1,332 rodata and six small-data bytes. The 23 tool tests
+and formatting/lint of 78 Python files pass. Inventory remains 519 provisional
+game entries (191 reviewed), 449 SDK entries, one extent conflict, one gap,
+37 call targets and 329 pointer targets. Next: sprite and surface handlers,
+remaining game/engine functions and the recorded nonmatching controller/terrain
+boundaries. All executable/module recovery remains part of the active goal.

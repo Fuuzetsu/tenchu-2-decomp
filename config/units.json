@@ -1476,6 +1476,15 @@
       ]
     },
     {
+      "start": "0x2b3c4",
+      "size": 640,
+      "source": "src/game.exe/point_burst.c",
+      "functions": [
+        "InitPointBurst",
+        "InitDirectedPointBurst"
+      ]
+    },
+    {
       "start": "0x2b644",
       "size": 780,
       "source": "src/game.exe/point_draw.c",
@@ -1489,6 +1498,14 @@
       "source": "src/game.exe/rectangle_create.c",
       "functions": [
         "CreateRectangleEffect"
+      ]
+    },
+    {
+      "start": "0x2b990",
+      "size": 436,
+      "source": "src/game.exe/rectangle_burst.c",
+      "functions": [
+        "InitRectangleBurst"
       ]
     },
     {

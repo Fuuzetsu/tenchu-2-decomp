@@ -166,8 +166,11 @@
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C
 8003cb84	64	CreatePointEffect	Descriptive name; JP priority-four/handler-one allocation, registration and payload return; exact C
+8003cbc4	436	InitPointBurst	Descriptive name; JP twelve weighted velocities, signed shift/narrowing, masked variable shifts and full origin copy; exact C
+8003cd78	204	InitDirectedPointBurst	Descriptive name; JP four spread controls from X/Z direction, signed short spread and zero-gravity point burst; exact C
 8003ce44	780	DrawPointEffect	Descriptive name; JP 48-halfword integration, triplet projection, signed culling, gravity-before-submit and postincrement lifetime; exact C
 8003d150	64	CreateRectangleEffect	Descriptive name; JP priority-five/handler-two allocation, registration and point-layout payload; exact C
+8003d190	436	InitRectangleBurst	Descriptive name; same JP weighted particle algorithm with distinct rectangle table addresses; exact C
 8003d344	580	DrawRectangleEffect	Descriptive name; JP rectangular particle submission, gravity-after-submit and postincrement lifetime; exact C
 8003d588	128	SetEffectTransform	Descriptive name; JP cleared ModelPart, origin/parent, coordinate rotation and local-screen matrix publication; exact C
 8003d608	176	SetRotatedEffectTransform	Descriptive name; JP explicit three-halfword rotation variant of effect transform setup; exact C

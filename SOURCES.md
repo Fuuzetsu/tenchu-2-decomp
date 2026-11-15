@@ -2748,3 +2748,34 @@ to `8003d344`; its 327 unsized descriptors are excluded rather than attributed
 to `8003ce44`. Parent identities are represented by owned fixture pointers and
 checked for retention, without evaluating parent scene transforms. No private
 records, generated data, assets or new input replay framework are committed.
+
+
+## Weighted and directed particle setup (2026-11-15)
+
+`point_burst.c`, `rectangle_burst.c` and shared `particle_burst.h` independently
+recover JP `8003cbc4..8003ce44` and `8003d190..8003d344` (1,076 bytes). Original
+instructions establish four weighted controls per velocity, twelve particles,
+low-word multiply/add, signed right shift, halfword narrowing, variable left
+shift and final gravity store. The directed helper's signed short spread forms
+four controls from direction X/Z before calling the point initializer. Reviewed
+point-initializer callers include `80041c40`, `80041e10`, `80041f08`, `8004209c`
+and `800422fc`; `80045624` calls the directed wrapper. No direct GAME.EXE caller
+of the separate rectangle initializer has been identified in the current scan.
+
+PC `crates/tenchu-core/src/tenchu2/effects/points.rs::Points::burst` and
+`crates/tenchu-assets/src/tenchu2/effects.rs::Rules::load` at
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` corroborate the weighted arithmetic
+and JP point-table locations. Private JP Ghidra output for `8003cd78` supplies
+an analysis seed for its four local control vectors. Verification is against
+original instructions and default-profile byte-exact compilation. The T2 table
+addresses are explicit externs: point weights/shifts at `80083770` / `80083830`,
+rectangle weights/shifts at `80083860` / `80083920`. No table values or T1 pool
+architecture are copied into the repository.
+
+`tools/check_particle_bursts.py` reuses the existing guarded instruction/pool
+fixture. Its 312 owned cases compare full state and ABI with original tables
+loaded from the user's image and synthetic coefficient/shift extremes. Aliased
+inputs verify the origin-copy and per-component load/store order; wrapper cases
+verify control snapshots and ignored direction Y/pad. No rendering boundary is
+needed for these scalar routines, and no ordinary-play or whole-game inference
+is made. Private/generated records and game assets remain outside Git.

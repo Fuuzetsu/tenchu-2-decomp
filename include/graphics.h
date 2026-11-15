@@ -45,7 +45,7 @@ typedef struct TILE {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
     short x0, y0;
-    unsigned short w, h;
+    short w, h;
 } TILE;
 
 /* PsyQ textured Gouraud quad layout and color assignment macros. */
