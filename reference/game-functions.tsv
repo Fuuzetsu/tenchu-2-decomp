@@ -188,6 +188,13 @@
 8003f580	404	SpawnActorBurn	Descriptive name; JP filtered fourteen-bone sequence, unsigned interval, signed duration and attached four-frame flames; exact C
 8003f714	200	SpawnFlame	Descriptive name; JP one stationary sprite, four flame images and halfword size/lifetime; exact C
 8003f7dc	740	DrawHealingSpriteEffect	Descriptive name; JP two-phase wrapping RGB, retained rotation, fixed depth bias and post-draw animation; exact C
+80040110	64	CreateBloodEffect	Descriptive name; JP priority eight/handler nine allocation and registration; exact C
+80040150	316	DrawBloodEffect	Descriptive name; JP four-drop age/contact dispatch, negative-age suppression and expiry; exact C
+8004028c	1080	DrawAirborneBlood	Descriptive name; JP integration, sprite scaling, gravity, terrain transitions and impact sound; exact C
+800406c4	584	DrawSubmergedBlood	Descriptive name; JP half-speed X/Z motion, two-pass sprite fade and radius growth; exact C
+8004090c	812	DrawWallBlood	Descriptive name; JP sliding wall geometry, floor clamps, projection and two-pass fade; exact C
+80040c38	1128	DrawGroundBlood	Descriptive name; JP cyclic surface corners, signed plane divisions and stain fade; exact C
+800410a0	1040	DrawWaterBlood	Descriptive name; JP sloped surface geometry, pre-projection growth and two-pass fade; exact C
 800414b0	64	CreateBloodPool	Descriptive name; JP priority nine/handler ten allocation and registration; exact C
 800414f0	1084	DrawBloodPool	Descriptive name; JP growth, signed age, sloped/flat geometry and two-pass fade; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C

@@ -3112,3 +3112,41 @@ observed/supplied boundaries. All 332 existing JP blood-pool drawing records /
 coverage. State-record sets can overlap; counts are not unique totals. These
 checks do not establish GPU rendering or ordinary play. Private records,
 templates and generated outputs stay outside Git.
+
+
+## Blood-drop motion, terrain contact and drawing (2026-11-15)
+
+`src/game.exe/blood_{create,draw,airborne,submerged,wall,ground,water}.c` recover
+JP `80040110..800414b0` (5,024 text bytes). Retail instructions, dispatcher
+contact branches, template references and exact default-profile compilation
+establish the seven descriptive function names, source arithmetic and ABI.
+The four image templates and mask palette coordinates remain external.
+
+Read-only PC revision `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`,
+`crates/tenchu-core/src/tenchu2/effects/blood.rs::{Blood::update,Drop::billboard,
+Drop::land}` and `surface.rs` supplied algorithm/field context. Private Ghidra
+exports `jp-controllers/c/{80040150,8004028c,800406c4,8004090c,80040c38,
+800410a0}.c` were consulted for analysis, alongside the original disassembly.
+No generated output was imported and no T1 function identity is claimed.
+Retail differs from the guarded PC terrain code: a failed second query can
+dereference a null current node. The recovered C preserves that behavior,
+the pre-clamp impact sound position and post-query node sampling. Plane
+divisions, delayed/signed age behavior, partial state before traps, narrow
+geometry and fade/growth order are likewise established from retail code.
+
+`tools/check_blood_effects.py` extends the existing instruction-machine family
+and disc-map loader. Its 1,425 returning owned cases and thirteen stopping-point
+cases check dispatch, movement/contact, lifetime, geometry/submission inputs,
+projection boundaries, division/null-node stops, list ownership, guards and ABI.
+The private `surface-drawing-oracle.py` and `surface-oracle.py` JSONL formats
+are reused: 316 blood drawing records / 228 quads and 548 blood-bearing state
+records / 50,824 updates / 303 sound positions pass. The latter execute actual
+terrain queries against the user's disc maps. Their saved final states/sounds
+are independent evidence; original/rebuilt mutable-state agreement is checked
+separately from predicted list state and immutable map/guard preservation.
+
+SDK matrix composition/projection, final drawing and sound remain explicit
+observed/supplied boundaries. Null-node reads stop at the same 0..15 range that
+the old capture generator excludes; this does not model PS1 exception handling.
+The checks establish neither GPU output nor ordinary play. Private captures,
+disc data and generated results remain outside Git.

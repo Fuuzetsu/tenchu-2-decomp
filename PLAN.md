@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 208 C functions / 126,484 text bytes in 160 units,
+Current recovery is 215 C functions / 131,508 text bytes in 167 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -71,6 +71,8 @@ Complete explosion construction, weighted fuse sparks, confusion powder and the
 eight-particle actor flame fan now match too. Complete sloped ripple updates and
 quad geometry now match and pass the existing JP surface-state/drawing records.
 Blood-pool allocation, terrain placement, growth and fading also match.
+Blood-drop allocation/dispatch and all five motion/drawing modes now match,
+including terrain transitions and saved JP surface-state/drawing replay.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3489,3 +3491,52 @@ provisional game entries (214 reviewed), 449 SDK entries and the unchanged
 extent/gap/37-call/329-pointer boundaries. Continue blood-drop
 motion/contact, remaining effects and all unfinished game/engine controllers,
 nonmatching drafts and executable/module recovery.
+
+
+Blood-pool recovery was committed as `7e2434a` (Codex). Seven adjacent blood-drop
+routines now match as readable default-profile C: CreateBloodEffect (`80040110`,
+64 bytes), DrawBloodEffect (`80040150`, 316), DrawAirborneBlood (`8004028c`,
+1,080), DrawSubmergedBlood (`800406c4`, 584), DrawWallBlood (`8004090c`, 812),
+DrawGroundBlood (`80040c38`, 1,128) and DrawWaterBlood (`800410a0`, 1,040).
+This adds 5,024 matching text bytes. Templates and mask coordinates/palette
+remain external; the halfword mask accesses use verified GP-relative externs.
+
+Dispatch tests each previous age against lifetime, increments all four counters,
+and suppresses callbacks while the incremented signed age is negative. Unknown
+contact bytes take the airborne path; removal occurs only when no previous age
+is alive. Airborne drops integrate before drawing, then apply gravity and probe
+terrain. Dry impacts sound at the pre-clamp position for drop zero only. Wet
+contacts reset age to lifetime minus 63; underwater probes may change the node
+used for surface geometry. Failed second queries retain retail's unguarded node
+access, unlike the guarded PC reference. This is preserved, not repaired here.
+
+Wall stains retain unsigned slide loads, halfword corner arithmetic and floor
+clamps. Ground/water corners retain repeated signed plane divisions and their
+traps. Ground uses cyclic local corner indices with fixed output order. Water
+grows after geometry, before projection; submerged drops move X/Z by signed
+half velocity and grow after drawing. Fade boundaries and additive/subtractive
+passes, inclusive screen/depth gates and accepted negative surface depths match.
+
+`tools/check_blood_effects.py` reuses the existing pool/surface/terrain machines.
+1,425 returning owned cases and thirteen explicit stopping cases cover age and
+radius extremes, contact dispatch, list expiry, terrain materials/slopes and
+second probes, division traps, null-node reads, projection gates, packet data,
+saved-register ABI and owned memory guards. Null-node reads are fixture stopping
+boundaries, consistent with the private capture filter; no PS1 exception claim
+is made. Actual pool lifecycle, model-transform setup and memset execute.
+
+All 316 existing JP blood drawing records / 228 quads pass. Real disc-map terrain
+replay passes 548 blood-bearing state records / 50,824 updates / 303 sound events.
+The state fixture predicts list ownership, compares original/rebuilt mutable
+fields and terrain cursors, checks other bytes/guards and immutable map data,
+then compares serialized final state and sound positions against the saved
+records. SDK composition/projection, draw submission and sound are explicit
+boundaries. These are instruction fixtures, not GPU or ordinary-play validation.
+
+All thirteen images remain exact. Recovery is 215 C functions / 131,508 text
+bytes in 167 units; rodata, sdata and handwritten coverage are unchanged.
+All 24 tool tests and 82-file Python lint/format pass. Previous ripple/pool
+fixtures remain passing. Inventory remains 519 provisional game entries
+(221 reviewed), 449 SDK entries and the same extent/gap/37-call/329-pointer
+boundaries. Continue blood emission/hit-impact construction and all remaining
+game/engine, nonmatching and executable/module recovery.

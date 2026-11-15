@@ -8,6 +8,10 @@ enum SmokeKind {
     SMOKE_DUST, SMOKE_LARGE, SMOKE_FAST, SMOKE_PUFF, SMOKE_LONG_PUFF
 };
 
+enum BloodContact {
+    BLOOD_AIR, BLOOD_WALL, BLOOD_GROUND, BLOOD_WATER, BLOOD_SUBMERGED
+};
+
 typedef struct Effect {
     int priority, handler;
     struct Effect *next;
@@ -50,6 +54,7 @@ typedef struct PointEffect {
 
 /* Blood drops, blood pools and ripples share this surface-particle layout. */
 typedef struct SurfaceEffect {
+    /* Blood drops retain the last floor height in position[i].pad. */
     VECTOR position[4];
     SVECTOR velocity[4];
     unsigned char contact[4];
@@ -74,6 +79,11 @@ extern POLY_GT4 WeaponTrailQuad;
 extern POLY_FT4 WaterRippleQuad;
 extern POLY_FT4 BloodPoolQuad;
 extern unsigned short BloodMaskClut;
+extern GsSPRITE BloodDropSprite;
+extern GsSPRITE SubmergedBloodSprite;
+extern POLY_FT4 WallBloodQuad;
+extern POLY_FT4 SurfaceBloodQuad;
+extern short BloodMaskX, BloodMaskY;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
 extern GsSPRITE FlameSprites[4];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
@@ -97,6 +107,13 @@ void InitRectangleBurst(PointEffect *points, VECTOR *position, SVECTOR *controls
 SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
 SurfaceEffect *CreateBloodPool(void);
+SurfaceEffect *CreateBloodEffect(void);
+void DrawBloodEffect(Effect *effect);
+void DrawAirborneBlood(SurfaceEffect *blood, int index);
+void DrawSubmergedBlood(SurfaceEffect *blood, int index);
+void DrawWallBlood(SurfaceEffect *blood, int index);
+void DrawGroundBlood(SurfaceEffect *blood, int index);
+void DrawWaterBlood(SurfaceEffect *blood, int index);
 void DrawEmberSpriteEffect(void *payload);
 void DrawSmokeSpriteEffect(void *payload);
 void DrawDustSpriteEffect(void *payload);

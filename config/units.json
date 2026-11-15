@@ -1652,6 +1652,75 @@
       ]
     },
     {
+      "start": "0x2e910",
+      "size": 64,
+      "source": "src/game.exe/blood_create.c",
+      "functions": [
+        "CreateBloodEffect"
+      ]
+    },
+    {
+      "start": "0x2e950",
+      "size": 316,
+      "source": "src/game.exe/blood_draw.c",
+      "functions": [
+        "DrawBloodEffect"
+      ]
+    },
+    {
+      "start": "0x2ea8c",
+      "size": 1080,
+      "source": "src/game.exe/blood_airborne.c",
+      "functions": [
+        "DrawAirborneBlood"
+      ]
+    },
+    {
+      "start": "0x2eec4",
+      "size": 584,
+      "source": "src/game.exe/blood_submerged.c",
+      "functions": [
+        "DrawSubmergedBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskX",
+        "BloodMaskY"
+      ]
+    },
+    {
+      "start": "0x2f10c",
+      "size": 812,
+      "source": "src/game.exe/blood_wall.c",
+      "functions": [
+        "DrawWallBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x2f438",
+      "size": 1128,
+      "source": "src/game.exe/blood_ground.c",
+      "functions": [
+        "DrawGroundBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x2f8a0",
+      "size": 1040,
+      "source": "src/game.exe/blood_water.c",
+      "functions": [
+        "DrawWaterBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
       "start": "0x2fcb0",
       "size": 64,
       "source": "src/game.exe/blood_pool_create.c",
