@@ -12,7 +12,7 @@ void SpawnWaterSplash(VECTOR *position, int size)
     sprites->velocity.vx = 0;
     sprites->velocity.vy = -20;
     sprites->velocity.vz = 0;
-    sprites->spin = 0;
+    sprites->gravity = 0;
     sprites->size[0][0] = size;
     sprites->size[0][1] = size;
     sprites->size[1][0] = size >> 4;
@@ -27,7 +27,7 @@ void SpawnWaterSplash(VECTOR *position, int size)
     sprites->color_step.vx = -8;
     sprites->color_step.vy = -8;
     sprites->color_step.vz = -8;
-    sprites->gravity = 0;
+    sprites->spin = 0;
     sprites->position.vy -= 60;
     for (j = 0; j < 8; j++)
     {

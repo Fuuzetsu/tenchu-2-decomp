@@ -1534,6 +1534,22 @@
       ]
     },
     {
+      "start": "0x2bf08",
+      "size": 1088,
+      "source": "src/game.exe/sprite_draw.c",
+      "functions": [
+        "DrawSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x2cfc8",
+      "size": 960,
+      "source": "src/game.exe/sprite_embers.c",
+      "functions": [
+        "DrawEmberSpriteEffect"
+      ]
+    },
+    {
       "start": "0x3012c",
       "size": 92,
       "source": "src/game.exe/corpse_blood_pool.c",

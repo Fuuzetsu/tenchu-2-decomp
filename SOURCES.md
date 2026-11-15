@@ -2779,3 +2779,48 @@ inputs verify the origin-copy and per-component load/store order; wrapper cases
 verify control snapshots and ignored direction Y/pad. No rendering boundary is
 needed for these scalar routines, and no ordinary-play or whole-game inference
 is made. Private/generated records and game assets remain outside Git.
+
+
+## Sprite dispatch, linear motion and embers (2026-11-15)
+
+`src/game.exe/{sprite_draw,sprite_embers}.c` independently recover JP
+`8003d708..8003db48` and `8003e7c8..8003eb88` (2,048 bytes). Original instructions
+establish callback dispatch, lifetime/age conventions, frame timing, shared
+GsSPRITE mutation, projection/depth-bias ordering, scale narrowing, signed
+rotation remainder, vertical integration and final linked-list removal.
+The callback accepts opaque payload and obtains a typed SpriteEffect view; no
+original T2 debug signature is claimed. Both units use default compiler flags.
+
+PC `crates/tenchu-core/src/tenchu2/effects/sprites.rs::{Sprites::advance,Motion}`
+at `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` provides linear/ember algorithm
+context. Original T2 loads/stores resolve an earlier naming error: the halfword
+at `0xce` accelerates linear vertical velocity; the halfword at `0xd0` supplies
+rotation in both routines. The C fields are corrected to gravity/spin and the
+water-splash initializer keeps its exact original stores. Private JP JSONL
+records retain their older, reversed spin/gravity labels; conversion is explicit
+in the replay encoder/decoder. All saved linear descriptors use zero in both
+fields, so they alone could not expose that error. Owned nonzero cases verify it.
+
+T1 `src/main.exe/EFFECT.C::{DrawSnow,draw_sprite_coord_}` and the earlier generic
+sprite paths at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` remain transform/
+lifetime comparisons only; their pool, payload, projection and clipping rules
+are not imported as T2 behavior. The existing T1/PsyQ declarations and recovered
+T2 model routines provide the coordinate/sprite ABI.
+
+`tools/check_sprite_effects.py` reuses the existing instruction/pool machine and
+saved JP sprite/surface JSONL files. It checks 492 returning cases and nine
+stops at identified BREAK 7 sites, preserving partial state at invalid lifetime,
+scale denominator and frame-count boundaries. Real removal, memset, clamp and
+SDK matrix rotation execute; projection and final submission are supplied
+boundaries. A synthetic callback verifies that the dispatcher rereads expiry
+state after custom motion. Original/rebuilt whole guarded memory, preserved ABI,
+per-call payload/coordinate/image snapshots and submission data are compared.
+
+Optional replay covers 806 records with 5,388 linear/ember descriptors and
+40,651 updates. It checks all 15,689 submissions in 203 records containing only
+covered sprite motions; mixed records contribute only selected descriptor state.
+Parent identities use owned pointer placeholders and are checked for retention,
+without composing parent scene matrices. No captured RAM, sprite pixels,
+generated/private records or new raw-input framework are committed. These checks
+do not establish full projection, GPU rendering, ordinary play or whole-game
+completion.

@@ -175,6 +175,8 @@
 8003d588	128	SetEffectTransform	Descriptive name; JP cleared ModelPart, origin/parent, coordinate rotation and local-screen matrix publication; exact C
 8003d608	176	SetRotatedEffectTransform	Descriptive name; JP explicit three-halfword rotation variant of effect transform setup; exact C
 8003d6b8	80	CreateSpriteEffect	Descriptive name; JP priority-six/handler-seven allocation, count/parent/callback initialization before registration; exact C
+8003d708	1088	DrawSpriteEffect	Descriptive name; JP callback dispatch, linear age/frames, shared descriptors, post-draw integration and last-particle expiry; exact C
+8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C

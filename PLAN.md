@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 185 C functions / 110,588 text bytes in 137 units,
+Current recovery is 187 C functions / 112,636 text bytes in 139 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -60,6 +60,8 @@ Point/ripple construction, four-burst water spray, sprite construction and the
 composite water splash now match as well. Point/rectangle particle updates and
 effect transform setup also match and pass the existing saved JP particle states.
 Weighted point/rectangle bursts and directed spread now match as well.
+Sprite dispatch/linear updates and the ember callback also match, including saved
+JP state and sprite-submission records.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3093,3 +3095,51 @@ game entries (191 reviewed), 449 SDK entries, one extent conflict, one gap,
 37 call targets and 329 pointer targets. Next: sprite and surface handlers,
 remaining game/engine functions and the recorded nonmatching controller/terrain
 boundaries. All executable/module recovery remains part of the active goal.
+
+
+Particle-burst recovery was committed as `4aa9284` (Codex). Sprite dispatch/
+linear updates (`8003d708`, 1,088 bytes) and the ember callback (`8003e7c8`,
+960 bytes) now match under default flags. Motion callbacks use an opaque payload
+boundary with a typed SpriteEffect view inside each renderer. Separate channel
+assignments retain the ember grayscale stores; a chained assignment omits one
+register copy. No exceptional flags or assembly scheduling barriers are needed.
+
+The dispatcher calls custom motion first, then checks the current last-particle
+age for expiry. Linear motion increments all ages first only for positive
+lifetime; otherwise it uses a 32-tick interpolation denominator with frozen ages.
+It updates the shared frame descriptor's color before projection, advances the
+frame clock only after a submitted sprite, then integrates origin and vertical
+velocity. The ember path gates on old age but uses the incremented age, projects
+with the old vertical offset, then retains the advanced offset. It expands X/Z
+radially and switches from early expansion to lifetime interpolation. Both retain
+signed remainder, halfword scale/frame/clock wrapping and depth-bias arithmetic.
+
+Review corrected earlier SpriteEffect field names: `0xce` is vertical gravity,
+`0xd0` is spin, as established by `8003dac4..8003dad8` and both rotation stores.
+Water-splash stores are renamed without changing their order or bytes. Existing
+private records label these fields the other way around; the new replay keeps
+that historical serialization at its boundary. All 4,900 saved linear descriptors
+have both fields zero, so the correction is additionally checked with independent
+nonzero owned fixtures. No sibling repository is changed.
+
+`check_sprite_effects.py` passes 492 returning and nine explicit division-trap
+cases. Checks include whole guarded pool/global/descriptor state, shared images,
+clamp/scale/rotation values, delayed/wrapped ages, signed lifetimes, empty counts,
+clock/frame timing, callback mutation and actual removal. Invalid zero lifetime,
+wrapped scale denominator or frame count stop at the retail BREAK 7 instruction,
+with all prior writes checked; no recovery is fabricated. SDK memset, clamp and
+rotation execute directly. ProjectModelPoint and final sprite submission remain
+explicit presentation boundaries, matching the existing oracle's scope.
+
+The existing JP oracles supply 806 sprite-bearing records / 5,388 descriptors /
+40,651 updates. State comparison selects only linear/ember descriptors. For 203
+sprite-oracle records whose sprite motions are entirely covered, all 15,689
+submission descriptors also match. Mixed unsupported motions, actual projection,
+GPU output and ordinary play remain outside this increment.
+
+All thirteen builds remain exact. Recovery is 187 C functions / 112,636 text
+bytes in 139 units, with 1,332 rodata and six small-data bytes. The 23 tool tests
+and formatting/lint of 79 Python files pass. Inventory remains 519 provisional
+game entries (193 reviewed), 449 SDK entries and the unchanged extent conflict,
+gap, 37 call and 329 pointer targets. Next: remaining sprite/surface callbacks
+and all outstanding game/engine and executable/module recovery.

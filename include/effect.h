@@ -27,10 +27,10 @@ typedef struct SpriteEffect {
     GsSPRITE *frames[8];
     short durations[8], clocks[8], frame[8];
     SVECTOR offsets[8];
-    short age[8], lifetime, spin, gravity, unknownD2;
+    short age[8], lifetime, gravity, spin, unknownD2;
     int depth_offset;
     struct GsCOORDINATE2 *parent;
-    void (*motion)(struct SpriteEffect *effect);
+    void (*motion)(void *payload);
 } SpriteEffect;
 
 typedef struct PointEffect {
@@ -84,7 +84,8 @@ void InitDirectedPointBurst(PointEffect *points, VECTOR *position, SVECTOR *dire
 void InitRectangleBurst(PointEffect *points, VECTOR *position, SVECTOR *controls, int gravity);
 SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
-void DrawEmberSpriteEffect(SpriteEffect *effect);
+void DrawEmberSpriteEffect(void *payload);
+void DrawSpriteEffect(Effect *effect);
 void DrawPointEffect(Effect *effect);
 void DrawRectangleEffect(Effect *effect);
 void SetEffectTransform(VECTOR *position, struct GsCOORDINATE2 *parent);
