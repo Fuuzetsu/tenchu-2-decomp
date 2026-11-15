@@ -1596,6 +1596,14 @@
       ]
     },
     {
+      "start": "0x2d474",
+      "size": 1220,
+      "source": "src/game.exe/explosion_spawn.c",
+      "functions": [
+        "SpawnExplosion"
+      ]
+    },
+    {
       "start": "0x2dac4",
       "size": 700,
       "source": "src/game.exe/actor_healing.c",
@@ -1641,6 +1649,14 @@
       "source": "src/game.exe/corpse_blood_pool.c",
       "functions": [
         "SpawnCorpseBloodPool"
+      ]
+    },
+    {
+      "start": "0x30758",
+      "size": 428,
+      "source": "src/game.exe/fuse_spawn.c",
+      "functions": [
+        "SpawnFuseSparks"
       ]
     },
     {

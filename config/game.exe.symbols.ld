@@ -518,3 +518,7 @@ PROVIDE(SpawnSleepGas = 0x80045694);
 PROVIDE(BubbleSprite = 0x800c5498);
 PROVIDE(HealingSprite = 0x800c55e8);
 PROVIDE(CreateRectangleEffect = 0x8003d150);
+PROVIDE(ExplosionSprites = 0x800c5038);
+PROVIDE(EmberSprite = 0x800c5470);
+PROVIDE(SpawnExplosion = 0x8003ec74);
+PROVIDE(SpawnFuseSparks = 0x80041f58);

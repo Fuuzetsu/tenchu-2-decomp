@@ -21,9 +21,11 @@ from check_actor_thinking import SEED
 from check_effect_pool import STRIDE, WEATHER, patch, run, word
 from check_geometry import COS, ROOT, SIN, short, signed
 from check_graphics import get, put
+from check_particle_bursts import CONTROLS, TABLES, initialize
 from check_sprite_effects import (
     DISPERSING,
     DUST,
+    EMBERS,
     HEALING,
     SLEEP_GAS,
     SMOKE,
@@ -43,6 +45,7 @@ from check_water_effects import (
 
 SPARKS, BURN, FLAME = 0x8003EB88, 0x8003F580, 0x8003F714
 TRAIL, HEAL, HEAL_PARTS = 0x8003DB48, 0x8003F2C4, 0x8008E928
+EXPLOSION, FUSE, SOUND = 0x8003EC74, 0x80041F58, 0x8001ECB4
 SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN, MOVE_VECTOR = (
     0x8003DDEC,
     0x80046630,
@@ -64,17 +67,23 @@ DUST_IMAGE, SMOKE_IMAGE, SMALL_SMOKE_IMAGE, PUFF_IMAGE = (
     0x800C50EC,
 )
 BUBBLE_IMAGE, HEAL_IMAGE = 0x800C5498, 0x800C55E8
-IMAGES = {FLAMES + i * 36: 12 + i for i in range(4)} | {
-    HIT_IMAGE: 16,
-    WEAPON_IMAGE: 18,
-    DUST_IMAGE: 19,
-    SMOKE_IMAGE: 22,
-    SMALL_SMOKE_IMAGE: 23,
-    PUFF_IMAGE: 25,
-    SPLASH_SPRITE: 29,
-    BUBBLE_IMAGE: 34,
-    HEAL_IMAGE: 21,
-}
+EXPLOSION_IMAGES, EMBER_IMAGE = 0x800C5038, 0x800C5470
+IMAGES = (
+    {FLAMES + i * 36: 12 + i for i in range(4)}
+    | {EXPLOSION_IMAGES + i * 36: 6 + i for i in range(5)}
+    | {
+        HIT_IMAGE: 16,
+        WEAPON_IMAGE: 18,
+        DUST_IMAGE: 19,
+        SMOKE_IMAGE: 22,
+        SMALL_SMOKE_IMAGE: 23,
+        PUFF_IMAGE: 25,
+        SPLASH_SPRITE: 29,
+        BUBBLE_IMAGE: 34,
+        HEAL_IMAGE: 21,
+        EMBER_IMAGE: 24,
+    }
+)
 
 
 class SpriteSpawnMachine(WaterMachine):
@@ -83,10 +92,23 @@ class SpriteSpawnMachine(WaterMachine):
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.move_vector, begin=MOVE_VECTOR, end=MOVE_VECTOR
         )
+        self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.sound, begin=SOUND, end=SOUND)
 
     def move_vector(self, cpu, address, size, data):
         args = [cpu.reg_read(mips.UC_MIPS_REG_A1 + i) for i in range(3)]
         self.events.append(("vector", *map(short, args)))
+
+    def sound(self, cpu, address, size, data):
+        position = cpu.reg_read(mips.UC_MIPS_REG_A0)
+        self.events.append(
+            (
+                "sound",
+                position,
+                read(self, position, "<3i"),
+                short(cpu.reg_read(mips.UC_MIPS_REG_A1)),
+            )
+        )
+        cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 def setup(machines, count, position, bones=16, seed=1):
@@ -103,6 +125,7 @@ def setup(machines, count, position, bones=16, seed=1):
         expected[address - 8] = bytearray(b"\x63" * 8 + data + b"\x36" * 8)
     expected[BURN_PARTS - 8] = bytearray(get(machines[0], BURN_PARTS - 8, 32))
     expected[HEAL_PARTS - 4] = bytearray(get(machines[0], HEAL_PARTS - 4, 14))
+    expected[TABLES - 8] = bytearray(get(machines[0], TABLES - 8, 256))
     word(expected, ACTOR + 0x60, MODEL)
     word(expected, MODEL, HEADER)
     patch(expected, HEADER + 6, struct.pack("<h", bones))
@@ -181,6 +204,90 @@ def random15(expected, events):
     seed, value = next_random(seed)
     word(expected, SEED, seed)
     return value
+
+
+def explosion(expected, active, source, kind, events, math_machine):
+    mask, center = (2047, 1024) if kind == 0 else (1023, 512)
+    for group in range(4 if kind == 0 else 1):
+        payload = construct(expected, active, 6, 7, events) + 12
+        word(expected, payload + 0xD8, 0)
+        patch(expected, payload, peek(expected, source, 12))
+        patch(expected, payload + 0x20, struct.pack("<4h", 3072, 3072, 1024, 1024))
+        patch(
+            expected,
+            payload + 0x2C,
+            struct.pack("<5I", *(EXPLOSION_IMAGES + i * 36 for i in range(5))),
+        )
+        patch(expected, payload + 0x4C, struct.pack("<5h", 2, 2, 2, 3, 4))
+        word(expected, payload + 0x28, 5)
+        half(expected, payload + 0x12, 6)
+        half(expected, payload + 0xCC, 12)
+        patch(expected, payload + 0x14, bytes((128, 128, 128)))
+        for i in range(6):
+            half(expected, payload + 0xBC + i * 2, -((i >> 1) + group * 4))
+            y = -(random15(expected, events) & mask)
+            x = (random15(expected, events) & mask) - center
+            z = (random15(expected, events) & mask) - center
+            patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    half(expected, payload + 0xE, -60)
+    patch(expected, payload + 0x20, struct.pack("<4h", 1024, 1024, 3072, 3072))
+    word(expected, payload + 0x2C, PUFF_IMAGE)
+    word(expected, payload + 0x28, 1)
+    count = 8 if kind == 0 else 4
+    half(expected, payload + 0x12, count)
+    half(expected, payload + 0xCC, 32)
+    patch(expected, payload + 0x14, bytes((128, 128, 128)))
+    patch(expected, payload + 0x18, struct.pack("<3h", -4, -4, -4))
+    for i in range(count):
+        half(expected, payload + 0xBC + i * 2, -4 - i * 2)
+        y = -(random15(expected, events) & 1023)
+        x = (random15(expected, events) & mask) - center
+        z = (random15(expected, events) & mask) - center
+        patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
+    if kind == 0:
+        payload = construct(expected, active, 6, 7, events) + 12
+        word(expected, payload + 0xD8, 0)
+        patch(expected, payload, peek(expected, source, 12))
+        half(expected, payload + 0xE, -20)
+        patch(expected, payload + 0x20, struct.pack("<4h", 6144, 6144, 128, 128))
+        word(expected, payload + 0x2C, EMBER_IMAGE)
+        word(expected, payload + 0x28, 1)
+        half(expected, payload + 0x12, 8)
+        half(expected, payload + 0xCC, 16)
+        patch(expected, payload + 0x14, bytes((128, 128, 128)))
+        patch(expected, payload + 0x18, struct.pack("<3h", -8, -8, -8))
+        word(expected, payload + 4, integer(expected, payload + 4, "<i") - 60)
+        for i in range(8):
+            half(expected, payload + 0xBC + i * 2, -4)
+            angle = i * 512
+            events.append(("move", payload + 0x7C + i * 8, 511, 0, angle))
+            x = short((short(-math_machine.call(SIN, angle)) * 511) >> 12)
+            z = short((short(-math_machine.call(COS, angle)) * 511) >> 12)
+            patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
+        word(expected, payload + 0xDC, EMBERS)
+    if kind != 2:
+        events.append(
+            ("sound", source, struct.unpack("<3i", peek(expected, source, 12)), 51)
+        )
+
+
+def fuse(expected, active, source, events):
+    heights = [-40 - random15(expected, events) % 20 for _ in range(4)]
+    payload = construct(expected, active, 4, 1, events) + 12
+    word(expected, payload + 0xE4, 0)
+    controls = b"".join(
+        struct.pack("<4h", 10 if i % 2 == 0 else -10, height, 10 if i < 2 else -10, 0)
+        for i, height in enumerate(heights)
+    )
+    initialize(
+        expected | {CONTROLS: bytearray(controls)}, payload, source, CONTROLS, 2, 0
+    )
+    half(expected, payload + 0xDE, 24)
+    patch(expected, payload + 0xD0, bytes((128, 128, 96)))
+    half(expected, payload + 0xE2, 1)
 
 
 def trail(expected, active, source, velocity, kind, events):
@@ -625,6 +732,66 @@ def check_smoke_spawns(machines):
     return smokes, dispersions, gases, aliases
 
 
+def check_explosion_fuse(machines):
+    explosions = fuses = aliases = 0
+    positions = (
+        (0, 0, 0, 17),
+        (-1, -32768, -5, -19),
+        (2147483647, -2147483648, -17, 0x12345678),
+    )
+    kinds = (-2147483648, -1, 0, 1, 2, 3, 65536, 65538, 2147483647)
+    for initial, seed, kind, position in itertools.product(
+        (0, 56, 61, 62), (0, 1, 0xFFFFFFFF), kinds, positions
+    ):
+        expected, active = setup(machines, initial, position, seed=seed)
+        events = []
+        explosion(expected, active, POSITION, kind, events, machines[0])
+        run(machines, expected, EXPLOSION, (POSITION, kind), events=events)
+        if any(
+            len(machine.random) != (96 if kind == 0 else 30) for machine in machines
+        ):
+            raise ValueError("explosion RNG count differs")
+        explosions += 1
+    for initial, seed, position in itertools.product(
+        (0, 61, 62), (0, 1, 19, 0xFFFFFFFF), positions
+    ):
+        expected, active = setup(machines, initial, position, seed=seed)
+        events = []
+        fuse(expected, active, POSITION, events)
+        run(machines, expected, FUSE, (POSITION,), events=events)
+        if any(len(machine.random) != 4 for machine in machines):
+            raise ValueError("fuse spark RNG count differs")
+        fuses += 1
+    for entry, kind in ((EXPLOSION, 0), (EXPLOSION, 1), (EXPLOSION, 2), (FUSE, 0)):
+        for initial, source in (
+            (0, POOL),
+            (0, POOL + 12),
+            (61, POOL + 60 * STRIDE),
+            (62, POOL + 4 * STRIDE + 12),
+            (0, SEED - 4),
+            (62, SEED - 4),
+        ):
+            expected, active = setup(machines, initial, positions[2])
+            events = []
+            if entry == EXPLOSION:
+                explosion(expected, active, source, kind, events, machines[0])
+                args = (source, kind)
+            else:
+                fuse(expected, active, source, events)
+                args = (source,)
+            run(machines, expected, entry, args, events=events)
+            aliases += 1
+    for victim, kind in itertools.product((0, 61), (0, 1, 2)):
+        expected, active = setup(machines, 62, positions[0])
+        for i, record in enumerate(active):
+            word(expected, record, 4 if i == victim else i % 4, machines)
+        events = []
+        explosion(expected, active, POSITION, kind, events, machines[0])
+        run(machines, expected, EXPLOSION, (POSITION, kind), events=events)
+        explosions += 1
+    return explosions, fuses, aliases
+
+
 def replay(machines, directory):
     records = calls = descriptors = 0
     for filename in (
@@ -645,6 +812,8 @@ def replay(machines, directory):
                         "sleep_gas",
                         "trail",
                         "heal",
+                        "explosion",
+                        "fuse",
                     )
                     for c in row["commands"]
                 ):
@@ -665,6 +834,19 @@ def replay(machines, directory):
                     if command["name"] == "flash":
                         sparks(expected, active, POSITION, command["kind"], events)
                         entry, args = SPARKS, (POSITION, command["kind"])
+                    elif command["name"] == "explosion":
+                        explosion(
+                            expected,
+                            active,
+                            POSITION,
+                            command["kind"],
+                            events,
+                            machines[0],
+                        )
+                        entry, args = EXPLOSION, (POSITION, command["kind"])
+                    elif command["name"] == "fuse":
+                        fuse(expected, active, POSITION, events)
+                        entry, args = FUSE, (POSITION,)
                     elif command["name"] == "trail":
                         patch(
                             expected,
@@ -766,6 +948,11 @@ def main():
     trails, heals, aliases = check_trail_healing(machines)
     print(
         f"Movement/healing construction: {trails} trail, {heals} healing and {aliases} alias cases pass",
+        flush=True,
+    )
+    explosions, fuses, aliases = check_explosion_fuse(machines)
+    print(
+        f"Explosion/fuse construction: {explosions} explosion, {fuses} fuse and {aliases} alias cases pass",
         flush=True,
     )
     if args.private:

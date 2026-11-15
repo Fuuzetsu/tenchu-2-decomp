@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 200 C functions / 120,504 text bytes in 152 units,
+Current recovery is 202 C functions / 122,152 text bytes in 154 units,
 plus 1,346 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -67,6 +67,7 @@ construction now match, including the fourteen-bone selection table. All five
 smoke/dust/puff variants, dispersing smoke and sleep-gas construction also match.
 Movement dust/water/bubble trails and complete healing effect construction now
 match as well, including the six-bone initializer and rectangle particles.
+Complete explosion construction and weighted fuse sparks now match too.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3322,3 +3323,39 @@ tests and 80-file Python checks pass. Inventory remains 519 provisional game
 entries (206 reviewed), 449 SDK entries and the same extent/gap/37-call/329-pointer
 boundaries. Continue explosion and other remaining game/engine functions; 200
 recovered C functions is a progress milestone, not completion of GAME.EXE.
+
+
+Movement/healing recovery was committed as `5c2cbee` (Codex). Complete explosion
+construction (`8003ec74`, 1,220 bytes) and fuse sparks (`80041f58`, 428 bytes)
+now match with the default compiler profile. Explosions retain four groups of
+six flame particles for kind 0 and one group otherwise, their five-frame timing,
+mode-dependent smoke spread, and a delayed eight-ember ring only for kind 0.
+RNG use is 96 draws for the large variant and 30 for all others. Sound 51 is
+called after construction except for the exact full-word kind 2; values with
+low half 2 still play sound. Repeated position reads after allocation are kept.
+
+Fuse sparks sample four control-point heights before allocating a point record.
+The original one-iteration emitter loop and age expression remain, with the
+existing weighted twelve-point initializer, gravity 2, lifetime 24 and yellow
+color. Full VECTOR copying includes its fourth word, unlike sprite positions.
+All four RNG draws precede allocation and input copying, including eviction.
+
+The constructor fixture adds 330 explosion, 36 fuse and 24 alias checks, bringing
+its total to 2,813 owned cases. Alias inputs include pool records and the RNG
+state itself, verifying copy timing across groups and the pre-allocation fuse
+samples. Single-slot eviction, wrapped emitter height, signed kinds, exact draw
+counts and sound ordering pass. Actual pool, RNG, movement and weighted-point
+initialization run; audio is an explicit observed/stubbed call boundary.
+
+Existing JP sprite/sleep-gas/powder cohorts now supply 1,589 supported construction
+records / 6,961 calls / 18,232 descriptors. Saved initial effect state, parents,
+RNG seeds, registration snapshots, ABI and guarded memory all match. Unsupported
+powder sequences remain excluded. These instruction records do not establish
+ordinary play or rendering correctness.
+
+All thirteen images remain byte-exact. Recovery is 202 C functions / 122,152 text
+bytes in 154 units, plus 1,346 rodata and twelve small-data bytes. All 24 tool
+tests and 80-file Python formatting/lint pass. Inventory remains 519 provisional
+game entries (208 reviewed), 449 SDK entries, one extent conflict, one gap, 37
+call targets and 329 pointer targets open. Next: remaining effect construction,
+surface particles and outstanding game/engine and executable/module recovery.

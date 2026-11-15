@@ -2986,3 +2986,34 @@ counts, high-bit palette modes, exact RNG entry seeds and a model count erased
 by allocation. Actual constructors/helpers execute and guards, registrations,
 ABI and saved results are compared; this is instruction-level evidence, not
 ordinary play. Private inputs and generated outputs remain outside Git.
+
+
+## Explosion groups and weighted fuse sparks (2026-11-15)
+
+`src/game.exe/{explosion_spawn,fuse_spawn}.c` recover JP
+`8003ec74..8003f138` and `80041f58..80042104` (1,648 text bytes).
+Original instructions and exact compilation establish the five contiguous image
+descriptors, frame durations, all flame/smoke/ember setup, mode-dependent random
+ranges, final sound dispatch, and the fuse constructor's four samples before
+allocation. The original single-iteration fuse group loop and delayed age
+expression are preserved. The image bank at `800c5038` and ember image at
+`800c5470` are externs, with no asset content copied into source.
+
+PC `crates/tenchu-core/src/tenchu2/effects/spawn.rs::{Effects::explosion,
+Effects::fuse}` and the existing private sprite/sleep-gas/powder instruction
+records supply algorithm/serialization context at the recorded PC revision.
+Retail full-word kinds and audio dispatch are recovered directly; only kind 2
+suppresses sound, while any nonzero kind selects the smaller effect. The fuse
+uses the already recovered InitPointBurst and its disc-sourced algorithm tables.
+No T1 implementation is imported or original symbol identity asserted.
+
+`tools/check_sprite_spawns.py` reuses the existing weighted-particle oracle and
+real pool/RNG/movement helpers. Its extra 390 owned checks cover 96-versus-30
+explosion draws, four pre-allocation fuse draws, full pools, single-slot reuse,
+position overlap with allocated records and RNG state, height wrapping, frame
+setup and sound-call ordering. The audio call is explicitly observed and stubbed;
+no new audio implementation or ordinary-play evidence is claimed. The full suite
+now has 2,813 owned cases and 1,589 supported saved JP construction records /
+6,961 calls / 18,232 descriptors. Saved initial state, guarded inputs and algorithm
+tables, ABI and final seeds match; private records and generated outputs remain
+outside Git.
