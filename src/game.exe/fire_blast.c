@@ -1,0 +1,38 @@
+#include "actor_ai.h"
+#include "item.h"
+
+void *SpawnFireBlast(Actor *owner, VECTOR *position)
+{
+    ItemSlot *slot;
+    ItemObject *object;
+    int collision;
+
+    slot = AllocateItem();
+    slot->item = 6;
+    slot->handler = 23;
+    RegisterItem(slot);
+    object = &slot->object;
+    object->part.coord.coord = IdentityMatrix;
+    *(VECTOR *)object->part.coord.coord.t = *position;
+    object->owner = owner;
+    SetActorAlertPosition(2, (VECTOR *)object->part.coord.coord.t);
+    SpawnExplosion((VECTOR *)object->part.coord.coord.t, 2);
+    object->part.rotation.pad = -1;
+    collision = SetModelPartCollision(&object->part, 1);
+    setVector(&ActorCollisions[collision].size, 400, 400, 400);
+    ActorCollisions[collision].owner = owner;
+    ActorCollisions[collision].offset.flags = 0x5106;
+    return object;
+}
+
+void ControlFireBlast(ItemSlot *slot)
+{
+    ItemObject *object = &slot->object;
+    short size = (unsigned short)++object->ticks << 9;
+
+    setVector(&ActorCollisions[object->part.rotation.pad].size, size, size, size);
+    if (object->ticks > 3) {
+        SetModelPartCollision(&object->part, 0);
+        RemoveItem(slot);
+    }
+}

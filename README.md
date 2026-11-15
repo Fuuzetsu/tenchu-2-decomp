@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **375 recovered
-C functions / 219,480 text bytes**, plus 1,702 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **379 recovered
+C functions / 220,760 text bytes**, plus 1,702 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit. Map visibility includes
 64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
@@ -127,6 +127,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_confusion_powder.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_teleport.py # nearest eligible targets, activation and delayed relocation lifetime
 ./dev.sh python3 tools/check_teleport.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_fire_breath.py # breath waves, actual child blasts, expansion and full lifetimes
+./dev.sh python3 tools/check_fire_breath.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_item_update.py # item dispatch, held models, aim feedback and explored-map marking
 ./dev.sh python3 tools/check_item_unlock.py # mission unlock placement, player collection, saved stock and recycling
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup

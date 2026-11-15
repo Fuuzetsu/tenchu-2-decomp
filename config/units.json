@@ -2857,6 +2857,15 @@
       ]
     },
     {
+      "start": "0x44cf4",
+      "size": 504,
+      "source": "src/game.exe/fire_blast.c",
+      "functions": [
+        "SpawnFireBlast",
+        "ControlFireBlast"
+      ]
+    },
+    {
       "start": "0x44eec",
       "size": 428,
       "source": "src/game.exe/poison_dart_launch.c",
@@ -2951,6 +2960,15 @@
       "source": "src/game.exe/teleport_control.c",
       "functions": [
         "ControlTeleport"
+      ]
+    },
+    {
+      "start": "0x48134",
+      "size": 776,
+      "source": "src/game.exe/fire_breath.c",
+      "functions": [
+        "UseActorFireBreath",
+        "ControlFireBreath"
       ]
     },
     {

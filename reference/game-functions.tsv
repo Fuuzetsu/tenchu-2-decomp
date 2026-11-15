@@ -344,6 +344,8 @@
 80055a8c	772	ThrowActorGrenade	Descriptive name; JP item-six normal/wall launch, sequential direction arithmetic and terrain fallback; exact C
 800560b0	512	PlaceActorMine	Descriptive name; JP item-seven placement, terrain rejection and inventory refund; exact C
 800562b0	580	ControlMine	Descriptive name; JP handler-four terrain, triggering and growing blast collision; exact C
+800564f4	324	SpawnFireBlast	Descriptive name; JP actor-owned fire collision, cause-two alert and explosion; exact C
+80056638	180	ControlFireBlast	Descriptive name; JP wrapped expansion and four-update collision lifetime; exact C
 800566ec	428	FireActorPoisonDart	Descriptive name; JP normalized ballistic launch, ribbon ownership and collision setup; exact C
 80056b10	1264	FireActorFireArrow	Descriptive name; JP player/guard aiming, terrain gate, ballistic compensation and orientation; exact C
 80057000	1092	ControlFireArrow	Descriptive name; JP submerged transition, flame projection, contact explosions and blast lifetime; exact C
@@ -358,6 +360,8 @@
 800594dc	276	UseActorTeleport	Descriptive name; JP item-sixteen identity/foot-point placement, target selection and paper variant; exact C
 800595f0	468	FindTeleportTarget	Descriptive name; JP eligible non-player nearest target, vertical bound and wrapped distance/range; exact C
 800597c4	368	ControlTeleport	Descriptive name; JP target-relative relocation at age 96, terrain existence and camera transition; exact C
+80059934	256	UseActorFireBreath	Descriptive name; JP bone-one surface placement and item-seventeen registration; exact C
+80059a34	520	ControlFireBreath	Descriptive name; JP cached phases, resampled three-way blasts and 17-update lifetime; exact C
 80059c3c	772	ThrowActorSleepingBomb	Descriptive name; JP normal/wall launch, terrain fallback, gravity eight and collision ownership; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C
 8005ab2c	508	ControlItemUnlock	Descriptive name; JP temporary display item, player contact, saved stock and inventory unlock; exact C

@@ -256,8 +256,8 @@ class ExpectedFireArrow(ExpectedGrenade):
         self.emit("sound", slot + 40, 52, peek(self.state, slot + 40, 16))
         return slot + 8
 
-    def alert(self, cause):
-        self.emit("alert", cause, POOL + 40, peek(self.state, POOL + 40, 16))
+    def alert(self, cause, position=POOL + 40):
+        self.emit("alert", cause, position, peek(self.state, position, 16))
         duration = self.read(
             ALERT_DURATIONS + (self.read(DIFFICULTY, "<h") - 1) * 2, "<h"
         )
@@ -269,7 +269,7 @@ class ExpectedFireArrow(ExpectedGrenade):
             else duration
         )
         half(self.state, ALERT_TIMER, duration)
-        patch(self.state, NOTICE, peek(self.state, POOL + 40, 12))
+        patch(self.state, NOTICE, peek(self.state, position, 12))
         word(self.state, NOTICE + 12, 1)
 
     def update(self):

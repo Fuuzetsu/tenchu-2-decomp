@@ -5003,3 +5003,41 @@ stub while retaining the saved outcomes. Paper construction has separate existin
 particle checks; these tests do not claim ordinary play or rendered teleport
 accuracy. Private records/assets and generated analysis stay outside Git, and
 sibling repositories remain read-only.
+
+
+## Fire-breath waves and expanding child blasts (2026-11-16)
+
+`src/game.exe/fire_breath.c` and `fire_blast.c` recover UseActorFireBreath
+`80059934`/256, ControlFireBreath `80059a34`/520, SpawnFireBlast
+`800564f4`/324 and ControlFireBlast `80056638`/180. Private JP
+`jp-controllers/c/80059934.c`, `80059a34.c`, `800564f4.c`, `80056638.c`,
+item/game exports, `fire-breath-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/fire.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis and behavior references.
+Retail instructions establish the constructor's payload return, cached phase,
+resampled yaw/owner, untouched vector word, cause-two alert and exact collision
+lifetime. T1 `src/main.exe/ITEM.C` ProcItemKaengeki/ReqItemKaengeki at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; its phased animation/item
+architecture differs and no body was imported. Names are descriptive, not symbols.
+
+`tools/check_fire_breath.py` reuses powder/mine, item/collision, terrain, fire-arrow
+alert and SDK fixtures. The existing alert expectation now accepts a child-position
+argument with unchanged default behavior. Owned checks execute actual child-item
+construction, allocation/recycling/removal, collision setup/disable and alert
+publication. They vary signed arithmetic, stale vector-word contents, aliases,
+callbacks, complete lifetimes and full-pool self-recycling. The list schedule
+follows the recovered UpdateItems next-link behavior, including children appended
+during a tick, while excluding that dispatcher's unrelated exploration/drawing
+work. It does not claim to execute a whole gameplay update.
+
+All 600 `jp-fire-breath-oracle.jsonl` and 120 `jp-fire-blast-oracle.jsonl` rows
+replay. Terrain placement uses actual user MCD data. Captured breath comparison
+retains the old recorder's stubbed child constructor; a separate pass runs actual
+child construction from identical inputs and compares full guarded state and
+ordered callbacks across retail, rebuilt and independent C. Captured parent state,
+blast positions, sound, collision properties and expiry supplement ABI and terrain
+immutability checks. The unrecorded fourth stack word is seeded consistently and
+varied in owned checks; no game initialization is added. World attachment and
+final explosion emission remain boundaries, with separate existing effect checks.
+These fixtures do not establish ordinary play or rendered fire. Private assets,
+records and generated analysis remain outside Git; sibling trees stay read-only.

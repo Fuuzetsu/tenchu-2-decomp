@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 375 C functions / 219,480 text bytes in 276 units,
+Current recovery is 379 C functions / 220,760 text bytes in 278 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6153,3 +6153,69 @@ complete multi-image goal remains active.
 All thirteen image checks, 24 tool tests and 140-file Python lint/format checks
 pass. Inventory retains the previous one conflicting extent, one gap, 37
 unresolved call targets and 329 unresolved data-pointer targets.
+
+
+Teleport recovery was committed as `07b27cc` (Codex). UseActorFireBreath
+`80059934`/256, ControlFireBreath `80059a34`/520, SpawnFireBlast
+`800564f4`/324 and ControlFireBlast `80056638`/180 now match the normal profile
+in `fire_breath.c` and `fire_blast.c`. The breath constructor's original return
+register contains its payload pointer; its previously provisional void declaration
+now reflects that return. Existing actor-item callers still match. Explicit phase
+calculation before direction sampling and separate relative-vector/position
+operations preserve retail scheduling, without padding or compiler exceptions.
+
+Breath activation allocates before reading bone one, registers item 17/handler 12,
+copies the full cached world point and owner, queries mode-one terrain, then
+advances by forward direction shifted right three. Missing terrain is retained.
+It does not allocate collision or copy identity. Control increments age before
+testing the old value against 16; a normal item emits at new ages 3/7/11/15 and
+is removed on update 17. Each wave makes three real child items at yaw offsets
+0/-682/+682, re-reading owner, yaw and origin around each call. The cached phase
+sets vertical offsets 1024/0/-1024/-2048 and plays sound 51 only for phase zero.
+Wrapped negative ages and post-callback changes preserve those cached decisions.
+The local VECTOR's fourth word is untouched by direction calculation and copied
+into each child; the fixture varies its stale stack value instead of zeroing it.
+
+A blast registers item six/handler 23, copies identity and all four source words,
+stores its owner, publishes unconditional cause-two alert and emits explosion
+variant two. Its collision begins at 400 on all axes with owner and flags 0x5106.
+Control preincrements age and writes short-truncated age<<9 extents before testing
+age>3, then disables/removes. Normal blasts therefore last four updates. Source
+aliasing with allocation/identity writes, callback changes, negative collision
+indices and wrapping extent/age behavior remain exact.
+
+`check_fire_breath.py` passes 35 launches, 83 breath controls, 40 blast spawns,
+50 growth cases and 163 lifetime/recycling steps across retail, rebuilt and
+independently linked C. Actual child allocation/registration, collision ownership,
+alert publication and SDK trigonometry execute. The owned forward-list schedule
+includes newly appended children in the same tick, as UpdateItems does: twelve
+blasts and one sound are emitted, breath ends on tick 17 and the final children
+end on tick 18. This schedule isolates the item list and does not execute the
+surrounding map-exploration/presentation work in UpdateItems. Repeated launches
+and a full 30-item pool also pass: a child can recycle its own parent, and the
+remaining emissions then read the reused payload. That retail behavior is retained.
+
+All 600 existing JP fire-breath and 120 fire-blast records pass. Breath launch
+uses real MCD terrain. The captured pass keeps the recorder's no-op child-spawn
+boundary; another pass starts from the same inputs and constructs actual child
+items, comparing complete guarded state and callbacks across all three builds.
+Both match the captured parent state, blast positions, sound and expiry. Blast
+records additionally verify dimensions, flags, owner and growth. ABI and terrain
+immutability pass. World attachment and final explosion emission remain boundaries;
+these fixtures do not prove ordinary play or rendered fire.
+
+The shared fire-arrow alert expectation now accepts a position argument for child
+items while preserving its existing default. The fire-arrow owned suite passes
+again (108 launches, 207 controls, 38 SDK/division traps and 32 lifecycle steps).
+Exact recovery is 379 C functions / 220,760 text bytes in 278 units, with 385
+reviewed game entries. Continue the remaining item/projectile and game/engine
+paths, including the outstanding bounce/trail code-generation differences. The
+multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 141-file Python lint/format checks
+pass. Inventory retains one conflicting extent, one gap, 37 unresolved call
+targets and 329 unresolved data-pointer targets. Next concrete item paths are
+SpawnSpitProjectile (`8005cf1c`) and its cloud-expansion controller (`8005d070`),
+followed by the ownerless returning projectile at `8005caf0`/`8005cd40`; their
+private exports are present, but identities/callers and saved evidence still need
+review before naming the latter.
