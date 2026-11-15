@@ -815,3 +815,5 @@ PROVIDE(CountActorItems = 0x8005176c);
 PROVIDE(FindActorItem = 0x800517c8);
 PROVIDE(ItemIcons = 0x800c6450);
 PROVIDE(ItemSelectionRow = 0x8008e98c);
+PROVIDE(ItemAimTracePosition = 0x800c62e0);
+PROVIDE(TraceItemAim = 0x80052628);

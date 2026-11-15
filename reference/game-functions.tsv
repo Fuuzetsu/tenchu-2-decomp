@@ -317,6 +317,7 @@
 80051a94	88	RefreshActorItemSelection	Descriptive name; JP occupied-selection forward/backward refresh versus empty forward selection; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
+80052628	972	TraceItemAim	Descriptive name; JP normalized or explicit terrain stepping, node-boundary skips and conditional failure backtrack; exact C
 800533ac	116	ResetItems	Descriptive name; JP 32-slot initialization, pending reset and six marker pointers; exact C
 80053420	136	AllocateItem	Descriptive name; JP 30-slot cursor, oldest-item collision removal/recycling and 140-byte clear; exact C
 800534a8	60	RegisterItem	Descriptive name; JP tail insertion, including duplicate registration behavior; exact C

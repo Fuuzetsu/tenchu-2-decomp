@@ -5144,3 +5144,43 @@ unresolved boundaries are unchanged. Consumption remains the earlier nonmatching
 draft: integer index experiments do not recover its redundant move/register
 allocation and have been discarded. Continue the item update/dispatch engine and
 projectile controllers, preserving the full game and multi-image goal.
+
+
+Inventory selection/refresh was committed as `16a1231` (Codex). Complete
+TraceItemAim (`80052628`, 972 bytes) now matches ordinary C. The existing terrain
+traversal draft supplied local type/algorithm context; the item variant has a
+single surface-mode query per iteration, no water-material gate and no initial
+extra query. A direct loop with an explicit missing-height break, followed by the
+null-current-node return, recovers the retail branch placement without exceptions.
+
+Nonpositive signed-short counts normalize direction with the actual SDK, reject
+zero length and shift normalized components right four. Count zero derives the
+sample count from original length shifted eight; negative counts use 62. Positive
+counts copy the full supplied SVECTOR. Vertical-only steps return without copying
+the shared result. Otherwise all four position words are copied and at least one
+query executes, even when length-derived count is zero.
+
+Nonzero node division takes one step. Zero division computes signed divisions to
+X/Z node boundaries, uses the smaller quotient plus one with a minimum of one,
+and subtracts that many samples without clamping to remaining count. Arithmetic
+and the signed-short continuation test retain wrap. A vertical difference of at
+least 500 clears TerrainCurrentNode after a skip; INT_MIN absolute-value wrap is
+retained. Missing terrain returns the shared position, backing up one step only
+when a current node remains. Original normalization overflow and INT_MIN/-1
+boundary-division traps are preserved.
+
+`check_item_aim_trace.py` reuses the existing normalization/GTE, owned-state and
+terrain fixtures. All 177 supplied cases and 120 real-cell cases pass on retail,
+rebuilt and independently linked C. Supplied cases compare an independent state
+model, complete buffers/guards, query order, SDK inputs, ABI and trapping state.
+They include aliasing, callback changes, signed extremes, missing-node cases,
+count narrowing and division-zero fast traversal. Real-cell cases execute the
+height query and cache updates directly. This is CPU evidence, not rendered aiming
+or ordinary-play capture/replay.
+
+All thirteen images remain byte-exact. All 24 tool tests and 119-file Python
+format/lint checks pass. Exact recovery is 335 C functions / 196,496 text bytes
+in 247 units; the provisional inventory has 341 reviewed game entries. Other
+coverage totals and unresolved boundaries remain unchanged. Continue the complete
+item dispatcher at `800529f4`, which also updates held models, aim/reticle state
+and the exploration grid; retain the full multi-image goal.

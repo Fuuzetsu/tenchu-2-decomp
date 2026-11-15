@@ -50,6 +50,8 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 
 extern ItemNotification ItemNotifications[4];
 extern VECTOR ItemAim;
+extern VECTOR ItemAimTracePosition;
+VECTOR *TraceItemAim(VECTOR *position, SVECTOR *direction, short count);
 
 int NotifyItemPickup(int item);
 int ConsumeActorItem(Actor *actor);

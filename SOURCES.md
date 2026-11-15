@@ -4340,3 +4340,30 @@ selection sentinels, non-player selection, mutation at count/search boundaries a
 complete depletion with real refresh calls. No external gameplay function is
 stubbed by this selection fixture. These are CPU/state checks; rendered icons
 and ordinary-play capture/replay are outside this evidence.
+
+
+## Item aiming terrain traversal (2026-11-16)
+
+`src/game.exe/item_aim_trace.c` exactly recovers TraceItemAim `80052628`/972.
+The private JP `jp-controllers/c/80052628.c` export at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded review. Every branch and arithmetic
+operation was compared with retail instructions; its caller `800529f4` establishes
+the item-aiming role. The already reviewed local terrain ray/traversal code supplied
+normalization and TerrainNode context. VECTOR/SVECTOR and SDK declarations retain
+the earlier T1-derived provenance; no new T1 function was imported.
+
+The shared result is ItemAimTracePosition at `800c62e0`. Unlike the terrain
+traversal draft, this routine always queries surface mode, has no extra initial
+height query and does not filter water transitions. It preserves the source
+four-word copy, signed-short count loop, node-boundary jump arithmetic, source
+division traps, current-node clearing and conditional one-step backtrack.
+Straightforward loop/return structure matches under the normal compiler profile.
+
+`tools/check_item_aim_trace.py` uses the existing SDK normalization and bounded GTE
+hook, terrain-cell builder and owned-state/ABI helpers. Independently invoked SDK
+components provide normalization/square-root results; an independent expected
+state supplies the traversal checks. The source runs separately linked alongside
+retail and rebuilt images, including explicit normalization and division trap
+checks. Additional synthetic real-cell cases execute GetTerrainHeight itself.
+No disc asset, capture or generated output is committed, and these bounded CPU
+checks are not ordinary-play or rendered-reticle evidence.

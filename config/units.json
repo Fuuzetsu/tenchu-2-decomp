@@ -2709,6 +2709,14 @@
       ]
     },
     {
+      "start": "0x40e28",
+      "size": 972,
+      "source": "src/game.exe/item_aim_trace.c",
+      "functions": [
+        "TraceItemAim"
+      ]
+    },
+    {
       "start": "0x41bac",
       "size": 392,
       "source": "src/game.exe/item_pool.c",
