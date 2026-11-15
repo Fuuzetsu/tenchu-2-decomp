@@ -1869,3 +1869,51 @@ sequence-specific draw restrictions. It preserves `standing-oracle.py`'s supplie
 action/ledge/presentation boundaries; original status processing and matching
 command/velocity/recovery code execute directly. No game data or records enter
 Git. This remains instruction-level evidence rather than ordinary play.
+
+
+## Crouching controls
+
+`src/game.exe/actor_crouch.c` reconstructs JP `80024b40..80025440` and the
+33-entry jump table at `80012424` from the full original listing and private
+`jp-controllers/c/80024b40.c`. PC `tenchu2/control/crouch.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` supplies behavioral context. T1
+`src/main.exe/MOTION.C::ActSQUAT` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` is reviewed as predecessor context;
+its turning, backflip timing and action selection differ, so no original-symbol
+identity or source equivalence is asserted. Optional PC gameplay rules are not
+imported. All 2,304 text bytes and 132 table bytes match the default profile.
+
+Looting preserves frame/cone gates, command bypass, character-stock locks,
+item-15 exemption, half-quantity loss, byte addition and corpse search marking.
+The shared scalar temporary holds item indices and later the forward floor
+height. Slope branches retain full-width endpoint subtraction, truncating signed
+division and original traps; common arithmetic tails are compiler-generated.
+Roll completion, root rotation, signed dimensions and movement/input priority
+remain unchanged. In particular, a missing height does not suppress the following
+current-node material read, and guard prevents directional stop/clearing.
+
+Reviewed callee instructions establish `GetVectorDifference` (`8002f5c4`) as
+end-minus-start into static VECTOR storage at `800c3c48`, leaving padding alone;
+`TryEnterCurrentActorWall` (`800227d8`) returns a TerrainProbe pointer or null;
+`StartCurrentActorCarry` (`80020150`) links player/body targets; and
+`NotifyItemPickup` (`80051bb0`) returns a full-width four-slot notification index.
+These names are descriptive, and the helpers are still original assembly in
+this increment. No T1 debug-symbol identity is inferred.
+
+`check_actor_crouch.py` adapts private `crouch-oracle.py` and
+`jp-crouch-oracle.jsonl`, reusing `InputMachine`/`ThinkingMachine`, SDK math hooks
+and `check_actor_physics.load_map`. All 13,800 crouch, 3,450 wall and 3,450 carry
+records pass on original and rebuilt images across 23 JP maps. Root/voice/splash/
+sound/pickup/rumble calls, target search and attack/item requests retain the saved
+oracle's supplied behavior. Wall/carry helpers, command recognition, recovery,
+terrain and velocity execute directly. This does not count wall/carry as C yet.
+
+The 1,283 owned cases supply terrain and wall results to check arithmetic, query
+order, full returns, branch priority and untouched actor/model/stock buffers.
+They cover all 20 loot slots and three stock banks, quantity and byte-wrap edges,
+blend subtraction, the exact facing cone, command consumption/bypass, turn/yaw
+extremes, signed width/height, material transitions after a missing query,
+full-width slope spans and both zero-denominator branches, roll/root/attack order,
+full-pointer wall success and splash suppression. Every original/rebuilt call
+checks saved-register/stack ABI. Assets and private records stay outside Git;
+these fixtures are not ordinary-play evidence.

@@ -28,6 +28,7 @@ extern VECTOR ActorNoticePosition;
 extern short ActorAlertDurations[3];
 extern PadCommand ActorCommandTables[3][5];
 #define ActorStandingCommands ActorCommandTables[0]
+#define ActorCrouchingCommands ActorCommandTables[1]
 #define ActorJumpingCommands ActorCommandTables[2]
 extern ActorSightRange ActorSightRanges[2];
 extern short CorpseObserverIndex;

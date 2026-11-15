@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 143 C functions / 76,332 text bytes in 103 units,
-plus 468 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 144 C functions / 78,636 text bytes in 104 units,
+plus 600 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: crouching controls and action starters,
+byte-exact. Next source recovery: wall entry, carrying and action starters,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
@@ -2217,3 +2217,38 @@ Next: the complete crouch controller (`80024b40..80025440`, 2,304 bytes), its
 existing private records, then jump/attack/item starters and other game/engine
 functions. Every remaining image/module and ordinary-play boundary stays in the
 active complete-game goal.
+
+
+Controller status committed as `212c4da` (Codex). The complete crouch controller
+(`80024b40..80025440`, 2,304 bytes) and its 132-byte jump table now match.
+Coverage is 144 C functions / 78,636 text bytes in 104 units, plus 600 bytes
+of C rodata and six small-data bytes. Existing command-table storage now exposes
+the crouching group too. Wall-entry, carry, pickup-notification and vector-delta
+callee bodies verify their pointer/integer prototypes; they remain original code.
+
+The source retains the full-width blend-frame subtraction, inclusive 512-unit
+loot cone, command bypass for a valid corpse outside that cone, per-character
+stock locks with the item-15 exception, halved loot and byte inventory wrap,
+and marking even an empty corpse searched. Rolls keep signed half-speed turns,
+root commit/yaw reset, held-attack completion, full-width slope denominators and
+division traps. Forward probing preserves signed dimensions, wrapped coordinates,
+material checks using the current node even after a missing height, directional
+input clearing and guard/carry/wall/item priority. Ordinary C with the default
+compiler profile reproduces the complete routine without padding or fixed registers.
+
+`check_actor_crouch.py` reuses `crouch-oracle.py` through the existing machine,
+SDK math and MCD loader. All 20,700 private records pass across 23 maps: 13,800
+crouch, 3,450 wall and 3,450 carry calls. The latter two remain original assembly
+and are not yet counted as recovered. All 1,283 owned cases pass, including all
+item slots and three stock banks, lock/quantity edges, blend and cone boundaries,
+commands, signed turns/dimensions, slope limits and division-by-zero traps,
+full-pointer wall returns, root/splash/attack order, untouched buffers and ABI.
+The saved target/action/presentation boundaries remain supplied; terrain, wall,
+carry, command, velocity and recovery logic executes directly in private replay.
+These instruction checks do not establish ordinary play.
+
+All thirteen image checks, 23 tool tests, Python formatting/lint and inventory
+reconciliation pass. The primary inventory has 150 reviewed entries; its existing
+extent conflict and gap remain. Next: recover wall entry (`800227d8`), carry
+initiation (`80020150`) and the remaining game/engine action starters. Every
+remaining image/module and whole-game validation boundary stays in the active goal.

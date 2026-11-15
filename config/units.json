@@ -637,6 +637,23 @@
       }
     },
     {
+      "start": "0x13340",
+      "size": 2304,
+      "source": "src/game.exe/actor_crouch.c",
+      "functions": [
+        "ControlCurrentActorCrouch"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xc24",
+        "size": 132
+      }
+    },
+    {
       "start": "0x14900",
       "size": 1252,
       "source": "src/game.exe/actor_ledge.c",
