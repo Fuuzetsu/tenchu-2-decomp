@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check combat tactics/items against retail and the existing JP oracles.
 
-The weapon programs remain original assembly. They execute as callers/callees
-of the recovered functions, not additional recovered coverage.
+The blade/heavy/unarmed programs remain original assembly. They execute as
+callers/callees of the recovered functions, not additional recovered coverage.
 Action requests retain the saved oracle's supplied boundary; RNG, steering,
 combo, item selection and mathematical SDK functions execute directly.
 """
@@ -48,6 +48,8 @@ FUNCTIONS = dict(
     flank=0x800354E8,
     items=0x80035874,
     archer=0x80037E70,
+    dog=0x800382E8,
+    dog_caller=0x8003694C,
 )
 TABLE, ODDS, PHASE, CALLBACK = 0x80083684, 0x8008E85C, 0x8008E85A, 0x801E8000
 SEPARATE_MOTION = 0x801E6000
@@ -157,6 +159,7 @@ def run(machines, row, private=False):
             delay=read(machine, brain + 4, "<B")[0],
             return_delay=read(machine, brain + 5, "<B")[0],
             phase=phase,
+            waiting=phase,
             decision=read(machine, brain + 0xE, "<h")[0],
             engaged=bool(phase),
             used=bool(phase),
@@ -176,6 +179,8 @@ def run(machines, row, private=False):
             items=[event[1] for event in machine.events if event[0] == "item"],
             dispatch=[event[1:] for event in machine.events if event[0] == "dispatch"],
             combos=[event[1:] for event in machine.events if event[0] == "combo"],
+            steers=[event[1:] for event in machine.events if event[0] == "steer"],
+            voices=[event[1] for event in machine.events if event[0] == "voice"],
         )
         wanted = row["expected"] if private else row.get("wanted", {})
         selected = {key: actual[key] for key in wanted}
@@ -446,6 +451,7 @@ def owned(machines, modes):
         for mode in ("fighter", "items", "home", "flank")
     )
     cases.extend(approach_cases())
+    cases.extend(ranged_dog_cases())
     counts = Counter()
     for row in cases:
         if row["mode"] not in modes:
@@ -620,6 +626,220 @@ def approach_cases():
     return cases
 
 
+def ranged_dog_cases():
+    cases = []
+    for state, forced, distance, visibility in itertools.product(
+        (0, 6, 8, 9), (0, 0x200010), (19999, 20000), (-2, 1)
+    ):
+        wanted = dict(
+            visibility=0 if distance < 20000 and visibility != -2 else visibility
+        )
+        if forced or state in (6, 8):
+            wanted |= dict(held=0, random=0, phase=77, delay=254)
+        cases.append(
+            base(
+                mode="archer",
+                state=state,
+                forced=forced,
+                distance=distance,
+                visibility=visibility,
+                phase=77,
+                delay=254,
+                flags=0x80000,
+                wanted=wanted,
+            )
+        )
+    for distance, facing, angle in itertools.product(
+        (-0x80000000, -1, 1499, 1500, 3000, 3001, 3500, 3501, 5499, 5500, 15000, 15001),
+        (199, 200, 999, 1000),
+        (-201, -200, 0, 200, 201),
+    ):
+        cases.append(
+            base(
+                mode="archer",
+                distance=distance,
+                facing=facing,
+                angle=angle,
+                weapon=0x4004,
+                phase=1,
+                delay=31,
+                seed=0,
+            )
+        )
+    for phase, stock, seed in itertools.product((0, 1, 255), (0, 1), (0, 3)):
+        inventory = [0] * 20
+        inventory[5] = stock
+        cases.append(
+            base(
+                mode="archer",
+                distance=3501,
+                facing=1000,
+                phase=phase,
+                stock=inventory,
+                seed=seed,
+            )
+        )
+    for weapon, target_state, delay, level in itertools.product(
+        (0x4000, 0x4004, 0x40FF),
+        (0, 5),
+        (0, 9, 10, 20, 21, 30, 31, 250, 255),
+        (1, 2, 3),
+    ):
+        cases.append(
+            base(
+                mode="archer",
+                weapon=weapon,
+                target_state=target_state,
+                delay=delay,
+                difficulty=level,
+                distance=15001,
+                flags=0x80000,
+                stock=[0] * 20,
+            )
+        )
+    for mode, state, phase, forced in itertools.product(
+        ("dog", "dog_caller"),
+        (0, 6, 8, 9),
+        (0, 28, 29, 30, 88, 89, 90, 254, 255),
+        (0, 0x200010),
+    ):
+        cases.append(
+            base(
+                mode=mode,
+                kind=0x1A,
+                weapon=0,
+                state=state,
+                phase=phase,
+                forced=forced,
+                distance=2000,
+                wanted=dict(voices=[]),
+            )
+        )
+    for phase in (0, 28, 29, 30, 88, 89, 90, 254, 255):
+        after = (phase + 1) & 255
+        cases.append(
+            base(
+                mode="dog",
+                phase=phase,
+                distance=2000,
+                wanted=dict(
+                    phase=after,
+                    held=0x10 if after < 30 or after >= 90 else 0,
+                    voices=[],
+                ),
+            )
+        )
+    cases += [
+        base(
+            mode="archer",
+            distance=1500,
+            seed=0,
+            held=0x8000,
+            angle=100,
+            yaw=32767,
+            wanted=dict(held=0x8000, angle=0, yaw=-32669, decision=2, phase=0),
+        ),
+        base(
+            mode="archer", distance=3000, seed=0, wanted=dict(held=0x8000, decision=2)
+        ),
+        base(
+            mode="archer",
+            distance=3001,
+            seed=0,
+            wanted=dict(held=0x40, decision=1, random=0),
+        ),
+        base(
+            mode="archer",
+            distance=5500,
+            delay=31,
+            stock=[0] * 20,
+            weapon=0x4004,
+            target_state=0,
+            wanted=dict(held=0x8000, decision=10, random=2),
+        ),
+        base(
+            mode="archer",
+            distance=15001,
+            delay=31,
+            stock=[0] * 20,
+            weapon=0x4004,
+            target_state=5,
+            wanted=dict(held=0, decision=-123, random=2, steers=[]),
+        ),
+        base(
+            mode="archer",
+            distance=15001,
+            delay=0,
+            stock=[0] * 20,
+            wanted=dict(held=0x10, random=0, steers=[(0, 0)]),
+        ),
+        base(
+            mode="archer",
+            distance=5500,
+            delay=31,
+            stock=[0] * 20,
+            flags=0x80000,
+            wanted=dict(delay=41, held=0x8000),
+        ),
+        base(
+            mode="archer",
+            distance=5500,
+            delay=250,
+            stock=[0] * 20,
+            flags=0x80000,
+            wanted=dict(delay=4, held=0, random=0),
+        ),
+        base(
+            mode="archer",
+            distance=5500,
+            delay=0,
+            target_flags=0x80000,
+            difficulty=3,
+            wanted=dict(items=[6], held=0x1000, random=1),
+        ),
+        base(mode="dog", held=0x8000, wanted=dict(held=0x8000, phase=0)),
+        base(
+            mode="dog",
+            forced=0x200010,
+            held=0x8000,
+            phase=90,
+            wanted=dict(held=0x8000, phase=90),
+        ),
+        base(
+            mode="dog_caller",
+            kind=0x1A,
+            weapon=0,
+            forced=0x200010,
+            phase=90,
+            wanted=dict(held=0, phase=90),
+        ),
+        base(mode="dog", state=8, distance=1999, facing=199, wanted=dict(held=0x8000)),
+        base(
+            mode="dog",
+            state=8,
+            distance=2000,
+            facing=199,
+            wanted=dict(held=0x10, phase=1),
+        ),
+        base(
+            mode="dog",
+            state=8,
+            distance=1999,
+            facing=200,
+            wanted=dict(held=0x10, phase=1),
+        ),
+        base(mode="archer", separate_brain=True, distance=15001, delay=31),
+        base(
+            mode="dog",
+            separate_brain=True,
+            phase=255,
+            distance=2000,
+            wanted=dict(phase=0, held=0x10, voices=[]),
+        ),
+    ]
+    return cases
+
+
 def replay(machines, directory, modes):
     attacks = (directory / "jp-attacks.bin").read_bytes()
     if len(attacks) > 0x10000:
@@ -631,10 +851,17 @@ def replay(machines, directory, modes):
         for row in json.loads((directory / "jp-characters.json").read_text())
     }
     counts = Counter()
-    for filename in ("jp-combat-oracle.jsonl", "jp-tactics-oracle.jsonl"):
+    for filename in (
+        "jp-combat-oracle.jsonl",
+        "jp-tactics-oracle.jsonl",
+        "jp-dog-oracle.jsonl",
+    ):
         with (directory / filename).open() as records:
             for line in records:
                 row = json.loads(line)
+                if filename == "jp-dog-oracle.jsonl":
+                    row["mode"] = "dog_caller"
+                    row["phase"] = row["waiting"]
                 if row["mode"] not in modes:
                     continue
                 combined = base() | row | dict(weapon=weapons[row["kind"]])

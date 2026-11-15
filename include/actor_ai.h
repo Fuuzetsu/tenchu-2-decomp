@@ -72,5 +72,7 @@ short ChooseActorCombatItem(short choices);
 short ThinkActorGuardHome(void);
 short ThinkActorFlank(void);
 short ThinkActorApproach(void);
+short ThinkActorRanged(void);
+short ThinkActorDog(void);
 
 #endif

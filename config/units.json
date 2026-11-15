@@ -1024,6 +1024,32 @@
       ]
     },
     {
+      "start": "0x26670",
+      "size": 1144,
+      "source": "src/game.exe/actor_ranged.c",
+      "functions": [
+        "ThinkActorRanged"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorVisibility",
+        "ActorFacingAngle",
+        "GameDifficulty"
+      ]
+    },
+    {
+      "start": "0x26ae8",
+      "size": 276,
+      "source": "src/game.exe/actor_dog.c",
+      "functions": [
+        "ThinkActorDog"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

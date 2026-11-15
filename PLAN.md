@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 130 C functions / 50,736 text bytes in ninety units,
+Current recovery is 132 C functions / 52,156 text bytes in ninety-two units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1890,3 +1890,34 @@ assembly in these matching-image runs; chase also has its separate verified
 draft. No ordinary-play claim is made. Next: ranged (`80037e70`), then the
 remaining weapon programs, wait/search/pursuit and full AI dispatch. The complete
 game and all other image/module boundaries remain in the active goal.
+
+Approach recovery committed as `1130960` (Codex). Ranged combat
+(`80037e70..800382e8`, 1,144 bytes) and dog combat (`800382e8..800383fc`,
+276) now match. Coverage reaches 132 C functions / 52,156 text bytes in
+ninety-two units. The dog's true entry is `800382e8`, confirmed by the unarmed
+call at `8003698c`; `800382ec` is its second instruction, not another entry.
+
+Ranged behavior preserves the 1500..3000 inclusive interval, timer +10 wrapping,
+stock-before-RNG checks, low weapon-byte distinction and extra swimming-target
+chance. A failed extra chance skips far steering; turning/items can overwrite
+an already chosen attack. Final attack alignment retains yaw wrapping without
+suppressing held attack input; the wrapper handles that edge. The dog routine
+retains its unreachable bark branch after the <30 phase test, byte wrapping,
+state reset and close attack's early return. Its forced-input gate belongs to
+the unarmed caller and is not added to the dog function.
+
+The combat fixture passes 2,770 owned cases, including 456 ranged, 87 direct dog
+and 73 dog-caller cases. All 184,000 available combat/tactics/dog records pass:
+12,000 items, 12,000 ranged, 30,000 each fighter/approach/home/flank and 40,000
+through the original unarmed dog caller. Original blade/heavy/unarmed code still
+runs as caller/callee coverage, not recovered C. Action/voice requests retain
+supplied boundaries; RNG, steering, combo/items, command history and mathematical
+SDK code run directly. This does not establish ordinary play.
+The function inventory had missed 42 already verified C entries; its metadata
+now includes them, checked against linked symbol sizes and exact source-unit
+extents. No existing reviewed size/name disagreed. All thirteen image checks,
+23 tool tests, Python formatting/lint and inventory reconciliation pass.
+Next: heavy (`80037538`, 2,360 bytes), blade (`80035c28`) and unarmed
+(`8003694c`) programs, followed by wait/search/pursuit and full AI dispatch.
+Resolve all nonmatching drafts, other images/modules and whole-game evidence;
+the complete-game goal remains active.

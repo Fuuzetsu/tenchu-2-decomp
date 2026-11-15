@@ -1531,3 +1531,36 @@ suite passes 2,154 cases. The existing oracle's action boundary remains supplied
 chase/steering, RNG, combo/items and mathematical SDK code execute normally.
 These instruction fixtures do not establish ordinary play or additional weapon
 program recovery, and private assets/records remain outside Git.
+
+## Ranged and dog combat
+
+`actor_ranged.c` and `actor_dog.c` reconstruct JP `80037e70..800382e8` and
+`800382e8..800383fc` from the complete original instruction listings. All
+1,420 bytes match. Ranged also consults private `jp-controllers/c/80037e70.c`;
+the exact dog entry is independently confirmed by the original unarmed call at
+`8003698c`. The retained zero-phase bark branch is unreachable after its prior
+unsigned <30 test; it is original code, not a newly invented behavior.
+
+PC `crates/tenchu-core/src/tenchu2/ai/combat.rs::Ranged::update` and
+`ai/combat/unarmed.rs::Dog::update` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate normal behavior.
+T1's previously reviewed `THINK.C::Think3attack` provides only general ranged
+context. T2 source is recovered independently, retaining diagnostic stores,
+timer arithmetic, low-byte weapon ID, distinct attack/turn/item precedence and
+the actual caller-owned forced-input gate. PC's combined dog-context check is
+not imported into the separately recovered dog callee.
+
+`check_actor_combat.py` reuses private `combat-oracle.py`, `tactics-oracle.py`
+and `dog-oracle.py`. The last enters at unarmed `8003694c`, not directly at the
+dog callee; all 40,000 such records are labeled `dog_caller`. Together with all
+previous combat/tactics records, 184,000 pass. The 2,770 owned cases include
+ranged boundary/RNG ordering, failed-extra-chance steering suppression, overwriting
+chosen attacks, raw item choices, yaw/byte wrapping, direct dog early returns,
+caller gating and the unreachable bark. The remaining melee bodies still run
+original assembly. These instruction checks do not establish ordinary play.
+
+`reference/game-functions.tsv` is reconciled with all matching C functions,
+including 42 entries missing from earlier metadata updates. Every new entry/size
+is checked against the exact linked ELF and its config/units.json source extent;
+existing reviewed sizes and names agree. Only metadata is committed; generated
+ELF/disassembly/inventory reports remain ignored.

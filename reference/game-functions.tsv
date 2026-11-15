@@ -29,6 +29,7 @@
 80016534	256	SetCommand	T1 naming reference; JP reverse pattern injection with releases; exact C
 80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
 800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
+80016a14	392	PlaySoundEffect	Descriptive name; exact JP C in src/game.exe/audio_play.c; instruction/oracle provenance in SOURCES.md
 80017600	412	LoadTimImage	T1 TIM ABI and PC texture reference; JP palette blend-bit mutation/upload ordering; exact C
 8001779c	172	LoadTimBundle	Descriptive name; JP pointer-bundle relocation, deferred draw sync and release; exact C
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
@@ -66,18 +67,25 @@
 8001c738	440	FindAimTarget	PC aim/oracle and JP origin-part, GTE-normalized cone and signed-halfword squared-distance ranking; exact C
 8001cbb8	1568	UpdateActor	Descriptive name; JP physics/control/pose order, visibility, travel, feet and head tracking; exact C
 8001eb44	292	SetActorCollision	T1 HUMAN.C context and PC weapon/body oracle; JP signed half-sizes, health-zero quarter height and registration; exact C
+8001ec68	76	PlayActorVoice	Descriptive name; exact JP C in src/game.exe/actor_audio.c; instruction/oracle provenance in SOURCES.md
+8001ecb4	420	PlayActorSound	Descriptive name; exact JP C in src/game.exe/actor_audio.c; instruction/oracle provenance in SOURCES.md
 8001ee58	1196	DispatchCurrentActorState	Descriptive name; JP damage/fall/water priority, breathing, camera input and state/action dispatch; exact C
 8001f304	356	ChangeCurrentActorAction	PC actor transition oracle and JP contact reset, asymmetric missing-motion fallback, player counter and velocity order; exact C
 8001f468	160	OverlayCurrentActorAction	PC actor overlay context; JP frame gate, fixed mask, marker, state/action/loop updates and untouched velocity; exact C
 8001f508	92	SetActorAction	JP actor context installation, signed forwarding and retained globals; exact C
 8001f564	116	UpdateActorVelocity	JP signed mode switch, clip speeds/yaw and retained vertical velocity/pad; exact C
 8001f5d8	80	CommitActorRootPosition	JP part-zero world-point request and X/Z-only actor position commit; exact C
+8001f628	256	RecoverCurrentActor	Descriptive name; exact JP C in src/game.exe/actor_recover.c; instruction/oracle provenance in SOURCES.md
 8001f728	64	SetActorWeapon	JP current-actor context save/restore and signed mode forwarding; exact C
 8001f768	684	EquipCurrentActorWeapon	T1 APPEAR.C context and PC weapon oracle; JP draw/sheath modes, grouped model swaps, collision registration and disabling; exact C
 8001fa14	404	SetActorWeaponContacts	JP mask/flags replacement, R3000 shift wrap and mode-one trail deactivation without freeing; exact C
 8001fba8	276	SwapCurrentActorWeapons	JP signed slot indices, conditional flag transitions and prior-state voice calls; exact C
+8001fcbc	104	RumbleActor	Descriptive name; exact JP C in src/game.exe/actor_rumble.c; instruction/oracle provenance in SOURCES.md
+800200d4	124	IsActorStealthVulnerable	Descriptive name; exact JP C in src/game.exe/actor_stealth.c; instruction/oracle provenance in SOURCES.md
+800202bc	6956	ControlCurrentActorDamage	Descriptive name; exact JP C in src/game.exe/actor_damage.c; instruction/oracle provenance in SOURCES.md
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
+80026100	1252	UpdateCurrentActorLedge	Descriptive name; exact JP C in src/game.exe/actor_ledge.c; instruction/oracle provenance in SOURCES.md
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
 8002e9e8	988	ComputeActorCollisions	T1 ComputeAllConflict and PC collision context; JP retained-tail compaction, scratchpad phases, owner exclusion and wrapped Y/X/Z overlaps; exact C
@@ -86,8 +94,42 @@
 8002f0b4	104	GetModelScreenPoint	Descriptive name; JP optional offset, shared result and signed SDK depth shift/narrowing; exact C
 8002f11c	400	GetModelDimensions	PC bone-dimension algorithm and JP parent-chain halfword arithmetic, shared result and signed extrema; exact C
 8002f2ac	200	GetMoveSpeed	T1 HUMAN.C similarity and PC evidence; JP argument order and untouched vy/pad; exact C
+8002f374	180	GetMoveVector	Descriptive name; exact JP C in src/game.exe/move_vector.c; instruction/oracle provenance in SOURCES.md
 8002f4ac	96	GetDirection	T1 HUMAN.C similarity and PC evidence; JP half-turn addition and one-fold signed result; exact C
 8002f628	204	EvaluateSpline	T1 eval_spline_gte_ context; JP adjacent keys, GTE MAC path and separate fourth term; reviewed handwritten assembly
+8002fb20	452	SetupActorThinking	Descriptive name; exact JP C in src/game.exe/actor_thinking_setup.c; instruction/oracle provenance in SOURCES.md
+80031574	72	AlertActorDamage	Descriptive name; exact JP C in src/game.exe/actor_alert_damage.c; instruction/oracle provenance in SOURCES.md
+800315bc	200	SetActorAlert	Descriptive name; exact JP C in src/game.exe/actor_alert.c; instruction/oracle provenance in SOURCES.md
+80031684	100	SetActorAlertPosition	Descriptive name; exact JP C in src/game.exe/actor_notice_position.c; instruction/oracle provenance in SOURCES.md
+800316e8	64	GetFlatMoveSpeed	Descriptive name; exact JP C in src/game.exe/actor_move_flat.c; instruction/oracle provenance in SOURCES.md
+80031728	32	IsInsideOpenRange	Descriptive name; exact JP C in src/game.exe/actor_range.c; instruction/oracle provenance in SOURCES.md
+80031e74	500	GetActorMovementInput	Descriptive name; exact JP C in src/game.exe/actor_movement_input.c; instruction/oracle provenance in SOURCES.md
+80032204	168	GetActorRadarValue	Descriptive name; exact JP C in src/game.exe/actor_radar.c; instruction/oracle provenance in SOURCES.md
+800322ac	1276	GetActorPatrolInput	Descriptive name; exact JP C in src/game.exe/actor_patrol_input.c; instruction/oracle provenance in SOURCES.md
+800327a8	100	GetActorCommandInput	Descriptive name; exact JP C in src/game.exe/actor_command_input.c; instruction/oracle provenance in SOURCES.md
+800328c4	8	IgnoreActorInput	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
+800328cc	48	ReadCurrentActorPad1	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
+800328fc	48	ReadCurrentActorPad2	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
+80032a88	24	GetActorItemInput	Descriptive name; exact JP C in src/game.exe/actor_item_input.c; instruction/oracle provenance in SOURCES.md
+80032aa0	52	SetActorBait	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
+80032ad4	128	RestoreActorIdleThinking	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
+80032b54	424	ThinkActorLookAround	Descriptive name; exact JP C in src/game.exe/actor_look_around.c; instruction/oracle provenance in SOURCES.md
+80032cfc	1124	ThinkActorWander	Descriptive name; exact JP C in src/game.exe/actor_wander.c; instruction/oracle provenance in SOURCES.md
+80033160	8	ThinkActorStationary	Descriptive name; exact JP C in src/game.exe/actor_stationary.c; instruction/oracle provenance in SOURCES.md
+80033168	556	ThinkActorSleep	Descriptive name; exact JP C in src/game.exe/actor_sleep.c; instruction/oracle provenance in SOURCES.md
+80033850	216	ThinkActorPatrol	Descriptive name; exact JP C in src/game.exe/actor_patrol.c; instruction/oracle provenance in SOURCES.md
+80033fd8	452	ThinkActorWatch	Descriptive name; exact JP C in src/game.exe/actor_watch.c; instruction/oracle provenance in SOURCES.md
+8003419c	252	ThinkActorInvestigate	Descriptive name; exact JP C in src/game.exe/actor_investigate.c; instruction/oracle provenance in SOURCES.md
+80034590	352	ThinkActorFlee	Descriptive name; exact JP C in src/game.exe/actor_flee.c; instruction/oracle provenance in SOURCES.md
+800346f0	328	ThinkActorConfusion	Descriptive name; exact JP C in src/game.exe/actor_confusion.c; instruction/oracle provenance in SOURCES.md
+80034840	308	ThinkActorCombat	Descriptive name; exact JP C in src/game.exe/actor_combat.c; instruction/oracle provenance in SOURCES.md
+80034974	1928	ThinkActorApproach	Descriptive name; exact JP C in src/game.exe/actor_approach.c; instruction/oracle provenance in SOURCES.md
+800350fc	1004	ThinkActorGuardHome	Descriptive name; exact JP C in src/game.exe/actor_guard_home.c; instruction/oracle provenance in SOURCES.md
+800354e8	600	ThinkActorFlank	Descriptive name; exact JP C in src/game.exe/actor_flank.c; instruction/oracle provenance in SOURCES.md
+80035740	308	GetActorComboInput	Descriptive name; exact JP C in src/game.exe/actor_combo_input.c; instruction/oracle provenance in SOURCES.md
+80035874	948	ChooseActorCombatItem	Descriptive name; exact JP C in src/game.exe/actor_combat_items.c; instruction/oracle provenance in SOURCES.md
+80037e70	1144	ThinkActorRanged	Descriptive name; exact JP C in src/game.exe/actor_ranged.c; instruction/oracle provenance in SOURCES.md
+800382e8	276	ThinkActorDog	Descriptive name; exact JP C in src/game.exe/actor_dog.c; instruction/oracle provenance in SOURCES.md
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C
