@@ -15,7 +15,8 @@ typedef struct ItemObject {
     VECTOR velocity;
     SVECTOR model_rotation;
     Actor *owner;
-    int unknown7c, state, floor_height, unknown88;
+    int unknown7c, state, floor_height;
+    WeaponTrail *trail;
 } ItemObject;
 
 typedef struct ItemSlot {

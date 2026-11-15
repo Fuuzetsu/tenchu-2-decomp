@@ -4513,3 +4513,32 @@ world points, projection and final rendering/effect/sound callbacks are supplied
 or observed boundaries. Full records and ordered calls agree across retail,
 rebuilt and independently linked C. This is CPU behavior evidence, not rendered
 rope or ordinary-play capture/replay. No game data or generated analysis is added.
+
+
+## Shuriken and kunai construction (2026-11-16)
+
+`src/game.exe/shuriken_launch.c` recovers ThrowActorShuriken `8005356c`/516;
+`src/game.exe/kunai_launch.c` recovers ThrowActorKunai `80053d64`/520. Private JP
+`jp-controllers/c/8005356c.c` and `80053d64.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis seeds. Retail bodies
+and the already recovered actor/item callers establish identities, item/handler
+numbers, geometry, ownership and collision fields. T1 `src/main.exe/ITEM.C`'s
+ReqItemLaunch at revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed;
+its request/flight/afterimage architecture differs and no body was imported.
+The existing T2 PC `source_projectiles.rs` test and private `projectile-oracle.py`
+were consulted for independent behavior boundaries and follow-up record reuse.
+
+ItemObject offset 0x88 is a WeaponTrail pointer for these projectiles. The
+positive/negative up-axis difference, matrix-column signs, initial speeds and
+partial ownership on SDK normalization traps come from T2 retail instructions.
+Both complete constructors match the normal compiler profile.
+
+`tools/check_blade_launch.py` extends existing grapple SDK normalization/cross
+products, item/collision ownership and effect-pool construction fixtures. The
+expected state model preserves callback timing and separately tracks both pools.
+Actual allocation, registration, collision and trail creation instructions run;
+only world-space attachment replies are supplied. Complete records, guards, ABI,
+ordered calls and SDK trapping state agree across retail, rebuilt and independently
+linked C, including effect exhaustion and repeated item recycling. These checks
+are not flight, rendered geometry or ordinary-play evidence. No copyrighted or
+generated input is committed.

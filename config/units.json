@@ -2767,6 +2767,22 @@
       ]
     },
     {
+      "start": "0x41d6c",
+      "size": 516,
+      "source": "src/game.exe/shuriken_launch.c",
+      "functions": [
+        "ThrowActorShuriken"
+      ]
+    },
+    {
+      "start": "0x42564",
+      "size": 520,
+      "source": "src/game.exe/kunai_launch.c",
+      "functions": [
+        "ThrowActorKunai"
+      ]
+    },
+    {
       "start": "0x42c04",
       "size": 1036,
       "source": "src/game.exe/grapple_launch.c",

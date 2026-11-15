@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 347 C functions / 202,216 text bytes in 253 units,
+Current recovery is 349 C functions / 203,252 text bytes in 255 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5395,3 +5395,38 @@ in 253 units, with 353 reviewed game inventory entries. Other coverage and
 inventory boundaries are unchanged. Continue remaining projectile and item
 controllers while retaining the travel and terrain-targeting matching boundaries.
 The complete game and multi-image goal remains active.
+
+
+Grapple rope/travel work was committed as `0a4b307` (Codex). The complete
+ThrowActorShuriken `8005356c`/516 and ThrowActorKunai `80053d64`/520 now match
+ordinary C. The last ItemObject word is identified as its WeaponTrail pointer;
+other item-specific words retain their existing names/layout. No compiler
+exceptions or instruction scaffolding are used.
+
+Both constructors allocate an item before obtaining model part eleven's world
+point, register the slot, copy all four position words and normalize direction.
+They initialize gravity zero, actor ownership and speed 500/300, then allocate a
+real weapon trail before constructing the orientation. Shuriken uses positive
+Y as its usual up axis; kunai uses negative Y. Vertical velocity uses the special
+negative-Y-to-Z axis. The first and third matrix columns are negated, while the
+second remains positive. Collision setup retains signed slot indexing, 400/100/400
+size, actor ownership and flags 0x5044. Normalization failures retain the original
+partially allocated records rather than adding rollback.
+
+`check_blade_launch.py` passes 98 construction cases (including six SDK
+normalization traps) and 33 consecutive alternating launches on retail, rebuilt
+and independently linked C. It reuses actual item/effect ownership, collision
+allocation and SDK math with the existing bounded GTE model. Complete guarded
+records, ABI, ordered callbacks and preserved GTE controls agree. Cases cover
+vertical/zero/extreme vectors, source aliasing, callback-time changes, effect
+exhaustion/replacement and oldest-item recycling at thirty active items. The
+recycled item's old trail remains in the effect pool, as in retail. World-space
+attachments are supplied; flight, rendering and ordinary play remain outside
+these constructor checks.
+
+Exact recovery is 349 C functions / 203,252 text bytes in 255 units, with 355
+reviewed game inventory entries. All thirteen image checks, 24 tool tests and
+125-file Python lint/format checks pass. Other coverage and inventory boundaries
+are unchanged. Continue the full shuriken/kunai controllers and reuse the existing
+private projectile records for their motion/contact evidence. The complete game
+and multi-image goal remains active.

@@ -326,6 +326,8 @@
 800534e4	80	RemoveItem	Descriptive name; JP null guard, unlink and LIFO free-slot push; exact C
 8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
 80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
+8005356c	516	ThrowActorShuriken	JP item-four/handler-zero caller and construction, positive up axis and speed 500; exact C
+80053d64	520	ThrowActorKunai	JP item-30/handler-one callers and construction, negative up axis and speed 300; exact C
 80054404	956	LaunchActorGrapple	Descriptive name; JP active-grapple gate, compensated launch, aim-tick variation and orientation; exact C
 800547c0	36	GetGrappleStatus	Descriptive name; JP active payload state or negative sentinel; exact C
 800547e4	32	ReleaseGrapple	Descriptive name; JP state-two publication or negative sentinel; exact C
