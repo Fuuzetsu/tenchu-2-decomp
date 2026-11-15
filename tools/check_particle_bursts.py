@@ -139,28 +139,31 @@ def check_bursts(machines, tables):
     return count
 
 
+def initialize_directed(expected, payload, source, direction, spread):
+    spread = short(spread)
+    x = integer(expected, direction, "<h")
+    z = integer(expected, direction + 4, "<h")
+    dx, dz = signed(spread * z) >> 4, signed(spread * x) >> 4
+    vectors = (
+        (x + dx, spread, z - dz),
+        (x - dx, spread, z + dz),
+        (x + dx, -spread, z - dz),
+        (x - dx, -spread, z + dz),
+    )
+    # Expected-only controls: the original wrapper forms these on its stack.
+    control_copy = 0x801A0000
+    controls = bytearray().join(
+        struct.pack("<4h", *map(short, vector), 0x7373) for vector in vectors
+    )
+    initialize(expected | {control_copy: controls}, payload, source, control_copy, 0, 0)
+
+
 def check_directed(machines, tables):
     count = 0
     spreads = (-2147483648, -65537, -32768, -17, -1, 0, 1, 32767, 65536, 2147483647)
     for synthetic, alias, spread in itertools.product((False, True), range(6), spreads):
         expected, payload, source, direction = setup(machines, tables, alias, synthetic)
-        spread16 = short(spread)
-        x = integer(expected, direction, "<h")
-        z = integer(expected, direction + 4, "<h")
-        dx, dz = signed(spread16 * z) >> 4, signed(spread16 * x) >> 4
-        vectors = (
-            (x + dx, spread16, z - dz),
-            (x - dx, spread16, z + dz),
-            (x + dx, -spread16, z - dz),
-            (x - dx, -spread16, z + dz),
-        )
-        # Expected-only controls: the original wrapper forms these on its stack.
-        control_copy = 0x801A0000
-        expected[control_copy] = bytearray().join(
-            struct.pack("<4h", *map(short, vector), 0x7373) for vector in vectors
-        )
-        initialize(expected, payload, source, control_copy, 0, 0)
-        del expected[control_copy]
+        initialize_directed(expected, payload, source, direction, spread)
         run(machines, expected, DIRECTED, (payload, source, direction, spread))
         count += 1
     return count

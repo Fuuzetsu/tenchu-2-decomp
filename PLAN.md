@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 202 C functions / 122,152 text bytes in 154 units,
-plus 1,346 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 204 C functions / 123,084 text bytes in 156 units,
+plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -67,7 +67,8 @@ construction now match, including the fourteen-bone selection table. All five
 smoke/dust/puff variants, dispersing smoke and sleep-gas construction also match.
 Movement dust/water/bubble trails and complete healing effect construction now
 match as well, including the six-bone initializer and rectangle particles.
-Complete explosion construction and weighted fuse sparks now match too.
+Complete explosion construction, weighted fuse sparks, confusion powder and the
+eight-particle actor flame fan now match too.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3359,3 +3360,43 @@ tests and 80-file Python formatting/lint pass. Inventory remains 519 provisional
 game entries (208 reviewed), 449 SDK entries, one extent conflict, one gap, 37
 call targets and 329 pointer targets open. Next: remaining effect construction,
 surface particles and outstanding game/engine and executable/module recovery.
+
+
+Explosion/fuse recovery was committed as `5fc30b9` (Codex). Confusion powder
+(`8004547c`, 536 bytes) and the actor flame fan (`8003f138`, 396 bytes) now
+match under the default compiler profile. Powder also recovers its twenty-byte
+local packed-color initializer at `80012a18`. The directional smoke particle
+and all five directed twelve-point bursts preserve angle conversion, sampling
+before each point allocation, two-tick delays, blend/gravity and packed color
+stores. It uses no RNG. Only XYZ of a local VECTOR are assigned: the untouched
+fourth stack word is copied by the point initializer. Do not initialize it or
+copy the input VECTOR's fourth word instead.
+
+The flame fan obtains part eleven's world point without checking the model part
+count, creates eight delayed four-frame flames, and reloads actor yaw for every
+particle. Its ten-degree steps are converted separately, shifted by -284 and
+narrowed to a signed angle before adding yaw. The original asymmetric spread
+is preserved; no active caller or original symbol name is claimed. Both routines
+match as readable C without compiler exceptions or assembly barriers.
+
+The constructor fixture adds 242 powder, 162 fan and ten alias cases. Its 3,227
+owned cases check nonzero retained stack padding, pre-allocation position reads,
+full pools and single-slot eviction, signed/high-bit yaw, missing part counts and
+rotation pointers overlapping particle writes. Real movement, directed/weighted
+initialization and pool code execute; the fan's world-point query is an explicit
+observed/supplied boundary, alongside the existing sound boundary. The extracted
+directed initializer oracle still passes all 192 weighted and 120 directed cases.
+
+All 1,800 existing JP sprite/sleep-gas/powder construction records now replay,
+with 9,233 calls / 24,879 descriptors and no unsupported command filtering in
+these three cohorts. Guarded memory, initialization snapshots, ABI, saved effect
+state and RNG seeds match. The existing records omit VECTOR padding, so its
+preservation is independently checked in the owned cases. These remain
+instruction-oracle checks, not ordinary-play or whole-rendering validation.
+
+All thirteen builds remain exact. Recovery is 204 C functions / 123,084 text
+bytes in 156 units, plus 1,366 rodata and twelve small-data bytes. All 24 tool
+tests and 80-file Python formatting/lint pass. Inventory remains 519 provisional
+game entries (210 reviewed), 449 SDK entries and the same extent/gap/37-call/
+329-pointer boundaries. Continue surface particles and all remaining game/engine,
+nonmatching drafts and executable/module recovery.

@@ -13,6 +13,7 @@ void HideHeldActorItem(void);
 void SpawnHitSparks(VECTOR *position, int impact);
 void SpawnActorBurn(Actor *actor, int parameters);
 void SpawnActorHealing(Actor *actor, int mode);
+void SpawnActorFlameFan(Actor *actor);
 void ResurrectActor(Actor *actor, Actor *attacker);
 void ShowActorHealth(Actor *actor);
 void SpawnHitBlood(VECTOR *position, short angle);

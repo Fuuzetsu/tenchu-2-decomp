@@ -113,6 +113,7 @@ void SpawnSmoke(VECTOR *position, int kind);
 void SpawnMovementTrail(VECTOR *position, SVECTOR *velocity, int kind);
 void SpawnExplosion(VECTOR *position, int kind);
 void SpawnFuseSparks(VECTOR *position);
+void SpawnConfusionPowder(VECTOR *position, int yaw);
 void SpawnDispersingSmoke(VECTOR *position, VECTOR *velocity, int kind);
 void SpawnSleepGas(VECTOR *position, int first_phase);
 void SpawnFlame(VECTOR *position, int size, int lifetime);

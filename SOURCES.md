@@ -3017,3 +3017,37 @@ now has 2,813 owned cases and 1,589 supported saved JP construction records /
 6,961 calls / 18,232 descriptors. Saved initial state, guarded inputs and algorithm
 tables, ABI and final seeds match; private records and generated outputs remain
 outside Git.
+
+
+## Confusion powder and the actor flame fan (2026-11-15)
+
+`src/game.exe/{powder_spawn,actor_flame_fan}.c` recover JP
+`8004547c..80045694` and `8003f138..8003f2c4` (932 text bytes).
+Original instructions and exact compilation establish the smoke and five directed
+bursts, copied position extents/order, palette, no-RNG behavior, fixed part-eleven
+origin, degree conversion, eight flame offsets and per-particle yaw reads.
+The packed five-color initializer at `80012a18` is twenty bytes of source
+algorithm constants, compiled and checked as rodata. Powder deliberately leaves
+the local VECTOR's fourth word untouched before the existing initializer copies
+it. No game asset content or generated decompiler output is committed.
+
+PC `crates/tenchu-core/src/tenchu2/effects/spawn.rs::Effects::confusion_powder`,
+`crates/tenchu-assets/src/tenchu2/effects.rs::Rules` and the existing private
+`powder-particles-oracle.py` / `jp-powder-particles-oracle.jsonl` provide algorithm,
+palette-location and serialization context at the recorded PC revision. The
+flame fan is recovered directly from the JP instructions; its descriptive name
+does not claim an active caller or a T1 function identity. No T1 implementation
+is imported for either routine.
+
+`tools/check_sprite_spawns.py` reuses the real pool and movement helpers and the
+extracted directed-burst model in `check_particle_bursts.py`. New owned cases
+verify stack padding, full/high-bit yaw, invalid part counts, allocation-overlap,
+sequential yaw reads and single-slot eviction. The fan's model-world query is an
+explicit observed boundary; supplied output can overlap the allocated record.
+The directed/weighted model still passes its prior 312 cases, and the constructor
+suite passes 3,227 owned cases. All 1,800 records in the three existing JP sprite/
+sleep-gas/powder cohorts now pass construction replay (9,233 calls / 24,879
+descriptors); no commands in those cohorts remain unsupported. Their saved
+visible state excludes padding, which is checked separately with seeded stack
+words. This is instruction-level evidence, with audio/world-point boundaries,
+not ordinary-play validation. Private inputs and generated artifacts stay ignored.

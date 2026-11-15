@@ -21,7 +21,7 @@ from check_actor_thinking import SEED
 from check_effect_pool import STRIDE, WEATHER, patch, run, word
 from check_geometry import COS, ROOT, SIN, short, signed
 from check_graphics import get, put
-from check_particle_bursts import CONTROLS, TABLES, initialize
+from check_particle_bursts import CONTROLS, TABLES, initialize, initialize_directed
 from check_sprite_effects import (
     DISPERSING,
     DUST,
@@ -46,6 +46,8 @@ from check_water_effects import (
 SPARKS, BURN, FLAME = 0x8003EB88, 0x8003F580, 0x8003F714
 TRAIL, HEAL, HEAL_PARTS = 0x8003DB48, 0x8003F2C4, 0x8008E928
 EXPLOSION, FUSE, SOUND = 0x8003EC74, 0x80041F58, 0x8001ECB4
+POWDER, FLAME_FAN, WORLD_POINT = 0x8004547C, 0x8003F138, 0x8002F05C
+POWDER_COLORS, POWDER_PAD = 0x80012A18, 0x801FEFC4
 SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN, MOVE_VECTOR = (
     0x8003DDEC,
     0x80046630,
@@ -54,6 +56,7 @@ SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN, MOVE_VECTOR = (
 )
 ACTOR, MODEL, HEADER = 0x801C0008, 0x801D0008, 0x801D8008
 VELOCITY = 0x801E0048
+ROTATION, WORLD_RESULT = 0x801C8008, 0x801E0088
 FLAMES, HIT_IMAGE, WEAPON_IMAGE, BURN_PARTS = (
     0x800C5138,
     0x800C5268,
@@ -93,6 +96,10 @@ class SpriteSpawnMachine(WaterMachine):
             unicorn.UC_HOOK_CODE, self.move_vector, begin=MOVE_VECTOR, end=MOVE_VECTOR
         )
         self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.sound, begin=SOUND, end=SOUND)
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.world_point, begin=WORLD_POINT, end=WORLD_POINT
+        )
+        self.world_result = WORLD_RESULT
 
     def move_vector(self, cpu, address, size, data):
         args = [cpu.reg_read(mips.UC_MIPS_REG_A1 + i) for i in range(3)]
@@ -110,6 +117,12 @@ class SpriteSpawnMachine(WaterMachine):
         )
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
+    def world_point(self, cpu, address, size, data):
+        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
+        self.events.append(("world_point", *args, self.world_result))
+        cpu.reg_write(mips.UC_MIPS_REG_V0, self.world_result)
+        cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+
 
 def setup(machines, count, position, bones=16, seed=1):
     expected, active = prepare(machines, count, position, seed)
@@ -120,16 +133,20 @@ def setup(machines, count, position, bones=16, seed=1):
         (HEADER, 16),
         (min(IMAGES), max(IMAGES) + 36 - min(IMAGES)),
         (VELOCITY, 16),
+        (ROTATION, 8),
+        (WORLD_RESULT, 16),
     ):
         data = bytes((i * 37 + 19) & 255 for i in range(size))
         expected[address - 8] = bytearray(b"\x63" * 8 + data + b"\x36" * 8)
-    expected[BURN_PARTS - 8] = bytearray(get(machines[0], BURN_PARTS - 8, 32))
+    expected[BURN_PARTS - 8] = bytearray(get(machines[0], BURN_PARTS - 8, 52))
     expected[HEAL_PARTS - 4] = bytearray(get(machines[0], HEAL_PARTS - 4, 14))
     expected[TABLES - 8] = bytearray(get(machines[0], TABLES - 8, 256))
     word(expected, ACTOR + 0x60, MODEL)
+    word(expected, ACTOR + 0x30, ROTATION)
     word(expected, MODEL, HEADER)
     patch(expected, HEADER + 6, struct.pack("<h", bones))
     for machine in machines:
+        machine.world_result = WORLD_RESULT
         for address, data in expected.items():
             put(machine, address, bytes(data))
     return expected, active
@@ -204,6 +221,72 @@ def random15(expected, events):
     seed, value = next_random(seed)
     word(expected, SEED, seed)
     return value
+
+
+def powder_stack(expected, machines, value):
+    expected[POWDER_PAD] = bytearray(struct.pack("<I", value))
+    for machine in machines:
+        put(machine, POWDER_PAD, bytes(expected[POWDER_PAD]))
+
+
+def powder(expected, active, source, yaw, events, math_machine):
+    colors = peek(expected, POWDER_COLORS, 20)
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    patch(expected, payload + 0x20, struct.pack("<4h", 256, 256, 1536, 512))
+    word(expected, payload + 0x2C, SMOKE_IMAGE)
+    word(expected, payload + 0x28, 1)
+    half(expected, payload + 0x12, 1)
+    half(expected, payload + 0xCC, 32)
+    patch(expected, payload + 0x14, bytes((32, 16, 0)))
+    patch(expected, payload + 0x18, struct.pack("<3h", -1, -1, 0))
+    half(expected, payload + 0xBC, -2)
+    events.append(("vector", 1, 0, short(yaw)))
+    x = short(signed(-math_machine.call(SIN, short(yaw))) >> 6)
+    z = short(signed(-math_machine.call(COS, short(yaw))) >> 6)
+    patch(expected, payload + 0x7C, struct.pack("<3h", x, 0, z))
+    for i in range(5):
+        angle = short(signed(yaw + i * 96) - 192)
+        events.append(("vector", 1, 0, angle))
+        x = short(signed(-math_machine.call(SIN, angle)) >> 5)
+        z = short(signed(-math_machine.call(COS, angle)) >> 5)
+        # The source position is sampled before this allocation. Its fourth
+        # word is untouched local VECTOR padding, not the input VECTOR's pad.
+        position = peek(expected, source, 12) + peek(expected, POWDER_PAD, 4)
+        payload = construct(expected, active, 4, 1, events) + 12
+        word(expected, payload + 0xE4, 0)
+        local_source, direction = 0x801B0040, 0x801B0060
+        local = expected | {
+            local_source: bytearray(position),
+            direction: bytearray(struct.pack("<4h", x, 0, z, 0)),
+        }
+        initialize_directed(local, payload, local_source, direction, 8)
+        half(expected, payload + 0xDC, -i * 2)
+        half(expected, payload + 0xDE, 12)
+        patch(expected, payload + 0xD0, colors[i * 4 : i * 4 + 4])
+        half(expected, payload + 0xE2, 5)
+        half(expected, payload + 0xE0, 1)
+
+
+def flame_fan(expected, active, source, events, math_machine):
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    model = integer(expected, ACTOR + 0x60, "<I")
+    events.append(("world_point", model + 92 + 11 * 88, 0, source))
+    patch(expected, payload, peek(expected, source, 12))
+    set_flame(expected, payload, 1024, 8)
+    patch(expected, payload + 0x24, struct.pack("<2h", 2048, 2048))
+    half(expected, payload + 0x12, 8)
+    for i in range(8):
+        half(expected, payload + 0xBC + i * 2, -i)
+        rotation = integer(expected, ACTOR + 0x30, "<I")
+        yaw = integer(expected, rotation + 2, "<h")
+        angle = short(yaw + i * 40960 // 360 - 284)
+        events.append(("move", payload + 0x7C + i * 8, 1500, 0, angle))
+        x = short((short(-math_machine.call(SIN, angle)) * 1500) >> 12)
+        z = short((short(-math_machine.call(COS, angle)) * 1500) >> 12)
+        patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
 
 
 def explosion(expected, active, source, kind, events, math_machine):
@@ -792,6 +875,70 @@ def check_explosion_fuse(machines):
     return explosions, fuses, aliases
 
 
+def check_powder_fan(machines):
+    powders = fans = aliases = 0
+    positions = (
+        (0, 0, 0, 17),
+        (-1, -32768, -5, -19),
+        (2147483647, -2147483648, -17, 0x12345678),
+    )
+    angles = (-2147483648, -65537, -32768, -4096, -1, 0, 1, 32767, 65536, 2147483647)
+    for initial, yaw, position, padding in itertools.product(
+        (0, 56, 61, 62), angles, positions, (0, 0x89ABCDEF)
+    ):
+        expected, active = setup(machines, initial, position)
+        powder_stack(expected, machines, padding)
+        events = []
+        powder(expected, active, POSITION, yaw, events, machines[0])
+        run(machines, expected, POWDER, (POSITION, yaw), events=events)
+        if any(machine.random for machine in machines):
+            raise ValueError("powder consumed RNG")
+        powders += 1
+    for initial, yaw, position, bones in itertools.product(
+        (0, 61, 62), angles[2:8], positions, (-1, 0, 16)
+    ):
+        expected, active = setup(machines, initial, position, bones)
+        half(expected, ROTATION + 2, yaw, machines)
+        patch(expected, WORLD_RESULT, struct.pack("<4i", *position), machines)
+        events = []
+        flame_fan(expected, active, WORLD_RESULT, events, machines[0])
+        run(machines, expected, FLAME_FAN, (ACTOR,), events=events)
+        fans += 1
+    for initial, source in (
+        (0, POOL),
+        (0, POOL + 12),
+        (61, POOL + 61 * STRIDE + 12),
+        (62, POOL + 4 * STRIDE + 12),
+    ):
+        expected, active = setup(machines, initial, positions[2])
+        powder_stack(expected, machines, 0x5A5A5A5A)
+        events = []
+        powder(expected, active, source, 2147483647, events, machines[0])
+        run(machines, expected, POWDER, (source, 2147483647), events=events)
+        aliases += 1
+    for initial, offset in itertools.product((0, 61, 62), (0x7C, 0xC2)):
+        expected, active = setup(machines, initial, positions[2])
+        record = POOL + (initial if initial < 62 else 4) * STRIDE
+        source = record + 12
+        word(expected, ACTOR + 0x30, source + offset - 2, machines)
+        for machine in machines:
+            machine.world_result = source
+        events = []
+        flame_fan(expected, active, source, events, machines[0])
+        run(machines, expected, FLAME_FAN, (ACTOR,), events=events)
+        aliases += 1
+    for victim in (0, 61):
+        expected, active = setup(machines, 62, positions[0])
+        for i, record in enumerate(active):
+            word(expected, record, 4 if i == victim else i % 4, machines)
+        powder_stack(expected, machines, 0x5A5A5A5A)
+        events = []
+        powder(expected, active, POSITION, -32768, events, machines[0])
+        run(machines, expected, POWDER, (POSITION, -32768), events=events)
+        powders += 1
+    return powders, fans, aliases
+
+
 def replay(machines, directory):
     records = calls = descriptors = 0
     for filename in (
@@ -814,6 +961,7 @@ def replay(machines, directory):
                         "heal",
                         "explosion",
                         "fuse",
+                        "powder",
                     )
                     for c in row["commands"]
                 ):
@@ -847,6 +995,17 @@ def replay(machines, directory):
                     elif command["name"] == "fuse":
                         fuse(expected, active, POSITION, events)
                         entry, args = FUSE, (POSITION,)
+                    elif command["name"] == "powder":
+                        powder_stack(expected, machines, 0x5A5A5A5A)
+                        powder(
+                            expected,
+                            active,
+                            POSITION,
+                            command["yaw"],
+                            events,
+                            machines[0],
+                        )
+                        entry, args = POWDER, (POSITION, command["yaw"])
                     elif command["name"] == "trail":
                         patch(
                             expected,
@@ -910,6 +1069,8 @@ def replay(machines, directory):
                         burn(expected, active, packed, events)
                         entry, args = BURN, (ACTOR, packed)
                     run(machines, expected, entry, args, events=events)
+                    if entry == POWDER:
+                        del expected[POWDER_PAD]
                     calls += 1
                 for machine in machines:
                     if [decode(machine, record) for record in active] != row[
@@ -953,6 +1114,11 @@ def main():
     explosions, fuses, aliases = check_explosion_fuse(machines)
     print(
         f"Explosion/fuse construction: {explosions} explosion, {fuses} fuse and {aliases} alias cases pass",
+        flush=True,
+    )
+    powders, fans, aliases = check_powder_fan(machines)
+    print(
+        f"Powder/fan construction: {powders} powder, {fans} flame-fan and {aliases} alias cases pass",
         flush=True,
     )
     if args.private:

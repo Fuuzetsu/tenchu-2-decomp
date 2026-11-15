@@ -522,3 +522,6 @@ PROVIDE(ExplosionSprites = 0x800c5038);
 PROVIDE(EmberSprite = 0x800c5470);
 PROVIDE(SpawnExplosion = 0x8003ec74);
 PROVIDE(SpawnFuseSparks = 0x80041f58);
+PROVIDE(SpawnConfusionPowder = 0x8004547c);
+PROVIDE(SpawnActorFlameFan = 0x8003f138);
+PROVIDE(InitDirectedPointBurst = 0x8003cd78);

@@ -183,6 +183,7 @@
 8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
 8003eb88	236	SpawnHitSparks	Descriptive name; JP impact-selective image/size initialization after sprite registration; exact C
 8003ec74	1220	SpawnExplosion	Descriptive name; JP flame groups, smoke, delayed ember ring, RNG and mode-two sound suppression; exact C
+8003f138	396	SpawnActorFlameFan	Descriptive name; JP part-eleven origin, eight flame particles, degree conversion and per-particle yaw reload; exact C
 8003f2c4	700	SpawnActorHealing	Descriptive name; JP six-bone healing sprites and twelve rectangle particles, signed model counts and exact RNG order; exact C and six-byte initializer
 8003f580	404	SpawnActorBurn	Descriptive name; JP filtered fourteen-bone sequence, unsigned interval, signed duration and attached four-frame flames; exact C
 8003f714	200	SpawnFlame	Descriptive name; JP one stationary sprite, four flame images and halfword size/lifetime; exact C
@@ -193,6 +194,7 @@
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
 80045008	388	SpawnWaterSpray	Descriptive name; JP four twelve-point bursts, 240 RNG draws, signed shifts and full position copy; exact C
 8004518c	752	SpawnWaterSplash	Descriptive name; JP eight-sprite ring, four spray/ripple pairs, 240 RNG draws and delayed ripples; exact C
+8004547c	536	SpawnConfusionPowder	Descriptive name; JP directional smoke and five weighted point bursts, packed colors and retained stack padding; exact C and twenty-byte color initializer
 80045694	364	SpawnSleepGas	Descriptive name; JP wrapped nine-step angular spread, two-tick delays, height adjustment and gas callback; exact C
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
 80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C

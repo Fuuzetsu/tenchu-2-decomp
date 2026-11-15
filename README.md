@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **202 recovered
-C functions / 122,152 text bytes**, plus 1,346 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **204 recovered
+C functions / 123,084 text bytes**, plus 1,366 bytes of C-generated read-only data
 and twelve bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);

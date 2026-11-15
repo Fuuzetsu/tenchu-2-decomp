@@ -1604,6 +1604,14 @@
       ]
     },
     {
+      "start": "0x2d938",
+      "size": 396,
+      "source": "src/game.exe/actor_flame_fan.c",
+      "functions": [
+        "SpawnActorFlameFan"
+      ]
+    },
+    {
       "start": "0x2dac4",
       "size": 700,
       "source": "src/game.exe/actor_healing.c",
@@ -1690,6 +1698,18 @@
       "functions": [
         "SpawnWaterSplash"
       ]
+    },
+    {
+      "start": "0x33c7c",
+      "size": 536,
+      "source": "src/game.exe/powder_spawn.c",
+      "functions": [
+        "SpawnConfusionPowder"
+      ],
+      "rodata": {
+        "start": "0x1218",
+        "size": 20
+      }
     },
     {
       "start": "0x33e94",
