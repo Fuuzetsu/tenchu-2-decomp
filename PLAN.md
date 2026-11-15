@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 155 C functions / 88,668 text bytes in 115 units,
-plus 932 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 159 C functions / 93,800 text bytes in 117 units,
+plus 992 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: remaining item/attack controllers,
+byte-exact. Next source recovery: swimming and attack controllers,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2545,3 +2545,54 @@ pointer targets remain open. Next: the 4,988-byte item controller at 800290d4,
 then attack control and remaining game/engine source boundaries. All other
 images/modules, nonmatching drafts and whole-game validation remain in the
 active complete-game goal.
+
+Transition/floor recovery committed as `3a12f04` (Codex). The complete item
+controller at `800290d4..8002a450` now matches 4,988 text bytes and the 60-byte
+dispatch table at `800126cc`. Three medicine helpers at `800559ec..80055a7c`
+add 144 matching bytes. Coverage is 159 C functions / 93,800 text bytes in
+117 units, plus 992 C rodata bytes and six small-data bytes. The original
+56-byte controller frame and all saved registers match the default compiler
+profile without padding, register pinning or exceptional flags.
+
+The controller preserves held aiming and cancellation, signed frame/duration
+arithmetic, NPC versus player direction construction, one-sided yaw limiting,
+full-word camera modes, shuriken RNG before the difficulty check, and the
+map-18 rice trigger. Cancellation uses the requested action and directly
+increments the selected inventory byte, including grapple and out-of-range
+indices. Grapple failure/flight/attachment keep their early returns and
+callback-side reloads. Release uses wrapped abs, signed halving, the existing
+velocity initializer including its pad, and a signed actor-height quarter on
+attachment. The original SDK square root returns 999 for 1,000,000; this yields
+grapple pitch 511, not an idealized 512. Fire-arrow forward direction explicitly
+clears its pad while other paths preserve the original copied/uninitialized pad.
+
+Medicine preserves short healing wrap before signed maximum clamping. Antidote
+clears poison before healing. The adjacent breath-restoration helper remains
+retail. Item/effect constructor names and grapple queries are reviewed bindings,
+not additional recovered bodies. `CameraAimYaw` at `8008ebce` is corroborated by
+the camera rotation callers; the older private oracle's `pitch` key is retained
+only for compatibility with its saved records.
+
+`check_actor_item.py` reuses the saved-register ABI machine, bounded normal GTE,
+actor setup and hash-checked motion loader. All 50,800 existing JP item-control
+records pass across 127 actor kinds. Movement, normalization, RNG, medicine,
+motion selection and recovery execute directly. Spawns, grapple queries and
+presentation retain the existing oracle's supplied boundaries. Every saved
+field, complete guarded actor/model/control buffer, inventory byte, call trace,
+math/RNG trace and returning ABI agrees between original and rebuilt code.
+
+Another 2,564 owned cases pass: 621 medicine, 1,021 timed uses, 620 aim/cancel,
+46 aiming/release, 103 grapple and 153 other action cases. They cover signed
+limits, camera width, all 256 selected-item bytes, quantity wrapping, direction
+padding, first-frame priority, callback mutation, failed action selection and
+the teleport path's two separate recovery calls. These are instruction fixtures,
+not ordinary-play or complete-game evidence.
+
+All thirteen image checks, 23 tool tests and formatting/lint of 68 Python files
+pass. The primary inventory remains 519 provisional game entries, now 165
+reviewed, and 449 SDK entries. The extent conflict, gap, 37 call targets and
+329 data pointer targets remain open. Next: swimming at `800265e4`, attack at
+`8002a450` and its adjoining routines, with boundary review before adopting the
+disassembler's merged spans; then remaining game/engine source boundaries.
+Nonmatching drafts, other images/modules and whole-game validation remain in
+the active complete-game goal.

@@ -97,6 +97,7 @@
 80026100	1252	UpdateCurrentActorLedge	Descriptive name; exact JP C in src/game.exe/actor_ledge.c; instruction/oracle provenance in SOURCES.md
 800280cc	1592	ControlCurrentActorJump	Descriptive name; JP jump descent, wall kick, air steering, steep-slope stop and landing transitions; exact C
 80028704	2512	ControlCurrentActorTransitions	T1 ActSTATE comparison and JP controller/PC special context; weapon timing, fall/landing, recovery and spit ownership; exact C and 64-byte dispatch table
+800290d4	4988	ControlCurrentActorItem	JP item controller and PC item/control context; grapple, aim, projectiles, healing and cancellation; exact C and 60-byte dispatch table
 8002d354	420	AlignCurrentActorToFloor	JP floor helper and PC special context; signed offsets, two surface queries, pitch limits and publication order; exact C
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
@@ -156,6 +157,9 @@
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
+800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C
+80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
+80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C

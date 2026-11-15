@@ -773,6 +773,23 @@
       }
     },
     {
+      "start": "0x178d4",
+      "size": 4988,
+      "source": "src/game.exe/actor_item.c",
+      "functions": [
+        "ControlCurrentActorItem"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xecc",
+        "size": 60
+      }
+    },
+    {
       "start": "0x1bb54",
       "size": 420,
       "source": "src/game.exe/actor_floor.c",
@@ -1371,6 +1388,16 @@
       "source": "src/game.exe/item_notify.c",
       "functions": [
         "NotifyItemPickup"
+      ]
+    },
+    {
+      "start": "0x441ec",
+      "size": 144,
+      "source": "src/game.exe/item_medicine.c",
+      "functions": [
+        "UseActorHealingPotion",
+        "UseActorAntidote",
+        "UseActorHealingRice"
       ]
     },
     {

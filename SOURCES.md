@@ -2238,3 +2238,56 @@ spit direction/ownership, both floor queries even when one fails, pitch bounds,
 front priority and posed-root mutation between queries. No private records,
 copyrighted assets or captured RAM are committed. These instruction checks do
 not establish ordinary-play or complete-game equivalence.
+
+
+## Item controls, grapple and medicine
+
+`src/game.exe/actor_item.c` recovers `800290d4..8002a450` (4,988 bytes) and its
+60-byte dispatch table at `800126cc`. `item_medicine.c` recovers full healing,
+antidote and healing rice at `800559ec..80055a7c` (20 + 72 + 52 bytes). Text,
+table, stack frames and saved registers match the default GCC 2.8.1 profile.
+T1 `src/main.exe/MOTION.C::ActITEM` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides comparison context. T2 adds
+many actions and changes timing, aiming, grapple and cancellation behavior;
+the T1 body cannot be transplanted. JP instruction review and the existing
+`jp-controllers/c/800290d4.c` export establish the controller behavior. The
+medicine instructions and their existing exports establish healing arithmetic.
+
+PC `crates/tenchu-core/src/tenchu2/control/item.rs`, `control/item/update.rs`
+and the existing private `item-control-oracle.py` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate the scalar behavior.
+No PC architecture or generated decompiler text is imported. All names are
+descriptive recoveries, not T2 debug symbols. Item constructor/query prototypes
+are supported by their callers and reviewed export/instruction boundaries;
+their bodies remain retail except for the three medicine helpers. The adjacent
+16-byte breath-restoration helper is not included in this recovery.
+
+The camera routines at `80060314` and `80060ad0` corroborate the signed yaw
+offset at `8008ebce`: it is added to the actor's Y rotation and receives the
+left/right peek offsets. The private record's historical `pitch` field still
+addresses this word for replay compatibility. `PreviousCameraMode` is a full
+word. The controller copies the reviewed `ProjectionOrigin` SVECTOR on grapple
+release, preserving its pad rather than assuming literal zero velocity.
+
+`check_actor_item.py` reuses ThinkingMachine's saved-register checks,
+HeightMachine's bounded normal hook, ledge actor initialization and the existing
+hash-checked motion-module loader. All 50,800 records from
+`jp-item-control-oracle.jsonl` pass across 127 actor kinds. Actual movement,
+normalization, RNG, medicine, selection and recovery instructions execute in
+both images. Root publication, tangents, sound/voice, held-item presentation,
+healing effects, health display, grapple creation/status/position/release and
+other item spawns retain that oracle's supplied boundaries. Every saved field,
+guarded actor/model/control buffer, inventory byte, call sequence and returning
+ABI agrees.
+
+The 2,564 owned cases cover short healing wrap and signed clamps, poison-clear
+order, signed duration/frame boundaries, held-item priority, camera word width,
+unchecked refund indices and byte wrap, callback-side item/state mutation,
+one-sided aim limits and distinct NPC direction paths. They check preserved
+vector padding, explicit fire-arrow pad clearing, RNG-before-difficulty order,
+grapple status width and early returns, position pad/height-quarter behavior,
+wrapped abs and signed halving, failed motion selection, the rice mission
+trigger and separate teleport recovery calls. Attachment retains the SDK's
+square-root approximation: sqrt(1,000,000) returns 999 and produces pitch 511.
+No private records, copyrighted assets or captured RAM are committed. These
+instruction checks do not establish ordinary-play or complete-game equivalence.

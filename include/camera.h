@@ -10,5 +10,7 @@ enum CameraView {
 };
 
 extern enum CameraView CameraMode;
+extern enum CameraView PreviousCameraMode;
+extern short CameraAimYaw;
 
 #endif
