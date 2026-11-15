@@ -82,5 +82,11 @@ void UpdateMapVisibility(void);
 void UpdateMapStreaming(short reset);
 void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);
+void DrawMap(void);
+void FreeMap(void);
+void DrawMapObjects(int distance);
+void UpdateMapObjectContacts(void);
+void UpdateMapObjectActions(void);
+void FreeMapObjects(void);
 
 #endif

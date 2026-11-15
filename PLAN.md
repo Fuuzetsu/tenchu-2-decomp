@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 300 C functions / 169,984 text bytes in 222 units,
+Current recovery is 301 C functions / 170,052 text bytes in 223 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4452,3 +4452,44 @@ All thirteen images remain byte-exact. All 24 tool tests and 104-file Python
 format/lint checks pass, as do the 291 screen, eight coupled, 213 culling and
 existing projection checks. The provisional inventory has 306 reviewed game
 entries; other totals and unresolved boundaries are unchanged.
+
+
+Map screen selection was committed as `cd13350` (Codex). The complete world
+renderer at `8004c764..8004ce34` now has a 1,736-byte C draft against 1,744 retail.
+Its 80-byte frame, register allocation and instructions through the final
+background-color branches match. Two blue-adjustment branches still schedule the
+short comparison load before the preceding green store; retail uses one extra
+load-delay slot in each branch and a different pointer/result allocation. Keep
+this boundary open: the renderer is not counted as matching source.
+
+The draft preserves background-relative views and saved depth, alternating cloud
+rotation, story/map draw modes, scratchpad culling, streaming-before-drawing,
+loaded-slot counting, draw-failure visibility clearing, palette entries 248..255,
+object/contact/action/audio sequencing and pitch-dependent background colors.
+All-cells-loaded is set only on equality plus flag one and is never cleared here.
+The color-effect blue test compares the original short plus 32, but below 247
+stores the unadjusted low byte; preserve this retail behavior. Scalar temporaries
+are reused across phases to reproduce the original allocation. A separate blue
+multiply before clamping reproduces its original temporary and move. No padding,
+compiler barriers, game-register constraints or exceptional flags were introduced.
+
+`check_map_draw.py` passes 352 owned cases on original, rebuilt and independently
+linked draft instructions. It covers all resident-map cases, view/color thresholds,
+short/wrapped coordinates, exact -1 draw rejection, retained all-loaded state,
+RNG/palette evolution, rotation wrap and controlled mid-call global/pointer changes.
+RNG, scalar geometry and background matrix rotation execute. View/GPU submission,
+culling, streaming and object updates are supplied boundaries already identified
+separately. The saved RAM stack and sole scratch write are checked across culling.
+This is CPU orchestration evidence, not GPU output or ordinary play.
+
+Adjacent `FreeMap` at `8004ce34` matches all 68 bytes. Four cleanup cases execute
+real model/free wrappers and allocator coalescing, including null and duplicate
+pointers. The object cleanup boundary is supplied. Model globals intentionally
+remain unchanged. Exact coverage is now 301 C functions / 170,052 text bytes in
+223 units. Continue map-object loading, drawing/contact/action paths and the
+remaining initializer/renderer matching boundaries. The full goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 105-file Python
+format/lint checks pass. The provisional inventory has 307 reviewed game entries;
+other totals and unresolved boundaries are unchanged. The renderer draft passes
+352 cases and the exact cleanup wrapper passes four real allocator cases.

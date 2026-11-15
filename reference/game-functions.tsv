@@ -295,6 +295,7 @@
 8004b53c	1924	UpdateMapVisibility	Descriptive name; JP view windows, map-specific height rules, nearby marking and distance/projection culling; exact C with SDK inline GTE loads
 8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
+8004ce34	68	FreeMap	Descriptive name; JP background model release and map-object cleanup dispatch; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

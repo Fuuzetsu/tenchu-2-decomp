@@ -3819,3 +3819,41 @@ instructions. Original and rebuilt results agree in all 291 screen and eight
 coupled cases. RTPT outputs are supplied; this is CPU/GTE-interface evidence,
 not full GTE projection, rendered pixels or ordinary-play validation. Existing
 software and batched projection checks pass after the shared hook extension.
+
+
+## World renderer draft and map cleanup (2026-11-16)
+
+`nonmatching/game.exe/map_draw.c` reconstructs `8004c764..8004ce34` from the
+complete retail listing and private JP `jp-controllers/c/8004c764.c` analysis seed.
+The already recovered visibility, streaming, distance, color-bank, model and
+rotation implementations establish its callee/data types. `SavedModelColorTables`
+red bytes at entries 200 and 255 supply the animated palette endpoints; the last
+eight entries are written through the currently selected color-bank pointer.
+The raw private export omits the actual scratch-stack switch and is not copied.
+The existing reviewed scratchpad macros express its 24 inline assembly bytes.
+T1 WORLD.C::DrawConstruction was reviewed at the recorded T1 revision, but its
+bucket/slot architecture differs and no T1 implementation was substituted here.
+
+The renderer also selects map-object drawing (`80051410`), contact handling
+(`8004e124`) and action updates (`8005d78c`), named descriptively from the reviewed
+caller and the corresponding private JP analysis seeds. These callees remain
+unrecovered in this increment. The SDK GsSetRefView2 address/ABI is corroborated
+by the prior JP function inventory and the shared GsRVIEW2 layout. The C draft
+emits 1,736 of the retail 1,744 bytes; the final blue-threshold branches still
+have scheduling/register differences. It is excluded from matching coverage.
+
+`src/game.exe/map_free.c` recovers the adjacent exact 68-byte wrapper at
+`8004ce34`. It releases background, second background and backdrop in order,
+then invokes the independently identified object cleanup at `8005151c`. It
+neither clears those pointers nor releases the fixed map-model cache here.
+
+`tools/check_map_draw.py` reuses the owned-memory, ABI, math, rotation and heap
+fixtures. Its 352 renderer cases check relative/full views, sky/depth restoration,
+mode selection, signed slot state, exact -1 draw rejection, sticky loaded state,
+seed/palette evolution, blue-threshold quirks, wrapping and callback-time changes.
+Only the original scratch-stack save is permitted outside the supplied culling
+boundary. Four cleanup cases execute the real model/free wrappers and allocator,
+checking coalescing, null/duplicate handling, retained search pointer and release
+order. All cases agree across retail/rebuilt/draft. GPU/view setup, culling,
+streaming and object bodies are supplied boundaries; no full rendered frame,
+physical-disc streaming or ordinary-play validation is claimed.

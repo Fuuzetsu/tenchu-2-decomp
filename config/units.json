@@ -2495,6 +2495,19 @@
       ]
     },
     {
+      "start": "0x3b634",
+      "size": 68,
+      "source": "src/game.exe/map_free.c",
+      "functions": [
+        "FreeMap"
+      ],
+      "gp_externs": [
+        "MapBackground",
+        "MapSecondBackground",
+        "MapBackdrop"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

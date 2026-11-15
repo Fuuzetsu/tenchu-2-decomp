@@ -166,6 +166,7 @@ void GsSortSprite(GsSPRITE *sprite, GsOT *ot, unsigned short priority);
 void GsSwapDispBuff(void);
 unsigned char *GsGetWorkBase(void);
 void GsSetWorkBase(unsigned char *packet);
+long GsSetRefView2(GsRVIEW2 *view);
 
 extern unsigned char BackgroundRed;
 extern unsigned char BackgroundGreen;
