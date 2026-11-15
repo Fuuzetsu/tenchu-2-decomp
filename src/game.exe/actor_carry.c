@@ -1,0 +1,28 @@
+#include "actor_control.h"
+
+void StartCurrentActorCarry(void)
+{
+    Actor *body;
+    ModelInstance *model;
+    int part;
+
+    if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, 1500)) ||
+        (body->kind & 0xf0) >= 0x60 || body->terrain.blocked ||
+        body->terrain.steps.all || (body->terrain.material & 0xf00) ||
+        ((CurrentActor->flags & 0x40) && CurrentActor->kind < 2))
+        return;
+    model = body->model;
+    for (part = 1; part < model->header->part_count; part++)
+    {
+        if (!model->parts[part].coord.super)
+            return;
+    }
+    if (!body->health && body->motion.loop == -32768 && body->state == 11)
+    {
+        RumbleActor(CurrentActor, 2, 1);
+        CurrentAction = 0x120;
+        CurrentActionSpeed = 1;
+        PlayerActor->target = body;
+        body->target = PlayerActor;
+    }
+}

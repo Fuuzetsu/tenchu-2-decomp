@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 144 C functions / 78,636 text bytes in 104 units,
+Current recovery is 148 C functions / 79,668 text bytes in 108 units,
 plus 600 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: wall entry, carrying and action starters,
+byte-exact. Next source recovery: jump/attack/item starters and further controls,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
@@ -2252,3 +2252,37 @@ reconciliation pass. The primary inventory has 150 reviewed entries; its existin
 extent conflict and gap remain. Next: recover wall entry (`800227d8`), carry
 initiation (`80020150`) and the remaining game/engine action starters. Every
 remaining image/module and whole-game validation boundary stays in the active goal.
+
+
+Crouch controls committed as `995ca6d` (Codex). Four supporting game/engine
+functions now match: carry initiation (`80020150`, 364 bytes), wall entry
+(`800227d8`, 448), vector subtraction (`8002f5c4`, 64), and item notification
+insertion (`80051bb0`, 156). Coverage is 148 C functions / 79,668 text bytes in
+108 units, with unchanged rodata/small-data and handwritten-assembly totals.
+
+Carry preserves player-only search, type/terrain/weapon restrictions, every
+non-root model part's parent check, the death/loop/state gates and rumble-before-
+linking order. Wall entry retains signed width-plus-margin and height, angle
+restrictions, its shared static output probe and success without a new action
+when already on a wall or crouch is not held. Its `8008e828 == -1` gate uses the
+same storage previously named ActorPreviousRadarValue by AI; wider lifetime and
+semantic review remains open. Vector subtraction leaves padding untouched and
+allows its static result to alias either input. Notification insertion finds the
+first negative slot, shifts three entries only when full, narrows the item and
+sets sixty ticks. The following draw routine corroborates the timer field.
+
+The crouch fixture now adds 312 carry, 441 wall, 100 vector and 40 notification
+cases. These verify all byte-valued target kinds, parent omissions and signed
+part counts, full return pointers, all sixteen wall directions, width overflow
+(including the -32768 velocity-negation edge), signed coordinates/heights,
+untouched buffers, aliasing, queue eviction and timer preservation. The existing
+1,283 crouch cases still pass. All 20,700 saved JP crouch/wall/carry records pass
+again through the recovered helpers, with the prior target/action/presentation
+boundaries unchanged. Pickup insertion has its own direct execution checks;
+private replay intentionally retains the original oracle's notification boundary.
+
+All thirteen images, 23 tool tests, Python formatting/lint and inventory checks
+pass. The inventory records 154 reviewed entries; prior extent conflict/gap
+remain. Next: jump initiation (`80022de4`), attack/item initiation and remaining
+actor controls. Every unrecovered game/engine function, other image/module and
+ordinary-play boundary remains in the active complete-game goal.

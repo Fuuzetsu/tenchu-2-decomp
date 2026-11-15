@@ -1917,3 +1917,48 @@ full-width slope spans and both zero-denominator branches, roll/root/attack orde
 full-pointer wall success and splash suppression. Every original/rebuilt call
 checks saved-register/stack ABI. Assets and private records stay outside Git;
 these fixtures are not ordinary-play evidence.
+
+
+## Carry, wall entry and crouch support helpers
+
+`actor_carry.c` (`80020150..800202bc`, 364 bytes) and `actor_wall_enter.c`
+(`800227d8..80022998`, 448) are recovered from the complete original listings,
+private `jp-controllers/c/80020150.c` and `800227d8.c`, and PC
+`tenchu2/control/crouch.rs::{can_carry,enter_wall}` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`. The model-part parent field is
+corroborated by the existing reviewed `ModelInstance`/`GsCOORDINATE2` layout.
+All code matches under the ordinary compiler profile; names remain descriptive.
+
+Carry checks parts starting at one, leaves root-parent validity unchecked, and
+uses signed model part counts. The actor must be the player, and a stationary
+corpse must satisfy the original type, weapon, health, motion-loop and state
+gates. The paired target pointers are assigned after the rumble request.
+Wall entry uses static `ActorWallProbe` at `800c2fe8`, disregards ProbeTerrain's
+return value, and can return that pointer without requesting a new action.
+The width-plus-100 parameter narrows to short before velocity calculation;
+its -32768 negation remains narrowed before subtracting the result from position.
+The -1 gate at `8008e828` is the AI's previously named ActorPreviousRadarValue;
+this shared use is recorded without inventing another independent global.
+
+`vector_difference.c` (`8002f5c4..8002f604`, 64 bytes) preserves ordered
+end-minus-start component stores into `VectorDifference` at `800c3c48`, with
+untouched padding and valid aliased input/result pointers. `item_notify.c`
+(`80051bb0..80051c4c`, 156) preserves the four-entry queue at `800c6a20`.
+Original insertion and following draw/expiry instructions verify its item/ticks
+halfwords, negative-empty convention, oldest eviction and sixty-tick duration.
+The inserted full-width argument narrows on storage, and the return is the
+full-width slot index. Both functions are direct JP recoveries, not claimed
+T1 source/symbol matches.
+
+`check_actor_crouch.py` adds 312 direct carry, 441 wall, 100 vector and 40 queue
+checks, reusing its established actor/ABI and scalar SDK fixture. Wall checks
+supply terrain results while checking ordered query arguments and the original
+output buffer despite a different returned probe pointer. Carry checks include
+all 256 target kinds, root/non-root omissions, signed model counts and full
+terrain step words. Utility checks include signed arithmetic limits, static-
+result aliases, padding, full-queue eviction and narrowed inserted IDs.
+All existing 1,283 crouch cases and all 20,700 private JP crouch/wall/carry records
+pass again. Private replay uses actual terrain and recovered carry/wall logic;
+target, action and presentation boundaries remain those of the saved oracle.
+Notification insertion is executed directly in its owned cases, while private
+replay retains the original notification stub. No ordinary-play claim is made.

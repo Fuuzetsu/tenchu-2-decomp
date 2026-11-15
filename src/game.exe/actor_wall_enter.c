@@ -1,0 +1,34 @@
+#include "actor_ai.h"
+
+TerrainProbe *TryEnterCurrentActorWall(void)
+{
+    SVECTOR move;
+    short angle;
+
+    if (CurrentActor->kind >= 3)
+        return 0;
+    if (ActorPreviousRadarValue == -1)
+        return 0;
+    if (CurrentActor->terrain.material & 0xf00)
+        return 0;
+    ProbeTerrain(CurrentActorPosition->vx,
+        CurrentActorPosition->vy - (short)CurrentActor->height,
+        CurrentActorPosition->vz, CurrentActor->width + 100, &ActorWallProbe);
+    if ((CurrentActor->terrain.material | ActorWallProbe.material) & 0x8000)
+        return 0;
+    if ((angle = TerrainWallAngles[ActorWallProbe.blocked]) == -1)
+        return 0;
+    if (CurrentActor->state != 3 && (angle & 0x200))
+        return 0;
+    GetMoveSpeed(&move, CurrentActor->width + 100, 0, angle);
+    if (GetTerrainHeight(CurrentActorPosition->vx - move.vx,
+        CurrentActorPosition->vy - (short)CurrentActor->height,
+        CurrentActorPosition->vz - move.vz, TERRAIN_HEIGHT_BASE) != TERRAIN_MISSING)
+        return 0;
+    if (CurrentActor->state != 3 && (CurrentInput & 0x800))
+    {
+        CurrentAction = 0x300;
+        CurrentActionSpeed = 1;
+    }
+    return &ActorWallProbe;
+}

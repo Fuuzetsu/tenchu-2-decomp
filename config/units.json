@@ -560,6 +560,18 @@
       ]
     },
     {
+      "start": "0xe950",
+      "size": 364,
+      "source": "src/game.exe/actor_carry.c",
+      "functions": [
+        "StartCurrentActorCarry"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
       "start": "0xeabc",
       "size": 6956,
       "source": "src/game.exe/actor_damage.c",
@@ -587,6 +599,19 @@
       "gp_externs": [
         "CurrentAction",
         "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0x10fd8",
+      "size": 448,
+      "source": "src/game.exe/actor_wall_enter.c",
+      "functions": [
+        "TryEnterCurrentActorWall"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
       ]
     },
     {
@@ -760,6 +785,14 @@
       "source": "src/game.exe/direction.c",
       "functions": [
         "GetDirection"
+      ]
+    },
+    {
+      "start": "0x1ddc4",
+      "size": 64,
+      "source": "src/game.exe/vector_difference.c",
+      "functions": [
+        "GetVectorDifference"
       ]
     },
     {
@@ -1238,6 +1271,14 @@
         "CreateWeaponTrail",
         "UpdateWeaponTrail",
         "DrawWeaponTrail"
+      ]
+    },
+    {
+      "start": "0x403b0",
+      "size": 156,
+      "source": "src/game.exe/item_notify.c",
+      "functions": [
+        "NotifyItemPickup"
       ]
     },
     {

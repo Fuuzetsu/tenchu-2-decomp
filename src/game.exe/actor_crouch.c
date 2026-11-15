@@ -1,4 +1,5 @@
 #include "actor_ai.h"
+#include "item.h"
 #include "save_state.h"
 
 int abs(int value);

@@ -27,6 +27,13 @@ from disc import File, volume_files
 
 CROUCH, WALL, CARRY = 0x80024B40, 0x800227D8, 0x80020150
 HEIGHT, FIND, VOICE = 0x8002D960, 0x8001C4C8, 0x8001EC68
+PROBE, WALL_ANGLES = 0x8002DED0, 0x8008357C
+DIFFERENCE, DELTA, PICKUP, NOTIFICATIONS = (
+    0x8002F5C4,
+    0x800C3C48,
+    0x80051BB0,
+    0x800C6A20,
+)
 A, T, P, R = 0x801B0000, 0x801B0800, 0x801B1000, 0x801B1020
 TP, M, TM, C, NODE = 0x801B1800, 0x801B2000, 0x801B3000, 0x801B5000, 0x801B6000
 CURRENT, PLAYER, INPUT, ACTION, SPEED = (
@@ -88,10 +95,14 @@ class CrouchMachine(InputMachine):
         self.heights = None
         self.wall_result = None
         self.trap = None
+        self.probe = None
+        self.probes = []
+        self.live_pickup = False
         for address in (
             *[a for a in BOUNDARIES if a not in (FIND, VOICE)],
             HEIGHT,
             WALL,
+            PROBE,
         ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=address, end=address
@@ -106,6 +117,14 @@ class CrouchMachine(InputMachine):
             self.trap = address
             return
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + index) for index in range(4)]
+        if address == PROBE:
+            result = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<I")[0]
+            self.probes.append([*[signed(value) for value in args], result])
+            if self.probe is not None:
+                write(self, result, "<ii4H", *self.probe)
+                # The caller uses the supplied output buffer, ignoring this pointer.
+                self.supply(NODE)
+            return
         if address == HEIGHT:
             self.queries.append([signed(value) for value in args])
             if self.heights is not None:
@@ -141,7 +160,7 @@ class CrouchMachine(InputMachine):
         elif name == "item":
             write(self, ACTION, "<2h", 0x802, 1)
         self.calls.append(call)
-        if name != "carry":
+        if name != "carry" and not (name == "pickup" and self.live_pickup):
             # The saved oracle preserves V0 for its void supplied boundaries.
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
@@ -173,6 +192,7 @@ def setup(machine, row, clip=CLIP, key=KEY):
     machine.calls.clear()
     machine.arguments.clear()
     machine.queries.clear()
+    machine.probes.clear()
     write(
         machine,
         A,
@@ -226,6 +246,7 @@ def setup(machine, row, clip=CLIP, key=KEY):
     write(machine, C, "<6h", *clip)
     write(machine, C + 0x200, "<4h", *key)
     write(machine, M + 0xAE, "<h", 123)
+    write(machine, TM + 0x1006, "<h", row.get("part_count", 20))
     write(machine, SCRATCH, "<ii4H", *row["scratch"])
     write(
         machine, TERRAIN, "<7I", MAP, int(row["avoid"]), 0, 0, 0, int(row["ignore"]), 0
@@ -295,7 +316,19 @@ def base(**changes):
 
 
 def owned_case(
-    machines, row, changes, *, clip=CLIP, heights=None, queries=None, wall=0, finds=None
+    machines,
+    row,
+    changes,
+    *,
+    clip=CLIP,
+    heights=None,
+    queries=None,
+    wall=0,
+    finds=None,
+    entry=CROUCH,
+    returns=None,
+    probe=None,
+    probes=None,
 ):
     ids = {0: None, NODE: [0, 0]}
     for machine in machines:
@@ -305,12 +338,21 @@ def owned_case(
         write(machine, TERRAIN + 12, "<I", NODE)
         machine.heights = list(heights if heights is not None else [(MINIMUM, None)])
         machine.wall_result = wall
+        machine.probe = probe
         expected = dict(observation(machine, ids), **changes)
         before = [
             bytearray(get(machine, address - 8, size + 16)) for address, size in BUFFERS
         ]
-        machine.checked_call(CROUCH)
-        assert_record(observation(machine, ids), expected, f"owned crouch {row}")
+        result = machine.checked_call(entry)
+        assert_record(
+            observation(machine, ids, result), expected, f"owned crouch {row}"
+        )
+        if returns is not None and result != returns:
+            raise ValueError(
+                f"controller helper return differs: {result:#x} != {returns:#x}"
+            )
+        if probes is not None and machine.probes != probes:
+            raise ValueError(f"wall terrain probe arguments differ: {machine.probes}")
         if machine.heights or (queries is not None and machine.queries != queries):
             raise ValueError(
                 f"crouch terrain query order/arguments differ: {machine.queries}"
@@ -668,6 +710,271 @@ def owned_priority(machines):
     return count
 
 
+def owned_carry(machines):
+    count = 0
+
+    def check(row, allowed, finds=(1500,)):
+        changes = dict(calls=[["carry"]])
+        if allowed:
+            changes.update(
+                action=0x120, mode=1, carried=True, calls=[["carry"], ["rumble", 2, 1]]
+            )
+        owned_case(
+            machines,
+            row,
+            changes,
+            entry=CARRY,
+            heights=[],
+            queries=[],
+            finds=list(finds),
+        )
+
+    for kind in range(256):
+        check(base(op="carry", found=True, target_kind=kind), kind < 0x60)
+        count += 1
+    for kind, flags in itertools.product((0, 1, 2, 3, 255), (0, 0x40, 0xFFFFFFBF)):
+        check(
+            base(op="carry", found=True, kind=kind, flags=flags),
+            not (flags & 0x40 and kind < 2),
+        )
+        count += 1
+    for gate in (
+        dict(player=False),
+        dict(found=False),
+        dict(target_health=1),
+        dict(target_health=-32768),
+        dict(target_loops=-32767),
+        dict(target_state=10),
+    ):
+        row = base(op="carry", found=True)
+        row.update(gate)
+        check(row, False, () if not row["player"] else (1500,))
+        count += 1
+    for index, value in (
+        (2, 0x100),
+        (2, 0x8000),
+        (3, 1),
+        (3, 65535),
+        (4, 1),
+        (5, 1),
+        (4, 65535),
+        (5, 65535),
+    ):
+        probe = [0] * 6
+        probe[index] = value
+        check(
+            base(op="carry", found=True, target_probe=probe),
+            index == 2 and value == 0x8000,
+        )
+        count += 1
+    for missing in range(20):
+        parents = [True] * 20
+        parents[missing] = False
+        check(base(op="carry", found=True, parents=parents), missing == 0)
+        count += 1
+    for parts in (-32768, -1, 0, 1, 2, 19, 20):
+        check(
+            base(op="carry", found=True, parents=[False] * 20, part_count=parts),
+            parts <= 1,
+        )
+        count += 1
+    return count
+
+
+def owned_walls(machines):
+    count = 0
+    angles = read(machines[0], WALL_ANGLES, "<16h")
+    for slot, state, held, height in itertools.product(
+        range(16), (2, 3), (0, 0x800), (MINIMUM, -1000)
+    ):
+        angle = angles[slot]
+        query = angle != -1 and (state == 3 or not angle & 0x200)
+        success = query and height == MINIMUM
+        probe = [1234, 5678, 0, slot, 9, 11]
+        changes = dict(scratch=probe, wall_result=success)
+        if success and state != 3 and held:
+            changes.update(action=0x300, mode=1)
+        if query:
+            machines[0].call(MOVE_SPEED, NODE, 300, 0, angle)
+            x, _, z = read(machines[0], NODE, "<3h")
+            queries = [[1000 - x, -2800, 2000 - z, 0]]
+        else:
+            queries = []
+        owned_case(
+            machines,
+            base(op="wall", state=state, wall=True, input=held),
+            changes,
+            entry=WALL,
+            wall=None,
+            returns=signed(SCRATCH) if success else 0,
+            probe=probe,
+            probes=[[1000, -2800, 2000, 300, SCRATCH]],
+            heights=[(height, None)] if query else [],
+            queries=queries,
+        )
+        count += 1
+    for kind in range(3, 256):
+        owned_case(
+            machines,
+            base(op="wall", wall=True, kind=kind),
+            {},
+            entry=WALL,
+            wall=None,
+            returns=0,
+            heights=[],
+            queries=[],
+            probes=[],
+        )
+        count += 1
+    for row in (
+        base(op="wall", wall=False),
+        base(op="wall", wall=True, material=0x100),
+        base(op="wall", wall=True, material=0xF00),
+    ):
+        owned_case(
+            machines,
+            row,
+            {},
+            entry=WALL,
+            wall=None,
+            returns=0,
+            heights=[],
+            queries=[],
+            probes=[],
+        )
+        count += 1
+    for material, sampled in ((0x8000, 0), (0, 0x8000), (0x8000, 0x8000)):
+        probe = [1234, 5678, sampled, 1, 9, 11]
+        owned_case(
+            machines,
+            base(op="wall", wall=True, material=material),
+            dict(scratch=probe),
+            entry=WALL,
+            wall=None,
+            returns=0,
+            probe=probe,
+            heights=[],
+            queries=[],
+        )
+        count += 1
+    slot = next(index for index, value in enumerate(angles) if value == 0)
+    for kind, width, height in itertools.product(
+        (0, 1, 2), (0, 32667, 32668, 32768, 65435, 65535), (0, 32768, 65535)
+    ):
+        position = [0x7FFFFFFF, MINIMUM, MINIMUM]
+        probe = [1234, 5678, 0, slot, 9, 11]
+        margin = short(width + 100)
+        owned_case(
+            machines,
+            base(
+                op="wall",
+                wall=True,
+                kind=kind,
+                width=width,
+                height=height,
+                position=position,
+            ),
+            dict(action=0x300, mode=1, scratch=probe, wall_result=True),
+            entry=WALL,
+            wall=None,
+            returns=signed(SCRATCH),
+            probe=probe,
+            probes=[
+                [
+                    position[0],
+                    signed(position[1] - short(height)),
+                    position[2],
+                    margin,
+                    SCRATCH,
+                ]
+            ],
+            queries=[
+                [
+                    position[0],
+                    signed(position[1] - short(height)),
+                    signed(position[2] - short(-margin)),
+                    0,
+                ]
+            ],
+        )
+        count += 1
+    return count
+
+
+def owned_utilities(machines):
+    counts = dict(vector=0, pickup=0)
+    for first, second, alias in itertools.product(
+        (MINIMUM, -1, 0, 1, 0x7FFFFFFF),
+        (MINIMUM, -1, 0, 1, 0x7FFFFFFF),
+        (None, "start", "end", "both"),
+    ):
+        for machine in machines:
+            start, end = (
+                (DELTA if alias in ("start", "both") else P),
+                (DELTA if alias in ("end", "both") else TP),
+            )
+            for address in (P, TP, DELTA):
+                put(machine, address - 8, b"\x69" * 8 + bytes(16) + b"\x96" * 8)
+            write(machine, start, "<4i", first, second, first, 0x12345678)
+            write(machine, end, "<4i", second, first, second, -1234567)
+            before = {
+                address: bytearray(get(machine, address - 8, 32))
+                for address in (P, TP, DELTA)
+            }
+            lhs, rhs = read(machine, start, "<3i"), read(machine, end, "<3i")
+            struct.pack_into(
+                "<3i", before[DELTA], 8, *(signed(b - a) for a, b in zip(lhs, rhs))
+            )
+            if machine.checked_call(DIFFERENCE, start, end) != signed(DELTA) or any(
+                get(machine, address - 8, 32) != wanted
+                for address, wanted in before.items()
+            ):
+                raise ValueError(
+                    "vector subtraction lost wrap, static pointer, aliasing or padding"
+                )
+        counts["vector"] += 1
+    for initial, item in itertools.product(
+        (
+            (-1, -1, -1, -1),
+            (5, -32768, 6, -1),
+            (5, 6, 7, -2),
+            (5, 6, 7, 8),
+            (0, 0, 0, 0),
+        ),
+        (-65537, -32768, -1, 0, 19, 32767, 65535, 65536),
+    ):
+        slots = list(zip(initial, (-32768, -1, 0, 32767)))
+        index = next((i for i, (number, _) in enumerate(slots) if number < 0), 3)
+        expected = (
+            slots[:]
+            if any(number < 0 for number, _ in slots)
+            else [*slots[1:], slots[3]]
+        )
+        expected[index] = (short(item), 60)
+        for machine in machines:
+            machine.live_pickup = True
+            put(
+                machine,
+                NOTIFICATIONS - 8,
+                b"\x69" * 8
+                + struct.pack("<8h", *(value for slot in slots for value in slot))
+                + b"\x96" * 8,
+            )
+            result = machine.checked_call(PICKUP, item)
+            wanted = (
+                b"\x69" * 8
+                + struct.pack("<8h", *(value for slot in expected for value in slot))
+                + b"\x96" * 8
+            )
+            if result != index or get(machine, NOTIFICATIONS - 8, 32) != wanted:
+                raise ValueError(
+                    "pickup queue lost negative-slot/eviction order, timer or narrowed item"
+                )
+            machine.live_pickup = False
+        counts["pickup"] += 1
+    return counts
+
+
 def replay(machines, directory, volume):
     clips = json.loads((directory / "jp-motion-library.json").read_text())
     files = volume_files(File(volume))
@@ -676,6 +983,7 @@ def replay(machines, directory, volume):
     for machine in machines:
         context(machine)
         machine.heights = machine.wall_result = None
+        machine.probe = None
     with (directory / "jp-crouch-oracle.jsonl").open() as records:
         for line in records:
             row = json.loads(line)
@@ -726,6 +1034,18 @@ def main():
         + owned_priority(machines)
     )
     print(f"Crouch: {count} owned cases pass original/rebuilt instructions", flush=True)
+    print(
+        f"Carry: {owned_carry(machines)} owned cases pass original/rebuilt instructions",
+        flush=True,
+    )
+    print(
+        f"Wall entry: {owned_walls(machines)} owned cases pass original/rebuilt instructions",
+        flush=True,
+    )
+    print(
+        f"Vector/pickup helpers: {owned_utilities(machines)} owned cases pass original/rebuilt instructions",
+        flush=True,
+    )
     if args.private:
         print(
             f"Existing JP crouch/wall/carry: {replay(machines, args.private, args.volume)} pass original/rebuilt instructions",

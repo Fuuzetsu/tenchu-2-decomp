@@ -26,6 +26,7 @@ extern Actor *CameraActor;
 extern void (*ActorStateHandlers[])(void);
 extern int CurrentWaterDepth, CurrentWaterSurface;
 extern int HiddenMissionCode;
+extern TerrainProbe ActorWallProbe;
 
 short UpdateCurrentActorStatus(void);
 void ControlCurrentActorNormal(void);
@@ -33,7 +34,6 @@ void ControlCurrentActorReady(void);
 void ControlCurrentActorCrouch(void);
 TerrainProbe *TryEnterCurrentActorWall(void);
 void StartCurrentActorCarry(void);
-int NotifyItemPickup(int item);
 void SpawnActorStepDust(VECTOR *position, SVECTOR *velocity, int mode);
 void StartCurrentActorJump(void);
 void StartCurrentActorAttack(void);
