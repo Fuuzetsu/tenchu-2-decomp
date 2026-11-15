@@ -1441,6 +1441,59 @@
       ]
     },
     {
+      "start": "0x29340",
+      "size": 32,
+      "source": "src/game.exe/effect_reset.c",
+      "functions": [
+        "ResetEffectSystem"
+      ]
+    },
+    {
+      "start": "0x29360",
+      "size": 792,
+      "source": "src/game.exe/map_effect_init.c",
+      "functions": [
+        "InitMapEffects"
+      ],
+      "rodata": {
+        "start": "0x124c",
+        "size": 80
+      }
+    },
+    {
+      "start": "0x29678",
+      "size": 612,
+      "source": "src/game.exe/map_effect_update.c",
+      "functions": [
+        "UpdateMapEffects"
+      ],
+      "rodata": {
+        "start": "0x129c",
+        "size": 52
+      }
+    },
+    {
+      "start": "0x298dc",
+      "size": 88,
+      "source": "src/game.exe/map_effect_clear.c",
+      "functions": [
+        "ClearMapEffects"
+      ]
+    },
+    {
+      "start": "0x29934",
+      "size": 304,
+      "source": "src/game.exe/effect_dispatch.c",
+      "functions": [
+        "DrawEffects"
+      ],
+      "gp_externs": [
+        "WeatherEnabled",
+        "WeatherDraw",
+        "WeatherAfterUpdate"
+      ]
+    },
+    {
       "start": "0x29a64",
       "size": 376,
       "source": "src/game.exe/effect_pool.c",
@@ -1501,6 +1554,20 @@
       "source": "src/game.exe/screen_pattern.c",
       "functions": [
         "InitScreenBlendPattern"
+      ]
+    },
+    {
+      "start": "0x2a908",
+      "size": 224,
+      "source": "src/game.exe/texture_effect.c",
+      "functions": [
+        "DrawEmptyEffect",
+        "CreateTextureAnimationEffect",
+        "CreateTextureScrollEffect",
+        "RemoveTextureEffects"
+      ],
+      "gp_externs": [
+        "EffectFreeCursor"
       ]
     },
     {

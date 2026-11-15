@@ -148,7 +148,7 @@ extern MotionManager *CurrentActorMotion;
 extern SVECTOR *CurrentActorRotation, *CurrentActorVelocity;
 extern short CurrentAction;
 extern MissionStatistics *MissionStats;
-extern short CurrentSequence, CurrentCharacter, CurrentMap;
+extern short CurrentSequence, CurrentCharacter, CurrentResource, CurrentMap;
 extern Actor *VisibleActors[];
 extern short VisibleActorCount;
 extern int PlayerTravel, CurrentWaterBottom;

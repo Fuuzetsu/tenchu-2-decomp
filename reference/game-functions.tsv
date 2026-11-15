@@ -158,6 +158,11 @@
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
+8003ab40	32	ResetEffectSystem	JP reset wrapper and exact C
+8003ab60	792	InitMapEffects	JP map/resource weather selection, two water-scroll layers and 20-entry table; exact C
+8003ae78	612	UpdateMapEffects	JP 13-entry ambient table, RNG gates, camera-relative spawning and common ripple step; exact C
+8003b0dc	88	ClearMapEffects	JP signed map selection and weather-clear handoff; exact C
+8003b134	304	DrawEffects	JP mutable-list callbacks, scratchpad stack, weather/map ordering and flame UVs; exact C with 48 reviewed inline stack bytes
 8003b264	88	ResetEffects	Descriptive name; JP 64-slot handler/pointer reset, retained payload and weather globals; exact C
 8003b2bc	152	AllocateEffect	Descriptive name; JP 62-slot threshold, first eligible eviction, recursive double clear and no null guard; exact C
 8003b354	60	RegisterEffect	Descriptive name; JP tail insertion, link clearing and duplicate-registration behavior; exact C
@@ -167,6 +172,10 @@
 8003ba58	900	DrawPatternedScreenBlend	Descriptive name; JP 8-by-8 shade grid, cached pattern and clamping; exact C
 8003bddc	324	DrawColorScreenBlend	Descriptive name; JP packed color, full-screen quad and blend page; exact C
 8003bf20	488	InitScreenBlendPattern	Descriptive name; JP five grid-delay patterns and invalid-pattern retention; exact C
+8003c108	8	DrawEmptyEffect	JP no-op callback at effect dispatch index 14; exact C
+8003c110	64	CreateTextureAnimationEffect	JP priority 1/handler 4 allocation, registration and payload return; exact C
+8003c150	64	CreateTextureScrollEffect	JP priority 2/handler 5 allocation, registration and payload return; exact C
+8003c190	88	RemoveTextureEffects	JP priority 1/2 removal retaining consecutive-node predecessor bug; exact C
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C

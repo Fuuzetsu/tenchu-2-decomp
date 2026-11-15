@@ -3315,3 +3315,37 @@ and the recovered clamp, executing the real SDK packet/work helpers. Its
 retained pattern data, two-stage saturation, packet/padding bytes, tick wrap,
 depth offsets, SDK merge failures and ABI. No saved screen-effect capture,
 GPU rendering or ordinary-play result is claimed.
+
+
+## Mission effect selection and dispatch (2026-11-15)
+
+`src/game.exe/{effect_reset,map_effect_init,map_effect_update,map_effect_clear,
+effect_dispatch,texture_effect}.c` recover `8003ab40..8003b264` and
+`8003c108..8003c1e8`: nine functions / 2,052 text bytes plus two switch tables
+(132 bytes). Exact default-profile compilation, original call sites, dispatch
+indices and the reviewed pool/weather/primitive APIs establish the identities.
+Private PC analysis `jp-controllers/c/{8003ab60,8003ae78,8003c1e8,8003c418,
+80046cfc,80046f34}.c` was consulted for types and dependencies; no decompiler
+output was imported. The texture-animation and scroll payloads follow original
+halfword/byte accesses; two scroll option bytes remain opaque. The leaf name is
+corroborated by PC `crates/tenchu-core/src/tenchu2/effects/paper.rs` and
+`docs/tenchu2-reuse.md`; the other wind-quad variant retains the descriptive
+SpawnWindDebris name without claiming its texture identity. Both emitters and
+the ambient ripple/impact bodies remain external in this increment.
+
+The scratchpad macro reference and revision remain those documented above.
+Its real stack switch/restoration is grouped into a single volatile asm
+statement each, preserving the six hardware operations and existing clobbers.
+The dispatcher uses two such pairs: 48 reviewed inline assembly bytes within
+its 304-byte C unit. No new compiler barrier, register pinning or compiler
+exception is used. Retail instructions verify the original stack restoration
+before post-weather/map calls and the fifth flame template's UV writes.
+
+`tools/check_map_effects.py` reuses PoolMachine, the SDK RNG oracle, guarded
+state helpers and ABI checks. It checks construction, map/resource selection,
+cleanup bugs, ambient RNG order and mutable-list/stack callback dispatch against
+independent expectations. Original SDK RNG and recovered pool/clear operations
+execute directly. Other named effects are observed call boundaries. There is
+no new raw-input framework, captured mission evidence, GPU output or ordinary
+play claim. The earlier terrain-probe fixture revalidates the shared stack macro
+on its owned/synthetic cases; saved terrain records are not newly replayed here.

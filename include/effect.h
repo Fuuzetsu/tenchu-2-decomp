@@ -85,7 +85,7 @@ extern POLY_FT4 WallBloodQuad;
 extern POLY_FT4 SurfaceBloodQuad;
 extern short BloodMaskX, BloodMaskY;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
-extern GsSPRITE FlameSprites[4];
+extern GsSPRITE FlameSprites[5];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
 extern GsSPRITE BubbleSprite, HealingSprite;
 extern GsSPRITE ExplosionSprites[5], EmberSprite;
@@ -95,7 +95,13 @@ extern Effect **EffectFreeCursor;
 extern short WeatherEnabled;
 extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);
+extern void (*EffectDrawFunctions[])(Effect *);
 
+void ResetEffectSystem(void);
+void InitMapEffects(short map);
+void UpdateMapEffects(short map);
+void ClearMapEffects(short map);
+void DrawEffects(void);
 void ResetEffects(void);
 Effect *AllocateEffect(void);
 void RegisterEffect(Effect *effect);
@@ -152,5 +158,9 @@ void SpawnImpactParticles(VECTOR *position, VECTOR *direction);
 PointEffect *SpawnDirectionalBlood(VECTOR *position, VECTOR *direction,
                            unsigned int color, short gravity);
 void SpawnNarrowImpactParticles(VECTOR *position, VECTOR *direction);
+void SpawnLeaves(VECTOR *position, VECTOR *wind, int count, int concentrated);
+void SpawnWindDebris(VECTOR *position, VECTOR *wind, int count);
+void SpawnAmbientWaterRipple(void);
+void SpawnAmbientImpact(void);
 
 #endif

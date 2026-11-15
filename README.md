@@ -30,9 +30,10 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **244 recovered
-C functions / 142,276 text bytes**, plus 1,366 bytes of C-generated read-only data
-and twelve bytes of small data.
+All thirteen images rebuild exactly. GAME.EXE currently contains **253 recovered
+C functions / 144,328 text bytes**, plus 1,498 bytes of C-generated read-only data
+and twelve bytes of small data. The effect dispatcher includes 48 reviewed
+inline stack-switch instruction bytes within its C unit.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
 the remaining spans are preserved from the disc.
@@ -64,6 +65,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_model_vertices.py    # CPU projection and batched GTE clipping/lookahead
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
 ./dev.sh python3 tools/check_gpu_packets.py       # effect packets, DMA links, overlap and work-buffer advancement
+./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
 ./dev.sh python3 tools/check_actor_helpers.py     # loot/RNG, texture classes and collision lifecycle

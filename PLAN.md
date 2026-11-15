@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 244 C functions / 142,276 text bytes in 185 units,
-plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 253 C functions / 144,328 text bytes in 191 units,
+plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -82,7 +82,9 @@ Seven primitive/texture-page submission helpers now match and pass packet,
 ordering-table and work-buffer checks.
 The five complete screen-blend functions now match, including cached fade
 patterns, packed-color overlays, mask preparation and framebuffer blending.
-Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+Map effect initialization/update/clearing and the main effect dispatcher now match,
+along with texture-effect construction/removal. Next: texture animation/scroll
+callbacks and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3783,3 +3785,43 @@ bytes in 185 units; other coverage totals are unchanged. All 24 tool tests and
 87-file Python formatting/lint checks pass. Continue the remaining effect
 callbacks/initialization and game/engine recovery; outstanding controller and
 terrain drafts, SDK/startup audit and other images remain unfinished.
+
+
+Screen effects were committed as `71c9bcf` (Codex). Nine functions / 2,052 bytes
+now match: the effect reset wrapper, map initialization/update/clear, full effect
+dispatcher, empty callback and texture animation/scroll constructors/removal.
+Both map switch tables (132 bytes) compile exactly. Maps 0/9/16/17/18/19 create
+two water-scroll layers with distinct speeds; maps 5/6/8 select rain, while map
+15 chooses snow unless resource 16 selects rain. Map clearing retains its wider
+0/5/6/7/8/15 selection. The update table explicitly records maps with only the
+common ambient-water step. Existing null-player exits, RNG masks, packed screen
+blend arguments and camera-relative wrapped coordinates remain unchanged.
+
+DrawEffects follows each effect's next pointer after its callback. It then
+samples weather enable/draw, restores the normal stack before the optional
+post-weather callback, updates the current map and finally copies the game-tick
+flame UVs. The fifth flame template is now declared alongside its four source
+frames. Stack relocation uses the existing reviewed hardware operations grouped
+as one asm statement per switch/restoration; these 48 inline assembly bytes
+within the C unit are explicitly disclosed, not claimed as compiler-generated C.
+No register pinning, padding or special compiler flags were introduced.
+Texture removal deliberately advances through already removed predecessors:
+consecutive matching nodes may remain on the active list despite being returned
+to the free stack. Constructors keep allocator clearing and insertion order.
+
+`check_map_effects.py` passes 64 constructor/reset cases, 240 map selections and
+clears, nine removal lists, 378 ambient updates and 336 dispatch cases. Pool,
+SDK RNG and weather clearing execute directly; unrecovered ambient emission,
+weather initialization and final screen drawing are observed boundaries.
+Checks cover signed/truncated map IDs, resource selection, null players, RNG
+order, coordinate wrap, mutation during traversal, real self-removal, weather
+callback replacement, scratchpad/normal-stack order, post-map UV sampling,
+guards and ABI. The changed scratchpad macro also passes the existing terrain
+probe draft's 371 owned and 144 flat-map cases. No GPU or ordinary-play result
+is claimed. Texture animation/scroll callbacks remain the next connected work.
+
+All thirteen images remain byte-exact. Recovery is 253 C functions / 144,328
+text bytes in 191 units, plus 1,498 rodata bytes and twelve sdata bytes; the six
+handwritten-function totals remain separate. Full-image and tool checks pass.
+The complete goal remains active across all executables/modules and the open
+controller/terrain drafts.
