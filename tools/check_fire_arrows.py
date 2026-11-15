@@ -261,7 +261,14 @@ class ExpectedFireArrow(ExpectedGrenade):
         duration = self.read(
             ALERT_DURATIONS + (self.read(DIFFICULTY, "<h") - 1) * 2, "<h"
         )
-        half(self.state, ALERT_TIMER, duration * 3 >> 2 if cause == 2 else duration)
+        duration = (
+            duration >> 1
+            if cause == 1
+            else duration * 3 >> 2
+            if cause == 2
+            else duration
+        )
+        half(self.state, ALERT_TIMER, duration)
         patch(self.state, NOTICE, peek(self.state, POOL + 40, 12))
         word(self.state, NOTICE + 12, 1)
 

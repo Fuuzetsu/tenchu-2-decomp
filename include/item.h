@@ -97,6 +97,7 @@ void *SpawnArrow(VECTOR *position, VECTOR *direction);
 void ControlArrow(ItemSlot *slot);
 void ControlEmbeddedArrow(ItemSlot *slot);
 void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction);
+void ControlGun(ItemSlot *slot);
 void *LaunchActorGrapple(Actor *actor, VECTOR *direction);
 int GetGrappleStatus(void);
 int ReleaseGrapple(void);

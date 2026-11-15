@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 366 C functions / 215,548 text bytes in 268 units,
+Current recovery is 368 C functions / 216,596 text bytes in 270 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5946,3 +5946,61 @@ All thirteen image checks, 24 tool tests and 136-file Python lint/format checks
 pass. The fire-arrow owned cases and all 1,043 Fire/FirePlayer records pass again
 after sharing impact-cue conversion. Inventory retains one conflicting extent,
 one gap, 37 unresolved call targets and 329 unresolved data-pointer targets.
+
+
+Ordinary arrows were committed as `72c3d29` (Codex). FireActorGun
+`8005d1d4`/684 and ControlGun `8005d480`/364 now match the normal profile in
+`src/game.exe/gun_launch.c` and `gun_control.c`. Each trace branch explicitly
+handles its hit, retaining the distinct no-target fallback; GCC shares the
+identical hit-copy tail as retail does. The direct trace arguments preserve
+pointer lifetimes without a second cached local. No compiler exceptions or
+padding were used.
+
+Construction allocates first, caches world bone 11, plays muzzle sound 58, then
+registers item 29/handler 22. It copies identity and all four position words,
+normalizes direction, stores gravity/age zero and retains owner/target. A target
+uses horizontal distance minus 600 clamped at zero and TraceItemAim with the
+wrapped/narrowed (distance<<8)>>16 count. No target uses TraverseTerrainRay with
+count -1 and a 16000-unit fallback. Either returned hit copies all four words and
+clears distance; otherwise the endpoint advances by distance times direction,
+with original multiply/shift order. Collision is 800/1200/800, actor-owned and
+flagged 0x501d.
+
+Control clears coordinate flags, increments age and tests the old value against
+one. A nonzero collision contact counter selects iteration even if its mask is
+empty; only body contacts play sound 50. With a zero counter, nonzero distance
+queries the endpoint's surface height, then emits an impact with X/Z negated and
+Y retained, sound 59 and unconditional half-duration cause-one alert. Removal
+follows either branch. There is no draw or projectile-motion call. Complete
+three-update lifetimes, wrapped ages, counter/mask disagreement, multiple bodies,
+original-owner bodies, all four difficulties, cached source aliases and callbacks
+are covered by owned cases.
+
+`check_guns.py` passes 82 launches, 133 controls (15 SDK normalization traps) and
+65 full lifetime/recycling steps. It uses actual item/collision ownership, SDK
+normalization/horizontal distance and alert publication. Trace replies and terrain
+are supplied only in the owned cases. All 544 Gun rows in the existing ranged
+oracle pass with real terrain traversal, aimed tracing and surface queries,
+including 279 untargeted and 265 targeted launches. Recorded zero-distance
+endpoints number 203 untargeted and 174 targeted; the remaining 76/91 retain
+nonzero distance. Captured launch/update states, RNG, impact/sound/alert cues,
+collision flags/extents/owner and removal all agree. Full guarded state, ordered
+callbacks, ABI and immutable MCD data agree across retail, rebuilt and independently
+linked C. Full traversal can exceed the small helper instruction cap; the fixture
+uses the recorder's two-million-instruction ceiling and additionally requires an
+actual return and intact ABI. No record is accepted on timeout.
+
+Fire-arrow expectations now also handle the already-verified half-duration alert
+cause one, reused by guns; existing fire-arrow owned checks still pass. The
+ordinary-arrow, fire-arrow and gun fixtures now cover all 2,600 saved ranged rows.
+This is instruction evidence with bounded world/graphics/audio/effect callbacks,
+not ordinary-play or rendered-gun validation.
+
+Exact recovery is 368 C functions / 216,596 text bytes in 270 units, with 374
+reviewed game entries. Continue invisibility, confusion, teleport and remaining
+game/engine item paths. The existing private invisibility records and complete
+constructor/controller exports are available for the next increment. The older
+matching boundaries remain open; the complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 137-file Python lint/format checks
+pass. Inventory retains the previous extent/gap and unresolved target boundaries.

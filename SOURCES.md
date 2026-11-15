@@ -4866,3 +4866,38 @@ cue converter now preserves impact position/direction. Drawing, sound and final
 impact emission remain boundaries, not ordinary-play or rendered-output evidence.
 Private records/assets and generated analysis stay outside Git; sibling trees
 remain read-only.
+
+
+## Gun launch traces and delayed contact resolution (2026-11-16)
+
+`src/game.exe/gun_launch.c` and `gun_control.c` recover FireActorGun
+`8005d1d4`/684 and ControlGun `8005d480`/364. Private JP
+`jp-controllers/c/8005d1d4.c`, `8005d480.c`, item/game exports,
+`ranged-oracle.py` and PC scalar `crates/tenchu-core/src/tenchu2/items/gun.rs`
+at revision `63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis/behavior
+references. Retail instructions and actor attack callers establish the cached
+muzzle, target-dependent terrain traces, immediate endpoint placement and delayed
+collision lifetime. T1 `src/main.exe/ITEM.C` ProcItemGun/ReqItemGun at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; its phased firing architecture
+differs and no body was imported. Names remain descriptive, not debug symbols.
+
+`tools/check_guns.py` reuses fire-arrow/explosive, item/collision, SDK, terrain and
+alert fixtures. Owned expectations independently model targeting/range arithmetic,
+hit/source aliases, endpoint shifts, age overflow, contact-counter/mask disagreement,
+impact direction, callback ordering and unconditional cause-one alert publication.
+The shared fire-arrow expectation now supports that existing half-duration cause.
+Actual SDK math, item ownership/recycling, collision iteration/removal and alert
+publication execute. Owned trace/terrain replies, world attachment and presentation
+remain explicit boundaries.
+
+All 544 Gun rows from `jp-ranged-oracle.jsonl` pass with user MCD terrain, actual
+TraverseTerrainRay/TraceItemAim and height queries. Captured state, RNG, cues,
+collision and removal supplement full guarded state, ordered callbacks, ABI and
+resource immutability across retail, rebuilt and independent C. The fixture uses
+the original recorder's two-million-instruction cap for long traversals, while
+requiring actual return/ABI restoration. The recorder stubs collision disable;
+this controller's terminal cleanup permits its captured fields to match with the
+real disable helper, which executes in every gun check. The three ranged fixtures
+now consume all 2,600 retained records; none are ordinary-play or rendered-output
+proof. Private records/assets and generated analysis stay untracked, and sibling
+repositories remain read-only.

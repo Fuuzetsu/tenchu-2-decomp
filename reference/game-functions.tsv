@@ -365,6 +365,8 @@
 8005c304	852	SpawnArrow	Descriptive name; JP ownerless arrow/fire sentinel, mutable distance, normalized basis and exact C
 8005c658	1020	ControlArrow	Descriptive name; JP ballistic motion, cached-parent embedding, contact/removal order and exact C
 8005ca54	88	ControlEmbeddedArrow	Descriptive name; JP postincrement age threshold, draw after removal and exact C
+8005d1d4	684	FireActorGun	Descriptive name; JP cached muzzle, target/ray traces, endpoint arithmetic and exact C
+8005d480	364	ControlGun	Descriptive name; JP postincrement delay, contact-count branching, impact/alert order and exact C
 8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table
 8005e110	168	FindMapObjectAction	Descriptive name; JP first kind/target lookup, signed-short arguments and negative-count result; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C

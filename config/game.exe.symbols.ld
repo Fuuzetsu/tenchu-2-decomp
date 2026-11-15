@@ -451,6 +451,7 @@ PROVIDE(ControlEmbeddedArrow = 0x8005ca54);
 PROVIDE(TransposeMatrix = 0x80070450);
 PROVIDE(GsMulCoord2 = 0x80072f90);
 PROVIDE(FireActorGun = 0x8005d1d4);
+PROVIDE(ControlGun = 0x8005d480);
 PROVIDE(CreateWeaponTrail = 0x8003c848);
 PROVIDE(ActorAlertDurations = 0x8008e840);
 PROVIDE(GetActorRadarValue = 0x80032204);

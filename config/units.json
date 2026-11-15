@@ -2983,6 +2983,22 @@
       ]
     },
     {
+      "start": "0x4b9d4",
+      "size": 684,
+      "source": "src/game.exe/gun_launch.c",
+      "functions": [
+        "FireActorGun"
+      ]
+    },
+    {
+      "start": "0x4bc80",
+      "size": 364,
+      "source": "src/game.exe/gun_control.c",
+      "functions": [
+        "ControlGun"
+      ]
+    },
+    {
       "start": "0x4bf8c",
       "size": 2436,
       "source": "src/game.exe/map_object_actions.c",
