@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 232 C functions / 136,768 text bytes in 179 units,
+Current recovery is 239 C functions / 138,904 text bytes in 180 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -78,6 +78,8 @@ wrapper also match. The complete blood emitter now matches as well: reusing the
 first loop counter for the final drop-count bound resolves its register allocation.
 Rain/snow initialization, density controls, block respawning, thunder timing and
 both complete drawing/update callbacks now match.
+Seven primitive/texture-page submission helpers now match and pass packet,
+ordering-table and work-buffer checks.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3701,3 +3703,39 @@ All thirteen images remain exact. Recovery is 232 C functions / 136,768 text
 bytes in 179 units, with other coverage totals unchanged. All 24 tool tests,
 85-file Python checks and the earlier weather fixture pass. Continue game/engine
 controllers and the remaining effect, terrain, nonmatching and image recovery.
+
+
+Complete weather drawing was committed as `3a1fb5e` (Codex). Seven engine
+packet helpers now match the contiguous `80043518..80043d70` interval
+(2,136 bytes) under unchanged default flags. `gpu_packets.c` contains point and
+rectangle tiles, Gouraud lines, texture-page changes, textured Gouraud quads,
+flat textured quads and flat quads. The PsyQ tag/macros use actual 24-bit link
+fields and retain the ordering-table tag's high byte. Inputs have only their
+length and command bytes initialized before structure assignment; all colors,
+coordinates, UVs, padding and other fields are copied as supplied.
+
+Tiles emit a following draw-mode packet only for blend bit 4; lines always emit
+one. Prepending both packets places the mode before its primitive in the DMA
+chain. The page enables dithering and uses blend bits 0..1. Quad transparency
+uses the signed low halfword's nonzero test. Point copies only twelve bytes,
+leaving a separate input TILE's width/height untouched. Short blend parameters,
+a short positive-bit test and direct work-base calls in both tile branches
+reproduce the original code without special flags or compiler scaffolding.
+
+`tools/check_gpu_packets.py` reuses the instruction, guarded-state and ABI
+helpers. 756 primitive/alias cases, 845 texture-page coordinate cases and
+54 consecutive submissions pass against scalar packet/link expectations.
+Both actual SDK work-base accessors execute. Checks include retained input and
+packet bytes, short argument narrowing, signed/wrapped depth offsets, forward
+structure-copy overlap, ordering-table aliases and high-byte retention.
+They establish CPU packet construction, not GPU rendering or ordinary play.
+
+All thirteen images remain exact. Recovery is 239 C functions / 138,904 text
+bytes in 180 units; rodata/sdata/handwritten totals are unchanged. All 24 tool
+tests and 86-file Python checks pass. The hurt-controller draft was revisited:
+reversing its short comparison fixes the two shift-order words but changes
+register allocation and merges an earlier branch, producing 2,404 rather than
+2,412 bytes. Prefix decrement, named short/int countdowns, helper inlining and
+early returns do not resolve both differences. Its tracked draft is unchanged;
+this remains an open matching boundary. Continue game/engine recovery and the
+remaining terrain, controller and image work toward the complete goal.

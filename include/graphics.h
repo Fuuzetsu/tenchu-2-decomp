@@ -55,6 +55,18 @@ typedef struct TILE {
     short w, h;
 } TILE;
 
+typedef struct TILE_1 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+} TILE_1;
+
+typedef struct POLY_F4 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0, x1, y1, x2, y2, x3, y3;
+} POLY_F4;
+
 typedef struct LINE_G2 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
@@ -114,6 +126,8 @@ unsigned short GetTPage(int mode, int blend, int x, int y);
 void GsGetTimInfo(unsigned long *image, GsIMAGE *tim);
 void GsSortSprite(GsSPRITE *sprite, GsOT *ot, unsigned short priority);
 void GsSwapDispBuff(void);
+unsigned char *GsGetWorkBase(void);
+void GsSetWorkBase(unsigned char *packet);
 
 extern unsigned char BackgroundRed;
 extern unsigned char BackgroundGreen;
@@ -132,8 +146,10 @@ short PresentFrame(short interval);
 void CompactOrderingTable(void);
 void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
 void DrawFlatTexturedQuad(POLY_FT4 *quad, int depth, short semi_transparent);
-void DrawPointTile(TILE *tile, int blend, int depth);
-void DrawRectangleTile(TILE *tile, int blend, int depth);
-void DrawGouraudLine(LINE_G2 *line, int blend, int depth);
+void DrawPointTile(TILE *tile, short blend, int depth);
+void DrawRectangleTile(TILE *tile, short blend, int depth);
+void DrawGouraudLine(LINE_G2 *line, short blend, int depth);
+void DrawFlatQuad(POLY_F4 *quad, int depth, short semi_transparent);
+void DrawTexturePage(short x, short y, int blend, int depth);
 
 #endif

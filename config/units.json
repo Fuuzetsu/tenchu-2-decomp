@@ -1900,6 +1900,20 @@
       ]
     },
     {
+      "start": "0x31d18",
+      "size": 2136,
+      "source": "src/game.exe/gpu_packets.c",
+      "functions": [
+        "DrawPointTile",
+        "DrawRectangleTile",
+        "DrawGouraudLine",
+        "DrawTexturePage",
+        "DrawTexturedQuad",
+        "DrawFlatTexturedQuad",
+        "DrawFlatQuad"
+      ]
+    },
+    {
       "start": "0x32fe8",
       "size": 64,
       "source": "src/game.exe/ripple_create.c",

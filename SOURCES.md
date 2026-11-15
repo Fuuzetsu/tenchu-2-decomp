@@ -3259,3 +3259,29 @@ transform setup, RNG and block resetters execute. SDK trigonometry remains an
 algorithm dependency; matrix composition/projection, final submission and terrain
 heights are explicit supplied/observed boundaries. These checks establish neither
 GPU output nor ordinary play, and no saved weather capture is claimed.
+
+
+## Effect primitive and texture-page submission (2026-11-15)
+
+`src/game.exe/gpu_packets.c` recovers seven functions / 2,136 bytes at
+`80043518..80043d70`. Retail instructions, existing particle/ripple/blood/weather
+callers and the flat-quad call at `80061d88` establish descriptive identities,
+argument order, packet sizes and memory effects. Exact compilation under the
+default GCC 2.8.1 profile verifies every instruction. No original function-name
+identity with T1 is claimed.
+
+`include/gpu_packets.h` adapts PsyQ tag, texture-page and construction macros
+from read-only T1 revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`include/psxsdk/libgpu.h`. TILE_1, POLY_F4 and DR_TPAGE declarations follow the
+same SDK packet layouts, checked against retail loads/stores and byte lengths.
+The existing T1 EFFECT.C/PREVIEW.C usages were consulted for API context;
+T2's wrappers were reconstructed from its own instructions. No image templates,
+asset data or generated source were imported.
+
+`tools/check_gpu_packets.py` reuses ThinkingMachine, model-draw SDK addresses
+and effect-pool guard/patch helpers. It checks 756 primitive/alias cases,
+845 texture-page coordinate cases and 54 consecutive submissions against
+scalar memory/link expectations while executing both original SDK work-base
+accessors. Inputs, padding, guards, short arguments, wrapped depth, overlapping
+structure assignments, DMA chain order and ABI are covered. This is owned CPU
+packet evidence, without captured GPU output or ordinary-play claims.
