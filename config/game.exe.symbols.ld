@@ -564,6 +564,7 @@ PROVIDE(FindAimTarget = 0x8001c738);
 PROVIDE(UseActorInvisibility = 0x800583f4);
 PROVIDE(ControlInvisibility = 0x800584b0);
 PROVIDE(UseActorConfusionPowder = 0x80058918);
+PROVIDE(ControlConfusionPowder = 0x80058a90);
 PROVIDE(UseActorTeleport = 0x800594dc);
 PROVIDE(UseActorFireBreath = 0x80059934);
 PROVIDE(ControlCurrentActorSwimming = 0x800265e4);

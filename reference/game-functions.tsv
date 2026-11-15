@@ -353,6 +353,8 @@
 80057fe4	1032	ControlPoisonedRice	Descriptive name; JP rice flight, bait assignment/restoration, collection and map-specific status; exact C
 800583f4	188	UseActorInvisibility	Descriptive name; JP shared concealment gate, cached world/model and trail allocation; exact C
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
+80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
+80058a90	80	ControlConfusionPowder	Descriptive name; JP postincrement 32-update lifetime and collision removal; exact C
 80059c3c	772	ThrowActorSleepingBomb	Descriptive name; JP normal/wall launch, terrain fallback, gravity eight and collision ownership; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C
 8005ab2c	508	ControlItemUnlock	Descriptive name; JP temporary display item, player contact, saved stock and inventory unlock; exact C

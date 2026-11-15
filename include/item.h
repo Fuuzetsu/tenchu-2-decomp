@@ -128,6 +128,7 @@ void ControlFireArrow(ItemSlot *slot);
 void *UseActorInvisibility(Actor *actor);
 void ControlInvisibility(ItemSlot *slot);
 void *UseActorConfusionPowder(Actor *actor);
+void ControlConfusionPowder(ItemSlot *slot);
 void *UseActorTeleport(Actor *actor);
 void UseActorFireBreath(Actor *actor);
 ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction);

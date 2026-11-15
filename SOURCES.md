@@ -4939,3 +4939,32 @@ and unconditional early trail appends rather than repairing original behavior.
 These are instruction fixtures, not ordinary-play or rendered-output evidence.
 Private captures/assets and generated analysis remain outside Git; sibling
 repositories remain read-only.
+
+
+## Confusion-powder placement and collision lifetime (2026-11-16)
+
+`src/game.exe/confusion_powder.c` recovers UseActorConfusionPowder
+`80058918`/376 and ControlConfusionPowder `80058a90`/80. Private JP
+`jp-controllers/c/80058918.c`, `80058a90.c`, the item/game exports,
+`powder-oracle.py` and PC scalar `crates/tenchu-core/src/tenchu2/items/powder.rs`
+at revision `63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis and behavior
+references. Retail instructions, the actor's item-14 caller and handler slot 11
+establish cached bone-two placement, collision attributes and old-age lifetime.
+T1 `src/main.exe/ITEM.C` and ReqItemUse at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed as item-system references;
+no body was imported. The names are descriptive, not T2 debug symbols.
+
+`tools/check_confusion_powder.py` reuses mine, blade, item/collision, terrain and
+SDK fixtures. Owned expectations cover height-before-offset ordering, retained
+missing terrain, signed shifts/wrap, cached world-point emission, resampled yaw,
+callback changes, expiry and oldest-item recycling. Actual allocation/removal
+and trigonometry execute. All 1,000 rows of `jp-powder-oracle.jsonl` replay with
+actual terrain and the user's MCD data. Captured state, emission cues, collider
+flags/dimensions/owner and removal supplement full guarded state, ordered
+callbacks, ABI and terrain immutability across retail, rebuilt and independently
+linked C. The original capture stubs collision helpers; its saved fields match
+with the real helpers in this fixture. Attachment and final SpawnConfusionPowder
+emission are boundaries; the latter has separate recovered-C particle checks.
+No ordinary-play, guard-response or rendered-output claim is made. Private
+records/assets and generated analysis remain outside Git; sibling trees remain
+read-only.

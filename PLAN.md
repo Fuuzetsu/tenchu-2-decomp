@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 370 C functions / 217,912 text bytes in 272 units,
+Current recovery is 372 C functions / 218,368 text bytes in 273 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6054,3 +6054,46 @@ the complete multi-image goal remains active.
 All thirteen image checks, 24 tool tests and 138-file Python lint/format checks
 pass. Inventory retains one conflicting extent, one gap, 37 unresolved call
 targets and 329 unresolved data-pointer targets.
+
+
+Invisibility recovery was committed as `ae1b288` (Codex).
+UseActorConfusionPowder `80058918`/376 and ControlConfusionPowder
+`80058a90`/80 now match the normal profile in `src/game.exe/confusion_powder.c`.
+The straightforward constructor/controller match without compiler exceptions,
+padding or register pins.
+
+Construction allocates before reading bone two, registers item 14/handler 11,
+copies all four cached world-point words and stores the actor owner. It queries
+surface height in mode one before moving the collision volume forward by the
+signed move-vector components shifted right three. The height is retained even
+when it is the missing-terrain sentinel; no refund/removal branch is added.
+Collision extents remain 1500/4000/1500, actor-owned with flags 0x500e. Particle
+emission uses the original cached world-point pointer and resamples actor yaw,
+so it is distinct from the offset collider and observes intervening callback
+changes. No identity copy or explicit age initialization is added. The controller
+postincrements age, disables collision and removes when the old age exceeds 30:
+a normal activation lasts through update 31 and is removed on update 32.
+
+`check_confusion_powder.py` passes 112 launches, 42 controls and 68 complete
+lifetime/recycling steps across retail, rebuilt and independent C. Checks include
+missing/wet terrain replies, full signed yaw range, position overflow, age wrap,
+disabled/end-of-table colliders, cached-source mutation, post-expiry reuse and
+33 allocations through the 30-active-item limit. Actual pool ownership, collision
+allocation/removal and SDK trigonometry execute. All 1,000 existing JP powder
+records pass with user MCD terrain, matching launch/update state, particle cues,
+collision dimensions/flags/owner and expiry. Full guarded state, callback order,
+ABI and terrain immutability also agree. The recorder stubs collision removal;
+its saved fields agree with the real helper, which runs throughout this fixture.
+World attachment and particle emission remain bounded; these checks do not claim
+ordinary play, guard reactions or rendered particles.
+
+Exact recovery is 372 C functions / 218,368 text bytes in 273 units, with 378
+reviewed game entries. Continue teleport targeting/placement/lifetime and the
+remaining game/engine paths. The neighboring `80058ae0` function is map-overlay
+drawing rather than another powder controller; its readable recovery remains
+open. Older matching and inventory boundaries remain open as well, and the
+complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 139-file Python lint/format checks
+pass. Inventory retains the same one conflicting extent, one gap, 37 unresolved
+call targets and 329 unresolved data-pointer targets.

@@ -2921,6 +2921,15 @@
       ]
     },
     {
+      "start": "0x47118",
+      "size": 456,
+      "source": "src/game.exe/confusion_powder.c",
+      "functions": [
+        "UseActorConfusionPowder",
+        "ControlConfusionPowder"
+      ]
+    },
+    {
       "start": "0x4843c",
       "size": 772,
       "source": "src/game.exe/sleeping_bomb_launch.c",
