@@ -2,6 +2,7 @@
 #define TENCHU2_ACTOR_CONTROL_H
 
 #include "actor.h"
+#include "camera.h"
 
 enum ActorWaterDepth {
     WATER_SHALLOW = 0,
@@ -33,7 +34,7 @@ extern VECTOR StealthAttackOrigin;
 
 extern unsigned short CurrentInput;
 extern short CurrentActionSpeed;
-extern int GameTick, ScriptMode, CameraMode;
+extern int GameTick, ScriptMode;
 extern short StoryState, GameDifficulty;
 extern short LedgeCheckResult;
 extern Actor *CameraActor;
@@ -46,6 +47,7 @@ short UpdateCurrentActorStatus(void);
 void ControlCurrentActorNormal(void);
 void ControlCurrentActorReady(void);
 void ControlCurrentActorCrouch(void);
+void ControlCurrentActorWall(void);
 TerrainProbe *TryEnterCurrentActorWall(void);
 void StartCurrentActorCarry(void);
 void SpawnActorStepDust(VECTOR *position, SVECTOR *velocity, int mode);

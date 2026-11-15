@@ -2097,3 +2097,51 @@ and selection mutation during overlay. Complete return and saved-register ABI
 are checked. Fixtures reserve the whole unchecked byte-index span and confirm
 all other bytes stay unchanged. No game assets, private records or captured RAM
 are committed. Ordinary-play and complete-game validation remain separate.
+
+
+## Wall alignment, movement, items and release
+
+`src/game.exe/actor_wall.c` recovers `80025440..80026100` (3,264 bytes), with
+three C jump tables totaling 184 bytes at `800124ac..80012564`. Text, tables,
+56-byte frame and saved registers match the default compiler profile. T1
+`src/main.exe/MOTION.C::ActSTICKON` and `game_types.h::TCameraMode` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide algorithm/type evidence.
+T2 instruction review and `jp-controllers/c/80025440.c` establish its changed
+commands, item consumption, throw timing, corner rejection and release behavior.
+PC `tenchu2/control/wall.rs`, `tenchu2/camera/follow.rs` and the existing private
+`wall-oracle.py` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate the
+scalar behavior. No PC architecture or generated decompiler text is imported.
+
+The partial camera enum names only normal and four reviewed wall views. T1's
+mode numbering differs. T2 camera probes and wall item/action selection support
+values 9/10 (wall views) and 11/12 (peek views). The enum declaration also restores
+the retail switch tree under GCC 2.8.1; an ordinary integer type does not.
+Existing C units remain byte-exact after the declaration change. Unknown camera
+modes remain unnamed, and full-width default rejection versus signed-low-half
+release checks are retained and tested.
+
+Five item callees are given descriptive names and opaque pointer returns:
+caltrops `80055084`, grenade `80055a8c`, smoke bomb `80057444`, poisoned rice
+`80057b00` and sleeping bomb `80059c3c`. Their actor/direction inputs, returned
+object pointers and item IDs are checked in their instructions and controller
+exports. PC `docs/tenchu2-native.md` corroborates item IDs 5/6/10/11/18. Their
+bodies remain unrecovered and are not included in C coverage.
+
+`check_actor_wall.py` uses `ThinkingMachine` saved-register checks, the existing
+bounded GTE normal hook, ledge actor setup, hash-checked motion module loader and
+MCD relocation helper. It replays all 18,400 `jp-wall-oracle.jsonl` records across
+23 maps. Terrain queries, command recognition, inventory, motion selection and
+recovery execute directly. Root publication, audio, item spawning and spline
+tangents retain the existing oracle's supplied boundaries. Every saved field,
+shared starting clip key, complete guarded actor/model/control buffer and ordered
+call agrees between the original image and the C-built image.
+
+The 4,267 owned cases exercise all alignment mask entries and signed blend/yaw
+edges, command/roll priority, slide direction combinations, corner release and
+rollback after probe-side velocity mutation. They cover all byte-valued selected
+items, quantity wrap and grapple's special refund, sound-side active selection
+changes, full consumption return width, throw tick boundaries and signed duration,
+short camera-mode release, short selector replies, and model replacement during
+selection. Actual math runs inside both instruction paths. These checks do not
+establish ordinary-play equivalence. No private records, assets or captured RAM
+are committed.

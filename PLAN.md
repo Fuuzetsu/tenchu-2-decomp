@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 151 C functions / 80,880 text bytes in 111 units,
-plus 684 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 152 C functions / 84,144 text bytes in 112 units,
+plus 868 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: wall/ledge controls and remaining action routines,
+byte-exact. Next source recovery: remaining jump/item/attack/action controllers,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2409,3 +2409,46 @@ primary inventory records 519 provisional game entries, 157 reviewed, and 449
 SDK entries; its existing SystemOut/debug extent conflict, gap and unresolved
 call/pointer targets are unchanged. The broader Ghidra inventory is retained
 separately and does not replace that provisional baseline.
+
+
+Item recovery committed as `46df2ef` (Codex). The complete wall controller at
+`80025440..80026100` now matches 3,264 text bytes and all three dispatch tables
+at `800124ac..80012564` (184 bytes). Coverage is 152 C functions / 84,144 text
+bytes in 112 units, with 868 C rodata bytes and six small-data bytes.
+
+The controller preserves shared motion-key edits during alignment, signed angle
+and blend arithmetic, the blocked-12/rounded-4096 exception, command and guarded
+roll priority, slide direction and cached pre-probe facing. Failed probes roll
+back using the current velocity; mismatched corners can clear input and then
+release cover. Wall item selection consumes before checking allowed item/facing,
+refunds directly (including grapple wrap), and retains sound/call order.
+Throws use the signed two-thirds animation tick and dispatch all five item kinds.
+Release retains short camera-mode interpretation, weapon-draw result narrowing,
+velocity/yaw ordering and model reload after action selection.
+
+`CameraMode` now has a reviewed partial enum declaration. T1's camera mode is
+also an enum; in GCC 2.8.1 that type produces the retail camera-switch tree where
+an integer switch differs. T2 values 9..12 are checked against its camera and
+wall code, not copied from T1's differently numbered modes. Other mode values
+remain unnamed. All existing units still match with this declaration.
+
+`check_actor_wall.py` reuses the existing ABI machine, bounded GTE normal hook,
+actor setup, motion loader and MCD loader. All 18,400 saved JP wall records pass
+across 23 maps with actual terrain, command, inventory, motion and recovery code.
+The original oracle's root publication, audio, item spawn and spline-tangent
+boundaries remain supplied. Full actor/model/control buffers, shared starting
+clip keys, call order and saved-register ABI agree between retail and rebuilt C.
+
+Another 4,267 owned cases pass: 556 alignment/command, 725 sliding, 1,577 item,
+504 throw and 905 release cases. These include signed extrema, probe-side
+velocity/yaw mutation, unsupported byte indices, grapple quantity wrap, camera
+word-versus-halfword gates, full consumption replies, narrowed draw replies and
+model replacement during selection. These are instruction fixtures; ordinary
+play and complete-game validation remain open.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass (65
+Python files). The primary inventory remains 519 provisional game entries,
+now 158 reviewed, and 449 SDK entries; its known extent conflict, gap and
+unresolved call/pointer boundaries are unchanged. Next: the remaining game-side
+jump, item and attack controllers around `800280cc..8002a450`, then remaining engine
+routines and the recorded nonmatching boundaries. The complete goal stays active.
