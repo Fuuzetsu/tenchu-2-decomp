@@ -71,6 +71,7 @@ typedef struct WeaponTrail {
 } WeaponTrail;
 
 extern POLY_GT4 WeaponTrailQuad;
+extern POLY_FT4 WaterRippleQuad;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
 extern GsSPRITE FlameSprites[4];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
@@ -102,6 +103,7 @@ void DrawDispersingSpriteEffect(void *payload);
 void DrawSpriteEffect(Effect *effect);
 void DrawPointEffect(Effect *effect);
 void DrawRectangleEffect(Effect *effect);
+void DrawWaterRipple(Effect *effect);
 void SetEffectTransform(VECTOR *position, struct GsCOORDINATE2 *parent);
 void SetRotatedEffectTransform(VECTOR *position, SVECTOR *rotation,
                                struct GsCOORDINATE2 *parent);

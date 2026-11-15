@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 204 C functions / 123,084 text bytes in 156 units,
+Current recovery is 205 C functions / 124,988 text bytes in 157 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -68,7 +68,8 @@ smoke/dust/puff variants, dispersing smoke and sleep-gas construction also match
 Movement dust/water/bubble trails and complete healing effect construction now
 match as well, including the six-bone initializer and rectangle particles.
 Complete explosion construction, weighted fuse sparks, confusion powder and the
-eight-particle actor flame fan now match too.
+eight-particle actor flame fan now match too. Complete sloped ripple updates and
+quad geometry now match and pass the existing JP surface-state/drawing records.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3400,3 +3401,41 @@ tests and 80-file Python formatting/lint pass. Inventory remains 519 provisional
 game entries (210 reviewed), 449 SDK entries and the same extent/gap/37-call/
 329-pointer boundaries. Continue surface particles and all remaining game/engine,
 nonmatching drafts and executable/module recovery.
+
+
+Powder/flame-fan recovery was committed as `aaa3ef7` (Codex). DrawWaterRipple
+(`80044828..80044f98`, 1,904 bytes) now matches as readable C under the default
+compiler profile. It preserves delayed-age gating, signed-halfword age wrap,
+expiry before drawing, wrapped radius multiplication and byte color, four
+quadrants in retail order, repeated signed plane divisions and their traps.
+The unused model-part clear is retained. Each quadrant projects the center,
+checks nonzero depth against the global limit and inclusive 192/152 screen
+bounds, then projects the other three corners and submits at the average of
+the two shifted depths. Negative nonzero depths are not rejected by this gate.
+
+The shared POLY_FT4 SDK layout is now declared; the ripple template and flat-quad
+submission helper remain external at their verified addresses. No image content
+is imported. The local quadrant macro shares projection/culling code while
+retaining the four sets of surface arithmetic and their load/store order.
+
+`tools/check_surface_effects.py` extends the existing pool/particle machinery.
+Its 1,404 owned returning cases and four explicit first-quadrant division traps
+check age/lifetime edges, radius and slope overflow, negative extents, screen
+edges, signed depth limits, color wrap, three list-removal positions, guarded
+payloads/template, transform calls and ABI. The real transform/model update,
+memset and pool removal execute. SDK matrix composition, projection and final
+quad submission are explicit observed/supplied boundaries.
+
+All 352 ripple records in the existing JP surface-drawing cohort pass (236
+submitted quads). Ripple-bearing surface state replay passes 617 records /
+55,990 updates, including delayed splash ripples and expiry. Saved geometry and
+state agree; these instruction fixtures do not validate GPU output or ordinary
+play. Private captures and generated results remain outside Git.
+
+All thirteen image builds remain byte-exact. Recovery is 205 C functions /
+124,988 text bytes in 157 units, with unchanged 1,366 rodata, twelve small-data
+and 8,164 separately counted handwritten bytes. All 24 tool tests and 81-file
+Python formatting/lint pass. Inventory has 519 provisional game entries (211
+reviewed), 449 SDK entries and unchanged extent/gap/37-call/329-pointer boundaries.
+Continue blood/surface effects
+and the remaining game/engine, nonmatching and executable/module recovery.

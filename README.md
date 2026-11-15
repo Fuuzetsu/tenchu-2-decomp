@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **204 recovered
-C functions / 123,084 text bytes**, plus 1,366 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **205 recovered
+C functions / 124,988 text bytes**, plus 1,366 bytes of C-generated read-only data
 and twelve bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -141,6 +141,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_water_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_point_effects.py     # particle updates, lifetime, projection gates and transforms
 ./dev.sh python3 tools/check_point_effects.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_surface_effects.py   # ripple geometry, lifetime, culling and division traps
+./dev.sh python3 tools/check_surface_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_particle_bursts.py   # weighted bursts, directed spread and aliased inputs
 ./dev.sh python3 tools/check_sprite_spawns.py     # combat/movement effects, explosions, healing, RNG and pool aliasing
 ./dev.sh python3 tools/check_sprite_spawns.py --private /path/to/existing/tenchu2-campaign-20261108

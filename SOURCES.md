@@ -3051,3 +3051,33 @@ descriptors); no commands in those cohorts remain unsupported. Their saved
 visible state excludes padding, which is checked separately with seeded stack
 words. This is instruction-level evidence, with audio/world-point boundaries,
 not ordinary-play validation. Private inputs and generated artifacts stay ignored.
+
+
+## Sloped ripple update and projection (2026-11-15)
+
+`src/game.exe/ripple_draw.c` recovers JP `80044828..80044f98` (1,904 text bytes).
+Original instructions and exact compilation establish age/expiry ordering,
+wrapped radius, the color's byte load, all four quadrant updates, repeated
+signed divisions, culling and depth averaging. The unused 88-byte model-part
+clear is observable and retained. The ripple image template at `800c5218` stays
+external. `include/graphics.h`'s POLY_FT4 declaration follows the PsyQ ABI already
+available in T1 `include/psxsdk/libgpu.h` at the recorded T1 revision, checked
+against the JP projected XY and UV offsets and forty-byte copies.
+
+PC `crates/tenchu-core/src/tenchu2/effects/{water,surface}.rs` and the private
+`jp-controllers/c/80044828.c`, `surface-drawing-oracle.py`, `surface-oracle.py` and corresponding
+JP JSONL records provide algorithm/serialization and prior analysis context at
+the recorded PC revision. C control flow and SDK boundaries are recovered from
+retail; the PC architecture and generated decompiler text are not imported.
+No T1 ripple function identity or original T2 symbol name is asserted.
+
+`tools/check_surface_effects.py` reuses the pool/point instruction machines,
+transform-event model and signed division reference. It verifies 1,404 owned
+returning cases, four first-quadrant division traps, 352 saved drawing records /
+236 quads and 617 saved state records / 55,990 ripple updates. Transform/model
+setup and pool removal execute; matrix composition, SDK projection and flat-quad
+submission are explicit observed boundaries matching the private oracle's
+scope. Checks include age/geometry/color overflow, signed culling, exact input
+and template preservation, list state, call order and returning ABI. This is
+instruction-oracle evidence, not GPU or ordinary-play validation. No private
+records, image templates, generated outputs or game assets are committed.

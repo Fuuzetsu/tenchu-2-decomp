@@ -48,6 +48,23 @@ typedef struct TILE {
     short w, h;
 } TILE;
 
+typedef struct POLY_FT4 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    short x1, y1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    short x2, y2;
+    unsigned char u2, v2;
+    unsigned short pad2;
+    short x3, y3;
+    unsigned char u3, v3;
+    unsigned short pad3;
+} POLY_FT4;
+
 /* PsyQ textured Gouraud quad layout and color assignment macros. */
 typedef struct POLY_GT4 {
     unsigned long tag;
@@ -99,6 +116,7 @@ void FreeSprite(GsSPRITE *sprite);
 short PresentFrame(short interval);
 void CompactOrderingTable(void);
 void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
+void DrawFlatTexturedQuad(POLY_FT4 *quad, int depth, short semi_transparent);
 void DrawPointTile(TILE *tile, int blend, int depth);
 void DrawRectangleTile(TILE *tile, int blend, int depth);
 

@@ -191,6 +191,7 @@
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
 80041f58	428	SpawnFuseSparks	Descriptive name; JP four randomized control heights before allocation, weighted twelve-point burst, lifetime and color; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
+80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
 80045008	388	SpawnWaterSpray	Descriptive name; JP four twelve-point bursts, 240 RNG draws, signed shifts and full position copy; exact C
 8004518c	752	SpawnWaterSplash	Descriptive name; JP eight-sprite ring, four spray/ripple pairs, 240 RNG draws and delayed ripples; exact C

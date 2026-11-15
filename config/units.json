@@ -1676,6 +1676,14 @@
       ]
     },
     {
+      "start": "0x33028",
+      "size": 1904,
+      "source": "src/game.exe/ripple_draw.c",
+      "functions": [
+        "DrawWaterRipple"
+      ]
+    },
+    {
       "start": "0x33798",
       "size": 112,
       "source": "src/game.exe/water_ripple.c",
