@@ -67,6 +67,8 @@ int CacheMapModel(int bytes, short x, short y, short z);
 void LoadMapTextures(short map);
 void LoadMissionMap(short map);
 void LoadStoryMap(short map);
+void MarkNearbyMapModels(VECTOR *position);
+long GetMapVectorLength(long dx, long dy, long dz);
 void UpdateMapStreaming(short reset);
 void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);

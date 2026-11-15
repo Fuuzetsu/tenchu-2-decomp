@@ -2361,6 +2361,33 @@
       ]
     },
     {
+      "start": "0x398d4",
+      "size": 920,
+      "source": "src/game.exe/map_nearby.c",
+      "functions": [
+        "MarkNearbyMapModels"
+      ],
+      "gp_externs": [
+        "ResidentMap",
+        "MapOriginY",
+        "MapCellsY",
+        "MapOriginX",
+        "MapOriginZ",
+        "MapPlaneSize",
+        "MapCellCount",
+        "MapModelSlots",
+        "MapCellSlots"
+      ]
+    },
+    {
+      "start": "0x39c6c",
+      "size": 208,
+      "source": "src/game.exe/map_distance.c",
+      "functions": [
+        "GetMapVectorLength"
+      ]
+    },
+    {
       "start": "0x3a4c0",
       "size": 340,
       "source": "src/game.exe/map_stream_audio.c",

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 296 C functions / 162,976 text bytes in 218 units,
+Current recovery is 298 C functions / 164,104 text bytes in 220 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4370,3 +4370,24 @@ All thirteen images remain byte-exact; all 24 tool tests and 101-file Python
 format/lint checks pass. Normal/ready controls pass 1,175 owned cases, 2,435
 status cases and the existing 40,000 JP standing records after the alias rename.
 Exact coverage remains 296 C functions / 162,976 text bytes in 218 units.
+
+
+Story-map initialization and its owned fixture were committed as `b77ed5e`
+(Codex). Nearby map visibility at `8004b0d4` now matches 920 bytes, and the map
+renderer's separate length helper at `8004b46c` matches 208 bytes. The former
+preserves half-cell ties, signed-short flattened index checks and the asymmetric
+next/previous neighbor rule. A named rounded-Z temporary and its default/negative
+branches reproduce the original join/register allocation with ordinary scalar C.
+No padding, register pinning or exceptional compiler flags are used.
+
+The nearby-model fixture passes 621 owned cases; the geometry fixture passes 345
+vectors at each length entry, plus its existing cosine, movement, direction and
+SDK edge checks. Coverage is 298 C functions / 164,104 text bytes in 220 units.
+The provisional inventory has 304 reviewed game entries; unresolved totals remain
+unchanged. Next: complete view-window/culling and object initialization, alongside
+the recorded matching boundaries of both complete loader drafts. The goal remains
+active beyond these helpers.
+
+All thirteen images remain byte-exact. All 24 tool tests and 102-file Python
+format/lint checks pass. Nearby visibility and both scalar length entries pass
+the focused owned-state/arithmetic checks described above.

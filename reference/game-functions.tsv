@@ -289,6 +289,8 @@
 80047f58	100	InitMapModelStorage	Descriptive name; JP fixed map-memory partition reset and resident-map invalidation; exact C
 80047fbc	400	LoadMapTextures	Descriptive name; JP resident texture-cache selection, sequence background archives and depth limit; exact C
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
+8004b0d4	920	MarkNearbyMapModels	Descriptive name; JP grid rounding, active slot marking and adjacent vertical-cell fallback; exact C
+8004b46c	208	GetMapVectorLength	Descriptive name; separate retail copy of general length helper with identical arithmetic; exact C
 8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C

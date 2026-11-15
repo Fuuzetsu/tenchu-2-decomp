@@ -3723,3 +3723,35 @@ missing cells and late resource/settings sampling. File acquisition, model heap
 acquisition/release and object initialization remain supplied boundaries. This is
 CPU state, call-order and ABI evidence, not GPU output, physical-disc transport or
 ordinary-play validation.
+
+
+## Nearby map visibility and distance (2026-11-16)
+
+`src/game.exe/map_nearby.c` recovers `8004b0d4..8004b46c` (920 bytes), using
+retail instructions and the private JP `jp-controllers/c/8004b0d4.c` analysis
+seed. The caller at `8004b53c` clears model header words, marks models around the
+camera actor or story view target, then applies culling to unmarked models. This
+establishes the visibility meaning of the reused header signature word. Grid
+rounding retains half-cell ties toward zero; only the flattened signed-short
+cell index is checked. A loaded cell marks itself and the following cell when
+available; a missing/unallocated cell tries the preceding cell. These adjacent
+indices can cross rows. Page values other than -1 are accepted without validation.
+The recovered source preserves those decisions and compiles exactly.
+
+`src/game.exe/map_distance.c` recovers the separate 208-byte length helper at
+`8004b46c`. Its normalized instructions are the same as the previously recovered
+`GetVectorLength`; only the internal jump address changes. The world-renderer
+callers at `8004b53c` and `8004c764` establish its scope. Both retail copies retain
+signed abs overflow, arithmetic rescaling and wrapped square accumulation. A
+shared inline C helper changed the pinned compiler's argument/register allocation,
+so the small scalar body remains separately defined at both retail entry points.
+T1 WORLD.C::IsVisible at the recorded T1 revision was reviewed for context; its
+single-point/radius algorithm is different and is not substituted for T2 culling.
+
+`tools/check_map_visibility.py` reuses the owned-memory and saved-register fixture.
+An independent magnitude/remainder rounding model checks 621 cases, including
+half-cell neighbors, signed narrowing, map-four height, inactive slots, all high
+cell flags, adjacent-cell selection, degenerate dimensions/counts and full-width
+coordinate overflow. Complete owned state and guards agree with retail/rebuilt
+code. The geometry fixture now checks 345 vector cases at each of the two actual
+length entry points. Neither check asserts GPU output or ordinary play.

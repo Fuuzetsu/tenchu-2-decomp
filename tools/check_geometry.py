@@ -17,6 +17,7 @@ from unicorn import mips_const as mips
 
 ROOT = Path(__file__).resolve().parent.parent
 LENGTH = 0x8005EEC0
+MAP_LENGTH = 0x8004B46C
 COSINE = 0x8005EF90
 SQRT = 0x8006FCC0
 MOVE_SPEED = 0x8002F2AC
@@ -331,12 +332,13 @@ def check():
         scaled = [value >> 8 if rescale else value for value in vector]
         square = sum(value * value for value in scaled) & 0xFFFFFFFF
         expected = signed(machines[0].call(SQRT, square) << (8 if rescale else 0))
-        for machine in machines:
-            actual = machine.call(LENGTH, *vector)
-            if actual != expected or machine.sqrt_inputs != [square]:
-                raise ValueError(
-                    f"length edge mismatch: {vector}, {actual}, {expected}, {machine.sqrt_inputs}"
-                )
+        for entry in (LENGTH, MAP_LENGTH):
+            for machine in machines:
+                actual = machine.call(entry, *vector)
+                if actual != expected or machine.sqrt_inputs != [square]:
+                    raise ValueError(
+                        f"length edge mismatch at {entry:#x}: {vector}, {actual}, {expected}, {machine.sqrt_inputs}"
+                    )
     pairs = [
         ((0, 0, 0), (0, 0, 0)),
         ((4096, 0, 0), (4096, 0, 0)),
@@ -363,7 +365,7 @@ def check():
     movement, directions = check_movement(machines, rng)
     distance_directions = check_distance_direction(machines)
     print(
-        f"Geometry: {len(vectors)} length, {len(pairs)} cosine, {movement} movement and "
+        f"Geometry: {len(vectors)} length cases at each of two entries, {len(pairs)} cosine, {movement} movement and "
         f"{directions} direction and {distance_directions} distance/direction cases "
         "pass original/rebuilt instructions"
     )

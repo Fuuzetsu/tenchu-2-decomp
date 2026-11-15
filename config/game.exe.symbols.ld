@@ -730,3 +730,5 @@ PROVIDE(MapAlternateBackgroundFile = 0x80012b80);
 PROVIDE(MapAlternateBackgroundSuffix = 0x8008e94c);
 PROVIDE(MapStoryPackFormat = 0x80012b8c);
 PROVIDE(LoadStoryMap = 0x80048e5c);
+PROVIDE(MarkNearbyMapModels = 0x8004b0d4);
+PROVIDE(GetMapVectorLength = 0x8004b46c);
