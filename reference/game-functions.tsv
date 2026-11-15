@@ -279,6 +279,11 @@
 8004711c	236	UpdateWindQuads	JP delayed start, halfword rotations/movement and asymmetric signed acceleration; exact C
 80047208	300	SpawnAmbientWaterRipple	PC ambient-water reference; JP camera/RNG offsets, material selection and height commit; exact C
 80047334	260	SpawnAmbientImpact	JP normalized random direction, directional-particle call and lifetime override; exact C
+80047544	236	InitMapModel	Descriptive name; JP one-part map header relocation, coordinate links and floor/root-Y marker; exact C
+80047630	288	RebaseMapModel	Descriptive name; JP relocated-pointer rebasing after compaction with root translation retained; exact C
+80047e70	232	ReleaseMapModel	Descriptive name; JP slot validation, signed page release, metadata reset and header signature clear; exact C
+80047f58	100	InitMapModelStorage	Descriptive name; JP fixed map-memory partition reset and resident-map invalidation; exact C
+8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

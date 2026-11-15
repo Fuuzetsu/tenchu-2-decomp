@@ -2286,6 +2286,39 @@
       ]
     },
     {
+      "start": "0x35d44",
+      "size": 524,
+      "source": "src/game.exe/map_model_init.c",
+      "functions": [
+        "InitMapModel",
+        "RebaseMapModel"
+      ]
+    },
+    {
+      "start": "0x36670",
+      "size": 332,
+      "source": "src/game.exe/map_model_storage.c",
+      "functions": [
+        "ReleaseMapModel",
+        "InitMapModelStorage"
+      ],
+      "gp_externs": [
+        "MapModelSlots",
+        "MapModelData",
+        "MapCellSlots",
+        "MapModelScratch",
+        "ResidentMap"
+      ]
+    },
+    {
+      "start": "0x3694c",
+      "size": 424,
+      "source": "src/game.exe/map_texture_animation.c",
+      "functions": [
+        "InitMapTextureAnimations"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

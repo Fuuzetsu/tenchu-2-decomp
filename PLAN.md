@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 279 C functions / 154,852 text bytes in 206 units,
-plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 289 C functions / 157,816 text bytes in 213 units,
+plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -89,7 +89,12 @@ ripple/impact spawning also match. Complete paper construction and all four moti
 callbacks now match too, with construction, RNG and update record replay. Next:
 the remaining effect paths and game/engine recovery. Texture template setup and
 the complete effect resource initializer now match as well. Line-trail, projected-quad
-and actor-shadow allocation/update/drawing also match. The adjacent terrain-query drafts remain open. Complete attack
+and actor-shadow allocation/update/drawing also match. Fragment drawing/lifetime and
+story/overlay sprite helpers now match; fragment construction remains a complete
+behavior-checked draft. Map-model initialization/rebasing, storage reset, page
+release and paired texture/palette animation initialization also match. Continue
+the map cache allocator/compaction and mission streaming paths. The adjacent
+terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -4094,3 +4099,54 @@ active goal.
 
 All 24 tool tests and 95-file Python checks pass for this increment. The
 provisional inventory remains 519 game entries with 290 reviewed.
+
+
+Fragment/sprite recovery and the constructor draft were committed as `0d2bd7c`
+(Codex). Five map-engine helpers / 1,280 bytes now match: InitMapModel (236),
+RebaseMapModel (288), ReleaseMapModel (232), InitMapModelStorage (100) and
+InitMapTextureAnimations (424). They establish the next streaming subsystem's
+128 model slots (184 bytes each), 1,360 256-byte model-data pages, cell-slot
+indices, scratch buffer and resident-map marker. Symbols/types are descriptive
+T2 names verified against the allocator, compaction and mission-loader callers.
+
+Both model helpers clear exactly the 180-byte ModelInstance, unconditionally
+mark/relocate its shared header and create linked root/first-part coordinates.
+They copy the part's signed origin and retain its Y as the root rotation pad.
+RebaseMapModel subtracts the prior data base from already-relocated pointers and
+preserves all three root translation words across the clear; other instance
+state is rebuilt. The neighboring four-byte slot metadata remains untouched.
+
+ReleaseMapModel rejects indices outside unsigned-short [0,128), treats first
+page -1 as absent, and otherwise clears the signed page interval, resets the
+slot's first/count fields and zeroes the shared header signature. It always
+returns 0x4000 and does not free heap memory. Negative/zero counts still clear
+metadata/signature; page bounds are not independently validated. Storage reset
+clears the entire fixed 0x64000-byte region ending at the heap start, publishes
+its four partition pointers and sets ResidentMap to -1. It leaves the separate
+page-owner table untouched, and does not itself set each slot's first page to -1;
+the mission loader performs those later initialization steps.
+
+Texture animation setup narrows the map index, skips only sentinel -1, and
+constructs paired 8x32 texture / 16x1 CLUT copy effects. Both retain the original
+eight-frame coordinates and durations (3,1,2,4,3,1,2,1), with timer/frame starting
+at zero from allocation. The palette settings are sampled after allocation;
+late changes to the table are retained. The two effects stay synchronized through
+repeated cycles.
+
+`check_map_models.py` passes 120 initialization/rebase cases, two full storage
+resets, 144 release cases, 96 animation-construction/exhaustion cases and 100
+animation ticks (two full cycles for each member of the pair). Real coordinate
+initialization, SDK rotations/memset, effect-pool reuse, texture movement packets
+and ordering links execute. Owned fields, untouched tail/pad bytes, overflow,
+invalid signed indices, empty/negative page intervals, guards and ABI are checked.
+This does not yet exercise disk streaming or allocator compaction, GPU output or
+ordinary-play validation.
+
+All thirteen images remain exact. Recovery is 289 C functions / 157,816 text
+bytes in 213 units; rodata, sdata, inline and handwritten totals are unchanged.
+Continue the larger map-model allocation/compaction and mission loading paths,
+then broader game/engine and remaining module/executable recovery. The active
+goal remains incomplete.
+
+All 24 tool tests and 96-file Python checks pass. The provisional inventory
+now has 295 reviewed game entries (289 C and six handwritten functions).

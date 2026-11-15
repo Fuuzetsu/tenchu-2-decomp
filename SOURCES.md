@@ -3538,3 +3538,31 @@ owned CPU fixtures, not an ordinary-play replay or full GTE/GPU validation.
 for the sprite wrappers. Real coordinate initialization/SDK rotation and sprite
 wrapper execute, with controlled mutations establishing limit reload and scale
 restoration. Existing world/model checks remain in place.
+
+
+## Streamed map-model helpers (2026-11-15)
+
+`src/game.exe/{map_model_init,map_model_storage,map_texture_animation}.c`
+recover five functions / 1,280 bytes at `80047544`, `80047630`, `80047e70`,
+`80047f58` and `8004814c`. Private `jp-controllers/c` exports for those addresses,
+plus `80047750` and `800482f4`, supplied analysis seeds and callers. Direct retail
+instruction inspection verifies field widths, unconditional relocation, preserved
+root translation, signed page traversal, fixed memory partitions and the texture/
+CLUT copy sequence. No generated C or game data is imported.
+
+The MapModelSlot layout embeds the previously verified ModelInstance and appends
+two short page fields. Fixed map storage ends at `80141000`, the separately
+verified heap base. Callers establish the 128-slot and 1,360-page capacities;
+slot initialization and page-owner initialization are distinct from storage reset.
+T1 `src/main.exe/WORLD.C` at the previously recorded revision was reviewed for
+world/map-loading context, but T2's streamed page cache differs. No T1 function
+identity or architecture is claimed. The existing T2 texture-effect layout and
+allocator are reused without importing another implementation.
+
+`tools/check_map_models.py` reuses model-coordinate, pool, heap-boundary, ABI and
+texture-packet fixtures. Expectations independently construct relocated headers,
+coordinate links, slot/page state and animation payloads. Its animation cycle
+uses the existing texture-copy expectation and actual packet helpers. A controlled
+allocation-time configuration mutation checks when the palette table is sampled.
+No full map-cache allocator/compaction fixture, private map-streaming replay,
+rendered-pixel or ordinary-play evidence is claimed for this helper increment.
