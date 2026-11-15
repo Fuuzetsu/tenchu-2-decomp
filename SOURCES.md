@@ -2500,3 +2500,44 @@ event pointers, model, dimensions and collision index. Guarded actor/model/contr
 player, collision, point and event buffers, ordered calls/RNG/terrain queries and
 returning ABI agree. These isolated fixtures do not establish ordinary play or
 complete-game equivalence; private records and game bytes remain untracked.
+
+
+## Actor water-effect dispatch and corrected effect names
+
+`src/game.exe/actor_splash.c` recovers the complete 560-byte function at
+`8002d63c..8002d86c` and its six-entry, 24-byte table at `80012864`. Both match
+under the default compiler profile. The private `jp-controllers/c/8002d63c.c`
+export seeds the review; the full JP instruction listing determines short mode
+truncation, the floor/surface position snapshot, callback reloads, recursive
+dispatch and null-velocity breathing call.
+
+Read-only PC references are
+`crates/tenchu-core/src/tenchu2/world/controls/effects.rs::splash` and
+`crates/tenchu-core/src/tenchu2/effects/water.rs`, confirmed clean at revision
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`. T1's water behavior in
+`src/main.exe/MOTION.C` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`
+provides comparison context, not a matching implementation. T2 silently returns
+on unsupported short modes, whereas the PC reference reports an error; the C
+recovery preserves T2.
+
+Review of both effect constructors and the existing private `surface-oracle.py`
+corrects an earlier naming inference: `8004518c` builds splash sprites, spray
+particles and delayed ripples, so it is now `SpawnWaterSplash(position, size)`.
+`80044f98` creates a single expanding ripple and is now
+`SpawnWaterRipple(position, speed)`. The death source and attack/hurt drafts use
+the corrected splash name at the same address. Their older fixture event label
+`ripple` is retained for compatibility with saved records. This naming correction
+does not claim either constructor's body as recovered C.
+
+`tools/check_actor_splash.py` uses the existing instruction/ABI machine. Its
+126 owned cases verify all six modes, floor selection only at water depth -1,
+invalid modes and high-word argument truncation, actor/player and motion alert
+gates, RNG ordering, recursive position resampling, model part 2 and full VECTOR
+copy including its pad. Cases change position, current actor, player, motion,
+water level and RNG seed across supplied callbacks. They check the original
+uninitialized local pad with poisoned stack storage; the C does not invent a
+zero write. RNG and recursive dispatch execute directly; effect constructors,
+posed-point replies, voices and alert setup remain supplied. Guarded buffers,
+ordered events and the returning ABI agree. Existing controller records stub
+this helper, so these cases are its own isolated instruction evidence, not a
+claim that those records exercise its internals or that ordinary play is proven.

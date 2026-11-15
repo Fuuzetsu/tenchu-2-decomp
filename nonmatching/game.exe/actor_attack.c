@@ -330,7 +330,7 @@ void ControlCurrentActorAttack(void)
             RumbleActor(CurrentActor, 2, 1);
             if ((CurrentActor->terrain.material & 0xf00) == 0x200)
             {
-                SpawnWaterRipple(CurrentActorPosition, 0x400);
+                SpawnWaterSplash(CurrentActorPosition, 0x400);
                 PlayActorVoice(CurrentActor, 28);
                 if (CurrentActor == PlayerActor)
                     SetActorAlert(1);

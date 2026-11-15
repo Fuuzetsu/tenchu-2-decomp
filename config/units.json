@@ -841,6 +841,18 @@
       ]
     },
     {
+      "start": "0x1be3c",
+      "size": 560,
+      "source": "src/game.exe/actor_splash.c",
+      "functions": [
+        "SpawnCurrentActorSplash"
+      ],
+      "rodata": {
+        "start": "0x1064",
+        "size": 24
+      }
+    },
+    {
       "start": "0x1ce54",
       "size": 676,
       "source": "src/game.exe/terrain_ray.c",

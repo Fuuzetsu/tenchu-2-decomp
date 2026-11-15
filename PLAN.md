@@ -48,15 +48,15 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 164 C functions / 104,960 text bytes in 121 units,
-plus 1,308 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 165 C functions / 105,520 text bytes in 122 units,
+plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
-wrapper now match and pass the existing JP instruction records. Next: remaining
-game/engine routines, including the nearby water-effect helper. Complete attack
-and hurt controllers have
-behavior-checked nonmatching drafts. Hurt differs only in the order of two
+wrapper now match and pass the existing JP instruction records. The nearby
+water-effect dispatcher also matches. Next: the terrain/collision initialization
+loader at `8002d86c`, then remaining game/engine routines. Complete attack
+and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
 The complete AI dispatcher and navigation helpers now match. The complete attack
@@ -2814,3 +2814,35 @@ reviewed, and 449 SDK entries; the extent conflict, gap, 37 call targets and 329
 data pointer targets remain open. Next: the nearby water-effect helper and
 remaining game/engine code, alongside the hurt/attack and older nonmatching
 boundaries. The whole-game and remaining-image goal stays active.
+
+
+Death/corpse recovery was committed as `6b3ca42` (Codex). The nearby actor
+water-effect dispatcher now matches 560 text bytes and 24 table bytes at
+`8002d63c` / `80012864`. It snapshots X/Z and either the water surface or the
+actor's terrain floor (only when water depth is -1), dispatches six short modes,
+and retains unsupported-mode no-op behavior. Modes 0/1 play voice 28, emit a
+splash, then reread actor/player/motion for the alert gate. Modes 2/3 emit a
+random-speed ripple, with voice 26 only in mode 2. Mode 4 emits a splash, may
+recurse into mode 3, then plays voice 25. Mode 5 copies the full posed joint-2
+VECTOR into mode-2 particles with null velocity, then plays voice 27.
+
+Constructor review corrects the earlier `SpawnWaterRipple` binding: `8004518c`
+is the splash/spray composite and is now `SpawnWaterSplash`; `80044f98` is the
+single expanding ripple. Existing attack/hurt/death calls retain their addresses.
+Historical oracle event labels remain unchanged. Neither constructor body is
+counted as recovered source in this increment.
+
+The 126 owned water-effect cases pass, including signed mode truncation, floor
+selection, alert timing, recursive RNG and position resampling, current-actor
+reloads and VECTOR pad behavior. Voices, point queries, alert setup and effect
+constructors are explicit supplied boundaries. Existing death, hurt and attack
+fixtures retain their older helper boundary and also pass their owned cases.
+No ordinary-play claim follows from these instruction checks.
+
+All thirteen image builds, 23 tool tests and formatting/lint of 73 Python files
+pass. Matching totals are 165 C functions / 105,520 text bytes in 122 units,
+1,332 rodata bytes and six small-data bytes; handwritten coverage stays separate.
+Inventory is 519 provisional game entries (171 reviewed) plus 449 SDK entries,
+with the same extent conflict, gap, 37 call targets and 329 pointer targets.
+Next: terrain/collision initialization at `8002d86c` and remaining game/engine
+code; the complete goal and older nonmatching work remain active.

@@ -81,7 +81,7 @@ static inline void UpdateDownedActor(void)
 
 void ControlCurrentActorHurt(void)
 {
-    VECTOR ripple, *point;
+    VECTOR splash, *point;
 
     if (CurrentActorMotion->count == 1 && CurrentActor == PlayerActor)
         HideHeldActorItem();
@@ -175,7 +175,7 @@ void ControlCurrentActorHurt(void)
                 AlertActorDamage();
             if ((CurrentActor->terrain.material & 0xf00) == 0x200)
             {
-                SpawnWaterRipple(CurrentActorPosition, 0x800);
+                SpawnWaterSplash(CurrentActorPosition, 0x800);
                 PlayActorVoice(CurrentActor, 28);
             }
             else if ((CurrentActor->terrain.material & 0xf00) == 0)
@@ -197,10 +197,10 @@ void ControlCurrentActorHurt(void)
     case 0x16:
         if ((short)(CurrentActorMotion->count % 3) == 0 && (rand() & 1))
         {
-            ripple.vx = CurrentActorPosition->vx + rand() % 1000 - 500;
-            ripple.vz = CurrentActorPosition->vz + rand() % 1000 - 500;
-            ripple.vy = CurrentWaterSurface;
-            SpawnWaterRipple(&ripple, 0x200);
+            splash.vx = CurrentActorPosition->vx + rand() % 1000 - 500;
+            splash.vz = CurrentActorPosition->vz + rand() % 1000 - 500;
+            splash.vy = CurrentWaterSurface;
+            SpawnWaterSplash(&splash, 0x200);
             if (rand() & 1)
                 SpawnCurrentActorSplash(4);
         }

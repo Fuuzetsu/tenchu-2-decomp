@@ -30,7 +30,8 @@ WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
 void DrawScreenBlend(int intensity, int unused, int blend, int depth);
-void SpawnWaterRipple(VECTOR *position, int size);
+void SpawnWaterSplash(VECTOR *position, int size);
+void SpawnWaterRipple(VECTOR *position, int speed);
 void SpawnBloodPool(VECTOR *position);
 
 #endif

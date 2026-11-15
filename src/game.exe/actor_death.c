@@ -15,7 +15,7 @@ static inline void TryCorpseBloodPool(void)
 
 void ControlCurrentActorDeath(void)
 {
-    VECTOR ripple, *point;
+    VECTOR splash, *point;
     SVECTOR offset;
     ModelInstance *model = CurrentActor->model;
     SVECTOR *rotation;
@@ -143,10 +143,10 @@ void ControlCurrentActorDeath(void)
         }
         else if ((short)(CurrentActorMotion->count % 3) == 0 && (rand() & 1))
         {
-            ripple.vx = CurrentActorPosition->vx + rand() % 1000 - 500;
-            ripple.vz = CurrentActorPosition->vz + rand() % 1000 - 500;
-            ripple.vy = CurrentWaterSurface;
-            SpawnWaterRipple(&ripple, 0x200);
+            splash.vx = CurrentActorPosition->vx + rand() % 1000 - 500;
+            splash.vz = CurrentActorPosition->vz + rand() % 1000 - 500;
+            splash.vy = CurrentWaterSurface;
+            SpawnWaterSplash(&splash, 0x200);
             if (rand() & 1)
                 SpawnCurrentActorSplash(2);
         }
