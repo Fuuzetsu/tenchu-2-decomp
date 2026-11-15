@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **159 recovered
-C functions / 93,800 text bytes**, plus 992 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **161 recovered
+C functions / 100,704 text bytes**, plus 1,216 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -102,6 +102,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_jump.py # jump descent, air steering, wall kicks and landing
 ./dev.sh python3 tools/check_actor_jump.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_actor_swimming.py # shoreline probes, swimming/diving, kicks, grapple and breathing
+./dev.sh python3 tools/check_actor_swimming.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_transitions.py # weapon timing, falls, landings, recovery, spit and floor alignment
 ./dev.sh python3 tools/check_actor_transitions.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_attack_start.py # attack draft and complete paired stealth setup

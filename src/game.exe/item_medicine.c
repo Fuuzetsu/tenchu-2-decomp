@@ -22,3 +22,9 @@ int UseActorHealingRice(Actor *actor)
         actor->health = actor->max_health;
     return 0;
 }
+
+int RestoreActorBreath(Actor *actor)
+{
+    actor->breath = 100;
+    return 0;
+}

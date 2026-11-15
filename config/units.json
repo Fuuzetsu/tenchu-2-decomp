@@ -743,6 +743,23 @@
       }
     },
     {
+      "start": "0x14de4",
+      "size": 6888,
+      "source": "src/game.exe/actor_swimming.c",
+      "functions": [
+        "ControlCurrentActorSwimming"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xdac",
+        "size": 224
+      }
+    },
+    {
       "start": "0x168cc",
       "size": 1592,
       "source": "src/game.exe/actor_jump.c",
@@ -1392,12 +1409,13 @@
     },
     {
       "start": "0x441ec",
-      "size": 144,
+      "size": 160,
       "source": "src/game.exe/item_medicine.c",
       "functions": [
         "UseActorHealingPotion",
         "UseActorAntidote",
-        "UseActorHealingRice"
+        "UseActorHealingRice",
+        "RestoreActorBreath"
       ]
     },
     {

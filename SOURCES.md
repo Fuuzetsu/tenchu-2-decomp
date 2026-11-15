@@ -2291,3 +2291,54 @@ trigger and separate teleport recovery calls. Attachment retains the SDK's
 square-root approximation: sqrt(1,000,000) returns 999 and produces pitch 511.
 No private records, copyrighted assets or captured RAM are committed. These
 instruction checks do not establish ordinary-play or complete-game equivalence.
+
+
+## Swimming, diving, underwater kicks and breath restoration
+
+`src/game.exe/actor_swimming.c` recovers `800265e4..800280cc` (6,888 bytes)
+and the 224-byte table at `800125ac`. `RestoreActorBreath` in `item_medicine.c`
+recovers `80055a7c..80055a8c` (16 bytes), setting the actor's breath byte to 100
+and returning zero. Text, table, 80-byte controller frame and saved registers
+match the default GCC 2.8.1 profile without padding or exceptional flags.
+
+T1 `src/main.exe/MOTION.C::ActSWIM` and `turn_swimmer` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supply comparison context and the
+cached full-width yaw pattern. T2 substantially expands water controls; its
+shoreline tests, underwater steering, kick history, grapple and breathing actions
+are established by JP instruction review and the existing
+`jp-controllers/c/800265e4.c` export. PC
+`crates/tenchu-core/src/tenchu2/control/swimming.rs` and private
+`swimming-oracle.py` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate the
+scalar behavior. No PC architecture or generated decompiler text is imported.
+Names are descriptive recoveries, not T2 debug symbols.
+
+`SwimProbeCorners` describes only the four pairs at `8008355c` used by this
+controller. The identical pairs at `8008356c` have a separate caller, and the
+terrain probe's corners at `800835dc` remain a separate binding. The shared
+escape table uses a signed short mask without range checks. Border initialization
+copies the existing SVECTOR including its pad; it does not assume an independent
+zero mask. Block-scoped bank samples and grapple direction naturally reuse the
+original local storage. Surface turning retains a signed full-width yaw and turn
+before narrowing; underwater turning retains the independent direction checks.
+
+`check_actor_swimming.py` reuses ThinkingMachine's saved-register checks,
+HeightMachine's bounded GTE hook, ledge actor initialization, the hash-checked
+motion-module loader and existing MCD loader. All 23,000 records from
+`jp-swimming-oracle.jsonl` pass across 23 maps. Terrain queries, SDK movement,
+RNG, breath medicine, motion selection and recovery execute in both images.
+Root commitment/publication, posed-point and dimensions replies, equipment,
+attack/jump requests, splash/voice/sound, held-item presentation, healing effects
+and grapple creation/status retain the prior oracle's supplied boundaries.
+Every saved field, guarded actor/model/control buffer, terrain/camera state,
+ordered call and returning ABI agrees.
+
+The 4,686 owned checks cover border-query order and callback reloads, accumulated
+surface/dive masks, signed and out-of-range escape indices, short displacement
+wrap, two-bank precedence, signed duration thresholds, first-frame/loop priority,
+all seven-entry kick-history patterns, negative-loop wrap and opposing inputs.
+They verify pitch-limit overshoot/order, full camera/status width, one-sided aim
+limits, copied vector pads, grapple early returns, failed leap selection, model
+height division, quantity underflow, breath restoration and duplicate state/common
+splash calls. Table edits used by isolated fixtures are restored before each case.
+No private records, copyrighted assets or captured RAM are committed. These
+instruction checks do not establish ordinary-play or complete-game equivalence.

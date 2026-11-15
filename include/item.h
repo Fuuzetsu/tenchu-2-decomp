@@ -29,6 +29,7 @@ VECTOR *GetGrapplePosition(void);
 int UseActorHealingPotion(Actor *actor);
 int UseActorAntidote(Actor *actor);
 int UseActorHealingRice(Actor *actor);
+int RestoreActorBreath(Actor *actor);
 void *PlaceActorMine(Actor *actor);
 void *PlaceActorColoredRice(Actor *actor);
 void *FireActorPoisonDart(Actor *actor, VECTOR *direction);

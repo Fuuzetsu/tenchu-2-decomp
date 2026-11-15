@@ -53,6 +53,7 @@ short UpdateCurrentActorStatus(void);
 void ControlCurrentActorNormal(void);
 void ControlCurrentActorReady(void);
 void ControlCurrentActorCrouch(void);
+void ControlCurrentActorSwimming(void);
 void ControlCurrentActorWall(void);
 TerrainProbe *TryEnterCurrentActorWall(void);
 void StartCurrentActorCarry(void);

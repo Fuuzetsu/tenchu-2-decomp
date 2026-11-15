@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 159 C functions / 93,800 text bytes in 117 units,
-plus 992 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 161 C functions / 100,704 text bytes in 118 units,
+plus 1,216 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: swimming and attack controllers,
+byte-exact. Next source recovery: the attack controller and its adjoining routines,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2596,3 +2596,59 @@ reviewed, and 449 SDK entries. The extent conflict, gap, 37 call targets and
 disassembler's merged spans; then remaining game/engine source boundaries.
 Nonmatching drafts, other images/modules and whole-game validation remain in
 the active complete-game goal.
+
+
+Item recovery committed as `1b5f5ef` (Codex). The complete swimming controller
+at `800265e4..800280cc` now matches 6,888 text bytes and its 224-byte dispatch
+table at `800125ac`. `RestoreActorBreath` at `80055a7c` adds 16 exact bytes to
+the medicine unit. Coverage is 161 C functions / 100,704 text bytes in 118 units,
+plus 1,216 C rodata bytes and six small-data bytes. The original 80-byte frame
+and saved registers match under the default compiler profile.
+
+Swimming preserves the separate surface and dive corner queries, query order,
+material/null handling, signed escape-mask indexing, narrowed displacement and
+wrapped position updates. Surface and dive masks accumulate rather than replace
+one another. Both bank samples execute before deciding to climb; bank eligibility
+precedes jump-to-dive, which precedes release/turning. The table at `8008355c`
+is a distinct four-entry object despite containing the same corners as the terrain
+probe table at `800835dc`; neither table is substituted for the other.
+
+Underwater steering processes each directional bit independently and tests pitch
+limits after preceding updates. Negative kick loops decrement with signed short
+wrap, then scan all seven history entries for jump bits. Crouch+jump can override
+the kick-history request. Surface steering instead gives right priority when both
+horizontal directions are held. Division by two/three truncates toward zero.
+The water leap sets action `0x606` but retains the requested speed mode; even a failed
+motion change is followed by frame 5, forward speed 150 and both voices.
+
+Grapple launch/flight keeps full-width status, signed one-sided aim limits,
+vector padding, root orientation and the early returns that bypass common splash
+logic. Breathing medicine decrements the item byte at frame 1 and restores breath
+at half duration, with loop completion taking priority. Tube presentation checks
+the requested action after showing it. Dive completion rereads posed position and
+model height, copies the vector pad, then commits the root. The final splash can
+coexist with a state-specific splash and retains signed game-clock modulo.
+
+`check_actor_swimming.py` reuses the ABI machine, bounded GTE hook, actor setup,
+hash-checked motion-module loader and MCD relocation. All 23,000 saved JP swimming
+records pass across 23 maps. Terrain, SDK movement, RNG, medicine, motion selection
+and recovery execute directly. Equipment, attack/jump requests, presentation,
+posed-root/dimension replies and grapple queries retain the existing oracle's
+supplied boundaries. Full guarded actor/model/control buffers, terrain state,
+camera words, ordered calls, math/RNG traces and saved-register ABI agree.
+
+The 4,686 owned cases pass: 603 border probes, 412 surface controls, 151 bank
+checks, 2,858 underwater cases, 81 grapple cases, 203 transitions and 378 breath
+cases. They cover arithmetic limits, unchecked mask indices, all kick-history
+patterns, input priority, opposing directions, callback mutation, failed selection
+and independent/common splash ordering. These are instruction fixtures, not
+ordinary-play or complete-game evidence.
+
+All thirteen images, 23 tool tests and formatting/lint of 69 Python files pass.
+The primary inventory remains 519 provisional game entries, now 167 reviewed,
+and 449 SDK entries; the extent conflict, gap, 37 call targets and 329 pointer
+targets remain open. Next: the attack controller at `8002a450..8002ba28` (5,592
+bytes), then its neighboring controllers at `8002ba28` and `8002c394` and remaining
+game/engine source boundaries. The private function table and disassembled return
+at `8002ba20` agree on that attack extent. Outstanding nonmatching drafts, other
+images/modules and whole-game validation remain in the active complete-game goal.

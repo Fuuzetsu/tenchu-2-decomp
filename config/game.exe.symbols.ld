@@ -454,3 +454,6 @@ PROVIDE(UseActorInvisibility = 0x800583f4);
 PROVIDE(UseActorConfusionPowder = 0x80058918);
 PROVIDE(UseActorTeleport = 0x800594dc);
 PROVIDE(UseActorFireBreath = 0x80059934);
+PROVIDE(ControlCurrentActorSwimming = 0x800265e4);
+PROVIDE(RestoreActorBreath = 0x80055a7c);
+PROVIDE(SwimProbeCorners = 0x8008355c);
