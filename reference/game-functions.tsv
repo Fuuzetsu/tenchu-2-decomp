@@ -305,6 +305,8 @@
 8004f750	832	DrawMapObjectFlame	Descriptive name; JP height/scale branches, shared flame contact creation and signed phase reset; exact C
 8004fa90	240	UpdateMapObjectSound	Descriptive name; JP sequence-gated random phase and shared VSync-counter sound timing; exact C
 8004fb80	2096	DrawStaticMapObjects	Descriptive name; JP distance/pitch/facing culling, effect and sound dispatch, model transform publication; exact C
+800509bc	1020	DrawBreakingMapObject	Descriptive name; JP kind-14 remnant lifecycle, falling/tilting motion and final invalidation; exact C
+80050db8	1624	DrawDynamicMapObjects	Descriptive name; JP dynamic culling, collision lifetime, breaking-model dispatch and placed flame parameters; exact C
 80051410	268	DrawMapObjects	Descriptive name; JP pending flame contacts, actor burn/sound and static/dynamic dispatch; exact C
 8005151c	148	FreeMapObjects	Descriptive name; JP model list and static/dynamic/action release order; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C

@@ -4104,3 +4104,38 @@ scales, template retention, callback mutation and the contact's original placeme
 Projection/sprite submission and actor burn/sound are supplied or observed
 boundaries. These checks establish bounded CPU behavior, not rendered pixels,
 audio output or ordinary play.
+
+
+## Dynamic object drawing and kind-14 breakage (2026-11-16)
+
+`src/game.exe/map_object_dynamic.c` is exact at `80050db8` (1,624 bytes), and
+`src/game.exe/map_object_breaking.c` is exact at `800509bc` (1,020 bytes).
+Private `jp-controllers/c/{80050db8,800509bc,800503b0}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the reconstruction. Retail
+instructions and the verified object loader/contact/static-drawing paths establish
+types, branch predicates, sampling order and model/collision interfaces. Existing
+T1-derived SDK geometry conventions are reused through already reviewed code.
+No T1 object behavior was assumed equivalent without T2 instruction evidence.
+
+The dynamic renderer's division by four rounds toward zero; the static renderer
+uses a signed shift. State advancement precedes culling. Kind-18 flame position
+includes the fourth contact-translation word and selects among 768/1024/1280/1536
+scales using signed height offsets. Model index and cell visibility are resampled
+after projection, while the current object pointer survives callbacks.
+
+The +108 field is a kind-14 attacker/remnant union. Contact dispatch stores the
+attacker, `800503b0` consumes its rotation and returns a model, and breaking stores
+that model back. The creation call's object argument is live in a0, verified at
+`800509bc..800509e8`, despite being absent from the private caller decompile.
+The temporary model header's first word carries the saved full yaw. Construction
+and resource release are reviewed interfaces here, not newly counted C bodies.
+
+`tools/check_map_object_dynamic.py` reuses the existing model/screen/owned-state,
+collision, scalar-math and ABI fixtures. Its 270 dynamic and 153 breakage cases
+compare retail/rebuilt/independent C, including 81-tick direct and 82-tick coupled
+lifecycles. Registration, removal, trig and coordinate rotation run normally;
+owned callbacks exercise pointer/count/type/state/yaw resampling. Checks include
+complete state/guards, arithmetic/short boundaries, model/cell invalidation,
+creation and impact timing, final removal and all placed-flame arguments.
+Presentation, sound and remnant creation/release are bounded interfaces. This
+is CPU behavior evidence, not rendering or ordinary-play validation.

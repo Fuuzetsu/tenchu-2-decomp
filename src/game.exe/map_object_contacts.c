@@ -65,7 +65,7 @@ void UpdateMapObjectContacts(void)
                         RumbleActor(ActorCollisions[contact].owner, 2, 1);
                         PlayActorSound(&MapDynamicObjects[i].position, 0x38);
                         SetModelPartCollision(&MapDynamicObjects[i].part, 0);
-                        MapDynamicObjects[i].actor = ActorCollisions[contact].owner;
+                        MapDynamicObjects[i].breakage.attacker = ActorCollisions[contact].owner;
                         MapDynamicObjects[i].action = 1;
                     }
                     break;

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 313 C functions / 183,696 text bytes in 234 units,
+Current recovery is 315 C functions / 186,340 text bytes in 236 units,
 plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4795,3 +4795,53 @@ format/lint checks pass. The provisional inventory now has 319 reviewed game
 entries; other totals and unresolved boundaries are unchanged. All new sprite/
 flame checks and the existing 175 dispatch, sixteen cleanup and 333 object
 registration/removal cases pass.
+
+
+Placed sprite/flame recovery was committed as `2054c82` (Codex).
+`DrawDynamicMapObjects` at `80050db8..80051410` now matches 1,624 bytes, and
+`DrawBreakingMapObject` at `800509bc..80050db8` matches 1,020 bytes. Both use the
+normal toolchain. The kind-14 object field at +108 is now an explicit union:
+it holds the attacking actor until remnant creation, then the remnant model.
+The contact handler's renamed union member leaves all instructions unchanged.
+
+Dynamic drawing preserves signed/short loop and state arithmetic, mode 3 for
+kinds 6/7, actor-versus-view-target distance, tall-model/pitch exemptions, actual
+collision registration/removal, cell availability and late model invalidation.
+Its distance*3/4 truncates toward zero, unlike the static renderer's arithmetic
+shift. Active types above 9 except 18 advance their timer before visibility and
+model tests. Registration exceptions are kinds -1 and 19. Kind 9 uses placement
+pad's low halfword as pitch; kind 18 copies all four contact-position words and
+selects flame scale/offset flags from signed model offset and full-width pad.
+
+Kind-14 breakage creates its remnant on state 1, plays impact sound on state 30,
+and frees/inactivates the object above 80. Falling displacement and tilt retain
+original short narrowing, clamps, trig sign/shift order, call-time state/yaw
+reloads and the cached model pointer after sound. The remnant's header first
+word supplies the attacker's saved yaw. Resource creation takes the object
+pointer, even though the private breakage caller decompile omitted that argument.
+
+An integer height offset after the narrowed/clamped displacement reproduces
+retail load scheduling. Explicit pitch-removal/continue branches and the final
+flame-height branch order reproduce the dynamic caller. No barriers, constrained
+registers, padding or exceptional compiler settings were introduced.
+
+`check_map_object_dynamic.py` passes 270 dynamic drawing/collision and 153 breaking
+cases on retail, rebuilt and independently linked C. Actual registration/removal,
+scalar trig and coordinate rotation execute. Checks include signed overflow,
+phase/count/model/cell gates, pitch/distance/screen edges, type-specific model and
+flame parameters, cached versus reloaded state, callback mutations, final contact
+slot, complete owned records/guards and ABI. An 81-tick direct sequence and an
+82-tick dynamic-to-breaking sequence cover creation, impact, motion, release,
+invalidation and subsequent collision removal. Screen/model/flame presentation,
+sound and remnant resource creation/release are supplied/observed boundaries;
+these fixtures do not establish pixels or ordinary play.
+
+Exact recovery is 315 C functions / 186,340 text bytes in 236 units. Next recover
+remnant construction/free at `800503b0`/`8005081c`, then the neighboring object
+update/action paths. The full goal and all earlier matching boundaries remain
+active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 112-file Python
+format/lint checks pass. The provisional inventory now has 321 reviewed game
+entries; other totals and unresolved boundaries are unchanged. All 270 dynamic/
+153 breaking cases and the existing 765 contact/225 lookup cases pass.

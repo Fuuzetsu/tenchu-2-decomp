@@ -14,7 +14,10 @@ typedef struct MapDynamicObject {
     ModelPart part;
     VECTOR position;
     short action, state;
-    struct Actor *actor;
+    union {
+        struct Actor *attacker;
+        ModelInstance *remnant;
+    } breakage;
     short model, yaw, kind, cell;
 } MapDynamicObject;
 
@@ -62,6 +65,9 @@ void DrawMapObjectAnimation(VECTOR *position, short *phase, int kind);
 void DrawMapObjectSprite(VECTOR *position, short *phase);
 void DrawMapObjectFlame(VECTOR *position, int kind, int scale, short *phase);
 void DrawDynamicMapObjects(int distance);
+void DrawBreakingMapObject(MapDynamicObject *object);
+ModelInstance *CreateMapObjectRemnant(MapDynamicObject *object);
+void FreeMapObjectRemnant(ModelInstance *model);
 void UpdateMapObjectContacts(void);
 int FindMapObjectAction(short kind, short target);
 void UpdateMapObjectActions(void);
