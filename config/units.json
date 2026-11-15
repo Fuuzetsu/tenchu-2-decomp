@@ -1024,6 +1024,21 @@
       ]
     },
     {
+      "start": "0x25d38",
+      "size": 2360,
+      "source": "src/game.exe/actor_heavy.c",
+      "functions": [
+        "ThinkActorHeavy"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorPlayerInput",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x26670",
       "size": 1144,
       "source": "src/game.exe/actor_ranged.c",

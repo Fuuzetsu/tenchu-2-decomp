@@ -48,11 +48,14 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 132 C functions / 52,156 text bytes in ninety-two units,
+Current recovery is 133 C functions / 54,516 text bytes in ninety-three units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Geometry recovery committed as `16304cb` (Codex):
+byte-exact. Next source recovery: blade/unarmed combat, then wait/search/pursuit
+and the complete AI dispatcher. Historical recovery notes follow.
+
+Geometry recovery committed as `16304cb` (Codex):
 
 - `GetVectorRotation` (`8005ee14`, 172 bytes) and `RotateVectorS` (`80060268`,
   172 bytes) reuse T1 EFFECT.C. Only compiler-proven call relocations differ.
@@ -1921,3 +1924,35 @@ Next: heavy (`80037538`, 2,360 bytes), blade (`80035c28`) and unarmed
 (`8003694c`) programs, followed by wait/search/pursuit and full AI dispatch.
 Resolve all nonmatching drafts, other images/modules and whole-game evidence;
 the complete-game goal remains active.
+
+Ranged/dog recovery committed as `4d5c82b` (Codex). Heavy-weapon combat
+(`80037538..80037e70`, 2,360 bytes) now matches completely, bringing coverage
+to 133 C functions / 54,516 text bytes in ninety-three units. Its jump input
+retains the signed return, and retreat clears phase and three offset coordinates
+through one captured thinking pointer, retaining VECTOR padding. Alignment uses
+the actor's rotation pointer, while approach jumping uses CurrentActorMotion.
+These separate contexts remain explicit.
+
+The short ten-frame remainder, interim 555/10/777 diagnostic stores, wrapping
++10 timer, phase/flag gates, target-state override of item selection, 0xe1
+special attack and command-history order are preserved. Direct attacks keep
+held-button edges for the outer wrapper to handle. Difficulty zero can reach
+item selection with the adjacent rotation phase as its unchecked divisor; a
+zero phase reproduces the retail break-7 trap after the second RNG draw.
+
+The fixture adds 1,060 owned heavy cases and passes the complete 3,830-case
+owned combat suite. All 40,000 JP heavy records pass, as do the 90,000 affected
+fighter/home/flank records replayed again through the new code. The previous
+184,000 combat/tactics/dog records and these 40,000 heavy records are all
+supported by the shared fixture. Remaining blade/unarmed code and chase still
+execute original assembly in matching-image tests; separately verified chase
+source remains nonmatching. Action/voice boundaries are supplied, not evidence
+of full presentation or ordinary play.
+All thirteen image checks, 23 tool tests, Python formatting/lint and inventory
+checks pass. The inventory now has 139 reviewed source entries; its one known
+extent conflict/gap is the automatic merger of SystemOut with the following
+1012-byte debug routine at `80014af0`, not a newly discovered overlap. Provisional
+inventory counts remain unsuitable as a completion denominator.
+Next: blade (`80035c28..8003694c`) and unarmed (`8003694c..80037538`), then
+wait/search/pursuit and the complete AI dispatcher. All other source/module,
+compiler and whole-game validation boundaries remain in the active goal.

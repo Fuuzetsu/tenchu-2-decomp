@@ -74,5 +74,6 @@ short ThinkActorFlank(void);
 short ThinkActorApproach(void);
 short ThinkActorRanged(void);
 short ThinkActorDog(void);
+short ThinkActorHeavy(void);
 
 #endif

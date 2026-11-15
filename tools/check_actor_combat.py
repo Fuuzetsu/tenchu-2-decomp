@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check combat tactics/items against retail and the existing JP oracles.
 
-The blade/heavy/unarmed programs remain original assembly. They execute as
+The blade/unarmed programs remain original assembly. They execute as
 callers/callees of the recovered functions, not additional recovered coverage.
 Action requests retain the saved oracle's supplied boundary; RNG, steering,
 combo, item selection and mathematical SDK functions execute directly.
@@ -50,9 +50,11 @@ FUNCTIONS = dict(
     archer=0x80037E70,
     dog=0x800382E8,
     dog_caller=0x8003694C,
+    heavy=0x80037538,
 )
 TABLE, ODDS, PHASE, CALLBACK = 0x80083684, 0x8008E85C, 0x8008E85A, 0x801E8000
 SEPARATE_MOTION = 0x801E6000
+SEPARATE_ROTATION = 0x801E6100
 TRAPS = (0x800358E0, 0x80035978, 0x80035A3C, 0x80035AD4, 0x80035B8C)
 
 
@@ -113,6 +115,9 @@ def run(machines, row, private=False):
                 row["other_frame"],
                 row["other_loops"],
             )
+        write(machine, SEPARATE_ROTATION, "<4h", 13, row.get("other_yaw", 17), 19, -123)
+        if row.get("separate_rotation"):
+            write(machine, A + 0x30, "<I", SEPARATE_ROTATION)
         if "program" in row:
             category = short(row["weapon"]) >> 12
             write(machine, TABLE + category * 4, "<I", CALLBACK + (category + 8) * 8)
@@ -167,6 +172,7 @@ def run(machines, row, private=False):
             offset=list(read(machine, brain + 0x34, "<3i")),
             angle=read(machine, brain + 2, "<h")[0],
             yaw=read(machine, R + 2, "<h")[0],
+            actor_yaw=read(machine, read(machine, A + 0x30, "<I")[0] + 2, "<h")[0],
             facing=read(machine, FACING, "<i")[0],
             forced=read(machine, brain + 0x2C, "<I")[0],
             pad=list(read(machine, A + 0xF0, "<3H")),
@@ -198,6 +204,7 @@ def run(machines, row, private=False):
                 actual,
                 snapshot(machine),
                 get(machine, FLAGS, 0x40),
+                get(machine, SEPARATE_ROTATION, 8),
                 machine.events[:],
                 machine.sqrt_inputs[:],
             )
@@ -452,6 +459,7 @@ def owned(machines, modes):
     )
     cases.extend(approach_cases())
     cases.extend(ranged_dog_cases())
+    cases.extend(heavy_cases())
     counts = Counter()
     for row in cases:
         if row["mode"] not in modes:
@@ -840,6 +848,206 @@ def ranged_dog_cases():
     return cases
 
 
+def heavy_cases():
+    cases = []
+    for state, forced, action in itertools.product(
+        (0, 6, 8, 9), (0, 1), (0x112, 0x113, 0x114, 0x115, 0x916)
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                state=state,
+                forced=forced,
+                action=action,
+                phase=1,
+                flags=0x80000,
+                delay=250,
+            )
+        )
+    for frame, distance, target_state, facing, level in itertools.product(
+        (-32768, -11, -10, -1, 0, 1, 9, 10, 32767),
+        (2999, 3000, 3999, 4000, 5000, 5001),
+        (0, 9, 10),
+        (199, 512),
+        (0, 2),
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                frame=frame,
+                distance=distance,
+                target_state=target_state,
+                facing=facing,
+                difficulty=level,
+                phase=1,
+                held=0xFFFF,
+                delay=31,
+                **(dict(odds=1) if level == 0 else {}),
+            )
+        )
+    for phase, cached, distance, facing, frame in itertools.product(
+        (0, 1), (0, 0x8000, 0x80000), (2999, 3000, 8000, 8001), (99, 100), (0, 1)
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                phase=phase,
+                cached=cached,
+                distance=distance,
+                facing=facing,
+                frame=frame,
+            )
+        )
+    for bearing, facing, delay, level in itertools.product(
+        (-513, -512, -511, 0, 511, 512, 513),
+        (199, 200, 511, 512, 1279, 1280),
+        (20, 21),
+        (1, 2),
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                phase=1,
+                bearing=bearing,
+                facing=facing,
+                delay=delay,
+                difficulty=level,
+                target_state=9,
+                player_held=0x40,
+            )
+        )
+    for height, facing, seed, health in itertools.product(
+        (-0x80000000, -1, 2999, 3000), (499, 500), (0, 1, 3, 8), (0, 100)
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                phase=1,
+                height=height,
+                facing=facing,
+                seed=seed,
+                health=health,
+                distance=4000,
+            )
+        )
+    for target_state, kind, health, maximum in itertools.product(
+        (0, 10), (0x30, 0xE1), (-2, 0, 49, 50), (-3, 100)
+    ):
+        cases.append(
+            base(
+                mode="heavy",
+                phase=1,
+                target_state=target_state,
+                kind=kind,
+                health=health,
+                max_health=maximum,
+                distance=3500,
+                seed=3,
+            )
+        )
+    cases += [
+        base(
+            mode="heavy",
+            phase=1,
+            frame=-10,
+            distance=3000,
+            facing=199,
+            difficulty=0,
+            delay=31,
+            trap=TRAPS[0],
+            wanted=dict(random=2, decision=555),
+        ),
+        base(
+            mode="heavy",
+            forced=1,
+            flags=0x80000,
+            phase=1,
+            delay=250,
+            wanted=dict(held=0, delay=250, decision=-123, phase=1),
+        ),
+        base(
+            mode="heavy",
+            state=6,
+            distance=2999,
+            held=0x8000,
+            wanted=dict(held=0x8000, decision=-123),
+        ),
+        base(mode="heavy", state=6, distance=3000, wanted=dict(held=0)),
+        base(
+            mode="heavy",
+            action=0x916,
+            phase=1,
+            flags=0x80000,
+            delay=250,
+            wanted=dict(held=0x40, delay=250, decision=-123, random=1),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            distance=5001,
+            health=0,
+            wanted=dict(held=0x1000, selected=1, phase=0, offset=[0, 0, 0], decision=1),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            frame=1,
+            distance=5001,
+            held=0xFFFF,
+            wanted=dict(held=0x6FFF, phase=1, decision=777),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            frame=-1,
+            distance=2999,
+            difficulty=0,
+            bearing=513,
+            seed=3,
+            wanted=dict(held=0x8000, random=1, decision=777),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            frame=-1,
+            distance=2999,
+            difficulty=0,
+            bearing=512,
+            seed=3,
+            wanted=dict(held=0, random=1, decision=777),
+        ),
+        base(
+            mode="heavy",
+            phase=0,
+            separate_motion=True,
+            other_frame=0,
+            other_loops=0,
+            frame=1,
+            distance=8001,
+            wanted=dict(held=0x4010, decision=202, delay=0),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            action=0x113,
+            angle=301,
+            yaw=123,
+            separate_rotation=True,
+            other_yaw=32767,
+            distance=5001,
+            wanted=dict(yaw=123, actor_yaw=-32468, angle=0, facing=0),
+        ),
+        base(
+            mode="heavy",
+            phase=1,
+            separate_brain=True,
+            distance=5001,
+            wanted=dict(phase=0, offset=[0, 0, 0], decision=1),
+        ),
+    ]
+    return cases
+
+
 def replay(machines, directory, modes):
     attacks = (directory / "jp-attacks.bin").read_bytes()
     if len(attacks) > 0x10000:
@@ -855,6 +1063,7 @@ def replay(machines, directory, modes):
         "jp-combat-oracle.jsonl",
         "jp-tactics-oracle.jsonl",
         "jp-dog-oracle.jsonl",
+        "jp-heavy-oracle.jsonl",
     ):
         with (directory / filename).open() as records:
             for line in records:
@@ -862,6 +1071,9 @@ def replay(machines, directory, modes):
                 if filename == "jp-dog-oracle.jsonl":
                     row["mode"] = "dog_caller"
                     row["phase"] = row["waiting"]
+                elif filename == "jp-heavy-oracle.jsonl":
+                    row["mode"] = "heavy"
+                    row["phase"] = int(row["engaged"])
                 if row["mode"] not in modes:
                     continue
                 combined = base() | row | dict(weapon=weapons[row["kind"]])

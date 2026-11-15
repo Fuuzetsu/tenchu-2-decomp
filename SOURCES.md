@@ -1564,3 +1564,31 @@ including 42 entries missing from earlier metadata updates. Every new entry/size
 is checked against the exact linked ELF and its config/units.json source extent;
 existing reviewed sizes and names agree. Only metadata is committed; generated
 ELF/disassembly/inventory reports remain ignored.
+
+## Heavy-weapon combat
+
+`src/game.exe/actor_heavy.c` reconstructs the complete JP
+`80037538..80037e70` from every original instruction and private
+`jp-controllers/c/80037538.c`. All 2,360 bytes match. The local jump-input
+value preserves the signed early return, and a captured thinking pointer groups
+the retreat reset while the final decision-code store uses CurrentActorThinking.
+These are ordinary state operations; no fixed registers or artificial frame
+padding are introduced. The ten-frame remainder is explicitly short.
+
+PC `crates/tenchu-core/src/tenchu2/ai/combat/heavy.rs` and the previously reviewed
+shared `combat.rs` helpers at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`
+provide behavior comparisons. T2's original actor rotation pointer, separate
+CurrentActorMotion jump gate, transient diagnostic stores, cached/actor flag
+ownership and command/item ordering are recovered directly, rather than copying
+the port's architecture or bounds handling. T1 combat remains only general
+algorithm context; no T1 weapon-specific equivalence is asserted.
+
+`check_actor_combat.py` adapts private `heavy-oracle.py`, entering the complete
+heavy routine and replaying all 40,000 saved JP heavy records. Its 1,060 new
+owned cases cover signed frame remainders, decision-cycle early returns,
+engagement/reset thresholds, negative health, jump/guard/attack RNG, forced-input
+gates, actor versus cached flags, actor versus global rotation, separate motion/
+thinking records, command-history integration and an unchecked item-table trap
+reached through heavy combat at difficulty zero. The existing private action
+boundary is supplied; chase, steering, RNG, commands and item helpers execute
+normally. No recordings or assets enter Git, and ordinary play remains unproven.
