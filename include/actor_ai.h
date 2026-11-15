@@ -35,6 +35,9 @@ extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
 extern short ActorCombatRanges[2][5];
 extern short ActorPlayerInput;
+extern int ActorNearestDistance, ActorRadarValue, ActorPreviousRadarValue;
+extern Actor *PlayerSpotter;
+extern int ActorUnknownE848, ActorUnknownE84C;
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -79,5 +82,7 @@ short ThinkActorBlade(void);
 short ThinkActorUnarmed(void);
 short ThinkActorWait(void);
 short ThinkActorPursue(void);
+int GetActorPlayerDistance(Actor *actor);
+void SampleActorSurroundings(short distance);
 
 #endif

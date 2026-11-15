@@ -48,13 +48,13 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 137 C functions / 63,736 text bytes in ninety-seven units,
+Current recovery is 138 C functions / 70,024 text bytes in ninety-eight units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: the complete AI dispatcher and its existing
-behavior/runtime records. Prioritize game/engine functions. Historical recovery
-notes follow.
+byte-exact. Next source recovery: player-distance and surroundings sampling, then
+remaining game/engine routines and nonmatching AI/terrain drafts. The complete
+dispatcher and saved multi-actor AI records now pass. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
 
@@ -2043,3 +2043,47 @@ SystemOut/debug-routine extent conflict is unchanged. Next: complete AI dispatch
 `8002fce4..80031574` and its existing behavior/runtime records, while keeping the
 user's game/engine priority. Remaining source drafts, every other executable/
 module and whole-game evidence remain in the active goal.
+
+
+Search recovery committed as `e8fe0d4` (Codex). The full main AI dispatcher
+`UpdateCurrentActorInput` (`8002fce4..80031574`, 6,288 bytes) now matches every
+instruction, bringing coverage to 138 C functions / 70,024 text bytes in
+ninety-eight units. Local pointer scopes, explicit early pad updates, signed
+phase switching and the original shared recognition tails reproduce the compiler
+output without artificial stack content or register constraints. This is a full
+function, including its entry gates, phase dispatch and final input processing.
+
+The recovered layout names rear/left/right terrain materials and rear height;
+save-state byte `7e8` is the wrapping detection count. The return type is a signed
+short, as the original sign-extended ABI requires. Radar/spotter globals are named;
+two reset globals at `8008e848/84c` retain address-based names pending wider use
+review. Player-distance and surroundings-sampling helpers remain original code.
+
+All 257 focused complete-function cases pass, covering signed forced counters,
+alert wrap and notice validity, flags left uncommitted on early exits, terrain
+materials/water, jump thresholds and held-button edges, state-4 input overrides,
+script/type gates, detection wrap, special-actor target cadence and the unchanged
+difficulty -1 division trap. All 50,000 saved entry records pass (40,322 full
+returns and 9,678 stops at perception dispatch), as do all 48,000 persistent
+behavior fragment steps. Both previously excluded status fragments now pass
+10,000 records each. The four full status helpers retain their existing fixture.
+
+All 12,000 saved multi-actor runtime steps pass, totaling 48,000 complete AI
+updates over four actors and five maps. These execute actual perception, targeting,
+corpse notices, terrain, idle/combat/search programs, RNG, commands and pad history.
+Existing controller/action/voice boundaries and controlled movement/posture inputs
+remain supplied exactly as in the prior oracle; the shared SDK normalization hook
+and MCD loader are reused. Some helpers still execute original assembly because
+their C drafts are nonmatching. This validates the complete AI call under those
+boundaries, not ordinary play, presentation, the full actor tick or the whole game.
+
+All thirteen images, 23 tool tests and Python formatting/lint pass. The primary
+inventory records 144 reviewed entries; its existing SystemOut/debug extent
+conflict remains. A separate inventory including the broader Ghidra export adds
+unreviewed proposals (especially SDK/internal labels); it is not a verified
+function total and does not replace the primary count.
+
+Next: recover `GetActorPlayerDistance` (`8003280c`) and
+`SampleActorSurroundings` (`8003a2ac`), then continue game/engine and remaining
+nonmatching source. Every other image/module and whole-game validation boundary
+remains in the active complete-game goal.

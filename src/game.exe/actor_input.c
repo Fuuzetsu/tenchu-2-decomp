@@ -1,0 +1,504 @@
+#include "actor_ai.h"
+#include "save_state.h"
+
+int rand(void);
+int abs(int value);
+
+#define LOCAL_ALERT_ACTOR(actor) \
+    ((unsigned int)((actor)->kind - 0x6a) < 5 || ((actor)->kind & 0xf0) == 0x10)
+
+short UpdateCurrentActorInput(void)
+{
+    short input = 0;
+    unsigned int flags;
+    int previous_distance = ActorNearestDistance;
+    int player_distance;
+
+    CurrentActorThinking = &CurrentActor->thinking;
+    ActorThinkingFlags = CurrentActor->flags;
+    flags = ActorThinkingFlags & ~0x83;
+    if (CurrentActor == PlayerActor)
+    {
+        ActorPreviousRadarValue = ActorRadarValue;
+        ActorRadarValue = -32768;
+        ActorNearestDistance = 0x7fffffff;
+        ActorUnknownE848 = 0;
+        ActorUnknownE84C = 0x7fffffff;
+        ActorCombatPhase = 0;
+    }
+    else if (LOCAL_ALERT_ACTOR(CurrentActor) && CurrentMap)
+    {
+        if (!CurrentActor->health)
+        {
+            UpdatePadHistory(&CurrentActor->pad, 0);
+            return 0;
+        }
+        if (!((GameTick + CurrentActor->thinking.id - 1) & 31))
+        {
+            Actor *target = FindActor(CurrentActor, -10000);
+
+            if (target && target != CurrentActor->target && target != PlayerActor &&
+                !LOCAL_ALERT_ACTOR(target))
+            {
+                CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                    CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+                {
+                    ActorThinking *thinking = CurrentActorThinking;
+                    thinking->idle_wait = 0;
+                    thinking->chase_offset.vx = 0;
+                    thinking->chase_offset.vy = 0;
+                    thinking->chase_offset.vz = 0;
+                }
+                CurrentActor->target = target;
+            }
+            else if (!target && CurrentActor->target)
+            {
+                if (CurrentActor->flags & 0x40)
+                    ChangeCurrentActorAction(0x701, 1);
+                ActorThinkingFlags = flags;
+                CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                    CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+                {
+                    ActorThinking *thinking = CurrentActorThinking;
+                    thinking->idle_wait = 0;
+                    thinking->chase_offset.vx = 0;
+                    thinking->chase_offset.vy = 0;
+                    thinking->chase_offset.vz = 0;
+                }
+                CurrentActor->target = 0;
+            }
+        }
+    }
+    else if (PlayerActor->health <= 0 && CurrentActor->state != 11)
+    {
+        input = ThinkActorVictory();
+        ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+
+    if (CurrentActor->state != 11 && CurrentActor->health < 0)
+    {
+        input = 0;
+        if (ActorThinkingFlags & 0x10)
+            input = CurrentActorThinking->functions[0]();
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+    if ((unsigned int)(CurrentActor->state - 10) < 2 || !CurrentActor->health)
+    {
+        CurrentActorThinking->forced_input = 0;
+        if (CurrentActor != PlayerActor)
+        {
+            if (CurrentActor->health <= 0)
+                NoticeCurrentActorCorpse();
+            else
+            {
+                if (ActorNearestDistance > 0)
+                {
+                    if ((!(CurrentActor->flags & 0x800) || CurrentActor->motion.loop >= 0) &&
+                        CurrentActor->motion.action != 0xa14)
+                        ActorNearestDistance = -32768;
+                    else
+                    {
+                        int distance = GetActorPlayerDistance(CurrentActor);
+                        if (distance < ActorNearestDistance)
+                            ActorNearestDistance = distance;
+                    }
+                    ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+                }
+                if (CurrentActor->flags & 0x400)
+                {
+                    CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                        CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+                    {
+                        ActorThinking *thinking = CurrentActorThinking;
+                        thinking->idle_wait = 0;
+                        thinking->behavior = 50;
+                    }
+                }
+            }
+        }
+        else
+            input = 0;
+        if (CurrentActor->state == 10 && !(CurrentActor->flags & 0x400))
+        {
+            if (CurrentActor != PlayerActor)
+            {
+                if (CurrentActor->motion.action == 0xa26 || CurrentActor->motion.action == 0xa00 ||
+                    CurrentActor->motion.action == 0xa01 || CurrentActor->motion.action == 0xa02 ||
+                    CurrentActor->motion.action == 0xa03)
+                {
+                    input = 0x40;
+                    ActorVisibility = CheckActorSight(CurrentActor);
+                    if (CurrentActorThinking->target_angle > 200)
+                        input = 0x60;
+                    else if (CurrentActorThinking->target_angle < -200)
+                        input = 0xc0;
+                    if (ActorAlertTimer > 1 && ActorNoticePosition.pad)
+                    {
+                        ActorNoticePosition = *CurrentActor->position;
+                        ActorNoticePosition.pad = 1;
+                    }
+                }
+                else
+                    input = 0;
+            }
+        }
+        else
+            input = 0;
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+    if (!(ActorThinkingFlags & 0x10))
+    {
+        if (CurrentActor == PlayerActor && ActorAlertTimer)
+        {
+            if (--ActorAlertTimer < 0)
+            {
+                ActorAlertTimer = 0;
+                ActorNoticePosition.pad = 0;
+            }
+        }
+        input = 0;
+        if (!CurrentActor->thinking.functions[1])
+        {
+            SampleActorSurroundings(1000);
+            input = CurrentActorThinking->functions[0]();
+            if (CurrentActor == PlayerActor)
+                ActorPlayerInput = input;
+        }
+        ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+    if (CurrentActor->flags & 0x400)
+    {
+        if (CurrentActor != PlayerActor && CurrentActor->health > 0 && ActorNearestDistance > 0)
+        {
+            ActorNearestDistance = -32768;
+            ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+            if (!LOCAL_ALERT_ACTOR(CurrentActor))
+                SetActorAlert(2);
+        }
+        input = ThinkActorConfusion();
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+    if ((CurrentActor->flags & 0x100) && CurrentActor->inventory[2] &&
+        CurrentActor->health < (CurrentActor->max_health >> 1))
+    {
+        input = GetActorItemInput(2);
+        UpdatePadHistory(&CurrentActor->pad, input);
+        return input;
+    }
+
+    ActorVisibility = CheckActorSight(CurrentActor);
+    if (CurrentActor->target == PlayerActor)
+        player_distance = CurrentActorThinking->target_distance;
+    else
+    {
+        int x = PlayerActor->position->vx - CurrentActorPosition->vx;
+        int y = PlayerActor->position->vy - CurrentActorPosition->vy;
+        int z = PlayerActor->position->vz - CurrentActorPosition->vz;
+
+        if (abs(x) >= 32767 || abs(z) >= 32767)
+            player_distance = 0x7fffffff;
+        else
+            player_distance = SquareRoot0(x * x + y * y + z * z);
+    }
+    if (!LOCAL_ALERT_ACTOR(CurrentActor))
+    {
+        if (ScriptMode >= 3 || (ScriptMode >= 2 && (CurrentActor->kind & 0xe0) != 0xe0))
+            ActorVisibility = -2;
+        else if (ActorAlertTimer)
+        {
+            if (ActorAlertTimer == 1)
+                ActorVisibility = -1;
+            else if (!(ActorThinkingFlags & 3))
+                ActorVisibility = 2;
+            else if (ActorVisibility == 2)
+                ActorVisibility = 1;
+        }
+    }
+    SampleActorSurroundings(1500);
+    if (ActorVisibility)
+        CurrentActorThinking->visibility = ActorVisibility;
+    if (!CurrentMap && (CurrentActor->kind & 0xf0) == 0x60)
+        ActorThinkingFlags &= ~3;
+
+    switch ((int)(ActorThinkingFlags & 3))
+    {
+    case 0:
+        if (player_distance < ActorNearestDistance)
+            ActorNearestDistance = player_distance;
+        input = CurrentActorThinking->functions[0]();
+        if (!CurrentMap && (CurrentActor->kind & 0xf0) == 0x60)
+            break;
+        if (ActorVisibility == 1 || ((ActorThinkingFlags & 0x400000) &&
+                                    !LOCAL_ALERT_ACTOR(CurrentActor)))
+        {
+            if (CurrentActor->motion.action != 0x70c && ChangeCurrentActorAction(0x709, 1) == -1)
+                PlayActorVoice(CurrentActor, 8);
+            ActorThinkingFlags = flags | 2;
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            {
+                ActorThinking *thinking = CurrentActorThinking;
+                thinking->idle_wait = 0;
+                thinking->chase_offset.vx = 0;
+                thinking->chase_offset.vy = 0;
+                thinking->chase_offset.vz = 0;
+            }
+            if (CurrentActor->health > 0)
+            {
+                if (!LOCAL_ALERT_ACTOR(CurrentActor))
+                    SetActorAlert(3);
+                if ((CurrentActor->kind & 0xf0) != 0 &&
+                    (CurrentActor->kind & 0xf0) != 0x10 &&
+                    (CurrentActor->kind & 0xf0) != 0xf0 &&
+                    (CurrentActor->kind & 0xf0) != 0xe0 &&
+                    (CurrentActor->kind & 0xf0) != 0x70 &&
+                    CurrentActor->target == PlayerActor && !ScriptMode && CurrentSequence != 200)
+                {
+                    PlayerSpotter = CurrentActor;
+                    SaveState->detections++;
+                }
+            }
+        }
+        else if (ActorVisibility == 2)
+        {
+            if (ActorAlertTimer && !(CurrentActor->flags & 0x40))
+            {
+                ChangeCurrentActorAction(0x700, 1);
+                {
+                    ActorThinking *thinking = CurrentActorThinking;
+                    thinking->chase_offset.vx = 0;
+                    thinking->chase_offset.vy = 0;
+                    thinking->chase_offset.vz = 0;
+                }
+            }
+            else
+                ChangeCurrentActorAction(0x708, 1);
+            ActorThinkingFlags = flags | 1;
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            CurrentActorThinking->idle_wait = 0;
+            if (rand() & 1)
+                PlayActorVoice(CurrentActor, 7);
+        }
+        else if (CurrentActor->flags & 0x40)
+            ChangeCurrentActorAction(0x701, 1);
+        break;
+    case 1:
+        if (ActorAlertTimer || (ActorThinkingFlags & 0x80))
+        {
+            if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
+                ActorNearestDistance = -32768;
+            if (ActorThinkingFlags & 0x80)
+                input = ThinkActorCorpse();
+            else
+                input = ThinkActorWatch();
+        }
+        else
+        {
+            if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor) &&
+                player_distance < ActorSightRanges[0].notice)
+                ActorNearestDistance = -player_distance;
+            input = CurrentActorThinking->functions[1]();
+        }
+        if (ActorVisibility == 1 || ((ActorThinkingFlags & 0x80000) && ActorVisibility > 0))
+        {
+            ActorThinkingFlags = flags | 2;
+            if (!(ActorThinkingFlags & 0x40))
+                ChangeCurrentActorAction(0x700, 1);
+            {
+                ActorThinking *thinking = CurrentActorThinking;
+                thinking->input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;
+                thinking->chase_offset.vx = 0;
+                thinking->chase_offset.vy = 0;
+                thinking->chase_offset.vz = 0;
+                CurrentActorThinking->idle_wait = 0;
+            }
+            if (CurrentActor->health > 0)
+            {
+                if (rand() & 1)
+                    PlayActorVoice(CurrentActor, 8);
+                if (!LOCAL_ALERT_ACTOR(CurrentActor))
+                    SetActorAlert(3);
+                if ((CurrentActor->kind & 0xf0) != 0 &&
+                    (CurrentActor->kind & 0xf0) != 0x10 &&
+                    (CurrentActor->kind & 0xf0) != 0xf0 &&
+                    (CurrentActor->kind & 0xf0) != 0xe0 &&
+                    (CurrentActor->kind & 0xf0) != 0x70 &&
+                    CurrentActor->target == PlayerActor && !ScriptMode && CurrentSequence != 200)
+                {
+                    PlayerSpotter = CurrentActor;
+                    SaveState->detections++;
+                }
+            }
+        }
+        else if (ActorAlertTimer < 2 && (ActorVisibility == -2 || ActorVisibility == -1))
+        {
+            if (CurrentActor->flags & 0x40)
+                ChangeCurrentActorAction(0x701, 1);
+            ActorThinkingFlags = flags;
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            CurrentActorThinking->idle_wait = 0;
+        }
+        break;
+    case 2:
+        if (!LOCAL_ALERT_ACTOR(CurrentActor))
+        {
+            if (CurrentActor->target == PlayerActor)
+                ActorNearestDistance = 0;
+            else if (ActorNearestDistance > 0)
+                ActorNearestDistance = -32768;
+        }
+        if (!(CurrentActor->flags & 0x40) && CurrentActor->motion.action != 0x709)
+            ChangeCurrentActorAction(0x700, 1);
+        if (CurrentActorThinking->behavior == 50)
+        {
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            CurrentActorThinking->idle_wait = 0;
+        }
+        input = CurrentActorThinking->functions[2]();
+        SetActorAlert(3);
+        if (input & 0x8000)
+        {
+            ActorThinkingFlags |= 0x80;
+            if (PlayerActor->motion.action == 0xa25 ||
+                (CurrentActor->target && CurrentActor->target != PlayerActor &&
+                 CurrentActor->target->state == 11))
+                input &= 0xf0;
+        }
+        if (ActorVisibility == -2)
+        {
+            ActorThinkingFlags = flags | 0x83;
+            CurrentActorThinking->chase_offset = *CurrentActor->target->position;
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            CurrentActorThinking->idle_wait = 0;
+            if ((rand() & 1) && !ScriptMode)
+                PlayActorVoice(CurrentActor, 9);
+        }
+        if (CurrentActorThinking->forced_input)
+            goto forced;
+        if ((input & 0x40) && !(CurrentActor->flags & 0x2000) &&
+            CurrentActorThinking->rear_floor_height != TERRAIN_MISSING &&
+            ((CurrentActorThinking->rear_floor_material & 0xf00) ||
+             CurrentActorThinking->rear_floor_height > 4000))
+            CurrentActorThinking->forced_input = 0x10001e;
+        if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
+            CurrentActorThinking->floor_height != TERRAIN_MISSING &&
+            ((CurrentActorThinking->floor_material & 0xf00) ||
+             CurrentActorThinking->floor_height > 4000))
+            input = GetActorMovementInput(0, 0) & 0xa0;
+        if (CurrentActor->target &&
+            (CurrentActor->target->motion.action == 0x803 || CurrentActor->target->motion.action == 0x805) &&
+            GameDifficulty != 3 && !(rand() % (GameDifficulty + 1)))
+        {
+            short direction = rand() % 3;
+            if (!direction && CurrentActorThinking->right_floor_height != TERRAIN_MISSING &&
+                CurrentActorThinking->right_floor_height < 2000)
+                input = GetActorCommandInput(0x113);
+            else if (direction == 1 && CurrentActorThinking->left_floor_height != TERRAIN_MISSING &&
+                     CurrentActorThinking->left_floor_height < 2000)
+                input = GetActorCommandInput(0x114);
+            else
+                input = 0x4000;
+        }
+        break;
+    case 3:
+        if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
+            ActorNearestDistance = -32768;
+        input = CurrentActorThinking->functions[3]();
+        if (ActorVisibility == 1 || (ActorThinkingFlags & 0x400000))
+            ActorThinkingFlags = flags | 2;
+        if ((ActorThinkingFlags & 3) == 2)
+        {
+            if (!LOCAL_ALERT_ACTOR(CurrentActor))
+                SetActorAlert(3);
+            CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
+                CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
+            {
+                ActorThinking *thinking = CurrentActorThinking;
+                thinking->idle_wait = 0;
+                thinking->chase_offset.vx = 0;
+                thinking->chase_offset.vy = 0;
+                thinking->chase_offset.vz = 0;
+            }
+            if ((rand() & 1) && !ScriptMode)
+                PlayActorVoice(CurrentActor, 8);
+        }
+        break;
+    }
+    if (CurrentActorThinking->forced_input)
+    {
+        short ticks;
+    forced:
+        input = (int)CurrentActorThinking->forced_input >> 16;
+        ticks = CurrentActorThinking->forced_input - 1;
+        if (ticks)
+            CurrentActorThinking->forced_input = (input << 16) | ticks;
+        else if (input & 0xa0)
+            CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | 0x100000;
+        else
+            CurrentActorThinking->forced_input = 0;
+    }
+    if (CurrentActor->state == 4)
+    {
+        input = 0x10;
+        if (CurrentActor->terrain.floor != TERRAIN_MISSING && CurrentActor->target &&
+            CurrentActorPosition->vy > CurrentActor->target->position->vy)
+            input = 0x40;
+    }
+    else if ((input & 0x10) && ActorFacingAngle < 512 &&
+             CurrentActorThinking->floor_height != TERRAIN_MISSING &&
+             ((CurrentActorThinking->floor_height < -800 && CurrentActorThinking->floor_height > -2000) ||
+              (CurrentActor->target && !(CurrentActorThinking->floor_material & 0xf00) &&
+               CurrentActorThinking->floor_height > 2000 && CurrentActorThinking->floor_height < 5000 &&
+               CurrentActorThinking->floor_height < CurrentActor->target->position->vy)))
+    {
+        if (!CurrentActorThinking->forced_input)
+            CurrentActorThinking->forced_input = 0x10000f;
+        input |= ((CurrentActor->pad.buttons ^ 0x4000) & 0x4000) | 0x10;
+        if (CurrentActor->flags & 0x1000)
+            input &= 0xbfff;
+    }
+    else if ((CurrentActor->flags & 0x8000) && CurrentActor->terrain.floor == TERRAIN_MISSING &&
+             !CurrentActorThinking->forced_input)
+    {
+        {
+            ActorThinking *thinking = CurrentActorThinking;
+            thinking->forced_input = rand() & 1 ? 0x20001e : 0x80001e;
+        }
+    }
+    if (CurrentActor->flags & 0x2000)
+        input &= 0xbfff;
+    else
+    {
+        if ((input & 0x10) && abs(CurrentActorThinking->floor_height) > 5000 &&
+            CurrentActorThinking->floor_height != TERRAIN_MISSING)
+            input &= 0xbfef;
+        if ((input & 0x40) && abs(CurrentActorThinking->rear_floor_height) > 5000 &&
+            CurrentActorThinking->rear_floor_height != TERRAIN_MISSING)
+            input &= 0xbfbf;
+        if ((input & 0x10) && ((CurrentActorThinking->floor_material & 0x300) ||
+                              ((CurrentActorThinking->floor_material & 0x400) && !ActorAlertTimer)))
+            input &= 0xbfef;
+        if ((input & 0x40) && ((CurrentActorThinking->rear_floor_material & 0x300) ||
+                              ((CurrentActorThinking->rear_floor_material & 0x400) && !ActorAlertTimer)))
+            input &= 0xbfbf;
+    }
+    if (PlayerActor->health <= 0)
+        input &= 0x7fff;
+    if (CurrentActor->health <= 0 && CurrentActor->state == 11)
+        ActorNearestDistance = previous_distance;
+    ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+    CurrentActor->flags = ActorThinkingFlags;
+    UpdatePadHistory(&CurrentActor->pad, input);
+    return input;
+}

@@ -1683,3 +1683,51 @@ results isolate selected branch edges; private replay always executes terrain.
 Terrain traversal still runs original assembly and has a separately verified
 nonmatching draft. No records or assets enter Git, and ordinary play remains
 unproven.
+
+
+## Complete AI dispatcher
+
+`src/game.exe/actor_input.c` reconstructs all 6,288 bytes of JP
+`8002fce4..80031574` from the original instruction listing, checked against
+private `jp-controllers/c/8002fce4.c`. T1
+`src/main.exe/THINK.C::StateTransition` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies phase, perception and
+terrain-avoidance algorithm context. PC `tenchu2/ai/behavior.rs` and
+`tenchu2/ai/perception.rs` under `crates/tenchu-core/src` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate behavior. No port
+architecture or speculative T1 identity is imported; the T2 state and original
+ABI, operation order and branches are recovered directly.
+
+The code preserves early returns without flag commit, local-alert actor target
+refresh, signed health/max-health comparisons, unbounded halfword timer wrapping,
+script/alert visibility gates, all four program phases, detection filtering and
+byte wrapping, copied VECTOR padding, signed forced-input underflow, dodge RNG,
+terrain/height restrictions, state-4 movement and final radar/flag/pad order.
+The high-step jump condition compares a relative terrain height with the target's
+absolute Y, as the original instructions do. Signed switch/input types and local
+thinking scopes retain the original compiler's tail merging without fixed
+registers, padding or compiler-only data. The two phase recognition branches
+share their compiled notification tail. Save-state offset `7e8` and thinking
+offsets `12/14/16/20` now have verified field names. Globals `8008e848/84c`
+remain intentionally unnamed beyond their addresses; only their reset is reviewed.
+
+`check_actor_input.py` adapts the existing private `entry-oracle.py`,
+`behavior-oracle.py`, `runtime-oracle.py` and the two dispatcher fragments in
+`status-oracle.py`. It reuses `ThinkingMachine` ABI/RNG checks, the MCD loader
+and bounded SDK math hooks. All 50,000 JP entry records, 48,000 persistent
+behavior steps, 20,000 status fragments and 12,000 four-actor runtime steps pass.
+The last set is 48,000 complete AI calls over maps 1/3/9/12/20. The runtime
+instruction budget retains the oracle's two-million-instruction limit. Entry
+records supply their original callback/sight/find/sample boundaries; behavior
+records execute the original programs and terrain between the original fragment
+addresses. Runtime records execute the full dispatcher and helpers with only
+controller reads and action/voice requests supplied. All saved expected fields,
+RNG counts/seeds, ordered calls and terrain cache identities are compared.
+
+The 257 owned cases exercise the complete function, including flag-commit scope,
+forced-input signed underflow, notice validity after timer 1, detection overflow,
+terrain and jump boundaries, state-4 direction, special target cadence and the
+original difficulty -1 division trap. No private records or game content enter
+Git. Some helper C drafts still have compiler differences and therefore remain
+original assembly in the matching image. These instruction records are not
+ordinary-play or full-game validation.

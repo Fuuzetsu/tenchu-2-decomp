@@ -724,6 +724,30 @@
       }
     },
     {
+      "start": "0x1e4e4",
+      "size": 6288,
+      "source": "src/game.exe/actor_input.c",
+      "functions": [
+        "UpdateCurrentActorInput"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorThinkingFlags",
+        "ActorNearestDistance",
+        "ActorRadarValue",
+        "ActorPreviousRadarValue",
+        "PlayerSpotter",
+        "ActorUnknownE848",
+        "ActorUnknownE84C",
+        "ActorCombatPhase",
+        "ActorVisibility",
+        "ActorAlertTimer",
+        "ActorPlayerInput",
+        "ActorFacingAngle",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x1fd74",
       "size": 72,
       "source": "src/game.exe/actor_alert_damage.c",
