@@ -55,9 +55,9 @@ short GetActorPatrolInput(Actor *actor)
             input = 0;
         }
         if ((input & 0x10) && distance > 3000 && !(CurrentActor->flags & 0x2000) &&
-            CurrentActorThinking->floor_height != 0x80000000 &&
-            ((CurrentActorThinking->floor_material & 0xf00) ||
-             CurrentActorThinking->floor_height > 4000))
+            CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
+            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
+             CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
         {
             if (!(input & 0xa0))
             {

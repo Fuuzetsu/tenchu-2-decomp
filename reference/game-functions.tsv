@@ -108,6 +108,7 @@
 80032204	168	GetActorRadarValue	Descriptive name; exact JP C in src/game.exe/actor_radar.c; instruction/oracle provenance in SOURCES.md
 800322ac	1276	GetActorPatrolInput	Descriptive name; exact JP C in src/game.exe/actor_patrol_input.c; instruction/oracle provenance in SOURCES.md
 800327a8	100	GetActorCommandInput	Descriptive name; exact JP C in src/game.exe/actor_command_input.c; instruction/oracle provenance in SOURCES.md
+8003280c	184	GetActorPlayerDistance	Descriptive name; exact JP C in src/game.exe/actor_player_distance.c; instruction/oracle provenance in SOURCES.md
 800328c4	8	IgnoreActorInput	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328cc	48	ReadCurrentActorPad1	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328fc	48	ReadCurrentActorPad2	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
@@ -136,6 +137,7 @@
 800382e8	276	ThinkActorDog	Descriptive name; exact JP C in src/game.exe/actor_dog.c; instruction/oracle provenance in SOURCES.md
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
+8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C

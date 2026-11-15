@@ -839,6 +839,14 @@
       ]
     },
     {
+      "start": "0x2100c",
+      "size": 184,
+      "source": "src/game.exe/actor_player_distance.c",
+      "functions": [
+        "GetActorPlayerDistance"
+      ]
+    },
+    {
       "start": "0x210c4",
       "size": 104,
       "source": "src/game.exe/actor_player_input.c",
@@ -1146,6 +1154,17 @@
         "ActorThinkingFlags",
         "ActorVisibility",
         "ActorAlertTimer"
+      ]
+    },
+    {
+      "start": "0x28aac",
+      "size": 416,
+      "source": "src/game.exe/actor_surroundings.c",
+      "functions": [
+        "SampleActorSurroundings"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
       ]
     },
     {

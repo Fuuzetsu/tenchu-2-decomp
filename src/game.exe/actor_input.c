@@ -387,25 +387,25 @@ short UpdateCurrentActorInput(void)
         if (CurrentActorThinking->forced_input)
             goto forced;
         if ((input & 0x40) && !(CurrentActor->flags & 0x2000) &&
-            CurrentActorThinking->rear_floor_height != TERRAIN_MISSING &&
-            ((CurrentActorThinking->rear_floor_material & 0xf00) ||
-             CurrentActorThinking->rear_floor_height > 4000))
+            CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING &&
+            ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0xf00) ||
+             CurrentActorThinking->floor_heights[ACTOR_BEHIND] > 4000))
             CurrentActorThinking->forced_input = 0x10001e;
         if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
-            CurrentActorThinking->floor_height != TERRAIN_MISSING &&
-            ((CurrentActorThinking->floor_material & 0xf00) ||
-             CurrentActorThinking->floor_height > 4000))
+            CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
+            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
+             CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
             input = GetActorMovementInput(0, 0) & 0xa0;
         if (CurrentActor->target &&
             (CurrentActor->target->motion.action == 0x803 || CurrentActor->target->motion.action == 0x805) &&
             GameDifficulty != 3 && !(rand() % (GameDifficulty + 1)))
         {
             short direction = rand() % 3;
-            if (!direction && CurrentActorThinking->right_floor_height != TERRAIN_MISSING &&
-                CurrentActorThinking->right_floor_height < 2000)
+            if (!direction && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != TERRAIN_MISSING &&
+                CurrentActorThinking->floor_heights[ACTOR_RIGHT] < 2000)
                 input = GetActorCommandInput(0x113);
-            else if (direction == 1 && CurrentActorThinking->left_floor_height != TERRAIN_MISSING &&
-                     CurrentActorThinking->left_floor_height < 2000)
+            else if (direction == 1 && CurrentActorThinking->floor_heights[ACTOR_LEFT] != TERRAIN_MISSING &&
+                     CurrentActorThinking->floor_heights[ACTOR_LEFT] < 2000)
                 input = GetActorCommandInput(0x114);
             else
                 input = 0x4000;
@@ -456,11 +456,11 @@ short UpdateCurrentActorInput(void)
             input = 0x40;
     }
     else if ((input & 0x10) && ActorFacingAngle < 512 &&
-             CurrentActorThinking->floor_height != TERRAIN_MISSING &&
-             ((CurrentActorThinking->floor_height < -800 && CurrentActorThinking->floor_height > -2000) ||
-              (CurrentActor->target && !(CurrentActorThinking->floor_material & 0xf00) &&
-               CurrentActorThinking->floor_height > 2000 && CurrentActorThinking->floor_height < 5000 &&
-               CurrentActorThinking->floor_height < CurrentActor->target->position->vy)))
+             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
+             ((CurrentActorThinking->floor_heights[ACTOR_AHEAD] < -800 && CurrentActorThinking->floor_heights[ACTOR_AHEAD] > -2000) ||
+              (CurrentActor->target && !(CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) &&
+               CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 2000 && CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 5000 &&
+               CurrentActorThinking->floor_heights[ACTOR_AHEAD] < CurrentActor->target->position->vy)))
     {
         if (!CurrentActorThinking->forced_input)
             CurrentActorThinking->forced_input = 0x10000f;
@@ -480,17 +480,17 @@ short UpdateCurrentActorInput(void)
         input &= 0xbfff;
     else
     {
-        if ((input & 0x10) && abs(CurrentActorThinking->floor_height) > 5000 &&
-            CurrentActorThinking->floor_height != TERRAIN_MISSING)
+        if ((input & 0x10) && abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
+            CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING)
             input &= 0xbfef;
-        if ((input & 0x40) && abs(CurrentActorThinking->rear_floor_height) > 5000 &&
-            CurrentActorThinking->rear_floor_height != TERRAIN_MISSING)
+        if ((input & 0x40) && abs(CurrentActorThinking->floor_heights[ACTOR_BEHIND]) > 5000 &&
+            CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING)
             input &= 0xbfbf;
-        if ((input & 0x10) && ((CurrentActorThinking->floor_material & 0x300) ||
-                              ((CurrentActorThinking->floor_material & 0x400) && !ActorAlertTimer)))
+        if ((input & 0x10) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x300) ||
+                              ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x400) && !ActorAlertTimer)))
             input &= 0xbfef;
-        if ((input & 0x40) && ((CurrentActorThinking->rear_floor_material & 0x300) ||
-                              ((CurrentActorThinking->rear_floor_material & 0x400) && !ActorAlertTimer)))
+        if ((input & 0x40) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x300) ||
+                              ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x400) && !ActorAlertTimer)))
             input &= 0xbfbf;
     }
     if (PlayerActor->health <= 0)

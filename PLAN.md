@@ -48,13 +48,13 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 138 C functions / 70,024 text bytes in ninety-eight units,
+Current recovery is 140 C functions / 70,624 text bytes in one hundred units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: player-distance and surroundings sampling, then
-remaining game/engine routines and nonmatching AI/terrain drafts. The complete
-dispatcher and saved multi-actor AI records now pass. Historical recovery notes follow.
+byte-exact. Next source recovery: standing/ready actor controls and their existing
+JP records, then remaining game/engine routines and nonmatching AI/terrain drafts.
+The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
 
@@ -2087,3 +2087,39 @@ Next: recover `GetActorPlayerDistance` (`8003280c`) and
 `SampleActorSurroundings` (`8003a2ac`), then continue game/engine and remaining
 nonmatching source. Every other image/module and whole-game validation boundary
 remains in the active complete-game goal.
+
+
+Full AI dispatch committed as `ef57331` (Codex). `GetActorPlayerDistance`
+(`8003280c..800328c4`, 184 bytes) and `SampleActorSurroundings`
+(`8003a2ac..8003a44c`, 416) now match, bringing coverage to 140 C functions /
+70,624 text bytes in one hundred units. The thinking layout now exposes the
+original four-element material/height arrays with named direction indices.
+Existing consumers retain exactly the same compiled bytes; indexed sampler
+access stays within real arrays rather than crossing separate scalar members.
+
+Distance keeps horizontal-only 32767 rejection, wrapped subtraction/squares and
+the original INT_MIN absolute-value behavior. Sampling alternates ahead/behind
+on even ticks and left/right on odd ticks, narrows distance to a signed halfword,
+uses the global position/rotation/thinking contexts, and queries positive offset
+before negative offset. It retains the missing-height sentinel, subtracts 2000
+with wrapping otherwise, records each query's material and leaves the other
+pair untouched. Both functions compiled exactly without compiler scaffolding.
+
+`check_actor_navigation.py` passes 726 owned distance and 336 owned sample cases,
+including overflow, ABI, separate actor/global buffers, untouched fields and
+ordered supplied query results. All 36,800 existing JP navigation records pass
+across 23 maps: 13,800 complete sampling calls and 23,000 final-dispatcher
+fragments. Private probing uses actual terrain, the original MCD resources and
+the shared SDK hooks. The full input fixture also passes again after integrating
+these sources: 257 owned cases, 50,000 entry records, 48,000 behavior steps,
+48,000 complete actor AI updates and 20,000 status fragments. Supplied boundaries
+and nonmatching helpers remain as previously documented; ordinary play is unproven.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass. The
+primary inventory now records 146 reviewed entries; its existing extent conflict
+and gap remain unchanged.
+
+Next: the state table's normal (`800238a4`, 1,780 bytes) and ready
+(`80023f98`, 2,984 bytes) controls and the existing 40,000 JP standing records.
+The table entries and full extents are verified in GAME.EXE. Continue every
+remaining game/engine/image/module and whole-game boundary in the active goal.

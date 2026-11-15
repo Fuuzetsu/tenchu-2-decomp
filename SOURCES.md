@@ -1731,3 +1731,38 @@ original difficulty -1 division trap. No private records or game content enter
 Git. Some helper C drafts still have compiler differences and therefore remain
 original assembly in the matching image. These instruction records are not
 ordinary-play or full-game validation.
+
+
+## Player distance and surroundings sampling
+
+`actor_player_distance.c` recovers JP `8003280c..800328c4` (184 bytes), and
+`actor_surroundings.c` recovers `8003a2ac..8003a44c` (416), from their complete
+original instruction listings and private `jp-controllers/c` exports. Both match
+exactly. PC `crates/tenchu-core/src/tenchu2/ai/navigation.rs::Surroundings::sample`
+at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` supplies behavioral context;
+T1 `THINK.C::StateTransition` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`
+contains the predecessor's forward/backward probes. T2's alternating side probes
+and separate helper are independently verified. The ActorThinking arrays at
+`10` (four halfword materials) and `1c` (four word heights) retain their original
+layout with named ahead/behind/left/right indices; all prior consumers still
+compile byte-identically.
+
+The player distance routine uses the argument actor and PlayerActor positions,
+not the current-actor context; only horizontal components have the 32767 bound.
+Wrapped INT_MIN absolute values and wrapped square sums remain unchanged.
+Sampling uses global contexts, a signed-short distance and tick parity. It
+queries the positive offset first, preserves the missing-height sentinel,
+subtracts 2000 otherwise and reads each query's material before the next query.
+The untouched axis pair remains intact, including across ticks.
+
+`check_actor_navigation.py` reuses `InputMachine`, the SDK math fixture and MCD
+loader. Its 726 distance cases verify bounds, wraparound, SDK sqrt inputs and
+read-only buffers. Its 336 sample cases verify argument narrowing, axis/order,
+wrapped world coordinates and returned heights, per-query materials, distinct
+actor/global buffers and complete thinking-buffer preservation outside the
+selected slots. Height results are supplied only for those isolated checks.
+The complete existing `jp-navigation-oracle.jsonl`, following `navigation-oracle.py`,
+passes 13,800 full sampler calls and 23,000 final-dispatcher fragments across
+23 maps with actual terrain. The existing complete AI/entry/behavior/status
+corpus also passes again through these new sources. No records or assets enter
+Git, and these are instruction checks rather than ordinary-play evidence.

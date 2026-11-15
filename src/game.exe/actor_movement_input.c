@@ -21,13 +21,13 @@ short GetActorMovementInput(int x, int z)
 
     if (!(ActorThinkingFlags & 3) && (ActorThinkingFlags & 0x48000))
     {
-        if (CurrentActorThinking->floor_height != 0x80000000)
+        if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000)
             return input;
         if (!CurrentActorThinking->forced_input)
         {
-            if ((input & 0x20) && CurrentActorThinking->right_floor_height != 0x80000000)
+            if ((input & 0x20) && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != 0x80000000)
                 CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | 0x200000;
-            else if ((input & 0x80) && CurrentActorThinking->left_floor_height != 0x80000000)
+            else if ((input & 0x80) && CurrentActorThinking->floor_heights[ACTOR_LEFT] != 0x80000000)
                 CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | 0x800000;
             else
                 input = 0;

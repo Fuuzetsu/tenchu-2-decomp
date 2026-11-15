@@ -57,8 +57,8 @@ short ThinkActorBlade(void)
             }
             else if (!(rand() % 10))
             {
-                if (CurrentActorThinking->floor_height != (int)0x80000000 &&
-                    CurrentActorThinking->floor_height < 3000)
+                if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
+                    CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
                     input = GetActorCommandInput(0x111);
                 CurrentActorThinking->decision_code = 204;
             }
@@ -223,8 +223,8 @@ short ThinkActorBlade(void)
                     ChangeCurrentActorAction(0x70d, 1);
                 else if (rand() & 1)
                 {
-                    if (CurrentActorThinking->floor_height != (int)0x80000000 &&
-                        CurrentActorThinking->floor_height < 3000)
+                    if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
+                        CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
                         input = GetActorCommandInput(0x111);
                 }
                 else if (rand() & 1)

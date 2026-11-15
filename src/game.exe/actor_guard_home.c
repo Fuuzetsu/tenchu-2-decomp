@@ -47,9 +47,9 @@ short ThinkActorGuardHome(void)
         {
             input = GetActorMovementInput(x, z);
             if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
-                CurrentActorThinking->floor_height != (int)0x80000000 &&
-                ((CurrentActorThinking->floor_material & 0xf00) ||
-                 CurrentActorThinking->floor_height > 4000))
+                CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
+                ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
+                 CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
                 CurrentActorThinking->behavior = 1;
             if (CurrentActor->flags & 0x8000)
                 CurrentActorThinking->behavior = 1;
