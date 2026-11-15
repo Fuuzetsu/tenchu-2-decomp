@@ -756,6 +756,31 @@
       ]
     },
     {
+      "start": "0x16f04",
+      "size": 2512,
+      "source": "src/game.exe/actor_transitions.c",
+      "functions": [
+        "ControlCurrentActorTransitions"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xe8c",
+        "size": 64
+      }
+    },
+    {
+      "start": "0x1bb54",
+      "size": 420,
+      "source": "src/game.exe/actor_floor.c",
+      "functions": [
+        "AlignCurrentActorToFloor"
+      ]
+    },
+    {
       "start": "0x1bcf8",
       "size": 324,
       "source": "src/game.exe/actor_defeat.c",

@@ -70,7 +70,7 @@ int DispatchCurrentActorState(void)
             CurrentActor->state != 11 && CurrentActor->state != 10 &&
             CurrentActor->state != 8 && CurrentActorMotion->action != 0x514)
         {
-            SelectActorItem(CurrentActor, ((CurrentInput >> 8) ^ 1) & 1);
+            SelectActorItem(CurrentActor, (((unsigned short)CurrentInput >> 8) ^ 1) & 1);
             PlayActorSound(0, 5);
         }
     }

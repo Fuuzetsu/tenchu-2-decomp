@@ -2186,3 +2186,55 @@ queries. Twelve cases stop at retail's X/Z zero-divisor trap instructions; the
 other owned cases and all private records return and restore the saved-register
 ABI. No private records, copyrighted assets or captured RAM are committed.
 Instruction verification does not establish ordinary-play equivalence.
+
+
+## Weapon transitions, landing, recovery and floor alignment
+
+`src/game.exe/actor_transitions.c` recovers `80028704..800290d4` (2,512 bytes)
+and its 64-byte table at `8001268c`. `src/game.exe/actor_floor.c` recovers
+`8002d354..8002d4f8` (420 bytes). Text, table, stack frames and saved registers
+match the default GCC 2.8.1 profile. T1 `src/main.exe/MOTION.C::ActSTATE` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies comparison context. T2 changes
+weapon timing, fall thresholds, landing behavior and recovery actions; T1's
+implementation cannot be transplanted. JP instruction review and the existing
+`jp-controllers/c/80028704.c` / `8002d354.c` exports establish those differences.
+PC `crates/tenchu-core/src/tenchu2/control/special.rs` and private
+`special-oracle.py` at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate the
+scalar algorithms. No PC architecture or generated decompiler text is imported.
+
+The module table at `800d7484` consists of signed motion/frame pairs, ending
+only at motion -1. The controller searches each draw/sheath path and uses signed
+animation duration divided by three when absent. `CurrentInput` is signed short,
+consistent with T1 dtPAD and the JP sign-extending bare load; the item selector
+retains an explicit unsigned conversion before shifting. Existing recovered
+units remain exact after that declaration correction.
+
+`ItemObject` describes only the reviewed returned payload prefix: eight unknown
+bytes followed by a ModelPart. The spit constructor `8005cf1c` allocates a body,
+initializes the coordinate at body + 0x10, registers its collision at body + 0x66,
+and returns body + 8. Thus the controller's signed index at payload + 0x5e is
+`part.rotation.pad`. The constructor and landing-dust callee `8003ddec` are
+named from instruction/caller review and their JP exports, but their bodies
+remain retail and do not increase source coverage.
+
+`check_actor_transitions.py` reuses ThinkingMachine's saved-register checks,
+HeightMachine's bounded normal hook, ledge actor initialization, the hash-checked
+motion-module loader and the existing MCD loader. It replays every saved
+`jp-special-oracle.jsonl` record: 18,400 controller calls and 4,600 floor calls
+across 23 maps. Actual terrain, movement, RNG, motion selection and recovery
+instructions run in both images. Root publication, voice/rumble, equipment,
+attack, dust/splash, health display, attachment lookup, projectile creation and
+spline tangents retain the original oracle's supplied boundaries. Every saved
+field, guarded actor/model/control buffer, collision owner, call sequence and
+returning ABI agrees.
+
+The 1,385 owned cases check table precedence and the exact sentinel, signed
+duration division, weapon-side metadata/loop mutation, fall thresholds and
+post-alignment reloads, short health wrap and post-display death selection,
+signed height comparisons, blocked landing displacement and retained Z velocity.
+They cover rumble-side frame/water/input changes, full-word camera modes,
+requested-action voice selection, recovery priority, failed motion selection,
+spit direction/ownership, both floor queries even when one fails, pitch bounds,
+front priority and posed-root mutation between queries. No private records,
+copyrighted assets or captured RAM are committed. These instruction checks do
+not establish ordinary-play or complete-game equivalence.

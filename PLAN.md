@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 153 C functions / 85,736 text bytes in 113 units,
-plus 868 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 155 C functions / 88,668 text bytes in 115 units,
+plus 932 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: remaining transition/item/attack controllers,
+byte-exact. Next source recovery: remaining item/attack controllers,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2494,3 +2494,54 @@ and 449 SDK entries, with the same extent/gap/unresolved-target boundaries.
 Next: the `80028704` transition controller, item controls and remaining attack
 logic, then the outstanding engine/source drafts and all other images/modules.
 The complete goal remains active.
+
+
+Jump recovery committed as `ab2f2e4` (Codex). The complete transition controller
+at `80028704..800290d4` now matches 2,512 text bytes and its 64-byte dispatch table
+at `8001268c`. Its floor-alignment helper at `8002d354..8002d4f8` also matches all
+420 bytes. Coverage is 155 C functions / 88,668 text bytes in 115 units, with
+932 C rodata bytes and six small-data bytes. The original 48/40-byte frames and
+saved registers match under the default compiler profile.
+
+Transitions preserve module-defined weapon-change frames, the exact -1 table
+sentinel, signed one-third duration fallback and weapon-name-dependent voice.
+Falling retains halfword drag, signed actor height, kind/loop hard-landing gates,
+health/velocity/difficulty reloads after floor alignment, wrapped health subtraction,
+health-display order, RNG selection and animation blend frames after failed
+selection. Landing retains blocked displacement, X/Y reset with Z drag, rumble
+before the dry/wet and animation-frame rechecks, full-word camera reset and the
+new-button flip override. Recovery uses the requested action for voices, keeps
+positive-loop priority, and assigns spit collision ownership after spawning.
+
+The floor helper checks material and uneven-ground flags, samples both sides of
+the posed root using surface heights, reloads root coordinates across queries,
+and preserves front-before-back pitch limits. Both successful queries cause root
+publication even when neither pitch branch changes the rotation.
+
+The shared input declaration is now signed short, corroborated by T1's dtPAD
+and the JP bare-input load at 80028e70. The dispatcher explicitly converts to
+unsigned short for its logical item-selector shift. All existing C units still
+match. The reviewed item-object prefix exposes its model part and collision
+index; projectile creation itself remains retail and is not counted as C.
+
+`check_actor_transitions.py` reuses the ABI machine, bounded normal GTE, actor
+setup, motion-module loader and MCD relocation. All 23,000 saved JP special
+records pass across 23 maps: 18,400 controller calls and 4,600 floor calls.
+Terrain, movement, RNG, motion selection and recovery execute directly; audio,
+root publication, equipment, attack and projectile creation retain the existing
+oracle's supplied boundaries. Full guarded actor/model/control buffers, collision
+owners, ordered calls, terrain state and saved-register ABI agree with retail.
+
+Another 1,385 owned cases pass: 437 weapon timing, 180 falling, 340 landing,
+307 recovery/spit and 121 floor alignment cases. They exercise arithmetic limits,
+table duplicates and sentinels, negative loops, callback mutations, word-versus-
+halfword camera checks, failed selection, signed collision indices and query
+ordering. These remain instruction fixtures, not ordinary-play evidence.
+
+All thirteen images, 23 tool tests and formatting/lint of 67 Python files pass.
+The primary inventory remains 519 provisional game entries, now 161 reviewed,
+and 449 SDK entries; the known extent conflict, gap, 37 call targets and 329 data
+pointer targets remain open. Next: the 4,988-byte item controller at 800290d4,
+then attack control and remaining game/engine source boundaries. All other
+images/modules, nonmatching drafts and whole-game validation remain in the
+active complete-game goal.

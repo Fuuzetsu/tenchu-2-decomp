@@ -23,6 +23,12 @@ typedef struct StealthEvent {
     unsigned char effect, parameter;
 } StealthEvent;
 
+typedef struct WeaponMotionFrame {
+    short motion, frame;
+} WeaponMotionFrame;
+
+extern WeaponMotionFrame WeaponMotionFrames[];
+
 enum StealthStyle {
     STEALTH_DRAWING, STEALTH_FALLING, STEALTH_CROUCHING, STEALTH_FRONT,
     STEALTH_BACK, STEALTH_RIGHT, STEALTH_LEFT
@@ -32,7 +38,7 @@ extern StealthEvent *StealthEventTables[3][7], *CurrentStealthEvent;
 extern short StealthActions[7][2];
 extern VECTOR StealthAttackOrigin;
 
-extern unsigned short CurrentInput;
+extern short CurrentInput;
 extern short CurrentActionSpeed;
 extern int GameTick, ScriptMode;
 extern short StoryState, GameDifficulty;
@@ -53,6 +59,8 @@ void StartCurrentActorCarry(void);
 void SpawnActorStepDust(VECTOR *position, SVECTOR *velocity, int mode);
 void StartCurrentActorJump(void);
 void ControlCurrentActorJump(void);
+void ControlCurrentActorTransitions(void);
+void AlignCurrentActorToFloor(void);
 void StartCurrentActorAttack(void);
 void StartCurrentActorItem(void);
 void ControlCurrentActorDamage(void);
@@ -62,6 +70,7 @@ short ControlCurrentActorLedge(void);
 void UpdateCurrentActorLedge(void);
 void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
+void SpawnLandingDust(VECTOR *position, int mode);
 void SelectActorItem(Actor *actor, short previous);
 void PlayActorSound(VECTOR *position, short sound);
 void RumbleActor(Actor *actor, short strength, short duration);
