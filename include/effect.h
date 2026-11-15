@@ -100,7 +100,7 @@ extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
 extern GsSPRITE FlameSprites[5];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
 extern GsSPRITE BubbleSprite, HealingSprite;
-extern GsSPRITE ExplosionSprites[5], EmberSprite;
+extern GsSPRITE ExplosionSprites[6], EmberSprite;
 extern POLY_FT4 LeavesQuad, WindDebrisQuad;
 extern POLY_FT4 PaperQuad;
 extern Effect *EffectStorage, EffectList;
@@ -112,6 +112,7 @@ extern void (*WeatherAfterUpdate)(void);
 extern void (*EffectDrawFunctions[])(Effect *);
 
 void ResetEffectSystem(void);
+void InitEffects(void);
 void InitMapEffects(short map);
 void UpdateMapEffects(short map);
 void ClearMapEffects(short map);

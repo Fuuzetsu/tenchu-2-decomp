@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 268 C functions / 150,492 text bytes in 201 units,
+Current recovery is 272 C functions / 153,236 text bytes in 203 units,
 plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -87,7 +87,8 @@ along with texture-effect construction/removal and complete animation/scroll
 callbacks. Quad construction/drawing, both wind emitters, wind motion and ambient
 ripple/impact spawning also match. Complete paper construction and all four motion
 callbacks now match too, with construction, RNG and update record replay. Next:
-effect texture setup/initialization and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+the remaining effect paths and game/engine recovery. Texture template setup and
+the complete effect resource initializer now match as well. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3944,3 +3945,43 @@ All 24 tool tests and 92-file Python checks pass. The provisional inventory has
 519 game entries / 274 reviewed; it remains unsuitable as a completion denominator.
 Continue texture setup and effect resource initialization, remaining game/engine
 functions, open controller/terrain drafts and the other executable/module work.
+
+
+Paper recovery was committed as `f7f4cde` (Codex). Effect resource initialization
+(`8003a44c`, 1,780 bytes) and all three texture-template helpers
+(`80043154..80043518`, 964 bytes) now match. No compiler exception or artificial
+scaffolding is needed. Initialization establishes six contiguous explosion
+sprites; the sixth is the existing smoke-puff template at `800c50ec`. The five
+flame slots include the dispatcher's mutable fifth image.
+
+InitEffects always allocates a fresh 64-record pool. Its signed image flag gates
+archive loading/template initialization, is cleared before file acquisition, and
+is never restored here. It relocates the archive, loads 34 TIM entries in their
+original order, initializes the selected sprite/quad templates, publishes blood
+mask coordinates/CLUT, frees the archive and prepares six framebuffer sprites.
+The CLUT assignment precedes coordinate publication, retaining the original
+reload/order. Archive entries 11/31 and PaperQuad remain untouched by this body.
+The unclassified archive-slot-20 sprite remains neutrally named EffectSprite20.
+
+Sprite setup retains blend/texture attribute bits, dimensions, centers, padding
+and scale defaults. Quad setup clears the entire template, uses a fixed x*4
+origin before the mode mask, narrows its shift, wraps UV bytes and sets neutral
+colors. It deliberately leaves GPU length/command fields zero; draw helpers
+supply those later. Signed/abnormal mode shifts retain the MIPS low-five-bit rule.
+
+`check_effect_resources.py` passes 720 template/UV cases and 18 complete resource
+sequences / 36 initialization calls. Owned TIMs exercise all three texture modes,
+palette mutation, deferred/immediate sync, signed flags, archive relocation,
+real allocator/free and reset, all template bytes, guards and ABI. File reads
+and GPU uploads/sync are the existing graphics fixture's boundaries. The second
+initialization in each sequence confirms that images are retained, a new pool
+is allocated, the previous pool remains allocated, and the released archive
+block can be reused for that pool. This is CPU instruction evidence, not GPU
+pixels, mission captures or ordinary-play validation.
+
+All thirteen images remain exact. Recovery is 272 C functions / 153,236 text
+bytes in 203 units; rodata, sdata, inline and handwritten totals are unchanged.
+All 24 tool tests and 93-file Python checks pass; provisional reviewed entries
+now total 278 (272 C plus six handwritten functions). Continue the remaining
+effect paths, then controller/terrain and broader engine work toward every
+executable/module in the active goal.

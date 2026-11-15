@@ -33,6 +33,11 @@ void SetDrawMove(DR_MOVE *packet, RECT *rectangle, int x, int y);
     ((((mode) & 3) << 7) | (((blend) & 3) << 5) | \
      (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
 
+#define getClut(x, y) (((y) << 6) | (((x) >> 4) & 0x3f))
+#define setUV4(p, u_0, v_0, u_1, v_1, u_2, v_2, u_3, v_3) \
+    (p)->u0 = (u_0), (p)->v0 = (v_0), (p)->u1 = (u_1), (p)->v1 = (v_1), \
+    (p)->u2 = (u_2), (p)->v2 = (v_2), (p)->u3 = (u_3), (p)->v3 = (v_3)
+
 #define setlen(p, length) (((P_TAG *)(p))->len = (unsigned char)(length))
 #define setcode(p, command) (((P_TAG *)(p))->code = (unsigned char)(command))
 #define getcode(p) (((P_TAG *)(p))->code)

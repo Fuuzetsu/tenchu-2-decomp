@@ -1441,6 +1441,21 @@
       ]
     },
     {
+      "start": "0x28c4c",
+      "size": 1780,
+      "source": "src/game.exe/effect_init.c",
+      "functions": [
+        "InitEffects"
+      ],
+      "gp_externs": [
+        "EffectImagesPending",
+        "EffectStorage",
+        "BloodMaskX",
+        "BloodMaskY",
+        "BloodMaskClut"
+      ]
+    },
+    {
       "start": "0x29340",
       "size": 32,
       "source": "src/game.exe/effect_reset.c",
@@ -2034,6 +2049,16 @@
       "source": "src/game.exe/snow_reset.c",
       "functions": [
         "ResetSnowBlock"
+      ]
+    },
+    {
+      "start": "0x31954",
+      "size": 964,
+      "source": "src/game.exe/effect_texture.c",
+      "functions": [
+        "InitEffectSprite",
+        "InitEffectGouraudQuad",
+        "InitEffectFlatQuad"
       ]
     },
     {

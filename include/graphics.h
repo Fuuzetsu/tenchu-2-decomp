@@ -140,6 +140,7 @@ typedef struct POLY_GT4 {
 #define setRGB3(p, r, g, b) (p)->r3 = (r), (p)->g3 = (g), (p)->b3 = (b)
 
 void SetDispMask(int mask);
+void SetSprt(SPRT *sprite);
 int ClearImage(RECT *rect, unsigned char r, unsigned char g, unsigned char b);
 int DrawSync(int mode);
 int LoadImage(RECT *rect, unsigned long *pixels);
@@ -163,6 +164,9 @@ short LoadTimBundle(void *data);
 GsSPRITE *CreateSprite(GsIMAGE *image);
 void DrawSprite(GsSPRITE *sprite, short priority);
 void FreeSprite(GsSPRITE *sprite);
+void InitEffectSprite(GsSPRITE *sprite, GsIMAGE *image, int blend);
+void InitEffectGouraudQuad(POLY_GT4 *quad, GsIMAGE *image, int blend);
+void InitEffectFlatQuad(POLY_FT4 *quad, GsIMAGE *image, int blend);
 short PresentFrame(short interval);
 void CompactOrderingTable(void);
 void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);

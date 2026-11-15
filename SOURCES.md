@@ -3440,3 +3440,32 @@ agree, including pool reuse across five spawn commands. The quad fixture's
 projection/composition/submission boundaries remain; these are saved instruction
 records, not rendered pixels or ordinary-play input/state captures. Private
 records remain outside Git and are read directly from the existing PC directory.
+
+
+## Effect resource initialization and texture templates (2026-11-15)
+
+`src/game.exe/effect_init.c` and `effect_texture.c` recover four functions /
+2,744 bytes at `8003a44c` and `80043154..80043518`. Private
+`jp-controllers/c/{8003a44c,80043154,8004324c,800433c4}.c` supplied analysis seeds;
+retail instructions establish field widths, GP accesses, load order and aliases.
+T1 `src/main.exe/{IMAGES,EFFECT,3DCTRL}.C` was reviewed read-only for sprite,
+archive and UV context at the previously recorded revision. T2 uses different
+initialization and UV rules; no shared function identity is claimed. `setUV4`
+and `getClut` follow T1's PsyQ `include/psxsdk/libgpu.h`, verified against T2.
+The SDK SetSprt/GetTPage/memset bodies remain raw dependencies.
+
+The six-entry explosion declaration follows the initializer's common base and
+0xb4 final-slot offset, which is also SmokePuffSprite. EffectSprite20 names an
+archive slot without inventing a texture identity. ScreenOverlaySprite is
+corroborated by `8004311c`'s color/scale/draw wrapper; SmallDigitSprite by
+`800620dc`'s decimal-digit UV traversal. AlternateWeaponTrailQuad is descriptive
+pending recovery of its complete caller. These are T2 names, not debug symbols.
+
+`tools/check_effect_resources.py` reuses the graphics fixture's synthetic TIM
+builder, expected palette changes, GPU/file boundaries, allocator/list checks,
+ABI checker and guarded byte helpers. The real heap allocator/free, pointer-bundle
+relocator, SDK TIM parser, recovered TIM loader, three texture initializers,
+SDK sprite primitive initialization and effect reset execute. Expected template
+bytes and ordered uploads are checked for both retail and rebuilt images. No
+captured data, generated C, binary bytes or original assets are imported, and no
+ordinary-play or rendered-pixel claim is made.

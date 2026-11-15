@@ -158,6 +158,7 @@
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
+8003a44c	1780	InitEffects	Descriptive name; JP pool allocation, one-time archive loading, template setup and framebuffer sprites; exact C
 8003ab40	32	ResetEffectSystem	JP reset wrapper and exact C
 8003ab60	792	InitMapEffects	JP map/resource weather selection, two water-scroll layers and 20-entry table; exact C
 8003ae78	612	UpdateMapEffects	JP 13-entry ambient table, RNG gates, camera-relative spawning and common ripple step; exact C
@@ -234,6 +235,9 @@
 80042dc4	84	SetSnowDensity	Descriptive name; JP signed block count, MIPS shift and original signed division traps; exact C
 80042e18	548	DrawSnow	Descriptive name; JP random shared velocity, positive-age gating, prefix density and block respawn; exact C
 8004303c	224	ResetSnowBlock	Descriptive name; JP sixteen camera-relative ground targets, retained terrain cache and RNG; exact C
+80043154	248	InitEffectSprite	Descriptive name; JP image dimensions, attribute bits and sprite defaults; exact C
+8004324c	376	InitEffectGouraudQuad	Descriptive name; JP zeroed Gouraud template, narrow UV arithmetic and texture/CLUT packing; exact C
+800433c4	340	InitEffectFlatQuad	Descriptive name; JP zeroed flat template, narrow UV arithmetic and texture/CLUT packing; exact C
 80043518	372	DrawPointTile	Descriptive name; JP 12-byte point; conditional blend page, DMA links/work-base advancement and exact C
 8004368c	380	DrawRectangleTile	Descriptive name; JP 16-byte rectangle; conditional blend page, DMA links/work-base advancement and exact C
 80043808	356	DrawGouraudLine	Descriptive name; JP 20-byte line; unconditional blend page, DMA links/work-base advancement and exact C
