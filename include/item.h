@@ -110,6 +110,7 @@ int UseActorAntidote(Actor *actor);
 int UseActorHealingRice(Actor *actor);
 int RestoreActorBreath(Actor *actor);
 void *PlaceActorMine(Actor *actor);
+void ControlMine(ItemSlot *slot);
 void *PlaceActorColoredRice(Actor *actor);
 void *FireActorPoisonDart(Actor *actor, VECTOR *direction);
 void *FireActorFireArrow(Actor *actor, VECTOR *direction);

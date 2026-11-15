@@ -544,6 +544,7 @@ PROVIDE(UseActorHealingPotion = 0x800559ec);
 PROVIDE(UseActorAntidote = 0x80055a00);
 PROVIDE(UseActorHealingRice = 0x80055a48);
 PROVIDE(PlaceActorMine = 0x800560b0);
+PROVIDE(ControlMine = 0x800562b0);
 PROVIDE(PlaceActorColoredRice = 0x80055528);
 PROVIDE(FireActorPoisonDart = 0x800566ec);
 PROVIDE(FireActorFireArrow = 0x80056b10);

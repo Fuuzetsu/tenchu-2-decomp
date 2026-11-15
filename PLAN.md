@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 350 C functions / 203,596 text bytes in 256 units,
+Current recovery is 352 C functions / 204,688 text bytes in 257 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5516,3 +5516,36 @@ units, with 356 reviewed game inventory entries. Other coverage and inventory
 boundaries remain unchanged. Continue placement, explosive and remaining
 projectile/item controllers while tracking the explicit spawn and blade matching
 boundaries. The complete game and multi-image goal remains active.
+
+
+Caltrop recovery was committed as `b9e79e8` (Codex). PlaceActorMine
+`800560b0`/512 and ControlMine `800562b0`/580 now match the normal compiler
+profile in `src/game.exe/item_mine.c`. Placement copies the full attachment
+position after computing facing velocity, resamples actor yaw, and offsets X/Z
+by velocity>>3. Missing or water terrain refunds the byte inventory with wrap,
+plays sound six and unlinks the item; valid placement creates an unowned 400-unit
+collision box with flags 0x5007. Owner/state/gravity assignment order reproduces
+retail scheduling without compiler-only scaffolding.
+
+Control snaps to valid terrain, removes on water but continues its current tick,
+and draws before inspecting explosion state. Body contacts or weapon contacts
+with flags 0x140 trigger explosion, full-duration alert and collision flag 0x100.
+The next four updates grow all three collision extents by ticks*1000 with signed
+short truncation, increment the wrapped counter and remove after four. Water
+removal can leave collision index -1 before that same tick's blast-size writes;
+the guarded fixture preserves this retail behavior instead of adding an early
+return. Contact flags, callback changes and post-callback index reloads agree.
+
+`check_item_mine.py` passes 131 placement cases, 70 control cases and eight
+placement/trigger/blast/removal and failed-placement/retry steps on retail,
+rebuilt and independently linked C. Actual item/collision ownership, contact
+iteration, alert state and scalar SDK trigonometry execute; terrain/world replies,
+explosion, final drawing and sound remain supplied/observed boundaries. Complete
+guarded buffers, callback order and ABI agree. These are instruction fixtures,
+not ordinary-play evidence.
+
+All thirteen image checks, 24 tool tests and 128-file Python lint/format checks
+pass. Exact recovery is 352 C functions / 204,688 text bytes in 257 units, with
+358 reviewed game inventory entries. Other coverage and inventory boundaries
+remain unchanged. Continue colored-rice placement/collection and the remaining
+game/engine item controllers. The complete multi-image goal remains active.

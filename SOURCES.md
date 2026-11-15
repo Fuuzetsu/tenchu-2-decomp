@@ -4594,3 +4594,24 @@ actual MCD terrain/motion instructions. All variants compare full relevant owned
 buffers and ABI as well. World attachments, projection/final drawing, water
 submission and audio are bounded inputs/observations. These are instruction
 records, not ordinary-play sessions; private records and assets remain outside Git.
+
+
+## Mine placement and blast lifetime (2026-11-16)
+
+`src/game.exe/item_mine.c` recovers PlaceActorMine `800560b0`/512 and ControlMine
+`800562b0`/580. The private JP `jp-controllers/c/800560b0.c` and
+`jp-items/800562b0.c` exports and PC scalar
+`crates/tenchu-core/src/tenchu2/items/mine.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied behavior/analysis context.
+Retail instructions, actor use and handler-table entry four establish the final
+names, layout, refund arithmetic, collision conditions and lifetime. No T1 body
+or PC architecture was imported. Both bodies match the normal compiler profile.
+
+`tools/check_item_mine.py` reuses existing item/collision, SDK trigonometry,
+alert-state and guarded-buffer fixtures. Expected placement and control independently
+model ownership, signed/wrapped arithmetic, trigger flags and callback reloads,
+including continued execution after water removal. Actual pool, collision,
+iterator, alert and SDK instructions run on retail, rebuilt and independently
+linked C. Terrain and world points are supplied; explosion/drawing/audio are
+observed boundaries. Complete relevant buffers, guards, calls and ABI agree.
+No ordinary-play or visual claim is made; no private/generated game data is added.
