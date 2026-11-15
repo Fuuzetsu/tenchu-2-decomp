@@ -48,12 +48,14 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 162 C functions / 100,836 text bytes in 119 units,
-plus 1,216 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 164 C functions / 104,960 text bytes in 121 units,
+plus 1,308 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: death control at `8002c394..8002d354`, then
-remaining game/engine routines. Complete attack and hurt controllers have
+byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
+wrapper now match and pass the existing JP instruction records. Next: remaining
+game/engine routines, including the nearby water-effect helper. Complete attack
+and hurt controllers have
 behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2770,3 +2772,45 @@ functions / 8,164 bytes remain separate. Inventory remains 519 provisional game
 entries (168 reviewed) and 449 SDK entries, with the extent conflict, gap,
 37 call targets and 329 pointer targets still open. Next: recover the adjacent
 4,032-byte death controller and preserve the two-instruction hurt matching task.
+
+
+Hurt recovery was committed as `dbb975e` (Codex). The adjacent death controller
+now matches all 4,032 text bytes and 92 switch-table bytes, with the original
+64-byte frame and default flags. The 92-byte corpse blood-pool wrapper also
+matches. Total recovery is 164 C functions / 104,960 text bytes in 121 units,
+plus 1,308 rodata bytes and six small-data bytes. Six reviewed handwritten
+functions / 8,164 bytes remain separate.
+
+Death playback preserves carry-request priority over the frozen-loop sentinel,
+player joint placement, signed half-width offset, turn threshold without snapping,
+movement-dependent loop freezing, target/height/obstruction release and negative
+yaw remainder. Dropping still sets frame -10 after failed motion selection and
+copies the first rotation key into the entry-cached model while retaining its
+collision-index pad. Frozen drowning corpses sink or emit clock-gated splashes.
+Active drowning retains four shoreline probes, material filtering, full-width
+escape displacement, signed pitch adjustment and original effect RNG order.
+
+Stealth victims retain abort conditions, the B14 height exception, loop completion
+before event dispatch and one event per update. Blood caches its angle between
+voice and posed-point calls; sound rereads the event parameter before rumble.
+Weapon events switch only CurrentActor to the player, restoring it afterward.
+Event advancement reloads the current pointer after callbacks. Ordinary death
+cleanup preserves first-frame priority, requested-action/map blood-pool gates,
+entry-cached model parts, signed body resizing, contacts, alignment and focus reset.
+
+`tools/check_actor_death.py` passes all 27,600 existing JP records across 23 maps,
+plus 1,332 owned cases: 216 carrying, 177 frozen corpse, 200 drowning, 560 cleanup
+and pool-wrapper, 171 stealth and eight callback cases. It uses the existing
+instruction/oracle infrastructure. Terrain, motion selection, movement and RNG
+execute directly in private replay; presentation, posed points, equipment,
+floor alignment, spline and collision setup retain the prior supplied boundaries.
+Owned wrapper cases execute the real wrapper with the final pool constructor
+supplied. Full guarded state, ordered traces and returning ABI agree. These
+checks do not establish ordinary play or complete-game equivalence.
+
+All thirteen image builds, 23 tool tests and formatting/lint of 72 Python files
+pass. The function inventory remains provisional: 519 game entries, now 170
+reviewed, and 449 SDK entries; the extent conflict, gap, 37 call targets and 329
+data pointer targets remain open. Next: the nearby water-effect helper and
+remaining game/engine code, alongside the hurt/attack and older nonmatching
+boundaries. The whole-game and remaining-image goal stays active.

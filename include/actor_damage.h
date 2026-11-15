@@ -16,5 +16,6 @@ void SpawnActorHealing(Actor *actor, short mode);
 void ResurrectActor(Actor *actor, Actor *attacker);
 void ShowActorHealth(Actor *actor);
 void SpawnHitBlood(VECTOR *position, short angle);
+void SpawnCorpseBloodPool(Actor *actor);
 
 #endif

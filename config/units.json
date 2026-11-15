@@ -807,6 +807,24 @@
       }
     },
     {
+      "start": "0x1ab94",
+      "size": 4032,
+      "source": "src/game.exe/actor_death.c",
+      "functions": [
+        "ControlCurrentActorDeath"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentStealthEvent",
+        "DamageFocusActor"
+      ],
+      "rodata": {
+        "start": "0x1004",
+        "size": 92
+      }
+    },
+    {
       "start": "0x1bb54",
       "size": 420,
       "source": "src/game.exe/actor_floor.c",
@@ -1397,6 +1415,14 @@
         "CreateWeaponTrail",
         "UpdateWeaponTrail",
         "DrawWeaponTrail"
+      ]
+    },
+    {
+      "start": "0x3012c",
+      "size": 92,
+      "source": "src/game.exe/corpse_blood_pool.c",
+      "functions": [
+        "SpawnCorpseBloodPool"
       ]
     },
     {

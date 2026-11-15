@@ -2451,3 +2451,52 @@ and RNG events, all saved fields, complete guarded actor/model/control storage,
 and returning ABI agree. These are isolated instruction fixtures, not ordinary
 play or proof of the unrecovered death controller. Game bytes, motion records,
 decompiler exports and captures remain outside source control.
+
+
+## Death playback, corpse carrying and blood-pool placement
+
+`src/game.exe/actor_death.c` recovers the full 4,032-byte controller at
+`8002c394..8002d354`, with 92 bytes of switch tables at `80012804`. Text, tables
+and the 64-byte stack frame match under the default compiler profile. The private
+`jp-controllers/c/8002c394.c` export is a control-flow seed; the full hash-checked
+JP instruction listing establishes argument widths, signed comparisons, caller
+state, cached model identity and callback reloads. No padding, register pinning,
+assembly patch or exceptional flags are used.
+
+T1 `src/main.exe/MOTION.C::ActDEAD` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` is an algorithm comparison reference; its
+different action/state layout is not transferred. The read-only PC reference is
+`crates/tenchu-core/src/tenchu2/control/death.rs`, confirmed clean at revision
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`. The controller's descriptive name
+does not assert a T2 debug-symbol identity. `CorpseProbeCorners` at `8008356c`
+is a distinct table from the swimming corners at `8008355c`, despite equal data.
+
+The 92-byte `SpawnCorpseBloodPool` wrapper at `8004192c` is independently recovered
+from its complete JP listing and death caller. It queries model part 1, copies
+all sixteen VECTOR bytes, subtracts 1024 from Y with retail wrapping, then calls
+the still-unrecovered pool constructor at `80041988`. Both effect names describe
+the reviewed call chain; they are not original symbols.
+
+`tools/check_actor_death.py` reuses the existing ABI machine, actor initialization,
+hash-checked JP motion module/library loader, map relocation and bounded SDK/GTE
+model. Its 27,600 saved `jp-death-oracle.jsonl` cases across 23 maps retain the
+boundaries in private `death-oracle.py`. Terrain, direction/movement, motion
+selection and RNG execute directly. Posed points, voices/effects, floor alignment,
+equipment, spline updates and collision/contact setup remain supplied. In
+particular, the historical body-setup stub writes its original flags and sizes;
+it does not establish the behavior of the actual body allocator. Private replay
+also supplies the pool wrapper; owned wrapper cases execute the recovered code
+and supply only the downstream constructor.
+
+The 1,332 owned cases cover signed width/turn/pitch limits, carry movement versus
+idling, strict angle and 500-unit height boundaries, failed pickup/drop selection,
+negative yaw remainder, frozen corpse water/RNG gates, all shoreline masks,
+full-width escape displacement, negative frame modulo and wrapped coordinates.
+Cleanup cases check first-frame priority, truncating body resize and pool gates.
+Stealth cases check abort/completion priority, the B14 height exception, single
+event consumption, packed blood part/angle fields, sound/rumble ordering, temporary
+player context and restoration, and callback changes to current parameters,
+event pointers, model, dimensions and collision index. Guarded actor/model/control,
+player, collision, point and event buffers, ordered calls/RNG/terrain queries and
+returning ABI agree. These isolated fixtures do not establish ordinary play or
+complete-game equivalence; private records and game bytes remain untracked.
