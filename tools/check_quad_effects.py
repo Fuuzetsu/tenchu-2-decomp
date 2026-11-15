@@ -3,8 +3,8 @@
 
 Reuses the effect-pool/transform/RNG fixtures. Projection and final submission
 are explicit boundaries. Optional saved paper states exercise the recovered
-dispatcher with the original paper motion bodies; they are not recovered C or
-GPU/ordinary-play evidence.
+dispatcher and paper motion. The complete constructor/seed replay lives in
+check_paper_effects.py; these checks are not GPU/ordinary-play evidence.
 """
 
 import argparse
@@ -472,7 +472,7 @@ def main():
     if args.private:
         cases, calls = replay_private(machines, args.private)
         print(
-            f"Existing JP paper states: {cases} cases / {calls} dispatcher calls pass with original motion bodies",
+            f"Existing JP paper states: {cases} cases / {calls} dispatcher calls pass from saved initial states",
             flush=True,
         )
 

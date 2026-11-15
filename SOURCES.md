@@ -3412,3 +3412,31 @@ responses and deliberate camera/player mutations isolate the wrapper's sampling
 order, material gate and lifetime override. This is bounded CPU evidence, not
 saved ambient captures or ordinary-play validation. No private records or assets
 are committed.
+
+
+## Complete actor paper construction and motion (2026-11-15)
+
+`src/game.exe/{paper_spawn,paper_motion}.c` recover `80043fe8..800447e8`:
+five functions / 2,048 bytes. Descriptive names and the payload layout follow
+retail instructions, the quad dispatcher and the read-only PC scalar algorithm
+in `crates/tenchu-core/src/tenchu2/effects/paper.rs`, at the previously recorded
+PC revision. Private `jp-controllers/c/80043fe8.c` and
+`jp-charms/{800443e8,800444c0,800445f8,80044740}.c` were analysis seeds.
+No generated decompiler output, PC architecture or game data was imported.
+
+`tools/check_paper_effects.py` reuses QuadMachine and the existing pool, RNG,
+ABI and SDK trig helpers. Owned expectations check allocation order, each random
+sample, all payload bytes, guards, narrow arithmetic and phase changes. The
+model-world-point boundary deliberately distinguishes the two selected parts.
+Actual recovered movement and real SDK sine/cosine execute; the expectation
+uses the same verified SDK tables with separate scalar multiplication/shifts.
+
+The optional `jp-paper-oracle.jsonl` replay now follows the complete existing
+`paper-oracle.py` sequence: original seed, commands/model-point returns, before
+state, final seed, chosen boundary age and subsequent dispatcher ticks. Both
+model parts return the command position to reproduce the saved experiment's
+world-point hook. All 240 cases / 655 constructors / 28,038 dispatcher calls
+agree, including pool reuse across five spawn commands. The quad fixture's
+projection/composition/submission boundaries remain; these are saved instruction
+records, not rendered pixels or ordinary-play input/state captures. Private
+records remain outside Git and are read directly from the existing PC directory.

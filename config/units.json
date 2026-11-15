@@ -2067,6 +2067,25 @@
       ]
     },
     {
+      "start": "0x327e8",
+      "size": 1024,
+      "source": "src/game.exe/paper_spawn.c",
+      "functions": [
+        "SpawnActorPaper"
+      ]
+    },
+    {
+      "start": "0x32be8",
+      "size": 1024,
+      "source": "src/game.exe/paper_motion.c",
+      "functions": [
+        "UpdateOutwardPaper",
+        "UpdateRisingPaper",
+        "UpdateBurstPaper",
+        "UpdateScatteredPaper"
+      ]
+    },
+    {
       "start": "0x32fe8",
       "size": 64,
       "source": "src/game.exe/ripple_create.c",

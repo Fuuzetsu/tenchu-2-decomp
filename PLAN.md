@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 263 C functions / 148,444 text bytes in 199 units,
+Current recovery is 268 C functions / 150,492 text bytes in 201 units,
 plus 1,498 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -85,8 +85,9 @@ patterns, packed-color overlays, mask preparation and framebuffer blending.
 Map effect initialization/update/clearing and the main effect dispatcher now match,
 along with texture-effect construction/removal and complete animation/scroll
 callbacks. Quad construction/drawing, both wind emitters, wind motion and ambient
-ripple/impact spawning also match. Next: paper motion/construction, remaining
-effect initialization and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+ripple/impact spawning also match. Complete paper construction and all four motion
+callbacks now match too, with construction, RNG and update record replay. Next:
+effect texture setup/initialization and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -3906,3 +3907,40 @@ text bytes in 199 units; other coverage totals are unchanged. All 24 tool tests
 and 91-file Python checks pass. Continue paper motion/construction and remaining
 effect/engine recovery, then the outstanding controllers/terrain, SDK audit and
 other executable/module work toward the complete active goal.
+
+
+Quad/ambient recovery was committed as `2a84bfd` (Codex). The complete paper
+constructor and four motion callbacks now match `80043fe8..800447e8` (five
+functions / 2,048 bytes). Original negation/addition order and explicit low-half
+age sampling reproduce the retail instructions under the default compiler.
+The offset record's fourth halfword is now named radius, retaining its layout.
+
+Construction allocates sixteen eight-particle batches. It samples part one once;
+burst/scatter additionally resample part two for every batch. Burst deliberately
+retains the duplicate yaw RNG call and overwritten value. Outward/rising radii
+retain signed position subtraction/shift and halfword narrowing. Negative kinds
+and all other values use scatter. Initial age/lifetime and zeroed fields follow
+the original allocator and phase selection.
+
+Motion preserves the delayed burst/scatter gates, short rotations and offsets,
+fixed-point radial projections, signed vertical damping/gravity and phase order.
+Burst becomes rising at its threshold; rising becomes outward. Rising's threshold
+still runs with an empty particle count; burst's negative-age gate suppresses its
+threshold check. The dispatcher increments age after each callback, so a phase
+reset is followed by age one in the same tick.
+
+`check_paper_effects.py` passes 56 constructor/exhaustion cases and 1,872 motion/
+transition cases, including invalid kinds, differing model-point samples, INT32
+age/lifetime/position edges, signed counts, halfword overflow, gravity sign edges
+and ninth-particle aliasing. Pool, SDK RNG/trig and recovered movement run;
+model world points are supplied. Complete replay of all 240 existing JP paper
+cases now verifies 655 constructors, saved before/initial/after states, final RNG
+seeds and 28,038 dispatcher calls. This extends the preceding initial-state-only
+replay; it does not establish GPU output or ordinary play.
+
+All thirteen images remain exact. Recovery is 268 C functions / 150,492 text
+bytes in 201 units; read-only, small-data and handwritten totals are unchanged.
+All 24 tool tests and 92-file Python checks pass. The provisional inventory has
+519 game entries / 274 reviewed; it remains unsuitable as a completion denominator.
+Continue texture setup and effect resource initialization, remaining game/engine
+functions, open controller/terrain drafts and the other executable/module work.

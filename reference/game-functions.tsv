@@ -243,6 +243,11 @@
 80043c7c	244	DrawFlatQuad	Descriptive name; JP 24-byte flat quad, DMA links/work-base advancement and exact C
 80043d70	80	CreateQuadEffect	JP priority 11/handler 12 constructor and count/parent/motion defaults; exact C
 80043dc0	552	DrawQuadEffect	JP template snapshot, motion/lifetime order, four-corner projection and culling; exact C
+80043fe8	1024	SpawnActorPaper	Descriptive name; JP sixteen batches, model-part sampling, duplicate burst RNG and four motion modes; exact C
+800443e8	216	UpdateOutwardPaper	Descriptive name; JP low-half age rotation, radius projection and upward offsets; exact C
+800444c0	312	UpdateRisingPaper	Descriptive name; JP vertical damping and outward-phase transition; exact C
+800445f8	328	UpdateBurstPaper	Descriptive name; JP delayed radial growth, gravity and rising-phase transition; exact C
+80044740	168	UpdateScatteredPaper	Descriptive name; JP delayed linear motion and halfword gravity; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C

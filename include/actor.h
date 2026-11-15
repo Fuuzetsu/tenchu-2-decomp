@@ -184,6 +184,7 @@ void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);
 void SwapCurrentActorWeapons(short first, short second, short mode);
 void PlayActorVoice(Actor *actor, short voice);
+void SpawnActorPaper(Actor *actor, int kind);
 void RecordActorDefeat(Actor *victim, Actor *killer);
 int NextModelCollision(ModelPart *part, short index);
 void ComputeActorCollisions(void);

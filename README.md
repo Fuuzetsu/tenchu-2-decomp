@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **263 recovered
-C functions / 148,444 text bytes**, plus 1,498 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **268 recovered
+C functions / 150,492 text bytes**, plus 1,498 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
@@ -69,6 +69,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_texture_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_quad_effects.py      # quad dispatch, wind particles and optional JP paper-state replay
 ./dev.sh python3 tools/check_quad_effects.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_paper_effects.py     # paper construction, phase transitions and complete JP paper replay
+./dev.sh python3 tools/check_paper_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_ambient_effects.py   # ambient terrain selection, RNG and actual ripple/impact emitters
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
