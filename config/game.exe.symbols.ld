@@ -738,3 +738,4 @@ PROVIDE(MapScreenLimitX = 0x8008eb64);
 PROVIDE(MapScreenLimitY = 0x8008eb60);
 PROVIDE(IsMapCellOnScreen = 0x8004a160);
 PROVIDE(UpdateMapVisibility = 0x8004b53c);
+PROVIDE(ProjectThreeVerticesGte = 0x80070d80);

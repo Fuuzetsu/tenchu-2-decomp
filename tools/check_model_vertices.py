@@ -227,7 +227,7 @@ def check_depth_trap(machines):
 
 
 @contextmanager
-def projected_triangles(machine, entry, results):
+def projected_triangles(machine, entry, results, *, code_ranges=None):
     """Supply RTPT results while checking the pipeline's real COP2 loads/reads."""
     registers, inputs = [0] * 32, []
 
@@ -243,7 +243,23 @@ def projected_triangles(machine, entry, results):
             source = (
                 cpu.reg_read(mips.UC_MIPS_REG_0 + rs) + short(instruction)
             ) & 0xFFFFFFFF
-            registers[rt] = struct.unpack("<I", get(machine, source, 4))[0]
+            physical = source & 0x1FFFFFFF
+            raw = (
+                bytes(cpu.mem_read(physical, 4))
+                if 0x1F800000 <= physical < 0x1F800400
+                else get(machine, source, 4)
+            )
+            registers[rt] = struct.unpack("<I", raw)[0]
+        elif opcode == 0x3A:
+            target = (
+                cpu.reg_read(mips.UC_MIPS_REG_0 + rs) + short(instruction)
+            ) & 0xFFFFFFFF
+            raw = struct.pack("<I", registers[rt] & 0xFFFFFFFF)
+            physical = target & 0x1FFFFFFF
+            if 0x1F800000 <= physical < 0x1F800400:
+                cpu.mem_write(physical, raw)
+            else:
+                put(machine, target, raw)
         elif opcode == 0x12:
             if rs == 0:
                 cpu.reg_write(mips.UC_MIPS_REG_0 + rt, registers[rd])
@@ -262,13 +278,15 @@ def projected_triangles(machine, entry, results):
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
     extent = 560 if entry == BATCH else 824
-    handle = machine.cpu.hook_add(
-        unicorn.UC_HOOK_CODE, hook, begin=entry, end=entry + extent - 4
-    )
+    handles = [
+        machine.cpu.hook_add(unicorn.UC_HOOK_CODE, hook, begin=first, end=last)
+        for first, last in (code_ranges or ((entry, entry + extent - 4),))
+    ]
     try:
         yield inputs
     finally:
-        machine.cpu.hook_del(handle)
+        for handle in handles:
+            machine.cpu.hook_del(handle)
 
 
 def batch_record(x, y, z, mode, limit, clamped):

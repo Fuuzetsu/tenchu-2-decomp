@@ -3788,3 +3788,34 @@ words must be cleared before nearby marking. Full cache/header/camera/global sta
 guards, matrix write order/retained controls, distance/projection calls and ABI agree
 with retail/rebuilt code. This is selection/CPU evidence, not actual RTPT projection,
 GPU pixels or ordinary play. The latter projection routine remains to be recovered.
+
+
+## Map-cell screen predicate (2026-11-16)
+
+`src/game.exe/map_screen.c` recovers the full 3,956-byte span at
+`8004a160..8004b0d4`, reviewed against retail instructions and the private JP
+`jp-controllers/c/8004a160.c` analysis seed. The recovered culling caller supplies
+narrowed camera-relative coordinates and distance-dependent screen limits.
+The routine constructs 36 SVECTOR samples in scratch memory: the center, eight
+inner corners and three outer nine-point planes. Map four changes only the
+vertical sample spacing. Twelve unrolled projection triples return on the first
+inclusive XY hit, with no depth test. Scratch padding and cached limits are kept.
+
+The descriptive `ProjectThreeVerticesGte` symbol identifies the raw SDK entry at
+`80070d80`, verified from its six COP2 loads and RTPT command. It is not the
+full-ABI RotTransPers3 at `80070340`. `include/gte_projection.h` expresses the
+three hardware screen stores per triple; their 144 bytes are identified within
+C text, separate from handwritten function totals. No game-register pinning,
+compiler-specific padding or modified build flags are used. Lexical do/while
+macro wrappers alter GCC scheduling; direct private statement macros reproduce
+retail allocation and delay slots exactly.
+
+`tools/check_map_screen.py` extends the existing projected-triangle fixture's
+bounded COP2 I/O to scratch memory. An independent product-grid model checks
+sample coordinates and untouched padding, every early-return triple, cached
+limits/map spacing, signed narrowing, random screen replies, guards and ABI.
+Eight full culling/screen handoffs run the real nearby, distance and screen
+instructions. Original and rebuilt results agree in all 291 screen and eight
+coupled cases. RTPT outputs are supplied; this is CPU/GTE-interface evidence,
+not full GTE projection, rendered pixels or ordinary-play validation. Existing
+software and batched projection checks pass after the shared hook extension.

@@ -2361,6 +2361,19 @@
       ]
     },
     {
+      "start": "0x38960",
+      "size": 3956,
+      "source": "src/game.exe/map_screen.c",
+      "functions": [
+        "IsMapCellOnScreen"
+      ],
+      "gp_externs": [
+        "ResidentMap",
+        "MapScreenLimitX",
+        "MapScreenLimitY"
+      ]
+    },
+    {
       "start": "0x398d4",
       "size": 920,
       "source": "src/game.exe/map_nearby.c",

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 299 C functions / 166,028 text bytes in 221 units,
+Current recovery is 300 C functions / 169,984 text bytes in 222 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4422,3 +4422,33 @@ All thirteen images remain byte-exact. All 24 tool tests and 103-file Python
 format/lint checks pass, along with 213 culling and 621 nearby-model cases.
 The provisional inventory now has 305 reviewed game entries; its other totals
 and unresolved boundary counts are unchanged.
+
+
+Complete map culling was committed as `bfc668c` (Codex). The 36-point map-cell
+screen predicate at `8004a160..8004b0d4` now matches all 3,956 bytes, including
+144 reviewed SDK inline GTE screen-store bytes. Each of twelve triples executes
+the raw RTPT helper at `80070d80`; this is distinct from the full RotTransPers3
+ABI. Map four uses smaller vertical sample extents. All coordinates narrow to
+signed shorts, inclusive screen limits are cached before projection, and only XY
+acceptance is tested. Sample padding remains untouched. The private unrolled
+macros have ordinary statement scope; wrapping them in do/while scopes changes
+the pinned compiler's scheduling and produces eight extra bytes. The matching
+source needs no exceptional flags, padding or game-register constraints.
+
+`check_map_screen.py` passes 291 owned cases for every early-exit position,
+coordinate/limit narrowing, inclusive edges, negative limits, cached globals,
+scratch guards and projection input order. Eight coupled cases execute actual
+view-window culling, nearby marking, distance and screen selection together.
+The existing vertex fixture supplies RTPT results and now handles actual COP2
+scratch loads and screen stores; its 133 software cases, 94 batched cases and
+depth-overflow trap still pass. This verifies CPU decisions and GTE transport,
+not full projection arithmetic, GPU pixels or ordinary play.
+
+Coverage is now 300 C functions / 169,984 text bytes in 222 units. Continue with
+world rendering at `8004c764` and map-object initialization, while retaining the
+recorded matching boundaries of both loader drafts. The complete goal stays active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 104-file Python
+format/lint checks pass, as do the 291 screen, eight coupled, 213 culling and
+existing projection checks. The provisional inventory has 306 reviewed game
+entries; other totals and unresolved boundaries are unchanged.
