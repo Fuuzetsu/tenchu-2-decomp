@@ -30,6 +30,9 @@ extern PadCommand ActorStandingCommands[], ActorJumpingCommands[];
 extern ActorSightRange ActorSightRanges[2];
 extern short CorpseObserverIndex;
 extern ActorPlacement ActorPlacements[];
+extern ActorThinkingFunction ActorCombatPrograms[];
+extern short ActorCombatPhase, ActorItemOdds[3];
+extern int ActorCombatProbabilities[];
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -62,5 +65,9 @@ short ThinkActorCorpse(void);
 short ThinkActorFlee(void);
 short ThinkActorConfusion(void);
 short GetActorComboInput(int reach, short cone);
+short ThinkActorCombat(void);
+short ChooseActorCombatItem(short choices);
+short ThinkActorGuardHome(void);
+short ThinkActorFlank(void);
 
 #endif

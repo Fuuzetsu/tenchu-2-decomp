@@ -1469,3 +1469,36 @@ alert helper. Its 1,290 owned cases cover signed range/cone/turn bounds, byte
 timer wrapping, retained contexts, caller/callee integration, callback order,
 RNG position, target/table retention and four retail break-7 paths. No recordings,
 tables, assets or generated analysis enter Git, and no ordinary-play claim follows.
+
+## Combat wrapper, items, home guard and flank
+
+`actor_combat.c`, `actor_combat_items.c`, `actor_guard_home.c` and
+`actor_flank.c` reconstruct JP `80034840..80034974`, `80035874..80035c28`,
+`800350fc..800354e8` and `800354e8..80035740` from original instructions.
+All 2,860 bytes match. Item selection also uses private `jp-game/c/80035874.c`
+as an analysis seed; its short parameter is corroborated by compiler scheduling
+and every original instruction. Tables at `80083684`, `8008369c`, `8008e85c`
+and the phase halfword at `8008e85a` are checked against their retail accesses;
+they remain preserved data, not claimed C ownership.
+
+T1 `src/main.exe/THINK.C::{Think3attack,ItemUse,Think3area,Think3hitaway}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies algorithm/name comparisons.
+T2 changes item priority and health fraction, home taunt/engagement thresholds,
+terrain gates, flanking and timer ownership; those differences are reconstructed
+from T2, not replaced with T1 behavior. PC
+`crates/tenchu-core/src/tenchu2/ai/combat.rs`, `ai/combat/tactics.rs` and
+`crates/tenchu-assets/src/tenchu2/combat.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate behavior and table
+addresses. Their owned-state architecture, errors and bounds checks are not copied.
+
+`tools/check_actor_combat.py` adapts private `combat-oracle.py` and
+`tactics-oracle.py` with the existing character/attack tables, reusing the
+alert/idle/geometry instruction machines. Its 664 owned cases verify dispatch
+and callback reloading, timer wrapping/saturation, attack edges, item priority,
+RNG order, signed healing, five retail division traps, separate contexts,
+retained buffers and saved registers. All 144,000 applicable saved JP records
+pass: 102,000 call the four newly recovered functions; 42,000 exercise original
+approach/ranged callers through their recovered helpers. Other weapon programs
+also remain original callees. Action changes are supplied as in the saved oracle;
+RNG, steering, combo/items, pad commands and mathematical SDK code run directly.
+No private tables/records or generated output enter Git. Ordinary play is unproven.

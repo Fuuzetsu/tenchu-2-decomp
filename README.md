@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **125 recovered
-C functions / 45,948 text bytes**, plus 316 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **129 recovered
+C functions / 48,808 text bytes**, plus 316 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -86,6 +86,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_bait.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_alert_programs.py # investigate, flee, confusion, combo and corpse-reaction draft
 ./dev.sh python3 tools/check_actor_alert_programs.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_combat.py # combat wrapper, items, home guard and flank
+./dev.sh python3 tools/check_actor_combat.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates

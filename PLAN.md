@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 125 C functions / 45,948 text bytes in eighty-five units,
+Current recovery is 129 C functions / 48,808 text bytes in eighty-nine units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -1830,3 +1830,36 @@ Next: complete combat approach/guard/flank and attack-selection programs, search
 and wait/pursuit, then the AI dispatcher and existing integrated runtime records.
 Resolve the documented compiler differences and all remaining GAME.EXE, other
 images/modules and ordinary-play evidence. The complete-game goal stays active.
+
+Alert/combo recovery committed as `7022ed1` (Codex). Four combat functions
+now match exactly: the wrapper (`80034840`, 308 bytes), home guard
+(`800350fc`, 1,004), flank (`800354e8`, 600) and item chooser (`80035874`,
+948). Coverage reaches 129 C functions / 48,808 text bytes in eighty-nine units.
+The dispatch/probability/odds tables are named but remain original data.
+
+The wrapper increments its byte timer with wrapping before dispatch on scheduled
+ticks, then saturates it after a nonattack result unless state 9. Attack results
+reset that timer even when the held attack button suppresses their returned edge.
+Its signed weapon-category shift remains unchecked. The shared rotation phase
+advances only through the wrapper, not direct weapon-program calls. Home guard
+uses that distinction for ranged versus roaming behavior, wraps its return timer
+and retains the early taunt return. Flank resets three offset coordinates but
+retains VECTOR padding on the combo path. Visibility updates precede state gates.
+The item chooser draws before each stock check, preserves ordered target masks
+and always considers healing after allowed groups. Healing uses signed division
+by two, unlike the arithmetic shift used elsewhere. Difficulty 3 skips all RNG.
+
+`check_actor_combat.py` passes 664 owned cases (355 wrapper, 73 item, 145 home,
+91 flank), including signed unchecked dispatch, callback-side state/timer changes,
+separate thinking contexts, item priority, negative odd health limits, five
+zero-divisor traps, SDK distance wrapping and retained actor/table buffers.
+All 144,000 existing JP combat/tactics records pass: 12,000 item, 12,000 ranged,
+and 30,000 each wrapper/approach/home/flank. Approach and weapon programs still
+execute original assembly as caller/callee regressions; they are not additional
+C recovery. Action changes retain the saved oracle's supplied boundary; RNG,
+steering, combo/item input, command history and mathematical SDK code run directly.
+No ordinary-play claim follows these instruction records.
+All thirteen image checks, 23 tool tests, Python formatting/lint and the alert/
+combo/shared-AI regressions pass. Next: full approach (`80034974`), weapon
+programs, wait/search/pursuit and the AI dispatcher; all remaining images/modules,
+compiler differences and whole-game validation remain in the active goal.

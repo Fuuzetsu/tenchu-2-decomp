@@ -1,0 +1,74 @@
+#include "actor_ai.h"
+
+int rand(void);
+
+short ThinkActorGuardHome(void)
+{
+    short input = 0;
+    int x, z, distance;
+
+    if (CurrentActorThinking->target_distance < 10000 && ActorVisibility != -2)
+        ActorVisibility = 0;
+    if (CurrentActor->state == 8)
+        return input;
+    if (CurrentActor->state == 9)
+        return GetActorComboInput(4000, 500);
+    if ((CurrentActor->weapon->kind >> 12) == 4)
+        return ThinkActorCombat();
+    x = CurrentActor->home.vx - CurrentActorPosition->vx;
+    z = CurrentActor->home.vz - CurrentActorPosition->vz;
+    distance = SquareRoot0(x * x + z * z);
+    if (!CurrentActorThinking->behavior)
+    {
+        if (CurrentActor->flags & 0x80000)
+            CurrentActorThinking->behavior = 1;
+        if (distance < 2000)
+        {
+            if (CurrentActor->motion.count & 7)
+                input = CurrentActor->pad.buttons;
+            else if (CurrentActorThinking->target_angle > 300)
+                input = 0x20;
+            else if (CurrentActorThinking->target_angle < -300)
+                input = 0x80;
+            else if (!(rand() % 20))
+            {
+                ChangeCurrentActorAction(0x70d, 1);
+                CurrentActorThinking->behavior = 1;
+                return input;
+            }
+            if (CurrentActorThinking->target_distance < 5000)
+            {
+                if (ActorFacingAngle < 100)
+                    input |= 0x8000;
+                CurrentActorThinking->behavior = 1;
+            }
+        }
+        else
+        {
+            input = GetActorMovementInput(x, z);
+            if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
+                CurrentActorThinking->floor_height != (int)0x80000000 &&
+                ((CurrentActorThinking->floor_material & 0xf00) ||
+                 CurrentActorThinking->floor_height > 4000))
+                CurrentActorThinking->behavior = 1;
+            if (CurrentActor->flags & 0x8000)
+                CurrentActorThinking->behavior = 1;
+            if (!CurrentActor->motion.count && CurrentActorThinking->target_distance < 3000 &&
+                ActorFacingAngle < 1000)
+                input |= 0x8000;
+        }
+    }
+    else
+    {
+        input = ActorCombatPrograms[CurrentActor->weapon->kind >> 12]();
+        if (CurrentActorThinking->target_distance < 4000)
+        {
+            CurrentActorThinking->pause_ticks++;
+            if (!CurrentActorThinking->pause_ticks && distance > 4000)
+                CurrentActorThinking->behavior = 0;
+        }
+    }
+    if (CurrentActor->pad.buttons & 0x8000)
+        input &= 0x7fff;
+    return input;
+}

@@ -945,6 +945,45 @@
       ]
     },
     {
+      "start": "0x23040",
+      "size": 308,
+      "source": "src/game.exe/actor_combat.c",
+      "functions": [
+        "ThinkActorCombat"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorCombatPhase"
+      ]
+    },
+    {
+      "start": "0x238fc",
+      "size": 1004,
+      "source": "src/game.exe/actor_guard_home.c",
+      "functions": [
+        "ThinkActorGuardHome"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorVisibility",
+        "ActorFacingAngle"
+      ]
+    },
+    {
+      "start": "0x23ce8",
+      "size": 600,
+      "source": "src/game.exe/actor_flank.c",
+      "functions": [
+        "ThinkActorFlank"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorVisibility",
+        "ActorFacingAngle",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x23f40",
       "size": 308,
       "source": "src/game.exe/actor_combo_input.c",
@@ -954,6 +993,17 @@
       "gp_externs": [
         "CurrentActorThinking",
         "ActorFacingAngle",
+        "GameDifficulty"
+      ]
+    },
+    {
+      "start": "0x24074",
+      "size": 948,
+      "source": "src/game.exe/actor_combat_items.c",
+      "functions": [
+        "ChooseActorCombatItem"
+      ],
+      "gp_externs": [
         "GameDifficulty"
       ]
     },
