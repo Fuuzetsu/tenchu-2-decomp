@@ -31,6 +31,7 @@ extern ModelInstance *MapBackdrop, *MapBackground, *MapSecondBackground;
 extern short MapPlaneSize, MapCellCount, MapPresentCells, MapAllCellsLoaded;
 extern short MapCellsX, MapCellsY, MapCellsZ, MapCacheCenterX, MapCacheCenterZ;
 extern short MapStreamingBusy, MapStreamAudioState, MapStreamTrack, MapAlternateLayout;
+extern short MapStreamFadeLevel, MapStreamAudioDelay;
 
 extern MapModelSlot *MapModelSlots;
 extern unsigned char *MapModelData, *MapModelScratch;
@@ -49,6 +50,7 @@ int CacheMapModel(int bytes, short x, short y, short z);
 void LoadMapTextures(short map);
 void LoadMissionMap(short map);
 void UpdateMapStreaming(short reset);
+void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);
 
 #endif

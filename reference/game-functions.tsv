@@ -30,6 +30,9 @@
 80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
 800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
 80016a14	392	PlaySoundEffect	Descriptive name; exact JP C in src/game.exe/audio_play.c; instruction/oracle provenance in SOURCES.md
+80016fec	84	StopXaTrack	Descriptive name; JP mute, VSync removal, CD pause retry and pointer clearing; exact C
+80017040	60	ResumeXaTrack	Descriptive name; JP retained-track guard, saved volume and seek callback re-registration; exact C
+8001707c	68	SetXaVolume	Descriptive name; JP signed-short default selection and serial stereo volume; exact C
 80017600	412	LoadTimImage	T1 TIM ABI and PC texture reference; JP palette blend-bit mutation/upload ordering; exact C
 8001779c	172	LoadTimBundle	Descriptive name; JP pointer-bundle relocation, deferred draw sync and release; exact C
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
@@ -286,6 +289,7 @@
 80047f58	100	InitMapModelStorage	Descriptive name; JP fixed map-memory partition reset and resident-map invalidation; exact C
 80047fbc	400	LoadMapTextures	Descriptive name; JP resident texture-cache selection, sequence background archives and depth limit; exact C
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
+8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

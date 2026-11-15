@@ -212,6 +212,20 @@
       ]
     },
     {
+      "start": "0x57ec",
+      "size": 212,
+      "source": "src/game.exe/xa_control.c",
+      "functions": [
+        "StopXaTrack",
+        "ResumeXaTrack",
+        "SetXaVolume"
+      ],
+      "gp_externs": [
+        "XaPlaybackState",
+        "XaPlayingTrack"
+      ]
+    },
+    {
       "start": "0x5e00",
       "size": 412,
       "source": "src/game.exe/image_load.c",
@@ -2344,6 +2358,21 @@
       "source": "src/game.exe/map_texture_animation.c",
       "functions": [
         "InitMapTextureAnimations"
+      ]
+    },
+    {
+      "start": "0x3a4c0",
+      "size": 340,
+      "source": "src/game.exe/map_stream_audio.c",
+      "functions": [
+        "UpdateMapStreamingAudio"
+      ],
+      "gp_externs": [
+        "MapStreamFadeLevel",
+        "MapStreamAudioDelay",
+        "MapStreamAudioState",
+        "MapStreamTrack",
+        "MapStreamingBusy"
       ]
     },
     {

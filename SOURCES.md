@@ -3638,3 +3638,29 @@ excluded from the event list because their decimal fields live on the stack;
 the resulting path bytes and file/pack requests are checked. These synthetic
 fixtures establish no disc transport, active streaming, GPU output or ordinary
 play, and add no assets or captured data.
+
+
+## Streaming audio and XA controls (2026-11-16)
+
+`src/game.exe/map_stream_audio.c` recovers the complete 340-byte `8004bcc0`
+routine from the private JP controller export and verified retail instructions.
+`src/game.exe/xa_control.c` recovers the three adjacent game-level controls at
+`80016fec..800170c0` (212 bytes), using direct disassembly. Reviewed private
+`80016c68` and `80016df8` exports establish the retained track pointer, XA state
+and VSync callback roles. Those playback bodies remain raw dependencies. The
+save-state music-volume field was already reviewed; no new asset or data import
+is involved. Mission-statistics byte zero remains an unnamed mode field until
+broader callers establish a reliable semantic name.
+
+The existing private SDK listing names `80077840` SsSetSerialVol; its ABI was
+checked against T1 `include/psxsdk/libsnd.h` at the recorded T1 revision, with
+the retail callers verifying the mono-to-stereo argument mapping. Existing CD
+and VSync declarations are reused. No T1 game-level XA function identity or SDK
+source recovery is asserted by this increment.
+
+`tools/check_map_streaming.py` reuses the map-model/owned-state and saved-register
+instruction fixtures. Independent fade/timer expectations include short wrapping
+and a complete sustained delay. Hardware volume, VSync registration and CD commands
+are supplied; actual XA controls run and their intermediate state is checked at
+every boundary. Controlled callback mutations establish sampling/order without
+claiming interrupt timing, audible output, disc transport or ordinary play.

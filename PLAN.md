@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 291 C functions / 160,040 text bytes in 215 units,
+Current recovery is 295 C functions / 160,592 text bytes in 217 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4264,3 +4264,32 @@ continue full game/engine and executable/module recovery. The goal remains activ
 
 All thirteen images remain byte-exact. All 24 tool tests and 98-file Python
 format/lint checks pass, along with the 30 mission-initialization fixture cases.
+
+
+The complete mission initializer draft and its 30-case fixture were committed as
+`711be06` (Codex). Streaming-audio update at `8004bcc0` now matches 340 bytes;
+XA stop/resume/volume at `80016fec..800170c0` match another 212 bytes. They preserve
+mission-kind suppression, the wait-for-XA branch, signed short fade subtraction,
+CD pause retry, callback registration order and saved volume fallback. Sequences
+30/216/179/245 increment the delay when a fade stops, then advance positive delay
+again in that tick. Its low-byte wrap resets the delay without clearing the busy
+flag; the main streaming updater owns that subsequent decision. Signed overflow
+of the stop-time increment can instead leave a negative delay inactive.
+
+`check_map_streaming.py` adds 84 XA controls cases and 1,375 map-audio operations.
+These cover narrowed arguments, negative default volume, absent/retained track,
+CD retries/nonzero replies, all state branches, short overflow, mission modes,
+sequence neighbors, timer wrapping and a sustained fade plus its entire delay.
+Controlled volume/VSync mutations verify sequence reload, retained fields and
+track-pointer sampling. Real game-level XA controls execute through supplied
+SDK serial-volume, callback-registration and CD-command boundaries. Owned state,
+guards, intermediate call order and ABI agree with original and rebuilt code;
+no audible output, active disc streaming or ordinary play is claimed.
+
+Recovery is now 295 C functions / 160,592 text bytes in 217 units. The provisional
+inventory has 301 reviewed game entries; other totals are unchanged. Next: the
+complete main streaming updater and alternate map initialization, then the
+remaining full-game/engine and executable/module work. The goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 99-file Python
+checks pass, as do the 84 XA and 1,375 streaming-audio fixture operations.
