@@ -15,6 +15,14 @@ typedef struct DR_TPAGE {
     unsigned long code[1];
 } DR_TPAGE;
 
+typedef struct DR_STP {
+    unsigned long tag;
+    unsigned long code[2];
+} DR_STP;
+
+int MargePrim(void *first, void *second);
+void SetDrawStp(DR_STP *packet, int enabled);
+
 #define getTPage(mode, blend, x, y) \
     ((((mode) & 3) << 7) | (((blend) & 3) << 5) | \
      (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
@@ -33,11 +41,19 @@ typedef struct DR_TPAGE {
 #define setTile(p) setlen((p), GPU_PACKET_LENGTH(TILE)), setcode((p), 0x60)
 #define setLineG2(p) setlen((p), GPU_PACKET_LENGTH(LINE_G2)), setcode((p), 0x50)
 #define setPolyF4(p) setlen((p), GPU_PACKET_LENGTH(POLY_F4)), setcode((p), 0x28)
+#define setPolyG4(p) setlen((p), GPU_PACKET_LENGTH(POLY_G4)), setcode((p), 0x38)
 #define setPolyFT4(p) setlen((p), GPU_PACKET_LENGTH(POLY_FT4)), setcode((p), 0x2c)
 #define setPolyGT4(p) setlen((p), GPU_PACKET_LENGTH(POLY_GT4)), setcode((p), 0x3c)
 #define setDrawTPage(p, dfe, dtd, tpage) \
     setlen((p), GPU_PACKET_LENGTH(DR_TPAGE)), \
     (p)->code[0] = 0xe1000000 | ((dtd) ? 0x0200 : 0) | \
                   ((dfe) ? 0x0400 : 0) | ((tpage) & 0x9ff)
+
+#define setXY4(p, x_0, y_0, x_1, y_1, x_2, y_2, x_3, y_3) \
+    (p)->x0 = (x_0), (p)->y0 = (y_0), (p)->x1 = (x_1), (p)->y1 = (y_1), \
+    (p)->x2 = (x_2), (p)->y2 = (y_2), (p)->x3 = (x_3), (p)->y3 = (y_3)
+#define setXYWH(p, x, y, w, h) \
+    setXY4((p), (x), (y), (x) + (w), (y), \
+           (x), (y) + (h), (x) + (w), (y) + (h))
 
 #endif

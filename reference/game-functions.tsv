@@ -162,6 +162,11 @@
 8003b2bc	152	AllocateEffect	Descriptive name; JP 62-slot threshold, first eligible eviction, recursive double clear and no null guard; exact C
 8003b354	60	RegisterEffect	Descriptive name; JP tail insertion, link clearing and duplicate-registration behavior; exact C
 8003b390	76	RemoveEffect	Descriptive name; JP linked-list removal, LIFO free pointer and retained record bytes; exact C
+8003b3dc	1216	DrawScreenBlend	Descriptive name; JP framebuffer blend, tick-gap gate and packet merging; exact C
+8003b89c	444	PrepareScreenBlend	Descriptive name; JP mask commands and merged black quad; exact C
+8003ba58	900	DrawPatternedScreenBlend	Descriptive name; JP 8-by-8 shade grid, cached pattern and clamping; exact C
+8003bddc	324	DrawColorScreenBlend	Descriptive name; JP packed color, full-screen quad and blend page; exact C
+8003bf20	488	InitScreenBlendPattern	Descriptive name; JP five grid-delay patterns and invalid-pattern retention; exact C
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C

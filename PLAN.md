@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 239 C functions / 138,904 text bytes in 180 units,
+Current recovery is 244 C functions / 142,276 text bytes in 185 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -80,6 +80,8 @@ Rain/snow initialization, density controls, block respawning, thunder timing and
 both complete drawing/update callbacks now match.
 Seven primitive/texture-page submission helpers now match and pass packet,
 ordering-table and work-buffer checks.
+The five complete screen-blend functions now match, including cached fade
+patterns, packed-color overlays, mask preparation and framebuffer blending.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3739,3 +3741,45 @@ register allocation and merges an earlier branch, producing 2,404 rather than
 early returns do not resolve both differences. Its tracked draft is unchanged;
 this remains an open matching boundary. Continue game/engine recovery and the
 remaining terrain, controller and image work toward the complete goal.
+
+
+Primitive submission was committed as `598141c` (Codex). Five screen-effect
+functions now match `8003b3dc..8003c108` (3,372 bytes): DrawScreenBlend,
+PrepareScreenBlend, DrawPatternedScreenBlend, DrawColorScreenBlend and
+InitScreenBlendPattern. All use the unchanged default compiler profile.
+The pattern initializer retains halfword expression boundaries and five modes:
+uniform, horizontal, vertical, diagonal and four-quadrant delays. Other signed
+pattern values leave all 64 cells untouched. Drawing caches even an unsupported
+pattern value and reuses retained cells until that value changes.
+
+Patterned drawing emits 64 Gouraud quads over a 320-by-240 region, with separate
+0..255 clamps for cell delay and corner delay. The scratchpad quad retains its
+link/padding bytes; the rectangle ends at (-160,120,40,30). A final draw-mode
+packet precedes the grid in the DMA chain. Packed-color drawing overwrites the
+command byte while retaining the supplied low 24-bit color, then submits a
+translucent quad and blend mode. Both intensity APIs use short arguments.
+
+Framebuffer blending always prepares mask packets at depth zero and publishes
+the current game tick. It copies two page-zero sprites or four sprites for any
+nonzero signed drawing page only when the wrapped signed tick difference is
+less than nine. Negative differences and wrap remain eligible. Each sprite is
+combined with its texture-page command through the real SDK MargePrim; failures
+are ignored, as in retail. The preparatory chain enables mask writes, draws a
+merged black/additive quad and disables mask writes in GPU traversal order. Templates
+remain external and are named from their verified initializer coordinates.
+
+`tools/check_screen_effects.py` reuses packet, guarded-memory and ABI helpers.
+22 initializer cases, 304 patterned overlays, 210 packed-color overlays and
+167 mask/framebuffer cases pass original/rebuilt scalar state/call expectations.
+These cover cached and changed patterns, unsupported values, retained arbitrary
+cell delays, both clamp stages, short/byte truncation, scratchpad/padding guards,
+wrapped depth/tick arithmetic, drawing pages and SDK merge success/failure.
+Both SDK work accessors, mask command creation, packet merging and the recovered
+clamp execute directly. This is CPU packet evidence, not GPU pixels, saved
+screen-effect capture or ordinary-play validation.
+
+All thirteen images remain exact. Recovery is 244 C functions / 142,276 text
+bytes in 185 units; other coverage totals are unchanged. All 24 tool tests and
+87-file Python formatting/lint checks pass. Continue the remaining effect
+callbacks/initialization and game/engine recovery; outstanding controller and
+terrain drafts, SDK/startup audit and other images remain unfinished.

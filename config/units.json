@@ -1458,6 +1458,52 @@
       ]
     },
     {
+      "start": "0x29bdc",
+      "size": 1216,
+      "source": "src/game.exe/screen_blend.c",
+      "functions": [
+        "DrawScreenBlend"
+      ],
+      "gp_externs": [
+        "ScreenBlendTick"
+      ]
+    },
+    {
+      "start": "0x2a09c",
+      "size": 444,
+      "source": "src/game.exe/screen_blend_prepare.c",
+      "functions": [
+        "PrepareScreenBlend"
+      ]
+    },
+    {
+      "start": "0x2a258",
+      "size": 900,
+      "source": "src/game.exe/screen_pattern_draw.c",
+      "functions": [
+        "DrawPatternedScreenBlend"
+      ],
+      "gp_externs": [
+        "ScreenBlendPattern"
+      ]
+    },
+    {
+      "start": "0x2a5dc",
+      "size": 324,
+      "source": "src/game.exe/screen_color.c",
+      "functions": [
+        "DrawColorScreenBlend"
+      ]
+    },
+    {
+      "start": "0x2a720",
+      "size": 488,
+      "source": "src/game.exe/screen_pattern.c",
+      "functions": [
+        "InitScreenBlendPattern"
+      ]
+    },
+    {
       "start": "0x2b048",
       "size": 828,
       "source": "src/game.exe/weapon_trail.c",

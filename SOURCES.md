@@ -3285,3 +3285,33 @@ scalar memory/link expectations while executing both original SDK work-base
 accessors. Inputs, padding, guards, short arguments, wrapped depth, overlapping
 structure assignments, DMA chain order and ABI are covered. This is owned CPU
 packet evidence, without captured GPU output or ordinary-play claims.
+
+
+## Complete screen-effect packet generation (2026-11-15)
+
+`src/game.exe/{screen_blend,screen_blend_prepare,screen_pattern_draw,screen_color,
+screen_pattern}.c` recover five functions / 3,372 bytes at
+`8003b3dc..8003c108`. Exact default-profile compilation, original callers and
+retail instructions establish the descriptive identities, signed arguments,
+tick/cache behavior, scratchpad layout and packet sequence. Private Ghidra
+exports `jp-controllers/c/{8003b3dc,8003b89c,8003ba58,8003bf20}.c` at the
+existing read-only PC analysis location were consulted; generated source was
+not imported. The template initializer within `8003a44c` corroborates left,
+right, upper and lower sprite names, dimensions and source UVs. Those templates
+and the initializer body remain external in this increment.
+
+The SPRT, POLY_G4 and DR_STP layouts and setXY4/setXYWH macros extend the PsyQ
+header adaptation from T1 revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`include/psxsdk/libgpu.h`. SDK MargePrim (`8006f460`) and SetDrawStp
+(`8006f4a0`) are verified by their original instruction bodies and T2 call
+sites, not by a T1 function-name match. They remain raw SDK code and are not
+included in C recovery totals. All game code in this increment is independently
+reconstructed; no asset or template bytes are embedded.
+
+`tools/check_screen_effects.py` reuses PacketMachine, existing guard/state tools
+and the recovered clamp, executing the real SDK packet/work helpers. Its
+22 pattern initializers, 304 patterned overlays, 210 color overlays and
+167 mask/framebuffer cases check independent scalar expectations, including
+retained pattern data, two-stage saturation, packet/padding bytes, tick wrap,
+depth offsets, SDK merge failures and ABI. No saved screen-effect capture,
+GPU rendering or ordinary-play result is claimed.

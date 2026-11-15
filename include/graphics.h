@@ -61,11 +61,32 @@ typedef struct TILE_1 {
     short x0, y0;
 } TILE_1;
 
+typedef struct SPRT {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    short w, h;
+} SPRT;
+
 typedef struct POLY_F4 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
     short x0, y0, x1, y1, x2, y2, x3, y3;
 } POLY_F4;
+
+typedef struct POLY_G4 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char r1, g1, b1, pad1;
+    short x1, y1;
+    unsigned char r2, g2, b2, pad2;
+    short x2, y2;
+    unsigned char r3, g3, b3, pad3;
+    short x3, y3;
+} POLY_G4;
 
 typedef struct LINE_G2 {
     unsigned long tag;
