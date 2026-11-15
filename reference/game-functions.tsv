@@ -165,7 +165,11 @@
 8003c848	64	CreateWeaponTrail	PC ribbon context and JP effect payload, registration order and default interval; exact C
 8003c888	132	UpdateWeaponTrail	JP sixteen-slot sampling, signed count saturation, oldest-index wrap and null-point deactivation; exact C
 8003c90c	632	DrawWeaponTrail	PC ribbon oracle and JP signed decay, persistent sample shrinkage, colors, textured quads and deferred removal; exact C
+8003cb84	64	CreatePointEffect	Descriptive name; JP priority-four/handler-one allocation, registration and payload return; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
+800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
+80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C
+80045008	388	SpawnWaterSpray	Descriptive name; JP four twelve-point bursts, 240 RNG draws, signed shifts and full position copy; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C

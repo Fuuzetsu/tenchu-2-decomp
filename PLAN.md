@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 171 C functions / 106,324 text bytes in 125 units,
+Current recovery is 175 C functions / 106,952 text bytes in 129 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -56,7 +56,8 @@ byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
 The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
-Next: water-effect construction and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
+Point/ripple construction and the four-burst water spray now match as well.
+Next: the composite water splash and remaining game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2941,3 +2942,35 @@ and Python checks pass. Inventory is 519 provisional game entries (177 reviewed)
 449 SDK entries and the unchanged conflict/gap/37 call/329 pointer boundaries.
 Next: water-effect construction and the remaining game/engine functions, keeping
 all prior nonmatching boundaries and full executable/module recovery active.
+
+
+Effect-pool recovery was committed as `03cb6dc` (Codex). Four further engine
+functions now match 628 bytes with default flags: point-particle allocation
+(`8003cb84`, 64), ripple allocation (`800447e8`, 64), ripple spawning
+(`80044f98`, 112) and four-burst water spray (`80045008`, 388). Reviewed typed
+payloads capture the twelve-point particle layout and the shared four-drop
+surface layout used by blood, pools and ripple effects. Constructors register
+priority/handler headers before callers fill the payload.
+
+The ripple keeps the full input VECTOR including pad, signed 32-bit speed,
+32-tick lifetime and flat plane. Spray constructs four sets of twelve points
+with exactly 240 RNG draws; signed right shifts, halfword signs, wrapped Y
+offset and full VECTOR copies are retained. The existing composite splash at
+`8004518c` remains unrecovered, and neither particle updater is counted here.
+
+All 263 owned construction cases pass: six descriptor constructors, 81 ripple
+cases, 144 spray cases and 32 aliased-input cases. Checks cover fresh/near-full/
+full pools, eviction, registration snapshots, complete guarded memory, RNG
+values/order and ABI. Aliased input tests preserve allocation-before-sampling
+and repeated input reads between spray bursts. The existing JP surface oracle
+contributes 132 pure-ripple construction records, comparing its saved before-
+update descriptors and seed. Rendering, updates and mixed-effect records stay
+outside this increment; this is not ordinary-play evidence.
+
+All thirteen image builds remain exact. Recovery is 175 C functions / 106,952
+text bytes in 129 units, with 1,332 rodata and six small-data bytes. The 23 tool
+tests and formatting/lint of 76 Python files pass. Inventory is 519 provisional
+game entries (181 reviewed), 449 SDK entries and the unchanged open conflict,
+gap, 37 call targets and 329 pointer targets. Next: composite splash construction
+and remaining game/engine functions; all nonmatching and whole-goal work remains
+active.

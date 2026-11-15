@@ -2640,3 +2640,38 @@ priority boundaries and duplicate insertion effects. Null-record reads are
 explicit stopping boundaries for empty or fully protected exhausted lists; the
 fixture does not fabricate successful recovery. No captured RAM, generated
 code or new raw-input harness is committed, and these checks do not prove play.
+
+
+## Point particles, water ripples and spray (2026-11-15)
+
+`point_effect.c`, `ripple_create.c`, `water_ripple.c` and `water_spray.c`
+independently recover JP `8003cb84..8003cbc4`, `800447e8..80044828` and
+`80044f98..8004518c` (628 bytes total). Original instructions establish the
+priority/handler pairs 4/1 and 12/13, 248-byte allocation, 12-byte payload offset,
+complete VECTOR copy, signed speed/size operations and RNG sequencing. The
+ripple allocator has reviewed callers in ripple and composite-splash spawning;
+no direct GAME.EXE caller of the separate spray utility has been identified.
+
+PC `crates/tenchu-core/src/tenchu2/effects/{water,points}.rs` at
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` supplies behavior context. Private
+`surface-oracle.py` / `sprite-oracle.py` field decoders and JP constructor/update
+instructions corroborate PointEffect and SurfaceEffect payload offsets. Blood
+positions use VECTOR.pad as a floor cache; standalone ripple/spray construction
+copies that word from the input unchanged. SurfaceEffect's radial word is a
+per-drop radius for blood and a speed for ripples. The C types describe the
+original payloads; PC Vec/enum ownership is not copied.
+
+T1 `src/main.exe/EFFECT.C::SetSplash` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed as an algorithm/name
+comparison only. It creates a sprite splash in the different T1 effect pool,
+not these T2 surface rings or four twelve-point spray bursts. The names remain
+descriptive rather than assumed T1 symbol transfers.
+
+`tools/check_water_effects.py` reuses check_effect_pool's complete guarded
+memory fixture and the existing instruction/RNG machine. All allocations,
+registration, eviction, SDK clears and 240 per-spray random draws run directly.
+There are 263 owned cases, including aliased source buffers, full pools and
+signed extrema, plus 132 pure-ripple records read from the existing private
+JP surface oracle. The latter compare saved construction descriptors and seed
+only; later update/render state and mixed-effect records are deliberately not
+claimed. No game data or generated records are committed.

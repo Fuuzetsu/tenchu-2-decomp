@@ -1468,11 +1468,43 @@
       ]
     },
     {
+      "start": "0x2b384",
+      "size": 64,
+      "source": "src/game.exe/point_effect.c",
+      "functions": [
+        "CreatePointEffect"
+      ]
+    },
+    {
       "start": "0x3012c",
       "size": 92,
       "source": "src/game.exe/corpse_blood_pool.c",
       "functions": [
         "SpawnCorpseBloodPool"
+      ]
+    },
+    {
+      "start": "0x32fe8",
+      "size": 64,
+      "source": "src/game.exe/ripple_create.c",
+      "functions": [
+        "CreateWaterRipple"
+      ]
+    },
+    {
+      "start": "0x33798",
+      "size": 112,
+      "source": "src/game.exe/water_ripple.c",
+      "functions": [
+        "SpawnWaterRipple"
+      ]
+    },
+    {
+      "start": "0x33808",
+      "size": 388,
+      "source": "src/game.exe/water_spray.c",
+      "functions": [
+        "SpawnWaterSpray"
       ]
     },
     {
