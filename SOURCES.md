@@ -4615,3 +4615,27 @@ iterator, alert and SDK instructions run on retail, rebuilt and independently
 linked C. Terrain and world points are supplied; explosion/drawing/audio are
 observed boundaries. Complete relevant buffers, guards, calls and ABI agree.
 No ordinary-play or visual claim is made; no private/generated game data is added.
+
+
+## Colored-rice placement, reservation and collection (2026-11-16)
+
+`src/game.exe/item_colored_rice.c` recovers PlaceActorColoredRice
+`80055528`/596 and ControlColoredRice `8005577c`/624. Private JP
+`jp-controllers/c/80055528.c` and `jp-items/8005577c.c`, the existing
+`marker-oracle.py` and PC scalar `crates/tenchu-core/src/tenchu2/items/marker.rs`
+at revision `e365f77e930781c51f749a3562a01f98195d7203` supplied analysis and
+behavior references. Retail bodies and item/handler use sites establish the
+reservation scans, field layout, model-table alias and owner/status collection
+order. Both complete bodies match normal C; no T1 body or PC architecture was
+imported. Names are descriptive, not debug symbols.
+
+`tools/check_colored_rice.py` extends mine placement, blade SDK/collision,
+pickup notification/selection and item-pool fixtures. Expected state independently
+tracks reservations, ownership, terrain outcomes and callback-time changes.
+Optional replay consumes all 1,200 existing `jp-marker-oracle.jsonl` records,
+loading user MCD resources through the established volume/relocation helpers.
+Actual terrain, item/collision ownership, notification queue, selection refresh
+and SDK arithmetic execute. World points and final graphics/action/selection/
+audio remain boundaries. Recorded construction/update results, complete guarded
+state, calls and ABI agree on retail, rebuilt and independently linked C. No
+ordinary-play or rendered-marker claim is made; assets and captures stay private.

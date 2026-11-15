@@ -2820,6 +2820,15 @@
       ]
     },
     {
+      "start": "0x43d28",
+      "size": 1220,
+      "source": "src/game.exe/item_colored_rice.c",
+      "functions": [
+        "PlaceActorColoredRice",
+        "ControlColoredRice"
+      ]
+    },
+    {
       "start": "0x441ec",
       "size": 160,
       "source": "src/game.exe/item_medicine.c",

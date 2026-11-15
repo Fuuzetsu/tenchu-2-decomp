@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 352 C functions / 204,688 text bytes in 257 units,
+Current recovery is 354 C functions / 205,908 text bytes in 258 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5549,3 +5549,44 @@ pass. Exact recovery is 352 C functions / 204,688 text bytes in 257 units, with
 358 reviewed game inventory entries. Other coverage and inventory boundaries
 remain unchanged. Continue colored-rice placement/collection and the remaining
 game/engine item controllers. The complete multi-image goal remains active.
+
+
+Mine recovery was committed as `d905143` (Codex). PlaceActorColoredRice
+`80055528`/596 and ControlColoredRice `8005577c`/624 now match the normal
+compiler profile in `src/game.exe/item_colored_rice.c`. Reusing the finished
+reservation-loop index for the constructor's collision index reproduces the
+retail sign-extension schedule. No artificial compiler barriers or flags are used.
+
+Placement checks the first five of six marker positions before allocation,
+returns without a refund if all five are occupied, and scans them again after
+world/terrain callbacks. It offsets the full attachment position by facing X/Z,
+refunds missing/water terrain with byte wrap, or reserves the first empty color
+and creates the unowned 200/400/200 collision box with flags 0x120c. If callbacks
+fill the table after the first scan, construction still succeeds without adding
+a reservation. ColoredRiceModels at 800c69f8 aliases the later ItemModels entries.
+
+Control snaps to valid terrain and removes on water while continuing the tick.
+It installs the selected color model before drawing. Body contact publishes
+CurrentActor; only the owner below state six and outside action 0x513 can release
+the reservation. Reservation release precedes the actor's status-effect rejection,
+so a poisoned owner can free the color without collecting its item. Collection
+preserves camera/status action gates, byte inventory wrap, notification before
+selection refresh, sound seven and collision/list removal. Iteration continues,
+with the actual disabled collision index preventing later contacts.
+
+`check_colored_rice.py` passes 291 placement cases, 555 control cases and twelve
+lifecycle steps, including full reservation saturation, blocked collection/color
+reuse, collection and failed-placement retry. All 1,200 existing private JP marker
+records pass construction and valid-marker updates with actual MCD terrain.
+Retail, rebuilt and independently linked C agree on recorded states, refunds,
+cues, collision fields and reservation state, plus complete guarded buffers,
+callback order and ABI. Actual item/collision ownership, notifications and
+selection refresh execute; world attachments, actor action/selection, drawing and
+audio remain explicit boundaries. These checks are not ordinary-play evidence.
+
+All thirteen images remain exact. The 24 tool tests and 129-file Python lint/
+format checks pass. Exact recovery is 354 C functions / 205,908 text bytes in
+258 units, with 360 reviewed game inventory entries. Other coverage/inventory
+boundaries are unchanged. Continue grenade and other game/engine item controllers;
+existing explosive records also contain mine cases for further terrain replay.
+The complete multi-image goal remains active.

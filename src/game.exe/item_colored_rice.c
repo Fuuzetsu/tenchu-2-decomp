@@ -1,0 +1,98 @@
+#include "actor_ai.h"
+#include "camera.h"
+#include "item.h"
+
+void *PlaceActorColoredRice(Actor *actor)
+{
+    ItemSlot *slot;
+    ItemObject *object;
+    VECTOR *position;
+    int i, height;
+
+    for (i = 0; i < 5; i++) {
+        if (!ItemMarkerPositions[i])
+            break;
+    }
+    if (i >= 5)
+        return 0;
+    slot = AllocateItem();
+    slot->item = 12;
+    slot->handler = 8;
+    RegisterItem(slot);
+    object = &slot->object;
+    position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
+    GetMoveVector(&object->velocity, 1, 0, actor->rotation->vy);
+    object->part.coord.coord = IdentityMatrix;
+    *(VECTOR *)object->part.coord.coord.t = *position;
+    object->owner = actor;
+    object->part.coord.coord.t[0] += object->velocity.vx >> 3;
+    object->part.coord.coord.t[2] += object->velocity.vz >> 3;
+    height = GetTerrainHeight(object->part.coord.coord.t[0],
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
+    if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & 0x200)) {
+        actor->inventory[12]++;
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, 6);
+        RemoveItem(slot);
+        return 0;
+    }
+    object->floor_height = height;
+    object->part.coord.coord.t[1] = height;
+    for (i = 0; i < 5; i++) {
+        if (!ItemMarkerPositions[i]) {
+            object->state = i;
+            ItemMarkerPositions[i] = (VECTOR *)object->part.coord.coord.t;
+            break;
+        }
+    }
+    object->part.rotation.pad = -1;
+    i = SetModelPartCollision(&object->part, 1);
+    setVector(&ActorCollisions[i].size, 200, 400, 200);
+    ActorCollisions[i].offset.flags = 0x120c;
+    return object;
+}
+
+void ControlColoredRice(ItemSlot *slot)
+{
+    ItemObject *object = &slot->object;
+    int height;
+    short collision;
+
+    height = GetTerrainHeight(object->part.coord.coord.t[0],
+        object->part.coord.coord.t[1] - 300, object->part.coord.coord.t[2], 2);
+    if (height != TERRAIN_MISSING) {
+        object->floor_height = height;
+        object->part.coord.coord.t[1] = height;
+        if (TerrainCurrentNode->material & 0x200) {
+            SetModelPartCollision(&object->part, 0);
+            RemoveItem(slot);
+        }
+    }
+    ItemModels[12] = ColoredRiceModels[object->state];
+    DrawItem(slot);
+    if (ActorCollisions[object->part.rotation.pad].position.pad) {
+        NextModelCollision(0, 0);
+        while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
+            if (ActorCollisions[collision].offset.flags & 0x2000) {
+                CurrentActor = ActorCollisions[collision].owner;
+                if (CurrentActor == object->owner && CurrentActor->state < 6 &&
+                    CurrentActor->motion.action != 0x513) {
+                    ItemMarkerPositions[object->state] = 0;
+                    if (!(CurrentActor->flags & 0xf00) && CurrentActor->state != 10 &&
+                        CurrentActor->state != 11) {
+                        CurrentActorRotation = CurrentActor->rotation;
+                        CurrentActorMotion = &CurrentActor->motion;
+                        if (CameraMode != 19 && CameraMode != 17 &&
+                            !(CurrentActor->flags & 0x7000))
+                            ChangeCurrentActorAction(0x800, 1);
+                        CurrentActor->inventory[slot->item]++;
+                        NotifyItemPickup(slot->item);
+                        RefreshActorItemSelection(CurrentActor);
+                        PlayActorSound((VECTOR *)object->part.coord.coord.t, 7);
+                        SetModelPartCollision(&object->part, 0);
+                        RemoveItem(slot);
+                    }
+                }
+            }
+        }
+    }
+}
