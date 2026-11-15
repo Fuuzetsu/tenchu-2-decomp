@@ -2408,3 +2408,46 @@ pads and signed duration boundaries. Eighteen matching-distance cases include
 wrapped input subtraction, INT_MIN, saturation edges and the original SDK's
 quantization. None of these instruction fixtures establishes ordinary play or
 complete-game equivalence.
+
+
+## Hurt playback and downed/death handoff
+
+`nonmatching/game.exe/actor_hurt.c` recovers `8002ba28..8002c394` directly from the
+hash-checked JP GAME.EXE instructions. The private
+`jp-controllers/c/8002ba28.c` export seeds the control-flow review; actual argument
+widths, callback reloads, signed comparisons and return boundaries are checked in
+the retail assembly. The 38-entry table occupies 152 bytes at `8001276c`. Default
+compilation yields the exact 2,412-byte size and table, with two independent
+comparison shifts reversed at `8002c130/8002c134`; the unit is not in matching
+coverage. `ControlCurrentActorHurt` and its death-callee binding at `8002c394` are
+descriptive names, not recovered debug symbols.
+
+T1 `src/main.exe/MOTION.C::ActDAMAGE` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies comparison context, including
+the same unclamped four-unit X/Z recoil pattern. T2's water/status branches,
+knockback duration scaling, landing selection, health-based wait and death
+handoff differ and are recovered from T2. The read-only PC reference is
+`crates/tenchu-core/src/tenchu2/control/hurt.rs`, confirmed clean at revision
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`. No PC state architecture is imported.
+
+`tools/check_actor_hurt.py` preserves the boundaries documented by the private
+`hurt-oracle.py` in `private/tenchu2-campaign-20261108`. It reuses the existing
+ThinkingMachine ABI checks, actor/model initialization and verified JP motion
+module/library loader. All 50,800 `jp-hurt-oracle.jsonl` records pass across
+127 kinds through full controller return. Motion changes, recovery, movement,
+SDK trigonometry and RNG execute directly. Root commitment, spline updates,
+posed-point replies, presentation, equipment, alerts, floor alignment and death
+remain supplied boundaries. The historical `bubbles` event name is retained for
+its particle-mode-2 call to the existing `SpawnActorStepDust` binding at `8003db48`;
+it does not substitute the different actor-healing effect at `8003f2c4`.
+
+The 3,215 owned cases add recoil/turn arithmetic edges, short timer wrap,
+first-frame priority, signed health extremes and kind wait bypasses, strict
+landing/wait thresholds, requested-action precedence, signed duration shifts,
+map/frame/RNG effect gates, coordinate overflow, double held-item hiding and
+callback changes to playing action, flags, yaw, material, frame and RNG state.
+They verify state 11 and loop 1 before the supplied death callback. Ordered calls
+and RNG events, all saved fields, complete guarded actor/model/control storage,
+and returning ABI agree. These are isolated instruction fixtures, not ordinary
+play or proof of the unrecovered death controller. Game bytes, motion records,
+decompiler exports and captures remain outside source control.

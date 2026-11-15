@@ -52,10 +52,11 @@ Current recovery is 162 C functions / 100,836 text bytes in 119 units,
 plus 1,216 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: the controllers adjoining attack control at `8002ba28`
-and `8002c394`, then remaining game/engine routines. The complete attack controller
-has a behavior-checked nonmatching draft; its remaining code-generation difference
-and the older AI/terrain drafts stay on the matching work list.
+byte-exact. Next source recovery: death control at `8002c394..8002d354`, then
+remaining game/engine routines. Complete attack and hurt controllers have
+behavior-checked nonmatching drafts. Hurt differs only in the order of two
+independent signed-comparison shifts; resolving that difference, attack code
+generation and the older AI/terrain drafts stays on the matching work list.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -2714,3 +2715,58 @@ pass. Inventory remains 519 provisional game entries, now 168 reviewed, plus
 targets remain open. Next: neighboring controllers and remaining game/engine
 source, while retaining the attack draft's matching boundary. Other executables,
 modules, nonmatching work and whole-game validation remain in the active goal.
+
+
+Attack/distance recovery committed as `3011ac3` (Codex). Hurt playback is now
+readable in `nonmatching/game.exe/actor_hurt.c`, covering the complete
+`8002ba28..8002c394` controller. Its 2,412-byte text extent, 40-byte frame and
+152-byte switch table at `8001276c` are verified. The default compiler reproduces
+the table exactly and every instruction except the order of the independent
+shifts at `8002c130` and `8002c134`. Retail shifts the decremented loop first,
+then the delay; C emits those two instructions in reverse order. The source stays
+outside matching coverage. No assembly patching, padding, register pinning or
+exceptional compiler profile is used.
+
+Hurt playback is distinct from the already matched incoming-damage resolver at
+`800202bc`. It retains unclamped four-unit recoil decay, right-priority half-speed
+turning with truncating division, first-frame status voices and burning removal,
+signed sleep-loop underflow, airborne knockback and immediate landing selection.
+The vertical knockback formula uses arithmetic right shift of clip duration,
+while the downed recovery delay uses truncating division of health loss. The
+requested action chooses knockback direction and landing motion, even when it
+differs from the playing motion. A missing-floor request can therefore change
+which landing motion is selected in the same update.
+
+The airborne blood check runs after motion selection, rereads its frame and is
+suppressed on map 12. The posed-point query precedes the random angle. Landing
+rumble, difficulty alert, terrain-material effects and voice retain their order
+and callback reloads. Surface ripples consume RNG in the original X/Z/splash
+order and retain wrapped coordinates; underwater hurt uses particle mode 2.
+Downed actors with negative frames return before the death test. First-frame
+player death can hide the held item twice. The handoff equips mode 3, aligns to
+the floor, writes state 11 and loop 1, then calls the still-unrecovered death
+controller. Nonhuman kinds at and above `0xe0` bypass the recovery wait.
+
+`tools/check_actor_hurt.py` reuses the saved JP hurt oracle, ABI machine, actor
+initialization and hash-checked motion loader. All 50,800 records pass across
+127 actor kinds. Movement, RNG, motion selection and recovery execute directly;
+root commitment, spline updates, posed-point replies, voices/effects, rumble,
+alerts, equipment, floor alignment and death keep the prior supplied boundaries.
+Full guarded actor/model/control buffers, ordered call/RNG traces, saved record
+fields and returning stack/saved-register ABI agree between retail and the draft.
+
+Another 3,215 owned cases pass: 597 recoil/turn/default-action, 44 sleep/status,
+980 downed/death-handoff, 579 knockback, 1,008 water/landing and seven callback
+cases. They cover signed arithmetic extremes, negative durations, small-speed
+oscillation, opposing inputs, short timer wrap, strict landing and wait
+thresholds, requested/playing action disagreement, material and frame priority,
+RNG order, coordinate overflow and mutation across external calls. They do not
+establish ordinary play, death-controller behavior or complete-game equivalence.
+
+All thirteen images remain byte-exact. The 23 tool tests and formatting/lint of
+71 Python files pass. Matching totals remain 162 C functions / 100,836 text bytes
+in 119 units, plus 1,216 rodata bytes and six small-data bytes; six handwritten
+functions / 8,164 bytes remain separate. Inventory remains 519 provisional game
+entries (168 reviewed) and 449 SDK entries, with the extent conflict, gap,
+37 call targets and 329 pointer targets still open. Next: recover the adjacent
+4,032-byte death controller and preserve the two-instruction hurt matching task.

@@ -64,6 +64,8 @@ void ControlCurrentActorTransitions(void);
 void AlignCurrentActorToFloor(void);
 void StartCurrentActorAttack(void);
 void ControlCurrentActorAttack(void);
+void ControlCurrentActorHurt(void);
+void ControlCurrentActorDeath(void);
 void StartCurrentActorItem(void);
 void ControlCurrentActorDamage(void);
 void ControlCurrentActorFalling(void);

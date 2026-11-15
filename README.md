@@ -110,6 +110,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_attack_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_attack.py # full attack draft, clashes, projectiles, combos and stealth updates
 ./dev.sh python3 tools/check_actor_attack.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_hurt.py # hurt draft, recoil, sleep, knockback and death handoff
+./dev.sh python3 tools/check_actor_hurt.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_item_start.py # item initiation/refunds and the consumption draft
 ./dev.sh python3 tools/check_actor_item_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_item.py # complete item controller, grapple, aiming, medicine and cancellation
