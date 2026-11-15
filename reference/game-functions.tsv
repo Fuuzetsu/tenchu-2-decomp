@@ -204,6 +204,7 @@
 80041e60	248	SpawnNarrowImpactParticles	Descriptive name; JP normalized direction, narrow fixed spread and zero gravity; exact C
 80041f58	428	SpawnFuseSparks	Descriptive name; JP four randomized control heights before allocation, weighted twelve-point burst, lifetime and color; exact C
 80042104	44	SpawnHitBlood	Descriptive name; JP damage/death callers and fixed speed/gravity blood wrapper; exact C
+80042130	1308	SpawnBlood	Descriptive name; JP three delayed point bursts, phase toggling, randomized surface drops, speed traps and exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C

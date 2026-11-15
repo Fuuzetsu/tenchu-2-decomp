@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check blood/impact construction and the separately linked blood-emitter draft.
+"""Check blood/impact construction against scalar and saved JP expectations.
 
 Reuses the pool, weighted-particle and bounded SDK normalization fixtures.
 Private replay uses the existing JP surface construction records, including
@@ -17,7 +17,6 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from build import compile_fixture
 from check_actor_physics import MAP, TERRAIN, load_map
 from check_actor_setup import read
 from check_actor_thinking import SEED
@@ -55,7 +54,7 @@ BLOOD, HIT, IMPACT, DIRECTED, NARROW = (
     0x80041C94,
     0x80041E60,
 )
-PHASE, DIRECTION, DRAFT = 0x8008E930, 0x801E0048, 0x801A0000
+PHASE, DIRECTION = 0x8008E930, 0x801E0048
 NORMAL, NORMAL_INPUT, NORMAL_OUTPUT = 0x8006FDDC, 0x801E0088, 0x801E00A8
 ZERO_SPEED = BLOOD + 0x90
 
@@ -65,10 +64,9 @@ class ZeroBloodSpeed(Exception):
 
 
 class BloodSpawnMachine(BloodMachine):
-    def __init__(self, image, draft=False):
+    def __init__(self, image):
         super().__init__(image)
-        self.draft = draft
-        for entry in (BLOOD, NORMAL, POINT, ZERO_SPEED, DRAFT + 0x90):
+        for entry in (NORMAL, POINT, ZERO_SPEED):
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.spawn, begin=entry, end=entry)
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.normal, begin=0x8006FE50, end=0x8006FF0C
@@ -82,10 +80,7 @@ class BloodSpawnMachine(BloodMachine):
         self.events.append(("move", target, *map(short, args[1:])))
 
     def spawn(self, cpu, address, size, data):
-        if address == BLOOD:
-            if self.draft:
-                cpu.reg_write(mips.UC_MIPS_REG_PC, DRAFT)
-        elif address in (ZERO_SPEED, DRAFT + 0x90):
+        if address == ZERO_SPEED:
             self.events.append(("zero_speed",))
             raise ZeroBloodSpeed()
         elif address == NORMAL:
@@ -509,15 +504,10 @@ def main():
     machines = [
         BloodSpawnMachine(original),
         BloodSpawnMachine(rebuilt),
-        BloodSpawnMachine(original, draft=True),
     ]
-    code = compile_fixture(
-        ROOT / "nonmatching/game.exe/blood_spawn.c", DRAFT, ("BloodPhase",)
-    )
-    put(machines[-1], DRAFT, code)
     count, traps = check_owned(machines, BloodSpawnMachine(original))
     print(
-        f"Blood/impact construction: {count} returning cases and {traps} zero-speed stops pass original/rebuilt and blood draft",
+        f"Blood/impact construction: {count} returning cases and {traps} zero-speed stops pass original/rebuilt",
         flush=True,
     )
     if args.private:

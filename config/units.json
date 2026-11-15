@@ -1796,6 +1796,17 @@
       ]
     },
     {
+      "start": "0x30930",
+      "size": 1308,
+      "source": "src/game.exe/blood_spawn.c",
+      "functions": [
+        "SpawnBlood"
+      ],
+      "gp_externs": [
+        "BloodPhase"
+      ]
+    },
+    {
       "start": "0x32fe8",
       "size": 64,
       "source": "src/game.exe/ripple_create.c",

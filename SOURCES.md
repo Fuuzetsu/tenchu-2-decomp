@@ -3193,3 +3193,16 @@ all five command kinds supported and actual disc-map terrain queries. Captured
 descriptors, final RNG and phase are independent evidence; matching three-run
 memory/call traces are checked separately. Neither drawing nor ordinary play
 is established. Captures, disc maps and generated results remain outside Git.
+
+
+## Blood-emitter matching completion (2026-11-15)
+
+The emitter documented above is now `src/game.exe/blood_spawn.c`, with all
+1,308 bytes exact under the default compiler profile. Reusing the first
+point-burst counter for the final random drop-count bound reproduces retail
+register allocation; no algorithm change, special flags or assembly was needed.
+The same retail instructions, PC revision and private construction records
+remain the provenance. The fixture now compares original/rebuilt images without
+a separately linked draft. Its 437 returning cases, six zero-speed stops and
+all 1,200 saved records / 2,270 calls / 7,475 descriptors pass. Matching coverage
+now includes this function; ordinary-play and GPU claims remain unchanged.

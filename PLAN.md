@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 219 C functions / 132,692 text bytes in 171 units,
+Current recovery is 220 C functions / 134,000 text bytes in 172 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -74,8 +74,8 @@ Blood-pool allocation, terrain placement, growth and fading also match.
 Blood-drop allocation/dispatch and all five motion/drawing modes now match,
 including terrain transitions and saved JP surface-state/drawing replay.
 Both impact-particle variants, directional blood particles and the hit-blood
-wrapper also match. The larger blood emitter has a behavior-checked draft with
-nineteen register-allocation instruction differences; it is not counted as matching.
+wrapper also match. The complete blood emitter now matches as well: reusing the
+first loop counter for the final drop-count bound resolves its register allocation.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3595,3 +3595,27 @@ tests and 83-file Python lint/format pass. Inventory is 519 provisional game
 entries (225 reviewed), 449 SDK entries and unchanged extent/gap/37-call/
 329-pointer boundaries. Continue blood-emitter matching, remaining game/engine
 systems and all nonmatching/executable/module recovery; the full goal is unfinished.
+
+
+Impact/directional-blood construction was committed as `401588d` (Codex).
+The full SpawnBlood emitter (`80042130..8004264c`, 1,308 bytes) now matches
+under the unchanged default compiler profile. The first point-burst loop counter
+is reused for the final active-drop bound. This resolves all nineteen register
+differences without extra code, assembly barriers or special compiler options.
+The source has moved from `nonmatching` into normal build ownership.
+
+The existing construction fixture now exercises original/rebuilt images directly;
+its temporary third-machine draft redirect has been removed. All 437 returning
+owned cases and six zero-speed stops pass. All 1,200 saved JP surface-construction
+records / 2,270 calls / 7,475 descriptors pass, including mixed emitters and real
+disc-map terrain queries. The earlier aliasing, RNG/allocation-order, phase,
+padding and partial-state-before-trap evidence is retained. This still does not
+establish GPU output or ordinary play.
+
+All thirteen images remain byte-exact. Recovery is 220 C functions / 134,000 text
+bytes in 172 units; other source/data totals are unchanged. All 24 tool tests
+and 83-file Python checks pass. The standard inventory retains 519 provisional
+game entries (226 reviewed), 449 SDK entries and the same extent/gap/37-call/
+329-pointer boundaries. Next: weather and remaining effects, then further
+game/engine recovery; outstanding controllers, terrain drafts and other images
+remain part of the complete goal.

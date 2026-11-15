@@ -8,7 +8,7 @@ void SpawnBlood(VECTOR *position, short yaw, int speed, int gravity)
     PointEffect *points;
     SurfaceEffect *blood;
     int half = speed >> 1;
-    int i, j, count;
+    int i, j;
 
     controls[0].vy = -20;
     controls[1].vy = -20;
@@ -44,8 +44,8 @@ void SpawnBlood(VECTOR *position, short yaw, int speed, int gravity)
     blood->gravity = gravity;
     for (j = 0; j < 4; j++)
         blood->age[j] = blood->lifetime;
-    count = rand() & 3;
-    for (j = 0; j <= count; j++)
+    i = rand() & 3;
+    for (j = 0; j <= i; j++)
     {
         blood->velocity[j].vy = -half - (unsigned short)BloodPhase * 32 - rand() % half;
         blood->position[j] = *position;
