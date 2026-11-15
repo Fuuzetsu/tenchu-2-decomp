@@ -828,3 +828,4 @@ PROVIDE(ItemAimPosition = 0x800c6968);
 PROVIDE(TraceGrappleAim = 0x8005bed0);
 PROVIDE(PlaceMissionItemUnlocks = 0x80051dac);
 PROVIDE(UpdateItems = 0x800529f4);
+PROVIDE(GrappleAimTracePosition = 0x800c62f0);

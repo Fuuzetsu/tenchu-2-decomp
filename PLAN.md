@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 330 C functions / 194,628 text bytes in 244 units,
+Current recovery is 338 C functions / 199,032 text bytes in 249 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5238,3 +5238,32 @@ in 249 units, with 344 reviewed game inventory entries. Other totals and unresol
 boundaries remain unchanged. Continue grapple terrain targeting (`8005bed0`) and
 the deferred mission-item placement path, then remaining projectile controllers.
 The complete game and multi-image goal remains active.
+
+
+Item dispatch/held models were committed as `300522b` (Codex). Grapple targeting
+at `8005bed0` now has a readable, behavior-checked draft in
+`nonmatching/game.exe/grapple_aim_trace.c`. It compiles to 944 bytes against the
+940-byte original; loop-invariant hoisting, register allocation and scheduling
+remain different. It is not included in exact C coverage. No special compiler
+flags, barriers, register pins or padding have been added.
+
+The grapple variant copies all four source words before rejecting a vertical-only
+step. Negative normalized counts use 46; the postdecrement continuation permits
+one more query than the initial count. Missing terrain retries 1000 units lower
+unless material class 0x100 forbids it. Material transitions 1000->3000,
+2000->1000 and 3000->1000/2000 reject the ray. Node slope widths are compared
+without the height query's world-unit scaling. An anchor must pass three strict
+height thresholds and the final material gate; success stores height+30 and
+subtracts half the X/Z step. Cached attachment height, signed wrap, short counts,
+normalization traps and result padding are preserved.
+
+`check_grapple_aim_trace.py` passes 315 supplied cases with an independent state
+model and 160 real-cell cases on retail, rebuilt and independently linked draft
+instructions. Complete guarded buffers, callback mutations, query order, SDK
+square-root inputs and ABI are compared. This extends the existing instruction
+fixtures, not ordinary-play capture/replay or grapple movement verification.
+Exact coverage remains 338 C functions / 199,032 bytes in 249 units. Continue
+mission-item placement and collectible controllers while retaining this explicit
+matching boundary and the full multi-image goal.
+All thirteen image checks, 24 tool tests and 121-file Python lint/format checks
+pass for this increment.

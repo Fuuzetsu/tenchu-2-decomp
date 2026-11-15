@@ -94,6 +94,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
 ./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh
 ./dev.sh python3 tools/check_item_aim_trace.py # aiming terrain traversal, node skips, normalization and traps
+./dev.sh python3 tools/check_grapple_aim_trace.py # grapple targeting draft, material gates, slopes and anchor thresholds
 ./dev.sh python3 tools/check_item_update.py # item dispatch, held models, aim feedback and explored-map marking
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup
 ./dev.sh python3 tools/check_map_screen.py        # 36 samples, screen acceptance and complete culling handoffs

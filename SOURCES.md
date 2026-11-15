@@ -4404,3 +4404,23 @@ rebuilt and independently linked C, including complete show/update/hide sequence
 Mission-item placement, arbitrary item callbacks, world-space points, the two
 trace replies and final model/sprite submission remain explicit boundaries.
 This does not claim ordinary-play capture/replay or rendered output.
+
+
+## Grapple targeting draft (2026-11-16)
+
+`nonmatching/game.exe/grapple_aim_trace.c` reconstructs TraceGrappleAim at
+`8005bed0`/940. The private JP `jp-controllers/c/8005bed0.c` export at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded review; retail instructions and
+its recovered UpdateItems caller establish the algorithm, pointer roles and
+shared result GrappleAimTracePosition at `800c62f0`. No T1 body was imported.
+The normal compiler profile emits 944 bytes with unresolved loop hoisting and
+register/scheduling differences, so this draft replaces no retail text span.
+
+`tools/check_grapple_aim_trace.py` reuses the existing item-aim normalization/GTE,
+terrain-cell, owned-state and ABI fixtures. Independently expected state checks
+material transitions, slope widths, height bounds, aliasing, mutation timing,
+postdecrement count behavior, wrapped arithmetic and normalization traps. Separate
+real-cell cases execute retail GetTerrainHeight and compare full relevant state
+across retail, rebuilt and independently linked draft code. This is bounded CPU
+evidence, not ordinary-play or complete grapple behavior. No game data or generated
+analysis is committed.

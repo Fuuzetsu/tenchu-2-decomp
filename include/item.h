@@ -62,6 +62,7 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 extern ItemNotification ItemNotifications[4];
 extern VECTOR ItemAim;
 extern VECTOR ItemAimTracePosition;
+extern VECTOR GrappleAimTracePosition;
 extern VECTOR ItemAimPosition;
 VECTOR *TraceItemAim(VECTOR *position, SVECTOR *direction, short count);
 VECTOR *TraceGrappleAim(VECTOR *position, VECTOR *attachment, SVECTOR *direction, short count);
