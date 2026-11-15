@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **148 recovered
-C functions / 79,668 text bytes**, plus 600 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **149 recovered
+C functions / 80,224 text bytes**, plus 600 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -98,6 +98,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_standing.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_crouch.py # crouch, wall entry, carry, vector and pickup queue checks
 ./dev.sh python3 tools/check_actor_crouch.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_start.py # jump initiation, command priority and motion fallback
+./dev.sh python3 tools/check_actor_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
 ./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates

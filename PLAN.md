@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 148 C functions / 79,668 text bytes in 108 units,
+Current recovery is 149 C functions / 80,224 text bytes in 109 units,
 plus 600 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: jump/attack/item starters and further controls,
+byte-exact. Next source recovery: attack/item starters and further controls,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
@@ -2286,3 +2286,34 @@ pass. The inventory records 154 reviewed entries; prior extent conflict/gap
 remain. Next: jump initiation (`80022de4`), attack/item initiation and remaining
 actor controls. Every unrecovered game/engine function, other image/module and
 ordinary-play boundary remains in the active complete-game goal.
+
+
+Wall/carry/support helpers committed as `4ff1401` (Codex). Jump initiation
+(`80022de4..80023010`, 556 bytes) now matches as readable C, bringing coverage
+to 149 C functions / 80,224 text bytes in 109 units. No data totals changed.
+
+The starter snapshots the requested action before committing the root, consumes
+jumping commands even when rejecting their action, prioritizes command flip then
+forward dash then directional input, and preserves signed-short selector replies.
+Failed flip/dash jumps restore the request without a neutral fallback. Other
+failed jumps attempt neutral motion, but a successful fallback can leave the
+original requested direction and its velocity intact. Restoration suppresses
+movement/effects only on the original failure path. Vertical velocity and speed
+mode remain untouched; dash voices and water-flag splash retain their order.
+
+`check_actor_start.py` reuses the existing motion module/header loader and saved
+JP jump-entry records. All 15,240 records pass through real command lookup,
+ChangeCurrentActorAction and motion selection, with the original root/tangent/
+contact/audio boundaries supplied. Full actor/model/control/statistics state and
+ordered calls agree between original and rebuilt images. The 530 owned checks
+cover button priority, command consumption/rejection, short-return narrowing,
+failed special jumps and ordinary fallback, previous-request equality, yaw and
+signed-height extremes, sound/splash order, untouched fields and saved-register ABI.
+These records are instruction evidence, not ordinary play.
+
+All thirteen image checks, 23 tool tests, Python formatting/lint and inventory
+checks pass. The inventory now has 155 reviewed entries with the existing
+SystemOut/debug extent conflict and gap unchanged. Next: the complete attack
+starter (`80023010..8002364c`) including its stealth branches, then item initiation
+and further game/engine controls. The complete-game goal remains active across
+all images/modules and unresolved validation boundaries.

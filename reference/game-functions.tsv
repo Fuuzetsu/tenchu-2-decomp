@@ -88,6 +88,7 @@
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
 800227d8	448	TryEnterCurrentActorWall	Descriptive name; JP wall-probe pointer, material/angle/state gates and signed-width clearance query; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
+80022de4	556	StartCurrentActorJump	Descriptive name; JP jump command/input priority, motion fallback and velocity/effect order; exact C
 800238a4	1780	ControlCurrentActorNormal	Descriptive name; JP normal-state motion, turning, ledge, footstep, command and input-priority branches; exact C and jump table
 80023f98	2984	ControlCurrentActorReady	Descriptive name; JP ready/guard/dash/carry controls, commands, hidden carry trigger and weapon restrictions; exact C and jump table
 80024b40	2304	ControlCurrentActorCrouch	Descriptive name; JP crouch, corpse looting, roll and terrain/input controls; exact C and jump table

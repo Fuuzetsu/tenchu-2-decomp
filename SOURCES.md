@@ -1962,3 +1962,39 @@ pass again. Private replay uses actual terrain and recovered carry/wall logic;
 target, action and presentation boundaries remain those of the saved oracle.
 Notification insertion is executed directly in its owned cases, while private
 replay retains the original notification stub. No ordinary-play claim is made.
+
+
+## Jump initiation
+
+`src/game.exe/actor_jump_start.c` recovers the complete JP starter at
+`80022de4..80023010` (556 bytes), using original instructions and private
+`jp-controllers/c/80022de4.c`. PC `tenchu2/control/entry.rs::jump_input` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates behavior. T2 command,
+request, fallback and velocity semantics are verified directly; no original T1
+symbol identity is asserted. The default compiler profile matches every byte.
+
+The source retains the pre-root request snapshot, priority of flip/dash/forward/
+back/right/left/neutral, signed halfword speed locals and selector-result tests,
+command consumption before filtering, and failure-path request restoration.
+ChangeCurrentActorAction does not write the requested-action global, so successful
+neutral fallback can coexist with the original directional request and velocity.
+An unchanged request only suppresses movement/effects on the original failure
+path. Vertical velocity, unrelated actor/model fields and action-speed mode are
+preserved; dash voices precede the height/water-flag splash check.
+
+`check_actor_start.py` reuses `ThinkingMachine` and
+`check_actor_actions.load_actor_motions`, including the hash-checked JP data module
+and existing private motion headers. Its shared entry initialization follows the
+retained `item-entry-oracle.py` setup. All 15,240 existing
+`jp-jump-entry-oracle.jsonl` records pass on original and rebuilt images. Real
+command and motion-selection logic executes; root commit, tangent generation,
+weapon-contact reset and audio retain the prior supplied boundaries. Every saved
+field is checked, and full actor/model/control/statistics buffers and ordered
+calls agree between images.
+
+The 530 owned cases add complete input precedence, rejected command consumption,
+command flip failure, signed-selector return narrowing, special/ordinary fallback,
+request-equality handling, yaw and height edges, player-only secondary voice,
+water-flag gates, preserved Y/speed mode, buffer guards and register/stack ABI.
+No assets, captured state or private records are committed. These checks do not
+establish ordinary play or whole-game completion.

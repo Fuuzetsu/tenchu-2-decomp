@@ -628,6 +628,18 @@
       ]
     },
     {
+      "start": "0x115e4",
+      "size": 556,
+      "source": "src/game.exe/actor_jump_start.c",
+      "functions": [
+        "StartCurrentActorJump"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput"
+      ]
+    },
+    {
       "start": "0x120a4",
       "size": 1780,
       "source": "src/game.exe/actor_normal.c",
