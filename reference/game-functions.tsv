@@ -317,6 +317,7 @@
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C
 80055a7c	16	RestoreActorBreath	JP underwater medicine helper; restore byte breath to 100 and return zero; exact C
+8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table
 8005e110	168	FindMapObjectAction	Descriptive name; JP first kind/target lookup, signed-short arguments and negative-count result; exact C
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C

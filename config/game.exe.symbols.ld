@@ -641,6 +641,7 @@ PROVIDE(RotMatrixX = 0x800709b0);
 PROVIDE(RotTransPers4 = 0x800703d0);
 PROVIDE(CreateFragmentEffect = 0x80045a84);
 PROVIDE(MapObjectFragmentBounds = 0x800c6118);
+PROVIDE(MapActionFragmentBounds = 0x800c6a30);
 PROVIDE(FindMapObjectAction = 0x8005e110);
 PROVIDE(ProjectVertexGte = 0x80070d60);
 PROVIDE(IsMapObjectOnScreen = 0x8004f168);

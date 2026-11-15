@@ -46,6 +46,7 @@ extern ModelPart MapFlameContact;
 extern int PreviousMapFlameCollision;
 extern GsSPRITE MapObjectEffectSprites[4], MapObjectSecondarySprites[3], MapObjectSprite7;
 extern VECTOR MapObjectFragmentBounds[2];
+extern VECTOR MapActionFragmentBounds[2];
 extern int PreviousMapObjectVSync;
 extern char MapObjectStringFormat[], MapObjectStageDirectory[], MapObjectDirectoryFormat[];
 extern char MapObjectEffectArchive[];

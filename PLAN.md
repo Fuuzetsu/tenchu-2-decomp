@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 317 C functions / 187,568 text bytes in 237 units,
-plus 1,614 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 318 C functions / 190,004 text bytes in 238 units,
+plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -4888,3 +4888,52 @@ All thirteen images remain byte-exact. All 24 tool tests and 113-file Python
 format/lint checks pass. The provisional inventory has 323 reviewed game entries;
 other counts and unresolved boundaries are unchanged. All 71 owned remnant cases
 pass across the three instruction builds.
+
+
+Remnant construction/release was committed as `2b00f68` (Codex).
+`UpdateMapObjectActions` at `8005d78c..8005e110` now matches all 2,436 text bytes
+and the 88-byte jump table at `80012fb0`. The complete table contains 22 entries;
+3/4/8 and 16..21 are explicit inactive cases. The routine uses no GP shortcuts,
+handwritten game instructions or exceptional compiler options.
+
+Actions are gated by the state high bit. Kind 0 advances translated doors for
+26 updates, including the final step after clearing state. Kinds 1/2 decode two
+unsigned byte targets, update only matching action owners, mask yaw to 4095 and
+play the start sound on phase one. Duplicate targets can turn the same object
+twice. Their final update clears after 32 but still rotates. Timed switch/effect
+states retain the separate 60/150/150/300 limits and short wrap.
+
+Kinds 6/7 clear their activation bit before rumble/terrain/sound work, requiring
+repeated activation to progress. Their 31/41 transitions publish fragment bounds
+and deactivate the object. Kind 7 raises the queried terrain by two and placement
+Y by twenty. Both write the current terrain node at `8008e810`, distinct from
+TerrainLastNode at `8008e80c`, and put the low byte of the global action count into
+material 0x4400. Bounds use a separate global pair at `800c6a30` and retain its
+second pad. The exact node and list pointers are resampled after callbacks.
+
+Kind 9 queries the next rolling position, handles missing/too-high ground by
+changing collision flags, fragmenting, invalidating the model/type and publishing
+an alert. Otherwise it retains the signed absolute-height test, half-step branch,
+250-unit vertical advance, wrapped position/contact updates, +113 rotation pad,
+coordinate flag reset and 16-phase sound cadence. The -1 collision sentinel is
+distinct from other negative values. Explicit integer height-difference arithmetic,
+coordinate-vector access and scalar load order reproduce the original operations.
+
+`check_map_object_actions.py` checks all branches, short/int extremes, zero and
+negative counts, high action indices, packed/duplicate door targets, timer limits,
+signed terrain thresholds, node/material transitions, callback-time pointer/state/
+count changes, complete records/guards and ABI across retail/rebuilt/independent C.
+Long sequences cover complete door/timer expiry, rolling cadence, stalled
+single-activation collapse and reactivated 31/41-step collapse. The current
+terrain and presentation/effect callbacks are bounded inputs; actual alert
+publication executes. These fixtures are not ordinary-play or rendering evidence.
+
+Exact recovery is 318 C functions / 190,004 text bytes in 238 units, with 1,702
+C-generated read-only bytes. Continue mission/game object and actor/item engine
+logic, retaining prior matching boundaries and the full multi-image goal.
+
+All thirteen images remain byte-exact. All 24 tool tests and 114-file Python
+format/lint checks pass. The provisional inventory has 324 reviewed game entries;
+other counts and unresolved boundaries are unchanged. All 626 action cases pass
+across retail, rebuilt and independently linked C. Continue with dropped-item
+construction and its gameplay callers.

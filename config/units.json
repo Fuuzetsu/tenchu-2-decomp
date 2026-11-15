@@ -2699,6 +2699,18 @@
       ]
     },
     {
+      "start": "0x4bf8c",
+      "size": 2436,
+      "source": "src/game.exe/map_object_actions.c",
+      "functions": [
+        "UpdateMapObjectActions"
+      ],
+      "rodata": {
+        "start": "0x17b0",
+        "size": 88
+      }
+    },
+    {
       "start": "0x4c910",
       "size": 168,
       "source": "src/game.exe/map_object_find_action.c",

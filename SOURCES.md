@@ -4169,3 +4169,34 @@ callback mutations, zero/negative face counts, short offsets, missing eligible
 faces, retained allocation bytes, invalid/duplicate release pointers, null release
 and complete guards. Model drawing is observed at its interface. These are bounded
 CPU/resource checks, not GPU rendering or ordinary-play validation.
+
+
+## Mission object-action dispatcher (2026-11-16)
+
+`src/game.exe/map_object_actions.c` is exact at `8005d78c..8005e110` (2,436 bytes)
+and owns the 22-entry/88-byte table at `80012fb0`. Private JP
+`jp-controllers/c/8005d78c.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` seeded the review; the retail table,
+all target blocks and call arguments were independently inspected. The verified
+object loader/contact handler, dynamic object layout, terrain nodes and fragment
+interface establish types. T1-derived SDK declarations are reused only through
+already reviewed engine interfaces; action behavior comes from T2 instructions.
+
+The full switch domain includes inactive cases through kind 21. Door targets are
+packed unsigned bytes, while loop counters and object target indices retain their
+original integer/short behavior. Collapse actions clear activation before running,
+read TerrainCurrentNode rather than TerrainLastNode, and publish action-count low
+byte material. Their shared fragment bounds at `800c6a30` are distinct from the
+contact handler's bounds at `800c6118`. Rolling behavior retains signed wrapped
+height/position arithmetic, the negative-sentinel distinction and source ordering.
+Ordinary integer temporaries and explicit contact-vector access reproduce the
+load/store and register allocation without padding, barriers or compiler flags.
+
+`tools/check_map_object_actions.py` extends the existing contact/owned-state/ABI
+fixture for timers, paired doors, collapse and rolling sequences. Original,
+rebuilt and independently linked source compare complete memory/guards and call
+order under narrowing/overflow, repeated activation, callback mutation and shared
+state. Actual alert publication executes; terrain height/node replies, sound,
+rumble and fragment construction are explicit supplied/observed boundaries.
+These are bounded CPU behavior checks, not a new raw-input framework, emulator
+ordinary-play replay or rendered output.
