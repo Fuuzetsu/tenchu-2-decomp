@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 140 C functions / 70,624 text bytes in one hundred units,
-plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 141 C functions / 72,404 text bytes in 101 units,
+plus 336 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: standing/ready actor controls and their existing
+byte-exact. Next source recovery: ready actor controls and their existing
 JP records, then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
@@ -2123,3 +2123,33 @@ Next: the state table's normal (`800238a4`, 1,780 bytes) and ready
 (`80023f98`, 2,984 bytes) controls and the existing 40,000 JP standing records.
 The table entries and full extents are verified in GAME.EXE. Continue every
 remaining game/engine/image/module and whole-game boundary in the active goal.
+
+
+Navigation helpers committed as `ec58505` (Codex). The complete normal-state
+controller (`800238a4..80023f98`, 1,780 bytes) and its 20-byte jump table now
+match. Coverage is 141 C functions / 72,404 text bytes in 101 units, plus
+336 C rodata bytes and six small-data bytes.
+
+The source preserves command recognition before ordinary buttons, player-only
+forward turn halving, full-width backward turn doubling, signed-short yaw
+wrapping, temporary ledge-probe state and restoration only after failure,
+footstep RNG/material/call order, attack/guard/crouch/jump/item/movement priority,
+and the map-8 hidden trigger's truncating division and full-word secret write.
+Shared turning tails and explicit signed turn promotion compile naturally with
+the default profile; no register assignments or padding are added.
+
+`check_actor_standing.py` reuses the saved standing oracle with its original
+action, ledge and presentation boundaries. Status processing, command lookup,
+motion velocity and RNG execute directly. All 20,000 JP normal-state records
+pass every saved field, ordered call and RNG count/seed. The 549 owned checks
+add turn/yaw extremes, button priority combinations, status return narrowing,
+wrapped fall thresholds, signed actor height at the ledge boundary, untouched
+actor/model fields and secret-trigger coordinate edges/full-word writes.
+Recognized commands clear only history slot zero, retaining later entries.
+The fixture can also replay ready records, but ready remains original assembly
+and is not yet counted as recovered. No ordinary-play claim is made.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass.
+Next: recover ready (`80023f98..80024b40`, 2,984 bytes), its guard/dash/carry
+branches and the other 20,000 existing standing records, then remaining actor
+controls and game/engine routines. The complete-game goal remains active.

@@ -1766,3 +1766,37 @@ passes 13,800 full sampler calls and 23,000 final-dispatcher fragments across
 23 maps with actual terrain. The existing complete AI/entry/behavior/status
 corpus also passes again through these new sources. No records or assets enter
 Git, and these are instruction checks rather than ordinary-play evidence.
+
+
+## Normal standing and movement controller
+
+`src/game.exe/actor_normal.c` reconstructs JP `800238a4..80023f98` (1,780 bytes)
+and its five-entry jump table at `80012384` from the complete retail listing,
+checked against private `jp-controllers/c/800238a4.c`. T1
+`src/main.exe/MOTION.C::ActNORMAL` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides predecessor naming/algorithm
+context; JP differences are recovered directly. PC
+`crates/tenchu-core/src/tenchu2/control/standing.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborates behavior without importing
+its architecture. The status helper and jump/attack/item starters have reviewed
+callee addresses and prototypes; their original assembly remains in the image.
+
+Forward turning narrows its player-specific half-speed before signed promotion;
+backward turning doubles in full width before the yaw store narrows. The ledge
+test temporarily decrements global Y and replaces terrain height with the actor's
+signed height, restoring only after failure. The source retains the hidden map-8
+trigger, negative-coordinate truncation, full-word `HiddenMissionCode` write,
+footstep material fallthrough, per-map RNG and final input/splash order. The
+entire function/table matches the ordinary compiler profile.
+
+`check_actor_standing.py` adapts private `standing-oracle.py` and
+`jp-standing-oracle.jsonl`, reusing `ThinkingMachine` for register/stack ABI and
+RNG checks. All 20,000 normal records pass. It supplies the same action requests,
+ledge/surface results, root/presentation and status-side-effect calls as the
+existing oracle, while executing actual status, pad commands, velocity math and
+RNG. The 549 owned cases check arithmetic limits, prioritized button combinations,
+status-return narrowing, ledge restoration, whole-buffer preservation, trigger
+coordinate boundaries and command history consumption. Ready replay is supported
+for the subsequent recovery, but its original assembly is not counted as C.
+No private records/assets are committed, and instruction replay is not ordinary
+play or complete-game evidence.

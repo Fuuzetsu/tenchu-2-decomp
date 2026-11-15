@@ -85,6 +85,7 @@
 800202bc	6956	ControlCurrentActorDamage	Descriptive name; exact JP C in src/game.exe/actor_damage.c; instruction/oracle provenance in SOURCES.md
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
+800238a4	1780	ControlCurrentActorNormal	Descriptive name; JP normal-state motion, turning, ledge, footstep, command and input-priority branches; exact C and jump table
 80026100	1252	UpdateCurrentActorLedge	Descriptive name; exact JP C in src/game.exe/actor_ledge.c; instruction/oracle provenance in SOURCES.md
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
