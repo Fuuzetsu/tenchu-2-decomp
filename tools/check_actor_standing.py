@@ -74,6 +74,7 @@ class StandingMachine(ThinkingMachine):
     def __init__(self, image):
         super().__init__(image)
         self.calls = []
+        self.arguments = []
         self.ledge_contexts = []
         self.status_result = None
         self.row = {}
@@ -93,6 +94,7 @@ class StandingMachine(ThinkingMachine):
                 self.calls.append(["status", STATUS_CALLS.index(address)])
             else:
                 name = BOUNDARIES[address]
+                self.arguments.append((name, args))
                 call = [name]
                 if name in ("voice", "sound"):
                     call += [args[1]]
@@ -142,6 +144,7 @@ def context(machine):
 def setup(machine, row, clip=CLIP):
     machine.row = row
     machine.calls.clear()
+    machine.arguments.clear()
     machine.random.clear()
     machine.ledge_contexts.clear()
     write(machine, A, "<IBB", row["flags"], row["kind"], int(row["variant"] == "ready"))
@@ -248,6 +251,13 @@ def owned_case(machines, row, changes, *, status=None):
                 raise ValueError(
                     "ledge did not see temporary Y and signed actor height"
                 )
+        for name, arguments in machine.arguments:
+            if name == "hidden_carry" and arguments != [T + 0x200, 0, 15]:
+                raise ValueError(
+                    "hidden carry did not request item 15 from the player target"
+                )
+            if name == "dust" and arguments != [P, A + 0x34, 0]:
+                raise ValueError("dash dust did not use global position/velocity")
         machine.status_result = None
 
 
@@ -259,7 +269,8 @@ def owned(machines):
         owned_case(machines, row, changes or {}, **options)
         count += 1
 
-    for action, player, turn, direction, yaw in itertools.product(
+    for variant, action, player, turn, direction, yaw in itertools.product(
+        ("normal", "ready"),
         (1, 2, 3, 4),
         (False, True),
         (-32768, -33, -1, 0, 1, 33, 32767),
@@ -267,13 +278,21 @@ def owned(machines):
         (-32768, 0, 32767),
     ):
         held = direction | (0x10 if action == 3 else 0x40 if action == 4 else 0)
-        row = base(action=action, player=player, turn=turn, input=held, yaw=yaw)
+        origin = 0x100 if variant == "ready" else 0
+        row = base(
+            variant=variant,
+            action=origin + action,
+            player=player,
+            turn=turn,
+            input=held,
+            yaw=yaw,
+        )
         if action < 3 and direction != (0x20 if action == 1 else 0x80):
-            check(row, dict(action=0, mode=1))
+            check(row, dict(action=origin, mode=1))
             continue
         delta = (
             int(turn / 2)
-            if action == 3 and player
+            if action == 3 and (player or variant == "ready")
             else turn * (2 if action == 4 else 1)
         )
         after = short(yaw + delta * (1 if direction == 0x20 else -1))
@@ -370,11 +389,172 @@ def replay(machines, directory, variants):
     return dict(counts)
 
 
+def owned_ready(machines):
+    count = 0
+
+    def check(changes, expected=None):
+        nonlocal count
+        row = base(variant="ready", action=0x100)
+        row.update(changes)
+        owned_case(machines, row, expected or {})
+        count += 1
+
+    # Guard returns before attack, jumping, item and the general splash tail.
+    masks = (0x800, 0x10, 0x40, 0x20, 0x80)
+    actions = (0x200, 0x111, 0x112, 0x113, 0x114)
+    for bits in range(32):
+        held = 0xF000 | sum(
+            mask for index, mask in enumerate(masks) if bits >> index & 1
+        )
+        action = next(
+            (action for mask, action in zip(masks, actions) if held & mask), 0x110
+        )
+        check(
+            dict(action=0x110, frame=0, water=1, input=held),
+            dict(action=action, mode=int(bool(bits))),
+        )
+    for flags, health in itertools.product((0, 0x40), (0, 50)):
+        check(
+            dict(
+                action=0x110, frame=0, water=1, input=0xD000, flags=flags, health=health
+            ),
+            dict(
+                action=0xB00 if not health else 0x100 if flags else 0,
+                mode=1,
+                mask=0xFFFFFFFF,
+                calls=[["root"]],
+            ),
+        )
+    for action, water, flags, fresh_jump in itertools.product(
+        (0x111, 0x112, 0x113, 0x114), (-1, 1), (0, 0x40), (False, True)
+    ):
+        row = dict(
+            action=action,
+            frame=1,
+            loops=1,
+            water=water,
+            flags=flags,
+            input=0xC000,
+            previous=0 if fresh_jump else 0x4000,
+        )
+        jumped = action in (0x111, 0x112) and fresh_jump
+        if jumped:
+            expected = dict(
+                action=0x600, motion=0x600, frame=-5, loops=0, state=6, calls=[["jump"]]
+            )
+        else:
+            expected = dict(
+                action=0x100 if flags else 0, mode=1, mask=0xFFFFFFFF, calls=[["root"]]
+            )
+            expected["calls"] += (
+                [["dust"], ["voice", 0x13]]
+                if water == -1
+                else [["water", 2], ["water", 4]]
+            )
+        if flags:
+            expected.update(action=0x900, mode=0)
+            expected["calls"].append(["attack"])
+        check(row, expected)
+    for frame, loops, held, turn in itertools.product(
+        (-1, 0),
+        (-32768, -1, 0, 1),
+        (0, 0x10, 0x20, 0x80, 0x30, 0x90, 0xB0),
+        (-32768, -33, 32767),
+    ):
+        row = dict(
+            action=0x120,
+            frame=frame,
+            loops=loops,
+            input=held | 0x2000,
+            turn=turn,
+            carried=0xB09,
+        )
+        expected = {}
+        if frame >= 0:
+            if not held:
+                if loops >= 0:
+                    expected.update(loops=-1, velocity=[0, -222, 0])
+            else:
+                if loops < 0:
+                    expected["loops"] = 0
+                yaw = 32760
+                if held & 0xA0:
+                    delta = int(turn / 2) if held & 0x10 else turn
+                    yaw = short(yaw + delta * (1 if held & 0x20 else -1))
+                    expected["yaw"] = yaw
+                machines[0].call(MOVE_SPEED, 0x801E0000, CLIP[4], CLIP[5], yaw)
+                dx, _, dz = read(machines[0], 0x801E0000, "<3h")
+                expected["velocity"] = [dx, -222, dz]
+        check(row, expected)
+    for x, z, player in itertools.product(
+        (-17000, -16999, -16000, -15999), (77999, 78000, 78999, 79000), (False, True)
+    ):
+        triggered = -17000 < x <= -16000 and 78000 <= z < 79000
+        expected = dict(
+            action=0, mode=1, mask=0xFFFFFFFF, loops=-1, velocity=[0, -222, 0]
+        )
+        expected["calls"] = (
+            [["hidden_carry"]] * 10 + [["sound", 1]] if triggered else []
+        ) + [["root"]]
+        if triggered:
+            expected["trigger"] = 1
+        check(
+            dict(
+                action=0x120,
+                frame=1,
+                loops=5,
+                map=12,
+                position=[x, -1000, z],
+                player=player,
+            ),
+            expected,
+        )
+    for kind, sequence, guard in itertools.product(
+        (0, 1, 2, 0x80), (93, 94), (False, True)
+    ):
+        blocked = kind == 2 or (kind == 0 and sequence > 93)
+        check(
+            dict(
+                kind=kind,
+                sequence=sequence,
+                flags=0x40,
+                loops=1,
+                input=0x2000 if guard else 0x8000,
+                previous=0x8000,
+                history=[0x2000, 0x2000, 0, 0, 0, 0, 0],
+            ),
+            dict(action=0x100 if blocked else 0x701, mode=0 if blocked else 1),
+        )
+    for table in (STANDING, JUMPING):
+        while read(machines[0], table, "<h")[0] != -1:
+            action, *history = read(machines[0], table, "<h7H")
+            accepted = table < JUMPING or action == 0x910
+            expected = dict(
+                action=action if accepted else 0x900,
+                mode=1 if accepted else 0,
+                history=[0, *history[1:]],
+            )
+            if not accepted:
+                expected["calls"] = [["attack"]]
+            check(dict(input=0x8000, history=history), expected)
+            for machine in machines:
+                expected_table = STANDING if table < JUMPING else JUMPING
+                if read(machine, COMMANDS, "<I")[0] != expected_table:
+                    raise ValueError(
+                        "ready command fallback left the wrong table selected"
+                    )
+            table += 16
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private", type=Path)
     parser.add_argument(
-        "--variants", nargs="+", choices=("normal", "ready"), default=["normal"]
+        "--variants",
+        nargs="+",
+        choices=("normal", "ready"),
+        default=["normal", "ready"],
     )
     args = parser.parse_args()
     original = (ROOT / "discs/jp/game.exe").read_bytes()
@@ -383,7 +563,10 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before standing checks")
     machines = [StandingMachine(original), StandingMachine(rebuilt)]
-    print(f"Standing: {owned(machines)} owned cases pass", flush=True)
+    print(
+        f"Standing: {owned(machines) + owned_ready(machines)} owned cases pass",
+        flush=True,
+    )
     if args.private:
         print(
             f"Existing JP standing: {replay(machines, args.private, args.variants)} pass",

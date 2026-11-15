@@ -1800,3 +1800,42 @@ coordinate boundaries and command history consumption. Ready replay is supported
 for the subsequent recovery, but its original assembly is not counted as C.
 No private records/assets are committed, and instruction replay is not ordinary
 play or complete-game evidence.
+
+
+## Ready, guard, dash and carrying controller
+
+`src/game.exe/actor_ready.c` recovers JP `80023f98..80024b40` (2,984 bytes)
+and the 33-entry jump table at `8001239c`. Evidence is the complete original
+listing and private `jp-controllers/c/80023f98.c`, checked against PC
+`crates/tenchu-core/src/tenchu2/control/standing.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`. T1's previously reviewed
+`MOTION.C::ActNORMAL` supplies predecessor context; ready's T2-specific
+commands, guards, dashes, carrying, hidden trigger and draw restrictions are
+recovered from JP instructions, without importing port architecture.
+
+The standing/crouching/jumping command data is laid out as three groups of five
+16-byte entries at `80083410`, `80083460` and `800834b0`, ending before the
+state-handler table at `80083500`. Each has its own `-1` terminator; jumping
+has two zero-filled unused slots. `ActorCommandTables[3][5]` gives the compiler
+the same proven base for the ready fallback's `+0xa0` access. All existing
+source users remain byte-identical. `SpawnActorStepDust` (`8003db48`) receives
+global VECTOR/SVECTOR pointers and an untruncated word mode, corroborated by
+its original parameter uses; its implementation is not yet recovered.
+
+The ready controller preserves command consumption before filtering, half-speed
+forward turning for NPCs too, guard/dash early returns, motion mutations visible
+after a jump request, armed-only dash attacks, carrying loop transitions, ten
+ordered item-15 requests to the player's target, and draw cancellation for kind
+2 and kind 0 after sequence 93. Status/material codes retain signed-short
+promotion, and command checks preserve the original call/assignment order under
+the unchanged compiler profile. The aligned history-pair word check matches
+retail's double-guard test.
+
+The existing `check_actor_standing.py` now checks all 40,000 private JP records
+and 1,175 owned cases, including untouched actor/model bytes, register ABI,
+command fallback consumption, negative/overflowing turns, dash call order and
+changed motion state, carry effects/arguments, hidden trigger boundaries and
+sequence-specific draw restrictions. It preserves `standing-oracle.py`'s supplied
+action/ledge/presentation boundaries; original status processing and matching
+command/velocity/recovery code execute directly. No game data or records enter
+Git. This remains instruction-level evidence rather than ordinary play.

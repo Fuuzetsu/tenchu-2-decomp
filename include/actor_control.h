@@ -22,6 +22,8 @@ extern int HiddenMissionCode;
 
 short UpdateCurrentActorStatus(void);
 void ControlCurrentActorNormal(void);
+void ControlCurrentActorReady(void);
+void SpawnActorStepDust(VECTOR *position, SVECTOR *velocity, int mode);
 void StartCurrentActorJump(void);
 void StartCurrentActorAttack(void);
 void StartCurrentActorItem(void);

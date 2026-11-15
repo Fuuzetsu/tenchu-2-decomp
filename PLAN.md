@@ -48,12 +48,12 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 141 C functions / 72,404 text bytes in 101 units,
-plus 336 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 142 C functions / 75,388 text bytes in 102 units,
+plus 468 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: ready actor controls and their existing
-JP records, then remaining game/engine routines and nonmatching AI/terrain drafts.
+byte-exact. Next source recovery: controller status handling and crouching controls,
+then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
@@ -2153,3 +2153,39 @@ All thirteen image checks, 23 tool tests and Python formatting/lint pass.
 Next: recover ready (`80023f98..80024b40`, 2,984 bytes), its guard/dash/carry
 branches and the other 20,000 existing standing records, then remaining actor
 controls and game/engine routines. The complete-game goal remains active.
+
+
+Normal controls committed as `1d560d2` (Codex). Ready controls
+(`80023f98..80024b40`, 2,984 bytes) and their 132-byte jump table now match.
+Coverage is 142 C functions / 75,388 text bytes in 102 units, plus 468 C rodata
+bytes and six small-data bytes. The ready entry shares status and fall gates
+with normal, but always halves forward turns, falls back to jumping commands
+while accepting only `0x910`, and has distinct guard/dash/carry behavior.
+
+The source retains jump-induced motion changes before dash fallthrough checks,
+armed-only dash attacks, early guard returns, carry loop stop/resume, the
+player-target carry gate, ten ordered map-12 item drops and recovery, and the
+kind/sequence weapon-draw cancellation. Its double-guard test reads the aligned
+first history pair as one original word. The temporary short status/material
+code and assignment-form command checks reproduce the original compiler's
+promotion and branch behavior without exceptional flags or register scaffolding.
+
+The command data at `80083410..80083500` is reviewed as three five-entry groups
+(standing, crouching, jumping, each with a terminator; jumping has two unused
+slots). `ActorCommandTables[3][5]` exposes their proven common base and the
+ready fallback's `+0xa0` address. Existing command/normal sources stay exact.
+The dust helper's position/velocity pointers and full-width mode are checked
+against its original body; it remains an unrecovered supplied presentation call.
+
+The expanded standing fixture passes all 40,000 existing JP records (20,000
+normal, 20,000 ready) and 1,175 owned cases. Added checks cover ready turn
+extremes, guarded input precedence/early returns, dash jump fallthrough and
+effect order, negative carry loops/turns, hidden carry coordinate edges and all
+ten target/item arguments, draw cancellation at sequence 93/94, and command
+fallback consumption including rejected commands. Original status, command,
+velocity, recovery and RNG logic executes; the prior presentation/ledge/action
+boundaries remain supplied. No ordinary-play evidence is claimed.
+
+All thirteen images remain exact; 23 tool tests and formatting/lint pass.
+Next: `UpdateCurrentActorStatus` (`8001fd24..800200d4`) and crouching
+(`80024b40..80025440`), followed by every remaining game/engine/module boundary.

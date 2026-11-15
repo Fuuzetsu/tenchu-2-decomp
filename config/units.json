@@ -608,6 +608,23 @@
       }
     },
     {
+      "start": "0x12798",
+      "size": 2984,
+      "source": "src/game.exe/actor_ready.c",
+      "functions": [
+        "ControlCurrentActorReady"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xb9c",
+        "size": 132
+      }
+    },
+    {
       "start": "0x14900",
       "size": 1252,
       "source": "src/game.exe/actor_ledge.c",
