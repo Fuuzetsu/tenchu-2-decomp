@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 295 C functions / 160,592 text bytes in 217 units,
+Current recovery is 296 C functions / 162,976 text bytes in 218 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4293,3 +4293,45 @@ remaining full-game/engine and executable/module work. The goal remains active.
 
 All thirteen images remain byte-exact. All 24 tool tests and 99-file Python
 checks pass, as do the 84 XA and 1,375 streaming-audio fixture operations.
+
+
+Streaming audio/XA controls were committed as `b025450` (Codex). The complete
+`UpdateMapStreaming` at `8004be14..8004c764` now matches all 2,384 bytes. It releases
+outlying cached models when the player crosses a 16,000-unit threshold, with a
+vertical-window condition on map four. Settings bit one suppresses releases.
+Visible bounds have priority over the wider cache window; only missing cells with
+bit 0x4000 and without bit 0x8000 request a read. Active XA requests a fade and
+returns before changing busy/pending state. Successful reads retain the fixed
+scratch buffer; completion installs the model, publishes even allocation-failure
+codes, and keeps busy set for the pending-to-idle transition tick.
+
+The map-four lower-Y ternary has a reproducible retail compiler edge: for a
+nonpositive lower bound, its delay slot stores lowerY - 1 in MapStreamY while the
+first loop comparison uses lowerY. The normal GCC 2.8.1 profile reproduces this
+from the recovered C. The instruction fixture explicitly checks this underflow
+and the empty-range case; do not silently repair it when porting the algorithm.
+Both scans share ReadSelectedCell in source and retain independent final busy
+updates; the compiler merges their common read path exactly without exceptional
+flags, padding or register pinning.
+
+`check_map_cells.py` adds 171 owned window/priority/read cases. They check early
+mission/reset/all-loaded gates, signed narrowing, threshold neighbors, negative
+positions, extreme wrapping, vertical releases, resource flags, request failures,
+cache exhaustion and callback-time state changes. Fourteen sustained ticks run
+actual BeginFileRead/PollFileRead through the existing CD fixture, including
+not-ready, command retry, disk error, failed read, progress, completion, successive
+cells and final idle. Three coupled updates execute streaming request, actual
+XA stop/fade and the next cell request. Full cache/page/model/file state, path
+retention, globals, guards, call order and ABI agree with retail/rebuilt code.
+CD replies and resource lookup are supplied; no real disc transport or ordinary
+play is claimed.
+
+Recovery is now 296 C functions / 162,976 text bytes in 218 units. Continue alternate
+map initialization, view/culling and map objects, resolve the remaining initializer
+scheduling difference, then broader game/engine and executable/module recovery.
+The complete goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 100-file Python
+checks pass. The 171 cell cases, 14 file lifecycle ticks, three XA handoff updates
+and 30 mission initializer cases pass. The provisional game inventory now has
+302 reviewed entries, with its unresolved-boundary totals unchanged.

@@ -2376,6 +2376,43 @@
       ]
     },
     {
+      "start": "0x3a614",
+      "size": 2384,
+      "source": "src/game.exe/map_stream.c",
+      "functions": [
+        "UpdateMapStreaming"
+      ],
+      "gp_externs": [
+        "MapPendingCell",
+        "MapPreviousPendingCell",
+        "MapReadSize",
+        "MapStreamX",
+        "MapStreamY",
+        "MapStreamZ",
+        "MapCachedViewMinY",
+        "MapViewMinX",
+        "MapViewMaxX",
+        "MapViewMinZ",
+        "MapViewMaxZ",
+        "MapViewMinY",
+        "MapViewMaxY",
+        "MapAllCellsLoaded",
+        "MapStreamingBusy",
+        "MapOriginX",
+        "MapOriginZ",
+        "MapCellsX",
+        "MapCellsY",
+        "MapCellsZ",
+        "MapCacheCenterX",
+        "MapCacheCenterZ",
+        "MapPlaneSize",
+        "MapCellSlots",
+        "MapModelScratch",
+        "ResidentMap",
+        "MapStreamAudioState"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

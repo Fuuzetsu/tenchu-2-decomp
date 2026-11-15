@@ -1,0 +1,138 @@
+#include "actor.h"
+#include "audio.h"
+#include "file.h"
+#include "map_model.h"
+
+int abs(int value);
+char *strrchr(const char *string, int character);
+int sprintf(char *destination, const char *format, ...);
+
+#define ReadSelectedCell() do { \
+    if (XaPlaybackState == -1) { \
+        strrchr(MapResourcePath, '\\')[1] = 0; \
+        sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell); \
+        FixedFileReadBuffer = 1; \
+        FileReadBuffer = MapModelScratch; \
+        if (BeginFileRead(MapResourcePath) > 0) { \
+            MapReadSize = DiscFile.size; \
+            MapPendingCell = cell; \
+        } \
+        if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == -1) \
+            MapStreamingBusy = 0; \
+        else \
+            MapStreamingBusy = 1; \
+        MapPreviousPendingCell = MapPendingCell; \
+        return; \
+    } else { \
+        MapStreamAudioState = -1; \
+        return; \
+    } \
+} while (0)
+
+void UpdateMapStreaming(short reset)
+{
+    short x, z, y, cell;
+    short end_x, end_z;
+    int center_x, center_z;
+
+    if (MissionStats->unknown00[0] == 3 || MissionStats->unknown00[0] == 4)
+        return;
+    if (reset) {
+        MapPendingCell = -1;
+        MapPreviousPendingCell = -1;
+        return;
+    }
+    if (MapAllCellsLoaded == 1) {
+        MapStreamingBusy = 0;
+        return;
+    }
+    x = ((short)(PlayerActor->position->vx / 1000) - MapOriginX) >> 4;
+    z = ((short)(PlayerActor->position->vz / 1000) - MapOriginZ) >> 4;
+    if (x == 0)
+        x = 2;
+    if (z == 0)
+        z = 2;
+    if (x >= MapCellsX - 3 && MapCellsX - 3 >= 0)
+        x = MapCellsX - 3;
+    if (z >= MapCellsZ - 3 && MapCellsZ - 3 >= 0)
+        z = MapCellsZ - 3;
+    center_x = (MapOriginX + (MapCacheCenterX << 4) + 8) * 1000;
+    center_z = (MapOriginZ + (MapCacheCenterZ << 4) + 8) * 1000;
+    if (!(MapSettings[ResidentMap].flags & 1) &&
+        (abs(PlayerActor->position->vx - center_x) >= 16000 ||
+         abs(PlayerActor->position->vz - center_z) >= 16000 ||
+         (ResidentMap == 4 && MapCachedViewMinY != MapViewMinY))) {
+        MapCacheCenterX = x;
+        MapCacheCenterZ = z;
+        for (x = 0; x < MapCellsX; x++) {
+            for (z = 0; z < MapCellsZ; z++) {
+                if (ResidentMap != 4) {
+                    if (z < MapCacheCenterZ - 2 || z >= MapCacheCenterZ + 3 ||
+                        x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
+                        for (y = 0; y < MapCellsY; y++) {
+                            cell = y + (x * MapPlaneSize + z * MapCellsY);
+                            if (!(MapCellSlots[cell] & 0xf000))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                        }
+                    }
+                } else {
+                    for (y = 0; y < MapCellsY; y++) {
+                        if (z < MapCacheCenterZ - 2 || z >= MapCacheCenterZ + 3 ||
+                            y < MapViewMinY - 1 || y > MapViewMaxY ||
+                            x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
+                            cell = y + (x * MapPlaneSize + z * MapCellsY);
+                            if (!(MapCellSlots[cell] & 0xf000))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    MapCachedViewMinY = MapViewMinY;
+    if (MapPendingCell != -1) {
+        if (PollFileRead()) {
+            MapCellSlots[MapPendingCell] = CacheMapModel(DiscFile.size, MapStreamX, MapStreamY, MapStreamZ);
+            MapPendingCell = -1;
+        }
+    } else if (!MissionStats->unknown00[1]) {
+        for (MapStreamX = MapViewMinX; MapStreamX <= MapViewMaxX; MapStreamX++) {
+            for (MapStreamZ = MapViewMinZ; MapStreamZ <= MapViewMaxZ; MapStreamZ++) {
+                /* The pinned compiler retains the retail map-four cursor underflow. */
+                for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
+                     MapStreamY <= MapViewMaxY; MapStreamY++) {
+                    cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
+                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0x4000))
+                        ReadSelectedCell();
+                }
+            }
+        }
+        x = MapCacheCenterX >= 2 ? MapCacheCenterX - 2 : 0;
+        z = MapCacheCenterZ >= 2 ? MapCacheCenterZ - 2 : 0;
+        end_x = MapCacheCenterX;
+        end_z = MapCacheCenterZ;
+        if (x == 0)
+            end_x = 2;
+        if (z == 0)
+            end_z = 2;
+        end_x = end_x + 3 < MapCellsX ? end_x + 3 : MapCellsX;
+        end_z = end_z + 3 < MapCellsZ ? end_z + 3 : MapCellsZ;
+        for (MapStreamX = x; MapStreamX < end_x; MapStreamX++) {
+            for (MapStreamZ = z; MapStreamZ < end_z; MapStreamZ++) {
+                for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
+                     MapStreamY <= MapViewMaxY; MapStreamY++) {
+                    cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
+                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0x4000))
+                        ReadSelectedCell();
+                }
+            }
+        }
+    }
+    if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == -1)
+        MapStreamingBusy = 0;
+    else
+        MapStreamingBusy = 1;
+    MapPreviousPendingCell = MapPendingCell;
+}
+
+#undef ReadSelectedCell

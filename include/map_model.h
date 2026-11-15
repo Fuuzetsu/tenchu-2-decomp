@@ -32,6 +32,10 @@ extern short MapPlaneSize, MapCellCount, MapPresentCells, MapAllCellsLoaded;
 extern short MapCellsX, MapCellsY, MapCellsZ, MapCacheCenterX, MapCacheCenterZ;
 extern short MapStreamingBusy, MapStreamAudioState, MapStreamTrack, MapAlternateLayout;
 extern short MapStreamFadeLevel, MapStreamAudioDelay;
+extern short MapPendingCell, MapPreviousPendingCell;
+extern int MapReadSize;
+extern short MapStreamX, MapStreamY, MapStreamZ, MapCachedViewMinY;
+extern short MapViewMinX, MapViewMaxX, MapViewMinZ, MapViewMaxZ, MapViewMinY, MapViewMaxY;
 
 extern MapModelSlot *MapModelSlots;
 extern unsigned char *MapModelData, *MapModelScratch;

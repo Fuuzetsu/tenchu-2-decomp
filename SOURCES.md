@@ -3664,3 +3664,31 @@ and a complete sustained delay. Hardware volume, VSync registration and CD comma
 are supplied; actual XA controls run and their intermediate state is checked at
 every boundary. Controlled callback mutations establish sampling/order without
 claiming interrupt timing, audible output, disc transport or ordinary play.
+
+
+## Complete map-cell streaming updater (2026-11-16)
+
+`src/game.exe/map_stream.c` recovers all 2,384 bytes at `8004be14..8004c764`.
+The private JP controller export supplied an analysis seed; direct retail review
+establishes signed cell arithmetic, release order, scan priorities, XA handoff,
+fixed-buffer reads and pending-state publication. `8004b53c` establishes the
+view-bound globals from camera position/direction, map-specific vertical bounds
+and dimension clipping. Its culling/projection body remains unrecovered. All
+reference files were read-only; no generated source or original data is imported.
+
+The apparent lower-Y ternary edge is corroborated by the retail branch delay
+slot and by separately compiling the readable C with the pinned toolchain: map
+four stores lowerY - 1 even on the nonpositive branch, while retaining lowerY for
+the first loop comparison. This is explicitly covered as original behavior,
+including a negative cell index and an empty vertical range. No source-level
+clamping or unrelated compiler flags are added to conceal it.
+
+`tools/check_map_cells.py` reuses existing model/cache/release expectations,
+owned-state/ABI fixtures, SDK string execution and `check_files.cd_poll_stubs`.
+Independent window and priority calculations compare complete owned cache/model,
+file/global and path state. Isolated cases supply begin/poll replies; sustained
+lifecycle cases execute the recovered begin/poll functions with controlled CD
+responses and supplied file lookup, then actual cache/model setup. A coupled XA
+handoff uses the recovered fading and stop controls. These are CPU ownership and
+algorithm checks, not interrupt-timing, physical transport, rendered pixels or
+ordinary-play evidence.
