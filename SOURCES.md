@@ -1592,3 +1592,27 @@ thinking records, command-history integration and an unchecked item-table trap
 reached through heavy combat at difficulty zero. The existing private action
 boundary is supplied; chase, steering, RNG, commands and item helpers execute
 normally. No recordings or assets enter Git, and ordinary play remains unproven.
+
+## Blade combat
+
+`src/game.exe/actor_blade.c` reconstructs JP `80035c28..8003694c` from the
+complete original instruction listing and private `jp-controllers/c/80035c28.c`.
+All 3,364 bytes match. PC `crates/tenchu-core/src/tenchu2/ai/combat/blade.rs`
+and shared `combat.rs` helpers at `bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e`
+provide behavior comparisons. The code retains the original short return and
+shared return path; no fixed registers, artificial padding or compiler-only
+state is used. T1 combat supplies general context, not weapon-specific identity.
+
+Recovered differences include the forced-input diagnostic store, unsigned action
+range test, independent long-range chances, unchanged held attacks between
+decision frames, direct item priority and the 0xf1 attack overriding a successful
+item selection. Actor rotation and captured/global thinking accesses remain
+distinct. The floor check can reject a command while still writing code 204.
+
+`check_actor_combat.py` reuses private `blade-oracle.py` and passes all 40,000
+existing JP blade records. Its 1,443 new owned cases reuse common melee boundaries
+and add blade-specific item precedence, angle/range edges, action alignment,
+early returns, retained padding/offsets, RNG order and the unchecked difficulty
+-1 guard-division trap. The existing private action boundary remains supplied;
+RNG, chase, steering, command history and item/combo helpers run directly. No
+assets or records enter Git, and these checks do not establish ordinary play.

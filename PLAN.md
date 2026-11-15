@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 133 C functions / 54,516 text bytes in ninety-three units,
+Current recovery is 134 C functions / 57,880 text bytes in ninety-four units,
 plus 316 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: blade/unarmed combat, then wait/search/pursuit
+byte-exact. Next source recovery: unarmed combat, then wait/search/pursuit
 and the complete AI dispatcher. Historical recovery notes follow.
 
 Geometry recovery committed as `16304cb` (Codex):
@@ -1956,3 +1956,29 @@ inventory counts remain unsuitable as a completion denominator.
 Next: blade (`80035c28..8003694c`) and unarmed (`8003694c..80037538`), then
 wait/search/pursuit and the complete AI dispatcher. All other source/module,
 compiler and whole-game validation boundaries remain in the active goal.
+
+Heavy combat committed as `97e5962` (Codex). Blade combat
+(`80035c28..8003694c`, 3,364 bytes) now matches, bringing coverage to
+134 C functions / 57,880 text bytes in ninety-four units. Its forced-input
+path writes -1 before returning; state 8 alone leaves the diagnostic untouched.
+The action range uses an unsigned subtraction without the heavy routine's
+halfword truncation. A shared final return reproduces the short-value branch
+scheduling without artificial state or register restrictions.
+
+Blade retains held attack input on nondecision frames, separate long-range RNG
+draws, diagnostic 204 even when terrain rejects a command, direct item priority
+1/4/6/10/8 and 0xf1's attack override of a chosen item. Retreat clears only the
+three offset coordinates and phase through the captured thinking pointer.
+The existing item and command helpers continue to execute directly.
+
+The fixture adds 1,443 owned blade cases; the complete 5,273-case owned combat
+suite passes. All 40,000 saved JP blade records pass, along with the 90,000
+affected fighter/home/flank records replayed again. The fixture now supports
+264,000 distinct saved combat/tactics records including previously verified
+heavy/ranged/dog records. Action/voice requests retain supplied boundaries;
+these are instruction records, not ordinary-play evidence. Unarmed remains
+original code, as does chase in this image despite its separately verified draft.
+All thirteen image checks, 23 tool tests and Python formatting/lint pass.
+Next: unarmed (`8003694c..80037538`), wait/search/pursuit and the full AI
+dispatcher, then all remaining game/image/module and whole-game boundaries.
+The complete-game goal remains active.

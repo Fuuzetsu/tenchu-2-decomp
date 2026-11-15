@@ -1024,6 +1024,21 @@
       ]
     },
     {
+      "start": "0x24428",
+      "size": 3364,
+      "source": "src/game.exe/actor_blade.c",
+      "functions": [
+        "ThinkActorBlade"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorFacingAngle",
+        "ActorThinkingFlags",
+        "ActorPlayerInput",
+        "GameDifficulty"
+      ]
+    },
+    {
       "start": "0x25d38",
       "size": 2360,
       "source": "src/game.exe/actor_heavy.c",
