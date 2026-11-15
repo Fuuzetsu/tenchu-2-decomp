@@ -3566,3 +3566,24 @@ uses the existing texture-copy expectation and actual packet helpers. A controll
 allocation-time configuration mutation checks when the palette table is sampled.
 No full map-cache allocator/compaction fixture, private map-streaming replay,
 rendered-pixel or ordinary-play evidence is claimed for this helper increment.
+
+
+## Map-model page allocation and compaction (2026-11-16)
+
+`src/game.exe/map_model_cache.c` recovers the complete 1,824-byte `80047750`
+routine. The private JP `jp-controllers/c/80047750.c` export supplied an analysis
+seed; retail disassembly establishes both nested searches, signed widths, call
+order, coordinate spacing, relocation and failure/retry behavior. The C source
+is newly written from those verified operations, with no generated decompiler
+code or binary bytes imported. Its surrounding model/storage helpers retain the
+provenance recorded above. T1 WORLD.C was previously reviewed read-only; no shared
+T1 implementation identity is asserted for this T2 page cache.
+
+`tools/check_map_models.py` extends its existing owned-state/model/ABI fixture.
+Explicit layout and move plans independently specify compaction outcomes, including
+an allocation that returns 0x6000 after moving the final block and succeeds on
+retry. Actual SDK copies, model initialization/rebasing, coordinates and rotation
+run against retail and rebuilt instructions. Full fixed storage and ownership
+regions are compared; synthetic malformed nonpositive byte sizes expose the SDK
+copy's signed-count behavior. These checks do not establish disc streaming,
+rendered output or ordinary play, and import no assets or captured data.

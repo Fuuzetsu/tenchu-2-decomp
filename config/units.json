@@ -2295,6 +2295,23 @@
       ]
     },
     {
+      "start": "0x35f50",
+      "size": 1824,
+      "source": "src/game.exe/map_model_cache.c",
+      "functions": [
+        "CacheMapModel"
+      ],
+      "gp_externs": [
+        "MapModelSlots",
+        "MapModelData",
+        "MapModelScratch",
+        "MapOriginX",
+        "MapOriginY",
+        "MapOriginZ",
+        "ResidentMap"
+      ]
+    },
+    {
       "start": "0x36670",
       "size": 332,
       "source": "src/game.exe/map_model_storage.c",

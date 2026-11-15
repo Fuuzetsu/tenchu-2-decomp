@@ -19,6 +19,7 @@ extern unsigned char *MapModelData, *MapModelScratch;
 extern short *MapCellSlots;
 extern short MapModelPageOwners[MAP_MODEL_PAGES];
 extern short ResidentMap;
+extern short MapOriginX, MapOriginY, MapOriginZ;
 extern short MapTextureAnimations[][4];
 
 void InitMapModel(ModelInstance *model, ModelHeader *header);
@@ -26,5 +27,6 @@ void RebaseMapModel(ModelInstance *model, ModelHeader *header, void *previous);
 int ReleaseMapModel(short index);
 void InitMapModelStorage(void);
 void InitMapTextureAnimations(short map);
+int CacheMapModel(int bytes, short x, short y, short z);
 
 #endif

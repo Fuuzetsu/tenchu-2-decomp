@@ -281,6 +281,7 @@
 80047334	260	SpawnAmbientImpact	JP normalized random direction, directional-particle call and lifetime override; exact C
 80047544	236	InitMapModel	Descriptive name; JP one-part map header relocation, coordinate links and floor/root-Y marker; exact C
 80047630	288	RebaseMapModel	Descriptive name; JP relocated-pointer rebasing after compaction with root translation retained; exact C
+80047750	1824	CacheMapModel	Descriptive name; JP page-cache allocation, fragmented run search, compaction and retry behavior; exact C
 80047e70	232	ReleaseMapModel	Descriptive name; JP slot validation, signed page release, metadata reset and header signature clear; exact C
 80047f58	100	InitMapModelStorage	Descriptive name; JP fixed map-memory partition reset and resident-map invalidation; exact C
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C

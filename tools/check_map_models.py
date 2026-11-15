@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check streamed map-model setup/rebasing, storage, release and animations.
+"""Check streamed map-model caching/compaction, setup, storage and animations.
 
 Uses the existing model, pool, ABI and texture-packet instruction fixtures. SDK
-coordinates, rotations, memset and animation packets execute. Owned state is
+coordinates, rotations, memory copies and animation packets execute. Owned state is
 checked directly; no disc streaming, GPU pixels or ordinary play is claimed.
 """
 
@@ -16,14 +16,14 @@ from unicorn import mips_const as mips
 
 from check_actor_setup import read
 from check_effect_pool import MEMSET, patch, run, word
-from check_geometry import ROOT, short
+from check_geometry import ROOT, short, signed
 from check_gpu_packets import GET_WORK, SET_WORK, PacketMachine
 from check_gpu_packets import setup as packet_setup
 from check_graphics import put
 from check_models import IDENTITY, IDENTITY_MATRIX, INIT_PART, UPDATE
 from check_sprite_spawns import half
 from check_texture_effects import ANIMATE, MOVE, TextureMachine, update
-from check_water_effects import WaterMachine, construct, prepare
+from check_water_effects import WaterMachine, construct, peek, prepare
 
 INIT, REBASE, RELEASE, STORAGE, ANIMATIONS = (
     0x80047544,
@@ -32,6 +32,8 @@ INIT, REBASE, RELEASE, STORAGE, ANIMATIONS = (
     0x80047F58,
     0x8004814C,
 )
+CACHE, COPY, MOVE_MEMORY = 0x80047750, 0x8007F960, 0x8007F9A0
+ORIGIN_X, ORIGIN_Y, ORIGIN_Z = 0x8008EB6E, 0x8008EB76, 0x8008EB72
 CREATE_ANIMATION, ANIMATION_TABLE = 0x8003C110, 0x80083B30
 SLOTS_POINTER, SCRATCH_POINTER, CELLS_POINTER, DATA_POINTER, RESIDENT = (
     0x8008EB40,
@@ -41,6 +43,7 @@ SLOTS_POINTER, SCRATCH_POINTER, CELLS_POINTER, DATA_POINTER, RESIDENT = (
     0x8008E938,
 )
 PAGES, REGION, REGION_SIZE = 0x800C5678, 0x800DD000, 0x64000
+DATA, SCRATCH = REGION + 0x5C00, REGION + 0x5CC00
 MODEL, HEADER, SLOTS = 0x80150008, 0x80160008, 0x80170008
 FRAME_ORDER = (0, 2, 1, 0, 1, 2, 0, 1)
 INTERVALS = bytes((3, 1, 2, 4, 3, 1, 2, 1))
@@ -51,7 +54,7 @@ class MapModelMachine(WaterMachine):
         super().__init__(image)
         self.animation_calls = 0
         self.animation_mutation = None
-        for entry in (INIT_PART, UPDATE, CREATE_ANIMATION):
+        for entry in (INIT_PART, UPDATE, CREATE_ANIMATION, COPY, MOVE_MEMORY):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.observe_map, begin=entry, end=entry
             )
@@ -66,7 +69,11 @@ class MapModelMachine(WaterMachine):
         return super().call(
             address,
             *arguments,
-            instruction_limit=2500000 if address == STORAGE else 100000,
+            instruction_limit=20000000
+            if address == CACHE
+            else 2500000
+            if address == STORAGE
+            else 100000,
         )
 
     def observe(self, cpu, address, size, data):
@@ -96,6 +103,15 @@ class MapModelMachine(WaterMachine):
                     read(self, part + 80, "<4h"),
                 )
             )
+        elif address in (COPY, MOVE_MEMORY):
+            self.events.append(
+                (
+                    "copy" if address == COPY else "move",
+                    cpu.reg_read(mips.UC_MIPS_REG_A0),
+                    cpu.reg_read(mips.UC_MIPS_REG_A1),
+                    signed(cpu.reg_read(mips.UC_MIPS_REG_A2)),
+                )
+            )
         else:
             self.events.append(("create_animation",))
             self.animation_calls += 1
@@ -113,6 +129,37 @@ def owned(machines, regions):
         for base, data in expected.items():
             put(machine, base, bytes(data))
     return expected
+
+
+def expect_model(expected, model_address, header, previous=None):
+    position = struct.unpack("<3h", peek(expected, header + 16, 6))
+    translation = peek(expected, model_address + 28, 12)
+    flags = struct.unpack("<H", peek(expected, header + 4, 2))[0]
+    delta = header - (previous if previous is not None else 0)
+    for offset in (12, 28):
+        pointer = struct.unpack("<I", peek(expected, header + offset, 4))[0]
+        word(expected, header + offset, pointer + delta)
+    half(expected, header + 4, flags | 0x8000)
+    model = bytearray(180)
+    struct.pack_into("<I", model, 0, header)
+    for offset in (4, 92):
+        model[offset + 4 : offset + 36] = IDENTITY_MATRIX
+        struct.pack_into("<h", model, offset + 86, -1)
+    struct.pack_into("<I", model, 4 + 76, model_address + 92)
+    struct.pack_into("<I", model, 92 + 72, model_address + 4)
+    struct.pack_into("<3i", model, 92 + 24, *position)
+    struct.pack_into("<h", model, 90, position[1])
+    if previous is not None:
+        model[28:40] = translation
+    patch(expected, model_address, bytes(model))
+    return [
+        ("clear", model_address, 0, 180),
+        ("init_part", 0, model_address + 4),
+        ("update_part", model_address + 4, (0, 0, 0), (0, 0, 0, 0)),
+        ("init_part", model_address + 4, model_address + 92),
+        ("update_part", model_address + 92, (0, 0, 0), (0, 0, 0, -1)),
+        ("update_part", model_address + 92, position, (0, 0, 0, -1)),
+    ]
 
 
 def check_models(machines):
@@ -133,30 +180,9 @@ def check_models(machines):
         word(expected, HEADER + 12, 0xFFFFF123, machines)
         word(expected, HEADER + 28, 0x7FFFFFED, machines)
         patch(expected, IDENTITY, IDENTITY_MATRIX, machines)
-        model = bytearray(180)
-        struct.pack_into("<I", model, 0, HEADER)
-        for offset in (4, 92):
-            model[offset + 4 : offset + 36] = IDENTITY_MATRIX
-            struct.pack_into("<h", model, offset + 86, -1)
-        struct.pack_into("<I", model, 4 + 76, MODEL + 92)
-        struct.pack_into("<I", model, 92 + 72, MODEL + 4)
-        struct.pack_into("<3i", model, 92 + 24, *position)
-        struct.pack_into("<h", model, 90, position[1])
-        if entry == REBASE:
-            struct.pack_into("<3i", model, 28, *initial_translation)
-        patch(expected, MODEL, bytes(model))
-        half(expected, HEADER + 4, flags | 0x8000)
-        delta = HEADER - (previous if entry == REBASE else 0)
-        word(expected, HEADER + 12, 0xFFFFF123 + delta)
-        word(expected, HEADER + 28, 0x7FFFFFED + delta)
-        events = [
-            ("clear", MODEL, 0, 180),
-            ("init_part", 0, MODEL + 4),
-            ("update_part", MODEL + 4, (0, 0, 0), (0, 0, 0, 0)),
-            ("init_part", MODEL + 4, MODEL + 92),
-            ("update_part", MODEL + 92, (0, 0, 0), (0, 0, 0, -1)),
-            ("update_part", MODEL + 92, position, (0, 0, 0, -1)),
-        ]
+        events = expect_model(
+            expected, MODEL, HEADER, previous if entry == REBASE else None
+        )
         run(machines, expected, entry, (MODEL, HEADER, previous), events=events)
         checked += 1
     return checked
@@ -214,6 +240,185 @@ def check_release(machines):
             patch(expected, slot + 180, struct.pack("<2h", -1, 0))
             word(expected, HEADER, 0)
         run(machines, expected, RELEASE, (index,), 0x4000)
+        checked += 1
+    return checked
+
+
+def cache_state(machines, blocks, origin, resident):
+    expected = owned(
+        (),
+        (
+            (REGION - 8, REGION_SIZE + 16),
+            (SLOTS_POINTER - 8, 80),
+            (RESIDENT - 8, 18),
+            (PAGES - 8, 1360 * 2 + 16),
+            (IDENTITY - 8, 48),
+        ),
+    )
+    word(expected, SLOTS_POINTER, REGION)
+    word(expected, DATA_POINTER, DATA)
+    word(expected, SCRATCH_POINTER, SCRATCH)
+    half(expected, RESIDENT, resident)
+    for address, value in zip((ORIGIN_X, ORIGIN_Y, ORIGIN_Z), origin):
+        half(expected, address, value)
+    patch(expected, IDENTITY, IDENTITY_MATRIX)
+    patch(expected, PAGES, b"\xff" * (1360 * 2))
+    for slot in range(128):
+        half(expected, REGION + slot * 184 + 180, -1)
+    for slot, start, count in blocks:
+        model, header = REGION + slot * 184, DATA + start * 256
+        for page in range(start, start + count):
+            half(expected, PAGES + page * 2, slot)
+        word(expected, model, header)
+        patch(expected, model + 180, struct.pack("<2h", start, count))
+        patch(
+            expected,
+            model + 28,
+            struct.pack("<3i", 2147483647 - slot, -2147483648 + slot, 350000),
+        )
+        word(expected, header, 0xABC00000 + slot)
+        half(expected, header + 4, 0x8123)
+        half(expected, header + 6, 1)
+        patch(expected, header + 16, struct.pack("<3h", -123, slot, 277))
+        word(expected, header + 12, header + 80)
+        word(expected, header + 28, header + 48)
+    word(expected, SCRATCH, 0x98765432)
+    half(expected, SCRATCH + 4, 7)
+    half(expected, SCRATCH + 6, 1)
+    patch(expected, SCRATCH + 16, struct.pack("<3h", -32768, 32767, -111))
+    word(expected, SCRATCH + 12, 80)
+    word(expected, SCRATCH + 28, 48)
+    for machine in machines:
+        for address, region in expected.items():
+            put(machine, address, bytes(region))
+    return expected
+
+
+def expect_move(expected, slot, destination):
+    model = REGION + slot * 184
+    source, count = struct.unpack("<2h", peek(expected, model + 180, 4))
+    old, new = DATA + source * 256, DATA + destination * 256
+    events = [("move", new, old, count * 256)]
+    patch(expected, new, peek(expected, old, count * 256))
+    events += expect_model(expected, model, new, old)
+    for page in range(source, source + count):
+        half(expected, PAGES + page * 2, -1)
+    for page in range(destination, destination + count):
+        half(expected, PAGES + page * 2, slot)
+    half(expected, model + 180, destination)
+    return events
+
+
+def expect_cache(expected, slot, page, size, position):
+    model, header = REGION + slot * 184, DATA + page * 256
+    count = short((signed(size) >> 8) + 1)
+    events = [("copy", header, SCRATCH, signed(size))]
+    # The actual SDK copy ignores a signed nonpositive byte count.
+    if signed(size) > 0:
+        patch(expected, header, peek(expected, SCRATCH, size))
+    for occupied in range(page, page + count):
+        half(expected, PAGES + occupied * 2, slot)
+    events += expect_model(expected, model, header)
+    x, y, z = (short(value) for value in position)
+    origin_x, origin_y, origin_z = (
+        struct.unpack("<h", peek(expected, address, 2))[0]
+        for address in (ORIGIN_X, ORIGIN_Y, ORIGIN_Z)
+    )
+    resident = struct.unpack("<h", peek(expected, RESIDENT, 2))[0]
+    translation = (
+        (origin_x + x * 16 + 8) * 1000,
+        (origin_y - y * (6 if resident == 4 else 16) - (3 if resident == 4 else 8))
+        * 1000,
+        (origin_z + z * 16 + 8) * 1000,
+    )
+    patch(expected, model + 28, struct.pack("<3i", *(signed(v) for v in translation)))
+    patch(expected, model + 180, struct.pack("<2h", page, count))
+    word(expected, header, 0)
+    return events
+
+
+def check_cache(machines):
+    checked = 0
+    positions = ((0, 0, 0), (-32768, 32767, -1), (65537, -65537, 131074))
+    for size, position, resident in itertools.product(
+        (
+            -2147483648,
+            -65536,
+            -257,
+            -256,
+            -1,
+            0,
+            1,
+            16,
+            31,
+            32,
+            255,
+            256,
+            257,
+            511,
+            512,
+            4096,
+        ),
+        positions,
+        (-1, 4),
+    ):
+        expected = cache_state(
+            machines, ((0, 0, 3), (2, 3, 1)), (-32768, 32767, -117), resident
+        )
+        events = expect_cache(expected, 1, 4, size, position)
+        run(machines, expected, CACHE, (size, *position), 1, events)
+        checked += 1
+
+    # Plans are specified independently of the allocator's two search loops.
+    layouts = (
+        # One page at the end, then a request too large for that same gap.
+        (((0, 0, 1359),), 255, (), 1359, 1),
+        (((0, 0, 1359),), 256, (), None, 0x6000),
+        # The full page cache has a free model slot, but no storage.
+        (((0, 0, 1360),), 512, (), None, 0x6000),
+        # The first scan overshoots a usable gap. Compaction makes it reachable.
+        (((0, 0, 1), (1, 2, 1), (2, 6, 1354)), 512, ((1, 1),), 2, 3),
+        # Overlapping move, followed by an allocation before another block.
+        (((0, 0, 1350), (1, 1351, 2), (2, 1355, 5)), 512, ((1, 1350),), 1352, 3),
+        # Three moves merge small holes; the final block stays in place.
+        (
+            ((0, 0, 1348), (1, 1349, 2), (2, 1352, 2), (3, 1355, 2), (4, 1359, 1)),
+            768,
+            ((1, 1348), (2, 1350), (3, 1352)),
+            1354,
+            5,
+        ),
+        # Compaction leaves a sufficient trailing gap, but returns failure.
+        (((0, 0, 1356), (1, 1357, 2)), 256, ((1, 1356),), None, 0x6000),
+    )
+    for blocks, size, moves, page, result in layouts:
+        expected = cache_state(machines, blocks, (17, -33, 91), 4)
+        events = []
+        for slot, destination in moves:
+            events += expect_move(expected, slot, destination)
+        if page is not None:
+            events += expect_cache(expected, result, page, size, positions[1])
+        run(machines, expected, CACHE, (size, *positions[1]), result, events)
+        checked += 1
+        if moves and page is None:
+            # Retrying the failed call consumes the gap left by its own move.
+            events = expect_cache(expected, 2, 1358, size, positions[1])
+            run(machines, expected, CACHE, (size, *positions[1]), 2, events)
+            checked += 1
+            # The matching release restores the two pages; the slot is reusable.
+            half(expected, PAGES + 1358 * 2, -1)
+            half(expected, PAGES + 1359 * 2, -1)
+            patch(expected, REGION + 2 * 184 + 180, struct.pack("<2h", -1, 0))
+            run(machines, expected, RELEASE, (2,), 0x4000)
+            events = expect_cache(expected, 2, 1358, size, positions[2])
+            run(machines, expected, CACHE, (size, *positions[2]), 2, events)
+            checked += 2
+
+    for size in (0, -1, 2147483647):
+        expected = cache_state(
+            machines, tuple((slot, slot, 1) for slot in range(128)), (0, 0, 0), 0
+        )
+        run(machines, expected, CACHE, (size, 0, 0, 0), 0x5000)
         checked += 1
     return checked
 
@@ -303,10 +508,11 @@ def main():
     models = check_models(machines)
     storage = check_storage(machines)
     release = check_release(machines)
+    cache = check_cache(machines)
     animations = check_animations(machines)
     ticks = check_animation_cycle(machines)
     print(
-        f"Map models: {models} setup/rebase, {storage} storage-reset, {release} release and {animations} animation construction cases, plus {ticks} animation ticks pass"
+        f"Map models: {models} setup/rebase, {storage} storage-reset, {release} release, {cache} cache allocation/compaction/retry and {animations} animation construction cases, plus {ticks} animation ticks pass"
     )
 
 

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 289 C functions / 157,816 text bytes in 213 units,
+Current recovery is 290 C functions / 159,640 text bytes in 214 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -92,8 +92,9 @@ the complete effect resource initializer now match as well. Line-trail, projecte
 and actor-shadow allocation/update/drawing also match. Fragment drawing/lifetime and
 story/overlay sprite helpers now match; fragment construction remains a complete
 behavior-checked draft. Map-model initialization/rebasing, storage reset, page
-release and paired texture/palette animation initialization also match. Continue
-the map cache allocator/compaction and mission streaming paths. The adjacent
+release and paired texture/palette animation initialization also match. The complete
+map cache allocator/compactor now matches and passes owned allocation, overlapping
+move, exhaustion and failure/retry checks. Continue the mission streaming paths. The adjacent
 terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -4150,3 +4151,42 @@ goal remains incomplete.
 
 All 24 tool tests and 96-file Python checks pass. The provisional inventory
 now has 295 reviewed game entries (289 C and six handwritten functions).
+
+
+The preceding map helper increment was committed as `f027294` (Codex). The complete
+map-model cache allocator/compactor at `80047750` now matches all 1,824 bytes under
+the default compiler profile. Its two nested searches and original expression
+boundaries reproduce the retail instructions without compiler exceptions. Readable
+C retains the first-free-slot selection, signed short page count, extra reserved
+page for exact byte multiples, original search stride, scratch copy and linked
+coordinate initialization. Slot exhaustion returns 0x5000; page exhaustion returns
+0x6000. Map four uses six-unit vertical cells; other maps use sixteen-unit cells.
+Coordinates and origins retain signed narrowing and arithmetic order.
+
+Compaction uses the actual SDK overlapping memmove, rebases the moved header and
+vertices, rebuilds the model coordinate links while preserving root translation,
+then clears/refills ownership and publishes the new first page. A failed allocation
+can mutate the cache: after the last occupied block is moved, the trailing gap is
+not reconsidered in that call. A retry can succeed using the newly enlarged gap.
+That behavior is preserved rather than replacing the algorithm with generic first fit.
+
+The existing `check_map_models.py` fixture now adds 109 allocation/compaction/retry
+operations. These include short coordinate narrowing, map-four spacing, partial
+and nonpositive byte copies, page-size boundaries, exact/full storage, no free
+slots, search overshoot, overlapping and successive compactions, failed-call
+mutation, successful retry and release/reuse. Independent specified move plans,
+full owned storage/page tables, model links, retained bytes, guards, call order
+and ABI agree with retail and rebuilt instructions. Actual SDK memcpy/memmove,
+coordinate setup and rotations execute. The earlier 120 setup/rebase, two storage
+reset, 144 release, 96 animation-construction and 100 animation-tick checks still
+pass. No private streaming capture, GPU pixels or ordinary-play evidence is claimed.
+
+Recovery is now 290 C functions / 159,640 text bytes in 214 units, with rodata,
+sdata and assembly totals unchanged. Continue map texture/resource loading and
+mission streaming, broader engine/game recovery and all remaining executables
+and modules; this increment does not complete the active goal.
+
+All thirteen images remain byte-exact. All 24 tool tests and 96-file Python
+format/lint checks pass. The provisional inventory has 296 reviewed game entries
+(290 C and six handwritten functions); it remains a provisional inventory, not
+a completion denominator.
