@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 361 C functions / 211,232 text bytes in 263 units,
+Current recovery is 363 C functions / 213,588 text bytes in 265 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5826,3 +5826,62 @@ The complete multi-image goal remains active.
 All thirteen image checks, 24 tool tests and 134-file Python lint/format checks
 pass. The inventory retains its previous unresolved extent, gap, call-target and
 data-pointer boundaries.
+
+
+Poison-dart recovery was committed as `fad6b46` (Codex). FireActorFireArrow
+`80056b10`/1264 and ControlFireArrow `80057000`/1092 now match the normal
+profile in `src/game.exe/fire_arrow_launch.c` and `fire_arrow_control.c`. Keeping
+the guard's subtraction of 2000 after the square-root call preserves the distinct
+compensation expressions; using the scalar call result again for collision
+allocation recovers retail's register lifetime. Separating motion outcome from
+projection depth resolves the controller's final register difference. No padding,
+register pins or compiler exceptions are used.
+
+Construction preserves cached world-point access, full identity/position copies,
+normalized direction, gravity four and actor ownership. Missing terrain leaves
+a stopped arrow but still creates collision, long-puff smoke and sound 52. Valid
+launches cache the backward basis before changing ballistic velocity. Player
+launches call the existing FindAimTarget, use target distance minus 500 clamped to
+zero when present, and apply horizontal-speed compensation. Guard launches keep
+the 2048 threshold, RNG mask 8191 and post-square-root subtraction of 2000. Negative
+distance subtracts 100 from vertical velocity. Wrapped products/shifts, division
+traps and vertical-basis cases remain intact. The collider is 400/200/400, owned
+by the actor with flags 0x5049. Known smoke-kind enums are used in readable C.
+
+The full controller preserves the nonzero-age blast branch: short-truncated
+age<<9 extents, increment and removal at five without drawing. At age zero it
+moves first, changes submerged arrows to the ordinary-arrow handler, and explodes
+on dry landing/stopping with full-duration alert cause three. Submerged landing
+removes the item but continues normalization, drawing, flame submission and the
+rest of that tick. The flight basis is submitted to DrawItem before the subsequent
+real UpdateModelPart rebuilds the item basis from its stored rotations. Flame
+selection caches GameTick&3 before that update; smoke resamples the tick later.
+Projection keeps signed depth, scale division/narrowing and the divide-by-zero
+trap. Every non-pickup contact can emit another explosion and cause-two alert,
+with collision/timer writes and callback resampling in retail order.
+
+`check_fire_arrows.py` covers constructor/target/alias cases, control transitions,
+RNG, SDK and division traps, sprite fields, callback mutations and complete dry/
+submerged lifetimes. Actual item/collision ownership, alert publication, SDK math
+and model updates run; owned cases supply motion, terrain, aim and projection
+outcomes. All 505 Fire and 538 FirePlayer records from the existing private
+`jp-ranged-oracle.jsonl` pass launch/update, RNG, state, cues, collision and removal
+checks with real MCD terrain/motion. The capture generator deliberately stubs
+model updates and leaves a collision index intact on removal. The latter permits
+extra contact explosions after a submerged removal, first observed in record 61;
+it is not behavior of the actual collision-removal helper. Captured comparison
+preserves those two explicit boundaries. A second pass runs the same inputs with
+real model updates and collision removal and compares full guarded state/callbacks
+across retail, rebuilt and independently linked C. The records are not silently
+rewritten or treated as ordinary-play evidence.
+
+Exact recovery is 363 C functions / 213,588 text bytes in 265 units, with 369
+reviewed game entries. Continue ordinary arrows, guns and remaining game/engine
+item paths; older trail-frame and bounce-schedule drafts remain on the matching
+list. The complete multi-image goal remains active.
+
+The final owned suite passes 108 launch cases, 207 control cases (38 SDK/
+division traps combined) and 32 complete lifecycle steps. All thirteen image
+checks, 24 tool tests and 135-file Python lint/format checks pass. Inventory
+remains 519 provisional game entries / 449 SDK entries, with the same unresolved
+extent, gap, call-target and data-pointer boundaries.

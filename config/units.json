@@ -2865,6 +2865,22 @@
       ]
     },
     {
+      "start": "0x45310",
+      "size": 1264,
+      "source": "src/game.exe/fire_arrow_launch.c",
+      "functions": [
+        "FireActorFireArrow"
+      ]
+    },
+    {
+      "start": "0x45800",
+      "size": 1092,
+      "source": "src/game.exe/fire_arrow_control.c",
+      "functions": [
+        "ControlFireArrow"
+      ]
+    },
+    {
       "start": "0x45c44",
       "size": 1068,
       "source": "src/game.exe/smoke_bomb_launch.c",

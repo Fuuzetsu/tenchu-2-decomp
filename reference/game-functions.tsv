@@ -345,6 +345,8 @@
 800560b0	512	PlaceActorMine	Descriptive name; JP item-seven placement, terrain rejection and inventory refund; exact C
 800562b0	580	ControlMine	Descriptive name; JP handler-four terrain, triggering and growing blast collision; exact C
 800566ec	428	FireActorPoisonDart	Descriptive name; JP normalized ballistic launch, ribbon ownership and collision setup; exact C
+80056b10	1264	FireActorFireArrow	Descriptive name; JP player/guard aiming, terrain gate, ballistic compensation and orientation; exact C
+80057000	1092	ControlFireArrow	Descriptive name; JP submerged transition, flame projection, contact explosions and blast lifetime; exact C
 80057444	1068	ThrowActorSmokeBomb	Descriptive name; JP item-ten normal placement or wall throw, terrain fallback and wet material gating; exact C
 80057b00	828	ThrowActorPoisonedRice	Descriptive name; JP item-eleven normal/wall launch, terrain fallback and yaw basis; exact C
 80057e3c	424	FindRiceTarget	Descriptive name; JP rice-owner exclusion, actor bounds and nearest visible normalized ray; exact C

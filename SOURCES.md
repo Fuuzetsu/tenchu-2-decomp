@@ -4784,3 +4784,44 @@ state, callback order, resource immutability and ABI checks. The source generato
 excluded 76 undefined-read inputs; they are not claimed as recordings. World
 attachments and projection/presentation are supplied boundaries, not ordinary-
 play or rendered-trail proof. Private records, terrain and outputs stay untracked.
+
+
+## Complete fire-arrow launch/control and ranged-record replay (2026-11-16)
+
+`src/game.exe/fire_arrow_launch.c` recovers FireActorFireArrow `80056b10`/1264;
+`fire_arrow_control.c` recovers ControlFireArrow `80057000`/1092. Private JP
+`jp-controllers/c/80056b10.c`, `jp-items/80057000.c`, `ranged-oracle.py` and PC
+scalar `crates/tenchu-core/src/tenchu2/items/arrow.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior references.
+Retail instructions, handler slot seven, the existing aim/distance functions and
+shared flame-sprite data establish targeting, ballistic arithmetic, orientation,
+render submission and collision lifetimes. T1 `src/main.exe/ITEM.C` ProcItemArrow
+at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed as a projectile reference; its
+embedding/controller architecture differs and no function body was imported.
+Names are descriptive, not T2 debug symbols. The previous named FindAimTarget
+implementation now also has an explicit linker alias for independent fixtures.
+
+`tools/check_fire_arrows.py` reuses explosive/smoke, blade, SDK, terrain, item/
+collision and alert fixtures. Owned cases independently model wrapped arithmetic,
+player/guard compensation, backward bases, model updates, sprite fields, contact
+explosions and lifetime, including aliases/callback changes and SDK/division traps.
+Actual model rotation, collision removal/iteration, item ownership and alert
+publication execute; world points, aim result, projection and final effects/
+graphics/audio remain bounded. The square-root/distance/normalization SDK paths
+run, and the separate existing actor-query fixture covers aim selection itself.
+
+Optional replay consumes all 505 Fire and 538 FirePlayer rows from the existing
+2,600-row `jp-ranged-oracle.jsonl`, using user MCD terrain and actual ballistic
+motion. Captured comparison retains the generator's no-op model update and its
+collision-removal stub, which sets the disabled flag while retaining the index.
+Record 61 exposes the resulting extra post-removal contact explosion. A separate
+pass over the same recorded inputs executes real model updates/removal and checks
+retail/rebuilt/independent-C full guarded state and callback order. This distinction
+is explicit; no capture was altered. Recorded launch RNG, state, cues, collision
+geometry/ownership and removal supplement ABI and terrain-immutability checks.
+These are instruction checks, not ordinary play or rendered flame validation.
+Private captures/assets and generated analysis remain outside Git.
+
+The PC reference HEAD was rechecked at `63c82b53e5b250de947b6e508a29a3a32eecbe29`;
+its dart, sleeping-bomb and arrow source files are unchanged from the cited
+`e365f77e930781c51f749a3562a01f98195d7203`. Sibling worktrees remain read-only.
