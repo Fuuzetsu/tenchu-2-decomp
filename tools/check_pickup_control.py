@@ -522,7 +522,7 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run exact GAME.EXE build before pickup checks")
     code = compile_fixture(ROOT / "src/game.exe/item_pickup_control.c", 0x801A0000)
-    refresh = compile_fixture(ROOT / "nonmatching/game.exe/item_refresh.c", 0x801B0000)
+    refresh = compile_fixture(ROOT / "src/game.exe/item_refresh.c", 0x801B0000)
     routes = [
         (entry, 0x801A0000 + entry - THROWN) for entry in (THROWN, PICKUP, FALLING)
     ]

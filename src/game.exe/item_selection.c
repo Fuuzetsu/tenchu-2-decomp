@@ -1,0 +1,80 @@
+#include "actor_control.h"
+#include "item.h"
+
+short CountActorItems(Actor *actor, short *kinds, int *quantity)
+{
+    int total = 0;
+    short count = 0;
+    int i;
+
+    for (i = 0; i < 21; i++) {
+        if (actor->inventory[i]) {
+            count++;
+            total += actor->inventory[i];
+        }
+    }
+    if (kinds)
+        *kinds = count;
+    if (quantity)
+        *quantity = total;
+    return count;
+}
+
+unsigned char FindActorItem(Actor *actor, unsigned char current, int count, int previous)
+{
+    int i, item;
+
+    if (!count)
+        return current;
+    if (!previous) {
+        for (i = 1; i <= 21; i++) {
+            item = (current + i) % 21;
+            if (actor->inventory[item] && --count == 0)
+                return item;
+        }
+    } else {
+        for (i = 20; i >= 0; i--) {
+            item = (current + i) % 21;
+            if (actor->inventory[item] && --count == 0)
+                return item;
+        }
+    }
+    return 255;
+}
+
+void SelectActorItem(Actor *actor, int previous)
+{
+    int maximum;
+    int old_item, new_item;
+
+    if (actor->selected & 0x80)
+        return;
+    old_item = actor->selected;
+    maximum = CountActorItems(actor, 0, 0) - 1;
+    actor->selected = FindActorItem(actor, actor->selected, 1, previous);
+    if (actor->selected & 0x80)
+        return;
+    if (actor != PlayerActor)
+        return;
+    new_item = actor->selected;
+    ItemIcons[old_item].r = ItemIcons[old_item].g = ItemIcons[old_item].b = 96;
+    if (!previous) {
+        if (maximum < 5) {
+            if (actor->inventory[old_item])
+                ItemSelectionRow++;
+            if (ItemSelectionRow > maximum)
+                ItemSelectionRow = 0;
+        } else if (actor->inventory[old_item] && ItemSelectionRow < 4)
+            ItemSelectionRow++;
+    } else {
+        if (maximum < 5) {
+            ItemSelectionRow--;
+            if (ItemSelectionRow < 0)
+                ItemSelectionRow = maximum;
+        } else if (ItemSelectionRow > 0)
+            ItemSelectionRow--;
+    }
+    if (ItemSelectionRow > maximum)
+        ItemSelectionRow = maximum;
+    ItemIcons[new_item].r = ItemIcons[new_item].g = ItemIcons[new_item].b = 128;
+}

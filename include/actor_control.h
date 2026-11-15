@@ -72,7 +72,7 @@ short ControlCurrentActorLedge(void);
 void UpdateCurrentActorLedge(void);
 void RecoverCurrentActor(void);
 void SpawnCurrentActorSplash(short mode);
-void SelectActorItem(Actor *actor, short previous);
+void SelectActorItem(Actor *actor, int previous);
 void PlayActorSound(VECTOR *position, short sound);
 void RumbleActor(Actor *actor, short strength, short duration);
 

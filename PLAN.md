@@ -5101,3 +5101,46 @@ format/lint checks pass. The provisional inventory has 336 reviewed game entries
 other totals and unresolved boundaries are unchanged. The pickup fixture passes
 404 handler cases and 18 standalone refresh cases across the three instruction
 builds. The refresh draft remains excluded from exact coverage.
+
+
+Pickup control was committed as `98dc914` (Codex). Complete inventory counting,
+bidirectional search and selection at `8005176c..80051a94` now match 808 bytes,
+along with the 88-byte refresh wrapper at `80051a94`. Integer item-index locals
+recover the original selection register allocation naturally. The refresh's
+empty-first conditional with explicit forward/backward calls resolves its earlier
+80/88-byte boundary without padding or compiler exceptions.
+
+Counting inspects exactly 21 byte quantities, returns a signed short distinct
+count and optionally writes that count before the total quantity. Output aliases
+retain the original store order. Search narrows the current index to a byte,
+returns it unchanged when count is zero, and visits exactly 21 wrapped slots in
+forward or backward order. Count and direction remain full-width integers;
+unsatisfied or negative counts return 255. The previous SelectActorItem direction
+prototype is corrected from short to int; every existing caller stays byte-exact.
+
+Selection rejects high-bit selected IDs before counting, caches the old item,
+resamples selection after counting and stores the search result before checking
+its sentinel. Only the player changes icons or the signed-short cursor. The old
+icon becomes RGB 96 and the new icon RGB 128, with all other sprite bytes retained.
+Small inventories wrap the row; six or more kinds use a five-row scrolling window.
+The original unchecked old index, signed-short cursor wrap and final upper clamp
+remain. Refresh uses the initial selected quantity: occupied selection calls
+forward then backward, empty selection calls forward only. Changes during the
+first call do not alter that original decision.
+
+`check_item_selection.py` passes 56 count, 2,304 search, 1,607 selection and 359
+refresh cases on retail, rebuilt and independently linked C. All four bodies run,
+including nested calls. Checks cover nullable/aliased outputs, complete guarded
+actor/icon/global records, arithmetic/narrowing edges, high-bit sentinels,
+non-player behavior, callback-time state changes and a full inventory-depletion
+sequence. These are bounded CPU checks, not icon rendering or ordinary play.
+The pickup fixture also passes its existing 404 handler and 18 refresh cases.
+
+All thirteen images remain byte-exact. All 24 tool tests and 118-file Python
+format/lint checks pass. Exact recovery is 334 C functions / 195,524 text bytes
+in 246 units; C read-only/small-data and handwritten coverage are unchanged.
+The provisional inventory has 340 reviewed game entries; other counts and
+unresolved boundaries are unchanged. Consumption remains the earlier nonmatching
+draft: integer index experiments do not recover its redundant move/register
+allocation and have been discarded. Continue the item update/dispatch engine and
+projectile controllers, preserving the full game and multi-image goal.

@@ -4308,3 +4308,35 @@ and position thresholds, multiple contacts, callback mutations and repeated
 settling. Motion results, drawing, terrain replies, action/selection callbacks,
 sound and explosions are explicit bounded interfaces. It does not claim full
 renderer execution or ordinary-play capture/replay.
+
+
+## Inventory selection and refresh (2026-11-16)
+
+`src/game.exe/item_selection.c` covers CountActorItems `8005176c`/92,
+FindActorItem `800517c8`/260 and SelectActorItem `800518cc`/456. The promoted
+`src/game.exe/item_refresh.c` exactly matches `80051a94`/88. Private JP
+`jp-controllers/c/{8005176c,800517c8,800518cc,80051a94}.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis seeds; all bodies,
+call arguments, loops, returns and global accesses were checked against retail
+instructions. Previously verified actor and T1-derived SDK GsSPRITE declarations
+supply layout. T1 `src/main.exe/ITEM.C` at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was consulted read-only; no T1 selection
+body was transplanted and these descriptive names are not claimed debug symbols.
+
+ItemIcons is the 36-byte sprite array at `800c6450`; ItemSelectionRow is the
+GP-relative short at `8008e98c`. RGB writes, player-only highlighting, five-row
+scrolling, the 21 inventory slots and output ordering are directly established by
+instructions. SelectActorItem's direction input is full-width, correcting an
+earlier short declaration without changing existing caller bytes. Plain integer
+index locals and empty-first refresh control flow produce exact code with the
+normal compiler profile. The consumption draft remains unclaimed.
+
+`tools/check_item_selection.py` reuses the existing instruction, owned-state and
+ABI helpers. It runs all four bodies on retail/rebuilt/independently linked C and
+compares an independently structured expected state, complete guarded records,
+returns and ordered calls. Cases include aliased count outputs, low-byte input
+narrowing, negative/large counts, full-width directions, cursor overflow, invalid
+selection sentinels, non-player selection, mutation at count/search boundaries and
+complete depletion with real refresh calls. No external gameplay function is
+stubbed by this selection fixture. These are CPU/state checks; rendered icons
+and ordinary-play capture/replay are outside this evidence.

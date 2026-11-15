@@ -41,6 +41,10 @@ void ControlThrownPickup(ItemSlot *slot);
 void ControlItemPickup(ItemSlot *slot);
 void ControlFallingPickup(ItemSlot *slot);
 void RefreshActorItemSelection(Actor *actor);
+short CountActorItems(Actor *actor, short *kinds, int *quantity);
+unsigned char FindActorItem(Actor *actor, unsigned char current, int count, int previous);
+extern GsSPRITE ItemIcons[];
+extern short ItemSelectionRow;
 ItemObject *PlaceItemPickup(VECTOR *position, short item);
 ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 

@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **330 recovered
-C functions / 194,628 text bytes**, plus 1,702 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **334 recovered
+C functions / 195,524 text bytes**, plus 1,702 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit. Map visibility includes
 64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
@@ -92,6 +92,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
+./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup
 ./dev.sh python3 tools/check_map_screen.py        # 36 samples, screen acceptance and complete culling handoffs
 ./dev.sh python3 tools/check_map_culling.py       # full view windows, distance gates and projection dispatch

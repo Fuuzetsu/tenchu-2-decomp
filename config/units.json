@@ -2672,6 +2672,27 @@
       ]
     },
     {
+      "start": "0x3ff6c",
+      "size": 808,
+      "source": "src/game.exe/item_selection.c",
+      "functions": [
+        "CountActorItems",
+        "FindActorItem",
+        "SelectActorItem"
+      ],
+      "gp_externs": [
+        "ItemSelectionRow"
+      ]
+    },
+    {
+      "start": "0x40294",
+      "size": 88,
+      "source": "src/game.exe/item_refresh.c",
+      "functions": [
+        "RefreshActorItemSelection"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

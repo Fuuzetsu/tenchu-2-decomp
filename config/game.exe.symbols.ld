@@ -811,3 +811,7 @@ PROVIDE(ControlThrownPickup = 0x8005b98c);
 PROVIDE(ControlItemPickup = 0x8005baa0);
 PROVIDE(ControlFallingPickup = 0x8005bdec);
 PROVIDE(RefreshActorItemSelection = 0x80051a94);
+PROVIDE(CountActorItems = 0x8005176c);
+PROVIDE(FindActorItem = 0x800517c8);
+PROVIDE(ItemIcons = 0x800c6450);
+PROVIDE(ItemSelectionRow = 0x8008e98c);
