@@ -199,7 +199,11 @@
 800414f0	1084	DrawBloodPool	Descriptive name; JP growth, signed age, sloped/flat geometry and two-pass fade; exact C
 8004192c	92	SpawnCorpseBloodPool	JP death caller and wrapper; posed part 1, full VECTOR copy, wrapped Y offset and pool constructor; exact C
 80041988	348	SpawnBloodPool	Descriptive name; JP full position copy, terrain plane and water lifetime adjustment; exact C
+80041ae4	432	SpawnImpactParticles	Descriptive name; JP normalized direction, weighted yellow particles, RNG-before-allocation and gravity; exact C
+80041c94	460	SpawnDirectionalBlood	Descriptive name; JP narrowed input direction, packed color, gravity and returned particle payload; exact C
+80041e60	248	SpawnNarrowImpactParticles	Descriptive name; JP normalized direction, narrow fixed spread and zero gravity; exact C
 80041f58	428	SpawnFuseSparks	Descriptive name; JP four randomized control heights before allocation, weighted twelve-point burst, lifetime and color; exact C
+80042104	44	SpawnHitBlood	Descriptive name; JP damage/death callers and fixed speed/gravity blood wrapper; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C

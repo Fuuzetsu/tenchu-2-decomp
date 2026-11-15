@@ -1756,11 +1756,43 @@
       ]
     },
     {
+      "start": "0x302e4",
+      "size": 432,
+      "source": "src/game.exe/impact_particles.c",
+      "functions": [
+        "SpawnImpactParticles"
+      ]
+    },
+    {
+      "start": "0x30494",
+      "size": 460,
+      "source": "src/game.exe/directional_blood.c",
+      "functions": [
+        "SpawnDirectionalBlood"
+      ]
+    },
+    {
+      "start": "0x30660",
+      "size": 248,
+      "source": "src/game.exe/narrow_impact_particles.c",
+      "functions": [
+        "SpawnNarrowImpactParticles"
+      ]
+    },
+    {
       "start": "0x30758",
       "size": 428,
       "source": "src/game.exe/fuse_spawn.c",
       "functions": [
         "SpawnFuseSparks"
+      ]
+    },
+    {
+      "start": "0x30904",
+      "size": 44,
+      "source": "src/game.exe/hit_blood.c",
+      "functions": [
+        "SpawnHitBlood"
       ]
     },
     {

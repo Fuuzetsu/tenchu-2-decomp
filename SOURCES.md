@@ -3150,3 +3150,46 @@ observed/supplied boundaries. Null-node reads stop at the same 0..15 range that
 the old capture generator excludes; this does not model PS1 exception handling.
 The checks establish neither GPU output nor ordinary play. Private captures,
 disc data and generated results remain outside Git.
+
+
+## Blood emission and impact-particle construction (2026-11-15)
+
+`src/game.exe/{impact_particles,directional_blood,narrow_impact_particles,
+hit_blood}.c` recover JP `80041ae4..80041f58` and `80042104..80042130`
+(1,184 text bytes). Retail instructions and exact default-profile compilation
+establish input narrowing, normalization versus direct-vector use, RNG/allocation
+order, twelve-particle weighted bursts, packed-color storage and return types.
+SpawnDirectionalBlood returns its payload despite the initial Ghidra void
+prototype. The SDK VectorNormalS entry at `8006fddc` is now declared explicitly;
+it is not counted as recovered SDK source.
+
+The larger emitter `80042130..8004264c` is preserved separately as
+`nonmatching/game.exe/blood_spawn.c`. Its 1,308-byte draft has the retail stack
+size/control flow and nineteen differing register-allocation instruction words.
+It is excluded from matching totals. Phase accesses at `8008e930` use verified
+GP-relative full-word writes and unsigned-halfword reads. No binary data is
+embedded, and no compiler exception or assembly barrier is used.
+
+Read-only PC revision `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`,
+`crates/tenchu-core/src/tenchu2/effects/blood.rs::{Effects::blood,
+Effects::directional_blood}` and `spawn.rs::{Effects::impact,Effects::story_sparks}`
+provide algorithm context. Private Ghidra exports
+`jp-controllers/c/{80041ae4,80041c94,80042104,80042130}.c`, the original
+instruction listings and existing `surface-oracle.py` provide supporting
+analysis/serialization evidence. T1 `src/main.exe/EFFECT.C::SetBlood` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed read-only; its per-slot
+randomized blood architecture differs, so it supplies no function-identity claim
+or imported implementation for this batch.
+
+`tools/check_blood_spawns.py` reuses the existing pool, weighted-burst and RNG
+expectations, surface decoders and `HeightMachine.normal` bounded GTE hook.
+The original SDK normalizer/trigonometric helpers execute as algorithm
+dependencies, not independently recovered C. Original/rebuilt runs and the
+separately linked emitter draft pass 437 returning owned cases and six explicit
+first-remainder zero-speed stops. Guards, ABI, call order, allocation snapshots,
+RNG, packed color/padding and input aliasing are checked. All 1,200 saved JP
+surface-construction records / 2,270 calls / 7,475 descriptors replay, with
+all five command kinds supported and actual disc-map terrain queries. Captured
+descriptors, final RNG and phase are independent evidence; matching three-run
+memory/call traces are checked separately. Neither drawing nor ordinary play
+is established. Captures, disc maps and generated results remain outside Git.

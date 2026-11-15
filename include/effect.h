@@ -93,6 +93,7 @@ extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[64];
 extern Effect **EffectFreeCursor;
 extern short WeatherEnabled;
+extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);
 
 void ResetEffects(void);
@@ -144,5 +145,11 @@ void SpawnWaterSplash(VECTOR *position, int size);
 void SpawnWaterRipple(VECTOR *position, int speed);
 void SpawnWaterSpray(VECTOR *position, int size);
 SurfaceEffect *SpawnBloodPool(VECTOR *position);
+void SpawnBlood(VECTOR *position, short yaw, int speed, int gravity);
+void SpawnHitBlood(VECTOR *position, short yaw);
+void SpawnImpactParticles(VECTOR *position, VECTOR *direction);
+PointEffect *SpawnDirectionalBlood(VECTOR *position, VECTOR *direction,
+                           unsigned int color, short gravity);
+void SpawnNarrowImpactParticles(VECTOR *position, VECTOR *direction);
 
 #endif

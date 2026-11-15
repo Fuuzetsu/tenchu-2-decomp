@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 215 C functions / 131,508 text bytes in 167 units,
+Current recovery is 219 C functions / 132,692 text bytes in 171 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -73,6 +73,9 @@ quad geometry now match and pass the existing JP surface-state/drawing records.
 Blood-pool allocation, terrain placement, growth and fading also match.
 Blood-drop allocation/dispatch and all five motion/drawing modes now match,
 including terrain transitions and saved JP surface-state/drawing replay.
+Both impact-particle variants, directional blood particles and the hit-blood
+wrapper also match. The larger blood emitter has a behavior-checked draft with
+nineteen register-allocation instruction differences; it is not counted as matching.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3540,3 +3543,55 @@ fixtures remain passing. Inventory remains 519 provisional game entries
 (221 reviewed), 449 SDK entries and the same extent/gap/37-call/329-pointer
 boundaries. Continue blood emission/hit-impact construction and all remaining
 game/engine, nonmatching and executable/module recovery.
+
+
+Blood-drop motion/contact/drawing was committed as `cd1036f` (Codex). Four
+adjacent constructors now match: SpawnImpactParticles (`80041ae4`, 432 bytes),
+SpawnDirectionalBlood (`80041c94`, 460), SpawnNarrowImpactParticles (`80041e60`,
+248) and SpawnHitBlood (`80042104`, 44), adding 1,184 text bytes.
+
+Impact variants normalize the incoming VECTOR before allocation; the broad
+variant consumes four RNG values first, while the narrow variant uses fixed
+vertical controls. Both construct twelve weighted yellow particles. Directional
+blood instead narrows each input coordinate without normalization, samples RNG
+before allocation, writes all four packed-color bytes and returns the particle
+payload. The return pointer explains an instruction omitted by the initial
+void draft. Input direction is retained across allocation even when the source
+aliases an evicted record; position is sampled by InitPointBurst afterwards.
+The hit wrapper narrows yaw and supplies speed 100 / gravity 20.
+
+`nonmatching/game.exe/blood_spawn.c` covers the full `80042130..8004264c`
+emitter. It compiles to the correct 1,308-byte span with an 88-byte stack frame,
+but nineteen instruction words differ in register allocation for the first
+point-burst loop and saved yaw. The remaining instructions match. It stays
+outside build ownership and C coverage, with no compiler exceptions or assembly
+barriers. `tools/check_blood_spawns.py` links it separately at `801a0000` and
+redirects only this entry in a third instruction machine, including wrapper calls.
+
+The draft preserves three delayed weighted point bursts, phase toggling, four
+precomputed drop velocities, one-to-four active drops, full position/padding
+copies and signed speed/gravity arithmetic. Speed zero or one traps after the
+first allocation/registration and RNG call; the phase has not toggled yet.
+Retained invalid-speed behavior is explicit, rather than an early error return.
+
+The construction fixture reuses the pool, weighted-particle scalar expectations,
+RNG, trigonometry and bounded SDK normalization machinery. All 437 returning
+owned cases and six zero-speed stopping cases pass original/rebuilt/draft runs,
+including exhaustion/eviction, aliased positions/directions, packed color/pad,
+input narrowing, negative/full-word speeds and gravities, guards, call order,
+registration snapshots and ABI. Normalization and trigonometric helpers execute;
+their bounded GTE fixture is not a full graphics/hardware emulator.
+
+All 1,200 existing JP surface-construction records replay with no command
+filtering: 2,270 calls / 7,475 descriptors. Mixed blood, impact, pool, ripple and
+splash sequences execute actual terrain queries against disc maps. Complete
+saved pre-update descriptors, RNG and phase match; original/rebuilt/draft memory
+and traces agree, with immutable maps and guards checked separately. This is
+construction evidence, not ordinary play or drawing validation.
+
+All thirteen images remain exact. Recovery is 219 C functions / 132,692 text
+bytes in 171 units; rodata/sdata/handwritten totals are unchanged. All 24 tool
+tests and 83-file Python lint/format pass. Inventory is 519 provisional game
+entries (225 reviewed), 449 SDK entries and unchanged extent/gap/37-call/
+329-pointer boundaries. Continue blood-emitter matching, remaining game/engine
+systems and all nonmatching/executable/module recovery; the full goal is unfinished.
