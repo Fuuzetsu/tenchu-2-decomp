@@ -57,7 +57,6 @@ void ControlCurrentActorSwimming(void);
 void ControlCurrentActorWall(void);
 TerrainProbe *TryEnterCurrentActorWall(void);
 void StartCurrentActorCarry(void);
-void SpawnActorStepDust(VECTOR *position, SVECTOR *velocity, int mode);
 void StartCurrentActorJump(void);
 void ControlCurrentActorJump(void);
 void ControlCurrentActorTransitions(void);

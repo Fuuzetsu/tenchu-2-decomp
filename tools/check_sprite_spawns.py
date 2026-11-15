@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check combat, flame, smoke, dust and gas sprite construction.
+"""Check combat, flame, smoke, trail and healing effect construction.
 
 Reuses the real effect-pool fixture and saved JP sprite construction records.
 Allocation, eviction, registration and memset execute without boundary stubs.
@@ -24,6 +24,7 @@ from check_graphics import get, put
 from check_sprite_effects import (
     DISPERSING,
     DUST,
+    HEALING,
     SLEEP_GAS,
     SMOKE,
     decode_sprite,
@@ -35,11 +36,13 @@ from check_water_effects import (
     SPLASH_SPRITE,
     WaterMachine,
     construct,
+    decode_points,
     peek,
     prepare,
 )
 
 SPARKS, BURN, FLAME = 0x8003EB88, 0x8003F580, 0x8003F714
+TRAIL, HEAL, HEAL_PARTS = 0x8003DB48, 0x8003F2C4, 0x8008E928
 SMOKE_SPAWN, DISPERSING_SPAWN, GAS_SPAWN, MOVE_VECTOR = (
     0x8003DDEC,
     0x80046630,
@@ -60,6 +63,7 @@ DUST_IMAGE, SMOKE_IMAGE, SMALL_SMOKE_IMAGE, PUFF_IMAGE = (
     0x800C5448,
     0x800C50EC,
 )
+BUBBLE_IMAGE, HEAL_IMAGE = 0x800C5498, 0x800C55E8
 IMAGES = {FLAMES + i * 36: 12 + i for i in range(4)} | {
     HIT_IMAGE: 16,
     WEAPON_IMAGE: 18,
@@ -67,6 +71,9 @@ IMAGES = {FLAMES + i * 36: 12 + i for i in range(4)} | {
     SMOKE_IMAGE: 22,
     SMALL_SMOKE_IMAGE: 23,
     PUFF_IMAGE: 25,
+    SPLASH_SPRITE: 29,
+    BUBBLE_IMAGE: 34,
+    HEAL_IMAGE: 21,
 }
 
 
@@ -95,6 +102,7 @@ def setup(machines, count, position, bones=16, seed=1):
         data = bytes((i * 37 + 19) & 255 for i in range(size))
         expected[address - 8] = bytearray(b"\x63" * 8 + data + b"\x36" * 8)
     expected[BURN_PARTS - 8] = bytearray(get(machines[0], BURN_PARTS - 8, 32))
+    expected[HEAL_PARTS - 4] = bytearray(get(machines[0], HEAL_PARTS - 4, 14))
     word(expected, ACTOR + 0x60, MODEL)
     word(expected, MODEL, HEADER)
     patch(expected, HEADER + 6, struct.pack("<h", bones))
@@ -173,6 +181,79 @@ def random15(expected, events):
     seed, value = next_random(seed)
     word(expected, SEED, seed)
     return value
+
+
+def trail(expected, active, source, velocity, kind, events):
+    if kind == 0 and integer(expected, WEATHER, "<h"):
+        return
+    payload = construct(expected, active, 6, 7, events) + 12
+    word(expected, payload + 0xD8, 0)
+    patch(expected, payload, peek(expected, source, 12))
+    bubbles = kind not in (0, 1)
+    if bubbles:
+        half(expected, payload + 0xE, -64)
+    else:
+        half(expected, payload + 0xC, -integer(expected, velocity, "<h") >> 1)
+        half(expected, payload + 0xE, 0)
+        half(expected, payload + 0x10, -integer(expected, velocity + 4, "<h") >> 1)
+    image = BUBBLE_IMAGE if bubbles else DUST_IMAGE if kind == 0 else SPLASH_SPRITE
+    word(expected, payload + 0x2C, image)
+    size = (64, 64, 256, 256) if bubbles else (256, 256, 1024, 1024)
+    patch(expected, payload + 0x20, struct.pack("<4h", *size))
+    count = 4 if bubbles else 8
+    for i in range(count):
+        mask, center = (255, 128) if bubbles else (511, 256)
+        x = (random15(expected, events) & mask) - center
+        z = (random15(expected, events) & mask) - center
+        y = -(3 - i) * 128 if bubbles else 0
+        patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
+        half(expected, payload + 0xBC + i * 2, -i * (2 if bubbles else 1))
+    half(expected, payload + 0x12, count)
+    word(expected, payload + 0x28, 1)
+    half(expected, payload + 0xCC, 16)
+    patch(expected, payload + 0x14, bytes((128, 128, 128)))
+    patch(expected, payload + 0x18, struct.pack("<3h", -8, -8, -8))
+
+
+def heal(expected, active, mode, events):
+    parts = peek(expected, HEAL_PARTS, 6)
+    for part in parts:
+        model = integer(expected, ACTOR + 0x60, "<I")
+        header = integer(expected, model, "<I")
+        if part >= integer(expected, header + 6, "<h"):
+            continue
+        payload = construct(expected, active, 6, 7, events) + 12
+        model = integer(expected, ACTOR + 0x60, "<I")
+        word(expected, payload + 0xD8, model + 92 + part * 88)
+        patch(expected, payload + 0x20, struct.pack("<4h", 2048, 512, 2048, 4096))
+        word(expected, payload + 0x2C, HEAL_IMAGE)
+        word(expected, payload + 0x28, 1)
+        half(expected, payload + 0x12, 2)
+        half(expected, payload + 0xCC, 32)
+        half(expected, payload + 0xBE, -16)
+        word(expected, payload + 0xDC, HEALING)
+        step = (2, 0, 16) if mode == 0 else (2, 16, 0) if mode == 1 else (16, 2, 0)
+        patch(expected, payload + 0x18, struct.pack("<3h", *step))
+    payload = construct(expected, active, 5, 2, events) + 12
+    model = integer(expected, ACTOR + 0x60, "<I")
+    word(expected, payload + 0xE4, model + 92)
+    for i in range(12):
+        x = (random15(expected, events) & 127) + 256
+        if random15(expected, events) & 1:
+            x = -x
+        y = random15(expected, events) & 511
+        z = (random15(expected, events) & 127) + 256
+        if random15(expected, events) & 1:
+            z = -z
+        patch(expected, payload + 0x10 + i * 8, struct.pack("<3h", x, y, z))
+        patch(expected, payload + 0x70 + i * 8, struct.pack("<3h", 0, -20, 0))
+    patch(expected, payload + 0xE8, struct.pack("<2h", 2, 2))
+    half(expected, payload + 0xDE, 32)
+    color = (
+        (96, 96, 128) if mode == 0 else (96, 128, 96) if mode == 1 else (128, 96, 96)
+    )
+    patch(expected, payload + 0xD0, bytes(color))
+    half(expected, payload + 0xE2, 1)
 
 
 def smoke(expected, active, source, kind, events, math_machine):
@@ -349,9 +430,101 @@ def check_owned(machines):
 
 
 def decode(machine, record):
-    parent = read(machine, record + 12 + 0xD8, "<I")[0]
+    handler = read(machine, record + 4, "<i")[0]
+    if handler not in (1, 2, 7):
+        raise ValueError("unexpected saved constructor handler")
+    offset = 0xD8 if handler == 7 else 0xE4
+    parent = read(machine, record + 12 + offset, "<I")[0]
     parent = None if parent == 0 else (parent - MODEL - 92) // 88 + 1
-    return {"Sprites": decode_sprite(machine, record, parent, IMAGES)}
+    if handler == 7:
+        return {"Sprites": decode_sprite(machine, record, parent, IMAGES)}
+    result = decode_points(machine, record)
+    result["Points"]["parent"] = parent
+    if handler == 2:
+        result["Points"]["size"] = list(read(machine, record + 12 + 0xE8, "<2h"))
+    return result
+
+
+def check_trail_healing(machines):
+    trails = heals = aliases = 0
+    positions = (
+        (0, 0, 0, 17),
+        (-1, -32768, -5, -19),
+        (2147483647, -2147483648, -17, 0x12345678),
+    )
+    velocities = ((1, -2, 3, 17), (-32768, 32767, -1, -19), (32767, -32768, -32768, 31))
+    kinds = (-2147483648, -1, 0, 1, 2, 65536, 2147483647)
+    for initial, seed, kind, weather, velocity in itertools.product(
+        (0, 61, 62), (0, 1, 0xFFFFFFFF), kinds, (-1, 0, 1), velocities
+    ):
+        expected, active = setup(machines, initial, positions[trails % 3], seed=seed)
+        half(expected, WEATHER, weather, machines)
+        patch(expected, VELOCITY, struct.pack("<4h", *velocity), machines)
+        events = []
+        trail(expected, active, POSITION, VELOCITY, kind, events)
+        run(machines, expected, TRAIL, (POSITION, VELOCITY, kind), events=events)
+        draws = 0 if kind == 0 and weather else 16 if kind in (0, 1) else 8
+        if any(len(machine.random) != draws for machine in machines):
+            raise ValueError("movement trail RNG count differs")
+        trails += 1
+    for kind, weather, source in (
+        (0, 1, 0),
+        (-1, 0, POSITION),
+        (2, 0, POSITION),
+        (65536, 1, POSITION),
+    ):
+        expected, active = setup(machines, 0, positions[0])
+        half(expected, WEATHER, weather, machines)
+        events = []
+        trail(expected, active, source, 0, kind, events)
+        run(machines, expected, TRAIL, (source, 0, kind), events=events)
+        trails += 1
+    modes = (-2147483648, -1, 0, 1, 2, 65536, 65537, 2147483647)
+    for initial, seed, bones, mode in itertools.product(
+        (0, 56, 61, 62),
+        (0, 0xFFFFFFFF),
+        (-32768, -1, 0, 3, 4, 8, 10, 13, 14, 32767),
+        modes,
+    ):
+        expected, active = setup(machines, initial, positions[0], bones, seed)
+        events = []
+        heal(expected, active, mode, events)
+        run(machines, expected, HEAL, (ACTOR, mode), events=events)
+        if any(len(machine.random) != 60 for machine in machines):
+            raise ValueError("healing did not emit all twelve rectangle particles")
+        heals += 1
+    for kind in (0, 1, 2):
+        for initial, source in (
+            (0, POOL),
+            (0, POOL + 12),
+            (61, POOL + 60 * STRIDE),
+            (62, POOL + 4 * STRIDE + 12),
+        ):
+            expected, active = setup(machines, initial, positions[2])
+            events = []
+            trail(expected, active, source, source + 8, kind, events)
+            run(machines, expected, TRAIL, (source, source + 8, kind), events=events)
+            aliases += 1
+    for initial in (0, 60):
+        expected, active = setup(machines, initial, positions[0])
+        header = POOL + initial * STRIDE + 6
+        word(expected, MODEL, header, machines)
+        half(expected, header + 6, 16, machines)
+        events = []
+        heal(expected, active, 0, events)
+        run(machines, expected, HEAL, (ACTOR, 0), events=events)
+        if len(active) != initial + 2:
+            raise ValueError("healing did not reread the model count after allocation")
+        aliases += 1
+    for victim, mode in itertools.product((0, 61), modes):
+        expected, active = setup(machines, 62, positions[0])
+        for i, record in enumerate(active):
+            word(expected, record, 4 if i == victim else i % 4, machines)
+        events = []
+        heal(expected, active, mode, events)
+        run(machines, expected, HEAL, (ACTOR, mode), events=events)
+        heals += 1
+    return trails, heals, aliases
 
 
 def check_smoke_spawns(machines):
@@ -464,7 +637,15 @@ def replay(machines, directory):
                 row = json.loads(line)
                 if not row["commands"] or any(
                     c["name"]
-                    not in ("flash", "burn", "smoke", "dispersing", "sleep_gas")
+                    not in (
+                        "flash",
+                        "burn",
+                        "smoke",
+                        "dispersing",
+                        "sleep_gas",
+                        "trail",
+                        "heal",
+                    )
                     for c in row["commands"]
                 ):
                     continue
@@ -484,6 +665,25 @@ def replay(machines, directory):
                     if command["name"] == "flash":
                         sparks(expected, active, POSITION, command["kind"], events)
                         entry, args = SPARKS, (POSITION, command["kind"])
+                    elif command["name"] == "trail":
+                        patch(
+                            expected,
+                            VELOCITY,
+                            struct.pack("<4h", *command["velocity"], 0),
+                            machines,
+                        )
+                        trail(
+                            expected,
+                            active,
+                            POSITION,
+                            VELOCITY,
+                            command["kind"],
+                            events,
+                        )
+                        entry, args = TRAIL, (POSITION, VELOCITY, command["kind"])
+                    elif command["name"] == "heal":
+                        heal(expected, active, command["kind"], events)
+                        entry, args = HEAL, (ACTOR, command["kind"])
                     elif command["name"] == "smoke":
                         smoke(
                             expected,
@@ -561,6 +761,11 @@ def main():
     smokes, dispersions, gases, aliases = check_smoke_spawns(machines)
     print(
         f"Smoke construction: {smokes} dust/smoke/puff, {dispersions} dispersing, {gases} gas and {aliases} alias cases pass",
+        flush=True,
+    )
+    trails, heals, aliases = check_trail_healing(machines)
+    print(
+        f"Movement/healing construction: {trails} trail, {heals} healing and {aliases} alias cases pass",
         flush=True,
     )
     if args.private:

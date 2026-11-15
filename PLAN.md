@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 198 C functions / 119,128 text bytes in 150 units,
-plus 1,346 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 200 C functions / 120,504 text bytes in 152 units,
+plus 1,346 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -65,6 +65,8 @@ sleep-gas callbacks now match, with saved JP sprite-state/submission replay acro
 all seven known motion modes. Hit-spark, stationary-flame and burning-actor
 construction now match, including the fourteen-bone selection table. All five
 smoke/dust/puff variants, dispersing smoke and sleep-gas construction also match.
+Movement dust/water/bubble trails and complete healing effect construction now
+match as well, including the six-bone initializer and rectangle particles.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3287,3 +3289,36 @@ and 80-file Python formatting/lint pass. Inventory remains 519 provisional game
 entries (204 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call
 targets and 329 pointer targets open. Continue remaining effect construction,
 surface effects and all outstanding game/engine and executable/module recovery.
+
+
+Smoke/dust/gas construction was committed as `87e35b7` (Codex). Movement trails
+(`8003db48`, 676 bytes) and complete actor healing (`8003f2c4`, 700 bytes) now
+match with default flags. Movement trails replace the former narrow
+SpawnActorStepDust name: kind 0 is weather-gated dust, kind 1 is water spray,
+and all other full-word values produce bubbles without reading velocity. Dust/
+water negate signed horizontal velocity before shifting; bubbles use explicit
+shifted vertical spacing. The original random draw counts are 16/16/8.
+
+Healing's full-word mode replaces the earlier short prototype. Six unsigned
+bone indices `{9,10,13,3,4,7}` initialize a local array, recovered as six exact
+small-data bytes at `8008e928`; the following padding stays raw. The loop rereads
+the signed model count for every bone. Each eligible bone gets two staggered
+healing sprites. Even when none qualifies, the routine allocates twelve rising
+rectangle particles at the root coordinate and consumes 60 RNG draws. Unknown
+modes use the third palette, including values whose low half would be 0 or 1.
+
+The existing constructor fixture adds 571 trail, 656 healing and 14 alias cases,
+bringing its total to 2,423. Full pools, repeated single-slot eviction, null
+unused velocity, signed halfword edges, source overlap, rejected dust and
+post-allocation bone-count reload all pass. Saved JP sprite/sleep-gas/powder
+records now contribute 776 supported construction records / 1,375 calls / 4,516
+descriptors. Sprite and rectangle parent identities, saved initial state, RNG
+seeds, registration snapshots, guarded memory and ABI match. Rendering and
+ordinary play remain separate validation requirements.
+
+All thirteen images remain exact. Recovery is 200 C functions / 120,504 text
+bytes in 152 units, plus 1,346 rodata and twelve small-data bytes. All 24 tool
+tests and 80-file Python checks pass. Inventory remains 519 provisional game
+entries (206 reviewed), 449 SDK entries and the same extent/gap/37-call/329-pointer
+boundaries. Continue explosion and other remaining game/engine functions; 200
+recovered C functions is a progress milestone, not completion of GAME.EXE.

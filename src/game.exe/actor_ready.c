@@ -160,7 +160,7 @@ void ControlCurrentActorReady(void)
             }
             else
             {
-                SpawnActorStepDust(CurrentActorPosition, CurrentActorVelocity, 0);
+                SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 0);
                 PlayActorVoice(CurrentActor, 0x13);
             }
         }

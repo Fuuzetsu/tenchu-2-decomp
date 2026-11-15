@@ -2957,3 +2957,32 @@ movement and pool routines execute. Existing private cohorts now supply 398
 supported records / 560 calls / 1,770 descriptors, with saved initial sprite
 state and final seeds compared. No new raw-input framework or ordinary-play
 claim is introduced, and private inputs/generated outputs remain outside Git.
+
+
+## Movement trails and complete healing construction (2026-11-15)
+
+`src/game.exe/{movement_trail,actor_healing}.c` recover JP
+`8003db48..8003ddec` and `8003f2c4..8003f580` (1,376 text bytes).
+Original instructions and exact compilation establish full-word kinds, signed
+velocity operations, null-velocity bubble behavior, bone filtering, sprite and
+rectangle setup, parent offsets and RNG order. The descriptive SpawnMovementTrail
+name replaces SpawnActorStepDust to cover all three paths. Healing's six-byte
+local initializer at `8008e928` is source algorithm data emitted as exact sdata;
+image descriptors at `800c5498` and `800c55e8` remain external game data.
+
+PC `crates/tenchu-core/src/tenchu2/effects/spawn.rs::{Effects::trail,Effects::heal}`,
+`crates/tenchu-assets/src/tenchu2/effects.rs::Rules` and the already recorded
+private sprite/sleep-gas/powder oracles provide behavior and serialization context
+at the recorded PC revision. Retail handling of full-word negative/large kinds,
+post-allocation signed model-count reads and trailing rectangle allocation are
+verified directly; the narrower PC public arguments are not imported. No T1
+function identity or source reuse is claimed for these T2-specific constructors.
+
+`tools/check_sprite_spawns.py` reuses its existing real-pool/RNG machinery and the
+water fixture's point decoder. New checks bring owned cases to 2,423 and saved
+JP construction replay to 776 records / 1,375 calls / 4,516 descriptors. They
+include velocity/input aliasing, null unused arguments, full pools, invalid bone
+counts, high-bit palette modes, exact RNG entry seeds and a model count erased
+by allocation. Actual constructors/helpers execute and guards, registrations,
+ABI and saved results are compared; this is instruction-level evidence, not
+ordinary play. Private inputs and generated outputs remain outside Git.

@@ -12,7 +12,7 @@ void DropHeldActorItem(Actor *actor, short mode, short item);
 void HideHeldActorItem(void);
 void SpawnHitSparks(VECTOR *position, int impact);
 void SpawnActorBurn(Actor *actor, int parameters);
-void SpawnActorHealing(Actor *actor, short mode);
+void SpawnActorHealing(Actor *actor, int mode);
 void ResurrectActor(Actor *actor, Actor *attacker);
 void ShowActorHealth(Actor *actor);
 void SpawnHitBlood(VECTOR *position, short angle);

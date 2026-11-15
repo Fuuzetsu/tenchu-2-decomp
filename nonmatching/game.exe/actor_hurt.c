@@ -214,7 +214,7 @@ void ControlCurrentActorHurt(void)
         if ((short)(CurrentActorMotion->count % 5) == 0 && (rand() & 1))
         {
             PlayActorVoice(CurrentActor, 27);
-            SpawnActorStepDust(CurrentActorPosition, CurrentActorVelocity, 2);
+            SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 2);
         }
         if (CurrentActorMotion->loop > 0)
         {

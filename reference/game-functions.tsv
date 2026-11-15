@@ -176,11 +176,13 @@
 8003d608	176	SetRotatedEffectTransform	Descriptive name; JP explicit three-halfword rotation variant of effect transform setup; exact C
 8003d6b8	80	CreateSpriteEffect	Descriptive name; JP priority-six/handler-seven allocation, count/parent/callback initialization before registration; exact C
 8003d708	1088	DrawSpriteEffect	Descriptive name; JP callback dispatch, linear age/frames, shared descriptors, post-draw integration and last-particle expiry; exact C
+8003db48	676	SpawnMovementTrail	Descriptive name; JP dust/water/bubble movement trails, weather gate, velocity narrowing and mode-specific RNG; exact C
 8003ddec	1140	SpawnSmoke	Descriptive name; JP five dust/smoke/puff variants, dust weather gate and mode-specific RNG/age layout; exact C
 8003e260	544	DrawDustSpriteEffect	Descriptive name; JP fixed first image, radial spread, per-particle size growth and retained rotation; exact C
 8003e480	840	DrawSmokeSpriteEffect	Descriptive name; JP half-rate grayscale fade, delayed vertical offset and animation-before-submission; exact C
 8003e7c8	960	DrawEmberSpriteEffect	Descriptive name; JP old-age gate, radial expansion, delayed vertical offset, grayscale fade and early size expansion; exact C
 8003eb88	236	SpawnHitSparks	Descriptive name; JP impact-selective image/size initialization after sprite registration; exact C
+8003f2c4	700	SpawnActorHealing	Descriptive name; JP six-bone healing sprites and twelve rectangle particles, signed model counts and exact RNG order; exact C and six-byte initializer
 8003f580	404	SpawnActorBurn	Descriptive name; JP filtered fourteen-bone sequence, unsigned interval, signed duration and attached four-frame flames; exact C
 8003f714	200	SpawnFlame	Descriptive name; JP one stationary sprite, four flame images and halfword size/lifetime; exact C
 8003f7dc	740	DrawHealingSpriteEffect	Descriptive name; JP two-phase wrapping RGB, retained rotation, fixed depth bias and post-draw animation; exact C

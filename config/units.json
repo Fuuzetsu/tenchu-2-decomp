@@ -1542,6 +1542,17 @@
       ]
     },
     {
+      "start": "0x2c348",
+      "size": 676,
+      "source": "src/game.exe/movement_trail.c",
+      "functions": [
+        "SpawnMovementTrail"
+      ],
+      "gp_externs": [
+        "WeatherEnabled"
+      ]
+    },
+    {
       "start": "0x2c5ec",
       "size": 1140,
       "source": "src/game.exe/smoke_spawn.c",
@@ -1583,6 +1594,18 @@
       "functions": [
         "SpawnHitSparks"
       ]
+    },
+    {
+      "start": "0x2dac4",
+      "size": 700,
+      "source": "src/game.exe/actor_healing.c",
+      "functions": [
+        "SpawnActorHealing"
+      ],
+      "sdata": {
+        "start": "0x7d128",
+        "size": 6
+      }
     },
     {
       "start": "0x2dd80",

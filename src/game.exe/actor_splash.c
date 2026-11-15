@@ -33,7 +33,7 @@ void SpawnCurrentActorSplash(short mode)
         break;
     case 5:
         position = *GetModelWorldPoint(&CurrentActor->model->parts[2].coord, 0);
-        SpawnActorStepDust(&position, 0, 2);
+        SpawnMovementTrail(&position, 0, 2);
         PlayActorVoice(CurrentActor, 27);
         break;
     }
