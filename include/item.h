@@ -24,11 +24,22 @@ typedef struct ItemSlot {
     ItemObject object;
 } ItemSlot;
 
+typedef struct MapExplorationLayer {
+    short x, y, z;
+    unsigned short origin;
+} MapExplorationLayer;
+
 extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
 extern short ItemResetPending;
 extern VECTOR *ItemMarkerPositions[6];
 extern ModelInstance *ItemModels[];
+extern ModelInstance *HeldItemModel;
+extern void (*ItemHandlers[])(ItemSlot *slot);
+extern int ItemAimTicks;
+extern MapExplorationLayer *MapExplorationLayers[];
+extern short MapExplorationScales[];
+extern unsigned char *MapExplorationBits;
 
 void ResetItems(void);
 ItemSlot *AllocateItem(void);
@@ -51,13 +62,18 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 extern ItemNotification ItemNotifications[4];
 extern VECTOR ItemAim;
 extern VECTOR ItemAimTracePosition;
+extern VECTOR ItemAimPosition;
 VECTOR *TraceItemAim(VECTOR *position, SVECTOR *direction, short count);
+VECTOR *TraceGrappleAim(VECTOR *position, VECTOR *attachment, SVECTOR *direction, short count);
+void PlaceMissionItemUnlocks(void);
+void UpdateItems(void);
 
 int NotifyItemPickup(int item);
 int ConsumeActorItem(Actor *actor);
 int RefundActorItem(Actor *actor);
 void ControlCurrentActorItem(void);
 void ShowHeldActorItem(int item);
+void HideHeldActorItem(void);
 void *ThrowActorShuriken(Actor *actor, VECTOR *direction);
 void *ThrowActorKunai(Actor *actor, VECTOR *direction);
 void *SpawnArrow(VECTOR *position, VECTOR *direction);

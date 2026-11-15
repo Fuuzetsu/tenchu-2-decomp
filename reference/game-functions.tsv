@@ -318,10 +318,13 @@
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 80052628	972	TraceItemAim	Descriptive name; JP normalized or explicit terrain stepping, node-boundary skips and conditional failure backtrack; exact C
+800529f4	2488	UpdateItems	Descriptive name; JP deferred unlocks, held model, mutable item dispatch, aim/reticle feedback and explored-grid marking; exact C
 800533ac	116	ResetItems	Descriptive name; JP 32-slot initialization, pending reset and six marker pointers; exact C
 80053420	136	AllocateItem	Descriptive name; JP 30-slot cursor, oldest-item collision removal/recycling and 140-byte clear; exact C
 800534a8	60	RegisterItem	Descriptive name; JP tail insertion, including duplicate registration behavior; exact C
 800534e4	80	RemoveItem	Descriptive name; JP null guard, unlink and LIFO free-slot push; exact C
+8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
+80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
 800559ec	20	UseActorHealingPotion	JP medicine helper and PC inventory/control context; copy maximum health; exact C
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C

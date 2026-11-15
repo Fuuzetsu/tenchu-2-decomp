@@ -5184,3 +5184,57 @@ in 247 units; the provisional inventory has 341 reviewed game entries. Other
 coverage totals and unresolved boundaries remain unchanged. Continue the complete
 item dispatcher at `800529f4`, which also updates held models, aim/reticle state
 and the exploration grid; retain the full multi-image goal.
+
+
+Item aiming traversal was committed as `976b25c` (Codex). Complete UpdateItems
+(`800529f4`, 2,488 bytes) now matches, together with ShowHeldActorItem/HideHeldActorItem
+(`8005353c..8005356c`, 36/12 bytes). Pointer-based fallback construction and short
+map-origin temporaries reproduce the original scheduling/register allocation.
+All use the normal compiler profile and ordinary scalar C.
+
+The dispatcher performs pending mission-item placement then clears its flag,
+attaches the held model to player model part 11, resets its root matrix/flags,
+updates its first part with ZYX rotation and submits draw mode one. The model
+pointer is resampled for submission. Item traversal samples each slot's signed
+handler and reloads next after the callback; callback link/table changes affect
+remaining traversal. Held-item show uses the full integer model index, and hide
+only clears the shared pointer.
+
+Camera mode 20 increments the aim tick, normalizes the narrowed view direction,
+traces terrain and obtains player model part zero's world point. Fallback targeting
+extends the view direction by four. Signed wrapped dot products reject points
+behind the attachment. Accepted points shift forward by direction>>3; distance
+uses the original SDK Square0 signed-short component narrowing before square roots.
+Reticle scale ranges from 4096 to 2048 at the original 4096/12288 distance bounds.
+Grapple selection additionally traces valid grapple terrain, rejects non-forward
+hits and uses gray feedback on failure. Successful aiming increments reticle
+rotation by 0x4000. The actual screen-overlay setup writes RGB/padding and scales.
+Camera mode six only publishes the camera vector and invalid horizontal distance;
+other modes reset the aim tick. Uninitialized vector pads and reload ordering are
+preserved rather than replaced with invented initialization.
+
+Every update selects an exploration layer by player height divided by ten, maps
+X/Z using signed-short map scales and packed byte origins, and clamps to a 20x15
+grid. It marks the current cell, projects a four-unit move in facing direction,
+then marks the inclusive rectangle between the two cells in the 45-byte bitmap.
+Signed division/shift/product wrap is retained. After the move callback, position,
+map tables, scales and bitmap pointer are resampled, while the layer index and
+first packed origin remain cached.
+
+`check_item_update.py` passes 542 owned cases and 18 show/update/hide sequences
+across retail/rebuilt/independently linked C. It compares complete records/guards,
+ABI, callbacks, reticle state, exploration bits and square-root inputs. SDK normal,
+Square0 (with a bounded GTE transfer/command hook), scalar rotation/movement and
+screen-overlay setup execute. Mission spawning, arbitrary item handlers, world
+point, targeting and final draw submission are supplied/observed boundaries.
+Checks cover callback mutation/relinking, model replacement, camera/count extremes,
+positive/negative/zero aim dots, distance thresholds, GTE narrowing, bitmap edges,
+layer transitions and movement-time changes. This is not ordinary-play or pixel
+verification.
+
+All thirteen images remain byte-exact. All 24 tool tests and 120-file Python
+format/lint checks pass. Exact recovery is 338 C functions / 199,032 text bytes
+in 249 units, with 344 reviewed game inventory entries. Other totals and unresolved
+boundaries remain unchanged. Continue grapple terrain targeting (`8005bed0`) and
+the deferred mission-item placement path, then remaining projectile controllers.
+The complete game and multi-image goal remains active.

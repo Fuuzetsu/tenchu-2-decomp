@@ -2717,6 +2717,20 @@
       ]
     },
     {
+      "start": "0x411f4",
+      "size": 2488,
+      "source": "src/game.exe/item_update.c",
+      "functions": [
+        "UpdateItems"
+      ],
+      "gp_externs": [
+        "ItemResetPending",
+        "HeldItemModel",
+        "ItemAimTicks",
+        "MapExplorationBits"
+      ]
+    },
+    {
       "start": "0x41bac",
       "size": 392,
       "source": "src/game.exe/item_pool.c",
@@ -2730,6 +2744,18 @@
         "ItemStorage",
         "ItemFreeCursor",
         "ItemResetPending"
+      ]
+    },
+    {
+      "start": "0x41d3c",
+      "size": 48,
+      "source": "src/game.exe/item_held.c",
+      "functions": [
+        "ShowHeldActorItem",
+        "HideHeldActorItem"
+      ],
+      "gp_externs": [
+        "HeldItemModel"
       ]
     },
     {

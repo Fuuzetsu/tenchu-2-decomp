@@ -4367,3 +4367,40 @@ retail and rebuilt images, including explicit normalization and division trap
 checks. Additional synthetic real-cell cases execute GetTerrainHeight itself.
 No disc asset, capture or generated output is committed, and these bounded CPU
 checks are not ordinary-play or rendered-reticle evidence.
+
+
+## Item update, held models and exploration grid (2026-11-16)
+
+`src/game.exe/item_update.c` exactly covers UpdateItems `800529f4`/2,488;
+`item_held.c` covers ShowHeldActorItem `8005353c`/36 and HideHeldActorItem
+`80053560`/12. The private JP `jp-controllers/c/800529f4.c` at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied the analysis seed. Retail
+instructions establish every body, shared global, signed width, callback argument
+and reload. The two held-model helpers were read directly from retail instructions
+and verified against their already recovered actor/item callers. No T1 function
+body was imported. Existing actor/model/SDK types retain their prior provenance;
+T1 `include/psxsdk/libgte.h` at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was consulted for SDK context.
+
+HeldItemModel is `8008e980`, ItemAimTicks `8008ebb0`, ItemHandlers `80083efc`,
+and ItemAimPosition `800c6968`. Exploration layers are eight-byte XYZ/packed-origin
+records through `80083e9c`, scales at `80083d74`, and the mutable 20x15/three-byte-row
+bitmap pointer at `8008e988`. These names describe reviewed behavior and are not
+claimed debug symbols. The caller labels PlaceMissionItemUnlocks (`80051dac`) and
+TraceGrappleAim (`8005bed0`) are supported by their reviewed private bodies/callers;
+those bodies remain outside exact coverage in this increment.
+
+The SDK Square0 declaration is established by its retail `80070cd0` body:
+three vector components load signed-short GTE IR values, SQR(0) computes MAC values,
+three words are stored, and the output pointer is returned. Its fixture hook
+models only those transfers and that command. The full item dispatcher and
+already recovered rotation/movement/overlay routines execute as instructions.
+
+`tools/check_item_update.py` reuses existing instruction, GTE normalization,
+owned-state, SDK component and ABI helpers. Expected state separately describes
+held ownership, mutable callback traversal, aim feedback and inclusive exploration
+marking. Complete guarded records and ordered observations agree across retail,
+rebuilt and independently linked C, including complete show/update/hide sequences.
+Mission-item placement, arbitrary item callbacks, world-space points, the two
+trace replies and final model/sprite submission remain explicit boundaries.
+This does not claim ordinary-play capture/replay or rendered output.
