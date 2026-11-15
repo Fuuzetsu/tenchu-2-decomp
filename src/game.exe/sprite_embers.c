@@ -50,7 +50,7 @@ void DrawEmberSpriteEffect(void *payload)
                 sprite->scaley *= scale;
                 sprite->rotate = ((sprites->spin * sprites->age[i]) % 360) << 12;
                 DrawSprite(sprite, depth);
-                if (sprites->clocks[i]++ >= sprites->durations[sprites->frame[i]])
+                if (sprites->clocks[i]++ >= sprites->parameters.durations[sprites->frame[i]])
                 {
                     sprites->frame[i] = (sprites->frame[i] + 1) % sprites->frame_count;
                     sprites->clocks[i] = 0;

@@ -1542,6 +1542,22 @@
       ]
     },
     {
+      "start": "0x2ca60",
+      "size": 544,
+      "source": "src/game.exe/sprite_dust.c",
+      "functions": [
+        "DrawDustSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x2cc80",
+      "size": 840,
+      "source": "src/game.exe/sprite_smoke.c",
+      "functions": [
+        "DrawSmokeSpriteEffect"
+      ]
+    },
+    {
       "start": "0x2cfc8",
       "size": 960,
       "source": "src/game.exe/sprite_embers.c",

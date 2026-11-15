@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check sprite dispatch, linear/ember motion, frame timing and lifetime.
+"""Check sprite dispatch, linear/ember/smoke/dust motion, frame timing and lifetime.
 
 Reuses the existing effect-pool and JP sprite/surface instruction fixtures.
 Pool removal, memset, clamp and SDK rotation execute. ProjectModelPoint and
@@ -24,6 +24,9 @@ from check_models import IDENTITY_MATRIX, UPDATE
 from check_water_effects import peek, prepare
 
 DRAW, EMBERS, PROJECT, SUBMIT = 0x8003D708, 0x8003E7C8, 0x80018030, 0x80017944
+SMOKE, DUST = 0x8003E480, 0x8003E260
+MODES = {"Linear": 0, "Embers": EMBERS, "Smoke": SMOKE, "Dust": DUST}
+STAGES = {0: "linear", EMBERS: "ember", SMOKE: "smoke", DUST: "dust"}
 CUSTOM, PARENT, IMAGES = 0x801DF000, 0x801D0000, 0x80180008
 IMAGE_COUNT, IMAGE_STRIDE = 35, 64
 TRAPS = {
@@ -32,6 +35,11 @@ TRAPS = {
     "ember_lifetime": 0x8003E868,
     "ember_scale": 0x8003EA34,
     "ember_frames": 0x8003EB24,
+    "smoke_lifetime": 0x8003E520,
+    "smoke_scale": 0x8003E624,
+    "smoke_frames": 0x8003E754,
+    "dust_lifetime": 0x8003E2F4,
+    "dust_scale": 0x8003E3E0,
 }
 
 
@@ -70,7 +78,16 @@ class SpriteMachine(PoolMachine):
         self.last_position = None
         self.draws = []
         self.custom_changes = {}
-        for entry in (UPDATE, PROJECT, SUBMIT, EMBERS, CUSTOM, *TRAPS.values()):
+        for entry in (
+            UPDATE,
+            PROJECT,
+            SUBMIT,
+            EMBERS,
+            SMOKE,
+            DUST,
+            CUSTOM,
+            *TRAPS.values(),
+        ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -87,7 +104,7 @@ class SpriteMachine(PoolMachine):
         if address in TRAPS.values():
             self.events.append(("trap", address))
             raise SpriteTrap(address)
-        if address == EMBERS:
+        if address in (EMBERS, SMOKE, DUST):
             self.events.append(("motion", args[0]))
             return
         if address == CUSTOM:
@@ -140,7 +157,7 @@ def divide(a, b):
     return -result if (a < 0) != (b < 0) else result
 
 
-def expected_update(expected, active, record, projection, changes, direct=False):
+def expected_update(expected, active, record, projection, changes, direct=None):
     payload = record + 12
     events, draws = [], []
 
@@ -157,53 +174,57 @@ def expected_update(expected, active, record, projection, changes, direct=False)
         events.append(("trap", TRAPS[stage]))
         return events, draws, TRAPS[stage]
 
-    motion = EMBERS if direct else field(0xDC, "<I")
+    motion = direct if direct is not None else field(0xDC, "<I")
     if motion == CUSTOM:
         events.append(("custom", payload, snapshot()))
         for offset, value in changes.items():
             patch(expected, payload + offset, value)
     else:
-        ember = motion == EMBERS
-        if motion not in (0, EMBERS):
+        linear, ember, smoke, dust = (
+            motion == entry for entry in (0, EMBERS, SMOKE, DUST)
+        )
+        if motion not in STAGES:
             raise ValueError("unsupported sprite motion in fixture")
-        if ember:
+        stage = STAGES[motion]
+        if not linear:
             events.append(("motion", payload))
         events.append(("clear_model", 0, 88))
         part = bytearray(88)
         struct.pack_into("<I", part, 72, field(0xD8, "<I"))
         lifetime = field(0xCC)
-        if not ember:
+        if linear:
             if lifetime > 0:
                 for i in range(field(0x12)):
                     half(0xBC + i * 2, field(0xBC + i * 2) + 1)
             else:
                 lifetime = 32
         for i in range(field(0x12)):
-            frame = field(0x6C + i * 2)
+            frame = 0 if dust else field(0x6C + i * 2)
             sprite = field(0x2C + frame * 4, "<I")
             age = previous = field(0xBC + i * 2)
-            if ember:
+            if not linear:
                 age = short(age + 1)
                 half(0xBC + i * 2, age)
-            if (previous if ember else age) < 0 or age >= lifetime:
+            if (age if linear else previous) < 0 or age >= lifetime:
                 continue
             if lifetime == 0:
-                return trap("ember_lifetime")
+                return trap(f"{stage}_lifetime")
             fraction = divide(signed(age << 12), lifetime)
             for axis in range(3):
-                source_axis = 0 if ember else axis
-                color = (
-                    field(0x14 + source_axis, "<B")
-                    + field(0x18 + source_axis * 2) * age
-                )
+                source_axis = axis if linear else 0
+                fade = field(0x18 + source_axis * 2) * age
+                color = field(0x14 + source_axis, "<B") + (fade >> 1 if smoke else fade)
                 patch(expected, sprite + 20 + axis, bytes((min(255, max(0, color)),)))
             xyz = []
             for axis in range(3):
                 offset = field(0x7C + i * 8 + axis * 2)
-                if ember and axis != 1:
-                    offset = offset * 4 + ((offset * age) >> 2)
+                if axis != 1:
+                    if ember or smoke:
+                        offset = offset * (4 if ember else 0) + ((offset * age) >> 2)
+                    elif dust:
+                        offset += (offset * age) >> 3
                 xyz.append(signed(field(axis * 4, "<i") + offset))
-            if ember:
+            if ember or smoke:
                 half(0x7E + i * 8, field(0x7E + i * 8) + field(0xE) + age)
             struct.pack_into("<3i", part, 24, *xyz)
             events.append(("coordinate", bytes(part)))
@@ -220,15 +241,23 @@ def expected_update(expected, active, record, projection, changes, direct=False)
             raw_depth, xy = projection
             if xy is not None:
                 patch(expected, sprite + 4, struct.pack("<2h", *xy))
-            depth = signed(raw_depth + field(0xD4, "<i"))
+            depth = signed(raw_depth + (0 if dust else field(0xD4, "<i")))
             if depth <= 0:
                 continue
 
             def interpolate():
                 expanding = ember and age < (lifetime >> 3)
                 for axis in range(2):
-                    start = field((0x24 if expanding else 0x20) + axis * 2)
-                    end = field((0x20 if expanding else 0x24) + axis * 2)
+                    start = (
+                        field(0x4C + i * 2)
+                        if dust
+                        else field((0x24 if expanding else 0x20) + axis * 2)
+                    )
+                    end = (
+                        start * 2
+                        if dust
+                        else field((0x20 if expanding else 0x24) + axis * 2)
+                    )
                     size = short(
                         start
                         + (signed((end - start) * fraction) >> (9 if expanding else 12))
@@ -239,7 +268,7 @@ def expected_update(expected, active, record, projection, changes, direct=False)
                 interpolate()
             denominator = signed(depth * 4)
             if denominator == 0:
-                return trap("ember_scale" if ember else "linear_scale")
+                return trap(f"{stage}_scale")
             scale = divide(4800, denominator)
             if not ember:
                 interpolate()
@@ -250,29 +279,38 @@ def expected_update(expected, active, record, projection, changes, direct=False)
                     sprite + 28 + axis * 2,
                     struct.pack("<h", short(size * scale)),
                 )
-            rotation = field(0xD0) * field(0xBC + i * 2)
-            rotation = signed((rotation - divide(rotation, 360) * 360) << 12)
-            patch(expected, sprite + 32, struct.pack("<i", rotation))
+            if not dust:
+                rotation = field(0xD0) * field(0xBC + i * 2)
+                rotation = signed((rotation - divide(rotation, 360) * 360) << 12)
+                patch(expected, sprite + 32, struct.pack("<i", rotation))
+
+            def advance_frame():
+                clock = field(0x5C + i * 2)
+                half(0x5C + i * 2, clock + 1)
+                if clock >= field(0x4C + frame * 2):
+                    frames = field(0x28, "<i")
+                    if frames == 0:
+                        return False
+                    half(0x6C + i * 2, frame + 1 - divide(frame + 1, frames) * frames)
+                    half(0x5C + i * 2, 0)
+                return True
+
+            if smoke and not advance_frame():
+                return trap("smoke_frames")
             descriptor = peek(expected, sprite, 36)
             events.append(("draw", sprite, short(depth), descriptor, snapshot()))
             draws.append(
                 drawing(sprite, descriptor, depth, dict(zip("xyz", xyz, strict=True)))
             )
-            clock = field(0x5C + i * 2)
-            half(0x5C + i * 2, clock + 1)
-            if clock >= field(0x4C + frame * 2):
-                frames = field(0x28, "<i")
-                if frames == 0:
-                    return trap("ember_frames" if ember else "linear_frames")
-                half(0x6C + i * 2, frame + 1 - divide(frame + 1, frames) * frames)
-                half(0x5C + i * 2, 0)
-        if not ember:
+            if not dust and not smoke and not advance_frame():
+                return trap(f"{stage}_frames")
+        if linear:
             for axis in range(3):
                 position = signed(field(axis * 4, "<i") + field(0xC + axis * 2))
                 patch(expected, payload + axis * 4, struct.pack("<i", position))
             half(0xE, field(0xE) + field(0xCE))
     if (
-        not direct
+        direct is None
         and field(0xCC) >= 0
         and field(0xBC + (field(0x12) - 1) * 2) >= field(0xCC)
     ):
@@ -281,12 +319,12 @@ def expected_update(expected, active, record, projection, changes, direct=False)
     return events, draws, None
 
 
-def update(machines, expected, active, record, projection, changes=None, direct=False):
+def update(machines, expected, active, record, projection, changes=None, direct=None):
     changes = {} if changes is None else changes
     events, draws, trap = expected_update(
         expected, active, record, projection, changes, direct
     )
-    entry, argument = (EMBERS, record + 12) if direct else (DRAW, record)
+    entry, argument = (direct, record + 12) if direct is not None else (DRAW, record)
     for machine in machines:
         machine.record = record
         machine.projection = projection
@@ -358,7 +396,7 @@ def setup_owned(machines, state, index=1):
 def check_owned(machines):
     returning = trapped = 0
     for motion, lifetime, age, count in itertools.product(
-        (0, EMBERS),
+        MODES.values(),
         (-32768, -1, 0, 1, 2, 8, 16, 32, 32767),
         (-32768, -2, -1, 0, 1, 15, 31, 32766, 32767),
         (0, 1, 8),
@@ -377,6 +415,11 @@ def check_owned(machines):
         ("ember_lifetime", EMBERS),
         ("ember_scale", EMBERS),
         ("ember_frames", EMBERS),
+        ("smoke_lifetime", SMOKE),
+        ("smoke_scale", SMOKE),
+        ("smoke_frames", SMOKE),
+        ("dust_lifetime", DUST),
+        ("dust_scale", DUST),
     ):
         state = bytearray(owned_state(1, 16, 1, motion, 0))
         struct.pack_into("<h", state, 0x5C, 0)
@@ -390,7 +433,8 @@ def check_owned(machines):
             struct.pack_into("<h", state, 0xBC, 32767)
             struct.pack_into("<h", state, 0xCC, 0)
         expected, active, record = setup_owned(machines, bytes(state))
-        _, trap = update(machines, expected, active, record, (1, (5, -7)))
+        depth = 0x40000000 if stage == "dust_scale" else 1
+        _, trap = update(machines, expected, active, record, (depth, (5, -7)))
         if trap != TRAPS[stage]:
             raise ValueError(f"wrong explicit sprite trap: {stage}")
         trapped += 1
@@ -407,13 +451,29 @@ def check_owned(machines):
         )
         update(machines, expected, active, record, (0, None), changed)
         returning += 1
-    for count, age in itertools.product((-1, 0, 8), (-1, 16)):
+    for motion, count, age in itertools.product(
+        (EMBERS, SMOKE, DUST), (-1, 0, 8), (-1, 16)
+    ):
         expected, active, record = setup_owned(
-            machines, owned_state(count, 16, age, EMBERS, 3)
+            machines, owned_state(count, 16, age, motion, 3)
         )
-        update(machines, expected, active, record, (16, None), direct=True)
+        update(machines, expected, active, record, (16, None), direct=motion)
+        returning += 1
+    for motion, fade in itertools.product((SMOKE, DUST), (-3, -1, 1, 3)):
+        state = bytearray(owned_state(8, 32, 1, motion, 3))
+        state[0x14] = 128
+        struct.pack_into("<h", state, 0x18, fade)
+        if motion == DUST:
+            struct.pack_into("<8h", state, 0x6C, *([-32768, 32767] * 4))
+            struct.pack_into("<i", state, 0x28, 0)
+        expected, active, record = setup_owned(machines, bytes(state))
+        update(machines, expected, active, record, (16, None))
         returning += 1
     return returning, trapped
+
+
+def motion_name(motion):
+    return next(iter(motion)) if isinstance(motion, dict) else motion
 
 
 def encode_sprite(row):
@@ -434,6 +494,9 @@ def encode_sprite(row):
         )
         for offset, name in ((0xBC, "age"), (0x6C, "frame"), (0x5C, "clock")):
             struct.pack_into("<h", state, offset + i * 2, particle[name])
+    if motion_name(row["motion"]) == "Dust":
+        for i, size in enumerate(row["motion"]["Dust"]):
+            struct.pack_into("<h", state, 0x4C + i * 2, size)
     # Historical oracle labels are reversed: 0xce is acceleration, 0xd0 spin.
     struct.pack_into("<3h", state, 0xCC, row["lifetime"], row["spin"], row["gravity"])
     struct.pack_into(
@@ -442,7 +505,7 @@ def encode_sprite(row):
         0xD4,
         row["depth_offset"],
         0 if row["parent"] is None else PARENT,
-        EMBERS if row["motion"] == "Embers" else 0,
+        MODES[motion_name(row["motion"])],
     )
     return bytes(state)
 
@@ -450,6 +513,19 @@ def encode_sprite(row):
 def decode_sprite(machine, record, parent):
     payload = record + 12
     state = get(machine, payload, 236)
+    motion = next(
+        name
+        for name, address in MODES.items()
+        if address == read(machine, payload + 0xDC, "<I")[0]
+    )
+    dust = motion == "Dust"
+    if dust:
+        motion = {
+            "Dust": [
+                read(machine, payload + 0x4C + i * 2, "<h")[0]
+                for i in range(read(machine, payload + 0x12, "<h")[0])
+            ]
+        }
 
     def v(offset):
         return dict(zip("xyz", struct.unpack_from("<3h", state, offset), strict=True))
@@ -467,7 +543,7 @@ def decode_sprite(machine, record, parent):
             dict(
                 image=(read(machine, payload + 0x2C + i * 4, "<I")[0] - IMAGES)
                 // IMAGE_STRIDE,
-                duration=read(machine, payload + 0x4C + i * 2, "<h")[0],
+                duration=0 if dust else read(machine, payload + 0x4C + i * 2, "<h")[0],
             )
             for i in range(read(machine, payload + 0x28, "<i")[0])
         ],
@@ -484,9 +560,7 @@ def decode_sprite(machine, record, parent):
         spin=read(machine, payload + 0xCE, "<h")[0],
         gravity=read(machine, payload + 0xD0, "<h")[0],
         depth_offset=read(machine, payload + 0xD4, "<i")[0],
-        motion="Embers"
-        if read(machine, payload + 0xDC, "<I")[0] == EMBERS
-        else "Linear",
+        motion=motion,
     )
 
 
@@ -502,7 +576,7 @@ def replay(machines, directory):
                         entry["Sprites"]
                         for entry in entries
                         if "Sprites" in entry
-                        and entry["Sprites"]["motion"] in ("Linear", "Embers")
+                        and motion_name(entry["Sprites"]["motion"]) in MODES
                     ]
 
                 before = selected(row["before"])

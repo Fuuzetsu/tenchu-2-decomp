@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 187 C functions / 112,636 text bytes in 139 units,
+Current recovery is 189 C functions / 114,020 text bytes in 141 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -60,8 +60,8 @@ Point/ripple construction, four-burst water spray, sprite construction and the
 composite water splash now match as well. Point/rectangle particle updates and
 effect transform setup also match and pass the existing saved JP particle states.
 Weighted point/rectangle bursts and directed spread now match as well.
-Sprite dispatch/linear updates and the ember callback also match, including saved
-JP state and sprite-submission records.
+Sprite dispatch/linear updates and ember, smoke and dust callbacks also match,
+including saved JP state and sprite-submission records.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3143,3 +3143,37 @@ and formatting/lint of 79 Python files pass. Inventory remains 519 provisional
 game entries (193 reviewed), 449 SDK entries and the unchanged extent conflict,
 gap, 37 call and 329 pointer targets. Next: remaining sprite/surface callbacks
 and all outstanding game/engine and executable/module recovery.
+
+
+Sprite-dispatch/ember recovery was committed as `a1f33f3` (Codex). Smoke motion
+(`8003e480`, 840 bytes) and dust motion (`8003e260`, 544 bytes) now match under
+the unchanged compiler profile. SpriteEffect explicitly names the shared storage
+for frame durations and per-particle dust sizes without changing its layout or
+existing callers' instructions.
+
+Smoke uses half-rate signed grayscale fade, age-scaled X/Z spread and old Y for
+projection before advancing the stored vertical offset. It advances the frame
+clock before submission, while retaining the already selected image pointer;
+linear/ember paths submit first. Dust selects frames[0] regardless of per-particle
+frame, expands X/Z by one eighth per age, grows each particle's own signed size,
+ignores depth bias and retains existing rotation and frame/clock state. Neither
+callback integrates the emitter origin. Both retain the old-age gate, incremented
+halfword age, wrapping arithmetic and signed division traps.
+
+The extended sprite fixture passes 990 returning and 22 division-trap cases,
+including full guarded state, shared-image mutation, direct callback calls,
+unused frame indices, odd signed smoke fades, dust rotation retention and ABI.
+Trap checks distinguish smoke's pre-submission frame-count failure from ember/
+linear post-submission failure. Existing JP records supply 831 sprite-bearing
+cases / 5,608 descriptors / 42,590 updates, plus all 17,796 submissions in 244
+records containing only supported sprite motions. Other mixed motions contribute
+only selected state. Projection and final GPU submission remain explicit boundary
+hooks; these checks do not establish ordinary play or full rendering.
+
+All thirteen builds remain byte-exact. Recovery is 189 C functions / 114,020 text
+bytes in 141 units, plus 1,332 rodata and six small-data bytes. The 23 tool tests
+and 79-file Python formatting/lint pass. Inventory is 519 provisional game entries
+(195 reviewed), 449 SDK entries, one extent conflict, one gap, 37 call targets
+and 329 pointer targets still open. Next: remaining sprite callbacks/constructors
+and game/engine functions; earlier nonmatching work and full executable/module
+recovery remain active.

@@ -25,7 +25,8 @@ typedef struct SpriteEffect {
     short size[2][2];
     int frame_count;
     GsSPRITE *frames[8];
-    short durations[8], clocks[8], frame[8];
+    union { short durations[8], dust_sizes[8]; } parameters;
+    short clocks[8], frame[8];
     SVECTOR offsets[8];
     short age[8], lifetime, gravity, spin, unknownD2;
     int depth_offset;
@@ -85,6 +86,8 @@ void InitRectangleBurst(PointEffect *points, VECTOR *position, SVECTOR *controls
 SpriteEffect *CreateSpriteEffect(void);
 SurfaceEffect *CreateWaterRipple(void);
 void DrawEmberSpriteEffect(void *payload);
+void DrawSmokeSpriteEffect(void *payload);
+void DrawDustSpriteEffect(void *payload);
 void DrawSpriteEffect(Effect *effect);
 void DrawPointEffect(Effect *effect);
 void DrawRectangleEffect(Effect *effect);

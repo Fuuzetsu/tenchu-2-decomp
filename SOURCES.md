@@ -2824,3 +2824,33 @@ without composing parent scene matrices. No captured RAM, sprite pixels,
 generated/private records or new raw-input framework are committed. These checks
 do not establish full projection, GPU rendering, ordinary play or whole-game
 completion.
+
+
+## Smoke and dust sprite motion (2026-11-15)
+
+`src/game.exe/{sprite_smoke,sprite_dust}.c` recover JP `8003e260..8003e7c8`
+(1,384 bytes), verified directly against original loads/stores, callers and
+normal-profile byte-exact compilation. PC `effects/sprites.rs::Sprites::advance`
+at the previously recorded `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538` supplies
+Motion::Smoke/Dust algorithm context. T1 EFFECT.C remains a broad transform/
+sprite comparison only; its payload and emitter architecture are not copied.
+
+The Japanese instructions establish the distinctions independently: dust always
+loads frames[0], treats the duration array as per-particle sizes, ignores the
+depth offset and does not write rotation. The current PC reference writes zero
+rotation for dust; saved records start those descriptors at zero, so owned
+nonzero images additionally verify retention. Smoke's frame/clock update precedes
+DrawSprite, with the old selected image still submitted. Both callbacks preserve
+signed age wrap and original exceptional division behavior. The named union in
+SpriteEffect expresses the verified duration/size storage alias.
+
+The existing `check_sprite_effects.py` fixture now covers linear, ember, smoke
+and dust paths: 990 returning cases, 22 trap cases, 831 saved JP records with
+5,608 descriptors / 42,590 updates and 244 complete supported-motion submission
+records / 17,796 draws. Whole guarded pool/image state, callback/projection/draw
+snapshots and ABI are checked. Dust tests include intentionally invalid unused
+frame indices, nonzero rotation and bias; smoke tests include odd negative fades
+and frame-count failure before submission. SDK memset/clamp/rotation and pool
+removal execute; projection and final submission remain explicit boundaries.
+Private records, generated output and game assets remain outside Git. No full
+rendering, ordinary-play or whole-game completion is claimed.
