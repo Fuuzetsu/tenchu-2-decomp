@@ -54,7 +54,10 @@ extern TerrainProbe TerrainDefaultProbe;
 extern TerrainMap *CurrentTerrain;
 extern int TerrainNodeIndex;
 extern VECTOR TerrainRayPosition, TerrainTraversalPosition;
+extern char TerrainMapFileFormat[], TerrainMap2FileFormat[], TerrainMap3FileFormat[];
+extern char TerrainStageDirectory[];
 
+void InitTerrain(short map);
 int GetTerrainHeight(int x, int y, int z, short mode);
 TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *result);
 short GetTerrainEffect(TerrainProbe *probe);

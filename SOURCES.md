@@ -2541,3 +2541,39 @@ posed-point replies, voices and alert setup remain supplied. Guarded buffers,
 ordered events and the returning ABI agree. Existing controller records stub
 this helper, so these cases are its own isolated instruction evidence, not a
 claim that those records exercise its internals or that ordinary play is proven.
+
+
+## Terrain initialization and MCD relocation
+
+`src/game.exe/terrain_init.c` recovers all 244 bytes at `8002d86c..8002d960`
+with the unchanged default profile. The 280-byte frame contains the actual
+256-byte pathname buffer. The full JP listing, stage caller at `80064d34`,
+existing string bytes and private `jp-game/c/8002d86c.c` establish the behavior.
+The decompiler export omits the map vararg from its printed sprintf call;
+retail A3 and the caller prove that it is the signed short map argument.
+
+`InitTerrain` clears TerrainAvoidWater before the 3,072-byte collision-pool
+memset and ActorCollisionCount afterward. Negative short map arguments return
+without replacing CurrentTerrain. Otherwise CurrentSequence 179/216 selects
+`map2.mcd`, 245 selects `map3.mcd`, and all other values select `map.mcd`.
+The original path formats and stage directory stay in their existing image spans.
+The loader stores the file pointer and adds that base to each nonzero cell-node
+offset, using the header's signed short cell count. It adds again on repeated
+initialization of the same buffer; it does not validate offsets or mark relocation.
+
+T1 `src/main.exe/CONFLICT.C::{InitConflict,LoadAreaMap}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies comparison context, but its
+collision reset and map format differ. Read-only PC references
+`crates/tenchu-assets/src/tenchu2/{level,collision}.rs`, confirmed clean at
+`3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`, corroborate variant selection and
+the MCD layout. Their safe asset-parser bounds are not inserted into retail C.
+
+`tools/check_terrain_init.py` reuses the existing instruction/ABI machine and
+volume reader. Real SDK memset/sprintf and the relocation loop execute; file
+acquisition alone is supplied. All 131 owned cases and all 26 available MCD
+files (2,173 cells) from the user's JP volume pass. Checks cover short argument
+truncation, variant boundaries, signed count extremes through 32,767, null and
+wrapped offsets, repeated relocation, callback changes and reset ordering.
+Complete guarded map/pool buffers, untouched cursor/options/index fields, paths
+and returning ABI agree. These are initialization fixtures, not disc-transport
+or ordinary-play validation; no map data is committed.

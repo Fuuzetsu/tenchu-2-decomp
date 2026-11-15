@@ -48,14 +48,14 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 165 C functions / 105,520 text bytes in 122 units,
+Current recovery is 166 C functions / 105,764 text bytes in 123 units,
 plus 1,332 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
-water-effect dispatcher also matches. Next: the terrain/collision initialization
-loader at `8002d86c`, then remaining game/engine routines. Complete attack
+water-effect dispatcher and terrain/collision initialization loader also match.
+Next: resolve the adjacent terrain-query drafts and continue game/engine recovery. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -2846,3 +2846,29 @@ Inventory is 519 provisional game entries (171 reviewed) plus 449 SDK entries,
 with the same extent conflict, gap, 37 call targets and 329 pointer targets.
 Next: terrain/collision initialization at `8002d86c` and remaining game/engine
 code; the complete goal and older nonmatching work remain active.
+
+
+Water-effect recovery was committed as `5769ff1` (Codex). Terrain initialization
+at `8002d86c..8002d960` now matches 244 bytes with the original 280-byte frame
+and default flags. The frame's 256-byte pathname buffer is used by the real
+sprintf call. The source preserves the sequence-specific map2/map3 variants,
+signed map argument, ordered avoidance/pool/count reset and negative-map return
+without clearing the old terrain pointer. Nonzero cell-node offsets receive
+wrapped base addition; signed negative cell counts skip relocation. Reusing a
+buffer relocates it again rather than detecting an already-relocated resource.
+
+The fixture executes actual SDK memset/sprintf and relocation with supplied file
+acquisition. All 131 owned boundary cases pass, including high-word argument
+poisoning, sequence boundaries, signed count limits, zero/overflowing offsets,
+repeat initialization and mutation across acquisition/clear calls. All 26 MCD
+files available under the JP stage directories also pass, totaling 2,173 cells.
+Full guarded pool/map state, preserved query context, path arguments and return
+ABI agree. This does not establish disc transport or ordinary play.
+
+All thirteen image builds, 23 tool tests and formatting/lint of 74 Python files
+pass. Matching recovery is 166 C functions / 105,764 text bytes in 123 units,
+with 1,332 rodata and six small-data bytes; handwritten coverage is unchanged.
+The provisional inventory has 519 game entries (172 reviewed) and 449 SDK entries,
+with the same extent conflict, gap, 37 call targets and 329 pointer targets.
+Next: revisit the adjacent height/probe/traversal matching boundaries, then
+continue remaining game/engine source. The full executable/module goal remains active.

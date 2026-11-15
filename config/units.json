@@ -853,6 +853,19 @@
       }
     },
     {
+      "start": "0x1c06c",
+      "size": 244,
+      "source": "src/game.exe/terrain_init.c",
+      "functions": [
+        "InitTerrain"
+      ],
+      "gp_externs": [
+        "TerrainAvoidWater",
+        "ActorCollisionCount",
+        "CurrentTerrain"
+      ]
+    },
+    {
       "start": "0x1ce54",
       "size": 676,
       "source": "src/game.exe/terrain_ray.c",
