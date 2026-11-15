@@ -205,6 +205,16 @@
 80041f58	428	SpawnFuseSparks	Descriptive name; JP four randomized control heights before allocation, weighted twelve-point burst, lifetime and color; exact C
 80042104	44	SpawnHitBlood	Descriptive name; JP damage/death callers and fixed speed/gravity blood wrapper; exact C
 80042130	1308	SpawnBlood	Descriptive name; JP three delayed point bursts, phase toggling, randomized surface drops, speed traps and exact C
+8004264c	312	InitRain	Descriptive name; JP eight weather blocks, delayed counters, sequence/thunder callback gate and partial initialization; exact C
+80042784	84	SetRainDensity	Descriptive name; JP signed block count, MIPS shift and original signed division traps; exact C
+80042afc	256	ResetRainBlock	Descriptive name; JP sixteen ground targets around camera reference, terrain-cache reset, RNG and countdowns; exact C
+80042bfc	16	EnableWeather	Descriptive name; JP weather-enable halfword store; exact C
+80042c0c	12	DisableWeather	Descriptive name; JP weather-disable halfword store; exact C
+80042c18	16	ClearWeather	Descriptive name; JP enable and block-pointer clear, retained callbacks and allocation; exact C
+80042c28	184	UpdateThunder	Descriptive name; JP random flash, retained signed timers, patterned blend and delayed sound; exact C
+80042ce0	228	InitSnow	Descriptive name; JP density allocation, sixteen delayed flakes per block and retained weather callback; exact C
+80042dc4	84	SetSnowDensity	Descriptive name; JP signed block count, MIPS shift and original signed division traps; exact C
+8004303c	224	ResetSnowBlock	Descriptive name; JP sixteen camera-relative ground targets, retained terrain cache and RNG; exact C
 800447e8	64	CreateWaterRipple	Descriptive name; JP priority-twelve/handler-thirteen allocation and water-effect callers; exact C
 80044828	1904	DrawWaterRipple	Descriptive name; JP four sloped quadrants, delayed age, division traps, projection gates and exact C
 80044f98	112	SpawnWaterRipple	Descriptive name; JP complete VECTOR copy, signed speed, lifetime and flat-plane initialization; exact C

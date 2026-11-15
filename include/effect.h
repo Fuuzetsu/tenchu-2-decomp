@@ -133,6 +133,7 @@ WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
 void DrawScreenBlend(int intensity, int unused, int blend, int depth);
+void DrawPatternedScreenBlend(int intensity, short pattern, short blend, int depth);
 void SpawnSmoke(VECTOR *position, int kind);
 void SpawnMovementTrail(VECTOR *position, SVECTOR *velocity, int kind);
 void SpawnExplosion(VECTOR *position, int kind);

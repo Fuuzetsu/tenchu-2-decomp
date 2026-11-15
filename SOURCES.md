@@ -3206,3 +3206,34 @@ remain the provenance. The fixture now compares original/rebuilt images without
 a separately linked draft. Its 437 returning cases, six zero-speed stops and
 all 1,200 saved records / 2,270 calls / 7,475 descriptors pass. Matching coverage
 now includes this function; ordinary-play and GPU claims remain unchanged.
+
+
+## Weather initialization, respawning and thunder (2026-11-15)
+
+`src/game.exe/{rain_init,rain_reset,weather_control,snow_init,snow_reset}.c`
+recover ten functions / 1,416 bytes at `8004264c..800427d8`,
+`80042afc..80042e18` and `8004303c..8004311c`. Retail instructions, weather
+callback/data accesses and exact default-profile compilation establish the
+descriptive names and ABI. The two drawing callbacks and patterned screen-blend
+callee at `8003ba58` remain external; no recovery of those bodies is claimed.
+Private Ghidra `jp-controllers/c/{8004264c,80042afc,8004303c}.c` supplied
+supporting analysis. Generated code was not imported.
+
+Read-only PC revision `3bd30b70ebdc8ed6ca2483aecdceb08f5b5d2538`,
+`crates/tenchu-assets/src/tenchu2/campaign.rs::Campaign::parse` establishes the
+sixteen-byte sequence record at `80084b2c`, including the event-kind gate.
+Private `camera-oracle.py::state` corroborates eye/reference/roll fields at
+`80094608`. The GsRVIEW2 declaration is adapted from read-only T1 revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, `include/psxsdk/libgs.h` and
+checked against those T2 accesses. T1's per-slot snow implementation in
+`src/main.exe/EFFECT.C` was reviewed; no shared weather-function identity is
+claimed. No tables, templates or capture data are embedded in the new sources.
+
+`tools/check_weather.py` extends the existing instruction/allocator/RNG/guard
+helpers. It verifies actual allocation and exhaustion, explicit supplied null
+allocation returns, partial initialization, callback retention, halfword timer
+wrap, density division stops, real RNG ordering, terrain cursor handling and
+per-particle camera reloads. 112 initialization/allocation cases, 195 returning
+controls, 42 density traps, 10,317 thunder ticks and 112 respawns pass.
+Terrain results, final patterned drawing and sound are explicit call boundaries.
+There is no captured-weather or ordinary-play validation claim for this batch.

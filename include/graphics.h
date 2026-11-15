@@ -41,6 +41,13 @@ typedef struct GsOT {
     GsOT_TAG *tag;
 } GsOT;
 
+typedef struct GsRVIEW2 {
+    long vpx, vpy, vpz;
+    long vrx, vry, vrz;
+    long rz;
+    struct GsCOORDINATE2 *super;
+} GsRVIEW2;
+
 typedef struct TILE {
     unsigned long tag;
     unsigned char r0, g0, b0, code;

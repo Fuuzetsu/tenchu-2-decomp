@@ -1,6 +1,8 @@
 #ifndef TENCHU2_CAMERA_H
 #define TENCHU2_CAMERA_H
 
+#include "graphics.h"
+
 enum CameraView {
     CAMERA_NORMAL = 0,
     CAMERA_WALL_LEFT = 9,
@@ -12,5 +14,6 @@ enum CameraView {
 extern enum CameraView CameraMode;
 extern enum CameraView PreviousCameraMode;
 extern short CameraAimYaw;
+extern GsRVIEW2 CameraReferenceView;
 
 #endif

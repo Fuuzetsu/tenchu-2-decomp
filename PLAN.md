@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 220 C functions / 134,000 text bytes in 172 units,
+Current recovery is 230 C functions / 135,416 text bytes in 177 units,
 plus 1,366 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -76,6 +76,8 @@ including terrain transitions and saved JP surface-state/drawing replay.
 Both impact-particle variants, directional blood particles and the hit-blood
 wrapper also match. The complete blood emitter now matches as well: reusing the
 first loop counter for the final drop-count bound resolves its register allocation.
+Rain/snow initialization, density controls, block respawning and thunder timing
+now match; rain/snow drawing remains original code.
 Next: remaining effect and game/engine recovery. The adjacent terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -3619,3 +3621,44 @@ game entries (226 reviewed), 449 SDK entries and the same extent/gap/37-call/
 329-pointer boundaries. Next: weather and remaining effects, then further
 game/engine recovery; outstanding controllers, terrain drafts and other images
 remain part of the complete goal.
+
+
+Blood-emitter completion was committed as `09ab61b` (Codex). Ten weather
+functions now match under the default compiler profile: InitRain (`8004264c`,
+312 bytes), SetRainDensity (`80042784`, 84), ResetRainBlock (`80042afc`, 256),
+EnableWeather (`80042bfc`, 16), DisableWeather (`80042c0c`, 12), ClearWeather
+(`80042c18`, 16), UpdateThunder (`80042c28`, 184), InitSnow (`80042ce0`, 228),
+SetSnowDensity (`80042dc4`, 84) and ResetSnowBlock (`8004303c`, 224).
+
+The 252-byte weather block contains sixteen three-word positions, a shared
+velocity, color and sixteen signed countdowns; twelve intervening bytes remain
+unidentified and untouched. Rain initializes eight blocks. Snow allocates
+8 << density blocks and retains the existing post-weather callback. Both retain
+uninitialized color/unknown bytes and thunder timers. Rain enables thunder only
+for positive narrowed mode outside sequence kind 0x10. Clearing weather retains
+callbacks and allocation contents, clearing only the enable flag and block pointer.
+
+Block respawning uses the camera reference point, two RNG draws per particle
+and mode-one terrain queries from Y=-0x40000000. Rain clears the current terrain
+node before each query; snow retains it. Missing heights install -4 countdowns.
+Both reread camera coordinates for each particle. Thunder retains halfword wrap,
+the four-step flash, random delay and sound 43. A zero delay suppresses the final
+sound because the zero-intensity flash branch takes precedence. Density setters
+retain hardware shift behavior and division-by-zero stops, without validation
+or a replacement density model.
+
+`tools/check_weather.py` reuses the instruction/allocator/RNG/guard machinery.
+112 initialization/allocation cases include actual allocator execution and two
+exhaustion stops, plus explicit supplied null returns to cover caller branches
+that the retail allocator normally cannot reach. 195 returning controls,
+42 density traps, 10,317 thunder ticks and 112 respawns pass against scalar
+state/call expectations. Guards, partial/retained bytes, call order, signed
+arithmetic and ABI are checked. Terrain results, patterned screen drawing and
+sound are explicit supplied/observed boundaries. These are owned instruction
+fixtures, not captured weather drawing or ordinary-play evidence.
+
+All thirteen images remain exact. Recovery is 230 C functions / 135,416 text
+bytes in 177 units; rodata/sdata/handwritten totals are unchanged. All 24 tool
+tests and 84-file Python formatting/lint pass. Continue complete rain/snow
+drawing, remaining effects and the outstanding game/engine, nonmatching and
+executable/module work. The full-game goal remains unfinished.
