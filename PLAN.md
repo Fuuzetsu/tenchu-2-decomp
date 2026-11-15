@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 304 C functions / 174,604 text bytes in 225 units,
+Current recovery is 305 C functions / 174,684 text bytes in 226 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4579,3 +4579,41 @@ format/lint checks pass. The provisional inventory now has 310 reviewed game
 entries; its other totals and unresolved boundaries are unchanged. The 174 loader,
 175 dispatch, sixteen object cleanup, 352 renderer and four background cleanup
 cases pass after the shared record declarations and new matching unit.
+
+
+Complete object loading was committed as `5986da6` (Codex).
+`UnregisterMapObjectCollision` at `8004e0d4` now matches 80 bytes. Its index is a
+full signed integer, compared only against the signed-short dynamic-object count.
+There is no nonnegative-index guard; only an exact -1 part index skips removal.
+Other negative part indices still reach the underlying removal helper, which
+then leaves them unchanged.
+
+`RegisterMapObjectCollision` at `8004dea0` has a complete 560-byte draft against
+564 retail bytes. All allocation, trigonometry, geometry writes and register
+allocation agree; the final unsigned type-range test drops the retail
+16-bit mask before comparing against two. Retain this one-instruction boundary
+without padding or exceptional settings. Registration is not counted as matching.
+It registers only a part index of -1. Kind five uses four separately sampled
+cosine/sine calls and signed rotated X/Z extents, without absolute values. Other
+kinds expand both horizontal dimensions to their signed maximum. Height is
+300 minus the current bound top, narrowed to a short. The shared collision owner
+stores the current object pointer, and kinds 5/6/7/20 receive flags 0x1200.
+
+The existing object fixture now adds 333 owned registration/removal cases. They
+execute actual collision allocation/removal and scalar trigonometry, checking
+all type flags, signed dimension/angle edges, negative extents, last-slot use,
+idempotent registration, complete register/remove cycles, full-width/wrapped
+index addressing, count/sentinel distinctions, pointer/angle/bounds changes
+between calls, retained fields, guards and ABI. Retail, rebuilt and independently
+linked registration C agree. Existing 175 dispatch and sixteen cleanup cases
+still pass. These are bounded CPU/state fixtures, not contact rendering or play.
+
+Exact coverage is now 305 C functions / 174,684 text bytes in 226 units. Continue
+the main object-contact handler at `8004e124`, drawing and action updates, while
+retaining the registration and map-loader/renderer matching boundaries. The full
+goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 107-file Python
+format/lint checks pass. The provisional inventory has 311 reviewed game entries;
+its other totals and unresolved boundaries are unchanged. The expanded object
+fixture passes all 175 dispatch, sixteen cleanup and 333 bounds/removal cases.

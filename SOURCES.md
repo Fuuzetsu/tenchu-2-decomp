@@ -3932,3 +3932,35 @@ flag/bounds changes, resource lifetime, empty/count-mismatched model archives,
 signed height extremes, all three record families, wrapping cells and guards.
 The existing GPU/file boundary supplies acquisition and uploads/synchronization;
 this does not establish physical disc I/O, pixels or ordinary play.
+
+
+## Object collision registration and removal (2026-11-16)
+
+The exact 80-byte `src/game.exe/map_object_collision_remove.c` and complete
+`nonmatching/game.exe/map_object_collision.c` reconstruct `8004dea0..8004e124`.
+Retail instructions and the private JP `jp-controllers/c/{8004dea0,8004e0d4}.c`
+at PC revision `e365f77e930781c51f749a3562a01f98195d7203` establish the behavior.
+`80050db8` supplies their dynamic-object draw/cull callers. The newly recovered
+120-byte object and 12-byte bound records, existing collision table layout and
+reviewed SetModelPartCollision interface supply the types. Names are descriptive.
+
+Registration uses a full integer object index, a narrowed allocation result,
+ordered cosine/sine products and signed-short extents. No absolute-value bounding
+box is substituted. The shared owner field holds an object pointer for these
+object contacts. The actual removal helper checks only index < count and part
+index != -1; it has no nonnegative-index requirement. The registration draft is
+four bytes short because the pinned compiler omits the final redundant 16-bit
+mask before the 6/7 type-range test. Register allocation and preceding operations
+match; branch addresses also shift with the missing word. No padding, register
+constraints or compiler exceptions were introduced, and this draft remains
+outside matching C coverage.
+
+`tools/check_map_objects.py` reuses its owned-state/ABI machinery and existing
+collision/scalar-math implementations for 333 additional cases. Actual allocator,
+removal and trigonometry execute; callbacks mutate only controlled owned state
+at their observed entry boundaries. Tests cover signed/negative extents and
+angles, flag types, sentinel distinctions, full-width/wrapped indices, last-slot
+allocation, idempotence, complete register/remove cycles and pointer/field
+resampling across the four trigonometric calls. Complete memory and call order
+agree across retail/rebuilt and independently linked registration source. This
+does not establish collision-driven ordinary play or GPU output.

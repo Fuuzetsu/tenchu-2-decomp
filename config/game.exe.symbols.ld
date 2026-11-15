@@ -775,3 +775,5 @@ PROVIDE(MapObjectArchive = 0x80012c10);
 PROVIDE(MapObjectSecondArchive = 0x80012c1c);
 PROVIDE(MapObjectEventArchive = 0x80012c04);
 PROVIDE(MapObjectSecondEventArchive = 0x80012bf4);
+PROVIDE(RegisterMapObjectCollision = 0x8004dea0);
+PROVIDE(UnregisterMapObjectCollision = 0x8004e0d4);

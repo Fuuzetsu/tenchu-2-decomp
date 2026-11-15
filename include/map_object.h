@@ -50,6 +50,8 @@ extern char MapObjectArchive[], MapObjectSecondArchive[];
 extern char MapObjectEventArchive[], MapObjectSecondEventArchive[];
 
 void InitMapObjects(short map);
+void RegisterMapObjectCollision(int object);
+void UnregisterMapObjectCollision(int object);
 void DrawMapObjects(int distance);
 void DrawStaticMapObjects(int distance);
 void DrawDynamicMapObjects(int distance);

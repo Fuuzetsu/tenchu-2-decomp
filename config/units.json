@@ -2528,6 +2528,18 @@
       ]
     },
     {
+      "start": "0x3c8d4",
+      "size": 80,
+      "source": "src/game.exe/map_object_collision_remove.c",
+      "functions": [
+        "UnregisterMapObjectCollision"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapDynamicObjectCount"
+      ]
+    },
+    {
       "start": "0x3fc10",
       "size": 416,
       "source": "src/game.exe/map_object_dispatch.c",

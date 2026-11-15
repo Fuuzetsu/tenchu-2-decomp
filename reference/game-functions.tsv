@@ -297,6 +297,7 @@
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
 8004ce34	68	FreeMap	Descriptive name; JP background model release and map-object cleanup dispatch; exact C
 8004ce78	4136	InitMapObjects	Descriptive name; JP event/mission archive selection, eight sprite templates, model heights and static/dynamic/action records; exact C
+8004e0d4	80	UnregisterMapObjectCollision	Descriptive name; JP full signed index/count gate, exact -1 sentinel and collision removal; exact C
 80051410	268	DrawMapObjects	Descriptive name; JP pending flame contacts, actor burn/sound and static/dynamic dispatch; exact C
 8005151c	148	FreeMapObjects	Descriptive name; JP model list and static/dynamic/action release order; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
