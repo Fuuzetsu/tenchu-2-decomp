@@ -2840,6 +2840,14 @@
       ]
     },
     {
+      "start": "0x4428c",
+      "size": 772,
+      "source": "src/game.exe/grenade_launch.c",
+      "functions": [
+        "ThrowActorGrenade"
+      ]
+    },
+    {
       "start": "0x448b0",
       "size": 1092,
       "source": "src/game.exe/item_mine.c",

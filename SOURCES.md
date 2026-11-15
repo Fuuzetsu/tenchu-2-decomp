@@ -4639,3 +4639,30 @@ and SDK arithmetic execute. World points and final graphics/action/selection/
 audio remain boundaries. Recorded construction/update results, complete guarded
 state, calls and ABI agree on retail, rebuilt and independently linked C. No
 ordinary-play or rendered-marker claim is made; assets and captures stay private.
+
+
+## Grenade construction, full controller draft and explosive replay (2026-11-16)
+
+`src/game.exe/grenade_launch.c` recovers ThrowActorGrenade `80055a8c`/772.
+`nonmatching/game.exe/grenade_control.c` reconstructs ControlGrenade
+`80055d90`/800 with one unresolved bounce gravity instruction-scheduling region;
+it replaces no retail text. Private JP `jp-controllers/c/80055a8c.c`,
+`jp-items/80055d90.c`, existing `explosive-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/grenade.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior references.
+Retail instructions and item-use/handler callers establish the geometry, branch
+order, RNG decisions, collision semantics and lifetime. No T1 function body or
+PC architecture was imported. Names are descriptive, not debug symbols.
+
+`tools/check_explosives.py` extends mine, blade/caltrop, SDK normalization, RNG,
+item/collision and alert fixtures. Owned checks independently model wrapped launch,
+bounce, fuse, repeated contact explosions, dud and blast states, including partial
+allocation on SDK traps. Optional replay consumes the 1,005 grenade and 1,007 mine
+rows in the existing `jp-explosive-oracle.jsonl`; smoke rows await their controller.
+The established volume/MCD loaders provide actual user terrain for construction
+and motion. Complete owned buffers/callback order/ABI supplement recorded geometry,
+state, cues, collision ownership and RNG. Actual item/collision pools, iterator,
+alert and SDK instructions run; world points and final effects/rendering/audio
+are bounded. Fuse submission retains the old oracle's four RNG draws, rather
+than pretending its particle callback was fully executed. These are instruction
+records, not ordinary-play recordings; no copyrighted/generated inputs are added.

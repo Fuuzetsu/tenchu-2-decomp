@@ -341,6 +341,7 @@
 80055a00	72	UseActorAntidote	JP medicine helper; poison clear, wrapped short healing and signed maximum clamp; exact C
 80055a48	52	UseActorHealingRice	JP medicine helper; wrapped short healing and signed maximum clamp; exact C
 80055a7c	16	RestoreActorBreath	JP underwater medicine helper; restore byte breath to 100 and return zero; exact C
+80055a8c	772	ThrowActorGrenade	Descriptive name; JP item-six normal/wall launch, sequential direction arithmetic and terrain fallback; exact C
 800560b0	512	PlaceActorMine	Descriptive name; JP item-seven placement, terrain rejection and inventory refund; exact C
 800562b0	580	ControlMine	Descriptive name; JP handler-four terrain, triggering and growing blast collision; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C

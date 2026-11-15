@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 354 C functions / 205,908 text bytes in 258 units,
+Current recovery is 355 C functions / 206,680 text bytes in 259 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5590,3 +5590,47 @@ format checks pass. Exact recovery is 354 C functions / 205,908 text bytes in
 boundaries are unchanged. Continue grenade and other game/engine item controllers;
 existing explosive records also contain mine cases for further terrain replay.
 The complete multi-image goal remains active.
+
+
+Colored-rice recovery was committed as `7389977` (Codex). ThrowActorGrenade
+`80055a8c`/772 now matches in `src/game.exe/grenade_launch.c`. The complete
+ControlGrenade `80055d90`/800 draft in `nonmatching/` emits 800 bytes but differs
+in the bounce branch's gravity-constant register/load/store schedule: retail loads
+velocity X before assigning gravity 16; C assigns gravity first. Other instructions
+agree. Natural assignment/order/vector-macro variations did not resolve that
+boundary; no barriers, unused padding or special flags were introduced.
+
+Construction preserves normal 300-speed and wall 150-speed branches. Wall actions
+0x310/0x311 choose parts five/eleven, cache horizontal camera direction, update X
+before using that new X for Z, and double the attachment offset from the actor.
+Missing terrain copies the actor's full position; valid queries do not snap Y.
+Normalized velocity scales with signed wrapped arithmetic, gravity becomes 16,
+and the actor owns a 400-unit collision box with flags 0x5006.
+
+The controller always moves before processing fuse/blast age. Pre-explosion ages
+increment with wrap and emit a fuse every fourth old tick. Ground contact either
+halves velocity/speed and reflects Y, clears collision ownership then chooses a
+random explosion, or becomes a collectible dud (submersion bypasses RNG). Drawing
+precedes contact processing; every body/trigger contact can emit another explosion
+and three-quarter-duration alert in the same tick. Non-pickup contacts clear speed.
+At age 256 onward, collision radius grows by (age-255)*512 with short truncation,
+then the counter increments and removes at 260; these ticks skip drawing.
+
+`check_explosives.py` passes 75 launch cases (twelve SDK normalization traps), 591
+control cases and fourteen contact-explosion/bounce/dud lifecycle steps across
+retail, rebuilt and independently linked C. All 1,005 grenade and 1,007 mine
+records from the existing private explosive oracle pass construction and applicable
+updates, recorded geometry/state/cues, collision flags/size/ownership, RNG and
+complete guarded buffers/ABI/callback order. This adds real-terrain validation for
+mine placement, including 257 rejected/refunded placements. Actual MCD terrain,
+ballistic motion, item/collision ownership, contact iteration, alert publication
+and SDK math run. World attachments and final effects/drawing/audio are boundaries;
+the bounded fuse callback reproduces the existing oracle's four RNG advances.
+This is instruction evidence, not ordinary-play or rendered explosion evidence.
+
+All thirteen images, 24 tool tests and 130-file Python lint/format checks pass.
+Exact recovery is 355 C functions / 206,680 text bytes in 259 units, with 361
+reviewed game inventory entries. The grenade controller draft is excluded from
+those totals. Other coverage/inventory boundaries remain unchanged. Continue
+smoke and other remaining game/engine projectile/item controllers; the same private
+explosive dataset contains 925 smoke cases. The complete multi-image goal is active.

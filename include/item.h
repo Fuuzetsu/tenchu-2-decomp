@@ -124,6 +124,7 @@ ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction);
 void *SpawnActorCaltrops(Actor *actor);
 void ControlCaltrops(ItemSlot *slot);
 void *ThrowActorGrenade(Actor *actor, VECTOR *direction);
+void ControlGrenade(ItemSlot *slot);
 void *ThrowActorSmokeBomb(Actor *actor);
 void *ThrowActorPoisonedRice(Actor *actor);
 void *ThrowActorSleepingBomb(Actor *actor, VECTOR *direction);
