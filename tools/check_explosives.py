@@ -103,10 +103,19 @@ class ExpectedGrenade(ExpectedMine):
         self.emit("terrain", *xyz, mode)
         return self.height
 
-    def launch(self, direction=POSITION):
+    def launch(
+        self,
+        direction=POSITION,
+        *,
+        item=6,
+        handler=3,
+        gravity=16,
+        flags=0x5006,
+        reset_ticks=False,
+    ):
         slot = self.allocate()
-        half(self.state, slot, 6)
-        half(self.state, slot + 2, 3)
+        half(self.state, slot, item)
+        half(self.state, slot + 2, handler)
         self.register(slot)
         patch(self.state, slot + 20, peek(self.state, IDENTITY, 32))
         action = self.read(ACTOR + 120, "<H")
@@ -162,12 +171,14 @@ class ExpectedGrenade(ExpectedMine):
             at = slot + 104 + axis * 4
             word(self.state, at, signed(self.read(at) * speed) >> 12)
         word(self.state, slot + 128, ACTOR)
-        word(self.state, slot + 116, 16)
+        if reset_ticks:
+            word(self.state, slot + 8, 0)
+        word(self.state, slot + 116, gravity)
         half(self.state, slot + 102, -1)
         collision = COLLISIONS + self.collision(slot + 16, 1) * 48
         patch(self.state, collision + 28, struct.pack("<3h", 400, 400, 400))
         word(self.state, collision + 36, ACTOR)
-        half(self.state, collision + 26, 0x5006)
+        half(self.state, collision + 26, flags)
         return slot + 8
 
     def explode(self):

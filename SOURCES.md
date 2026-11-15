@@ -4727,3 +4727,34 @@ world attachments and final presentation retain explicit fixture boundaries;
 notifications and selection refresh execute with selection itself bounded.
 This is instruction evidence, not ordinary-play capture/replay. No private record,
 terrain, disc content or generated analysis is committed.
+
+
+## Sleeping-bomb launch, controller draft and JP replay (2026-11-16)
+
+`src/game.exe/sleeping_bomb_launch.c` recovers ThrowActorSleepingBomb
+`80059c3c`/772. `nonmatching/game.exe/sleeping_bomb_control.c` reconstructs
+ControlSleepingBomb `80059f40`/712, retaining the same unresolved three-instruction
+bounce gravity scheduling difference as grenade/smoke control. The controller
+replaces no retail text. Private JP `jp-controllers/c/80059c3c.c`,
+`jp-items/80059f40.c`, `sleep-bomb-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/sleep_bomb.rs` at revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied analysis/behavior references.
+Retail instructions, item-use callers and handler-table slot fourteen establish
+launch geometry, gravity, collision classes, contact stopping, gas phases and
+lifetime. T1 `src/main.exe/ITEM.C` MoveKorogari and ProcItemNemuri at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed: their rolling arithmetic
+and sleep-projectile state machine differ, so no function body was imported.
+Names are descriptive recoveries, not T2 debug symbols.
+
+`tools/check_sleeping_bombs.py` reuses the explosive, SDK, item/collision and
+terrain fixtures, parameterizing only verified shared launch differences. Owned
+cases independently model bouncing, contact stopping, gas/collision growth and
+expiration, including callback mutations, signed arithmetic and SDK traps. All
+1,600 existing `jp-sleep-bomb-oracle.jsonl` records replay with actual user MCD
+terrain and ballistic motion using the existing volume loader. Recorded launch/
+update state, gas cues, collision flags/size and removal match retail, rebuilt
+and independently linked C, together with full guarded state, callback order,
+resource immutability and ABI. Item/collision ownership and SDK normalization
+execute; world attachments, final gas submission, graphics and audio remain
+explicit boundaries. This is instruction evidence, not ordinary play or rendered
+gas validation. Private resources and recordings remain outside Git.

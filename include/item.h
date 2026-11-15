@@ -132,5 +132,6 @@ void *ThrowActorPoisonedRice(Actor *actor);
 Actor *FindRiceTarget(Actor *owner, VECTOR *position);
 void ControlPoisonedRice(ItemSlot *slot);
 void *ThrowActorSleepingBomb(Actor *actor, VECTOR *direction);
+void ControlSleepingBomb(ItemSlot *slot);
 
 #endif

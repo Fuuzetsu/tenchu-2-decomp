@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 359 C functions / 210,032 text bytes in 261 units,
+Current recovery is 360 C functions / 210,804 text bytes in 262 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5734,3 +5734,49 @@ pass. Exact recovery is 359 C functions / 210,032 text bytes in 261 units, with
 remain unchanged. Revisit the shared grenade/smoke bounce scheduling difference,
 then continue the remaining game/engine projectile and item paths. The complete
 multi-image goal remains active.
+
+
+Poisoned-rice recovery was committed as `777e800` (Codex). The subsequent bounce
+review compared T1 MoveKorogari and a normal used X-velocity temporary against the
+retail load/store sequence. Neither resolved it; the grenade/smoke sources remain
+unchanged. T1's rolling physics and division rounding differ and were not imported.
+
+ThrowActorSleepingBomb `80059c3c`/772 now matches the normal profile in
+`src/game.exe/sleeping_bomb_launch.c`. Construction shares the verified grenade
+normal/wall geometry, normalization and missing-terrain fallback, but uses item
+18/handler 14, explicitly resets age, starts gravity at eight and creates an
+actor-owned 400-unit collider with flags 0x1212. These differences retain callback
+resampling and wrapped arithmetic.
+
+ControlSleepingBomb `80059f40`/712 has a complete behavior-checked draft. Its size
+and instructions agree except for the same three-instruction bounce gravity
+scheduling region as grenade/smoke control. It remains outside exact-C coverage.
+At age zero, motion can remove the bomb, bounce with gravity 16, or settle into
+age one; settling dry with zero speed sets collision flags 0x5012. Any non-pickup
+contact clears horizontal velocity and speed, leaving vertical velocity intact.
+Nonzero ages skip motion/contacts. Dry bombs emit gas at ages 1,17,33,49,65,81;
+collision X/Z grow as age<<7 through 32, then become 4000, with height 4000.
+Age increments before drawing; an entry age above 95 removes before drawing.
+Wet bombs suppress gas/growth but still age and expire. Negative ages, signed
+phase narrowing and gas-callback changes preserve the original behavior.
+
+`check_sleeping_bombs.py` passes 77 launches (fourteen SDK traps), 432 controls
+and 312 complete bouncing, submerged and contact-stopped lifecycle steps across
+retail, rebuilt and independently linked C. All 1,600 existing private JP sleeping-
+bomb records pass with actual MCD terrain and ballistic motion. Recorded state,
+gas cues, collision flags/size and removal agree, supplemented by complete guarded
+buffers, callback order, resource immutability and ABI. Real item/collision pools,
+contact iteration and SDK normalization execute. World attachments, gas submission,
+final drawing and audio remain boundaries; these checks are not ordinary play.
+The shared launch expectation now parameterizes only the verified grenade/sleeping-
+bomb differences; existing grenade ownership and lifecycle checks still pass.
+
+Exact recovery is 360 C functions / 210,804 text bytes in 262 units, with 366
+reviewed game inventory entries. Continue remaining game/engine projectile and
+item paths, retaining all three bounce-controller matching boundaries on the list.
+The complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool regression tests and 133-file Python lint/
+format checks pass. Inventory remains 519 provisional game entries and 449 SDK
+entries, with one conflicting extent, one gap, 37 unresolved call targets and
+329 unresolved data-pointer targets; these are not a completion denominator.

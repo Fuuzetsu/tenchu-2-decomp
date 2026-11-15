@@ -527,6 +527,7 @@ PROVIDE(ThrowActorPoisonedRice = 0x80057b00);
 PROVIDE(FindRiceTarget = 0x80057e3c);
 PROVIDE(ControlPoisonedRice = 0x80057fe4);
 PROVIDE(ThrowActorSleepingBomb = 0x80059c3c);
+PROVIDE(ControlSleepingBomb = 0x80059f40);
 PROVIDE(WeaponMotionFrames = 0x800d7484);
 PROVIDE(ControlCurrentActorTransitions = 0x80028704);
 PROVIDE(AlignCurrentActorToFloor = 0x8002d354);

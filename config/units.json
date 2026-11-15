@@ -2875,6 +2875,14 @@
       ]
     },
     {
+      "start": "0x4843c",
+      "size": 772,
+      "source": "src/game.exe/sleeping_bomb_launch.c",
+      "functions": [
+        "ThrowActorSleepingBomb"
+      ]
+    },
+    {
       "start": "0x491ec",
       "size": 828,
       "source": "src/game.exe/item_unlock.c",
