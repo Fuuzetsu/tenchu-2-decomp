@@ -2508,6 +2508,26 @@
       ]
     },
     {
+      "start": "0x3b678",
+      "size": 4136,
+      "source": "src/game.exe/map_object_load.c",
+      "functions": [
+        "InitMapObjects"
+      ],
+      "gp_externs": [
+        "PreviousMapFlameCollision",
+        "MapObjectModelCount",
+        "MapDynamicObjectCount",
+        "MapStaticObjectCount",
+        "MapObjectActionCount",
+        "MapObjectDimensions",
+        "MapDynamicObjects",
+        "MapStaticObjects",
+        "MapObjectActions",
+        "MapObjectModels"
+      ]
+    },
+    {
       "start": "0x3fc10",
       "size": 416,
       "source": "src/game.exe/map_object_dispatch.c",

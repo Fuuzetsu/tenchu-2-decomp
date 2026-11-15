@@ -3887,3 +3887,48 @@ sampling and two complete background-plus-object release calls. Burns, positiona
 sound and static/dynamic drawing are supplied boundaries, independently tested
 where their implementations are already recovered. No GPU, audible output or
 ordinary-play result is claimed.
+
+
+## Complete map-object initialization (2026-11-16)
+
+`src/game.exe/map_object_load.c` recovers `8004ce78..8004dea0` (4,136 bytes).
+The retail listing is the final authority; private JP analysis seed
+`jp-controllers/c/8004ce78.c` and neighboring contact/drawing bodies identify
+the record strides, shared counts/pointers, archive ownership and state fields.
+The PC repository's `crates/tenchu-assets/src/tenchu2/level/objects.rs` and
+`crates/tenchu-assets/src/tenchu2/effects.rs`, at revision
+`e365f77e930781c51f749a3562a01f98195d7203`, independently corroborate OSD variants,
+record layout and the eight scenery texture images. The existing EVENT-to-GAME
+story-layout investigation establishes why the alternate flag must be sampled
+before selecting each file. No generated export or asset data is imported.
+
+`include/map_object.h` now gives the reviewed static/dynamic/action, bounds and
+layout-row structures. `8004f27c` independently indexes sprite groups at
+`800c6138` and `800c61c8`; loader order/attributes establish their initialization.
+The separate sprite at `800c6238` is preserved. Field/function names are
+descriptive, with unreviewed action padding still marked unknown. Existing
+matching model, resource, scalar geometry and allocator implementations provide
+the shared types and dependencies. No T1 identity or debug-symbol claim is made
+for this T2-specific initializer.
+
+The C source preserves independent OSD/archive selection, archive-count model
+creation, OSD-count allocations, signed half-height publication, retained model
+data, zero-length allocations, RNG phase selection and all coordinate narrowing.
+Dynamic X displacement is computed before cosine but stored afterward; its Z
+and Y bounds and position values are then sampled. The kind-nine Y override,
+unchecked signed-short cell lookup, previous-layer fallback and final flame
+contact reset are retained. Height/index scalar reuse and vector translation
+accesses reproduce the pinned compiler's allocation. Action parameter loading,
+state clearing and loop-body row advancement reproduce the final instruction
+schedule. No game-register constraints, compiler barriers, padding or exceptional
+toolchain settings are used.
+
+`tools/check_map_object_loading.py` extends the existing owned-state, graphics,
+model, heap, RNG, scalar-math and ABI fixtures. Its 174 cases run real string,
+bundle, TIM, sprite-template, model creation and allocation/free code across
+retail, rebuilt and separately linked source instructions. Synthetic files and
+complete memory expectations cover variant thresholds, callback-time sequence/
+flag/bounds changes, resource lifetime, empty/count-mismatched model archives,
+signed height extremes, all three record families, wrapping cells and guards.
+The existing GPU/file boundary supplies acquisition and uploads/synchronization;
+this does not establish physical disc I/O, pixels or ordinary play.

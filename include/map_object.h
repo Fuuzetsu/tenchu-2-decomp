@@ -2,19 +2,54 @@
 #define TENCHU2_MAP_OBJECT_H
 
 #include "model.h"
+#include "graphics.h"
 
-typedef struct MapStaticObject MapStaticObject;
-typedef struct MapDynamicObject MapDynamicObject;
-typedef struct MapObjectAction MapObjectAction;
+typedef struct MapStaticObject {
+    VECTOR position;
+    unsigned short kind;
+    short yaw, phase, cell;
+} MapStaticObject;
+
+typedef struct MapDynamicObject {
+    ModelPart part;
+    VECTOR position;
+    short action, state;
+    struct Actor *actor;
+    short model, yaw, kind, cell;
+} MapDynamicObject;
+
+typedef struct MapObjectAction {
+    ModelPart part;
+    VECTOR position; /* pad retains the layout's signed angle */
+    short kind, target, state, unknown6e;
+} MapObjectAction;
+
+typedef struct MapObjectBounds {
+    short offset_x, offset_y, offset_z, top, half_width, half_depth;
+} MapObjectBounds;
+
+typedef struct MapObjectRow {
+    short x, y, z, rotation, kind, parameter;
+} MapObjectRow;
 
 extern ModelInstance **MapObjectModels;
 extern short MapObjectModelCount;
+extern short MapStaticObjectCount, MapDynamicObjectCount, MapObjectActionCount;
+extern MapObjectBounds *MapObjectDimensions;
 extern MapStaticObject *MapStaticObjects;
 extern MapDynamicObject *MapDynamicObjects;
 extern MapObjectAction *MapObjectActions;
 extern ModelPart MapFlameContact;
 extern int PreviousMapFlameCollision;
+extern GsSPRITE MapObjectEffectSprites[4], MapObjectSecondarySprites[3], MapObjectSprite7;
+extern char MapObjectStringFormat[], MapObjectStageDirectory[], MapObjectDirectoryFormat[];
+extern char MapObjectEffectArchive[];
+extern char MapObjectLayoutFile[], MapObjectSecondLayoutFile[];
+extern char MapObjectEventLayoutFile[], MapObjectSecondEventLayoutFile[];
+extern char MapObjectArchive[], MapObjectSecondArchive[];
+extern char MapObjectEventArchive[], MapObjectSecondEventArchive[];
 
+void InitMapObjects(short map);
 void DrawMapObjects(int distance);
 void DrawStaticMapObjects(int distance);
 void DrawDynamicMapObjects(int distance);

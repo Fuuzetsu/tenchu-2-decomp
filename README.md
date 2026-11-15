@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **303 recovered
-C functions / 170,468 text bytes**, plus 1,530 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **304 recovered
+C functions / 174,604 text bytes**, plus 1,530 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit. Map visibility includes
 64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
@@ -79,6 +79,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_fragment_effects.py # fragments, initializer draft, matrix motion, packets and complete lifetime
 ./dev.sh python3 tools/check_map_resources.py     # map texture selection, archive upload and cleanup
 ./dev.sh python3 tools/check_map_models.py        # map cache allocation/compaction, model rebasing, release and animations
+./dev.sh python3 tools/check_map_object_loading.py # complete object loader, file variants, records and real resource lifecycle
 ./dev.sh python3 tools/check_map_objects.py       # actual flame contacts, draw dispatch and complete resource cleanup
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup
 ./dev.sh python3 tools/check_map_screen.py        # 36 samples, screen acceptance and complete culling handoffs

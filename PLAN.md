@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 303 C functions / 170,468 text bytes in 224 units,
+Current recovery is 304 C functions / 174,604 text bytes in 225 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4532,3 +4532,50 @@ format/lint checks pass. The 352 renderer draft cases and four background cleanu
 cases still pass after the shared object declarations. The provisional inventory
 has 309 reviewed game entries; its other totals and unresolved boundaries are
 unchanged. Object dispatch and cleanup pass all 175 and sixteen owned cases.
+
+
+Object dispatch and cleanup were committed as `f04e282` (Codex). Complete
+`InitMapObjects` at `8004ce78..8004dea0` now matches all 4,136 bytes. It selects
+layout and model archive variants independently from the map/sequence/story flag,
+loads eight effect sprites, creates model instances and computes signed half-height
+values, copies dimensions, then constructs static, dynamic and action records.
+The reviewed layouts are 24, 120 and 112 bytes, with 12-byte layout/bounds rows.
+Model creation iterates the archive count, while pointer/dimension allocation uses
+the OSD model count. A nonpositive model count retains the old model/dimension
+pointers. Empty vertex lists publish -32767 in the model header's first word.
+
+Static effect phase consumes actual RNG. Dynamic offsets preserve sine-before-
+cosine computation, signed-short offset narrowing and store order, including
+kind-nine's fixed 500-unit Y offset. Grid calculations retain unsigned shifts,
+short wrapping, map-four six-unit layers and the unchecked cell lookup/fallback.
+Action records retain the signed layout rotation in position.pad. The effect
+archive and OSD are freed; the model archive remains referenced by the models.
+
+The two sprite arrays are corroborated by drawing helper `8004f27c`. Reusing the
+vertex-loop index for layout rows and the height extrema for cell coordinates
+reproduces retail allocation. Typed translation-vector accesses agree with the
+existing map-cache implementation. The final action target is read before clearing
+its state, and its row advances inside the loop body. These ordinary C choices
+match the original stores/delay slots without barriers, padding, register pinning
+or exceptional compiler flags.
+
+`check_map_object_loading.py` passes 174 owned layout/archive cases on retail,
+rebuilt and independently linked C. It executes real string formatting, bundle
+relocation, TIM parsing, sprite setup, model creation, heap allocation/free, RNG
+and trigonometry. Checks cover every resource-selection branch, mid-load flag/
+sequence changes, pre-relocated bundles, retained descriptors, empty/negative
+vertex counts, model/archive count distinctions, every record family, coordinate
+and cell wrapping, live bounds/position changes at cosine, guards and caller ABI.
+Only file acquisition and GPU upload/sync are supplied. This is CPU state/resource
+evidence, not physical-disc transport, rendered pixels or ordinary play.
+
+Exact coverage is now 304 C functions / 174,604 text bytes in 225 units. Continue
+object collision/contact, static/dynamic drawing and action updates, alongside
+the remaining map initializer/renderer matching boundaries. The full goal remains
+active beyond object initialization.
+
+All thirteen images remain byte-exact. All 24 tool tests and 107-file Python
+format/lint checks pass. The provisional inventory now has 310 reviewed game
+entries; its other totals and unresolved boundaries are unchanged. The 174 loader,
+175 dispatch, sixteen object cleanup, 352 renderer and four background cleanup
+cases pass after the shared record declarations and new matching unit.

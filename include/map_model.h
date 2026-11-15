@@ -82,7 +82,6 @@ short IsMapCellOnScreen(short x, short y, short z);
 void UpdateMapVisibility(void);
 void UpdateMapStreaming(short reset);
 void UpdateMapStreamingAudio(void);
-void InitMapObjects(short map);
 void DrawMap(void);
 void FreeMap(void);
 
