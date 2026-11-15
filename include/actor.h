@@ -15,7 +15,9 @@ enum ActorStatusFlag {
 };
 
 typedef struct AttackDefinition {
-    unsigned char unknown00[2], power, unknown03, combo_frame, unknown05[7];
+    short motion;
+    unsigned char power, steering, combo_frame, contact_start, contact_end;
+    unsigned char trail_start, trail_end, unknown09[3];
     unsigned int part_mask;
 } AttackDefinition;
 

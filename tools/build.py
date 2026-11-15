@@ -106,8 +106,10 @@ def source_coverage(units):
     return coverage
 
 
-def compile_fixture(source, address, gp_externs=()):
+def compile_fixture(source, address, gp_externs=(), rodata_address=None):
     """Link a standalone GAME.EXE draft into a bounded fixture RAM reservation."""
+    if rodata_address is not None and not address <= rodata_address < address + 0x10000:
+        raise ValueError("draft rodata is outside fixture RAM reservation")
     work = ROOT / ".build/fixtures" / source.stem
     obj = compile_c(source, work, gp_externs)
     script = work.with_suffix(".ld")
@@ -115,13 +117,21 @@ def compile_fixture(source, address, gp_externs=()):
         "_gp = 0x8008e464;\n"
         f'INCLUDE "{ROOT / "config/game.exe.symbols.ld"}"\n'
         f'SECTIONS {{ .text {address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
-        " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
+        + (
+            f' .rodata {rodata_address:#x} : SUBALIGN(4) {{ "{obj}"(.rodata) }}\n'
+            if rodata_address is not None
+            else ""
+        )
+        + " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
         " /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         'ASSERT(SIZEOF(.unexpected) == 0, "unowned draft data/BSS")\n'
     )
     elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
-    run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
+    sections = ["-j", ".text"]
+    if rodata_address is not None:
+        sections += ["-j", ".rodata"]
+    run([PREFIX + "objcopy", "-O", "binary", *sections, elf, binary])
     code = binary.read_bytes()
     if len(code) > 0x10000:
         raise ValueError("draft exceeds fixture RAM reservation")

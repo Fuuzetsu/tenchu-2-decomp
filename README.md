@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 small-data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **161 recovered
-C functions / 100,704 text bytes**, plus 1,216 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **162 recovered
+C functions / 100,836 text bytes**, plus 1,216 bytes of C-generated read-only data
 and six bytes of small data.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
@@ -108,6 +108,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_transitions.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_attack_start.py # attack draft and complete paired stealth setup
 ./dev.sh python3 tools/check_actor_attack_start.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_attack.py # full attack draft, clashes, projectiles, combos and stealth updates
+./dev.sh python3 tools/check_actor_attack.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_item_start.py # item initiation/refunds and the consumption draft
 ./dev.sh python3 tools/check_actor_item_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_item.py # complete item controller, grapple, aiming, medicine and cancellation

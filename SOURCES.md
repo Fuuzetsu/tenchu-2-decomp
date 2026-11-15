@@ -2342,3 +2342,69 @@ height division, quantity underflow, breath restoration and duplicate state/comm
 splash calls. Table edits used by isolated fixtures are restored before each case.
 No private records, copyrighted assets or captured RAM are committed. These
 instruction checks do not establish ordinary-play or complete-game equivalence.
+
+
+## Attack control, paired stealth updates and horizontal distance
+
+`nonmatching/game.exe/actor_attack.c` recovers the complete behavior of
+`8002a450..8002ba28` from JP instructions, using the private
+`jp-controllers/c/8002a450.c` export as an analysis seed. It compiles to 5,584
+bytes versus the original 5,592, with a 96-byte versus 88-byte frame. The original
+92-byte dispatch table is at `8001270c`; draft table destinations differ with
+code layout. This source remains outside matching coverage. The collision loop's
+hoisted disable-mask register and spilled entry weapon pointer are the current
+code-generation boundary, along with the folded initial stealth-action range
+comparison. Default compiler flags are unchanged.
+
+T1 `src/main.exe/MOTION.C::ActATTACK` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies algorithm comparison context.
+T2's table-driven parts, combo sequences, ranged attacks and stealth completion
+are verified against JP instructions rather than transferred by name. Read-only
+PC references are `crates/tenchu-core/src/tenchu2/control/{attack,sequence,stealth}.rs`
+and `crates/tenchu-assets/src/tenchu2/weapons.rs`, confirmed clean at revision
+`e5c0ee4db9845ec6fea26a69d5e5a2fc3562b4bd`. The private `attack-oracle.py`,
+`sequence-oracle.py` and `stealth-oracle.py` scripts under
+`private/tenchu2-campaign-20261108` establish the saved-record boundaries. No PC
+state architecture, generated decompiler text, game data or private records are
+imported into source control.
+
+`src/game.exe/horizontal_distance.c` independently recovers the 132-byte function
+at `8002f428`. Its two input vectors, X/Z-only difference, 32767 per-axis bound,
+wrapped abs/multiplication and original SDK square root are established directly
+by the JP instructions and attack caller. It matches with the default profile.
+The named AttackDefinition fields retain the original 16-byte layout. New names
+for the attack controller, distance, water ripple, screen blend, kunai, arrow and
+gun calls are descriptive recoveries, not T2 debug symbols; the effect/projectile
+constructor bodies remain retail.
+
+`tools/check_actor_attack.py` uses the existing ThinkingMachine ABI checks,
+actor initialization, hash-checked data-module relocation, saved JP motion tracks
+and bounded SDK square-root model. The draft is linked into its own RAM reservation
+with its own switch table. All 29,400 attack, 30,744 sequence and 12,600 stealth
+update records pass. The attack replay retains the old internal sequence bypass
+and next-action supply; the sequence replay retains the pre-completion boundary.
+The real epilogue is used after that boundary to check stack/saved-register
+restoration. These two record sets do not imply an uninterrupted full-controller
+playback. Paired-stealth records run through return with their original root,
+grip, contact and screen-effect boundaries.
+
+The fixture executes actual motion selection, movement, collision iteration,
+contact updates, status, recovery and RNG where the corresponding oracle does.
+Root publication, model-point replies, trail/effect allocation, voices, rumble,
+projectile spawning and the other supplied boundaries are explicit. Spark-owner
+observation preserves the original oracle's reviewed S0 collision-pointer
+observation and validates its pool extent/alignment. Complete guarded actor,
+model, spline, collision and target buffers, ordered call/math/RNG traces and
+saved record fields agree between retail and the draft.
+
+The 1,309 owned controller cases add combo-window/direction priority, projectile
+frame gates, map/kind/RNG fire-arrow gates, kunai callback reloads, wrapped
+attack-table indices, signed loop wrap, exact collision-flag equality, wrapped midpoint
+arithmetic, callbacks changing positions/owners, contact endpoint precedence,
+trail-mask shift wrapping and unchecked fifth-slot writes. They also exercise
+entry-cached weapon identity, poisoned-entry full-width replies, always-updated
+eligible steering, stealth abort/completion priority, failed selection, vector
+pads and signed duration boundaries. Eighteen matching-distance cases include
+wrapped input subtraction, INT_MIN, saturation edges and the original SDK's
+quantization. None of these instruction fixtures establishes ordinary play or
+complete-game equivalence.

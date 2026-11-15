@@ -2,6 +2,7 @@
 #define TENCHU2_EFFECT_H
 
 #include "graphics.h"
+#include "geometry.h"
 
 typedef struct Effect {
     int kind, unknown04;
@@ -28,5 +29,7 @@ void RemoveEffect(Effect *effect);
 WeaponTrail *CreateWeaponTrail(void);
 void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point);
 void DrawWeaponTrail(Effect *effect);
+void DrawScreenBlend(int intensity, int unused, int blend, int depth);
+void SpawnWaterRipple(VECTOR *position, int size);
 
 #endif

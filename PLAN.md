@@ -48,12 +48,14 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 161 C functions / 100,704 text bytes in 118 units,
+Current recovery is 162 C functions / 100,836 text bytes in 119 units,
 plus 1,216 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: the attack controller and its adjoining routines,
-then remaining game/engine routines and nonmatching AI/terrain drafts.
+byte-exact. Next source recovery: the controllers adjoining attack control at `8002ba28`
+and `8002c394`, then remaining game/engine routines. The complete attack controller
+has a behavior-checked nonmatching draft; its remaining code-generation difference
+and the older AI/terrain drafts stay on the matching work list.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -2652,3 +2654,63 @@ bytes), then its neighboring controllers at `8002ba28` and `8002c394` and remain
 game/engine source boundaries. The private function table and disassembled return
 at `8002ba20` agree on that attack extent. Outstanding nonmatching drafts, other
 images/modules and whole-game validation remain in the active complete-game goal.
+
+
+Swimming recovery committed as `dbb38d0` (Codex). The complete attack controller
+at `8002a450..8002ba28` is now readable in
+`nonmatching/game.exe/actor_attack.c`. Its 5,592-byte retail extent and 92-byte
+dispatch table are reviewed. The draft is not counted as matching C: default
+compilation produces 5,584 bytes and a 96-byte frame, versus retail's 88-byte
+frame. The compiler hoists the collision-disable mask into a saved register and
+spills the weapon pointer captured at entry. It also folds the initial signed
+stealth-action comparisons into an unsigned range test. Remaining register allocation and
+associated instruction/table-address differences need resolution. No special
+flags, padding or fixed-register declarations are used.
+
+`GetHorizontalDistance` at `8002f428..8002f4ac` matches 132 bytes. It preserves
+wrapped X/Z subtraction, the per-axis abs threshold and the SDK square root.
+The threshold does not cap the returned diagonal distance: `(32766,32766)` yields
+46152. INT_MIN's wrapped abs passes the signed threshold; its squared low word
+can be zero. The SDK returns 999 for a length of 1000. Y and the vector pads are
+unused and unchanged. Matching coverage is now 162 functions / 100,836 text bytes
+in 119 units; C rodata remains 1,216 bytes and small data six bytes.
+
+Attack recovery includes animation-driven grip changes, nocking/arrows/guns,
+kunai fans, map/kind fire-arrow selection, directional combos, landing/death,
+knockback drag, target steering, poison interruptions, paired stealth aborts and
+completion, weapon clashes, trail start/stop and action-change root correction.
+AttackDefinition's motion, steering and contact/trail frame fields are now named
+without changing its layout. The cached weapon and attack pointers, callback
+reloads, signed narrowing, unchecked trail slots and overlapping frame priority
+remain visible in the source. Projectile/effect bindings are reviewed callers,
+not recovered constructor bodies.
+
+`check_actor_attack.py` reuses the ABI machine, actor setup, motion loader and
+existing JP records. All 72,744 saved records pass: 29,400 combat updates, 30,744
+sequence steps and 12,600 paired-stealth updates. Combat records retain the old
+oracle's supplied next-action/sequence bypass; sequence records retain its stop
+before common completion logic. Stealth records run through return. The fixture
+resumes the epilogue after sequence snapshots so saved registers and the stack
+are still checked. Motion selection, status, contact handling, collision iteration,
+RNG and SDK math execute directly where the old oracles did so. Presentation,
+posed roots, projectile constructors and the other supplied boundaries remain
+explicit. Standalone draft linking now supports a bounded rodata reservation for
+the controller's actual switch table.
+
+Another 1,309 owned controller cases pass: 720 sequence/combo/loop, 141
+contact/steering/status and 448 stealth cases. Eighteen horizontal-distance cases
+check arithmetic edges and input preservation through the matching helper.
+They verify opposite-direction priority, combo-window boundaries, frame-specific
+projectiles, map/kind/RNG fire-arrow gates, kunai callback reloads, attack-table
+index wrapping, negative-loop wrap, clash flag equality and signed midpoint overflow,
+voice-before-position reloads, post-spark owner reloads, trails after a clash,
+unbounded fifth-trail writes, entry-cached weapon identity, full-width status
+replies, failed stealth motion changes, copied origin pads and signed duration
+thresholds. They are instruction fixtures, not ordinary-play validation.
+
+All thirteen image checks, 23 tool tests and formatting/lint of 70 Python files
+pass. Inventory remains 519 provisional game entries, now 168 reviewed, plus
+449 SDK entries. The extent conflict, gap, 37 call targets and 329 data pointer
+targets remain open. Next: neighboring controllers and remaining game/engine
+source, while retaining the attack draft's matching boundary. Other executables,
+modules, nonmatching work and whole-game validation remain in the active goal.

@@ -898,6 +898,14 @@
       ]
     },
     {
+      "start": "0x1dc28",
+      "size": 132,
+      "source": "src/game.exe/horizontal_distance.c",
+      "functions": [
+        "GetHorizontalDistance"
+      ]
+    },
+    {
       "start": "0x1dcac",
       "size": 96,
       "source": "src/game.exe/direction.c",
