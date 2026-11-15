@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 301 C functions / 170,052 text bytes in 223 units,
+Current recovery is 303 C functions / 170,468 text bytes in 224 units,
 plus 1,530 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -4493,3 +4493,42 @@ All thirteen images remain byte-exact. All 24 tool tests and 105-file Python
 format/lint checks pass. The provisional inventory has 307 reviewed game entries;
 other totals and unresolved boundaries are unchanged. The renderer draft passes
 352 cases and the exact cleanup wrapper passes four real allocator cases.
+
+
+The world-renderer draft and map cleanup were committed as `96b51ca` (Codex).
+`DrawMapObjects` at `80051410` (268 bytes) and `FreeMapObjects` at `8005151c`
+(148 bytes) now match as one ordinary C unit. The dispatcher processes the
+previously allocated flame-contact part, preserving its index, iterates actual
+body contacts, starts actor burns/sound for kind < 3 or flag 0x40, unregisters
+the flame contact, then draws static and dynamic objects with the original full
+32-bit distance. Only -1 skips processing: another negative contact index still
+updates the previous-index field and resets the iterator before removal/drawing.
+
+The reviewed flame drawing helper at `8004f750` establishes the global part and
+previous-index names. Object loader `8004ce78` establishes the model count and
+model/static/dynamic/action pointers. Their detailed structures remain opaque
+until the corresponding bodies are recovered; no invented field layouts are
+needed for this dispatch/free unit.
+
+`check_map_objects.py` passes 175 owned contact/dispatch cases using actual
+collision iteration/removal, including high-bit contacts, zero contact counts,
+inactive collision counts, actor eligibility, position reload after burning,
+full-width draw distances and negative-index distinctions. Burn, positional sound
+and the two drawing bodies are supplied boundaries. Sixteen cleanup cases run
+actual model/free wrappers and the allocator, including null/duplicate models,
+negative/narrowed counts, mid-loop count changes, later pointer reloads and two
+full FreeMap-to-object-cleanup calls. Heap coalescing, complete owned state,
+retained globals, guards, call order and ABI agree with retail/rebuilt code.
+Dimension records are not released here; neither pointers nor counts are cleared.
+This is CPU/state evidence, not GPU output or ordinary-play validation.
+
+Exact coverage is now 303 C functions / 170,468 text bytes in 224 units. Continue
+complete object initialization at `8004ce78` and the static/dynamic object drawing,
+contact and action routines. The renderer and both map initializer matching
+boundaries remain open, and the full goal remains active.
+
+All thirteen images remain byte-exact. All 24 tool tests and 106-file Python
+format/lint checks pass. The 352 renderer draft cases and four background cleanup
+cases still pass after the shared object declarations. The provisional inventory
+has 309 reviewed game entries; its other totals and unresolved boundaries are
+unchanged. Object dispatch and cleanup pass all 175 and sixteen owned cases.

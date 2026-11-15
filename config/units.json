@@ -2508,6 +2508,23 @@
       ]
     },
     {
+      "start": "0x3fc10",
+      "size": 416,
+      "source": "src/game.exe/map_object_dispatch.c",
+      "functions": [
+        "DrawMapObjects",
+        "FreeMapObjects"
+      ],
+      "gp_externs": [
+        "MapObjectModelCount",
+        "MapObjectModels",
+        "MapStaticObjects",
+        "MapDynamicObjects",
+        "MapObjectActions",
+        "PreviousMapFlameCollision"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

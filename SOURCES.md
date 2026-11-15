@@ -3857,3 +3857,33 @@ checking coalescing, null/duplicate handling, retained search pointer and releas
 order. All cases agree across retail/rebuilt/draft. GPU/view setup, culling,
 streaming and object bodies are supplied boundaries; no full rendered frame,
 physical-disc streaming or ordinary-play validation is claimed.
+
+
+## Map-object dispatch and resource cleanup (2026-11-16)
+
+`src/game.exe/map_object_dispatch.c` recovers `80051410..800515b0` as 268-byte
+DrawMapObjects and 148-byte FreeMapObjects. The full retail listing and private JP
+`jp-controllers/c/{80051410,8005151c}.c` are the analysis evidence. The existing
+ActorCollision/Actor/ModelPart layouts, iterator, collision-removal, actor-burn,
+positioned-sound and allocator implementations supply the verified shared types.
+No compiler exceptions or assembly were needed; the first complete scalar draft
+matched both functions.
+
+Private JP `8004f750.c` and its actual stores establish `MapFlameContact` at
+`800c6268` and `PreviousMapFlameCollision` at `8008e95c`: flame drawing periodically
+registers the shared contact and packs its index into the object's phase field.
+The next object dispatch consumes and removes it. `8004ce78.c` corroborates the
+count/pointer names used by cleanup and its separate retained dimension records.
+Static/dynamic/action structures are forward-declared in `include/map_object.h`;
+only reviewed pointer ownership is claimed here. Names remain descriptive, not
+recovered debug symbols.
+
+`tools/check_map_objects.py` reuses existing owned-memory, ABI, collision and heap
+fixtures. All 175 contact-dispatch and sixteen cleanup cases pass original and
+rebuilt instructions. The contact fixture executes actual iterator/removal code
+and checks signed global/counter behavior and complete table/actor state. The
+cleanup fixture checks actual heap layout/coalescing, callback-time count/pointer
+sampling and two complete background-plus-object release calls. Burns, positional
+sound and static/dynamic drawing are supplied boundaries, independently tested
+where their implementations are already recovered. No GPU, audible output or
+ordinary-play result is claimed.

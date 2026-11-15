@@ -2,6 +2,7 @@
 #define TENCHU2_MAP_MODEL_H
 
 #include "model.h"
+#include "map_object.h"
 
 #define MAP_MEMORY_BASE ((unsigned char *)0x800dd000)
 #define MAP_MEMORY_SIZE 0x64000
@@ -84,9 +85,5 @@ void UpdateMapStreamingAudio(void);
 void InitMapObjects(short map);
 void DrawMap(void);
 void FreeMap(void);
-void DrawMapObjects(int distance);
-void UpdateMapObjectContacts(void);
-void UpdateMapObjectActions(void);
-void FreeMapObjects(void);
 
 #endif
