@@ -2784,6 +2784,18 @@
       ]
     },
     {
+      "start": "0x43514",
+      "size": 880,
+      "source": "src/game.exe/grapple_rope.c",
+      "functions": [
+        "DrawGrappleRope",
+        "UpdateGrappleTrail"
+      ],
+      "gp_externs": [
+        "GrapplePointCount"
+      ]
+    },
+    {
       "start": "0x441ec",
       "size": 160,
       "source": "src/game.exe/item_medicine.c",

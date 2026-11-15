@@ -33,6 +33,11 @@ typedef struct MissionItemPlacement {
     unsigned char x, y, z, item;
 } MissionItemPlacement;
 
+typedef struct GrappleScreenPoint {
+    short x, y;
+    int depth;
+} GrappleScreenPoint;
+
 extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
 extern short ItemResetPending;
@@ -94,6 +99,11 @@ VECTOR *GetGrapplePosition(void);
 extern ItemObject *ActiveGrapple;
 extern int GrapplePointCount, GrappleTicks;
 extern VECTOR GrapplePosition;
+extern VECTOR GrapplePullDirection;
+extern GrappleScreenPoint GrapplePoints[];
+void ControlGrapple(ItemSlot *slot);
+void DrawGrappleRope(ItemObject *object);
+int UpdateGrappleTrail(GrappleScreenPoint *point);
 int UseActorHealingPotion(Actor *actor);
 int UseActorAntidote(Actor *actor);
 int UseActorHealingRice(Actor *actor);

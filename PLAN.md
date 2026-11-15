@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 345 C functions / 201,336 text bytes in 252 units,
+Current recovery is 347 C functions / 202,216 text bytes in 253 units,
 plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -5351,4 +5351,47 @@ pass. Exact recovery is 345 C functions / 201,336 text bytes in 252 units, with
 351 reviewed game inventory entries. Other coverage and inventory boundaries are
 unchanged. Continue the complete grapple travel controller at `80054810`, its
 rope helpers `80054d14`/`80054ea8`, then the remaining projectile controllers.
+The complete game and multi-image goal remains active.
+
+
+Grapple launch/state helpers were committed as `e4499b4` (Codex). The rope
+helpers DrawGrappleRope `80054d14`/404 and UpdateGrappleTrail `80054ea8`/476 now
+match exactly under the normal compiler profile. ControlGrapple `80054810`/1284
+has a complete behavior-checked draft that compiles to the same size. Remaining
+differences are the anchored smoothing loop's count/index register assignment and
+the flight velocity blend's temporary allocation/load scheduling. It is kept in
+`nonmatching/` and excluded from exact coverage; no compiler barriers, padding,
+register pins or special flags have been introduced.
+
+Travel preserves the flying, anchored, pulling and removal phases. Flying blends
+normalized target direction into velocity using the remaining ticks, normalizes
+again, advances by speed and snaps to the target on expiry. Impact/sound execute
+before the four-tick anchoring delay is published. Anchored samples smooth toward
+the hand-to-hook line before drawing, then initialize the normalized pull and its
+remaining distance. Pulling advances the shared player destination by 400 scaled
+units per update; final removal clears the active pointer and unlinks the item.
+Callback reloads, signed wrap, normalization traps, state-transition order and
+untouched vector padding are retained.
+
+Rope projection retains different depth scaling for its colors and ordering-table
+submission. The second endpoint's blue channel uses the first endpoint's depth.
+Trail append writes before checking the 64-point count limit: index 64 overlaps
+ItemAimPosition and is intentionally not protected. Trail drawing resamples count
+after callbacks, preserves overlapping source copies, and uses each preceding
+sample's stored depth directly for submission.
+
+`check_grapple_control.py` passes 327 travel cases (including one SDK normalization
+trap), 147 rope cases and 215 lifecycle steps on retail, rebuilt and independently
+linked C. The sequences include actual pool reset, grapple launch, travel, anchor,
+pull and removal for alternating aim variations. Complete guarded records, ABI,
+callback order and square-root inputs agree. Pool ownership, normalization, cross
+products, trigonometry, clamps and both rope bodies execute. World points,
+projection, final submissions, impact particles and sound remain explicit
+boundaries. These checks do not establish rendered output or ordinary play.
+
+All thirteen images remain byte-exact. All 24 tool tests and 124-file Python
+format/lint checks pass. Exact recovery is 347 C functions / 202,216 text bytes
+in 253 units, with 353 reviewed game inventory entries. Other coverage and
+inventory boundaries are unchanged. Continue remaining projectile and item
+controllers while retaining the travel and terrain-targeting matching boundaries.
 The complete game and multi-image goal remains active.

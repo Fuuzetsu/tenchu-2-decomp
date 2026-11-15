@@ -4482,3 +4482,34 @@ full records, callback observations and trapping state agree across retail,
 rebuilt and independently linked C. World points and sound remain explicit
 boundaries. Launch/status/release sequences do not establish flight, rendered
 rope or ordinary-play behavior. No asset, capture or generated analysis is added.
+
+
+## Grapple travel and rope geometry (2026-11-16)
+
+`nonmatching/game.exe/grapple_control.c` reconstructs ControlGrapple at
+`80054810`/1284. The private JP `jp-items/80054810.c` export at PC revision
+`e365f77e930781c51f749a3562a01f98195d7203` supplied the analysis seed; retail
+instructions and the recovered launcher/dispatcher establish state fields,
+ordered arithmetic, callback reloads and removal behavior. Equal compiled size
+does not imply matching: two temporary-allocation regions still differ, and this
+draft replaces no retail text span.
+
+`src/game.exe/grapple_rope.c` directly recovers DrawGrappleRope `80054d14`/404
+and UpdateGrappleTrail `80054ea8`/476 from retail instructions. T1 SDK headers at
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were consulted for existing
+LINE_G2/vector macros; no T1 function body was imported. Both functions match the
+normal compiler profile. GrapplePoints at `800c6768` contains eight-byte signed
+screen-coordinate/depth records; GrapplePullDirection is `800c6a10`. Names are
+descriptive, not recovered debug symbols. The sample-64 alias into ItemAimPosition
+and far-blue near-depth calculation follow retail code rather than corrected
+rendering assumptions.
+
+`tools/check_grapple_control.py` extends existing item ownership, grapple launch,
+SDK arithmetic, line submission, owned-state and ABI fixtures. Independently
+expected state covers wrapped flight/smoothing/pull math, callback mutations,
+aliasing, normalization traps and complete launch-to-removal sequences. Actual
+pool and SDK instructions execute with the existing bounded GTE implementation;
+world points, projection and final rendering/effect/sound callbacks are supplied
+or observed boundaries. Full records and ordered calls agree across retail,
+rebuilt and independently linked C. This is CPU behavior evidence, not rendered
+rope or ordinary-play capture/replay. No game data or generated analysis is added.
