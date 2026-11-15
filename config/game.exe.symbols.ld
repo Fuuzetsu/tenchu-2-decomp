@@ -418,3 +418,6 @@ PROVIDE(CurrentStealthEvent = 0x8008e7f8);
 PROVIDE(StealthEventTables = 0x800d7430);
 PROVIDE(StealthActions = 0x80083540);
 PROVIDE(StealthAttackOrigin = 0x800c2ff8);
+PROVIDE(ConsumeActorItem = 0x80051aec);
+PROVIDE(OverlayCurrentActorAction = 0x8001f468);
+PROVIDE(RefundActorItem = 0x80051b78);

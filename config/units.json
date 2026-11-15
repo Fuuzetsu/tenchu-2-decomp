@@ -640,6 +640,23 @@
       ]
     },
     {
+      "start": "0x11e4c",
+      "size": 600,
+      "source": "src/game.exe/actor_item_start.c",
+      "functions": [
+        "StartCurrentActorItem"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xb2c",
+        "size": 84
+      }
+    },
+    {
       "start": "0x120a4",
       "size": 1780,
       "source": "src/game.exe/actor_normal.c",
@@ -1283,6 +1300,14 @@
         "CreateWeaponTrail",
         "UpdateWeaponTrail",
         "DrawWeaponTrail"
+      ]
+    },
+    {
+      "start": "0x40378",
+      "size": 56,
+      "source": "src/game.exe/item_refund.c",
+      "functions": [
+        "RefundActorItem"
       ]
     },
     {

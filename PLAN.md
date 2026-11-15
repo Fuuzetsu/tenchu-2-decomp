@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 149 C functions / 80,224 text bytes in 109 units,
-plus 600 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
+Current recovery is 151 C functions / 80,880 text bytes in 111 units,
+plus 684 bytes of C-generated read-only data and six small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
-byte-exact. Next source recovery: attack/item starters and further controls,
+byte-exact. Next source recovery: wall/ledge controls and remaining action routines,
 then remaining game/engine routines and nonmatching AI/terrain drafts.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
@@ -2359,3 +2359,53 @@ active across all remaining game/engine functions, images and modules.
 
 All thirteen image checks, 23 tool tests and Python formatting/lint pass for this
 increment. Matching coverage and the existing inventory boundaries are unchanged.
+
+
+Attack/paired-stealth recovery committed as `7c772e8` (Codex). Item initiation
+(`8002364c..800238a4`, 600 bytes) and item refund (`80051b78..80051bb0`, 56 bytes)
+now match, including the starter's 84-byte dispatch table at `8001232c`.
+Coverage is 151 C functions / 80,880 text bytes in 111 units, with 684 C rodata
+bytes and six small-data bytes. Actor byte `1b` is now named `active_item`,
+corroborated by consumption, dispatch, refund and the existing damage-item call.
+
+The starter preserves the scripted non-grapple restriction, sound placement and
+new-button gate, moving throw overlays without a new press, signed overlay replies,
+and rereading selection after overlay success. Ordinary use consumes before
+selecting an action, tests the full int consumption return, does not refund after
+failed motion selection, and keeps the requested action/speed mode after failure.
+Unsupported items restore their quantity; item 20 additionally sounds unavailable.
+Refund separately restores selection, retains the active item, skips all high-bit
+markers and increments any accepted byte index, including grapple, with wrap.
+
+Consumption is recovered in `nonmatching/game.exe/item_consume.c`: 140 bytes
+and the original frame, with five remaining byte-index truncation/register
+instruction differences. It correctly retains grapple quantity, updates active
+selection only on success and sounds empty only for the player. It is not counted
+as matching C. Both consumption and refund retain the original unchecked indices
+below 128; bounded fixtures reserve and inspect that entire span.
+
+`check_actor_item_start.py` extends the existing starter machine and motion loader.
+All 25,400 private JP records pass: 5,080 consumption and 20,320 item-entry calls.
+The existing `item-entry-oracle.py` supplies the setup and saved fields. Actual
+motion and overlay selection executes; tangent/contact/audio boundaries stay
+supplied. The rebuilt fixture redirects only the original consume entry to the
+independently linked draft, without changing the exact output image. Full guarded
+actor/model/control/statistics buffers and ordered calls agree with retail.
+
+The 3,072 inventory/refund and 1,764 starter cases cover all byte-valued selected/
+active IDs, quantities and wrap, player-only feedback, full-width script flags,
+button edges, every dispatch case, unsupported refunds, failed motion retention,
+held/no-button overlays, narrowed overlay replies, full consumption replies and
+selection mutation during overlay. Saved registers and untouched fields agree.
+These instruction fixtures do not establish ordinary play.
+
+Next: wall movement (`80025440`), further ledge/action controllers and remaining
+engine routines. Attack's eight register differences and consumption's five
+instruction differences remain open, alongside prior nonmatching drafts, all
+unrecovered images/modules and whole-game validation in the active goal.
+
+All thirteen image checks, 23 tool tests and Python formatting/lint pass. The
+primary inventory records 519 provisional game entries, 157 reviewed, and 449
+SDK entries; its existing SystemOut/debug extent conflict, gap and unresolved
+call/pointer targets are unchanged. The broader Ghidra inventory is retained
+separately and does not replace that provisional baseline.

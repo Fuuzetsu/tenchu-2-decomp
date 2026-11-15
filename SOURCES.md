@@ -2049,3 +2049,51 @@ side effects before rejection, the attacker registry's scan past negative action
 entries, full origin padding, untouched fields and returning-call ABI. No private
 records, binaries or captured state are committed. Ordinary-play and whole-game
 validation remain open.
+
+
+## Item initiation, consumption and refund
+
+`src/game.exe/actor_item_start.c` recovers the complete JP starter at
+`8002364c..800238a4` (600 bytes) and its 84-byte dispatch table at `8001232c`.
+`src/game.exe/item_refund.c` recovers `80051b78..80051bb0` (56 bytes). Both match
+the default compiler profile. Original instructions and
+`jp-controllers/c/8002364c.c` establish branches and widths. PC
+`tenchu2/control/item.rs` and `tenchu2/inventory.rs` at
+`bd6b8e32db94d29823d7cd8dcd50df8ba41f4c9e` corroborate the behavior without
+supplying architecture. The names are descriptive, not T2 debug symbols.
+
+The consumption body at `80051aec..80051b78` corroborates actor `selected` at
+`1a` and `active_item` at `1b`; the matching damage controller's drop call uses
+the latter too. Refund copies active to selected and increments inventory only
+when its high bit is clear, including incrementing grapple quantity. Consumption
+retains grapple quantity but requires it to be nonzero. High-bit markers reject
+silently; empty ordinary selections sound only when the actor is PlayerActor.
+Indices below 128 are not range-checked against the twenty-one game slots.
+
+`nonmatching/game.exe/item_consume.c` preserves that full behavior and the
+140-byte/24-byte-frame extent, but five instructions differ: byte truncation
+versus the original copy and associated V1/A1 allocation. It remains a draft,
+outside matching-C coverage. No padding, fixed registers or exceptional flags
+are used. The starter preserves full int consumption replies versus signed short
+overlay replies and ignores the consume result after a successful overlay.
+Selection is reread after the overlay; ordinary consumption occurs before action
+selection and is not reversed on a failed ChangeCurrentActorAction. Default
+item dispatch refunds quantity, with a separate unavailable cue for item 20.
+
+`check_actor_item_start.py` reuses `StartMachine`, the hash-checked motion module
+loader and all 25,400 existing `jp-item-entry-oracle.jsonl` records from
+`item-entry-oracle.py` (5,080 consume, 20,320 entry). Actual motion and overlay
+selection executes; tangent/contact/sound retain the prior supplied boundaries.
+The second machine redirects consumption to the independently linked draft at
+spare RAM, so the checks compare reconstructed consumption even though exact
+GAME.EXE still retains the retail helper. Every saved field and full guarded
+actor/model/control/statistics buffer and ordered call agrees.
+
+The 3,072 owned inventory/refund and 1,764 starter cases check all 256 byte IDs,
+rejection markers, unchecked lower indices, wrap, grapple's asymmetric consume/
+refund behavior, script flag width and input edges, every action/refund branch,
+selector failure without a refund, overlays without a new press, narrowed replies
+and selection mutation during overlay. Complete return and saved-register ABI
+are checked. Fixtures reserve the whole unchecked byte-index span and confirm
+all other bytes stay unchanged. No game assets, private records or captured RAM
+are committed. Ordinary-play and complete-game validation remain separate.

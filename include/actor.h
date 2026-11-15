@@ -88,7 +88,7 @@ struct Actor {
     short health, max_health;
     unsigned short width, height;
     short sight_range, skill, turn, last_vertical_velocity;
-    unsigned char attack_index, voice_bank, selected, unknown1b;
+    unsigned char attack_index, voice_bank, selected, active_item;
     VECTOR previous;
     VECTOR *position;
     SVECTOR *rotation;

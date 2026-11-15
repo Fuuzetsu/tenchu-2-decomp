@@ -36,7 +36,7 @@ void ControlCurrentActorDamage(void)
         {
         case 0x809:
             if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
-                DropHeldActorItem(CurrentActor, 0, CurrentActor->unknown1b);
+                DropHeldActorItem(CurrentActor, 0, CurrentActor->active_item);
         case 0x536:
         case 0x80b:
             HideHeldActorItem();
