@@ -99,6 +99,8 @@ void *ThrowActorKunai(Actor *actor, VECTOR *direction);
 void *SpawnArrow(VECTOR *position, VECTOR *direction);
 void ControlArrow(ItemSlot *slot);
 void ControlEmbeddedArrow(ItemSlot *slot);
+void *SpawnSpearTrap(VECTOR *position, VECTOR *direction);
+void ControlSpearTrap(ItemSlot *slot);
 void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction);
 void ControlGun(ItemSlot *slot);
 void *LaunchActorGrapple(Actor *actor, VECTOR *direction);

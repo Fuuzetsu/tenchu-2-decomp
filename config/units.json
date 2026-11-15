@@ -3056,6 +3056,15 @@
       ]
     },
     {
+      "start": "0x4b2f0",
+      "size": 932,
+      "source": "src/game.exe/spear_trap.c",
+      "functions": [
+        "SpawnSpearTrap",
+        "ControlSpearTrap"
+      ]
+    },
+    {
       "start": "0x4b694",
       "size": 832,
       "source": "src/game.exe/status_cloud.c",

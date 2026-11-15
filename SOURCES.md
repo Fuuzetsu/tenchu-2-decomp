@@ -5073,3 +5073,40 @@ independently linked C. The final dispersing-smoke emission is bounded, with
 separate existing recovered particle checks. No ordinary-play or rendered-output
 claim is made. Private records/assets and generated analysis remain outside Git;
 sibling repositories remain read-only.
+
+
+## Returning spear-trap construction and lifetime (2026-11-16)
+
+`src/game.exe/spear_trap.c` recovers SpawnSpearTrap `8005caf0`/592 and
+ControlSpearTrap `8005cd40`/340. Private JP `jp-controllers/c/8005caf0.c`,
+`8005cd40.c`, `trap-oracle.py`, `projectile-oracle.py`, `objects-oracle.py` and PC
+scalar `crates/tenchu-core/src/tenchu2/items/trap.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis/behavior references.
+The object recorder identifies the spawn as Spear. Retail instructions establish
+its exact extent, payload return, basis arithmetic, movement timing and continued
+post-removal drawing/contact checks. The existing recovered T2 `arrow_launch.c`
+provided the shared normalization/cross-product structure; changed stores, state,
+owner and flags were separately verified. T1 `src/main.exe/ITEM.C`
+ProcItemArrow/ReqItemArrow at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed as projectile references;
+their flight/target architecture differs and no body was imported. Names are
+descriptive rather than T2 debug symbols.
+
+`tools/check_spear_traps.py` reuses arrow/explosive, item/collision, SDK and terrain
+fixtures. It executes real pool allocation/recycling/removal, collision ownership,
+contact iteration and normalization, including three matching SDK traps. Owned
+checks cover aliases, full vector words, vertical/overflow directions, age wrap,
+ignored motion results, callback changes and complete extension/retraction/expiry.
+All 300 `jp-trap-oracle.jsonl` records replay with actual user MCD terrain and
+ballistic motion. Captured launch/update state, transform, dimensions, sounds and
+removal supplement complete guarded state, ordered callbacks, ABI and immutable
+terrain comparisons across retail, rebuilt and independently linked C.
+
+The capture-compatible pass retains the recorder's disabled collider index. The
+actual-helper pass clears it, as retail does. Nine records that expire with a body
+contact therefore lose only the recorder's extra post-removal sound 50; the exact
+conditions and cue difference are asserted. Three additional complete 40-update
+lifetimes run with actual terrain from saved launch inputs. Final drawing/sound
+are boundaries, so no ordinary-play or rendered-output claim follows. Private
+records/assets and generated analysis stay outside Git; reference trees remain
+read-only.

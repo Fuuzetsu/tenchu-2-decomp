@@ -6263,3 +6263,54 @@ complete multi-image goal remains active.
 
 All thirteen image checks, 24 tool tests and 142-file Python lint/format checks
 pass for the status-cloud increment.
+
+
+Cloud recovery was committed as `577ce68` (Codex). `spear_trap.c` now recovers
+SpawnSpearTrap `8005caf0`/592 and ControlSpearTrap `8005cd40`/340, matching the
+normal compiler profile. Constructor shape follows the already recovered T2
+arrow basis, with all changed instructions verified: item 24/handler 18, full
+position copy, normalized direction scaled to 400, zero gravity/owner, normalized
+backward/side/up matrix columns, 400/200/400 collision and flags 0x5016. It does
+not copy identity. The direction's fourth word has no aiming role. Vertical and
+zero/overflow normalization preserve the retail SDK behavior.
+
+Control increments age, testing the old value <=4 for the first movement phase.
+It pauses through age 34, reverses X/Z/Y at age 35, moves at ages 36..39, and
+removes at age 40. Motion return codes are ignored. Signed age wrap and callback
+changes retain cached decisions. Drawing and contact handling continue after
+removal. A body contact emits sound 50 and disables collision without removing
+the item; actual disable sets the part's index to -1, ending further contacts.
+The setVector macro and structured branches reproduce the retail instruction
+ordering without forced registers, padding or compiler exceptions.
+
+`check_spear_traps.py` passes 28 launches, 151 controls (including three matching
+SDK normalization traps) and 117 complete lifetime/recycling steps across retail,
+rebuilt and independently linked C. Actual item/collision ownership, contact
+iteration and SDK math execute. Cases cover full position words, source aliases,
+vertical/overflow vectors, negative/wrapped ages, ignored motion results, callback
+resampling, body/nonbody contacts and repeated launches with varying directions.
+
+All 300 existing JP spear records pass with real terrain and ballistic motion.
+They match launch/update state, matrix, collision, sounds and expiry. The captured
+pass reproduces the old recorder's disable boundary that retains the collider
+index; a separate actual-helper pass starts from the same launch snapshot. Nine
+rows expire while a body contact is present: only the captured boundary permits
+the extra post-removal sound 50. The actual helper clears the index and suppresses
+it. This exact, bounded difference is asserted rather than accepted generically.
+Three sampled launch states also run all 40 updates with real terrain (120 more
+steps). Complete guarded state, ordered callbacks, ABI and terrain immutability
+agree across all three code versions. Drawing and sound remain boundaries; no
+ordinary-play or rendered-trap claim is made.
+
+Exact recovery is 385 C functions / 222,524 text bytes in 280 units, with 391
+reviewed game entries. Inventory remains 519 provisional game entries, one
+conflicting extent, one gap, 37 unresolved call targets and 329 unresolved data
+pointers. Continue remaining game/engine paths: the adjacent actor-relative voice
+wrapper `8005d5ec`/76 and spatial voice routine `8005d638`/340 are candidates;
+review existing audio coverage/callers before assigning names. Outstanding
+bounce/trail/controller code-generation differences remain open. The complete
+multi-image goal remains active, and the other twelve images still have zero C
+recovery despite exact rebuilds from preserved bytes.
+
+All thirteen image checks, 24 tool tests and 143-file Python lint/format checks
+pass for the spear-trap increment.
