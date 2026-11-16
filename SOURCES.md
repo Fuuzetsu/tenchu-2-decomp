@@ -7271,3 +7271,56 @@ alert and SDK arithmetic execute within the existing fixtures. World attachments
 final effects/drawing/audio and fuse particle submission remain the same bounded
 callbacks documented above. Passing these records establishes instruction/state
 agreement, not ordinary-play capture/replay or rendered effects.
+
+
+## Complete file-pack loader, ownership and JP CAB resources (2026-11-16)
+
+`nonmatching/game.exe/file_pack_load.c` reconstructs LoadFilePack
+`8001515c..8001524c` from JP instructions and the earlier ignored
+`scratch/file_pack_load-draft.c` candidate. Existing FilePack/VolumeFile layouts,
+symbols and `src/game.exe/file_pack.c` supply the already reviewed lookup context.
+The source compiles to the correct 240-byte length. Its only eight differing
+words are stack adjustment/save/restore offsets: C needs 32 bytes, while retail
+reserves 112 without observable accesses in the extra eighty-byte interval.
+No dummy storage, register pin, special compiler flag or instruction patch is
+introduced, and the draft replaces no original text.
+
+Only a null name frees the currently published pack. Every call then clears the
+pointer, including named replacement, missing/too-large files and the -1 sentinel;
+those cases do not free the previous allocation or reset FilePackSize. Any nonzero
+short FileExists result reaches the capacity gate. That gate compares the live
+unsigned DiscFile size against vsize(NULL) minus 0x4000 with word wrap, so a small
+or inactive heap can underflow the reserve calculation. Loading samples the size
+again and installs the returned buffer without an extra null guard.
+
+The initial signed entry count is read before publishing the new pointer and
+size. Later loop bounds reload the count. Each entry's pointer word receives the
+cached pack base plus four with wrapped arithmetic, preserving its two hash words.
+There is no relocation marker: another load of an already relocated buffer adds
+the base again. Return reloads the published pointer and sign-extends its leading
+halfword. The two controlled aliases with the global pointer record verify the
+pre-publication count, loop reload and final pointer reload rather than assuming
+disjoint records. Eight GAME.EXE JAL sites call the routine; game/event.bin also
+calls it at `800d1d70` (the module's reviewed load address is `800d0610`).
+
+`tools/check_file_pack_load.py` reuses the existing instruction machine,
+ExpectedBackground allocator model, owned-buffer/guard checks and `disc.py` volume
+reader. It independently links both this loader and the matching packed lookup.
+Sixty-six policy/alias cases cover null/sentinel/unknown/interior ownership,
+existence-result narrowing, both sides of the reserve gate and unsigned underflow,
+negative/zero/positive counts, short returns, wrapped offsets and live metadata
+changes. Eighteen carried operations exercise actual allocation, replacement,
+forgetting, three named lookups per loaded pack, release, repeated release and
+repeated relocation. Complete guarded state, ordered boundary-state digests and
+returning ABI agree on retail, rebuilt and independent C. Actual allocator code
+executes; file existence/data acquisition are explicit supplied boundaries.
+
+The user JP VOLUME.DAT contributes all 302 files from the hashed directories
+`o:\cdimage\game\cab\game` and `o:\cdimage\game\cab\map` (105 and 197
+files). Each complete original payload is allocated, installed, relocated and
+released on all three instruction builds. These are full buffers, including
+unmodified embedded resources and trailing bytes, rather than generated pack
+headers. The checks use the established volume index without extracting or
+committing those assets. They establish CPU/ownership behavior, not CD transport,
+streaming timing or ordinary-play capture/replay. No new T1 body, private
+decompiler export or PC runtime architecture is imported.

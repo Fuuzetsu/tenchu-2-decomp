@@ -57,6 +57,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_geometry.py          # geometry edges and the wrapped-clamp draft
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
+./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation
+./dev.sh python3 tools/check_file_pack_load.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_volume.py            # original versus nonmatching lookup draft
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration

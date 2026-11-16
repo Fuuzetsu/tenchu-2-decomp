@@ -8271,3 +8271,44 @@ and assigning the table pointer at different source boundaries do not resolve
 the eight A0/V1 differences. Some variants change the frame or other registers;
 none replaces the behavior-checked draft. Next work remains the game/engine
 controllers and loaders, with these unresolved boundaries kept explicit.
+
+
+The complete LoadFilePack `8001515c`/240 draft is now tracked in
+`nonmatching/game.exe/file_pack_load.c`; the earlier candidate existed only in
+ignored scratch storage. It preserves null-only release, abandonment on named
+replacement or the -1 sentinel, retained size on failure, short existence/result
+narrowing, the wrapped unsigned 16 KiB reserve test, live metadata and count
+loads, and unconditional base-plus-four relocation. All instructions other than
+the eight stack-frame references match. The 32-byte C frame still differs from
+retail's 112 bytes; the extra eighty bytes have no observed access and are not
+recreated with padding. It adds no matching coverage.
+
+`check_file_pack_load.py` reuses the guarded-state, allocator, volume and ABI
+fixtures. Sixty-six ownership/gate/relocation cases and eighteen carried
+load/lookup/release steps pass retail, rebuilt and independently linked loader/
+lookup C. Actual allocator query/allocation/free and packed lookup execute.
+Cases include unsigned reserve underflow, negative counts, short return narrowing,
+wrapped offsets, callback-time metadata changes, pointer/count aliases with the
+global pack record and repeated relocation of the same buffer. Replacing or
+forgetting a pack retains the original abandoned allocations.
+
+All 302 complete JP CAB files in the game/map pack directories (105/197) also
+pass allocation, relocation and release on all three machines. Whole owned heap,
+payloads, guards, ordered boundary snapshots and returning ABI agree. File
+existence/acquisition are supplied boundaries; no CD timing or ordinary-play
+claim is made. GAME.EXE has eight direct callers, and game/event.bin has another
+at `800d1d70`. Asset bytes stay outside Git.
+
+Coverage remains 469 C functions / 266,376 text bytes in 350 units, plus the
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 178-file Python checks pass. There are now 38 tracked
+nonmatching drafts and six other provisional game entries: the two retained
+placement diagnostics, three no-op/zero-return entries and the full-health copy.
+The source inventory still has 475 reviewed of 519 game entries and 449 SDK
+candidates; the extent/gap/call/data-pointer boundaries are unchanged.
+
+Save-state initialization was also rechecked. A used record-time local resolves
+its two constant-load scheduling words, while natural pointer/index loops still
+do not match its backward byte-clear loop. No trial replaces the existing draft.
+Continue game/engine recovery and matching, then all other images/modules,
+SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
