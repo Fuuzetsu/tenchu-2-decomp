@@ -8440,3 +8440,29 @@ also agree. Actual RNG and sine execute, while resource, actor/item, audio and
 presentation calls are explicit supplied leaves. No new ordinary-play capture
 framework or synthetic window input is used; rendered pixels and ordinary play
 remain outside this bounded evidence.
+
+
+### Retained main-image helpers
+
+The verified JP instructions establish four previously source-less entries:
+`80034838/8` returns zero; `80053534/8` and `800583ec/8` return without changing
+the return register; `8005a208/20` copies the actor halfword at +10 to +8 and
+returns zero. The last uses the existing reviewed Actor max_health/health ABI
+and is descriptively named SetActorHealthToMaximum. It does not check whether
+health increases, clamp negative values or perform healing effects.
+
+The word at `80083f6c` is ItemHandlers[28] and points to `80053534`, corroborated
+by the matching UpdateItems dispatcher in `src/game.exe/item_update.c`.
+ControlNoopItem therefore has the existing ItemSlot callback signature. The PC
+analysis at revision `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`private/tenchu2-campaign-20261108/jp-items/80053534.c`, also records its empty
+body. No semantic name or original argument types are established for the other
+return-only entries, so their address names are retained instead of transferring
+ambiguous T1 stub names.
+
+Aligned whole-image scans of verified GAME.EXE and all three game overlays find
+no direct JAL or full-address references to the other three helpers, and only
+the handler-table pointer to ControlNoopItem. This does not prove they are
+unreachable by constructed pointers. All four standalone C bodies match every
+instruction under the unchanged main-image profile, and the full rebuilt images
+retain the same bytes. No code is imported from a sibling repository.

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-GAME.EXE recovery is 473 C functions / 271,404 text bytes in 353 units,
+GAME.EXE recovery is 477 C functions / 271,448 text bytes in 357 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. The event module adds 34 matching C functions / 18,572 text bytes in
@@ -72,7 +72,7 @@ arrows and the complete training controller. Its inventory has seven provisional
 seven reviewed boundaries, no gaps or conflicting extents. The complete equipment
 selector is the only nonmatching module body: a verified 3,732-byte draft with one
 differing instruction. All seven identified bodies now have readable source.
-Total exact C is 513 functions / 295,212 text bytes in 391 units.
+Total exact C is 517 functions / 295,256 text bytes in 395 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -4653,6 +4653,34 @@ Exact coverage is now 305 C functions / 174,684 text bytes in 226 units. Continu
 the main object-contact handler at `8004e124`, drawing and action updates, while
 retaining the registration and map-loader/renderer matching boundaries. The full
 goal remains active.
+
+
+Retained-helper review after training commit `a7b3fd3` resolves the four remaining
+main-image entries that had no source bodies. The three return-only routines at
+`80034838`, `80053534` and `800583ec`, plus the 20-byte actor health copy at
+`8005a208`, now match as C. ItemHandlers[28] identifies the middle empty routine
+as ControlNoopItem; two unreferenced return-only entries retain address names
+because their semantic identities are not established. SetActorHealthToMaximum
+copies the original halfword without clamping or effects and returns zero.
+The main image and three game overlays contain no JAL/address-word references
+to those other entries. Constructed indirect targets remain part of the audit.
+
+Exact C coverage is 517 functions / 295,256 text bytes in 395 units. GAME.EXE
+adds four functions / 44 bytes / four units, reaching 477 / 271,448 in 357 units.
+Module totals, generated C data and six handwritten functions are unchanged.
+The main inventory now has 520 provisional / 484 reviewed entries; the 36 still
+marked candidate are all represented by existing C drafts (the DebugMenu draft
+is already reviewed separately). The 37 main drafts remain nonmatching.
+One SystemOut extent conflict, 36 unresolved calls and 329 data-pointer targets
+still need final boundary classification. There is no whole-game completion claim.
+
+The hurt-controller comparison was retried with the two comparison operands
+reversed and with natural predecrement/named-loop forms. Reversal changes shared
+tail code and shrinks the body; the other forms retain the original two shifted-
+comparison differences. None replaces the existing draft. All thirteen image
+comparisons, 27 tool tests and 194-file Python checks pass, together with exact
+standalone comparisons for the four retained helpers. Continue substantial game/
+engine recovery, including the game movie module and remaining controller matches.
 
 All thirteen images remain byte-exact. All 24 tool tests and 107-file Python
 format/lint checks pass. The provisional inventory has 311 reviewed game entries;

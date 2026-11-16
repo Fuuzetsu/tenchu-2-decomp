@@ -1538,6 +1538,14 @@
       ]
     },
     {
+      "start": "0x23038",
+      "size": 8,
+      "source": "src/game.exe/actor_thinking_reserved.c",
+      "functions": [
+        "func_80034838"
+      ]
+    },
+    {
       "start": "0x23040",
       "size": 308,
       "source": "src/game.exe/actor_combat.c",
@@ -3296,6 +3304,14 @@
       ]
     },
     {
+      "start": "0x41d34",
+      "size": 8,
+      "source": "src/game.exe/item_noop.c",
+      "functions": [
+        "ControlNoopItem"
+      ]
+    },
+    {
       "start": "0x41d3c",
       "size": 48,
       "source": "src/game.exe/item_held.c",
@@ -3465,6 +3481,14 @@
       ]
     },
     {
+      "start": "0x46bec",
+      "size": 8,
+      "source": "src/game.exe/item_reserved.c",
+      "functions": [
+        "func_800583EC"
+      ]
+    },
+    {
       "start": "0x46bf4",
       "size": 188,
       "source": "src/game.exe/invisibility_launch.c",
@@ -3551,6 +3575,14 @@
       "source": "src/game.exe/sleeping_bomb_control.c",
       "functions": [
         "ControlSleepingBomb"
+      ]
+    },
+    {
+      "start": "0x48a08",
+      "size": 20,
+      "source": "src/game.exe/actor_health_restore.c",
+      "functions": [
+        "SetActorHealthToMaximum"
       ]
     },
     {

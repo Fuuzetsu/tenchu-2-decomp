@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **473 recovered
-C functions / 271,404 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **477 recovered
+C functions / 271,448 text bytes**, plus 2,046 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -70,7 +70,7 @@ All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
 edge cases. All seven module bodies are reviewed; only the selector remains
 nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
 presentation and live-callback cases.
-Total exact C coverage is **513 functions / 295,212 text bytes in 391 units**.
+Total exact C coverage is **517 functions / 295,256 text bytes in 395 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default

@@ -162,6 +162,7 @@ extern unsigned char ActorPackPrefixes[];
 
 Actor *CreateActor(short kind, VECTOR *position);
 void SetupActorInventory(Actor *actor);
+int SetActorHealthToMaximum(Actor *actor);
 short UsesRelocatedActorTextures(short kind);
 void LoadActorResources(void);
 Actor *FindActor(Actor *actor, int kind_or_range);

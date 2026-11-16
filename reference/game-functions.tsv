@@ -173,6 +173,7 @@
 8003419c	252	ThinkActorInvestigate	Descriptive name; exact JP C in src/game.exe/actor_investigate.c; instruction/oracle provenance in SOURCES.md
 80034590	352	ThinkActorFlee	Descriptive name; exact JP C in src/game.exe/actor_flee.c; instruction/oracle provenance in SOURCES.md
 800346f0	328	ThinkActorConfusion	Descriptive name; exact JP C in src/game.exe/actor_confusion.c; instruction/oracle provenance in SOURCES.md
+80034838	8	func_80034838	Retained zero-return entry; no identified main/game-overlay caller or pointer reference, semantic name unresolved; exact C
 80034840	308	ThinkActorCombat	Descriptive name; exact JP C in src/game.exe/actor_combat.c; instruction/oracle provenance in SOURCES.md
 80034974	1928	ThinkActorApproach	Descriptive name; exact JP C in src/game.exe/actor_approach.c; instruction/oracle provenance in SOURCES.md
 800350fc	1004	ThinkActorGuardHome	Descriptive name; exact JP C in src/game.exe/actor_guard_home.c; instruction/oracle provenance in SOURCES.md
@@ -380,6 +381,7 @@
 80053420	136	AllocateItem	Descriptive name; JP 30-slot cursor, oldest-item collision removal/recycling and 140-byte clear; exact C
 800534a8	60	RegisterItem	Descriptive name; JP tail insertion, including duplicate registration behavior; exact C
 800534e4	80	RemoveItem	Descriptive name; JP null guard, unlink and LIFO free-slot push; exact C
+80053534	8	ControlNoopItem	Verified ItemHandlers[28] at 80083f6c; empty callback preserving the incoming return register; exact C
 8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
 80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
 8005356c	516	ThrowActorShuriken	JP item-four/handler-zero caller and construction, positive up axis and speed 500; exact C
@@ -411,6 +413,7 @@
 80057b00	828	ThrowActorPoisonedRice	Descriptive name; JP item-eleven normal/wall launch, terrain fallback and yaw basis; exact C
 80057e3c	424	FindRiceTarget	Descriptive name; JP rice-owner exclusion, actor bounds and nearest visible normalized ray; exact C
 80057fe4	1032	ControlPoisonedRice	Descriptive name; JP rice flight, bait assignment/restoration, collection and map-specific status; exact C
+800583ec	8	func_800583EC	Retained empty entry; no identified main/game-overlay caller or pointer reference, semantic name unresolved; exact C
 800583f4	188	UseActorInvisibility	Descriptive name; JP shared concealment gate, cached world/model and trail allocation; exact C
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
 80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
@@ -424,6 +427,7 @@
 80059a34	520	ControlFireBreath	Descriptive name; JP cached phases, resampled three-way blasts and 17-update lifetime; exact C
 80059c3c	772	ThrowActorSleepingBomb	Descriptive name; JP normal/wall launch, terrain fallback, gravity eight and collision ownership; exact C
 80059f40	712	ControlSleepingBomb	Descriptive name; JP bounce, contact stopping, gas cadence, collision growth and expiration; exact C
+8005a208	20	SetActorHealthToMaximum	Descriptive name; copies actor max-health halfword to health and returns zero without clamping or effects; exact C
 8005a21c	980	ResurrectActor	Descriptive name; JP resurrection marker selection, decoy, actor/streaming/face setup; exact C
 8005a5f0	1020	ControlResurrection	Descriptive name; JP decoy motion, voice/smoke/fade phases, streaming wait and removal; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C

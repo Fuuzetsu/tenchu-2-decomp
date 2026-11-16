@@ -77,6 +77,7 @@ void ResetItems(void);
 ItemSlot *AllocateItem(void);
 void RegisterItem(ItemSlot *slot);
 void RemoveItem(ItemSlot *slot);
+void ControlNoopItem(ItemSlot *slot);
 int UpdateItemMotion(ItemObject *object);
 int UpdateItemScaledMotion(ItemObject *object);
 int DrawItem(ItemSlot *slot);
