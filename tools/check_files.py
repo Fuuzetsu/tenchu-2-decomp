@@ -36,6 +36,26 @@ PACK = 0x801E0000
 NAME = 0x801E8000
 
 
+MAIN_SYMBOLS = {
+    "HashFileName": HASH,
+    "FindPackedFile": FIND_PACKED,
+    "RegisterCleanupCallback": REGISTER_CLEANUP,
+    "CdDiskReady": CD_READY,
+    "CdControl": CD_CONTROL,
+    "CdControlB": CD_CONTROL_B,
+    "CdSync": CD_SYNC,
+    "CdRead": CD_READ,
+    "CdReadSync": CD_READ_SYNC,
+    "toupper": 0x80081080,
+    "PackedFiles": 0x8008E484,
+    "DiscFileSize": 0x800934DC,
+    "CleanupCallbackCount": 0x8008E468,
+    "BootRandomSeed": 0x80010004,
+    "CleanupCallbacks": 0x8008EC50,
+    "RandomSeed": 0x800D05E0,
+}
+
+
 def write_short(machine, address, value):
     machine.cpu.mem_write(address & 0x1FFFFF, struct.pack("<H", value & 0xFFFF))
 
@@ -63,25 +83,25 @@ def read_setup_stubs(machine, size, final_sectors=None):
 
 
 @contextmanager
-def cd_poll_stubs(machine, replies):
+def cd_poll_stubs(machine, replies, symbols=MAIN_SYMBOLS):
     pending = {address: list(values) for address, values in replies.items()}
     calls = []
 
     def hook(cpu, address, count, data):
         if address not in (
-            CD_READY,
-            CD_CONTROL,
-            CD_CONTROL_B,
-            CD_SYNC,
-            CD_READ,
-            CD_READ_SYNC,
+            symbols["CdDiskReady"],
+            symbols["CdControl"],
+            symbols["CdControlB"],
+            symbols["CdSync"],
+            symbols["CdRead"],
+            symbols["CdReadSync"],
         ):
             return
         if not pending.get(address):
             raise ValueError(f"unexpected CD poll call: {address:#x}")
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
         parameters = None
-        if address in (CD_CONTROL, CD_CONTROL_B) and args[1]:
+        if address in (symbols["CdControl"], symbols["CdControlB"]) and args[1]:
             parameters = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 3))
         calls.append((address, args, parameters))
         cpu.reg_write(mips.UC_MIPS_REG_V0, pending[address].pop(0) & 0xFFFFFFFF)
@@ -96,20 +116,33 @@ def cd_poll_stubs(machine, replies):
         machine.cpu.hook_del(handle)
 
 
-def check_poll(machines):
-    cases = [
+def poll_cases(symbols=MAIN_SYMBOLS):
+    return [
         (-2, {}, -2, 7),
         (-1, {}, -1, 7),
         (3, {}, 3, 7),
-        (0, {CD_READY: [0]}, 0, 7),
-        (0, {CD_READY: [2], CD_CONTROL_B: [0, 0, 1], CD_CONTROL: [0]}, 1, 7),
-        (1, {CD_SYNC: [0]}, 1, 7),
-        (1, {CD_SYNC: [5]}, 0, 7),
-        (1, {CD_SYNC: [2], CD_READ: [0]}, 0, 7),
-        (1, {CD_SYNC: [2], CD_READ: [1]}, 2, 7),
-        (2, {CD_READ_SYNC: [-1]}, 0, 0xFFFFFFFF),
-        (2, {CD_READ_SYNC: [3]}, 2, 3),
+        (0, {symbols["CdDiskReady"]: [0]}, 0, 7),
+        (
+            0,
+            {
+                symbols["CdDiskReady"]: [2],
+                symbols["CdControlB"]: [0, 0, 1],
+                symbols["CdControl"]: [0],
+            },
+            1,
+            7,
+        ),
+        (1, {symbols["CdSync"]: [0]}, 1, 7),
+        (1, {symbols["CdSync"]: [5]}, 0, 7),
+        (1, {symbols["CdSync"]: [2], symbols["CdRead"]: [0]}, 0, 7),
+        (1, {symbols["CdSync"]: [2], symbols["CdRead"]: [1]}, 2, 7),
+        (2, {symbols["CdReadSync"]: [-1]}, 0, 0xFFFFFFFF),
+        (2, {symbols["CdReadSync"]: [3]}, 2, 3),
     ]
+
+
+def check_poll(machines):
+    cases = poll_cases()
     for machine in machines:
         for state, replies, next_state, remaining in cases:
             write_short(machine, 0x8008E48C, state)
@@ -178,7 +211,7 @@ def check_poll(machines):
     return len(cases) + 2
 
 
-def check_hashes(machines):
+def check_hashes(machines, symbols=MAIN_SYMBOLS):
     rng = random.Random(0x15508)
     names = ["", "GAME", "event.bin", "GAME\\EVENT.BIN", "a" * 255]
     alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.\\"
@@ -189,21 +222,23 @@ def check_hashes(machines):
     for name in names:
         for machine in machines:
             machine.cpu.mem_write(NAME & 0x1FFFFF, name.encode("ascii") + b"\0")
-            if machine.call(HASH, NAME) & 0xFFFFFFFF != name_hash(name):
+            if machine.call(symbols["HashFileName"], NAME) & 0xFFFFFFFF != name_hash(
+                name
+            ):
                 raise ValueError(f"filename hash differs: {name!r}")
     # Preserve the SDK's byte classification, including high-byte quirks. Do not
     # replace its result with Unicode or ASCII-only uppercasing in game logic.
     for value in range(128, 256):
         for machine in machines:
             machine.cpu.mem_write(NAME & 0x1FFFFF, bytes([value, 0]))
-            upper = machine.call(0x80081080, value) & 0xFF
+            upper = machine.call(symbols["toupper"], value) & 0xFF
             expected = sum(((upper >> bit) & 1) << (bit * 4) for bit in range(8))
-            if machine.call(HASH, NAME) & 0xFFFFFFFF != expected:
+            if machine.call(symbols["HashFileName"], NAME) & 0xFFFFFFFF != expected:
                 raise ValueError(f"high-byte hash differs: {value:#x}")
     return len(names) + 128
 
 
-def check_packs(machines):
+def check_packs(machines, symbols=MAIN_SYMBOLS):
     entries = [
         (PACK + 0x100, 0, name_hash("ROOT.BIN")),
         (PACK + 0x120, name_hash("GAME"), name_hash("EVENT.BIN")),
@@ -221,20 +256,20 @@ def check_packs(machines):
         write(
             machine, PACK, len(entries), *(word for entry in entries for word in entry)
         )
-        write(machine, 0x8008E484, PACK, 0x160)
+        write(machine, symbols["PackedFiles"], PACK, 0x160)
         for name, expected_pointer, expected_size in cases:
             original = name.encode("ascii") + b"\0"
             machine.cpu.mem_write(NAME & 0x1FFFFF, original)
-            write(machine, 0x800934DC, 0x12345678)
-            result = machine.call(FIND_PACKED, NAME) & 0xFFFFFFFF
-            if result != expected_pointer or read(machine, 0x800934DC) != (
+            write(machine, symbols["DiscFileSize"], 0x12345678)
+            result = machine.call(symbols["FindPackedFile"], NAME) & 0xFFFFFFFF
+            if result != expected_pointer or read(machine, symbols["DiscFileSize"]) != (
                 expected_size,
             ):
                 raise ValueError(f"pack lookup differs: {name!r}")
             if bytes(machine.cpu.mem_read(NAME & 0x1FFFFF, len(original))) != original:
                 raise ValueError("pack lookup did not restore the path separator")
-        write(machine, 0x8008E484, 0)
-        if machine.call(FIND_PACKED, 0) != 0:
+        write(machine, symbols["PackedFiles"], 0)
+        if machine.call(symbols["FindPackedFile"], 0) != 0:
             raise ValueError("absent pack must return before touching the path")
 
 
@@ -289,25 +324,25 @@ def check_read_setup(machines):
                 raise ValueError("read buffer allocation size differs")
 
 
-def check_cleanup(machines):
+def check_cleanup(machines, symbols=MAIN_SYMBOLS):
     for machine in machines:
-        write_short(machine, 0x8008E468, 0)
-        write(machine, 0x80010004, 0x12345678)
-        machine.call(REGISTER_CLEANUP, 0x80011000)
-        if read(machine, 0x8008EC50) != (0x80011000,) or read(machine, 0x800D05E0) != (
-            0x12345678,
-        ):
+        write_short(machine, symbols["CleanupCallbackCount"], 0)
+        write(machine, symbols["BootRandomSeed"], 0x12345678)
+        machine.call(symbols["RegisterCleanupCallback"], 0x80011000)
+        if read(machine, symbols["CleanupCallbacks"]) != (0x80011000,) or read(
+            machine, symbols["RandomSeed"]
+        ) != (0x12345678,):
             raise ValueError("cleanup registration/seed differs")
-        write(machine, 0x80010004, 0x98765432)
-        machine.call(REGISTER_CLEANUP, 0x80011000)
-        if read(machine, 0x800D05E0) != (0x12345678,):
+        write(machine, symbols["BootRandomSeed"], 0x98765432)
+        machine.call(symbols["RegisterCleanupCallback"], 0x80011000)
+        if read(machine, symbols["RandomSeed"]) != (0x12345678,):
             raise ValueError("duplicate cleanup registration reseeded RNG")
-        machine.call(REGISTER_CLEANUP, 0x80011020)
-        if read(machine, 0x8008EC50, 2) != (0x80011000, 0x80011020):
+        machine.call(symbols["RegisterCleanupCallback"], 0x80011020)
+        if read(machine, symbols["CleanupCallbacks"], 2) != (0x80011000, 0x80011020):
             raise ValueError("cleanup callback insertion order differs")
-        if bytes(machine.cpu.mem_read(0x8E468, 2)) != b"\2\0" or read(
-            machine, 0x800D05E0
-        ) != (0x98765432,):
+        if bytes(
+            machine.cpu.mem_read(symbols["CleanupCallbackCount"] & 0x1FFFFF, 2)
+        ) != b"\2\0" or read(machine, symbols["RandomSeed"]) != (0x98765432,):
             raise ValueError("cleanup count/seed differs")
 
 

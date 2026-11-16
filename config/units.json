@@ -4390,6 +4390,43 @@
   ],
   "trial.exe": [
     {
+      "start": "0x34ac",
+      "size": 148,
+      "source": "src/game.exe/cleanup.c",
+      "functions": [
+        "RegisterCleanupCallback"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x3ce8",
+      "size": 252,
+      "source": "src/game.exe/file_load.c",
+      "functions": [
+        "InitFileSystem",
+        "LoadFile",
+        "FileExists"
+      ],
+      "gp_externs": [
+        "FileVSyncCallback",
+        "FileDirectory"
+      ]
+    },
+    {
+      "start": "0x3de4",
+      "size": 380,
+      "source": "src/game.exe/file_pack.c",
+      "functions": [
+        "FindPackedFile"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
       "start": "0x4050",
       "size": 328,
       "source": "src/game.exe/file_begin.c",
@@ -4405,6 +4442,106 @@
         "FileReadSectorCount",
         "FileReadRemainingSectors",
         "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x4198",
+      "size": 372,
+      "source": "src/game.exe/file_poll.c",
+      "functions": [
+        "PollFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FileReadSectorCount",
+        "FileReadBuffer",
+        "FileReadRemainingSectors",
+        "FixedFileReadBuffer"
+      ]
+    },
+    {
+      "start": "0x430c",
+      "size": 184,
+      "source": "src/game.exe/file_hash.c",
+      "functions": [
+        "HashFileName"
+      ]
+    },
+    {
+      "start": "0x4928",
+      "size": 152,
+      "source": "src/game.exe/pointer_bundle.c",
+      "functions": [
+        "RelocatePointerBundle",
+        "FreePointerBundle"
+      ]
+    },
+    {
+      "start": "0x49c0",
+      "size": 380,
+      "source": "src/game.exe/pad_control.c",
+      "functions": [
+        "InitPadControl",
+        "StopPadControl"
+      ],
+      "gp_externs": [
+        "PadPortNumbers"
+      ]
+    },
+    {
+      "start": "0x4b3c",
+      "size": 1160,
+      "source": "src/game.exe/pad_read.c",
+      "functions": [
+        "ReadPadPorts"
+      ],
+      "gp_externs": [
+        "PadButtonMapping"
+      ],
+      "rodata": {
+        "start": "0x888",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x4fc4",
+      "size": 208,
+      "source": "src/game.exe/pad_reset.c",
+      "functions": [
+        "ResetPadPorts"
+      ]
+    },
+    {
+      "start": "0x5094",
+      "size": 256,
+      "source": "src/game.exe/pad_input.c",
+      "functions": [
+        "GetPadInput"
+      ]
+    },
+    {
+      "start": "0x5194",
+      "size": 676,
+      "source": "src/game.exe/pad_history.c",
+      "functions": [
+        "UpdatePadHistory",
+        "GetCommand",
+        "SetCommand"
+      ],
+      "gp_externs": [
+        "PadCommands"
+      ]
+    },
+    {
+      "start": "0x5438",
+      "size": 128,
+      "source": "src/game.exe/pad_vibration.c",
+      "functions": [
+        "SetPadVibration",
+        "ResetPadActuators"
+      ],
+      "gp_externs": [
+        "PadActuatorsAligned"
       ]
     },
     {

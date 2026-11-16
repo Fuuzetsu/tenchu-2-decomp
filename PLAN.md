@@ -76,15 +76,19 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 64 matching engine functions / 29,304 text bytes in
-47 units, plus 290 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 83 matching engine functions / 33,600 text bytes in
+59 units, plus 318 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules. Its terrain probe
 and actor-frame routine each contain 24 reviewed scratchpad-stack bytes.
-File/module setup, motion, terrain, collision, model/geometry and actor controllers are covered;
+File/module loading and polling, packed files, pointer bundles, pad control,
+input history/commands, vibration, cleanup registration, motion, terrain, collision,
+model/geometry and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
-linked C and relocated switch tables; another 1,103 cases check the trial update
+linked C and relocated switch tables; another 1,310 I/O cases check controller
+transitions, packs, read retries/completion and cleanup with device/allocation
+boundaries supplied. Another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
 in the data module at 800cc76c. The trial data module now adds 43 exact C functions /
 21,608 text bytes in 38 units, plus six read-only initializer bytes. These cover
@@ -100,7 +104,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 635 function bodies / 348,044 text bytes in 483 units, counting
+Total exact C is 654 function bodies / 352,340 text bytes in 495 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9652,3 +9656,36 @@ global exact C is 635 image-local bodies / 348,044 text bytes / 483 units.
 Main coverage and its 37 drafts remain unchanged. Continue the unresolved matching
 work and shared trial engine recovery, then the editor modules and all remaining
 images/SDK/data. This module source milestone does not complete the full goal.
+
+The perception/source census was committed as `fd2fa08` (Codex). Shared trial
+engine recovery now adds nineteen exact bodies in twelve existing main C units:
+cleanup registration, file initialization/loading/existence, pack lookup, read
+polling, filename hashing, pointer-bundle relocation/freeing and the complete
+pad setup/reset/read/history/command/vibration set. All 4,296 new text bytes
+and the seven-entry, 28-byte pad dispatch table match. Source bodies are reused
+unchanged; trial calls, globals and GP references are verified independently.
+The actual SDK pad-update consumer at 8006f320 reads/clears 800838ec, rather
+than a guessed GP-relative counterpart. Independent pad initialization registers
+its own relocated stop callback, which the fixture verifies before comparison.
+
+The new I/O checker reuses the existing main pad/hash/pack/cleanup and poll rows
+with target bindings. Its 1,310 passing cases include 517 input, eight history,
+31 vibration, 342 port-decoder, seven pad lifecycle, 333 hash, seven pack, three
+cleanup, 35 polling, ten pointer-bundle and seventeen load/existence cases,
+plus command recognition/injection. The polling rows include two carried twelve-step
+seek/error/retry/read/completion sequences, with fixed and allocated buffers.
+Actual hash/string/formatting, RNG, pad-update consumption and sector-to-BCD
+conversion execute; SDK transport, disc lookup, error publication and allocation
+are supplied. Owned records/guards, helper arguments/order and saved-register/
+SP/GP return behavior agree across retail, rebuilt and independently linked C.
+These checks do not establish actual disc/controller I/O or ordinary play.
+
+Existing main pad/file checks pass, as do 1,905 trial engine, 892 actor and
+1,103 actor-update cases with the expanded independent source set. All thirteen
+images compare exactly; 29 tool tests and 204-file Python lint/format checks pass.
+TRIAL.EXE is now 83 exact C bodies / 33,600 text bytes / 59 units, plus 318
+read-only bytes. Global exact C is 654 image-local bodies / 352,340 text bytes /
+495 units. Main and overlay coverage/drafts are unchanged. Next continue the
+shared model/graphics and allocator/audio engine recovery, the remaining
+main/trial matches and the complete boundary/SDK/data/other-image audit. The
+full-game goal remains active.

@@ -9191,3 +9191,75 @@ extent conflicts remain in this inventory; eighteen call targets are external.
 Exact module C is 21,608 text bytes / 38 units plus six read-only bytes. Global
 totals are 635 image-local bodies / 348,044 text bytes / 483 units. Main coverage,
 its drafts, module data ownership and the complete-game goal remain separate.
+
+## Shared trial controller and file engine
+
+Starting at local `fd2fa08`, twelve unchanged `src/game.exe/` C units now also
+rebuild TRIAL.EXE. Their prior T2/T1 provenance remains recorded above. Candidate
+search uses the existing relocation-aware comparison derived from the read-only
+`../tenchu-decomp` tools at `78c1d9725`: only actual J26, HI16, LO16 and GP
+relocation operands may vary. Fixed instructions, branches, field offsets,
+function extents, inferred call/data bindings and complete rebuilt bytes agree.
+No sibling repository, source arithmetic, instruction stream or compiler profile
+was changed. The new image-local coverage is nineteen bodies / 4,296 text bytes.
+
+| Existing source unit | Trial start | Text bytes | Bodies |
+| --- | --- | ---: | ---: |
+| `cleanup.c` | `80014cac` | 148 | 1 |
+| `file_load.c` | `800154e8` | 252 | 3 |
+| `file_pack.c` | `800155e4` | 380 | 1 |
+| `file_poll.c` | `80015998` | 372 | 1 |
+| `file_hash.c` | `80015b0c` | 184 | 1 |
+| `pointer_bundle.c` | `80016128` | 152 | 2 |
+| `pad_control.c` | `800161c0` | 380 | 2 |
+| `pad_read.c` | `8001633c` | 1,160 | 1 |
+| `pad_reset.c` | `800167c4` | 208 | 1 |
+| `pad_input.c` | `80016894` | 256 | 1 |
+| `pad_history.c` | `80016994` | 676 | 3 |
+| `pad_vibration.c` | `80016c38` | 128 | 2 |
+
+The pad dispatch table at 80012088 owns seven relocated words / 28 bytes,
+independently checked against the original targets and linked at a separate
+address in the fixture. Pad storage is at 80088c60, command-table pointer at
+800841b8, mapping at 80083a9c, vibration ticks at 80083a94 and alignment state
+at 80083a98. The SDK body at 8006f320 explicitly reads/clears 800838ec; the
+fixture runs these instructions. RNG seed storage is the previously verified
+800cbe38. Cleanup count/table are at 80083a48/800843c8. File state/buffer/fixed
+ownership are at 80083a6c/80083a70/80083a74, sector counts at 80083a80/80083a84,
+pack pointer/size at 80083a64/80083a68 and the disc record at 80088c50.
+Existing bindings from actor and module-loading callers agree with these values.
+
+`tools/check_pad.py` and selected `tools/check_files.py` cases now accept explicit
+target bindings while retaining main defaults and expectations. The trial checker
+uses the existing `TrialMachine` and independent source linker. The complete
+59-unit executable source set fits the checked high-RAM reservation. Pad setup's
+same-unit StopPadControl callback is expected at its independent source address;
+the stored pointer is checked directly, not silently normalized to the original.
+Actual SDK strings/uppercase/formatting, RNG, sector-to-BCD conversion and pad
+update-flag consumption execute. Pad/CD transport, FindDiscFile/LoadDiscFile,
+SystemOut and allocator entry results are supplied boundaries. Allocation tests
+verify calls, pointer publication and ownership flags, not allocator internals.
+
+The 1,310 passing owned cases comprise 905 pad cases (517 input, eight history,
+31 vibration, 342 port states and seven lifecycle), 333 hashes, seven pack lookups,
+three cleanup registrations, 35 read-poll transitions, ten pointer-bundle cases
+and seventeen initialization/load/existence cases. Command recognition/injection
+is checked in addition to the eight counted history rows. Cases preserve all
+256 analog values, signed state narrowing, shared pad-update flag consumption,
+mode/actuator retries, history timeout/wrap, case-insensitive names and SDK
+high-byte classification, temporary path splitting/restoration, duplicate cleanup
+without RNG reseeding, pointer wrap and repeated bundle relocation, signed free
+markers, pack-first lookup, negative lookup retries and formatted missing-file
+publication. Two twelve-call sequences carry read state through seek failure,
+read error, retries, completion and idle with fixed/allocated ownership. Supplied
+allocation results are used in order, and completion clears the fixed flag.
+Retail, rebuilt and independently linked C agree on owned state/guards, arguments,
+helper order, return values and saved registers/SP/GP. This is not hardware,
+ordinary-play or complete-game evidence.
+
+The existing main pad and file fixtures remain passing, along with 1,905 trial
+engine, 892 actor and 1,103 actor-update cases using the enlarged independent
+source set. All thirteen image comparisons, 29 tool tests and 204-file Python
+lint/format checks pass. TRIAL.EXE reaches 83 C bodies / 33,600 text bytes /
+59 units plus 318 read-only bytes. Global exact coverage is 654 image-local
+bodies / 352,340 text bytes / 495 units; main game and overlay drafts are unchanged.
