@@ -5867,3 +5867,43 @@ view, font operations and the low-level table fill remain supplied boundaries.
 The six-argument font request and five-argument graph setup are observed through
 their real stack ABI. This is bounded instruction evidence, not pixels, full SDK
 recovery or ordinary-play validation.
+
+## Placement construction and packed patrol routes (2026-11-16)
+
+`src/game.exe/{actor_placement_clear,actor_placement,actor_patrol_create}.c`
+recover JP `80038ef0`/88, `80039358`/504 and `80039708`/272 directly from retail
+instructions and their live callers/callees. All text matches with the default
+compiler profile. Private `tenchu2-campaign-20261108/jp-controllers/c/80039358.c`
+and `80039708.c` supplied decompiler context, not function identity or symbols.
+The all-zero construction origin at `80081d44`, signed layout fields, route
+stride and packed halfword writes were checked in the JP image. Names remain
+descriptive; there are no T2 debug symbols.
+
+Read-only T1 `src/main.exe/WORLD.C::load_layout` at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related layout lifecycle
+context. Its storage, validation and enemy/item API are not imported. The same
+WORLD.C reference in glitch research remains read-only. PC
+`crates/tenchu-assets/src/tenchu2/layout.rs` and
+`crates/tenchu-core/src/tenchu2/world.rs::configure_actor` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` corroborate the JP file layout and
+placement/target/rotation order. Parser validation and PC ownership architecture
+are not used in the matching source. The existing patrol-input implementation
+only reads the action low byte; creation preserves the full low halfword,
+including the still-unnamed high byte.
+
+The signed-short thinking API is confirmed by this caller's LH and return-value
+sign extension. Explicit unsigned interpretation inside SetupActorThinking
+retains its already matched text and read-only switch data. Other callers and
+all image bytes remain covered by the full build.
+
+`tools/check_actor_placement.py` reuses `check_actor_setup`, `check_actor_thinking`,
+`check_memory`, `check_models` and guarded-state helpers. Two repeated clearing
+passes, 45 patrol cases, 329 construction cases and four callback mutations pass
+retail, rebuilt and separately linked C. The count cases include negative/zero,
+more than eight points and route indices outside the usual twenty-entry array,
+using bounded owned adjacent state; no clamp is added. Callback cases establish
+cached route selection, live count/home/placement reads and post-inventory count.
+Ten persistent steps exercise actual allocator, models, motion, thinking/RNG,
+inventory, body collision and patrol code, covering both motion-700 branches.
+Synthetic resources and supplied terminal weapon equip bound that evidence;
+these are not saved ordinary-play records or complete game validation.

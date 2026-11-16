@@ -165,6 +165,9 @@
 800382e8	276	ThinkActorDog	Descriptive name; exact JP C in src/game.exe/actor_dog.c; instruction/oracle provenance in SOURCES.md
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
+80038ef0	88	ClearActorPlacements	Descriptive name; JP retained placement/route payloads and exact C
+80039358	504	CreatePlacedActor	Descriptive name; JP motion/target/thinking/patrol/inventory call order and exact C
+80039708	272	CreateActorPatrol	Descriptive name; JP packed route conversion/home terminator and exact C
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
 8003a44c	1780	InitEffects	Descriptive name; JP pool allocation, one-time archive loading, template setup and framebuffer sprites; exact C
 8003ab40	32	ResetEffectSystem	JP reset wrapper and exact C

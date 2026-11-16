@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 412 C functions / 245,560 text bytes in 299 units,
+Current recovery is 415 C functions / 246,424 text bytes in 302 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7290,3 +7290,49 @@ inventory boundaries and ordinary-play evidence remain open. The goal stays acti
 All thirteen image checks, 24 tool tests and 160-file Python formatting/lint
 checks pass. Inventory is 418 reviewed of 519 provisional game entries and
 449 provisional SDK entries; the existing extent/gap/call/data boundaries remain.
+
+Graphics initialization was committed as `797f1c7` (Codex). Placement clearing
+`80038ef0`/88, complete CreatePlacedActor `80039358`/504 and CreateActorPatrol
+`80039708`/272 now match under the default compiler profile. Clearing changes only
+placement kind/route and route owner/count. The other fields survive. Placement
+construction preserves motion-700 availability/fallback, initial state and weapon
+order, live XYZ copies, the kind-based target exemptions, four-word home copy,
+thinking flag merge, yaw, patrol and inventory order. Its final registry index
+uses ActorCount after inventory setup, without narrowing the subtraction.
+
+Patrol creation uses the signed route index/count without validation. Zero count
+clears only the pointer, retaining the incoming wait/index. Other counts allocate
+(count + 1) * 12 bytes; negative counts still request allocation and write a home
+terminator. Each 16-byte file point supplies X/Z and the low halfwords of action
+and wait. The final point has home X/Z, zero action and wait -1. Count is reread
+after allocation and during traversal. Successful construction resets wait/index.
+
+The thinking API now exposes its signed-short caller input and explicitly treats
+its bits as an unsigned mode inside the callee. This preserves the entire
+existing 452-byte body and 72-byte switch table while reproducing the placement
+caller's signed load. No padding, instruction patches or exceptional flags are
+used. The recovered format is a 16-byte player start, forty 24-byte placements
+and twenty 132-byte routes, with eight 16-byte points per route.
+
+`check_actor_placement.py` reuses existing instruction/ABI, guarded memory,
+allocator, model and actor-resource fixtures. Two retained-state clearing passes,
+45 route count/index/truncation/callback cases, 329 actor-kind/motion/thinking
+cases and four live-callback cases agree on retail, rebuilt and independent C.
+Ten persistent construction steps additionally execute actual actor allocation,
+model/coordinate setup, motion selection, thinking assignment/RNG, inventory,
+collision registration and patrol allocation. Terminal weapon equip is supplied.
+Resources are synthetic; this is bounded instruction evidence, not ordinary play.
+
+Coverage is 415 matching C functions / 246,424 text bytes in 302 units, plus the
+unchanged data and six assembly functions. LoadMissionActors remains a separate
+nonmatching draft: the full algorithm is recovered, but its 192-byte frame differs
+from retail's 256-byte frame and instruction/register scheduling remains open.
+Do not add padding to force that match. Its copied start precedes placement clear,
+route ownership precedes cast filtering, the file is freed before player creation,
+and the final sight ranges use the live model depth. Next verify that caller
+against owned and disc-backed layouts, then continue mission/engine recovery.
+Other images, older drafts, inventory boundaries and ordinary play remain open.
+The complete goal stays active.
+All thirteen image checks and 24 tool tests pass; Python formatting/lint passes
+for 161 files. Inventory is 421 reviewed of 519 provisional game entries, with
+449 provisional SDK entries; the extent/gap/call/data boundaries are unchanged.

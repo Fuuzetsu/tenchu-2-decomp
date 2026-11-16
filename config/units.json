@@ -1522,6 +1522,30 @@
       ]
     },
     {
+      "start": "0x276f0",
+      "size": 88,
+      "source": "src/game.exe/actor_placement_clear.c",
+      "functions": [
+        "ClearActorPlacements"
+      ]
+    },
+    {
+      "start": "0x27b58",
+      "size": 504,
+      "source": "src/game.exe/actor_placement.c",
+      "functions": [
+        "CreatePlacedActor"
+      ]
+    },
+    {
+      "start": "0x27f08",
+      "size": 272,
+      "source": "src/game.exe/actor_patrol_create.c",
+      "functions": [
+        "CreateActorPatrol"
+      ]
+    },
+    {
       "start": "0x28aac",
       "size": 416,
       "source": "src/game.exe/actor_surroundings.c",

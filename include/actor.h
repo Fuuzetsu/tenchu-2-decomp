@@ -180,7 +180,7 @@ void CommitActorRootPosition(void);
 void SetActorWeaponContacts(Actor *actor, short mode);
 short SetModelPartCollision(ModelPart *part, short enabled);
 void SetActorCollision(Actor *actor, short enabled);
-short SetupActorThinking(ActorThinking *thinking, unsigned short mode);
+short SetupActorThinking(ActorThinking *thinking, short code);
 int FindNearbyCollision(short id, VECTOR *origin);
 void SetActorWeapon(Actor *actor, short mode);
 void EquipCurrentActorWeapon(short mode);

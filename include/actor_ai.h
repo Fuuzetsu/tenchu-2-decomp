@@ -19,6 +19,21 @@ typedef struct ActorPlacement {
     int x, y, z, actor_index;
 } ActorPlacement;
 
+typedef struct ActorRoutePoint {
+    int x, action, z, wait;
+} ActorRoutePoint;
+
+typedef struct ActorRoute {
+    short owner, count;
+    ActorRoutePoint points[8];
+} ActorRoute;
+
+typedef struct MissionActorLayout {
+    VECTOR start;
+    ActorPlacement actors[40];
+    ActorRoute routes[20];
+} MissionActorLayout;
+
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
 extern ActorThinking *CurrentActorThinking;
 extern short ActorAlertTimer, ActorVisibility;
@@ -33,6 +48,9 @@ extern PadCommand ActorCommandTables[3][5];
 extern ActorSightRange ActorSightRanges[2];
 extern short CorpseObserverIndex;
 extern ActorPlacement ActorPlacements[];
+extern ActorRoute ActorRoutes[];
+extern VECTOR ActorPlacementOrigin;
+extern char ActorLayoutFormat[], ActorLayoutDirectory[];
 extern ActorThinkingFunction ActorCombatPrograms[];
 extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
@@ -87,5 +105,8 @@ short ThinkActorWait(void);
 short ThinkActorPursue(void);
 int GetActorPlayerDistance(Actor *actor);
 void SampleActorSurroundings(short distance);
+void ClearActorPlacements(void);
+Actor *CreatePlacedActor(int index, short thinking);
+ActorWaypoint *CreateActorPatrol(Actor *actor, ActorPlacement *placement);
 
 #endif

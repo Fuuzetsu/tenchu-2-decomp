@@ -2,8 +2,9 @@
 
 int rand(void);
 
-short SetupActorThinking(ActorThinking *thinking, unsigned short mode)
+short SetupActorThinking(ActorThinking *thinking, short code)
 {
+    unsigned short mode = code;
     unsigned short flags = 0;
     short slot, index;
 
