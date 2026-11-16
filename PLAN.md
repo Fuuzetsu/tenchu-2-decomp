@@ -86,13 +86,16 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
-in the data module at 800cc76c. The trial data module now adds 31 exact C functions /
-8,884 text bytes in 27 units, plus six read-only initializer bytes. These cover
+in the data module at 800cc76c. The trial data module now adds 32 exact C functions /
+9,784 text bytes in 28 units, plus six read-only initializer bytes. These cover
 AI assignment, controller/alert/steering helpers, idle and ranged/dog behavior,
-combat dispatch, pursuit and surroundings sampling. Its inventory has fifty
-provisional boundaries, 31 reviewed; the input dispatcher and remaining bodies
-are open. The other two trial modules remain raw coverage.
-Total exact C is 623 function bodies / 335,320 text bytes in 472 units, counting
+combat dispatch, pursuit, surroundings sampling and trial escort/patrol.
+Its inventory has fifty provisional boundaries, 33 reviewed: 32 exact C and one
+complete input-dispatcher draft. The draft passes 930 owned cases but remains
+16 bytes short in its radar branch. The AI checker passes 2,406 cases, including
+412 escort/patrol cases. Seventeen bodies still need source recovery; the other
+two trial modules remain raw coverage.
+Total exact C is 624 function bodies / 336,220 text bytes in 473 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9479,3 +9482,49 @@ player initialization at 800cc53c and connected sight/patrol/combat variants.
 Nineteen trial data-overlay bodies remain outside C coverage. Continue the main
 controller matches and full boundary/SDK/data/other-image audit as well; this
 overlay milestone does not complete the full goal, which remains active.
+
+The first trial data-overlay batch was committed as `5719530` (Codex).
+The complete trial input dispatcher now has a readable draft at
+`nonmatching/trial/datamng.bin/actor_input.c`. It retains the full 360-byte actor
+copy for secondary player perception, writes an accepted copy through the live
+CurrentActor after the sight callback, narrows visibility to a signed halfword
+and increments the detection byte before concealment filtering. Trial differences
+also include the earlier player forced-input override, category-10-only local
+alerts, distinct injured kinds, no main-map tutorial overrides and detection
+counting for categories e0/f0. The original extent is 6,292 bytes; the draft
+compiles to 6,276. Only the phase-two radar branch differs after adjusting moved
+internal targets: the original category-10 path retains an unused nearest-distance
+load. No padding, volatile workaround or instruction edit is used. This body
+remains outside exact-C coverage.
+
+ThinkActorPatrol at 800d010c now matches all 900 bytes. It keeps the unconditional
+integer distance call, escort following, alert pause/random turns, the 8,000-unit
+axis limit, 120-tick distant call, strict 300-unit turn cone and forward-only
+5,000-unit ledge guard with its missing-floor sentinel. It preserves the distinction
+between the actor's embedded thinking angle and CurrentActorThinking. Executable
+callers identify the mission flags at 800bad1e and escort state at 80083e68:
+state two installs this patrol callback during alignment, and state three follows
+the angle/tick gate. Names describe reviewed behavior, not unavailable debug symbols.
+
+The trial AI checker now passes 2,406 cases, including 412 new patrol checks.
+These cover fallback action/route ordering, forced-input precedence, aliased and
+separate brains, signed alert/tick values, RNG order, distant calls, cached versus
+actor position, wrapped distance arithmetic, follow radius and ledge limits.
+The new input checker passes 930 cases: 178 reused main rows, 632 trial-specific
+rows and 120 carried player updates. It checks accepted/rejected copied actors,
+live callback context changes, detection-byte wrap, removed tutorial/category
+exemptions, radar boundaries and forced turn/walk expiry with carried RNG/pad
+history. Actual pad history, radar, alerts, steering, item selection, RNG and
+integer distance execute; sight, terrain sampling, behavior callbacks, actions,
+voice and route-input boundaries are supplied. These are owned instruction
+fixtures, not ordinary-play evidence.
+
+All thirteen image comparisons, 29 tool tests and 200-file Python lint/format
+checks pass. The trial overlay now has 32 exact C bodies / 9,784 text bytes /
+28 units, plus six read-only bytes; its fifty provisional boundaries include
+33 reviewed entries (32 exact, one draft), with no gaps or conflicting extents.
+Global exact C totals are 624 image-local bodies / 336,220 text bytes / 473 units.
+Main game coverage and its 37 drafts are unchanged. Seventeen trial overlay
+bodies still lack reviewed C. Next recover player initialization at 800cc53c,
+route/sight/combat variants and the radar branch, then continue the main controller
+matches and full boundary/SDK/data/other-image audit. The complete goal is active.

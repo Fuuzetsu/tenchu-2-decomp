@@ -5064,6 +5064,14 @@
       ]
     },
     {
+      "source": "src/trial/datamng.bin/actor_patrol.c",
+      "start": "0x3e44",
+      "size": 900,
+      "functions": [
+        "ThinkActorPatrol"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_watch.c",
       "start": "0x41d0",
       "size": 464,

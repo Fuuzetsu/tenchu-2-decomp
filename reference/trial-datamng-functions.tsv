@@ -2,6 +2,7 @@
 # Reviewed trial data-overlay functions; the remaining inventory is provisional.
 800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cc76c	6292	UpdateCurrentActorInput	Reviewed complete trial dispatcher and copied-actor perception; behavior-checked C draft, radar branch differs
 800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce04c	192	SetActorAlert	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce10c	100	SetActorAlertPosition	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -19,6 +20,7 @@
 800cf7f4	1144	ThinkActorWander	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cfc6c	8	ThinkActorStationary	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cfc74	8	ThinkActorSleep	Reviewed trial instructions and behavior-table/caller identity; exact C
+800d010c	900	ThinkActorPatrol	Reviewed trial escort/patrol instructions and executable mission-state callers; exact C
 800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0668	260	ThinkActorInvestigate	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0a30	388	ThinkActorFlee	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

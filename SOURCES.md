@@ -8862,3 +8862,90 @@ independent linker. Totals are 623 exact C image-local bodies / 335,320 text byt
 472 units, plus the unchanged three main data units / 564 initialized bytes.
 All source and metadata are original reconstruction; no module bytes, assets,
 generated instructions or RAM captures enter Git. The complete goal remains open.
+
+## Trial input dispatcher and escort patrol
+
+This increment starts from local commit
+`57195309c942e5600a61221b6463271126d683a1`. The main
+`src/game.exe/actor_input.c` and `src/game.exe/actor_patrol.c`, existing actor/AI
+layouts and owned input/alert fixtures provide the starting source and checks.
+`../tenchu-decomp/src/trial.exe/THINK.C` at unchanged read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` is a behavior reference for secondary
+player perception and escort following. T2's copied-actor transaction, fields,
+thresholds and state control differ; T1 constants and layouts are not imported.
+All adopted behavior is checked against the hash-verified T2 trial executable
+and data module identified above.
+
+The trial caller at 8001cf60 enters UpdateCurrentActorInput at 800cc76c.
+The body ends at 800ce000 (6,292 bytes). Its complete C draft preserves the
+separate live-actor and copied-actor sight calls. The second call uses an entire
+360-byte Actor with only target replaced by PlayerActor. A signed-halfword result
+of one accepts the full copy through the then-current CurrentActor, publishes
+that live actor as PlayerSpotter and increments SaveState's detection byte.
+Rejection restores the saved facing cache; both paths use the copy's target
+distance. The input body also confirms the local-alert category mask, injured-kind
+exceptions, earlier player forced-input expiry and absence of main tutorial and
+e0/f0 detection exemptions. The new symbol bindings come from these actual
+caller operands, including pad history at 80016994, sight at 800ce1d0 and the
+overlay radar/perception globals at 800d9950..800d9a80.
+
+The draft compiles to 6,276 bytes with the verified G0 image profile. The original
+radar branch at 800cd644..800cd658 contains an unused load on its category-10
+path. The readable wrapped conditional omits that load and associated jump.
+Every instruction outside that branch agrees after correcting internal targets
+for the sixteen-byte displacement. The draft is deliberately unregistered in
+`config/units.json`: it contributes no exact-C bytes. The complete function extent
+is recorded as a reviewed draft in `reference/trial-datamng-functions.tsv`.
+The main victory, sight and chase drafts were also compared against their trial
+counterparts: text extents agree, but existing stack-frame/save-offset gaps remain
+(352, 1,840 and 432 bytes respectively). They are not adopted trial C coverage.
+
+The separate trial ThinkActorPatrol at 800d010c..800d0490 matches all 900 bytes.
+Its identity is fixed by behavior registration code eight at 800d9980 and the
+mission callback assignment at executable 8004ac64/8004ac6c. The shared main
+source only retains unconditional distance computation and ordinary patrol;
+trial additionally handles kinds 10/11, mission mode four, alert turns and escort
+following. Direct original reads identify the unsigned mission flags halfword
+at 800bad1e and signed state at 80083e68. Executable 80051fa8 selects a seven-way
+mission-mode table from the flags' low nibble. The state is initialized at
+8004999c, becomes one at 8004ab64, two at 8004ac48 and three at 8004acd0. State
+two installs the patrol callback until the embedded target angle is within 300
+and the tick gate passes. TrialMissionFlags and TrialEscortState are descriptive
+reconstructed names; full mission/editor structure recovery remains open.
+
+The patrol source preserves a 40-byte frame, exact call order and separate
+embedded/global thinking accesses without padding or compiler-only scaffolding.
+Its unconditional SquareRoot0 precedes forced-input gating. Distant kind-11
+calls use period 120, kind-10 alert turns use period 30, and following starts
+above distance 750. Both axis distances use signed absolute arithmetic with an
+8,000 limit. Following clears only forward input for a floor delta strictly
+outside +/-5,000, retaining the missing-floor sentinel exception. The far kind-10
+steering call rereads CurrentActorPosition rather than reusing the earlier
+actor-position delta.
+
+`tools/check_trial_ai.py` adds 412 owned patrol cases using the existing trial
+machine and independent-source linker, bringing that checker to 2,406 cases.
+The route-input callback is a supplied single-argument leaf; actual original
+direction, steering, square-root table and RNG execute. Checks cover the turning
+and range boundaries, separate/aliased thinking state, negative alerts and ticks,
+random consumption, cached-position differences, wrapped squared distance,
+action-before-route order and forward-only ledge suppression.
+`tools/check_trial_input.py` reuses the same machine/layout and the main input
+row builder. It independently links the complete draft at 80180000 and compares
+retail, rebuilt and draft state across 930 cases: 178 shared, 632 trial-specific
+and 120 carried player updates. Sight callbacks verify the entire temporary copy
+and can switch CurrentActor before acceptance; visibility values include 0x10001
+to test narrowing, and detections start at 255 to test wrap. Player forced-input
+turn expiry advances the actual LCG and carries walking input, pad history and
+alert countdown across calls. Supplied callbacks clobber caller-saved registers;
+owned actor/brain records, guards, helper order and returning SP/GP/saved registers
+agree. Sight/terrain sampling, behavior, action, voice and route-input boundaries
+remain supplied; no new hardware, rendering or ordinary-play claim is made.
+
+All thirteen image comparisons, 29 tool tests and 200-file Python checks pass.
+The overlay inventory now has fifty provisional / 33 reviewed boundaries, no
+gaps or conflicting extents, and eighteen external call targets outside that
+inventory. Exact C coverage is 32 overlay bodies / 9,784 text bytes / 28 units
+and 624 image-local bodies / 336,220 text bytes / 473 units overall. The input
+draft and preserved data/SDK spans remain separate. No copyrighted binaries,
+assets, generated disassembly or RAM captures are committed.

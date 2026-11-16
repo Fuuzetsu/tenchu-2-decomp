@@ -35,7 +35,13 @@ REGIONS = (
     (WEAPON, 36),
     (ATTACKS, 256),
 )
-LEAVES = ("ChangeCurrentActorAction", "PlayActorVoice", "GetPadInput", "LoadFile")
+LEAVES = (
+    "ChangeCurrentActorAction",
+    "PlayActorVoice",
+    "GetPadInput",
+    "LoadFile",
+    "GetActorPatrolInput",
+)
 TRACE = ("GetActorMovementInput", "GetActorItemInput")
 PROGRAMS = {
     "archer": "ThinkActorRanged",
@@ -72,7 +78,9 @@ class AIMachine(TrialMachine):
         if name == "rand":
             self.events.append((name, read(self, SEED, "<I")[0]))
             return
-        if name:
+        if name == "GetActorPatrolInput":
+            self.events.append((name, args[0]))
+        elif name:
             self.events.append((name, *args))
         if name not in LEAVES:
             if address in self.redirects:
@@ -370,6 +378,179 @@ def check_alerts(machines):
     return checked
 
 
+def check_patrol(machines):
+    cases = []
+    for kind, mission, forced, health, flags in itertools.product(
+        (0x10, 0x11, 0x12, 0x30),
+        (3, 4, 0x14),
+        (0, 0x200001),
+        (-1, 0, 1),
+        (0, 0x40),
+    ):
+        cases.append(
+            base(
+                kind=kind,
+                mission=mission,
+                forced=forced,
+                health=health,
+                flags=flags,
+                target_position=[0, 0, 0],
+                wanted=dict(
+                    held=0 if forced else 0x8123,
+                    routes=0 if forced else 1,
+                    actions=[0x701] if not forced and flags and health > 0 else [],
+                ),
+            )
+        )
+    for alias, angle in itertools.product(
+        (False, True), (-301, -300, -299, 0, 299, 300, 301)
+    ):
+        cases.append(
+            base(
+                kind=0x10,
+                mission=0x14,
+                escort=2,
+                alias=alias,
+                angle=angle,
+                yaw=-angle if alias else 0,
+                target_position=[0, 0, -1000],
+                forced=0x200001,
+                wanted=dict(
+                    held=0x20 if angle > 300 else 0x80 if angle < -300 else 0,
+                    routes=0,
+                    stored_angle=angle if alias else 0,
+                    angle=angle,
+                ),
+            )
+        )
+    for kind, alert, tick, held, seed in itertools.product(
+        (0x10, 0x11),
+        (-32768, -1, 1),
+        (0, 29, 30, 31, 0xFFFFFFE2, 0xFFFFFFFF),
+        (0, 0x20, 0x8123),
+        (0, 3),
+    ):
+        expired = signed(tick) % 30 == 0
+        draws = kind == 0x10 and expired and not held & 0xA0
+        next_seed, random = next_random(seed)
+        expected = 0
+        if draws:
+            expected = 0x80 if random & 1 else 0x20
+        elif kind == 0x10 and not expired and held & 0xA0:
+            expected = held
+        cases.append(
+            base(
+                kind=kind,
+                mission=4,
+                alert=alert,
+                tick=tick,
+                held=held,
+                seed=seed,
+                forced=0x200001,
+                wanted=dict(
+                    held=expected,
+                    routes=0,
+                    random=int(draws),
+                    seed=next_seed if draws else seed,
+                    voices=[],
+                ),
+            )
+        )
+    for kind, tick, (x, z) in itertools.product(
+        (0x10, 0x11),
+        (119, 120),
+        ((8000, 0), (8001, 0), (-8001, 0), (0, 8001), (0, -8001), (65536, 0)),
+    ):
+        far = (x, z) != (8000, 0)
+        wanted = dict(
+            routes=0,
+            voices=[8] if far and kind == 0x11 and tick == 120 else [],
+            steers=[(x - 100, z - 200)]
+            if far and kind == 0x10
+            else [(x, z)]
+            if not far and kind == 0x11
+            else [],
+        )
+        if kind == 0x10 and not far or kind == 0x11 and far:
+            wanted["held"] = 0
+        cases.append(
+            base(
+                kind=kind,
+                mission=4,
+                tick=tick,
+                target_position=[x, 0, z],
+                cached_position=[100, 0, 200],
+                forced=0x200001,
+                wanted=wanted,
+            )
+        )
+    for height, (x, z) in itertools.product(
+        (MINIMUM, -5001, -5000, 5000, 5001), ((0, -1000), (1000, 0))
+    ):
+        cases.append(
+            base(
+                kind=0x11,
+                height=height,
+                target_position=[x, 0, z],
+                forced=0x200001,
+                wanted=dict(
+                    routes=0,
+                    held=0x80 if x else 0 if height in (-5001, 5001) else 0x10,
+                    steers=[(x, z)],
+                ),
+            )
+        )
+    for distance in (748, 750, 752, 1000):
+        cases.append(base(kind=0x11, target_position=[0, 0, -distance]))
+    for row in cases:
+        states = []
+        row["position"] = [0, 0, 0]
+        for machine in machines:
+            initialize(machine, row)
+            s = machine.symbols
+            write(machine, s["TrialMissionFlags"], "<H", row.get("mission", 0))
+            write(machine, s["TrialEscortState"], "<h", row.get("escort", 0))
+            write(machine, s["ActorAlertTimer"], "<h", row.get("alert", 0))
+            if row.get("alias"):
+                put(machine, A + 0x94, get(machine, B, 92))
+                write(machine, s["CurrentActorThinking"], "<I", A + 0x94)
+            if "cached_position" in row:
+                write(machine, TARGET + 0x180, "<4i", *row["cached_position"], -87)
+                write(machine, s["CurrentActorPosition"], "<I", TARGET + 0x180)
+            machine.leaf_value = 0x8123
+            result = machine.call("ThinkActorPatrol")
+            values = actual(machine, result)
+            values.update(
+                routes=sum(e[0] == "GetActorPatrolInput" for e in machine.events),
+                actions=[
+                    e[1] for e in machine.events if e[0] == "ChangeCurrentActorAction"
+                ],
+                stored_angle=read(machine, A + 0x96, "<h")[0],
+                angle=read(machine, A + 0x96 if row.get("alias") else B + 2, "<h")[0],
+            )
+            for name, wanted in row.get("wanted", {}).items():
+                if values[name] != wanted:
+                    raise ValueError(
+                        f"trial patrol {name}: {values[name]} != {wanted}; {row}"
+                    )
+            x, _, z = row["target_position"]
+            if (
+                result != short(result)
+                or machine.sqrt_inputs != [(x * x + z * z) & 0xFFFFFFFF]
+                or any(
+                    e != ("GetActorPatrolInput", A)
+                    for e in machine.events
+                    if e[0] == "GetActorPatrolInput"
+                )
+            ):
+                raise ValueError(
+                    "trial patrol lost signed input, unconditional distance or actor handoff"
+                )
+            states.append((result, snapshot(machine)))
+        same(states, row)
+    return len(cases)
+
+
 def check_carried(machines):
     states = []
     for machine in machines:
@@ -466,6 +647,7 @@ def main():
     counts = check_programs(machines)
     counts["assignment/stubs"] = check_assignment(machines)
     counts["alerts/radar"] = check_alerts(machines)
+    counts["escort/patrol"] = check_patrol(machines)
     counts["carried sentry"] = check_carried(machines)
     counts["controller/file handoff"] = check_handoffs(machines)
     print(
