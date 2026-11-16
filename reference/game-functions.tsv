@@ -112,6 +112,7 @@
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
 8002d63c	560	SpawnCurrentActorSplash	JP six-mode water-effect dispatcher; signed mode, position snapshot, alert gate, recursive RNG and breathing joint; exact C and jump table
 8002d86c	244	InitTerrain	JP stage caller, alternate MCD paths, 64-slot collision reset and signed cell relocation; exact C
+8002d960	1392	GetTerrainHeight	T1 terrain and PC MCD context; JP cache eligibility, quarter buckets, signed masks, slopes and retained cursor state; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
 8002e9e8	988	ComputeActorCollisions	T1 ComputeAllConflict and PC collision context; JP retained-tail compaction, scratchpad phases, owner exclusion and wrapped Y/X/Z overlaps; exact C
 8002ef04	344	FindNearbyCollision	Descriptive name; JP retained query pointer, 64-tick cache, exclusions and wrapped strict X/Y/Z bounds; exact C

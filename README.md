@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **422 recovered
-C functions / 247,816 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **423 recovered
+C functions / 249,208 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 includes another 24. Map visibility includes 64 reviewed SDK inline GTE matrix-load
@@ -254,7 +254,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_terrain_probe.py     # separately linked probe, scratchpad stack and terrain edges
 ./dev.sh python3 tools/check_terrain_probe.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_terrain_height.py    # height-query draft, MCD cells, masks, slopes and cache
+./dev.sh python3 tools/check_terrain_height.py    # matching height query, MCD cells, masks, slopes and cache
 ./dev.sh python3 tools/check_terrain_height.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_terrain_rays.py      # matching ray, traversal draft and normalization traps
 ./dev.sh python3 tools/check_terrain_rays.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
@@ -358,14 +358,15 @@ scratchpad stack-switch instructions are retained as reviewed inline assembly.
 The draft emits 760 bytes against 772, with unresolved option reloads, scheduling
 and register choices. It remains outside matching coverage and is not play evidence.
 
-`nonmatching/game.exe/terrain_height.c` reconstructs map-cell and quarter-bucket
-lookup, cached nodes, signed occupancy masks, slope interpolation and relative
+`src/game.exe/terrain_height.c` matches all 1,392 bytes of `GetTerrainHeight`,
+including map-cell and quarter-bucket lookup, cached nodes, signed occupancy
+masks, slope interpolation and relative
 heights. It passes 921 owned cases and both existing JP terrain datasets. Each
 dataset contains 46,000 floor queries, 11,500 rays and 17,250 probes; the search
-dataset adds 11,500 traversal cases. Original ray/probe callers execute with the
-draft height entry, with bounded VectorNormal GTE operations supplied. The draft
-emits 1,412 bytes against 1,392 with the original 16-byte frame; register and
-branch differences remain. Neither dataset is ordinary-play evidence.
+dataset adds 11,500 traversal cases. Retail, rebuilt and independently linked C
+agree, including the original 16-byte frame. Ray/probe/traversal callers execute
+with each height implementation, with bounded VectorNormal GTE operations
+supplied. Neither dataset is ordinary-play evidence.
 
 `src/game.exe/terrain_ray.c` now matches all 676 bytes of `TraceTerrainRay`,
 including signed normalization, the extra postdecrement step, asymmetric water

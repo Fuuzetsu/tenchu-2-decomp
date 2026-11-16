@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 422 C functions / 247,816 text bytes in 309 units,
+Current recovery is 423 C functions / 249,208 text bytes in 310 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -96,7 +96,8 @@ release and paired texture/palette animation initialization also match. The comp
 map cache allocator/compactor now matches and passes owned allocation, overlapping
 move, exhaustion and failure/retry checks. Map texture/archive selection also
 matches and passes owned upload/cleanup checks. Continue the mission streaming paths. The adjacent
-terrain-query drafts remain open. Complete attack
+terrain probe/traversal drafts remain open; GetTerrainHeight now matches exactly.
+Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
@@ -7435,3 +7436,32 @@ Return to the remaining high-use game/engine matching boundaries, starting with
 GetTerrainHeight `8002d960` and its probe/traversal callers. Remaining placement
 editing utilities, loader/preparation/camera and other nonmatching bodies, other
 images and complete ordinary-play validation remain open. The full goal is active.
+
+Placement retirement was committed as `02ab404` (Codex). GetTerrainHeight
+`8002d960`/1,392 now matches exactly in `src/game.exe/terrain_height.c` under the
+default compiler profile. Rejecting out-of-range nodes with an early continue
+recovers the original branch structure; sharing the flags local between cache
+eligibility and later slope classification recovers register allocation. The
+original 16-byte frame, arithmetic, instruction order and every text byte agree.
+No padding, forced loads, instruction patches or compiler exceptions are used.
+
+The existing height checker now compares retail, rebuilt and independently
+linked matching C. Its floor, ray and shared probe comparisons include every
+machine, with full context and cursor state carried between records. All 921
+owned arithmetic/mask/slope/bucket/cache cases pass. Both existing JP terrain
+datasets pass completely: each contains 46,000 floor queries, 11,500 rays and
+17,250 probes, and the search dataset adds 11,500 traversals. This is 161,000
+saved terrain-query records, with bounded SDK GTE operations supplied; it is
+not ordinary-play evidence. The existing 371 supplied probe boundaries,
+144 synthetic-map probes and 809 ray/traversal cases also pass.
+
+Coverage is 423 matching C functions / 249,208 text bytes in 310 units, with
+unchanged read-only/small data and six separately counted assembly functions.
+All thirteen images are exact; 24 tool tests and 163-file Python formatting/lint
+checks pass. Inventory is 429 reviewed of 519 provisional game entries, plus
+449 provisional SDK entries. The one conflicting extent, one gap, 37 call targets
+and 329 data-pointer targets without entries remain explicit review boundaries.
+Continue ProbeTerrain and TraverseTerrainRay matching, then the remaining
+game/engine bodies. Loader/preparation/camera and other nonmatching drafts,
+the other twelve image recoveries and complete ordinary-play validation remain
+open. The full goal stays active.

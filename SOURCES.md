@@ -5985,3 +5985,34 @@ resources are synthetic and terminal weapon equip is supplied. This establishes
 bounded lifecycle behavior, not reachability of every edge during ordinary play,
 rendered output or completion of the game. Assets and generated evidence remain
 outside Git. Existing thinking/input fixtures and every image still pass.
+
+## Matching terrain height query (2026-11-16)
+
+The earlier height-query draft is now `src/game.exe/terrain_height.c` and owns
+all 1,392 bytes of JP GetTerrainHeight at `8002d960`. Retail instructions and
+the existing terrain records remain authoritative. Read-only T1
+`src/main.exe/CONFLICT.C::{ComputeAreaLevel,GetAreaMapLevel}` at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was rechecked for algorithm context;
+its inclusive bounds, span-plus-one arithmetic, narrowed result and different
+cache policy are not substituted for T2. The PC terrain and MCD references
+recorded in the earlier terrain-height section still supply layout context.
+
+The recovered loop skips rejected nodes before mode/mask/slope processing.
+A single flags local serves cache eligibility, then slope classification after
+that cache decision is finished. Those source changes reproduce the original
+control flow and register allocation, including the 16-byte stack frame, with
+the default GCC 2.8.1/maspsx profile. Every instruction byte matches; no additional
+assembly, padding, volatile barriers, patched instructions or compiler options
+were introduced. Names remain descriptive reconstructions, not debug symbols.
+
+`tools/check_terrain_height.py` now executes retail, rebuilt and separately
+linked matching C, and all floor/ray/shared-probe comparisons include all three.
+Its 921 existing edge cases pass, retaining signed narrowing, masks, slope
+selection, quarter buckets, failure-path cursor state and base/cache semantics.
+The two existing JP terrain datasets both pass with actual state carried between
+records: 92,000 floors, 23,000 rays, 34,500 probes and 11,500 traversals in total.
+The bounded VectorNormal GTE model is unchanged. The separate probe and ray
+fixtures also pass their existing 371/144 and 809 owned cases respectively.
+ProbeTerrain and TraverseTerrainRay retain their recorded nonmatching source
+boundaries. These checks establish instruction behavior, not complete ordinary
+play. Original disc content, saved records and generated outputs remain ignored.

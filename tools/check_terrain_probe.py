@@ -129,13 +129,15 @@ def invoke(machine, row):
 
 def run(machines, row):
     results = [invoke(machine, row) for machine in machines]
-    if results[0] != results[1]:
+    if any(result != results[0] for result in results[1:]):
         differences = {
-            key: (results[0][key], results[1][key])
+            key: [result[key] for result in results]
             for key in results[0]
-            if results[0][key] != results[1][key]
+            if any(result[key] != results[0][key] for result in results[1:])
         }
-        raise ValueError(f"original/draft probe differs: {differences}; input: {row}")
+        raise ValueError(
+            f"terrain probe implementations differ: {differences}; input: {row}"
+        )
     return results[0]
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compare the height-query draft and replay existing JP terrain instructions.
+"""Compare matching height queries and replay existing JP terrain instructions.
 
-Original probe/ray/traversal callers use a redirected height entry on the draft
-machine. VectorNormal uses the existing private oracle's bounded SQR/GPF model;
+Probe/ray/traversal callers use a redirected entry on the independent C machine.
+VectorNormal uses the existing private oracle's bounded SQR/GPF model;
 this is not a full GTE implementation or ordinary-play verification.
 """
 
@@ -33,7 +33,7 @@ from check_terrain_probe import (
 )
 from disc import File, volume_files
 
-DRAFT, NORMAL = 0x80190000, 0x8006FE20
+SOURCE, NORMAL = 0x80190000, 0x8006FE20
 RAY, TRAVERSAL = 0x8002E654, 0x8002E1D4
 POSITION, STEP, HIT = 0x801B0000, 0x801B0010, 0x800C3028
 GP_EXTERNS = (
@@ -46,17 +46,17 @@ GP_EXTERNS = (
 
 
 class HeightMachine(ProbeMachine):
-    def __init__(self, image, draft=False):
+    def __init__(self, image, source=False):
         super().__init__(image, PROBE)
-        self.draft = draft
+        self.source = source
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.normal, begin=NORMAL, end=NORMAL + 0xF0
         )
 
     def height(self, cpu, address, size, data):
         super().height(cpu, address, size, data)
-        if self.draft and self.responses is None:
-            cpu.reg_write(mips.UC_MIPS_REG_PC, DRAFT)
+        if self.source and self.responses is None:
+            cpu.reg_write(mips.UC_MIPS_REG_PC, SOURCE)
 
     def normal(self, cpu, address, size, data):
         instruction = read(self, address, "<I")[0]
@@ -105,9 +105,9 @@ def floor(machines, position, mode):
         ):
             raise ValueError("height query failed to restore its stack/registers")
         results.append((result, get(machine, TERRAIN, 28)))
-    if results[0] != results[1]:
+    if any(result != results[0] for result in results[1:]):
         raise ValueError(
-            f"original/draft height query differs at {position}, mode {mode}: {results}"
+            f"height implementations differ at {position}, mode {mode}: {results}"
         )
     return results[0][0]
 
@@ -334,8 +334,10 @@ def replay(machines, records, files):
                             get(machine, POSITION, 24),
                         )
                     )
-                if results[0] != results[1]:
-                    raise ValueError(f"original/draft ray differs: {row}; {results}")
+                if any(result != results[0] for result in results[1:]):
+                    raise ValueError(
+                        f"terrain ray implementations differ: {row}; {results}"
+                    )
                 actual = dict(
                     hit=list(read(machines[0], results[0][0], "<3i"))
                     if results[0][0]
@@ -364,20 +366,22 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before terrain checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/terrain_height.c", DRAFT, GP_EXTERNS
-    )
-    machines = [HeightMachine(original), HeightMachine(rebuilt, draft=True)]
-    put(machines[1], DRAFT, draft)
+    source = compile_fixture(ROOT / "src/game.exe/terrain_height.c", SOURCE, GP_EXTERNS)
+    machines = [
+        HeightMachine(original),
+        HeightMachine(rebuilt),
+        HeightMachine(rebuilt, source=True),
+    ]
+    put(machines[2], SOURCE, source)
     print(
-        f"Terrain height: {check_edges(machines)} arithmetic, mask, slope, bucket and cache cases pass original/draft instructions",
+        f"Terrain height: {check_edges(machines)} arithmetic, mask, slope, bucket and cache cases pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:
         files = volume_files(File(args.volume))
         for name in ("jp-terrain-oracle.jsonl", "jp-terrain-search-oracle.jsonl"):
             print(
-                f"Existing {name}: {replay(machines, args.private / name, files)} pass original/draft height instructions",
+                f"Existing {name}: {replay(machines, args.private / name, files)} pass retail/rebuilt/independent height C",
                 flush=True,
             )
 

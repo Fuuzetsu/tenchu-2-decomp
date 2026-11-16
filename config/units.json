@@ -958,6 +958,21 @@
       ]
     },
     {
+      "start": "0x1c160",
+      "size": 1392,
+      "source": "src/game.exe/terrain_height.c",
+      "functions": [
+        "GetTerrainHeight"
+      ],
+      "gp_externs": [
+        "TerrainMaterial",
+        "TerrainCurrentNode",
+        "TerrainLastNode",
+        "CurrentTerrain",
+        "TerrainNodeIndex"
+      ]
+    },
+    {
       "start": "0x1ce54",
       "size": 676,
       "source": "src/game.exe/terrain_ray.c",
