@@ -3,18 +3,16 @@
 
 int ConsumeActorItem(Actor *actor)
 {
-    unsigned char item = actor->selected;
+    int index = actor->selected;
+    unsigned char item = index;
 
-    if (item & 0x80)
+    if (index & 0x80)
         return 1;
-    else if (actor->inventory[item])
-    {
+    else if (actor->inventory[index]) {
         if (item)
-            actor->inventory[item]--;
+            actor->inventory[index]--;
         actor->active_item = actor->selected;
-    }
-    else
-    {
+    } else {
         if (actor == PlayerActor)
             PlayActorSound(actor->position, 6);
         return 1;

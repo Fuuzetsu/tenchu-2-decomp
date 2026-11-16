@@ -7,6 +7,7 @@ check, not an input replay, GTE renderer or ordinary-play validation.
 """
 
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import random
@@ -36,6 +37,63 @@ def signed(value):
 
 def short(value):
     return ((value + 32768) & 65535) - 32768
+
+
+def check_clamp(original, rebuilt):
+    from build import compile_fixture
+
+    entry, source = 0x8002F604, 0x801F0000
+    code = compile_fixture(ROOT / "nonmatching/game.exe/clamp_int.c", source)
+    machines = [Machine(original), Machine(rebuilt), Machine(original)]
+    machines[2].cpu.mem_write(source & 0x1FFFFF, code)
+    writes = []
+
+    def on_write(cpu, access, address, size, value, data):
+        writes.append((address, size, value))
+
+    for machine in machines:
+        machine.cpu.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_write)
+    edges = (
+        -2147483648,
+        -2147483647,
+        -65536,
+        -512,
+        -1,
+        0,
+        1,
+        255,
+        512,
+        65535,
+        2147483646,
+        2147483647,
+    )
+    cases = list(itertools.product(edges, repeat=3))
+    rng = random.Random(entry)
+    cases += [tuple(rng.getrandbits(32) for _ in range(3)) for _ in range(1024)]
+    registers = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
+    saved = [0x12340000 + i * 17 for i in range(len(registers))]
+    for minimum, maximum, value in cases:
+        from_minimum = signed(value - minimum)
+        to_maximum = signed(maximum - value)
+        expected = signed(
+            minimum if from_minimum <= 0 else maximum if to_maximum <= 0 else value
+        )
+        for i, machine in enumerate(machines):
+            for register, initial in zip(registers, saved):
+                machine.cpu.reg_write(register, initial)
+            actual = machine.call(source if i == 2 else entry, minimum, maximum, value)
+            if actual != expected:
+                raise ValueError(
+                    f"wrapped clamp differs: {minimum, maximum, value}; {actual} != {expected}"
+                )
+            if (
+                machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
+                or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+                or [machine.cpu.reg_read(register) for register in registers] != saved
+                or writes
+            ):
+                raise ValueError("clamp changed memory or failed returning ABI")
+    return len(cases)
 
 
 def check_movement(machines, rng):
@@ -300,6 +358,10 @@ def check():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before geometry checks")
+    print(
+        f"Wrapped clamp: {check_clamp(original, rebuilt)} cases pass retail/rebuilt/independent draft; returns, no memory writes and ABI",
+        flush=True,
+    )
     machines = [Machine(original), Machine(rebuilt)]
     edges = [
         0,

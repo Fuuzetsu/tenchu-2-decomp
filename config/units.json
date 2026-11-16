@@ -3123,6 +3123,14 @@
       ]
     },
     {
+      "start": "0x402ec",
+      "size": 140,
+      "source": "src/game.exe/item_consume.c",
+      "functions": [
+        "ConsumeActorItem"
+      ]
+    },
+    {
       "start": "0x40378",
       "size": 56,
       "source": "src/game.exe/item_refund.c",

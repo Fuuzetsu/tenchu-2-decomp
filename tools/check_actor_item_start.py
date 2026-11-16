@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify item entry, consumption/refund and the existing JP item records.
 
-The consumption draft executes at spare RAM, including when called by the
+Independent consumption C executes at spare RAM, including when called by the
 matching starter. Private replay uses the existing motion loader and real motion
 and overlay selection. Tangents, contact reset and sound retain the saved
 oracle's supplied boundaries. These are instruction checks, not play recordings.
@@ -39,7 +39,7 @@ from check_actor_start import (
 from check_geometry import ROOT, short
 from check_graphics import get, put
 
-ITEM, CONSUME, REFUND, DRAFT = 0x8002364C, 0x80051AEC, 0x80051B78, 0x801F0000
+ITEM, CONSUME, REFUND, SOURCE = 0x8002364C, 0x80051AEC, 0x80051B78, 0x801F0000
 SOUND, SCRIPT = 0x8001ECB4, 0x8008E974
 ITEM_ACTIONS = {
     0: 0x802,
@@ -65,9 +65,9 @@ BUFFERS = ((ACTOR, 512), (MODEL, 0x1000), (CONTROLS, 420), (STATS, 64))
 
 
 class ItemMachine(StartMachine):
-    def __init__(self, image, draft=False):
+    def __init__(self, image, source=False):
         super().__init__(image)
-        self.draft = draft
+        self.source = source
         self.consume_reply = None
         self.overlay_reply = None
         for address in (CONSUME, OVERLAY_ACTION, SOUND):
@@ -80,8 +80,8 @@ class ItemMachine(StartMachine):
         if address == CONSUME:
             self.calls.append(["consume", args[0]])
             if self.consume_reply is None:
-                if self.draft:
-                    cpu.reg_write(mips.UC_MIPS_REG_PC, DRAFT)
+                if self.source:
+                    cpu.reg_write(mips.UC_MIPS_REG_PC, SOURCE)
                 return
             result, active = self.consume_reply
             if active is not None:
@@ -344,8 +344,10 @@ def replay(machines, directory):
                 )
                 assert_record(observed, row["expected"], f"JP item {counts}")
                 snapshots.append((snapshot(machine), machine.calls[:]))
-            if snapshots[0] != snapshots[1]:
-                raise ValueError("item original/rebuilt/draft buffers or calls differ")
+            if any(snapshot != snapshots[0] for snapshot in snapshots[1:]):
+                raise ValueError(
+                    "item original/rebuilt/independent C buffers or calls differ"
+                )
             counts[row["op"]] += 1
     return counts
 
@@ -359,9 +361,13 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before item checks")
-    code = compile_fixture(ROOT / "nonmatching/game.exe/item_consume.c", DRAFT)
-    machines = [ItemMachine(original), ItemMachine(rebuilt, draft=True)]
-    put(machines[1], DRAFT, code)
+    code = compile_fixture(ROOT / "src/game.exe/item_consume.c", SOURCE)
+    machines = [
+        ItemMachine(original),
+        ItemMachine(rebuilt),
+        ItemMachine(original, source=True),
+    ]
+    put(machines[2], SOURCE, code)
     print(
         f"Item consumption/refund: {owned_inventory(machines)} owned cases pass",
         flush=True,

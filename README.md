@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **456 recovered
-C functions / 262,516 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **457 recovered
+C functions / 262,656 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -54,7 +54,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
 ./dev.sh python3 tools/t1_similar.py ../tenchu-decomp # broader, non-identifying sequence search
-./dev.sh python3 tools/check_geometry.py          # original-instruction edge cases
+./dev.sh python3 tools/check_geometry.py          # geometry edges and the wrapped-clamp draft
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_volume.py            # original versus nonmatching lookup draft
@@ -254,7 +254,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_death.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_splash.py # water effects, recursive ripples, breathing particles and alert ordering
 ./dev.sh python3 tools/check_terrain_init.py --volume /path/to/TENCHU2/VOLUME.DAT # collision reset, alternate maps and MCD relocation
-./dev.sh python3 tools/check_actor_item_start.py # item initiation/refunds and the consumption draft
+./dev.sh python3 tools/check_actor_item_start.py # item initiation/refunds and independent matching consumption C
 ./dev.sh python3 tools/check_actor_item_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_item.py # complete item controller, grapple, aiming, medicine and cancellation
 ./dev.sh python3 tools/check_actor_item.py --private /path/to/existing/tenchu2-campaign-20261108

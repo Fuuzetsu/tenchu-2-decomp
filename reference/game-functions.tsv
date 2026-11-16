@@ -357,6 +357,7 @@
 800517c8	260	FindActorItem	Descriptive name; JP byte current index, signed count and full-width direction over 21 wrapping slots; exact C
 800518cc	456	SelectActorItem	Descriptive name; JP inventory cycling, player-only cursor/highlights and sentinel gates; exact C
 80051a94	88	RefreshActorItemSelection	Descriptive name; JP occupied-selection forward/backward refresh versus empty forward selection; exact C
+80051aec	140	ConsumeActorItem	Descriptive name; JP byte selection/integer inventory index, grapple retention, live active selection and player-only failure sound; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 80051c4c	352	DrawPickupNotifications	Descriptive name; JP four-slot notification blink, short lifetime and front-only queue expiry; exact C

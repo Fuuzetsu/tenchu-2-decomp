@@ -6987,3 +6987,55 @@ registry indices and route headers agree, input is released before camera reset
 and recreation, and final allocations return to the player's original ownership
 set. Camera reset and the existing terminal equip boundary are supplied in these
 integration runs. No UI, displayed camera result or ordinary-play claim follows.
+
+## Item consumption match and wrapped clamp draft (2026-11-16)
+
+The existing complete ConsumeActorItem draft at `80051aec`/140 now matches in
+`src/game.exe/item_consume.c`. An integer inventory index and a separately typed
+byte item identifier preserve the original load/copy/register allocation. The
+index drives the high-bit rejection and unchecked inventory lookup; the item byte
+decides whether to decrement grapple stock. This resolves the earlier five-word
+difference without extra assembly, fixed registers or exceptional compiler flags.
+Active selection is still reread after a successful decrement, item zero retains
+its quantity, and missing quantity sounds only for PlayerActor. Markers with bit
+0x80 bypass inventory and sound. No index below 128 is newly rejected.
+
+The existing `check_actor_item_start.py` now compares retail, the exact rebuilt
+image and independently linked matching consumption C as three separate machines.
+All 3,072 owned consumption/refund and 1,764 item-entry cases pass. The saved JP
+oracle again passes all 5,080 consumption and 20,320 item-entry records. Replay
+now compares every machine's complete guarded state and ordered calls rather
+than only the first two. Real motion/overlay selection executes; the existing
+tangent, contact and sound boundaries remain supplied. This does not add
+ordinary-play evidence.
+
+The private input is unchanged:
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-item-entry-oracle.jsonl`,
+SHA-256 `1887fe0135eb279ff1a537472f03b8a66d6ed3f42a12c5513fe3fe55fb025a7a`.
+The PC repository is read-only at `3d4063e1f08cfbcb322d345c9a2a439543a39e6d`.
+Existing local actor/item types and the earlier recovered draft provide the
+implementation context; retail instructions remain the matching authority.
+
+`nonmatching/game.exe/clamp_int.c` recovers the complete nine-instruction helper
+at `8002f604`/36, already bound as ClampInt by the engine's geometry header.
+Its 39 direct GAME.EXE call sites include particle colors, screen effects, grapple
+ropes and arrow recoil. Both bounds are tested through signed interpretations of
+wrapped 32-bit subtraction, with the lower bound checked first. Equal/reversed
+bounds and overflow therefore differ from mathematical min/max. For example,
+`ClampInt(-512, 512, 2147483647)` returns -512. The draft explicitly preserves
+the wrapped subtraction and does not substitute a conventional clamp.
+
+The draft emits forty bytes against retail's thirty-six, with different result
+register/branch layout, and is excluded from matching coverage. Simpler nested
+conditionals produce thirty-two bytes; early-return forms produce forty-four.
+Neither extra instructions nor special flags are introduced to force the extent.
+T1 game sources at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were searched for a
+corresponding range helper; no T1 body is asserted or imported.
+
+The existing geometry checker adds 2,752 clamp cases: every triple drawn from
+twelve signed boundary values and 1,024 deterministic full-word triples. Retail,
+rebuilt and independently linked draft results agree with wrapped arithmetic.
+Saved registers/SP/GP are preserved, and a write observer verifies the leaf
+routine performs no memory writes. Existing length, cosine, movement, direction
+and distance/direction checks also pass. This is isolated arithmetic/ABI evidence;
+the draft is not substituted into the full game's callers or exact build.

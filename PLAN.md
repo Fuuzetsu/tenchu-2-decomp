@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 456 C functions / 262,516 text bytes in 339 units,
+Current recovery is 457 C functions / 262,656 text bytes in 340 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8078,3 +8078,36 @@ one extent conflict, one gap, 37 unresolved calls and 329 data-pointer targets
 remain. Continue the remaining game/engine bodies and nonmatching controllers/
 loaders, then other images/modules, SDK/boundary review and ordinary-play capture/
 replay. The complete goal stays active.
+
+
+Actor-layout import/export was committed as `24aad3f` (Codex). ConsumeActorItem
+`80051aec`/140 now matches, using an integer inventory index and a byte item
+identifier to recover the retail load/copy/register allocation. The source moves
+from nonmatching into the exact build. High-bit rejection, unchecked indices below
+128, grapple quantity retention, live active selection and player-only empty
+sound are unchanged. No compiler-only padding, register pins or barriers are used.
+
+The existing item checker now uses three separate retail/rebuilt/independent-C
+machines and compares every replay state. All 3,072 inventory/refund cases,
+1,764 item-entry cases and 25,400 existing JP consumption/entry records pass.
+Real motion/overlay selection executes with the existing tangent/contact/audio
+boundaries. These remain instruction/state checks, not ordinary-play capture.
+
+ClampInt `8002f604`/36 has a complete readable draft. Its lower-first tests use
+signed interpretations of wrapped differences, preserving reversed-bound and
+extreme-value behavior instead of mathematical clamping. The current draft
+emits forty bytes; simpler conditional forms emit thirty-two against retail's
+thirty-six. It remains outside matching coverage. The geometry checker passes
+2,752 owned arithmetic cases across retail, rebuilt and independent draft,
+including full-word random and signed-boundary triples, no memory writes and
+preserved ABI. Existing geometry checks also pass. No independent clamp draft is
+substituted into whole-game callers yet.
+
+Coverage is 457 matching C functions / 262,656 text bytes in 340 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 176-file Python lint/format checks pass. Inventory is
+463 reviewed of 519 provisional game entries, plus 449 provisional SDK entries;
+the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
+Continue the remaining game/engine controllers and loaders, their exact-code
+boundaries, other images/modules, SDK review and ordinary-play capture/replay.
+The complete goal stays active.
