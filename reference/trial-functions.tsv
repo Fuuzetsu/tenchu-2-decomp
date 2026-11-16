@@ -1,5 +1,10 @@
 # address\tsize\tname\tidentity evidence
 # Partial reviewed engine set, not a complete TRIAL function inventory.
+800146c0	284	valloc	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
+800147dc	528	vrealloc	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
+800149ec	192	vfree	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
+80014aac	104	vsize	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
+80014b14	408	vmemoryGC	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
 80014cac	148	RegisterCleanupCallback	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800154e8	64	InitFileSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80015528	128	LoadFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -22,6 +27,19 @@
 80016b38	256	SetCommand	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80016c38	112	SetPadVibration	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80016ca8	16	ResetPadActuators	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017df8	252	CreateSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017ef4	40	DrawSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017f1c	32	FreeSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800182e4	264	SetModelColorEffect	Reviewed trial blue-channel wrap/zero-to-255 variant; complete C draft has four address/constant setup reorderings; runtime checked, not matching coverage
+800183ec	308	SetModelColors	Verified shared main color-table algorithm; 292-byte complete draft versus original 308; runtime checked, not matching coverage
+80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018584	48	UpdateModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800185b4	48	UpdateModelPartZYX	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800185e4	196	ProjectModelPoint	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800186a8	176	DrawProjectedSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018758	540	CreateModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018974	572	DrawModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018bb0	32	FreeModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b37c	164	PlayMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b420	716	SweepMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b6ec	336	HoldMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

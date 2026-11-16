@@ -16,6 +16,18 @@ SIZE = 0x800144A8
 COMPACT = 0x80014510
 
 
+MAIN_SYMBOLS = {
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "valloc": ALLOCATE,
+    "vrealloc": RESIZE,
+    "vfree": RELEASE,
+    "vsize": SIZE,
+    "vmemoryGC": COMPACT,
+    "MemoryCapacity": 0x2EBFE,
+}
+
+
 def write(machine, address, *words):
     machine.cpu.mem_write(
         address & 0x1FFFFF, struct.pack("<" + "I" * len(words), *words)
@@ -28,9 +40,9 @@ def read(machine, address, count=1):
     )
 
 
-def initialize(machine, blocks, active=True):
-    machine.cpu.mem_write(BASE & 0x1FFFFF, bytes(4096))
-    addresses, address = [], BASE
+def initialize(machine, blocks, active=True, *, symbols=MAIN_SYMBOLS):
+    machine.cpu.mem_write(symbols["MemoryBase"] & 0x1FFFFF, bytes(4096))
+    addresses, address = [], symbols["MemoryBase"]
     for words, _ in blocks:
         addresses.append(address)
         address += (words + 2) * 4
@@ -39,12 +51,14 @@ def initialize(machine, blocks, active=True):
         write(
             machine, addresses[index], next_block, words | (0x80000000 if used else 0)
         )
-    write(machine, LAST_ALLOCATION, BASE + 8 if active else 0)
+    write(
+        machine, symbols["LastAllocation"], symbols["MemoryBase"] + 8 if active else 0
+    )
     return addresses
 
 
-def chain(machine):
-    result, address = [], BASE
+def chain(machine, symbols=MAIN_SYMBOLS):
+    result, address = [], symbols["MemoryBase"]
     while address:
         if len(result) >= 64:
             raise ValueError("allocator chain did not terminate")
@@ -54,68 +68,84 @@ def chain(machine):
     return result
 
 
-def expect_layout(machine, blocks):
-    expected, address = [], BASE
+def expect_layout(machine, blocks, symbols=MAIN_SYMBOLS):
+    expected, address = [], symbols["MemoryBase"]
     for words, used in blocks:
         expected.append((address, words | (0x80000000 if used else 0)))
         address += (words + 2) * 4
-    if chain(machine) != expected:
-        raise ValueError(f"wrong block layout: {chain(machine)} != {expected}")
+    if chain(machine, symbols) != expected:
+        raise ValueError(f"wrong block layout: {chain(machine, symbols)} != {expected}")
 
 
-def check_moves(machines, routine, cases):
+def check_moves(machines, routine, cases, symbols=MAIN_SYMBOLS):
     for name, blocks, index, arguments, expected, offset in cases:
         for machine in machines:
-            addresses = initialize(machine, blocks)
+            addresses = initialize(machine, blocks, symbols=symbols)
             pointer = addresses[index] + 8
             payload = bytes(
                 (index * 31 + 7) & 255 for index in range(blocks[index][0] * 4)
             )
             machine.cpu.mem_write(pointer & 0x1FFFFF, payload)
             result = machine.call(routine, pointer, *arguments) & 0xFFFFFFFF
-            if result != BASE + offset:
+            if result != symbols["MemoryBase"] + offset:
                 raise ValueError(f"{name}: wrong result pointer {result:#x}")
-            expect_layout(machine, expected)
-            retained = min(len(payload), machine.call(SIZE, result))
+            expect_layout(machine, expected, symbols)
+            retained = min(len(payload), machine.call(symbols["vsize"], result))
             if (
                 bytes(machine.cpu.mem_read(result & 0x1FFFFF, retained))
                 != payload[:retained]
             ):
                 raise ValueError(f"{name}: allocation contents changed")
-            if result != pointer and read(machine, LAST_ALLOCATION) != (result,):
+            if result != pointer and read(machine, symbols["LastAllocation"]) != (
+                result,
+            ):
                 raise ValueError(f"{name}: last-allocation marker differs")
 
 
-def check():
-    original = (ROOT / "discs/jp/game.exe").read_bytes()
-    rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
-    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
-    if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
-        raise ValueError("run the exact GAME.EXE build before memory checks")
-    machines = [Machine(original), Machine(rebuilt)]
+def check_cases(machines, symbols=MAIN_SYMBOLS):
     cases = [
-        ([(4, True), (8, False), (16, True)], 0, [(BASE, 14), (BASE + 64, 0x80000010)]),
-        ([(4, False), (8, True), (16, True)], 1, [(BASE, 14), (BASE + 64, 0x80000010)]),
-        ([(4, False), (8, True), (16, False)], 1, [(BASE, 32)]),
+        (
+            [(4, True), (8, False), (16, True)],
+            0,
+            [(symbols["MemoryBase"], 14), (symbols["MemoryBase"] + 64, 0x80000010)],
+        ),
+        (
+            [(4, False), (8, True), (16, True)],
+            1,
+            [(symbols["MemoryBase"], 14), (symbols["MemoryBase"] + 64, 0x80000010)],
+        ),
+        ([(4, False), (8, True), (16, False)], 1, [(symbols["MemoryBase"], 32)]),
         (
             [(4, True), (8, True), (16, True)],
             1,
-            [(BASE, 0x80000004), (BASE + 24, 8), (BASE + 64, 0x80000010)],
+            [
+                (symbols["MemoryBase"], 0x80000004),
+                (symbols["MemoryBase"] + 24, 8),
+                (symbols["MemoryBase"] + 64, 0x80000010),
+            ],
         ),
     ]
     for blocks, index, expected in cases:
         for machine in machines:
-            addresses = initialize(machine, blocks)
+            addresses = initialize(machine, blocks, symbols=symbols)
             pointer = addresses[index] + 8
-            if machine.call(SIZE, pointer) != blocks[index][0] * 4:
+            if machine.call(symbols["vsize"], pointer) != blocks[index][0] * 4:
                 raise ValueError("allocated size query differs")
-            if machine.call(RELEASE, pointer) != 0 or chain(machine) != expected:
+            if (
+                machine.call(symbols["vfree"], pointer) != 0
+                or chain(machine, symbols) != expected
+            ):
                 raise ValueError("free-list coalescing differs")
-            snapshot = bytes(machine.cpu.mem_read(BASE & 0x1FFFFF, 4096))
-            for invalid in [0, BASE + 9, pointer]:
-                if machine.call(RELEASE, invalid) != 0:
+            snapshot = bytes(
+                machine.cpu.mem_read(symbols["MemoryBase"] & 0x1FFFFF, 4096)
+            )
+            for invalid in [0, symbols["MemoryBase"] + 9, pointer]:
+                if machine.call(symbols["vfree"], invalid) != 0:
                     raise ValueError("release must return null")
-                if bytes(machine.cpu.mem_read(BASE & 0x1FFFFF, 4096)) != snapshot:
+                if (
+                    bytes(machine.cpu.mem_read(symbols["MemoryBase"] & 0x1FFFFF, 4096))
+                    != snapshot
+                ):
                     raise ValueError(
                         "unknown/interior/repeated release changed the list"
                     )
@@ -123,41 +153,48 @@ def check():
                 (words * 4 for _, words in expected if not words & 0x80000000),
                 default=0,
             )
-            if machine.call(SIZE, 0) != maximum:
+            if machine.call(symbols["vsize"], 0) != maximum:
                 raise ValueError("maximum free extent query differs")
-            if read(machine, LAST_ALLOCATION) != (BASE + 8,):
+            if read(machine, symbols["LastAllocation"]) != (symbols["MemoryBase"] + 8,):
                 raise ValueError("release changed the last-allocation marker")
-            write(machine, LAST_ALLOCATION, 0)
-            if machine.call(SIZE, 0) != 0:
+            write(machine, symbols["LastAllocation"], 0)
+            if machine.call(symbols["vsize"], 0) != 0:
                 raise ValueError("uninitialized allocator size query differs")
-    for byte_count in [0, 1, 3, 4, 5, 15, 16, 17, 4095, 4096, 4097]:
+    allocation_sizes = [0, 1, 3, 4, 5, 15, 16, 17, 4095, 4096, 4097]
+    for byte_count in allocation_sizes:
         for machine in machines:
-            initialize(machine, [(0, False)], active=False)
-            pointer = machine.call(ALLOCATE, byte_count) & 0xFFFFFFFF
+            initialize(machine, [(0, False)], active=False, symbols=symbols)
+            pointer = machine.call(symbols["valloc"], byte_count) & 0xFFFFFFFF
             if (
-                pointer != BASE + 8
-                or machine.call(SIZE, pointer) != (byte_count + 3) // 4 * 4
+                pointer != symbols["MemoryBase"] + 8
+                or machine.call(symbols["vsize"], pointer) != (byte_count + 3) // 4 * 4
             ):
                 raise ValueError("retail allocation/size handoff differs")
-            machine.call(RELEASE, pointer)
-            if machine.call(SIZE, 0) != 0x2EBFE * 4:
+            machine.call(symbols["vfree"], pointer)
+            if machine.call(symbols["vsize"], 0) != symbols["MemoryCapacity"] * 4:
                 raise ValueError("whole-pool release did not restore free capacity")
     for machine in machines:
         for byte_count, expected in [
             (12, [(3, True), (3, False), (4, True)]),
             (16, [(8, True), (4, True)]),
         ]:
-            initialize(machine, [(8, False), (4, True)])
-            if machine.call(ALLOCATE, byte_count) & 0xFFFFFFFF != BASE + 8:
+            initialize(machine, [(8, False), (4, True)], symbols=symbols)
+            if (
+                machine.call(symbols["valloc"], byte_count) & 0xFFFFFFFF
+                != symbols["MemoryBase"] + 8
+            ):
                 raise ValueError("allocation did not use the first free block")
-            expect_layout(machine, expected)
-        initialize(machine, [(0, False)], active=False)
-        pointer = machine.call(RESIZE, 0, 0) & 0xFFFFFFFF
-        if pointer != BASE + 8 or machine.call(SIZE, pointer) != 0:
+            expect_layout(machine, expected, symbols)
+        initialize(machine, [(0, False)], active=False, symbols=symbols)
+        pointer = machine.call(symbols["vrealloc"], 0, 0) & 0xFFFFFFFF
+        if (
+            pointer != symbols["MemoryBase"] + 8
+            or machine.call(symbols["vsize"], pointer) != 0
+        ):
             raise ValueError("realloc(NULL, 0) must allocate a zero-size block")
-        if machine.call(RESIZE, pointer, 0) != 0:
+        if machine.call(symbols["vrealloc"], pointer, 0) != 0:
             raise ValueError("realloc(pointer, 0) must free and return null")
-        expect_layout(machine, [(0x2EBFE, False)])
+        expect_layout(machine, [(symbols["MemoryCapacity"], False)], symbols)
     resize_cases = [
         (
             "shrink with small slack",
@@ -267,12 +304,23 @@ def check():
             48,
         ),
     ]
-    check_moves(machines, RESIZE, resize_cases)
-    check_moves(machines, COMPACT, compact_cases)
+    check_moves(machines, symbols["vrealloc"], resize_cases, symbols)
+    check_moves(machines, symbols["vmemoryGC"], compact_cases, symbols)
+    return (
+        len(cases) + len(allocation_sizes) + 3 + len(resize_cases) + len(compact_cases)
+    )
+
+
+def check():
+    original = (ROOT / "discs/jp/game.exe").read_bytes()
+    rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
+    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
+    if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
+        raise ValueError("run the exact GAME.EXE build before memory checks")
+    machines = [Machine(original), Machine(rebuilt)]
+    count = check_cases(machines)
     print(
-        "Memory: release/query edges, 11 allocation sizes, split thresholds, "
-        f"null/zero resize, {len(resize_cases)} resize and {len(compact_cases)} "
-        "compaction/payload scenarios pass original/rebuilt instructions"
+        f"Memory: {count} release/query/allocation/resize/compaction cases pass original/rebuilt instructions"
     )
 
 

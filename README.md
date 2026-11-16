@@ -76,11 +76,12 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **83 matching engine functions / 33,600 text bytes in
-59 units**, plus 318 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **99 matching engine functions / 37,152 text bytes in
+66 units**, plus 346 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
-terrain, collision, model/geometry helpers and shared actor lookup, drawing,
+terrain, collision, allocation, model construction/coordinates/draw dispatch,
+sprites, geometry helpers and shared actor lookup, drawing,
 dispatch, actions, weapons, recovery, wall/ledge/jump, audio and effect helpers.
 Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
 instruction bytes. The trial checkers pass 1,905 engine cases and 892 actor
@@ -89,6 +90,13 @@ Another 1,310 I/O cases check pad lifecycle/decoding, filename hashing, pack
 lookup, read retries/completion, pointer bundles and cleanup/RNG behavior,
 including independently linked C and the pad dispatch table. Device transport,
 directory lookup and allocation remain supplied boundaries.
+The separate model checker passes 339 allocation, coordinate, color, sprite,
+projection, draw-dispatch and carried creation/drawing/release cases. It executes
+the actual allocator and SDK coordinate/rotation routines, with matrix/projection
+and polygon submission supplied. Trial color effects wrap blue and replace zero
+with 255; the complete draft has four address/constant setup reorderings. The
+shared color-table draft is 292 versus 308 original bytes. Both remain outside
+matching coverage.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -127,7 +135,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **654 functions / 352,340 text bytes in 495 units**.
+Total exact C coverage is **670 functions / 355,892 text bytes in 502 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -191,6 +199,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
 ./dev.sh python3 tools/check_trial_engine.py      # shared trial engine, target GP/data, owned state and independent C
 ./dev.sh python3 tools/check_trial_io.py          # trial pad lifecycle/history/vibration, packs and carried CD-read states
+./dev.sh python3 tools/check_trial_models.py      # trial allocator, models/sprites, color variants and carried draw dispatch
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

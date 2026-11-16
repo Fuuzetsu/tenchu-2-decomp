@@ -218,14 +218,18 @@ def sprite_bytes(mode, x, y, width, height, palette_x, palette_y, padding):
     )
 
 
-def check_sprites(images):
-    cases = [
+def sprite_cases():
+    return [
         (0, 0, 0, 0),
         (63, 255, 1, 1),
         (64, 256, 255, 257),
         (1023, 511, 256, 65535),
         (-1, -1, 65535, 65535),
     ]
+
+
+def check_sprites(images):
+    cases = sprite_cases()
     for image in images:
         machine = Machine(image)
         for mode in range(3):

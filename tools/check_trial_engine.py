@@ -41,8 +41,9 @@ def bindings():
 
 
 class TrialMachine(MotionMachine):
-    def __init__(self, image, symbols, gp, sources=None):
+    def __init__(self, image, symbols, gp, sources=None, *, model_coordinates=False):
         self.symbols = symbols
+        self.model_coordinates = model_coordinates
         super().__init__(
             image,
             gp=gp,
@@ -69,9 +70,15 @@ class TrialMachine(MotionMachine):
             put(self, address, code)
             for original, offset in entries:
                 self.redirects[original] = address + offset
+                if original == symbols["UpdateModelPart"] and not model_coordinates:
+                    continue
                 self.cpu.hook_add(
                     unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
                 )
+
+    def publish(self, cpu, address, size, data):
+        if not self.model_coordinates:
+            super().publish(cpu, address, size, data)
 
     def redirect(self, cpu, address, size, data):
         cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])

@@ -6,8 +6,6 @@ typedef struct MemoryBlock {
     unsigned int words;
 } MemoryBlock;
 
-#define MEMORY_BASE ((MemoryBlock *)0x80141000)
-#define MEMORY_CAPACITY 0x2ebfe
 #define MEMORY_USED 0x80000000u
 #define MEMORY_SIZE_MASK 0x7fffffffu
 #define MEMORY_SPLIT_SLACK 5

@@ -59,6 +59,36 @@ OFFSET = 0x80118000
 STORY_SPRITE, SCREEN_OVERLAY, OVERLAY_SPRITE = 0x80046B94, 0x8004311C, 0x800C53E8
 
 
+MAIN_SYMBOLS = {
+    "ProjectModelPoint": POINT,
+    "DrawProjectedSprite": SPRITE_DRAW,
+    "DrawModelInstance": MODEL_DRAW,
+    "ProjectModelVertices": PROJECT,
+    "ProjectModelVerticesSoftware": SOFTWARE,
+    "ProjectModelVerticesClamped": CLAMPED,
+    "DrawModelFaces": FACES,
+    "GsGetLs": GET_LS,
+    "GsGetLw": GET_LW,
+    "GsSetLsMatrix": SET_LS,
+    "RotTransPers": ROT_TRANS_PERS,
+    "RotTrans": ROT_TRANS,
+    "GsGetWorkBase": GET_WORK,
+    "SDKWorkBase": WORK_BASE,
+    "ProjectionOrigin": ORIGIN,
+    "ModelDepthLimit": DEPTH_LIMIT,
+    "ModelVertexBuffer": VERTEX_BUFFER,
+    "ModelVertexStorage": VERTEX_STORAGE,
+    "ModelDrawMode": MODE,
+    "ModelOrderingBias": BIAS,
+    "DrawingPage": PAGE,
+    "DrawPackets": PACKETS,
+    "ModelColorTables": COLORS,
+    "CurrentModelColors": CURRENT_COLORS,
+    "CurrentOrderingTable": CURRENT_OT,
+    "GsSortSprite": SORT_SPRITE,
+}
+
+
 def word(machine, address):
     return struct.unpack("<I", get(machine, address, 4))[0]
 
@@ -69,47 +99,52 @@ def drawing(
     xy=(137, -211),
     sdk_depth=1600,
     *,
-    offset=ORIGIN,
+    offset=None,
     input_vector=None,
     world_xyz=(12345, -67890, 100000),
     matrix=IDENTITY_MATRIX,
     on_project=None,
     on_sort=None,
+    symbols=MAIN_SYMBOLS,
 ):
+    if offset is None:
+        offset = symbols["ProjectionOrigin"]
     calls = []
 
     def hook(cpu, address, size, data):
         if address not in (
-            GET_LS,
-            GET_LW,
-            SET_LS,
-            ROT_TRANS_PERS,
-            ROT_TRANS,
-            GET_WORK,
-            SORT_SPRITE,
-            PROJECT,
-            CLAMPED,
-            SOFTWARE,
-            FACES,
+            symbols["GsGetLs"],
+            symbols["GsGetLw"],
+            symbols["GsSetLsMatrix"],
+            symbols["RotTransPers"],
+            symbols["RotTrans"],
+            symbols["GsGetWorkBase"],
+            symbols["GsSortSprite"],
+            symbols["ProjectModelVertices"],
+            symbols["ProjectModelVerticesClamped"],
+            symbols["ProjectModelVerticesSoftware"],
+            symbols["DrawModelFaces"],
         ):
             return
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
         result = 0
-        if address in (GET_LS, GET_LW):
-            calls.append(("matrix" if address == GET_LS else "world_matrix", args[0]))
+        if address in (symbols["GsGetLs"], symbols["GsGetLw"]):
+            calls.append(
+                ("matrix" if address == symbols["GsGetLs"] else "world_matrix", args[0])
+            )
             put(machine, args[1], matrix)
-        elif address == SET_LS:
+        elif address == symbols["GsSetLsMatrix"]:
             if get(machine, args[0], 32) != matrix:
                 raise ValueError("matrix publication differs")
             calls.append(("set_matrix",))
-        elif address in (ROT_TRANS, ROT_TRANS_PERS):
+        elif address in (symbols["RotTrans"], symbols["RotTransPers"]):
             if (args[0], args[2]) != (offset, 0) or (
-                address == ROT_TRANS_PERS and args[3] != 0
+                address == symbols["RotTransPers"] and args[3] != 0
             ):
                 raise ValueError("origin/projection output arguments differ")
             if input_vector is not None and get(machine, args[0], 8) != input_vector:
                 raise ValueError("transform input vector changed")
-            if address == ROT_TRANS:
+            if address == symbols["RotTrans"]:
                 put(machine, args[1], struct.pack("<3i", *world_xyz))
                 calls.append(("world_point",))
             else:
@@ -118,25 +153,30 @@ def drawing(
                 result = sdk_depth & 0xFFFFFFFF
                 if on_project:
                     on_project()
-        elif address == GET_WORK:
+        elif address == symbols["GsGetWorkBase"]:
             calls.append(("work_base",))
             return  # Execute the real accessor.
-        elif address == SORT_SPRITE:
+        elif address == symbols["GsSortSprite"]:
             calls.append(("sprite", get(machine, args[0], 36), args[1], args[2]))
             if on_sort:
                 on_sort(args[0])
-        elif address == FACES:
+        elif address == symbols["DrawModelFaces"]:
             calls.append(
                 (
                     "faces",
                     args[0],
-                    word(machine, CURRENT_COLORS),
-                    struct.unpack("<h", get(machine, BIAS, 2))[0],
-                    word(machine, VERTEX_BUFFER),
+                    word(machine, symbols["CurrentModelColors"]),
+                    struct.unpack("<h", get(machine, symbols["ModelOrderingBias"], 2))[
+                        0
+                    ],
+                    word(machine, symbols["ModelVertexBuffer"]),
                 )
             )
         else:
-            if address == SOFTWARE and get(machine, args[1], 32) != IDENTITY_MATRIX:
+            if (
+                address == symbols["ProjectModelVerticesSoftware"]
+                and get(machine, args[1], 32) != IDENTITY_MATRIX
+            ):
                 raise ValueError("software projection matrix differs")
             calls.append((address, args[0]))
         cpu.reg_write(mips.UC_MIPS_REG_V0, result)
@@ -247,7 +287,7 @@ def check_coordinate_helpers(machines):
     return len(cases) * 3
 
 
-def check_points(machines):
+def check_points(machines, symbols=MAIN_SYMBOLS):
     cases = [
         ((x, y), 1600, 400)
         for x, y in (
@@ -287,9 +327,9 @@ def check_points(machines):
             for machine in machines:
                 put(machine, MODEL, coordinate)
                 put(machine, SCREEN - 8, b"\x69" * 8 + b"\xa5" * 4 + b"\x96" * 8)
-                put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
-                with drawing(machine, xy, raw) as calls:
-                    result = machine.call(POINT, MODEL, output)
+                put(machine, symbols["ModelDepthLimit"], struct.pack("<i", limit))
+                with drawing(machine, xy, raw, symbols=symbols) as calls:
+                    result = machine.call(symbols["ProjectModelPoint"], MODEL, output)
                 expected = (
                     struct.pack("<2h", *xy) if accepted and output else b"\xa5" * 4
                 )
@@ -306,7 +346,7 @@ def check_points(machines):
     return len(cases) * 2
 
 
-def check_sprites(machines):
+def check_sprites(machines, symbols=MAIN_SYMBOLS):
     cases = [
         ((137, -211), depth)
         for depth in (
@@ -335,8 +375,8 @@ def check_sprites(machines):
         for machine in machines:
             before = bytes((i * 17 + 31) & 255 for i in range(36))
             put(machine, SPRITE - 8, b"\x69" * 8 + before + b"\x96" * 8)
-            put(machine, DEPTH_LIMIT, struct.pack("<i", 100000))
-            put(machine, CURRENT_OT, struct.pack("<I", OT))
+            put(machine, symbols["ModelDepthLimit"], struct.pack("<i", 100000))
+            put(machine, symbols["CurrentOrderingTable"], struct.pack("<I", OT))
             expected = bytearray(before)
             expected_calls = point_calls(MODEL)
             projected = depth != 0 and abs(xy[0]) <= 320 and abs(xy[1]) <= 240
@@ -350,8 +390,8 @@ def check_sprites(machines):
                     expected_calls.append(
                         ("sprite", bytes(expected), OT, depth & 65535)
                     )
-            with drawing(machine, xy, depth * 4) as calls:
-                result = machine.call(SPRITE_DRAW, MODEL, SPRITE)
+            with drawing(machine, xy, depth * 4, symbols=symbols) as calls:
+                result = machine.call(symbols["DrawProjectedSprite"], MODEL, SPRITE)
             if (
                 result != (depth if drawn else -1)
                 or calls != expected_calls
@@ -505,7 +545,7 @@ def packet_limit(faces):
     return (0x14000 - half * 52) & 0xFFFFFFFF
 
 
-def check_models(machines):
+def check_models(machines, symbols=MAIN_SYMBOLS):
     cases = [
         dict(mode=mode | flags) for flags in (0, 0x4000, 0x8000) for mode in range(16)
     ]
@@ -543,17 +583,23 @@ def check_models(machines):
             struct.pack_into("<I", model, 0, HEADER)
             put(machine, HEADER - 8, b"\x69" * 8 + header + b"\x96" * 8)
             put(machine, MODEL - 8, b"\x69" * 8 + model + b"\x96" * 8)
-            put(machine, MODE, struct.pack("<Hh", mode, 9))
-            put(machine, PAGE, struct.pack("<h", page))
-            put(machine, DEPTH_LIMIT, struct.pack("<i", 400))
-            put(machine, CURRENT_COLORS, struct.pack("<I", INITIAL_COLORS))
+            put(machine, symbols["ModelDrawMode"], struct.pack("<Hh", mode, 9))
+            put(machine, symbols["DrawingPage"], struct.pack("<h", page))
+            put(machine, symbols["ModelDepthLimit"], struct.pack("<i", 400))
             put(
                 machine,
-                WORK_BASE,
-                struct.pack("<I", (PACKETS + page * 0x14000 + used) & 0xFFFFFFFF),
+                symbols["CurrentModelColors"],
+                struct.pack("<I", INITIAL_COLORS),
             )
-            put(machine, VERTEX_BUFFER, struct.pack("<I", 0))
-            buffer = 0x1F800000 if vertices < 126 else VERTEX_STORAGE
+            put(
+                machine,
+                symbols["SDKWorkBase"],
+                struct.pack(
+                    "<I", (symbols["DrawPackets"] + page * 0x14000 + used) & 0xFFFFFFFF
+                ),
+            )
+            put(machine, symbols["ModelVertexBuffer"], struct.pack("<I", 0))
+            buffer = 0x1F800000 if vertices < 126 else symbols["ModelVertexStorage"]
             calls_expected, result, colors, bias = [], 1, INITIAL_COLORS, 9
             selected = mode & 15
             if selected in (0, 1, 6):
@@ -569,32 +615,39 @@ def check_models(machines):
                         calls_expected += [
                             ("matrix", MODEL + 0x5C + index * 88),
                             ("set_matrix",),
-                            (PROJECT, HEADER + 16 + index * 16),
+                            (symbols["ProjectModelVertices"], HEADER + 16 + index * 16),
                         ]
-                    colors = COLORS
+                    colors = symbols["ModelColorTables"]
             elif selected in (2, 3, 4, 5):
-                colors = COLORS + 1024
+                colors = symbols["ModelColorTables"] + 1024
                 calls_expected.append(("matrix", MODEL + 0x5C))
                 if mode == 5:
-                    calls_expected.append((SOFTWARE, HEADER + 16))
+                    calls_expected.append(
+                        (symbols["ProjectModelVerticesSoftware"], HEADER + 16)
+                    )
                     bias, result = -1, 0
                 else:
                     calls_expected += [
                         ("set_matrix",),
-                        (PROJECT if mode == 4 else CLAMPED, HEADER + 16),
+                        (
+                            symbols["ProjectModelVertices"]
+                            if mode == 4
+                            else symbols["ProjectModelVerticesClamped"],
+                            HEADER + 16,
+                        ),
                     ]
             if result >= 0:
                 calls_expected.append(("faces", HEADER, colors, bias, buffer))
-            with drawing(machine, sdk_depth=depth * 4) as calls:
-                actual = machine.call(MODEL_DRAW, MODEL)
+            with drawing(machine, sdk_depth=depth * 4, symbols=symbols) as calls:
+                actual = machine.call(symbols["DrawModelInstance"], MODEL)
             if actual != result or calls != calls_expected:
                 raise ValueError(
                     f"model dispatch/sequence differs: {case}: {actual}, {calls}, expected {result}, {calls_expected}"
                 )
             if (
-                word(machine, VERTEX_BUFFER) != buffer
-                or word(machine, CURRENT_COLORS) != colors
-                or get(machine, MODE, 4)
+                word(machine, symbols["ModelVertexBuffer"]) != buffer
+                or word(machine, symbols["CurrentModelColors"]) != colors
+                or get(machine, symbols["ModelDrawMode"], 4)
                 != struct.pack("<Hh", mode, 0 if mode == 5 else 9)
                 or get(machine, HEADER - 8, len(header) + 16)
                 != b"\x69" * 8 + header + b"\x96" * 8

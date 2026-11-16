@@ -4390,6 +4390,21 @@
   ],
   "trial.exe": [
     {
+      "start": "0x2ec0",
+      "size": 1516,
+      "source": "src/trial.exe/memory.c",
+      "functions": [
+        "valloc",
+        "vrealloc",
+        "vfree",
+        "vsize",
+        "vmemoryGC"
+      ],
+      "gp_externs": [
+        "LastAllocation"
+      ]
+    },
+    {
       "start": "0x34ac",
       "size": 148,
       "source": "src/game.exe/cleanup.c",
@@ -4542,6 +4557,72 @@
       ],
       "gp_externs": [
         "PadActuatorsAligned"
+      ]
+    },
+    {
+      "start": "0x65f8",
+      "size": 324,
+      "source": "src/game.exe/sprite.c",
+      "functions": [
+        "CreateSprite",
+        "DrawSprite",
+        "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x6d20",
+      "size": 196,
+      "source": "src/game.exe/model_coordinates.c",
+      "functions": [
+        "InitModelPart",
+        "UpdateModelPart",
+        "UpdateModelPartZYX"
+      ]
+    },
+    {
+      "start": "0x6de4",
+      "size": 372,
+      "source": "src/game.exe/model_project.c",
+      "functions": [
+        "ProjectModelPoint",
+        "DrawProjectedSprite"
+      ]
+    },
+    {
+      "start": "0x6f58",
+      "size": 540,
+      "source": "src/game.exe/model_create.c",
+      "functions": [
+        "CreateModelInstance"
+      ]
+    },
+    {
+      "start": "0x7174",
+      "size": 572,
+      "source": "src/game.exe/model_draw.c",
+      "functions": [
+        "DrawModelInstance"
+      ],
+      "gp_externs": [
+        "ModelVertexBuffer",
+        "ModelDrawMode",
+        "ModelOrderingBias",
+        "CurrentModelColors"
+      ],
+      "rodata": {
+        "start": "0x914",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x73b0",
+      "size": 32,
+      "source": "src/game.exe/model_free.c",
+      "functions": [
+        "FreeModelInstance"
       ]
     },
     {
