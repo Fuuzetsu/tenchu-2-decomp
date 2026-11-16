@@ -8309,3 +8309,49 @@ registers and cached versus live position/global reads. Actual RNG and SDK
 trigonometry execute. File acquisition, training, arrow construction and polygon
 submission are explicit supplied leaves; fonts, GPU pixels, complete training,
 full equipment flow and ordinary play remain unverified here.
+
+
+### Equipment description texture preparation
+
+`src/game/datamng.bin/equipment_description_prepare.c` recovers the entire
+JP `800d1b24..800d1f20` body. The verified JP module supplies instructions, caller
+arguments, the description primitive and upload layout. The same read-only PC
+revision `c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies the analysis lead in
+`private/tenchu2-campaign-20261108/jp-game-module/c/800d1b24.c`.
+
+Algorithm/source provenance is T1 revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, specifically
+`src/main.exe/SetupTelop.c`, `src/main.exe/font.h` and
+`src/trial.exe/TELOP.C` (the ordinary SetupTelop body). T1 main has the same
+high-bit gate and an extra custom-star branch; the trial body lacks both that
+branch and the initial high-bit gate. T2 keeps the gate but uses Krom2RawAdd for
+all accepted character codes, including 0x8199. The sixteen-by-sixteen local
+tile, fifteen populated rows, signed-short counters, byte-swapped glyph rows,
+corner shade 0x1ce7, sixteen-character limit and primitive setup are verified
+against T2. T2's VRAM origin is (0,480) rather than T1's (768,496), and its texture
+V origin is 224 rather than 240. There is no custom font import.
+
+T1 `include/psxsdk/libapi.h` corroborates Krom2RawAdd's unsigned-long argument;
+it differs from Krom2RawAdd2's unsigned-short argument. The T2 BIOS trampoline
+at `80066420` and existing JP main-function analysis corroborate that binding.
+Using the correct declaration reproduces the code-point OR operand order. The
+complete 1,020-byte body, including its 560-byte frame, matches without extra
+flags, register bindings, padding or instruction edits.
+
+`tools/check_equipment_description.py` reuses the data-module CPU machine,
+returning-ABI check and guarded owned state. Its independent bitmap expectation
+expands big-endian font rows and applies a vertical/horizontal white-neighbor
+corner test to the unshaded pixels. All 480 uploaded bytes, clear/upload
+rectangles, call order, full input/font/quad buffers and guards are compared.
+Actual memset and GetTPage execute; font lookup, GPU clear/upload/sync and
+polygon submission are supplied leaves that clobber caller-saved registers.
+
+Retail, rebuilt and independently linked C pass 360 input/glyph/line cases,
+27 missing/alternate-font cases, eight live callback mutations, two input aliases
+and six carried prepare/draw cycles with four submissions. Coverage includes
+invalid first/third-byte gates, one-glyph rejection, sixteen-glyph truncation,
+missing-font width underflow, white/blank/asymmetric/checker/random synthetic
+bitmaps, line truncation and signed overflow, live font/text changes, fill-before-
+primitive setup, texture-page callbacks and retained primitive fields. No font
+ROM data, captured game state or generated output is committed. These checks
+do not establish GPU output, the complete equipment selector or ordinary play.

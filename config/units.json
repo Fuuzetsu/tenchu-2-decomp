@@ -4250,6 +4250,14 @@
       ]
     },
     {
+      "start": "0x1514",
+      "size": 1020,
+      "source": "src/game/datamng.bin/equipment_description_prepare.c",
+      "functions": [
+        "PrepareEquipmentDescription"
+      ]
+    },
+    {
       "start": "0x1910",
       "size": 136,
       "source": "src/game/datamng.bin/equipment_description_draw.c",

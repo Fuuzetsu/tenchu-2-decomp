@@ -65,12 +65,12 @@ respectively; the 940-byte character loader draft compiles to 928 bytes.
 The separate event inventory has 39 provisional / 39 reviewed entries. Next are
 these five remaining event matches, source data ownership and scene integration,
 alongside the remaining main game/engine drafts. The game data module now adds
-four matching C functions / 880 text bytes in four units: attack-table loading,
-equipment-description drawing, mission scenario dispatch and periodic arrows.
-Its inventory has seven provisional / four reviewed boundaries, no gaps or
-conflicting extents. Equipment selection, description texture construction and
-training occupy the remaining 8,088 identified code bytes. Total exact C is
-511 functions / 290,856 text bytes in 389 units.
+five matching C functions / 1,900 text bytes in five units: attack-table loading,
+equipment-description preparation/drawing, mission scenario dispatch and periodic
+arrows. Its inventory has seven provisional / five reviewed boundaries, no gaps or
+conflicting extents. Equipment selection and training occupy the remaining 7,068
+identified code bytes. Total exact C is 512 functions / 291,876 text bytes in
+390 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -9047,3 +9047,36 @@ checks pass, as does the focused scenario checker against the updated exact buil
 Continue those mission paths and remaining main game/engine matches. The five
 event drafts, source-owned module data, ten other images, full boundary audit
 and ordinary-play comparison remain open. The complete goal remains active.
+
+
+The first game data-module recovery was committed as `e86bafe` (Codex).
+PrepareEquipmentDescription `800d1b24/1,020` now also matches completely. It
+reuses the verified T1 SetupTelop rasterizer with T2's VRAM strip at X=0,
+Y=480 minus line times 16, texture V=224 minus line times 16, and no custom-star
+substitution. The original unsigned-long Krom2RawAdd argument declaration matters:
+it reproduces the last differing OR instruction without a source-order workaround.
+All loops, corner shades, missing-font behavior and the 560-byte frame match
+under the established data-module profile.
+
+The independent CPU checker supplies synthetic font bitmaps and compares every
+uploaded 16x15 image, rectangle and retained primitive. Retail, rebuilt and
+independently linked C pass 360 text/glyph/signed-line cases, 27 missing/alternate
+font cases, eight live callbacks, two aliased input cases and six carried
+prepare/draw cycles with four submissions. The actual memset and texture-page
+SDK helper execute. Cases preserve the two-high-byte gate, sixteen-glyph limit,
+skipped missing glyphs, all-missing width underflow, byte/short coordinate wraps,
+font updates and text changes at callbacks. The row shading expectation uses an
+independent neighborhood calculation rather than the source's four-case walk.
+Font acquisition and GPU calls remain supplied boundaries; no BIOS contents,
+rendered pixels, complete equipment selection or ordinary play are established.
+
+Exact C coverage is now 512 functions / 291,876 text bytes in 390 units.
+The main image and event module are unchanged; game/datamng.bin has five exact
+functions / 1,900 text bytes in five units. Its inventory has seven provisional /
+five reviewed entries, no gaps or conflicting extents; 38 external call and 17
+data-pointer targets without entries remain. Equipment selection (3,732 bytes)
+and training (3,336 bytes) are the two remaining identified module bodies.
+All thirteen image comparisons, 27 tool tests and 192-file Python formatting/lint
+checks pass, together with the focused preparation/drawing checker on the exact build.
+Continue those mission/game paths, remaining main and event matches, source data
+ownership, ten other images and full-game evidence. The goal remains active.

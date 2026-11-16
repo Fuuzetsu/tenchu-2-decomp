@@ -58,12 +58,12 @@ differences still outside matching coverage.
 The texture archive upload, character and object loaders have behavior-checked
 drafts: the archive and object bodies differ in four and seven register
 instructions, while the 940-byte character body currently compiles to 928 bytes.
-The game data module adds **four matching C functions / 880 text bytes**:
-mission attack-table initialization, equipment-description drawing, mission
-scenario dispatch and periodic arrow attacks. Its seven provisional function
-boundaries also include equipment selection, description texture generation and
-training logic, which remain unrecovered.
-Total exact C coverage is **511 functions / 290,856 text bytes in 389 units**.
+The game data module adds **five matching C functions / 1,900 text bytes**:
+mission attack-table initialization, equipment-description texture generation and
+drawing, mission scenario dispatch and periodic arrow attacks. Its seven
+provisional function boundaries also include equipment selection and training
+logic, which remain unrecovered.
+Total exact C coverage is **512 functions / 291,876 text bytes in 390 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -104,6 +104,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_actor_layout.py     # complete import/export, aliased buffers and actual actor replacement lifetime
 ./dev.sh python3 tools/check_actor_layout.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_mission_scenario.py  # data-module initialization, scenario dispatch, description quad and periodic arrows
+./dev.sh python3 tools/check_equipment_description.py # BIOS glyph rasterization, missing fonts, truncated text and carried prepare/draw cycles
 ./dev.sh python3 tools/check_mission_actors.py    # complete nonmatching loader, cast filtering and file/actor lifecycle
 ./dev.sh python3 tools/check_mission_actors.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains
