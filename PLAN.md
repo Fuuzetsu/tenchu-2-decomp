@@ -86,16 +86,17 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
-in the data module at 800cc76c. The trial data module now adds 32 exact C functions /
-9,784 text bytes in 28 units, plus six read-only initializer bytes. These cover
+in the data module at 800cc76c. The trial data module now adds 34 exact C functions /
+12,516 text bytes in 30 units, plus six read-only initializer bytes. These cover
 AI assignment, controller/alert/steering helpers, idle and ranged/dog behavior,
-combat dispatch, pursuit, surroundings sampling and trial escort/patrol.
-Its inventory has fifty provisional boundaries, 33 reviewed: 32 exact C and one
-complete input-dispatcher draft. The draft passes 930 owned cases but remains
-16 bytes short in its radar branch. The AI checker passes 2,406 cases, including
-412 escort/patrol cases. Seventeen bodies still need source recovery; the other
-two trial modules remain raw coverage.
-Total exact C is 624 function bodies / 336,220 text bytes in 473 units, counting
+combat dispatch, pursuit, surroundings sampling, trial escort/patrol, route input
+and waiting. Its inventory has fifty provisional boundaries, 36 reviewed:
+34 exact C and two complete drafts. Input passes 930 owned cases but remains
+16 bytes short in its radar branch; player initialization has eleven stack-offset
+differences. The AI checker passes 2,406 cases, including 412 escort/patrol cases;
+another 1,439 cover route/waiting/initialization and carried route state. Fourteen
+bodies still need source recovery; the other two trial modules remain raw coverage.
+Total exact C is 626 function bodies / 338,952 text bytes in 475 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9528,3 +9529,51 @@ Main game coverage and its 37 drafts are unchanged. Seventeen trial overlay
 bodies still lack reviewed C. Next recover player initialization at 800cc53c,
 route/sight/combat variants and the radar branch, then continue the main controller
 matches and full boundary/SDK/data/other-image audit. The complete goal is active.
+
+Trial escort patrol and the input draft were committed as `439fe42` (Codex).
+GetActorPatrolInput now matches all 1,508 bytes at 800ced4c. Trial routes use a
+signed direction field and a signed traversal step, rather than the main route's
+turn byte and wait counter. A terminal sentinel either closes the route back to
+zero or reverses it; reaching zero while moving backward restores forward travel.
+Waypoint waits turn toward the stored direction, narrow their timers to bytes
+and wait for animation loops. The retained range-checked SquareRoot0 call is
+followed by an unconditional second call. Hazard avoidance uses embedded actor
+terrain, cached AI flags and left-first side selection, preserving the original
+division traps and separate actor/global context reads.
+
+ThinkActorWait now matches all 1,224 bytes at 800d3774. Trial has no main e0/f0
+alert override; after forgetting a target, mission modes three/four retarget
+Actors[1] except for category 60. Executable readers establish the mission record
+at 800bab18, with map selector at +204 and flags at +206. The header now records
+that reviewed prefix, leaving its preceding bytes and full remaining layout
+unknown. Using the field's actual record representation also preserves the
+original store/read order; the earlier standalone-global draft hoisted the flags
+read. The existing escort patrol still matches with the shared header.
+
+The trial LoadMissionActors body at 800cc53c only creates/assigns the player,
+sets difficulty two, resets AI/radar globals and derives sight ranges from the
+live model-depth limit. Its complete draft is the correct 312 bytes, with eleven
+stack offsets remaining different: original frame 232 bytes, readable C frame
+40. No unused local arrays or padding were introduced. The main mission-loader
+draft and the trial input radar gap are unchanged.
+
+The new route checker reuses the existing AI machine, owned buffers, SDK math,
+LCG expectations and main patrol/search edge-case patterns. Its 1,439 passing
+cases comprise 547 route cases, 716 waiting cases, 56 initialization cases and
+120 carried wrapper/route ticks. Four original divide-by-zero paths remain traps.
+Callback identity is relocated for the independently linked waiting routine's
+self-comparison, checked unchanged, then normalized before state comparison.
+Creation and action changes are supplied boundaries; actual assignment, route,
+steering, RNG and distance code execute. Records/guards, helper order and returning
+ABI agree. No ordinary-play or full actor construction claim follows from this
+owned fixture. Existing 2,406 AI and 930 input cases also pass.
+
+All thirteen image comparisons, 29 tool tests and 201-file Python checks pass.
+Exact C totals are 626 image-local bodies / 338,952 text bytes / 475 units;
+trial/datamng.bin is 34 / 12,516 / 30, plus six read-only bytes. The inventory has
+36 reviewed entries (34 exact and two drafts), fourteen remaining candidates,
+no gaps or extent conflicts, and eighteen external calls outside its boundaries.
+Continue the sight/corpse and blade/unarmed/heavy trial variants, source data
+ownership and integration, alongside main controller matching and the complete
+SDK/data/other-image audit. Full game recovery and ordinary-play evidence remain
+open; the complete goal remains active.

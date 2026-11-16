@@ -1,7 +1,4 @@
-#include "actor_ai.h"
-
-extern unsigned short TrialMissionFlags;
-extern short TrialEscortState;
+#include "trial_ai.h"
 
 short ThinkActorPatrol(void)
 {

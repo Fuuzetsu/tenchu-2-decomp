@@ -64,3 +64,7 @@ PROVIDE(ThinkActorPatrol = 0x800d010c);
 PROVIDE(GetActorPatrolInput = 0x800ced4c);
 PROVIDE(TrialMissionFlags = 0x800bad1e);
 PROVIDE(TrialEscortState = 0x80083e68);
+PROVIDE(TrialPatrolAngles = 0x800d9a0c);
+PROVIDE(LoadMissionActors = 0x800cc53c);
+PROVIDE(CreateActor = 0x8001bc4c);
+PROVIDE(TrialMissionHeaderData = 0x800bab18);

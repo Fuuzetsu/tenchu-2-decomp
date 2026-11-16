@@ -1,6 +1,7 @@
 # address	size	name	identity evidence
 # Reviewed trial data-overlay functions; the remaining inventory is provisional.
 800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cc53c	312	LoadMissionActors	Reviewed trial player/AI initialization and sight-range arithmetic; complete C draft differs only in stack offsets
 800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cc76c	6292	UpdateCurrentActorInput	Reviewed complete trial dispatcher and copied-actor perception; behavior-checked C draft, radar branch differs
 800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -10,6 +11,7 @@
 800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ced4c	1508	GetActorPatrolInput	Reviewed trial route reversal, animation waits, hazard selection and retained distance calls; exact C
 800cf330	104	GetActorCommandInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf398	184	GetActorPlayerDistance	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf450	8	IgnoreActorInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -31,5 +33,6 @@
 800d0d14	324	GetActorComboInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d31b4	1188	ThinkActorRanged	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d3658	284	ThinkActorDog	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d3774	1224	ThinkActorWait	Reviewed trial lost-target waiting and mission-record retargeting; exact C
 800d3c3c	1756	ThinkActorPursue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d4318	444	SampleActorSurroundings	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

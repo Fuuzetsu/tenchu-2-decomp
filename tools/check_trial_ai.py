@@ -66,6 +66,7 @@ class AIMachine(TrialMachine):
         self.module_state = module[0x800D9954 - 0x800CC2C8 :]
         self.events = []
         self.leaf_value = 0
+        self.leaves = set(LEAVES)
         self.entries = {symbols[name]: name for name in (*LEAVES, *TRACE, "rand")}
         for address in self.entries.keys() | self.redirects.keys():
             self.cpu.hook_add(
@@ -82,7 +83,7 @@ class AIMachine(TrialMachine):
             self.events.append((name, args[0]))
         elif name:
             self.events.append((name, *args))
-        if name not in LEAVES:
+        if name not in self.leaves:
             if address in self.redirects:
                 cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
             return

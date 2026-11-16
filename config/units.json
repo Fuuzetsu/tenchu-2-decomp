@@ -4998,6 +4998,14 @@
       ]
     },
     {
+      "source": "src/trial/datamng.bin/actor_patrol_input.c",
+      "start": "0x2a84",
+      "size": 1508,
+      "functions": [
+        "GetActorPatrolInput"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_command_input.c",
       "start": "0x3068",
       "size": 104,
@@ -5135,6 +5143,14 @@
       "size": 284,
       "functions": [
         "ThinkActorDog"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_wait.c",
+      "start": "0x74ac",
+      "size": 1224,
+      "functions": [
+        "ThinkActorWait"
       ]
     },
     {

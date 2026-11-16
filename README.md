@@ -87,27 +87,33 @@ transition/contact cases, including independently relocated C and switch tables.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
-is called in `trial/datamng.bin`. That overlay now contains **32 matching C
-functions / 9,784 text bytes in 28 units**, plus six read-only initializer bytes.
+is called in `trial/datamng.bin`. That overlay now contains **34 matching C
+functions / 12,516 text bytes in 30 units**, plus six read-only initializer bytes.
 These cover AI assignment, controller wrappers, alert/radar helpers, steering,
 wandering, watch/investigation/fleeing, combat dispatch, ranged/dog combat,
 pursuit and terrain sampling. Trial assignment omits the main game's map/difficulty
 overrides; sleep, approach, home guarding and flanking retain their empty trial
 bodies. The separate trial patrol routine preserves escort following, alert turns,
-distant-player calls and ledge avoidance. Its inventory has fifty provisional
-boundaries, 33 reviewed: 32 exact C and one complete input-dispatcher draft.
-The draft is 16 bytes shorter than the 6,292-byte original, with the remaining
-difference confined to an unused radar read and its branch. Seventeen bodies
-still need source recovery.
+distant-player calls and ledge avoidance. Route input preserves reverse traversal,
+animation-loop waits, retained distance calls and left-first hazard avoidance;
+lost-target waiting retains trial mission retargeting. Its inventory has fifty
+provisional boundaries, 36 reviewed: 34 exact C and two complete drafts.
+The input draft is 16 bytes shorter than the 6,292-byte original, with the remaining
+difference confined to an unused radar read and its branch. The 312-byte player
+initializer differs only in eleven stack-offset instructions (40-byte frame
+versus the original 232). Fourteen bodies still need source recovery.
 The overlay checker passes 2,406 owned cases, including independently relocated
 C, the actual trial RNG, escort/patrol edges and a carried sentry sequence.
 The input draft separately passes 930 cases covering copied-actor perception,
-trial detection rules, forced input and carried pad history. These fixtures
-supply action/voice, controller/file, route-input and sight/terrain boundaries;
-they do not establish ordinary play.
+trial detection rules, forced input and carried pad history. Another 1,439 cases
+execute route input, waiting and initialization, including carried patrol ticks,
+original division traps and independently linked source. Actor creation is
+supplied; the actual AI assignment body runs. The separate AI and input fixtures
+retain their supplied action/voice, controller/file, route-input and sight/terrain
+boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **624 functions / 336,220 text bytes in 473 units**.
+Total exact C coverage is **626 functions / 338,952 text bytes in 475 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -174,6 +180,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
 ./dev.sh python3 tools/check_trial_input.py        # complete trial input draft, copied-actor sight and carried inputs
+./dev.sh python3 tools/check_trial_routes.py       # trial route/reversal/waits, player initialization and independent source
 ./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
 ./dev.sh python3 tools/check_story_camera.py      # camera playback gates, real SDK matrix calls and reference-view submission boundary
 ./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents

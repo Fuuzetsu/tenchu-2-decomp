@@ -8949,3 +8949,98 @@ inventory. Exact C coverage is 32 overlay bodies / 9,784 text bytes / 28 units
 and 624 image-local bodies / 336,220 text bytes / 473 units overall. The input
 draft and preserved data/SDK spans remain separate. No copyrighted binaries,
 assets, generated disassembly or RAM captures are committed.
+
+## Trial player setup, route input and lost-target waiting
+
+Starting from local commit `439fe42`, the existing main
+`src/game.exe/actor_patrol_input.c`, `src/game.exe/actor_wait.c` and
+`nonmatching/game.exe/mission_actors.c` provide source candidates. Main owned
+patrol/search/mission-loader checks supply edge-case patterns and arithmetic
+expectations. The unchanged read-only T1 reference
+`../tenchu-decomp/src/trial.exe/HUMAN.C` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed for ControlTraceLine;
+its route format, waits and range/angle rules differ and are not imported into
+T2. Trial code, fields and calls below are verified against the original JP
+executable and module hashes already recorded.
+
+GetActorPatrolInput at 800ced4c..800cf330 is 1,508 exact C bytes. The trial
+waypoint remains twelve bytes but uses a signed direction halfword at +8 instead
+of the main turn byte. The actor patrol field at +da is a signed traversal step,
+not the main wait counter. Reaching the first point with a negative step restores
+forward motion. A following waypoint with wait -1 either closes a route whose
+current coordinates equal the first point or reverses its direction. Waits on
+the departed point turn toward the four direction angles at 800d9a0c, narrow
+turn/pause counts to bytes and wait for the current actor's animation loop count.
+The table bytes decode to 2048, 3072, 0 and 1024; the table and following padding
+remain disc-owned rather than claimed as recovered source data.
+
+The body first rejects missing routes, the argument actor's forced input and
+action 707. Its random idle action still consumes RNG before testing health.
+Both original square-root calls remain: coordinates whose absolute X and Z are
+below 32767 first take a discarded call, then every path takes the unconditional
+call, including wrapped squared distances. Terrain avoidance checks the argument
+actor's embedded floor/material data and turn speed, but publishes forced input
+through CurrentActorThinking. Cached flags 48000, a forward floor delta outside
++/-5000 (except the missing sentinel), or qualifying forward water beyond 3000
+select a clear left side before a clear right side. Existing input is retained.
+Ordinary steering uses the argument actor's rotation/turn; waypoint turns and
+animation waits use the live CurrentActor. These context distinctions and all
+four divide-by-zero sites are retained. The signed-halfword angle subtraction
+before its 4095 mask reproduces the original unsigned halfword loads.
+
+ThinkActorWait at 800d3774..800d3c3c is 1,224 exact C bytes. Its alert branch
+shares main waiting arithmetic but omits the main e0/f0 alert override. After
+visibility -2/-1 clears search memory, mission modes three/four retarget
+Actors[1] unless the current actor's category is 60. Visibility two clears the
+same memory without that retargeting. The original reads 800bad1e after the
+thinking stores. Executable 80049954 and 80049d74/80049d78 establish the mission
+record base 800bab18 and flags offset 206; 80049a7c, 80049aa0 and 80051fb0 onward
+also use the map selector at offset 204. `include/trial_ai.h` records only this
+reviewed prefix, with preceding bytes explicitly unknown. Full editor-record
+extent and field recovery remain open. The existing TrialMissionFlags linker
+name remains an address alias for fixtures; C accesses the actual record field.
+This representation prevents the standalone-global draft's premature flags
+load and reproduces the original memory order. The prior 900-byte escort patrol
+still matches with the shared header.
+
+The caller at executable 80049ad8 identifies the trial LoadMissionActors at
+800cc53c..800cc674. Here the function creates only the player at a zero VECTOR,
+assigns controller-one input, clears its thinking ID, sets difficulty two and
+resets the AI/radar globals. Sight limits use the post-callback ModelDepthLimit
+times sixteen, followed by the original signed wrapping multiply/divide-by-ten
+arithmetic for crouched ranges. The unused second caller argument is preserved
+in the shared prototype. The complete draft compiles to the correct 312 bytes;
+eleven instructions still differ only in stack-frame/vector/save offsets.
+Original frame size is 232, while readable C needs 40. No unused arrays, register
+bindings, padding or instruction patches were added; it remains outside exact C.
+
+`tools/check_trial_routes.py` reuses the existing trial AI machine, record layout,
+main patrol POINTS address, bounded SDK math and signed division helper. Per-machine
+leaf sets let this checker execute the actual route helper while the existing
+escort fixture retains its explicitly supplied route boundary. All thirty exact
+module units compile independently; the initializer draft is linked separately
+at 8018e000 with an overlap check. The 1,439 passing retail/rebuilt/independent-
+source cases comprise 547 route cases, 716 waiting cases, 56 initialization cases
+and 120 carried wrapper/route ticks. They include sentinel reversal/closure,
+byte narrowing, animation waits, actor/global context separation, retained root
+calls, left-side priority, original traps, target-category filtering, signed
+alerts, RNG order, timer saturation and live actor/brain/player changes.
+
+The independently linked waiting function compares its callback slot with its
+own relocated address. The fixture supplies that corresponding address, verifies
+the slot is unchanged and normalizes only that known pointer before comparing
+records. Creation checks verify the zero origin and difficulty before supplying
+an owned actor; actual SetupActorThinking executes. Callback changes to the depth
+limit and PlayerActor test that later stores use the live values. Complete owned
+records, guards, helper order and returning saved registers/SP/GP agree. Creation
+and action bodies remain supplied boundaries. These fixtures do not prove actor
+resource construction, hardware, rendering or ordinary play.
+
+All thirteen image comparisons, 29 tool tests and 201-file Python checks pass;
+the existing 2,406 trial AI and 930 input cases also pass. The overlay now has
+34 exact C functions / 12,516 text bytes / 30 units, plus six read-only bytes.
+Its fifty provisional boundaries include 36 reviewed entries (34 exact and two
+drafts), fourteen unrecovered candidates, no gaps/conflicting extents and eighteen
+external call targets outside the inventory. Global exact C totals are 626
+image-local bodies / 338,952 text bytes / 475 units. Main coverage is unchanged;
+original assets, binaries, generated analysis and captures remain outside Git.
