@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 411 C functions / 245,268 text bytes in 298 units,
+Current recovery is 412 C functions / 245,560 text bytes in 299 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -115,8 +115,8 @@ epilogue scheduling instructions remain different. The complete mission loop
 `80064a34` now matches and passes the saved objective/countdown, population and
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
-buffer switching also match; continue graphics initialization and remaining
-mission/engine bodies. The other twelve images remain unrecovered.
+buffer switching and graphics initialization also match; continue mission actor
+loading and remaining mission/engine bodies. The other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -7262,3 +7262,31 @@ Continue graphics initialization `8001715c`/292, then LoadMissionActors `8002f6f
 and remaining mission/engine bodies. Preparation/camera and older nonmatching
 drafts, the other twelve images and full ordinary-play evidence remain open.
 The complete goal remains active.
+
+Presentation was committed as `7ddc56d` (Codex). Complete InitGraphicsSystem
+`8001715c`/292 now matches in `src/game.exe/graphics_init.c`. It preserves the
+NTSC selection, disabled display, 320x240 SDK graph/buffers, projection 300,
+full zeroed reference view, depth limit 1,750, and initial clock/page/work/table
+ownership. The two 2,048-tag table origins are 0x2040 bytes apart, with a 64-byte
+gap between their active ranges. Only the selected initial table is cleared.
+The late-frame phase, lateness, consumed-packet count, presentation unknown flag
+and background colors retain their incoming values. Font setup requests the
+original location, window and 2,048-character limit; its SDK body remains separate.
+
+`check_graphics_init.py` reuses presentation/ABI/owned-memory checks. Twenty
+retained-state and six callback cases agree on retail, rebuilt and independent
+C. Ten initialization-to-presentation, overflow, negative-interval and repeated
+initialization steps also agree, including the actual ordering descriptor/table
+spacing. SDK video-mode storage, memset, work-pointer access and GsClearOt
+descriptor setup execute. Hardware graph/buffer/projection/view/font calls and
+the low-level table fill are supplied boundaries. This does not prove hardware
+setup, font capacity, rendered pixels or full ordinary play.
+
+Coverage is 412 matching C functions / 245,560 text bytes in 299 units, with
+unchanged rodata/small data and the six assembly functions. Continue complete
+LoadMissionActors `8002f6f4`/1,068, using the existing placement, route, cast and
+actor construction knowledge. Other image recovery, older nonmatching drafts,
+inventory boundaries and ordinary-play evidence remain open. The goal stays active.
+All thirteen image checks, 24 tool tests and 160-file Python formatting/lint
+checks pass. Inventory is 418 reviewed of 519 provisional game entries and
+449 provisional SDK entries; the existing extent/gap/call/data boundaries remain.

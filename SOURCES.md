@@ -5835,3 +5835,35 @@ the resulting decision against the captured register and tick/page transitions.
 Calls start from their individual recorded states. This does not independently
 validate VSync timing, pixels, other SDK bodies or complete ordinary play. Captured
 RAM, movie inputs and trace data remain outside this repository.
+
+
+## Graphics initialization and initial page ownership (2026-11-16)
+
+`src/game.exe/graphics_init.c` recovers InitGraphicsSystem `8001715c`/292 from
+JP instructions, its callees and private
+`tenchu2-campaign-20261108/jp-controllers/c/8001715c.c`. Text matches with the
+default compiler profile. The ordering origins at `80094668` and `800966a8`
+are verified directly; flat OrderingTags expresses the observed 2,064-tag offset
+without claiming two complete 2,064-entry allocations. SDK length eleven clears
+2,048 tags per page, leaving the intervening 64 bytes outside both active lists.
+The final list ends exactly at the drawing-packet base `800986a8`.
+
+T1 `src/main.exe/3DCTRL.C::InitGraphicsSystem` and
+`include/psxsdk/{libgs.h,libgpu.h,libetc.h}` at read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide the related initialization
+algorithm and SDK declarations. The T2 video-mode storage, projection wrapper,
+font upload/open routines and graph/view call sites corroborate those identities;
+T1's fog/world-coordinate setup, RNG handling and font settings are not imported.
+Names remain descriptive and SDK-derived, not T2 debug symbols.
+
+`tools/check_graphics_init.py` extends the existing presentation machine, ABI,
+guarded-state and low-level table-fill fixtures. Twenty retained-state and six
+live-callback cases pass retail, rebuilt and independently linked C. Ten more
+steps execute both recovered presentation routines following actual initialization,
+including normal/overflow/negative-interval page changes and reinitialization.
+Video-mode storage, memset, work-pointer get/set, ordering compaction and SDK
+GsClearOt descriptor calculations execute. Hardware initialization, projection,
+view, font operations and the low-level table fill remain supplied boundaries.
+The six-argument font request and five-argument graph setup are observed through
+their real stack ABI. This is bounded instruction evidence, not pixels, full SDK
+recovery or ordinary-play validation.

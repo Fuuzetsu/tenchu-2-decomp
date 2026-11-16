@@ -166,6 +166,16 @@ typedef struct POLY_GT4 {
 #define setRGB3(p, r, g, b) (p)->r3 = (r), (p)->g3 = (g), (p)->b3 = (b)
 
 void SetDispMask(int mask);
+long SetVideoMode(long mode);
+void GsInitGraph(unsigned short width, unsigned short height,
+                 unsigned short mode, unsigned short dither,
+                 unsigned short vram_mode);
+void GsDefDispBuff(unsigned short x0, unsigned short y0,
+                   unsigned short x1, unsigned short y1);
+void GsInit3D(void);
+void GsSetProjection(long distance);
+void FntLoad(int x, int y);
+int FntOpen(int x, int y, int width, int height, int background, int count);
 void SetSprt(SPRT *sprite);
 int ClearImage(RECT *rect, unsigned char r, unsigned char g, unsigned char b);
 int DrawSync(int mode);
@@ -189,6 +199,7 @@ extern short DeferImageSync;
 extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;
 extern GsOT OrderingTables[2];
+extern GsOT_TAG OrderingTags[];
 extern unsigned char *CurrentDrawPackets;
 extern int DrawPacketBytes;
 extern short PresentationUnknownFlag;
@@ -196,6 +207,7 @@ extern int FrameLateness, LateFramePhase;
 extern char LoadingImagePath[];
 
 GsIMAGE *LoadTimImage(unsigned long *data);
+void InitGraphicsSystem(void);
 short LoadTimBundle(void *data);
 GsSPRITE *CreateSprite(GsIMAGE *image);
 void DrawSprite(GsSPRITE *sprite, short priority);

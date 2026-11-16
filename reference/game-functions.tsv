@@ -33,6 +33,7 @@
 80016fec	84	StopXaTrack	Descriptive name; JP mute, VSync removal, CD pause retry and pointer clearing; exact C
 80017040	60	ResumeXaTrack	Descriptive name; JP retained-track guard, saved volume and seek callback re-registration; exact C
 8001707c	68	SetXaVolume	Descriptive name; JP signed-short default selection and serial stereo volume; exact C
+8001715c	292	InitGraphicsSystem	Descriptive name; T1 graphics-init and SDK context; JP view, projection, ordering-table/page and font setup; exact C
 80017280	580	PresentFrame	Descriptive name; T1 EndDrawing comparison; JP packet overflow, late-frame/file-read timing policy and buffer handoff; exact C
 800174c4	316	SwitchDrawingBuffer	Descriptive name; JP fixed tick, ordered presentation and overflow buffer handoff; exact C
 80017600	412	LoadTimImage	T1 TIM ABI and PC texture reference; JP palette blend-bit mutation/upload ordering; exact C

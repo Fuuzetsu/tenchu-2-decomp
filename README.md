@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **411 recovered
-C functions / 245,268 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **412 recovered
+C functions / 245,560 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 includes another 24. Map visibility includes 64 reviewed SDK inline GTE matrix-load
@@ -61,6 +61,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
 ./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
+./dev.sh python3 tools/check_graphics_init.py     # view/page setup, retained state and initial presentation
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains
 ./dev.sh python3 tools/check_presentation.py --trace /path/to/existing/updates.ram.gz
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py

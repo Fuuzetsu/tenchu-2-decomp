@@ -226,6 +226,21 @@
       ]
     },
     {
+      "start": "0x595c",
+      "size": 292,
+      "source": "src/game.exe/graphics_init.c",
+      "functions": [
+        "InitGraphicsSystem"
+      ],
+      "gp_externs": [
+        "ModelDepthLimit",
+        "GameTick",
+        "DrawingPage",
+        "CurrentDrawPackets",
+        "CurrentOrderingTable"
+      ]
+    },
+    {
       "start": "0x5a80",
       "size": 580,
       "source": "src/game.exe/present_frame.c",
