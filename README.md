@@ -79,17 +79,20 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **113 matching engine functions / 39,796 text bytes in
-77 units**, plus 366 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **122 matching engine functions / 42,812 text bytes in
+84 units**, plus 366 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
-sprites, sound-bank loading, stereo effects, reverb/volume and XA playback,
+sprites, graphics setup/presentation, TIM images/bundles, loading screens,
+backgrounds, sound-bank loading, stereo effects, reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
 Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
-instruction bytes. The trial checkers pass 1,905 engine cases and 892 actor
-transition/contact cases, including independently relocated C and switch tables.
+instruction bytes. A separate 108-byte handwritten ordering-table compactor
+is exact and excluded from C coverage. The trial checkers pass 1,905 engine cases
+and 892 actor transition/contact cases, including independently relocated C and
+switch tables.
 Another 1,310 I/O cases check pad lifecycle/decoding, filename hashing, pack
 lookup, read retries/completion, pointer bundles and cleanup/RNG behavior,
 including independently linked C and the pad dispatch table. Device transport,
@@ -106,6 +109,11 @@ bank ownership and carried XA seek/error/retry/playback transitions. Trial banks
 load from the trial directory and omit campaign map-specific reverb selection.
 Allocation, formatting, sine and CD-position arithmetic execute; file contents,
 SPU/CD operations and callback registration remain supplied boundaries.
+Another 1,631 graphics cases cover TIM palettes/bundles, sprite/loading/background
+lifetimes, initialization, overflow, frame timing and DMA chains. Actual allocator,
+TIM/texture-page helpers, work pointers, table descriptors and independently
+relocated compaction execute. GPU submission, table fill, VSync, fonts and file
+contents remain supplied; these checks do not establish rendered pixels or play.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -144,7 +152,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **684 functions / 358,536 text bytes in 513 units**.
+Total exact C coverage is **693 functions / 361,552 text bytes in 520 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -213,6 +221,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_io.py          # trial pad lifecycle/history/vibration, packs and carried CD-read states
 ./dev.sh python3 tools/check_trial_models.py      # trial allocator, models/sprites, color variants and carried draw dispatch
 ./dev.sh python3 tools/check_trial_audio.py       # trial sound banks, cooldown/panning and carried XA seek/retry/playback
+./dev.sh python3 tools/check_trial_graphics.py    # trial TIM/background lifetimes, presentation policy and relocated DMA chains
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

@@ -21,6 +21,7 @@ from check_geometry import ROOT, short
 from check_graphics import get, put
 from check_map_models import owned
 from check_memory import ALLOCATE, BASE, LAST_ALLOCATION, RELEASE, expect_layout
+from check_memory import MAIN_SYMBOLS as MEMORY_SYMBOLS
 from check_model_draw import CURRENT_OT
 from check_sprite_effects import divide
 from check_sprite_spawns import half
@@ -40,6 +41,27 @@ HEAP = BASE + (PREFIX_WORDS + 2) * 4
 BACKGROUND, MAP = HEAP + 8, HEAP + 52
 
 
+MAIN_SYMBOLS = {
+    **MEMORY_SYMBOLS,
+    "CreateBackground": CREATE,
+    "DrawBackground": DRAW,
+    "FreeBackground": FREE,
+    "GetTPage": PAGE,
+    "GetClut": CLUT,
+    "GsSortBg": SORT,
+    "SystemOut": FATAL,
+    "OutOfMemoryMessage": MESSAGE,
+    "MemoryBase": BASE,
+    "BackgroundHeap": HEAP,
+    "BackgroundBuffer": BACKGROUND,
+    "BackgroundMap": MAP,
+    "LastAllocation": LAST_ALLOCATION,
+    "CurrentOrderingTable": CURRENT_OT,
+    "valloc": ALLOCATE,
+    "vfree": RELEASE,
+}
+
+
 class AllocationFailure(Exception):
     pass
 
@@ -49,16 +71,29 @@ def value(expected, address, fmt="<I"):
 
 
 class BackgroundMachine(ThinkingMachine):
-    def __init__(self, image, routes=()):
-        super().__init__(image)
+    def __init__(
+        self, image, routes=(), *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
         self.routes = dict(routes)
-        self.canonical = {target: entry for entry, target in routes}
+        for address, data, entries in sources:
+            put(self, address, data)
+            self.routes.update((entry, address + offset) for entry, offset in entries)
+        self.canonical = {target: entry for entry, target in self.routes.items()}
         self.events, self.counts, self.changes = [], {}, {}
         for entry in self.routes:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
             )
-        for entry in (ALLOCATE, RELEASE, PAGE, CLUT, SORT, FATAL):
+        for entry in (
+            symbols["valloc"],
+            symbols["vfree"],
+            symbols["GetTPage"],
+            symbols["GetClut"],
+            symbols["GsSortBg"],
+            symbols["SystemOut"],
+        ):
             at = self.routes.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.observe, begin=at, end=at)
 
@@ -66,56 +101,78 @@ class BackgroundMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
 
     def call(self, entry, *args, instruction_limit=100000):
+        symbols = self.symbols
         return super().call(
             entry,
             *args,
-            instruction_limit=1000000 if entry == CREATE else instruction_limit,
+            instruction_limit=1000000
+            if entry == symbols["CreateBackground"]
+            else instruction_limit,
         )
 
     def observe(self, cpu, address, size, data):
+        symbols = self.symbols
         entry = self.canonical.get(address, address)
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
         name = {
-            ALLOCATE: "allocate",
-            RELEASE: "free",
-            PAGE: "page",
-            CLUT: "clut",
-            SORT: "sort",
-            FATAL: "fatal",
+            symbols["valloc"]: "allocate",
+            symbols["vfree"]: "free",
+            symbols["GetTPage"]: "page",
+            symbols["GetClut"]: "clut",
+            symbols["GsSortBg"]: "sort",
+            symbols["SystemOut"]: "fatal",
         }[entry]
-        if entry == SORT:
+        if entry == symbols["GsSortBg"]:
             event = (name, *args[:3], get(self, args[0], 36))
         else:
-            count = 4 if entry == PAGE else 2 if entry == CLUT else 1
+            count = (
+                4
+                if entry == symbols["GetTPage"]
+                else 2
+                if entry == symbols["GetClut"]
+                else 1
+            )
             event = (name, *args[:count])
         self.events.append(event)
         key = (name, self.counts.get(name, 0))
         self.counts[name] = key[1] + 1
         for at, changed in self.changes.get(key, ()):
             put(self, at, changed)
-        if entry == FATAL:
+        if entry == symbols["SystemOut"]:
             raise AllocationFailure(args[0])
-        if entry == SORT:
+        if entry == symbols["GsSortBg"]:
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 class ExpectedBackground:
-    def __init__(self, machines, image, capacity):
+    symbols = MAIN_SYMBOLS
+
+    def __init__(self, machines, image, capacity, symbols=MAIN_SYMBOLS):
+        self.symbols = symbols
         self.memory = owned(
             (),
             (
-                (BASE - 8, HEAP - BASE + (CAPACITY + 2) * 4 + 16),
+                (
+                    symbols["MemoryBase"] - 8,
+                    symbols["BackgroundHeap"]
+                    - symbols["MemoryBase"]
+                    + (CAPACITY + 2) * 4
+                    + 16,
+                ),
                 (SOURCE - 8, 44),
-                (LAST_ALLOCATION - 8, 20),
-                (CURRENT_OT - 8, 20),
+                (symbols["LastAllocation"] - 8, 20),
+                (symbols["CurrentOrderingTable"] - 8, 20),
             ),
         )
-        self.blocks = [[BASE, PREFIX_WORDS, True], [HEAP, capacity, False]]
+        self.blocks = [
+            [symbols["MemoryBase"], PREFIX_WORDS, True],
+            [symbols["BackgroundHeap"], capacity, False],
+        ]
         self.events, self.counts, self.changes = [], {}, {}
         self.header(0)
         self.header(1)
-        word(self.memory, LAST_ALLOCATION, BASE + 8)
-        word(self.memory, CURRENT_OT, OT)
+        word(self.memory, symbols["LastAllocation"], symbols["MemoryBase"] + 8)
+        word(self.memory, symbols["CurrentOrderingTable"], OT)
         patch(self.memory, SOURCE, image)
         for machine in machines:
             for at, data in self.memory.items():
@@ -136,6 +193,7 @@ class ExpectedBackground:
             patch(self.memory, at, data)
 
     def allocate(self, size):
+        symbols = self.symbols
         size &= 0xFFFFFFFF
         self.event("allocate", size)
         words = (size + 3) // 4
@@ -150,10 +208,10 @@ class ExpectedBackground:
                 self.header(i + 1)
             self.blocks[i][2] = True
             self.header(i)
-            word(self.memory, LAST_ALLOCATION, at + 8)
+            word(self.memory, symbols["LastAllocation"], at + 8)
             return at + 8
-        self.event("fatal", MESSAGE)
-        raise AllocationFailure(MESSAGE)
+        self.event("fatal", symbols["OutOfMemoryMessage"])
+        raise AllocationFailure(symbols["OutOfMemoryMessage"])
 
     def release(self, pointer):
         self.event("free", pointer)
@@ -233,10 +291,11 @@ class ExpectedBackground:
         return background
 
     def draw(self, background, priority):
+        symbols = self.symbols
         self.event(
             "sort",
             background,
-            value(self.memory, CURRENT_OT),
+            value(self.memory, symbols["CurrentOrderingTable"]),
             priority & 65535,
             peek(self.memory, background, 36),
         )
@@ -250,12 +309,13 @@ class ExpectedBackground:
 
 
 def execute(machines, expected, entry, *args, changes=None):
+    symbols = expected.symbols
     expected.events, expected.counts, expected.changes = [], {}, changes or {}
     failed, result = False, None
     try:
-        if entry == CREATE:
+        if entry == symbols["CreateBackground"]:
             result = expected.create()
-        elif entry == DRAW:
+        elif entry == symbols["DrawBackground"]:
             expected.draw(*args)
         else:
             expected.free(*args)
@@ -268,7 +328,7 @@ def execute(machines, expected, entry, *args, changes=None):
             if failed or (result is not None and actual != result):
                 raise ValueError("background allocation result differs")
         except AllocationFailure as failure:
-            if not failed or failure.args != (MESSAGE,):
+            if not failed or failure.args != (symbols["OutOfMemoryMessage"],):
                 raise ValueError(
                     "unexpected background allocation failure"
                 ) from failure
@@ -284,7 +344,11 @@ def execute(machines, expected, entry, *args, changes=None):
             raise ValueError(
                 f"background call order differs at {first}: {machine.events[first : first + 2]} != {expected.events[first : first + 2]}"
             )
-        expect_layout(machine, [(words, used) for _, words, used in expected.blocks])
+        expect_layout(
+            machine,
+            [(words, used) for _, words, used in expected.blocks],
+            symbols=symbols,
+        )
     verify(machines, expected.memory)
     return result, failed
 
@@ -300,24 +364,129 @@ def lifecycle(
     descriptor,
     *,
     capacity=CAPACITY,
+    symbols=MAIN_SYMBOLS,
     changes=None,
     priority=0x12345678,
     free_changes=None,
 ):
-    expected = ExpectedBackground(machines, descriptor, capacity)
-    background, failed = execute(machines, expected, CREATE, SOURCE, changes=changes)
+    expected = ExpectedBackground(machines, descriptor, capacity, symbols=symbols)
+    background, failed = execute(
+        machines, expected, symbols["CreateBackground"], SOURCE, changes=changes
+    )
     if not failed:
-        execute(machines, expected, DRAW, background, priority)
+        execute(machines, expected, symbols["DrawBackground"], background, priority)
         if free_changes is not None:
             free_changes(expected, machines)
         execute(
             machines,
             expected,
-            FREE,
+            symbols["FreeBackground"],
             background,
             changes=expected.changes if free_changes else None,
         )
     return failed
+
+
+def check(machines, symbols=MAIN_SYMBOLS):
+    passed = failed = 0
+    for mode, parameters in itertools.product(
+        (0, 1, 2, 3, 31, 32, 0x80000001, 0xFFFFFFFF),
+        (
+            (0, 0, 0, 0),
+            (63, 255, 1, 1),
+            (64, 256, 5, 17),
+            (1023, 511, 80, 240),
+            (-32768, 32767, 33, 33),
+            (32767, -32768, 65535, 1),
+        ),
+    ):
+        failed += lifecycle(machines, image(mode, *parameters), symbols=symbols)
+        passed += 1
+    for parameters in (
+        (2, 0, 0, 32767, 16),
+        (2, 0, 0, 16, 32767),
+        (2, 0, 0, 32768, 16),
+        (2, 0, 0, 65520, 16),
+        (2, 0, 0, 16, 65520),
+        (2, 0, 0, 4096, 2048),
+    ):
+        failed += lifecycle(machines, image(*parameters), symbols=symbols)
+        passed += 1
+    for capacity in (8, 9, 16, 22, 24, 25, 32):
+        failed += lifecycle(
+            machines, image(2, width=16, height=16), capacity=capacity, symbols=symbols
+        )
+        passed += 1
+    print(
+        f"Background resources: {passed} construction/draw/disposal cases pass, including {failed} fatal allocation boundaries",
+        flush=True,
+    )
+
+    for priority in (
+        -2147483648,
+        -32769,
+        -32768,
+        -1,
+        0,
+        1,
+        32767,
+        65535,
+        65536,
+        2147483647,
+    ):
+        lifecycle(
+            machines, image(2, width=16, height=16), priority=priority, symbols=symbols
+        )
+    print(
+        "Background drawing: 10 signed/narrowed priority cases pass at the SDK boundary",
+        flush=True,
+    )
+
+    mutations = (
+        {("allocate", 0): ((SOURCE, image(1, -1, 511, 33, 35)),)},
+        {
+            ("allocate", 1): (
+                (symbols["BackgroundBuffer"] + 8, struct.pack("<2h", 48, 32)),
+            )
+        },
+        {("allocate", 2): ((symbols["BackgroundMap"] + 2, struct.pack("<H", 1)),)},
+        {("page", 0): ((SOURCE + 16, struct.pack("<2h", -32768, 32767)),)},
+        {("clut", 0): ((SOURCE, image(0x80000001, -32768, 32767, 8, 16)),)},
+        {("clut", 0): ((symbols["BackgroundMap"] + 2, struct.pack("<H", 0)),)},
+    )
+    for changes in mutations:
+        lifecycle(
+            machines, image(2, width=32, height=32), changes=changes, symbols=symbols
+        )
+
+    def alternate_map(expected, machines):
+        m = expected.memory
+        word(
+            m,
+            symbols["MemoryBase"] + 8 + 12,
+            value(m, symbols["BackgroundMap"] + 12),
+            machines,
+        )
+        expected.changes = {
+            ("free", 0): (
+                (
+                    symbols["BackgroundBuffer"] + 20,
+                    struct.pack("<I", symbols["MemoryBase"] + 8),
+                ),
+            )
+        }
+
+    lifecycle(
+        machines,
+        image(2, width=16, height=16),
+        free_changes=alternate_map,
+        symbols=symbols,
+    )
+    print(
+        "Background resources: 7 allocator/SDK/free boundary mutations pass with complete owned heap and globals",
+        flush=True,
+    )
+    return passed + 17
 
 
 def main():
@@ -351,79 +520,7 @@ def main():
     ]
     put(machines[2], CODE, code)
     put(machines[2], MEMORY_C, memory)
-    passed = failed = 0
-    for mode, parameters in itertools.product(
-        (0, 1, 2, 3, 31, 32, 0x80000001, 0xFFFFFFFF),
-        (
-            (0, 0, 0, 0),
-            (63, 255, 1, 1),
-            (64, 256, 5, 17),
-            (1023, 511, 80, 240),
-            (-32768, 32767, 33, 33),
-            (32767, -32768, 65535, 1),
-        ),
-    ):
-        failed += lifecycle(machines, image(mode, *parameters))
-        passed += 1
-    for parameters in (
-        (2, 0, 0, 32767, 16),
-        (2, 0, 0, 16, 32767),
-        (2, 0, 0, 32768, 16),
-        (2, 0, 0, 65520, 16),
-        (2, 0, 0, 16, 65520),
-        (2, 0, 0, 4096, 2048),
-    ):
-        failed += lifecycle(machines, image(*parameters))
-        passed += 1
-    for capacity in (8, 9, 16, 22, 24, 25, 32):
-        failed += lifecycle(machines, image(2, width=16, height=16), capacity=capacity)
-        passed += 1
-    print(
-        f"Background resources: {passed} construction/draw/disposal cases pass, including {failed} fatal allocation boundaries",
-        flush=True,
-    )
-
-    for priority in (
-        -2147483648,
-        -32769,
-        -32768,
-        -1,
-        0,
-        1,
-        32767,
-        65535,
-        65536,
-        2147483647,
-    ):
-        lifecycle(machines, image(2, width=16, height=16), priority=priority)
-    print(
-        "Background drawing: 10 signed/narrowed priority cases pass at the SDK boundary",
-        flush=True,
-    )
-
-    mutations = (
-        {("allocate", 0): ((SOURCE, image(1, -1, 511, 33, 35)),)},
-        {("allocate", 1): ((BACKGROUND + 8, struct.pack("<2h", 48, 32)),)},
-        {("allocate", 2): ((MAP + 2, struct.pack("<H", 1)),)},
-        {("page", 0): ((SOURCE + 16, struct.pack("<2h", -32768, 32767)),)},
-        {("clut", 0): ((SOURCE, image(0x80000001, -32768, 32767, 8, 16)),)},
-        {("clut", 0): ((MAP + 2, struct.pack("<H", 0)),)},
-    )
-    for changes in mutations:
-        lifecycle(machines, image(2, width=32, height=32), changes=changes)
-
-    def alternate_map(expected, machines):
-        m = expected.memory
-        word(m, BASE + 8 + 12, value(m, MAP + 12), machines)
-        expected.changes = {
-            ("free", 0): ((BACKGROUND + 20, struct.pack("<I", BASE + 8)),)
-        }
-
-    lifecycle(machines, image(2, width=16, height=16), free_changes=alternate_map)
-    print(
-        "Background resources: 7 allocator/SDK/free boundary mutations pass with complete owned heap and globals",
-        flush=True,
-    )
+    check(machines)
 
 
 if __name__ == "__main__":

@@ -125,6 +125,7 @@ def independent_sources(symbols, target="trial.exe"):
             address,
             unit.get("gp_externs", ()),
             target=target,
+            kind=unit.get("kind", "c"),
             **data_addresses,
         )
         if len(code) != end - address:

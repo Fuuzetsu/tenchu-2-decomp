@@ -16,6 +16,7 @@ from unicorn import mips_const as mips
 
 from check_geometry import ROOT, Machine
 from check_memory import BASE, expect_layout, initialize, read, write
+from check_memory import MAIN_SYMBOLS as MEMORY_SYMBOLS
 
 LOAD_TIM = 0x80017600
 LOAD_BUNDLE = 0x8001779C
@@ -37,6 +38,31 @@ DATA = 0x801C0000
 ORDERING_TABLE = 0x801C4000
 
 
+MAIN_SYMBOLS = {
+    **MEMORY_SYMBOLS,
+    "LoadTimImage": LOAD_TIM,
+    "LoadTimBundle": LOAD_BUNDLE,
+    "CreateSprite": CREATE_SPRITE,
+    "DrawSprite": DRAW_SPRITE,
+    "FreeSprite": FREE_SPRITE,
+    "ShowLoadingScreen": LOADING_SCREEN,
+    "LoadFile": LOAD_FILE,
+    "LoadImage": LOAD_IMAGE,
+    "ClearImage": CLEAR_IMAGE,
+    "DrawSync": DRAW_SYNC,
+    "SetDispMask": DISP_MASK,
+    "GsSortSprite": SORT_SPRITE,
+    "PresentFrame": PRESENT,
+    "GsSwapDispBuff": SWAP,
+    "LoadedImage": IMAGE,
+    "DeferImageSync": DEFER,
+    "MemoryBase": BASE,
+    "CurrentOrderingTable": 0x8008EA9C,
+    "BackgroundRed": 0x8008E4D8,
+    "LoadingImagePath": 0x8001200C,
+}
+
+
 def put(machine, address, data):
     machine.cpu.mem_write(address & 0x1FFFFF, data)
 
@@ -46,41 +72,45 @@ def get(machine, address, size):
 
 
 @contextmanager
-def gpu(machine, file_data=None):
+def gpu(machine, file_data=None, *, symbols=MAIN_SYMBOLS):
     calls = []
+    routes = getattr(machine, "redirects", {})
+    entries = (
+        symbols["LoadImage"],
+        symbols["ClearImage"],
+        symbols["DrawSync"],
+        symbols["SetDispMask"],
+        symbols["GsSortSprite"],
+        symbols["PresentFrame"],
+        symbols["GsSwapDispBuff"],
+        symbols["LoadFile"],
+    )
+    canonical = {routes.get(entry, entry): entry for entry in entries}
 
     def hook(cpu, address, size, data):
-        if address not in (
-            LOAD_IMAGE,
-            CLEAR_IMAGE,
-            DRAW_SYNC,
-            DISP_MASK,
-            SORT_SPRITE,
-            PRESENT,
-            SWAP,
-            LOAD_FILE,
-        ):
+        address = canonical.get(address)
+        if address is None:
             return
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
         result = 0
-        if address in (LOAD_IMAGE, CLEAR_IMAGE):
+        if address in (symbols["LoadImage"], symbols["ClearImage"]):
             rect = struct.unpack("<4h", get(machine, args[0], 8))
-            if address == LOAD_IMAGE:
+            if address == symbols["LoadImage"]:
                 calls.append(
                     (address, rect, get(machine, args[1], rect[2] * rect[3] * 2))
                 )
             else:
                 calls.append((address, rect, args[1:]))
-        elif address == SORT_SPRITE:
+        elif address == symbols["GsSortSprite"]:
             calls.append((address, get(machine, args[0], 36), args[1:3]))
-        elif address == LOAD_FILE:
+        elif address == symbols["LoadFile"]:
             assert file_data is not None, "unexpected file read"
             calls.append((address, args[0]))
             result = file_data(machine, args[0]) if callable(file_data) else file_data
-        elif address == SWAP:
+        elif address == symbols["GsSwapDispBuff"]:
             calls.append((address,))
-        elif address == DRAW_SYNC:
-            calls.append((address, args[0], get(machine, DEFER, 2)))
+        elif address == symbols["DrawSync"]:
+            calls.append((address, args[0], get(machine, symbols["DeferImageSync"], 2)))
         else:
             calls.append((address, args[0]))
         cpu.reg_write(mips.UC_MIPS_REG_V0, result)
@@ -132,14 +162,14 @@ def palette_cases():
         yield mode, None
 
 
-def expected_uploads(data):
+def expected_uploads(data, symbols=MAIN_SYMBOLS):
     mode = struct.unpack_from("<I", data, 4)[0]
     palette_size = struct.unpack_from("<I", data, 8)[0] if mode & 8 else 0
     pixel_block = 8 + palette_size
     rect = struct.unpack_from("<4h", data, pixel_block + 4)
     pixels = data[pixel_block + 12 :]
     expected = bytearray(data)
-    uploads = [(LOAD_IMAGE, rect, pixels)]
+    uploads = [(symbols["LoadImage"], rect, pixels)]
     if palette_size:
         count = 256 if mode & 1 else 16
         colors = list(struct.unpack_from("<" + "H" * count, data, 20))
@@ -149,7 +179,7 @@ def expected_uploads(data):
                     struct.pack_into("<H", expected, 20 + index * 2, color | 0x8000)
         uploads.append(
             (
-                LOAD_IMAGE,
+                symbols["LoadImage"],
                 struct.unpack_from("<4h", data, 12),
                 bytes(expected[20 : 8 + palette_size]),
             )
@@ -157,37 +187,42 @@ def expected_uploads(data):
     return expected, uploads, pixel_block
 
 
-def check_images(images):
+def check_images(images, symbols=MAIN_SYMBOLS, factory=Machine):
     cases = list(palette_cases())
     for image in images:
-        machine = Machine(image)
+        machine = factory(image)
         for mode, palette in cases:
             data = make_tim(mode, palette)
-            expected, uploads, pixel_block = expected_uploads(data)
+            expected, uploads, pixel_block = expected_uploads(data, symbols=symbols)
             for deferred in (0, 1, -1):
                 put(machine, DATA - 8, b"\xa5" * 8 + data + b"\x5a" * 8)
-                put(machine, IMAGE, b"\xa5" * 28)
-                put(machine, DEFER, struct.pack("<h", deferred))
-                with gpu(machine) as calls:
-                    assert machine.call(LOAD_TIM, DATA) & 0xFFFFFFFF == IMAGE
+                put(machine, symbols["LoadedImage"], b"\xa5" * 28)
+                put(machine, symbols["DeferImageSync"], struct.pack("<h", deferred))
+                with gpu(machine, symbols=symbols) as calls:
+                    assert (
+                        machine.call(symbols["LoadTimImage"], DATA) & 0xFFFFFFFF
+                        == symbols["LoadedImage"]
+                    )
                 assert calls == uploads + (
-                    [] if deferred else [(DRAW_SYNC, 0, b"\0\0")]
+                    [] if deferred else [(symbols["DrawSync"], 0, b"\0\0")]
                 )
                 assert (
                     get(machine, DATA - 8, len(data) + 16)
                     == b"\xa5" * 8 + expected + b"\x5a" * 8
                 )
-                assert read(machine, IMAGE) == (mode,)
+                assert read(machine, symbols["LoadedImage"]) == (mode,)
                 assert (
-                    get(machine, IMAGE + 4, 8)
+                    get(machine, symbols["LoadedImage"] + 4, 8)
                     == data[pixel_block + 4 : pixel_block + 12]
                 )
-                assert read(machine, IMAGE + 12) == (DATA + pixel_block + 12,)
+                assert read(machine, symbols["LoadedImage"] + 12) == (
+                    DATA + pixel_block + 12,
+                )
                 if palette is None:
-                    assert get(machine, IMAGE + 16, 12) == b"\xa5" * 12
+                    assert get(machine, symbols["LoadedImage"] + 16, 12) == b"\xa5" * 12
                 else:
-                    assert get(machine, IMAGE + 16, 8) == data[12:20]
-                    assert read(machine, IMAGE + 24) == (DATA + 20,)
+                    assert get(machine, symbols["LoadedImage"] + 16, 8) == data[12:20]
+                    assert read(machine, symbols["LoadedImage"] + 24) == (DATA + 20,)
     return len(cases) * 3
 
 
@@ -228,38 +263,43 @@ def sprite_cases():
     ]
 
 
-def check_sprites(images):
+def check_sprites(images, symbols=MAIN_SYMBOLS, factory=Machine):
     cases = sprite_cases()
     for image in images:
-        machine = Machine(image)
+        machine = factory(image)
         for mode in range(3):
             for x, y, width, height in cases:
-                initialize(machine, [(1000, False)])
-                put(machine, BASE + 8, b"\xa5" * 36)
+                initialize(machine, [(1000, False)], symbols=symbols)
+                put(machine, symbols["MemoryBase"] + 8, b"\xa5" * 36)
                 descriptor = struct.pack(
                     "<IhhHHIhhHHI", mode, x, y, width, height, 0, -1, 511, 16, 1, 0
                 )
                 put(machine, DATA, descriptor)
-                sprite = machine.call(CREATE_SPRITE, DATA) & 0xFFFFFFFF
+                sprite = machine.call(symbols["CreateSprite"], DATA) & 0xFFFFFFFF
                 expected = sprite_bytes(mode, x, y, width, height, -1, 511, 0xA5)
-                assert sprite == BASE + 8 and get(machine, sprite, 36) == expected
+                assert (
+                    sprite == symbols["MemoryBase"] + 8
+                    and get(machine, sprite, 36) == expected
+                )
                 assert get(machine, DATA, len(descriptor)) == descriptor
-                write(machine, 0x8008EA9C, ORDERING_TABLE)
-                with gpu(machine) as calls:
-                    machine.call(DRAW_SPRITE, sprite, 0x12345678)
-                assert calls == [(SORT_SPRITE, expected, (ORDERING_TABLE, 0x5678))]
-                machine.call(FREE_SPRITE, sprite)
-                expect_layout(machine, [(1000, False)])
+                write(machine, symbols["CurrentOrderingTable"], ORDERING_TABLE)
+                with gpu(machine, symbols=symbols) as calls:
+                    machine.call(symbols["DrawSprite"], sprite, 0x12345678)
+                assert calls == [
+                    (symbols["GsSortSprite"], expected, (ORDERING_TABLE, 0x5678))
+                ]
+                machine.call(symbols["FreeSprite"], sprite)
+                expect_layout(machine, [(1000, False)], symbols=symbols)
     return len(cases) * 3
 
 
-def check_bundles(images):
+def check_bundles(images, symbols=MAIN_SYMBOLS, factory=Machine):
     for image in images:
-        machine = Machine(image)
+        machine = factory(image)
         for count in (0, 1, 2):
             for relocated in (False, True):
-                initialize(machine, [(1000, True), (1000, False)])
-                bundle = BASE + 8
+                initialize(machine, [(1000, True), (1000, False)], symbols=symbols)
+                bundle = symbols["MemoryBase"] + 8
                 data = bytearray((count + 1) * 4)
                 struct.pack_into(
                     "<I", data, 0, count | (0x80000000 if relocated else 0)
@@ -274,52 +314,58 @@ def check_bundles(images):
                         bundle + offset if relocated else offset - 4,
                     )
                     tim = make_tim(index, list(range(256 if index else 16)), height=10)
-                    _, expected, _ = expected_uploads(tim)
+                    _, expected, _ = expected_uploads(tim, symbols=symbols)
                     uploads += expected
                     data += tim
                 put(machine, bundle, bytes(data))
-                put(machine, DEFER, b"\xff\xff")
-                with gpu(machine) as calls:
-                    assert machine.call(LOAD_BUNDLE, bundle) == count
-                assert calls == uploads + [(DRAW_SYNC, 0, b"\0\0")]
-                expect_layout(machine, [(2002, False)])
+                put(machine, symbols["DeferImageSync"], b"\xff\xff")
+                with gpu(machine, symbols=symbols) as calls:
+                    assert machine.call(symbols["LoadTimBundle"], bundle) == count
+                assert calls == uploads + [(symbols["DrawSync"], 0, b"\0\0")]
+                expect_layout(machine, [(2002, False)], symbols=symbols)
                 assert read(machine, bundle) == (count | 0x80000000,)
     return 6
 
 
-def check_loading(images):
+def check_loading(images, symbols=MAIN_SYMBOLS, factory=Machine):
     for image in images:
         for height in (144, 152):
-            machine = Machine(image)
+            machine = factory(image)
             tim = make_tim(0, list(range(16)), height)
             words = (len(tim) + 3) // 4
-            initialize(machine, [(words, True), (1000, False)])
-            pointer = BASE + 8
+            initialize(machine, [(words, True), (1000, False)], symbols=symbols)
+            pointer = symbols["MemoryBase"] + 8
             put(machine, pointer, tim)
-            put(machine, 0x8008E4D8, b"\xaa\xbb\xcc")
-            write(machine, 0x8008EA9C, ORDERING_TABLE)
-            _, uploads, _ = expected_uploads(tim)
-            with gpu(machine, file_data=pointer) as calls:
-                machine.call(LOADING_SCREEN)
+            put(machine, symbols["BackgroundRed"], b"\xaa\xbb\xcc")
+            write(machine, symbols["CurrentOrderingTable"], ORDERING_TABLE)
+            _, uploads, _ = expected_uploads(tim, symbols=symbols)
+            with gpu(machine, file_data=pointer, symbols=symbols) as calls:
+                machine.call(symbols["ShowLoadingScreen"])
             expected = [
-                (DISP_MASK, 0),
-                (CLEAR_IMAGE, (0, 0, 1024, 512), (0, 0, 0)),
-                (DRAW_SYNC, 0, b"\0\0"),
-                (LOAD_FILE, 0x8001200C),
+                (symbols["SetDispMask"], 0),
+                (symbols["ClearImage"], (0, 0, 1024, 512), (0, 0, 0)),
+                (symbols["DrawSync"], 0, b"\0\0"),
+                (symbols["LoadFile"], symbols["LoadingImagePath"]),
             ]
-            expected += uploads + [(DRAW_SYNC, 0, b"\0\0")]
+            expected += uploads + [(symbols["DrawSync"], 0, b"\0\0")]
             sprite = bytearray(sprite_bytes(0, 640, 96, 5, height, 640, 480, 0))
             struct.pack_into("<H", sprite, 10, height // 9)
             struct.pack_into("<h", sprite, 6, 88)
             struct.pack_into("<h", sprite, 26, (height // 9) >> 1)
             for index in range(9):
                 struct.pack_into("<h", sprite, 4, index * 20 - 80)
-                expected.append((SORT_SPRITE, bytes(sprite), (ORDERING_TABLE, 0)))
+                expected.append(
+                    (symbols["GsSortSprite"], bytes(sprite), (ORDERING_TABLE, 0))
+                )
                 sprite[15] = (sprite[15] + height // 9) & 255
-            expected += [(PRESENT, 0), (SWAP,), (DISP_MASK, 1)]
+            expected += [
+                (symbols["PresentFrame"], 0),
+                (symbols["GsSwapDispBuff"],),
+                (symbols["SetDispMask"], 1),
+            ]
             assert calls == expected
-            assert get(machine, 0x8008E4D8, 3) == b"\0\0\0"
-            expect_layout(machine, [(words + 1002, False)])
+            assert get(machine, symbols["BackgroundRed"], 3) == b"\0\0\0"
+            expect_layout(machine, [(words + 1002, False)], symbols=symbols)
     return 2
 
 

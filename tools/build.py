@@ -134,8 +134,10 @@ def compile_fixture(
     *,
     target="game.exe",
     data_address=None,
+    kind="c",
 ):
     """Link standalone source into a bounded fixture RAM reservation."""
+    kind = source_kind({"kind": kind, "gp_externs": gp_externs})
     data_sections = [
         (name, at)
         for name, at in (
@@ -150,8 +152,12 @@ def compile_fixture(
             raise ValueError(f"draft {name} is outside fixture RAM reservation")
     work = ROOT / ".build/fixtures" / source.stem
     spec = json.loads((ROOT / "config/images.json").read_text())[target]
-    obj = compile_c(
-        source, work, gp_externs, small_data_limit=spec.get("small_data_limit", 8)
+    obj = (
+        compile_assembly(source, work)
+        if kind == "asm"
+        else compile_c(
+            source, work, gp_externs, small_data_limit=spec.get("small_data_limit", 8)
+        )
     )
     symbols = ROOT / "config" / (target.replace("/", "_") + ".symbols.ld")
     script = work.with_suffix(".ld")

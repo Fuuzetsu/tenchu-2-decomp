@@ -4416,6 +4416,14 @@
       ]
     },
     {
+      "start": "0x3540",
+      "size": 308,
+      "source": "src/game.exe/loading_screen.c",
+      "functions": [
+        "ShowLoadingScreen"
+      ]
+    },
+    {
       "start": "0x3ce8",
       "size": 252,
       "source": "src/game.exe/file_load.c",
@@ -4696,6 +4704,82 @@
       ]
     },
     {
+      "start": "0x5f0c",
+      "size": 292,
+      "source": "src/game.exe/graphics_init.c",
+      "functions": [
+        "InitGraphicsSystem"
+      ],
+      "gp_externs": [
+        "ModelDepthLimit",
+        "GameTick",
+        "DrawingPage",
+        "CurrentDrawPackets",
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x6030",
+      "size": 580,
+      "source": "src/game.exe/present_frame.c",
+      "functions": [
+        "PresentFrame"
+      ],
+      "gp_externs": [
+        "PresentationUnknownFlag",
+        "FrameLateness",
+        "LateFramePhase",
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x6274",
+      "size": 316,
+      "source": "src/game.exe/drawing_buffer.c",
+      "functions": [
+        "SwitchDrawingBuffer"
+      ],
+      "gp_externs": [
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x63b0",
+      "size": 412,
+      "source": "src/game.exe/image_load.c",
+      "functions": [
+        "LoadTimImage"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x654c",
+      "size": 172,
+      "source": "src/game.exe/image_bundle.c",
+      "functions": [
+        "LoadTimBundle"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
       "start": "0x65f8",
       "size": 324,
       "source": "src/game.exe/sprite.c",
@@ -4703,6 +4787,19 @@
         "CreateSprite",
         "DrawSprite",
         "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x673c",
+      "size": 936,
+      "source": "src/game.exe/background.c",
+      "functions": [
+        "CreateBackground",
+        "DrawBackground",
+        "FreeBackground"
       ],
       "gp_externs": [
         "CurrentOrderingTable"
@@ -4759,6 +4856,15 @@
       "source": "src/game.exe/model_free.c",
       "functions": [
         "FreeModelInstance"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x73d0",
+      "size": 108,
+      "source": "src/game.exe/ordering_compact.s",
+      "functions": [
+        "CompactOrderingTable"
       ]
     },
     {

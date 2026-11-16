@@ -6,6 +6,7 @@
 80014aac	104	vsize	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
 80014b14	408	vmemoryGC	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
 80014cac	148	RegisterCleanupCallback	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80014d40	308	ShowLoadingScreen	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800154e8	64	InitFileSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80015528	128	LoadFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155a8	60	FileExists	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -41,9 +42,17 @@
 800175f0	60	ResumeXaTrack	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001762c	68	SetXaVolume	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80017670	156	GetXaSignalLevel	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8001770c	292	InitGraphicsSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017830	580	PresentFrame	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017a74	316	SwitchDrawingBuffer	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017bb0	412	LoadTimImage	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017d4c	172	LoadTimBundle	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80017df8	252	CreateSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80017ef4	40	DrawSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80017f1c	32	FreeSprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80017f3c	804	CreateBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018260	40	DrawBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018288	92	FreeBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800182e4	264	SetModelColorEffect	Reviewed trial blue-channel wrap/zero-to-255 variant; complete C draft has four address/constant setup reorderings; runtime checked, not matching coverage
 800183ec	308	SetModelColors	Verified shared main color-table algorithm; 292-byte complete draft versus original 308; runtime checked, not matching coverage
 80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -54,6 +63,7 @@
 80018758	540	CreateModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018974	572	DrawModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018bb0	32	FreeModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80018bd0	108	CompactOrderingTable	Verified trial presentation callers and complete instruction identity with main handwritten DMA traversal; source assembly counted separately
 8001b37c	164	PlayMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b420	716	SweepMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b6ec	336	HoldMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

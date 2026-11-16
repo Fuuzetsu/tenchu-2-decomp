@@ -78,15 +78,17 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 113 matching engine functions / 39,796 text bytes in
-77 units, plus 366 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 122 matching engine functions / 42,812 text bytes in
+84 units, plus 366 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
 and actor-frame routine each contain 24 reviewed scratchpad-stack bytes.
+Its exact 108-byte handwritten ordering-table compactor is counted separately.
 File/module loading and polling, packed files, pointer bundles, pad control,
 input history/commands, vibration, cleanup registration, motion, terrain, collision,
-allocation, model construction/coordinates/drawing, sprites, sound-bank loading,
+allocation, model construction/coordinates/drawing, sprites, graphics setup/
+presentation, TIM/bundle loading, backgrounds, loading screens, sound-bank loading,
 stereo effects, volume/reverb, XA playback and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
@@ -97,7 +99,9 @@ coordinate/rotation code and repeated model lifetimes with projection/polygon
 submission supplied. Another 2,416 audio cases execute the actual allocator,
 formatting, sine and CD-position arithmetic, with file contents, device calls
 and callback registration supplied. Trial banks omit campaign map reverb and
-use the trial sound directory. Two reviewed color drafts remain nonmatching:
+use the trial sound directory. Another 1,631 graphics cases cover ownership,
+initialization, presentation and DMA chains with GPU/VSync/file boundaries
+supplied. Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
@@ -115,7 +119,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 684 function bodies / 358,536 text bytes in 513 units, counting
+Total exact C is 693 function bodies / 361,552 text bytes in 520 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9811,3 +9815,37 @@ is 684 image-local bodies / 358,536 text bytes / 513 units. Main remains 477 exa
 C, six handwritten assembly and 37 drafts. Continue the remaining main matches,
 shared trial graphics/effects, complete trial/editor inventory and all remaining
 image/SDK/data/runtime work. The complete-game goal remains active.
+
+Trial audio recovery was committed as `ae31702` (Codex). Trial graphics recovery
+now adds nine exact C functions / 3,016 text bytes / seven unchanged main units:
+loading-screen display, graphics initialization, both presentation/page routines,
+TIM loading, TIM bundles and background construction/drawing/release. All fixed
+instructions and named trial relocations agree. A separately counted 108-byte
+handwritten ordering-table compactor also matches, with its signed high-count
+test and trailing-empty-link behavior retained. Independent fixtures now assemble
+declared assembly sources directly, using the same source-kind checks as builds.
+
+The new trial graphics checker reuses main TIM, sprite, background, graphics-init,
+presentation and DMA-chain fixtures with explicit target bindings. Its 1,631
+passing cases include 48 TIM/palette, fifteen sprite, six bundle, two loading-screen,
+78 background, 1,365 presentation-policy, twenty presentation-callback, twenty
+initialization-default, six initialization-callback, ten initialized-frame,
+eighteen compaction/descriptor, 21 carried late-frame and 22 DMA-chain cases.
+Actual allocator, SDK TIM parsing/texture-page math, work pointers, table
+descriptors and source compaction execute; GPU submission, low-level table fill,
+VSync, font/hardware setup and file contents are supplied. No rendered-pixel,
+hardware timing or ordinary-play claim follows.
+
+Main graphics/background/presentation/init/ordering checks pass. Shared-helper
+regressions pass file-pack ownership, actor-layout lifetimes, mission loading/
+failure and effect resource construction. Existing trial engine, model and audio
+suites pass 1,905, 339 and 2,416 cases with the expanded independent source set.
+All thirteen images compare exactly; thirty tool tests and 207-file Python
+lint/format checks pass. Trial reaches 122 exact C functions / 42,812 text bytes /
+84 C units plus 366 read-only bytes, one 108-byte assembly body, and two color
+drafts. The partial trial reference now has 125 reviewed boundaries; it is not
+a complete trial/editor census. Global exact C reaches 693 image-local bodies /
+361,552 text bytes / 520 units. Main matching coverage and its 37 drafts remain
+unchanged. Continue remaining main matches, shared trial effects, trial-specific
+boundaries/editor modules and the complete SDK/data/runtime/other-image work.
+The full goal remains active.

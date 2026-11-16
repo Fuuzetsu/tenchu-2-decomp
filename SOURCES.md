@@ -9480,3 +9480,76 @@ twenty read-only bytes. Trial totals are 113 bodies / 39,796 text bytes / 77 uni
 plus 366 read-only bytes; global exact C is 684 bodies / 358,536 text bytes /
 513 units. Main and overlay matching coverage is unchanged; complete boundaries,
 remaining images, SDK/data ownership and runtime validation remain open.
+
+## Trial presentation, TIM/background resources and ordering compaction
+
+Seven existing main C units at `ae31702` have unique verified trial counterparts:
+`loading_screen.c` at 80014d40 (308 bytes), `graphics_init.c` at 8001770c (292),
+`present_frame.c` at 80017830 (580), `drawing_buffer.c` at 80017a74 (316),
+`image_load.c` at 80017bb0 (412), `image_bundle.c` at 80017d4c (172), and
+`background.c` at 80017f3c (936 / three bodies). Background drawing/release are
+80018260/80018288 with 40/92-byte extents. All nine source bodies are reused
+unchanged. Their existing main/T1 provenance remains applicable; instruction
+comparison and exact trial linking establish the trial field/call/global bindings,
+rather than assuming names from binary ordering or unavailable T2 debug symbols.
+
+Both trial presentation callers reference CompactOrderingTable at 80018bd0.
+Full inspection of its 27 instructions agrees with the main handwritten source
+`src/game.exe/ordering_compact.s`; only the CurrentOrderingTable address setup
+changes to 8008420c. The 108-byte source body is declared as assembly, outside
+all C totals. Its low-24-bit DMA walk retains count bytes, tests them as signed
+high words (128..255 do not anchor links), and leaves the final empty tail intact.
+No compiler-generated body or machine-code padding substitutes for this source.
+
+Verified trial graphics bindings include RGB/defer/presentation flags at
+80083ab8..80083abe, phase/lateness at 800841f0/f4, used packet bytes/page at
+80084200/04, current OT/work buffer at 8008420c/10, LoadedImage at 80089d38,
+OrderingTables at 80089d58, view at 80089d80, tags at 80089de0 and packets at
+8008de20. Initialization retains 2,064-tag page spacing and clears only the
+first 2,048-tag table. The SDK work getter/setter at 80066340/50 access 800ca848;
+SetVideoMode at 8005daf0 accesses 8007c8e4. GsClearOt at 80065d50 publishes its
+descriptor and calls the low-level fill at 8005ee08. These storage/helper addresses
+come from actual instructions, not a presumed offset between executable layouts.
+
+`tools/check_trial_graphics.py` reuses the existing main TIM/palette, sprite,
+loading, background, initialization, presentation and DMA-chain fixtures. Explicit
+target dictionaries retain all main defaults, including allocator-only subclasses
+that construct their own expected heap. GPU boundaries resolve to independently
+linked entries when the checked caller has been relocated. The fixture compiler
+now accepts declared assembly, applies existing source-kind validation, and sends
+it directly to the assembler. All 84 C units and the compactor independently link
+within the bounded trial fixture reservation; the graphics suite executes the
+relocated compactor rather than redirecting it back to retail code.
+
+The 1,631 cases comprise 48 TIM/palette, fifteen sprite, six bundle, two loading
+screens, 78 background, 1,365 frame-policy, twenty presentation-callback, twenty
+initialization-default, six initialization-callback, ten initialized-frame,
+eighteen compaction/SDK-descriptor, 21 carried late-frame and 22 DMA-chain rows.
+Checks retain palette blend-bit mutation rules and untouched descriptor fields,
+deferred-sync ownership, pointer-bundle relocation/release, nine-slice loading
+geometry, background signed dimensions/texture cells/four-allocation lifetime,
+eight allocation-failure boundaries, live allocator/SDK/free mutations, packet
+overflow, signed interval/phase/tick arithmetic, pending-read timing branches,
+the seven-step late-frame schedule, callback-time page/OT changes and graphics
+reinitialization. DMA cases cover cached and uncached address aliases, repeated packet
+slots, empty tails and signed high count bytes; guards, payload and descriptor
+ownership are compared alongside retained registers.
+
+Actual allocator, SDK TIM parsing, GetTPage/GetClut, video-mode storage, memset,
+work-pointer access, GsClearOt descriptor setup and handwritten compaction execute.
+GPU submission, low-level tag filling, VSync, graph/view/projection/font setup
+and file contents remain supplied boundaries. Retail, rebuilt and independent
+sources agree in state, guard bytes, call order and returning ABI. This does not
+prove pixels, DMA/device timing or ordinary play. Main graphics/background/
+presentation/initialization/ordering suites pass, as do file-pack, actor-layout,
+mission-loading/failure and effect-resource regressions. Trial engine/model/audio
+checks pass 1,905/339/2,416 cases with the expanded source set.
+
+All thirteen full-image comparisons, thirty tool tests and 207-file Python checks
+pass. New coverage is nine C bodies / 3,016 text bytes / seven C units and one
+separate 108-byte assembly body. Trial totals are 122 C functions / 42,812 text
+bytes / 84 C units plus 366 read-only bytes, one assembly function and two
+nonmatching color drafts. Its 125 reviewed entries remain a partial census.
+Global exact C is 693 image-local bodies / 361,552 text bytes / 520 units;
+main and overlay matching counts are unchanged. Complete boundary/data/SDK,
+remaining-image and ordinary-play work remains open.

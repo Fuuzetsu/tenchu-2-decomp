@@ -19,6 +19,10 @@ CURRENT_OT = 0x8008EA9C
 DESCRIPTOR = 0x80110000
 ORG = 0x112000
 PACKETS = 0x120000
+MAIN_SYMBOLS = {
+    "CompactOrderingTable": COMPACT,
+    "CurrentOrderingTable": CURRENT_OT,
+}
 
 
 def make_chain(entries):
@@ -62,7 +66,7 @@ def make_chain(entries):
     return table, packets, expected_table, expected_packets
 
 
-def check(machines):
+def check(machines, symbols=MAIN_SYMBOLS):
     cases = [
         [],
         [(2047, 1)],
@@ -83,14 +87,19 @@ def check(machines):
                 "<5I", 11, ORG | alias, 17, 19, ORG + 2047 * 4 | alias
             )
             for machine in machines:
-                put(machine, CURRENT_OT, struct.pack("<I", DESCRIPTOR))
+                put(
+                    machine,
+                    symbols["CurrentOrderingTable"],
+                    struct.pack("<I", DESCRIPTOR),
+                )
                 put(machine, DESCRIPTOR, descriptor)
                 put(machine, ORG - 8, b"\x69" * 8 + table + b"\x96" * 8)
                 put(machine, PACKETS - 8, b"\x69" * 8 + packets + b"\x96" * 8)
                 saved = [0x31570000 + i * 37 for i in range(8)]
                 for i, value in enumerate(saved):
                     machine.cpu.reg_write(mips.UC_MIPS_REG_S0 + i, value)
-                machine.call(COMPACT)
+                # Keep this fixture's explicit saved-register seeds intact.
+                Machine.call(machine, symbols["CompactOrderingTable"])
                 if (
                     get(machine, ORG - 8, len(table) + 16)
                     != b"\x69" * 8 + expected_table + b"\x96" * 8

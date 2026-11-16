@@ -60,19 +60,6 @@ FIELDS = {
     "work": (WORK, "<I"),
     "colors": (COLORS, "<3B"),
 }
-BOUNDARIES = {
-    GET_WORK: ("get_work", 0),
-    SET_WORK: ("set_work", 1),
-    RESET: ("reset", 1),
-    SYNC: ("sync", 1),
-    VSYNC: ("vsync", 1),
-    COMPACT: ("compact", 0),
-    SWAP: ("swap", 0),
-    SORT_CLEAR: ("sort_clear", 4),
-    DRAW: ("draw", 1),
-    CLEAR: ("clear", 3),
-    CLEAR_TAGS: ("clear_tags", 2),
-}
 COMMON_GP = (
     "DrawingPage",
     "DrawPacketBytes",
@@ -85,45 +72,129 @@ COMMON_GP = (
 )
 
 
+MAIN_SYMBOLS = {
+    "PresentFrame": PRESENT,
+    "SwitchDrawingBuffer": SWITCH,
+    "GsGetWorkBase": GET_WORK,
+    "GsSetWorkBase": SET_WORK,
+    "SDKWorkBase": WORK,
+    "ResetGraph": RESET,
+    "DrawSync": SYNC,
+    "VSync": VSYNC,
+    "CompactOrderingTable": COMPACT,
+    "GsSwapDispBuff": SWAP,
+    "GsSortClear": SORT_CLEAR,
+    "GsDrawOt": DRAW,
+    "GsClearOt": CLEAR,
+    "ClearOTagR": CLEAR_TAGS,
+    "LateFramePhase": PHASE,
+    "FrameLateness": LATE,
+    "DrawPacketBytes": USED,
+    "DrawingPage": PAGE,
+    "CurrentOrderingTable": CURRENT,
+    "CurrentDrawPackets": BUFFER,
+    "GameTick": TICK,
+    "BackgroundRed": COLORS,
+    "PresentationUnknownFlag": FLAG,
+    "FileReadRemainingSectors": PENDING,
+    "OrderingTables": TABLES,
+    "DrawPackets": PAGES,
+    "FixtureOrderingTags": TAGS,
+}
+
+FIELD_NAMES = {
+    "phase": ("LateFramePhase", "<i"),
+    "lateness": ("FrameLateness", "<i"),
+    "used": ("DrawPacketBytes", "<i"),
+    "page": ("DrawingPage", "<h"),
+    "current": ("CurrentOrderingTable", "<I"),
+    "buffer": ("CurrentDrawPackets", "<I"),
+    "tick": ("GameTick", "<i"),
+    "flag": ("PresentationUnknownFlag", "<h"),
+    "pending": ("FileReadRemainingSectors", "<i"),
+    "work": ("SDKWorkBase", "<I"),
+    "colors": ("BackgroundRed", "<3B"),
+}
+
+BOUNDARY_NAMES = {
+    "GsGetWorkBase": ("get_work", 0),
+    "GsSetWorkBase": ("set_work", 1),
+    "ResetGraph": ("reset", 1),
+    "DrawSync": ("sync", 1),
+    "VSync": ("vsync", 1),
+    "CompactOrderingTable": ("compact", 0),
+    "GsSwapDispBuff": ("swap", 0),
+    "GsSortClear": ("sort_clear", 4),
+    "GsDrawOt": ("draw", 1),
+    "GsClearOt": ("clear", 3),
+    "ClearOTagR": ("clear_tags", 2),
+}
+
+
 def state(machine):
     return {
-        name: read(machine, address, fmt) for name, (address, fmt) in FIELDS.items()
+        name: read(machine, machine.symbols[address], fmt)
+        for name, (address, fmt) in FIELD_NAMES.items()
     }
 
 
 class PresentationMachine(ThinkingMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
         self.code = code or {}
-        for entry, (address, data) in self.code.items():
+        self.routes = {entry: address for entry, (address, _) in self.code.items()}
+        for address, data in self.code.values():
             put(self, address, data)
-        for address in (PRESENT, SWITCH, *BOUNDARIES, PRESENT + 0x138, CODE + 0x138):
+        for address, data, entries in sources:
+            put(self, address, data)
+            self.routes.update((entry, address + offset) for entry, offset in entries)
+        self.canonical = {address: entry for entry, address in self.routes.items()}
+        self.boundaries = {symbols[name]: row for name, row in BOUNDARY_NAMES.items()}
+        present = symbols["PresentFrame"]
+        self.mode_points = {present + 0x138, self.routes.get(present, present) + 0x138}
+        self.hooked = {
+            present,
+            symbols["SwitchDrawingBuffer"],
+            *self.routes,
+            *self.mode_points,
+            *(self.routes.get(entry, entry) for entry in self.boundaries),
+        }
+        for address in self.hooked:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=address, end=address
             )
 
     def boundary(self, cpu, address, size, data):
-        if address in (PRESENT, SWITCH):
-            if address in self.code:
-                cpu.reg_write(mips.UC_MIPS_REG_PC, self.code[address][0])
+        symbols = self.symbols
+        if address in self.routes:
+            cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if address in (PRESENT + 0x138, CODE + 0x138):
+        if address in (symbols["PresentFrame"], symbols["SwitchDrawingBuffer"]):
+            return
+        if address in self.mode_points:
             self.modes.append(cpu.reg_read(mips.UC_MIPS_REG_S0))
             return
-        name, count = BOUNDARIES[address]
+        address = self.canonical.get(address, address)
+        name, count = self.boundaries[address]
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(count))
         index = self.calls[name]
         self.calls[name] += 1
         self.events.append((name, args, state(self)))
         for at, value in self.changes.get((name, index), ()):
             put(self, at, value)
-        if address in (GET_WORK, SET_WORK):
+        if address in (symbols["GsGetWorkBase"], symbols["GsSetWorkBase"]):
             return
-        if self.integration and address in (COMPACT, CLEAR):
+        if self.integration and address in (
+            symbols["CompactOrderingTable"],
+            symbols["GsClearOt"],
+        ):
             return
-        result = self.elapsed if address == VSYNC else 0
-        if address == CLEAR_TAGS:
-            # Supply the low-level table fill; the real GsClearOt descriptor code runs.
+        result = self.elapsed if address == symbols["VSync"] else 0
+        if address == symbols["ClearOTagR"]:
+            # Only table fill is supplied; the real GsClearOt descriptor code runs.
             start, count = args
             for index in range(count):
                 write(
@@ -148,12 +219,13 @@ def setup(
     integration=False,
     changes=None,
 ):
+    symbols = machines[0].symbols
     regions = [
-        (PENDING - 8, 20),
-        (COLORS - 8, 32),
-        (PHASE - 8, 64),
-        (WORK - 8, 20),
-        (TABLES - 8, 56),
+        (symbols["FileReadRemainingSectors"] - 8, 20),
+        (symbols["BackgroundRed"] - 8, 32),
+        (symbols["LateFramePhase"] - 8, 64),
+        (symbols["SDKWorkBase"] - 8, 20),
+        (symbols["OrderingTables"] - 8, 56),
     ]
     chain = make_chain([(2047, 2), (2046, 128), (999, 3), (3, 255), (1, 4)])
     if integration:
@@ -161,7 +233,7 @@ def setup(
             (DESCRIPTOR - 8, 36),
             (ORG - 8, len(chain[0]) + 16),
             (PACKETS - 8, len(chain[1]) + 16),
-            (TAGS - 8, 0x4000 + 16),
+            (symbols["FixtureOrderingTags"] - 8, 0x4000 + 16),
         ]
     owned(machines, regions)
     for machine in machines:
@@ -169,24 +241,50 @@ def setup(
         machine.changes, machine.elapsed = changes or {}, elapsed
         machine.chain = chain
         for i in range(2):
-            write(machine, TABLES + i * 20, "<5I", 11, TAGS + i * 8192, 17, 19, 23)
-        write(machine, PHASE, "<2i", phase, 0x1234567)
-        write(machine, USED, "<i", -123)
-        write(machine, PAGE, "<h", page)
-        write(machine, CURRENT, "<I", DESCRIPTOR if integration else TABLES)
-        write(machine, BUFFER, "<I", (PAGES + page * 0x14000) & 0xFFFFFFFF)
-        write(machine, WORK, "<I", (PAGES + page * 0x14000 + used) & 0xFFFFFFFF)
-        write(machine, TICK, "<i", tick)
-        write(machine, FLAG, "<h", -3)
-        write(machine, COLORS, "<3B", 17, 53, 239)
-        write(machine, PENDING, "<i", pending)
+            write(
+                machine,
+                symbols["OrderingTables"] + i * 20,
+                "<5I",
+                11,
+                symbols["FixtureOrderingTags"] + i * 8192,
+                17,
+                19,
+                23,
+            )
+        write(machine, symbols["LateFramePhase"], "<2i", phase, 0x1234567)
+        write(machine, symbols["DrawPacketBytes"], "<i", -123)
+        write(machine, symbols["DrawingPage"], "<h", page)
+        write(
+            machine,
+            symbols["CurrentOrderingTable"],
+            "<I",
+            DESCRIPTOR if integration else symbols["OrderingTables"],
+        )
+        write(
+            machine,
+            symbols["CurrentDrawPackets"],
+            "<I",
+            (symbols["DrawPackets"] + page * 0x14000) & 0xFFFFFFFF,
+        )
+        write(
+            machine,
+            symbols["SDKWorkBase"],
+            "<I",
+            (symbols["DrawPackets"] + page * 0x14000 + used) & 0xFFFFFFFF,
+        )
+        write(machine, symbols["GameTick"], "<i", tick)
+        write(machine, symbols["PresentationUnknownFlag"], "<h", -3)
+        write(machine, symbols["BackgroundRed"], "<3B", 17, 53, 239)
+        write(machine, symbols["FileReadRemainingSectors"], "<i", pending)
         if integration:
             write(machine, DESCRIPTOR, "<5I", 11, ORG, 17, 19, ORG + 2047 * 4)
             put(machine, ORG, bytes(chain[0]))
             put(machine, PACKETS, bytes(chain[1]))
 
 
-def execute(machines, entry=PRESENT, interval=2):
+def execute(machines, entry=None, interval=2):
+    if entry is None:
+        entry = machines[0].symbols["PresentFrame"]
     snapshots = []
     for machine in machines:
         before = [get(machine, at, size) for at, size in machine.regions]
@@ -208,10 +306,10 @@ def calls(events):
     return [(name, args) for name, args, _ in events]
 
 
-def policy(entry, interval, elapsed, phase, pending, used):
+def policy(entry, interval, elapsed, phase, pending, used, symbols=MAIN_SYMBOLS):
     if used >= 0x14000 or short(interval) < 0:
         return None, phase, None, 0
-    if entry == SWITCH:
+    if entry == symbols["SwitchDrawingBuffer"]:
         return 1, phase, None, 1
     lateness = signed(elapsed - (short(interval) or 1) * 240)
     mode = 1
@@ -224,7 +322,10 @@ def policy(entry, interval, elapsed, phase, pending, used):
     return mode, phase, lateness, 3 if mode & 4 else 1
 
 
-def check_case(machines, entry=PRESENT, interval=2, **parameters):
+def check_case(machines, entry=None, interval=2, **parameters):
+    symbols = machines[0].symbols
+    if entry is None:
+        entry = symbols["PresentFrame"]
     setup(machines, **parameters)
     before = state(machines[0])
     used, phase, pending = (
@@ -233,7 +334,13 @@ def check_case(machines, entry=PRESENT, interval=2, **parameters):
         before["pending"][0],
     )
     mode, phase, late, ticks = policy(
-        entry, interval, parameters.get("elapsed", 0), phase, pending, used
+        entry,
+        interval,
+        parameters.get("elapsed", 0),
+        phase,
+        pending,
+        used,
+        symbols=symbols,
     )
     result, events = execute(machines, entry, interval)
     expected = [("get_work", ())]
@@ -242,7 +349,7 @@ def check_case(machines, entry=PRESENT, interval=2, **parameters):
     else:
         if mode is not None:
             expected.append(("sync", (0,)))
-            if entry == PRESENT:
+            if entry == symbols["PresentFrame"]:
                 expected.append(("vsync", (1,)))
             if mode & 1:
                 expected += [("compact", ()), ("vsync", (short(interval),))]
@@ -254,8 +361,8 @@ def check_case(machines, entry=PRESENT, interval=2, **parameters):
             ("draw", before["current"]),
         ]
     page = short(1 - before["page"][0])
-    buffer = (PAGES + page * 0x14000) & 0xFFFFFFFF
-    table = (TABLES + page * 20) & 0xFFFFFFFF
+    buffer = (symbols["DrawPackets"] + page * 0x14000) & 0xFFFFFFFF
+    table = (symbols["OrderingTables"] + page * 20) & 0xFFFFFFFF
     expected += [("set_work", (buffer,)), ("clear", (0, 0, table))]
     after = state(machines[0])
     wanted = dict(
@@ -268,20 +375,23 @@ def check_case(machines, entry=PRESENT, interval=2, **parameters):
         buffer=(buffer,),
         current=(table,),
         work=(buffer,),
-        flag=(0,) if entry == PRESENT else before["flag"],
+        flag=(0,) if entry == symbols["PresentFrame"] else before["flag"],
     )
     if calls(events) != expected or after != wanted or result != page:
         raise ValueError(
             f"presentation policy differs: {entry:#x}, {interval}, {parameters}"
         )
-    if machines[0].modes != ([mode] if entry == PRESENT and mode is not None else []):
+    if machines[0].modes != (
+        [mode] if entry == symbols["PresentFrame"] and mode is not None else []
+    ):
         raise ValueError("recorded presentation decision differs")
 
 
 def check_policy(machines):
+    symbols = machines[0].symbols
     count = 0
     for entry, page, used, interval in itertools.product(
-        (PRESENT, SWITCH),
+        (symbols["PresentFrame"], symbols["SwitchDrawingBuffer"]),
         (-32768, -1, 0, 1, 2, 32767),
         (-2147483648, -1, 0, 81919, 81920, 81921, 2147483647),
         (-32768, -1, 0, 2, 32767),
@@ -296,7 +406,7 @@ def check_policy(machines):
     ):
         check_case(
             machines,
-            PRESENT,
+            symbols["PresentFrame"],
             interval,
             elapsed=elapsed,
             phase=phase,
@@ -313,25 +423,73 @@ def change(at, fmt, *values):
 
 
 def check_callbacks(machines):
+    symbols = machines[0].symbols
     cases = [
         (
             "get_work",
-            [change(PAGE, "<h", 1), change(WORK, "<I", PAGES + 0x14000 + 123)],
+            [
+                change(symbols["DrawingPage"], "<h", 1),
+                change(
+                    symbols["SDKWorkBase"], "<I", symbols["DrawPackets"] + 0x14000 + 123
+                ),
+            ],
         ),
-        ("sync", [change(PENDING, "<i", 7), change(TICK, "<i", 2147483647)]),
-        ("vsync", [change(PENDING, "<i", 7), change(PHASE, "<i", 5)]),
-        ("compact", [change(TICK, "<i", 99), change(PAGE, "<h", 1)]),
+        (
+            "sync",
+            [
+                change(symbols["FileReadRemainingSectors"], "<i", 7),
+                change(symbols["GameTick"], "<i", 2147483647),
+            ],
+        ),
+        (
+            "vsync",
+            [
+                change(symbols["FileReadRemainingSectors"], "<i", 7),
+                change(symbols["LateFramePhase"], "<i", 5),
+            ],
+        ),
+        (
+            "compact",
+            [
+                change(symbols["GameTick"], "<i", 99),
+                change(symbols["DrawingPage"], "<h", 1),
+            ],
+        ),
         (
             "swap",
-            [change(COLORS, "<3B", 255, 1, 0), change(CURRENT, "<I", TABLES + 20)],
+            [
+                change(symbols["BackgroundRed"], "<3B", 255, 1, 0),
+                change(
+                    symbols["CurrentOrderingTable"],
+                    "<I",
+                    symbols["OrderingTables"] + 20,
+                ),
+            ],
         ),
-        ("sort_clear", [change(CURRENT, "<I", TABLES + 20)]),
-        ("draw", [change(PAGE, "<h", 1)]),
-        ("set_work", [change(PAGE, "<h", 1)]),
-        ("clear", [change(PAGE, "<h", -1)]),
-        ("reset", [change(PAGE, "<h", -1), change(TICK, "<i", 99)]),
+        (
+            "sort_clear",
+            [
+                change(
+                    symbols["CurrentOrderingTable"],
+                    "<I",
+                    symbols["OrderingTables"] + 20,
+                )
+            ],
+        ),
+        ("draw", [change(symbols["DrawingPage"], "<h", 1)]),
+        ("set_work", [change(symbols["DrawingPage"], "<h", 1)]),
+        ("clear", [change(symbols["DrawingPage"], "<h", -1)]),
+        (
+            "reset",
+            [
+                change(symbols["DrawingPage"], "<h", -1),
+                change(symbols["GameTick"], "<i", 99),
+            ],
+        ),
     ]
-    for entry, (name, edits) in itertools.product((PRESENT, SWITCH), cases):
+    for entry, (name, edits) in itertools.product(
+        (symbols["PresentFrame"], symbols["SwitchDrawingBuffer"]), cases
+    ):
         setup(
             machines,
             elapsed=480 if name in ("sync", "vsync") else 0,
@@ -340,11 +498,19 @@ def check_callbacks(machines):
         )
         result, events = execute(machines, entry)
         observed = calls(events)
-        if name == "get_work" and read(machines[0], USED, "<i") != (123,):
+        if name == "get_work" and read(
+            machines[0], symbols["DrawPacketBytes"], "<i"
+        ) != (123,):
             raise ValueError("work query cached page or packet consumption")
-        if name == "sort_clear" and ("draw", (TABLES + 20,)) not in observed:
+        if (
+            name == "sort_clear"
+            and ("draw", (symbols["OrderingTables"] + 20,)) not in observed
+        ):
             raise ValueError("drawing cached the old ordering table")
-        if name == "set_work" and ("clear", (0, 0, TABLES + 20)) not in observed:
+        if (
+            name == "set_work"
+            and ("clear", (0, 0, symbols["OrderingTables"] + 20)) not in observed
+        ):
             raise ValueError("table selection cached the pre-callback page")
         if name == "clear" and result != -1:
             raise ValueError("return value cached the pre-clear page")
@@ -352,17 +518,18 @@ def check_callbacks(machines):
 
 
 def check_integration(machines):
+    symbols = machines[0].symbols
     count = 0
     for entry, interval, elapsed, phase, pending, used in (
-        (PRESENT, 2, 0, 0, 0, 64),
-        (PRESENT, 2, 480, 0, 0, 64),
-        (PRESENT, 2, 480, 6, 0, 64),
-        (PRESENT, 2, 480, 0, 3, 64),
-        (PRESENT, -1, 0, 0, 0, 64),
-        (PRESENT, 2, 0, 0, 0, 0x14000),
-        (SWITCH, 2, 0, 0, 0, 64),
-        (SWITCH, -1, 0, 0, 0, 64),
-        (SWITCH, 2, 0, 0, 0, 0x14000),
+        (symbols["PresentFrame"], 2, 0, 0, 0, 64),
+        (symbols["PresentFrame"], 2, 480, 0, 0, 64),
+        (symbols["PresentFrame"], 2, 480, 6, 0, 64),
+        (symbols["PresentFrame"], 2, 480, 0, 3, 64),
+        (symbols["PresentFrame"], -1, 0, 0, 0, 64),
+        (symbols["PresentFrame"], 2, 0, 0, 0, 0x14000),
+        (symbols["SwitchDrawingBuffer"], 2, 0, 0, 0, 64),
+        (symbols["SwitchDrawingBuffer"], -1, 0, 0, 0, 64),
+        (symbols["SwitchDrawingBuffer"], 2, 0, 0, 0, 0x14000),
     ):
         for page in (0, 1):
             setup(
@@ -385,12 +552,12 @@ def check_integration(machines):
                 raise ValueError(
                     "real ordering-table compaction changed chain ownership"
                 )
-            if read(machines[0], TABLES + next_page * 20, "<5I") != (
+            if read(machines[0], symbols["OrderingTables"] + next_page * 20, "<5I") != (
                 11,
-                TAGS + next_page * 8192,
+                symbols["FixtureOrderingTags"] + next_page * 8192,
                 0,
                 0,
-                TAGS + next_page * 8192 + 8188,
+                symbols["FixtureOrderingTags"] + next_page * 8192 + 8188,
             ):
                 raise ValueError("real GsClearOt descriptor setup differs")
             count += 1
@@ -398,10 +565,15 @@ def check_integration(machines):
     clocks, phases = [], []
     for step in range(21):
         for machine in machines:
-            write(machine, WORK, "<I", read(machine, BUFFER, "<I")[0] + 64)
+            write(
+                machine,
+                symbols["SDKWorkBase"],
+                "<I",
+                read(machine, symbols["CurrentDrawPackets"], "<I")[0] + 64,
+            )
         execute(machines)
-        clocks.append(read(machines[0], TICK, "<i")[0])
-        phases.append(read(machines[0], PHASE, "<i")[0])
+        clocks.append(read(machines[0], symbols["GameTick"], "<i")[0])
+        phases.append(read(machines[0], symbols["LateFramePhase"], "<i")[0])
     if clocks != [step + 2 * (step // 7) for step in range(1, 22)] or phases != [
         step % 7 for step in range(1, 22)
     ]:
