@@ -63,6 +63,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
 ./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
+./dev.sh python3 tools/check_debug_menu.py        # complete debug-menu draft, scrolling, repeat, title cache and aliased state
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
 ./dev.sh python3 tools/check_backgrounds.py       # texture cells, allocation failures, draw dispatch and disposal
 ./dev.sh python3 tools/check_graphics_init.py     # view/page setup, retained state and initial presentation

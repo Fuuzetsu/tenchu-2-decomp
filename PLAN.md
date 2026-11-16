@@ -8355,3 +8355,36 @@ Thirty-eight tracked nonmatching drafts and four other provisional game entries
 remain. Continue the debug-menu body and remaining game/engine matching work,
 then other images/modules, SDK review and ordinary-play capture/replay. The
 complete goal remains active.
+
+The placement-menu helpers were committed as `221e8d2` (Codex). The complete
+DebugMenu `80014af0..80014ee4` body is now retained in nonmatching C. Its font
+setup, nullable entries, eight-title selection cache, twenty-row rendering,
+direction/page scrolling, held-input repeat, release wait and signed result
+agree with JP instructions. It compiles to 1,064 bytes with the original
+64-byte frame; register allocation and control-flow scheduling still differ
+from the 1,012-byte original. Natural loop forms were explored, but no
+compiler-only scaffolding or partial instruction replacement is retained.
+
+The existing owned-state/ABI fixture passes 278 menu cases and twenty carried
+visits on retail, rebuilt and independently linked draft C. SDK strncmp/strncpy
+execute. Checks cover empty/null entries, negative and wrapped selections,
+eight-byte title collisions, replacement cursor overflow, overlapping copies,
+scroll limits, input narrowing, held-button changes, combined buttons, release
+waits and callback-time mutations. The final result is read after the last
+presentation callback. Font output, presentation, pad samples and VSync are
+supplied boundaries; this is not ordinary-play or rendered-menu evidence.
+
+The independently reviewed body boundary is now in the reference inventory,
+closing its previous 1,012-byte gap. There are 520 provisional game entries,
+478 reviewed boundaries and 449 SDK candidates. The reviewed boundary count
+now includes this one nonmatching draft; it must not be treated as matching C.
+The automatic SystemOut extent still conflicts because spim merged the two
+bodies; 36 call targets and 329 data-pointer targets remain without entries.
+Matching coverage stays 471 C functions / 266,960 text bytes in 351 units,
+with unchanged C data and assembly counts. There are 39 tracked nonmatching
+drafts, including DebugMenu, and four other provisional game entries.
+
+All thirteen images, 24 tool tests and 180-file Python checks pass. Continue
+the game/engine matching boundaries and remaining bodies, then game overlays,
+the other executables/modules, SDK review and ordinary-play capture/replay.
+The complete goal remains active.

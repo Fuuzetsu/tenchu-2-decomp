@@ -7369,3 +7369,52 @@ guards, ordered formatting arguments/state and returning ABI agree on retail,
 rebuilt and independent C. No format, label or other game asset is committed.
 These checks do not validate rendering or ordinary play, and import no additional
 T1 implementation, PC architecture or private capture.
+
+
+## Complete debug-menu body and boundary (2026-11-16)
+
+`nonmatching/game.exe/debug_menu.c` reconstructs `80014af0..80014ee4` from
+the JP instruction body previously merged into SystemOut by spim. Direct calls
+at `80014ae0` (SystemOut) and `80039f6c` (route exhaustion), the distinct prologue
+and returning epilogue establish its separate 1,012-byte boundary. It has no
+outside branch into its interior in the GAME.EXE inventory. The shared entry
+layout and existing renderer/pad declarations are reused; no T1 identity or
+additional implementation is imported. The draft emits 1,064 bytes with a
+64-byte frame and unresolved register/control-flow differences. It replaces
+no disc text. The reference table now records reviewed identity/boundary evidence
+separately from the exact source spans in config/units.json.
+
+The routine loads/opens the SDK font, clears the background channels, scans
+text-terminated entries and finds the first matching eight-byte title. A cached
+selection is clamped only at the upper bound; empty lists retain selection -1,
+and negative cached values are not repaired. Scrolling starts ten rows above
+the selection and renders at most twenty entries, with a live continuation test.
+Direction input is accepted only when the full narrowed button word equals
+one direction. Page steps use twenty rows. The original repeat delay survives
+changes between held buttons, and confirm/cancel require their exact button
+words rather than accepting combinations. The drain loop waits for a zero
+short pad result, calling VSync only for nonzero samples.
+
+Cache lookup is repeated after release, so title/cache mutations during display
+remain visible. Replacement uses the current unchecked signed cursor before
+advancing it by signed modulo eight. Eight-byte strncpy can leave a full-width
+title unterminated; the subsequent selected-row store remains ordered after
+the copy. The final presentation precedes the selected value load. The draft
+keeps last-index arithmetic inside the entries branch, avoiding an uninitialized
+local read in the null-entry path; retail decrements an otherwise unused saved
+register there. No unused storage, register pin or compiler flag is added to
+reproduce that unobservable operation.
+
+`tools/check_debug_menu.py` reuses ThinkingMachine, the bounded instruction
+runner, owned-state helpers and boundary-state digests. It passes 278 transition,
+cache and alias cases plus twenty carried menu visits on retail, rebuilt and
+the separately linked full draft. Actual SDK strncmp/strncpy execute, including
+forward-overlapping title copies and zero fill. Cases cover null/empty menus,
+negative cached rows and wrapped extreme indices, all rendering/page limits,
+all eight cache slots, title-prefix collisions and unchecked cursor wrapping,
+short input narrowing, repeat thresholds and button changes, combined confirm/
+cancel words, release waits, and live changes during print/presentation/string
+callbacks. All text arguments, ordered boundary-state digests, complete guarded
+state and returning ABI agree. Font printing, frame presentation, pad samples
+and VSync are supplied boundaries; no font pixels, timing or ordinary play is
+claimed. Game strings, captures and other asset bytes remain outside Git.
