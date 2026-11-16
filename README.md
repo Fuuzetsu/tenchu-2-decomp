@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **408 recovered
-C functions / 242,280 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **409 recovered
+C functions / 244,372 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 includes another 24. Map visibility includes 64 reviewed SDK inline GTE matrix-load
@@ -113,6 +113,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_mission_prepare.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_mission.py # complete mission lifecycle, pause commands, objectives, music and carried state
 ./dev.sh python3 tools/check_mission.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_activation.py # packet budget, actor partitions, home resets and collision reactivation
+./dev.sh python3 tools/check_actor_activation.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries

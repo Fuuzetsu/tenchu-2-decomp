@@ -482,6 +482,18 @@
       ]
     },
     {
+      "start": "0xcb18",
+      "size": 2092,
+      "source": "src/game.exe/actor_activation.c",
+      "functions": [
+        "UpdateActorActivation"
+      ],
+      "gp_externs": [
+        "ActiveActorLimit",
+        "ActorCount"
+      ]
+    },
+    {
       "start": "0xd344",
       "size": 292,
       "source": "src/game.exe/actor_collision.c",

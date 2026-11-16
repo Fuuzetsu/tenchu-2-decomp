@@ -5751,3 +5751,39 @@ the existing physics/input/pose/terrain boundaries. All 10,000 private
 that caller. Those records and their `actor-tail-oracle.py` recorder are external
 to the PC revision. These are bounded instruction records, not ordinary-play,
 rendered-pixel or complete-callee validation.
+
+
+## Complete actor activation policy (2026-11-16)
+
+`src/game.exe/actor_activation.c` recovers UpdateActorActivation `8001e318`/2,092
+from the JP instructions, actor layouts/callers and private
+`tenchu2-campaign-20261108/jp-controllers/c/8001e318.c`. Text matches under the
+unchanged compiler profile. T1 `src/main.exe/WORLD.C::ActivateHumans` at read-only
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies the related activation
+algorithm and home-reset context. T2's budget, fixed partitions, corpse priority,
+range/heading gates and stale activation quota come from its own instructions.
+PC `crates/tenchu-core/src/tenchu2/world/activation.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies prior algorithm context;
+optional visibility/keep-active behavior and the PC world architecture are not
+imported. Names are descriptive, not recovered T2 debug symbols.
+
+The writes in PresentFrame `80017280` and SwitchDrawingBuffer `800174c4` establish
+`DrawPacketBytes` at `8008ea90`: the SDK work pointer minus the current drawing
+packet page. The two pages have 0x14000 bytes each; activation reserves 5,000 bytes
+before estimating per-actor cost, then subtracts another actor and narrows to a
+signed short. This global does not measure elapsed time. GsRVIEW2's first four
+words also establish why the cached eye vector includes the live look-X field as
+its fourth word, while later heading arithmetic rereads the view globals.
+
+`tools/check_actor_activation.py` adapts private `activation-oracle.py` and all
+1,000 `jp-activation-oracle.jsonl` twelve-actor cases, external to the PC revision.
+It reuses ThinkingMachine's ABI checks, existing owned-memory and SDK math helpers,
+and collision allocation. Retail, rebuilt and independently linked C agree on
+full owned state and boundary-time arguments/order in 457 additional policy cases
+and nine actual allocation/retirement/reactivation steps. These cover signed
+budget/cadence edges, full 36-actor partitions, the unstable swap order, vertical
+and horizontal boundaries, corpse/negative health, kind-mask/focus exemptions,
+XYZ versus four-word home copies and live callback mutations. The existing action,
+weapon and pose boundaries remain supplied; distance/direction and the optional
+body-collision integration execute their real code. This does not establish all
+callee behavior, rendered output or ordinary play.

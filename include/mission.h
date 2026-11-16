@@ -25,7 +25,6 @@ void UpdateMissionEquipment(short drawing);
 void InitMissionItems(void);
 void FreeMissionItems(void);
 void LoadMissionActors(short character, short map);
-void UpdateActorActivation(void);
 int DrawMissionMap(Actor *actor);
 
 #endif

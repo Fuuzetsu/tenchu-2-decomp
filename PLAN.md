@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 406 C functions / 240,996 text bytes in 293 units,
+Current recovery is 409 C functions / 244,372 text bytes in 296 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -113,8 +113,9 @@ event-module wrapper `8006340c` now match, including all 483 existing route case
 Complete mission preparation `800646bc` now has a behavior-checked draft; five
 epilogue scheduling instructions remain different. The complete mission loop
 `80064a34` now matches and passes the saved objective/countdown, population and
-carry-exit records. Continue its ambient-sound and remaining actor lifecycle
-callees; the other twelve images remain unrecovered.
+carry-exit records. Ambient sound, the actor update/draw traversal and complete
+actor activation now match and pass their saved records. Continue the remaining
+mission/engine bodies; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -7163,3 +7164,46 @@ boundaries remain. Continue UpdateActorActivation `8001e318`/2,092 with the exis
 1,000 twelve-actor activation records, then other mission/campaign phase bodies
 and images. Preparation/camera and older matching drafts remain unresolved.
 The complete goal stays active.
+
+Actor traversal was committed as `ca2fabd` (Codex). Complete UpdateActorActivation
+`8001e318`/2,092 now matches in `src/game.exe/actor_activation.c` under the default
+compiler profile. Separate shift/mask statements, the original short counters
+and reused full-width value preserve register allocation without exceptional
+flags, padding or instruction patches. The constant-zero policy still produces
+both alternate branches with the original compiler.
+
+The thirty-tick budget uses consumed drawing-packet bytes, not elapsed frame time.
+It moves the limit one step toward the signed-short budget and does not clamp
+incoming invalid limits. Two fixed 36-entry partitions put active corpses and
+suspended living actors first using the original unstable swap order. Retirement
+honors live camera ownership and kind-mask exemptions, vertical limits, visibility
+and finished-corpse state. Resetting a living actor copies home XYZ but retains
+the position's fourth word; a corpse instead copies all four position words home.
+Patrol state resets after the action call, followed by weapon/collision removal.
+
+Resume quota uses the active count captured before retirement. The outer visible
+band resumes actors without consuming quota, including corpses and exempt kinds;
+heading-based resumption consumes quota and accepts negative nonzero health.
+Only positive health refreshes the weapon. Eye position is a cached four-word
+copy, while the heading uses live view globals. Flags, collision and pose calls
+retain their original order and observed callback mutations.
+
+`check_actor_activation.py` reuses the existing instruction/math, ABI and guarded
+memory fixtures. 108 budget/cadence, four partition/capacity, 322 range/health/
+heading and 23 home/live-state cases agree on retail, rebuilt and independently
+linked C. Nine more steps execute actual body-collision allocation, retirement
+and reactivation, including retained disabled records and corpse quarter-height.
+All 1,000 existing JP twelve-actor activation records pass as well. Action,
+weapon and pose bodies retain their recorder boundaries; arithmetic and SDK math
+execute. These are instruction records, not ordinary-play evidence.
+
+Coverage is 409 matching C functions / 244,372 text bytes in 296 units; rodata,
+small-data and six handwritten functions are unchanged. All thirteen images
+match, and 24 tool tests / 158-file Python formatting/lint checks pass. Inventory
+is 415 reviewed of 519 provisional game entries, with 449 provisional SDK entries;
+the extent conflict, gap, 37 calls and 329 data-pointer boundaries remain.
+Continue the remaining frame/presentation and mission lifecycle bodies, beginning
+with PresentFrame `80017280` and SwitchDrawingBuffer `800174c4`, whose packet-byte
+accounting was verified while recovering activation. Preparation/camera and older
+matching drafts remain open, as does complete ordinary-play validation.
+The complete goal remains active.

@@ -188,6 +188,7 @@ extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;
 extern GsOT OrderingTables[2];
 extern unsigned char *CurrentDrawPackets;
+extern int DrawPacketBytes;
 extern char LoadingImagePath[];
 
 GsIMAGE *LoadTimImage(unsigned long *data);
