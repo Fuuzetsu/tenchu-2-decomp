@@ -16,7 +16,8 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_actor_setup import read, write
-from check_geometry import ROOT, Machine, short, signed
+from check_actor_thinking import ThinkingMachine
+from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 
 CREATE = 0x8003C848
@@ -33,46 +34,87 @@ SAMPLE = 0x801A0000
 GUARDS = b"\x69" * 8, b"\x96" * 8
 
 
-class TrailMachine(Machine):
-    def __init__(self, image):
-        super().__init__(image)
+MAIN_SYMBOLS = {
+    "CreateWeaponTrail": CREATE,
+    "UpdateWeaponTrail": PUSH,
+    "DrawWeaponTrail": DRAW,
+    "AllocateEffect": ALLOCATE,
+    "RegisterEffect": REGISTER,
+    "RemoveEffect": REMOVE,
+    "DrawTexturedQuad": SUBMIT,
+    "WeaponTrailQuad": QUAD,
+}
+
+
+class TrailMachine(ThinkingMachine):
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
         self.events = []
         self.packets = []
         self.removed = False
-        for address in (ALLOCATE, REGISTER, REMOVE, SUBMIT):
+        self.redirects = {}
+        for address, code, entries in sources:
+            put(self, address, code)
+            for original, offset in entries:
+                self.redirects[original] = address + offset
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
+                )
+        self.boundaries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "AllocateEffect",
+                "RegisterEffect",
+                "RemoveEffect",
+                "DrawTexturedQuad",
+            )
+        }
+        for address in self.boundaries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=address, end=address
             )
 
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
+
     def boundary(self, cpu, address, size, data):
+        address = self.boundaries[address]
+        symbols = self.symbols
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
-        if address == ALLOCATE:
+        if address == symbols["AllocateEffect"]:
             self.events.append("allocate")
             put(self, RECORD, bytes(248))
             cpu.reg_write(mips.UC_MIPS_REG_V0, RECORD)
-        elif address == REGISTER:
+        elif address == symbols["RegisterEffect"]:
             if args[0] != RECORD:
                 raise ValueError("wrong trail record registered")
             self.events.append(("register", get(self, RECORD, 248)))
-        elif address == REMOVE:
+        elif address == symbols["RemoveEffect"]:
             if args[0] != RECORD:
                 raise ValueError("wrong trail record removed")
             self.events.append(("remove", len(self.packets)))
             self.removed = True
         else:
-            if args[0] != QUAD or short(args[2]) != 1:
+            if args[0] != symbols["WeaponTrailQuad"] or short(args[2]) != 1:
                 raise ValueError("wrong trail quad or blend mode")
-            self.packets.append((get(self, QUAD, 52), signed(args[1])))
+            self.packets.append(
+                (get(self, symbols["WeaponTrailQuad"], 52), signed(args[1]))
+            )
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 def initialize(machine):
     put(machine, RECORD - 8, GUARDS[0] + b"\x73" * 248 + GUARDS[1])
-    put(machine, QUAD - 8, GUARDS[0] + b"\x35" * 52 + GUARDS[1])
+    put(
+        machine,
+        machine.symbols["WeaponTrailQuad"] - 8,
+        GUARDS[0] + b"\x35" * 52 + GUARDS[1],
+    )
     machine.events.clear()
     machine.packets.clear()
     machine.removed = False
-    result = machine.call(CREATE) & 0xFFFFFFFF
+    result = machine.checked_call(machine.symbols["CreateWeaponTrail"]) & 0xFFFFFFFF
     expected = bytearray(248)
     struct.pack_into("<h", expected, 12 + 0xC2, 4)
     if (
@@ -87,7 +129,10 @@ def initialize(machine):
 def check_buffers(machine, expected, quad):
     if get(machine, RECORD - 8, 264) != GUARDS[0] + expected + GUARDS[1]:
         raise ValueError("trail record/guard bytes differ")
-    if get(machine, QUAD - 8, 68) != GUARDS[0] + quad + GUARDS[1]:
+    if (
+        get(machine, machine.symbols["WeaponTrailQuad"] - 8, 68)
+        != GUARDS[0] + quad + GUARDS[1]
+    ):
         raise ValueError("trail quad/guard bytes differ")
 
 
@@ -115,7 +160,11 @@ def check_sampling(machines):
                             struct.pack_into("<h", expected, 12 + 0xCA, count + 1)
                         else:
                             struct.pack_into("<h", expected, 12 + 0xC4, (head + 1) & 15)
-                    machine.call(PUSH, PAYLOAD, 0 if stop else SAMPLE)
+                    machine.checked_call(
+                        machine.symbols["UpdateWeaponTrail"],
+                        PAYLOAD,
+                        0 if stop else SAMPLE,
+                    )
                     check_buffers(machine, expected, b"\x35" * 52)
                     if (
                         get(machine, SAMPLE, 12) != sample
@@ -161,7 +210,7 @@ def check_decay(machines):
                                 struct.pack_into("<h", expected, 12 + 0xCA, count - 1)
                         else:
                             struct.pack_into("<h", expected, 12 + 0xC0, short(age + 1))
-                        machine.call(DRAW, RECORD)
+                        machine.checked_call(machine.symbols["DrawWeaponTrail"], RECORD)
                         check_buffers(machine, expected, b"\x35" * 52)
                         if machine.packets or machine.events != (
                             [("remove", 0)] if finished else []
@@ -212,7 +261,7 @@ def check_quads(machines):
                     struct.pack_into("<3B", quad, offset, blue - 16, blue - 16, blue)
                 for offset in (28, 40):
                     struct.pack_into("<3B", quad, offset, blue + 8, blue + 8, blue + 16)
-                machine.call(DRAW, RECORD)
+                machine.checked_call(machine.symbols["DrawWeaponTrail"], RECORD)
                 check_buffers(machine, expected, quad)
                 if machine.packets != [(quad, depth)] or machine.events != [
                     ("remove", 1)
@@ -262,11 +311,15 @@ def replay_ribbons(machines, directory):
                             *sample["edges"][1],
                             sample["depth"],
                         )
-                        machine.call(PUSH, PAYLOAD, SAMPLE)
+                        machine.checked_call(
+                            machine.symbols["UpdateWeaponTrail"], PAYLOAD, SAMPLE
+                        )
                     elif operation == "stop":
-                        machine.call(PUSH, PAYLOAD, 0)
+                        machine.checked_call(
+                            machine.symbols["UpdateWeaponTrail"], PAYLOAD, 0
+                        )
                     elif operation == "update":
-                        machine.call(DRAW, RECORD)
+                        machine.checked_call(machine.symbols["DrawWeaponTrail"], RECORD)
                         if (not machine.removed) != command["alive"]:
                             raise ValueError(
                                 f"saved ribbon lifetime differs: {checked}"

@@ -17,12 +17,13 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_actor_setup import read
-from check_effect_pool import MEMSET, expect_unlink, patch, run, word
+from check_effect_pool import expect_unlink, patch, run, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_model_draw import DEPTH_LIMIT, GET_LS, SET_LS
 from check_models import IDENTITY_MATRIX, UPDATE
 from check_water_effects import (
+    MAIN_SYMBOLS as WATER_SYMBOLS,
     POSITION,
     WaterMachine,
     construct,
@@ -38,28 +39,53 @@ ROTATION, PARENT, SCRATCH = 0x801D0008, 0x801C0008, 0x801B0000
 MATRIX_RESULT = bytes((i * 17 + 41) & 255 for i in range(32))
 
 
+MAIN_SYMBOLS = {
+    **WATER_SYMBOLS,
+    "DrawPointEffect": POINT_DRAW,
+    "CreateRectangleEffect": RECTANGLE_CREATE,
+    "DrawRectangleEffect": RECTANGLE_DRAW,
+    "SetEffectTransform": TRANSFORM,
+    "SetRotatedEffectTransform": ROTATED_TRANSFORM,
+    "RotMatrixYXZ": ROTATE,
+    "RotTransPers3": PROJECT,
+    "DrawPointTile": POINT_TILE,
+    "DrawRectangleTile": RECTANGLE_TILE,
+    "ModelDepthLimit": DEPTH_LIMIT,
+    "GsGetLs": GET_LS,
+    "GsSetLsMatrix": SET_LS,
+    "UpdateModelPart": UPDATE,
+}
+
+
 class PointMachine(WaterMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.record = 0
         self.project_index = 0
         self.projections = []
-        for entry in (
-            TRANSFORM,
-            ROTATED_TRANSFORM,
-            UPDATE,
-            GET_LS,
-            SET_LS,
-            PROJECT,
-            POINT_TILE,
-            RECTANGLE_TILE,
-        ):
+        self.point_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "SetEffectTransform",
+                "SetRotatedEffectTransform",
+                "UpdateModelPart",
+                "GsGetLs",
+                "GsSetLsMatrix",
+                "RotTransPers3",
+                "DrawPointTile",
+                "DrawRectangleTile",
+            )
+        }
+        for entry in self.point_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def observe(self, cpu, address, size, data):
-        if address == MEMSET and cpu.reg_read(mips.UC_MIPS_REG_A2) == 88:
+        if (
+            self.pool_entries.get(address) == "memset"
+            and cpu.reg_read(mips.UC_MIPS_REG_A2) == 88
+        ):
             self.events.append(
                 ("clear_transform", cpu.reg_read(mips.UC_MIPS_REG_A1), 88)
             )
@@ -67,23 +93,32 @@ class PointMachine(WaterMachine):
             super().observe(cpu, address, size, data)
 
     def boundary(self, cpu, address, size, data):
+        address = self.point_entries.get(address, address)
+        symbols = self.symbols
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address in (TRANSFORM, ROTATED_TRANSFORM):
+        if address in (
+            symbols["SetEffectTransform"],
+            symbols["SetRotatedEffectTransform"],
+        ):
             rotation = (
-                get(self, args[1], 6) if address == ROTATED_TRANSFORM else bytes(6)
+                get(self, args[1], 6)
+                if address == symbols["SetRotatedEffectTransform"]
+                else bytes(6)
             )
-            parent = args[2] if address == ROTATED_TRANSFORM else args[1]
+            parent = (
+                args[2] if address == symbols["SetRotatedEffectTransform"] else args[1]
+            )
             self.events.append(("origin", get(self, args[0], 12), rotation, parent))
             return
-        if address == UPDATE:
+        if address == symbols["UpdateModelPart"]:
             self.events.append(("coordinate", get(self, args[0], 88)))
             return
-        if address == GET_LS:
+        if address == symbols["GsGetLs"]:
             self.events.append(("matrix", get(self, args[0], 88)))
             put(self, args[1], MATRIX_RESULT)
-        elif address == SET_LS:
+        elif address == symbols["GsSetLsMatrix"]:
             self.events.append(("publish", get(self, args[0], 32)))
-        elif address == PROJECT:
+        elif address == symbols["RotTransPers3"]:
             payload = self.record + 12
             index = self.project_index * 3
             if args[:3] != [payload + 0x10 + (index + i) * 8 for i in range(3)]:
@@ -99,7 +134,7 @@ class PointMachine(WaterMachine):
             put(self, outputs[4], struct.pack("<I", 0xFEDCBA98))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
         else:
-            rectangle = address == RECTANGLE_TILE
+            rectangle = address == symbols["DrawRectangleTile"]
             self.events.append(
                 (
                     "tile",
@@ -137,15 +172,18 @@ def transform_events(position, rotation, parent, rotated=None):
     ]
 
 
-def check_transforms(machines):
+def check_transforms(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for position, parent, angles in itertools.product(
         ((0, 0, 0, 17), (-2147483648, 2147483647, -1, -19)),
         (0, 1, PARENT),
         ((0, 0, 0), (1024, -1024, 2048), (-32768, 32767, -2049), (2137, -3141, 691)),
     ):
-        for entry in (TRANSFORM, ROTATED_TRANSFORM):
-            expected, _ = prepare(machines, 0, position, 1)
+        for entry in (
+            symbols["SetEffectTransform"],
+            symbols["SetRotatedEffectTransform"],
+        ):
+            expected, _ = prepare(machines, 0, position, 1, symbols)
             expected[ROTATION - 8] = bytearray(
                 b"\x69" * 8 + struct.pack("<4h", *angles, -1234) + b"\x96" * 8
             )
@@ -155,16 +193,18 @@ def check_transforms(machines):
                     put(machine, base, bytes(expected[base]))
             xyz = struct.pack("<3i", *position[:3])
             rotation = (
-                struct.pack("<3h", *angles) if entry == ROTATED_TRANSFORM else bytes(6)
+                struct.pack("<3h", *angles)
+                if entry == symbols["SetRotatedEffectTransform"]
+                else bytes(6)
             )
             part = coordinate(xyz, rotation, parent)
             put(machines[0], SCRATCH, bytes(part))
-            machines[0].call(ROTATE, SCRATCH + 80, SCRATCH + 4)
+            machines[0].call(symbols["RotMatrixYXZ"], SCRATCH + 80, SCRATCH + 4)
             rotated = get(machines[0], SCRATCH, 88)
             events = transform_events(xyz, rotation, parent, rotated)
             args = (
                 (POSITION, ROTATION, parent)
-                if entry == ROTATED_TRANSFORM
+                if entry == symbols["SetRotatedEffectTransform"]
                 else (POSITION, parent)
             )
             run(machines, expected, entry, args, events=events)
@@ -172,7 +212,9 @@ def check_transforms(machines):
     return count
 
 
-def expected_update(expected, active, record, rectangle, projections, limit):
+def expected_update(
+    expected, active, record, rectangle, projections, limit, symbols=MAIN_SYMBOLS
+):
     payload = record + 12
     state = bytearray(peek(expected, payload, 236))
     age, lifetime, gravity, blend = struct.unpack_from("<4h", state, 0xDC)
@@ -224,34 +266,49 @@ def expected_update(expected, active, record, rectangle, projections, limit):
     patch(expected, payload, state)
     if age >= lifetime:
         events.append(("remove", record))
-        expect_unlink(expected, active, record, len(active) - 1)
+        expect_unlink(expected, active, record, len(active) - 1, symbols)
     return events
 
 
-def update(machines, expected, active, record, rectangle, projections, limit):
+def update(
+    machines,
+    expected,
+    active,
+    record,
+    rectangle,
+    projections,
+    limit,
+    symbols=MAIN_SYMBOLS,
+):
     for machine in machines:
         machine.record = record
         machine.project_index = 0
         machine.projections = projections
-    events = expected_update(expected, active, record, rectangle, projections, limit)
+    events = expected_update(
+        expected, active, record, rectangle, projections, limit, symbols
+    )
     run(
         machines,
         expected,
-        RECTANGLE_DRAW if rectangle else POINT_DRAW,
+        symbols["DrawRectangleEffect"] if rectangle else symbols["DrawPointEffect"],
         (record,),
         events=events,
     )
 
 
-def install_limit(machines, expected, value):
-    expected[DEPTH_LIMIT - 8] = bytearray(
+def install_limit(machines, expected, value, symbols=MAIN_SYMBOLS):
+    expected[symbols["ModelDepthLimit"] - 8] = bytearray(
         b"\x69" * 8 + struct.pack("<i", value) + b"\x96" * 8
     )
     for machine in machines:
-        put(machine, DEPTH_LIMIT - 8, bytes(expected[DEPTH_LIMIT - 8]))
+        put(
+            machine,
+            symbols["ModelDepthLimit"] - 8,
+            bytes(expected[symbols["ModelDepthLimit"] - 8]),
+        )
 
 
-def check_updates(machines):
+def check_updates(machines, symbols=MAIN_SYMBOLS):
     count = 0
     edges = (
         (0, 0),
@@ -269,7 +326,7 @@ def check_updates(machines):
         (-32768, -1, 0, 20, 32767),
         (-1, 0, 100),
     ):
-        expected, active = prepare(machines, 3, (1, -2, 3, 4), 1)
+        expected, active = prepare(machines, 3, (1, -2, 3, 4), 1, symbols)
         record = active[count % 3]
         payload = record + 12
         state = bytearray((i * 71 + count * 23) & 255 for i in range(236))
@@ -285,7 +342,7 @@ def check_updates(machines):
         struct.pack_into("<I", state, 0xE4, PARENT if count % 2 else 0)
         patch(expected, payload, bytes(state), machines)
         word(expected, record + 4, 2 if rectangle else 1, machines)
-        install_limit(machines, expected, limit)
+        install_limit(machines, expected, limit, symbols)
         depths = (0, 1, 3, 4, -1, -4, 400, 403, 404, -2147483648, 2147483647)
         projections = [
             (
@@ -294,7 +351,9 @@ def check_updates(machines):
             )
             for group in range(4)
         ]
-        update(machines, expected, active, record, rectangle, projections, limit)
+        update(
+            machines, expected, active, record, rectangle, projections, limit, symbols
+        )
         count += 1
     return count
 

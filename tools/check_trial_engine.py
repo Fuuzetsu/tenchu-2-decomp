@@ -135,7 +135,7 @@ def independent_sources(symbols, target="trial.exe"):
             (symbols[name], symbols[name] - retail) for name in unit["functions"]
         ]
         sources.append((address, code, entries))
-        address = (address + len(code) + 255) & ~255
+        address = (address + len(code) + 15) & ~15
     if address > SOURCE + 0x10000:
         raise ValueError("independent TRIAL code exceeds its fixture reservation")
     return sources

@@ -25,6 +25,9 @@ LIST, SLOTS = 0x800C4E10, 0x800C4F10
 STRIDE, CAPACITY = 248, 64
 
 MAIN_SYMBOLS = {
+    "CreateWeaponTrail": 0x8003C848,
+    "UpdateWeaponTrail": 0x8003C888,
+    "DrawWeaponTrail": 0x8003C90C,
     "ResetEffects": RESET,
     "AllocateEffect": ALLOCATE,
     "RegisterEffect": REGISTER,
@@ -351,26 +354,32 @@ def check_duplicate_registration(machines, symbols=MAIN_SYMBOLS):
     return 3
 
 
-def check_trail_lifecycle(machines):
+def check_trail_lifecycle(machines, symbols=MAIN_SYMBOLS):
     pool = 0x80100000
-    expected = reset(machines, pool)
+    expected = reset(machines, pool, symbols=symbols)
     for _ in range(6):
-        clear = expect_allocate(expected, pool, 1)
+        clear = expect_allocate(expected, pool, 1, symbols)
         patch(expected, pool + 12 + 0xC2, struct.pack("<h", 4))
-        word(expected, LIST + 8, pool)
+        word(expected, symbols["EffectList"] + 8, pool)
         run(
             machines,
             expected,
-            0x8003C848,
+            symbols["CreateWeaponTrail"],
             result=pool + 12,
             events=[("allocate",), clear, ("register", pool)],
         )
         patch(expected, pool + 12 + 0xC2, bytes(2))
-        run(machines, expected, 0x8003C888, (pool + 12, 0))
+        run(machines, expected, symbols["UpdateWeaponTrail"], (pool + 12, 0))
         patch(expected, pool + 12 + 0xC8, struct.pack("<h", 1))
-        word(expected, LIST + 8, 0)
-        word(expected, CURSOR, SLOTS)
-        run(machines, expected, 0x8003C90C, (pool,), events=[("remove", pool)])
+        word(expected, symbols["EffectList"] + 8, 0)
+        word(expected, symbols["EffectFreeCursor"], symbols["EffectFreeSlots"])
+        run(
+            machines,
+            expected,
+            symbols["DrawWeaponTrail"],
+            (pool,),
+            events=[("remove", pool)],
+        )
     return 6
 
 

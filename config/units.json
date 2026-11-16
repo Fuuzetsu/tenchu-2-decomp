@@ -5455,6 +5455,74 @@
       ]
     },
     {
+      "start": "0x1f348",
+      "size": 828,
+      "source": "src/game.exe/weapon_trail.c",
+      "functions": [
+        "CreateWeaponTrail",
+        "UpdateWeaponTrail",
+        "DrawWeaponTrail"
+      ]
+    },
+    {
+      "start": "0x1f684",
+      "size": 64,
+      "source": "src/game.exe/point_effect.c",
+      "functions": [
+        "CreatePointEffect"
+      ]
+    },
+    {
+      "start": "0x1f6c4",
+      "size": 640,
+      "source": "src/game.exe/point_burst.c",
+      "functions": [
+        "InitPointBurst",
+        "InitDirectedPointBurst"
+      ]
+    },
+    {
+      "start": "0x1f944",
+      "size": 780,
+      "source": "src/game.exe/point_draw.c",
+      "functions": [
+        "DrawPointEffect"
+      ]
+    },
+    {
+      "start": "0x1fc50",
+      "size": 64,
+      "source": "src/game.exe/rectangle_create.c",
+      "functions": [
+        "CreateRectangleEffect"
+      ]
+    },
+    {
+      "start": "0x1fc90",
+      "size": 436,
+      "source": "src/game.exe/rectangle_burst.c",
+      "functions": [
+        "InitRectangleBurst"
+      ]
+    },
+    {
+      "start": "0x1fe44",
+      "size": 580,
+      "source": "src/game.exe/rectangle_draw.c",
+      "functions": [
+        "DrawRectangleEffect"
+      ]
+    },
+    {
+      "start": "0x20088",
+      "size": 304,
+      "source": "src/game.exe/effect_transform.c",
+      "functions": [
+        "SetEffectTransform",
+        "SetRotatedEffectTransform"
+      ]
+    },
+    {
       "start": "0x21908",
       "size": 404,
       "source": "src/game.exe/actor_burn.c",
@@ -5483,6 +5551,20 @@
         "InitEffectSprite",
         "InitEffectGouraudQuad",
         "InitEffectFlatQuad"
+      ]
+    },
+    {
+      "start": "0x253d0",
+      "size": 2136,
+      "source": "src/game.exe/gpu_packets.c",
+      "functions": [
+        "DrawPointTile",
+        "DrawRectangleTile",
+        "DrawGouraudLine",
+        "DrawTexturePage",
+        "DrawTexturedQuad",
+        "DrawFlatTexturedQuad",
+        "DrawFlatQuad"
       ]
     },
     {

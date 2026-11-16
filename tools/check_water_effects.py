@@ -17,12 +17,9 @@ from unicorn import mips_const as mips
 
 from check_actor_idle import next_random
 from check_actor_setup import read
-from check_actor_thinking import SEED
+from check_actor_thinking import RANDOM, SEED
 from check_effect_pool import (
-    CURSOR,
-    LIST,
-    REGISTER,
-    SLOTS,
+    MAIN_SYMBOLS as POOL_SYMBOLS,
     STRIDE,
     PoolMachine,
     expect_allocate,
@@ -50,13 +47,25 @@ SPRITE_CREATE, SPLASH, SPLASH_SPRITE, EMBER_MOTION = (
     0x8003E7C8,
 )
 
+MAIN_SYMBOLS = {
+    **POOL_SYMBOLS,
+    "rand": RANDOM,
+    "RandomSeed": SEED,
+    "GetMoveSpeed": MOVE_SPEED,
+    "WaterSplashSprite": SPLASH_SPRITE,
+}
+
 
 class WaterMachine(PoolMachine):
-    def __init__(self, image):
-        super().__init__(image)
-        self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.move_speed, begin=MOVE_SPEED, end=MOVE_SPEED
-        )
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
+        entry = self.redirects.get(symbols["GetMoveSpeed"], symbols["GetMoveSpeed"])
+        self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.move_speed, begin=entry, end=entry)
+        if symbols["rand"] != RANDOM:
+            entry = symbols["rand"]
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.on_random, begin=entry, end=entry
+            )
 
     def move_speed(self, cpu, address, size, data):
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
@@ -64,12 +73,14 @@ class WaterMachine(PoolMachine):
 
     def observe(self, cpu, address, size, data):
         super().observe(cpu, address, size, data)
-        if address == REGISTER:
+        if self.pool_entries[address] == "RegisterEffect":
             event, record = self.events[-1]
             self.events[-1] = (event, record, get(self, record, STRIDE))
 
     def on_random(self, cpu, address, size, data):
-        super().on_random(cpu, address, size, data)
+        if address != self.symbols["rand"]:
+            return
+        self.random.append(read(self, self.symbols["RandomSeed"], "<I")[0])
         self.events.append(("random", self.random[-1]))
 
 
@@ -81,23 +92,38 @@ def peek(expected, address, size):
     raise ValueError("water fixture read outside owned memory")
 
 
-def prepare(machines, count, position, seed):
-    expected = reset(machines, POOL)
-    active = seed_list(machines, expected, POOL, [i % 5 for i in range(count)])
-    word(expected, CURSOR, SLOTS + count * 4, machines)
+def prepare(machines, count, position, seed, symbols=MAIN_SYMBOLS):
+    expected = reset(machines, POOL, symbols=symbols)
+    active = seed_list(
+        machines, expected, POOL, [i % 5 for i in range(count)], symbols=symbols
+    )
+    word(
+        expected,
+        symbols["EffectFreeCursor"],
+        symbols["EffectFreeSlots"] + count * 4,
+        machines,
+    )
     expected[POSITION - 8] = bytearray(
         b"\x69" * 8 + struct.pack("<4i", *position) + b"\x96" * 8
     )
-    expected[SEED - 8] = bytearray(b"\x71" * 8 + struct.pack("<I", seed) + b"\x17" * 8)
-    expected[SPLASH_SPRITE - 8] = bytearray((i * 13 + 37) & 255 for i in range(52))
+    expected[symbols["RandomSeed"] - 8] = bytearray(
+        b"\x71" * 8 + struct.pack("<I", seed) + b"\x17" * 8
+    )
+    expected[symbols["WaterSplashSprite"] - 8] = bytearray(
+        (i * 13 + 37) & 255 for i in range(52)
+    )
     for machine in machines:
-        for base in (POSITION - 8, SEED - 8, SPLASH_SPRITE - 8):
+        for base in (
+            POSITION - 8,
+            symbols["RandomSeed"] - 8,
+            symbols["WaterSplashSprite"] - 8,
+        ):
             put(machine, base, bytes(expected[base]))
         machine.random.clear()
     return expected, active
 
 
-def construct(expected, active, priority, handler, events):
+def construct(expected, active, priority, handler, events, symbols=MAIN_SYMBOLS):
     events.append(("allocate",))
     if len(active) == 62:
         record = next(
@@ -105,18 +131,20 @@ def construct(expected, active, priority, handler, events):
             for address in active
             if struct.unpack("<i", peek(expected, address, 4))[0] >= 4
         )
-        expect_unlink(expected, active, record, 61)
+        expect_unlink(expected, active, record, 61, symbols)
         events.extend([("remove", record), ("allocate",)])
-        clear = expect_allocate(expected, record, 62)
+        clear = expect_allocate(expected, record, 62, symbols)
         events.extend([clear, clear])
     else:
-        record = struct.unpack("<I", peek(expected, SLOTS + len(active) * 4, 4))[0]
-        events.append(expect_allocate(expected, record, len(active) + 1))
+        record = struct.unpack(
+            "<I", peek(expected, symbols["EffectFreeSlots"] + len(active) * 4, 4)
+        )[0]
+        events.append(expect_allocate(expected, record, len(active) + 1, symbols))
     patch(expected, record, struct.pack("<ii", priority, handler))
     if handler == 7:
         patch(expected, record + 12 + 0x12, struct.pack("<h", 1))
     events.append(("register", record, peek(expected, record, STRIDE)))
-    word(expected, (active[-1] if active else LIST) + 8, record)
+    word(expected, (active[-1] if active else symbols["EffectList"]) + 8, record)
     active.append(record)
     return record
 

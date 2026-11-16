@@ -9730,3 +9730,88 @@ trial reference has 147 reviewed entries. All 99 independent source units occupy
 image-local bodies / 370,220 text bytes / 534 units; main and overlay counts remain
 unchanged. Remaining code, SDK/data ownership, other images and ordinary play
 remain open.
+
+
+## Trial particles, weapon trails and primitive packets
+
+Nine existing main units at `7a39a52` have exact trial counterparts, with unchanged
+readable C: `weapon_trail.c` at 80030b48 (828 bytes / three functions),
+`point_effect.c` at 80030e84 (64), `point_burst.c` at 80030ec4 (640 / two),
+`point_draw.c` at 80031144 (780), `rectangle_create.c` at 80031450 (64),
+`rectangle_burst.c` at 80031490 (436), `rectangle_draw.c` at 80031644 (580),
+`effect_transform.c` at 80031888 (304 / two), and `gpu_packets.c` at 80036bd0
+(2,136 / seven). These add nineteen functions / 5,832 text bytes. The original
+main reconstruction and read-only PC/T1 provenance are recorded above under
+“Weapon/projectile ribbon lifecycle and drawing”, “Point/rectangle updates and
+effect transforms”, “Weighted and directed particle setup” and “Effect primitive
+and texture-page submission”. No sibling repository is modified and no generated
+decompiler output or game assets are imported.
+
+Fixed instructions, field offsets and every named relocation reproduce the trial
+image exactly. The point initializer has the same instruction shape as the
+rectangle initializer; the complete 640-byte point/directed unit establishes
+80030ec4, and the separately bound rectangle tables establish 80031490. Point
+weights/shifts are 80079364/80079424; rectangle weights/shifts are
+80079454/80079514. The whole 480-byte block equals main's block at 80083770 but
+remains raw data outside source ownership. Point-initializer JAL sites are
+8003112c, 800354ec, 800356bc, 800357b4 and 80035a04. No direct trial JAL to the
+rectangle initializer was found; its reviewed identity is not a reachability
+claim. The retail effect table's entry zero targets DrawWeaponTrail at 80030c0c.
+
+The bound dependencies include WeaponTrailQuad at 800b9d50, DrawTexturedQuad at
+80037120, ModelDepthLimit at 80084208, RotTransPers3 at 80062820, GsGetLs at
+80066c40, GsSetLsMatrix at 80065310 and UpdateModelPart at 80018584. Actual SDK
+rotation uses the already verified RotMatrixYXZ at 80062970. The thirty-six-byte
+ClampInt and these SDK bodies remain raw dependencies. Trial rand at 80071d80
+reads/writes 800cbe38 and performs the same low-word 41c64e6d/3039 recurrence;
+the reused water fixture binds that seed explicitly. These newly registered
+particle/trail bodies are deterministic; this increment makes no randomized
+emitter recovery claim.
+
+Existing pool, water, point, burst, trail and packet helpers accept target symbols,
+GP and independently linked sources, retaining main defaults and existing private
+replay entry points. Observers resolve relocated entries before recording calls;
+original scalar expectations, aliasing order and supplied boundaries remain.
+Trail calls now also check saved registers, SP and GP. The independent trial
+source packer uses sixteen-byte rather than 256-byte spacing, retaining aligned
+data and the explicit 64-KiB bound. All 108 declared source units fit at
+80180000..8018e460 without moving owned fixture state. This fixture-only placement
+does not change game image layout or coverage.
+
+`tools/check_trial_particles.py` passes 2,725 retail/rebuilt/independent cases:
+six constructors, 48 transforms, 240 particle updates, 192 weighted and 120
+directed bursts, 48 trail samples, 240 decay/lifetime rows, six trail quad rows,
+six real pool lifetimes, 756 primitive/alias cases, 845 texture-page cases,
+54 consecutive submissions and 164 carried operations. Burst cases cover low-word
+overflow, signed shifts, narrowing, table extremes, aliased origins/controls and
+ignored direction fields. Particle cases retain padding integration, different
+point/rectangle gravity orders, projection/depth gates and old-age removal.
+Actual pool, clears, clamp, model-part update and SDK rotation execute; SDK
+matrix composition/projection and final tile submission are supplied boundaries.
+
+The carried cases perform two creations, 48 samples, two stops and 112 calls to
+the actual DrawEffects, using the retail handler table and scratchpad stack.
+Actual trail, allocator/list/removal, textured-quad writer and SDK work-pointer
+instructions execute together. The existing retail trail boundary harness supplies
+record/quad-state expectations; existing scalar packet expectations check actual
+packet construction, retained template bytes, ordering links and work advancement.
+Natural decay emits 264 packets and retires at tick 39. A separate owned forced
+finished flag emits 198 and retires at tick 24; the removal observer verifies
+final work publication before unlinking. The sequence retains pool reuse state,
+checks input/template/global guards and signed tick wrap, continues empty-list
+dispatch, and verifies scratchpad guards and returning ABI. These are CPU
+instruction/state checks, without GPU pixel or ordinary-play claims.
+
+Main water, point, burst, trail, pool, packet, quad/sprite, geometry, map-model and
+screen regressions pass with the helper changes. Trial engine, actors, I/O,
+models, audio, graphics, effects, screen/resources, AI, routes, perception,
+combat, actor-update and input regressions pass with the revised source placement.
+All thirteen images compare exactly; thirty tool tests and 210-file Python
+lint/format checks pass.
+
+Trial now has 163 exact C bodies / 57,312 text bytes / 107 C units, plus 366
+read-only bytes, one separate 108-byte assembly body and two nonmatching drafts.
+Its 166 reviewed reference entries remain a partial census. Global exact C is
+734 image-local bodies / 376,052 text bytes / 543 units. Main coverage and drafts
+are unchanged. Full SDK/data ownership, remaining images/boundaries and
+ordinary-play validation remain open.

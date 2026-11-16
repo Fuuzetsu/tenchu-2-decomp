@@ -44,11 +44,32 @@ BLENDS = (-0x80000000, -32768, -1, 0, 1, 2, 3, 4, 5, 6, 7, 0x10000, 0x10001)
 DEPTHS = (-32, -1, 0, 1, 255, 0x40000003, 0x7FFFFFFF)
 
 MAIN_SYMBOLS = {
+    "DrawPointTile": POINT,
+    "DrawRectangleTile": RECTANGLE,
+    "DrawGouraudLine": LINE,
+    "DrawTexturePage": PAGE,
+    "DrawTexturedQuad": TEXTURED,
+    "DrawFlatTexturedQuad": FLAT_TEXTURED,
+    "DrawFlatQuad": FLAT,
     "GsGetWorkBase": GET_WORK,
     "GsSetWorkBase": SET_WORK,
     "SDKWorkBase": WORK_BASE,
     "CurrentOrderingTable": CURRENT_OT,
 }
+
+
+def primitive_info(symbols):
+    return {
+        symbols[name]: (size, code)
+        for name, size, code in (
+            ("DrawPointTile", 12, 0x68),
+            ("DrawRectangleTile", 16, 0x60),
+            ("DrawGouraudLine", 20, 0x50),
+            ("DrawTexturedQuad", 52, 0x3C),
+            ("DrawFlatTexturedQuad", 40, 0x2C),
+            ("DrawFlatQuad", 24, 0x28),
+        )
+    }
 
 
 class PacketMachine(ThinkingMachine):
@@ -142,11 +163,18 @@ def texture_page(expected, packet, depth, blend, x=0, y=0):
     return packet + 8
 
 
-def primitive(expected, entry, source, blend, depth):
-    packet = integer(expected, WORK_BASE)
-    size, code = PRIMITIVES[entry]
+def primitive(expected, entry, source, blend, depth, symbols=MAIN_SYMBOLS):
+    packet = integer(expected, symbols["SDKWorkBase"])
+    size, code = primitive_info(symbols)[entry]
     translucent = (
-        bool(blend & 4) if entry in (POINT, RECTANGLE, LINE) else bool(short(blend))
+        bool(blend & 4)
+        if entry
+        in (
+            symbols["DrawPointTile"],
+            symbols["DrawRectangleTile"],
+            symbols["DrawGouraudLine"],
+        )
+        else bool(short(blend))
     )
     patch(expected, source + 3, bytes([size // 4 - 1]))
     patch(expected, source + 7, bytes([code | (2 if translucent else 0)]))
@@ -160,18 +188,26 @@ def primitive(expected, entry, source, blend, depth):
         )
     link(expected, packet, depth)
     end = packet + size
-    if entry == LINE or (entry in (POINT, RECTANGLE) and translucent):
+    if entry == symbols["DrawGouraudLine"] or (
+        entry in (symbols["DrawPointTile"], symbols["DrawRectangleTile"])
+        and translucent
+    ):
         end = texture_page(expected, end, depth, blend)
-    word(expected, WORK_BASE, end)
+    word(expected, symbols["SDKWorkBase"], end)
     return end
 
 
-def submit(machines, expected, entry, source, blend, depth):
-    start = integer(expected, WORK_BASE)
-    end = primitive(expected, entry, source, blend, depth)
+def submit(machines, expected, entry, source, blend, depth, symbols=MAIN_SYMBOLS):
+    start = integer(expected, symbols["SDKWorkBase"])
+    end = primitive(expected, entry, source, blend, depth, symbols)
     args = (
         (source, blend, depth)
-        if entry in (POINT, RECTANGLE, LINE)
+        if entry
+        in (
+            symbols["DrawPointTile"],
+            symbols["DrawRectangleTile"],
+            symbols["DrawGouraudLine"],
+        )
         else (source, depth, blend)
     )
     run(machines, expected, entry, args, start, end)
@@ -186,28 +222,30 @@ def run(machines, expected, entry, args, start, end):
     verify(machines, expected)
 
 
-def check_primitives(machines):
+def check_primitives(machines, symbols=MAIN_SYMBOLS):
     count = 0
-    for entry, blend, depth in itertools.product(PRIMITIVES, BLENDS, DEPTHS):
-        expected = setup(machines)
-        submit(machines, expected, entry, SOURCE, blend, depth)
+    for entry, blend, depth in itertools.product(
+        primitive_info(symbols), BLENDS, DEPTHS
+    ):
+        expected = setup(machines, symbols=symbols)
+        submit(machines, expected, entry, SOURCE, blend, depth, symbols)
         count += 1
     for entry, blend, delta in itertools.product(
-        PRIMITIVES, (0, 5, -1), (0, -4, 4, -12, 12, -16, 16, -28, 28)
+        primitive_info(symbols), (0, 5, -1), (0, -4, 4, -12, 12, -16, 16, -28, 28)
     ):
-        expected = setup(machines)
-        submit(machines, expected, entry, PACKET + delta, blend, 0)
+        expected = setup(machines, symbols=symbols)
+        submit(machines, expected, entry, PACKET + delta, blend, 0, symbols)
         count += 1
     for entry, blend, tags in itertools.product(
-        PRIMITIVES, (0, 5), (PACKET, PACKET + 4, SOURCE, SOURCE + 4)
+        primitive_info(symbols), (0, 5), (PACKET, PACKET + 4, SOURCE, SOURCE + 4)
     ):
-        expected = setup(machines, tags)
-        submit(machines, expected, entry, SOURCE, blend, 0)
+        expected = setup(machines, tags, symbols)
+        submit(machines, expected, entry, SOURCE, blend, 0, symbols)
         count += 1
     return count
 
 
-def check_pages(machines):
+def check_pages(machines, symbols=MAIN_SYMBOLS):
     count = 0
     coordinates = (
         -32768,
@@ -226,19 +264,28 @@ def check_pages(machines):
     )
     for x, y, blend in itertools.product(coordinates, coordinates, (0, 1, 2, 3, -1)):
         depth = DEPTHS[count % len(DEPTHS)]
-        expected = setup(machines)
+        expected = setup(machines, symbols=symbols)
         end = texture_page(expected, PACKET, depth, blend, x, y)
-        word(expected, WORK_BASE, end)
-        run(machines, expected, PAGE, (x, y, blend, depth), PACKET, end)
+        word(expected, symbols["SDKWorkBase"], end)
+        run(
+            machines,
+            expected,
+            symbols["DrawTexturePage"],
+            (x, y, blend, depth),
+            PACKET,
+            end,
+        )
         count += 1
     return count
 
 
-def check_sequences(machines):
-    expected = setup(machines)
+def check_sequences(machines, symbols=MAIN_SYMBOLS):
+    expected = setup(machines, symbols=symbols)
     count = 0
-    for depth, entry, blend in itertools.product((17, 2, 17), PRIMITIVES, (0, 7, 1)):
-        submit(machines, expected, entry, SOURCE, blend, depth)
+    for depth, entry, blend in itertools.product(
+        (17, 2, 17), primitive_info(symbols), (0, 7, 1)
+    ):
+        submit(machines, expected, entry, SOURCE, blend, depth, symbols)
         count += 1
     return count
 
