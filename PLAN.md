@@ -76,13 +76,15 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 28 matching shared engine functions / 10,644 text bytes in
-22 units. It reuses the existing main-image C sources with verified trial calls,
-globals and GP; its terrain probe contains 24 reviewed scratchpad-stack bytes.
-Motion, terrain, collision, model helpers and vector arithmetic are covered;
+TRIAL.EXE now adds 60 matching shared engine functions / 27,404 text bytes in
+45 units, plus 290 read-only switch/initializer bytes. It reuses the existing
+main-image C sources with verified trial calls, globals and GP; its terrain probe
+and actor-frame routine each contain 24 reviewed scratchpad-stack bytes.
+Motion, terrain, collision, model/geometry and shared actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
-open. The trial checker passes 1,905 owned cases, including independently linked C.
-Total exact C is 556 function bodies / 307,776 text bytes in 420 units, counting
+open. Trial checks pass 1,905 engine and 892 actor cases, including independently
+linked C and relocated switch tables.
+Total exact C is 588 function bodies / 324,536 text bytes in 443 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9321,3 +9323,53 @@ still own 564 initialized bytes. GAME.EXE remains 477 exact C functions, 37 draf
 and six separately counted handwritten functions. Continue substantial game/engine
 recovery, the remaining controller matches, trial-specific boundaries and complete
 runtime evidence. The full goal remains active.
+
+
+The first trial engine batch was committed as `ea8290a` (Codex). The next shared
+actor batch adds 32 exact C functions / 16,760 text bytes in 23 units, plus 290
+read-only bytes. Recovered functions include actor lookup/aim, frame traversal,
+state dispatch, collision sizing, action/velocity/root wrappers, recovery, weapon
+management, rumble/carry, falling, wall entry/control, ledge/jump, defeat accounting,
+splash/burn/shadow and positional voice/sound helpers. Main-image C sources remain
+unchanged; target-specific bindings and section extents establish trial ownership.
+UpdateAndDrawActors includes 24 reviewed scratchpad-stack instruction bytes.
+
+All new named references agree with the existing trial bindings. Anonymous
+rodata relocations identify the wall, ledge and splash switch tables at 800123e8,
+800124a0 and 80012788. Their 46, 17 and six entries all target the corresponding
+relocated instructions. The 14-byte burn initializer at 8001282c matches separately;
+following alignment bytes are not claimed. The 240-byte command table at 8007913c
+and 32-byte wall-angle table at 800792a8 also agree with main-image values. These
+external tables remain disc-owned. The twelve actor-state callback slots retain
+the trial's own targets; no main-image handler addresses are substituted.
+
+The independent trial source fixture now places declared read-only/small-data
+sections alongside relocated text within its owned reservation. It still checks
+exact code-plus-data length and rejects unmodeled initialized-data units. The
+actor checker passes 892 retail/rebuilt/independent-C cases: 126 action/overlay,
+96 recovery, 252 jump, 378 wall/ledge and forty body-collision cases. It supplies
+motion selection, commands, root-coordinate results and external action leaves;
+actual action/contact wrappers, movement arithmetic and pool registration execute.
+It checks selection fallbacks, player effort wrap, held/released transition gates,
+signed-short collision dimensions, deferred removal and the wall item switch.
+Caller-saved registers are clobbered by supplied leaves; returning saved registers,
+SP/GP, complete owned records, helper order and guards agree. The initial wall
+fixture used the wrong active-item byte; comparison with the existing fixture and
+Actor layout corrected that test offset to 1b before the passing run. No C change
+was needed or made.
+
+The existing 1,905 trial engine cases still pass with all 45 source units linked
+independently. All thirteen full-image comparisons, 29 tool tests and 197-file
+Python checks pass. Trial is now 60 exact C functions / 27,404 text bytes / 45 units,
+with 290 read-only bytes. Total exact C is 588 image-local bodies / 324,536 text
+bytes / 443 units. Main remains 477 exact C, 37 drafts and six handwritten bodies;
+main data ownership and the three game-module counts are unchanged.
+
+Next review the trial UpdateActor caller at 8001ceb8 and neighboring unique engine
+bodies, while continuing main controller matches and the broader boundary audit.
+The partial trial reference is not a whole-image census. Newly matched lookup,
+frame/dispatch, audio, equipment swapping, carry, falling, wall entry/jump start,
+defeat, splash/burn and shadow functions are not newly covered in full by the
+892-case fixture. Trial gameplay/rendering, other executable/module logic, SDK,
+program data and full ordinary-play evidence remain unfinished. The complete goal
+remains active.

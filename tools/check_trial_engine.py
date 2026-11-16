@@ -100,15 +100,25 @@ def independent_sources(symbols):
     units = json.loads((ROOT / "config/units.json").read_text())["trial.exe"]
     sources, address = [], SOURCE
     for unit in units:
-        if any(key in unit for key in ("rodata", "sdata", "data")):
-            raise ValueError("declare new fixture data before adding TRIAL units")
+        if "data" in unit or not unit.get("size"):
+            raise ValueError(
+                "declare initialized-data fixtures before adding TRIAL data units"
+            )
+        end = address + unit["size"]
+        data_addresses = {}
+        for kind in ("rodata", "sdata"):
+            if kind in unit:
+                start = (end + 15) & ~15
+                data_addresses[kind + "_address"] = start
+                end = start + unit[kind]["size"]
         code = compile_fixture(
             ROOT / unit["source"],
             address,
             unit.get("gp_externs", ()),
             target="trial.exe",
+            **data_addresses,
         )
-        if len(code) != unit["size"]:
+        if len(code) != end - address:
             raise ValueError(f"independent TRIAL extent changed: {unit['source']}")
         retail = 0x80011800 + int(unit["start"], 0)
         entries = [

@@ -4403,6 +4403,241 @@
       ]
     },
     {
+      "start": "0xafc8",
+      "size": 624,
+      "source": "src/game.exe/actor_find.c",
+      "functions": [
+        "FindActor"
+      ],
+      "gp_externs": [
+        "ActorCount"
+      ]
+    },
+    {
+      "start": "0xb238",
+      "size": 440,
+      "source": "src/game.exe/actor_aim.c",
+      "functions": [
+        "FindAimTarget"
+      ],
+      "gp_externs": [
+        "ActorCount"
+      ]
+    },
+    {
+      "start": "0xb3f0",
+      "size": 712,
+      "source": "src/game.exe/actor_frame.c",
+      "functions": [
+        "UpdateAndDrawActors"
+      ],
+      "gp_externs": [
+        "ActorCount",
+        "VisibleActorCount"
+      ]
+    },
+    {
+      "start": "0xd798",
+      "size": 292,
+      "source": "src/game.exe/actor_collision.c",
+      "functions": [
+        "SetActorCollision"
+      ]
+    },
+    {
+      "start": "0xd8bc",
+      "size": 496,
+      "source": "src/game.exe/actor_audio.c",
+      "functions": [
+        "PlayActorVoice",
+        "PlayActorSound"
+      ]
+    },
+    {
+      "start": "0xdaac",
+      "size": 1196,
+      "source": "src/game.exe/actor_dispatch.c",
+      "functions": [
+        "DispatchCurrentActorState"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0xdf58",
+      "size": 804,
+      "source": "src/game.exe/actor_actions.c",
+      "functions": [
+        "ChangeCurrentActorAction",
+        "OverlayCurrentActorAction",
+        "SetActorAction",
+        "UpdateActorVelocity",
+        "CommitActorRootPosition"
+      ],
+      "gp_externs": [
+        "CurrentAction"
+      ]
+    },
+    {
+      "start": "0xe27c",
+      "size": 256,
+      "source": "src/game.exe/actor_recover.c",
+      "functions": [
+        "RecoverCurrentActor"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0xe37c",
+      "size": 64,
+      "source": "src/game.exe/actor_weapon.c",
+      "functions": [
+        "SetActorWeapon"
+      ]
+    },
+    {
+      "start": "0xe3bc",
+      "size": 1364,
+      "source": "src/game.exe/actor_equipment.c",
+      "functions": [
+        "EquipCurrentActorWeapon",
+        "SetActorWeaponContacts",
+        "SwapCurrentActorWeapons"
+      ]
+    },
+    {
+      "start": "0xe910",
+      "size": 104,
+      "source": "src/game.exe/actor_rumble.c",
+      "functions": [
+        "RumbleActor"
+      ]
+    },
+    {
+      "start": "0xed78",
+      "size": 364,
+      "source": "src/game.exe/actor_carry.c",
+      "functions": [
+        "StartCurrentActorCarry"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0x10844",
+      "size": 372,
+      "source": "src/game.exe/actor_falling.c",
+      "functions": [
+        "ControlCurrentActorFalling"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0x11028",
+      "size": 448,
+      "source": "src/game.exe/actor_wall_enter.c",
+      "functions": [
+        "TryEnterCurrentActorWall"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ]
+    },
+    {
+      "start": "0x1169c",
+      "size": 556,
+      "source": "src/game.exe/actor_jump_start.c",
+      "functions": [
+        "StartCurrentActorJump"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput"
+      ]
+    },
+    {
+      "start": "0x136a4",
+      "size": 3264,
+      "source": "src/game.exe/actor_wall.c",
+      "functions": [
+        "ControlCurrentActorWall"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xbe8",
+        "size": 184
+      }
+    },
+    {
+      "start": "0x14364",
+      "size": 1252,
+      "source": "src/game.exe/actor_ledge.c",
+      "functions": [
+        "UpdateCurrentActorLedge"
+      ],
+      "gp_externs": [
+        "CurrentInput",
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "LedgeCheckResult"
+      ],
+      "rodata": {
+        "start": "0xca0",
+        "size": 68
+      }
+    },
+    {
+      "start": "0x1640c",
+      "size": 1592,
+      "source": "src/game.exe/actor_jump.c",
+      "functions": [
+        "ControlCurrentActorJump"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ]
+    },
+    {
+      "start": "0x1ad5c",
+      "size": 324,
+      "source": "src/game.exe/actor_defeat.c",
+      "functions": [
+        "RecordActorDefeat"
+      ]
+    },
+    {
+      "start": "0x1aea0",
+      "size": 560,
+      "source": "src/game.exe/actor_splash.c",
+      "functions": [
+        "SpawnCurrentActorSplash"
+      ],
+      "rodata": {
+        "start": "0xf88",
+        "size": 24
+      }
+    },
+    {
       "start": "0x1b0d0",
       "size": 244,
       "source": "src/game.exe/terrain_init.c",
@@ -4583,6 +4818,36 @@
       "source": "src/game.exe/vector_difference.c",
       "functions": [
         "GetVectorDifference"
+      ]
+    },
+    {
+      "start": "0x21908",
+      "size": 404,
+      "source": "src/game.exe/actor_burn.c",
+      "functions": [
+        "SpawnActorBurn"
+      ],
+      "rodata": {
+        "start": "0x102c",
+        "size": 14
+      }
+    },
+    {
+      "start": "0x21e64",
+      "size": 856,
+      "source": "src/game.exe/actor_shadow.c",
+      "functions": [
+        "DrawActorShadow",
+        "DrawFootShadow"
+      ]
+    },
+    {
+      "start": "0x2eba0",
+      "size": 416,
+      "source": "src/game.exe/actor_audio_relative.c",
+      "functions": [
+        "PlayActorVoiceRelativeTo",
+        "PlayActorSoundRelativeTo"
       ]
     },
     {

@@ -8662,3 +8662,57 @@ this fixture. Main geometry/motion regression checks still pass after the target
 parameters were added. These results do not establish editor gameplay, device
 integration, a complete function inventory or ordinary play. The remaining trial
 boundaries, unique editor logic, its three modules, SDK and data remain open.
+
+
+### Shared trial actor controllers and their switch tables
+
+This batch reuses 23 unchanged `src/game.exe/actor_*.c` sources from the main
+recovery at `ea8290a`, retaining their T1 and PC provenance above. The original
+JP TRIAL.EXE hash remains
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`.
+The same relocation-only comparison and read-only reference tools described above
+establish 32 further image-local bodies. Named calls, actor/global accesses and
+field offsets agree across the batch and with the previously adopted core.
+Fresh compilation and full-image equality verify 16,760 text bytes, including
+24 reviewed scratchpad-stack bytes in actor frame traversal.
+
+The main-image C object relocation records also identify anonymous `.rodata`
+references. HI16/LO16 instruction pairs yield trial section bases, and every
+address-word entry is compared with the corresponding relocated instruction
+before adopting the spans. Wall control owns 184 bytes at 800123e8 (46 targets),
+ledge control owns 68 at 800124a0 (17 targets), and splash dispatch owns 24 at
+80012788 (six targets). Burn construction owns fourteen initializer bytes at
+8001282c. No following alignment bytes are counted as source data. The compiler
+then reproduces all 290 bytes exactly. Independently relocated fixture copies
+also regenerate their switch targets rather than copying retail address words.
+
+External data review confirms the 240-byte ActorCommandTables at 8007913c and
+32-byte TerrainWallAngles at 800792a8 match their main counterparts. The twelve
+actor-state pointers at 8007922c keep trial targets; the shared wall, ledge and
+jump entries agree with the separately compiled function starts. The other state
+handlers remain disc-owned. CurrentActor and the related position/motion/rotation/
+velocity/input/action globals relocate consistently to 80084220..8008424e.
+ActorCount, Actors, PlayerActor, collision state, camera state and MissionStats
+likewise agree across their consumers. AttackDefinitions refers to 800d8a2c;
+its storage is not claimed as part of the startup-cleared trial BSS.
+
+`tools/check_trial_actors.py` reuses the existing bounded machine, motion helper,
+guarded reads/writes, independent source linker and the established actor record
+layouts from the action/recovery/jump/wall/equipment fixtures. Its 892 cases
+comprise 126 action/overlay, 96 recovery, 252 jump, 378 wall/ledge and forty body-
+collision checks. Retail, rebuilt and independently relocated C agree on full
+owned records, helper calls, saved registers, SP/GP and guards. Tests retain the
+selection failure/fallback asymmetry, player-only effort overflow, recovery root
+commit gates, signed frame/loop transitions, wall item dispatch, signed-short body
+dimensions and deferred collision removal. Actual contact reset, movement and
+collision registration code runs; supplied leaves clobber caller-saved registers.
+
+Motion selection, command replies, root world points and external action/audio/
+ledge leaves are supplied. These tests do not establish the complete frame loop,
+state dispatch, target selection, audio delivery, full equipment lifecycle, carry,
+falling/environment integration, wall entry, jump startup, defeat accounting,
+splash/burn/shadow output or ordinary play. The pre-existing main-image evidence
+for those sources remains separate. The 1,905 trial core cases still pass with
+the expanded source set. All thirteen images remain exact, with 29 tool tests and
+197-file Python checks passing. The trial inventory remains a partial reviewed
+set; unique code, SDK, other data and all three trial modules remain open.

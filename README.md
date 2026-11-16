@@ -76,15 +76,17 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now reuses **28 verified engine functions / 10,644 text bytes in
-22 units** from the main-image C sources, with independently reviewed trial
-addresses. These cover motion playback/splines, terrain queries, collision,
-model helpers and movement/vector math. Its probe contains the same 24 reviewed
-scratchpad-stack instruction bytes as the main-image version. The trial checker
-passes 1,905 owned animation, arithmetic, terrain, contact and dimension cases.
+TRIAL.EXE now reuses **60 verified engine functions / 27,404 text bytes in
+45 units** from the main-image C sources, with independently reviewed trial
+addresses, plus 290 read-only switch/initializer bytes. These cover motion,
+terrain, collision, model/geometry helpers and shared actor lookup, drawing,
+dispatch, actions, weapons, recovery, wall/ledge/jump, audio and effect helpers.
+Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
+instruction bytes. The trial checkers pass 1,905 engine cases and 892 actor
+transition/contact cases, including independently relocated C and switch tables.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **556 functions / 307,776 text bytes in 420 units**.
+Total exact C coverage is **588 functions / 324,536 text bytes in 443 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -144,6 +146,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
 ./dev.sh python3 tools/check_trial_engine.py      # shared trial engine, target GP/data, owned state and independent C
+./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
 ./dev.sh python3 tools/check_story_camera.py      # camera playback gates, real SDK matrix calls and reference-view submission boundary
 ./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents
