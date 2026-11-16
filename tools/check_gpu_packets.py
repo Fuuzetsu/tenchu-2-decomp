@@ -43,37 +43,59 @@ BASE, SOURCE, PACKET, TAGS, OT = (
 BLENDS = (-0x80000000, -32768, -1, 0, 1, 2, 3, 4, 5, 6, 7, 0x10000, 0x10001)
 DEPTHS = (-32, -1, 0, 1, 255, 0x40000003, 0x7FFFFFFF)
 
+MAIN_SYMBOLS = {
+    "GsGetWorkBase": GET_WORK,
+    "GsSetWorkBase": SET_WORK,
+    "SDKWorkBase": WORK_BASE,
+    "CurrentOrderingTable": CURRENT_OT,
+}
+
 
 class PacketMachine(ThinkingMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
+        self.packet_symbols = symbols
         self.events = []
-        for entry in (GET_WORK, SET_WORK):
+        self.redirects = {}
+        for address, code, entries in sources:
+            put(self, address, code)
+            for original, offset in entries:
+                self.redirects[original] = address + offset
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
+                )
+        for name in ("GsGetWorkBase", "GsSetWorkBase"):
+            entry = symbols[name]
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.observe, begin=entry, end=entry
             )
 
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
+
     def observe(self, cpu, address, size, data):
-        current = read(self, WORK_BASE, "<I")[0]
+        symbols = getattr(self, "packet_symbols", MAIN_SYMBOLS)
+        current = read(self, symbols["SDKWorkBase"], "<I")[0]
         self.events.append(
             ("get", current)
-            if address == GET_WORK
+            if address == symbols["GsGetWorkBase"]
             else ("set", cpu.reg_read(mips.UC_MIPS_REG_A0), current)
         )
 
 
-def setup(machines, tags=TAGS):
+def setup(machines, tags=TAGS, symbols=MAIN_SYMBOLS):
     expected = {
         base: bytearray((i * 29 + 71) & 255 for i in range(size))
         for base, size in (
             (BASE - 8, 0x4000 + 16),
-            (WORK_BASE - 8, 20),
-            (CURRENT_OT - 8, 20),
+            (symbols["SDKWorkBase"] - 8, 20),
+            (symbols["CurrentOrderingTable"] - 8, 20),
         )
     }
-    word(expected, CURRENT_OT, OT)
+    word(expected, symbols["CurrentOrderingTable"], OT)
     word(expected, OT + 4, tags)
-    word(expected, WORK_BASE, PACKET)
+    word(expected, symbols["SDKWorkBase"], PACKET)
     for machine in machines:
         for base, region in expected.items():
             put(machine, base, bytes(region))

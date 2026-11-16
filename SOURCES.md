@@ -9553,3 +9553,90 @@ nonmatching color drafts. Its 125 reviewed entries remain a partial census.
 Global exact C is 693 image-local bodies / 361,552 text bytes / 520 units;
 main and overlay matching counts are unchanged. Complete boundary/data/SDK,
 remaining-image and ordinary-play work remains open.
+
+
+## Trial effect pool, dispatch and animated textures
+
+Six main source units at `b82cf25` have verified trial counterparts:
+`effect_reset.c` at 8002f40c (32 bytes), `effect_pool.c` at 8002f564 (376 / four
+functions), `texture_effect.c` at 80030408 (224 / four functions),
+`texture_animation.c` at 800304e8 (312), `texture_scroll_init.c` at 80030620
+(248), and `texture_scroll.c` at 80030718 (1,072). All twelve bodies reuse the
+existing main C unchanged. Their original independent reconstruction, read-only
+PC research, T1 PsyQ headers and scratchpad-macro provenance remain those in
+“Shared effect-pool ownership”, “Mission effect selection and dispatch” and
+“Complete texture animation and water-scroll callbacks” above. No sibling source,
+asset, decompiler output or architecture is newly imported.
+
+Relocation-only comparison preserves every fixed instruction and verifies trial
+J26/HI16/LO16/GP references against the declared symbols. The short reset wrapper
+has six syntactic candidates; 8002f40c specifically calls the independently matched
+ResetEffects at 8002f564 and is called with a signed map argument at 8004b6cc.
+The original initializer at 8002ed18 also calls this pool reset. Names are verified
+descriptive identities, not absent T2 debug symbols. The pool's actual bindings
+are storage/cursor at 80084278/7c, list at 800b9750, pointer slots at 800b9850,
+weather flag at 80083df6, draw callback at 80084284 and after callback at 8008428c.
+The SDK memset at 80071d50 executes unchanged.
+
+Trial DrawEffects is 8002f444..8002f564, called at 80049d28. Original instructions
+and handler table 80079328 establish the linked-list and scratchpad dispatch.
+The main 304-byte function includes a 16-byte map-argument/call sequence absent
+from trial's 288 bytes. `src/shared/effect_dispatch.inc` holds the common algorithm;
+the main wrapper enables CAMPAIGN_MAP_EFFECTS and the trial wrapper omits it.
+Both compile exactly without padding, register pins or new inline assembly.
+The two existing stack-switch pairs remain 48 reviewed inline instruction bytes
+within C coverage. Empty entries at 8002f42c/34/3c remain raw, without speculative
+semantic names. The trial table's indices 4/5/6 point to animation/initialization/
+scroll, and index 14 to the empty effect. GameTick at 80084214 and FlameSprites
+at 800b9a78 retain the fifth-template UV copy after effect/weather dispatch.
+
+The texture callers independently resolve GsGetWorkBase/GsSetWorkBase at
+80066350/40 and their 800ca848 work pointer, CurrentOrderingTable at 8008420c,
+and SetDrawMove at 80061760. Instruction inspection verifies the latter's
+six-word packet, zero-dimension length rule and rectangle/target writes. SDK
+code remains outside source coverage. Default-profile exact trial linking verifies
+all 2,552 new text bytes; this increment owns no new read-only or initialized data.
+
+`tools/check_trial_effects.py` reuses the existing guarded pool, mutable-list,
+packet, texture and ABI fixtures with explicit bindings. Main defaults remain
+available, including packet observers borrowed by the map-model fixture. The
+texture observer reads a physical rectangle pointer without folding scratchpad
+addresses into RAM; this matters when actual callbacks execute under DrawEffects.
+All 91 trial C units and the separate assembly compactor independently link in
+80180000..8018e100, within the existing 64-KiB code reservation. Calls and texture
+trap sites resolve to these linked bodies in the independent run.
+
+The 2,786 cases include six pool resets; 139 lifetime steps; fifteen exhaustion
+boundaries; three duplicate registrations; 64 constructor/reset rows; nine
+removal lists; 288 mutable-list/weather callbacks; 970 animation returns and
+28 division stops; 430 scroll returns and eighteen division stops; and 816 carried
+construction/tick steps. Pool checks retain all 64 reset slots but only 62 active
+allocations, first signed priority >= 4 eviction, recursive double clearing,
+LIFO reuse, stale links, null-list stops and duplicate-registration corruption.
+Texture removal retains the adjacent-node bug. Dispatch checks callback mutations,
+skipped/removed nodes, signed weather flags, post-weather callback replacement,
+normal/scratchpad stack ordering and the four flame frames. Animation/scroll
+cases preserve byte timers and unchecked indices, halfword arithmetic, signed
+remainder, zero-dimension packets and partial publication before traps.
+
+Three carried sequences allocate real animation/scroll effects, retain the actual
+fifteen-entry handler table, and each execute 270 DrawEffects ticks with scroll
+intervals 0/1/255 and a tick counter crossing the signed boundary. Expected packet
+bytes, work-pointer advancement, list/payload ownership and guards agree among
+retail, rebuilt and independent C. Real reset/allocation/registration, dispatcher,
+texture callbacks, SDK memset, move packets and work access execute. Only the
+separate mutation cases supply effect/weather callback behavior. No GPU pixels,
+hardware timing, saved trial input replay or ordinary-play evidence follows.
+
+Main pool/map-dispatch, packet/screen/texture, map-model, water and sprite checks
+pass. Trial engine and graphics regressions pass 1,905 and 1,631 cases with the
+expanded independent source set. All thirteen full-image comparisons, thirty tool
+tests and 208-file Python lint/format checks pass. These are instruction/state
+checks; no new ordinary-play or GPU-output claim is made.
+
+New coverage is thirteen C functions / 2,552 text bytes / seven units. Trial totals
+are 135 C bodies / 45,364 text bytes / 91 units plus 366 read-only bytes, one
+108-byte assembly body and two nonmatching color drafts. Its 138 reference entries
+remain a partial inventory. Global exact C is 706 image-local bodies / 364,104
+text bytes / 527 units; main and overlay counts are unchanged. Full image/SDK/data
+ownership, remaining main matches and ordinary-play validation remain open.

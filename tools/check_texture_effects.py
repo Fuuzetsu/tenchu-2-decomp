@@ -21,6 +21,7 @@ from check_blood_spawns import remainder
 from check_effect_pool import patch, reset, verify, word
 from check_geometry import ROOT, short, signed
 from check_gpu_packets import (
+    MAIN_SYMBOLS as PACKET_SYMBOLS,
     PACKET,
     SOURCE,
     WORK_BASE,
@@ -35,32 +36,63 @@ from check_map_effects import INIT as MAP_INIT, POOL, STRIDE, construct
 ANIMATE, INITIALIZE, SCROLL, MOVE = 0x8003C1E8, 0x8003C320, 0x8003C418, 0x8006F400
 TRAPS = (0x8003C2E4, 0x8003C78C, 0x8003C7E4)
 
+MAIN_SYMBOLS = {
+    **PACKET_SYMBOLS,
+    "DrawTextureAnimationEffect": ANIMATE,
+    "InitTextureScrollEffect": INITIALIZE,
+    "DrawTextureScrollEffect": SCROLL,
+    "SetDrawMove": MOVE,
+}
+
+
+def traps(symbols):
+    return (
+        symbols["DrawTextureAnimationEffect"] + 0xFC,
+        symbols["DrawTextureScrollEffect"] + 0x374,
+        symbols["DrawTextureScrollEffect"] + 0x3CC,
+    )
+
 
 class TextureTrap(Exception):
     pass
 
 
 class TextureMachine(PacketMachine):
-    def __init__(self, image):
-        super().__init__(image)
-        for entry in (MOVE, SCROLL, *TRAPS):
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
+        self.texture_symbols = symbols
+        scroll, animate = (
+            symbols["DrawTextureScrollEffect"],
+            symbols["DrawTextureAnimationEffect"],
+        )
+        self.texture_entries = {
+            symbols["SetDrawMove"]: symbols["SetDrawMove"],
+            self.redirects.get(scroll, scroll): scroll,
+        }
+        self.traps = traps(symbols)
+        for original, entry in zip((animate, scroll, scroll), self.traps):
+            relocated = self.redirects.get(original, original) + entry - original
+            self.texture_entries[relocated] = entry
+        for entry in self.texture_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.observe_texture, begin=entry, end=entry
             )
 
     def observe_texture(self, cpu, address, size, data):
-        if address in TRAPS:
+        address = getattr(self, "texture_entries", {}).get(address, address)
+        if address in getattr(self, "traps", TRAPS):
             self.events.append(("trap", address))
             raise TextureTrap(address)
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == SCROLL:
+        symbols = getattr(self, "texture_symbols", MAIN_SYMBOLS)
+        if address == symbols["DrawTextureScrollEffect"]:
             self.events.append(("scroll", args[0]))
         else:
             self.events.append(
                 (
                     "move",
                     args[0],
-                    read(self, args[1], "<4h"),
+                    struct.unpack("<4h", cpu.mem_read(args[1] & 0x1FFFFFFF, 8)),
                     signed(args[2]),
                     signed(args[3]),
                 )
@@ -90,15 +122,15 @@ def move(expected, events, packet, rectangle, x, y):
     link(expected, packet, 0)
 
 
-def advance_work(expected, events, address):
-    events.append(("set", address, integer(expected, WORK_BASE)))
-    word(expected, WORK_BASE, address)
+def advance_work(expected, events, address, symbols=MAIN_SYMBOLS):
+    events.append(("set", address, integer(expected, symbols["SDKWorkBase"])))
+    word(expected, symbols["SDKWorkBase"], address)
 
 
-def update(expected, entry, effect):
+def update(expected, entry, effect, symbols=MAIN_SYMBOLS):
     data, events = effect + 12, []
-    packet = integer(expected, WORK_BASE)
-    if entry == ANIMATE:
+    packet = integer(expected, symbols["SDKWorkBase"])
+    if entry == symbols["DrawTextureAnimationEffect"]:
         previous = byte(expected, data + 50)
         set_byte(expected, data + 50, previous - 1)
         if previous:
@@ -112,15 +144,15 @@ def update(expected, entry, effect):
         ]
         x, y = unpack(expected, data + 36, "<2h")
         events.append(("get", packet))
-        advance_work(expected, events, packet + 24)
+        advance_work(expected, events, packet + 24, symbols)
         move(expected, events, packet, rectangle, x, y)
         frames = byte(expected, data + 48)
         if not frames:
-            events.append(("trap", TRAPS[0]))
-            return events, TRAPS[0]
+            events.append(("trap", traps(symbols)[0]))
+            return events, traps(symbols)[0]
         set_byte(expected, data + 51, (byte(expected, data + 51) + 1) % frames)
         return events, None
-    if entry == INITIALIZE:
+    if entry == symbols["InitTextureScrollEffect"]:
         timer = byte(expected, data + 23)
         if timer == 0:
             rectangle = [
@@ -128,13 +160,15 @@ def update(expected, entry, effect):
                 *unpack(expected, data + 4, "<2h"),
             ]
             events.append(("get", packet))
-            advance_work(expected, events, packet + 24)
+            advance_work(expected, events, packet + 24, symbols)
             move(
                 expected, events, packet, rectangle, *unpack(expected, data + 12, "<2h")
             )
         elif timer >= 2:
             word(expected, effect + 4, 6)
-            events, trap = update(expected, SCROLL, effect)
+            events, trap = update(
+                expected, symbols["DrawTextureScrollEffect"], effect, symbols
+            )
             if trap:
                 return events, trap
             set_byte(expected, data + 23, byte(expected, data + 22))
@@ -176,19 +210,19 @@ def update(expected, entry, effect):
         ((x, buffer_x, step_x, width), (y, buffer_y, step_y, height))
     ):
         if dimension == 0:
-            trap = TRAPS[axis + 1]
+            trap = traps(symbols)[axis + 1]
             events.append(("trap", trap))
             return events, trap
         position = short(
             buffer + remainder(position - buffer + step + dimension, dimension)
         )
         patch(expected, data + axis * 2, struct.pack("<h", position))
-    advance_work(expected, events, packet)
+    advance_work(expected, events, packet, symbols)
     return events, None
 
 
-def run(machines, expected, entry, effect=SOURCE):
-    events, trap = update(expected, entry, effect)
+def run(machines, expected, entry, effect=SOURCE, symbols=MAIN_SYMBOLS):
+    events, trap = update(expected, entry, effect, symbols)
     for machine in machines:
         machine.events.clear()
         try:
@@ -207,7 +241,7 @@ def run(machines, expected, entry, effect=SOURCE):
     return events, trap
 
 
-def check_animation(machines):
+def check_animation(machines, symbols=MAIN_SYMBOLS):
     count = traps = 0
     for frame, frames, timer, dimensions in itertools.product(
         (0, 1, 7, 8, 10, 31, 255),
@@ -215,7 +249,7 @@ def check_animation(machines):
         (0, 1, 127, 255),
         ((16, 64), (0, 64), (16, 0), (-32768, 32767)),
     ):
-        expected = setup(machines)
+        expected = setup(machines, symbols=symbols)
         data = SOURCE + 12
         patch(
             expected,
@@ -232,11 +266,13 @@ def check_animation(machines):
         )
         patch(expected, data + 40, bytes((0, 1, 127, 255, 12, 13, 14, 15)), machines)
         patch(expected, data + 48, bytes((frames, 197, timer, frame)), machines)
-        _, trap = run(machines, expected, ANIMATE)
+        _, trap = run(
+            machines, expected, symbols["DrawTextureAnimationEffect"], symbols=symbols
+        )
         count += trap is None
         traps += trap is not None
     # Carry zero, delayed and byte-wrap timers through an entire animation cycle.
-    expected = setup(machines)
+    expected = setup(machines, symbols=symbols)
     patch(
         expected,
         SOURCE + 12 + 40,
@@ -244,9 +280,9 @@ def check_animation(machines):
         machines,
     )
     for _ in range(550):
-        run(machines, expected, ANIMATE)
+        run(machines, expected, symbols["DrawTextureAnimationEffect"], symbols=symbols)
         count += 1
-        word(expected, WORK_BASE, PACKET, machines)
+        word(expected, symbols["SDKWorkBase"], PACKET, machines)
     return count, traps
 
 
@@ -256,7 +292,7 @@ def scroll_payload(rectangle, buffer, steps, interval, timer):
     )
 
 
-def check_scroll(machines):
+def check_scroll(machines, symbols=MAIN_SYMBOLS):
     count = traps = 0
     rectangles = (
         (960, 256, 16, 64),
@@ -270,25 +306,25 @@ def check_scroll(machines):
         (0, 0, 0, 0),
     )
     for entry, rectangle, steps, interval, timer in itertools.product(
-        (INITIALIZE, SCROLL),
+        (symbols["InitTextureScrollEffect"], symbols["DrawTextureScrollEffect"]),
         rectangles,
         ((0, 0), (-32768, 32767), (-4, -12)),
         (0, 255),
         (0, 1, 2, 255),
     ):
-        expected = setup(machines)
+        expected = setup(machines, symbols=symbols)
         patch(
             expected,
             SOURCE + 12,
             scroll_payload(rectangle, (960, 256), steps, interval, timer),
             machines,
         )
-        _, trap = run(machines, expected, entry)
+        _, trap = run(machines, expected, entry, symbols=symbols)
         count += trap is None
         traps += trap is not None
     # Difference and remainder semantics cross both halfword sign boundaries.
     for position, buffer in itertools.product((-32768, -1, 0, 32767), repeat=2):
-        expected = setup(machines)
+        expected = setup(machines, symbols=symbols)
         patch(
             expected,
             SOURCE + 12,
@@ -297,7 +333,7 @@ def check_scroll(machines):
             ),
             machines,
         )
-        run(machines, expected, SCROLL)
+        run(machines, expected, symbols["DrawTextureScrollEffect"], symbols=symbols)
         count += 1
     return count, traps
 

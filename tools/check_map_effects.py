@@ -19,11 +19,7 @@ from check_actor_idle import next_random
 from check_actor_setup import read
 from check_actor_thinking import SEED
 from check_effect_pool import (
-    CALLBACK,
-    CURSOR,
-    LIST,
-    REMOVE,
-    SLOTS,
+    MAIN_SYMBOLS as POOL_SYMBOLS,
     STRIDE,
     WEATHER,
     PoolMachine,
@@ -75,24 +71,55 @@ CALLS = {
 FIRST, SECOND, WEATHER_CALL, AFTER, REPLACEMENT = CALLS
 
 
+MAIN_SYMBOLS = {
+    **POOL_SYMBOLS,
+    "ResetEffectSystem": RESET_SYSTEM,
+    "InitMapEffects": INIT,
+    "UpdateMapEffects": UPDATE,
+    "ClearMapEffects": CLEAR,
+    "DrawEffects": DRAW,
+    "DrawEmptyEffect": EMPTY,
+    "CreateTextureAnimationEffect": ANIMATE,
+    "CreateTextureScrollEffect": SCROLL,
+    "RemoveTextureEffects": REMOVE_TEXTURE,
+    "InitRain": RAIN,
+    "InitSnow": SNOW,
+    "ClearWeather": CLEAR_WEATHER,
+    "DrawPatternedScreenBlend": PATTERN,
+    "SpawnLeaves": LEAVES,
+    "SpawnWindDebris": DEBRIS,
+    "SpawnAmbientWaterRipple": RIPPLE,
+    "SpawnAmbientImpact": IMPACT,
+    "CurrentMap": MAP,
+    "WeatherDraw": DRAW_WEATHER,
+    "GameTick": TICK,
+    "FlameSprites": FLAMES,
+    "EffectDrawFunctions": TABLE,
+}
+
+
 class MapMachine(PoolMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.cpu.mem_map(SCRATCH, 0x1000)
         self.dispatch = False
         self.mutations = {}
-        for entry in (
-            RAIN,
-            SNOW,
-            CLEAR_WEATHER,
-            UPDATE,
-            PATTERN,
-            LEAVES,
-            DEBRIS,
-            RIPPLE,
-            IMPACT,
-            *CALLS,
+        self.boundaries = {entry: entry for entry in CALLS}
+        for name in (
+            "InitRain",
+            "InitSnow",
+            "ClearWeather",
+            "UpdateMapEffects",
+            "DrawPatternedScreenBlend",
+            "SpawnLeaves",
+            "SpawnWindDebris",
+            "SpawnAmbientWaterRipple",
+            "SpawnAmbientImpact",
         ):
+            if name in symbols:
+                entry = symbols[name]
+                self.boundaries[self.redirects.get(entry, entry)] = entry
+        for entry in self.boundaries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -102,30 +129,46 @@ class MapMachine(PoolMachine):
         self.events.append(("random", read(self, SEED, "<I")[0]))
 
     def boundary(self, cpu, address, size, data):
+        address = self.boundaries[address]
+        symbols = self.symbols
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
         stack = cpu.reg_read(mips.UC_MIPS_REG_SP)
-        if address == UPDATE:
+        if address == symbols.get("UpdateMapEffects"):
             if not self.dispatch:
                 return
             self.events.append(("map", short(args[0]), stack))
-        elif address == CLEAR_WEATHER:
+        elif address == symbols.get("ClearWeather"):
             self.events.append(("clear_weather",))
             return
-        elif address in (RAIN, SNOW):
-            self.events.append(("rain" if address == RAIN else "snow", signed(args[0])))
-        elif address == PATTERN:
-            self.events.append(("pattern", *map(signed, args)))
-        elif address in (LEAVES, DEBRIS):
+        elif address in (symbols.get("InitRain"), symbols.get("InitSnow")):
             self.events.append(
                 (
-                    "leaves" if address == LEAVES else "debris",
-                    read(self, args[0], "<4i"),
-                    read(self, args[1], "<3i"),
-                    *args[2 : 3 if address == DEBRIS else 4],
+                    "rain" if address == symbols.get("InitRain") else "snow",
+                    signed(args[0]),
                 )
             )
-        elif address in (RIPPLE, IMPACT):
-            self.events.append(("ripple" if address == RIPPLE else "impact",))
+        elif address == symbols.get("DrawPatternedScreenBlend"):
+            self.events.append(("pattern", *map(signed, args)))
+        elif address in (symbols.get("SpawnLeaves"), symbols.get("SpawnWindDebris")):
+            self.events.append(
+                (
+                    "leaves" if address == symbols.get("SpawnLeaves") else "debris",
+                    read(self, args[0], "<4i"),
+                    read(self, args[1], "<3i"),
+                    *args[2 : 3 if address == symbols.get("SpawnWindDebris") else 4],
+                )
+            )
+        elif address in (
+            symbols.get("SpawnAmbientWaterRipple"),
+            symbols.get("SpawnAmbientImpact"),
+        ):
+            self.events.append(
+                (
+                    "ripple"
+                    if address == symbols.get("SpawnAmbientWaterRipple")
+                    else "impact",
+                )
+            )
         else:
             self.events.append(
                 (CALLS[address], args[0] if address in (FIRST, SECOND) else None, stack)
@@ -169,26 +212,32 @@ def setup(machines, seed=0, player=True):
     return expected
 
 
-def construct(expected, index, kind):
+def construct(expected, index, kind, symbols=MAIN_SYMBOLS):
     address = POOL + index * STRIDE
-    cleared = expect_allocate(expected, address, index + 1)
+    cleared = expect_allocate(expected, address, index + 1, symbols)
     word(expected, address, kind)
     word(expected, address + 4, kind + 3)
-    word(expected, LIST + 8 if index == 0 else address - STRIDE + 8, address)
+    word(
+        expected,
+        symbols["EffectList"] + 8 if index == 0 else address - STRIDE + 8,
+        address,
+    )
     return [("allocate",), cleared, ("register", address)]
 
 
-def check_constructors(machines):
-    expected = setup(machines)
-    run(machines, expected, RESET_SYSTEM)
-    run(machines, expected, EMPTY, (0xDEADBEEF,))
+def check_constructors(machines, symbols=MAIN_SYMBOLS):
+    expected = reset(machines, POOL, symbols=symbols)
+    run(machines, expected, symbols["ResetEffectSystem"])
+    run(machines, expected, symbols["DrawEmptyEffect"], (0xDEADBEEF,))
     for i in range(62):
         kind = i % 2 + 1
-        events = construct(expected, i, kind)
+        events = construct(expected, i, kind, symbols)
         run(
             machines,
             expected,
-            ANIMATE if kind == 1 else SCROLL,
+            symbols["CreateTextureAnimationEffect"]
+            if kind == 1
+            else symbols["CreateTextureScrollEffect"],
             result=POOL + i * STRIDE + 12,
             events=events,
         )
@@ -256,7 +305,7 @@ def check_selection(machines):
     return cases
 
 
-def check_removal(machines):
+def check_removal(machines, symbols=MAIN_SYMBOLS):
     cases = [
         (),
         (1,),
@@ -269,26 +318,35 @@ def check_removal(machines):
         (-2147483648, -1, 0, 1, 2, 3, 2147483647),
     ]
     for priorities in cases:
-        expected = setup(machines)
-        active = seed_list(machines, expected, POOL, priorities)
+        expected = reset(machines, POOL, symbols=symbols)
+        active = seed_list(machines, expected, POOL, priorities, symbols=symbols)
         cursor = len(active)
-        word(expected, CURSOR, SLOTS + cursor * 4, machines)
+        word(
+            expected,
+            symbols["EffectFreeCursor"],
+            symbols["EffectFreeSlots"] + cursor * 4,
+            machines,
+        )
         # Use the original node sequence, including predecessors already removed.
         for i, (address, priority) in enumerate(zip(active, priorities)):
             if priority in (1, 2):
-                predecessor = active[i - 1] if i else LIST
+                predecessor = active[i - 1] if i else symbols["EffectList"]
                 word(
                     expected,
                     predecessor + 8,
                     active[i + 1] if i + 1 < len(active) else 0,
                 )
                 cursor -= 1
-                word(expected, CURSOR, SLOTS + cursor * 4)
-                word(expected, SLOTS + cursor * 4, address)
-        run(machines, expected, REMOVE_TEXTURE)
+                word(
+                    expected,
+                    symbols["EffectFreeCursor"],
+                    symbols["EffectFreeSlots"] + cursor * 4,
+                )
+                word(expected, symbols["EffectFreeSlots"] + cursor * 4, address)
+        run(machines, expected, symbols["RemoveTextureEffects"])
         if (
             priorities == (1, 1, 2)
-            and read(machines[0], LIST + 8, "<I")[0] != active[1]
+            and read(machines[0], symbols["EffectList"] + 8, "<I")[0] != active[1]
         ):
             raise ValueError("adjacent removed node no longer remains linked")
     return len(cases)
@@ -351,7 +409,25 @@ def check_updates(machines):
     return count
 
 
-def check_dispatch(machines):
+def setup_dispatch(machines, symbols, campaign):
+    expected = reset(machines, POOL, symbols=symbols)
+    regions = [
+        (symbols["GameTick"] - 8, 20),
+        (symbols["FlameSprites"] - 8, 196),
+        (symbols["EffectDrawFunctions"] - 8, 88),
+    ]
+    if campaign:
+        regions.append((symbols["CurrentMap"] - 8, 18))
+    for base, size in regions:
+        expected[base] = bytearray((i * 31 + 79) & 255 for i in range(size))
+    for machine in machines:
+        machine.mutations = {}
+        for base, region in expected.items():
+            put(machine, base, bytes(region))
+    return expected
+
+
+def check_dispatch(machines, symbols=MAIN_SYMBOLS, campaign=True):
     count = 0
     for mode, weather, after, tick in itertools.product(
         (
@@ -361,31 +437,43 @@ def check_dispatch(machines):
             "self_remove",
             "replace_weather",
             "replace_after",
-            "map_tick",
+            *(("map_tick",) if campaign else ()),
         ),
         (0, 1, -1),
         (0, AFTER),
         (-2147483648, -1, 0, 1, 2, 3, 4, 2147483647),
     ):
-        expected = setup(machines)
-        active = seed_list(machines, expected, POOL, [] if mode == "empty" else [4, 5])
+        expected = setup_dispatch(machines, symbols, campaign)
+        active = seed_list(
+            machines, expected, POOL, [] if mode == "empty" else [4, 5], symbols=symbols
+        )
         for i, address in enumerate(active):
             word(expected, address + 4, i, machines)
-        word(expected, TABLE, REMOVE if mode == "self_remove" else FIRST, machines)
-        word(expected, TABLE + 4, SECOND, machines)
-        patch(expected, WEATHER, struct.pack("<h", weather), machines)
-        word(expected, DRAW_WEATHER, WEATHER_CALL, machines)
-        word(expected, CALLBACK, after, machines)
-        patch(expected, MAP, struct.pack("<h", -123), machines)
-        word(expected, TICK, tick, machines)
+        word(
+            expected,
+            symbols["EffectDrawFunctions"],
+            symbols["RemoveEffect"] if mode == "self_remove" else FIRST,
+            machines,
+        )
+        word(expected, symbols["EffectDrawFunctions"] + 4, SECOND, machines)
+        patch(expected, symbols["WeatherEnabled"], struct.pack("<h", weather), machines)
+        word(expected, symbols["WeatherDraw"], WEATHER_CALL, machines)
+        word(expected, symbols["WeatherAfterUpdate"], after, machines)
+        if campaign:
+            patch(expected, symbols["CurrentMap"], struct.pack("<h", -123), machines)
+        word(expected, symbols["GameTick"], tick, machines)
         mutations, events = {}, []
         scratch_stack, main_stack = SCRATCH + 0x3E4, 0x801FEFE0
         if active:
             if mode == "self_remove":
                 events.append(("remove", active[0]))
-                word(expected, LIST + 8, active[1])
-                word(expected, CURSOR, SLOTS + 61 * 4)
-                word(expected, SLOTS + 61 * 4, active[0])
+                word(expected, symbols["EffectList"] + 8, active[1])
+                word(
+                    expected,
+                    symbols["EffectFreeCursor"],
+                    symbols["EffectFreeSlots"] + 61 * 4,
+                )
+                word(expected, symbols["EffectFreeSlots"] + 61 * 4, active[0])
             else:
                 events.append(("first", active[0], scratch_stack))
             if mode == "skip_next":
@@ -395,11 +483,11 @@ def check_dispatch(machines):
                 events.append(("second", active[1], scratch_stack))
             if mode == "replace_weather":
                 mutations[FIRST] = [
-                    (WEATHER, struct.pack("<h", 1)),
-                    (DRAW_WEATHER, struct.pack("<I", REPLACEMENT)),
+                    (symbols["WeatherEnabled"], struct.pack("<h", 1)),
+                    (symbols["WeatherDraw"], struct.pack("<I", REPLACEMENT)),
                 ]
-                patch(expected, WEATHER, struct.pack("<h", 1))
-                word(expected, DRAW_WEATHER, REPLACEMENT)
+                patch(expected, symbols["WeatherEnabled"], struct.pack("<h", 1))
+                word(expected, symbols["WeatherDraw"], REPLACEMENT)
                 weather = 1
         if weather:
             events.append(
@@ -410,28 +498,33 @@ def check_dispatch(machines):
                 )
             )
             if mode == "replace_after":
-                mutations[WEATHER_CALL] = [(CALLBACK, struct.pack("<I", REPLACEMENT))]
-                word(expected, CALLBACK, REPLACEMENT)
+                mutations[WEATHER_CALL] = [
+                    (symbols["WeatherAfterUpdate"], struct.pack("<I", REPLACEMENT))
+                ]
+                word(expected, symbols["WeatherAfterUpdate"], REPLACEMENT)
                 events.append(("replacement", None, main_stack))
             elif after:
                 events.append(("after", None, main_stack))
-        events.append(("map", -123, main_stack))
+        if campaign:
+            events.append(("map", -123, main_stack))
         if mode == "map_tick":
             tick = signed(tick + 1)
-            mutations[UPDATE] = [(TICK, struct.pack("<i", tick))]
-            word(expected, TICK, tick)
+            mutations[symbols["UpdateMapEffects"]] = [
+                (symbols["GameTick"], struct.pack("<i", tick))
+            ]
+            word(expected, symbols["GameTick"], tick)
         frame = tick & 3
         patch(
             expected,
-            FLAMES + 4 * 36 + 14,
-            get(machines[0], FLAMES + frame * 36 + 14, 2),
+            symbols["FlameSprites"] + 4 * 36 + 14,
+            get(machines[0], symbols["FlameSprites"] + frame * 36 + 14, 2),
         )
         scratch = bytearray([0xAD] * 1024)
         for machine in machines:
             machine.dispatch = True
             machine.mutations = mutations
             machine.cpu.mem_write(SCRATCH, bytes(scratch))
-        run(machines, expected, DRAW, events=events)
+        run(machines, expected, symbols["DrawEffects"], events=events)
         struct.pack_into("<I", scratch, 0x3FC, main_stack)
         for machine in machines:
             if machine.cpu.mem_read(SCRATCH, 1024) != scratch:

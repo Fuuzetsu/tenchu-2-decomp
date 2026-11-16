@@ -5318,6 +5318,82 @@
       ]
     },
     {
+      "start": "0x1dc0c",
+      "size": 32,
+      "source": "src/game.exe/effect_reset.c",
+      "functions": [
+        "ResetEffectSystem"
+      ]
+    },
+    {
+      "start": "0x1dc44",
+      "size": 288,
+      "source": "src/trial.exe/effect_dispatch.c",
+      "functions": [
+        "DrawEffects"
+      ],
+      "gp_externs": [
+        "WeatherEnabled",
+        "WeatherDraw",
+        "WeatherAfterUpdate"
+      ]
+    },
+    {
+      "start": "0x1dd64",
+      "size": 376,
+      "source": "src/game.exe/effect_pool.c",
+      "functions": [
+        "ResetEffects",
+        "AllocateEffect",
+        "RegisterEffect",
+        "RemoveEffect"
+      ],
+      "gp_externs": [
+        "EffectStorage",
+        "EffectFreeCursor",
+        "WeatherEnabled",
+        "WeatherAfterUpdate"
+      ]
+    },
+    {
+      "start": "0x1ec08",
+      "size": 224,
+      "source": "src/game.exe/texture_effect.c",
+      "functions": [
+        "DrawEmptyEffect",
+        "CreateTextureAnimationEffect",
+        "CreateTextureScrollEffect",
+        "RemoveTextureEffects"
+      ],
+      "gp_externs": [
+        "EffectFreeCursor"
+      ]
+    },
+    {
+      "start": "0x1ece8",
+      "size": 312,
+      "source": "src/game.exe/texture_animation.c",
+      "functions": [
+        "DrawTextureAnimationEffect"
+      ]
+    },
+    {
+      "start": "0x1ee20",
+      "size": 248,
+      "source": "src/game.exe/texture_scroll_init.c",
+      "functions": [
+        "InitTextureScrollEffect"
+      ]
+    },
+    {
+      "start": "0x1ef18",
+      "size": 1072,
+      "source": "src/game.exe/texture_scroll.c",
+      "functions": [
+        "DrawTextureScrollEffect"
+      ]
+    },
+    {
       "start": "0x21908",
       "size": 404,
       "source": "src/game.exe/actor_burn.c",
