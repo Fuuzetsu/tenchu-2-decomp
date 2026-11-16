@@ -15,7 +15,7 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from check_geometry import ROOT, Machine, short, signed
+from check_geometry import ROOT, SQRT, Machine, short, signed
 
 PLAY = 0x8001ACDC
 SWEEP = 0x8001AD80
@@ -49,18 +49,27 @@ def divide(numerator, denominator):
 
 
 class MotionMachine(Machine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        *,
+        gp=0x8008E464,
+        sqrt_address=SQRT,
+        evaluate=EVALUATE,
+        publish=PUBLISH,
+        basis=BASIS,
+    ):
+        super().__init__(image, gp=gp, sqrt_address=sqrt_address)
         self.gte_control = [0] * 32
         self.gte_data = [0] * 32
         self.published = []
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.cop2, begin=EVALUATE, end=EVALUATE + 0xC8
+            unicorn.UC_HOOK_CODE, self.cop2, begin=evaluate, end=evaluate + 0xC8
         )
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.publish, begin=PUBLISH, end=PUBLISH
+            unicorn.UC_HOOK_CODE, self.publish, begin=publish, end=publish
         )
-        self.basis = list(struct.iter_unpack("<4h", get(self, BASIS, 33 * 8)))
+        self.basis = list(struct.iter_unpack("<4h", get(self, basis, 33 * 8)))
 
     def publish(self, cpu, address, size, data):
         part = cpu.reg_read(mips.UC_MIPS_REG_A0)

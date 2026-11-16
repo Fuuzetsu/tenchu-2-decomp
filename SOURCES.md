@@ -8598,3 +8598,67 @@ The 29 build/tool tests include data-versus-text coverage, data/code overlaps,
 missing ownership, alignment and bounds. Python lint/format passes all 195 files.
 These are byte/owned-state checks, not new ordinary-play evidence. Exact function
 and text totals are unchanged.
+
+
+### Verified shared engine in TRIAL.EXE
+
+Source input is the hash-verified JP TRIAL.EXE
+(`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`).
+The 22 C sources are reused directly from this repository's main-image recovery
+at `9b41695`; their original T1/PC provenance above remains applicable. No code or
+assets were imported from a new repository. The read-only reference revisions
+remain T1 `78c1d9725eb5bd7da87b974ab87a3395f36619d8` and PC
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`.
+
+The candidate search uses this repository's `tools/t1_candidates.py` fixed-bit
+matcher and the reference decomp's `tools/shared_symbols.py` /
+`tools/reloc_c_literals.py` ELF relocation reader. Only operands covered by actual
+C-object J26, HI16/LO16 or GP-relative relocations may differ. Registers, branches,
+constants, structure offsets and instruction ordering remain fixed. The inferred
+symbols must agree across all references; fresh compilation/linking and complete
+image equality then verify each adopted candidate. Generated search/disassembly
+artifacts remain ignored. The larger search result is not counted as recovered C.
+
+Reviewed startup instructions at 80059664/80059668 construct GP 80083a44;
+800595f8..80059618 clear BSS from 800841a0 through 800cc2c8 (exclusive).
+`config/trial.exe.symbols.ld` records this engine batch's relocated calls/state;
+`reference/trial-functions.tsv` records its 28 individual boundaries. The manifest
+compiles the original sources at the trial addresses without compiler-profile,
+field-layout or algorithm changes. This is 10,644 exact text bytes in 22 units,
+including 24 reviewed scratchpad-stack instruction bytes in ProbeTerrain.
+The same recovered function in two executables counts as two image-local bodies,
+not two independently discovered algorithms.
+
+The six motion functions start at 8001b37c. Terrain/collision sources start at
+8002c8d0, model/geometry helpers at 8002e680, and vector rotation/length/cosine at
+80040c24; RotateVectorS is at 80042078. GetVectorLength has two relocation-only
+candidates. VectorCosineS actually calls 80040cd0, resolving that binding without
+arbitrarily selecting the first match. The body at 80051b20 remains disc-owned.
+The spline basis (264 bytes at 80077a80), projection origin (eight bytes at
+80083ac4), terrain corners/blocked rules (32 bytes at 80079308), terrain file
+formats/directory and collision-overflow message all match the corresponding
+main-image data. Trial program-data ownership is not claimed by this code batch.
+
+`tools/check_trial_engine.py` uses the existing geometry Machine and motion fixture
+with explicit target addresses. All 22 sources are also independently linked into
+a bounded high-RAM reservation; reviewed entries redirect there while their calls
+and data references use the actual trial bindings. The 1,905 owned cases compare
+retail, rebuilt and independent C: 110 tangent/seek, 176 pose/playback, 681 movement/
+direction, 358 terrain, 53 collision, 84 model-dimension and 443 vector cases.
+The test reuses the existing spline, pose, movement and dimension expectations.
+It verifies signed arithmetic, interval narrowing, masks, root motion, held/skip
+states, cached terrain queries, scratchpad probes, positive-count rays, collision
+reset/registration/deferred removal and direct-query mask/count bypass. Vector
+checks include large magnitudes and aliased direction outputs. SDK sine/cosine,
+atan, square root and memset execute actual trial instructions; the existing GTE
+leading-zero and spline-operation models and coordinate-publication leaf remain
+bounded hooks. All returning saved registers, SP/GP and owned buffers/guards agree.
+
+The terrain initializer runs its negative-map reset path in this fixture; file
+loading/path selection is not newly tested for trial. Positive-count ray cases do
+not cover normalization. Collision generation, nearby lookup, model projection,
+vector rotation and full rendering are byte-matched but not newly exercised by
+this fixture. Main geometry/motion regression checks still pass after the target
+parameters were added. These results do not establish editor gameplay, device
+integration, a complete function inventory or ordinary play. The remaining trial
+boundaries, unique editor logic, its three modules, SDK and data remain open.

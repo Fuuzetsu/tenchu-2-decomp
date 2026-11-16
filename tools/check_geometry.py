@@ -293,7 +293,9 @@ def check_distance_direction(machines):
 
 
 class Machine:
-    def __init__(self, image):
+    def __init__(self, image, *, gp=0x8008E464, sqrt_address=SQRT):
+        self.gp = gp
+        self.sqrt_address = sqrt_address
         self.cpu = unicorn.Uc(
             unicorn.UC_ARCH_MIPS, unicorn.UC_MODE_MIPS32 | unicorn.UC_MODE_LITTLE_ENDIAN
         )
@@ -302,11 +304,14 @@ class Machine:
         self.gte = [0] * 32
         self.sqrt_inputs = []
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.sqrt_hook, begin=SQRT, end=SQRT + 0x7C
+            unicorn.UC_HOOK_CODE,
+            self.sqrt_hook,
+            begin=sqrt_address,
+            end=sqrt_address + 0x7C,
         )
 
     def sqrt_hook(self, cpu, address, size, data):
-        if address == SQRT:
+        if address == self.sqrt_address:
             self.sqrt_inputs.append(cpu.reg_read(mips.UC_MIPS_REG_A0))
         instruction = struct.unpack("<I", cpu.mem_read(address & 0x1FFFFF, 4))[0]
         if instruction >> 26 != 0x12:
@@ -339,7 +344,7 @@ class Machine:
                 (arguments[index] if index < len(arguments) else 0) & 0xFFFFFFFF,
             )
         cpu.reg_write(mips.UC_MIPS_REG_SP, 0x801FF000)
-        cpu.reg_write(mips.UC_MIPS_REG_GP, 0x8008E464)
+        cpu.reg_write(mips.UC_MIPS_REG_GP, self.gp)
         cpu.reg_write(mips.UC_MIPS_REG_RA, RETURN)
         cpu.emu_start(address, RETURN, count=instruction_limit)
         if cpu.reg_read(mips.UC_MIPS_REG_PC) != RETURN:

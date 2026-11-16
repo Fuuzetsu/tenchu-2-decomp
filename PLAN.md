@@ -76,7 +76,14 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-Total exact C is 528 functions / 297,132 text bytes in 398 units.
+TRIAL.EXE now adds 28 matching shared engine functions / 10,644 text bytes in
+22 units. It reuses the existing main-image C sources with verified trial calls,
+globals and GP; its terrain probe contains 24 reviewed scratchpad-stack bytes.
+Motion, terrain, collision, model helpers and vector arithmetic are covered;
+the full trial boundary census, editor-specific bodies and its modules remain
+open. The trial checker passes 1,905 owned cases, including independently linked C.
+Total exact C is 556 function bodies / 307,776 text bytes in 420 units, counting
+shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
 These are counted separately from text units/functions.
@@ -9266,3 +9273,51 @@ functions, 37 nonmatching drafts and six separately counted handwritten function
 Continue the remaining engine/controller matches, broader program-data ownership,
 SDK and other images, and complete boundary/ordinary-play validation. The full
 goal remains active.
+
+
+Dispatch/table ownership was committed as `9b41695` (Codex). The main physics
+and map-object collision drafts were reviewed again. Captured/narrowed kind
+locals, explicit masks and unsigned range comparisons still remove the retail
+collision mask instruction; the draft remains 560 versus 564 bytes. Physics
+still has the unexplained 24-byte stack-frame difference and twelve non-stack
+instruction differences. Neither source is padded or replaced by a weaker match.
+The 37 main drafts remain open.
+
+TRIAL.EXE now has its first recovered engine batch: 28 exact C functions /
+10,644 text bytes in 22 units. Existing main-image sources are compiled directly
+at trial addresses, without duplicate C bodies or conditional algorithm changes.
+The batch covers six motion/spline functions, terrain initialization/height/probe/
+ray/traversal, collision registration/generation/iteration/nearby lookup, model
+points/dimensions and movement/vector geometry. Every fixed instruction, field
+offset and branch agrees; named call/global relocations are resolved separately.
+The trial startup verifies GP 80083a44 and BSS 800841a0..800cc2c8. The engine's
+spline basis, projection origin, terrain corners/transition table and format
+strings also agree with the main image at their own addresses.
+
+The relocation-only scan found 190 main C units with trial candidates, 182 unique;
+these remain proposals outside the reviewed batch. The two vector-length bodies
+are disambiguated by the cosine caller's actual JAL to 80040cd0. The other body
+at 80051b20 is not claimed. The partial reviewed trial reference records all 28
+adopted boundaries; no whole-image function denominator or SDK boundary is inferred
+from the main executable's ordering. Trial-specific code, eight still-raw images,
+SDK/data ownership and the complete indirect-call/boundary audit remain open.
+
+The existing bounded machine accepts target GP/square-root addresses; the motion
+fixture likewise accepts its target evaluator, publication and basis addresses.
+Main defaults are unchanged. The trial checker reuses the original movement,
+spline and pose cases and adds carried terrain/cache/probe/ray, contact iteration,
+model dimensions and aliased distance-output cases. All 1,905 cases pass retail,
+rebuilt and independently relocated C: 110 spline, 176 pose, 681 movement/direction,
+358 terrain, 53 collision, 84 dimensions and 443 vector cases. Returning saved
+registers, SP/GP and owned buffers/guards agree. File-loading terrain initialization,
+normalized rays, collision generation, rendering and ordinary play are not newly
+runtime-validated by this fixture; their matching code is tracked separately.
+
+All thirteen full images still compare exactly. The 29 tool tests and Python
+formatting/lint checks pass all 196 files. Main geometry and motion checks also
+pass after the fixture parameterization. Exact C totals are now 556 image-local
+function bodies / 307,776 text bytes / 420 text units; three additional data units
+still own 564 initialized bytes. GAME.EXE remains 477 exact C functions, 37 drafts
+and six separately counted handwritten functions. Continue substantial game/engine
+recovery, the remaining controller matches, trial-specific boundaries and complete
+runtime evidence. The full goal remains active.

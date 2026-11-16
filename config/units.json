@@ -4387,5 +4387,235 @@
         "StartGameMovieRead"
       ]
     }
+  ],
+  "trial.exe": [
+    {
+      "start": "0x9b7c",
+      "size": 2256,
+      "source": "src/game.exe/motion.c",
+      "functions": [
+        "PlayMotion",
+        "SweepMotion",
+        "HoldMotion",
+        "ActiveMotion",
+        "UpdateSplineControl",
+        "GetSpline"
+      ]
+    },
+    {
+      "start": "0x1b0d0",
+      "size": 244,
+      "source": "src/game.exe/terrain_init.c",
+      "functions": [
+        "InitTerrain"
+      ],
+      "gp_externs": [
+        "TerrainAvoidWater",
+        "ActorCollisionCount",
+        "CurrentTerrain"
+      ]
+    },
+    {
+      "start": "0x1b1c4",
+      "size": 1392,
+      "source": "src/game.exe/terrain_height.c",
+      "functions": [
+        "GetTerrainHeight"
+      ],
+      "gp_externs": [
+        "TerrainMaterial",
+        "TerrainCurrentNode",
+        "TerrainLastNode",
+        "CurrentTerrain",
+        "TerrainNodeIndex"
+      ]
+    },
+    {
+      "start": "0x1b734",
+      "size": 772,
+      "source": "src/game.exe/terrain_probe.c",
+      "functions": [
+        "ProbeTerrain"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode",
+        "TerrainMaterial",
+        "TerrainOptions",
+        "TerrainAvoidWater"
+      ]
+    },
+    {
+      "start": "0x1ba38",
+      "size": 1152,
+      "source": "src/game.exe/terrain_traversal.c",
+      "functions": [
+        "TraverseTerrainRay"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode"
+      ]
+    },
+    {
+      "start": "0x1beb8",
+      "size": 676,
+      "source": "src/game.exe/terrain_ray.c",
+      "functions": [
+        "TraceTerrainRay"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode"
+      ]
+    },
+    {
+      "start": "0x1c15c",
+      "size": 240,
+      "source": "src/game.exe/model_part_collision.c",
+      "functions": [
+        "SetModelPartCollision"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount"
+      ]
+    },
+    {
+      "start": "0x1c24c",
+      "size": 988,
+      "source": "src/game.exe/collision_compute.c",
+      "functions": [
+        "ComputeActorCollisions"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount"
+      ]
+    },
+    {
+      "start": "0x1c628",
+      "size": 320,
+      "source": "src/game.exe/collision_iterator.c",
+      "functions": [
+        "NextModelCollision"
+      ],
+      "gp_externs": [
+        "ModelCollisionCursor",
+        "CurrentCollisionDistance"
+      ]
+    },
+    {
+      "start": "0x1c768",
+      "size": 344,
+      "source": "src/game.exe/collision_nearby.c",
+      "functions": [
+        "FindNearbyCollision"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount",
+        "NearbyCollisionExcluded",
+        "NearbyCollisionIndex",
+        "NearbyCollisionOrigin"
+      ]
+    },
+    {
+      "start": "0x1ce80",
+      "size": 192,
+      "source": "src/game.exe/model_points.c",
+      "functions": [
+        "GetModelWorldPoint",
+        "GetModelScreenPoint"
+      ],
+      "gp_externs": [
+        "ModelScreenPoint"
+      ]
+    },
+    {
+      "start": "0x1cf40",
+      "size": 400,
+      "source": "src/game.exe/model_dimensions.c",
+      "functions": [
+        "GetModelDimensions"
+      ],
+      "gp_externs": [
+        "ModelDimensions"
+      ]
+    },
+    {
+      "start": "0x1d0d0",
+      "size": 200,
+      "source": "src/game.exe/move_speed.c",
+      "functions": [
+        "GetMoveSpeed"
+      ]
+    },
+    {
+      "start": "0x1d198",
+      "size": 180,
+      "source": "src/game.exe/move_vector.c",
+      "functions": [
+        "GetMoveVector"
+      ]
+    },
+    {
+      "start": "0x1d24c",
+      "size": 132,
+      "source": "src/game.exe/horizontal_distance.c",
+      "functions": [
+        "GetHorizontalDistance"
+      ]
+    },
+    {
+      "start": "0x1d2d0",
+      "size": 96,
+      "source": "src/game.exe/direction.c",
+      "functions": [
+        "GetDirection"
+      ]
+    },
+    {
+      "start": "0x1d330",
+      "size": 184,
+      "source": "src/game.exe/distance_direction.c",
+      "functions": [
+        "GetHorizontalDistanceAndDirection"
+      ]
+    },
+    {
+      "start": "0x1d3e8",
+      "size": 64,
+      "source": "src/game.exe/vector_difference.c",
+      "functions": [
+        "GetVectorDifference"
+      ]
+    },
+    {
+      "start": "0x2f424",
+      "size": 172,
+      "source": "src/game.exe/vector_rotation.c",
+      "functions": [
+        "GetVectorRotation"
+      ]
+    },
+    {
+      "start": "0x2f4d0",
+      "size": 208,
+      "source": "src/game.exe/vector_length.c",
+      "functions": [
+        "GetVectorLength"
+      ]
+    },
+    {
+      "start": "0x2f5a0",
+      "size": 260,
+      "source": "src/game.exe/vector_cosine.c",
+      "functions": [
+        "VectorCosineS"
+      ]
+    },
+    {
+      "start": "0x30878",
+      "size": 172,
+      "source": "src/game.exe/rotate_vector.c",
+      "functions": [
+        "RotateVectorS"
+      ]
+    }
   ]
 }
