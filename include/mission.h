@@ -8,6 +8,8 @@ extern Actor *MissionTargets[3];
 extern char MissionDataModulePath[], MissionWeaponArchivePath[];
 extern char MissionPackFormat[], MissionPackDirectory[], PauseImagePath[];
 extern char MissionFailureImageFormat[];
+extern char MissionLoadingImagePath[];
+extern unsigned long *MissionLoadingImage;
 extern unsigned char MissionPackPrefixes[];
 extern char MissionMusicPath[], MissionMusicTracks[];
 extern char TatsumaruLateModel[], TatsumaruMapTwelveModel[];

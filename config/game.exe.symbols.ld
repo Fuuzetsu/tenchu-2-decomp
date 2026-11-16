@@ -1134,3 +1134,5 @@ PROVIDE(IntroductionBackgroundFormat = 0x80013124);
 PROVIDE(IntroductionTextFormat = 0x80013150);
 PROVIDE(IntroductionAudioPath = 0x80013164);
 PROVIDE(IntroductionTracks = 0x800812e4);
+PROVIDE(MissionLoadingImage = 0x8008e9d0);
+PROVIDE(MissionLoadingImagePath = 0x800130b4);

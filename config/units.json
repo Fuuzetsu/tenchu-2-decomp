@@ -3661,6 +3661,17 @@
       ]
     },
     {
+      "start": "0x50fac",
+      "size": 996,
+      "source": "src/game.exe/mission_loading.c",
+      "functions": [
+        "ShowMissionLoading"
+      ],
+      "gp_externs": [
+        "MissionLoadingImage"
+      ]
+    },
+    {
       "start": "0x51390",
       "size": 1660,
       "source": "src/game.exe/introduction.c",

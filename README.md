@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **446 recovered
-C functions / 259,208 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **447 recovered
+C functions / 260,204 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -123,6 +123,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_introduction.py # title/narration, columns, audio/input/fades and retained resource behavior
 ./dev.sh python3 tools/check_introduction.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_mission_failure.py # complete failure screen, input/fade gates, timeout and resource lifecycle
+./dev.sh python3 tools/check_mission_loading.py # glyph conversion, aligned uploads, recursion and cached-image cleanup
+./dev.sh python3 tools/check_mission_loading.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_mission_prepare.py # complete preparation draft, carried state, title I/O and buffer selection
 ./dev.sh python3 tools/check_mission_prepare.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_mission_results.py \

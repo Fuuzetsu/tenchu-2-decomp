@@ -6712,3 +6712,60 @@ load/decoder, audio, SDK graphics, pad/VSync and presentation remain supplied.
 The shared saved-register helper checks every preserved register, SP and GP even
 when testing explicitly zero or high-bit incoming latches. None of these fixture
 results claims displayed frames, streamed/audible movie playback or ordinary play.
+
+## Mission loading glyphs and image lifetime (2026-11-16)
+
+`src/game.exe/mission_loading.c::ShowMissionLoading` reconstructs the complete
+JP `800627ac..80062b90`: 996 exact bytes and its 120-byte frame. The analysis seed
+is `../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-game-module/c/800627ac.c`,
+checked against retail instructions and the matching `RunMission` callers. The
+PC repository is at `8bb310cecfd2dffb0e1e5c1df7516114d83c249e`. The decompiler's
+32,748-element stack array is rejected: the real frame holds sixteen halfwords
+between the rectangle and saved registers. Existing graphics types and TIM/free
+bindings are reused. No T1 function body is imported or inferred from a name.
+
+The cached image pointer is at `8008e9d0`; the original path at `800130b4` names
+`o:\cdimage\game\image\kuji.tim`. The existing volume reader accesses the user's
+`/tmp/tenchu2-jp-20261107/files/TENCHU2/VOLUME.DAT` read-only. KUJI.TIM is 4,628
+bytes, SHA-256 `3709601ffd45bab938784df242060c4b4a7d08304a2a4113298c38b357d747db`:
+16-bit direct pixels, width 16, height 144, nine vertically stacked 16-by-16
+glyphs. The path, asset and cache storage retain original ownership; no asset
+bytes are checked in. The optional fixture takes the volume path and checks this
+asset identity before using it.
+
+Only step zero with an empty cache loads the file. Every nonnegative call parses
+the current cached TIM; missing images are not repaired. Source rows advance by
+sixteen pixels and glyphs by 256 pixels, independent of the descriptor width and
+height. Steps below ten clear the high bit. Later steps halve the largest RGB555
+channel and replicate it across all three channels. The row scan takes only its
+first contiguous nonzero run, expands both ends to even pixel boundaries and
+uploads at the page-dependent Y position. A zero-width/height image still reaches
+DrawSync. Odd widths can expose an unwritten row-buffer word through alignment;
+widths above sixteen retain the original unchecked stack overwrite.
+
+Step zero synchronizes its colored glyph, then recursively draws gray glyphs
+11 through 18, synchronizing each. Negative steps free a nonnull cached pointer
+and store the free routine's result. They do not synchronize. Local descriptor
+fields and the drawing page remain live across upload calls; changing the global
+cache affects the next parse, not the current parsed pixel pointer. Source C
+retains signed-short input narrowing and the original arithmetic grouping.
+
+`tools/check_mission_loading.py` reuses the existing instruction machine, guarded
+owned memory, allocator model and saved-register checks. It passes 730 supplied
+cases plus two actual-asset loading lifecycles across retail, rebuilt and separately
+linked loading/allocator C. All 65,536 pixel words are checked in both conversion
+modes, including the otherwise ignored high bit. Other cases cover both pages
+and noncanonical page values, short input edges, dimensions and empty tall images,
+TIM modes/palettes, transparent runs, odd alignment, recursion, cached reuse,
+unknown/interior cleanup pointers and repeated cleanup. Eight callback mutations
+exercise image height/width/pointer, row content, drawing page and cache lifetime.
+
+Full upload rectangles, source arguments, uploaded bytes and sixteen-word row
+snapshots agree, along with complete owned TIM/local descriptor/rectangle/buffer,
+heap/global state and guards. Actual SDK TIM parsing and actual allocator free
+execute; file acquisition/allocation, GPU transfer and synchronization are supplied.
+Returning calls preserve SP, GP and every saved register. Three missing-image cases
+stop at the unchecked parser argument four; they do not claim a returning ABI.
+Widths above sixteen are recorded as an unchecked boundary and are not executed
+by this fixture. These checks do not establish visible output, hardware transfer
+timing or ordinary-play validation.

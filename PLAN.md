@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 446 C functions / 259,208 text bytes in 329 units,
+Current recovery is 447 C functions / 260,204 text bytes in 330 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7946,3 +7946,33 @@ pass. Inventory is 452 reviewed of 519 provisional game entries and 449 provisio
 SDK entries, with unchanged extent/gap/call/data-pointer boundaries. Continue the
 remaining mission/game/engine bodies and nonmatching drafts, then all other images,
 SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
+
+Introduction/movie recovery was committed as `6248d5e` (Codex). The complete
+mission-loading glyph routine `800627ac`/996 now matches as readable C, including
+its 120-byte frame. Its sixteen-pixel row buffer is verified from instructions,
+and the user's KUJI.TIM confirms nine 16-by-16 direct-color glyphs. Cached loading,
+fixed glyph/row strides, RGB555 high-bit clearing and half-maximum grayscale,
+first-contiguous-run cropping, even upload alignment and both framebuffer pages
+are preserved. Step zero recursively draws the eight gray glyphs; negative steps
+free and clear the cached image. Missing-image and oversized-width behavior is
+left unchecked as in retail.
+
+`check_mission_loading.py` passes 730 supplied cases plus two complete loading
+lifecycles using the user's actual image, across retail, rebuilt and independently
+linked loading/allocator C. It covers every 16-bit pixel word in both conversion
+modes, dimensions/input/page edges, palette/direct TIM parsing, odd-width stale
+row words, cache reuse, repeated/unknown/interior cleanup and eight live mutations.
+Complete upload arguments/bytes/row snapshots, local and heap/global state/guards
+and returning ABI agree. Three missing-image cases stop at the unchecked parser
+argument; widths above sixteen remain an unexecuted stack-overwrite boundary.
+TIM parsing and allocator free execute; file acquisition/allocation, GPU transfer
+and synchronization are supplied. No actual displayed pixels or ordinary play
+are claimed.
+
+Coverage is 447 matching C functions / 260,204 text bytes in 330 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 173-file Python lint/format checks pass. Inventory is
+453 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+one extent conflict, one gap, 37 unresolved calls and 329 data-pointer targets
+remain. Continue the remaining game/engine nonmatching bodies and boundary audit, then the other twelve
+images, SDK recovery and ordinary-play capture/replay. The full goal stays active.
