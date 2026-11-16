@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **457 recovered
-C functions / 262,656 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **459 recovered
+C functions / 262,976 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -101,7 +101,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_map_object_drawing.py # static object culling, model transforms and complete screen handoffs
 ./dev.sh python3 tools/check_map_object_sprites.py # placed sprite animation, flame registration and contact lifecycle
 ./dev.sh python3 tools/check_map_object_dynamic.py # dynamic collision/drawing and complete breaking-model lifecycles
-./dev.sh python3 tools/check_map_object_remnant.py # broken-model ownership, geometry selection and actual allocation/release
+./dev.sh python3 tools/check_map_object_remnant.py # remnant geometry, paired resource cleanup and aliased face blend bits
 ./dev.sh python3 tools/check_map_object_actions.py # door timers, terrain collapse, rolling objects and repeated action sequences
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108

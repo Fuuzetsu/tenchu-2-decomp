@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 457 C functions / 262,656 text bytes in 340 units,
+Current recovery is 459 C functions / 262,976 text bytes in 342 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8110,4 +8110,33 @@ images, 24 tool tests and 176-file Python lint/format checks pass. Inventory is
 the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
 Continue the remaining game/engine controllers and loaders, their exact-code
 boundaries, other images/modules, SDK review and ordinary-play capture/replay.
+The complete goal stays active.
+
+
+Item consumption and the wrapped-clamp draft were committed as `157e933`
+(Codex). Two retained model helpers now match another 320 bytes:
+FreeOwnedModelPair `8005087c`/148 and SetModelFaceBlendMode3 `80050910`/172.
+The cleanup frees two contiguous one-part models' faces, vertices and headers,
+then their shared outer allocation, preserving all live header reloads and the
+outer-only null guard. The face helper sets or clears texture-page bits 0x60
+using a signed-short mode/index/count and live model/header/face pointers.
+No direct JAL/address-word references are found in the thirteen images; indirect
+use remains unresolved, and ordinary mission participation is not inferred.
+
+The existing remnant checker passes its original 71 complete resource cases,
+23 new paired cleanup/alias/live-pointer cases and sixty face-loop cases. The
+latter cover every 16-bit texture-page word in both modes, maximum positive
+short counts, negative/zero counts, mode truncation and aliases that redirect
+pointers or grow/stop the traversal. Actual allocator cleanup, guarded heap and
+all surviving fields, release order and ABI agree across retail, rebuilt and
+independently linked C. These remain CPU/resource checks, not GPU or ordinary-play
+validation.
+
+Coverage is 459 matching C functions / 262,976 text bytes in 342 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 176-file Python lint/format checks pass. Inventory is
+465 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
+Continue the remaining game/engine bodies, controller/loader matching boundaries,
+other images/modules, SDK/boundary review and ordinary-play capture/replay.
 The complete goal stays active.

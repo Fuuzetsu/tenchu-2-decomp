@@ -61,6 +61,8 @@ void UpdateModelPart(ModelPart *part);
 void UpdateModelPartZYX(ModelPart *part);
 ModelInstance *CreateModelInstance(ModelHeader *header);
 void FreeModelInstance(ModelInstance *model);
+void FreeOwnedModelPair(ModelInstance *models);
+void SetModelFaceBlendMode3(ModelInstance *model, short enabled);
 SVECTOR *GetModelDimensions(ModelInstance *model);
 VECTOR *GetModelWorldPoint(GsCOORDINATE2 *coordinate, SVECTOR *offset);
 SVECTOR *GetModelScreenPoint(GsCOORDINATE2 *coordinate, SVECTOR *offset);

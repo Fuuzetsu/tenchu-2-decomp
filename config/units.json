@@ -3049,6 +3049,22 @@
       ]
     },
     {
+      "start": "0x3f07c",
+      "size": 148,
+      "source": "src/game.exe/model_pair_free.c",
+      "functions": [
+        "FreeOwnedModelPair"
+      ]
+    },
+    {
+      "start": "0x3f110",
+      "size": 172,
+      "source": "src/game.exe/model_face_blend.c",
+      "functions": [
+        "SetModelFaceBlendMode3"
+      ]
+    },
+    {
       "start": "0x3f1bc",
       "size": 1020,
       "source": "src/game.exe/map_object_breaking.c",

@@ -348,6 +348,8 @@
 8004fb80	2096	DrawStaticMapObjects	Descriptive name; JP distance/pitch/facing culling, effect and sound dispatch, model transform publication; exact C
 800503b0	1132	CreateMapObjectRemnant	Descriptive name; JP owned model copy, three-face selection, vertex/UV adjustment and attacker yaw; exact C
 8005081c	96	FreeMapObjectRemnant	Descriptive name; JP null-guarded face/vertex/header/model allocation release; exact C
+8005087c	148	FreeOwnedModelPair	Descriptive name; JP seven ordered frees of two contiguous one-part models, live header reloads and null outer guard; exact C
+80050910	172	SetModelFaceBlendMode3	Descriptive name; JP signed-short face traversal, live header/count/pointer reads and texture-page blend bits 0x60; exact C
 800509bc	1020	DrawBreakingMapObject	Descriptive name; JP kind-14 remnant lifecycle, falling/tilting motion and final invalidation; exact C
 80050db8	1624	DrawDynamicMapObjects	Descriptive name; JP dynamic culling, collision lifetime, breaking-model dispatch and placed flame parameters; exact C
 80051410	268	DrawMapObjects	Descriptive name; JP pending flame contacts, actor burn/sound and static/dynamic dispatch; exact C

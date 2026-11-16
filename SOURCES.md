@@ -7039,3 +7039,58 @@ Saved registers/SP/GP are preserved, and a write observer verifies the leaf
 routine performs no memory writes. Existing length, cosine, movement, direction
 and distance/direction checks also pass. This is isolated arithmetic/ABI evidence;
 the draft is not substituted into the full game's callers or exact build.
+
+## Paired model resources and face blend mode (2026-11-16)
+
+`FreeOwnedModelPair` at `8005087c`/148 and `SetModelFaceBlendMode3` at
+`80050910`/172 now match as separate readable C units. Their complete retail
+instructions, existing 180-byte one-part ModelInstance, 32-byte ModelHeader,
+28-byte ModelFace and adjacent remnant constructor/cleanup supply the evidence.
+The texture-page blend field is independently represented by the existing
+GetTPage encoding in `include/gpu_packets.h`. T1 `src/main.exe/3DCTRL.C`,
+`WORLD.C` and `model.h` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were
+consulted read-only as related model context; no equivalent T1 body or debug
+symbol identity is asserted or imported. No private decompiler body is used.
+
+The names are descriptive. Aligned JAL/address-word scans of all thirteen
+verified images find no references to either entry, as with the earlier
+GAME.EXE-only inventory. Indirect/runtime-generated references remain possible.
+Neither ordinary mission participation nor an editor caller is inferred.
+
+The cleanup guards only the outer pointer. It frees the first model's faces,
+first-part vertices and header, then the same three fields of the model at byte
+offset 180, and finally the outer allocation. Every resource argument reloads
+its header pointer after earlier frees. It neither calls FreeModelInstance nor
+traverses additional parts. Nested null headers remain unchecked; null payloads
+and repeated resource pointers are passed through to vfree. The original
+24-byte frame matches without compiler exceptions or added storage.
+
+The blend helper traverses a signed-short face count using a signed-short index.
+The low halfword of its mode selects texture-page blend mode three (OR 0x60)
+or zero (AND ~0x60). Other texture-page bits survive; the routine does not change
+polygon enable flags. Model/header/face pointers and the count remain live across
+iterations. A face write aliasing a header or count can redirect later writes or
+change the number of iterations. The leaf body matches all 172 bytes.
+
+`tools/check_map_object_remnant.py` extends the existing owned-memory, allocator,
+model and preserved-register fixtures. Both new units are linked independently
+alongside the existing remnant C on a third machine. All earlier 71 complete
+remnant resource cases still pass, including actual construction, breaking
+handoffs, resource allocation and release.
+
+Twenty-three new paired cleanup cases verify the full guarded heap and release
+order through actual allocator frees. They cover the null outer pointer, null
+face payload, repeated payloads, a shared header and eighteen per-free changes
+to the first/second header or vertices pointer. An independent already-verified
+allocator instance supplies expected component heap transitions. Ordinary
+cleanup coalesces the whole allocation; alias cases retain precisely the
+original ownership consequences rather than assuming every allocation is freed.
+
+Sixty face-loop cases cover all 65,536 texture-page words in both modes, using
+two 32,767-face batches and a final two-face batch per mode. Additional cases
+exercise negative/zero counts, short-mode truncation, unchanged fields/guards,
+and aliases to the face-count, face-array pointer and model-header pointer.
+The count alias grows a one-face traversal to 97 in mode three or ends a
+96-face traversal after its first write in mode zero. Complete state and ABI
+agree across retail, rebuilt and independent C. No GPU pixels, scene rendering
+or ordinary play are established by these CPU/resource checks.

@@ -37,19 +37,42 @@ OBJECT, TABLE, MODEL_A, MODEL_B, HEADER_A, HEADER_B = (
 )
 FACES, VERTICES, ATTACKER, ROTATION = 0x8013500A, 0x80136018, 0x80137008, 0x80138008
 COPY, DRAFT = 0x8007F960, 0x801A0000
+FREE_PAIR, BLEND = 0x8005087C, 0x80050910
+BLEND_MODEL, BLEND_HEADER, BLEND_FACES = 0x80170008, 0x80170108, 0x80090008
 
 
 class RemnantMachine(ThinkingMachine):
-    def __init__(self, image, code=None):
+    def __init__(self, image, code=None, helpers=None):
         super().__init__(image)
         self.events, self.mutations, self.allocations = [], {}, 0
+        self.releases = 0
         self.routes = {} if code is None else {CREATE: DRAFT, FREE: DRAFT + 1132}
         if code is not None:
             put(self, DRAFT, code)
-        for entry in (CREATE, FREE, ALLOCATE, RELEASE, COPY, UPDATE, MODEL_DRAW):
+        for entry, (address, binary) in (helpers or {}).items():
+            self.routes[entry] = address
+            put(self, address, binary)
+        for entry in (
+            CREATE,
+            FREE,
+            FREE_PAIR,
+            BLEND,
+            ALLOCATE,
+            RELEASE,
+            COPY,
+            UPDATE,
+            MODEL_DRAW,
+        ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
+
+    def call(self, entry, *args, instruction_limit=100000):
+        return super().call(
+            entry,
+            *args,
+            instruction_limit=1000000 if entry == BLEND else instruction_limit,
+        )
 
     def boundary(self, cpu, address, size, data):
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
@@ -57,6 +80,10 @@ class RemnantMachine(ThinkingMachine):
             event = ("create", args[0])
         elif address == FREE:
             event = ("free", args[0])
+        elif address == FREE_PAIR:
+            event = ("free_pair", args[0])
+        elif address == BLEND:
+            event = ("blend", args[0], short(args[1]))
         elif address == ALLOCATE:
             event = ("allocate", args[0], self.allocations)
             self.allocations += 1
@@ -69,9 +96,13 @@ class RemnantMachine(ThinkingMachine):
         else:
             event = ("model", args[0], get(self, args[0], 180))
         self.events.append(event)
-        for target, contents in self.mutations.get(
-            event[:1] if address != ALLOCATE else ("allocate", event[2]), ()
-        ):
+        key = event[:1] if address != ALLOCATE else ("allocate", event[2])
+        if address == RELEASE:
+            indexed = ("release", self.releases)
+            if indexed in self.mutations:
+                key = indexed
+            self.releases += 1
+        for target, contents in self.mutations.get(key, ()):
             put(self, target, contents)
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
@@ -83,6 +114,7 @@ class ExpectedRemnant:
     def __init__(self, state, component, mutations):
         self.state, self.component, self.mutations = state, component, mutations
         self.events, self.allocations = [], 0
+        self.releases = 0
 
     def value(self, address, fmt="<h"):
         return number(self.state, address, fmt)
@@ -90,6 +122,11 @@ class ExpectedRemnant:
     def emit(self, event):
         self.events.append(event)
         key = ("allocate", event[2]) if event[0] == "allocate" else event[:1]
+        if event[0] == "release":
+            indexed = ("release", self.releases)
+            if indexed in self.mutations:
+                key = indexed
+            self.releases += 1
         for target, contents in self.mutations.get(key, ()):
             patch(self.state, target, contents)
 
@@ -181,6 +218,21 @@ class ExpectedRemnant:
                 self.memory(RELEASE, pointer)
             self.emit(("release", model))
             self.memory(RELEASE, model)
+
+    def free_pair(self, models):
+        self.emit(("free_pair", models))
+        if not models:
+            return
+        for model in (models, models + 180):
+            for offset in (12, 28, None):
+                header = self.value(model, "<I")
+                pointer = (
+                    header if offset is None else self.value(header + offset, "<I")
+                )
+                self.emit(("release", pointer))
+                self.memory(RELEASE, pointer)
+        self.emit(("release", models))
+        self.memory(RELEASE, models)
 
     def first_breaking_tick(self):
         model = self.create()
@@ -283,6 +335,7 @@ def resource_case(
     for machine in machines:
         machine.events.clear()
         machine.allocations = 0
+        machine.releases = 0
         machine.mutations = mutations
         for address, contents in expected.items():
             put(machine, address, bytes(contents))
@@ -371,6 +424,122 @@ def check_resources(machines, component):
     return len(cases)
 
 
+def check_pairs(machines, component):
+    cases = ["normal", "null", "null_faces", "duplicate", "shared_header"]
+    cases += [
+        (release, field)
+        for release in range(6)
+        for field in ("first_header", "second_header", "vertices")
+    ]
+    for mode in cases:
+        state = owned((), ((BASE - 8, 4112), (LAST_ALLOCATION - 8, 20)))
+        word(state, BASE, 0)
+        word(state, BASE + 4, 1022)
+        word(state, LAST_ALLOCATION, BASE + 8)
+        oracle = ExpectedRemnant(state, component, {})
+        models = oracle.allocate(360)
+        allocations = [oracle.allocate(size) for size in (32, 84, 48, 32, 56, 40)]
+        first, faces0, vertices0, second, faces1, vertices1 = allocations
+        for model, header, faces, vertices in (
+            (models, first, faces0, vertices0),
+            (models + 180, second, faces1, vertices1),
+        ):
+            word(state, model, header)
+            word(state, header + 12, faces)
+            word(state, header + 28, vertices)
+        mutations = {}
+        pointer = models
+        if mode == "null":
+            pointer = 0
+        elif mode == "null_faces":
+            word(state, first + 12, 0)
+        elif mode == "duplicate":
+            word(state, first + 12, vertices0)
+        elif mode == "shared_header":
+            word(state, models + 180, first)
+        elif isinstance(mode, tuple):
+            release, field = mode
+            at, changed = {
+                "first_header": (models, second),
+                "second_header": (models + 180, first),
+                "vertices": (first + 28, vertices1),
+            }[field]
+            mutations[("release", release)] = [(at, struct.pack("<I", changed))]
+        for machine in machines:
+            machine.events, machine.releases, machine.mutations = [], 0, mutations
+            for at, data in state.items():
+                put(machine, at, bytes(data))
+        oracle.events, oracle.releases, oracle.mutations = [], 0, mutations
+        oracle.free_pair(pointer)
+        for machine in machines:
+            machine.checked_call(FREE_PAIR, pointer)
+            if machine.events != oracle.events:
+                raise ValueError(f"paired model release order differs: {mode}")
+            if mode == "normal":
+                expect_layout(machine, [(1022, False)])
+        verify(machines, state)
+    return len(cases)
+
+
+def blend_case(machines, count, enabled, first_word=0, alias=None):
+    size = max(count, 1) * 28 + 16
+    state = owned((), ((BLEND_MODEL - 8, 4096), (BLEND_FACES - 8, size)))
+    word(state, BLEND_MODEL, BLEND_HEADER)
+    half(state, BLEND_HEADER + 10, count)
+    word(state, BLEND_HEADER + 12, BLEND_FACES)
+    for i in range(max(count, 0)):
+        half(state, BLEND_FACES + i * 28 + 2, first_word + i)
+    if alias == "count":
+        word(state, BLEND_HEADER + 12, BLEND_HEADER + 8)
+        half(state, BLEND_HEADER + 10, 1 if enabled else 0x60)
+    elif alias == "faces":
+        word(state, BLEND_HEADER + 12, BLEND_HEADER + 10)
+    elif alias == "header":
+        word(state, BLEND_MODEL, BLEND_HEADER if enabled else BLEND_HEADER + 0x60)
+        for header in (BLEND_HEADER, BLEND_HEADER + 0x60):
+            half(state, header + 10, 3)
+            word(state, header + 12, BLEND_MODEL - 2)
+    for machine in machines:
+        machine.events, machine.releases, machine.mutations = [], 0, {}
+        for at, data in state.items():
+            put(machine, at, bytes(data))
+    i = 0
+    while i < number(state, number(state, BLEND_MODEL, "<I") + 10, "<h"):
+        header = number(state, BLEND_MODEL, "<I")
+        at = number(state, header + 12, "<I") + i * 28 + 2
+        old = number(state, at, "<H")
+        half(state, at, old | 0x60 if short(enabled) else old & ~0x60)
+        i += 1
+    for machine in machines:
+        machine.checked_call(BLEND, BLEND_MODEL, enabled)
+        if machine.events != [("blend", BLEND_MODEL, short(enabled))]:
+            raise ValueError("face blend called an unexpected resource helper")
+    try:
+        verify(machines, state)
+    except ValueError as error:
+        raise ValueError(
+            f"face blend differs: {count, enabled, first_word, alias}: {error}"
+        ) from error
+
+
+def check_blend(machines):
+    count = 0
+    for length, enabled in itertools.product(
+        (-32768, -1, 0, 1, 3, 8),
+        (-2147483648, -32768, -1, 0, 1, 32767, 65536, 65537),
+    ):
+        blend_case(machines, length, enabled, 0x8123)
+        count += 1
+    for enabled in (0, 1):
+        for first, length in ((0, 32767), (32767, 32767), (65534, 2)):
+            blend_case(machines, length, enabled, first)
+            count += 1
+        for alias in ("count", "faces", "header"):
+            blend_case(machines, 3, enabled, alias=alias)
+            count += 1
+    return count
+
+
 def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     original = (ROOT / spec["path"]).read_bytes()
@@ -380,14 +549,32 @@ def main():
     code = compile_fixture(
         ROOT / "src/game.exe/map_object_remnant.c", DRAFT, ("MapObjectModels",)
     )
+    helpers = {}
+    for entry, name, address in (
+        (FREE_PAIR, "model_pair_free", 0x801B0000),
+        (BLEND, "model_face_blend", 0x801C0000),
+    ):
+        helpers[entry] = (
+            address,
+            compile_fixture(ROOT / f"src/game.exe/{name}.c", address),
+        )
     machines = [
         RemnantMachine(original),
         RemnantMachine(rebuilt),
-        RemnantMachine(rebuilt, code),
+        RemnantMachine(original, code, helpers),
     ]
     cases = check_resources(machines, ThinkingMachine(original))
     print(
-        f"Map-object remnants: {cases} complete resource cases pass retail/rebuilt/independent C, including actual breaking-to-construction handoffs and allocator cleanup"
+        f"Map-object remnants: {cases} complete resource cases pass retail/rebuilt/independent C, including actual breaking-to-construction handoffs and allocator cleanup",
+        flush=True,
+    )
+    print(
+        f"Paired owned models: {check_pairs(machines, ThinkingMachine(original))} cleanup/alias/live-pointer cases pass; actual allocator frees, guarded heap and ABI",
+        flush=True,
+    )
+    print(
+        f"Model face blend: {check_blend(machines)} cases pass, including all 65,536 texture-page words in both modes, signed counts, low-halfword mode and live header/face/count aliases",
+        flush=True,
     )
 
 
