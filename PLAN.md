@@ -67,9 +67,11 @@ these five remaining event matches, source data ownership and scene integration,
 alongside the remaining main game/engine drafts. The game data module now adds
 five matching C functions / 1,900 text bytes in five units: attack-table loading,
 equipment-description preparation/drawing, mission scenario dispatch and periodic
-arrows. Its inventory has seven provisional / five reviewed boundaries, no gaps or
-conflicting extents. Equipment selection and training occupy the remaining 7,068
-identified code bytes. Total exact C is 512 functions / 291,876 text bytes in
+arrows. Its inventory has seven provisional / six reviewed boundaries, no gaps or
+conflicting extents. The complete equipment selector is a verified draft with one
+differing instruction; training is the remaining unrecovered 3,336-byte body.
+Those two bodies occupy the remaining 7,068 nonmatching identified code bytes.
+Total exact C is 512 functions / 291,876 text bytes in
 390 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -9080,3 +9082,39 @@ All thirteen image comparisons, 27 tool tests and 192-file Python formatting/lin
 checks pass, together with the focused preparation/drawing checker on the exact build.
 Continue those mission/game paths, remaining main and event matches, source data
 ownership, ten other images and full-game evidence. The goal remains active.
+
+
+Equipment description rasterization was committed as `19b0f45` (Codex).
+The complete SelectMissionEquipment `800d0c90/3,732` now has a readable draft.
+Its six-slot stock/loadout flow, navigation, command history, resources,
+presentation, confirm/cancel and cleanup preserve the retail order. This includes
+the unsigned map gate, initially uninitialized buttons/history, initial unpaid
+grapple, per-item cap loop behavior, retained capacity-error sound, live character
+reads, wrapped stock refund and item-19 equipment flag.
+
+All but one instruction match, including frame size, local addresses and register
+allocation; the 52-byte switch table is exact. The remaining highlight-color load
+uses 240 rather than -16 before a byte store and unsigned reload. Do not change
+shared SDK types, pin registers or add compiler scaffolding to hide this difference.
+The draft remains outside exact C coverage. Ordinary locals, chained sprite
+dimensions and reuse of the existing index reproduce the original layout.
+
+The existing JP equipment records pass all 88 traces / 26,100 updates on retail,
+rebuilt and independently linked C. The checker compares every recorded state,
+final result, supplied helper call, sprite/background packet and complete guarded
+buffer. It also passes 24 character/map/confirm/cancel cases, eight inherited
+button/history cases, sixteen sprite/flag/rotation cases and five live callback
+mutations. Actual bundle relocation/free dispatch and memset execute; acquisition,
+rendering, audio, controller reads and frame presentation are supplied boundaries.
+This does not establish ordinary play or rendered pixels.
+
+Exact C totals remain 512 functions / 291,876 text bytes in 390 units. The data
+module has seven provisional / six reviewed bodies, no gaps or extent conflicts,
+38 external call targets and 17 data-pointer targets without entries. Its five
+exact bodies occupy 1,900 bytes; the selector's 3,732 bytes remain nonmatching.
+UpdateMissionTraining `800d202c/3,336` is its only unrecovered identified body.
+All thirteen full-image comparisons, 27 tool regression tests and 193-file Python
+formatting/lint checks pass. The focused selector checks above also pass against
+the exact rebuilt images and independently linked draft.
+Continue there, then remaining main engine/event matches, source data ownership,
+ten other images, complete-boundary review and full-game evidence.

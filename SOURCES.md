@@ -8355,3 +8355,45 @@ bitmaps, line truncation and signed overflow, live font/text changes, fill-befor
 primitive setup, texture-page callbacks and retained primitive fields. No font
 ROM data, captured game state or generated output is committed. These checks
 do not establish GPU output, the complete equipment selector or ordinary play.
+
+
+### Complete mission equipment selector
+
+`nonmatching/game/datamng.bin/equipment_select.c` recovers the complete
+`800d0c90..800d1b24` body from the verified JP module. The same read-only PC
+revision `c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies analysis in
+`private/tenchu2-campaign-20261108/jp-game-module/c/800d0c90.c` and the scalar
+behavior reference in `crates/tenchu-core/src/tenchu2/equipment.rs`.
+`crates/tenchu-assets/src/tenchu2/equipment.rs` corroborates the 16-byte grid
+cells, description pointers and image archive entries. The old `800d12cc.c`
+export is an internal continuation, not another function.
+
+T1 revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/main.exe/BriefingAndInventorySelectionScreen.c`, was inspected for comparison.
+Its inventory, capacity, backup and command policies differ; no selector code
+was imported. T2 retains unsigned-map defaults, six slots, initial unpaid grapple,
+live stock reads, per-item caps, retained error descriptions, cancel refunds,
+alternate-equipment flags and the final 30-byte inventory clear. The initially
+uninitialized button register and history are deliberate retail behavior.
+
+The 3,732-byte body, 256-byte frame and 52-byte switch table have the original
+layout. One instruction differs: the selected-icon brightness load at `800d17c4`
+uses 240 instead of -16. Both values store the same byte before its unsigned
+reload, but the entire body and table remain outside registered exact C coverage.
+No padding, register pins, extra compiler flags or instruction patches are used.
+
+`tools/check_equipment_selection.py` reuses the existing returning-ABI CPU fixture
+and `private/tenchu2-campaign-20261108/jp-equipment-oracle.jsonl`, produced by the
+existing `equipment-oracle.py` workflow. Retail, rebuilt and independently linked
+C pass all 88 traces / 26,100 updates. Frames compare stock, selection, capacity,
+slots, descriptions, fades and sounds; cleanup compares carried inventory,
+alternate equipment and cancellation. Every supplied drawing packet, helper
+sequence and complete guarded owned buffer also agrees between implementations.
+
+Additional checks pass 24 character/map/confirm/cancel cases, eight inherited
+button/history cases, sixteen sprite-dimension/flag/rotation cases and five live
+helper mutations. Actual pointer-bundle relocation/free dispatch and memset run.
+File/image acquisition, sprite/background construction and drawing, description
+helpers, controller input, audio, heap release, GPU calls and frame presentation
+are explicit supplied boundaries. These are saved CPU records and bounded owned
+fixtures, not rendered-pixel or ordinary-play validation.
