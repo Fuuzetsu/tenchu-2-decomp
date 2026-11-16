@@ -3963,5 +3963,16 @@
         "ClearGameVram"
       ]
     }
+  ],
+  "game/event.bin": [
+    {
+      "start": "0x394c",
+      "size": 856,
+      "source": "src/game/event.bin/story_spline_control.c",
+      "functions": [
+        "UpdateStoryPositionSpline",
+        "UpdateStoryRotationSpline"
+      ]
+    }
   ]
 }

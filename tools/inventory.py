@@ -173,34 +173,37 @@ def build_report(image, spec, region, sources, reviewed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    regions = json.loads((ROOT / "config/regions.json").read_text())
+    parser.add_argument("--target", choices=regions, default="game.exe")
     parser.add_argument("--ghidra", type=Path, action="append", default=[])
-    parser.add_argument(
-        "--spim", type=Path, default=ROOT / ".build/disasm/game.exe/functions.csv"
-    )
-    parser.add_argument(
-        "--output", type=Path, default=ROOT / ".build/game-inventory.json"
-    )
+    parser.add_argument("--spim", type=Path)
+    parser.add_argument("--reference", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
-    region = json.loads((ROOT / "config/regions.json").read_text())["game.exe"]
+    stem = str(Path(args.target).with_suffix("")).replace("/", "-")
+    spim_path = args.spim or ROOT / ".build/disasm" / args.target / "functions.csv"
+    reviewed_path = args.reference or ROOT / f"reference/{stem}-functions.tsv"
+    output = args.output or ROOT / f".build/{stem}-inventory.json"
+    spec = json.loads((ROOT / "config/images.json").read_text())[args.target]
+    region = regions[args.target]
     image = (ROOT / spec["path"]).read_bytes()
     if hashlib.sha256(image).hexdigest() != spec["sha256"]:
-        raise ValueError("wrong JP GAME.EXE revision")
-    with args.spim.open() as stream:
+        raise ValueError(f"wrong JP {args.target} revision")
+    with spim_path.open() as stream:
         spim = [
             (int(row["address"], 0), int(row["length"], 0), row["name"])
             for row in csv.DictReader(stream)
         ]
     sources = {"spim": spim}
     sources.update({str(path): tsv_rows(path) for path in args.ghidra})
-    reviewed_path = ROOT / "reference/game-functions.tsv"
     report = build_report(image, spec, region, sources, tsv_rows(reviewed_path))
+    report["target"] = args.target
     report["metadata_inputs"] = {
         str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in (args.spim, *args.ghidra, reviewed_path)
+        for path in (spim_path, *args.ghidra, reviewed_path)
     }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2) + "\n")
     for scope in ("game", "sdk"):
         rows = [row for row in report["functions"] if row["scope"] == scope]
         print(
@@ -209,7 +212,7 @@ def main():
     print(
         f"{len(report['gaps'])} gaps; {len(report['calls_without_entry'])} call targets and {len(report['data_pointers_without_entry'])} data pointer targets without entries (may include overlays or internal labels)"
     )
-    print(f"Review report: {args.output}")
+    print(f"Review report: {output}")
 
 
 if __name__ == "__main__":

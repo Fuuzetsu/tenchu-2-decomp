@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from inventory import branch_targets, direct_calls, reconcile
+from inventory import branch_targets, build_report, direct_calls, reconcile
 
 
 class InventoryTest(unittest.TestCase):
@@ -44,6 +44,46 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(
             branch_targets(code, 0x80010000),
             [(0x80010008, 0x80010000), (0x8001000C, 0x80010000)],
+        )
+
+    def test_headerless_overlay_keeps_main_calls_and_data_pointers_distinct(self):
+        base = 0x800D0610
+        entry = base + 8
+        external = 0x800140BC
+        data = struct.pack(
+            "<8I",
+            entry,
+            entry + 4,
+            0x0C000000 | ((external >> 2) & 0x3FFFFFF),
+            0,
+            0x03E00008,
+            0,
+            entry,
+            entry + 4,
+        )
+        report = build_report(
+            data,
+            {"load": hex(base), "header_size": 0, "sha256": "fixture"},
+            {
+                "text_start": hex(entry),
+                "text_end": hex(base + 24),
+                "sdk_start": hex(base + 24),
+            },
+            {"spim": [(entry, 16, "candidate")]},
+            [(entry, 16, "OverlayEntry")],
+        )
+        self.assertEqual(report["gaps"], [])
+        (row,) = report["functions"]
+        self.assertEqual((row["scope"], row["status"]), ("game", "reviewed"))
+        self.assertEqual(row["calls"], [{"from": hex(entry), "to": hex(external)}])
+        self.assertEqual(row["data_pointer_words"], [hex(base), hex(base + 24)])
+        self.assertEqual(
+            report["calls_without_entry"],
+            [{"address": hex(external), "callers": [hex(entry)], "inside_text": False}],
+        )
+        self.assertEqual(
+            report["data_pointers_without_entry"],
+            [{"address": hex(entry + 4), "words": [hex(base + 4), hex(base + 28)]}],
         )
 
 

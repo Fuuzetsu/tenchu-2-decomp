@@ -41,7 +41,8 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-the remaining spans are preserved from the disc.
+`game/event.bin` adds **two recovered C functions / 856 text bytes** for story
+position/rotation tangent setup. The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
@@ -50,6 +51,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ```sh
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed
 ./dev.sh python3 tools/inventory.py --ghidra /path/to/jp-current-functions.tsv
+./dev.sh python3 tools/disassemble.py game/event.bin
+./dev.sh python3 tools/inventory.py --target game/event.bin # separate provisional module inventory
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
@@ -79,6 +82,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_presentation.py --trace /path/to/existing/updates.ram.gz
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
+./dev.sh python3 tools/check_story_motion.py      # event tangent arithmetic, time flags and overlapping controls/keys
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection
 ./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_model_draw.py        # projection gates, sprite scaling and draw dispatch

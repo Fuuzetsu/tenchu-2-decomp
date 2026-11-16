@@ -1,0 +1,4 @@
+# address\tsize\tname\tidentity evidence
+# Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C
+800d4104	432	UpdateStoryRotationSpline	Descriptive name; JP EVT joint/camera rotation keys, 13-bit times and difference tangents; exact C

@@ -4,5 +4,11 @@
     "text_end": "0x80081244",
     "sdk_start": "0x80066410",
     "evidence": "Existing JP Ghidra export plus startup/call inspection; game/SDK classification remains provisional."
+  },
+  "game/event.bin": {
+    "text_start": "0x800d1150",
+    "text_end": "0x800d6ee4",
+    "sdk_start": "0x800d6ee4",
+    "evidence": "JP event exports and complete instruction scan; GAME.EXE calls 800d12cc after loading at 800d0610, with inherited GP 8008e464. Function splits remain provisional."
   }
 }

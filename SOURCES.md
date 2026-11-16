@@ -7453,3 +7453,58 @@ acquisition/free and object initialization retain their existing supplied
 boundaries. These checks establish instruction/state behavior, not disc timing,
 active streaming, rendered output or ordinary play. All thirteen full-image
 comparisons remain exact under the unchanged pinned compiler profile.
+
+
+## Event module and story spline tangent setup (2026-11-16)
+
+The authoritative `game/event.bin` is the user's imported JP volume member,
+SHA-256 `2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a`.
+The reviewed GAME.EXE LoadModule/RunEventSequence code, the overlay load pointer
+at `800128e0` and the direct call to `800d12cc` establish its load/entry addresses
+`800d0610`/`800d12cc`. The prefix contains actor names and other data. The complete
+instruction scan of `800d1150..800d6ee4` contains no GP write and uses the inherited
+GAME.EXE GP `8008e464`; it ends before audio data at `800d6ee4`. The raw module has
+no PS-X header. Only the two declared source spans gain C ownership; remaining
+text/data/BSS boundaries are not thereby recovered.
+
+`src/game/event.bin/story_spline_control.c` reconstructs the complete bodies at
+`800d3f5c`/424 and `800d4104`/432. The read-only PC research exports
+`private/tenchu2-campaign-20261108/jp-event/c/{800d3f5c,800d4104}.c` were analysis
+seeds; each body and caller was checked against the imported instructions.
+At PC revision `63a49603febffd9fe612a92c665e41f587393258`,
+`crates/tenchu-assets/src/tenchu2/story.rs` and
+`crates/tenchu-core/src/tenchu2/story.rs` corroborate the EVT key layout and
+relative-position versus absolute-rotation algorithms. These sources were
+consulted read-only; no Rust ownership architecture, asset or generated export
+is imported. Names are descriptive recovered names, not debug symbols or
+claimed T1 identities. Existing GAME.EXE spline types provide layout context,
+but story time occupies the low thirteen bits, with three high flag bits,
+unlike the mission motion format.
+
+Position setup is called at `800d204c`, `800d260c`, `800d2ae0`, `800d2b80` and
+`800d3cc0`; rotation setup is called at `800d2058`, `800d26e4`, `800d2aec`,
+`800d2c00` and `800d39a8`. Neither has an external branch into its interior.
+The two routines mask time before choosing neighbors and dividing. Their scales
+are full signed words, while the track duration is a signed halfword. Position
+uses sums of adjacent relative deltas; rotation uses endpoint differences.
+Output writes alternate start/end tangent components and reload source
+coordinates between stores, including when key storage overlaps the control.
+The unchanged compiler produces every original instruction in both bodies.
+
+`tools/check_story_motion.py` reuses ThinkingMachine, signed division, owned
+buffers, guard comparison and returning-ABI checks. It loads GAME.EXE plus the
+event module at retail addresses; a third machine redirects the two helpers to
+independently linked C in reserved RAM. All 1,754 cases pass, covering masked
+flags, boundary neighbors, repeated/reversed times, signed duration, zero
+denominators, coordinate/product overflow and overlapping key/control records.
+It commits no private asset/capture and makes no interpolation, rendered-scene
+or ordinary-play claim. The existing JP story-motion records remain the next
+replay source as the interpolation bodies are recovered.
+
+The separate provisional event inventory contains 39 entries over 23,956 text
+bytes, with two reviewed boundaries and no range gaps/extent conflicts. Its
+86 call targets without local entries all lie outside module text. Forty-six
+data-pointer targets remain unreviewed for internal labels. The generic
+inventory tool preserves GAME.EXE defaults and hashes the selected reference
+metadata; a headerless-module regression verifies mapping, external calls and
+data-pointer evidence separately. Counts are not a complete function audit.

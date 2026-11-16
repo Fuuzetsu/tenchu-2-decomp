@@ -48,10 +48,12 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 472 C functions / 269,880 text bytes in 352 units,
+GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. All thirteen images remain
+separately. The event module adds two matching C functions / 856 text bytes in
+one unit. Its text/load/entry/GP metadata and a separate 39-entry provisional
+inventory are established; story motion is the next module work. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -119,7 +121,8 @@ epilogue scheduling instructions remain different. The complete mission loop
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
-loading and remaining mission/engine bodies. The other twelve images remain unrecovered.
+loading and remaining mission/engine bodies. Apart from the event module's first
+two helpers, the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -8422,3 +8425,43 @@ T2's logic. Applying the header type alone to LoadStoryMap `80048e5c` also leave
 its draft at 4,792 bytes versus retail's 4,868, so that source is unchanged.
 Continue these controller/loader boundaries and remaining game/engine recovery,
 then all other images and whole-game validation. The complete goal stays active.
+
+The mission map loader was committed as `e1c85f8` (Codex). Recovery now also
+advances into `game/event.bin`, whose JP SHA-256 remains recorded in images.json.
+The GAME.EXE module loader places it at `800d0610`, and RunEventSequence calls
+`800d12cc`. Its prefix is data, not an entry stub. The complete text range is
+`800d1150..800d6ee4` (23,956 bytes); it inherits GAME.EXE's `8008e464` GP and
+contains no GP write. No module data/BSS ownership audit is claimed.
+
+UpdateStoryPositionSpline `800d3f5c`/424 and UpdateStoryRotationSpline
+`800d4104`/432 now match under the unchanged pinned compiler profile. The
+StoryMotionKey and StorySplineControl types expose eight-byte keys, masked
+13-bit times and the duration in the first tangent's pad halfword. Relative
+position tangents use coordinate sums; rotation tangents use differences.
+Zero denominators produce zero scales. Signed division, wrapped products,
+narrowed output, interleaved stores and live key loads are preserved.
+
+The existing owned-state/ABI fixture passes 1,754 cases on retail, rebuilt and
+independently linked C, including every high flag combination, repeated and
+reversed times, negative duration, extreme coordinates, product overflow and
+overlapping keys/controls. Complete guarded buffers and returning ABI agree.
+This is instruction evidence; story-motion capture replay and ordinary play
+are not established by these helper checks.
+
+The inventory tool now accepts a target and optional reference file while
+retaining the previous GAME.EXE defaults. The event inventory has 39 provisional
+entries, two reviewed boundaries, no byte gaps or extent conflicts, 86 external
+call targets and 46 data-pointer targets without entries. All 86 call targets
+are outside this module's text; these are not missing in-module functions.
+The 46 data pointers still require review for internal labels. A headerless
+overlay regression checks load mapping and separates external calls from data
+pointers. GAME.EXE inventory is unchanged at 520 provisional/479 reviewed.
+
+Total exact C recovery is 474 functions / 270,736 text bytes in 353 units:
+472 / 269,880 in GAME.EXE and two / 856 in event.bin. C data and the six
+assembly functions are unchanged; 38 main-image drafts and four other
+provisional game entries remain. All thirteen images, 25 tool tests and
+181-file Python checks pass. Continue event position/rotation interpolation
+and existing story-motion captures alongside the main game/engine matching
+boundaries, then the remaining images and whole-game validation. The complete
+goal remains active.

@@ -13,4 +13,18 @@ typedef struct StoryScriptHeader {
 extern StoryScriptHeader *StoryScript;
 extern MapBounds *StoryMapRegions;
 
+typedef struct StoryMotionKey {
+    short x, y, z;
+    unsigned short flags;
+} StoryMotionKey;
+
+typedef struct StorySplineControl {
+    StoryMotionKey *key;
+    SVECTOR start_tangent; /* pad holds the track duration */
+    SVECTOR end_tangent;
+} StorySplineControl;
+
+void UpdateStoryPositionSpline(StorySplineControl *control);
+void UpdateStoryRotationSpline(StorySplineControl *control);
+
 #endif
