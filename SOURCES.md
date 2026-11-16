@@ -7568,3 +7568,68 @@ guards, ordered interpolation calls and submitted poses also agree among all
 three machines. The retail caller remains unrecovered, matrix publication is
 supplied, and these records do not establish rendered scenes, frame scheduling
 or ordinary play. No capture, script payload, binary or generated output enters Git.
+
+
+## Event actor/sprite motion callers and record layout (2026-11-16)
+
+`src/game/event.bin/story_actor_motion.c` recovers the complete `800d3554`/384
+and `800d36d4`/192 bodies; `story_sprite_hold.c` recovers `800d38c8`/8.
+`nonmatching/game/event.bin/story_sprite_motion.c` retains the complete
+`800d3794`/308 body, with three scheduled prologue instructions still different.
+All four identities are descriptive names established from their instructions
+and the dispatcher at `800d2e6c`: zero sprite flag selects the model pair;
+the running gate selects update versus hold. The sprite hold routine has no
+instructions other than returning. The private JP exports
+`jp-event/c/{800d3554,800d36d4,800d3794,800d2e6c}.c` under the previously listed
+PC research directory were read-only analysis seeds, checked against the
+imported module. No T1 identity or generated implementation is imported.
+
+The 0x1e8-byte StoryMotion layout is corroborated by the complete loader's
+allocation/strides, its field stores, the reset body at `800d29f0` and all four
+motion callers. A twenty-one-element control array covers one root and twenty
+angle/joint tracks, ending immediately before the union at +0x1c0. The next
+five pointers are attached models; +0x1d8 points to the animation header at
+the EVT block's +16. The word at +0x1dc is initialized to zero by the loader
+but has no assigned meaning here. Model identity, shadow-size and sprite flag
+follow. The animation header's +8 word also remains unclassified; its root
+pointer is +12 and joint pointers begin at +16. This is a reviewed layout,
+not a claim that loader behavior or all module data has been recovered.
+
+The actor update adds the difference between current and previous root samples
+to its accumulated position, publishing each component immediately to the
+cached first model part. A zero interpolation result copies all four words of
+the local VECTOR; the evaluator only wrote its XYZ components, so the fourth
+word retains the caller stack contents. Completed/overrun root paths clear
+only previous XYZ. The hold routine publishes the saved position and samples
+joint rotations without changing the previous root sample. Both reread the
+animation pointer and signed part count after each pose publication and keep
+the original cached model-parts pointer. Their frame parameter is a word;
+conversion to short occurs at the interpolation calls.
+
+The sprite update follows the root accumulation/reset rules, then always reads
+the first angle track and converts its Y value using unsigned add/shift and
+byte narrowing. It rereads the sprite pointer for each RGB store. Its three
+remaining differences are confined to the save/address-setup order at
+`800d37a8`, `800d37ac` and `800d37b0`; size 308 and frame size 56 agree. No
+dummy local, padding, pinned register or instruction replacement is retained.
+
+The existing story fixture now independently links the actor pair, sprite
+hold and complete sprite draft as well as the four exact interpolation/tangent
+functions. The added 860 caller cases check root accumulation and wrap,
+completion/overrun pad behavior, negative/zero/twenty joint counts, short frame
+conversion, held paths and complete owned memory. Publication-time mutations
+shrink/grow the joint count, replace its header or model pointer, and change a
+later control. Aliased root publication modifies the actor's own fields, and
+an aliased sprite writes its own pointer before the later channels reload it.
+Ordered interpolation/helper calls, submitted poses and returning ABI agree.
+Matrix publication remains the same supplied boundary used by the existing
+capture producer, with optional owned-state mutations at that boundary.
+
+All 6,009 existing JP motion records still agree in position, joint rotation,
+full clip/actor/model buffers, guards and ordered calls with the recovered
+actor caller now executing on the independent-C machine. The 1,754 tangent
+and 4,320 interpolation cases remain passing. This strengthens caller-level
+motion evidence; it does not establish scene rendering, camera publication,
+whole-module playback, frame timing or ordinary play. No assets or captures
+are committed. The reviewed event inventory now includes these four boundaries,
+counting the sprite draft separately from the seven exact C functions.

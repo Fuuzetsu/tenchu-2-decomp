@@ -3966,6 +3966,23 @@
   ],
   "game/event.bin": [
     {
+      "start": "0x2f44",
+      "size": 576,
+      "source": "src/game/event.bin/story_actor_motion.c",
+      "functions": [
+        "UpdateStoryActorMotion",
+        "HoldStoryActorMotion"
+      ]
+    },
+    {
+      "start": "0x32b8",
+      "size": 8,
+      "source": "src/game/event.bin/story_sprite_hold.c",
+      "functions": [
+        "HoldStorySpriteMotion"
+      ]
+    },
+    {
       "start": "0x32c0",
       "size": 792,
       "source": "src/game/event.bin/story_rotation.c",

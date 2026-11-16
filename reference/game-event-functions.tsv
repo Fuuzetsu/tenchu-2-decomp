@@ -1,5 +1,9 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d3554	384	UpdateStoryActorMotion	Descriptive name; JP accumulated root delta and live-count joint pose updates; exact C
+800d36d4	192	HoldStoryActorMotion	Descriptive name; JP retained position publication and joint pose updates; exact C
+800d3794	308	UpdateStorySpriteMotion	Descriptive name; JP relative-position accumulation and angle-derived RGB; complete C draft has three prologue scheduling differences
+800d38c8	8	HoldStorySpriteMotion	Descriptive name; JP paused/finished sprite path in event actor dispatcher; exact no-op C
 800d38d0	792	GetStoryRotation	Descriptive name; JP cached rotation interpolation, linear/spline selection and end-frame clamp; exact C
 800d3be8	884	GetStoryPosition	Descriptive name; JP relative-position interpolation, temporary first-key zeroing/restoration and scaled deltas; exact C
 800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C

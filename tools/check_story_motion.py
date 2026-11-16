@@ -32,7 +32,9 @@ from disc import File, Span, name_hash, u32, volume_files
 LOAD, POSITION, ROTATION = 0x800D0610, 0x800D3F5C, 0x800D4104
 CODE, TRACK, CONTROL = 0x800F0000, 0x80110200, 0x80110600
 GET_ROTATION, GET_POSITION, UPDATE = 0x800D38D0, 0x800D3BE8, 0x800D3554
+HOLD, SPRITE, HOLD_SPRITE = 0x800D36D4, 0x800D3794, 0x800D38C8
 OUTPUT, CLIP, ACTOR, MODEL = CONTROL + 32, 0x80110000, 0x80180000, 0x80190000
+TEMP, STACK_WORD = 0x8017F000, 0xC5A39669
 
 
 class StoryMotionMachine(MotionMachine, ThinkingMachine):
@@ -40,25 +42,42 @@ class StoryMotionMachine(MotionMachine, ThinkingMachine):
         super().__init__(image)
         put(self, LOAD, module)
         self.entries = {}
-        self.events = []
+        self.events, self.interpolations, self.changes = [], [], {}
         for entry, at, code in replacements:
             if code:
                 put(self, at, code)
             self.entries[entry] = at
-        for entry in (POSITION, ROTATION, GET_POSITION, GET_ROTATION, EVALUATE):
+        for entry in (
+            POSITION,
+            ROTATION,
+            GET_POSITION,
+            GET_ROTATION,
+            EVALUATE,
+            UPDATE,
+            HOLD,
+            SPRITE,
+            HOLD_SPRITE,
+        ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def boundary(self, cpu, address, size, data):
-        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
+        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
         if address in (POSITION, ROTATION):
             self.events.append((address, *args[:2]))
+        elif address in (GET_POSITION, GET_ROTATION):
+            self.interpolations.append((address, *args))
         elif address == EVALUATE:
             key = struct.unpack("<I", get(self, args[1], 4))[0]
             self.events.append((address, args[1], args[2], get(self, key, 16)))
         if address in self.entries:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.entries[address])
+
+    def publish(self, cpu, address, size, data):
+        super().publish(cpu, address, size, data)
+        for at, changed in self.changes.get(len(self.published) - 1, ()):
+            put(self, at, changed)
 
 
 def expected_tangents(state, entry, control):
@@ -306,6 +325,170 @@ def check_interpolation(machines):
     return count
 
 
+def caller_state(parts, flags, visual):
+    state = owned((), ((CLIP - 8, 0x4010), (ACTOR - 8, 0x310), (MODEL - 8, 0x3010)))
+    word(state, ACTOR + 0x1C0, visual)
+    word(state, ACTOR + 0x1D8, CLIP + 16)
+    half(state, CLIP + 20, parts)
+    half(state, CLIP + 132, 3)
+    patch(state, ACTOR, struct.pack("<3iI", -17, 223, -999, 0x12345678))
+    patch(state, ACTOR + 16, struct.pack("<3i", 0x7FFFFFF0, -0x7FFFFFF0, 12345))
+    for i in range(21):
+        track, control = TRACK + i * 64, ACTOR + 28 + i * 20
+        for k, xyz in enumerate(
+            (
+                (32767, -32768, 131),
+                (-32768, 32767, -145),
+                (17001, -9001, 32767),
+                (-31001, 4101, -32768),
+            )
+        ):
+            patch(state, track + k * 8, struct.pack("<3hH", *xyz, k * 20 | flags))
+        word(state, control, track + 8)
+        half(state, control + 10, 60)
+        expected_tangents(state, POSITION if i == 0 else ROTATION, control)
+    return state
+
+
+def expected_caller(state, entry, frame, changes, basis):
+    events, calls, published = [], [], []
+    if entry == HOLD_SPRITE:
+        return events, calls, published
+    part = value(state, ACTOR + 0x1C0) + 0x5C
+    state[TEMP] = bytearray(struct.pack("<I", STACK_WORD) * 8)
+    if entry != HOLD:
+        local = 0x801FF000 - 56 + (24 if entry == SPRITE else 16)
+        calls.append((GET_POSITION, local, ACTOR + 28, short(frame) & 0xFFFFFFFF, 1))
+        result, more = expected_interpolation(
+            state, GET_POSITION, TEMP, ACTOR + 28, frame, 1, basis
+        )
+        events.extend(more)
+        if result >= 0:
+            for axis in range(3):
+                current = value(state, ACTOR + 16 + axis * 4)
+                previous = value(state, ACTOR + axis * 4)
+                delta = value(state, TEMP + axis * 4)
+                word(state, ACTOR + 16 + axis * 4, current + delta - previous)
+                if entry == UPDATE:
+                    word(
+                        state, part + 24 + axis * 4, value(state, ACTOR + 16 + axis * 4)
+                    )
+            if result == 0:
+                patch(state, ACTOR, peek(state, TEMP, 16))
+        elif entry == UPDATE:
+            for axis in range(3):
+                word(state, part + 24 + axis * 4, value(state, ACTOR + 16 + axis * 4))
+        if result != 0:
+            for axis in (2, 1, 0):
+                word(state, ACTOR + axis * 4, 0)
+    else:
+        for axis in range(3):
+            word(state, part + 24 + axis * 4, value(state, ACTOR + 16 + axis * 4))
+    if entry == SPRITE:
+        calls.append(
+            (
+                GET_ROTATION,
+                0x801FF000 - 56 + 16,
+                ACTOR + 48,
+                short(frame) & 0xFFFFFFFF,
+                1,
+            )
+        )
+        _, more = expected_interpolation(
+            state, GET_ROTATION, TEMP + 16, ACTOR + 48, frame, 1, basis
+        )
+        events.extend(more)
+        shade = ((value(state, TEMP + 18, "<h") + 0x800) & 0xFFFFFFFF) >> 4
+        for channel in range(3):
+            patch(
+                state, value(state, ACTOR + 0x1C0) + 20 + channel, bytes((shade & 255,))
+            )
+    else:
+        index = 0
+        while index < value(state, value(state, ACTOR + 0x1D8) + 4, "<h"):
+            if index >= 20:
+                raise ValueError("owned caller case exceeded its twenty joint controls")
+            control = ACTOR + 48 + index * 20
+            calls.append(
+                (GET_ROTATION, part + 80, control, short(frame) & 0xFFFFFFFF, 1)
+            )
+            _, more = expected_interpolation(
+                state, GET_ROTATION, part + 80, control, frame, 1, basis
+            )
+            events.extend(more)
+            published.append((part, peek(state, part + 80, 8)))
+            for at, data in changes.get(index, ()):
+                patch(state, at, data)
+            index += 1
+            part += 88
+    del state[TEMP]
+    return events, calls, published
+
+
+def caller_case(machines, entry, parts, frame, flags=0, visual=MODEL, changes=None):
+    changes = changes or {}
+    state = caller_state(parts, flags, visual)
+    for machine in machines:
+        for at, data in state.items():
+            put(machine, at, bytes(data))
+        put(machine, 0x801FEE00, struct.pack("<I", STACK_WORD) * 128)
+        machine.events.clear()
+        machine.interpolations.clear()
+        machine.changes = changes
+    expected = expected_caller(state, entry, frame, changes, machines[0].basis)
+    for machine in machines:
+        machine.checked_call(entry, ACTOR, frame)
+        actual = machine.events, machine.interpolations, machine.published
+        if actual != expected:
+            raise ValueError(
+                f"story caller order differs: {entry:#x}, {parts}, {frame}, {flags:#x}, {visual:#x}; {actual} != {expected}"
+            )
+    try:
+        verify(machines, state)
+    except ValueError as error:
+        raise ValueError(
+            f"story caller state differs: {entry:#x}, {parts}, {frame}, {flags:#x}, {visual:#x}"
+        ) from error
+
+
+def check_callers(machines):
+    count = 0
+    for entry, parts, frame, flags in itertools.product(
+        (UPDATE, HOLD),
+        (-32768, -1, 0, 1, 3, 20),
+        (0, 7, 20, 41, 60, 61, 0x80010007),
+        range(0, 65536, 8192),
+    ):
+        caller_case(machines, entry, parts, frame, flags)
+        count += 1
+    for frame, flags, visual in itertools.product(
+        (0, 7, 20, 41, 60, 61, 0x80010007),
+        range(0, 65536, 8192),
+        (MODEL, ACTOR + 16, ACTOR + 0x1AC),
+    ):
+        caller_case(machines, SPRITE, 1, frame, flags, visual)
+        count += 1
+    for entry in (UPDATE, HOLD):
+        for parts, changes in (
+            (3, {0: [(CLIP + 20, struct.pack("<h", -1))]}),
+            (1, {0: [(CLIP + 20, struct.pack("<h", 3))]}),
+            (1, {0: [(ACTOR + 0x1D8, struct.pack("<I", CLIP + 128))]}),
+            (3, {0: [(ACTOR + 0x1C0, struct.pack("<I", MODEL + 0x1000))]}),
+            (3, {0: [(ACTOR + 48 + 20, struct.pack("<I", TRACK + 128 + 16))]}),
+        ):
+            caller_case(machines, entry, parts, 7, changes=changes)
+            count += 1
+        for frame in (0, 20, 61):
+            caller_case(machines, entry, 0, frame, visual=ACTOR - 0x60)
+            count += 1
+    for frame in (-0x80000000, -1, 0, 0x7FFFFFFF):
+        caller_case(machines, HOLD_SPRITE, -1, frame, visual=0)
+        count += 1
+    for machine in machines:
+        machine.changes = {}
+    return count
+
+
 def story_script(files, event):
     pack = files[(name_hash(r"o:\cdimage\game\cab\event"), name_hash(f"E{event}.CAB"))]
     count = u32(pack.read(0, 4))
@@ -378,6 +561,7 @@ def replay(machines, volume, capture, spec):
             snapshots = []
             for machine in machines:
                 machine.events.clear()
+                machine.interpolations.clear()
                 machine.checked_call(UPDATE, ACTOR, expected["frame"])
                 position = list(struct.unpack("<3i", get(machine, ACTOR + 16, 12)))
                 rotations = [
@@ -397,6 +581,7 @@ def replay(machines, volume, capture, spec):
                             get(machine, at, len(data)) for at, data in state.items()
                         ),
                         machine.events[:],
+                        machine.interpolations[:],
                         machine.published[:],
                     )
                 )
@@ -435,10 +620,14 @@ def check():
     for entry, source, at in (
         (GET_POSITION, "src/game/event.bin/story_position.c", CODE + 0x1000),
         (GET_ROTATION, "src/game/event.bin/story_rotation.c", CODE + 0x2000),
+        (UPDATE, "src/game/event.bin/story_actor_motion.c", CODE + 0x3000),
+        (SPRITE, "nonmatching/game/event.bin/story_sprite_motion.c", CODE + 0x4000),
+        (HOLD_SPRITE, "src/game/event.bin/story_sprite_hold.c", CODE + 0x5000),
     ):
         replacements.append(
             (entry, at, compile_fixture(ROOT / source, at, target="game/event.bin"))
         )
+    replacements.append((HOLD, CODE + 0x3000 + 384, b""))
     machines = [
         StoryMotionMachine(*originals),
         StoryMotionMachine(*rebuilt),
@@ -451,6 +640,10 @@ def check():
     )
     print(
         f"Story interpolation: {check_interpolation(machines)} cases pass retail/rebuilt/independent C; cached interval traversal, spline/linear boundaries, aliased outputs, source restoration and returning ABI",
+        flush=True,
+    )
+    print(
+        f"Story motion callers: {check_callers(machines)} cases pass retail/rebuilt/independent C; root accumulation/reset, live joint counts and pointers, sprite RGB aliases, held paths, complete guarded state and returning ABI",
         flush=True,
     )
     if args.volume:

@@ -51,9 +51,10 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds four matching C functions / 2,532 text bytes in
-three units. Its text/load/entry/GP metadata and a separate 39-entry provisional
-inventory are established; motion callers and initialization are the next module
+separately. The event module adds seven matching C functions / 3,116 text bytes in
+five units, plus a complete nonmatching sprite-motion draft. Its text/load/entry/GP
+metadata and separate 39-entry provisional inventory are established; camera
+motion and control initialization are the next module
 work. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -123,7 +124,7 @@ carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
 loading and remaining mission/engine bodies. Apart from the event module's first
-four motion functions, the other twelve images remain unrecovered.
+seven motion functions, the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -8517,3 +8518,55 @@ and its 38 drafts/four other provisional entries are unchanged. Next recover
 the event motion callers/control initialization, then event loading/dispatch,
 while continuing main game/engine matching and the remaining images. The
 complete goal remains active.
+
+Story interpolation was committed as `bda73ec` (Codex). The complete actor
+motion updater `800d3554`/384, retained-position actor updater `800d36d4`/192
+and sprite hold path `800d38c8`/8 now match. The event actor dispatcher at
+`800d2e6c` chooses the model/sprite pair using the record's signed sprite flag
+and its playback-running gate. The sprite hold entry is an actual no-op.
+The update caller consumes a full-word frame argument and narrows it at the
+interpolator calls. Reusing its root result as the later joint index and
+expressing the complete/incomplete root branches directly reproduce the
+original register allocation without special flags or instruction edits.
+
+StoryMotion exposes the reviewed 488-byte record: previous four-word vector,
+three-word position, twenty-one spline controls, model/sprite pointer, five
+attachments, animation header pointer, an unclassified word, model identity,
+shadow size and sprite flag. StoryAnimation begins at animation-block + 16;
+its track pointers and signed part count use the already verified EVT layout.
+The two unknown words remain explicitly unclassified. This does not recover the
+module's global data ownership or full loader.
+
+The complete sprite-motion draft at `800d3794`/308 also preserves root-delta
+accumulation and converts the first rotation track's Y component into three
+RGB bytes. It is the correct size/frame and differs only in three prologue
+instructions at `800d37a8..800d37b0`. Natural declaration, pointer, result and
+branch forms were checked; no trial forces the missing schedule. It remains
+outside the exact build, with its reviewed boundary tracked separately.
+
+The story checker adds 860 caller cases on retail, rebuilt and independently
+linked C. They cover signed/zero/twenty-part counts, wrapped position sums,
+root completion/overrun resets, frame narrowing, held paths, pointer/count
+changes during pose publication, and overlapping actor/model/sprite storage.
+The sprite's first RGB store can change its own pointer; later channels reload
+that pointer. The model's parts pointer is cached before interpolation while
+the animation pointer/count are reloaded per joint. Copying a live root delta
+also preserves the original untouched stack pad word; other resets clear only
+the three previous-position components.
+
+All 6,009 saved JP motion states now pass with the complete recovered actor
+caller and four interpolator/tangent functions independently linked together.
+All 1,754 tangent and 4,320 interpolation cases still pass. Full guarded buffers,
+ordered calls, pose submissions and returning ABI agree. Matrix publication
+remains a supplied boundary; rendered scenes and ordinary play remain open.
+All thirteen image comparisons, 25 tool tests and 181-file Python checks pass.
+
+Exact C coverage is 479 functions / 272,996 text bytes in 357 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is seven / 3,116 in five units.
+Event inventory is eight reviewed boundaries of 39 provisional entries,
+including the one nonmatching sprite draft; all other inventory counts and
+C data/assembly coverage are unchanged. There are 38 main-image drafts plus
+this event draft, with the same four other provisional main-game entries.
+Continue event camera motion `800d2c7c`, control reset `800d29f0`, the sprite
+schedule and event loader/dispatcher, alongside main game/engine matching and
+the other images. The complete goal remains active.

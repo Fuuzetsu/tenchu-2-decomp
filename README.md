@@ -41,8 +41,9 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **four recovered C functions / 2,532 text bytes** for story
-position/rotation tangent setup and interpolation. The remaining spans are preserved from the disc.
+`game/event.bin` adds **seven recovered C functions / 3,116 text bytes** for story
+motion and interpolation. Its complete sprite-motion draft remains nonmatching.
+The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
@@ -82,9 +83,9 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_presentation.py --trace /path/to/existing/updates.ram.gz
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
-./dev.sh python3 tools/check_story_motion.py      # event tangents/interpolation, cached keys, flags and aliased outputs
+./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \
-  --capture /path/to/jp-story-motion-oracle.jsonl # existing JP motion states through the retail actor caller
+  --capture /path/to/jp-story-motion-oracle.jsonl # existing JP motion states through retail/recovered actor callers
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection
 ./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_model_draw.py        # projection gates, sprite scaling and draw dispatch
