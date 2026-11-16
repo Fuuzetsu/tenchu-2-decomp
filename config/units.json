@@ -1815,6 +1815,22 @@
       ]
     },
     {
+      "start": "0x2819c",
+      "size": 732,
+      "source": "src/game.exe/actor_layout_import.c",
+      "functions": [
+        "ImportActorLayout"
+      ]
+    },
+    {
+      "start": "0x28478",
+      "size": 468,
+      "source": "src/game.exe/actor_layout_export.c",
+      "functions": [
+        "ExportActorLayout"
+      ]
+    },
+    {
       "start": "0x2864c",
       "size": 68,
       "source": "src/game.exe/actor_route_find_free.c",

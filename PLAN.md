@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 454 C functions / 261,316 text bytes in 337 units,
+Current recovery is 456 C functions / 262,516 text bytes in 339 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8048,3 +8048,33 @@ the extent/gap/call/data-pointer boundaries remain unchanged. Continue the
 remaining game/engine bodies and nonmatching controllers/loaders, followed by
 other images/modules, SDK/boundary review and ordinary-play capture/replay. The
 full goal remains active.
+
+
+The placement/route utilities were committed as `3331ea6` (Codex). Complete
+actor-layout import `8003999c`/732 and export `80039c78`/468 now match as readable
+C. Import preserves remove-before-read and copy-before-free ordering, cached
+player versus live global accesses, position/yaw/health/pad reset, weapon/motion/
+camera calls, and forty per-slot live map/character kind scans. Accepted actors
+are recreated with thinking and collision disabled. Route ownership is retained;
+player home is not reset. Export uses Actors[0]'s home, preserves ordered copies
+and rejects capacities below 3,616 using a signed comparison.
+
+`check_actor_layout.py` passes 181 policy/alias/live-state cases, 168 imports from
+all 56 JP layout files across three characters, and fourteen actual carried
+actor/model/patrol/allocation lifetime steps. Complete guarded state, ordered
+boundary snapshots, kind-table reads and returning ABI agree across retail,
+rebuilt and independent C. Two unbounded scans stop at their twenty-fourth read
+and claim no return. Policy cases execute formatting, memset and allocator free;
+actor/camera/error callbacks are supplied. Integration executes actor replacement,
+collision and resource lifetimes, with camera and terminal equip supplied. Full
+3,616- or 7,000-byte disc files are owned/freed while only the first 3,616 bytes
+are consumed. Ordinary gameplay and editor participation remain unproved.
+
+Coverage is 456 matching C functions / 262,516 text bytes in 339 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 176-file Python lint/format checks pass. Inventory is
+462 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+one extent conflict, one gap, 37 unresolved calls and 329 data-pointer targets
+remain. Continue the remaining game/engine bodies and nonmatching controllers/
+loaders, then other images/modules, SDK/boundary review and ordinary-play capture/
+replay. The complete goal stays active.

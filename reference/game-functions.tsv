@@ -195,6 +195,8 @@
 80039708	272	CreateActorPatrol	Descriptive name; JP packed route conversion/home terminator and exact C
 80039818	60	FreeActorPatrol	Descriptive name; JP conditional free, retained patrol counters and pointer clearing; exact C
 80039854	328	FindNearestActorPlacement	Descriptive name; JP camera-owner origin, wrapped squared distance, first strict nearest slot; exact C
+8003999c	732	ImportActorLayout	Descriptive name; JP layout ownership, player reset, live map-kind filtering and placed-actor reconstruction; exact C
+80039c78	468	ExportActorLayout	Descriptive name; JP signed capacity failure and ordered home/placement/route copies; exact C
 80039e4c	68	FindFreeActorRoute	Descriptive name; JP first free owner in route slots one through nineteen; exact C
 80039e90	92	ClearActorPlacementRoute	Descriptive name; JP signed unchecked route clearing and retained points; exact C
 80039eec	344	AppendActorRoutePoint	Descriptive name; JP route claim, retained count, ordered aliased point copy and metadata stores; exact C

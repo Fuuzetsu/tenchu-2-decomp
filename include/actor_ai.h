@@ -51,6 +51,7 @@ extern ActorPlacement ActorPlacements[];
 extern ActorRoute ActorRoutes[];
 extern VECTOR ActorPlacementOrigin;
 extern char ActorLayoutFormat[], ActorLayoutDirectory[];
+extern char ActorLayoutErrorBuffer[], ActorLayoutSizeErrorFormat[];
 extern ActorThinkingFunction ActorCombatPrograms[];
 extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
@@ -122,6 +123,8 @@ ActorPlacement *FindNearestActorPlacement(int distance, int *index);
 int FindFreeActorRoute(void);
 void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait);
 void SetActorPlacementThinking(int index, unsigned short thinking);
+void ImportActorLayout(char *layout);
+void ExportActorLayout(char *layout, int size);
 
 struct DebugMenuEntry;
 extern char ActorRouteFullMessage[];

@@ -6913,3 +6913,77 @@ Its 254 policy/lifecycle cases and sixteen actual carried steps pass, including
 collision enabling in placement order, registry swaps, final timer clearing and
 the existing no-free-reset patrol retention. All checks remain isolated state/
 instruction evidence, without editor UI, hardware interaction or ordinary play.
+
+## Retained actor-layout import/export (2026-11-16)
+
+`ImportActorLayout` at `8003999c`/732 and `ExportActorLayout` at `80039c78`/468
+are reconstructed from their complete JP GAME.EXE instructions and match as two
+readable C units. They reuse the verified MissionActorLayout, ActorPlacement,
+ActorRoute and Actor types, neighboring lifetime routines, and the game data
+module's MapActorKinds table. T1 `src/main.exe/HUMAN.C` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was checked for related layout code;
+no corresponding T1 body is asserted or imported. Existing T2
+`nonmatching/game.exe/mission_actors.c`, `tools/check_mission_actors.py` and the
+placement/lifecycle fixtures supply verified local context and reusable checks.
+The PC sibling was consulted read-only at
+`3d4063e1f08cfbcb322d345c9a2a439543a39e6d`; no new sibling implementation or
+private decompiler body is imported.
+
+The names describe retained utilities. Scanning aligned words in all thirteen
+verified images finds no direct JAL patterns or exact address words for either
+entry. Indirect/runtime-generated calls remain possible; this does not establish
+unreachability or ordinary mission/editor participation.
+
+Import removes placed actors before reading the input. It saves the first
+sixteen bytes locally, copies forty placements and twenty routes in order, and
+passes the original input pointer to vfree. It captures PlayerActor for the
+coordinate, yaw, state, velocity and health assignments, while later pad/weapon/
+motion/camera operations reread the player global. Position-pointer reads remain
+live between axis stores. The start vector's fourth word supplies the low
+halfword of yaw. The 26-byte pad is cleared, weapon mode one and motion zero are
+selected, then the camera is initialized. Player home is untouched.
+
+Each of forty slots is marked absent before scanning the current map/character's
+signed kind list, including slots already absent. Map and character are reloaded
+for each slot. The scan stops at -1 or the first equal kind and has no sixteen-
+entry bound. Accepted slots call CreatePlacedActor with thinking disabled,
+followed by SetActorCollision(0), without checking the returned actor. Imported
+route owners/counts remain as copied; the separate mission loader's owner-relink
+pass is absent. The meaningful local actor pointer preserves the cached-object/
+live-global distinction and produces retail's exact register choices and frame.
+
+Export compares its signed capacity against 3,616. Smaller capacities format the
+disc-owned error at `8001290c` into the buffer at `800c3c58` and call SystemOut;
+no output copy follows if that boundary returns. Successful exports copy the
+sixteen-byte home vector from Actors[0], then all placements and routes. They do
+not use PlayerActor or the live position. Buffer alignment, ordered sixteen-byte
+copy chunks and overlapping-copy behavior agree with the pinned original build.
+The source introduces no padding, register pins or instruction patches.
+
+`tools/check_actor_layout.py` reuses the existing guarded-state/ABI machine,
+allocator model, mission-layout generator and volume reader. Its 181 policy
+cases cover signed capacity edges, unaligned export/home addresses, overlapping
+input/output, all/first/last/empty placement sets, signed kind/map/character
+indices, scans beyond sixteen entries, aliased player position pointers, eight
+callback-time changes and a null placement return. Two unterminated scans stop
+before their twenty-fourth read; they claim neither termination nor returned ABI.
+Complete owned memory/guards, boundary-state digests, ordered arguments and kind
+read addresses agree across retail, rebuilt and independently linked new C.
+Formatting, memset and vfree execute; actor/camera and error boundaries are
+supplied in these policy cases. Import input alignment is required by its initial
+word loads; unaligned import faults are not modeled.
+
+All 56 existing JP layout files are checked with the retail kind table for all
+three characters, adding 168 imports. Eight files are 3,616 bytes and forty-eight
+are 7,000 bytes. The fixture owns and frees each complete file allocation while
+the importer consumes only its first 3,616 bytes; the tail remains unchanged.
+These are layout-data checks with actor callbacks supplied, not recorded play.
+
+Two carried lifecycles add fourteen steps using the existing actor/model/patrol/
+collision/allocator bodies: player and old-actor creation, export, import with
+replacement/filtering, a second export and full placed-actor removal. They cover
+both ready-motion availability paths. The player allocation and home survive,
+registry indices and route headers agree, input is released before camera reset
+and recreation, and final allocations return to the player's original ownership
+set. Camera reset and the existing terminal equip boundary are supplied in these
+integration runs. No UI, displayed camera result or ordinary-play claim follows.
