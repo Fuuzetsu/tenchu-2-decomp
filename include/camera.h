@@ -23,6 +23,7 @@ extern short CameraAimYaw;
 extern short CameraSnap;
 extern GsRVIEW2 CameraReferenceView;
 extern CameraSmoothing CameraLookSmoothing, CameraEyeSmoothing;
+extern VECTOR StealthCameraOrigins[][3];
 
 struct Actor;
 int GetActorTerrainPitch(struct Actor *actor);
@@ -30,5 +31,8 @@ void PushCameraFromWalls(VECTOR *position, int margin);
 void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
                         CameraSmoothing *info);
 void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *difference);
+void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
+                              int preferred);
+int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result);
 
 #endif

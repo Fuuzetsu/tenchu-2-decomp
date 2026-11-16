@@ -3201,6 +3201,18 @@
       ]
     },
     {
+      "start": "0x4e254",
+      "size": 1320,
+      "source": "src/game.exe/camera_clip.c",
+      "functions": [
+        "ClipCameraRay"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
       "start": "0x4ea68",
       "size": 172,
       "source": "src/game.exe/rotate_vector.c",

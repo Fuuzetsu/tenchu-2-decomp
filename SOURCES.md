@@ -5332,3 +5332,51 @@ Saved snapshots, full owned memory, call order and immutable terrain agree. This
 reuses the previously checked GTE adapter without enlarging its supported scope.
 World attachment, underwater presentation and final view submission keep the
 recorder's boundaries. No new raw-input framework or ordinary-play claim is made.
+
+
+## Camera terrain clipping and endpoint transform candidate (2026-11-16)
+
+`camera_clip.c` recovers ClipCameraRay `8005fa54`/1320 with verified GP accesses
+to CameraMode and CameraActor. Private JP `jp-controllers/c/8005fa54.c`, original
+instructions and the callers `8005ff7c`/`800608f0` establish the ceiling and ray
+policies. The private export removes two unreachable compiler division-overflow
+blocks; normal scalar C retains them and matches the entire retail extent.
+
+PC `crates/tenchu-core/src/tenchu2/camera/geometry.rs::{endpoints,clip}` and
+`crates/tenchu-assets/src/tenchu2/camera.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29`, together with local private
+`tenchu2-campaign-20261108/{camera-oracle.py,jp-camera-oracle.jsonl}` and
+`jp-controllers/c/{8005f538,8005fa54}.c`, provide prior behavior/layout evidence.
+Private files are local evidence outside the Git revision. T1
+`src/main.exe/CAMERA.C::MakeCameraPosition` and its critical-hit camera path at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide transform-pipeline context;
+T2's target origins, ceiling conditions and manual terrain ray are kept as observed.
+
+Clipping preserves the actor-position snapshot, duplicate floor query, live
+mode/material/sequence/node reads, raw-node height thresholds, signed-short ray
+steps, mode-15 Y exception and all-four-word output copies. Zero lengths become
+one; short shift/narrowing, divide-before-multiply backoff and wrapped fixed-point
+ratio arithmetic retain source behavior. The scan-limit variable is reused for
+the final fraction, reproducing the retail signed branch and result register.
+
+`check_camera_clip.py` reuses the established camera machine, scalar geometry,
+owned-memory guards, ABI checks and private replay. Its 790 cases cover ceiling
+limits and thresholds, every ray miss point, no hit, truncation/overflow, aliases,
+callback mutations and supplied length boundaries. The trapped final division
+checks partial writes without demanding a return epilogue. Negative supplied
+lengths expose arithmetic guards without claiming normal gameplay reachability.
+All 5,520 saved camera updates pass with real MCD terrain and SDK math, including
+2,369 clipping calls. Complete camera/smoothing/RNG/terrain state, owned guards,
+call order and map immutability agree across retail, rebuilt and independent C.
+World attachment, underwater presentation and view submission retain the original
+recorder's boundaries; this is not rendering or ordinary-input validation.
+
+`nonmatching/game.exe/camera_endpoints.c` reconstructs TransformCameraEndpoints
+`8005f538`/1308. It uses the original scratchpad addresses, live actor/target fields,
+stealth-origin table at `800849bc`, SDK transforms and four point submissions.
+Its text size and all non-stack instructions match; 33 stack instructions differ
+because the candidate frame is sixteen bytes smaller. No dummy locals, padding or
+register pins are introduced, and it contributes no matching C coverage. The
+optional fourth replay machine executes the candidate alongside independent
+clipping C and passes all 5,520 records (2,508 endpoint calls) with the same guarded
+state and call order. That behavior evidence does not resolve the original stack-local layout.

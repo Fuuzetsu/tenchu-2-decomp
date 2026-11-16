@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 394 C functions / 229,292 text bytes in 285 units,
+Current recovery is 395 C functions / 230,612 text bytes in 286 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6596,3 +6596,77 @@ private exports, both callers `8005ff7c`/`800608f0` and the full-camera replay a
 available. The transform's scratchpad matrix and repeated actor/target reads need
 preserving; the clipping export elides unreachable compiler divide checks, so
 review original instructions. The complete multi-image goal remains active.
+
+
+Camera smoothing was committed as `ca841e5` (Codex). ClipCameraRay
+`8005fa54`/1320 now matches in `camera_clip.c`. Reusing the ceiling-probe limit
+for the returned travel fraction retains the retail signed loop entry and register
+allocation. A cached pre-adjustment Y for sequences 94/96 retains the original
+addition order. No special compiler flags, padding or register pins are used.
+
+Clipping snapshots the camera actor's full position, queries an initial floor at
+Y-10, then tries 21 ceiling probes (31 for sequences 58/94/96/189), stepping Y by
+-200. Every probe re-reads mode, material and the relevant sequence/node fields.
+Mode 13 accepts material bits 0x300; other modes use 0x100. A lower returned height
+raises the far endpoint's lower Y bound by 1000, or by 2500 for specific deep-node
+sequence cases; the raw node thresholds are -2500 and -600. The initial query and
+first loop query deliberately repeat the same position. A missing initial floor
+skips ceiling adjustment; later missing heights can satisfy the lower-height gate.
+
+The ray step truncates each far-minus-near coordinate to short before shifting by
+five. It backs up near by one step, except Y in mode 15, then probes up to 34 points.
+Missing terrain selects the current point including its fourth word; otherwise the
+full far vector is copied and the fraction is 4096. Clipped output backs up X/Z
+by step*(400/length) and Y by step*(200/length), dividing before multiplication.
+The zero-length fallback is exactly one. The second length uses the short-truncated
+step shifted back by five; the returned fraction keeps wrapped length<<12 and
+signed division. All compiler division checks, including unreachable constant-
+numerator checks omitted by the private export, remain byte-exact.
+
+`check_camera_clip.py` passes 790 owned cases on retail, rebuilt and independent C:
+mode/material/sequence and raw-node thresholds, last ceiling probes, all ray miss
+positions plus an unobstructed ray, zero/sub-step/short/full-width differences,
+negative rounding, complete vector copies, overlapping inputs/outputs, callback
+changes and exceptional length replies. State guards, cache/query order, return
+fraction and returning ABI agree. The final overflow trap is checked with partial
+writes; its supplied negative length is not claimed as a normal gameplay result.
+
+All 5,520 existing full-camera records pass with actual MCD terrain and SDK math,
+including 2,369 clipping calls. Saved camera, smoothing, RNG and terrain state,
+complete guarded memory, call order and immutable map data agree across retail,
+rebuilt and independently linked clipping C. Existing world-root, underwater and
+view-submission boundaries remain; this does not establish rendered or ordinary
+mission play.
+
+TransformCameraEndpoints `8005f538`/1308 is preserved in
+`nonmatching/game.exe/camera_endpoints.c`. Its 327 instructions differ in exactly
+33 stack-related instructions: frame 64 versus retail 80 bytes, flags at sp+16
+versus sp+32, and corresponding saved-register/argument offsets. All other
+instructions, branch destinations and registers match. The unused sixteen-byte
+retail extent is unresolved. A vector-local experiment introduces extra loads and
+stores; adding unused storage to force the frame is not accepted. The draft is
+not registered in matching units or counted as C coverage.
+
+The endpoint candidate supplies four transformed positions using scratchpad
+rotation/matrix storage, ordinary mode-zero terrain pitch and character height,
+or stealth target/root origins with repeated live yaw/action reads. It preserves
+unchecked character/action indexing and the kind-19/no-preference path. With
+`--endpoint-draft`, the same complete camera replay also passes on a fourth
+machine with both independent clipping C and this candidate: 2,508 endpoint calls
+execute. This is bounded behavior evidence while the exact stack layout remains open.
+
+Exact recovery is 395 C functions / 230,612 text bytes in 286 units, with 1,854
+C rodata bytes and 401 reviewed game entries. All thirteen images remain exact;
+24 tool tests and 149-file Python lint/format checks pass. Inventory stays at
+519 provisional game entries, one conflicting extent, one gap, 37 unresolved calls
+and 329 unresolved data pointers. The other twelve images still have zero C recovery.
+Continue the complete camera placement caller `8005ff7c`/748 and first-person
+camera `80060314`/1500, with the endpoint frame boundary retained for further review.
+The full multi-image game/engine goal remains active.
+
+The next placement caller interpolates look endpoints with the clipped fraction,
+uses the >1023 wall-push gate, and applies three-sample history filtering only when
+snap!=1 and mode!=15. Its mode-15 full GsRVIEW2 copy includes untouched stack roll
+and parent words; do not silently zero them. The first-person helper gives down/
+right inputs precedence when opposite directions are held, applies short clamps,
+and uses a fifteen-query ceiling scan plus distinct signed /4 and /8 smoothing.
