@@ -30,11 +30,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **407 recovered
-C functions / 241,568 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **408 recovered
+C functions / 242,280 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
-inline stack-switch instruction bytes within its C unit. Map visibility includes
-64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
+inline stack-switch instruction bytes within its C unit; the actor frame routine
+includes another 24. Map visibility includes 64 reviewed SDK inline GTE matrix-load
+bytes within its C unit; the map-cell screen
 predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
@@ -237,6 +238,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_dispatch.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_update.py      # actor tick order, visibility, travel, feet and head tracking
 ./dev.sh python3 tools/check_actor_update.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_actor_frame.py       # complete actor traversal, draw/shadow ordering and actual trail sampling
+./dev.sh python3 tools/check_actor_frame.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_physics.py     # original versus separately linked physics draft
 ./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_terrain_probe.py     # separately linked probe, scratchpad stack and terrain edges

@@ -7123,3 +7123,43 @@ and 156-file Python formatting/lint checks pass. Continue UpdateAndDrawActors
 `8001c8f0`, then remaining mission/campaign bodies and images. The complete goal
 remains active; the preparation/camera matching boundaries and ordinary-play
 evidence remain open.
+
+Ambient sound was committed as `f5df2bb` (Codex). Complete UpdateAndDrawActors
+`8001c8f0`/712 now matches in `src/game.exe/actor_frame.c`. Post-incrementing the
+actor index in the update call reproduces the original induction-pointer move
+without padding or exceptional compiler options. The existing reviewed scratchpad
+macros contribute 24 inline instruction bytes, reported separately within C
+coverage just like the effect dispatcher.
+
+The caller clears visibility before updates, reloads both loop counts and each
+subsequent list entry, and retains the current actor across rendering callbacks.
+Player state four/action 0x520 sets ordering bias -10; other bodies retain the
+incoming bias until the unconditional post-weapon reset. Shadows require positive
+health and exclude kind group 0x70. Only the first three weapon-model slots draw.
+Attack-state trails check weapon radius, the current trail pointer and the cached
+attack part mask. Skipped definitions do not advance the trail slot. Coordinates
+are cached across a projected endpoint pair, but the model and trail pointer are
+live at the next observed read. Only the second endpoint supplies signed depth.
+Group termination reloads the actor's current weapon-base kind after every record.
+
+`check_actor_frame.py` reuses the actor-update, ABI, owned-memory and trail fixtures.
+251 draw/shadow/weapon gate cases, 442 sampling/ring steps and sixteen live-state
+mutation cases agree on retail, rebuilt and independently linked caller C. The
+trail-buffer body executes directly, including shared slots and forty samples
+over twenty complete frames. Shadow boundaries check the saved caller stack,
+scratchpad reservation and restored ABI. Another 24 cases execute the recovered
+UpdateActor body through this caller, including visibility and offscreen attacks.
+All 10,000 existing JP actor-tail records pass through the complete caller too.
+Physics/input/pose/terrain retain the previous update fixture's boundaries;
+model drawing, projected points and shadow bodies are supplied here. These checks
+do not establish pixels, all callee behavior or ordinary play.
+
+Coverage is 408 matching C functions / 242,280 text bytes in 295 units; rodata,
+small-data and the six handwritten functions are unchanged. All thirteen images
+match, and all 24 tool tests / 157-file Python formatting/lint checks pass.
+Inventory is 414 reviewed of 519 provisional game entries, plus 449 provisional
+SDK entries; the one extent conflict, one gap, 37 calls and 329 data-pointer
+boundaries remain. Continue UpdateActorActivation `8001e318`/2,092 with the existing
+1,000 twelve-actor activation records, then other mission/campaign phase bodies
+and images. Preparation/camera and older matching drafts remain unresolved.
+The complete goal stays active.

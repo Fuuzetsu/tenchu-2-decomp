@@ -5713,3 +5713,41 @@ with persistent state, including 2,675 ambient operations. Retail, rebuilt and
 independent ambient C agree on RNG, voice/timer state, call order and guarded
 memory. These are instruction records, not hardware audio or ordinary-play
 validation. This supersedes the older audio section's ambient-source boundary.
+
+
+## Complete actor update/draw traversal (2026-11-16)
+
+`src/game.exe/actor_frame.c` recovers UpdateAndDrawActors `8001c8f0`/712 from
+the JP instructions, called routines/structures and private
+`tenchu2-campaign-20261108/jp-controllers/c/8001c8f0.c`. Every instruction matches
+under the default compiler profile. The existing reviewed `include/scratchpad.h`
+macros express its 24 inline stack-switch bytes; the other instructions compile
+from scalar C. Post-incrementing the actor index inside the update call reproduces
+the original pointer induction and its extra move. No instruction patches,
+padding, volatile barriers or custom optimization flags are introduced.
+
+T1 `src/main.exe/HUMAN.C::{ControlHumanoid,draw_visible_characters_}` at read-only
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related visible-list,
+model and weapon-drawing context. T2's mode/bias policy, shadow stack and trail
+sampling differ and come from its own instructions. PC
+`crates/tenchu-core/src/tenchu2/world/{frame.rs,ribbons.rs}` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies earlier update/sampling context.
+Its effect-owned ribbon traversal and world-state architecture are not copied.
+Names remain descriptive, not recovered T2 debug symbols. The weapon radius gate
+is the short at +30; trail slots advance only after a successful emission.
+
+`tools/check_actor_frame.py` extends the existing UpdateMachine boundary fixture,
+ThinkingMachine ABI check, owned-memory helpers and weapon-trail checks. 251
+drawing/shadow/weapon cases, 442 sampling/ring steps and sixteen callback-mutation
+cases compare full owned state, call order, scratchpad guards and returned ABI
+between retail, rebuilt and independent caller C. Part-mask/attack-index edges,
+live versus cached pointers, projected short depth and aliased trail buffers are
+covered. Actual UpdateWeaponTrail executes, including forty samples over twenty
+frames. Projection and model/shadow submission are supplied boundaries.
+
+24 additional cases run actual UpdateActor through the recovered caller, with
+the existing physics/input/pose/terrain boundaries. All 10,000 private
+`jp-actor-tail-oracle.jsonl` rows also retain their recorded observations through
+that caller. Those records and their `actor-tail-oracle.py` recorder are external
+to the PC revision. These are bounded instruction records, not ordinary-play,
+rendered-pixel or complete-callee validation.

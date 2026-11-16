@@ -1,0 +1,61 @@
+#include "actor.h"
+#include "model_draw.h"
+#include "scratchpad.h"
+
+void UpdateAndDrawActors(void)
+{
+    TrailPoint point;
+    Actor *actor;
+    WeaponDefinition *weapon;
+    GsCOORDINATE2 *coordinate;
+    SVECTOR *projected;
+    int i, trail_index, part_mask;
+
+    VisibleActorCount = 0;
+    for (i = 0; i < ActorCount;)
+        UpdateActor(Actors[i++]);
+    for (i = 0; i < VisibleActorCount; i++) {
+        actor = VisibleActors[i];
+        if (actor == PlayerActor) {
+            if (actor->state == 4 || actor->motion.action == 0x520)
+                ModelOrderingBias = -10;
+            ModelDrawMode = 0x8000;
+        } else
+            ModelDrawMode = 0x8001;
+        DrawModelInstance(actor->model);
+        if (actor->health > 0 && (actor->kind & 0xf0) != 0x70) {
+            SetScratchpadStack((void *)0x1f8003fc);
+            DrawActorShadow(actor);
+            ResetScratchpadStack();
+        }
+        ModelDrawMode = 0xc001;
+        if (actor->weapons[0])
+            DrawModelInstance(actor->weapons[0]);
+        if (actor->weapons[1])
+            DrawModelInstance(actor->weapons[1]);
+        if (actor->weapons[2])
+            DrawModelInstance(actor->weapons[2]);
+        ModelOrderingBias = 0;
+        if (actor->state == 9) {
+            trail_index = 0;
+            weapon = actor->weapon;
+            part_mask = AttackDefinitions[actor->attack_index].part_mask;
+            /* Skipped weapon definitions do not consume a trail slot. */
+            do {
+                if (weapon->radius != 0 && actor->weapon_trails[trail_index] != 0 &&
+                    ((part_mask >> weapon->part) & 1)) {
+                    coordinate = &actor->model->parts[weapon->part].coord;
+                    projected = GetModelScreenPoint(coordinate, (SVECTOR *)weapon->trail_start);
+                    point.x0 = projected->vx;
+                    point.y0 = projected->vy;
+                    projected = GetModelScreenPoint(coordinate, (SVECTOR *)weapon->trail_end);
+                    point.x1 = projected->vx;
+                    point.y1 = projected->vy;
+                    point.depth = projected->vz;
+                    UpdateWeaponTrail(actor->weapon_trails[trail_index++], &point);
+                }
+                weapon++;
+            } while (weapon->kind == actor->weapon->kind);
+        }
+    }
+}

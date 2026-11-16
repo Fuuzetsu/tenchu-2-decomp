@@ -985,6 +985,7 @@ PROVIDE(InitMissionItems = 0x80052084);
 PROVIDE(FreeMissionItems = 0x80052608);
 PROVIDE(LoadMissionActors = 0x8002f6f4);
 PROVIDE(UpdateAndDrawActors = 0x8001c8f0);
+PROVIDE(UpdateActor = 0x8001cbb8);
 PROVIDE(UpdateActorActivation = 0x8001e318);
 PROVIDE(DrawMissionMap = 0x80058ae0);
 PROVIDE(UpdateAmbientSound = 0x80066008);

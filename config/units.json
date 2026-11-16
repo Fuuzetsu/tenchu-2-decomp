@@ -451,6 +451,18 @@
       ]
     },
     {
+      "start": "0xb0f0",
+      "size": 712,
+      "source": "src/game.exe/actor_frame.c",
+      "functions": [
+        "UpdateAndDrawActors"
+      ],
+      "gp_externs": [
+        "ActorCount",
+        "VisibleActorCount"
+      ]
+    },
+    {
       "start": "0xb3b8",
       "size": 1568,
       "source": "src/game.exe/actor_update.c",

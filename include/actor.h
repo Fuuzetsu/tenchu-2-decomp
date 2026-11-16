@@ -167,6 +167,7 @@ void LoadActorResources(void);
 Actor *FindActor(Actor *actor, int kind_or_range);
 Actor *FindAimTarget(Actor *actor, VECTOR *direction);
 void UpdateActor(Actor *actor);
+void UpdateAndDrawActors(void);
 void UpdateCurrentActorPhysics(void);
 short UpdateCurrentActorInput(void);
 int DispatchCurrentActorState(void);

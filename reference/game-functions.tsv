@@ -68,6 +68,7 @@
 8001be78	92	UsesRelocatedActorTextures	JP resource-loader callers and fixed-layout character switch; exact C
 8001c4c8	624	FindActor	T1 HUMAN.C and PC control context; JP dual kind/radius query, filters, full-word distance arithmetic and stable ties; exact C
 8001c738	440	FindAimTarget	PC aim/oracle and JP origin-part, GTE-normalized cone and signed-halfword squared-distance ranking; exact C
+8001c8f0	712	UpdateAndDrawActors	Descriptive name; T1 visible-character comparison; JP live actor traversal, draw modes, shadow stack and weapon-trail sampling; exact C
 8001cbb8	1568	UpdateActor	Descriptive name; JP physics/control/pose order, visibility, travel, feet and head tracking; exact C
 8001eb44	292	SetActorCollision	T1 HUMAN.C context and PC weapon/body oracle; JP signed half-sizes, health-zero quarter height and registration; exact C
 8001ec68	76	PlayActorVoice	Descriptive name; exact JP C in src/game.exe/actor_audio.c; instruction/oracle provenance in SOURCES.md
