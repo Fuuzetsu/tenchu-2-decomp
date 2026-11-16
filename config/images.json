@@ -99,20 +99,26 @@
     "path": "discs/jp/modules/trial/datamng.bin",
     "header_size": 0,
     "size": 55248,
-    "sha256": "6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674"
+    "sha256": "6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674",
+    "load": "0x800cc2c8",
+    "gp": "0x80083a44"
   },
   "trial/mapmake.bin": {
     "volume_path": "o:\\cdimage\\trial\\module\\mapmake.bin",
     "path": "discs/jp/modules/trial/mapmake.bin",
     "header_size": 0,
     "size": 34880,
-    "sha256": "6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528"
+    "sha256": "6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528",
+    "load": "0x800cc2c8",
+    "gp": "0x80083a44"
   },
   "trial/menulay.bin": {
     "volume_path": "o:\\cdimage\\trial\\module\\menulay.bin",
     "path": "discs/jp/modules/trial/menulay.bin",
     "header_size": 0,
     "size": 33020,
-    "sha256": "24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266"
+    "sha256": "24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266",
+    "load": "0x800cc2c8",
+    "gp": "0x80083a44"
   }
 }

@@ -4390,6 +4390,24 @@
   ],
   "trial.exe": [
     {
+      "start": "0x4050",
+      "size": 328,
+      "source": "src/game.exe/file_begin.c",
+      "functions": [
+        "LoadModule",
+        "LoadDiscFile",
+        "BeginFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FixedFileReadBuffer",
+        "FileReadBuffer",
+        "FileReadSectorCount",
+        "FileReadRemainingSectors",
+        "TotalReadSectors"
+      ]
+    },
+    {
       "start": "0x9b7c",
       "size": 2256,
       "source": "src/game.exe/motion.c",
@@ -4434,6 +4452,25 @@
       "gp_externs": [
         "ActorCount",
         "VisibleActorCount"
+      ]
+    },
+    {
+      "start": "0xb6b8",
+      "size": 1572,
+      "source": "src/trial.exe/actor_update.c",
+      "functions": [
+        "UpdateActor"
+      ],
+      "gp_externs": [
+        "CurrentActor",
+        "CurrentActorPosition",
+        "CurrentActorRotation",
+        "CurrentActorMotion",
+        "CurrentActorVelocity",
+        "PlayerTravel",
+        "VisibleActorCount",
+        "TrackedActor",
+        "CurrentWaterBottom"
       ]
     },
     {

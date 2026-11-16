@@ -8716,3 +8716,73 @@ for those sources remains separate. The 1,905 trial core cases still pass with
 the expanded source set. All thirteen images remain exact, with 29 tool tests and
 197-file Python checks passing. The trial inventory remains a partial reviewed
 set; unique code, SDK, other data and all three trial modules remain open.
+
+
+### Trial actor-update variant and loadable input dependency
+
+`src/trial.exe/actor_update.c` starts from the reviewed main-image actor update at
+`e2d71f7` and is verified directly against JP TRIAL.EXE
+(`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`).
+Its 8001ceb8..8001d4dc span is 1,572 bytes. The caller UpdateAndDrawActors already
+names this start; the returning epilogue and following physics entry establish
+its end. The separate source exposes the two real behavior differences without
+changing the main game: every map uses the eligible NPC water-avoidance policy,
+and categories 00/10 receive a camera-distance gate after PlayMotion. The gate
+compares GetHorizontalDistance with ModelDepthLimit*16, including for the player,
+and retains prior travel/effort and pose updates. The argument actor's category
+and the live CurrentActor's position remain distinct reads after the callback.
+CameraReferenceView at 80089d80 is independently corroborated by the shared camera
+initializer candidate; the distance routine reads its first three coordinates.
+
+All remaining fields, arithmetic, state ordering, offscreen pose exceptions, foot
+selection/water placement and target/head tracking are retained from the verified
+main source. The complete trial C body matches without padding, compiler-only
+locals, register pins or instruction transformations. Independently linked C
+uses its own text location with the actual trial symbols and inherited GP.
+
+The unchanged main `file_begin.c` unit adds three verified trial functions /
+328 bytes at 80015850. Its actual instructions and the initialized word at
+80012804 establish the default overlay slot 800cc2c8. The wrapper stores that
+pointer into FileReadBuffer (80083a70), sets FixedFileReadBuffer (80083a74) to one,
+and calls LoadFile at 80015528. The exact target compile verifies the named
+references for the read/poll/allocation helpers as well.
+
+LoadModule callers pass the full original path strings: mapmake at 80012b78 via
+80045508/80045578 (S3's 8001 high half is set at 80045488); datamng at 80012bcc via
+800499b0 (A0 high half at 80049948); menulay at 80012eb8 via 80052c0c (high half at
+80052c08). The three headerless trial image specifications record load 800cc2c8
+and GP 80083a44. The input call at 8001cf60 goes to 800cc76c, exactly offset 4a4
+in the hash-verified trial data module
+(`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`).
+Those module instructions load CurrentActor and PlayerActor and begin the input/
+AI dispatcher; they are not part of the executable's source coverage. Module
+section bounds, compiler profile and bodies remain to be recovered. No module
+assets or bytes are imported into source control.
+
+`tools/check_trial_actor_update.py` reuses the main actor-tail case builder and
+owned record layout, existing read/write helpers, bounded square-root machinery,
+independent linker and saved-register/SP/GP checks. The 1,103 retail/rebuilt/
+independent-C cases comprise 320 water/order/context, 728 distance/live-callback,
+43 feet/travel and twelve module-handoff cases. The distance matrix checks player
+and NPC paths, categories 00/10/20/70, visible and offscreen pose states, strict
+threshold equality and original square-root quantization: X separations +/-17
+return 16, while +/-18 return 18. Pose callbacks also change the original actor's
+kind and current-actor pointer to verify the two later reads remain live.
+
+The fixture's initial mathematical-distance expectation was corrected after
+executing the original GetHorizontalDistance; recovered C was already byte-exact.
+It also verifies player effort/travel before distance rejection, suspended context
+retention, foot/water/height arguments, helper ordering, output records and guards.
+The module wrapper retains the fixed destination and passes the file-helper reply
+through, including null. Physics, overlay input, state dispatch, projection/pose,
+coordinates, terrain and file acquisition are supplied leaves. Actual distance,
+square-root and preserved arithmetic execute the trial instructions. These cases
+do not establish full tracking coverage, file/device transport, running trial
+modules, rendering or ordinary play; read setup beyond the loader handoff is
+byte-matched but not newly runtime-checked here.
+
+All thirteen image comparisons remain exact with the newly recorded module VMAs.
+The existing 1,905 core and 892 actor cases also pass, for 3,900 bounded trial
+cases total. The 29 tool tests and 198-file Python checks pass; all 64 reviewed
+trial entries have their original linker addresses. The full recovery remains
+incomplete, with main matching drafts and the trial module/input bodies still open.

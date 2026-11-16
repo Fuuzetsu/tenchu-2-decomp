@@ -45,8 +45,8 @@ distinct. The goal remains active after individual milestones.
 
 Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
-hash and remain separate targets. The game module load addresses are now verified;
-menu/open/trial module addresses still need review.
+hash and remain separate targets. The game and trial module load addresses are
+now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 477 C functions / 271,448 text bytes in 357 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
@@ -76,15 +76,18 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 60 matching shared engine functions / 27,404 text bytes in
-45 units, plus 290 read-only switch/initializer bytes. It reuses the existing
-main-image C sources with verified trial calls, globals and GP; its terrain probe
+TRIAL.EXE now adds 64 matching engine functions / 29,304 text bytes in
+47 units, plus 290 read-only switch/initializer bytes. It reuses the existing
+main-image C sources with verified trial calls, globals and GP, alongside a
+separate actor-update variant with trial water/distance rules. Its terrain probe
 and actor-frame routine each contain 24 reviewed scratchpad-stack bytes.
-Motion, terrain, collision, model/geometry and shared actor controllers are covered;
+File/module setup, motion, terrain, collision, model/geometry and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
-linked C and relocated switch tables.
-Total exact C is 588 function bodies / 324,536 text bytes in 443 units, counting
+linked C and relocated switch tables; another 1,103 cases check the trial update
+and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
+in the data module at 800cc76c. Their bodies remain unrecovered.
+Total exact C is 592 function bodies / 326,436 text bytes in 445 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9373,3 +9376,50 @@ defeat, splash/burn and shadow functions are not newly covered in full by the
 892-case fixture. Trial gameplay/rendering, other executable/module logic, SDK,
 program data and full ordinary-play evidence remain unfinished. The complete goal
 remains active.
+
+
+Shared trial actor recovery was committed as `e2d71f7` (Codex). The distinct
+UpdateActor body at 8001ceb8 now matches all 1,572 bytes as readable trial C.
+Compared with the 1,568-byte main-game source, trial removes the water-avoidance
+map exemptions and adds a post-pose distance gate for actor categories 00/10.
+The extra gate includes the player, compares strictly against ModelDepthLimit*16,
+and runs after pose and travel updates. Its category read uses the supplied actor;
+its position read uses the then-current actor. Shared feet and tracking arithmetic
+remain unchanged. No source padding, register bindings or instruction edits were
+needed. The following physics body begins at 8001d4dc and remains unrecovered here.
+
+The shared LoadModule/LoadDiscFile/BeginFileRead unit also matches: three functions /
+328 bytes at 80015850. LoadModule obtains 800cc2c8 from the word at 80012804 and
+sets the fixed destination before LoadFile. Reviewed callers pass the three trial
+module path strings: mapmake at 80045508/80045578, datamng at 800499b0 and menulay
+at 80052c0c. All three image specifications now record this load slot and inherited
+GP 80083a44. The UpdateActor input call at 8001cf60 targets 800cc76c, offset 4a4 in
+trial/datamng.bin; the actual module bytes begin the actor/input dispatcher there.
+Module text boundaries, compiler profiles and complete bodies still need review.
+
+The trial actor-update checker reuses the existing actor-tail record layout,
+case builder, bounded arithmetic machine and ABI checks. It compares retail,
+rebuilt and independently linked UpdateActor/file-read C across 1,103 cases:
+320 water/order/context, 728 visibility/distance/live-callback, 43 feet/travel
+and twelve module-handoff cases. Original integer distance maps a 17-unit X
+separation to 16 in the SDK square-root table; the fixture now checks that result,
+the strict equality boundary and 18-unit rejection explicitly. The C already
+matched before this fixture correction. Suspended contexts, offscreen pose states,
+player effort before culling, live actor-kind/current-context changes, foot-water
+adjustment, helper order and owned guards agree.
+
+Physics, input/module execution, state control, pose/projection, world coordinates,
+terrain and file transport are supplied leaves in this checker. It does not prove
+complete head-tracking coverage, actual module transport/execution, pixels or play.
+Existing trial engine/actor fixtures remain separate. Main code and its 37 draft
+boundaries are unchanged. Current exact C totals are 592 image-local functions /
+326,436 text bytes / 445 units; trial is 64 / 29,304 / 47, with 290 read-only bytes.
+Three main data units still own 564 initialized bytes. Continue trial module/input
+recovery and unique engine variants, main controller matches, the full boundary/
+SDK/data audit and ordinary-play validation. The complete goal remains active.
+
+Verification for this increment passes all thirteen image comparisons, 29 tool
+tests and 198-file Python lint/format checks. The existing 1,905 core and 892 actor
+cases still pass with the expanded trial source set, making 3,900 bounded trial
+cases across the three checkers. All 64 reviewed trial function symbols resolve
+to their original entries. No new ordinary-play evidence is claimed.
