@@ -12,6 +12,7 @@ PROVIDE(StoryFrame = 0x800d8188);
 
 PROVIDE(ResetStoryMotion = 0x800d29f0);
 PROVIDE(UpdateStoryCamera = 0x800d2c7c);
+PROVIDE(UpdateStoryActors = 0x800d2e6c);
 PROVIDE(UpdateStoryActorMotion = 0x800d3554);
 PROVIDE(HoldStoryActorMotion = 0x800d36d4);
 PROVIDE(UpdateStorySpriteMotion = 0x800d3794);

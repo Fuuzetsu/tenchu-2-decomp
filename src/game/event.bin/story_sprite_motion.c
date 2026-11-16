@@ -26,7 +26,8 @@ void UpdateStorySpriteMotion(StoryMotion *motion, int frame)
     {
         motion->previous.vx = motion->previous.vy = motion->previous.vz = 0;
     }
-    GetStoryRotation(&rotation, control + 1, frame, 1);
+    control++;
+    GetStoryRotation(&rotation, control, frame, 1);
     motion->visual.sprite->r = (rotation.vy + 0x800U) >> 4;
     motion->visual.sprite->g = (rotation.vy + 0x800U) >> 4;
     motion->visual.sprite->b = (rotation.vy + 0x800U) >> 4;

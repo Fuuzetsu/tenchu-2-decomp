@@ -8622,3 +8622,46 @@ C data and six assembly functions are unchanged. Continue the active event
 loader/actor dispatcher, sprite schedule and remaining main game/engine drafts,
 then the remaining images. Full module playback, ordinary-play validation and
 the complete decompilation goal remain open.
+
+Event camera/reset and the verified image addressing profile were committed
+as `2ef4e07` (Codex). The active actor dispatcher `800d2e6c`/1,768 now matches
+in full. It caches actor count once, selects model/sprite update/hold from live
+playback state, and independently gates visual submission. Resource 286 copies
+the flame template; 287 cycles RGB; 288 clamps its phase-dependent color change.
+Other sprite identities retain the same-point world-line call. Shadows preserve
+the two foot layouts, both terrain queries, missing-height gate and live width;
+five attachments are subsequently visited with live slot/storage reloads.
+
+The matched source retains signed short counters and the original evaluation
+order. Held-first conditions, a direct identity chain, per-branch sprite calls
+and reuse of the phase/color short as the later slot index reproduce the code
+without special flags or artificial state. The sprite updater `800d3794`/308
+also now matches: explicitly advancing its control pointer after the root phase
+resolves the last three scheduling differences. Its complete source is promoted
+from nonmatching, and both motion fixtures now use that exact source.
+
+The dispatcher checker passes 370 owned cases and 96 real-motion integrations
+on retail, rebuilt and independently linked C. Its cases include full/empty
+counts, draw/hold policy, all sprite phases and clamp edges, aliases/overlapping
+copies, both shadow layouts, missing terrain and live pointer/header/width/slot
+changes at supplied boundaries. The real clamp executes; integration also runs
+all motion/interpolation/tangent bodies. Complete guarded memory, call order,
+pose submissions and returning ABI agree. Drawing/world/terrain and model-matrix
+publication remain supplied, so no rendered playback or ordinary-play claim is
+made. Existing 1,754 tangent, 4,320 interpolation, 860 motion-caller cases and all
+6,009 JP motion states remain passing.
+
+All thirteen image checks, 27 tool tests and 184-file Python checks pass. Exact
+C coverage is 483 functions / 276,220 text bytes in 361 units: GAME.EXE remains
+472 / 269,880 in 352 units; event.bin is eleven / 6,340 in nine units. The eleven
+reviewed event boundaries now all match, spanning `800d29f0..800d42b4` contiguously.
+The module still has 39 provisional entries, no gaps/conflicts and unchanged
+86 external/unresolved call and 46 data-pointer targets. There are no event C
+drafts left; the 38 main-image drafts and four other provisional main entries
+are unchanged, as are C data and six assembly functions.
+
+Continue the event loader `800d1c78`/3,448 and scene setup/entry dispatch, then
+its remaining effect/dialogue/resource paths, alongside remaining main game/
+engine matching and the other images. The module's complete data ownership,
+full playback and ordinary-play evidence remain open. The complete goal is
+still active.

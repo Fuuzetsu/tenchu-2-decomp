@@ -7714,3 +7714,75 @@ fields. Boundary mutations expose the live actor count, actor-array pointer,
 animation header/count/flags and later origin-table pointers. The caller's
 cached camera/root data and per-joint reloads are preserved. Its lack of an
 identified caller remains explicit.
+
+
+## Event actor dispatcher and exact sprite motion (2026-11-17)
+
+`src/game/event.bin/story_actors.c` recovers the complete `800d2e6c`/1,768
+body as `UpdateStoryActors`. The name is descriptive and its event-loop callers
+establish the frame/draw arguments. The existing private
+`jp-event/c/800d2e6c.c` was a read-only analysis seed, checked against the full
+retail instruction span. Existing T2 model, sprite, terrain and shadow interfaces
+supply the verified main-image identities. The PC reference
+`crates/tenchu-core/src/tenchu2/story/effects.rs::animate_sprites` and asset
+`crates/tenchu-assets/src/tenchu2/story/resources.rs` at
+`63a49603febffd9fe612a92c665e41f587393258` corroborate the three sprite resource
+identities and color policies. The dispatcher uses the actual low halfword of
+GameTick; the PC presentation's tick sequencing is not copied.
+
+The actor count minus one is cached at entry; ModelDrawMode becomes 1 even for
+an empty list. Signed short actor/attachment counters and the unchecked count
+are retained. Each actor's sprite flag chooses its motion pair, then the live
+global frame, script duration and pause halfword choose update versus hold.
+Motion executes independently of the draw argument. The visual-null test only
+occurs afterward on the draw path; it is not a motion safety check. Actor-array
+storage and the visual/type fields are reread after the motion call.
+
+Resource 286 copies FlameSprites[4] and writes 32 into both scale fields.
+Resource 287 uses the 128/112/96/112 color cycle; 288 clamps the current red
+channel after adding 16, retaining it or subtracting 16 according to tick phase.
+RGB stores reread live pointers. Other sprite identities pass the same position
+for both DrawWorldLine endpoints with color 0x5f5f7f. Model visuals use the
+existing model submission entry. These drawing policies remain gated by draw.
+
+Nonzero shadow size selects bones 8/11 for model identities 32, 33, 73 and 72,
+and bones 8/14 otherwise. Both world points are copied before terrain queries;
+the query Y is lowered by 500 with the original wrapped arithmetic, while the
+stored point Y remains unchanged. Both heights are queried even if the first
+is missing. A missing result suppresses the shadow, and successful shadow
+submission reads the live signed width. Five attachment slots are then visited
+in order, reloading the actor-array pointer and slot after previous submissions.
+
+The source uses a direct identity chain, explicit per-branch sprite submissions
+and one short value for the phase/color and later attachment index. Together
+with the held-first playback condition, these ordinary source forms reproduce
+the complete original schedule and allocation under the established event
+profile. No compiler override, dead local or instruction replacement is used.
+
+The sprite updater `800d3794`/308 now matches too. Advancing its real control
+pointer after root handling, before angle interpolation, resolves the three
+remaining prologue scheduling differences. It is promoted from `nonmatching`
+to `src`; its behavior and ABI remain as documented in the earlier caller
+recovery. All eleven reviewed event functions now form a contiguous exact C
+span from `800d29f0` through the instruction before `800d42b4` (6,340 bytes).
+
+`tools/check_story_actors.py` reuses StoryMotionMachine and the owned-state/ABI
+fixture. All 370 bounded cases pass retail, rebuilt and independently linked C:
+empty/full actor lists, signed flags, draw/hold gates, all sprite phases and
+clamp edges, null visuals, overlapping template copies, sprite-pointer aliases,
+both foot layouts, missing heights and ordered attachment submission. Explicit
+boundary mutations distinguish the cached actor count from live script/array/
+visual/count-independent fields; further mutations during world, terrain and
+attachment calls check cached foot selection and live model/width/slot reloads.
+The actual main-image clamp executes. World points, terrain results and final
+drawing are supplied boundaries, not a claim of scene rendering.
+
+Another 96 cases execute the real recovered model/sprite update/hold pair and
+all interpolation/tangent helpers through the dispatcher. They cover root
+completion/overrun, short-frame conversion, both draw paths and linear/spline
+flags. Full clip/actor/model buffers, guarded globals, ordered calls, submitted
+poses and returning ABI agree. Matrix publication retains the existing motion
+fixture's supplied boundary. All 1,754 tangent, 4,320 interpolation and 860 caller
+cases, plus all 6,009 existing JP motion states, still pass with the exact sprite
+source substituted. No new raw-input framework, asset or capture is committed;
+ordinary play and complete event playback remain unverified.

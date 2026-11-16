@@ -3982,12 +3982,28 @@
       ]
     },
     {
+      "start": "0x285c",
+      "size": 1768,
+      "source": "src/game/event.bin/story_actors.c",
+      "functions": [
+        "UpdateStoryActors"
+      ]
+    },
+    {
       "start": "0x2f44",
       "size": 576,
       "source": "src/game/event.bin/story_actor_motion.c",
       "functions": [
         "UpdateStoryActorMotion",
         "HoldStoryActorMotion"
+      ]
+    },
+    {
+      "start": "0x3184",
+      "size": 308,
+      "source": "src/game/event.bin/story_sprite_motion.c",
+      "functions": [
+        "UpdateStorySpriteMotion"
       ]
     },
     {

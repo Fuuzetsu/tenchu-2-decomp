@@ -621,7 +621,7 @@ def check():
         (GET_POSITION, "src/game/event.bin/story_position.c", CODE + 0x1000),
         (GET_ROTATION, "src/game/event.bin/story_rotation.c", CODE + 0x2000),
         (UPDATE, "src/game/event.bin/story_actor_motion.c", CODE + 0x3000),
-        (SPRITE, "nonmatching/game/event.bin/story_sprite_motion.c", CODE + 0x4000),
+        (SPRITE, "src/game/event.bin/story_sprite_motion.c", CODE + 0x4000),
         (HOLD_SPRITE, "src/game/event.bin/story_sprite_hold.c", CODE + 0x5000),
     ):
         replacements.append(

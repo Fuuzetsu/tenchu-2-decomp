@@ -78,6 +78,7 @@ extern struct StoryEffectCommand *StoryEffectCursor;
 
 void ResetStoryMotion(void);
 void UpdateStoryCamera(int frame);
+void UpdateStoryActors(int frame, int draw);
 void UpdateStoryActorMotion(StoryMotion *motion, int frame);
 void HoldStoryActorMotion(StoryMotion *motion, int frame);
 void UpdateStorySpriteMotion(StoryMotion *motion, int frame);
