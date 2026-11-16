@@ -42,32 +42,6 @@ DATA, NOTE, PREFIXES, BANK, LEVEL = (
 MONO, SAVED_VOLUME = 0x8001000A, 0x8001000C
 OLD, FILE = BASE + 8, BASE + 272
 HEAP_SIZE, SAMPLE_SIZE, TAIL_WORDS = 0x14000, 4096, 256
-BOUNDARIES = {
-    0x800757C0: ("init", 0),
-    0x80077950: ("tick", 1),
-    0x8007BAB0: ("stereo", 0),
-    0x8007BAA0: ("mono", 0),
-    0x800765C0: ("start", 0),
-    0x80075710: ("end", 0),
-    0x80075D30: ("quit", 0),
-    0x80079430: ("reverb_type", 1),
-    0x800789F0: ("reverb_setup_depth", 2),
-    0x800795C0: ("reverb_off", 0),
-    0x800795E0: ("reverb_on", 0),
-    0x80076280: ("reverb_depth", 2),
-    0x80076230: ("master", 2),
-    0x80077CC0: ("key_off", 1),
-    0x8007BAC0: ("close", 1),
-    0x8007BEF0: ("open", 2),
-    0x8007C6C0: ("transfer", 2),
-    0x8007C870: ("complete", 1),
-    0x8006AA90: ("vsync", 1),
-    0x800146A8: ("cleanup", 1),
-    0x80014F24: ("file", 1),
-    0x80014ACC: ("fatal", 1),
-    RELEASE: ("free", 1),
-    RESIZE: ("resize", 2),
-}
 SOURCES = (
     ("audio_init", 0x80180000, {INIT: 0, SHUTDOWN: 100}, None),
     ("audio_effect_volume", 0x80190000, {VOLUME: 0}, None),
@@ -86,17 +60,95 @@ DEPTHS.update(dict.fromkeys((4, 11, 15, 18, 22), 32))
 DEPTHS.update(dict.fromkeys((5, 6, 9, 10, 13, 16), 16))
 
 
+MAIN_SYMBOLS = {
+    "InitAudioSystem": INIT,
+    "ShutdownAudioSystem": SHUTDOWN,
+    "SetMasterVolume": MASTER,
+    "SetSoundEffectVolume": VOLUME,
+    "SetSoundReverb": REVERB,
+    "LoadMissionSound": LOAD,
+    "SoundBankData": DATA,
+    "SoundEffectNote": NOTE,
+    "SoundBankPrefixes": PREFIXES,
+    "SoundEffectBank": BANK,
+    "SoundEffectLevel": LEVEL,
+    "SavedMonoSound": MONO,
+    "SavedSoundEffectVolume": SAVED_VOLUME,
+    "OldSoundBuffer": OLD,
+    "SoundFileBuffer": FILE,
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "SsInit": 0x800757C0,
+    "SsSetTickMode": 0x80077950,
+    "SsSetStereo": 0x8007BAB0,
+    "SsSetMono": 0x8007BAA0,
+    "SsStart": 0x800765C0,
+    "SsEnd": 0x80075710,
+    "SsQuit": 0x80075D30,
+    "SsUtSetReverbType": 0x80079430,
+    "SsUtSetReverbDepth": 0x800789F0,
+    "SsUtReverbOff": 0x800795C0,
+    "SsUtReverbOn": 0x800795E0,
+    "SsSetRVol": 0x80076280,
+    "SsSetMVol": 0x80076230,
+    "SsUtAllKeyOff": 0x80077CC0,
+    "SsVabClose": 0x8007BAC0,
+    "SsVabOpenHead": 0x8007BEF0,
+    "SsVabTransBody": 0x8007C6C0,
+    "SsVabTransCompleted": 0x8007C870,
+    "VSync": 0x8006AA90,
+    "RegisterCleanupCallback": 0x800146A8,
+    "LoadFile": 0x80014F24,
+    "SystemOut": 0x80014ACC,
+    "vfree": RELEASE,
+    "vrealloc": RESIZE,
+    "bank_directory": "game",
+    "reverb_depths": DEPTHS,
+}
+
+BOUNDARY_NAMES = {
+    "SsInit": ("init", 0),
+    "SsSetTickMode": ("tick", 1),
+    "SsSetStereo": ("stereo", 0),
+    "SsSetMono": ("mono", 0),
+    "SsStart": ("start", 0),
+    "SsEnd": ("end", 0),
+    "SsQuit": ("quit", 0),
+    "SsUtSetReverbType": ("reverb_type", 1),
+    "SsUtSetReverbDepth": ("reverb_setup_depth", 2),
+    "SsUtReverbOff": ("reverb_off", 0),
+    "SsUtReverbOn": ("reverb_on", 0),
+    "SsSetRVol": ("reverb_depth", 2),
+    "SsSetMVol": ("master", 2),
+    "SsUtAllKeyOff": ("key_off", 1),
+    "SsVabClose": ("close", 1),
+    "SsVabOpenHead": ("open", 2),
+    "SsVabTransBody": ("transfer", 2),
+    "SsVabTransCompleted": ("complete", 1),
+    "VSync": ("vsync", 1),
+    "RegisterCleanupCallback": ("cleanup", 1),
+    "LoadFile": ("file", 1),
+    "SystemOut": ("fatal", 1),
+    "vfree": ("free", 1),
+    "vrealloc": ("resize", 2),
+}
+
+
 class AudioFatal(Exception):
     pass
 
 
 class BankMachine(ThinkingMachine):
-    def __init__(self, image, source=False):
-        super().__init__(image)
+    def __init__(
+        self, image, source=False, *, symbols=MAIN_SYMBOLS, sources=(), gp=0x8008E464
+    ):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
+        self.boundaries = {symbols[name]: row for name, row in BOUNDARY_NAMES.items()}
         self.events = []
         self.mutations = {}
         self.open_result = 7
-        self.file_pointer = FILE
+        self.file_pointer = symbols["SoundFileBuffer"]
         self.cleanup_callback = 0
         self.redirects = (
             {
@@ -107,12 +159,17 @@ class BankMachine(ThinkingMachine):
             if source
             else {}
         )
+        for address, code, entries in sources:
+            put(self, address, code)
+            self.redirects.update(
+                (entry, address + offset) for entry, offset in entries
+            )
         self.reverse = {value: key for key, value in self.redirects.items()}
         for entry in self.redirects:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
             )
-        for entry in BOUNDARIES:
+        for entry in self.boundaries:
             at = self.redirects.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=at, end=at)
 
@@ -120,8 +177,9 @@ class BankMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def boundary(self, cpu, address, size, data):
+        symbols = self.symbols
         address = self.reverse.get(address, address)
-        name, count = BOUNDARIES[address]
+        name, count = self.boundaries[address]
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(count))
         result = 0
         if name in ("file", "fatal"):
@@ -138,11 +196,11 @@ class BankMachine(ThinkingMachine):
         else:
             event = (name, *(short(value) for value in args))
         snapshot = (
-            read(self, DATA, "<I")[0],
-            read(self, BANK, "<h")[0],
-            read(self, LEVEL, "<h")[0],
-            read(self, NOTE, "<h")[0],
-            get(self, MONO, 3),
+            read(self, symbols["SoundBankData"], "<I")[0],
+            read(self, symbols["SoundEffectBank"], "<h")[0],
+            read(self, symbols["SoundEffectLevel"], "<h")[0],
+            read(self, symbols["SoundEffectNote"], "<h")[0],
+            get(self, symbols["SavedMonoSound"], 3),
         )
         occurrence = sum(item[0][0] == name for item in self.events)
         self.events.append((event, snapshot))
@@ -156,41 +214,47 @@ class BankMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def initial(machines, *, programs=3, old=True, mono=0, volume=93, bank=7):
+def initial(
+    machines, *, symbols=MAIN_SYMBOLS, programs=3, old=True, mono=0, volume=93, bank=7
+):
     expected = owned(
         (),
         (
-            (BASE - 8, HEAP_SIZE + 16),
-            (LAST_ALLOCATION - 8, 20),
-            (DATA - 8, 32),
-            (BANK - 8, 24),
+            (symbols["MemoryBase"] - 8, HEAP_SIZE + 16),
+            (symbols["LastAllocation"] - 8, 20),
+            (symbols["SoundBankData"] - 8, 32),
+            (symbols["SoundEffectBank"] - 8, 24),
             (0x80010000, 24),
         ),
     )
     header_size = 0xA20 + 512 * programs
-    tail = FILE + header_size + SAMPLE_SIZE
+    tail = symbols["SoundFileBuffer"] + header_size + SAMPLE_SIZE
     for address, next_block, words in (
-        (BASE, FILE - 8, 0x80000040),
-        (FILE - 8, tail, 0x80000000 | ((header_size + SAMPLE_SIZE) // 4)),
+        (symbols["MemoryBase"], symbols["SoundFileBuffer"] - 8, 0x80000040),
+        (
+            symbols["SoundFileBuffer"] - 8,
+            tail,
+            0x80000000 | ((header_size + SAMPLE_SIZE) // 4),
+        ),
         (tail, 0, TAIL_WORDS),
     ):
         patch(expected, address, struct.pack("<2I", next_block, words))
-    patch(expected, FILE, b"pBAV")
-    word(expected, FILE + 12, header_size + SAMPLE_SIZE)
-    half(expected, FILE + 18, programs)
-    word(expected, LAST_ALLOCATION, OLD)
-    word(expected, DATA, OLD if old else 0)
-    half(expected, BANK, -17)
-    half(expected, LEVEL, 85)
-    half(expected, NOTE, 71)
-    patch(expected, PREFIXES, b"RAT\0")
-    patch(expected, MONO, bytes((mono, 51, volume)))
+    patch(expected, symbols["SoundFileBuffer"], b"pBAV")
+    word(expected, symbols["SoundFileBuffer"] + 12, header_size + SAMPLE_SIZE)
+    half(expected, symbols["SoundFileBuffer"] + 18, programs)
+    word(expected, symbols["LastAllocation"], symbols["OldSoundBuffer"])
+    word(expected, symbols["SoundBankData"], symbols["OldSoundBuffer"] if old else 0)
+    half(expected, symbols["SoundEffectBank"], -17)
+    half(expected, symbols["SoundEffectLevel"], 85)
+    half(expected, symbols["SoundEffectNote"], 71)
+    patch(expected, symbols["SoundBankPrefixes"], b"RAT\0")
+    patch(expected, symbols["SavedMonoSound"], bytes((mono, 51, volume)))
     for machine in machines:
         for address, data in expected.items():
             put(machine, address, bytes(data))
         machine.mutations = {}
         machine.open_result = bank
-        machine.file_pointer = FILE
+        machine.file_pointer = symbols["SoundFileBuffer"]
         machine.cleanup_callback = 0
     return expected
 
@@ -224,7 +288,19 @@ def mute_events():
     ]
 
 
-def load_events(character, map_id, programs, *, old=True, mono=0, bank=7, free=OLD):
+def load_events(
+    character,
+    map_id,
+    programs,
+    *,
+    symbols=MAIN_SYMBOLS,
+    old=True,
+    mono=0,
+    bank=7,
+    free=None,
+):
+    if free is None:
+        free = symbols["OldSoundBuffer"]
     character, map_id, bank = short(character), short(map_id), short(bank)
     events = mute_events()
     if old:
@@ -235,59 +311,81 @@ def load_events(character, map_id, programs, *, old=True, mono=0, bank=7, free=O
     path = (
         "o:\\cdimage\\menu\\sound\\menu.vab"
         if character == 255
-        else f"o:\\cdimage\\game\\sound\\{'RAT'[character]}_E_{map_id:02d}.vab"
+        else f"o:\\cdimage\\{symbols['bank_directory']}\\sound\\{'RAT'[character]}_E_{map_id:02d}.vab"
     )
-    events += [("file", path.encode()), ("open", FILE, -1)]
+    events += [("file", path.encode()), ("open", symbols["SoundFileBuffer"], -1)]
     if bank == -1:
         return events + [("fatal", b"no-sound-buffer")]
     size = 0xA20 + 512 * programs
-    events += [("transfer", FILE + size, bank), ("complete", 1), ("resize", FILE, size)]
-    if map_id in DEPTHS:
-        depth = DEPTHS[map_id]
+    events += [
+        ("transfer", symbols["SoundFileBuffer"] + size, bank),
+        ("complete", 1),
+        ("resize", symbols["SoundFileBuffer"], size),
+    ]
+    if map_id in symbols["reverb_depths"]:
+        depth = symbols["reverb_depths"][map_id]
         events += [("reverb_on",), ("reverb_depth", depth, depth)]
     return events + [("vsync", 30), ("master", 127, 127)]
 
 
 def after_load(
-    expected, character, programs, *, old=True, bank=7, volume=93, free=True
+    expected,
+    character,
+    programs,
+    *,
+    symbols=MAIN_SYMBOLS,
+    old=True,
+    bank=7,
+    volume=93,
+    free=True,
 ):
-    half(expected, LEVEL, 0)
+    half(expected, symbols["SoundEffectLevel"], 0)
     if old:
         if free:
-            word(expected, BASE + 4, 64)
-        word(expected, DATA, 0)
+            word(expected, symbols["MemoryBase"] + 4, 64)
+        word(expected, symbols["SoundBankData"], 0)
     if short(character) < 0:
         return
-    half(expected, NOTE, 36)
-    half(expected, BANK, bank)
+    half(expected, symbols["SoundEffectNote"], 36)
+    half(expected, symbols["SoundEffectBank"], bank)
     if short(bank) == -1:
         return
     size = 0xA20 + 512 * programs
-    word(expected, FILE - 8, FILE + size)
-    word(expected, FILE - 4, 0x80000000 | (size // 4))
-    patch(expected, FILE + size, struct.pack("<2I", 0, SAMPLE_SIZE // 4 + TAIL_WORDS))
-    word(expected, LAST_ALLOCATION, FILE)
-    word(expected, DATA, FILE)
-    half(expected, LEVEL, volume)
+    word(expected, symbols["SoundFileBuffer"] - 8, symbols["SoundFileBuffer"] + size)
+    word(expected, symbols["SoundFileBuffer"] - 4, 0x80000000 | (size // 4))
+    patch(
+        expected,
+        symbols["SoundFileBuffer"] + size,
+        struct.pack("<2I", 0, SAMPLE_SIZE // 4 + TAIL_WORDS),
+    )
+    word(expected, symbols["LastAllocation"], symbols["SoundFileBuffer"])
+    word(expected, symbols["SoundBankData"], symbols["SoundFileBuffer"])
+    half(expected, symbols["SoundEffectLevel"], volume)
 
 
-def check_controls(machines):
+def check_controls(machines, symbols=MAIN_SYMBOLS):
     count = 0
     requests = (-65537, -32768, -1, 0, 1, 127, 255, 32767, 32768, 65535, 65536, 65537)
     for volume, saved in itertools.product(requests, (0, 1, 127, 255)):
-        expected = initial(machines, volume=saved)
+        expected = initial(machines, volume=saved, symbols=symbols)
         value = short(volume)
-        half(expected, LEVEL, saved if value < 0 else value)
+        half(expected, symbols["SoundEffectLevel"], saved if value < 0 else value)
         events = [("key_off", 0)] if value == 0 else []
-        run(machines, expected, VOLUME, (volume,), events=events)
+        run(
+            machines,
+            expected,
+            symbols["SetSoundEffectVolume"],
+            (volume,),
+            events=events,
+        )
         count += 1
     for volume, old in itertools.product(requests, (False, True)):
-        expected = initial(machines, old=old)
+        expected = initial(machines, old=old, symbols=symbols)
         value = short(volume) if old else 0
         run(
             machines,
             expected,
-            REVERB,
+            symbols["SetSoundReverb"],
             (volume,),
             events=[
                 ("reverb_on" if value else "reverb_off",),
@@ -298,15 +396,17 @@ def check_controls(machines):
     return count
 
 
-def check_setup(machines):
+def check_setup(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for entry, old, mono in itertools.product(
-        (INIT, SHUTDOWN), (False, True), (0, 255)
+        (symbols["InitAudioSystem"], symbols["ShutdownAudioSystem"]),
+        (False, True),
+        (0, 255),
     ):
-        expected = initial(machines, old=old, mono=mono)
-        after_load(expected, -1, 3, old=old)
-        events = load_events(-1, -1, 3, old=old, mono=mono)
-        if entry == INIT:
+        expected = initial(machines, old=old, mono=mono, symbols=symbols)
+        after_load(expected, -1, 3, old=old, symbols=symbols)
+        events = load_events(-1, -1, 3, old=old, mono=mono, symbols=symbols)
+        if entry == symbols["InitAudioSystem"]:
             events = [
                 ("init",),
                 ("tick", 1),
@@ -315,13 +415,16 @@ def check_setup(machines):
                 ("reverb_type", 2),
                 ("reverb_setup_depth", 32, 32),
                 *events,
-                ("cleanup", SHUTDOWN),
+                ("cleanup", symbols["ShutdownAudioSystem"]),
             ]
         else:
             events += [("end",), ("quit",)]
         run(machines, expected, entry, events=events)
-        if entry == INIT and any(
-            machine.cleanup_callback != machine.redirects.get(SHUTDOWN, SHUTDOWN)
+        if entry == symbols["InitAudioSystem"] and any(
+            machine.cleanup_callback
+            != machine.redirects.get(
+                symbols["ShutdownAudioSystem"], symbols["ShutdownAudioSystem"]
+            )
             for machine in machines
         ):
             raise ValueError("registered cleanup callback differs")
@@ -329,7 +432,7 @@ def check_setup(machines):
     return count
 
 
-def check_loading(machines):
+def check_loading(machines, symbols=MAIN_SYMBOLS):
     cases = [
         (
             character,
@@ -361,14 +464,30 @@ def check_loading(machines):
     cases += [(2, 4, 3, True, 1, bank, 93) for bank in (-1, 65535, 131071)]
     for character, map_id, programs, old, mono, bank, volume in cases:
         expected = initial(
-            machines, programs=programs, old=old, mono=mono, bank=bank, volume=volume
+            machines,
+            programs=programs,
+            old=old,
+            mono=mono,
+            bank=bank,
+            volume=volume,
+            symbols=symbols,
         )
-        after_load(expected, character, programs, old=old, bank=bank, volume=volume)
-        events = load_events(character, map_id, programs, old=old, mono=mono, bank=bank)
+        after_load(
+            expected,
+            character,
+            programs,
+            old=old,
+            bank=bank,
+            volume=volume,
+            symbols=symbols,
+        )
+        events = load_events(
+            character, map_id, programs, old=old, mono=mono, bank=bank, symbols=symbols
+        )
         run(
             machines,
             expected,
-            LOAD,
+            symbols["LoadMissionSound"],
             (character, map_id),
             events=events,
             fatal=short(bank) == -1,
@@ -376,47 +495,58 @@ def check_loading(machines):
     return len(cases)
 
 
-def check_callbacks(machines):
+def check_callbacks(machines, symbols=MAIN_SYMBOLS):
     cases = (
-        ("close", DATA, "<I", 0),
-        ("vsync", SAVED_VOLUME, "<B", 0),
-        ("complete", FILE + 18, "<H", 127),
-        ("key_off", LEVEL, "<h", 301),
+        ("close", symbols["SoundBankData"], "<I", 0),
+        ("vsync", symbols["SavedSoundEffectVolume"], "<B", 0),
+        ("complete", symbols["SoundFileBuffer"] + 18, "<H", 127),
+        ("key_off", symbols["SoundEffectLevel"], "<h", 301),
     )
     for name, target, fmt, value in cases:
-        expected = initial(machines)
+        expected = initial(machines, symbols=symbols)
         for machine in machines:
             machine.mutations = {(name, 0): [(target, fmt, value)]}
         patch(expected, target, struct.pack(fmt, value))
         after_load(
-            expected, 1, 3, volume=0 if name == "vsync" else 93, free=name != "close"
+            expected,
+            1,
+            3,
+            volume=0 if name == "vsync" else 93,
+            free=name != "close",
+            symbols=symbols,
         )
-        events = load_events(1, 19, 3, free=0 if name == "close" else OLD)
-        run(machines, expected, LOAD, (1, 19), events=events)
+        events = load_events(
+            1,
+            19,
+            3,
+            free=0 if name == "close" else symbols["OldSoundBuffer"],
+            symbols=symbols,
+        )
+        run(machines, expected, symbols["LoadMissionSound"], (1, 19), events=events)
     for old in (False, True):
-        expected = initial(machines, old=old)
+        expected = initial(machines, old=old, symbols=symbols)
         name = "reverb_on" if old else "reverb_off"
-        pointer, volume = (0, 37) if old else (OLD, 0)
-        word(expected, DATA, pointer)
+        pointer, volume = (0, 37) if old else (symbols["OldSoundBuffer"], 0)
+        word(expected, symbols["SoundBankData"], pointer)
         for machine in machines:
-            machine.mutations = {(name, 0): [(DATA, "<I", pointer)]}
+            machine.mutations = {(name, 0): [(symbols["SoundBankData"], "<I", pointer)]}
         run(
             machines,
             expected,
-            REVERB,
+            symbols["SetSoundReverb"],
             (37,),
             events=[(name,), ("reverb_depth", volume, volume)],
         )
     return len(cases) + 2
 
 
-def check_lifecycle(machines):
-    expected = initial(machines, old=False)
-    after_load(expected, -1, 3, old=False)
+def check_lifecycle(machines, symbols=MAIN_SYMBOLS):
+    expected = initial(machines, old=False, symbols=symbols)
+    after_load(expected, -1, 3, old=False, symbols=symbols)
     run(
         machines,
         expected,
-        INIT,
+        symbols["InitAudioSystem"],
         events=[
             ("init",),
             ("tick", 1),
@@ -424,48 +554,69 @@ def check_lifecycle(machines):
             ("start",),
             ("reverb_type", 2),
             ("reverb_setup_depth", 32, 32),
-            *load_events(-1, -1, 3, old=False),
-            ("cleanup", SHUTDOWN),
+            *load_events(-1, -1, 3, old=False, symbols=symbols),
+            ("cleanup", symbols["ShutdownAudioSystem"]),
         ],
     )
-    after_load(expected, 0, 3, old=False)
-    run(machines, expected, LOAD, (0, 1), events=load_events(0, 1, 3, old=False))
-
-    patch(expected, SAVED_VOLUME, b"\0", machines)
-    half(expected, LEVEL, 0)
-    run(machines, expected, VOLUME, (-1,), events=[])
-    run(machines, expected, VOLUME, (0,), events=[("key_off", 0)])
+    after_load(expected, 0, 3, old=False, symbols=symbols)
     run(
         machines,
         expected,
-        REVERB,
+        symbols["LoadMissionSound"],
+        (0, 1),
+        events=load_events(0, 1, 3, old=False, symbols=symbols),
+    )
+
+    patch(expected, symbols["SavedSoundEffectVolume"], b"\0", machines)
+    half(expected, symbols["SoundEffectLevel"], 0)
+    run(machines, expected, symbols["SetSoundEffectVolume"], (-1,), events=[])
+    run(
+        machines,
+        expected,
+        symbols["SetSoundEffectVolume"],
+        (0,),
+        events=[("key_off", 0)],
+    )
+    run(
+        machines,
+        expected,
+        symbols["SetSoundReverb"],
         (16,),
         events=[("reverb_on",), ("reverb_depth", 16, 16)],
     )
-    half(expected, LEVEL, 73)
-    run(machines, expected, VOLUME, (73,), events=[])
+    half(expected, symbols["SoundEffectLevel"], 73)
+    run(machines, expected, symbols["SetSoundEffectVolume"], (73,), events=[])
 
-    half(expected, LEVEL, 0)
-    word(expected, DATA, 0)
-    word(expected, FILE - 8, 0)
-    word(expected, FILE - 4, (0xA20 + 512 * 3 + SAMPLE_SIZE) // 4 + TAIL_WORDS + 2)
-    run(
-        machines,
+    half(expected, symbols["SoundEffectLevel"], 0)
+    word(expected, symbols["SoundBankData"], 0)
+    word(expected, symbols["SoundFileBuffer"] - 8, 0)
+    word(
         expected,
-        LOAD,
-        (-1, -1),
-        events=[*mute_events(), ("close", 7), ("free", FILE), ("stereo",)],
+        symbols["SoundFileBuffer"] - 4,
+        (0xA20 + 512 * 3 + SAMPLE_SIZE) // 4 + TAIL_WORDS + 2,
     )
     run(
         machines,
         expected,
-        SHUTDOWN,
+        symbols["LoadMissionSound"],
+        (-1, -1),
+        events=[
+            *mute_events(),
+            ("close", 7),
+            ("free", symbols["SoundFileBuffer"]),
+            ("stereo",),
+        ],
+    )
+    run(
+        machines,
+        expected,
+        symbols["ShutdownAudioSystem"],
         events=[*mute_events(), ("stereo",), ("end",), ("quit",)],
     )
     run(
         machines,
         expected,
-        REVERB,
+        symbols["SetSoundReverb"],
         (37,),
         events=[("reverb_off",), ("reverb_depth", 0, 0)],
     )

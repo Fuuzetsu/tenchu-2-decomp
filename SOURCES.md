@@ -9409,3 +9409,74 @@ is a completion denominator. All thirteen images still compare byte-exactly;
 thirty tool tests and 205-file Python lint/format checks pass. Exact C remains
 670 image-local bodies / 355,892 text bytes / 502 units. No source algorithm,
 SDK recovery or ordinary-play coverage is added by this metadata audit.
+
+## Trial sound banks, stereo effects and XA engine
+
+The main sources at `f5894c7` supply thirteen trial bodies in ten unchanged units:
+`audio_init.c` (80016cb8, 152 bytes / two bodies), `audio_volume.c` (80016d50,
+56), `audio_effect_volume.c` (80016d88, 80), `audio_reverb.c` (80016dd8, 96),
+`audio_play.c` (80016fc4, 392), `xa_archive.c` (8001714c, 204), `xa_play.c`
+(80017218, 400), `xa_update.c` (800173a8, 500), `xa_control.c` (8001759c,
+212 / three) and `xa_level.c` (80017670, 156). All 2,248 fixed text bytes match
+after the named trial relocations. Exact target builds also verify every call,
+global access and instruction. Prior main/T1 source provenance remains as recorded
+above; no sibling repository is modified. The earlier verified actor-voice/sound
+callers already reference the trial PlaySoundEffect entry at 80016fc4.
+
+The separate trial LoadMissionSound at 80016e38..80016fc4 is 396 bytes versus
+main's 480. Full instruction review shows the same mute/close/release, mono/stereo
+selection, character/menu path choice, load/open, unsigned program-count sizing,
+sample transfer, resize and VSync/volume restoration. The campaign map-reverb
+switch is absent. The algorithm now resides once in `src/shared/audio_bank.inc`,
+with the main wrapper enabling CAMPAIGN_SOUND_REVERB and the trial wrapper omitting
+it. Both compile exactly at their original extents; no unexplained padding, fake
+local state or instruction edits are introduced. Trial strings at 800120a4,
+800120b0, 800120c8, 800120d8 and 800120f0 independently confirm menu format/path,
+character/map format, `o:\cdimage\trial\sound\` and the no-buffer error. The
+character-prefix array is at 80083ab0; the fixture uses its existing owned RAT
+values rather than committing an original asset.
+
+Trial SoundBankData is 80083aa8, SoundEffectNote/NextSoundVoice are 80083aac/ae,
+and SoundEffectBank/Level are 800841c0/c2. Program cooldown ticks are at 80088cf8
+and decoded samples at 80088d38. XA reset/position, start/end sectors, playing
+track, offset, state, table and archive position occupy the reviewed fields at
+800841c8..800841ec. Exact caller relocations establish the SDK bindings; existing
+pad/file/geometry references agree where shared. The XA switch at 80012100 is
+twenty bytes: all five target words retain their exact within-function offsets
+and relocate with the independently linked update unit.
+
+`tools/check_trial_audio.py` reuses the existing main sound-effect, bank and XA
+fixtures with explicit target dictionaries and trial GP 80083a44. Main defaults
+and expectations remain intact. The checked-call helper now compares the machine's
+declared GP rather than an embedded main constant. Sound playback checks own
+their note/voice, bank/level, tick and program-timestamp spans with guards. XA
+track/path scratch moves to 80170000/80171000 to avoid independent trial code.
+All 77 trial units independently link inside the existing bounded reservation;
+the source callback identity is checked when setup registers its own shutdown.
+
+The 2,416 cases cover all 256 sound codes at cooldown ages 29/30, signed tick
+wrap, extreme volumes/angles, voice-slot wrap and short SDK results; all volume
+fallback/zero-keyoff and bank-presence/reverb gates; menu/trial paths, signed
+character/map values, 0..128 VAB programs, failed SPU opens and live callback
+mutations; and carried load/mute/release/shutdown ownership. XA rows retain the
+original search-failure sentinel, retry loops, duplicate/terminal track policy,
+BCD/doubled sector arithmetic, filter/mode setup, seek error/retry, first-position
+gate, repeat versus stop, callback-time state changes and the four-byte reply
+copy including its adjacent stack byte. Nineteen carried playback operations
+span archive/play/seek error/retry/resume/end/idle. Decoded-signal rows check both
+buffer halves, exact sparse sample-read order, signed extremes, truncation and
+the 99 cap. Counts are 620 sound, 234 bank and 1,562 XA cases.
+
+Actual allocator, SDK formatting, sine and CD-position arithmetic execute. File
+contents, SPU key/volume/bank/decode operations, CD transport/search and callback
+registration are supplied, with their arguments and publication order checked.
+Retail, rebuilt and independent C agree in owned state/guards, boundary-time
+state, callback identity and returning saved registers/SP/GP. No audible playback,
+device timing or ordinary-play claim follows. Main audio/bank/XA and AI checks
+pass, as do trial engine/actor/I/O/model suites with 1,905/892/1,310/339 cases.
+All thirteen full-image comparisons, thirty tool tests and 206-file Python checks
+pass. New coverage is fourteen bodies / 2,644 text bytes / eleven units plus
+twenty read-only bytes. Trial totals are 113 bodies / 39,796 text bytes / 77 units
+plus 366 read-only bytes; global exact C is 684 bodies / 358,536 text bytes /
+513 units. Main and overlay matching coverage is unchanged; complete boundaries,
+remaining images, SDK/data ownership and runtime validation remain open.

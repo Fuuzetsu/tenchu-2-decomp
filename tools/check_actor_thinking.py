@@ -30,8 +30,8 @@ OVERRIDE_MAPS = (2, 3, 9, 10, 11, 12, 16, 18, 19)
 
 
 class ThinkingMachine(Machine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, gp=0x8008E464):
+        super().__init__(image, gp=gp)
         self.random = []
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.on_random, begin=RANDOM, end=RANDOM
@@ -47,7 +47,7 @@ class ThinkingMachine(Machine):
         result = self.call(entry, *args)
         if (
             self.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
-            or self.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+            or self.cpu.reg_read(mips.UC_MIPS_REG_GP) != self.gp
             or [self.cpu.reg_read(register) for register in SAVED] != saved
         ):
             raise ValueError(

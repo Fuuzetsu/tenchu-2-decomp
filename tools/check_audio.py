@@ -12,6 +12,7 @@ from collections import Counter
 import hashlib
 import itertools
 import json
+import struct
 from pathlib import Path
 
 import unicorn
@@ -22,6 +23,8 @@ from check_actor_actions import PLAYER
 from check_actor_idle import next_random
 from check_actor_setup import read, write
 from check_geometry import ATAN, ROOT, SIN, SQRT, Machine, short, signed
+from check_effect_pool import patch, verify
+from check_map_models import owned
 from check_graphics import get, put
 from check_pad import PORTS, VIBRATION
 
@@ -41,6 +44,20 @@ ACTOR, POSITION, ROTATION, SOURCE = 0x801C0000, 0x801C1000, 0x801C1020, 0x801C11
 CODE = 0x801A0000
 GP = ("CurrentMap", "AmbientBaseVoice", "AmbientVariantVoice", "AmbientBaseTick")
 SAVED = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
+
+
+MAIN_PLAY_SYMBOLS = {
+    "PlaySoundEffect": PLAY,
+    "SsUtKeyOnV": KEY_ON,
+    "SsUtAllKeyOff": KEY_OFF,
+    "SoundEffectNote": NOTE,
+    "NextSoundVoice": NEXT,
+    "SoundEffectBank": BANK,
+    "SoundEffectLevel": LEVEL,
+    "SoundProgramTicks": PROGRAM_TICKS,
+    "GameTick": TICK,
+    "rsin": SIN,
+}
 
 
 class AudioMachine(Machine):
@@ -115,7 +132,7 @@ def invoke(machine, entry, *arguments):
     result = machine.call(entry, *arguments)
     if (
         machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != 0x801FF000
-        or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != 0x8008E464
+        or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != machine.gp
         or [machine.cpu.reg_read(register) for register in SAVED] != saved
     ):
         raise ValueError("audio helper changed the stack or saved registers")
@@ -216,7 +233,7 @@ def check_voice(machines):
     return count
 
 
-def check_play(machines):
+def check_play(machines, symbols=MAIN_PLAY_SYMBOLS):
     cases = [
         dict(sound=sound, age=age)
         for sound, age in itertools.product(range(256), (29, 30))
@@ -265,7 +282,9 @@ def check_play(machines):
         if allowed:
             angle = signed(parameters) >> 8
             total = ((parameters & 127) * level) >> 7
-            attenuation = abs(signed(machines[0].call(SIN, angle) * total) >> 12)
+            attenuation = abs(
+                signed(machines[0].call(symbols["rsin"], angle) * total) >> 12
+            )
             left, right = (
                 (total, total - attenuation)
                 if angle & 2048
@@ -276,29 +295,49 @@ def check_play(machines):
             next_slot = short(slot + 1)
             if next_slot >= 24:
                 next_slot = 4
+        expected = owned(
+            (),
+            (
+                (symbols["SoundEffectNote"] - 8, 20),
+                (symbols["SoundEffectBank"] - 8, 20),
+                (symbols["SoundProgramTicks"] - 8, 80),
+                (symbols["GameTick"] - 8, 20),
+            ),
+        )
+        patch(expected, symbols["SoundEffectBank"], struct.pack("<2h", -3, level))
+        patch(expected, symbols["SoundEffectNote"], struct.pack("<2h", 32767, slot))
+        patch(expected, symbols["GameTick"], struct.pack("<i", tick))
+        before_ticks = [index * 71 for index in range(16)]
+        before_ticks[program] = signed(tick - row.get("age", 30))
+        patch(
+            expected, symbols["SoundProgramTicks"], struct.pack("<16i", *before_ticks)
+        )
+        for machine in machines:
+            for address, data in expected.items():
+                put(machine, address, bytes(data))
+        patch(expected, symbols["NextSoundVoice"], struct.pack("<h", next_slot))
+        patch(expected, symbols["SoundProgramTicks"], struct.pack("<16i", *ticks))
         snapshots = []
         for machine in machines:
-            initialize(machine)
-            write(machine, BANK, "<2h", -3, level)
-            write(machine, NOTE, "<2h", 32767, slot)
-            write(machine, TICK, "<i", tick)
-            before_ticks = [index * 71 for index in range(16)]
-            before_ticks[program] = signed(tick - row.get("age", 30))
-            write(machine, PROGRAM_TICKS, "<16i", *before_ticks)
             machine.reply = reply
-            result = invoke(machine, PLAY, sound, parameters)
-            off = [event for event in machine.events if event[0] == KEY_OFF]
+            result = invoke(machine, symbols["PlaySoundEffect"], sound, parameters)
+            off = [
+                event
+                for event in machine.events
+                if event[0] == symbols["SsUtAllKeyOff"]
+            ]
             if (
                 result != (short(reply) if allowed else -1)
                 or machine.sounds != sounds
-                or read(machine, PROGRAM_TICKS, "<16i") != tuple(ticks)
-                or read(machine, NEXT, "<h")[0] != next_slot
-                or off != ([(KEY_OFF, 0)] if sound < 0 else [])
+                or read(machine, symbols["SoundProgramTicks"], "<16i") != tuple(ticks)
+                or read(machine, symbols["NextSoundVoice"], "<h")[0] != next_slot
+                or off != ([(symbols["SsUtAllKeyOff"], 0)] if sound < 0 else [])
             ):
                 raise ValueError(
                     f"sound cooldown, stereo level, SDK result or voice rotation differs: {row}"
                 )
-            snapshots.append(snapshot(machine))
+            snapshots.append((machine.events[:], machine.sounds[:]))
+        verify(machines, expected)
         if any(value != snapshots[0] for value in snapshots[1:]):
             raise ValueError("audio builds differ in sound state or argument order")
     return len(cases)

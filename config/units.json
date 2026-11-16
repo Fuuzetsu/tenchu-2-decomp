@@ -4560,6 +4560,142 @@
       ]
     },
     {
+      "start": "0x54b8",
+      "size": 152,
+      "source": "src/game.exe/audio_init.c",
+      "functions": [
+        "InitAudioSystem",
+        "ShutdownAudioSystem"
+      ]
+    },
+    {
+      "start": "0x5550",
+      "size": 56,
+      "source": "src/game.exe/audio_volume.c",
+      "functions": [
+        "SetMasterVolume"
+      ]
+    },
+    {
+      "start": "0x5588",
+      "size": 80,
+      "source": "src/game.exe/audio_effect_volume.c",
+      "functions": [
+        "SetSoundEffectVolume"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x55d8",
+      "size": 96,
+      "source": "src/game.exe/audio_reverb.c",
+      "functions": [
+        "SetSoundReverb"
+      ],
+      "gp_externs": [
+        "SoundBankData"
+      ]
+    },
+    {
+      "start": "0x5638",
+      "size": 396,
+      "source": "src/trial.exe/audio_bank.c",
+      "functions": [
+        "LoadMissionSound"
+      ],
+      "gp_externs": [
+        "SoundBankData",
+        "SoundEffectBank",
+        "SoundEffectNote"
+      ]
+    },
+    {
+      "start": "0x57c4",
+      "size": 392,
+      "source": "src/game.exe/audio_play.c",
+      "functions": [
+        "PlaySoundEffect"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel",
+        "SoundEffectBank",
+        "SoundEffectNote",
+        "NextSoundVoice"
+      ]
+    },
+    {
+      "start": "0x594c",
+      "size": 204,
+      "source": "src/game.exe/xa_archive.c",
+      "functions": [
+        "LoadXaArchive"
+      ],
+      "gp_externs": [
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaTrackTable"
+      ]
+    },
+    {
+      "start": "0x5a18",
+      "size": 400,
+      "source": "src/game.exe/xa_play.c",
+      "functions": [
+        "PlayXaTrack"
+      ],
+      "gp_externs": [
+        "XaTrackTable",
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaStartSector",
+        "XaEndSector"
+      ]
+    },
+    {
+      "start": "0x5ba8",
+      "size": 500,
+      "source": "src/game.exe/xa_update.c",
+      "functions": [
+        "UpdateXaPlayback"
+      ],
+      "gp_externs": [
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaStartSector",
+        "XaEndSector",
+        "XaPlaybackOffset",
+        "XaReadResetWord"
+      ],
+      "rodata": {
+        "start": "0x900",
+        "size": 20
+      }
+    },
+    {
+      "start": "0x5d9c",
+      "size": 212,
+      "source": "src/game.exe/xa_control.c",
+      "functions": [
+        "StopXaTrack",
+        "ResumeXaTrack",
+        "SetXaVolume"
+      ],
+      "gp_externs": [
+        "XaPlaybackState",
+        "XaPlayingTrack"
+      ]
+    },
+    {
+      "start": "0x5e70",
+      "size": 156,
+      "source": "src/game.exe/xa_level.c",
+      "functions": [
+        "GetXaSignalLevel"
+      ]
+    },
+    {
       "start": "0x65f8",
       "size": 324,
       "source": "src/game.exe/sprite.c",
