@@ -13,7 +13,8 @@ typedef struct VabHdr {
 
 enum {
     VAB_FIXED_METADATA_SIZE = 0xa20,
-    VAB_TONE_BYTES_PER_PROGRAM = 512
+    VAB_TONE_BYTES_PER_PROGRAM = 512,
+    SPU_DECODE_CD_ONLY = 5
 };
 
 typedef struct XaTrack {
@@ -47,6 +48,7 @@ extern unsigned char SoundBankPrefixes[];
 extern char MenuSoundBankFormat[], MenuSoundBankDirectory[];
 extern char MissionSoundBankFormat[], MissionSoundBankDirectory[];
 extern char NoSoundBankBufferMessage[];
+extern short XaDecodedSamples[];
 
 void InitAudioSystem(void);
 void ShutdownAudioSystem(void);
@@ -60,6 +62,7 @@ void ResumeXaTrack(void);
 void SetXaVolume(short volume);
 void SetMasterVolume(short volume);
 void UpdateXaPlayback(void);
+short GetXaSignalLevel(void);
 void UpdateAmbientSound(void);
 int PlaySoundEffect(int sound, int parameters);
 void SsSetSerialVol(char channel, short left, short right);
@@ -81,6 +84,7 @@ void SsVabClose(short bank);
 short SsVabOpenHead(unsigned char *header, short bank);
 short SsVabTransBody(unsigned char *body, short bank);
 short SsVabTransCompleted(short mode);
+long SpuReadDecodedData(void *decoded, long flag);
 
 short SsUtKeyOnV(short voice, short bank, short program, short tone,
                   short note, short fine, short left, short right);

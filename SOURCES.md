@@ -6440,3 +6440,42 @@ verifying subsequent pointer reloads and the retained original map allocation.
 The existing graphics fixtures still pass. No GPU pixels, disc transport or
 ordinary-play evidence are claimed; assets, private exports, signatures and
 generated build output remain outside Git.
+
+
+## Decoded CD signal-level helper (2026-11-16)
+
+`src/game.exe/xa_level.c` recovers `800170c0`/156 as GetXaSignalLevel. Its name
+is descriptive, based on the Japanese instructions and the identified SDK call;
+no T2 debug symbol or imported T1 implementation is assumed. It matches with
+the original 24-byte frame and ordinary compiler settings. The short cast on
+the variable return arm retains the original conditional return sequence.
+
+SpuReadDecodedData at `80074b60` matches `S_RDD.OBJ`, label offset zero, from the
+local Ghidra PSX loader's `data/psyq/450/LIBSPU.LIB.json`. The signature file has
+SHA-256 `d5bbcd3b7b83da43a2fdb6fa8e99ba3aaa6dc073b8fedc9b540ae731f62f9785`;
+all 99 fixed bytes of its 112-byte signature match, with relocation fields masked.
+This identifies the routine without assigning a version to the whole image.
+T2's SDK body independently confirms mode five requests the 2,048-byte CD data
+portion and returns a boolean derived from SPU status bit 0x0800. The game header
+keeps the SDK destination opaque and the global sample array unsized; no unused
+voice-data structure or unverified allocation extent is introduced.
+
+The game chooses sample offset `(1 - result) * 256`, then accumulates sixteen
+signed-halfword magnitudes at four-sample intervals across the first 64 entries
+of that half. It widens -32768 before absolute value, divides the sum by 1,024
+and returns at most 99. It does not average all decoded samples or combine the
+two CD channels. The original buffer and SDK code remain in the input image;
+SDK naming does not count as recovered SDK source.
+
+The existing `tools/check_xa.py` fixture now includes independently linked signal-
+level C and 1,108 additional cases. Both SDK return values, all 512 possible
+single-impulse positions in the sampled channel, signed extremes, sum division
+boundaries, the 99 cap and deterministic mixed buffers pass against the retail
+instructions. Unsampled entries and the second channel are populated too. An
+observer installed before execution checks the exact ordered halfword reads.
+A supplied SDK boundary writes synthetic decoded data and returns the half bit;
+complete buffer, guards, existing XA globals, argument order and preserved ABI
+are checked. All existing archive/volume, track selection, state transition,
+callback mutation and persistent lifecycle cases continue to pass. No hardware
+DMA timing, audible output or ordinary-play validation is claimed. Generated
+output, SDK signatures and original game data stay outside Git.

@@ -3,12 +3,14 @@
 
 Uses the existing guarded-memory, ABI and instruction fixtures. CD position
 arithmetic and game stop/resume/volume controls execute. Drive commands/search,
-SPU volume and VSync registration are supplied boundaries, not hardware playback.
+SPU volume, decoded samples and VSync registration are supplied boundaries, not
+hardware playback or DMA timing.
 """
 
 import hashlib
 import itertools
 import json
+import random
 import struct
 
 import unicorn
@@ -36,6 +38,7 @@ from check_sprite_spawns import half
 
 MASTER, ARCHIVE, PLAY, UPDATE = 0x8001674C, 0x80016B9C, 0x80016C68, 0x80016DF8
 MASTER_VOLUME, SERIAL_ATTRIBUTE = 0x80076230, 0x80075DF0
+SIGNAL_LEVEL, READ_DECODED, SAMPLES = 0x800170C0, 0x80074B60, 0x800935C0
 CONTROL_B, CONTROL_F, SEARCH, SYNC, LAST = (
     0x80069930,
     0x800697FC,
@@ -60,6 +63,7 @@ SOURCES = (
     ("xa_play", 0x801B0000, {PLAY: 0}, None),
     ("xa_update", 0x801C0000, {UPDATE: 0}, 0x801C8000),
     ("xa_control", 0x801D0000, {STOP: 0, RESUME: 84, VOLUME: 144}, None),
+    ("xa_level", 0x801E0000, {SIGNAL_LEVEL: 0}, None),
 )
 
 
@@ -75,6 +79,13 @@ class XaMachine(ThinkingMachine):
         self.reply = bytes(8)
         self.file_position = bytes((1, 2, 3, 0xAA))
         self.callback = 0
+        self.decoded_samples, self.decoded_half, self.sample_reads = bytes(2048), 0, []
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_MEM_READ,
+            self.sample_read,
+            begin=SAMPLES & 0x1FFFFFFF,
+            end=(SAMPLES & 0x1FFFFFFF) + 2047,
+        )
         self.redirects = (
             {
                 entry: address + offset
@@ -101,6 +112,7 @@ class XaMachine(ThinkingMachine):
             LAST,
             INT_TO_POS,
             POS_TO_INT,
+            READ_DECODED,
         ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
@@ -108,6 +120,9 @@ class XaMachine(ThinkingMachine):
 
     def redirect(self, cpu, address, size, data):
         cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
+
+    def sample_read(self, cpu, access, address, size, value, data):
+        self.sample_reads.append(((address | 0x80000000) - SAMPLES, size))
 
     def boundary(self, cpu, address, size, data):
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
@@ -149,6 +164,10 @@ class XaMachine(ThinkingMachine):
             result = self.last_command
         elif address == INT_TO_POS:
             event = ("int_to_pos", args[0])
+        elif address == READ_DECODED:
+            event = ("decode", *args[:2])
+            put(self, args[0], self.decoded_samples)
+            result = self.decoded_half
         else:
             event = ("pos_to_int", get(self, args[0], 4))
         observed = (
@@ -538,6 +557,75 @@ def check_lifecycle(machines):
     return count + 1
 
 
+def check_signal_level(machines):
+    rng = random.Random(0x170C0)
+    count = 0
+
+    def check(samples, decoded_half):
+        nonlocal count
+        expected = initial(machines)
+        buffer = owned((), ((SAMPLES - 8, 2064),))
+        expected.update(buffer)
+        for machine in machines:
+            for address, data in buffer.items():
+                put(machine, address, bytes(data))
+            machine.decoded_samples = struct.pack("<1024h", *samples)
+            machine.decoded_half = decoded_half
+            machine.sample_reads = []
+        patch(expected, SAMPLES, struct.pack("<1024h", *samples))
+        indices = range((1 - decoded_half) * 256, (1 - decoded_half) * 256 + 64, 4)
+        result = min(sum(abs(samples[index]) for index in indices) // 1024, 99)
+        run(
+            machines,
+            expected,
+            SIGNAL_LEVEL,
+            result=result,
+            events=[("decode", SAMPLES, 5)],
+        )
+        reads = [(index * 2, 2) for index in indices]
+        if any(machine.sample_reads != reads for machine in machines):
+            raise ValueError("XA signal level read a different sample sequence")
+        count += 1
+
+    for decoded_half in (0, 1):
+        for amplitude in (
+            -32768,
+            -6337,
+            -6336,
+            -6335,
+            -65,
+            -64,
+            -63,
+            -1,
+            0,
+            1,
+            63,
+            64,
+            65,
+            6335,
+            6336,
+            6337,
+            32767,
+        ):
+            check([amplitude] * 1024, decoded_half)
+        for total in (1023, 1024, 1025, 100351, 100352, 100353, 101375, 101376, 101377):
+            samples = [32767] * 1024
+            for index in range(16):
+                share, remainder = divmod(total, 16)
+                value = share + (index < remainder)
+                samples[(1 - decoded_half) * 256 + index * 4] = (
+                    -value if index & 1 else value
+                )
+            check(samples, decoded_half)
+        for index in range(512):
+            samples = [0] * 512 + [32767] * 512
+            samples[index] = -1024
+            check(samples, decoded_half)
+        for _ in range(16):
+            check([rng.randrange(-32768, 32768) for _ in range(1024)], decoded_half)
+    return count
+
+
 def main():
     original = (ROOT / "discs/jp/game.exe").read_bytes()
     rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
@@ -565,6 +653,7 @@ def main():
         ("state transitions", check_updates),
         ("callback mutations", check_callbacks),
         ("persistent lifecycle", check_lifecycle),
+        ("decoded signal level", check_signal_level),
     ):
         print(
             f"XA {name}: {check(machines)} cases pass retail/rebuilt/independent C",

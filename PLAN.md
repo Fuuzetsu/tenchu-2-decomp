@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 442 C functions / 256,328 text bytes in 325 units,
+Current recovery is 443 C functions / 256,484 text bytes in 326 units,
 plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7776,3 +7776,37 @@ one extent conflict, one gap, 37 unresolved call targets and 329 unresolved data
 pointer targets. Continue remaining game/engine recovery and the existing
 actor/camera/item/map/loader matching boundaries. Other images, SDK/boundary audit
 and complete ordinary-play validation remain open. The full goal stays active.
+
+Background creation/drawing/disposal was committed as `602c40e` (Codex).
+The model-color table draft was reviewed again; its unexplained retail frame
+remains unresolved and no padding or artificial storage is added. The adjacent
+remaining audio helper `800170c0`/156 now matches as GetXaSignalLevel, with its
+original 24-byte frame under the normal compiler profile. Narrowing the variable
+return arm explicitly to short preserves the original conditional return sequence.
+
+The function calls SpuReadDecodedData with mode five and the global buffer at
+`800935c0`. Its boolean result selects the opposite 256-sample half of the first
+512 signed halfwords. It sums the absolute values of sixteen samples at offsets
+0,4,..60 within that half, divides by 1,024 and caps the result at 99. The -32768
+sample is widened before absolute value and contributes 32,768. The SDK routine
+is identified by all 99 fixed bytes of its local PsyQ signature and by its T2
+mode dispatch, DMA request and status-bit return; this adds no SDK C coverage.
+
+`check_xa.py` now also runs 1,108 signal-level cases across retail, rebuilt and
+independent C. Both returned halves, every position in the first 512 samples,
+signed extremes, rounding/cap edges and mixed buffers pass. A permanent read
+observer checks the exact sixteen addresses and signed-halfword access sizes.
+The supplied SDK call replaces the decoded buffer at the call boundary; complete
+buffer/globals/guards, call arguments, return value and preserved ABI agree.
+Existing XA checks still pass: 25 volume/archive cases, 22 track selections,
+383 state transitions, five callback mutations and nineteen carried lifecycle
+steps. Decoded sample delivery, SPU/CD hardware and DMA timing remain supplied;
+there is no audible-output or ordinary-play claim.
+
+Coverage is 443 matching C functions / 256,484 text bytes in 326 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 168-file Python lint/format checks pass. Inventory is
+449 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent/gap/call/data-pointer boundaries remain unchanged. Continue remaining
+game/engine source recovery and existing matching boundaries, followed by other
+images, SDK/boundary review and ordinary-play validation. The full goal stays active.

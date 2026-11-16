@@ -1102,3 +1102,6 @@ PROVIDE(XaEndSector = 0x8008ea64);
 PROVIDE(XaPlaybackOffset = 0x8008ea6c);
 PROVIDE(XaTrackTable = 0x8008ea78);
 PROVIDE(XaArchivePosition = 0x8008ea7c);
+PROVIDE(XaDecodedSamples = 0x800935c0);
+PROVIDE(SpuReadDecodedData = 0x80074b60);
+PROVIDE(GetXaSignalLevel = 0x800170c0);

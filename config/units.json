@@ -330,6 +330,14 @@
       ]
     },
     {
+      "start": "0x58c0",
+      "size": 156,
+      "source": "src/game.exe/xa_level.c",
+      "functions": [
+        "GetXaSignalLevel"
+      ]
+    },
+    {
       "start": "0x595c",
       "size": 292,
       "source": "src/game.exe/graphics_init.c",
