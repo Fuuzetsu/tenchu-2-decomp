@@ -166,8 +166,15 @@
 800383fc	1096	ThinkActorWait	Descriptive name; exact JP C in src/game.exe/actor_wait.c; instruction/oracle provenance in SOURCES.md
 80038844	1708	ThinkActorPursue	Descriptive name; exact JP C in src/game.exe/actor_pursue.c; instruction/oracle provenance in SOURCES.md
 80038ef0	88	ClearActorPlacements	Descriptive name; JP retained placement/route payloads and exact C
+80038f48	64	FindFreeActorPlacement	Descriptive name; JP first free kind sentinel, fixed forty-slot bound and exact C
+80038f88	104	RemoveAllPlacedActors	Descriptive name; JP live placement traversal/final pointer clear and exact C
+80038ff0	532	ResetPlacedActor	Descriptive name; JP optional patrol release, retained home, state/resource ordering and exact C
+80039204	100	ResetAllPlacedActors	Descriptive name; JP forty-slot reset/returned actor flag clearing and exact C
 80039358	504	CreatePlacedActor	Descriptive name; JP motion/target/thinking/patrol/inventory call order and exact C
+80039550	440	RemovePlacedActor	Descriptive name; JP resource release, registry swap and moved placement update; exact C
 80039708	272	CreateActorPatrol	Descriptive name; JP packed route conversion/home terminator and exact C
+80039818	60	FreeActorPatrol	Descriptive name; JP conditional free, retained patrol counters and pointer clearing; exact C
+80039e90	92	ClearActorPlacementRoute	Descriptive name; JP signed unchecked route clearing and retained points; exact C
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
 8003a44c	1780	InitEffects	Descriptive name; JP pool allocation, one-time archive loading, template setup and framebuffer sprites; exact C
 8003ab40	32	ResetEffectSystem	JP reset wrapper and exact C

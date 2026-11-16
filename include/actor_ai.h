@@ -58,7 +58,8 @@ extern short ActorCombatRanges[2][5];
 extern short ActorPlayerInput;
 extern int ActorNearestDistance, ActorRadarValue, ActorPreviousRadarValue;
 extern Actor *PlayerSpotter;
-extern int ActorUnknownE848, ActorUnknownE84C;
+extern Actor *ActorUnknownE848;
+extern int ActorUnknownE84C;
 
 short IgnoreActorInput(void);
 short ReadCurrentActorPad1(void);
@@ -108,5 +109,12 @@ void SampleActorSurroundings(short distance);
 void ClearActorPlacements(void);
 Actor *CreatePlacedActor(int index, short thinking);
 ActorWaypoint *CreateActorPatrol(Actor *actor, ActorPlacement *placement);
+void FreeActorPatrol(Actor *actor);
+void ClearActorPlacementRoute(int index);
+void RemovePlacedActor(int index);
+void RemoveAllPlacedActors(void);
+Actor *ResetPlacedActor(int index, short free_patrol);
+void ResetAllPlacedActors(void);
+int FindFreeActorPlacement(void);
 
 #endif

@@ -1530,6 +1530,41 @@
       ]
     },
     {
+      "start": "0x27748",
+      "size": 64,
+      "source": "src/game.exe/actor_placement_find_free.c",
+      "functions": [
+        "FindFreeActorPlacement"
+      ]
+    },
+    {
+      "start": "0x27788",
+      "size": 104,
+      "source": "src/game.exe/actor_placements_remove.c",
+      "functions": [
+        "RemoveAllPlacedActors"
+      ],
+      "gp_externs": [
+        "ActorUnknownE848"
+      ]
+    },
+    {
+      "start": "0x277f0",
+      "size": 532,
+      "source": "src/game.exe/actor_placement_reset.c",
+      "functions": [
+        "ResetPlacedActor"
+      ]
+    },
+    {
+      "start": "0x27a04",
+      "size": 100,
+      "source": "src/game.exe/actor_placements_reset.c",
+      "functions": [
+        "ResetAllPlacedActors"
+      ]
+    },
+    {
       "start": "0x27b58",
       "size": 504,
       "source": "src/game.exe/actor_placement.c",
@@ -1538,11 +1573,38 @@
       ]
     },
     {
+      "start": "0x27d50",
+      "size": 440,
+      "source": "src/game.exe/actor_placement_remove.c",
+      "functions": [
+        "RemovePlacedActor"
+      ],
+      "gp_externs": [
+        "ActorUnknownE848"
+      ]
+    },
+    {
       "start": "0x27f08",
       "size": 272,
       "source": "src/game.exe/actor_patrol_create.c",
       "functions": [
         "CreateActorPatrol"
+      ]
+    },
+    {
+      "start": "0x28018",
+      "size": 60,
+      "source": "src/game.exe/actor_patrol_free.c",
+      "functions": [
+        "FreeActorPatrol"
+      ]
+    },
+    {
+      "start": "0x28690",
+      "size": 92,
+      "source": "src/game.exe/actor_placement_route_clear.c",
+      "functions": [
+        "ClearActorPlacementRoute"
       ]
     },
     {

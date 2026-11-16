@@ -5946,3 +5946,42 @@ The placement fixture now also loads the hash-checked module, so its integration
 passes use the original loot data alongside supplied model/motion resources.
 These checks are not an input replay or proof of complete ordinary play. All
 assets, modules, generated code and RAM remain outside Git.
+
+## Placed actor reset, retirement and registry ownership (2026-11-16)
+
+Seven new matching C units recover JP `80038f48`/64, `80038f88`/104,
+`80038ff0`/532, `80039204`/100, `80039550`/440, `80039818`/60 and `80039e90`/92.
+Names are descriptive: FindFreeActorPlacement, RemoveAllPlacedActors,
+ResetPlacedActor, ResetAllPlacedActors, RemovePlacedActor, FreeActorPatrol and
+ClearActorPlacementRoute. Retail instructions and the recovered allocator,
+model, motion, collision and placement callers establish their semantics;
+there are no T2 debug symbols. All text is exact with the default profile.
+
+Read-only T1 `src/main.exe/WORLD.C::{leLayoutEnemy,leRemoveEnemy,DestroyTraceLine}`
+at revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related placement
+lifecycle context. T1's grouped humanoid rebuild and two-allocation trace layout
+differ from these T2 routines and are not imported. The JP registry swap, optional
+flat patrol free, late placement-ID lookup and shared-route header clearing are
+verified from T2 itself. ActorUnknownE848 is now typed as an Actor pointer from
+its comparison with the selected registry entry; the field's broader identity
+remains unresolved. No additional purpose is inferred from its zeroing sites.
+
+`tools/check_actor_placement_lifecycle.py` reuses the existing placement,
+checked ABI, guarded memory, synthetic model/motion and actual allocator helpers.
+Six conditional patrol-free, 65 route/slot, 29 removal and 145 reset cases,
+six callback mutations and two live traversal cases pass original, rebuilt and
+independently linked source. Cases preserve duplicate weapon pointers, missing
+registry entries, nonpositive counts, the final freed actor's retained ID,
+unmodified final registry slots, shared routes, position/home pads and optional
+free flags truncated to sixteen bits. Callback cases exercise later resource
+slots, registry/count replacement and post-inventory route changes.
+
+Fourteen complete creation/reset/middle-swap/removal steps additionally execute
+actor, model, motion, thinking/RNG, inventory, body-collision and allocator bodies.
+They allocate actual weapon models, including duplicate references, and verify
+that only old patrol allocations retained by no-free reset calls remain used.
+The hash-checked JP data module supplies the original tables; model and motion
+resources are synthetic and terminal weapon equip is supplied. This establishes
+bounded lifecycle behavior, not reachability of every edge during ordinary play,
+rendered output or completion of the game. Assets and generated evidence remain
+outside Git. Existing thinking/input fixtures and every image still pass.

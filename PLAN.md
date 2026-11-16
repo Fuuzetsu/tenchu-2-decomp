@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 415 C functions / 246,424 text bytes in 302 units,
+Current recovery is 422 C functions / 247,816 text bytes in 309 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7382,3 +7382,56 @@ inventory boundaries and ordinary-play validation remain open. The goal is activ
 All thirteen image checks, the updated placement/loader fixtures and 24 tool
 tests pass; Python formatting/lint passes for 162 files. Inventory remains
 421 reviewed game entries, with the existing SDK and boundary counts unchanged.
+
+The loader evidence was committed as `3c93a01` (Codex). Seven complete placement
+lifecycle routines now match: FindFreeActorPlacement `80038f48`/64,
+RemoveAllPlacedActors `80038f88`/104, ResetPlacedActor `80038ff0`/532,
+ResetAllPlacedActors `80039204`/100, RemovePlacedActor `80039550`/440,
+FreeActorPatrol `80039818`/60 and ClearActorPlacementRoute `80039e90`/92.
+They use the default compiler profile without padding, exceptional flags or
+instruction patches. Explicit placement/route pointers and checking the empty
+slot before caching the reset placement preserve the retail register allocation.
+ActorUnknownE848 now has the observed Actor-pointer type; its broader purpose
+remains unknown and its name is unchanged. Existing input code still matches.
+
+Removal conditionally clears that pointer, frees patrol storage, clears the
+positive placement route, retires body collision, releases motion state, frees
+all five non-null weapon models in order, then the body model and actor. Duplicate
+model pointers are not deduplicated. Only after those calls does it search the
+live registry. A found actor is replaced by the last entry, its placement kind
+becomes -1, and the moved actor's thinking ID selects the placement index update.
+The old last registry entry remains. Removing the final actor reads its thinking
+ID after vfree; the allocator retains that payload. An actor absent from the
+current live registry still has resources released but retains its placement kind
+and count. Nonpositive actor counts do not suppress the earlier release work.
+
+Reset optionally frees the old patrol, copies placement XYZ/yaw, clears only
+velocity XYZ, restores health from max health, resets pad/thinking storage and
+reconfigures weapon, flags, motion, collision and inventory in order. Position
+pad, home, destination and previous position remain. Its new patrol terminator
+therefore uses the retained home. The all-placement wrapper passes free_patrol=0
+and clears the returned actor's 0x10 flag. That path leaves previous
+patrol allocations in place. Positive route clearing resets only the chosen
+route header and placement route, regardless of another placement sharing it;
+route payloads survive. Zero/negative routes and index -1 are retained/skipped.
+
+`check_actor_placement_lifecycle.py` extends existing placement, instruction/ABI,
+guarded-state, resource and allocator fixtures. Six patrol-free, 65 route/free-slot,
+29 removal, 145 reset, six callback and two wrapper cases agree on original,
+rebuilt and independent C. Fourteen persistent lifecycle steps execute actual
+creation, model and motion setup, thinking/inventory, reset, body-collision
+retirement, duplicate model frees, registry swaps and complete removal. Remaining
+allocated blocks equal exactly the prior patrols retained by resets without free.
+Terminal weapon equip remains supplied; assets are synthetic apart from the
+verified game data module. This is bounded ownership evidence, not ordinary play.
+
+Coverage is 422 matching C functions / 247,816 text bytes in 309 units, plus the
+unchanged data and six assembly functions. All thirteen image checks and 24 tool
+tests pass; Python formatting/lint passes for 163 files. The lifecycle fixture and
+1,848 thinking-assignment / 66 actor-input cases pass. Inventory is 428 reviewed
+of 519 provisional game entries, with 449 provisional SDK entries; the extent,
+gap, 37 call targets and 329 data-pointer boundaries are unchanged.
+Return to the remaining high-use game/engine matching boundaries, starting with
+GetTerrainHeight `8002d960` and its probe/traversal callers. Remaining placement
+editing utilities, loader/preparation/camera and other nonmatching bodies, other
+images and complete ordinary-play validation remain open. The full goal is active.

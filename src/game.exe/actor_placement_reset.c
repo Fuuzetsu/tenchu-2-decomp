@@ -1,0 +1,49 @@
+#include "actor_ai.h"
+
+void *memset(void *destination, int value, unsigned int size);
+
+Actor *ResetPlacedActor(int index, short free_patrol)
+{
+    ActorPlacement *placement;
+    Actor *actor;
+
+    if (ActorPlacements[index].kind == -1)
+        return 0;
+    placement = &ActorPlacements[index];
+    actor = Actors[placement->actor_index];
+    if (free_patrol)
+        FreeActorPatrol(actor);
+    actor->position->vx = placement->x;
+    actor->position->vy = placement->y;
+    actor->position->vz = placement->z;
+    actor->rotation->vy = placement->yaw;
+    actor->velocity.vx = 0;
+    actor->velocity.vy = 0;
+    actor->velocity.vz = 0;
+    if ((unsigned int)(actor->kind - 0x6a) < 5 || (actor->kind & 0xf0) == 0x10)
+        actor->target = 0;
+    else
+        actor->target = PlayerActor;
+    actor->state = 0;
+    actor->health = actor->max_health;
+    memset(&actor->pad, 0, sizeof(actor->pad));
+    memset(&actor->thinking, 0, sizeof(actor->thinking));
+    actor->thinking.id = index;
+    SetActorWeapon(actor, 1);
+    actor->flags = 0;
+    actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
+    if (UpdateMotion(&actor->motion, 0x700) < 0) {
+        UpdateMotion(&actor->motion, 0x100);
+        actor->state = 1;
+        actor->flags |= 2;
+        SetActorWeapon(actor, 0);
+    } else
+        UpdateMotion(&actor->motion, 0);
+    SetActorCollision(actor, 0);
+    SetupActorInventory(actor);
+    if (placement->route <= 0)
+        actor->thinking.patrol.points = 0;
+    else
+        CreateActorPatrol(actor, placement);
+    return actor;
+}
