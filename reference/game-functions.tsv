@@ -349,6 +349,9 @@
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
 80051c4c	352	DrawPickupNotifications	Descriptive name; JP four-slot notification blink, short lifetime and front-only queue expiry; exact C
 80051dac	440	PlaceMissionItemUnlocks	Descriptive name; JP packed mission/character placement, saved stock gate and map 13 extra unlock; exact C
+80051f64	288	PrepareItemImage	Descriptive name; JP TIM descriptor, palette blending normalization and retained fields without upload; exact C
+80052084	1412	InitMissionItems	Descriptive name; JP texture archive lifetime, item/HUD templates, mission map reveal, model aliases and pool initialization; exact C
+80052608	32	FreeMissionItems	Descriptive mission cleanup name; JP wrapper resets item slots without freeing their allocations; exact C
 80052628	972	TraceItemAim	Descriptive name; JP normalized or explicit terrain stepping, node-boundary skips and conditional failure backtrack; exact C
 800529f4	2488	UpdateItems	Descriptive name; JP deferred unlocks, held model, mutable item dispatch, aim/reticle feedback and explored-grid marking; exact C
 800533ac	116	ResetItems	Descriptive name; JP 32-slot initialization, pending reset and six marker pointers; exact C

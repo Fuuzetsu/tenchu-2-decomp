@@ -6257,3 +6257,71 @@ mission load, saved-zero/explicit-zero volume, reverb, volume restore, unload,
 shutdown and a no-bank reverb request. These checks establish neither audible
 output nor SPU transfer timing or ordinary play. All original assets, signature
 files, private exports and generated compiler output remain outside Git.
+
+## Mission item resources and image preparation (2026-11-16)
+
+`item_image.c` recovers PrepareItemImage `80051f64`/288. `item_init.c` recovers
+InitMissionItems `80052084`/1,412 and FreeMissionItems `80052608`/32. All bytes
+and the original 32/296/24-byte frames match with normal compiler options. The
+initializer reuses its selection/record scalar and gives the notification loop
+a signed-short empty-item value; no padding, fixed registers, volatile barriers,
+patched instructions or special compiler flags are used.
+
+The primary evidence is the JP instruction stream and its callers/data accesses.
+The existing private campaign `jp-game-module/c/80052084.c` export supplies analysis
+context only. Read-only T1 `src/main.exe/3DCTRL.C::{LoadTIM,LoadTIMpackAndFree}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related TIM and archive-lifetime
+context; the current T2 `image_load.c`, `image_bundle.c` and `pointer_bundle.c`
+establish the already verified parser, normalization and ownership behavior reused
+here. T2's separate image descriptor at `800c62c0` is written without uploading
+pixels or synchronizing the GPU. It scans only the first 16/256 CLUT entries;
+an existing nonblack blend-marked entry suppresses palette rewriting. Otherwise
+nonzero colors gain bit 15, including retention of transparent black. The descriptor
+mode is masked to two bits, and no-CLUT images retain the prior CLUT fields.
+
+Read-only PC `crates/tenchu-assets/src/tenchu2/{items,effects}.rs`, at
+`63c82b53e5b250de947b6e508a29a3a32eecbe29`, corroborates the 65-entry item archive,
+model paths, fallback shuriken model, five colored-rice models and arrow/mine
+aliases. The original instructions determine the order, exact indices, allocation
+sizes and lifetime behavior; the PC port's BTreeMap/owned-state architecture and
+asset validation are not copied. Neither reference repository is changed.
+
+Initialization relocates the archive and calls LoadTimBundle, which frees it.
+It then reads those freed entries to construct 31 templates before another game
+allocation, and explicitly frees the archive pointer again. Both frees and the
+retained-data reads are preserved. The optional map texture follows. The map
+exploration buffer is cleared for exactly 48 bytes; the sequence-start scan uses
+signed shorts and can select the preceding record when no start qualifies. A
+completion time in 1..59998 sets MissionMapRevealed, whose use at `80058ce0`
+independently verifies the fully revealed map-cell selection.
+
+The 32-slot item pool is allocated before 22 model loads. The shuriken model
+initially fills all 32 ordinary slots; specific item and rice models overwrite
+their assigned slots, while the two shared aliases are copied after the last
+model load. Concealment is cleared. Only the item tags of the four notification
+records are set to -1; their ticks survive. ResetItems initializes handlers, free
+pointers, live-list link and marker pointers while retaining object payload. The
+mission teardown wrapper invokes that reset and does not release allocations.
+
+`tools/check_item_resources.py` reuses the existing synthetic TIM/model builders,
+template and model expectations, allocator layout checks, guarded-memory/ABI
+machine and GPU boundary. Retail, rebuilt and separately linked item, allocator,
+bundle, image, template, model and pool C agree on eighteen image cases and 37
+complete initialization/teardown pairs. Comparison includes every owned heap
+byte and global guard, descriptor and palette contents, template padding,
+relocated model headers, complete model instances, allocator chains, notification
+timers, retained pool payload, call order and upload bytes. The preparation calls
+explicitly observe that the archive block has already been freed. Later pool and
+model allocations reuse that storage, with the overwritten bytes checked too.
+
+Cases include first/last mixed CLUT entries, transparent black, second palette
+banks, no-CLUT descriptor retention, upper mode bits, all three character banks,
+zero/one/five/eleven-entry prefixes, negative sentinels, signed map IDs, completion
+times at signed extremes and 0/1/59998/59999, already relocated archives and a
+supplied file-boundary mutation of the arrow model before the final alias copy.
+Each setup is followed by a teardown with a live list, consumed free cursor,
+nonempty handler and marker, verifying reset without freeing model/pool storage.
+Actual sprintf, allocator, relocation, TIM/SDK parsing, template construction,
+model construction and item reset execute; file acquisition and GPU operations
+are supplied. No disc transport, rendered pixels or ordinary play are claimed.
+Assets, captures, private exports and generated output remain outside Git.

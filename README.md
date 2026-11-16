@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **436 recovered
-C functions / 253,660 text bytes**, plus 1,986 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **439 recovered
+C functions / 255,392 text bytes**, plus 1,986 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -125,6 +125,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_activation.py # packet budget, actor partitions, home resets and collision reactivation
 ./dev.sh python3 tools/check_actor_activation.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
+./dev.sh python3 tools/check_item_resources.py # mission item textures/models, archive lifetime, reveal state and pool teardown
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
 ./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh
@@ -535,6 +536,14 @@ across retail, rebuilt and independently linked C, including the actual allocato
 complete owned state, callback mutations and a carried audio lifecycle. Formatting
 executes; file acquisition, SPU, VSync and cleanup registration remain supplied.
 This does not establish audible output, transfer timing or ordinary play.
+
+Mission item initialization, its teardown wrapper and image preparation now match
+1,732 text bytes. They preserve texture-archive reads after free, the second free,
+item/HUD templates, map-reveal state, model fallbacks/aliases and retained pool
+payload. Teardown resets slots without releasing allocations. The resource fixture
+passes eighteen image cases and 37 initialization/teardown pairs across retail,
+rebuilt and independently linked C, using actual allocator, texture, model and
+pool code. File acquisition and GPU submission are supplied boundaries.
 
 
 The full map-cell streaming updater now matches 2,384 bytes. Its 171 owned cases,

@@ -3060,6 +3060,29 @@
       ]
     },
     {
+      "start": "0x40764",
+      "size": 288,
+      "source": "src/game.exe/item_image.c",
+      "functions": [
+        "PrepareItemImage"
+      ]
+    },
+    {
+      "start": "0x40884",
+      "size": 1444,
+      "source": "src/game.exe/item_init.c",
+      "functions": [
+        "InitMissionItems",
+        "FreeMissionItems"
+      ],
+      "gp_externs": [
+        "MapExplorationBits",
+        "MissionMapRevealed",
+        "ItemStorage",
+        "ConcealmentMode"
+      ]
+    },
+    {
       "start": "0x40e28",
       "size": 972,
       "source": "src/game.exe/item_aim_trace.c",

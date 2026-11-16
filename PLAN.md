@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 436 C functions / 253,660 text bytes in 322 units,
+Current recovery is 439 C functions / 255,392 text bytes in 324 units,
 plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7641,3 +7641,50 @@ SDK entries, with unchanged extent/gap/call/data-pointer boundaries. Continue th
 remaining game/engine controllers and source-layout boundaries. Physics, hurt,
 attack, camera and loader drafts, the other twelve images, SDK/boundary review
 and complete ordinary-play validation remain open. The full goal remains active.
+
+Mission sound-bank/audio setup was committed as `481b65a` (Codex). The complete
+attack starter was rechecked: its eight A0/V1 differences still surround the
+stealth-event lookup. Flattening the table or adding a row temporary changes
+length; lookup helpers, ordinary event/character locals, counter rewrites and
+nested penalty conditions retain the mismatch. None is adopted. The existing
+draft remains outside matching coverage; no fixed registers or forced barriers
+are introduced.
+
+Mission item initialization `80052084`/1,412, its teardown wrapper `80052608`/32
+and item-image preparation `80051f64`/288 now match. Their original 296/24/32-byte
+frames match under the default compiler profile. The initializer loads the item
+texture archive and builds 31 item/HUD/paper templates, optional mission-map
+texture, reveal state, the 32-slot pool and 22 model instances with fallback and
+shared aliases. The selection/record scalar is reused, and the notification loop
+uses a signed-short empty-item value, preserving the original register/schedule
+choices without additional instructions or storage.
+
+LoadTimBundle frees the texture archive before its entries are read again for
+template preparation; the initializer later frees the same pointer a second time.
+Those lifetime quirks are retained. Completion times 1..59998 reveal the map;
+the zero-prefix sequence case still reads the preceding record. Only 48 exploration
+bytes are cleared. Models are loaded in retail order, default slots share the
+shuriken instance, colored rice has five separate models, and the arrow/mine aliases
+are read after the final model load. Notification tick fields and pool payload
+survive reset. The nominal FreeMissionItems wrapper resets live slots without
+freeing their pool or model allocations.
+
+`check_item_resources.py` reuses the existing guarded-memory, ABI, synthetic
+TIM/model, GPU, allocator, template and pool fixtures. Eighteen image cases and
+37 full initialization/teardown pairs pass across retail, rebuilt and independent
+C, including independent matching dependencies. Full heap/globals/guards, model
+headers and instances, retained fields, ordered calls and upload payloads agree.
+Cases include palette states, all character banks, sequence prefix/negative
+sentinel edges, signed map paths, completion-time bounds, pre-relocated archives
+and a late model-alias mutation. Actual formatting, allocation/free, relocation,
+TIM parsing, templates, models and reset execute. Files/GPU remain supplied;
+this is no disc, rendering or ordinary-play proof.
+
+Coverage is 439 matching C functions / 255,392 text bytes in 324 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 166-file Python formatting/lint pass. Inventory is
+445 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent/gap/call/data-pointer boundaries remain unchanged. Continue remaining
+game/engine bodies, including mission-map drawing and item controllers, alongside
+the older actor/camera/loader matching boundaries. Other images, SDK/boundary
+review and complete ordinary-play validation remain open. The full goal stays active.
