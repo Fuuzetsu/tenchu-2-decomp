@@ -4274,6 +4274,18 @@
       ]
     },
     {
+      "start": "0x1a1c",
+      "size": 3336,
+      "source": "src/game/datamng.bin/training.c",
+      "functions": [
+        "UpdateMissionTraining"
+      ],
+      "rodata": {
+        "start": "0x628",
+        "size": 40
+      }
+    },
+    {
       "start": "0x2724",
       "size": 564,
       "source": "src/game/datamng.bin/mission_arrow.c",

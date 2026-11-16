@@ -65,14 +65,14 @@ respectively; the 940-byte character loader draft compiles to 928 bytes.
 The separate event inventory has 39 provisional / 39 reviewed entries. Next are
 these five remaining event matches, source data ownership and scene integration,
 alongside the remaining main game/engine drafts. The game data module now adds
-five matching C functions / 1,900 text bytes in five units: attack-table loading,
+six matching C functions / 5,236 text bytes in six units, plus forty switch-table
+bytes: attack-table loading,
 equipment-description preparation/drawing, mission scenario dispatch and periodic
-arrows. Its inventory has seven provisional / six reviewed boundaries, no gaps or
-conflicting extents. The complete equipment selector is a verified draft with one
-differing instruction; training is the remaining unrecovered 3,336-byte body.
-Those two bodies occupy the remaining 7,068 nonmatching identified code bytes.
-Total exact C is 512 functions / 291,876 text bytes in
-390 units.
+arrows and the complete training controller. Its inventory has seven provisional /
+seven reviewed boundaries, no gaps or conflicting extents. The complete equipment
+selector is the only nonmatching module body: a verified 3,732-byte draft with one
+differing instruction. All seven identified bodies now have readable source.
+Total exact C is 513 functions / 295,212 text bytes in 391 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -9118,3 +9118,44 @@ formatting/lint checks pass. The focused selector checks above also pass against
 the exact rebuilt images and independently linked draft.
 Continue there, then remaining main engine/event matches, source data ownership,
 ten other images, complete-boundary review and full-game evidence.
+
+
+Complete equipment selection was committed as `40ea3fb` (Codex).
+UpdateMissionTraining `800d202c/3,336` now matches exactly, including all forty
+switch-table bytes and the 64-byte frame. The complete body loads training
+resources, selects one of four courses, interprets all ten lesson commands,
+updates narration/captions, replenishes shuriken, resets practice guards and
+animates/draws the five-phase target marker. The 27 lesson rows and other module
+data still come from the verified disc; their typed layouts and bindings are
+reviewed separately from C-owned data.
+
+Source keeps signed-short tile coordinates after division, strict-radius entry,
+inclusive course bounds, first-loop two-thirds action gates, wrapped repetition
+counts, camera transition rules, grapple-before-shuriken selection, narration
+completion and current-versus-next target behavior. Captions update before lesson
+advancement; the following marker visibility reads the advanced lesson. The motion
+pointer and marker translation are cached at their original points, while helper
+callbacks can change the current player, lesson and presentation data. Marker
+angles wrap as shorts; each face vertex selects a brightness through its signed
+byte offset. Drawing leaves ModelDrawMode at six.
+
+The complete controller passes 886 retail/rebuilt/independently-linked-C cases:
+36 resource-initialization cases, 24 course-entry/replenishment/guard-reset/boundary
+cases, 450 action/timing/repetition cases, 167 camera/wall/item/audio cases,
+141 reach/guard-defeat/shuriken cases, sixty caption/pulse/marker cases and eight
+live helper mutations. Every helper sequence, relevant packet, guarded buffer and
+returning ABI agrees. Actual RNG and sine execute. File/model/sprite acquisition,
+actor/item helpers, narration and model transformation/drawing are supplied leaves;
+these checks do not establish rendered output or ordinary play.
+
+The module now has all seven provisional boundaries reviewed, six exact C bodies
+and one complete selector draft. There are no inventory gaps or extent conflicts;
+38 external call and 17 data-pointer targets without entries remain. Exact C totals
+are 513 functions / 295,212 text bytes in 391 units. Main and event recovery totals
+are unchanged; game/datamng.bin contributes 5,236 text and forty switch-table bytes.
+All thirteen image comparisons, 27 tool tests and 194-file Python formatting/lint
+checks pass. The focused training and existing mission-scenario checks also pass
+with the exact rebuilt module and independently linked C.
+Continue remaining main game/engine and event matches, module data ownership,
+the other ten images, full boundary review and ordinary-play evidence. The full
+goal remains active.

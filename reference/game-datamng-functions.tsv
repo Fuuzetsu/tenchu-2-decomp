@@ -5,4 +5,5 @@
 800d1b24	1020	PrepareEquipmentDescription	T1 SetupTelop adaptation verified against T2 instructions; BIOS glyph expansion, corner shades, VRAM strip and retained textured quad; exact C
 800d1f20	136	DrawEquipmentDescription	Descriptive name; retained textured description quad, signed screen coordinates and GsSortPoly submission; exact C
 800d1fa8	132	UpdateMissionScenario	Verified main-image module entry; training on map zero and arrow attacks on maps 6, 21 and 23; exact C
+800d202c	3336	UpdateMissionTraining	Complete lesson/course controller, narration and captions, guard resets, shuriken replenishment and pulsing marker; exact C and 40-byte switch table
 800d2d34	564	SpawnMissionArrow	Descriptive name; tick/difficulty RNG gate, player-relative randomized position and ordinary arrow construction; exact C

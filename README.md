@@ -58,15 +58,19 @@ differences still outside matching coverage.
 The texture archive upload, character and object loaders have behavior-checked
 drafts: the archive and object bodies differ in four and seven register
 instructions, while the 940-byte character body currently compiles to 928 bytes.
-The game data module adds **five matching C functions / 1,900 text bytes**:
+The game data module adds **six matching C functions / 5,236 text bytes** and
+40 bytes of C-generated switch tables:
 mission attack-table initialization, equipment-description texture generation and
-drawing, mission scenario dispatch and periodic arrow attacks. Its seven
+drawing, mission scenario dispatch, periodic arrow attacks and the complete
+training controller. Its seven
 provisional function boundaries also include equipment selection and training.
 The complete 3,732-byte equipment selector now has a behavior-checked C draft,
 with one differing highlight-color instruction and an exact 52-byte switch table.
 All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
-edge cases. Six module bodies are reviewed; training remains unrecovered.
-Total exact C coverage is **512 functions / 291,876 text bytes in 390 units**.
+edge cases. All seven module bodies are reviewed; only the selector remains
+nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
+presentation and live-callback cases.
+Total exact C coverage is **513 functions / 295,212 text bytes in 391 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -110,6 +114,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_equipment_description.py # BIOS glyph rasterization, missing fonts, truncated text and carried prepare/draw cycles
 ./dev.sh python3 tools/check_equipment_selection.py # complete selector, stock/loadout, inherited history, presentation and callback changes
 ./dev.sh python3 tools/check_equipment_selection.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_mission_training.py # complete training, course entry/exit, actions, captions, guards and animated marker
 ./dev.sh python3 tools/check_mission_actors.py    # complete nonmatching loader, cast filtering and file/actor lifecycle
 ./dev.sh python3 tools/check_mission_actors.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains

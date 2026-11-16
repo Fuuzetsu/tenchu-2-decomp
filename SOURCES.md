@@ -8397,3 +8397,46 @@ File/image acquisition, sprite/background construction and drawing, description
 helpers, controller input, audio, heap release, GPU calls and frame presentation
 are explicit supplied boundaries. These are saved CPU records and bounded owned
 fixtures, not rendered-pixel or ordinary-play validation.
+
+
+### Complete mission training controller
+
+`src/game/datamng.bin/training.c` recovers JP `800d202c..800d2d34` and its
+forty-byte table at `800d0c38`. The verified module supplies every instruction,
+the 64-byte frame, the 27 sixteen-byte lesson rows, four course bounds/start
+indices, retained state and resource paths. The complete body and table match
+under the existing module `-G0` profile without extra flags, padding, register
+bindings or instruction edits.
+
+Read-only PC revision `c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies the
+analysis lead `private/tenchu2-campaign-20261108/jp-game-module/c/800d202c.c`,
+lesson/data interpretation in `crates/tenchu-assets/src/tenchu2/tutorial.rs` and
+the scalar behavior reference in `crates/tenchu-core/src/tenchu2/tutorial.rs`.
+The source is reconstructed against retail rather than importing the port's
+state ownership or presentation architecture. T1 revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` has no corresponding training
+controller identified by the inspected main sources. Its
+`src/main.exe/game_types.h` MODEL_POSITION/COORDINATE_POSITION definitions
+corroborate the existing engine convention of viewing matrix translation as a
+VECTOR, also used by already recovered T2 item code. No T1 training code is copied.
+
+`include/mission_training.h` records reviewed layouts and descriptive names,
+not original T2 symbols. Caption rows use unsigned image/line/voice/repetition
+bytes; commands and action IDs are shorts. The guard-defeat test reads the adjacent
+kind/state bytes as one halfword. Initial marker flags and per-vertex pulsing use
+the previously reviewed model ABI; the draw mode remains six after submission.
+The shared narration table is the existing IntroductionTracks binding.
+
+`tools/check_mission_training.py` reuses ThinkingMachine, its callee-saved/GP/SP
+check and the existing guarded owned-state helpers. It compares retail, rebuilt
+and independently linked C across 886 cases: initialization and character images,
+signed face counts and sprite dimensions, actual course entry and shuriken drops,
+practice-guard resets, inclusive bounds, strict target radii, signed action timing,
+short repetition overflow, all camera transitions, selection and narration gates,
+caption cropping/wrap, target pulsing and eight live callback mutations. Independent
+expectations cover state transitions, seed evolution, caption bytes, reminder
+calls and marker translation; complete packets, helper order and owned buffers
+also agree. Actual RNG and sine execute, while resource, actor/item, audio and
+presentation calls are explicit supplied leaves. No new ordinary-play capture
+framework or synthetic window input is used; rendered pixels and ordinary play
+remain outside this bounded evidence.
