@@ -86,17 +86,18 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
-in the data module at 800cc76c. The trial data module now adds 34 exact C functions /
-12,516 text bytes in 30 units, plus six read-only initializer bytes. These cover
+in the data module at 800cc76c. The trial data module now adds 38 exact C functions /
+21,568 text bytes in 34 units, plus six read-only initializer bytes. These cover
 AI assignment, controller/alert/steering helpers, idle and ranged/dog behavior,
-combat dispatch, pursuit, surroundings sampling, trial escort/patrol, route input
-and waiting. Its inventory has fifty provisional boundaries, 36 reviewed:
-34 exact C and two complete drafts. Input passes 930 owned cases but remains
+combat dispatch, blade/unarmed/heavy controllers, pursuit, surroundings sampling,
+trial escort/patrol, route input and waiting. Its inventory has fifty provisional
+boundaries, 40 reviewed: 38 exact C and two complete drafts. Input passes 930 owned cases but remains
 16 bytes short in its radar branch; player initialization has eleven stack-offset
 differences. The AI checker passes 2,406 cases, including 412 escort/patrol cases;
-another 1,439 cover route/waiting/initialization and carried route state. Fourteen
+another 1,439 cover route/waiting/initialization and carried route state. The
+combat checker passes 4,661 controller/chooser/carried-dispatch cases. Ten
 bodies still need source recovery; the other two trial modules remain raw coverage.
-Total exact C is 626 function bodies / 338,952 text bytes in 475 units, counting
+Total exact C is 630 function bodies / 348,004 text bytes in 479 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9577,3 +9578,36 @@ Continue the sight/corpse and blade/unarmed/heavy trial variants, source data
 ownership and integration, alongside main controller matching and the complete
 SDK/data/other-image audit. Full game recovery and ordinary-play evidence remain
 open; the complete goal remains active.
+
+Trial route/waiting recovery was committed as `7401e94` (Codex). The existing
+main blade, unarmed and heavy controller sources now also rebuild the trial
+bodies at 800d0e60, 800d1bf4 and 800d282c exactly: 3,476, 3,128 and 2,440 bytes.
+Expanding the close-facing defense branch in each function removes a cross-branch
+goto and preserves the original absolute-load control flow with the module's
+G0 profile. The same source still matches all 3,364 / 3,052 / 2,360 main G8 bytes.
+There are no target conditionals, register bindings, padding or instruction edits.
+The trial ChooseActorCombatItem at 800d0e58 is an actual eight-byte empty body,
+identified through these calls. It consumes no RNG and performs no selection;
+the controllers retain their normal fallback attacks, guards and direct item use.
+
+The new combat checker reuses the main melee rows and the existing trial AI
+machine. Its 4,661 cases include 1,062 heavy, 1,445 blade and 1,364 unarmed rows,
+seventy empty-chooser checks and 720 carried combat-dispatch ticks across all six
+weapon-table slots with aliased/separate thinking records. Main item-choice
+odds/trap expectations are adapted to the actual trial stub, while the blade
+difficulty-minus-one division trap remains. Retail, rebuilt and independently
+linked module C agree on owned state, helper order, RNG and returning ABI. The
+actual chase, combo, command, item, steering and RNG code executes; action/voice
+remain supplied. Main melee checks pass all 3,864 existing cases; trial AI,
+input and route checks remain at 2,406, 930 and 1,439 passing cases. These are
+instruction fixtures, not ordinary-play evidence.
+
+All thirteen image comparisons, 29 tool tests and 202-file Python checks pass.
+Trial data coverage is now 38 exact C bodies / 21,568 text bytes / 34 units,
+plus six read-only bytes. Its inventory has forty reviewed of fifty provisional
+boundaries, including the two unchanged drafts, and ten unrecovered candidates;
+no gaps or conflicting extents, eighteen external call targets. Total exact C
+coverage is 630 image-local bodies / 348,004 text bytes / 479 units. Main coverage
+and its remaining drafts are unchanged. Continue trial corpse/sight/chase and
+remaining input/initializer matches, the main controller drafts and the complete
+SDK/data/other-image audit. The full goal remains active.

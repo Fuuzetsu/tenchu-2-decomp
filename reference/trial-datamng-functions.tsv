@@ -31,6 +31,10 @@
 800d0d04	8	ThinkActorGuardHome	Reviewed trial instructions and behavior-table/caller identity; exact C
 800d0d0c	8	ThinkActorFlank	Reviewed trial instructions and behavior-table/caller identity; exact C
 800d0d14	324	GetActorComboInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0e58	8	ChooseActorCombatItem	Reviewed trial caller identity and empty item chooser; exact C
+800d0e60	3476	ThinkActorBlade	Verified shared GAME C with structured defense branches; exact G0 target build and combat-table identity
+800d1bf4	3128	ThinkActorUnarmed	Verified shared GAME C with structured defense branches; exact G0 target build and combat-table identity
+800d282c	2440	ThinkActorHeavy	Verified shared GAME C with structured defense branches; exact G0 target build and combat-table identity
 800d31b4	1188	ThinkActorRanged	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d3658	284	ThinkActorDog	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d3774	1224	ThinkActorWait	Reviewed trial lost-target waiting and mission-record retargeting; exact C

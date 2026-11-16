@@ -109,11 +109,15 @@ short ThinkActorHeavy(void)
                         input = 0x8050;
                 }
                 else
-                    goto defend;
+                {
+                    if (CurrentActor->target->state == 9)
+                        goto guard;
+                    else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
+                        input = ChooseActorCombatItem(1);
+                }
             }
             else if (ActorFacingAngle < 512)
             {
-            defend:
                 if (CurrentActor->target->state == 9)
                     goto guard;
                 else if ((ActorPlayerInput & 0x40) && !(rand() & 3))

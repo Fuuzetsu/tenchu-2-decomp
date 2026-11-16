@@ -9044,3 +9044,70 @@ drafts), fourteen unrecovered candidates, no gaps/conflicting extents and eighte
 external call targets outside the inventory. Global exact C totals are 626
 image-local bodies / 338,952 text bytes / 475 units. Main coverage is unchanged;
 original assets, binaries, generated analysis and captures remain outside Git.
+
+## Shared trial melee controllers and empty item choice
+
+Starting at local `7401e94`, the already recovered main
+`src/game.exe/actor_blade.c`, `actor_unarmed.c` and `actor_heavy.c` provide the
+trial source candidates. Their earlier T1/JP provenance remains as recorded
+above. This increment imports no new sibling code or data. Identity is verified
+against the JP trial overlay's combat table at 800d9a18, its direct calls and
+the original image hashes, rather than inferred from unavailable debug symbols.
+The six table entries select unarmed, blade, heavy, heavy, ranged and blade.
+
+ThinkActorBlade at 800d0e60..800d1bf4, ThinkActorUnarmed at
+800d1bf4..800d282c and ThinkActorHeavy at 800d282c..800d31b4 match all
+3,476 / 3,128 / 2,440 bytes using the existing main sources and module G0
+profile. The original close-facing attack-failure branch and the following
+medium-facing defense branch each acquire the live actor before converging on
+the target-state check. Expanding the corresponding `goto defend` into the
+same explicit guard/item conditions reproduces that control flow and removes
+the label. With the main G8 references, these sources still match every main
+3,364 / 3,052 / 2,360 byte. No target-dependent macros, artificial frame locals,
+register pins, padding or binary edits are used.
+
+ChooseActorCombatItem at 800d0e58..800d0e60 is exactly `jr ra` with a zero
+return in its delay slot. The melee callers identify its role and retained
+short argument. Its separate trial C body therefore returns zero without
+inventory selection or RNG calls. This is original trial behavior, not an
+unimplemented substitute. Direct GetActorItemInput calls still execute normally;
+failed combat-item choices retain the controllers' original attack/guard
+fallbacks. The chase binding at 800ceaf4 is reviewed from their calls; the
+432-byte original chase implementation remains outside exact-C ownership.
+
+`tools/check_trial_combat.py` extends the existing trial AI machine and reuses
+the main heavy/blade/unarmed case generators. All thirty-four declared module
+units compile independently at relocated addresses. The 4,661 passing checks
+comprise 1,062 heavy, 1,445 blade and 1,364 unarmed cases, seventy direct empty
+chooser calls and 720 carried dispatch ticks. They preserve signed frame
+remainders, byte timer wrap, attack/guard cones, character-specific choices,
+animation gating, cached versus actor motion/rotation, aliased versus separate
+thinking, forced-input precedence and actual combo/command/item operations.
+Every rand entry and final seed are checked against the retail LCG, including
+the reduced draw counts when the trial chooser does nothing.
+
+Main chooser odds are not imposed on the trial module. Main item-choice trap
+rows instead verify zero item choice and normal continuation. Explicit trial
+cases check attack fallback after choice three, defense after choice one and
+unarmed disengagement after choice two. The blade modulo trap for difficulty
+-1 remains at 800d1b64 (entry +d04), with the corresponding relocated trap
+checked independently. Carried rows execute the actual ThinkActorCombat wrapper
+and all six weapon-table slots, preserving pad feedback, input timers, RNG and
+combat phase across sixty updates per slot and thinking-layout combination.
+
+Owned actor/brain/target/weapon/attack records and guards, module state, separate
+motion/rotation, command selection, helper order and returning saved registers,
+SP and GP agree between retail, rebuilt and independent source. Chase, steering,
+combo, commands, item selection and RNG execute; action and voice changes remain
+supplied boundaries. These are instruction fixtures and do not establish
+ordinary play, resource construction or presentation/device behavior.
+
+The existing 3,864 main melee, 2,406 trial AI, 930 input and 1,439 route checks
+pass. All thirteen images compare exactly; 29 tool tests and 202-file Python
+lint/format checks pass. Trial data coverage increases by four bodies and
+9,052 bytes to 38 C bodies / 21,568 text bytes / 34 units, plus six read-only
+bytes. Its inventory has forty reviewed of fifty provisional entries (38 exact,
+two drafts), ten candidates, no gaps/conflicting extents and eighteen external
+call targets. Global exact C totals are 630 image-local bodies / 348,004 text
+bytes / 479 units. Main coverage is unchanged; no original assets, binaries,
+generated analysis or RAM captures are committed.

@@ -5130,6 +5130,38 @@
       ]
     },
     {
+      "source": "src/trial/datamng.bin/actor_combat_items.c",
+      "start": "0x4b90",
+      "size": 8,
+      "functions": [
+        "ChooseActorCombatItem"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_blade.c",
+      "start": "0x4b98",
+      "size": 3476,
+      "functions": [
+        "ThinkActorBlade"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_unarmed.c",
+      "start": "0x592c",
+      "size": 3128,
+      "functions": [
+        "ThinkActorUnarmed"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_heavy.c",
+      "start": "0x6564",
+      "size": 2440,
+      "functions": [
+        "ThinkActorHeavy"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_ranged.c",
       "start": "0x6eec",
       "size": 1188,
