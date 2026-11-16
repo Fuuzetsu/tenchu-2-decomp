@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 447 C functions / 260,204 text bytes in 330 units,
+Current recovery is 448 C functions / 260,304 text bytes in 331 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7974,5 +7974,42 @@ unchanged C data and six separately counted assembly functions. All thirteen
 images, 24 tool tests and 173-file Python lint/format checks pass. Inventory is
 453 reviewed of 519 provisional game entries and 449 provisional SDK entries;
 one extent conflict, one gap, 37 unresolved calls and 329 data-pointer targets
-remain. Continue the remaining game/engine nonmatching bodies and boundary audit, then the other twelve
+remain. Continue the remaining game/engine nonmatching bodies and boundary audit,
+then the other twelve
 images, SDK recovery and ordinary-play capture/replay. The full goal stays active.
+
+Mission-loading recovery was committed as `4d73e0a` (Codex). The complete
+GAME.EXE entry at `80066244`/360 is now reconstructed in
+`nonmatching/game.exe/main.c`. All instructions agree except six stack accesses
+and adjustments: the current compiler reserves 24 bytes against retail 32.
+The draft has no padding, register pins or other compiler-only scaffolding and
+remains outside matching coverage. The neighboring `ClearGameVram` at
+`800663ac`/100 matches exactly, preserving display disable/sync, the 960-by-512
+black clear, final sync and display enable.
+
+Main retains the compiler-emitted runtime constructor call, engine initializer
+order, equipment byte reset, ten pad/VSync pairs, live saved selection and the
+resume flag's consecutive-record scan. The scan ignores next-record links and
+wraps its signed-short sequence index. Main runs the campaign, clears VRAM again
+and launches MENU.EXE with a null callback, returning zero if launch returns.
+The new SDK callback-reset binding matches its individual local PsyQ signature.
+
+`check_game_entry.py` reuses campaign and owned-state/ABI fixtures. All 497 cases
+pass across retail, rebuilt and independently linked main/campaign/clear C:
+198 saved selection/runtime-guard combinations, 259 kind masks/linear scans,
+twelve unchecked selection indices, eight signed sequence bounds, one scan wrap,
+eight live mutations, six campaign outcome cases, two bounded unterminated scans
+and three standalone clears. Constructor dispatch and campaign routing execute;
+engine initialization, phase bodies, pad/VSync, GPU and launch are supplied.
+Complete guarded save/global/table state, scan read addresses, ordered boundary
+snapshots and returning ABI agree. The two unterminated scans stop at their eighth
+read and do not claim termination or returned ABI. No boot or ordinary-play
+completion is inferred.
+
+Coverage is 448 matching C functions / 260,304 text bytes in 331 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 174-file Python lint/format checks pass. Inventory is
+454 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent/gap/unresolved-call/data-pointer boundaries remain unchanged. Continue
+remaining game/engine bodies and matching differences, then other images/modules,
+SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.

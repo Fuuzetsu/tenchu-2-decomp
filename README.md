@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **447 recovered
-C functions / 260,204 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **448 recovered
+C functions / 260,304 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -119,6 +119,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_item_hud.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_campaign.py # sequence routing, retries, save handoff and event-module wrapper
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_game_entry.py # complete main draft, saved selection, resume scans, campaign and menu handoff
 ./dev.sh python3 tools/check_movie_sequence.py # frame/input gates, overlay calls and graphics/map storage restoration
 ./dev.sh python3 tools/check_introduction.py # title/narration, columns, audio/input/fades and retained resource behavior
 ./dev.sh python3 tools/check_introduction.py --private /path/to/existing/tenchu2-campaign-20261108
@@ -571,3 +572,13 @@ windows, visible-first selection, retries, exhaustion and pending/busy transitio
 The original map-four vertical-cursor underflow is preserved. Actual file-read,
 cache/model and XA control code runs through existing supplied CD boundaries;
 these checks establish no real disc transport or ordinary play.
+
+The complete GAME.EXE entry point has a behavior-checked draft in
+`nonmatching/game.exe/main.c`. Its 360-byte instruction sequence differs only
+in six stack accesses/adjustments: the compiler reserves 24 bytes against retail
+32. It remains outside matching coverage. Its 100-byte VRAM-clear helper matches.
+The entry fixture passes 497 cases across retail, rebuilt and independently linked
+main/campaign/clear C, covering saved selection, linear resume scans and wraparound,
+runtime initialization, supplied engine calls, campaign dispatch and menu handoff.
+Engine initialization, phase bodies, pad/VSync, GPU and launch remain supplied;
+this does not establish complete startup or ordinary play.

@@ -6769,3 +6769,69 @@ stop at the unchecked parser argument four; they do not claim a returning ABI.
 Widths above sixteen are recorded as an unchecked boundary and are not executed
 by this fixture. These checks do not establish visible output, hardware transfer
 timing or ordinary-play validation.
+
+## Main-game entry, selection and menu handoff (2026-11-16)
+
+`nonmatching/game.exe/main.c` recovers the entire JP entry at
+`80066244..800663ac`. The analysis seed is the PC repository's private
+`tenchu2-campaign-20261108/jp-game-module/c/80066244.c`, verified against retail
+instructions and the already recovered campaign, initialization and executable
+handoff routines. Its revision is `8bb310cecfd2dffb0e1e5c1df7516114d83c249e`.
+The neighboring `800663ac.c` seed supplies context for `ClearGameVram`;
+`src/game.exe/clear_game_vram.c` matches all 100 bytes and its 32-byte frame.
+
+T1 `src/main.exe/START.C::main` and `3DCTRL.C::InitGraphicsSystem` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed for entry/graphics
+context. T2's campaign dispatch and shared saved selection differ, so no T1 main
+body is imported. T1's SDK header gives ResetCallback's integer return and void
+argument list. The JP entry at `8006acc0` matches all 44 fixed bytes of the
+48-byte ResetCallback slice at offset zero in INTR.OBJ, from the local PSX
+loader's `data/psyq/450/LIBETC.LIB.json`. The signature file SHA-256 is
+`5db3f871c53da2419d7c0e9ea08e8594e59ed8dabeb19bb7fdbcd2d338ccb7d2`.
+This identifies a supplied SDK boundary, without adding SDK source coverage.
+
+GCC emits the original `__main` call at entry; the body at `80081180` tests the
+word at `8008e438` and sets it to one only when initially zero. Its constructor
+walker `800811e8` receives the same begin/end address `80012000`, an empty range.
+Both original runtime bodies execute in the fixture. They remain original SDK/
+startup bytes. The menu path at `80013368` is verified as
+`\TENCHU2\MENU.EXE;1`; its string remains disc-owned. Existing InitFileSystem and
+InitPadControl definitions receive standalone linker bindings for the new draft.
+
+After runtime setup, main calls callback reset, CD filesystem selection, graphics,
+pad, audio and map-storage initialization, clears XA archive state and clears VRAM.
+It sets saved equipment flags to `0x80`, presents once and polls pad then VSync
+exactly ten times. The selected character and mission bytes are read afterward,
+without range checks; they index the existing eleven-entry-per-character start
+table. The character assignment within that lookup preserves the original single
+read and instruction scheduling. When save byte eight has bit `0x10`, main scans
+consecutive sequence records until the high kind nibble is `0x30`; it does not
+follow next links or bound the search. Sequence increments wrap as signed shorts.
+After RunCampaign returns, main clears VRAM and launches the menu with a null
+callback; if that boundary returns, main returns zero regardless of campaign result.
+
+ClearGameVram disables display, synchronizes, clears `(0,0,960,512)` black,
+synchronizes again and enables display. The rightmost 64 VRAM columns are outside
+its rectangle. Main compiles to the correct 360-byte extent with only six differing
+stack accesses/adjustments: its frame is 24 bytes against retail 32. Initializing
+the polling counter immediately before its loop preserves retail's earlier zero
+arguments; the compiler schedules the counter initialization into an earlier call
+delay slot. No artificial stack storage is introduced. Main remains nonmatching
+and contributes no matching C coverage.
+
+`tools/check_game_entry.py` reuses `check_campaign.py`'s route model, guarded
+save/globals/table state and boundary snapshots, plus its instruction machine and
+saved-register checks. All 497 cases pass across retail, rebuilt and separately
+linked main/campaign/clear C. These include all 33 saved start slots with both
+resume settings and three constructor-guard values, every low-byte kind value and
+three upper-byte variants, unchecked selection offsets, signed sequence endpoints
+and wraparound, eight callback-time mutations, campaign phase outcomes and three
+standalone clears. A read observer verifies the exact sequence addresses and
+halfword loads. Two deliberately unterminated scans stop at their eighth read,
+before publishing that next sequence, and do not claim returned ABI.
+
+Complete owned save/global/table state and guards, ordered calls and boundary
+snapshots, scan reads and returning registers/SP/GP agree. Constructor dispatch,
+campaign routing and the clear helper execute; engine initializers, phase bodies,
+pad/VSync, GPU submission and executable handoff are supplied. The fixture verifies
+entry-side state/control behavior, not a complete boot, GPU output or ordinary play.

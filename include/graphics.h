@@ -247,6 +247,7 @@ extern char LoadingImagePath[];
 
 GsIMAGE *LoadTimImage(unsigned long *data);
 void InitGraphicsSystem(void);
+void ClearGameVram(void);
 short LoadTimBundle(void *data);
 GsSPRITE *CreateSprite(GsIMAGE *image);
 void DrawSprite(GsSPRITE *sprite, short priority);

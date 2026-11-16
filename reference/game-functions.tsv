@@ -452,3 +452,4 @@
 80064494	552	RunMissionFailure	Descriptive name; JP character background, input release gate, fade cadence, timeout and cleanup; exact C
 80064a34	5588	RunMission	Descriptive name; JP complete loading, pause, six objectives, countdown, carry state and cleanup; exact C/table and saved mission replay
 80066008	572	UpdateAmbientSound	Descriptive name; JP interval/RNG cadence, alternating voices and map-specific pitch/variants; exact C
+800663ac	100	ClearGameVram	Descriptive name; JP display mask, synchronized 960 by 512 black VRAM clear and display restore; exact C

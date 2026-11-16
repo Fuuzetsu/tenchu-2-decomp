@@ -15,11 +15,13 @@ typedef struct EXEC {
 EXEC *CdReadExec(char *name);
 long Exec(EXEC *executable, long argc, char **argv);
 int StopCallback(void);
+int ResetCallback(void);
 int VSync(int mode);
 void CdFlush(void);
 
 void ShowLoadingScreen(void);
 extern char SaveExecutablePath[];
+extern char MenuExecutablePath[];
 void LaunchExecutable(char *name, VSyncHandler callback);
 
 #endif

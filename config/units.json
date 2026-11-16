@@ -3750,6 +3750,14 @@
         "AmbientVariantVoice",
         "AmbientBaseTick"
       ]
+    },
+    {
+      "start": "0x54bac",
+      "size": 100,
+      "source": "src/game.exe/clear_game_vram.c",
+      "functions": [
+        "ClearGameVram"
+      ]
     }
   ]
 }
