@@ -8541,3 +8541,60 @@ separately. Worst-case nested frame/VLC polling is split into its two actual
 real-time behavior. No video pixels, audio stream, interrupt timing, device
 integration or ordinary play is established by this bounded fixture. The existing
 main-image movie sequence checker remains a separate dispatch/restoration check.
+
+
+### Main-game dispatch and terrain/AI data ownership
+
+Three C data sources now replace 564 bytes of raw main-image data. The input is
+hash-verified JP GAME.EXE (`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`),
+with the existing typed callers and linker bindings establishing every table's
+layout and use. This is source reconstruction of program dispatch/parameters,
+not an import of game assets. T1 data is not substituted.
+
+- `actor_dispatch_data.c`, `80083500..800835fc` (252 bytes): the twelve actor-state
+  handlers; the sixteen material-pair ledge rules; seven attacker/victim stealth
+  action pairs; independent swimming, corpse and general terrain corner arrays;
+  sixteen wall angles, sixteen escape-direction pairs and sixteen blocked-
+  transition rules. The next table begins exactly at `800835fc`. The zero bytes
+  after the twelve handlers belong to TerrainLedgeTransitions, not a handler
+  sentinel. Repeated corner/policy arrays retain their separate storage.
+- `actor_thinking_data.c`, `800835fc..800836c0` (196 bytes): seventeen eight-byte
+  thinking registrations, six weapon-category combat handlers, four difficulty
+  probabilities and two five-entry combat-range rows. The registrations retain
+  their signed-short codes and compiler-generated zero alignment bytes. There is
+  no inserted terminator or missing-code fallback. Heavy/blade callback aliases
+  remain explicit and the zero range entries are unchanged.
+- `item_dispatch_data.c`, `80083efc..80083f70` (116 bytes): all twenty-nine item
+  callbacks in original handler-index order. The final entry is the verified
+  ControlNoopItem; the following bytes are MissionItemPlacements. Named bindings
+  for the two blade drafts and caltrop, grenade and smoke controllers now allow
+  their references to resolve in standalone data fixtures as well as full builds.
+
+The existing T2 sources `actor_dispatch.c`, `actor_thinking_setup.c`,
+`actor_bait_setup.c`, `actor_combat.c`, `actor_approach.c`, `actor_blade.c`,
+`actor_heavy.c`, `actor_unarmed.c`, `actor_ranged.c`, `actor_flank.c`,
+`actor_guard_home.c`, `actor_swimming.c`, `actor_death.c`, `actor_transitions.c`,
+`actor_wall.c`, `actor_wall_enter.c`, `actor_jump.c`, `terrain_probe.c` and
+`item_update.c`, plus the existing attack-start/ledge-entry drafts, supply typed
+consumers. The full image comparison and linker map verify all fourteen table
+addresses and every named function-pointer relocation. Prior PC function leads
+remain at `c3bbf1f12635002f6675aaee298b5d48813cbf2e`; no sibling files are modified.
+
+The build, matching command and independent fixture linker now support explicit
+initialized-data ownership. Source-only data units have an empty function list
+and no text extent; their byte/unit accounting is separate from recovered code.
+All ownership checks still reject overlaps, partial/empty text declarations,
+misalignment, out-of-payload spans and unowned output. MIPS BFD requests an empty
+synthetic `.rel.dyn` output when linking address-word initializers. That section
+is explicitly placed and asserted empty, rather than discarding possible runtime
+relocations or relaxing orphan-section checks. Inspected output has no remaining
+relocations.
+
+All three standalone data matches and independently relocated data fixtures agree
+with every original byte. The full thirteen-image build remains exact. The
+existing AI setup/input checker passes 1,914 cases; actor dispatch/environment
+checks pass 3,134; item update and held-item checks pass 560, for 5,608 total.
+The 29 build/tool tests include data-versus-text coverage, data/code overlaps,
+missing ownership, alignment and bounds. Python lint/format passes all 195 files.
+These are byte/owned-state checks, not new ordinary-play evidence. Exact function
+and text totals are unchanged.

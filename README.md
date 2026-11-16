@@ -77,6 +77,9 @@ callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 Total exact C coverage is **528 functions / 297,132 text bytes in 398 units**.
+Three additional data units own **564 initialized bytes** in fourteen actor,
+terrain, stealth, AI and item tables. All 64 handler references use named
+functions. Data units do not increase function counts or text coverage.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -85,6 +88,9 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 The three game modules use a zero small-data limit (`-G0`), matching
 their absolute global accesses; other images retain the default `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
+Units may declare an initialized `data` span alongside code or omit the text
+`start`/`size` for a separate data source. Every span remains checked for bounds,
+overlap and exact size; unowned code/data and runtime relocations are rejected.
 
 ```sh
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed

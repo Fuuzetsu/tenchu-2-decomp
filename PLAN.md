@@ -77,6 +77,9 @@ three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 Total exact C is 528 functions / 297,132 text bytes in 398 units.
+Three separate data units now own 564 initialized bytes across fourteen actor,
+terrain, stealth, AI and item tables, including 64 named handler references.
+These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -9229,3 +9232,37 @@ functions are unchanged. All thirteen image comparisons, 27 tool tests and
 sequence cases also pass. Continue the 37 main engine drafts, five event drafts,
 one equipment draft, SDK/data ownership, remaining nine images and full boundary/
 ordinary-play validation. The complete goal remains active.
+
+
+Movie streaming was committed as `7f824a7` (Codex). The complete attack-controller
+draft was revisited using ordinary signed-range capture/guards, integer collision
+indices, explicit/cast flag stores, local flag values and loop forms. Capturing
+the signed action prevents the folded unsigned range test, but the saved-register
+pressure, weapon spill and frame still differ. Flag variations either retain the
+hoist or move it to the recoil constant. None is adopted; the verified draft and
+its existing runtime evidence remain unchanged. The T1 MOTION.C attack/clash
+paths were checked read-only; their substantially different control flow does
+not justify replacing the T2 body.
+
+Fourteen main-image program tables now have readable C ownership: 252 bytes of
+actor-state/stealth/terrain data, 196 bytes of AI registration/combat parameters
+and 116 bytes of item dispatch. All 64 function-pointer entries use the recovered
+names, including repeated callbacks and the inert item handler. No extra sentinel,
+clamping or dispatch fallback is introduced; following tables retain their exact
+addresses. The 564 bytes are separate from text coverage and contain no assets.
+
+The build/matcher/fixture linker supports explicit `.data` spans and separate data
+sources. Data sources cannot claim functions or empty/partial text. Bounds,
+alignment, overlap, exact section lengths and unowned-output rejection still
+apply. The MIPS linker's synthetic relocation section is asserted empty. All
+three independent data fixtures and standalone data matches pass, and the full
+thirteen-image comparison is exact with all fourteen original symbol addresses.
+
+The existing AI setup/input, actor dispatch/environment and item update/held-item
+checks pass 5,608 owned cases. All 29 tool tests and 195-file Python checks pass.
+Exact C text remains 528 functions / 297,132 bytes in 398 units, with three
+additional data units / 564 initialized bytes. Main game remains 477 exact C
+functions, 37 nonmatching drafts and six separately counted handwritten functions.
+Continue the remaining engine/controller matches, broader program-data ownership,
+SDK and other images, and complete boundary/ordinary-play validation. The full
+goal remains active.

@@ -1,0 +1,33 @@
+#include "item.h"
+
+void (*ItemHandlers[29])(ItemSlot *) = {
+    ControlShuriken,
+    ControlKunai,
+    ControlCaltrops,
+    ControlGrenade,
+    ControlMine,
+    ControlPoisonedRice,
+    ControlGrapple,
+    ControlFireArrow,
+    ControlColoredRice,
+    ControlSmokeBomb,
+    ControlPoisonDart,
+    ControlConfusionPowder,
+    ControlFireBreath,
+    ControlInvisibility,
+    ControlSleepingBomb,
+    ControlTeleport,
+    ControlArrow,
+    ControlEmbeddedArrow,
+    ControlSpearTrap,
+    ActivateItemPickup,
+    ControlStatusCloud,
+    ControlResurrection,
+    ControlGun,
+    ControlFireBlast,
+    ControlItemPickup,
+    ControlFallingPickup,
+    ControlThrownPickup,
+    ControlItemUnlock,
+    ControlNoopItem
+};

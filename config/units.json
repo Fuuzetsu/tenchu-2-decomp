@@ -4002,6 +4002,30 @@
       "functions": [
         "ClearGameVram"
       ]
+    },
+    {
+      "source": "src/game.exe/actor_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71d00",
+        "size": 252
+      }
+    },
+    {
+      "source": "src/game.exe/actor_thinking_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71dfc",
+        "size": 196
+      }
+    },
+    {
+      "source": "src/game.exe/item_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x726fc",
+        "size": 116
+      }
     }
   ],
   "game/event.bin": [

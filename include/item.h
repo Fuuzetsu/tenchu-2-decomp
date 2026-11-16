@@ -117,6 +117,8 @@ void ShowHeldActorItem(int item);
 void HideHeldActorItem(void);
 void *ThrowActorShuriken(Actor *actor, VECTOR *direction);
 void *ThrowActorKunai(Actor *actor, VECTOR *direction);
+void ControlShuriken(ItemSlot *slot);
+void ControlKunai(ItemSlot *slot);
 void *SpawnArrow(VECTOR *position, VECTOR *direction);
 ItemObject *SpawnPoisonArrow(VECTOR *position, VECTOR *direction);
 ItemObject *SpawnNonWeaponArrow(VECTOR *position, VECTOR *direction);

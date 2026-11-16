@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile a source span and compare its linked instructions with retail."""
+"""Compile a source span and compare its linked code or data with retail."""
 
 import argparse
 import hashlib
@@ -20,11 +20,16 @@ def main():
     parser.add_argument("--size", required=True, type=lambda value: int(value, 0))
     parser.add_argument("--target", default="game.exe")
     parser.add_argument("--kind", choices=("c", "asm"), default="c")
+    parser.add_argument(
+        "--section", choices=("text", "rodata", "sdata", "data"), default="text"
+    )
     parser.add_argument("--gp-extern", action="append", default=[])
     parser.add_argument("--rodata-address", type=lambda value: int(value, 0))
     parser.add_argument("--rodata-size", type=lambda value: int(value, 0))
     parser.add_argument("--sdata-address", type=lambda value: int(value, 0))
     parser.add_argument("--sdata-size", type=lambda value: int(value, 0))
+    parser.add_argument("--data-address", type=lambda value: int(value, 0))
+    parser.add_argument("--data-size", type=lambda value: int(value, 0))
     args = parser.parse_args()
     if args.kind == "asm" and args.gp_extern:
         parser.error("gp-extern is a C compiler option, not an assembly option")
@@ -38,19 +43,21 @@ def main():
         start < spec["header_size"]
         or start + args.size > len(original)
         or args.size <= 0
-        or args.size % 4
+        or (args.section == "text" and args.size % 4)
         or args.address % 4
     ):
-        raise ValueError("comparison span outside executable text")
+        raise ValueError("invalid comparison span in executable payload")
     data_sections = []
     spans = [(start, start + args.size)]
-    for section in ("rodata", "sdata"):
+    for section in ("rodata", "sdata", "data"):
         address = getattr(args, section + "_address")
         size = getattr(args, section + "_size")
         if (address is None) != (size is None):
             parser.error(f"{section} address and size must be specified together")
         if address is None:
             continue
+        if section == args.section:
+            parser.error("primary section cannot also have a secondary span")
         data_start = address - int(spec["load"], 0) + spec["header_size"]
         if (
             data_start < spec["header_size"]
@@ -81,18 +88,20 @@ def main():
     script.write_text(
         f"_gp = {spec['gp']};\n"
         + (f'INCLUDE "{symbols}"\n' if symbols.exists() else "")
-        + f'SECTIONS {{ .text {args.address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
+        + f'SECTIONS {{ .{args.section} {args.address:#x} : SUBALIGN(4) {{ "{obj}"(.{args.section}) }}\n'
         + "".join(
             f'  .{section} {address:#x} : SUBALIGN(1) {{ "{obj}"(.{section}) }}\n'
             for section, address, _, _ in data_sections
         )
-        + "  .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
+        + "  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
+        + "  .rel.dyn : { *(.rel.dyn) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         + 'ASSERT(SIZEOF(.unexpected) == 0, "unowned source data/BSS")\n'
+        + 'ASSERT(SIZEOF(.rel.dyn) == 0, "unresolved dynamic relocations")\n'
     )
     elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
-    run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", elf, binary])
+    run([PREFIX + "objcopy", "-O", "binary", "-j", "." + args.section, elf, binary])
     expected, actual = original[start : start + args.size], binary.read_bytes()
     data_matches = True
     for section, _, size, data_start in data_sections:
@@ -107,6 +116,12 @@ def main():
         print(
             f"{args.kind} {section}: expected {size} bytes; built {len(actual_data)}; {'exact' if matches else 'differs'}"
         )
+    if args.section != "text":
+        matches = expected == actual and data_matches
+        print(
+            f"{args.source}: expected {args.size} {args.section} bytes; built {len(actual)}; {'exact' if matches else 'differs'}"
+        )
+        return 0 if matches else 1
     disassembler = Cs(CS_ARCH_MIPS, CS_MODE_MIPS32 | CS_MODE_LITTLE_ENDIAN)
 
     def instructions(data):

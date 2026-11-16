@@ -106,14 +106,22 @@ def source_coverage(units):
     coverage = {
         f"{kind}_{metric}": 0
         for kind in ("c", "asm")
-        for metric in ("text_bytes", "units", "rodata_bytes", "sdata_bytes")
+        for metric in (
+            "text_bytes",
+            "units",
+            "rodata_bytes",
+            "sdata_bytes",
+            "data_bytes",
+            "data_units",
+        )
     }
     for unit in units:
         kind = source_kind(unit)
-        coverage[f"{kind}_text_bytes"] += unit["size"]
-        coverage[f"{kind}_units"] += 1
+        coverage[f"{kind}_text_bytes"] += unit.get("size", 0)
+        coverage[f"{kind}_{'units' if 'size' in unit else 'data_units'}"] += 1
         coverage[f"{kind}_rodata_bytes"] += unit.get("rodata", {}).get("size", 0)
         coverage[f"{kind}_sdata_bytes"] += unit.get("sdata", {}).get("size", 0)
+        coverage[f"{kind}_data_bytes"] += unit.get("data", {}).get("size", 0)
     return coverage
 
 
@@ -125,11 +133,16 @@ def compile_fixture(
     sdata_address=None,
     *,
     target="game.exe",
+    data_address=None,
 ):
     """Link standalone source into a bounded fixture RAM reservation."""
     data_sections = [
         (name, at)
-        for name, at in (("rodata", rodata_address), ("sdata", sdata_address))
+        for name, at in (
+            ("rodata", rodata_address),
+            ("sdata", sdata_address),
+            ("data", data_address),
+        )
         if at is not None
     ]
     for name, at in data_sections:
@@ -151,8 +164,10 @@ def compile_fixture(
             for name, at in data_sections
         )
         + " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
+        " .rel.dyn : { *(.rel.dyn) }\n"
         " /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         'ASSERT(SIZEOF(.unexpected) == 0, "unowned draft data/BSS")\n'
+        'ASSERT(SIZEOF(.rel.dyn) == 0, "unresolved dynamic relocations")\n'
     )
     elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
@@ -175,11 +190,18 @@ def owned_spans(units, spec):
         if unit["source"] in sources:
             raise ValueError("duplicate source unit")
         sources.add(unit["source"])
-        sections = [(".text", unit)]
-        if "rodata" in unit:
-            sections.append((".rodata", unit["rodata"]))
-        if "sdata" in unit:
-            sections.append((".sdata", unit["sdata"]))
+        if ("start" in unit) != ("size" in unit):
+            raise ValueError("text start and size must be specified together")
+        sections = [(".text", unit)] if "start" in unit else []
+        if not sections and unit.get("functions"):
+            raise ValueError("data-only source cannot claim functions")
+        sections += [
+            ("." + name, unit[name])
+            for name in ("rodata", "sdata", "data")
+            if name in unit
+        ]
+        if not sections:
+            raise ValueError("source must own at least one section")
         for section, span in sections:
             start, size = int(span["start"], 0), span["size"]
             if (
@@ -279,9 +301,11 @@ def build(target, spec):
         + f"\nSECTIONS {{\n  .image {base:#x} : SUBALIGN(1) {{\n"
         + "\n".join(sections)
         + "\n  }\n  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
+        + "  .rel.dyn : { *(.rel.dyn) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         + f'ASSERT(SIZEOF(.image) == {len(data)}, "wrong image size")\n'
         + 'ASSERT(SIZEOF(.unexpected) == 0, "unowned source data/BSS; declare ownership before linking")\n'
+        + 'ASSERT(SIZEOF(.rel.dyn) == 0, "unresolved dynamic relocations")\n'
         + "\n".join(assertions)
         + "\n"
     )
@@ -310,7 +334,7 @@ def build(target, spec):
     coverage = source_coverage(units)
     summary = f"{target:22} exact {len(data):7} bytes"
     for kind, label in (("c", "C"), ("asm", "handwritten asm")):
-        if kind == "c" or coverage[f"{kind}_units"]:
+        if kind == "c" or coverage[f"{kind}_units"] or coverage[f"{kind}_data_units"]:
             summary += (
                 f"; {label} text {coverage[f'{kind}_text_bytes']:6} bytes"
                 f" / {coverage[f'{kind}_units']} units"
@@ -319,6 +343,10 @@ def build(target, spec):
                 summary += f"; {label} rodata {coverage[f'{kind}_rodata_bytes']} bytes"
             if coverage[f"{kind}_sdata_bytes"]:
                 summary += f"; {label} sdata {coverage[f'{kind}_sdata_bytes']} bytes"
+            if coverage[f"{kind}_data_bytes"]:
+                summary += f"; {label} data {coverage[f'{kind}_data_bytes']} bytes"
+            if coverage[f"{kind}_data_units"]:
+                summary += f" / {coverage[f'{kind}_data_units']} data-only units"
     print(
         summary,
         flush=True,

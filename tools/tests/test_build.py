@@ -108,10 +108,14 @@ class SourceOwnershipTest(unittest.TestCase):
                 "c_units": 1,
                 "c_rodata_bytes": 28,
                 "c_sdata_bytes": 0,
+                "c_data_bytes": 0,
+                "c_data_units": 0,
                 "asm_text_bytes": 64,
                 "asm_units": 1,
                 "asm_rodata_bytes": 8,
                 "asm_sdata_bytes": 0,
+                "asm_data_bytes": 0,
+                "asm_data_units": 0,
             },
         )
 
@@ -137,6 +141,39 @@ class SourceOwnershipTest(unittest.TestCase):
         for options in ({"kind": "raw"}, {"kind": "asm", "gp_externs": ["Global"]}):
             with self.assertRaises(ValueError):
                 owned_spans([dict(self.unit, **options)], self.spec)
+
+    def test_initialized_data_is_owned_without_inflating_code_coverage(self):
+        table = {
+            "source": "dispatch.c",
+            "functions": [],
+            "data": {"start": "0x1800", "size": 48},
+        }
+        spans = owned_spans([self.unit, table], self.spec)
+        self.assertIn((1, ".data", 0x1800, 48), spans)
+        coverage = source_coverage([self.unit, table])
+        self.assertEqual(coverage["c_text_bytes"], 128)
+        self.assertEqual(coverage["c_units"], 1)
+        self.assertEqual(coverage["c_data_bytes"], 48)
+        self.assertEqual(coverage["c_data_units"], 1)
+        for malformed in (
+            dict(table, functions=["not_code"]),
+            dict(table, start="0x1200"),
+            dict(table, size=0),
+            {"source": "empty.c"},
+            dict(table, data={"start": "0x918", "size": 4}),
+            dict(table, data={"start": "0x1801", "size": 4}),
+            dict(table, data={"start": "0x1ffc", "size": 8}),
+        ):
+            with self.subTest(unit=malformed), self.assertRaises(ValueError):
+                owned_spans([self.unit, malformed], self.spec)
+
+    def test_initialized_data_and_code_share_the_same_overlap_checks(self):
+        unit = dict(self.unit, data={"start": "0x1800", "size": 3})
+        self.assertIn((0, ".data", 0x1800, 3), owned_spans([unit], self.spec))
+        self.assertEqual(source_coverage([unit])["c_data_units"], 0)
+        for data in ({"start": "0x1000", "size": 4}, {"start": "0x1800", "size": 0}):
+            with self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, data=data)], self.spec)
 
 
 if __name__ == "__main__":
