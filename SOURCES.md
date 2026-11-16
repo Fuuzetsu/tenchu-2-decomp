@@ -9354,3 +9354,58 @@ units and 28 read-only bytes. TRIAL.EXE reaches 99 exact C bodies / 37,152 text
 bytes / 66 units plus 346 read-only bytes, with two separate drafts. Global
 exact C is 670 image-local bodies / 355,892 text bytes / 502 units. Main and
 overlay coverage remain unchanged, and complete image/data/SDK/play audits remain open.
+
+## Main source-boundary and reference audit
+
+At `6f7f43b`, all 37 files under `nonmatching/game.exe/` already held complete
+reviewed C bodies, but only DebugMenu had a reviewed inventory row. The other
+36 now have explicit source paths and nonmatching status in
+`reference/game-functions.tsv`. Existing `config/game.exe.symbols.ld` bindings,
+fixture entry constants, original entry/return boundaries and prior source
+provenance establish their identities; no new matching functions are claimed.
+The 520 current game-region rows partition into 477 C bodies owned by matching
+units, six assembly bodies and 37 drafts. The spim-only inventory and
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-current-functions.tsv`
+produce identical reviewed game boundaries. The original spim proposal at
+80014acc spans 1,048 bytes; reviewed SystemOut occupies 36 and DebugMenu begins
+at 80014af0 for 1,012. The raw proposal remains an extent conflict in reports.
+
+`tools/inventory.py` now records containing bodies and declared source owners
+without deleting unresolved-reference rows. It only assigns a source owner when
+the entire four-byte pointer fits the declared data span, and only marks a
+same-unit target when that unit has text containing the target. The regression
+case keeps external calls, cross-unit pointers, data-only owners, partial trailing
+words and body-end boundaries distinct. The units manifest hash joins the other
+metadata input hashes; these annotations do not independently prove byte matches.
+
+For the default main inventory, 329 interior targets occupy 827 words outside
+text. Of these, 226 targets / 534 words land in reviewed game bodies. Exactly
+473 words are declared C rodata in the same matching source unit as their target.
+The remaining 61 words are the original attack table at 8001270c (23 entries,
+14 distinct targets) and hurt table at 8001276c (38 entries, eleven targets).
+Attack bounds its index by 23 at 8002a994, loads the table at 8002a99c..8002a9ac
+and jumps at 8002a9b4. Hurt bounds by 38 at 8002ba90 and dispatches through
+8002ba98..8002bab0. Every table target lies strictly inside its reviewed body;
+these are switch labels, not unidentified function entries. The draft tables
+remain outside exact-C data ownership. The other 103 targets / 293 words are
+in provisional SDK windows and remain unaudited.
+
+All 26 in-text call targets without default spim entries are in the SDK region;
+the existing Ghidra export proposes entries for each. The ten external targets
+are 800d0668/800d07ac/800d088c/800d0914 (movie), 800d0c60/800d0c90/800d1fa8
+(mission data), 800d12cc (events), and 800d0dd0/800d0df8 (movie SDK). The first
+eight retain their existing source/caller evidence. In StUnSetRing at 800670c0,
+the branch testing 80085dd0 against one calls 800d0df8 and 800d0dd0 with null
+arguments at 800670e4/800670ec. The actual movie-module body at 800d0df8 passes
+channel three and the callback to 8006ad20, identically to the main fallback at
+80069a80. The body at 800d0dd0 exchanges the callback word at 800e3934 and
+returns its old value; the other branch uses main callback exchange 800696a0.
+These references belong to module SDK code, with semantic SDK naming and
+runtime reachability still requiring the separate SDK/integration audit.
+
+The broader inventory has the same 520 game entries but 941 provisional SDK
+entries, 281 SDK extent conflicts and 110 SDK gaps. Neither automatic SDK count
+is a completion denominator. All thirteen images still compare byte-exactly;
+thirty tool tests and 205-file Python lint/format checks pass. Exact C remains
+670 image-local bodies / 355,892 text bytes / 502 units. No source algorithm,
+SDK recovery or ordinary-play coverage is added by this metadata audit.

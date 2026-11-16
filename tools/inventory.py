@@ -171,6 +171,55 @@ def build_report(image, spec, region, sources, reviewed):
     }
 
 
+def annotate_reference_owners(report, spec, units):
+    """Keep unresolved entries visible while identifying their containing spans.
+
+    A declared source span is not a function-entry proof or a fresh byte match.
+    In particular, a pointer into another unit must not be called a local label.
+    """
+    base = int(spec["load"], 0) - spec["header_size"]
+
+    def body_at(address):
+        for row in report["functions"]:
+            if int(row["address"], 0) <= address < int(row["address"], 0) + row["size"]:
+                return {
+                    key: row[key]
+                    for key in ("address", "size", "name", "scope", "status")
+                }
+        return None
+
+    for row in report["calls_without_entry"]:
+        row["containing_body"] = body_at(int(row["address"], 0))
+    for row in report["data_pointers_without_entry"]:
+        target = int(row["address"], 0)
+        row["containing_body"] = body_at(target)
+        row["source_words"] = []
+        for word in row["words"]:
+            address = int(word, 0)
+            for unit in units:
+                for section in ("rodata", "sdata", "data"):
+                    if section not in unit:
+                        continue
+                    span = unit[section]
+                    start = base + int(span["start"], 0)
+                    if not start <= address <= start + span["size"] - 4:
+                        continue
+                    same_text = bool(unit.get("size")) and (
+                        base + int(unit["start"], 0)
+                        <= target
+                        < base + int(unit["start"], 0) + unit["size"]
+                    )
+                    row["source_words"].append(
+                        {
+                            "word": word,
+                            "source": unit["source"],
+                            "kind": unit.get("kind", "c"),
+                            "section": section,
+                            "same_text_unit": same_text,
+                        }
+                    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     regions = json.loads((ROOT / "config/regions.json").read_text())
@@ -197,10 +246,13 @@ def main():
     sources = {"spim": spim}
     sources.update({str(path): tsv_rows(path) for path in args.ghidra})
     report = build_report(image, spec, region, sources, tsv_rows(reviewed_path))
+    units_path = ROOT / "config/units.json"
+    units = json.loads(units_path.read_text()).get(args.target, [])
+    annotate_reference_owners(report, spec, units)
     report["target"] = args.target
     report["metadata_inputs"] = {
         str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in (spim_path, *args.ghidra, reviewed_path)
+        for path in (spim_path, *args.ghidra, reviewed_path, units_path)
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")

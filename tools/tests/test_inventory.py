@@ -4,7 +4,13 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from inventory import branch_targets, build_report, direct_calls, reconcile
+from inventory import (
+    annotate_reference_owners,
+    branch_targets,
+    build_report,
+    direct_calls,
+    reconcile,
+)
 
 
 class InventoryTest(unittest.TestCase):
@@ -85,6 +91,70 @@ class InventoryTest(unittest.TestCase):
             report["data_pointers_without_entry"],
             [{"address": hex(entry + 4), "words": [hex(base + 4), hex(base + 28)]}],
         )
+
+    def test_ownership_annotations_do_not_turn_interior_targets_into_entries(self):
+        spec = {"load": "0x80012000", "header_size": 0x800}
+        body = {
+            "address": "0x80012000",
+            "size": 32,
+            "name": "Reviewed",
+            "scope": "game",
+            "status": "reviewed",
+        }
+        report = {
+            "functions": [body],
+            "calls_without_entry": [
+                {"address": "0x80012004", "callers": ["0x80013000"]},
+                {"address": "0x800d0000", "callers": ["0x80013004"]},
+            ],
+            "data_pointers_without_entry": [
+                {
+                    "address": "0x80012004",
+                    "words": ["0x80012800", "0x80012808", "0x8001280c", "0x80012810"],
+                },
+                {"address": "0x80012020", "words": ["0x80012800"]},
+            ],
+        }
+        units = [
+            {
+                "start": "0x800",
+                "size": 32,
+                "source": "code.c",
+                "rodata": {"start": "0x1000", "size": 8},
+            },
+            {
+                "source": "table.c",
+                "data": {"start": "0x1008", "size": 6},
+            },
+            {
+                "start": "0x1800",
+                "size": 32,
+                "source": "other.c",
+                "sdata": {"start": "0x1010", "size": 4},
+            },
+        ]
+        annotate_reference_owners(report, spec, units)
+        self.assertEqual(len(report["calls_without_entry"]), 2)
+        self.assertEqual(report["calls_without_entry"][0]["containing_body"], body)
+        self.assertIsNone(report["calls_without_entry"][1]["containing_body"])
+        first, second = report["data_pointers_without_entry"]
+        self.assertEqual(
+            first["words"], ["0x80012800", "0x80012808", "0x8001280c", "0x80012810"]
+        )
+        self.assertEqual(first["containing_body"], body)
+        self.assertEqual(
+            [
+                (row["word"], row["source"], row["same_text_unit"])
+                for row in first["source_words"]
+            ],
+            [
+                ("0x80012800", "code.c", True),
+                ("0x80012808", "table.c", False),
+                ("0x80012810", "other.c", False),
+            ],
+        )
+        self.assertIsNone(second["containing_body"])
+        self.assertFalse(second["source_words"][0]["same_text_unit"])
 
 
 if __name__ == "__main__":

@@ -51,7 +51,9 @@ now verified; menu/open movie module addresses still need review.
 GAME.EXE recovery is 477 C functions / 271,448 text bytes in 357 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds 34 matching C functions / 18,572 text bytes in
+separately. Another 37 complete C drafts remain nonmatching. All 520 currently
+identified game-region boundaries now have reviewed source; the main SDK/data/
+indirect-call audit remains open. The event module adds 34 matching C functions / 18,572 text bytes in
 32 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
@@ -9739,3 +9741,34 @@ global exact C is 670 image-local bodies / 355,892 text bytes / 502 units.
 Main exact coverage and its drafts remain unchanged. Continue the main matching
 work, shared trial audio/graphics/effect engine, full boundary/data/SDK audit and
 remaining images. The complete-game goal remains active.
+
+The allocator/model increment was committed as `6f7f43b` (Codex). A main-game
+boundary audit now records the 36 previously unlisted complete drafts alongside
+the already-reviewed debug menu. Both the spim-only inventory and the existing
+JP Ghidra proposals reconcile to the same 520 reviewed game-region bodies:
+477 exact C, six handwritten assembly and 37 nonmatching C. No matching coverage
+increases. The raw spim extent conflict at 80014acc remains visible: its proposed
+1,048-byte SystemOut window merges the separately reviewed 36-byte SystemOut
+and 1,012-byte DebugMenu. This explains that conflict without rewriting evidence.
+
+Inventory output now annotates unresolved calls with their containing body and
+unresolved pointer words with their declared source-data owner, section, source
+kind and whether the target is in that same unit's text. Original unresolved
+rows remain present. The 226 main-game interior targets occupy 534 pointer words:
+473 words belong to exact C units' own switch tables; the remaining 61 are the
+23 attack and 38 hurt switch entries in the two nonmatching drafts. Original
+bounds checks and indirect jumps confirm those two tables. The separate 103
+SDK interior targets / 293 words still need SDK review.
+
+The 36 calls without spim entries consist of 26 SDK boundary candidates and ten
+overlay calls. All 26 SDK entries appear in the existing Ghidra proposals. Eight
+overlay targets already have game/module source bindings; the other two are
+movie-module SDK callback routines called by StUnSetRing's alternate branch.
+This classification does not prove that branch is reached during ordinary play.
+Adding Ghidra leaves 941 provisional SDK entries, 281 SDK extent conflicts and
+110 SDK gaps; it does not establish a final SDK function count. The full SDK,
+indirect-call, data ownership, other-image and ordinary-play audits remain open.
+
+All thirteen image comparisons, thirty tool tests and 205-file Python lint/format
+checks pass. Main and global exact coverage remain 477 and 670 bodies. Continue
+main matching and shared trial game/engine recovery. The full goal remains active.

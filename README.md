@@ -41,6 +41,9 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
+another 37 main-game bodies have complete nonmatching C drafts. All 520 currently
+identified game-code boundaries now have reviewed source. This is the game-region
+census, not a completed SDK, data, indirect-call or whole-image audit.
 `game/event.bin` adds **34 matching C functions / 18,572 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
@@ -150,6 +153,9 @@ The three game modules and trial data module use a zero small-data limit (`-G0`)
 matching their absolute global accesses; executable sources retain the default
 `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
+Inventory reports retain calls and pointers without function entries, annotating
+their containing bodies and declared source-data owners. A same-unit pointer
+is evidence for reviewing a local label, not a new function or byte-match claim.
 Units may declare an initialized `data` span alongside code or omit the text
 `start`/`size` for a separate data source. Every span remains checked for bounds,
 overlap and exact size; unowned code/data and runtime relocations are rejected.

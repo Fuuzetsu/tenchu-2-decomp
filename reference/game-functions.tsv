@@ -8,17 +8,20 @@
 800146a8	148	RegisterCleanupCallback	Descriptive name; JP duplicate suppression/insertion/RNG seed and exact C
 8001473c	308	ShowLoadingScreen	Descriptive name; JP nine-slice TIM arrangement, VRAM clear and display sequence; exact C
 80014870	288	LaunchExecutable	Descriptive name; JP cleanup traversal, CD retries, callback and EXEC stack setup; exact C
+80014990	316	InitSaveState	Reviewed full JP body/callers and nonmatching/game.exe/save_state.c; complete behavior-checked C draft, not matching coverage
 80014acc	36	SystemOut	T1 naming reference; JP debug-menu/exit wrapper and exact C
 80014af0	1012	DebugMenu	Descriptive name; JP entry/return and callers establish separate boundary; complete behavior-checked C draft remains nonmatching and adds no C build coverage
 80014ee4	64	InitFileSystem	Descriptive name; JP CdInit/mode and globals; exact C
 80014f24	128	LoadFile	Descriptive name; JP packed/disc fallback and fatal missing-file path; exact C
 80014fa4	60	FileExists	Descriptive name; JP packed/disc lookup and retry semantics; exact C
 80014fe0	380	FindPackedFile	Descriptive name; JP hash-pair lookup and size calculation; exact C
+8001515c	240	LoadFilePack	Reviewed full JP body/callers and nonmatching/game.exe/file_pack_load.c; complete behavior-checked C draft, not matching coverage
 8001524c	52	LoadModule	Descriptive name; three caller paths and fixed overlay buffer; exact C
 80015280	80	LoadDiscFile	Descriptive name; JP begin/poll retry loop; exact C
 800152d0	196	BeginFileRead	Descriptive name; JP busy/retry states, sector policy and buffer setup; exact C
 80015394	372	PollFileRead	Descriptive name; JP seek/read/retry/completion states and exact C
 80015508	184	HashFileName	Descriptive name; PC volume hashing and JP SDK toupper/nibble-position sum; exact C
+800155c0	1380	FindDiscFile	Reviewed full JP body/callers and nonmatching/game.exe/file_disc.c; complete behavior-checked C draft, not matching coverage
 80015b24	104	RelocatePointerBundle	Descriptive name; JP offset-table relocation, signed count marker and asset callers; exact C
 80015b8c	48	FreePointerBundle	Descriptive name; JP relocated-marker gate and allocator handoff; exact C
 80015bbc	216	InitPadControl	T1 naming reference; JP direct buffers, actuator registration and mode retry; exact C
@@ -57,6 +60,7 @@
 80017cb0	40	DrawBackground	Descriptive name; JP unsigned-short priority and live ordering-table forwarding to GsSortBg; exact C
 80017cd8	92	FreeBackground	Descriptive name; JP cells/index/map/background release order with live map pointer reloads; exact C
 80017d34	260	SetModelColorEffect	Descriptive name; JP two-bank backup, blue saturation and mode transition; exact C
+80017e38	308	SetModelColors	Reviewed full JP body/callers and nonmatching/game.exe/model_color_table.c; complete behavior-checked C draft, not matching coverage
 80017f6c	100	InitModelPart	T1 coordinate context; JP optional allocation, supplied-record retention and SDK parent linking; exact C
 80017fd0	48	UpdateModelPart	T1 UpdateCoordinate algorithm; JP inline part layout and RotMatrixYXZ; exact C
 80018000	48	UpdateModelPartZYX	T1 UpdateCoordinate2 context; reviewed JP RotMatrixZYX callee and inline layout; exact C
@@ -89,6 +93,7 @@
 8001c738	440	FindAimTarget	PC aim/oracle and JP origin-part, GTE-normalized cone and signed-halfword squared-distance ranking; exact C
 8001c8f0	712	UpdateAndDrawActors	Descriptive name; T1 visible-character comparison; JP live actor traversal, draw modes, shadow stack and weapon-trail sampling; exact C
 8001cbb8	1568	UpdateActor	Descriptive name; JP physics/control/pose order, visibility, travel, feet and head tracking; exact C
+8001d1d8	4416	UpdateCurrentActorPhysics	Reviewed full JP body/callers and nonmatching/game.exe/actor_physics.c; complete behavior-checked C draft, not matching coverage
 8001e318	2092	UpdateActorActivation	Descriptive name; T1 ActivateHumans comparison; JP packet budget, corpse/living partition order, suspend/resume and home reset; exact C
 8001eb44	292	SetActorCollision	T1 HUMAN.C context and PC weapon/body oracle; JP signed half-sizes, health-zero quarter height and registration; exact C
 8001ec68	76	PlayActorVoice	Descriptive name; exact JP C in src/game.exe/actor_audio.c; instruction/oracle provenance in SOURCES.md
@@ -110,9 +115,11 @@
 80020150	364	StartCurrentActorCarry	Descriptive name; JP player-only body pickup, terrain/weapon/model-part/death gates and paired target links; exact C
 800202bc	6956	ControlCurrentActorDamage	Descriptive name; exact JP C in src/game.exe/actor_damage.c; instruction/oracle provenance in SOURCES.md
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
+80021f5c	2172	ControlCurrentActorLedge	Reviewed full JP body/callers and nonmatching/game.exe/actor_ledge_entry.c; complete behavior-checked C draft, not matching coverage
 800227d8	448	TryEnterCurrentActorWall	Descriptive name; JP wall-probe pointer, material/angle/state gates and signed-width clearance query; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
 80022de4	556	StartCurrentActorJump	Descriptive name; JP jump command/input priority, motion fallback and velocity/effect order; exact C
+80023010	1596	StartCurrentActorAttack	Reviewed full JP body/callers and nonmatching/game.exe/actor_attack_start.c; complete behavior-checked C draft, not matching coverage
 8002364c	600	StartCurrentActorItem	Descriptive name; JP script/input gates, moving overlay, consumption/action/refund order; exact C and dispatch table
 800238a4	1780	ControlCurrentActorNormal	Descriptive name; JP normal-state motion, turning, ledge, footstep, command and input-priority branches; exact C and jump table
 80023f98	2984	ControlCurrentActorReady	Descriptive name; JP ready/guard/dash/carry controls, commands, hidden carry trigger and weapon restrictions; exact C and jump table
@@ -123,6 +130,8 @@
 800280cc	1592	ControlCurrentActorJump	Descriptive name; JP jump descent, wall kick, air steering, steep-slope stop and landing transitions; exact C
 80028704	2512	ControlCurrentActorTransitions	T1 ActSTATE comparison and JP controller/PC special context; weapon timing, fall/landing, recovery and spit ownership; exact C and 64-byte dispatch table
 800290d4	4988	ControlCurrentActorItem	JP item controller and PC item/control context; grapple, aim, projectiles, healing and cancellation; exact C and 60-byte dispatch table
+8002a450	5592	ControlCurrentActorAttack	Reviewed full JP body/callers and nonmatching/game.exe/actor_attack.c; complete behavior-checked C draft, not matching coverage
+8002ba28	2412	ControlCurrentActorHurt	Reviewed full JP body/callers and nonmatching/game.exe/actor_hurt.c; complete behavior-checked C draft, not matching coverage
 8002c394	4032	ControlCurrentActorDeath	JP death controller; carry/drop, drowning, stealth events and corpse collision cleanup; exact C and two switch tables
 8002d354	420	AlignCurrentActorToFloor	JP floor helper and PC special context; signed offsets, two surface queries, pitch limits and publication order; exact C
 8002d4f8	324	RecordActorDefeat	Descriptive name; JP victim/killer pointers, category/player/map gates, byte counters and stealth-only script reset; exact C
@@ -145,7 +154,9 @@
 8002f4ac	96	GetDirection	T1 HUMAN.C similarity and PC evidence; JP half-turn addition and one-fold signed result; exact C
 8002f50c	184	GetHorizontalDistanceAndDirection	Descriptive name; JP signed rotation, output-before-saturation and wrapped X/Z distance; exact C
 8002f5c4	64	GetVectorDifference	Descriptive name; JP static end-minus-start VECTOR, component order and untouched padding; exact C
+8002f604	36	ClampInt	Reviewed full JP body/callers and nonmatching/game.exe/clamp_int.c; complete behavior-checked C draft, not matching coverage
 8002f628	204	EvaluateSpline	T1 eval_spline_gte_ context; JP adjacent keys, GTE MAC path and separate fourth term; reviewed handwritten assembly
+8002f6f4	1068	LoadMissionActors	Reviewed full JP body/callers and nonmatching/game.exe/mission_actors.c; complete behavior-checked C draft, not matching coverage
 8002fb20	452	SetupActorThinking	Descriptive name; exact JP C in src/game.exe/actor_thinking_setup.c; instruction/oracle provenance in SOURCES.md
 8002fce4	6288	UpdateCurrentActorInput	Descriptive name; T1 THINK.C algorithm reference; full JP AI dispatcher, exact C in src/game.exe/actor_input.c; provenance in SOURCES.md
 80031574	72	AlertActorDamage	Descriptive name; exact JP C in src/game.exe/actor_alert_damage.c; instruction/oracle provenance in SOURCES.md
@@ -153,7 +164,9 @@
 80031684	100	SetActorAlertPosition	Descriptive name; exact JP C in src/game.exe/actor_notice_position.c; instruction/oracle provenance in SOURCES.md
 800316e8	64	GetFlatMoveSpeed	Descriptive name; exact JP C in src/game.exe/actor_move_flat.c; instruction/oracle provenance in SOURCES.md
 80031728	32	IsInsideOpenRange	Descriptive name; exact JP C in src/game.exe/actor_range.c; instruction/oracle provenance in SOURCES.md
+80031748	1836	CheckActorSight	Reviewed full JP body/callers and nonmatching/game.exe/actor_sight.c; complete behavior-checked C draft, not matching coverage
 80031e74	500	GetActorMovementInput	Descriptive name; exact JP C in src/game.exe/actor_movement_input.c; instruction/oracle provenance in SOURCES.md
+80032068	412	GetActorChaseInput	Reviewed full JP body/callers and nonmatching/game.exe/actor_chase_input.c; complete behavior-checked C draft, not matching coverage
 80032204	168	GetActorRadarValue	Descriptive name; exact JP C in src/game.exe/actor_radar.c; instruction/oracle provenance in SOURCES.md
 800322ac	1276	GetActorPatrolInput	Descriptive name; exact JP C in src/game.exe/actor_patrol_input.c; instruction/oracle provenance in SOURCES.md
 800327a8	100	GetActorCommandInput	Descriptive name; exact JP C in src/game.exe/actor_command_input.c; instruction/oracle provenance in SOURCES.md
@@ -161,6 +174,7 @@
 800328c4	8	IgnoreActorInput	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328cc	48	ReadCurrentActorPad1	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328fc	48	ReadCurrentActorPad2	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
+8003292c	348	ThinkActorVictory	Reviewed full JP body/callers and nonmatching/game.exe/actor_victory.c; complete behavior-checked C draft, not matching coverage
 80032a88	24	GetActorItemInput	Descriptive name; exact JP C in src/game.exe/actor_item_input.c; instruction/oracle provenance in SOURCES.md
 80032aa0	52	SetActorBait	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
 80032ad4	128	RestoreActorIdleThinking	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
@@ -168,9 +182,12 @@
 80032cfc	1124	ThinkActorWander	Descriptive name; exact JP C in src/game.exe/actor_wander.c; instruction/oracle provenance in SOURCES.md
 80033160	8	ThinkActorStationary	Descriptive name; exact JP C in src/game.exe/actor_stationary.c; instruction/oracle provenance in SOURCES.md
 80033168	556	ThinkActorSleep	Descriptive name; exact JP C in src/game.exe/actor_sleep.c; instruction/oracle provenance in SOURCES.md
+80033394	1212	NoticeCurrentActorCorpse	Reviewed full JP body/callers and nonmatching/game.exe/actor_corpse_notice.c; complete behavior-checked C draft, not matching coverage
 80033850	216	ThinkActorPatrol	Descriptive name; exact JP C in src/game.exe/actor_patrol.c; instruction/oracle provenance in SOURCES.md
+80033928	1712	ThinkActorBait	Reviewed full JP body/callers and nonmatching/game.exe/actor_bait.c; complete behavior-checked C draft, not matching coverage
 80033fd8	452	ThinkActorWatch	Descriptive name; exact JP C in src/game.exe/actor_watch.c; instruction/oracle provenance in SOURCES.md
 8003419c	252	ThinkActorInvestigate	Descriptive name; exact JP C in src/game.exe/actor_investigate.c; instruction/oracle provenance in SOURCES.md
+80034298	760	ThinkActorCorpse	Reviewed full JP body/callers and nonmatching/game.exe/actor_corpse.c; complete behavior-checked C draft, not matching coverage
 80034590	352	ThinkActorFlee	Descriptive name; exact JP C in src/game.exe/actor_flee.c; instruction/oracle provenance in SOURCES.md
 800346f0	328	ThinkActorConfusion	Descriptive name; exact JP C in src/game.exe/actor_confusion.c; instruction/oracle provenance in SOURCES.md
 80034838	8	func_80034838	Retained zero-return entry; no identified main/game-overlay caller or pointer reference, semantic name unresolved; exact C
@@ -320,6 +337,7 @@
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
 80045a84	172	CreateFragmentEffect	Descriptive name; JP pool registration, fragment allocation arguments and payload layout; exact C
 80045b30	104	DrawFragmentEffect	Descriptive name; JP draw/integrate before post-increment lifetime test and heap/list cleanup; exact C
+80045b98	1720	CreateModelFragments	Reviewed full JP body/callers and nonmatching/game.exe/fragment_init.c; complete behavior-checked C draft, not matching coverage
 80046250	992	DrawModelFragments	Descriptive name; JP triangle/quad projection packets, cumulative rotation and narrowed gravity; exact C plus 32-byte identity initializer
 80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C
 800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C
@@ -338,14 +356,17 @@
 80047fbc	400	LoadMapTextures	Descriptive name; JP resident texture-cache selection, sequence background archives and depth limit; exact C
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
 800482f4	2920	LoadMissionMap	Descriptive name; JP fog/background setup, typed layout header, player-centered limits, sequence gates, resident release and packed/direct cell caching; exact C
+80048e5c	4868	LoadStoryMap	Reviewed full JP body/callers and nonmatching/game.exe/map_story.c; complete behavior-checked C draft, not matching coverage
 8004a160	3956	IsMapCellOnScreen	Descriptive name; JP 36-point scratch geometry, RTPT batches and inclusive screen acceptance; exact C with SDK inline GTE stores
 8004b0d4	920	MarkNearbyMapModels	Descriptive name; JP grid rounding, active slot marking and adjacent vertical-cell fallback; exact C
 8004b46c	208	GetMapVectorLength	Descriptive name; separate retail copy of general length helper with identical arithmetic; exact C
 8004b53c	1924	UpdateMapVisibility	Descriptive name; JP view windows, map-specific height rules, nearby marking and distance/projection culling; exact C with SDK inline GTE loads
 8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
+8004c764	1744	DrawMap	Reviewed full JP body/callers and nonmatching/game.exe/map_draw.c; complete behavior-checked C draft, not matching coverage
 8004ce34	68	FreeMap	Descriptive name; JP background model release and map-object cleanup dispatch; exact C
 8004ce78	4136	InitMapObjects	Descriptive name; JP event/mission archive selection, eight sprite templates, model heights and static/dynamic/action records; exact C
+8004dea0	564	RegisterMapObjectCollision	Reviewed full JP body/callers and nonmatching/game.exe/map_object_collision.c; complete behavior-checked C draft, not matching coverage
 8004e0d4	80	UnregisterMapObjectCollision	Descriptive name; JP full signed index/count gate, exact -1 sentinel and collision removal; exact C
 8004e124	4164	UpdateMapObjectContacts	Descriptive name; JP dynamic object contact dispatch, breakables, door/action state and original index bug; exact C
 8004f168	276	IsMapObjectOnScreen	Descriptive name; JP short scratch point, matrix control writes and inclusive screen bounds; exact C with 68 SDK inline bytes
@@ -385,13 +406,17 @@
 8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
 80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
 8005356c	516	ThrowActorShuriken	JP item-four/handler-zero caller and construction, positive up axis and speed 500; exact C
+80053770	1524	ControlShuriken	Reviewed full JP body/callers and nonmatching/game.exe/shuriken_control.c; complete behavior-checked C draft, not matching coverage
 80053d64	520	ThrowActorKunai	JP item-30/handler-one callers and construction, negative up axis and speed 300; exact C
+80053f6c	1176	ControlKunai	Reviewed full JP body/callers and nonmatching/game.exe/kunai_control.c; complete behavior-checked C draft, not matching coverage
 80054404	956	LaunchActorGrapple	Descriptive name; JP active-grapple gate, compensated launch, aim-tick variation and orientation; exact C
 800547c0	36	GetGrappleStatus	Descriptive name; JP active payload state or negative sentinel; exact C
 800547e4	32	ReleaseGrapple	Descriptive name; JP state-two publication or negative sentinel; exact C
 80054804	12	GetGrapplePosition	Descriptive name; JP shared grapple position accessor; exact C
+80054810	1284	ControlGrapple	Reviewed full JP body/callers and nonmatching/game.exe/grapple_control.c; complete behavior-checked C draft, not matching coverage
 80054d14	404	DrawGrappleRope	Descriptive name; JP hand/hook projection and depth-colored line, retaining far-blue near-depth calculation; exact C
 80054ea8	476	UpdateGrappleTrail	Descriptive name; JP append-before-limit rope samples, mutable count and depth-colored segments; exact C
+80055084	844	SpawnActorCaltrops	Reviewed full JP body/callers and nonmatching/game.exe/caltrop_spawn.c; complete behavior-checked C draft, not matching coverage
 800553d0	344	ControlCaltrops	Descriptive name; JP handler-two flight/settling and body contact removal; exact C
 80055528	596	PlaceActorColoredRice	Descriptive name; JP item-twelve placement, five-color reservation and terrain refund; exact C
 8005577c	624	ControlColoredRice	Descriptive name; JP handler-eight terrain snap, color model and owner collection; exact C
@@ -406,6 +431,7 @@
 800564f4	324	SpawnFireBlast	Descriptive name; JP actor-owned fire collision, cause-two alert and explosion; exact C
 80056638	180	ControlFireBlast	Descriptive name; JP wrapped expansion and four-update collision lifetime; exact C
 800566ec	428	FireActorPoisonDart	Descriptive name; JP normalized ballistic launch, ribbon ownership and collision setup; exact C
+80056898	632	ControlPoisonDart	Reviewed full JP body/callers and nonmatching/game.exe/poison_dart_control.c; complete behavior-checked C draft, not matching coverage
 80056b10	1264	FireActorFireArrow	Descriptive name; JP player/guard aiming, terrain gate, ballistic compensation and orientation; exact C
 80057000	1092	ControlFireArrow	Descriptive name; JP submerged transition, flame projection, contact explosions and blast lifetime; exact C
 80057444	1068	ThrowActorSmokeBomb	Descriptive name; JP item-ten normal placement or wall throw, terrain fallback and wet material gating; exact C
@@ -418,6 +444,7 @@
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
 80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
 80058a90	80	ControlConfusionPowder	Descriptive name; JP postincrement 32-update lifetime and collision removal; exact C
+80058ae0	2084	DrawMissionMap	Reviewed full JP body/callers and nonmatching/game.exe/mission_map.c; complete behavior-checked C draft, not matching coverage
 80059304	460	PlaceActorHealingRice	Descriptive name; JP kind-15 hand attachment, forward/fallback terrain probes and handler-19 setup; exact C
 800594d0	12	ActivateItemPickup	Descriptive name; JP ItemHandlers[19] switches the slot to stationary pickup handler 24; exact C
 800594dc	276	UseActorTeleport	Descriptive name; JP item-sixteen identity/foot-point placement, target selection and paper variant; exact C
@@ -441,6 +468,7 @@
 8005b98c	276	ControlThrownPickup	Descriptive name; JP motion outcome, landed ownership and object-contact stopping; exact C
 8005baa0	844	ControlItemPickup	Descriptive name; JP terrain settling, actor/stock eligibility, inventory and grenade contact explosion; exact C
 8005bdec	228	ControlFallingPickup	Descriptive name; JP contact stopping and 180-unit floor approach; exact C
+8005bed0	940	TraceGrappleAim	Reviewed full JP body/callers and nonmatching/game.exe/grapple_aim_trace.c; complete behavior-checked C draft, not matching coverage
 8005c27c	68	SpawnPoisonArrow	Descriptive name; JP complete arrow launch followed by signed collider lookup and replacement flags 0x505a; exact C
 8005c2c0	68	SpawnNonWeaponArrow	Descriptive name; JP complete arrow launch followed by replacement flags 0x1056 without the weapon bit; exact C
 8005c304	852	SpawnArrow	Descriptive name; JP ownerless arrow/fire sentinel, mutable distance, normalized basis and exact C
@@ -467,9 +495,13 @@
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C
 8005f094	512	SmoothCameraVector	Descriptive name; T1 MakeDifSub comparison; T2 short delta, cosine acceleration and divided motion; exact C
 8005f294	676	MakeCameraDifference	Descriptive name; T1 MakeDif comparison; T2 snap retention and mode/action smoothing policy; exact C
+8005f538	1308	TransformCameraEndpoints	Reviewed full JP body/callers and nonmatching/game.exe/camera_endpoints.c; complete behavior-checked C draft, not matching coverage
 8005fa54	1320	ClipCameraRay	Descriptive name; T2 ceiling limits, stepped terrain ray and clipped distance ratio; exact C
+8005ff7c	748	SolveCameraPlacement	Reviewed full JP body/callers and nonmatching/game.exe/camera_placement.c; complete behavior-checked C draft, not matching coverage
 80060268	172	RotateVectorS	T1 EFFECT.C 80039a64; compiler relocation-only identity and exact T2 C
+80060314	1500	MakeFirstPersonCameraDifference	Reviewed full JP body/callers and nonmatching/game.exe/camera_first_person.c; complete behavior-checked C draft, not matching coverage
 800608f0	480	SelectStealthCamera	Descriptive name; JP preferred/random seven-pose scan, fallback policy and exact C
+80060ad0	3916	UpdateCamera	Reviewed full JP body/callers and nonmatching/game.exe/camera_update.c; complete behavior-checked C draft, not matching coverage
 80061a1c	180	InitCamera	Descriptive name; JP color reset, null-owner policy, overlapping four-word position copies and exact C
 80061ad0	264	InitHud	Descriptive name; JP sprite positions, five health slots and partial quad initialization; exact C
 80061bd8	1284	DrawHud	Descriptive name; JP health, breath, awareness pulse and live enemy slot expiry; exact C
@@ -480,7 +512,11 @@
 80062b90	1660	RunIntroduction	Descriptive name; JP title/narration, sprite slices and columns, XA/input/fade transitions and asymmetric cleanup; exact C/table
 8006320c	512	RunMovieSequence	Descriptive name; JP frame-count gate, movie overlay, caller-held input, frame loop and graphics/map storage restore; exact C
 8006340c	48	RunEventSequence	Descriptive name; JP event-module loading, fixed overlay entry and signed-short result; exact C
+8006343c	3972	RunResults	Reviewed full JP body/callers and nonmatching/game.exe/mission_results.c; complete behavior-checked C draft, not matching coverage
+800643c0	212	DrawResultNumber	Reviewed full JP body/callers and nonmatching/game.exe/result_number.c; complete behavior-checked C draft, not matching coverage
 80064494	552	RunMissionFailure	Descriptive name; JP character background, input release gate, fade cadence, timeout and cleanup; exact C
+800646bc	888	PrepareMissionArea	Reviewed full JP body/callers and nonmatching/game.exe/mission_prepare.c; complete behavior-checked C draft, not matching coverage
 80064a34	5588	RunMission	Descriptive name; JP complete loading, pause, six objectives, countdown, carry state and cleanup; exact C/table and saved mission replay
 80066008	572	UpdateAmbientSound	Descriptive name; JP interval/RNG cadence, alternating voices and map-specific pitch/variants; exact C
+80066244	360	main	Reviewed full JP body/callers and nonmatching/game.exe/main.c; complete behavior-checked C draft, not matching coverage
 800663ac	100	ClearGameVram	Descriptive name; JP display mask, synchronized 960 by 512 black VRAM clear and display restore; exact C
