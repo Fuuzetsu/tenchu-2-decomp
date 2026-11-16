@@ -51,12 +51,12 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds seven matching C functions / 3,116 text bytes in
-five units, plus a complete nonmatching sprite-motion draft. Its text/load/entry/GP
-metadata and separate 39-entry provisional inventory are established; camera
-motion and control initialization are the next module
-work. All thirteen images remain
-byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
+separately. The event module adds fourteen matching C functions / 10,156 text bytes in
+twelve units for loading/setup, map selection, motion, camera updates, actor
+dispatch, interpolation and retained control reset. All fourteen reviewed event
+boundaries match; its separate inventory still has 39 provisional entries. Next
+are the active event loop, teardown, resource helpers and effect/dialogue paths.
+All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
 The effect-pool lifecycle now matches and passes ownership/exhaustion checks.
@@ -123,8 +123,7 @@ epilogue scheduling instructions remain different. The complete mission loop
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
-loading and remaining mission/engine bodies. Apart from the event module's first
-seven motion functions, the other twelve images remain unrecovered.
+loading and remaining mission/engine bodies. The other eleven images have no C recovery yet.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -8665,3 +8664,56 @@ its remaining effect/dialogue/resource paths, alongside remaining main game/
 engine matching and the other images. The module's complete data ownership,
 full playback and ordinary-play evidence remain open. The complete goal is
 still active.
+
+Actor dispatch and exact sprite motion were committed as `3b8b25e` (Codex).
+The complete story resource loader `800d1c78`/3,448, scene setup
+`800d1150`/288 and event/map lookup `800d6e94`/80 now match. They connect
+motion control initialization to texture/CAB/EVT loading, costume selection,
+shared character/prop/sprite caches, optional facial archives, model part-count
+clamping, separate clothing instances, weapon attachments and portrait/picture
+loading. The source preserves the unused loader argument, live CurrentResource
+paths, signed counts, unchecked allocation/search behavior and exact scene
+phase/pointer-clearing order.
+
+The EVT header now types its XA descriptor and map-region offset. Its eight
+picture slots overlap the caption offset at +60; the explicit union retains
+both access patterns. Five offset locals preserve the retail metadata snapshot
+before audio publication. Separate camera storage, raw identity handling and
+ordinary switch/branch order resolve the compiler schedule under the established
+event image profile. No artificial locals, register pins or flag exceptions
+were introduced. New descriptive resource bindings preserve unclassified data
+where its ownership is still unknown.
+
+The new loading fixture passes 334 owned resource cases and 36 scene/map cases
+on retail, rebuilt and separately linked C. It covers shared-cache reuse,
+costumes, null sprite identities, uncached clothing, signed/zero/full counts,
+twenty joints, animation/model count differences, facial presence/return widths,
+weapon order, all eight picture entries, map truncation and live state changes
+at resource/tangent boundaries. Full guarded buffers, ordered calls and returning
+ABI agree. Real sprintf, memory clearing, pointer-bundle relocation and both
+tangent helpers execute. File/texture/model acquisition, model linking/dimensions,
+camera view submission and GPU upload remain supplied boundaries.
+
+The same checker uses the existing capture's 145 event identities and the user's
+verified JP CAB/EVT data. All 145 complete scripts pass loader initialization,
+including the 335,048-byte largest script. This is not a new playback capture
+or ordinary-play result. The separate existing 6,009 saved motion states still
+pass across 429 animation cases/145 events, as do 1,754 tangent, 4,320
+interpolation and 860 motion-caller cases.
+
+Exact C coverage is 486 functions / 280,036 text bytes in 364 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is fourteen / 10,156 in twelve
+units. The module now has fourteen reviewed/exact boundaries of 39 provisional
+entries, with no gaps or extent conflicts and unchanged 86 external/unresolved
+call targets and 46 data-pointer targets. The contiguous exact C span now runs
+from `800d1c78` through the instruction before `800d42b4` (9,788 bytes), plus the
+separate scene and lookup bodies. Main inventory, 38 main drafts/four other
+provisional entries, C data and six assembly functions remain unchanged.
+All thirteen image comparisons, 27 tool tests and 185-file Python checks pass.
+
+Continue the active event loop `800d12cc`/2,476, teardown `800d1270`/92,
+resource helper bodies (`800d5840`, `800d5ad4`, `800d5e80`, `800d6178`,
+`800d63a8`, `800d63e4`, `800d6570`) and effect/dialogue paths. Keep the
+remaining main game/engine drafts and other eleven images on the active plan.
+Full event playback, module global/data ownership and ordinary-play validation
+remain open. The complete goal remains active.

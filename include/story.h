@@ -3,14 +3,21 @@
 
 #include "map_model.h"
 #include "graphics.h"
+#include "audio.h"
 
 /* EVT offsets are relative to the beginning of this header. */
 typedef struct StoryScriptHeader {
     int actor_count, unknown04, duration, map;
-    unsigned char audio[8];
+    XaTrack audio;
     MapBounds bounds;
-    short pictures[8];
-    unsigned int portrait_offset, unknown44, attachment_offset;
+    union {
+        short pictures[8]; /* The retail eight-slot scan overlaps the caption offset. */
+        struct {
+            short pictures[6];
+            unsigned int caption_offset;
+        } captions;
+    } display;
+    unsigned int portrait_offset, region_offset, attachment_offset;
     unsigned int expression_offset, effect_offset;
     unsigned int animation_offset[1];
 } StoryScriptHeader;

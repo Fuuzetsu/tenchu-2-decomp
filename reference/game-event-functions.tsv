@@ -1,5 +1,7 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d1150	288	InitStoryScene	Descriptive name; ordered loading phases, map selection, script initialization and main-image scene setup; exact C
+800d1c78	3448	LoadStoryScript	Descriptive name; event packs, relative tracks, cached character/prop/sprite resources, costume changes, attachments, portraits and pictures; exact C
 800d29f0	652	ResetStoryMotion	Descriptive name; retained reset of cursors, facial channels and camera/actor controls; no identified caller; exact C
 800d2c7c	496	UpdateStoryCamera	Descriptive name; running-gated root/angle sampling, SDK view direction and unconditional reference-view submission; exact C
 800d2e6c	1768	UpdateStoryActors	Descriptive name; model/sprite motion selection, gated scene drawing, foot shadows and five attachment submissions; exact C
@@ -11,3 +13,4 @@
 800d3be8	884	GetStoryPosition	Descriptive name; JP relative-position interpolation, temporary first-key zeroing/restoration and scaled deltas; exact C
 800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C
 800d4104	432	UpdateStoryRotationSpline	Descriptive name; JP EVT joint/camera rotation keys, 13-bit times and difference tangents; exact C
+800d6e94	80	LookupStoryMap	Descriptive name; unchecked paired event/map table search with signed halfword resource; exact C

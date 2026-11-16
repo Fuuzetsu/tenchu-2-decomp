@@ -3966,6 +3966,22 @@
   ],
   "game/event.bin": [
     {
+      "start": "0xb40",
+      "size": 288,
+      "source": "src/game/event.bin/story_scene.c",
+      "functions": [
+        "InitStoryScene"
+      ]
+    },
+    {
+      "start": "0x1668",
+      "size": 3448,
+      "source": "src/game/event.bin/story_load.c",
+      "functions": [
+        "LoadStoryScript"
+      ]
+    },
+    {
       "start": "0x23e0",
       "size": 652,
       "source": "src/game/event.bin/story_reset.c",
@@ -4037,6 +4053,14 @@
       "functions": [
         "UpdateStoryPositionSpline",
         "UpdateStoryRotationSpline"
+      ]
+    },
+    {
+      "start": "0x6884",
+      "size": 80,
+      "source": "src/game/event.bin/story_map.c",
+      "functions": [
+        "LookupStoryMap"
       ]
     }
   ]

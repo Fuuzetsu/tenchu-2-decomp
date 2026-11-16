@@ -7786,3 +7786,90 @@ fixture's supplied boundary. All 1,754 tangent, 4,320 interpolation and 860 call
 cases, plus all 6,009 existing JP motion states, still pass with the exact sprite
 source substituted. No new raw-input framework, asset or capture is committed;
 ordinary play and complete event playback remain unverified.
+
+
+## Event resource loader and scene initialization (2026-11-17)
+
+`src/game/event.bin/story_load.c` matches the complete `800d1c78`/3,448
+loader as `LoadStoryScript`. `story_scene.c` matches `800d1150`/288 as
+`InitStoryScene`, and `story_map.c` matches `800d6e94`/80 as `LookupStoryMap`.
+These names describe verified behavior, not recovered debug symbols. The
+read-only private `jp-event/c/800d1c78.c`, `800d1150.c` and `800d6e94.c` exports
+were analysis seeds; all branches, accesses, calls and full instruction spans
+were checked against the verified JP event module. The resource/costume/weapon
+and EVT descriptions in the PC repository's
+`crates/tenchu-assets/src/tenchu2/story.rs`, `story/resources.rs` and
+`story/commands.rs` were consulted at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`. Existing verified main-image file,
+model, weapon, save-state, scene and audio interfaces were reused. No T1 story
+function identity is asserted; the read-only T1 revision remains
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`.
+
+The loader reads CurrentResource for each path rather than its unused argument.
+It loads the texture archive, CAB and EVT in order, optionally replaces the
+current map, publishes the first XA descriptor, and initializes cursors, screen
+effects, facial ownership and visual caches. Five script offsets are captured
+before the audio copy. The source represents this observed metadata lifetime
+with named offset locals; it does not force register allocation. The script's
++68 field is now identified as the map-region offset. Its audio record uses the
+existing eight-byte XaTrack type. The eight-picture scan at +48 overlaps the
+caption offset at +60; a union preserves both views and the full original scan.
+It does not truncate the loop to six entries or add a safety check.
+
+Camera and actor track addresses are relocated in place relative to their
+animation block. Position origins and previous XYZ are initialized while pad
+and unused controls remain untouched. Camera position/angle tangents and frame
+zero view setup precede actor acquisition. Signed counts and unchecked allocation
+sizes are retained. Non-sprite animation part counts clamp to the model header;
+sprites keep their script counts. Tangent initialization reloads live actor,
+animation and part-count storage. Attachments are cleared from slot four down
+to zero after the joint controls are initialized.
+
+The character branch preserves selected-character/equipment-bit costume
+substitutions, negative texture modes, the shared model cache, optional facial
+archives and old/new face-owner identities. Shadow size is the wrapped sum of
+model X/Z dimensions except identity 75. Resource ranges retain their separate
+plain-model, texture-loaded model, sprite and clothing acquisition policies.
+Identities 285 and 289 remain null sprite visuals. Clothing instances bypass
+the shared cache, while only identities above 290 receive the later texture
+remap. Weapons use one-based actor identities and the existing main-image
+weapon slot/joint definitions. Portraits stop at a signed negative identity;
+pictures retain the eight-slot/negative-sentinel policy. The local caption
+palette is submitted at the original VRAM rectangle after resource loading.
+All assets and palette bytes remain external disc data.
+
+Scene setup preserves every loading phase, sound/camera/texture/HUD/terrain/map
+call, live CurrentResource/CurrentMap reread, and the separate camera/player
+pointer clearing points. LookupStoryMap searches the paired table without a
+new terminator or missing-entry fallback; its argument and result use signed
+halfwords. An unknown resource is not claimed to be safely handled.
+
+The ordinary source forms reproduce all three bodies under the existing event
+profile. Metadata locals, separate camera storage, unsigned raw identity plus
+signed indexing, the selected-character switch and the source's branch/store
+order resolve the initial scheduling differences. There are no special flags,
+register pins, artificial locals or instruction replacements.
+
+`tools/check_story_loading.py` reuses StoryMotionMachine, the owned-buffer and
+returning-ABI fixtures, the existing EVT/CAB reader and scalar tangent reference.
+Its 334 owned loader cases cover all resource categories, three costume routes,
+cache reuse, negative/zero/full counts, twenty joints, model count clamping,
+face-archive presence and halfword returns, attachment order, picture/caption
+overlap, and map truncation. Boundary mutations check live resource/count/model/
+actor-array/animation storage and growing or shrinking joint lists. Another
+36 cases check signed/duplicate map-table entries, ordered scene phases, live
+map/resource changes and the actor-clearing order. Retail, rebuilt and separately
+linked loader/setup/map/tangent C agree in full guarded buffers, ordered calls
+and returning ABI. String formatting, clears, pointer-bundle relocation and
+both tangent bodies execute directly. File/texture/model allocation, model
+linking, dimensions, camera view submission and final GPU upload are supplied
+boundaries; this does not establish resource-helper internals or rendered scenes.
+
+The same checker reads the 145 event identities from the existing private
+`jp-story-motion-oracle.jsonl` and obtains each complete EVT from the user's
+verified JP VOLUME.DAT/CAB. All 145 scripts pass through the loader on the three
+placements, including the largest 335,048-byte script. This is resource and
+track initialization evidence using real script data, not new frame capture or
+ordinary-play validation. The existing motion-state replay remains separate.
+Module global/data ownership, full event-loop playback and the remaining image
+recovery are still open.
