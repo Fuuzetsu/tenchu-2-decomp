@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check mission map initialization against retail and its complete C draft.
+"""Check complete matching mission map initialization against retail.
 
 Reuses model/cache/ABI instruction fixtures. Files, model allocation/release and
 object initialization are supplied boundaries. String formatting, color tables,
@@ -640,7 +640,7 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before mission map checks")
-    draft = compile_fixture(ROOT / "nonmatching/game.exe/map_load.c", DRAFT, GP_NAMES)
+    draft = compile_fixture(ROOT / "src/game.exe/map_load.c", DRAFT, GP_NAMES)
     machines = [
         LoadingMachine(original),
         LoadingMachine(rebuilt),
@@ -648,7 +648,7 @@ def main():
     ]
     trigonometry = ThinkingMachine(original)
     print(
-        f"Mission maps: {check_loading(machines, trigonometry)} complete initialization/cache cases pass retail, rebuilt and draft"
+        f"Mission maps: {check_loading(machines, trigonometry)} complete initialization/cache cases pass retail, rebuilt and independently linked C"
     )
 
 

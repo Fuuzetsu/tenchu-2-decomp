@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 471 C functions / 266,960 text bytes in 351 units,
+Current recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8388,3 +8388,37 @@ All thirteen images, 24 tool tests and 180-file Python checks pass. Continue
 the game/engine matching boundaries and remaining bodies, then game overlays,
 the other executables/modules, SDK review and ordinary-play capture/replay.
 The complete goal remains active.
+
+The complete mission map loader `800482f4..80048e5c` now matches all 2,920
+bytes. Naming the six signed halfword fields in MapLayoutHeader and reading
+them through a header pointer resolves the three remaining scheduled words.
+The twelve-byte layout is the same origin/dimension header already established
+by the JP instructions and existing fixture. No padding, forced reload, special
+compiler option or instruction edit is used. The complete source moves from
+nonmatching into the exact build; all fog/background setup, cache reset, bounds,
+sequence gates, resident release and packed/direct cell loading remain intact.
+
+The existing checker now independently links the matching source. All thirty
+complete initialization/cache cases pass retail, rebuilt and independent C,
+including fresh/resident maps, background rotation exceptions, signed map and
+coordinate edges, map-four spacing, special sequence gates, missing resources
+and callback-time sequence/distance changes. Actual string/color/model/cache/
+release/reset routines execute within the fixture's existing supplied file,
+allocation and object-initialization boundaries. No new ordinary-play claim
+is made. All thirteen images, 24 tool tests and 180-file Python checks pass.
+
+Coverage is 472 matching C functions / 269,880 text bytes in 352 units, with
+unchanged C data and six assembly functions. There are 38 nonmatching drafts
+and four other provisional game entries. Inventory is 479 reviewed boundaries
+of 520 provisional game entries, including the separately counted DebugMenu
+draft, with 449 SDK candidates, no byte-range gaps and unchanged conflict and
+unresolved-target counts.
+
+Hurt's used comparison values, compound timer assignments and unsigned-delay
+form do not resolve its two shifted-comparison words; no trial is adopted.
+T1 MOTION.C's downed-state branch was checked read-only: its life-minus-maximum
+threshold and non-strict comparison differ from T2 and do not justify replacing
+T2's logic. Applying the header type alone to LoadStoryMap `80048e5c` also leaves
+its draft at 4,792 bytes versus retail's 4,868, so that source is unchanged.
+Continue these controller/loader boundaries and remaining game/engine recovery,
+then all other images and whole-game validation. The complete goal stays active.

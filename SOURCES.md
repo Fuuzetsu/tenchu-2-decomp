@@ -7418,3 +7418,38 @@ callbacks. All text arguments, ordered boundary-state digests, complete guarded
 state and returning ABI agree. Font printing, frame presentation, pad samples
 and VSync are supplied boundaries; no font pixels, timing or ordinary play is
 claimed. Game strings, captures and other asset bytes remain outside Git.
+
+
+## Matching complete mission map loader (2026-11-16)
+
+`src/game.exe/map_load.c` now replaces the full 2,920-byte span
+`800482f4..80048e5c`; it is the previously documented complete mission loader
+moved from nonmatching after resolving its last three instruction words.
+`MapLayoutHeader` in `include/map_model.h` names the existing six signed
+halfwords: three origins followed by three dimensions. Loading those fields
+through the typed header pointer reproduces retail's ordering of the Y/Z
+dimension loads and header-record subtraction. It introduces no extra storage
+or operations. Cell presence still comes from the first halfword of each
+four-byte record following the twelve-byte header, and the allocation size,
+rather than the dimension product, determines the signed cell count.
+
+The established JP instruction/decompiler provenance above remains the source
+for the algorithm and header widths. No new T1 implementation or external asset
+is imported. T1 `src/main.exe/MOTION.C` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` and the PC T2
+`crates/tenchu-core/src/tenchu2/control/hurt.rs` at
+`63a49603febffd9fe612a92c665e41f587393258` were also consulted read-only during
+the parallel hurt-controller review. Their algorithm comparison supplies no
+reason to change T2's recovered behavior, and that draft remains unchanged.
+
+`tools/check_map_loading.py` now compiles the matching source path. Its thirty
+existing full initialization/cache cases pass original instructions, the exact
+rebuilt image and independently linked C. Full owned cache/page-owner/model/
+color/file-buffer/path state, guards, boundary order and ABI agree, including
+sequence changes during pack load and distance changes during object setup.
+String formatting, color conversion, model/coordinate construction, actual
+cache/release bodies and streaming reset execute. File acquisition, model heap
+acquisition/free and object initialization retain their existing supplied
+boundaries. These checks establish instruction/state behavior, not disc timing,
+active streaming, rendered output or ordinary play. All thirteen full-image
+comparisons remain exact under the unchanged pinned compiler profile.

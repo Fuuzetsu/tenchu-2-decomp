@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **471 recovered
-C functions / 266,960 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **472 recovered
+C functions / 269,880 text bytes**, plus 2,046 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -200,7 +200,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order
 ./dev.sh python3 tools/check_xa.py                # complete XA archive/track/playback lifecycle and CD/SPU boundaries
 ./dev.sh python3 tools/check_audio_bank.py        # mission bank ownership, sample transfer, volume/reverb and audio lifecycle
-./dev.sh python3 tools/check_map_loading.py       # complete mission initializer draft, backgrounds and resident-cell loading
+./dev.sh python3 tools/check_map_loading.py       # complete matching mission initializer, backgrounds and resident-cell loading
 ./dev.sh python3 tools/check_map_story.py         # complete story initializer draft, EVT bounds and resource overrides
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing

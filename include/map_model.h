@@ -21,6 +21,11 @@ typedef struct MapRenderSettings {
     short background_colors[2][3];
 } MapRenderSettings;
 
+typedef struct MapLayoutHeader {
+    short origin_x, origin_y, origin_z;
+    short cells_x, cells_y, cells_z;
+} MapLayoutHeader;
+
 extern MapRenderSettings MapSettings[];
 extern char MapResourcePath[64];
 extern char MapDirectoryFormat[], MapStageDirectory[];

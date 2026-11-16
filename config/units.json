@@ -2801,6 +2801,40 @@
       ]
     },
     {
+      "start": "0x36af4",
+      "size": 2920,
+      "source": "src/game.exe/map_load.c",
+      "functions": [
+        "LoadMissionMap"
+      ],
+      "gp_externs": [
+        "MapModelSlots",
+        "MapModelScratch",
+        "MapCellSlots",
+        "MapModelData",
+        "ResidentMap",
+        "MapOriginX",
+        "MapOriginY",
+        "MapOriginZ",
+        "MapBackdrop",
+        "MapBackground",
+        "MapSecondBackground",
+        "MapPlaneSize",
+        "MapPresentCells",
+        "MapAllCellsLoaded",
+        "MapCellCount",
+        "MapStreamTrack",
+        "MapStreamingBusy",
+        "MapStreamAudioState",
+        "MapCacheCenterX",
+        "MapCacheCenterZ",
+        "MapCellsX",
+        "MapCellsY",
+        "MapCellsZ",
+        "MapAlternateLayout"
+      ]
+    },
+    {
       "start": "0x38960",
       "size": 3956,
       "source": "src/game.exe/map_screen.c",

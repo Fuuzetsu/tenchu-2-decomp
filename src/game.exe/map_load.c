@@ -15,6 +15,7 @@ void LoadMissionMap(short map)
 {
     short i, entry, x, y, z, cell;
     short start_x, end_x, start_y, end_y, start_z, end_z;
+    MapLayoutHeader *header;
     short *layout;
     unsigned char *data;
 
@@ -84,12 +85,13 @@ void LoadMissionMap(short map)
         strcat(MapResourcePath, MapLayoutFile);
         layout = LoadFile(MapResourcePath);
         MapCellCount = ((unsigned int)vsize(layout) >> 2) - 3;
-        MapOriginX = layout[0];
-        MapOriginY = layout[1];
-        MapOriginZ = layout[2];
-        MapCellsX = layout[3];
-        MapCellsY = layout[4];
-        MapCellsZ = layout[5];
+        header = (MapLayoutHeader *)layout;
+        MapOriginX = header->origin_x;
+        MapOriginY = header->origin_y;
+        MapOriginZ = header->origin_z;
+        MapCellsX = header->cells_x;
+        MapCellsY = header->cells_y;
+        MapCellsZ = header->cells_z;
         MapPlaneSize = MapCellsZ * MapCellsY;
         /* Three four-byte header records precede the cell descriptions. */
         for (i = 0, entry = 3; i < MapCellCount; i++, entry++) {
