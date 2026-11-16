@@ -87,10 +87,20 @@ transition/contact cases, including independently relocated C and switch tables.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
-is called in `trial/datamng.bin`; their code remains unrecovered.
+is called in `trial/datamng.bin`. That overlay now contains **31 matching C
+functions / 8,884 text bytes in 27 units**, plus six read-only initializer bytes.
+These cover AI assignment, controller wrappers, alert/radar helpers, steering,
+wandering, watch/investigation/fleeing, combat dispatch, ranged/dog combat,
+pursuit and terrain sampling. Trial assignment omits the main game's map/difficulty
+overrides; sleep, approach, home guarding and flanking retain their empty trial
+bodies. Its separate inventory has fifty provisional boundaries, 31 reviewed.
+Nineteen bodies, including the input dispatcher, still need recovery.
+The overlay checker passes 1,994 owned cases, including independently relocated
+C, the actual trial RNG and a carried sentry sequence. It supplies action/voice,
+controller acquisition and file transport; it does not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **592 functions / 326,436 text bytes in 445 units**.
+Total exact C coverage is **623 functions / 335,320 text bytes in 472 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -101,8 +111,9 @@ This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
 increase C coverage. Source-kind and ownership checks reject ambiguous options.
-The three game modules use a zero small-data limit (`-G0`), matching
-their absolute global accesses; other images retain the default `-G8` profile. The same image setting
+The three game modules and trial data module use a zero small-data limit (`-G0`),
+matching their absolute global accesses; executable sources retain the default
+`-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
 Units may declare an initialized `data` span alongside code or omit the text
 `start`/`size` for a separate data source. Every span remains checked for bounds,
@@ -115,6 +126,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/inventory.py --target game/event.bin # separate provisional module inventory
 ./dev.sh python3 tools/disassemble.py game/datamng.bin
 ./dev.sh python3 tools/inventory.py --target game/datamng.bin
+./dev.sh python3 tools/disassemble.py trial/datamng.bin
+./dev.sh python3 tools/inventory.py --target trial/datamng.bin
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
@@ -152,6 +165,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_engine.py      # shared trial engine, target GP/data, owned state and independent C
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
+./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
 ./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
 ./dev.sh python3 tools/check_story_camera.py      # camera playback gates, real SDK matrix calls and reference-view submission boundary
 ./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents

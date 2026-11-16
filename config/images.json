@@ -101,7 +101,8 @@
     "size": 55248,
     "sha256": "6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674",
     "load": "0x800cc2c8",
-    "gp": "0x80083a44"
+    "gp": "0x80083a44",
+    "small_data_limit": 0
   },
   "trial/mapmake.bin": {
     "volume_path": "o:\\cdimage\\trial\\module\\mapmake.bin",

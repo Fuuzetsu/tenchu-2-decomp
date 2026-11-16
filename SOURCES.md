@@ -8786,3 +8786,79 @@ The existing 1,905 core and 892 actor cases also pass, for 3,900 bounded trial
 cases total. The 29 tool tests and 198-file Python checks pass; all 64 reviewed
 trial entries have their original linker addresses. The full recovery remains
 incomplete, with main matching drafts and the trial module/input bodies still open.
+
+## Trial data-overlay AI recovery
+
+The initial trial module batch uses the already reviewed main sources at T2
+revision `cd92df5`; their T1/PC provenance remains recorded above. The read-only
+T1 tools `tools/reloc_c_literals.py` and `tools/shared_symbols.py` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` inspect object relocations and infer
+candidate names. Only real relocation operands are masked. Registers, branches,
+constants and actor/thinking field offsets must agree; inferred references are
+reconciled with the previously verified trial executable symbols. Fresh target
+compilation and the complete image comparison establish each adopted span.
+
+The hash-verified trial data module
+(`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`)
+loads at 800cc2c8, as established by the prior loader/caller review. Its contiguous
+code starts at 800cc50c after the attack-table path and a six-byte damage-alert
+initializer. The final SampleActorSurroundings epilogue ends at 800d44d4, before
+command/actor data. No instruction in this text region uses GP. The image now
+explicitly uses G0, while inheriting executable GP 80083a44 for its callees.
+Recompiling the existing main sources with that profile exposes 22 unique
+whole-unit matches. All fixed operands agree, not merely instruction shapes.
+The anonymous initializer relocation identifies 800cc504; its six constant bytes
+agree and are owned separately from the following padding.
+
+These 22 units, the stationary entry and the shared game-module attack-table
+loader recover 26 functions without changing existing C. Three small trial source
+units recover five additional bodies: SetupActorThinking at 800cc674 has the
+same nibble/table assignment but no map/difficulty substitutions; ThinkActorSleep
+at 800cfc74 and the approach/home/flank entries at 800d0cfc/800d0d04/800d0d0c
+each return zero. The seventeen `(code, function)` records at 800d9980 establish
+those identities and resolve the ambiguous stationary body at 800cfc6c. The
+player-input unit separately identifies ignore and controller-one/two wrappers
+at 800cf450/800cf458/800cf488. Empty routines are actual retained trial behavior,
+not placeholders for missing algorithms. The table remains original data.
+
+`reference/trial-datamng-functions.tsv` records the 31 reviewed entries and sizes.
+The separate automatic inventory has fifty provisional functions, with no current
+gaps, extent conflicts, internal call targets or data-pointer targets lacking an
+entry. Its eighteen external call targets remain outside that module inventory;
+automatic entries are not all reviewed. The input dispatcher and eighteen other
+bodies remain unrecovered. `config/trial_datamng.bin.symbols.ld` includes verified
+executable bindings and adds the new overlay/helper references. Shared source
+recovery contributes 8,884 text bytes in 27 units plus six rodata bytes, counted
+separately from preserved command/actor/AI tables and other module content.
+
+`tools/check_trial_ai.py` reuses `check_actor_alert_programs.base`, the owned
+layout/constants from the idle and alert fixtures, and
+`check_actor_combat.ranged_dog_cases`. It loads the trial executable and overlay
+into the existing bounded trial machine. The independent-source helper now accepts
+an image target and derives its base/profile from configuration; the existing
+executable default is unchanged. All 27 overlay units compile independently in
+high RAM, with the six-byte initializer relocated alongside its function. Calls
+to recovered overlay functions redirect into those fresh sources; actual trial
+SDK RNG, direction/steering, item and combo code execute. The SDK rand at 80071d80
+uses LUI 800d plus signed offset be38, hence seed 800cbe38. The first fixture
+mistakenly used 800dbe38; fixing that fixture address restores the original LCG
+sequence. No recovered C change was needed.
+
+The 1,994 passing cases comprise 456 ranged, 87 dog, 360 idle/alert programs,
+624 assignment/stub checks, 36 alert/radar edges, 420 carried sentry ticks and
+eleven controller/file handoffs. They verify strict ranged thresholds, counter/
+angle wrap, item and combo selection, retained dog behavior, unchanged slots for
+controller assignment, absence of main-map AI overrides, signed alert duration,
+radar sentinels, original RNG order and carried timer/input state. Full owned
+records, helper order, guards and returning saved registers/SP/GP agree. Action
+and voice requests, controller acquisition and file transport are supplied leaves,
+with caller-saved registers clobbered. Combat dispatch, pursuit and terrain
+sampling are byte-matched but not newly covered in full by this runtime fixture;
+hardware, complete trial play and rendering are not claimed.
+
+All thirteen full-image comparisons, 29 tool tests and 199-file Python checks
+pass. The existing 1,905 trial engine cases also pass with the target-aware
+independent linker. Totals are 623 exact C image-local bodies / 335,320 text bytes /
+472 units, plus the unchanged three main data units / 564 initialized bytes.
+All source and metadata are original reconstruction; no module bytes, assets,
+generated instructions or RAM captures enter Git. The complete goal remains open.

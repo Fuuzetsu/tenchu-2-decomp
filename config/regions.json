@@ -22,5 +22,11 @@
     "text_end": "0x800d2f68",
     "sdk_start": "0x800d2f68",
     "evidence": "JP module export plus contiguous instruction/caller review; loaded by GAME.EXE at 800d0610 with inherited GP 8008e464. Data precedes/follows code; automatic function splits remain provisional."
+  },
+  "trial/datamng.bin": {
+    "text_start": "0x800cc50c",
+    "text_end": "0x800d44d4",
+    "sdk_start": "0x800d44d4",
+    "evidence": "Verified trial module loader and input call; contiguous AI code begins after path/initializer data and ends with SampleActorSurroundings before command tables. All global accesses are absolute; SDK helpers reside in TRIAL.EXE. Function splits remain provisional."
   }
 }

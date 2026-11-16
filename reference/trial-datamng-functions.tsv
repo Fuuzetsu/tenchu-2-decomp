@@ -1,0 +1,33 @@
+# address	size	name	identity evidence
+# Reviewed trial data-overlay functions; the remaining inventory is provisional.
+800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
+800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce04c	192	SetActorAlert	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce10c	100	SetActorAlertPosition	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce170	64	GetFlatMoveSpeed	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf330	104	GetActorCommandInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf398	184	GetActorPlayerDistance	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf450	8	IgnoreActorInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf458	48	ReadCurrentActorPad1	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf488	48	ReadCurrentActorPad2	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf618	24	GetActorItemInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf640	436	ThinkActorLookAround	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf7f4	1144	ThinkActorWander	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cfc6c	8	ThinkActorStationary	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cfc74	8	ThinkActorSleep	Reviewed trial instructions and behavior-table/caller identity; exact C
+800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0668	260	ThinkActorInvestigate	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0a30	388	ThinkActorFlee	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0bc4	312	ThinkActorCombat	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0cfc	8	ThinkActorApproach	Reviewed trial instructions and behavior-table/caller identity; exact C
+800d0d04	8	ThinkActorGuardHome	Reviewed trial instructions and behavior-table/caller identity; exact C
+800d0d0c	8	ThinkActorFlank	Reviewed trial instructions and behavior-table/caller identity; exact C
+800d0d14	324	GetActorComboInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d31b4	1188	ThinkActorRanged	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d3658	284	ThinkActorDog	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d3c3c	1756	ThinkActorPursue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d4318	444	SampleActorSurroundings	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

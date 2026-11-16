@@ -4919,5 +4919,231 @@
         "RotateVectorS"
       ]
     }
+  ],
+  "trial/datamng.bin": [
+    {
+      "source": "src/game/datamng.bin/equipment_init.c",
+      "start": "0x244",
+      "size": 48,
+      "functions": [
+        "InitMissionEquipment"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_thinking_setup.c",
+      "start": "0x3ac",
+      "size": 248,
+      "functions": [
+        "SetupActorThinking"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_alert_damage.c",
+      "start": "0x1d38",
+      "size": 76,
+      "functions": [
+        "AlertActorDamage"
+      ],
+      "rodata": {
+        "start": "0x23c",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/game.exe/actor_alert.c",
+      "start": "0x1d84",
+      "size": 192,
+      "functions": [
+        "SetActorAlert"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_notice_position.c",
+      "start": "0x1e44",
+      "size": 100,
+      "functions": [
+        "SetActorAlertPosition"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_move_flat.c",
+      "start": "0x1ea8",
+      "size": 64,
+      "functions": [
+        "GetFlatMoveSpeed"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_range.c",
+      "start": "0x1ee8",
+      "size": 32,
+      "functions": [
+        "IsInsideOpenRange"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_movement_input.c",
+      "start": "0x2638",
+      "size": 500,
+      "functions": [
+        "GetActorMovementInput"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_radar.c",
+      "start": "0x29dc",
+      "size": 168,
+      "functions": [
+        "GetActorRadarValue"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_command_input.c",
+      "start": "0x3068",
+      "size": 104,
+      "functions": [
+        "GetActorCommandInput"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_player_distance.c",
+      "start": "0x30d0",
+      "size": 184,
+      "functions": [
+        "GetActorPlayerDistance"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_player_input.c",
+      "start": "0x3188",
+      "size": 104,
+      "functions": [
+        "IgnoreActorInput",
+        "ReadCurrentActorPad1",
+        "ReadCurrentActorPad2"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_item_input.c",
+      "start": "0x3350",
+      "size": 24,
+      "functions": [
+        "GetActorItemInput"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_look_around.c",
+      "start": "0x3378",
+      "size": 436,
+      "functions": [
+        "ThinkActorLookAround"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_wander.c",
+      "start": "0x352c",
+      "size": 1144,
+      "functions": [
+        "ThinkActorWander"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_stationary.c",
+      "start": "0x39a4",
+      "size": 8,
+      "functions": [
+        "ThinkActorStationary"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_sleep.c",
+      "start": "0x39ac",
+      "size": 8,
+      "functions": [
+        "ThinkActorSleep"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_watch.c",
+      "start": "0x41d0",
+      "size": 464,
+      "functions": [
+        "ThinkActorWatch"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_investigate.c",
+      "start": "0x43a0",
+      "size": 260,
+      "functions": [
+        "ThinkActorInvestigate"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_flee.c",
+      "start": "0x4768",
+      "size": 388,
+      "functions": [
+        "ThinkActorFlee"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_combat.c",
+      "start": "0x48fc",
+      "size": 312,
+      "functions": [
+        "ThinkActorCombat"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_passive_combat.c",
+      "start": "0x4a34",
+      "size": 24,
+      "functions": [
+        "ThinkActorApproach",
+        "ThinkActorGuardHome",
+        "ThinkActorFlank"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_combo_input.c",
+      "start": "0x4a4c",
+      "size": 324,
+      "functions": [
+        "GetActorComboInput"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_ranged.c",
+      "start": "0x6eec",
+      "size": 1188,
+      "functions": [
+        "ThinkActorRanged"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_dog.c",
+      "start": "0x7390",
+      "size": 284,
+      "functions": [
+        "ThinkActorDog"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_pursue.c",
+      "start": "0x7974",
+      "size": 1756,
+      "functions": [
+        "ThinkActorPursue"
+      ]
+    },
+    {
+      "source": "src/game.exe/actor_surroundings.c",
+      "start": "0x8050",
+      "size": 444,
+      "functions": [
+        "SampleActorSurroundings"
+      ]
+    }
   ]
 }

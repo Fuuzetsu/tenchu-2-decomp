@@ -96,8 +96,10 @@ class TrialMachine(MotionMachine):
         return result
 
 
-def independent_sources(symbols):
-    units = json.loads((ROOT / "config/units.json").read_text())["trial.exe"]
+def independent_sources(symbols, target="trial.exe"):
+    units = json.loads((ROOT / "config/units.json").read_text())[target]
+    spec = json.loads((ROOT / "config/images.json").read_text())[target]
+    base = int(spec["load"], 0) - spec["header_size"]
     sources, address = [], SOURCE
     for unit in units:
         if "data" in unit or not unit.get("size"):
@@ -115,12 +117,12 @@ def independent_sources(symbols):
             ROOT / unit["source"],
             address,
             unit.get("gp_externs", ()),
-            target="trial.exe",
+            target=target,
             **data_addresses,
         )
         if len(code) != end - address:
             raise ValueError(f"independent TRIAL extent changed: {unit['source']}")
-        retail = 0x80011800 + int(unit["start"], 0)
+        retail = base + int(unit["start"], 0)
         entries = [
             (symbols[name], symbols[name] - retail) for name in unit["functions"]
         ]

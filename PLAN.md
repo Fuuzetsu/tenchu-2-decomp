@@ -86,8 +86,13 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
-in the data module at 800cc76c. Their bodies remain unrecovered.
-Total exact C is 592 function bodies / 326,436 text bytes in 445 units, counting
+in the data module at 800cc76c. The trial data module now adds 31 exact C functions /
+8,884 text bytes in 27 units, plus six read-only initializer bytes. These cover
+AI assignment, controller/alert/steering helpers, idle and ranged/dog behavior,
+combat dispatch, pursuit and surroundings sampling. Its inventory has fifty
+provisional boundaries, 31 reviewed; the input dispatcher and remaining bodies
+are open. The other two trial modules remain raw coverage.
+Total exact C is 623 function bodies / 335,320 text bytes in 472 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9423,3 +9428,54 @@ tests and 198-file Python lint/format checks. The existing 1,905 core and 892 ac
 cases still pass with the expanded trial source set, making 3,900 bounded trial
 cases across the three checkers. All 64 reviewed trial function symbols resolve
 to their original entries. No new ordinary-play evidence is claimed.
+
+
+Trial actor update and overlay loading were committed as `cd92df5` (Codex).
+The first trial data-overlay batch now replaces 8,884 text bytes with 31 exact C
+functions in 27 units, plus six read-only initializer bytes. Twenty-six bodies
+reuse existing main executable/game-module C unchanged; five retain separate
+trial behavior. SetupActorThinking omits the main map/difficulty overrides.
+Sleep, approach, home guarding and flanking are actual eight-byte no-input
+entries, verified through the original behavior table, not missing placeholders.
+The shared bodies cover controller wrappers, alerts/radar, steering/commands,
+distance, idle/wander/watch/investigate/flee, combat dispatch, combo, ranged/dog
+combat, pursuit, terrain sampling and the attack-table loader.
+
+The code region is 800cc50c..800d44d4: it follows the weapon-table path and damage
+timer initializer and ends with SampleActorSurroundings before command data.
+It has no GP operands; recompiling existing C with the verified G0 profile
+recovers the absolute accesses without editing the shared algorithms. Relocation
+comparison checks fixed operands/branches/field offsets and reconciles named
+references with the existing trial bindings. The alert initializer is recovered
+at 800cc504 (six bytes); following padding remains raw. The seventeen-entry
+thinking table at 800d9980 identifies ambiguous empty bodies. Tables and other
+program data remain disc-owned. The separate inventory now has fifty provisional
+entries, 31 reviewed, no current gaps/extent conflicts or internal calls without
+entries. Eighteen external call targets are outside the module inventory.
+
+The trial independent-source linker now takes an image target/base/profile;
+its existing executable default remains unchanged. The new AI checker reuses
+the main AI record layout, ranged/dog edge-case generator and trial arithmetic/
+ABI machinery. It passes 1,994 retail/rebuilt/independent-C cases: 456 ranged,
+87 dog, 72 each for look/wander/watch/investigate/flee, 624 assignment/stubs,
+36 alerts/radar, 420 carried sentry ticks and eleven controller/file handoffs.
+Actual RNG, steering, combo and item code execute. The initial seed binding
+missed the signed LO16 at SDK rand; correcting it to 800cbe38 makes the saved
+LCG expectations and carried sequence agree. Recovered C was already exact and
+did not change. Supplied action/voice leaves clobber caller-saved registers;
+records, guards, helper/RNG order, returning saved registers and SP/GP agree.
+
+All thirteen image comparisons, 29 tool tests and 199-file Python checks pass.
+The existing 1,905 trial engine cases also pass after the fixture parameterization.
+Total exact C is 623 image-local function bodies / 335,320 text bytes / 472 units;
+the three separate main data units still own 564 initialized bytes. GAME.EXE
+remains 477 exact C, 37 nonmatching C drafts and six handwritten bodies. Seven
+images still have no C coverage. No full trial combat-dispatch/pursuit/terrain-
+sampling runtime result, controller hardware, file transport, rendering or
+ordinary-play validation is newly claimed by the AI fixture.
+
+Next recover the trial-specific input dispatcher at 800cc76c (6,292 bytes),
+player initialization at 800cc53c and connected sight/patrol/combat variants.
+Nineteen trial data-overlay bodies remain outside C coverage. Continue the main
+controller matches and full boundary/SDK/data/other-image audit as well; this
+overlay milestone does not complete the full goal, which remains active.
