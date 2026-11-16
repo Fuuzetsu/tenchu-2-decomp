@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 443 C functions / 256,484 text bytes in 326 units,
+Current recovery is 444 C functions / 257,036 text bytes in 327 units,
 plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7864,3 +7864,39 @@ assembly totals and inventory boundaries. Continue these source-layout differenc
 and remaining game/engine bodies, followed by all other images/modules, SDK/boundary
 review and ordinary-play validation. Unbounded sequence/reward searches also
 remain a validation boundary. The complete goal remains active.
+
+The mission-results drafts and evidence were committed as `cf5abc5` (Codex).
+The complete mission-failure screen `80064494`/552 now matches in
+`src/game.exe/mission_failure.c`, including its 80-byte frame. It retains the
+character image path, black background state, sound-bank/XA setup, initialized
+input latch, input-release/fade gates and three exact exit values. The signed
+30-times-timeout comparison runs before input and can interrupt fade-in; its
+machine arithmetic wraps. Input does not restart the timer, and a selected exit
+cannot be replaced by later input or timeout changes. Fade-out's last level is
+submitted before cleanup without an additional background draw. Resource release,
+final presentation, XA stop and sound-bank unload preserve their retail order.
+
+`check_mission_failure.py` passes 107 complete calls across retail, rebuilt and
+independently linked failure/background/allocator C. It reuses the existing
+background, guarded-memory, TIM/palette and ABI fixtures. Cases cover character
+suffix selection and adjacent indices, all exits, initial/fade-spanning held keys,
+combined buttons, high return bits, timeout multiplication/tick overflow, equal
+versus exceeded deadlines, supplied zero/one/three-tick schedules and five live
+boundary mutations. Entire heap/save/image/global state and guards, allocation
+and drawing/resource call order, final result and returning ABI agree.
+
+Formatting, TIM parsing/preparation, background construction/drawing/disposal and
+allocation/free execute. Files, GPU submission, fade rendering, audio, pad and
+presentation ticks remain supplied. The existing campaign checker also passes
+399 owned transitions, 37 event-wrapper cases and all 483 saved JP routes with its
+original phase boundaries. No ordinary-play or integrated captured retry proof
+is inferred from these isolated calls.
+
+Coverage is 444 matching C functions / 257,036 text bytes in 327 units, plus
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 170-file Python lint/format checks pass. Inventory is
+450 reviewed of 519 provisional game entries and 449 provisional SDK entries,
+with one extent conflict, one gap, 37 unresolved calls and 329 data pointers.
+Continue remaining mission/game/engine bodies and the recorded nonmatching
+boundaries, then the other twelve images, SDK/boundary review and ordinary-play
+capture/replay. The complete goal stays active.

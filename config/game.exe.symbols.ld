@@ -1119,3 +1119,4 @@ PROVIDE(ResultCountFormat = 0x8008e9e4);
 PROVIDE(ResultEffortFormat = 0x8008e9e8);
 PROVIDE(ResultScoreFormat = 0x8008e9ec);
 PROVIDE(DrawResultNumber = 0x800643c0);
+PROVIDE(MissionFailureImageFormat = 0x80013250);

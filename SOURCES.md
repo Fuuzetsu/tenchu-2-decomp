@@ -6556,3 +6556,62 @@ File acquisition, allocation/free, GPU operations, sound, VSync/pad results and
 final PresentFrame are supplied boundaries. No displayed pixels, hardware timing,
 ordinary-play validation or matching-source increase is claimed. Assets, captures,
 private exports, signatures and generated/compiler output remain outside Git.
+
+## Mission failure screen (2026-11-16)
+
+`src/game.exe/mission_failure.c::RunMissionFailure` recovers the complete JP
+`80064494..800646bc` body: 552 bytes, including its 80-byte frame and 40-byte
+formatted image-path buffer. The private analysis seed is
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-game-module/c/80064494.c`.
+Every instruction and the campaign callers are checked against the hash-verified
+GAME.EXE; the decompiler's unreachable-block simplification is not substituted
+for retail's conditional fade assignment. Input is promoted from ReadPadPorts'
+signed-short result, and the character suffix is captured before clearing the
+background colors. These ordinary used locals reproduce the original load order
+and register allocation without padding or compiler-only storage.
+
+The PC repository at `63c82b53e5b250de947b6e508a29a3a32eecbe29`,
+`crates/tenchu-core/src/tenchu2/campaign.rs::retry`, supplies route context;
+the existing matching T2 campaign dispatcher remains the authority for returned
+statuses. T1 `src/main.exe/game_over_screen_.c` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed. Its sprite/archive
+presentation, inventory work and state machine differ substantially; its code
+and timeout are not imported. Neither sibling repository is modified.
+
+The only new data binding is the failure image format at `80013250`. Existing
+character-prefix, image-directory, music-archive/track, save-state and game-tick
+bindings are reused. Strings, tables, images and music stay in the user's disc.
+The screen loads the menu sound bank and character background, frees the TIM
+after construction, selects XA track four, and then resets GameTick. It accepts
+exact input values `0x2000`, `8` and `9` as results `-1`, `-2` and `-3` only after
+a released poll and completed fade-in. Combined inputs do not count. The timeout
+tests signed `idle_timeout_seconds * 30 < GameTick` before input handling and can
+interrupt fade-in. Multiplication wraps in the emitted MIPS arithmetic; input
+does not reset the timer. Timeout exits make no selection sound. Once an exit
+is selected, subsequent input and timeout changes cannot replace it.
+
+Fade-in submits levels 252 down to zero, and fade-out submits four through 256.
+The final level is submitted before resource release, without another background
+draw or interval-two presentation. Cleanup frees cells, indices, map and
+background, presents with interval zero, stops XA, then unloads the sound bank.
+
+`tools/check_mission_failure.py` reuses `check_backgrounds.py`'s complete heap,
+allocation, cell/map and SDK-boundary models and the existing TIM/palette and
+saved-register fixtures. It runs retail, rebuilt, and independently linked
+failure/background/allocator C. All 107 complete calls pass: 45 character/input/
+resource cases, 35 fade/release/combined-input and signed-return cases, 22 signed
+timeout/supplied-tick cases, and five callback-time mutations. The cases include
+character indices immediately outside the three-character table, initial and
+fade-spanning held input, explicit high return bits, multiplication/tick overflow,
+equal versus exceeded deadlines, zero/one/three-tick presentation schedules,
+timer reset after XA selection, and live background/order-table changes.
+
+Complete save state, heap and retained payload, allocation headers, TIM/palette,
+image descriptor, globals and guards agree, as do the ordered file/upload/fade/
+audio/input/presentation calls and returning stack, GP and saved registers.
+Formatting, TIM parsing/preparation, allocation/free and background bodies execute;
+file acquisition, GPU submission, fade drawing, audio, input and presentation ticks
+are supplied. The existing campaign checker separately passes 399 owned routes,
+37 event-wrapper cases and all 483 saved JP routes. Its phase-handler boundaries
+remain explicit; this does not claim an integrated ordinary-play retry capture.
+The complete goal and remaining source/SDK/module/play-validation work stay open.

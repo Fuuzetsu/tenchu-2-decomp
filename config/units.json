@@ -3669,6 +3669,17 @@
       ]
     },
     {
+      "start": "0x52c94",
+      "size": 552,
+      "source": "src/game.exe/mission_failure.c",
+      "functions": [
+        "RunMissionFailure"
+      ],
+      "gp_externs": [
+        "CurrentCharacter"
+      ]
+    },
+    {
       "start": "0x53234",
       "size": 5588,
       "source": "src/game.exe/mission.c",
