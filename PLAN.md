@@ -7810,3 +7810,57 @@ images, 24 tool tests and 168-file Python lint/format checks pass. Inventory is
 the extent/gap/call/data-pointer boundaries remain unchanged. Continue remaining
 game/engine source recovery and existing matching boundaries, followed by other
 images, SDK/boundary review and ordinary-play validation. The full goal stays active.
+
+Decoded CD signal level was committed as `8ad570e` (Codex). The corpse-reaction
+register permutation was revisited. Declaration/assignment order, scalar widths,
+a separate distance local and explicit callback capture/selection still leave
+mismatches; restricting coordinate calculation to its phase changes the extent.
+No variant is adopted. The existing 760-byte draft remains behavior-checked but
+nonmatching, without register pins, dead storage or compiler-only scaffolding.
+
+The complete mission-results function `8006343c`/3,972 now has a readable draft
+in `nonmatching/game.exe/mission_results.c`. It emits 3,984 bytes with the correct
+736-byte frame. Its companion number renderer `800643c0`/212 is drafted in
+`result_number.c`, emitting 216 bytes with the correct 32-byte frame. Source
+selection/register/scheduling differences remain; neither adds matching coverage.
+The SDK framebuffer transfer bindings are verified against their individual
+PsyQ signatures, and the seven two-byte rank rewards retain original data ownership.
+
+Results first copy all 240 screen rows to the other page, replacing every RGB555
+pixel with half its largest channel and clearing the high bit. Nonzero mode then
+returns without changing progression. Normal mode preserves palette edits,
+background/number/rank resource order, displayed statistics, signed-short score
+wrapping, detection adjustment, sequence 207/211 exceptions, rank clamping and
+rank-then-time best-record selection. It opens the next record even at the end of
+the three character tables, retains low-rank rejection sampling (including stock
+index 21), high-rank reward saturation policy, carried inventory return, global
+rank-count item unlocks and character/all-grand-master flags. The results input
+latch retains retail's uninitialized caller-held S7 value on the first poll.
+
+`check_mission_results.py` reuses the existing JP results oracle and fixture
+machinery. All 600 saved score/record/reward cases pass with exact formatting
+inputs, RNG order, summaries, complete owned save state and guards. As in the
+historical recorder, retail enters the score phase and skips presentation; the
+same source region is compiled separately for this replay. Its scope is explicit
+and does not stand in for complete-entry validation.
+
+Twenty additional complete calls execute retail, rebuilt and independently linked
+results/number C. They cover both framebuffer pages, early-return mode bounds,
+all 65,536 input pixel values, all four input exits, initial held input and an
+explicit zero caller latch. Entire framebuffer rows, source/palette bytes, sprite
+and background state, buffer globals, resource/drawing call order, record/reward
+state, guards and returning ABI agree. Twenty-two number cases cover all nonzero
+byte values, spaces/signs, early NUL, height/coordinate wrapping and callback-time
+sprite-pointer/text changes. Base V is captured once and restored through the live
+sprite pointer; X advances after every character, including spaces.
+
+TIM parsing, image preparation, formatting, RNG and the number bodies execute.
+File/resource allocation, GPU submission/transfer, sound, pad/VSync and final
+presentation remain supplied boundaries. No actual pixels displayed, hardware
+transfer timing or ordinary-play proof is claimed. All thirteen builds, 24 tool
+tests and 169-file Python lint/format checks pass. Matching coverage remains
+443 C functions / 256,484 text bytes in 326 units, with unchanged C data,
+assembly totals and inventory boundaries. Continue these source-layout differences
+and remaining game/engine bodies, followed by all other images/modules, SDK/boundary
+review and ordinary-play validation. Unbounded sequence/reward searches also
+remain a validation boundary. The complete goal remains active.

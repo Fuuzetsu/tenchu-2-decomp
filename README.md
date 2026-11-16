@@ -121,6 +121,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_mission_prepare.py # complete preparation draft, carried state, title I/O and buffer selection
 ./dev.sh python3 tools/check_mission_prepare.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_mission_results.py \
+  --private /path/to/existing/tenchu2-campaign-20261108 # results draft, scoring/rewards, grayscale rows and input exits
 ./dev.sh python3 tools/check_mission.py # complete mission lifecycle, pause commands, objectives, music and carried state
 ./dev.sh python3 tools/check_mission.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_activation.py # packet budget, actor partitions, home resets and collision reactivation

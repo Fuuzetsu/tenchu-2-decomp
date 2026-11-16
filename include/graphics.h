@@ -213,6 +213,8 @@ int ClearImage(RECT *rect, unsigned char r, unsigned char g, unsigned char b);
 int DrawSync(int mode);
 int ResetGraph(int mode);
 int LoadImage(RECT *rect, unsigned long *pixels);
+int LoadImage2(RECT *rect, unsigned long *pixels);
+int StoreImage2(RECT *rect, unsigned long *pixels);
 unsigned short GetTPage(int mode, int blend, int x, int y);
 unsigned short GetClut(int x, int y);
 void GsGetTimInfo(unsigned long *image, GsIMAGE *tim);

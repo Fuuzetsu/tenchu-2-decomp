@@ -6479,3 +6479,80 @@ are checked. All existing archive/volume, track selection, state transition,
 callback mutation and persistent lifecycle cases continue to pass. No hardware
 DMA timing, audible output or ordinary-play validation is claimed. Generated
 output, SDK signatures and original game data stay outside Git.
+
+
+## Mission results, records/rewards and number drawing drafts (2026-11-16)
+
+`nonmatching/game.exe/mission_results.c` recovers the full `8006343c`/3,972 body;
+`nonmatching/game.exe/result_number.c` recovers `800643c0`/212. Normal-profile
+compilation emits 3,984 and 216 bytes with the original 736/32-byte frames.
+Instruction selection, scalar allocation and scheduling remain different, so these
+are not counted as matching C. JP instructions are primary. Read-only private
+`jp-game-module/c/8006343c.c` and `800643c0.c` exports in the PC campaign research
+at `63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied initial control-flow context.
+The same revision's `crates/tenchu-core/src/tenchu2/progress.rs` corroborates the
+score, record and reward behavior. Its bounds checks, fallible interface and owned
+state architecture are not copied into the retail source reconstruction.
+
+T1 `src/main.exe/STAGE.C::calculate_score` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was reviewed for scoring context.
+Its clamped score/components and training policy differ from T2's signed-short
+score, detection adjustment and special sequence rules, so the T1 algorithm is
+not substituted. That revision's `include/psxsdk/libgpu.h` supplies LoadImage2 and
+StoreImage2 declarations. Their T2 bindings at `8006ecd8` and `8006edc4` each
+match all 189 fixed bytes of their 236-byte slices in the local Ghidra PSX loader's
+`data/psyq/450/LIBGPU.LIB.json`, SYS.OBJ offsets 10952 and 11188. File SHA-256 is
+`175968ac069f4b0ed6c7266b1c082618d19b49dbb67ef1970149b89335bfaf16`.
+The full SYS.OBJ signature differs; only these function slices are identified.
+No whole-image SDK version or recovered SDK C coverage is inferred.
+
+The new names cover the number sprite at `8008ebe4`, six format strings, three
+result-image paths and seven two-byte reward entries at `80085bd4`. Types and
+access widths follow the JP loads/stores. Original tables, paths and formats stay
+in the user's image. The existing save-state, statistics, sequence, sprite,
+background and drawing-page types are reused, with no duplicated game-state model.
+Neither sibling repository is modified.
+
+The draft preserves full-screen grayscale conversion before the nonzero-mode
+return; palette entry fifteen's high-bit edits; background draws at priorities
+one and zero; numeric/rank slicing; separate score and rank narrowing; mission
+207's wrapping guard-count subtraction; mission 211's special rank; and record
+replacement by rank, then time. The next record is opened without clamping at the
+end of a character or the complete 33-record table. Low ranks use repeated RNG
+selection from indices 1..21, including rejected locked supplies and extra reward
+rejections. High-rank awards retain their original no-add policy near saturation.
+Carried inventory, total grand-master count, all-character item unlocks and the
+two completion flags preserve their original order. Sequence traversal and failed
+reward selection remain unbounded; no artificial success or error path is added.
+
+The input latch is deliberately not initialized: retail saves incoming S7 and
+first tests that caller-held value after reading the pad. Both the complete draft
+and retail retain this behavior in the checked calls. Number rendering accepts
+all nonzero bytes, maps '+'/'-' to glyphs ten/eleven, skips spaces while still
+advancing X, narrows texture V and coordinates, reloads the global sprite between
+calls and restores the initial V through the final live pointer.
+
+`tools/check_mission_results.py` reuses the private `results-oracle.py` and all
+600 `jp-results-oracle.jsonl` records in place. It follows the recorder's original
+score-phase entry and presentation bypass. The same region of the committed C
+draft is extracted into an ignored, independently compiled fixture wrapper;
+this replay verifies score/rank/new-best, formatting inputs, complete save and
+statistics state, retained bytes, guards and RNG order. The previously omitted
+record after the three character tables is explicitly owned and checked too.
+Partial-entry replay is not described as full-function ABI or presentation proof.
+
+Twenty complete-entry cases separately run retail, rebuilt and independently
+linked results plus number C. Each verifies 240 raw framebuffer rows, covering
+all 65,536 RGB555/high-bit combinations, both drawing pages, nonzero signed modes,
+all four exit results, an initially held key and an explicitly zero caller latch.
+Entire file/palette buffers, number/rank/background records, drawing globals,
+resource and submission order, save/statistics state and guards are checked.
+Normal cases use the shared saved-register/stack/GP verifier; the explicit S7-zero
+case checks preserved S7, stack and GP directly. Twenty-two number-only cases
+cover every nonzero character byte, empty/embedded-NUL strings, signs/spaces,
+zero/large heights, narrowed coordinates and live pointer/text mutations during
+submission. Actual TIM parsing/image preparation, sprintf and RNG execute.
+File acquisition, allocation/free, GPU operations, sound, VSync/pad results and
+final PresentFrame are supplied boundaries. No displayed pixels, hardware timing,
+ordinary-play validation or matching-source increase is claimed. Assets, captures,
+private exports, signatures and generated/compiler output remain outside Git.
