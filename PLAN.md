@@ -110,9 +110,10 @@ registration now match, and all 4,260 saved HUD updates pass. Item-strip and
 pickup-notification drawing (`800515b0`/`80051c4c`) also match and pass the same
 records with independently linked C. The campaign dispatcher `80062310` and
 event-module wrapper `8006340c` now match, including all 483 existing route cases.
-Continue mission preparation `800646bc` and the complete mission loop `80064a34`
-with the existing campaign entry/exit and mission condition/population records;
-the other twelve images remain unrecovered.
+Complete mission preparation `800646bc` now has a behavior-checked draft; five
+epilogue scheduling instructions remain different. Continue the complete mission
+loop `80064a34` with the existing campaign entry/exit and mission
+condition/population records; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -6982,3 +6983,54 @@ pointers. Next recover mission preparation `800646bc`, then complete RunMission
 entry/exit, objective/countdown and population records. The camera stack-layout
 and older nonmatching boundaries, SDK/other images and ordinary-play validation
 remain open. The complete goal is active.
+
+
+Campaign routing and event handoff were committed as `d2f4c78` (Codex).
+`nonmatching/game.exe/mission_prepare.c` reconstructs complete PrepareMissionArea
+`800646bc`/888. Its instructions and stack layout match except for five epilogue
+instructions: retail stores previous map/character before restoring RA/S1/S0,
+whereas the candidate restores those registers before the stores. The two loads,
+return and stack adjustment match. Explicit returns, straightforward equivalent
+control forms and signed/unsigned return hypotheses did not resolve this. No
+volatile annotation, instruction patch, padding or compiler exception is used.
+The complete draft remains outside matching coverage.
+
+Preparation mutes master volume, skips results/reset/title/buffer work for low
+objective kinds three and four, and always publishes the final live map/character.
+Other kinds call results with -1 before comparing the previous area. The backward
+mission-start scan decrements even on the successful comparison; the subsequent
+forward scan therefore begins one row before the matched start. This differs from
+a safely bounded search beginning at the start. It clears sixteen statistics bytes
+and only carry flags, health, inventory slot zero and breath when that scan finds
+the current sequence or the map is one. Other carried items and neighboring bytes
+remain unchanged. The saved health, 21 inventory bytes and breath are now named;
+MissionStatistics includes its observed trailing time_tenths word.
+
+Title lookup is a first-match scan of twelve byte map/image pairs for the live
+character. A positive signed-short read result polls until nonnull, parses TIM,
+sets palette entry fifteen's high bit, creates a tiled background with scrolly 16
+and attribute bits 0x50000000, draws and frees it and its file. Missing or failed
+reads still reach buffer switching. DrawingPage uses short wrap for 1-page;
+packet selection is cached across GsSetWorkBase, then the live page is read again
+for the ordering table. Final area publication follows GsClearOt callbacks.
+The standard 36-byte GsBG layout is verified against its T2 construction/callers;
+its constructor/draw/free bodies remain unrecovered.
+
+`check_mission_prepare.py` reuses the campaign boundary snapshots and existing
+instruction/ABI/owned-memory/TIM fixtures. SDK sprintf, GsGetTimInfo and memset
+execute. All 310 owned cases pass retail, rebuilt and independently linked draft,
+covering all sixteen low objective kinds, same/changed areas, both reset outcomes,
+the preceding-row scan quirk, signed page/read extremes, successful title polling,
+palette/background edits and callback changes of stats pointer, area, ordering
+table and page. Full guarded memory and boundary-time state/call order agree.
+All 336 existing JP campaign-entry records pass as well. File transport, master
+volume, results, background allocation/drawing/free and GPU operations remain
+bounded. This does not prove pixels, disc behavior, ordinary play or byte matching.
+
+Continue complete RunMission `80064a34`, with the existing campaign exit and
+mission objective/countdown/population records. The preparation epilogue difference
+joins the explicitly tracked matching boundaries; recovery totals remain 405 C
+functions / 235,408 text bytes. The complete goal stays active.
+All thirteen image checks, 24 tool tests and 155-file Python formatting/lint
+checks pass after the shared type additions. The standalone comparison still
+reports exactly the five documented epilogue differences and fails as intended.

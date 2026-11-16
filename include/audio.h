@@ -13,6 +13,7 @@ void PlayXaTrack(short track);
 void StopXaTrack(void);
 void ResumeXaTrack(void);
 void SetXaVolume(short volume);
+void SetMasterVolume(short volume);
 void UpdateXaPlayback(void);
 int PlaySoundEffect(int sound, int parameters);
 void SsSetSerialVol(char channel, short left, short right);

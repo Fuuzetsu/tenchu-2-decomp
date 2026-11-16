@@ -108,6 +108,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_item_hud.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_campaign.py # sequence routing, retries, save handoff and event-module wrapper
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_mission_prepare.py # complete preparation draft, carried state, title I/O and buffer selection
+./dev.sh python3 tools/check_mission_prepare.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries

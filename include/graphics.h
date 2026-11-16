@@ -28,6 +28,16 @@ typedef struct GsSPRITE {
     long rotate;
 } GsSPRITE;
 
+typedef struct GsBG {
+    unsigned long attribute;
+    short x, y, w, h;
+    short scrollx, scrolly;
+    unsigned char r, g, b;
+    struct GsMAP *map;
+    short mx, my, scalex, scaley;
+    long rotate;
+} GsBG;
+
 typedef struct GsOT_TAG {
     unsigned int p : 24;
     unsigned char num : 8;
@@ -164,6 +174,8 @@ unsigned short GetTPage(int mode, int blend, int x, int y);
 void GsGetTimInfo(unsigned long *image, GsIMAGE *tim);
 void GsSortSprite(GsSPRITE *sprite, GsOT *ot, unsigned short priority);
 void GsSwapDispBuff(void);
+void GsDrawOt(GsOT *ot);
+void GsClearOt(unsigned short offset, unsigned short point, GsOT *ot);
 unsigned char *GsGetWorkBase(void);
 void GsSetWorkBase(unsigned char *packet);
 long GsSetRefView2(GsRVIEW2 *view);
@@ -174,6 +186,8 @@ extern unsigned char BackgroundBlue;
 extern short DeferImageSync;
 extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;
+extern GsOT OrderingTables[2];
+extern unsigned char *CurrentDrawPackets;
 extern char LoadingImagePath[];
 
 GsIMAGE *LoadTimImage(unsigned long *data);
@@ -181,6 +195,9 @@ short LoadTimBundle(void *data);
 GsSPRITE *CreateSprite(GsIMAGE *image);
 void DrawSprite(GsSPRITE *sprite, short priority);
 void FreeSprite(GsSPRITE *sprite);
+GsBG *CreateBackground(GsIMAGE *image);
+void DrawBackground(GsBG *background, short priority);
+void FreeBackground(GsBG *background);
 void InitEffectSprite(GsSPRITE *sprite, GsIMAGE *image, int blend);
 void InitEffectGouraudQuad(POLY_GT4 *quad, GsIMAGE *image, int blend);
 void InitEffectFlatQuad(POLY_FT4 *quad, GsIMAGE *image, int blend);

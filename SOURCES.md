@@ -5600,3 +5600,41 @@ ABI is checked on returning paths. All 483 saved route cases pass with the
 recorder's second-pack/failure-entry stops. Phase bodies, transport and executable
 handoff are supplied boundaries; these results do not establish ordinary mission
 play, save execution or overlay behavior.
+
+
+## Complete mission preparation candidate (2026-11-16)
+
+`nonmatching/game.exe/mission_prepare.c` reconstructs PrepareMissionArea
+`800646bc`/888 from the JP instructions and private
+`tenchu2-campaign-20261108/jp-controllers/c/800646bc.c`. Every instruction matches
+except the five final store/register-restore positions. The candidate does not
+increase C coverage. The previous-area pair, live resource/character reads,
+unconditional decrement after the matching start row, partial carry reset and
+unchecked short scans are retained. `campaign-oracle.py` establishes the sixteen
+statistics bytes and saved carry boundaries; its exit slice and PC carry/time
+model identify the named trailing statistics word and saved health/inventory/breath.
+
+PC `crates/tenchu-core/src/tenchu2/campaign.rs::Run::{prepare_area,finish_area}`
+and `crates/tenchu-assets/src/tenchu2/campaign.rs::Campaign::first_gameplay` at
+read-only revision `63c82b53e5b250de947b6e508a29a3a32eecbe29` provide prior
+carry/reset context. Their safe indices, previous-area abstraction and scan start
+are not substituted for T2's raw table accesses. T1 `src/main.exe/START.C::main`
+and `STAGE.C::StageSequence` at read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` remain related lifecycle context.
+The standard GsBG layout is adapted from that revision's
+`include/psxsdk/libgs.h`, checked against T2 `8001798c` construction and
+`80017cb0`/`80017cd8` drawing/freeing. Only its pointer to the still-opaque GsMAP
+is needed here. T2 SDK entries identify master-volume and ordering-table helpers;
+no SDK function is newly counted.
+
+`check_mission_prepare.py` adapts private `campaign-oracle.py` and all 336 rows of
+`jp-campaign-entry-oracle.jsonl`, external to the PC revision. It extends the
+existing instruction, ABI, boundary snapshot and guarded-memory fixtures rather
+than introducing input replay machinery. SDK formatting, TIM parsing and memory
+clearing execute directly. The title tests use the existing synthetic TIM builder.
+310 owned cases and all saved entries agree across original, rebuilt and
+independently linked draft, including successful title reads, palette edits,
+background fields, callback-time alias changes and signed-short page behavior.
+Full owned state, boundary order/intermediate state and returned-call ABI agree.
+Transport, results, volume, background lifecycle and GPU calls remain supplied
+boundaries, so neither ordinary play nor rendered output is established.

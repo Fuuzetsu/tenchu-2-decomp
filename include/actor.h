@@ -77,11 +77,11 @@ typedef struct ActorTexturePlacement {
     short image_x, image_y, clut_x, clut_y;
 } ActorTexturePlacement;
 
-/* Reviewed prefix; later mission-statistics fields are not yet recovered. */
 typedef struct MissionStatistics {
     unsigned char unknown00[5];
     unsigned char killed, stealth_kills, combat_kills, drain_attacks, innocents;
     unsigned short effort;
+    int time_tenths;
 } MissionStatistics;
 
 struct Actor {

@@ -33,7 +33,11 @@ typedef struct GameSaveState {
     unsigned char flags79c[32];
     unsigned char selected_character, selected_mission;
     unsigned char equipment_flags;
-    unsigned char unknown7bf[41];
+    unsigned char carried_health;
+    unsigned char carried_inventory[21];
+    unsigned char unknown7d5[9];
+    unsigned char carried_breath;
+    unsigned char unknown7df[9];
     unsigned char detections;
     unsigned char unknown7e9[55];
     int idle_timeout_seconds;
