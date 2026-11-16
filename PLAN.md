@@ -8570,3 +8570,55 @@ this event draft, with the same four other provisional main-game entries.
 Continue event camera motion `800d2c7c`, control reset `800d29f0`, the sprite
 schedule and event loader/dispatcher, alongside main game/engine matching and
 the other images. The complete goal remains active.
+
+Story actor/sprite callers were committed as `dec7a06` (Codex). The complete
+camera updater `800d2c7c`/496 and retained motion reset `800d29f0`/652 now match.
+Camera root completion clears previous XYZ, but root overrun retains it;
+angle clamping independently gates the SDK direction calculation. Reference
+view submission remains unconditional. The reset restores -90 preroll,
+expression/effect cursors, thirty-two packed facial states and camera/actor
+spline controls, preserving live counts/pointers. No incoming call, pointer
+or branch to the retained reset is identified; do not claim a restart feature.
+
+The new global accesses exposed an image-level addressing boundary. Event text
+has no GP references. Giving this image the explicit `small_data_limit: 0`
+profile matches both complete functions and leaves all seven earlier event C
+functions unchanged. Builds, matching and standalone fixture linking use the
+same setting; other images retain the original default. The inherited GP for
+main-image calls remains unchanged. Ordinary control advancement and separate
+camera/actor animation locals resolve the remaining allocation differences.
+No per-function flag adjustment or compiler-only source scaffolding is used.
+
+The reviewed EVT header now includes picture identifiers and resource/command/
+track offsets, keeping +68 unclassified. Animation block prefixes and packed
+facial states are typed. Full module data ownership and loader recovery remain
+open. PopMatrix accepts the observed unused argument in the camera caller;
+RotTrans still stores its flags word through the null pointer supplied by the
+game. The bounded GTE fixture records this store without claiming complete
+hardware flag emulation.
+
+The new camera fixture passes 816 carried/owned steps with real SDK matrix
+construction, save/restore and transform calls. It reuses the existing story
+and camera GTE models, comparing full guarded memory, SDK/interpolation calls,
+shared GTE state, matrix bytes and returning ABI across retail, rebuilt and
+independently linked C. Final view submission is supplied. The reset fixture
+passes 300 cases with real tangent helpers, including full actor/joint capacity,
+negative/zero counts and live pointer/count/flag changes. These are instruction
+checks, not rendered playback or ordinary-play evidence.
+
+All thirteen image comparisons, 27 tool tests and 183-file Python checks pass.
+The standalone matcher also reproduces both new spans exactly. The event
+profile retains all 1,754 tangent, 4,320 interpolation and 860 motion-caller
+cases and all 6,009 saved JP motion states across 429 animation cases/145 events.
+Matrix publication remains supplied in that existing actor-motion replay.
+
+Exact C coverage is 481 functions / 274,144 text bytes in 359 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is nine / 4,264 in seven units.
+Event inventory is ten reviewed boundaries of 39 provisional entries,
+including the unchanged sprite draft, with no gaps or extent conflicts.
+Its 86 external/unresolved call targets and 46 data-pointer targets remain
+unchanged. Main-image inventory, 38 main drafts/four other provisional entries,
+C data and six assembly functions are unchanged. Continue the active event
+loader/actor dispatcher, sprite schedule and remaining main game/engine drafts,
+then the remaining images. Full module playback, ordinary-play validation and
+the complete decompilation goal remain open.

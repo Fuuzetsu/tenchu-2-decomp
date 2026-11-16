@@ -4,15 +4,21 @@
 #include "map_model.h"
 #include "graphics.h"
 
-/* Reviewed EVT header prefix; animation/command offsets follow this region. */
+/* EVT offsets are relative to the beginning of this header. */
 typedef struct StoryScriptHeader {
     int actor_count, unknown04, duration, map;
     unsigned char audio[8];
     MapBounds bounds;
+    short pictures[8];
+    unsigned int portrait_offset, unknown44, attachment_offset;
+    unsigned int expression_offset, effect_offset;
+    unsigned int animation_offset[1];
 } StoryScriptHeader;
 
 extern StoryScriptHeader *StoryScript;
 extern MapBounds *StoryMapRegions;
+extern int StoryFrame;
+extern short StoryPaused;
 
 typedef struct StoryMotionKey {
     short x, y, z;
@@ -35,6 +41,16 @@ typedef struct StoryAnimation {
     StoryMotionKey *rotation[1];
 } StoryAnimation;
 
+typedef struct StoryAnimationBlock {
+    unsigned int size;
+    int origin[3];
+    StoryAnimation animation;
+} StoryAnimationBlock;
+
+typedef struct StoryFaceState {
+    unsigned int channels, animation;
+} StoryFaceState;
+
 typedef struct StoryMotion {
     VECTOR previous;
     int position[3];
@@ -50,6 +66,18 @@ typedef struct StoryMotion {
     short shadow_size, is_sprite;
 } StoryMotion;
 
+extern StoryMotion StoryCameraMotion;
+extern StoryMotion *StoryActorMotions;
+extern StoryAnimationBlock *StoryCameraAnimation;
+extern StoryAnimationBlock *StoryActorAnimations[];
+extern StoryFaceState StoryFaceStates[32];
+struct StoryExpression;
+struct StoryEffectCommand;
+extern struct StoryExpression *StoryExpressionCursor;
+extern struct StoryEffectCommand *StoryEffectCursor;
+
+void ResetStoryMotion(void);
+void UpdateStoryCamera(int frame);
 void UpdateStoryActorMotion(StoryMotion *motion, int frame);
 void HoldStoryActorMotion(StoryMotion *motion, int frame);
 void UpdateStorySpriteMotion(StoryMotion *motion, int frame);

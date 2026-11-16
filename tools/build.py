@@ -54,7 +54,11 @@ def run(args, **kwargs):
     return subprocess.run([str(a) for a in args], check=True, **kwargs)
 
 
-def compile_c(source, work, gp_externs=()):
+def compile_c(source, work, gp_externs=(), *, small_data_limit=8):
+    if type(small_data_limit) is not int or small_data_limit not in (0, 8):
+        raise ValueError("unsupported image small-data limit")
+    if small_data_limit == 0 and gp_externs:
+        raise ValueError("GP externs conflict with an image's zero small-data limit")
     work.parent.mkdir(parents=True, exist_ok=True)
     preprocessed = work.with_suffix(".i")
     compiler_asm = work.with_suffix(".cc1.s")
@@ -62,11 +66,18 @@ def compile_c(source, work, gp_externs=()):
     obj = work.with_suffix(".o")
     run(["cpp", *CPPFLAGS, source, "-o", preprocessed])
     with preprocessed.open("rb") as stdin, compiler_asm.open("wb") as stdout:
-        run(["cc1-281", *CCFLAGS], stdin=stdin, stdout=stdout)
+        flags = [f"-G{small_data_limit}" if flag == "-G8" else flag for flag in CCFLAGS]
+        run(["cc1-281", *flags], stdin=stdin, stdout=stdout)
     with compiler_asm.open("rb") as stdin, assembly.open("wb") as stdout:
         options = [option for name in gp_externs for option in ("--gp-extern", name)]
         run(
-            ["maspsx", "--aspsx-version=2.77", "--expand-div", "-G8", *options],
+            [
+                "maspsx",
+                "--aspsx-version=2.77",
+                "--expand-div",
+                f"-G{small_data_limit}",
+                *options,
+            ],
             stdin=stdin,
             stdout=stdout,
         )
@@ -125,8 +136,10 @@ def compile_fixture(
         if not address <= at < address + 0x10000:
             raise ValueError(f"draft {name} is outside fixture RAM reservation")
     work = ROOT / ".build/fixtures" / source.stem
-    obj = compile_c(source, work, gp_externs)
     spec = json.loads((ROOT / "config/images.json").read_text())[target]
+    obj = compile_c(
+        source, work, gp_externs, small_data_limit=spec.get("small_data_limit", 8)
+    )
     symbols = ROOT / "config" / (target.replace("/", "_") + ".symbols.ld")
     script = work.with_suffix(".ld")
     script.write_text(
@@ -227,7 +240,10 @@ def build(target, spec):
             obj = compile_assembly(unit["source"], work / f"unit{index}")
         else:
             obj = compile_c(
-                unit["source"], work / f"unit{index}", unit.get("gp_externs", [])
+                unit["source"],
+                work / f"unit{index}",
+                unit.get("gp_externs", []),
+                small_data_limit=spec.get("small_data_limit", 8),
             )
         inputs.append(obj)
     for index, section, start, size in spans:

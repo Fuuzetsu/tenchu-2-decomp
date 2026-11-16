@@ -3966,6 +3966,22 @@
   ],
   "game/event.bin": [
     {
+      "start": "0x23e0",
+      "size": 652,
+      "source": "src/game/event.bin/story_reset.c",
+      "functions": [
+        "ResetStoryMotion"
+      ]
+    },
+    {
+      "start": "0x266c",
+      "size": 496,
+      "source": "src/game/event.bin/story_camera.c",
+      "functions": [
+        "UpdateStoryCamera"
+      ]
+    },
+    {
       "start": "0x2f44",
       "size": 576,
       "source": "src/game/event.bin/story_actor_motion.c",

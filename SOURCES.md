@@ -7633,3 +7633,84 @@ motion evidence; it does not establish scene rendering, camera publication,
 whole-module playback, frame timing or ordinary play. No assets or captures
 are committed. The reviewed event inventory now includes these four boundaries,
 counting the sprite draft separately from the seven exact C functions.
+
+
+## Event camera, retained motion reset and image addressing profile (2026-11-16)
+
+`src/game/event.bin/story_camera.c` recovers `800d2c7c`/496;
+`story_reset.c` recovers `800d29f0`/652. Both names are descriptive. The
+camera entry is called from the loader and event loop. The retained reset has
+no identified incoming call, data pointer or branch in the current inventory;
+its recovery does not establish a reachable restart feature. The private
+`jp-event/c/800d2c7c.c` export was an analysis seed, checked against all retail
+instructions. The reset was read from the imported module's instructions.
+The adjacent loader and `800d42b4`/`800d53c4` consumers corroborate the record,
+expression/effect cursor and packed facial-state meanings.
+
+The event image now records `small_data_limit: 0`. Its reviewed text contains
+no GP accesses, and explicit global address materialization differs from the
+main image's small-data convention. GCC/maspsx `-G0`, together with ordinary
+source expressions, matches both new complete functions. All seven previously
+recovered event functions produce exactly the same bytes under this profile.
+This is one image-wide addressing setting used consistently by the build,
+matcher and independent fixture compiler; other images retain `-G8`. The
+inherited GP value remains `8008e464` for calls into GAME.EXE. Unsupported
+limits and GP externs under the zero-limit profile are rejected. There are no
+per-function flag overrides, generated instruction replacements, dummy locals
+or register pins. The sprite draft still has its original three scheduling
+differences and remains outside matching coverage.
+
+`StoryScriptHeader` now exposes the eight picture identifiers, portrait,
+attachment, expression and effect offsets, plus the variable animation-offset
+tail at +84. The +68 word remains explicitly unclassified. `StoryAnimationBlock`
+represents the size/origin prefix before its animation header. Forward-declared
+expression/effect types avoid assigning unchecked payload layouts. Facial
+state holds packed chosen channels and automatic-animation bytes; the reset
+stores 0 and 128 across its thirty-two entries. These layouts also use the
+read-only PC sources `crates/tenchu-assets/src/tenchu2/story.rs` and
+`story/commands.rs` at the previously recorded revision
+`63a49603febffd9fe612a92c665e41f587393258`. They do not assign ownership to all
+of the module's data or complete the loader.
+
+Camera motion uses the full-word argument, narrowed at the two interpolator
+calls, while its running gate reads the separate global frame and signed
+pause halfword. A negative root result leaves both accumulated and previous
+position intact; the actor updater's reset behavior must not be substituted.
+A zero result copies the full temporary VECTOR, including its untouched pad;
+a positive result clears previous XYZ. The angle result independently decides
+whether SDK rotation, matrix save/load/restore and direction transformation
+execute. View submission is unconditional, including paused/finished paths.
+Roll and parent are left untouched.
+
+The SDK PopMatrix body ignores argument registers. The camera nevertheless
+passes 1, while the existing fragment initializer passes no argument; the
+shared C declaration permits these observed calls. RotTrans receives a zero
+flags pointer and its retail body still stores the GTE flag word to address
+zero. Neither quirk is removed from the recovered source.
+
+`tools/check_story_camera.py` reuses StoryMotionMachine and the existing camera
+GTE transfer/operation model with shared register storage. The retail SDK
+RotMatrixYXZ, PushMatrix, SetRotMatrix, SetTransMatrix, RotTrans and PopMatrix
+bodies execute. Its scalar matrix expectation follows
+`crates/tenchu-core/src/math.rs::Math::rotate_yxz`; the story camera direction
+reference is `crates/tenchu-core/src/tenchu2/story.rs::Motion::camera_direction`
+in that same PC revision. Trigonometric pairs come from the user's verified
+main image. All 816 owned/carried steps pass on retail, rebuilt and independently
+linked camera/interpolator/tangent C. They cover all key-flag combinations,
+forward/backward frames, separate playback gates, short narrowing, endpoint
+clamps/overruns, wrapped positions and matrix-stack depths through nineteen.
+Expected matrix bytes, ordered SDK/interpolator calls, full guarded buffers,
+returning ABI and shared GTE state agree. The bounded GTE model supplies its
+flag register; the low-memory check establishes that the SDK stores that word,
+not a complete hardware flag implementation. GsSetRefView2 is the recorded
+publication boundary, so this is not view-matrix/rendering or ordinary-play
+validation.
+
+`tools/check_story_reset.py` reuses the same owned-state/ABI machinery and
+executes the recovered tangent helpers. All 300 cases pass on three placements,
+including negative/zero counts, all thirty-two actors and twenty joints,
+masked duration flags, relative cursor arithmetic and untouched pad/record
+fields. Boundary mutations expose the live actor count, actor-array pointer,
+animation header/count/flags and later origin-table pointers. The caller's
+cached camera/root data and per-joint reloads are preserved. Its lack of an
+identified caller remains explicit.

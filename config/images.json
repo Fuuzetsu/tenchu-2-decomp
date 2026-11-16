@@ -65,6 +65,7 @@
     "sha256": "2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a",
     "load": "0x800d0610",
     "entry": "0x800d12cc",
+    "small_data_limit": 0,
     "gp": "0x8008e464"
   },
   "game/movie.bin": {

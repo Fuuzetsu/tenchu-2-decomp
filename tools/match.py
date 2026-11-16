@@ -69,7 +69,12 @@ def main():
     obj = (
         compile_assembly(args.source, work)
         if args.kind == "asm"
-        else compile_c(args.source, work, args.gp_extern)
+        else compile_c(
+            args.source,
+            work,
+            args.gp_extern,
+            small_data_limit=spec.get("small_data_limit", 8),
+        )
     )
     script = work.with_suffix(".ld")
     symbols = Path("config") / (args.target.replace("/", "_") + ".symbols.ld")

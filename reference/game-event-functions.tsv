@@ -1,5 +1,7 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d29f0	652	ResetStoryMotion	Descriptive name; retained reset of cursors, facial channels and camera/actor controls; no identified caller; exact C
+800d2c7c	496	UpdateStoryCamera	Descriptive name; running-gated root/angle sampling, SDK view direction and unconditional reference-view submission; exact C
 800d3554	384	UpdateStoryActorMotion	Descriptive name; JP accumulated root delta and live-count joint pose updates; exact C
 800d36d4	192	HoldStoryActorMotion	Descriptive name; JP retained position publication and joint pose updates; exact C
 800d3794	308	UpdateStorySpriteMotion	Descriptive name; JP relative-position accumulation and angle-derived RGB; complete C draft has three prologue scheduling differences

@@ -42,7 +42,8 @@ long RotTransPers4(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d,
                    long *xy0, long *xy1, long *xy2, long *xy3,
                    long *perspective, long *flags);
 void PushMatrix(void);
-void PopMatrix(void);
+/* The SDK ignores arguments; the event camera caller supplies one. */
+void PopMatrix();
 void OuterProduct12(VECTOR *a, VECTOR *b, VECTOR *result);
 MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 MATRIX *MulMatrix(MATRIX *matrix, MATRIX *right);

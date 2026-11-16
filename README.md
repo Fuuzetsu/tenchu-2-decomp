@@ -41,13 +41,17 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **seven recovered C functions / 3,116 text bytes** for story
-motion and interpolation. Its complete sprite-motion draft remains nonmatching.
+`game/event.bin` adds **nine recovered C functions / 4,264 text bytes** for story
+motion, interpolation, camera updates and retained control reset. Its complete
+sprite-motion draft remains nonmatching.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
 increase C coverage. Source-kind and ownership checks reject ambiguous options.
+The event image uses a zero small-data limit (`-G0`), matching its absolute global
+accesses; other images retain the default `-G8` profile. The same image setting
+applies to builds, standalone matching and independently linked fixtures.
 
 ```sh
 ./dev.sh python3 tools/disassemble.py             # local analysis, not committed
@@ -84,6 +88,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
 ./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
+./dev.sh python3 tools/check_story_camera.py      # camera playback gates, real SDK matrix calls and reference-view submission boundary
+./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --capture /path/to/jp-story-motion-oracle.jsonl # existing JP motion states through retail/recovered actor callers
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection

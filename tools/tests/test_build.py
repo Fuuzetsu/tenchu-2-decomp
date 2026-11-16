@@ -1,9 +1,47 @@
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import owned_spans, source_coverage
+from build import compile_c, owned_spans, source_coverage
+
+
+class CompilerProfileTest(unittest.TestCase):
+    def test_compiler_and_translator_share_image_small_data_limit(self):
+        def fake_run(args, **kwargs):
+            if args[0] == "cpp":
+                Path(args[-1]).write_text("")
+
+        with tempfile.TemporaryDirectory() as directory:
+            for limit in (0, 8):
+                with (
+                    self.subTest(limit=limit),
+                    patch("build.run", side_effect=fake_run) as run,
+                ):
+                    compile_c(
+                        "fixture.c", Path(directory) / "fixture", small_data_limit=limit
+                    )
+                    for tool in ("cc1-281", "maspsx"):
+                        invocation = next(
+                            call.args[0]
+                            for call in run.call_args_list
+                            if call.args[0][0] == tool
+                        )
+                        self.assertEqual(
+                            [arg for arg in invocation if arg.startswith("-G")],
+                            [f"-G{limit}"],
+                        )
+
+    def test_unsupported_or_conflicting_profiles_fail_before_compilation(self):
+        for limit, gp in ((4, ()), ("0", ()), (False, ()), (0, ("Global",))):
+            with self.subTest(limit=limit, gp=gp), patch("build.run") as run:
+                with self.assertRaises(ValueError):
+                    compile_c(
+                        "fixture.c", Path("unused/fixture"), gp, small_data_limit=limit
+                    )
+                run.assert_not_called()
 
 
 class SourceOwnershipTest(unittest.TestCase):
