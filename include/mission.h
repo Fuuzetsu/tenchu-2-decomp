@@ -24,7 +24,7 @@ void ShowMissionLoading(short step);
 void LoadMissionSound(short character, short map);
 void InitMissionEquipment(void);
 short SelectMissionEquipment(void);
-void UpdateMissionEquipment(short drawing);
+void UpdateMissionScenario(short updating);
 void InitMissionItems(void);
 void FreeMissionItems(void);
 void LoadMissionActors(short character, short map);

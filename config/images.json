@@ -55,7 +55,9 @@
     "header_size": 0,
     "size": 35228,
     "sha256": "e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b",
-    "load": "0x800d0610"
+    "load": "0x800d0610",
+    "gp": "0x8008e464",
+    "small_data_limit": 0
   },
   "game/event.bin": {
     "volume_path": "o:\\cdimage\\game\\module\\event.bin",

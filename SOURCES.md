@@ -8256,3 +8256,56 @@ lifetime. Its existing supplied file/GPU boundaries and ordinary-play limitation
 are unchanged. The complete function contributes 1,524 text bytes and one function
 to matching coverage; the five event drafts and all other unresolved boundaries
 remain separately tracked.
+
+
+### Game data module entry points and periodic mission arrows
+
+Authoritative instructions and static references come from the user's hash-verified
+JP `game/datamng.bin` (`e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b`).
+The already recovered main mission loop loads it at `800d0610` and calls
+`800d0c60`, `800d0c90` and `800d1fa8` with main GP retained. The contiguous
+`800d0c60..800d2f68` text contains no GP-based accesses; `-G0` is an image-wide
+profile derived from those instructions. Prefix and trailing data are preserved
+separately and do not count toward recovered C coverage.
+
+Read-only PC checkout `c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies analysis
+leads in `private/tenchu2-campaign-20261108/jp-game-module/functions.tsv` and
+`c/{800d0c60,800d0c90,800d1b24,800d1f20,800d1fa8,800d202c,800d2d34}.c` within
+that directory. Retail instructions and caller review correct its spurious
+prefix-data entries and internal selector split at `800d12cc`. The separate
+inventory currently has seven provisional entries and four reviewed exact bodies.
+No generated decompiler output or game data is committed.
+
+InitMissionEquipment `800d0c60/48` publishes the attack-table file result.
+DrawEquipmentDescription `800d1f20/136` updates the retained POLY_FT4 coordinates
+when either horizontal UV is nonzero, preserving all other primitive bytes and
+submitting to the live ordering table. UpdateMissionScenario `800d1fa8/132`
+dispatches map zero to training and maps 6, 21 and 23 to periodic arrows; its
+previous equipment-update name was corrected in the main caller and bindings.
+SpawnMissionArrow `800d2d34/564` preserves the signed flag and tick gates,
+difficulty division trap, ordered RNG calls, wrapped position/direction math,
+state-five height behavior, live player rereads and vector padding. All four
+bodies match exactly under the unchanged default C flags plus the image's `-G0`.
+Names are descriptive recovered identities, not recovered T2 debug symbols.
+
+T1 at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides the GsSortPoly SDK
+identity at `800641f4/452` through `config/functions.main.exe.tsv` and
+`config/symbols.main.exe.txt`. Its original/rebuilt main images agree. Comparing
+the corresponding T2 `80071bc0/452` body finds only eleven global-address
+HI16/LO16 pairs and one JAL relocation changed: the other instruction words and
+all branches agree. Work-buffer and screen-offset globals change to `800ceff0`,
+`800cee5c` and `800cee5e`; the helper target changes from `80064154` to `80071d90`.
+This corroborates the SDK binding and primitive ABI; no T1 gameplay implementation
+is imported for these four data-module functions.
+
+`tools/check_mission_scenario.py` reuses ThinkingMachine, the existing returning
+ABI check, guarded owned state and independent RNG expectation. Retail, rebuilt
+and independently linked C pass four file cases, 78 dispatch cases, 168 whole
+primitive cases, 1,260 arrow gating/arithmetic cases, three divide-by-zero traps,
+eight callback mutations and a 2,403-tick carried RNG sequence with five arrow
+submissions. Cases cover signed/truncated arguments, integer edges, invalid
+negative difficulty values, invisible/negative-width UVs, caller-clobbered
+registers and cached versus live position/global reads. Actual RNG and SDK
+trigonometry execute. File acquisition, training, arrow construction and polygon
+submission are explicit supplied leaves; fonts, GPU pixels, complete training,
+full equipment flow and ordinary play remain unverified here.

@@ -105,7 +105,7 @@ short RunMission(void)
     LoadMissionActors(CurrentCharacter, CurrentMap);
     LoadMissionMap(CurrentMap);
     LoadXaArchive(MissionMusicPath, MissionMusicTracks);
-    UpdateMissionEquipment(0);
+    UpdateMissionScenario(0);
     if (CurrentMap == 12) {
         StealthEvent *events = TatsumaruMapTwelveStealthEvents;
         for (i = 6; i >= 0; i--)
@@ -213,7 +213,7 @@ short RunMission(void)
         if (ending == 0 || ending > 20) {
             UpdateItems();
             DrawHud();
-            UpdateMissionEquipment(1);
+            UpdateMissionScenario(1);
         }
         DrawEffects();
         if (buttons == (unsigned int)-1)

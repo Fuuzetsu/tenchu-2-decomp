@@ -64,7 +64,13 @@ are verified drafts with six, 29, four and seven differing instructions,
 respectively; the 940-byte character loader draft compiles to 928 bytes.
 The separate event inventory has 39 provisional / 39 reviewed entries. Next are
 these five remaining event matches, source data ownership and scene integration,
-alongside the remaining main game/engine drafts.
+alongside the remaining main game/engine drafts. The game data module now adds
+four matching C functions / 880 text bytes in four units: attack-table loading,
+equipment-description drawing, mission scenario dispatch and periodic arrows.
+Its inventory has seven provisional / four reviewed boundaries, no gaps or
+conflicting extents. Equipment selection, description texture construction and
+training occupy the remaining 8,088 identified code bytes. Total exact C is
+511 functions / 290,856 text bytes in 389 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -132,7 +138,7 @@ epilogue scheduling instructions remain different. The complete mission loop
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
-loading and remaining mission/engine bodies. The other eleven images have no C recovery yet.
+loading and remaining mission/engine bodies. The other ten images have no C recovery yet.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -8990,3 +8996,54 @@ and cast tables used by the newly matching resource loader. Existing PC equipmen
 records and module analysis are available for reuse. Five event drafts, source
 data ownership, other images and ordinary-play comparison remain open. The
 full-game goal remains active.
+
+
+Mission actor resource matching was committed as `70cefe5` (Codex). The next
+increment starts the game data module, loaded at `800d0610` by the mission loop.
+Its contiguous `800d0c60..800d2f68` code span contains seven provisional functions
+and 8,968 text bytes. Data precedes and follows that span. The module inherits
+main GP `8008e464`, but its code uses absolute global accesses and no GP-based
+accesses; its image profile therefore uses `-G0`, as for the event module.
+The old analysis split at `800d12cc` is an internal equipment-selector
+continuation, not a new function, and the prefix-data pseudo-functions are
+excluded from the inventory.
+
+Four complete functions match exactly under that image profile:
+InitMissionEquipment `800d0c60/48`, DrawEquipmentDescription `800d1f20/136`,
+UpdateMissionScenario `800d1fa8/132` and SpawnMissionArrow `800d2d34/564`.
+The former UpdateMissionEquipment name was misleading: this callback runs
+training for map zero and arrow attacks for maps 6, 21 and 23. The main mission
+call sites now use the corrected descriptive name. The drawing helper positions
+a retained 40-byte textured description quad; it is not a selection-bar helper.
+
+The arrow body preserves the signed update flag, 300-tick gate, live difficulty
+read after the first RNG call, division-by-zero trap, cached starting X/Z, live
+player-height reads and state-five height special case. Its fourth random value
+remains in the source vector's padding, while direction padding is -1. Arithmetic
+wrap and operation order remain those of the retail MIPS body. A single height
+assignment and ordinary vector assignments reproduce the 56-byte frame and all
+instructions without padding, register pins or per-function flags.
+
+`check_mission_scenario.py` compares retail, rebuilt and independently linked C
+with the existing CPU/returning-ABI fixture. Four file cases, 78 signed map/update
+cases, 168 whole-quad cases, 1,260 tick/RNG/difficulty/position cases, three division
+traps and eight live callback mutations pass. A carried 2,403-tick scenario agrees
+on five arrow submissions and retained RNG. Actual RNG and SDK sine/cosine run;
+file acquisition, training, arrow construction and polygon submission are supplied
+boundaries. These are bounded behavior checks, not full training, equipment,
+rendering or ordinary-play evidence.
+
+Coverage is 511 exact C functions / 290,856 text bytes in 389 units: GAME.EXE
+473 / 271,404 in 353 units; event.bin 34 / 18,572 in 32 units; game/datamng.bin
+4 / 880 in four units. Main and event drafts, C-generated data and six handwritten
+assembly functions are unchanged. The data-module inventory reports seven
+provisional / four reviewed boundaries, no gaps or conflicting extents, 38 external
+call targets and 17 data-pointer targets without entries. Its three unrecovered
+functions occupy 8,088 bytes: equipment selection (3,732), description texture
+construction (1,020) and training (3,336).
+All thirteen image comparisons, 27 tool tests and 191-file Python formatting/lint
+checks pass, as does the focused scenario checker against the updated exact build.
+
+Continue those mission paths and remaining main game/engine matches. The five
+event drafts, source-owned module data, ten other images, full boundary audit
+and ordinary-play comparison remain open. The complete goal remains active.

@@ -1,0 +1,6 @@
+# address\tsize\tname\tidentity evidence
+# Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d0c60	48	InitMissionEquipment	Verified main-image module entry; loads the weapon attack table and publishes AttackDefinitions; exact C
+800d1f20	136	DrawEquipmentDescription	Descriptive name; retained textured description quad, signed screen coordinates and GsSortPoly submission; exact C
+800d1fa8	132	UpdateMissionScenario	Verified main-image module entry; training on map zero and arrow attacks on maps 6, 21 and 23; exact C
+800d2d34	564	SpawnMissionArrow	Descriptive name; tick/difficulty RNG gate, player-relative randomized position and ordinary arrow construction; exact C

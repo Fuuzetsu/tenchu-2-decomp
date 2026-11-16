@@ -4239,5 +4239,39 @@
         "LookupStoryMap"
       ]
     }
+  ],
+  "game/datamng.bin": [
+    {
+      "start": "0x650",
+      "size": 48,
+      "source": "src/game/datamng.bin/equipment_init.c",
+      "functions": [
+        "InitMissionEquipment"
+      ]
+    },
+    {
+      "start": "0x1910",
+      "size": 136,
+      "source": "src/game/datamng.bin/equipment_description_draw.c",
+      "functions": [
+        "DrawEquipmentDescription"
+      ]
+    },
+    {
+      "start": "0x1998",
+      "size": 132,
+      "source": "src/game/datamng.bin/mission_scenario.c",
+      "functions": [
+        "UpdateMissionScenario"
+      ]
+    },
+    {
+      "start": "0x2724",
+      "size": 564,
+      "source": "src/game/datamng.bin/mission_arrow.c",
+      "functions": [
+        "SpawnMissionArrow"
+      ]
+    }
   ]
 }

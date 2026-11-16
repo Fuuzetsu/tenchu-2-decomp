@@ -58,14 +58,19 @@ differences still outside matching coverage.
 The texture archive upload, character and object loaders have behavior-checked
 drafts: the archive and object bodies differ in four and seven register
 instructions, while the 940-byte character body currently compiles to 928 bytes.
-Total exact C coverage is **507 functions / 289,976 text bytes in 385 units**.
+The game data module adds **four matching C functions / 880 text bytes**:
+mission attack-table initialization, equipment-description drawing, mission
+scenario dispatch and periodic arrow attacks. Its seven provisional function
+boundaries also include equipment selection, description texture generation and
+training logic, which remain unrecovered.
+Total exact C coverage is **511 functions / 290,856 text bytes in 389 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
 increase C coverage. Source-kind and ownership checks reject ambiguous options.
-The event image uses a zero small-data limit (`-G0`), matching its absolute global
-accesses; other images retain the default `-G8` profile. The same image setting
+The event and game data modules use a zero small-data limit (`-G0`), matching
+their absolute global accesses; other images retain the default `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
 
 ```sh
@@ -73,6 +78,8 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/inventory.py --ghidra /path/to/jp-current-functions.tsv
 ./dev.sh python3 tools/disassemble.py game/event.bin
 ./dev.sh python3 tools/inventory.py --target game/event.bin # separate provisional module inventory
+./dev.sh python3 tools/disassemble.py game/datamng.bin
+./dev.sh python3 tools/inventory.py --target game/datamng.bin
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
@@ -96,6 +103,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_actor_placement_menu.py # retained route formatting, live thinking labels and overlapping menu outputs
 ./dev.sh python3 tools/check_actor_layout.py     # complete import/export, aliased buffers and actual actor replacement lifetime
 ./dev.sh python3 tools/check_actor_layout.py --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_mission_scenario.py  # data-module initialization, scenario dispatch, description quad and periodic arrows
 ./dev.sh python3 tools/check_mission_actors.py    # complete nonmatching loader, cast filtering and file/actor lifecycle
 ./dev.sh python3 tools/check_mission_actors.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains
