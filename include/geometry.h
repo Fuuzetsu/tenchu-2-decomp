@@ -11,6 +11,10 @@ typedef struct {
 } SVECTOR;
 
 typedef struct {
+    unsigned char r, g, b, cd;
+} CVECTOR;
+
+typedef struct {
     short m[3][3];
     long t[3];
 } MATRIX;

@@ -80,6 +80,20 @@ typedef struct SPRT {
     short w, h;
 } SPRT;
 
+typedef struct SPRT_8 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0;
+    unsigned char u0, v0;
+    unsigned short clut;
+} SPRT_8;
+
+typedef struct POLY_F3 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0, x1, y1, x2, y2;
+} POLY_F3;
+
 typedef struct POLY_F4 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;
@@ -105,6 +119,12 @@ typedef struct LINE_G2 {
     unsigned char r1, g1, b1, pad;
     short x1, y1;
 } LINE_G2;
+
+typedef struct LINE_F2 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0, x1, y1;
+} LINE_F2;
 
 typedef struct POLY_FT4 {
     unsigned long tag;

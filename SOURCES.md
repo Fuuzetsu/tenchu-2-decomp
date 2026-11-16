@@ -6325,3 +6325,61 @@ Actual sprintf, allocator, relocation, TIM/SDK parsing, template construction,
 model construction and item reset execute; file acquisition and GPU operations
 are supplied. No disc transport, rendered pixels or ordinary play are claimed.
 Assets, captures, private exports and generated output remain outside Git.
+
+
+## Mission-map drawing draft and packet/state evidence (2026-11-16)
+
+`nonmatching/game.exe/mission_map.c` reconstructs the complete `80058ae0`/2,084
+function. Its normal-profile text size and 144-byte frame agree; 123 instructions
+remain different. This draft adds no matching coverage. The JP disassembly is
+the primary source, with the read-only private campaign
+`jp-game-module/c/80058ae0.c` export used only to identify the initial control/data
+flow. The prior matching item update, rice placement/control and reset establish
+the exploration and marker ownership. No T2 debug symbols are assumed.
+
+Read-only T1 `include/psxsdk/libgpu.h` and `libgte.h` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide the SPRT_8, POLY_F3, LINE_F2,
+DR_MODE and CVECTOR layouts. Packet lengths, GPU commands and the
+SetDrawMode binding at `8006f4d0` are verified directly against T2 instructions;
+its null texture-window argument writes a zero second command word. The existing
+DMA-tag macros and work-base accessors are reused. No SDK C coverage is added,
+and neither reference repository is changed.
+
+The recovered table at `80083d5c` holds six four-byte marker colors. The five rice
+slots use the first five; the player arrow uses the last. The command at
+`80084018` contains seven input masks and a signed -1 sentinel, followed by zero
+words. Progress at `8008e990` is tested against the current mask before checking
+completion, so another input at step seven advances to eight. Before completion,
+wrong input other than bit zero resets it; after completion it is retained. The
+last-draw tick at `8008e994` is updated only on a nonzero map, and signed elapsed
+time >=4 resets progress. The no-map branch reads no actor input and draws nothing.
+
+Each nonempty map draw places a mode packet in ordering slot four, 300 SPRT_8
+packets at screen coordinates (-80,-60)..(72,52), a POLY_F3 player arrow in slot
+three, optional pairs of LINE_F2 rice markers in slot three and another mode
+packet in slot four. Hidden tiles use the lower half of the texture; explored,
+previously completed or command-revealed cells use the upper half. Only the
+first 45 exploration bytes are read. Sixteen-bit coordinates retain wrap and
+are not clipped. Blinking uses game-tick mask 0x08. The original layer/scaling
+and color tables remain owned by the input image rather than copied into Git.
+
+`tools/check_mission_map.py` extends the existing instruction-fixture machinery,
+using real SDK draw-mode setup, work-base access, trigonometry and independently
+linked matching GetMoveSpeed with the separately linked drawing draft. Retail,
+rebuilt and draft pass 500 returning cases and 22 carried command steps. Cases
+cover all 24 map selections including map zero, the actual multi-floor boundaries
+in maps four and 22, absent/mixed/all rice markers, revealed/hidden/mixed cells,
+signed scale and coordinate extremes, division around zero, narrowed coordinates,
+exploration bytes aliased to the packet buffer, held/new/mixed input edges,
+command completion/sentinel behavior and signed tick wrapping.
+
+Six explicit SDK-entry mutations verify captured player position and arrow color,
+reloaded player/yaw and map fields, late rice pointers/colors and blink tick. Three
+unterminated layer searches stop at the first record outside the supplied array,
+comparing partial packet chains and unchanged work cursor rather than inventing
+a clamp or successful return. A permanent memory-read observer is installed before
+translation so Unicorn's cached blocks retain that stopping boundary. Complete
+owned memory and guards, packet payloads and tags, ordering links, call arguments,
+return values and preserved ABI on returning paths are checked. Actual rendering,
+disc assets, controller replay and ordinary play remain outside this fixture.
+Private exports, original tables and generated/compiler outputs remain outside Git.

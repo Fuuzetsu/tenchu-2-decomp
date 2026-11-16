@@ -126,6 +126,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_activation.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_resources.py # mission item textures/models, archive lifetime, reveal state and pool teardown
+./dev.sh python3 tools/check_mission_map.py # nonmatching map overlay, reveal command, packet chains and coordinate limits
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
 ./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh
@@ -544,6 +545,15 @@ payload. Teardown resets slots without releasing allocations. The resource fixtu
 passes eighteen image cases and 37 initialization/teardown pairs across retail,
 rebuilt and independently linked C, using actual allocator, texture, model and
 pool code. File acquisition and GPU submission are supplied boundaries.
+
+The complete mission-map drawing draft in `nonmatching/game.exe/mission_map.c`
+has the original 2,084-byte text size and 144-byte frame, with 123 differing
+instructions still outside matching coverage. It reconstructs the 300 map tiles,
+player arrow, blinking rice markers and timed reveal command. The packet fixture
+passes 500 returning cases, three stopped unterminated layer searches and 22
+carried command steps across retail, rebuilt and independent draft C. It checks
+complete packets, ordering-table links, guarded state and real scalar trigonometry;
+no rendered pixels or ordinary play are claimed.
 
 
 The full map-cell streaming updater now matches 2,384 bytes. Its 171 owned cases,

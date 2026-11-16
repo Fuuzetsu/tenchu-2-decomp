@@ -7688,3 +7688,50 @@ the extent/gap/call/data-pointer boundaries remain unchanged. Continue remaining
 game/engine bodies, including mission-map drawing and item controllers, alongside
 the older actor/camera/loader matching boundaries. Other images, SDK/boundary
 review and complete ordinary-play validation remain open. The full goal stays active.
+
+
+Mission item resources were committed as `cab23b8` (Codex). Complete mission-map
+drawing `80058ae0`/2,084 is now a readable draft in
+`nonmatching/game.exe/mission_map.c`. It compiles to the original text size and
+144-byte frame, but 123 instructions still differ in scalar register choices,
+coordinate evaluation and scheduling. It is not counted as matching C. Explicit
+row exploration pointers and an indexed marker loop recover the original loop
+structure; no padding, register pins, volatile barriers or compiler exceptions
+are used. Alternative scalar widths, region/origin locals, grouped arithmetic,
+shared conversion helpers and coordinate narrowing did not resolve the boundary
+and are not adopted.
+
+The draft preserves the no-map early return, signed wrapping elapsed-tick check,
+input-edge command progression, completion followed by a sentinel-driven eighth
+step, bit-zero exception before completion and reset at a gap of four ticks.
+It emits two draw-mode packets around 300 8x8 tiles and a player triangle, with
+five possible blinking rice crosses. Explored bits, saved reveal state and command
+completion all reveal cells. Each row captures its exploration pointer. Player
+position is captured before work-base acquisition while yaw reloads before each
+of the three direction calculations. Layer search uses signed division by ten
+and an unbounded <= comparison. Scaled products wrap at 32 bits, shift right
+arithmetically and narrow to packet coordinates without clipping. Marker colors,
+positions, map selection and tick are read at their original boundaries.
+
+`check_mission_map.py` reuses the guarded-memory/ABI, packet and scalar-geometry
+fixtures. All 500 returning cases pass across retail, rebuilt and independently
+linked draft plus matching movement C: 165 original-table/floor/marker cases,
+55 arithmetic/truncation/output-alias cases, 274 command/input/tick-wrap cases
+and six boundary mutations. Three too-low positions are stopped at the first
+record read past the supplied layer table, with identical partial packets and
+state; they are not treated as successful returns. Twenty-two carried command
+steps also pass, retaining state through completion, sentinel progression,
+no-map return, reopening, timeout and wrong-input reset. Packet bytes, DMA links,
+work cursor, complete owned globals/guards and normal-return ABI are checked.
+SDK packet setup, work-base access and trigonometry execute. Supplied boundary
+mutations exercise captured position/arrow color and later live yaw/marker/tick
+reads. No raw input framework, rendered pixels or ordinary-play proof is added.
+
+Matching coverage remains 439 C functions / 255,392 text bytes in 324 units,
+plus 1,986 read-only bytes, twelve small-data bytes and six separately counted
+assembly functions. All thirteen image builds, 24 tool tests and 167-file Python
+lint/format checks pass. Inventory counts and the existing extent/gap/call/data-
+pointer boundaries are unchanged. Continue remaining game/engine recovery and
+this map-drawing source-layout boundary, alongside actor/camera/loader drafts.
+The other twelve images, SDK/boundary audit and complete ordinary-play validation
+remain open. The full goal stays active.

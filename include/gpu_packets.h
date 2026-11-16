@@ -20,6 +20,11 @@ typedef struct DR_STP {
     unsigned long code[2];
 } DR_STP;
 
+typedef struct DR_MODE {
+    unsigned long tag;
+    unsigned long code[2];
+} DR_MODE;
+
 typedef struct DR_MOVE {
     unsigned long tag;
     unsigned long code[5];
@@ -28,6 +33,7 @@ typedef struct DR_MOVE {
 int MargePrim(void *first, void *second);
 void SetDrawStp(DR_STP *packet, int enabled);
 void SetDrawMove(DR_MOVE *packet, RECT *rectangle, int x, int y);
+void SetDrawMode(DR_MODE *packet, int draw_in_display, int dither, int tpage, RECT *window);
 
 #define getTPage(mode, blend, x, y) \
     ((((mode) & 3) << 7) | (((blend) & 3) << 5) | \
@@ -50,7 +56,10 @@ void SetDrawMove(DR_MOVE *packet, RECT *rectangle, int x, int y);
 #define GPU_PACKET_LENGTH(type) ((sizeof(type) - sizeof(unsigned long)) / 4)
 #define setTile1(p) setlen((p), GPU_PACKET_LENGTH(TILE_1)), setcode((p), 0x68)
 #define setTile(p) setlen((p), GPU_PACKET_LENGTH(TILE)), setcode((p), 0x60)
+#define setSprt8(p) setlen((p), GPU_PACKET_LENGTH(SPRT_8)), setcode((p), 0x74)
+#define setLineF2(p) setlen((p), GPU_PACKET_LENGTH(LINE_F2)), setcode((p), 0x40)
 #define setLineG2(p) setlen((p), GPU_PACKET_LENGTH(LINE_G2)), setcode((p), 0x50)
+#define setPolyF3(p) setlen((p), GPU_PACKET_LENGTH(POLY_F3)), setcode((p), 0x20)
 #define setPolyF4(p) setlen((p), GPU_PACKET_LENGTH(POLY_F4)), setcode((p), 0x28)
 #define setPolyG4(p) setlen((p), GPU_PACKET_LENGTH(POLY_G4)), setcode((p), 0x38)
 #define setPolyFT4(p) setlen((p), GPU_PACKET_LENGTH(POLY_FT4)), setcode((p), 0x2c)
