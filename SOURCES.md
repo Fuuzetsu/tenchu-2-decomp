@@ -5685,3 +5685,31 @@ observed/supplied boundaries. Their call order and full owned state are checked;
 these fixtures do not establish ordinary play, hardware output or complete game
 recovery. Uninitialized caller-register/history/reset-time behavior is explicitly
 retained and tested with controlled caller stack contents, not silently repaired.
+
+
+## Mission ambient sound scheduler (2026-11-16)
+
+`src/game.exe/audio_ambient.c` recovers UpdateAmbientSound `80066008`/572.
+The JP instructions and private
+`tenchu2-campaign-20261108/jp-controllers/c/80066008.c` establish the interval
+table, signed timer comparisons, RNG order, alternating voice slots, map 21/23
+variants and pitch reset. Text matches with the default compiler profile. Names
+are descriptive; the original interval table retains original-image ownership.
+PC `crates/tenchu-core/src/tenchu2/audio.rs::Audio::ambient` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies prior algorithm context.
+Its initial-note assumptions and owned audio architecture are not substituted for
+the live short globals in T2. T1 `src/main.exe/SEMNG.C::SoundEx` at read-only
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related sound
+context, not evidence of a matching ambient function.
+
+`tools/check_audio.py` extends its existing instruction/ABI and guarded-state
+fixtures with independently linked ambient C. Its 880 owned cases cover interval
+zero/negative/positive behavior, signed timer wrap, every variant/pitch outcome,
+unchecked map indices and short voice/note wrap. Actual SDK RNG and matching
+PlaySoundEffect execute; the previously reviewed key-on/off boundary observes
+complete hardware-call arguments. The private `audio-oracle.py` and
+`jp-audio-oracle.jsonl`, external to the PC revision, supply all 8,000 saved calls
+with persistent state, including 2,675 ambient operations. Retail, rebuilt and
+independent ambient C agree on RNG, voice/timer state, call order and guarded
+memory. These are instruction records, not hardware audio or ordinary-play
+validation. This supersedes the older audio section's ambient-source boundary.

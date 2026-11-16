@@ -7097,3 +7097,29 @@ pass. The campaign's 399 owned transitions, 37 wrapper cases and 483 saved route
 still pass, as do preparation's 310 owned cases and 336 saved entries. Inventory
 is 412 reviewed of 519 provisional game entries, with 449 provisional SDK entries,
 one extent conflict, one gap, 37 unresolved calls and 329 data pointers.
+
+`src/game.exe/audio_ambient.c` now recovers complete UpdateAmbientSound
+`80066008`/572 under the default compiler profile. It preserves positive interval
+expiry and signed wrapping elapsed time, negative interval thirty-tick/random
+gates, alternating base/variant voices, the map 21/23 sound choice, pitch changes,
+exact RNG call order and restoration of the caller's voice slot. Zero intervals
+do nothing; negative intervals do not update the base timer. Variant playback
+resets the note to 36, while base playback retains the incoming note.
+
+The existing audio fixture now also executes independently linked ambient C.
+880 owned timing, rollover, seeded variant, unchecked map-index and short voice/
+pitch cases agree on retail, rebuilt and independent C, including full observed
+sound arguments, RNG state, guarded memory and returned-call ABI. All 8,000 saved
+JP audio records pass with persistent state: 2,672 direct, 2,653 positional and
+2,675 ambient operations. Actual playback, RNG and SDK math execute; key-on/off
+remain supplied hardware boundaries. This is instruction evidence, not audible
+output or ordinary play.
+
+Coverage is 407 matching C functions / 241,568 text bytes in 294 units, plus the
+unchanged 1,878 rodata and twelve small-data bytes. Inventory is 413 reviewed game
+entries of 519 provisional, alongside 449 provisional SDK entries; its outstanding
+extent/gap/call/data counts are unchanged. All thirteen image checks, 24 tool tests
+and 156-file Python formatting/lint checks pass. Continue UpdateAndDrawActors
+`8001c8f0`, then remaining mission/campaign bodies and images. The complete goal
+remains active; the preparation/camera matching boundaries and ordinary-play
+evidence remain open.

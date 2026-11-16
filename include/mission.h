@@ -28,6 +28,5 @@ void LoadMissionActors(short character, short map);
 void UpdateAndDrawActors(void);
 void UpdateActorActivation(void);
 int DrawMissionMap(Actor *actor);
-void UpdateAmbientSound(void);
 
 #endif

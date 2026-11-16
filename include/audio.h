@@ -7,6 +7,8 @@ extern short SoundEffectLevel, SoundEffectBank, SoundEffectNote, NextSoundVoice;
 extern int SoundProgramTicks[16];
 extern short XaPlaybackState;
 extern void *XaPlayingTrack;
+extern short AmbientSoundIntervals[], AmbientBaseVoice, AmbientVariantVoice;
+extern int AmbientBaseTick;
 
 void LoadXaArchive(char *path, void *tracks);
 void PlayXaTrack(short track);
@@ -15,6 +17,7 @@ void ResumeXaTrack(void);
 void SetXaVolume(short volume);
 void SetMasterVolume(short volume);
 void UpdateXaPlayback(void);
+void UpdateAmbientSound(void);
 int PlaySoundEffect(int sound, int parameters);
 void SsSetSerialVol(char channel, short left, short right);
 

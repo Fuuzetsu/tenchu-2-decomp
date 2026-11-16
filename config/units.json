@@ -3313,6 +3313,20 @@
         "start": "0x1b50",
         "size": 24
       }
+    },
+    {
+      "start": "0x54808",
+      "size": 572,
+      "source": "src/game.exe/audio_ambient.c",
+      "functions": [
+        "UpdateAmbientSound"
+      ],
+      "gp_externs": [
+        "CurrentMap",
+        "AmbientBaseVoice",
+        "AmbientVariantVoice",
+        "AmbientBaseTick"
+      ]
     }
   ]
 }

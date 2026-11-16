@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **406 recovered
-C functions / 240,996 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **407 recovered
+C functions / 241,568 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit. Map visibility includes
 64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
@@ -178,7 +178,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
 ./dev.sh python3 tools/check_actor_recovery.py    # recovery, defeat statistics and optional JP scene replay
 ./dev.sh python3 tools/check_actor_ledge.py       # ledge entry/control edges and optional JP ledge replay
-./dev.sh python3 tools/check_audio.py             # sound, voice banks, rumble and optional JP audio replay
+./dev.sh python3 tools/check_audio.py             # ambient timing/RNG, sound, voice banks, rumble and optional JP audio replay
 ./dev.sh python3 tools/check_relative_audio.py    # explicit-reference voice distance, camera pan and SDK traps
 ./dev.sh python3 tools/check_relative_audio.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_damage.py      # hit resolution, parries, resurrection and optional JP damage replay
