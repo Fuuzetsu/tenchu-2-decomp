@@ -445,6 +445,8 @@
 800620dc	392	DrawHudNumber	Descriptive name; JP signed digits, mutable sprite shadows, packed color writes and exact C
 80062264	172	ShowActorHealth	Descriptive name; JP duplicate suppression, first free health slot and kind-specific lifetime; exact C
 80062310	1180	RunCampaign	Descriptive name; JP five-kind sequence dispatch, story skip, failure/retry and save handoff; exact C
+80062b90	1660	RunIntroduction	Descriptive name; JP title/narration, sprite slices and columns, XA/input/fade transitions and asymmetric cleanup; exact C/table
+8006320c	512	RunMovieSequence	Descriptive name; JP frame-count gate, movie overlay, caller-held input, frame loop and graphics/map storage restore; exact C
 8006340c	48	RunEventSequence	Descriptive name; JP event-module loading, fixed overlay entry and signed-short result; exact C
 80064494	552	RunMissionFailure	Descriptive name; JP character background, input release gate, fade cadence, timeout and cleanup; exact C
 80064a34	5588	RunMission	Descriptive name; JP complete loading, pause, six objectives, countdown, carry state and cleanup; exact C/table and saved mission replay

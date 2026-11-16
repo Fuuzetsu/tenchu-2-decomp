@@ -202,6 +202,9 @@ long SetVideoMode(long mode);
 void GsInitGraph(unsigned short width, unsigned short height,
                  unsigned short mode, unsigned short dither,
                  unsigned short vram_mode);
+void GsInitGraph2(unsigned short width, unsigned short height,
+                  unsigned short mode, unsigned short dither,
+                  unsigned short vram_mode);
 void GsDefDispBuff(unsigned short x0, unsigned short y0,
                    unsigned short x1, unsigned short y1);
 void GsInit3D(void);

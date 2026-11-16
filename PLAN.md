@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 444 C functions / 257,036 text bytes in 327 units,
-plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 446 C functions / 259,208 text bytes in 329 units,
+plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -7900,3 +7900,49 @@ with one extent conflict, one gap, 37 unresolved calls and 329 data pointers.
 Continue remaining mission/game/engine bodies and the recorded nonmatching
 boundaries, then the other twelve images, SDK/boundary review and ordinary-play
 capture/replay. The complete goal stays active.
+
+The failure-screen recovery was committed as `7ba2aa1` (Codex). Complete
+introduction `80062b90`/1,660 and movie-sequence `8006320c`/512 now match as readable
+C, including their 176/312-byte frames and the introduction's 40-byte switch
+table. The recovered source preserves the original caller-held input registers,
+unhandled introduction resource choices and live movie frame limits. New names
+bind the original image/audio/movie paths and tables without importing their data.
+Movie overlay entry points are verified against the original loaded module, and
+GsInitGraph2's individual PsyQ signature matches; neither adds module/SDK C coverage.
+
+The introduction retains title slicing/UV/pivots, its two-sprite fade, missing-track
+and early-exit subtitle leak, the XA-ready wait, exact sixteen-column tick triggers,
+signed ages/positions and byte falloff, narration fades and cleanup. A one-poll
+abort on the first narration tick sets fade to zero and requires another exit
+trigger. Subsequent audio completion can overwrite an earlier abort result. Both
+quirks are now directly checked against retail. The movie handler retains its
+zero-length bypass, first-frame/negative-frame decoder skip, release-gated skipping,
+ungated abort, live resource/count reads, target arithmetic and graphics/map-memory
+restoration after stream teardown.
+
+`check_introduction.py` replays all 49 existing JP traces / 36,516 drawing snapshots
+and adds 195 owned cases: 141 title/resource/caller-state cases, 49 narration/audio/
+tick/text-width cases and five live mutations. Retail, rebuilt and independently
+linked C agree on complete supplied sprites, column state, save/globals/guards,
+resource lifetime/call order, presentation records and returning ABI. Replay keeps
+the historical recorder's supplied clock convention; owned checks separately
+cover interval-four tick changes, readiness waits, arithmetic edges and live column
+mutations. Formatting and column clearing execute; resources, drawing, XA and input/
+presentation are supplied. The unbounded XA wait/table search remains in source.
+
+`check_movie_sequence.py` passes 229 complete calls: 165 resource/frame-limit edges,
+52 input/caller-latch/negative-frame cases and twelve callback mutations. Actual
+formatting and map-storage initialization execute across retail/rebuilt/independent
+movie and map-storage C. Full map memory, published pointers/resident state, save/
+globals/guards, calls and preserved ABI agree; memory clearing, module/decoder,
+audio, GPU, pad and presentation remain supplied boundaries. Existing campaign
+checks still pass 399 owned transitions, 37 event-wrapper cases and 483 saved routes.
+No actual playback or ordinary-play completion is claimed.
+
+Coverage is 446 matching C functions / 259,208 text bytes in 329 units, 2,026 C
+rodata bytes and twelve sdata bytes. Six reviewed assembly functions remain
+separate. All thirteen images, 24 tool tests and 172-file Python lint/format checks
+pass. Inventory is 452 reviewed of 519 provisional game entries and 449 provisional
+SDK entries, with unchanged extent/gap/call/data-pointer boundaries. Continue the
+remaining mission/game/engine bodies and nonmatching drafts, then all other images,
+SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.

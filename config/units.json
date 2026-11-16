@@ -3661,6 +3661,32 @@
       ]
     },
     {
+      "start": "0x51390",
+      "size": 1660,
+      "source": "src/game.exe/introduction.c",
+      "functions": [
+        "RunIntroduction"
+      ],
+      "gp_externs": [
+        "CurrentResource"
+      ],
+      "rodata": {
+        "start": "0x1b28",
+        "size": 40
+      }
+    },
+    {
+      "start": "0x51a0c",
+      "size": 512,
+      "source": "src/game.exe/movie_sequence.c",
+      "functions": [
+        "RunMovieSequence"
+      ],
+      "gp_externs": [
+        "CurrentResource"
+      ]
+    },
+    {
       "start": "0x51c0c",
       "size": 48,
       "source": "src/game.exe/event_sequence.c",
