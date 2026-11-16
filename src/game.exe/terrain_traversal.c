@@ -87,6 +87,8 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
             TerrainTraversalPosition.vz -= step.vz;
             return &TerrainTraversalPosition;
         }
+        return &TerrainTraversalPosition;
     }
-    return &TerrainTraversalPosition;
+    else
+        return &TerrainTraversalPosition;
 }

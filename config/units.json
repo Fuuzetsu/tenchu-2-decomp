@@ -973,6 +973,31 @@
       ]
     },
     {
+      "start": "0x1c6d0",
+      "size": 772,
+      "source": "src/game.exe/terrain_probe.c",
+      "functions": [
+        "ProbeTerrain"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode",
+        "TerrainMaterial",
+        "TerrainOptions",
+        "TerrainAvoidWater"
+      ]
+    },
+    {
+      "start": "0x1c9d4",
+      "size": 1152,
+      "source": "src/game.exe/terrain_traversal.c",
+      "functions": [
+        "TraverseTerrainRay"
+      ],
+      "gp_externs": [
+        "TerrainCurrentNode"
+      ]
+    },
+    {
       "start": "0x1ce54",
       "size": 676,
       "source": "src/game.exe/terrain_ray.c",

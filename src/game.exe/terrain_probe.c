@@ -14,12 +14,12 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
     }
     if (result->steps.all != 0 || result->height >= 2000)
         TerrainCurrentNode = 0;
-    result->floor = GetTerrainHeight(x, y, z, 2);
-    category = (TerrainMaterial >> 12) & 3;
-    if (TerrainBlockedTransitions[category | ((result->material >> 10) & 12)])
-        result->floor = (int)0x80000000;
+    result->floor = GetTerrainHeight(x, y, z, TERRAIN_HEIGHT_UNCACHED);
+    if (TerrainBlockedTransitions[(category = (TerrainMaterial >> 12) & 3) |
+                                  ((result->material >> 10) & 12)])
+        result->floor = TERRAIN_MISSING;
     result->material = TerrainMaterial;
-    if (result->floor == (int)0x80000000)
+    if (result->floor == TERRAIN_MISSING)
     {
         result->height = 0;
         result->blocked = 15;
@@ -34,14 +34,19 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
     for (; corner < 4; corner++, bit <<= 1)
     {
         height = GetTerrainHeight(x + TerrainCorners[corner][0] * width, y,
-                                  z + TerrainCorners[corner][1] * width, 2);
+                                  z + TerrainCorners[corner][1] * width,
+                                  TERRAIN_HEIGHT_UNCACHED);
         if (TerrainAvoidWater && (TerrainMaterial & 0xf00) == 0x200)
-            height = (int)0x80000000;
-        if (height == (int)0x80000000 ||
+            height = TERRAIN_MISSING;
+        if (height == TERRAIN_MISSING ||
             (!(TerrainOptions & 1) &&
-             TerrainBlockedTransitions[((TerrainMaterial >> 12) & 3) + category * 4]) ||
-            (result->height < width * 4 && !(TerrainOptions & 1) &&
-             result->floor - height > 500 && !((result->material | TerrainMaterial) & 0x8000)))
+             TerrainBlockedTransitions[((TerrainMaterial >> 12) & 3) + category * 4]))
+        {
+            result->blocked |= bit;
+            continue;
+        }
+        if (result->height < width * 4 && !(TerrainOptions & 1) &&
+            result->floor - height > 500 && !((result->material | TerrainMaterial) & 0x8000))
             result->blocked |= bit;
         else if (result->floor < height)
             result->steps.side.lower |= bit;

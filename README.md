@@ -30,11 +30,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **423 recovered
-C functions / 249,208 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **425 recovered
+C functions / 251,132 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
-includes another 24. Map visibility includes 64 reviewed SDK inline GTE matrix-load
+and terrain probe each include another 24. Map visibility includes 64 reviewed
+SDK inline GTE matrix-load
 bytes within its C unit; the map-cell screen
 predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
@@ -252,11 +253,11 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_actor_frame.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_physics.py     # original versus separately linked physics draft
 ./dev.sh python3 tools/check_actor_physics.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_terrain_probe.py     # separately linked probe, scratchpad stack and terrain edges
+./dev.sh python3 tools/check_terrain_probe.py     # matching probe, scratchpad stack and terrain edges
 ./dev.sh python3 tools/check_terrain_probe.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_terrain_height.py    # matching height query, MCD cells, masks, slopes and cache
 ./dev.sh python3 tools/check_terrain_height.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_terrain_rays.py      # matching ray, traversal draft and normalization traps
+./dev.sh python3 tools/check_terrain_rays.py      # matching height/probe/ray/traversal integration and normalization traps
 ./dev.sh python3 tools/check_terrain_rays.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_effect_pool.py       # ownership, exhaustion and actual trail lifetime
 ./dev.sh python3 tools/check_water_effects.py     # ripple/spray/splash construction, RNG and eviction
@@ -350,13 +351,13 @@ wrapped strict bounds. The fixture adds 163 nearby-query cases and replays 52,74
 allocation/removal calls plus 19,500 nearby-object calls. Allocation now uses the
 separately linked draft in this replay too; both drafts remain outside C coverage.
 
-`nonmatching/game.exe/terrain_probe.c` reconstructs centre/corner probing, material
+`src/game.exe/terrain_probe.c` matches all 772 bytes of centre/corner probing, material
 transitions, step masks, cache resets and the shared fallback result. Its fixture
 passes 371 supplied-height boundaries, 144 synthetic-map cases and all 17,250
-existing JP sequential probes with original height queries. The original six
-scratchpad stack-switch instructions are retained as reviewed inline assembly.
-The draft emits 760 bytes against 772, with unresolved option reloads, scheduling
-and register choices. It remains outside matching coverage and is not play evidence.
+existing JP sequential probes across retail, rebuilt and independently linked C,
+with matching height queries. The original six scratchpad stack-switch
+instructions are retained as 24 bytes of reviewed inline assembly. It is bounded
+instruction evidence, not ordinary-play validation.
 
 `src/game.exe/terrain_height.c` matches all 1,392 bytes of `GetTerrainHeight`,
 including map-cell and quarter-bucket lookup, cached nodes, signed occupancy
@@ -370,13 +371,15 @@ supplied. Neither dataset is ordinary-play evidence.
 
 `src/game.exe/terrain_ray.c` now matches all 676 bytes of `TraceTerrainRay`,
 including signed normalization, the extra postdecrement step, asymmetric water
-transitions and backtracking. `nonmatching/game.exe/terrain_traversal.c` preserves
-the separate traversal count, boundary skipping and conditional backtracking;
-it emits 1,148 bytes against 1,152 because one result-address load is scheduled
-differently. The shared fixture passes 809 owned cases, including the SDK's
-signed-add overflow exceptions, and both existing JP terrain datasets. Original
-height queries execute normally; bounded GTE operations are supplied. Traversal
-remains outside matching coverage.
+transitions and backtracking. `src/game.exe/terrain_traversal.c` matches all
+1,152 bytes of traversal, preserving the separate traversal count, boundary
+skipping and conditional backtracking. The initial miss and blocked paths retain
+their separate returns. The shared
+fixture passes 809 owned cases, including the SDK's signed-add overflow
+exceptions, and both existing JP terrain datasets. Its independent machine runs
+all four matching C bodies together: height, probe, ray and traversal. Complete
+state and saved results agree with retail and rebuilt code; bounded SDK GTE
+operations remain supplied. This is not ordinary-play evidence.
 
 
 `src/game.exe/model_points.c` recovers the world- and screen-point helpers,

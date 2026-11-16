@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check matching ray stepping and the separate traversal draft.
+"""Check matching terrain queries, ray stepping and node traversal together.
 
-Height queries normally execute retail instructions. Supplied-height cases
-isolate termination, material transitions and the traversal's zero-mask branch,
+The independent machine executes C height, probe, ray and traversal bodies.
+Supplied-height cases isolate termination, material transitions and the zero-mask branch,
 which ordinary successful surface queries do not expose. Private replay uses
 the existing terrain records and the bounded VectorNormal GTE fixture.
 """
@@ -22,6 +22,8 @@ from check_actor_setup import read, write
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_terrain_height import (
+    GP_EXTERNS as HEIGHT_GP_EXTERNS,
+    SOURCE as HEIGHT_SOURCE,
     HIT,
     NORMAL,
     POSITION,
@@ -33,25 +35,33 @@ from check_terrain_height import (
     node,
     replay,
 )
-from check_terrain_probe import MISSING, SAVED, STACK
+from check_terrain_probe import (
+    GP_EXTERNS as PROBE_GP_EXTERNS,
+    MISSING,
+    PROBE,
+    SAVED,
+    STACK,
+)
 from disc import File, volume_files
 
-DRAFT = 0x801A0000
+SOURCE_ENTRIES = {TRAVERSAL: 0x801A0000, PROBE: 0x801C0000, RAY: 0x801D0000}
 
 
 class RayMachine(HeightMachine):
-    def __init__(self, image, traversal_draft=False):
-        super().__init__(image)
+    def __init__(self, image, source=False):
+        super().__init__(image, source=source)
         self.query_responses = None
         self.normal_inputs = []
         self.normal_address = None
-        if traversal_draft:
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, self.traversal, begin=TRAVERSAL, end=TRAVERSAL
-            )
+        if source:
+            self.entry = SOURCE_ENTRIES[PROBE]
+            for entry in (RAY, TRAVERSAL):
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
+                )
 
-    def traversal(self, cpu, address, size, data):
-        cpu.reg_write(mips.UC_MIPS_REG_PC, DRAFT)
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, SOURCE_ENTRIES[address])
 
     def normal(self, cpu, address, size, data):
         self.normal_address = address
@@ -147,11 +157,11 @@ def run(machines, row, entry):
                 roots=machine.sqrt_inputs[:],
             )
         )
-    if results[0] != results[1]:
+    if any(result != results[0] for result in results[1:]):
         differences = {
-            key: (results[0][key], results[1][key])
+            key: [result[key] for result in results]
             for key in results[0]
-            if results[0][key] != results[1][key]
+            if any(result[key] != results[0][key] for result in results[1:])
         }
         raise ValueError(f"ray {entry:#x} differs: {differences}; input: {row}")
     actual = results[0]
@@ -341,15 +351,23 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before ray checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/terrain_traversal.c",
-        DRAFT,
-        ("TerrainCurrentNode",),
-    )
-    machines = [RayMachine(original), RayMachine(rebuilt, traversal_draft=True)]
-    put(machines[1], DRAFT, draft)
+    machines = [
+        RayMachine(original),
+        RayMachine(rebuilt),
+        RayMachine(rebuilt, source=True),
+    ]
+    for name, address, externs in (
+        ("height", HEIGHT_SOURCE, HEIGHT_GP_EXTERNS),
+        ("probe", SOURCE_ENTRIES[PROBE], PROBE_GP_EXTERNS),
+        ("ray", SOURCE_ENTRIES[RAY], ("TerrainCurrentNode",)),
+        ("traversal", SOURCE_ENTRIES[TRAVERSAL], ("TerrainCurrentNode",)),
+    ):
+        source = compile_fixture(
+            ROOT / f"src/game.exe/terrain_{name}.c", address, externs
+        )
+        put(machines[2], address, source)
     print(
-        f"Terrain rays: {check_edges(machines)} map, normalization, count, material, boundary and skip cases pass original/rebuilt ray and draft traversal",
+        f"Terrain rays: {check_edges(machines)} map, normalization, count, material, boundary and skip cases pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:
@@ -358,7 +376,7 @@ def main():
             machine.query_responses = None
         for name in ("jp-terrain-oracle.jsonl", "jp-terrain-search-oracle.jsonl"):
             print(
-                f"Existing {name}: {replay(machines, args.private / name, files)} pass rebuilt ray/draft traversal",
+                f"Existing {name}: {replay(machines, args.private / name, files)} pass retail/rebuilt/independent height, probe, ray and traversal C",
                 flush=True,
             )
 

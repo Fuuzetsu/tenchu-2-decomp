@@ -6016,3 +6016,39 @@ fixtures also pass their existing 371/144 and 809 owned cases respectively.
 ProbeTerrain and TraverseTerrainRay retain their recorded nonmatching source
 boundaries. These checks establish instruction behavior, not complete ordinary
 play. Original disc content, saved records and generated outputs remain ignored.
+
+## Matching terrain probe and traversal (2026-11-16)
+
+The earlier probe and traversal drafts are now `src/game.exe/terrain_probe.c`
+and `src/game.exe/terrain_traversal.c`, matching JP `8002ded0`/772 and
+`8002e1d4`/1,152 respectively. Read-only T1
+`src/main.exe/CONFLICT.C::{GetAreaMapVector,GetAreaMapPassage}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related algorithm context.
+PC `crates/tenchu-core/src/tenchu2/terrain/probe.rs` and the terrain traversal
+reference recorded earlier, at `63c82b53e5b250de947b6e508a29a3a32eecbe29`,
+corroborate T2's distinct semantics. The private `jp-game/c/8002e1d4.c` was
+rechecked as analysis only; retail instructions remain the matching authority.
+
+Capturing the centre category in the initial transition lookup reproduces the
+probe's first store/address schedule. An early continue after missing or blocked
+material rejection keeps the subsequent ledge decision separate and reproduces
+the original option reload. Traversal's distinct initial-miss and blocked-path
+returns preserve its duplicate address load and delay slot. Both match under the
+default profile without compiler-only padding, barriers or instruction changes.
+The probe's six genuine stack-switch instructions (24 bytes) retain the earlier
+documented scratchpad provenance; they are separately disclosed as inline
+assembly within this C unit. Its 56-byte frame and traversal's 48-byte frame agree.
+
+`check_terrain_probe.py` passes its 371 supplied-height boundaries, 144 synthetic
+map cases and 17,250 sequential JP records on retail, rebuilt and independent C.
+`check_terrain_rays.py` now independently links all four matching terrain bodies,
+redirects ray/traversal/height entries and invokes the independent probe body.
+Its owned code reservations remain outside the existing map, argument and stack
+ranges. Complete buffers/context, query order, normalization inputs and restored
+ABI are compared across all three machines in 809 owned cases. The SDK's bounded
+GTE model and signed-add overflow checks are unchanged. The complete existing
+JP datasets pass with all four C bodies together: 92,000 floors, 23,000 rays,
+34,500 probes and 11,500 traversals. No result is seeded between records; only
+the recorded reset and map transitions reset the cursor. These are bounded
+instruction checks, not complete ordinary-play evidence. Assets, RAM, original
+images and generated compiler output remain outside Git.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check terrain probing against retail and the existing private JP records.
+"""Check matching terrain probing against retail and existing private JP records.
 
 Owned boundary cases supply height-query results to isolate probe decisions.
-Flat-cell and private MCD cases execute the original height-query body. The
+Flat-cell and private MCD cases execute the matching height-query body. The
 private replay seeds the cursor once from the preceding recorded ray, then
 carries actual probe state forward. It does not revalidate the earlier rays
 or establish ordinary play.
@@ -24,7 +24,7 @@ from check_geometry import ROOT, Machine, short, signed
 from check_graphics import get, put
 from disc import File, volume_files
 
-PROBE, HEIGHT, DRAFT = 0x8002DED0, 0x8002D960, 0x80190000
+PROBE, HEIGHT, SOURCE = 0x8002DED0, 0x8002D960, 0x80190000
 RESULT, STACK, SPAD = 0x801B0020, 0x801FF000, 0x1F800000
 MISSING = -0x80000000
 GP_EXTERNS = (
@@ -316,18 +316,20 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before terrain checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/terrain_probe.c", DRAFT, GP_EXTERNS
-    )
-    machines = [ProbeMachine(original, PROBE), ProbeMachine(rebuilt, DRAFT)]
-    put(machines[1], DRAFT, draft)
+    source = compile_fixture(ROOT / "src/game.exe/terrain_probe.c", SOURCE, GP_EXTERNS)
+    machines = [
+        ProbeMachine(original, PROBE),
+        ProbeMachine(rebuilt, PROBE),
+        ProbeMachine(rebuilt, SOURCE),
+    ]
+    put(machines[2], SOURCE, source)
     print(
-        f"Terrain probe: {check_edges(machines)} owned boundary cases and {check_flat_maps(machines)} flat-map cases pass original/draft instructions",
+        f"Terrain probe: {check_edges(machines)} owned boundary cases and {check_flat_maps(machines)} flat-map cases pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:
         print(
-            f"Existing JP terrain oracle: {replay_private(machines, args.private, args.volume)} sequential probes pass original/draft instructions",
+            f"Existing JP terrain oracle: {replay_private(machines, args.private, args.volume)} sequential probes pass retail/rebuilt/independent C",
             flush=True,
         )
 

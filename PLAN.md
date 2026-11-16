@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 423 C functions / 249,208 text bytes in 310 units,
+Current recovery is 425 C functions / 251,132 text bytes in 312 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -96,7 +96,7 @@ release and paired texture/palette animation initialization also match. The comp
 map cache allocator/compactor now matches and passes owned allocation, overlapping
 move, exhaustion and failure/retry checks. Map texture/archive selection also
 matches and passes owned upload/cleanup checks. Continue the mission streaming paths. The adjacent
-terrain probe/traversal drafts remain open; GetTerrainHeight now matches exactly.
+terrain height, probe, ray and traversal bodies now all match exactly.
 Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -7465,3 +7465,37 @@ Continue ProbeTerrain and TraverseTerrainRay matching, then the remaining
 game/engine bodies. Loader/preparation/camera and other nonmatching drafts,
 the other twelve image recoveries and complete ordinary-play validation remain
 open. The full goal stays active.
+
+Terrain height was committed as `eebdf69` (Codex). ProbeTerrain `8002ded0`/772
+and TraverseTerrainRay `8002e1d4`/1,152 now also match exactly with the normal
+compiler profile. The probe captures the centre category while indexing its
+initial transition table, then rejects missing/water/material-blocked corners
+before the separate ledge check. That early continue preserves the retail option
+reload. Traversal keeps the initial-miss return separate from its blocked-path
+returns, reproducing the original duplicated address load and branch delay slot.
+No artificial barriers, padding, patches or special compiler flags are used.
+
+The four terrain query bodies now all have matching C. ProbeTerrain retains
+its six previously reviewed stack-switch instructions (24 inline assembly bytes)
+and original 56-byte frame; traversal retains its 48-byte frame. Signed counts,
+widths and masks, strict thresholds, category direction, partial/default results,
+water transitions, node-boundary skipping and cache/backtracking behavior remain.
+
+The probe fixture now compares retail, rebuilt and independent C: 371 supplied
+boundaries, 144 synthetic-map cases and all 17,250 existing sequential JP probes
+pass. The existing ray fixture now links all four C bodies independently and
+executes them together, with every machine included in state comparisons.
+All 809 normalization/count/material/boundary/skip cases pass. Both existing JP
+terrain datasets pass completely: 92,000 floors, 23,000 rays, 34,500 probes and
+11,500 traversals, carrying actual cursor state between records. Supplied heights
+isolate otherwise hidden zero-mask branches; bounded SDK GTE operations remain
+supplied. These are instruction records, not proof of ordinary play.
+
+Coverage is 425 matching C functions / 251,132 text bytes in 312 units, plus
+unchanged read-only/small data and the separately counted six assembly functions.
+All thirteen images, 24 tool tests and Python formatting/lint for 163 files pass.
+Inventory is 431 reviewed of 519 provisional game entries, with 449 provisional
+SDK entries and unchanged extent/gap/call/data-pointer boundaries. Continue the
+adjacent SetModelPartCollision and NextModelCollision matching boundaries, then
+remaining game/engine controllers. Other drafts, the other twelve images and
+complete ordinary-play validation remain open; the full goal remains active.
