@@ -8084,3 +8084,61 @@ ordered texture/flame events and RNG states. The separate 15,508 overlay updates
 and 930 command/presentation cases remain passing. Saved-record texture/flame
 boundaries stay supplied as required by their original recorder contract;
 ordinary play, pixel rendering and full scene/resource integration remain open.
+
+## Story captions and glyphs (2026-11-17)
+
+The six exact bodies at `800d6908..800d6a00` and `800d6c98..800d6e94`
+are recovered directly from the hash-checked JP event module. The drawing body
+at `800d6a00..800d6c98` is reconstructed in
+`nonmatching/game/event.bin/story_caption_draw.c`: all 664 bytes compile, with
+29 register/scheduling differences, so it remains outside matching coverage.
+The PC checkout at `c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies read-only
+boundary/type leads in `private/tenchu2-campaign-20261108/jp-event/c/800d69*.c`
+and `800d6{a,c,d}*.c`; the retail instructions, callers and owned-state checks
+establish each implemented behavior. Names are descriptive recovered identities.
+
+T1 at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies read-only BIOS-font and
+GPU references in `src/main.exe/SetupTelop.c`, `src/trial.exe/{TELOP.C,
+UploadTrialGlyph.c}` and `include/psxsdk/{libapi.h,libgpu.h}`. Their texture
+rasterizers differ from T2 and are not imported. T2 main-image `8006f570` is
+identified as Krom2RawAdd2 by comparison with T1 TRIAL `80081634`: the 172-byte
+bodies differ only in seven jump/call destinations, retaining identical internal
+jump positions and the same BIOS-font/conversion call relationships. The event
+caller passes an unsigned 16-bit code. This SDK identity is a linkage reference,
+not new C coverage.
+
+PrepareStoryCaption packs the current text, then rereads and advances the live
+cursor in two-byte steps until the leading byte is below 32, and skips that
+whole two-byte terminator. PackStoryCaption toggles the signed page with XOR 1,
+clears only that page's signed glyph count, and consumes big-endian code pairs
+until a control byte. There is no length clamp or special ASCII path.
+
+GetStoryGlyphPosition uses signed division by the region width divided by four,
+with truncation toward zero, remainder-based X and quotient-based Y. It increments
+the signed halfword count before storing its output coordinates, then rereads
+the live page/count for its return. Output aliases and the divide-by-zero trap
+are preserved. UploadStoryGlyph caches that rectangle before DrawSync(0), chooses
+Krom2RawAdd2 for codes through 0x989e and the custom table otherwise, expands the
+glyph and uploads a 4-word by 16-row rectangle without a trailing sync. Custom
+lookup returns the first matching entry or the zero-code sentinel's bitmap;
+there is no additional bounds check.
+
+ExpandStoryGlyph consumes 30 bytes of one-bit, MSB-first 16-by-15 font data.
+Each source byte becomes four bytes containing pairs of palette indices 0/1;
+it clears the final eight texture bytes for row sixteen. Overlapping source and
+shared output retain the retail read/write order. Drawing uses signed glyph
+counts, packed RGB/blend bits, fixed CLUT (256,480), wrapping UV coordinates,
+ordering-table slot zero and forty bytes of work-buffer advancement. It retains
+packet padding and the SDK DMA macro's reread of the ordering-table origin.
+
+`tools/check_story_captions.py` reuses the story/returning-ABI machine, guarded
+owned-state helpers, signed division and GPU packet-link expectations. Retail,
+rebuilt and independently linked C pass 308 glyph lookup/expansion cases,
+450 signed/wrapped/aliased placement cases, seven zero-column traps, 388 drawing
+cases, 274 upload/packing cases and six carried preparation/three-pass drawing
+cycles. Font acquisition, GPU synchronization and uploads are supplied leaves
+that clobber caller-saved registers; callback mutations distinguish cached
+rectangles from live pages, counts and text cursors. Complete buffers, guards,
+returns and call order are checked. The work-base getter/setter executes directly.
+These checks establish no font-ROM contents, GPU-rendered pixels, full scene
+integration or ordinary-play evidence.

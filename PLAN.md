@@ -51,16 +51,16 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds 23 matching C functions / 16,416 text bytes in
-21 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
+separately. The event module adds 29 matching C functions / 17,172 text bytes in
+27 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
-and actor flames. Its playback loop includes 48 reviewed inline scratchpad-stack
-instruction bytes. Twenty-three of twenty-four reviewed event boundaries match;
-the command dispatcher is a verified
-draft with six differing address-setup instructions. Its separate inventory
-still has 39 provisional entries. Next are remaining resource/dialogue helpers and
-the remaining dispatcher match.
+and actor flames, caption preparation and glyph conversion/placement/upload.
+Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
+Twenty-nine of thirty-one reviewed event boundaries match; the command dispatcher
+and caption drawing are verified drafts with six and 29 differing instructions,
+respectively. Its separate inventory still has 39 provisional entries. Next are
+the eight remaining resource helpers and the two remaining event matches.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -8866,3 +8866,37 @@ and the texture/character/object/sprite/clothing/portrait resource helpers.
 Continue remaining main game/engine drafts and the other eleven images. Module
 data ownership, full scene integration and ordinary-play validation remain open;
 the complete goal is still active.
+
+Facial animation, image helpers and actor flames were committed as `b2fc028`
+(Codex). The next increment recovers six caption functions (756 text bytes):
+PrepareStoryCaption `800d6908/124`, PackStoryCaption `800d6984/124`,
+FindStoryGlyph `800d6c98/72`, UploadStoryGlyph `800d6ce0/152`,
+ExpandStoryGlyph `800d6d78/96` and GetStoryGlyphPosition `800d6dd8/188`.
+The separate 664-byte DrawStoryCaption draft reproduces behavior but retains
+29 instruction differences in coordinate/texture-page register allocation and
+scheduling. It stays outside exact source coverage. Natural scalar code and
+existing SDK macros are used, with no flag exceptions or compiler scaffolding.
+
+The caption fixture passes 308 glyph cases, 450 placement cases, seven division
+traps, 388 packet cases, 274 packing/upload cases and six carried prepare/draw
+cycles across retail, rebuilt and independently linked C. Tests cover duplicate
+and sentinel glyphs, every byte pattern, overlapping conversion, signed division,
+count/coordinate wrap, aliased output stores, two-byte control terminators,
+font/custom threshold, empty and long captions, page switching, call-time changes,
+packet padding and DMA aliases. Only font lookup, sync and GPU uploads are supplied;
+actual work-buffer getter/setter executes. These are instruction cases, not
+ordinary play or rendered text.
+
+Exact C coverage is now 501 functions / 287,052 text bytes in 379 units:
+GAME.EXE remains 472 / 269,880 in 352 units; event.bin is 29 / 17,172 in
+27 units plus 48 switch-table bytes. All thirteen images remain byte-identical.
+The event inventory is 39 provisional / 31 reviewed entries, 29 exact and two
+verified drafts, with no gaps/conflicts; the 86 external/unresolved call and
+46 data-pointer targets are unchanged. Main drafts and assembly counts are
+unchanged. All 27 tool tests and 189-file Python formatting/lint checks pass.
+
+Next: recover the eight remaining event resource helpers at `800d5840..800d66bc`
+(texture archive wrapper/body, character, object, sprite, clothing and portrait
+paths), then resolve command/caption matches. Continue remaining main game/engine
+work and all other eleven images. Module data ownership, full scene integration
+and ordinary-play validation remain open. The complete goal remains active.

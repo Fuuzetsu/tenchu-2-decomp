@@ -41,15 +41,18 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **23 recovered C functions / 16,416 text bytes** and
+`game/event.bin` adds **29 recovered C functions / 17,172 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
 dispatch, camera updates, retained control reset, drawn/skipped presentation,
-facial animation, image/palette helpers and actor flames.
+facial animation, image/palette helpers, actor flames and caption preparation/
+glyph conversion, placement and upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-Twenty-three of twenty-four reviewed event functions match. The command dispatcher is
+Twenty-nine of thirty-one reviewed event functions match. The command dispatcher is
 a behavior-checked draft with six differing address-setup instructions; its
 2,412 text bytes and 152-byte switch table do not increase exact C coverage.
+The 664-byte caption drawing draft passes packet checks, with 29 instruction
+differences still outside matching coverage.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -102,6 +105,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_story_playback.py --private /path/to/existing/tenchu2-campaign-20261108 # saved JP exit traces with retail presentation
 ./dev.sh python3 tools/check_story_commands.py    # command draft, exact draw/step, live cursors, portraits and captions
 ./dev.sh python3 tools/check_story_faces.py       # facial cycles/uploads, TIM/palette edges and real-pool actor flames
+./dev.sh python3 tools/check_story_captions.py    # caption packing, glyph conversion/placement/uploads and drawing draft packets
 ./dev.sh python3 tools/check_story_commands.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --private /path/to/existing/tenchu2-campaign-20261108 # existing JP overlay/facial records with independently linked facial C
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \

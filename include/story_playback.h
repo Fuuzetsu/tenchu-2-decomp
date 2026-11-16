@@ -41,6 +41,15 @@ extern GsIMAGE StoryFaceImage;
 extern GsIMAGE StoryPaletteImage;
 extern RECT StoryTextureRegions[6];
 
+typedef struct StoryGlyph {
+    unsigned short code;
+    unsigned char bits[30];
+} StoryGlyph;
+
+extern RECT StoryCaptionRegions[2];
+extern StoryGlyph StoryCustomGlyphs[];
+extern unsigned long StoryGlyphPixels[32];
+
 void UpdateStoryCommands(int frame);
 void DrawStoryPresentation(int frame);
 void StepStoryPresentation(int frame);
@@ -50,6 +59,12 @@ void DecodeStoryFaceImage(unsigned long *data, GsIMAGE *image, int texture_slot)
 GsIMAGE *PrepareStoryPaletteImage(unsigned long *data);
 void SpawnStoryActorFlames(StoryMotion *motion, int option);
 void PrepareStoryCaption(void);
-void DrawStoryCaption(short x, short y, unsigned long color);
+int PackStoryCaption(unsigned char *text);
+int DrawStoryCaption(short x, short y, unsigned long color);
+unsigned char *FindStoryGlyph(unsigned short code);
+int UploadStoryGlyph(unsigned short code);
+unsigned long *ExpandStoryGlyph(unsigned char *glyph);
+int GetStoryGlyphPosition(short *x, short *y);
+long Krom2RawAdd2(unsigned short code);
 
 #endif

@@ -23,4 +23,11 @@
 800d5758	232	ApplyStoryFaceTexture	Descriptive name; full-word upload counter, reverse model-slot lookup, pixel upload and live mode masking; exact C
 800d66bc	300	SpawnStoryActorFlames	Descriptive name; one flame per live model part with real effect-pool construction and joint parents; exact C
 800d67e8	288	PrepareStoryPaletteImage	Descriptive name; SDK TIM parsing and conditional palette high-bit preparation; exact C
+800d6908	124	PrepareStoryCaption	Descriptive name; caption preparation followed by live two-byte text cursor advancement; exact C
+800d6984	124	PackStoryCaption	Descriptive name; page toggle, signed count reset and two-byte glyph iteration until a control byte; exact C
+800d6a00	664	DrawStoryCaption	Descriptive name; packed color/blend, signed caption span, repeated region reads, DMA linking and work-buffer publication; verified C draft, 29 instruction differences
+800d6c98	72	FindStoryGlyph	Descriptive name; first matching custom code or zero-sentinel glyph with no bounds check; exact C
+800d6ce0	152	UploadStoryGlyph	Descriptive name; cached glyph rectangle, sync then BIOS/custom selection, 4-bit expansion and upload; exact C
+800d6d78	96	ExpandStoryGlyph	Descriptive name; 30-byte one-bit glyph to 120 packed bytes and a zero final row; exact C
+800d6dd8	188	GetStoryGlyphPosition	Descriptive name; signed quotient/remainder placement, count wrap and live return after output stores; exact C
 800d6e94	80	LookupStoryMap	Descriptive name; unchecked paired event/map table search with signed halfword resource; exact C

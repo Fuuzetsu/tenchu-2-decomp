@@ -4136,6 +4136,54 @@
       ]
     },
     {
+      "start": "0x62f8",
+      "size": 124,
+      "source": "src/game/event.bin/story_caption_prepare.c",
+      "functions": [
+        "PrepareStoryCaption"
+      ]
+    },
+    {
+      "start": "0x6374",
+      "size": 124,
+      "source": "src/game/event.bin/story_caption_pack.c",
+      "functions": [
+        "PackStoryCaption"
+      ]
+    },
+    {
+      "start": "0x6688",
+      "size": 72,
+      "source": "src/game/event.bin/story_glyph_find.c",
+      "functions": [
+        "FindStoryGlyph"
+      ]
+    },
+    {
+      "start": "0x66d0",
+      "size": 152,
+      "source": "src/game/event.bin/story_glyph_upload.c",
+      "functions": [
+        "UploadStoryGlyph"
+      ]
+    },
+    {
+      "start": "0x6768",
+      "size": 96,
+      "source": "src/game/event.bin/story_glyph_expand.c",
+      "functions": [
+        "ExpandStoryGlyph"
+      ]
+    },
+    {
+      "start": "0x67c8",
+      "size": 188,
+      "source": "src/game/event.bin/story_glyph_position.c",
+      "functions": [
+        "GetStoryGlyphPosition"
+      ]
+    },
+    {
       "start": "0x6884",
       "size": 80,
       "source": "src/game/event.bin/story_map.c",
