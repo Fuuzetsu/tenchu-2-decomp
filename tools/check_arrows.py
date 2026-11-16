@@ -23,7 +23,7 @@ from check_actor_physics import MAP, TERRAIN as TERRAIN_STATE, load_map
 from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
 from check_actor_thinking import SEED
 from check_blade_control import PARTS
-from check_effect_pool import patch, run, word
+from check_effect_pool import patch, run, verify, word
 from check_explosives import CODE, recorded_cues, step as explosive_step
 from check_fire_arrows import (
     ExpectedFireArrow,
@@ -45,12 +45,21 @@ from disc import File, name_hash, volume_files
 
 LAUNCH, CONTROL, EMBEDDED = 0x8005C304, 0x8005C658, 0x8005CA54
 TRANSPOSE, COMPOSE, CLAMP = 0x80070450, 0x80072F90, 0x8002F604
+VARIANTS = ((0x8005C27C, 0x505A), (0x8005C2C0, 0x1056))
 
 
 class ArrowMachine(FireArrowMachine):
     def __init__(self, image, codes=()):
         super().__init__(image, codes)
-        for entry in (LAUNCH, CONTROL, EMBEDDED, TRANSPOSE, COMPOSE, CLAMP):
+        for entry in (
+            LAUNCH,
+            CONTROL,
+            EMBEDDED,
+            TRANSPOSE,
+            COMPOSE,
+            CLAMP,
+            *(entry for entry, _ in VARIANTS),
+        ):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -82,7 +91,7 @@ class ArrowMachine(FireArrowMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in (LAUNCH, CONTROL, EMBEDDED):
+        if entry in (LAUNCH, CONTROL, EMBEDDED, *(entry for entry, _ in VARIANTS)):
             return
         if entry not in (TRANSPOSE, COMPOSE, CLAMP):
             return super().boundary(cpu, address, size, data)
@@ -307,6 +316,108 @@ def step(machines, expected, entry, result=0):
         launch_entry=LAUNCH,
         launch_args=(expected.origin, expected.source),
     )
+
+
+def observe_variant_return(cpu, address, size, machine):
+    event = ("variant_return", cpu.reg_read(mips.UC_MIPS_REG_V0))
+    index = machine.indices[event[0]]
+    machine.events.append(event)
+    machine.indices[event[0]] += 1
+    for target, contents in machine.mutations.get((event[0], index), ()):
+        put(machine, target, contents)
+
+
+def install_variant_checks(machines, variants):
+    for machine in machines:
+        for entry, _ in variants:
+            at = machine.routes.get(entry, entry) + 16
+            machine.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                observe_variant_return,
+                user_data=machine,
+                begin=at,
+                end=at,
+            )
+
+
+def variant_step(machines, expected, entry, flags):
+    expected.events.clear()
+    expected.indices.clear()
+    for machine in machines:
+        machine.indices.clear()
+        machine.normal_address = None
+    args = (expected.origin, expected.source)
+    try:
+        result = expected.launch()
+        expected.emit("variant_return", result)
+        own = COLLISIONS + expected.read(result + 94, "<h") * 48
+        half(expected.state, own + 26, flags)
+    except unicorn.UcError as fault:
+        if fault.errno != unicorn.UC_ERR_EXCEPTION:
+            raise
+        for machine in machines:
+            machine.events.clear()
+            try:
+                machine.checked_call(entry, *args)
+            except unicorn.UcError as actual:
+                if (
+                    actual.errno != fault.errno
+                    or machine.normal_address != expected.math.normal_address
+                ):
+                    raise ValueError(
+                        "projectile variant changed its SDK trap"
+                    ) from actual
+            else:
+                raise ValueError("projectile variant stopped trapping")
+            if machine.events != expected.events:
+                raise ValueError("projectile variant changed pre-trap calls")
+        verify(machines, expected.state)
+        return True
+    run(machines, expected.state, entry, args, result, expected.events)
+    return False
+
+
+def variant_cases(machines, math, prepare_variant, variants):
+    cases = [
+        dict(direction=direction, distance=distance)
+        for direction, distance in itertools.product(
+            (
+                (0, 0, 0),
+                (0, 4096, 0),
+                (1200, -2400, 3600),
+                (2147483647, -2147483648, 2147483647),
+            ),
+            (-2147483648, -1, 0, 2049, 2147483647),
+        )
+    ]
+    cases += [
+        dict(source=source, origin=origin)
+        for source, origin in (
+            (WORLD_RESULT, WORLD_RESULT),
+            (POOL + 40, WORLD_RESULT),
+            (POOL + 104, WORLD_RESULT),
+            (POSITION, POSITION),
+            (POSITION, POOL + 40),
+            (POSITION, POOL + 104),
+        )
+    ]
+    cases += [
+        dict(
+            changes={
+                ("variant_return", 0): [
+                    (POOL + 102, struct.pack("<h", index)),
+                    (COLLISIONS + index * 48 + 26, struct.pack("<H", 0xFFFF)),
+                ]
+            }
+        )
+        for index in (-1, 0, 1, 63)
+    ]
+    traps = 0
+    for entry, flags in variants:
+        for case in cases:
+            expected = prepare_variant(machines, math, launch=True, **case)
+            traps += variant_step(machines, expected, entry, flags)
+    return len(cases) * len(variants), traps
 
 
 def checks(machines, math):
@@ -672,18 +783,27 @@ def main():
                 (LAUNCH, "arrow_launch"),
                 (CONTROL, "arrow_control"),
                 (EMBEDDED, "arrow_embedded"),
+                (VARIANTS[0][0], "arrow_variants"),
             )
         )
     )
+    codes += ((VARIANTS[1][0], CODE + 0x3000 + 68, b""),)
     machines = [
         ArrowMachine(original),
         ArrowMachine(rebuilt),
         ArrowMachine(original, codes),
     ]
     math = GrappleMath(original)
+    install_variant_checks(machines, VARIANTS)
     (launches, controls, embedded), traps = checks(machines, math)
     print(
         f"Arrows: {launches} launches, {controls} controls, {embedded} embedded updates ({traps} SDK traps) and {lifecycle(machines, math)} lifetime/recycling steps pass retail/rebuilt/independent C",
+        flush=True,
+    )
+    cases, variant_traps = variant_cases(machines, math, prepare, VARIANTS)
+    print(
+        f"Arrow variants: {cases} complete launch/alias/flag-replacement cases "
+        f"({variant_traps} SDK traps) pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:

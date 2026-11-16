@@ -7164,3 +7164,75 @@ color words and depth-limit changes during projection. All 778 previous geometry
 cases still pass. Actual transform setup executes; projection replies and final
 line submission remain explicit boundaries. Neither rendered pixels nor
 ordinary-play behavior is inferred from these CPU checks.
+
+
+## Item rotation variant and projectile collision wrappers (2026-11-16)
+
+DrawItemYXZ `8005b53c`/288, SpawnPoisonArrow `8005c27c`/68,
+SpawnNonWeaponArrow `8005c2c0`/68 and SpawnPoisonSpearTrap `8005caac`/68
+match in three readable C units. Their original instructions, the existing
+DrawItem, model-coordinate updates, arrow/spear constructors and damage
+controller provide the primary evidence. Every body matches on the first
+compile, including the original 32-byte drawing frame and 24-byte wrapper
+frames. No compiler-only storage, instruction adjustment or extra build option
+is used.
+
+T1 `src/main.exe/ITEM.C` (ReqItemArrow) at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` and PC
+`crates/tenchu-core/src/tenchu2/items/arrow.rs` at
+`63a49603febffd9fe612a92c665e41f587393258` were consulted read-only for arrow
+context. The PC constructor and register path confirm the existing ordinary/fire
+arrow distinctions; they do not supply these retained wrappers. No T1 debug
+identity, equivalent T1 body or private decompiler output is asserted/imported.
+Aligned JAL/address-word scans of all thirteen verified images find no references
+to the four new entries. The names describe proven operations; ordinary mission
+use and runtime-generated/indirect callers remain unresolved.
+
+DrawItemYXZ copies the slot's eight-byte model rotation into the selected model's
+first part, then the 88-byte item part into its root. The latter copy reads and
+writes five 16-byte chunks followed by eight bytes. It clears the live selected
+root's flag, updates the live selected first part with UpdateModelPart/YXZ,
+sets ModelDrawMode to one and submits the model selected after that update.
+The return value is zero. Apart from calling UpdateModelPart rather than
+UpdateModelPartZYX, its instructions match the neighboring DrawItem path.
+Repeated item/table reads remain necessary: a model copy can overwrite the
+slot's item identifier, and a callback can change the table before submission.
+
+`tools/check_item_motion.py` now independently links both drawing paths and
+executes the appropriate real SDK rotation routine in each. All 412 prior motion
+cases pass. Each drawing path passes 28 cases: twenty item/rotation combinations,
+four mutations at coordinate update/submission and four overlapping-model/slot
+layouts. The latter include a forward-overlapping root copy, a root copy that
+changes the item identifier, and the initial rotation copy changing that
+identifier before root selection. Full owned records/guards, call order, return
+value and preserved registers agree across retail, rebuilt and independent C.
+Final model submission remains a supplied boundary.
+
+Both arrow wrappers pass their original position/direction pointers to SpawnArrow;
+the spear wrapper calls SpawnSpearTrap. They preserve the returned object pointer,
+sign-extend its part.rotation.pad collider index, and replace the selected
+collision record's flags. They add no null/index checks. The poison variants
+write 0x505a: low type 26 reaches the poison/knockdown branch of the already
+recovered ControlCurrentActorDamage. The other arrow wrapper writes 0x1056,
+retaining object/type-22/projectile bits while omitting COLLISION_WEAPON (0x4000).
+No harmlessness or pickup behavior is inferred from that missing bit. Flag
+replacement occurs even when SpawnArrow selected its fire-arrow model and
+handler through the INT_MIN direction-pad sentinel.
+
+`tools/check_arrows.py` and `tools/check_spear_traps.py` reuse the existing
+launch models, item/collision ownership, SDK math, bounded GTE and ABI fixtures.
+Their independent source machines link both wrappers and the complete existing
+constructors. Sixty arrow-variant cases and thirty spear-variant cases cover
+vertical, zero, ordinary and signed-edge directions; negative/large distances;
+the fire sentinel; six position/direction alias layouts; and signed collider
+indices -1, 0, 1 and 63 injected immediately after constructor return. The latter
+seed destination flags with 0xffff and verify replacement rather than merging.
+All guarded state, including allocation/list contents, collision fields,
+direction changes and RNG, agrees. These variant cases return normally; existing
+base tests retain eight arrow and three spear SDK exceptions at matching stops.
+
+All earlier arrow checks (42 launches, 111 controllers, nine embedded updates
+and 532 carried lifecycle/recycling steps) and spear checks (28 launches,
+151 controllers and 117 carried steps) also pass. No private replay was rerun
+for these unreferenced entry points. The tests prove bounded CPU/resource
+behavior; they do not establish ordinary-play participation or rendered pixels.

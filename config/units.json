@@ -3522,6 +3522,14 @@
       ]
     },
     {
+      "start": "0x49d3c",
+      "size": 288,
+      "source": "src/game.exe/item_draw_yxz.c",
+      "functions": [
+        "DrawItemYXZ"
+      ]
+    },
+    {
       "start": "0x49e5c",
       "size": 816,
       "source": "src/game.exe/item_pickups.c",
@@ -3538,6 +3546,15 @@
         "ControlThrownPickup",
         "ControlItemPickup",
         "ControlFallingPickup"
+      ]
+    },
+    {
+      "start": "0x4aa7c",
+      "size": 136,
+      "source": "src/game.exe/arrow_variants.c",
+      "functions": [
+        "SpawnPoisonArrow",
+        "SpawnNonWeaponArrow"
       ]
     },
     {
@@ -3562,6 +3579,14 @@
       "source": "src/game.exe/arrow_embedded.c",
       "functions": [
         "ControlEmbeddedArrow"
+      ]
+    },
+    {
+      "start": "0x4b2ac",
+      "size": 68,
+      "source": "src/game.exe/spear_variant.c",
+      "functions": [
+        "SpawnPoisonSpearTrap"
       ]
     },
     {

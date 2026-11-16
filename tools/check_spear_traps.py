@@ -19,7 +19,7 @@ from unicorn import mips_const as mips
 from build import compile_fixture
 from check_actor_physics import MAP, TERRAIN as TERRAIN_STATE, load_map
 from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
-from check_arrows import prepare as arrow_inputs
+from check_arrows import install_variant_checks, variant_cases, prepare as arrow_inputs
 from check_blade_control import PARTS
 from check_effect_pool import patch, word
 from check_explosives import CODE, recorded_cues, step as explosive_step
@@ -34,13 +34,16 @@ from check_water_effects import peek
 from disc import File, name_hash, volume_files
 
 LAUNCH, CONTROL = 0x8005CAF0, 0x8005CD40
+VARIANT, VARIANT_CODE = 0x8005CAAC, CODE + 0x2000
 
 
 class SpearMachine(FireArrowMachine):
-    def __init__(self, image, code=None):
+    def __init__(self, image, code=None, variant=None):
         codes = ((LAUNCH, CODE, code), (CONTROL, CODE + 592, b"")) if code else ()
+        if variant is not None:
+            codes += ((VARIANT, VARIANT_CODE, variant),)
         super().__init__(image, codes)
-        for entry in (LAUNCH, CONTROL):
+        for entry in (LAUNCH, CONTROL, VARIANT):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -49,7 +52,7 @@ class SpearMachine(FireArrowMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if self.canonical.get(address, address) in (LAUNCH, CONTROL):
+        if self.canonical.get(address, address) in (LAUNCH, CONTROL, VARIANT):
             return
         return super().boundary(cpu, address, size, data)
 
@@ -418,15 +421,23 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run exact GAME.EXE build before spear checks")
     code = compile_fixture(ROOT / "src/game.exe/spear_trap.c", CODE)
+    variant = compile_fixture(ROOT / "src/game.exe/spear_variant.c", VARIANT_CODE)
     machines = [
         SpearMachine(original),
         SpearMachine(rebuilt),
-        SpearMachine(original, code),
+        SpearMachine(original, code, variant),
     ]
     math = GrappleMath(original)
+    install_variant_checks(machines, ((VARIANT, 0x505A),))
     launches, controls, traps = checks(machines, math)
     print(
         f"Spear traps: {launches} launches, {controls} controls ({traps} SDK traps) and {lifecycle(machines, math)} lifetime/recycling steps pass retail/rebuilt/independent C",
+        flush=True,
+    )
+    cases, variant_traps = variant_cases(machines, math, prepare, ((VARIANT, 0x505A),))
+    print(
+        f"Poison spear variant: {cases} complete launch/alias/flag-replacement cases "
+        f"({variant_traps} SDK traps) pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:

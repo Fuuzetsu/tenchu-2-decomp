@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **462 recovered
-C functions / 263,716 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **466 recovered
+C functions / 264,208 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -140,7 +140,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_resources.py # mission item textures/models, archive lifetime, reveal state and pool teardown
 ./dev.sh python3 tools/check_mission_map.py # nonmatching map overlay, reveal command, packet chains and coordinate limits
-./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
+./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic, both rotation orders and aliased model copies
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
 ./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh
 ./dev.sh python3 tools/check_item_aim_trace.py # aiming terrain traversal, node skips, normalization and traps
@@ -168,7 +168,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_poison_darts.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_fire_arrows.py # complete aiming, flame drawing, submerged handoff and contact/blast lifetimes
 ./dev.sh python3 tools/check_fire_arrows.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_arrows.py # ownerless launches, cached-bone embedding and full embedded lifetimes
+./dev.sh python3 tools/check_arrows.py # ownerless/flag-variant launches, cached-bone embedding and full embedded lifetimes
 ./dev.sh python3 tools/check_arrows.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_guns.py # muzzle/target traces, endpoint placement and delayed contact/impact lifetime
 ./dev.sh python3 tools/check_guns.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
@@ -182,7 +182,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_fire_breath.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_status_cloud.py # spit/trap variants, expanding collision and complete cloud lifetimes
 ./dev.sh python3 tools/check_status_cloud.py --private /path/to/existing/tenchu2-campaign-20261108
-./dev.sh python3 tools/check_spear_traps.py # spear basis, reversal, continued contacts and full lifetimes
+./dev.sh python3 tools/check_spear_traps.py # spear/poison-variant construction, reversal, contacts and full lifetimes
 ./dev.sh python3 tools/check_spear_traps.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_resurrection.py # return markers, decoy/voice/fade phases, streaming wait and complete expiry
 ./dev.sh python3 tools/check_resurrection.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT

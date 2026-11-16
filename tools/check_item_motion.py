@@ -27,6 +27,7 @@ from check_sprite_spawns import half
 from check_water_effects import peek
 
 MOTION, SCALED, DRAW = 0x8005AD28, 0x8005B054, 0x8005B41C
+DRAW_YXZ, UPDATE_YXZ, ROTATE_YXZ = 0x8005B53C, 0x80017FD0, 0x80070490
 TRAVERSE, RIPPLE, SPLASH, UPDATE, ROTATE = (
     0x8002E1D4,
     0x80044F98,
@@ -41,6 +42,7 @@ SOURCES = (
     (MOTION, "item_motion", 812),
     (SCALED, "item_scaled_motion", 968),
     (DRAW, "item_draw", 288),
+    (DRAW_YXZ, "item_draw_yxz", 288),
 )
 
 
@@ -53,10 +55,12 @@ class MotionMachine(ItemMachine):
             MOTION,
             SCALED,
             DRAW,
+            DRAW_YXZ,
             TRAVERSE,
             RIPPLE,
             SPLASH,
             UPDATE,
+            UPDATE_YXZ,
             MODEL_DRAW,
         ):
             self.cpu.hook_add(
@@ -68,9 +72,17 @@ class MotionMachine(ItemMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if canonical in (MOTION, SCALED, DRAW):
+        if canonical in (MOTION, SCALED, DRAW, DRAW_YXZ):
             return
-        if canonical not in (TRAVERSE, RIPPLE, SPLASH, TERRAIN, UPDATE, MODEL_DRAW):
+        if canonical not in (
+            TRAVERSE,
+            RIPPLE,
+            SPLASH,
+            TERRAIN,
+            UPDATE,
+            UPDATE_YXZ,
+            MODEL_DRAW,
+        ):
             return super().boundary(cpu, address, size, data)
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
         if address == TERRAIN:
@@ -88,7 +100,7 @@ class MotionMachine(ItemMachine):
                 get(self, args[0], 16),
                 signed(args[1]),
             )
-        elif address == UPDATE:
+        elif address in (UPDATE, UPDATE_YXZ):
             event = (
                 "update",
                 args[0],
@@ -117,7 +129,7 @@ class MotionMachine(ItemMachine):
             cpu.reg_write(mips.UC_MIPS_REG_V0, HIT if self.ray_hit is not None else 0)
         elif address == RIPPLE and self.ripple_replacement is not None:
             put(self, args[0], struct.pack("<4i", *self.ripple_replacement))
-        if address != UPDATE:
+        if address not in (UPDATE, UPDATE_YXZ):
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
@@ -408,11 +420,21 @@ def motion_cases(machines):
     return len(cases)
 
 
-def drawing_case(machines, math, *, item=1, rotation=(317, -511, 93, -1), change=None):
+def drawing_case(
+    machines,
+    math,
+    *,
+    entry=DRAW,
+    item=1,
+    rotation=(317, -511, 93, -1),
+    change=None,
+    alias=None,
+):
+    model = MODEL_A if alias is None else SLOT + alias
     memory = owned(
         (),
         (
-            (SLOT - 8, 164),
+            (SLOT - 192, 512),
             (TABLE - 8, 128),
             (MODEL_A - 8, 196),
             (MODEL_B - 8, 196),
@@ -421,38 +443,47 @@ def drawing_case(machines, math, *, item=1, rotation=(317, -511, 93, -1), change
     )
     half(memory, SLOT, item)
     patch(memory, OBJECT + 112, struct.pack("<4h", *rotation))
+    if alias == -16:
+        half(memory, SLOT + 28, 2)
     for index in range(-1, 28):
-        word(memory, TABLE + index * 4, MODEL_A if index == item else MODEL_B)
+        word(memory, TABLE + index * 4, model if index == item else MODEL_B)
     for machine in machines:
         machine.mutations = change or {}
         for address, data in memory.items():
             put(machine, address, bytes(data))
-    patch(memory, MODEL_A + 172, peek(memory, OBJECT + 112, 8))
-    patch(memory, MODEL_A + 4, peek(memory, OBJECT + 8, 88))
-    word(memory, MODEL_A + 4, 0)
+
+    def selected():
+        return number(memory, TABLE + number(memory, SLOT, "<h") * 4, "<I")
+
+    patch(memory, selected() + 172, peek(memory, OBJECT + 112, 8))
+    destination = selected() + 4
+    for offset, size in (*((i, 16) for i in range(0, 80, 16)), (80, 8)):
+        patch(memory, destination + offset, peek(memory, OBJECT + 8 + offset, size))
+    word(memory, selected() + 4, 0)
+    part = selected() + 92
     events = [
         (
             "update",
-            MODEL_A + 92,
-            peek(memory, MODEL_A + 92, 88),
+            part,
+            peek(memory, part, 88),
             number(memory, MODE, "<h"),
         )
     ]
     for address, data in (change or {}).get("update", ()):
         patch(memory, address, data)
-    put(math, PART, peek(memory, MODEL_A + 92, 88))
-    math.call(ROTATE, PART + 80, PART + 4)
-    patch(memory, MODEL_A + 96, get(math, PART + 4, 32))
-    word(memory, MODEL_A + 92, 0)
-    selected = number(memory, TABLE + number(memory, SLOT, "<h") * 4, "<I")
+    put(math, PART, peek(memory, part, 88))
+    math.call(ROTATE_YXZ if entry == DRAW_YXZ else ROTATE, PART + 80, PART + 4)
+    patch(memory, part + 4, get(math, PART + 4, 32))
+    word(memory, part, 0)
+    model = selected()
     half(memory, MODE, 1)
-    events.append(("model", selected, peek(memory, selected, 180), 1))
+    events.append(("model", model, peek(memory, model, 180), 1))
     for address, data in (change or {}).get("model", ()):
         patch(memory, address, data)
-    run(machines, memory, DRAW, (SLOT,), 0, events)
+    run(machines, memory, entry, (SLOT,), 0, events)
 
 
-def drawing_cases(machines, math):
+def drawing_cases(machines, math, entry=DRAW):
     count = 0
     for item, rotation in itertools.product(
         (-1, 0, 1, 20, 27),
@@ -463,7 +494,7 @@ def drawing_cases(machines, math):
             (4096, -4096, 16384, -32768),
         ),
     ):
-        drawing_case(machines, math, item=item, rotation=rotation)
+        drawing_case(machines, math, entry=entry, item=item, rotation=rotation)
         count += 1
     for change in (
         {"update": [(TABLE + 4, struct.pack("<I", MODEL_B))]},
@@ -471,7 +502,12 @@ def drawing_cases(machines, math):
         {"update": [(MODEL_A + 172, struct.pack("<4h", 91, 93, 95, 97))]},
         {"model": [(SLOT, struct.pack("<h", 2))]},
     ):
-        drawing_case(machines, math, change=change)
+        drawing_case(machines, math, entry=entry, change=change)
+        count += 1
+    for alias in (0, 16, -16, -172):
+        drawing_case(
+            machines, math, entry=entry, alias=alias, rotation=(2, -511, 93, -1)
+        )
         count += 1
     return count
 
@@ -496,6 +532,10 @@ def main():
     ]
     print(
         f"Items: {motion_cases(machines)} motion and {drawing_cases(machines, ThinkingMachine(original))} model-drawing cases pass retail/rebuilt/independent C"
+    )
+    print(
+        f"YXZ item drawing: {drawing_cases(machines, ThinkingMachine(original), DRAW_YXZ)} rotation/live-selection cases pass retail/rebuilt/independent C",
+        flush=True,
     )
 
 

@@ -422,14 +422,18 @@
 8005ad28	812	UpdateItemMotion	Descriptive name; JP unscaled integration, wall/water/landing and missing terrain handling; exact C
 8005b054	968	UpdateItemScaledMotion	Descriptive name; JP scaled integration, distinct rollback/gravity and original splash X/Z velocity bug; exact C
 8005b41c	288	DrawItem	Descriptive name; JP shared item-model rotation/coordinate copy, ZYX update and resampled drawing; exact C
+8005b53c	288	DrawItemYXZ	Descriptive name; JP item-model copies and live table selection, YXZ part rotation, draw mode one and zero result; exact C
 8005b65c	280	PlaceItemPickup	Descriptive name; JP stationary pickup coordinate copy, collision size/flags and payload return; exact C
 8005b774	536	DropHeldActorItem	Descriptive name; JP actor/explicit placement, random launch, terrain fallback and collision ownership; exact C
 8005b98c	276	ControlThrownPickup	Descriptive name; JP motion outcome, landed ownership and object-contact stopping; exact C
 8005baa0	844	ControlItemPickup	Descriptive name; JP terrain settling, actor/stock eligibility, inventory and grenade contact explosion; exact C
 8005bdec	228	ControlFallingPickup	Descriptive name; JP contact stopping and 180-unit floor approach; exact C
+8005c27c	68	SpawnPoisonArrow	Descriptive name; JP complete arrow launch followed by signed collider lookup and replacement flags 0x505a; exact C
+8005c2c0	68	SpawnNonWeaponArrow	Descriptive name; JP complete arrow launch followed by replacement flags 0x1056 without the weapon bit; exact C
 8005c304	852	SpawnArrow	Descriptive name; JP ownerless arrow/fire sentinel, mutable distance, normalized basis and exact C
 8005c658	1020	ControlArrow	Descriptive name; JP ballistic motion, cached-parent embedding, contact/removal order and exact C
 8005ca54	88	ControlEmbeddedArrow	Descriptive name; JP postincrement age threshold, draw after removal and exact C
+8005caac	68	SpawnPoisonSpearTrap	Descriptive name; JP complete spear launch followed by signed collider lookup and replacement flags 0x505a; exact C
 8005caf0	592	SpawnSpearTrap	Descriptive name; JP map spear trap, normalized speed/basis and null-owner collision; exact C
 8005cd40	340	ControlSpearTrap	Descriptive name; JP extension/retraction timing, continued drawing/contacts after removal; exact C
 8005ce94	68	SpawnSmokeTrap	Descriptive name; JP map smoke-trap variant with flags 0x500a; exact C

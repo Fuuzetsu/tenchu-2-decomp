@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 462 C functions / 263,716 text bytes in 344 units,
+Current recovery is 466 C functions / 264,208 text bytes in 347 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8178,3 +8178,43 @@ the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remai
 Continue remaining game/engine bodies and large controller/loader matching
 boundaries, then the other images/modules, SDK review and ordinary-play replay.
 The complete goal stays active.
+
+
+Healing-rice placement/activation and event world lines were committed as
+`06f1597` (Codex). Four more retained item functions now match another 492 bytes:
+DrawItemYXZ `8005b53c`/288, SpawnPoisonArrow `8005c27c`/68,
+SpawnNonWeaponArrow `8005c2c0`/68 and SpawnPoisonSpearTrap `8005caac`/68.
+The drawing path preserves the existing item/root copies and repeated table
+lookups but uses YXZ part rotation. The launch wrappers execute the complete
+arrow/spear constructors, then use the returned object's signed collider index
+to replace flags with 0x505a or 0x1056. Poison naming follows the already
+recovered damage dispatcher; non-weapon refers specifically to the absent
+0x4000 collision flag. All thirteen images have no aligned direct-call or
+address-word references to these four entries; indirect use remains unresolved.
+
+The existing item-motion checker passes all 412 motion cases and 28 cases for
+each drawing order. Four new alias cases per order preserve the original
+six-chunk root copy and show that overwriting a slot's item identifier redirects
+subsequent model selection. Both drawing orders execute their actual SDK matrix
+routines; final model submission remains supplied. The existing arrow/spear
+checkers add sixty arrow-variant and thirty spear-variant cases with actual
+constructors, allocation, RNG and normalization/basis math. Fire-arrow sentinel
+selection, aliased inputs and post-return collider indices -1/0/1/63 preserve
+complete guarded state and ABI. Existing arrow checks (42 launches, 111 controls,
+9 embedded updates, 532 carried steps) and spear checks (28 launches,
+151 controls, 117 carried steps) still pass, including their 8/3 SDK exceptions.
+These are bounded CPU checks; no ordinary-play claim is added for these retained
+entries, and the existing private replay captures do not establish their use.
+
+Coverage is 466 matching C functions / 264,208 text bytes in 347 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 177-file Python lint/format checks pass. Inventory is
+472 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
+Forty retained nonmatching drafts and seven other provisional game entries
+remain outside reviewed coverage. The latter include three no-op/zero-return
+entries, the full-health copy at `8005a208` and retained diagnostics. Of these,
+`80053534` is confirmed as ItemHandlers[28]; the other three small entries have
+no aligned call/address-word references in the thirteen-image scan. Continue
+these bodies, controller/loader matching, the other images/modules, SDK review
+and ordinary-play capture/replay. The complete goal stays active.
