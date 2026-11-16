@@ -7508,3 +7508,63 @@ data-pointer targets remain unreviewed for internal labels. The generic
 inventory tool preserves GAME.EXE defaults and hashes the selected reference
 metadata; a headerless-module regression verifies mapping, external calls and
 data-pointer evidence separately. Counts are not a complete function audit.
+
+
+## Complete story position/rotation interpolation and saved motion replay (2026-11-16)
+
+`src/game/event.bin/story_rotation.c` and `story_position.c` reconstruct
+`800d38d0..800d3be8` and `800d3be8..800d3f5c`. Their private JP exports at
+`private/tenchu2-campaign-20261108/jp-event/c/{800d38d0,800d3be8}.c` were checked
+against the complete imported instruction bodies and their motion callers.
+The same PC revision `63a49603febffd9fe612a92c665e41f587393258` supplies the
+read-only story parser/algorithm context already listed above. Existing
+`src/game.exe/motion.c` supplies the reviewed shared spline-control layout;
+`src/game.exe/spline_evaluate.s` is the actual shared evaluator at `8002f628`.
+No new T1 identity, private generated source or asset is imported.
+
+The routines search backward then forward only when the cached interval does
+not contain the requested short frame. They publish the new key before calling
+the tangent helper and forward their fourth argument into the helper's second
+argument, even though the helper does not consume it. The recorded signatures
+now retain that ABI. Time masks, signed duration comparisons and unchecked
+scans are unchanged. Both choose spline evaluation only when the next key's
+linear flag is clear and the signed interval is strictly below 64. The basis
+index narrows to short, and a zero interval uses index zero.
+
+Position saves the complete eight-byte first key with the compiler's original
+unaligned copies, clears its coordinates in Z/Y/X order, evaluates into a local
+short vector, restores the key and shifts the resulting components by the
+two-bit scale. Its linear path scales the numerator before signed division;
+a zero span uses the next delta directly. It returns before writing when the
+requested frame exceeds the control duration. Rotation instead clamps that
+frame, interpolates absolute angles and copies the first key on a zero linear
+span. Its final end-frame comparison can replace the overrun result with 1.
+Both leave the output pad untouched and retain sequential source reloads when
+output overlaps keys/control state. All 1,676 new text bytes match without
+special compiler options or instruction replacement.
+
+The expanded `tools/check_story_motion.py` combines the existing MotionMachine
+bounded MVMVA/pose-publication hook with ThinkingMachine's saved-register/stack/
+GP checks. Independent C uses the target-aware `compile_fixture` symbol binding;
+the default GAME.EXE path remains exercised by the existing placement checks.
+Its 4,320 interpolation cases include carried interval changes in both
+directions, high-bit flags, zero spans, 63/64 boundaries, frame narrowing,
+overrun results and aliased outputs. Expected guarded state and ordered helper/
+evaluation records include the temporary zeroed key. The 1,754 tangent cases
+remain passing.
+
+The read-only existing producer
+`private/tenchu2-campaign-20261108/story-motion-oracle.py` defines the capture's
+layout and scope: it runs actor-motion entry `800d3554`, supplying model-matrix
+publication and the bounded spline GTE operation. The saved
+`jp-story-motion-oracle.jsonl` contains 6,009 states in 429 animation cases from
+145 events, including camera tracks sampled through that same actor caller.
+The checker reads the corresponding EVT bytes directly from the user's JP
+VOLUME.DAT and event CAB members, using `disc.py` and the existing PC CAB
+offset/hash rules. It verifies the module hash before replay and bounds the
+animation/control arrays. All saved positions and joint rotations pass on
+retail, rebuilt and independently linked C. Complete clip/record/model buffers,
+guards, ordered interpolation calls and submitted poses also agree among all
+three machines. The retail caller remains unrecovered, matrix publication is
+supplied, and these records do not establish rendered scenes, frame scheduling
+or ordinary play. No capture, script payload, binary or generated output enters Git.

@@ -24,7 +24,10 @@ typedef struct StorySplineControl {
     SVECTOR end_tangent;
 } StorySplineControl;
 
-void UpdateStoryPositionSpline(StorySplineControl *control);
-void UpdateStoryRotationSpline(StorySplineControl *control);
+/* Interpolation forwards this option; the tangent routines do not read it. */
+void UpdateStoryPositionSpline(StorySplineControl *control, int option);
+void UpdateStoryRotationSpline(StorySplineControl *control, int option);
+short GetStoryRotation(SVECTOR *vector, StorySplineControl *control, short frame, int option);
+int GetStoryPosition(VECTOR *vector, StorySplineControl *control, short frame, int option);
 
 #endif

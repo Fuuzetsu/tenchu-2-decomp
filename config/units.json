@@ -3966,6 +3966,22 @@
   ],
   "game/event.bin": [
     {
+      "start": "0x32c0",
+      "size": 792,
+      "source": "src/game/event.bin/story_rotation.c",
+      "functions": [
+        "GetStoryRotation"
+      ]
+    },
+    {
+      "start": "0x35d8",
+      "size": 884,
+      "source": "src/game/event.bin/story_position.c",
+      "functions": [
+        "GetStoryPosition"
+      ]
+    },
+    {
       "start": "0x394c",
       "size": 856,
       "source": "src/game/event.bin/story_spline_control.c",

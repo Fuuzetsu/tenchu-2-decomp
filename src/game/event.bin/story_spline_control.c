@@ -1,6 +1,6 @@
 #include "story.h"
 
-void UpdateStoryPositionSpline(StorySplineControl *control)
+void UpdateStoryPositionSpline(StorySplineControl *control, int option)
 {
     StoryMotionKey *first = control->key;
     StoryMotionKey *previous = first;
@@ -30,7 +30,7 @@ void UpdateStoryPositionSpline(StorySplineControl *control)
     control->end_tangent.vz = (end_scale * (following->z + second->z)) >> 8;
 }
 
-void UpdateStoryRotationSpline(StorySplineControl *control)
+void UpdateStoryRotationSpline(StorySplineControl *control, int option)
 {
     StoryMotionKey *first = control->key;
     StoryMotionKey *previous = first;

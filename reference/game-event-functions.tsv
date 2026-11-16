@@ -1,4 +1,6 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d38d0	792	GetStoryRotation	Descriptive name; JP cached rotation interpolation, linear/spline selection and end-frame clamp; exact C
+800d3be8	884	GetStoryPosition	Descriptive name; JP relative-position interpolation, temporary first-key zeroing/restoration and scaled deltas; exact C
 800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C
 800d4104	432	UpdateStoryRotationSpline	Descriptive name; JP EVT joint/camera rotation keys, 13-bit times and difference tangents; exact C

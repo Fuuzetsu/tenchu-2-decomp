@@ -51,9 +51,10 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds two matching C functions / 856 text bytes in
-one unit. Its text/load/entry/GP metadata and a separate 39-entry provisional
-inventory are established; story motion is the next module work. All thirteen images remain
+separately. The event module adds four matching C functions / 2,532 text bytes in
+three units. Its text/load/entry/GP metadata and a separate 39-entry provisional
+inventory are established; motion callers and initialization are the next module
+work. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -122,7 +123,7 @@ carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
 loading and remaining mission/engine bodies. Apart from the event module's first
-two helpers, the other twelve images remain unrecovered.
+four motion functions, the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -8465,3 +8466,54 @@ provisional game entries remain. All thirteen images, 25 tool tests and
 and existing story-motion captures alongside the main game/engine matching
 boundaries, then the remaining images and whole-game validation. The complete
 goal remains active.
+
+The event tangent helpers were committed as `8d92d16` (Codex). Complete story
+rotation interpolation `800d38d0`/792 and relative-position interpolation
+`800d3be8`/884 now also match. Rotation keeps the frame delta in each coordinate
+expression; position decodes the signed flags with `(flags >> 14) & 3`. These
+ordinary source forms resolve the remaining register/shift differences under
+the unchanged compiler profile. The tangent signatures now record the second
+option argument forwarded from interpolation; the tangent bodies do not read
+it, and their emitted bytes are unchanged.
+
+Both bodies preserve cached interval traversal, thirteen-bit time masks, the
+linear flag, the strict span-below-64 spline gate and zero-span handling.
+Position temporarily saves and clears the first key's coordinates before the
+shared GTE spline evaluation, restores all eight bytes and scales the result.
+Rotation clamps an overrun frame; position returns -1 without changing output.
+The final segment-end test can override rotation's initial -1 result with 1.
+Unchecked key scanning and sequential loads/stores are preserved.
+
+The story fixture now reuses the existing MotionMachine GTE hook and pose
+publication boundary alongside ThinkingMachine's ABI checks. It passes 4,320
+interpolation steps/cases, including carried forward/backward jumps, zero
+spans, the 63/64 threshold, all high flag combinations, short frame narrowing,
+end overruns and outputs overlapping keys or controls. All 1,754 tangent cases
+still pass. Expected temporary key state, ordered helper/evaluation calls,
+complete guarded memory, results and returning ABI agree on retail, rebuilt
+and independently linked C.
+
+The existing `jp-story-motion-oracle.jsonl` replay passes all 6,009 states in
+429 animation cases across 145 events. It reads each EVT from the user's JP
+volume/CAB, verifies the module identity and executes the retail actor-motion
+caller `800d3554` with all four recovered functions substituted on the third
+machine. Saved positions/joint rotations, full clip/record/model buffers,
+guards, interpolation calls and pose submissions agree. Matrix publication
+is supplied exactly as in the existing capture producer; this is instruction
+motion evidence, not rendered-scene or ordinary-play validation.
+
+Standalone fixture compilation now accepts a target so event code resolves
+its own helper addresses and inherited main-image symbols. The existing
+main-image placement checker also retains its 306 route/407 label cases with
+the unchanged default fixture target. All thirteen image checks, 25 tool tests
+and 181-file Python checks pass.
+
+Exact C coverage is 476 functions / 272,412 text bytes in 355 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is four / 2,532 in three units.
+All C data and six assembly functions are unchanged. The event inventory has
+four reviewed boundaries out of 39 provisional entries, with unchanged
+external-call/data-pointer counts and no gaps/conflicts. Main-image inventory
+and its 38 drafts/four other provisional entries are unchanged. Next recover
+the event motion callers/control initialization, then event loading/dispatch,
+while continuing main game/engine matching and the remaining images. The
+complete goal remains active.

@@ -107,9 +107,15 @@ def source_coverage(units):
 
 
 def compile_fixture(
-    source, address, gp_externs=(), rodata_address=None, sdata_address=None
+    source,
+    address,
+    gp_externs=(),
+    rodata_address=None,
+    sdata_address=None,
+    *,
+    target="game.exe",
 ):
-    """Link a standalone GAME.EXE draft into a bounded fixture RAM reservation."""
+    """Link standalone source into a bounded fixture RAM reservation."""
     data_sections = [
         (name, at)
         for name, at in (("rodata", rodata_address), ("sdata", sdata_address))
@@ -120,10 +126,12 @@ def compile_fixture(
             raise ValueError(f"draft {name} is outside fixture RAM reservation")
     work = ROOT / ".build/fixtures" / source.stem
     obj = compile_c(source, work, gp_externs)
+    spec = json.loads((ROOT / "config/images.json").read_text())[target]
+    symbols = ROOT / "config" / (target.replace("/", "_") + ".symbols.ld")
     script = work.with_suffix(".ld")
     script.write_text(
-        "_gp = 0x8008e464;\n"
-        f'INCLUDE "{ROOT / "config/game.exe.symbols.ld"}"\n'
+        f"_gp = {spec['gp']};\n"
+        f'INCLUDE "{symbols}"\n'
         f'SECTIONS {{ .text {address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
         + "".join(
             f' .{name} {at:#x} : SUBALIGN(4) {{ "{obj}"(.{name}) }}\n'
