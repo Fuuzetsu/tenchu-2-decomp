@@ -2,6 +2,7 @@
 #define TENCHU2_CAMERA_H
 
 #include "graphics.h"
+#include "geometry.h"
 
 enum CameraView {
     CAMERA_NORMAL = 0,
@@ -16,5 +17,9 @@ extern enum CameraView PreviousCameraMode;
 extern short CameraAimYaw;
 extern short CameraSnap;
 extern GsRVIEW2 CameraReferenceView;
+
+struct Actor;
+int GetActorTerrainPitch(struct Actor *actor);
+void PushCameraFromWalls(VECTOR *position, int margin);
 
 #endif

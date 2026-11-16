@@ -5229,3 +5229,61 @@ and projectile stubs and stores only XYZ shot direction; those limits are retain
 in that pass. Actual projectile integration is separate and verifies all four
 vector words. These checks do not prove full mission play, rendered effects or
 ordinary-input replay. Game files and recorded private data remain outside Git.
+
+
+## Camera slope pitch and wall avoidance (2026-11-16)
+
+`camera_terrain.c` recovers GetActorTerrainPitch `8005e858`/304 and
+PushCameraFromWalls `8005e988`/1164, with the local table's 64-byte initializer
+at `80013060`. Both match under the normal compiler profile. Private JP exports
+`jp-controllers/c/{8005e858,8005e988}.c`, `camera-oracle.py`,
+`jp-camera-oracle.jsonl`, `camera-view-oracle.py` and
+`jp-camera-view-oracle.jsonl`, plus PC
+`crates/tenchu-core/src/tenchu2/camera/{geometry.rs,follow.rs}`, `camera.rs`,
+`crates/tenchu-assets/src/tenchu2/camera.rs` and
+`crates/tenchu-pc/src/tenchu2/tests/source_camera.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supply behavior, layout and recorder
+context. The C source was checked against original instructions, table contents,
+full extents and camera callers; exports alone are not identity proof.
+
+T1 `src/main.exe/CAMERA.C::{camera_terrain_pitch_,push_from_walls_}` at read-only
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies algorithm/naming
+context. The pitch comparison preserves the common -sine/cosine division by 16,
+height-delta gate and +/-341 clamp. T2 queries relative terrain twice instead of
+interpolating T1's cached actor node. T1's two radius probes and reflection lookup
+are not T2's cardinal/diagonal traversal policy and were not imported. Names here
+are descriptive; neither helper has a recovered T2 debug symbol.
+
+T2 samples yaw and position pointers again around calls, resets CurrentNode before
+each query and retains the final query state. Wall avoidance snapshots all four
+position words and copies its 16-entry short-pair table locally, including the
+original compiler's aligned/unaligned copy paths. Four cardinal rays and conditional
+four diagonal rays retain their 200-unit directions/count twelve, signed threshold
+arithmetic, corner OR rules and live-point comparisons. Mask modulo five is signed
+short. The independent corner clearance switches from 600 to 1000 above margin
+500. The clearance temporary is reused as the final X coefficient, reproducing
+the original short conversions without forced registers or compiler-only padding.
+
+`check_camera_terrain.py` reuses owned-state, ABI, map-loading, scalar math and
+private recorder machinery. Its bounded GTE hook is adapted from `camera-oracle.py`
+(MVMVA with 44-bit accumulation, SQR, GPF and the observed register transfers),
+with scratchpad addressing handled through the existing physical-address helper.
+It is not a complete GTE/renderer. Owned cases supply height/traversal replies;
+72 pitch and 267 wall cases verify arithmetic edges, cache resets, callback pointer
+reloads, all masks, corner thresholds, aliases and full guards on retail, rebuilt
+and independently linked C. Runtime instruction fixtures do not establish play.
+
+The same three builds replay all 5,520 existing JP full-camera records with actual
+MCD terrain and SDK math, exercising pitch 343 times and wall avoidance 4,214 times.
+Eye/look/roll, modes, aiming, histories, smoothing, RNG and terrain cursors match
+the saved snapshots. Complete owned state, ordered callbacks, ABI and map
+immutability agree across builds. Loaded-image bytes are retained around mutable
+inputs so neighboring camera constants are not replaced with guard patterns.
+World roots, underwater presentation and final view submission remain the original
+recorder's boundaries. The surrounding camera code still executes preserved retail
+instructions; only the two recovered helpers count toward source coverage.
+
+All 2,000 existing JP SDK view-matrix records also pass through the adapted GTE
+hook on all three builds. Rotation/translation, complete matrix storage, input
+preservation and outer guards are checked. These records validate the adapter's
+observed operations; they do not add SDK C coverage or establish rendering.

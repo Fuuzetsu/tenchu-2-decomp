@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 390 C functions / 226,636 text bytes in 283 units,
-plus 1,790 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 392 C functions / 228,104 text bytes in 284 units,
+plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -6478,3 +6478,63 @@ pass. Inventory retains 519 provisional game entries, one conflicting extent,
 one gap, 37 unresolved calls and 329 unresolved data pointers. Existing
 `camera-oracle.py`, `camera-view-oracle.py` and their saved JP JSONL records are
 available in the same private campaign directory for the next camera work.
+
+
+Terrain-effect recovery was committed as `9b8119c` (Codex). The next camera
+terrain helpers now match in `camera_terrain.c`: GetActorTerrainPitch
+`8005e858`/304 and PushCameraFromWalls `8005e988`/1164, plus the latter's
+64-byte table at `80013060`. T1 CAMERA.C's pitch and wall-push helpers provide
+algorithm context; T2 substitutes fresh mode-three terrain queries and a distinct
+eight-direction traversal policy. No compiler exceptions or padding are used.
+Reusing the corner-clearance temporary for the final X table coefficient retains
+the original signed-short conversions and register allocation.
+
+Pitch samples yaw separately for sine/cosine and divides their negated values by
+16 toward zero. It clears TerrainCurrentNode before each mode-three height query,
+re-reads actor position after the first query, rejects missing terrain and wrapped
+height deltas below -699, then clamps SDK atan2(delta,256) to +/-341. A missing
+first height still follows the two trigonometry calls. These details differ from
+T1's direct interpolation of the actor's cached terrain node.
+
+Wall avoidance copies the full source position and its 16-entry push table onto
+the stack. Four 200-unit cardinal directions traverse with count twelve, clearing
+TerrainCurrentNode each time. Each returned hit is compared against the live
+position using margin+200 arithmetic in source order. Cardinal masks divisible
+by five (0/5/10/15) run all four diagonal probes, using clearance 600 at margin<=500
+and 1000 otherwise; a hit near either axis sets that corner's two bits. The final
+signed table pair scales the original full-width margin into X/Z only. Y/pad are
+preserved. The origin snapshot stays fixed while the live point can change at
+callbacks; the current terrain node after the final query is retained.
+
+`check_camera_terrain.py` passes 72 owned pitch and 267 wall-push cases on retail,
+rebuilt and independently linked C. Cases cover missing heights, -700/-699 and
+angle-clamp boundaries, division rounding, coordinate/height overflow, separate
+yaw/position reloads, every cardinal mask, corner combinations, margin thresholds,
+negative/full-width margins, aliasing hit pointers and callback changes. Full owned
+state, query sequence, cache resets and saved-register/stack ABI are checked.
+
+The fixture reuses the private camera recorder's bounded GTE behavior and existing
+terrain loader, then exercises the new helpers from the original complete camera
+update. All 5,520 saved JP camera updates pass with actual MCD terrain and SDK
+math: 343 pitch calls and 4,214 wall-push calls. Saved eye/look/roll, modes, aiming,
+smoothing/history, water flag, RNG and terrain cursors agree, supplemented by
+complete guarded state, ordered callbacks and immutable-map checks. World-space
+root attachment, underwater presentation and final view submission retain the
+recorder's boundaries. The rest of the camera dispatcher is still original code;
+this is integration evidence for the recovered helpers, not complete camera C
+coverage or ordinary-play/rendering validation.
+
+Exact recovery is 392 C functions / 228,104 text bytes in 284 units, plus 1,854
+C rodata bytes, with 398 reviewed game entries. Continue with the camera smoothing
+pair `8005f094`/512 and `8005f294`/676. T1 MakeDifSub/MakeDif, T2's existing
+VectorCosineS, PC camera smoothing and these full-camera records supply references.
+Preserve short-truncated deltas, source division/traps, snap==1 specifically and
+temporary mode/action-specific smoothing changes. The complete multi-image goal
+remains active; the other twelve images still have zero C recovery.
+
+The adapted GTE hook also passes all 2,000 existing JP SDK view-matrix records,
+including complete guarded matrix storage and input preservation on all three
+builds. This checks the recorder adapter, not additional recovered SDK code.
+All thirteen image checks, 24 tool tests and 147-file Python lint/format checks
+pass. Inventory retains 519 provisional game entries, one conflicting extent,
+one gap, 37 unresolved calls and 329 unresolved data pointers.

@@ -391,6 +391,8 @@
 8005d78c	2436	UpdateMapObjectActions	Descriptive name; JP moving/paired doors, action timers, terrain collapse and rolling-object state; exact C and jump table
 8005e110	168	FindMapObjectAction	Descriptive name; JP first kind/target lookup, signed-short arguments and negative-count result; exact C
 8005e1b8	1696	GetTerrainEffect	Descriptive name; JP surface gates, map-action activation, trap aiming and exact C/table; saved surface and actual projectile/cooldown replay
+8005e858	304	GetActorTerrainPitch	Descriptive name; T1 pitch comparison; JP mode-three queries, signed offset division and angle clamp; exact C and full-camera replay
+8005e988	1164	PushCameraFromWalls	Descriptive name; T2 cardinal/diagonal traversal, signed margins and local push table; exact C/table and full-camera replay
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C
