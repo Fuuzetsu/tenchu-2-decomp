@@ -419,9 +419,7 @@ def main():
         (
             CONTROL,
             CODE + 0x1000,
-            compile_fixture(
-                ROOT / "nonmatching/game.exe/smoke_bomb_control.c", CODE + 0x1000
-            ),
+            compile_fixture(ROOT / "src/game.exe/smoke_bomb_control.c", CODE + 0x1000),
         ),
     )
     machines = [

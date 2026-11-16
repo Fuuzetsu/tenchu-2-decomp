@@ -7236,3 +7236,38 @@ and 532 carried lifecycle/recycling steps) and spear checks (28 launches,
 151 controllers and 117 carried steps) also pass. No private replay was rerun
 for these unreferenced entry points. The tests prove bounded CPU/resource
 behavior; they do not establish ordinary-play participation or rendered pixels.
+
+
+## Matching grenade, smoke-bomb and sleeping-bomb controllers (2026-11-16)
+
+`src/game.exe/grenade_control.c`, `smoke_bomb_control.c` and
+`sleeping_bomb_control.c` now replace their complete retail spans at
+`80055d90`/800, `80057870`/656 and `80059f40`/712. These are the previously
+behavior-checked drafts documented above, promoted without new imported code.
+Their earlier PC/private analysis provenance and descriptive names remain
+unchanged. Each bounce halves state, assigns gravity sixteen, halves horizontal
+X and Z, then negates the arithmetic right shift of vertical Y. Moving the Z
+assignment before Y makes the pinned default compiler reproduce the original
+three-instruction gravity/load schedule. Every byte of all three bodies matches;
+there is no exceptional flag, unused storage or instruction patch.
+
+The existing explosive, smoke and sleeping-bomb fixtures now independently link
+the matching source paths. Grenade coverage is 75 launches (twelve matching SDK
+exceptions), 591 controllers and fourteen carried steps. Smoke coverage is
+167 launches (two exceptions), 507 controllers and 252 carried steps. Sleeping
+bomb coverage is 77 launches (fourteen exceptions), 432 controllers and 312
+carried steps. Their complete guarded state, callback order, return/ABI and RNG
+checks pass against retail, the exact rebuilt image and separately linked C.
+
+All existing JP records were replayed again: 1,005 grenade, 1,007 mine and 925
+smoke rows from `jp-explosive-oracle.jsonl` (SHA-256
+`521876b4941f4d00162804cf2c0c7da8764f7afca1a693f6a261a0d515d1ab7b`), and
+1,600 rows from `jp-sleep-bomb-oracle.jsonl` (SHA-256
+`87f283f29d67b7cc0118f12a2221261343fada77381759355a33b860b9b95916`).
+These inputs remain under the PC repository's private
+`tenchu2-campaign-20261108` directory and are not copied into Git. Actual user
+MCD terrain, ballistic motion, allocation/collision ownership, contact iteration,
+alert and SDK arithmetic execute within the existing fixtures. World attachments,
+final effects/drawing/audio and fuse particle submission remain the same bounded
+callbacks documented above. Passing these records establishes instruction/state
+agreement, not ordinary-play capture/replay or rendered effects.

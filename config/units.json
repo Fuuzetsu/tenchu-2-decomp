@@ -3334,6 +3334,14 @@
       ]
     },
     {
+      "start": "0x44590",
+      "size": 800,
+      "source": "src/game.exe/grenade_control.c",
+      "functions": [
+        "ControlGrenade"
+      ]
+    },
+    {
       "start": "0x448b0",
       "size": 1092,
       "source": "src/game.exe/item_mine.c",
@@ -3381,6 +3389,14 @@
       "source": "src/game.exe/smoke_bomb_launch.c",
       "functions": [
         "ThrowActorSmokeBomb"
+      ]
+    },
+    {
+      "start": "0x46070",
+      "size": 656,
+      "source": "src/game.exe/smoke_bomb_control.c",
+      "functions": [
+        "ControlSmokeBomb"
       ]
     },
     {
@@ -3472,6 +3488,14 @@
       "source": "src/game.exe/sleeping_bomb_launch.c",
       "functions": [
         "ThrowActorSleepingBomb"
+      ]
+    },
+    {
+      "start": "0x48740",
+      "size": 712,
+      "source": "src/game.exe/sleeping_bomb_control.c",
+      "functions": [
+        "ControlSleepingBomb"
       ]
     },
     {

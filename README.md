@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **466 recovered
-C functions / 264,208 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **469 recovered
+C functions / 266,376 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -156,13 +156,13 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_healing_rice.py # retained rice placement, live terrain replies and pickup-handler/recycling transitions
 ./dev.sh python3 tools/check_colored_rice.py # five-color reservations, refunds and owner collection
 ./dev.sh python3 tools/check_colored_rice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_explosives.py # grenade launch, complete controller draft, fuse/RNG and blast lifetime
+./dev.sh python3 tools/check_explosives.py # grenade launch/control, fuse/RNG and blast lifetime
 ./dev.sh python3 tools/check_explosives.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_smoke_bombs.py # placement/wall launch, full controller draft and smoke-volume lifetime
+./dev.sh python3 tools/check_smoke_bombs.py # placement/wall launch, control and smoke-volume lifetime
 ./dev.sh python3 tools/check_smoke_bombs.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_poisoned_rice.py # full rice launch/control, nearest-target rays and poisoning/collection
 ./dev.sh python3 tools/check_poisoned_rice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_sleeping_bombs.py # launch, full controller draft, contact stopping and complete gas lifetime
+./dev.sh python3 tools/check_sleeping_bombs.py # launch/control, contact stopping and complete gas lifetime
 ./dev.sh python3 tools/check_sleeping_bombs.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_poison_darts.py # launch, complete controller draft, range limits and projected trail ownership
 ./dev.sh python3 tools/check_poison_darts.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT

@@ -21,8 +21,8 @@ void ControlSleepingBomb(ItemSlot *slot)
                 object->state >>= 1;
                 object->velocity.pad = 16;
                 object->velocity.vx >>= 1;
-                object->velocity.vy = -(object->velocity.vy >> 1);
                 object->velocity.vz >>= 1;
+                object->velocity.vy = -(object->velocity.vy >> 1);
                 goto contacts;
             }
             object->ticks = 1;

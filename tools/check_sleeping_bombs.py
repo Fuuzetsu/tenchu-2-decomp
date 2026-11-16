@@ -443,7 +443,7 @@ def main():
             CONTROL,
             CODE + 0x1000,
             compile_fixture(
-                ROOT / "nonmatching/game.exe/sleeping_bomb_control.c", CODE + 0x1000
+                ROOT / "src/game.exe/sleeping_bomb_control.c", CODE + 0x1000
             ),
         ),
     )

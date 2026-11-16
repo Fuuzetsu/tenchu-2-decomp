@@ -696,9 +696,7 @@ def main():
         (
             CONTROL,
             CODE + 0x1000,
-            compile_fixture(
-                ROOT / "nonmatching/game.exe/grenade_control.c", CODE + 0x1000
-            ),
+            compile_fixture(ROOT / "src/game.exe/grenade_control.c", CODE + 0x1000),
         ),
         (MINE, CODE + 0x2000, mine),
         (MINE_CONTROL, CODE + 0x2200, b""),

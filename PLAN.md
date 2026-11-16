@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 466 C functions / 264,208 text bytes in 347 units,
+Current recovery is 469 C functions / 266,376 text bytes in 350 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8218,3 +8218,38 @@ entries, the full-health copy at `8005a208` and retained diagnostics. Of these,
 no aligned call/address-word references in the thirteen-image scan. Continue
 these bodies, controller/loader matching, the other images/modules, SDK review
 and ordinary-play capture/replay. The complete goal stays active.
+
+
+Item rotation/projectile variants were committed as `25171e5` (Codex). The
+complete grenade `80055d90`/800, smoke-bomb `80057870`/656 and sleeping-bomb
+`80059f40`/712 controllers now match. In their shared bounce block, updating
+horizontal X then horizontal Z before reflecting vertical Y resolves the three
+remaining scheduled instruction words. State halving and gravity assignment
+retain their source positions. No padding, register pins, barriers, special
+compiler options or instruction changes are used. All three readable bodies
+move from `nonmatching/` into the exact build, adding 2,168 text bytes.
+
+The existing three-machine checkers now compile the matching source paths.
+Grenade checks pass 75 launches, 591 controls and fourteen carried lifetime
+steps; smoke checks pass 167 launches, 507 controls and 252 carried steps;
+sleeping-bomb checks pass 77 launches, 432 controls and 312 carried steps.
+Their 12/2/14 original SDK exceptions remain matched. Replay passes all 1,005
+grenade, 1,007 mine, 925 smoke and 1,600 sleeping-bomb JP records with actual
+terrain/motion and item/collision ownership. Complete guarded state, ordered
+boundary calls, RNG and ABI agree. World attachments and final effects/drawing/
+audio remain supplied boundaries; this is instruction evidence, not ordinary play.
+
+Coverage is 469 matching C functions / 266,376 text bytes in 350 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 177-file Python lint/format checks pass. Inventory is
+475 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+one extent conflict, one gap, 37 unresolved calls and 329 data-pointer targets
+remain. Thirty-seven nonmatching drafts and seven other provisional game entries
+remain outside reviewed coverage.
+
+Mission preparation's additional ordinary local-record, pointer, field and return
+forms still fail to match its five epilogue scheduling words; the existing draft
+is retained. Startup does not establish conventional argc/argv inputs before
+calling main, so those parameters do not justify its eight-byte frame difference.
+Continue the remaining game/engine controllers and loaders, then other images,
+SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.

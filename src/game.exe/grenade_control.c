@@ -32,8 +32,8 @@ remove:
             object->state >>= 1;
             object->velocity.pad = 16;
             object->velocity.vx >>= 1;
-            object->velocity.vy = -(object->velocity.vy >> 1);
             object->velocity.vz >>= 1;
+            object->velocity.vy = -(object->velocity.vy >> 1);
         } else {
             ActorCollisions[object->part.rotation.pad].owner = 0;
             if (!(object->flags & 1)) {
