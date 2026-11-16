@@ -51,11 +51,12 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds fourteen matching C functions / 10,156 text bytes in
-twelve units for loading/setup, map selection, motion, camera updates, actor
-dispatch, interpolation and retained control reset. All fourteen reviewed event
-boundaries match; its separate inventory still has 39 provisional entries. Next
-are the active event loop, teardown, resource helpers and effect/dialogue paths.
+separately. The event module adds sixteen matching C functions / 12,724 text bytes in
+fourteen units for loading/setup, playback/cleanup, map selection, motion, camera
+updates, actor dispatch, interpolation and retained control reset. Its playback
+loop includes 48 reviewed inline scratchpad-stack instruction bytes. All sixteen
+reviewed event boundaries match; its separate inventory still has 39 provisional
+entries. Next are resource helpers and effect/dialogue paths.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -8717,3 +8718,56 @@ resource helper bodies (`800d5840`, `800d5ad4`, `800d5e80`, `800d6178`,
 remaining main game/engine drafts and other eleven images on the active plan.
 Full event playback, module global/data ownership and ordinary-play validation
 remain open. The complete goal remains active.
+
+Story resource loading/setup was committed as `4469500` (Codex). The complete
+active event entry RunEventModule (`800d12cc`/2,476) and FreeStoryScene
+(`800d1270`/92) now match. The loop preserves input edge detection, signed reset
+hold timing, separate single-scene/consecutive-story skips, XA readiness and
+sector-offset catch-up, picture fading/countdown, ordered motion/effect/map/
+collision calls, letterboxing and campaign-kind-dependent exits. Both retail
+scratchpad-stack sections use the existing reviewed macros (48 instruction
+bytes total); calls outside those sections return to the normal stack.
+
+Picture arithmetic retains its byte/halfword views and shift order. SDK setXY4
+preserves primitive component assignment order. The four framebuffer-row clears
+share a scoped macro using the real allocation, rectangle and counter locals;
+there are no artificial locals, register pins, flag exceptions or patched
+instructions. Cleanup restores projection and sound, frees the map, clears map
+and shared effects with live map rereads, then clears LastAllocation. The local
+pause flag has no identified nonzero writer; its retained branch is not claimed
+as an active pause feature.
+
+`check_story_playback.py` passes 778 owned schedules and ten direct cleanup
+cases on retail, rebuilt and independently linked C. They cover signed/zero/
+negative frames and counts, XA return-width/readiness/catch-up cases, both skip
+paths, held buttons/disconnection/reset wrap edges, all exit categories, picture
+fade arithmetic, late callback mutations, ordered external calls, immutable
+fields/guards, stack restoration and returning ABI. Supplied callees clobber
+caller-saved registers. The fixture uses the existing owned instruction machine;
+scene/motion/render/audio/input/resource boundaries are supplied. Its retained
+pause-branch case explicitly injects the otherwise unwritten local flag.
+
+The same checker optionally reuses `jp-story-exit-oracle.jsonl` and its original
+recorder contract from the PC research. All 48 traces / 576 presented states
+pass with the original presentation body executing alongside retail/rebuilt/
+independent loop C. Fade mode/duration/age, frame, exit age, blend intensity and
+letterbox displacement agree. Separate machine instances preserve each boundary
+configuration; no translated-code mutation is needed during a case. This is
+existing bounded exit evidence, not a new ordinary-play recording.
+
+Exact C coverage is now 488 functions / 282,604 text bytes in 366 units:
+GAME.EXE remains 472 / 269,880 in 352 units; event.bin is sixteen / 12,724 in
+fourteen units. Scene setup, cleanup, active playback, loading and motion now
+form the contiguous exact C span `800d1150..800d42b4` (12,644 bytes), plus the
+80-byte map lookup. The event inventory has 39 provisional / sixteen reviewed
+entries, zero gaps/conflicts and unchanged 86 external/unresolved call and
+46 data-pointer targets. Main drafts/other provisional entries, C data and
+six handwritten assembly functions are unchanged.
+All thirteen image comparisons, 27 tool tests and 186-file Python checks pass.
+
+Next: recover UpdateStoryCommands (`800d42b4`/2,412), presentation
+(`800d4c20`/1,684 and `800d52b4`/272), faces and the remaining resource/dialogue
+helpers, reusing the existing saved effect/overlay/face records. Keep the remaining
+main game/engine drafts and other eleven images on the active plan. Full event
+resource-helper/data ownership and ordinary-play validation
+remain open; the complete goal is still active.

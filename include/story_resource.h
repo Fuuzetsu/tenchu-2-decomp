@@ -35,6 +35,7 @@ extern void *StoryPictures[8];
 
 void LoadStoryScript(int resource);
 void InitStoryScene(void);
+void FreeStoryScene(void);
 int LookupStoryMap(short resource);
 void LoadStoryTextureArchive(char *path);
 ModelHeader *LoadStoryCharacter(short mode, char *name);

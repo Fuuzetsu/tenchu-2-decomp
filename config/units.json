@@ -3974,6 +3974,22 @@
       ]
     },
     {
+      "start": "0xc60",
+      "size": 92,
+      "source": "src/game/event.bin/story_cleanup.c",
+      "functions": [
+        "FreeStoryScene"
+      ]
+    },
+    {
+      "start": "0xcbc",
+      "size": 2476,
+      "source": "src/game/event.bin/story_playback.c",
+      "functions": [
+        "RunEventModule"
+      ]
+    },
+    {
       "start": "0x1668",
       "size": 3448,
       "source": "src/game/event.bin/story_load.c",

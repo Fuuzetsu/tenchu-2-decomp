@@ -41,9 +41,11 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **fourteen recovered C functions / 10,156 text bytes** for story
-loading/setup, map selection, motion, interpolation, actor dispatch, camera updates
-and retained control reset. All fourteen reviewed event functions now match.
+`game/event.bin` adds **sixteen recovered C functions / 12,724 text bytes** for story
+loading/setup, playback and cleanup, map selection, motion, interpolation, actor
+dispatch, camera updates and retained control reset. Its playback loop includes
+48 reviewed inline scratchpad-stack instruction bytes. All sixteen reviewed
+event functions now match.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -92,6 +94,8 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents
 ./dev.sh python3 tools/check_story_actors.py      # actor/sprite dispatch, shadows/attachments and real-motion integration
 ./dev.sh python3 tools/check_story_loading.py     # resource/cache initialization, scene phases and map lookup
+./dev.sh python3 tools/check_story_playback.py    # complete loop/cleanup, XA catch-up, inputs, picture fades and campaign exits
+./dev.sh python3 tools/check_story_playback.py --private /path/to/existing/tenchu2-campaign-20261108 # saved JP exit traces with retail presentation
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --capture /path/to/jp-story-motion-oracle.jsonl # existing JP motion states through retail/recovered actor callers
 ./dev.sh python3 tools/check_story_loading.py --volume /path/to/TENCHU2/VOLUME.DAT \

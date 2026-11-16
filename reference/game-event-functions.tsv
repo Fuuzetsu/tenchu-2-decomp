@@ -1,6 +1,8 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
 800d1150	288	InitStoryScene	Descriptive name; ordered loading phases, map selection, script initialization and main-image scene setup; exact C
+800d1270	92	FreeStoryScene	Descriptive name; ordered XA/projection/sound/map/effect cleanup and allocation marker clearing; exact C
+800d12cc	2476	RunEventModule	Verified main-image module entry; story input, XA catch-up, ordered presentation and campaign exits; exact C including 48 reviewed scratchpad-stack instruction bytes
 800d1c78	3448	LoadStoryScript	Descriptive name; event packs, relative tracks, cached character/prop/sprite resources, costume changes, attachments, portraits and pictures; exact C
 800d29f0	652	ResetStoryMotion	Descriptive name; retained reset of cursors, facial channels and camera/actor controls; no identified caller; exact C
 800d2c7c	496	UpdateStoryCamera	Descriptive name; running-gated root/angle sampling, SDK view direction and unconditional reference-view submission; exact C

@@ -196,6 +196,9 @@ typedef struct POLY_GT4 {
 #define setRGB1(p, r, g, b) (p)->r1 = (r), (p)->g1 = (g), (p)->b1 = (b)
 #define setRGB2(p, r, g, b) (p)->r2 = (r), (p)->g2 = (g), (p)->b2 = (b)
 #define setRGB3(p, r, g, b) (p)->r3 = (r), (p)->g3 = (g), (p)->b3 = (b)
+#define setXY4(p, x_0, y_0, x_1, y_1, x_2, y_2, x_3, y_3) \
+    (p)->x0 = (x_0), (p)->y0 = (y_0), (p)->x1 = (x_1), (p)->y1 = (y_1), \
+    (p)->x2 = (x_2), (p)->y2 = (y_2), (p)->x3 = (x_3), (p)->y3 = (y_3)
 
 void SetDispMask(int mask);
 long SetVideoMode(long mode);

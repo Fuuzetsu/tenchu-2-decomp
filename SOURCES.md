@@ -7873,3 +7873,74 @@ track initialization evidence using real script data, not new frame capture or
 ordinary-play validation. The existing motion-state replay remains separate.
 Module global/data ownership, full event-loop playback and the remaining image
 recovery are still open.
+
+## Complete story playback and cleanup (2026-11-17)
+
+`src/game/event.bin/{story_playback,story_cleanup}.c` reconstruct JP
+`800d12cc..800d1c78` and `800d1270..800d12cc` from the user's verified event
+module and its direct GAME.EXE interfaces. The ignored PC exports
+`private/tenchu2-campaign-20261108/jp-event/c/{800d12cc,800d1270}.c` were analysis
+seeds. `crates/tenchu-core/src/tenchu2/story/playback.rs`, `story-exit-oracle.py`
+and its existing `jp-story-exit-oracle.jsonl` were consulted read-only at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`. No T1 story-function identity is
+asserted. The component order of SDK setXY4 follows
+`../tenchu-decomp/include/psxsdk/libgpu.h` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`.
+
+The entry name is established by GAME.EXE's verified RunEventSequence wrapper.
+Input is signed halfword physical pad state. Disconnection bypasses input
+handling without clearing the hold counter. Select+Start increments a signed
+short and tests the previous value against 60, returning -3 after VRAM clear.
+The two button edges at positive StoryFrame set the same stop flag but only
+0x4000 returns 1 and walks past consecutive kind-0x10 campaign records. The
+separate initialized local pause flag has no identified writer of a nonzero
+value; the source retains its wait/resume branch without claiming live access.
+
+At frame zero, only the low halfword of PlayXaTrack's result controls the
+readiness wait. Drawn frames update picture shading, camera, script commands,
+presentation and faces before actor drawing, effects, optional map drawing and
+collision computation. Picture signed comparisons, narrowed intensity shifts,
+byte-derived color arithmetic and postdecrement semantics are preserved. The
+camera/commands/presentation/face group uses the existing SetScratchpadStack /
+ResetScratchpadStack macros. XA catch-up repeats camera, commands, presentation
+stepping and actor motion without drawing or face updates. It uses signed
+XaPlaybackOffset / 5, checks the live script duration and increments StoryFrame
+once more after the catch-up loop. Both stack-switch groups account for 48
+reviewed inline instruction bytes; their address setup is ordinary compiler C.
+
+Exit initialization stops XA volume/read commands and follows signed campaign
+links. Intro/movie/end, gameplay subtype and results transitions retain separate
+fade/letterbox policies; results use the current map's fade-duration table.
+Immediate/default clears allocate 16 KiB, clear all 4,096 words in reverse,
+upload both framebuffer rows and wait after each upload. A scoped macro shares
+this repeated operation over the actual pixel/rectangle/counter locals. The
+source does not add a free, null check or modified allocation policy. SDK
+coordinate assignment order and explicit narrow arithmetic resolve scheduling
+without compiler-only state, register pins, instruction edits or special flags.
+The background's three contiguous color bytes are cleared through their existing
+CVECTOR layout. FreeStoryScene restores XA/projection/sound and frees map/effect
+state in retail order, rereading CurrentMap across calls and finally clearing
+the allocation marker.
+
+`tools/check_story_playback.py` reuses StoryMotionMachine, ThinkingMachine's
+returning ABI check, and the established owned buffers. Its 778 schedules cover
+XA return-width/wait/timing edges, negative and terminal frames, catch-up through
+the script end, picture arithmetic, input edge/held/disconnected cases, reset
+hold boundaries, consecutive-story skipping, every transition category and live
+state changes at callback boundaries. Ten cleanup cases cover signed map values
+and callback changes before each reread. Retail, rebuilt and separately linked
+loop/cleanup C agree in returns, ordered calls and complete guarded memory.
+Untouched fields, scratchpad guards and restored stack/saved registers are
+checked; supplied callees deliberately clobber caller-saved registers. GPU,
+resource, input/audio timing and motion/effect helpers remain supplied boundaries.
+A retained local pause test uses an explicit fixture stack write, not ordinary
+input or an asserted gameplay path.
+
+Optional replay reads the existing 48 exit traces / 576 presented states,
+following the original recorder's setup and call boundaries. The original
+presentation body executes for this replay; fade state, blend intensities,
+processed frame, exit age and letterbox offset match every saved state across
+all three placements. Different boundary configurations use separate machines.
+No raw recordings, module bytes, assets or generated outputs are added to Git.
+This does not establish ordinary play, full event presentation/resource recovery
+or complete game source ownership.
