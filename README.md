@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **459 recovered
-C functions / 262,976 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **462 recovered
+C functions / 263,716 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -90,7 +90,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_paper_effects.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_ambient_effects.py   # ambient terrain selection, RNG and actual ripple/impact emitters
 ./dev.sh python3 tools/check_effect_resources.py # effect templates, archive loading, TIM uploads and repeated setup
-./dev.sh python3 tools/check_effect_geometry.py  # line trails, four-point quads and actor-shadow geometry
+./dev.sh python3 tools/check_effect_geometry.py  # line trails, world-space lines, four-point quads and actor-shadow geometry
 ./dev.sh python3 tools/check_fragment_effects.py # fragments, initializer draft, matrix motion, packets and complete lifetime
 ./dev.sh python3 tools/check_map_resources.py     # map texture selection, archive upload and cleanup
 ./dev.sh python3 tools/check_map_models.py        # map cache allocation/compaction, model rebasing, release and animations
@@ -153,6 +153,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_caltrops.py # four-item spawn draft, settling, contact removal and ownership
 ./dev.sh python3 tools/check_caltrops.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_item_mine.py # terrain placement/refunds, triggering and expanding blast lifetime
+./dev.sh python3 tools/check_healing_rice.py # retained rice placement, live terrain replies and pickup-handler/recycling transitions
 ./dev.sh python3 tools/check_colored_rice.py # five-color reservations, refunds and owner collection
 ./dev.sh python3 tools/check_colored_rice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_explosives.py # grenade launch, complete controller draft, fuse/RNG and blast lifetime

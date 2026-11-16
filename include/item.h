@@ -90,6 +90,8 @@ extern GsSPRITE ItemIcons[];
 extern short ItemSelectionRow;
 ItemObject *PlaceItemPickup(VECTOR *position, short item);
 ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
+ItemObject *PlaceActorHealingRice(Actor *actor);
+void ActivateItemPickup(ItemSlot *slot);
 
 extern ItemNotification ItemNotifications[4];
 extern VECTOR ItemAim;

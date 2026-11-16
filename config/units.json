@@ -2719,6 +2719,14 @@
       ]
     },
     {
+      "start": "0x35c38",
+      "size": 268,
+      "source": "src/game.exe/world_line.c",
+      "functions": [
+        "DrawWorldLine"
+      ]
+    },
+    {
       "start": "0x35d44",
       "size": 524,
       "source": "src/game.exe/map_model_init.c",
@@ -3414,6 +3422,15 @@
       "functions": [
         "UseActorConfusionPowder",
         "ControlConfusionPowder"
+      ]
+    },
+    {
+      "start": "0x47b04",
+      "size": 472,
+      "source": "src/game.exe/item_healing_rice.c",
+      "functions": [
+        "PlaceActorHealingRice",
+        "ActivateItemPickup"
       ]
     },
     {

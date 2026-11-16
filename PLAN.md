@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 459 C functions / 262,976 text bytes in 342 units,
+Current recovery is 462 C functions / 263,716 text bytes in 344 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8139,4 +8139,42 @@ images, 24 tool tests and 176-file Python lint/format checks pass. Inventory is
 the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
 Continue the remaining game/engine bodies, controller/loader matching boundaries,
 other images/modules, SDK/boundary review and ordinary-play capture/replay.
+The complete goal stays active.
+
+
+Paired model cleanup and face blending were committed as `d9815e4` (Codex).
+Three more item/rendering functions now match 740 bytes: PlaceActorHealingRice
+`80059304`/460, ActivateItemPickup `800594d0`/12 and DrawWorldLine
+`80047438`/268. The rice constructor preserves the hand attachment's four-word
+copy, yaw/movement sequencing, forward terrain probe and unchecked fallback
+height, without introducing collision registration. Handler 19 changes only the
+handler halfword to 24. The line helper preserves narrowed endpoint differences,
+three-point projection, signed shifted depth, endpoint-only inclusive culling
+and two full packed colors before blend-5 submission.
+
+All thirteen images were scanned for aligned direct-call and address-word
+references. No constructor reference was found; the activation handler is at
+ItemHandlers[19], and the line helper has a JAL at `800d32dc` in game/event.bin.
+That call passes the same position as both endpoints. Names remain descriptive;
+no ordinary-play participation is inferred for the retained constructor.
+
+The existing item/motion/owned-state fixtures support 152 new rice-placement
+cases and 98 carried creation, handler-change, oldest-item recycling and release
+steps. These cover actual pool ownership and scalar SDK movement, signed-edge
+coordinates, missing/water terrain, live world/yaw/velocity/position changes,
+full guarded records and ABI. The existing geometry checker retains its 778
+previous cases and adds 327 world-line cases across retail, rebuilt and
+independently linked C: zero/overlapping segments, signed narrowing, negative
+and zero depths, inclusive screen limits, full colors and a changing depth
+limit. Transform setup executes; terrain/world attachment, projection and final
+line submission remain supplied boundaries. These are CPU checks, not rendering
+or ordinary-play proof.
+
+Coverage is 462 matching C functions / 263,716 text bytes in 344 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 177-file Python lint/format checks pass. Inventory is
+468 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent conflict, gap, 37 unresolved calls and 329 data-pointer targets remain.
+Continue remaining game/engine bodies and large controller/loader matching
+boundaries, then the other images/modules, SDK review and ordinary-play replay.
 The complete goal stays active.

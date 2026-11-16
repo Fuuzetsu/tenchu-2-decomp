@@ -14,11 +14,12 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
+from build import compile_fixture
 from check_actor_setup import read
 from check_effect_pool import MEMSET, expect_unlink, patch, run, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
-from check_model_draw import ROT_TRANS_PERS
+from check_model_draw import DEPTH_LIMIT, ROT_TRANS_PERS
 from check_point_effects import PROJECT, PointMachine, install_limit, transform_events
 from check_quad_effects import field
 from check_sprite_spawns import half
@@ -33,6 +34,7 @@ QUAD_CREATE, QUAD_DRAW, ACTOR_SHADOW, SHADOW = (
     0x8003FDDC,
 )
 LINE_SUBMIT, QUAD_SUBMIT, SHADOW_QUAD = 0x80043808, 0x80043A68, 0x800C5510
+WORLD_LINE, WORLD_LINE_CODE = 0x80047438, 0x80180000
 SOURCE, POINTS, ACTOR, MATH_INPUT, MATH_OUTPUT = (
     0x801A0008,
     0x801A0108,
@@ -131,6 +133,122 @@ def setup(machines, count=0):
         machine.shadow = False
         machine.mutation = None
     return expected, active
+
+
+class WorldLineMachine(GeometryMachine):
+    def __init__(self, image, code=None):
+        super().__init__(image)
+        self.source = code is not None
+        if code is not None:
+            put(self, WORLD_LINE_CODE, code)
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.boundary, begin=WORLD_LINE, end=WORLD_LINE
+        )
+
+    def boundary(self, cpu, address, size, data):
+        if address == WORLD_LINE:
+            if self.source:
+                cpu.reg_write(mips.UC_MIPS_REG_PC, WORLD_LINE_CODE)
+            return
+        if address not in (PROJECT, LINE_SUBMIT):
+            return super().boundary(cpu, address, size, data)
+        args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
+        if address == PROJECT:
+            self.events.append(
+                ("triple", tuple(read(self, target, "<3h") for target in args[:3]))
+            )
+            extra = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<4I")
+            if args[0] != args[2] or extra[2:] != (0, 0):
+                raise ValueError(
+                    "world line changed repeated origin or optional outputs"
+                )
+            for target, xy in zip((args[3], *extra[:2]), self.triple_xy, strict=True):
+                put(self, target, struct.pack("<2h", *xy))
+            if self.changed_limit is not None:
+                put(self, DEPTH_LIMIT, struct.pack("<i", self.changed_limit))
+            cpu.reg_write(mips.UC_MIPS_REG_V0, self.triple_depth & 0xFFFFFFFF)
+        else:
+            self.events.append(
+                (
+                    "world_line",
+                    get(self, args[0] + 4, 4),
+                    read(self, args[0] + 8, "<2h"),
+                    get(self, args[0] + 12, 4),
+                    read(self, args[0] + 16, "<2h"),
+                    signed(args[1]),
+                    signed(args[2]),
+                )
+            )
+        cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+
+
+def check_world_lines(machines):
+    cases = []
+    for depth, limit, xy in itertools.product(
+        (-2147483648, -5, -4, -1, 0, 1, 3, 4, 4095, 4096, 4099, 4100, 2147483647),
+        (-1, 0, 1024),
+        (
+            (0, 0),
+            (-192, -152),
+            (192, 152),
+            (-193, 0),
+            (193, 0),
+            (0, -153),
+            (0, 153),
+            (-32768, 32767),
+        ),
+    ):
+        cases.append((depth, limit, xy, 16, None))
+    for offset, changed in itertools.product((0, 4, 16), (-1, 0, 1023, 1024, 1025)):
+        cases.append((4096, 1024, (192, 152), offset, changed))
+    colors = (0, 0xFFFFFFFF, 0x00AA5F7F, 0xAB123456)
+    for i, (raw, limit, xy, offset, changed) in enumerate(cases):
+        state, _ = setup(machines)
+        patch(
+            state,
+            SOURCE,
+            struct.pack(
+                "<8i",
+                -2147483648,
+                2147483647,
+                -65536,
+                32768,
+                2147483647,
+                -2147483648,
+                65535,
+                -1,
+            ),
+            machines,
+        )
+        color = struct.pack("<I", colors[i % len(colors)])
+        start = struct.unpack("<3i", peek(state, SOURCE, 12))
+        end = struct.unpack("<3i", peek(state, SOURCE + offset, 12))
+        delta = tuple(short(b - a) for a, b in zip(start, end, strict=True))
+        events = transform_events(peek(state, SOURCE, 12), bytes(6), 0)
+        events.append(("triple", ((0, 0, 0), delta, (0, 0, 0))))
+        triple = ((32767, -32768), xy, (-321, 654))
+        install_limit(machines, state, limit)
+        if changed is not None:
+            word(state, DEPTH_LIMIT, changed)
+        depth = raw >> 2
+        if (
+            depth != 0
+            and depth <= (limit if changed is None else changed)
+            and abs(xy[0]) <= 192
+            and abs(xy[1]) <= 152
+        ):
+            events.append(("world_line", color, triple[0], color, xy, 5, depth))
+        for machine in machines:
+            machine.triple_xy, machine.triple_depth = triple, raw
+            machine.changed_limit = changed
+        run(
+            machines,
+            state,
+            WORLD_LINE,
+            (SOURCE, SOURCE + offset, colors[i % len(colors)]),
+            events=events,
+        )
+    return len(cases)
 
 
 def check_construction(machines):
@@ -376,6 +494,18 @@ def main():
     shadows = check_shadows(machines, GeometryMachine(original))
     print(
         f"Effect geometry: {constructors} constructors, {samples} line samples, {lines} line draws, {quads} projected quads and {shadows} shadow cases pass"
+    )
+    code = compile_fixture(ROOT / "src/game.exe/world_line.c", WORLD_LINE_CODE)
+    world_lines = [
+        WorldLineMachine(original),
+        WorldLineMachine(rebuilt),
+        WorldLineMachine(original, code),
+    ]
+    print(
+        f"World lines: {check_world_lines(world_lines)} narrowed/overlapping segment, "
+        "projection/culling/color and live-limit cases pass retail/rebuilt/independent C; "
+        "transform executes, projection and submission supplied",
+        flush=True,
     )
 
 

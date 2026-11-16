@@ -7094,3 +7094,73 @@ The count alias grows a one-face traversal to 97 in mode three or ends a
 96-face traversal after its first write in mode zero. Complete state and ABI
 agree across retail, rebuilt and independent C. No GPU pixels, scene rendering
 or ordinary play are established by these CPU/resource checks.
+
+
+## Retained healing-rice placement and world-space line (2026-11-16)
+
+PlaceActorHealingRice at `80059304`/460, ActivateItemPickup at `800594d0`/12
+and DrawWorldLine at `80047438`/268 now match in two readable C units. Evidence
+comes from their full JP instructions, the existing ItemSlot/ItemObject/model
+layouts, adjacent item constructors, item-resource model ordering and the
+already recovered rain projection/drawing path. Kind 15 loads `nigiri` through
+InitMissionItems. T1 `src/main.exe/ITEM.C` (including ReqItemDrop), `item.h`
+and `EFFECT.C` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` were consulted
+read-only; no equivalent T1 body or debug-symbol identity is asserted or
+imported. Both original frames (32 and 88 bytes) match without padding,
+compiler-only locals, special flags or instruction edits.
+
+Names are descriptive. An aligned JAL/address-word scan of all thirteen
+verified images finds no reference to the rice constructor. The handler has
+one address-word reference at `80083f48`, which is ItemHandlers[19]. It switches
+to handler 24, whose table entry is ControlItemPickup at `8005baa0`. The line
+helper has a direct JAL at `800d32dc` in game/event.bin, loaded at `800d0610`;
+the preceding instructions pass the same position pointer in both first and
+second arguments. This proves a static caller and zero-length segment use,
+not execution during a particular mission. Runtime-generated/indirect callers
+of the rice constructor remain unresolved.
+
+The rice constructor allocates/registers kind 15 with handler 19, obtains model
+part 11's world point, then computes unit movement using the actor's current
+yaw. The world-point result remains live across movement. It copies the identity
+matrix and all four world-point words, including the word beyond the matrix's
+three translation components. It rereads yaw, stores owner/state and queries
+terrain at X/Z plus `(velocity >> 2) + (velocity >> 4)`, mode one. Missing
+terrain or material bit 0x200 triggers a second query at the current unshifted
+position. That fallback result is accepted even when missing. If the first
+probe succeeds on dry terrain, live velocity displaces the live X/Z position.
+The resulting height is stored in
+both floor_height and Y, and the returned pointer is the slot payload. There is
+no allocation-null guard, inventory refund, collider allocation or extra
+initialization. ActivateItemPickup writes only the handler halfword.
+
+`tools/check_healing_rice.py` reuses the existing item-pool, motion-reply,
+owned-memory and preserved-register fixtures. Retail, exact rebuilt and
+independently linked C pass 152 placement/mutation cases, including signed
+coordinate limits, full yaw boundaries, first/second missing or wet terrain,
+changes to the model and yaw pointers, mutation of the shared world point
+across movement, and live velocity/position changes at terrain calls. The
+ordinary 128 placement cases also execute the activation handler and verify
+that all other guarded bytes survive. Ninety-eight carried steps create and
+activate 34 records, recycle the four oldest after reaching the 30-slot limit,
+and release all 30 remaining records. Real pool allocation/list clearing and scalar
+SDK movement execute; world attachment and terrain are supplied. The original
+zero collider field and its recycling consequences are retained, without
+claiming the constructor registers a collider or validates later pickup play.
+
+The line helper sets only the three origin components to zero, narrows each
+endpoint difference to a signed halfword, copies both complete packed-color
+words and establishes the transform at the start point. RotTransPers3 receives
+origin/delta/origin and separate XY outputs, with null perspective/flag outputs.
+Depth is the signed result shifted right by two. Zero is rejected, but negative
+depths can pass the signed ModelDepthLimit comparison. Only the second projected
+point is culled, at inclusive absolute limits 192/152. The first point may be
+outside the screen. DrawGouraudLine receives blend five and that shifted depth.
+
+`tools/check_effect_geometry.py` adds 327 checks using the existing transform,
+geometry and ABI fixtures, plus an independently linked source machine. They
+cover signed coordinate narrowing and overlapping/same endpoint pointers,
+zero/negative/threshold depths, both inclusive screen edges, arbitrary full
+color words and depth-limit changes during projection. All 778 previous geometry
+cases still pass. Actual transform setup executes; projection replies and final
+line submission remain explicit boundaries. Neither rendered pixels nor
+ordinary-play behavior is inferred from these CPU checks.

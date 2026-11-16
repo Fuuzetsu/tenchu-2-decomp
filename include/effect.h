@@ -175,6 +175,7 @@ void DrawPointEffect(Effect *effect);
 void DrawRectangleEffect(Effect *effect);
 void DrawWaterRipple(Effect *effect);
 void DrawBloodPool(Effect *effect);
+void DrawWorldLine(VECTOR *start, VECTOR *end, unsigned int color);
 void SetEffectTransform(VECTOR *position, struct GsCOORDINATE2 *parent);
 void SetRotatedEffectTransform(VECTOR *position, SVECTOR *rotation,
                                struct GsCOORDINATE2 *parent);

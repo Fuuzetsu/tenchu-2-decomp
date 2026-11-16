@@ -323,6 +323,7 @@
 8004711c	236	UpdateWindQuads	JP delayed start, halfword rotations/movement and asymmetric signed acceleration; exact C
 80047208	300	SpawnAmbientWaterRipple	PC ambient-water reference; JP camera/RNG offsets, material selection and height commit; exact C
 80047334	260	SpawnAmbientImpact	JP normalized random direction, directional-particle call and lifetime override; exact C
+80047438	268	DrawWorldLine	Descriptive name; JP narrowed world-space segment, triple projection, endpoint/depth culling and blend-5 line submission; exact C
 80047544	236	InitMapModel	Descriptive name; JP one-part map header relocation, coordinate links and floor/root-Y marker; exact C
 80047630	288	RebaseMapModel	Descriptive name; JP relocated-pointer rebasing after compaction with root translation retained; exact C
 80047750	1824	CacheMapModel	Descriptive name; JP page-cache allocation, fragmented run search, compaction and retry behavior; exact C
@@ -406,6 +407,8 @@
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
 80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
 80058a90	80	ControlConfusionPowder	Descriptive name; JP postincrement 32-update lifetime and collision removal; exact C
+80059304	460	PlaceActorHealingRice	Descriptive name; JP kind-15 hand attachment, forward/fallback terrain probes and handler-19 setup; exact C
+800594d0	12	ActivateItemPickup	Descriptive name; JP ItemHandlers[19] switches the slot to stationary pickup handler 24; exact C
 800594dc	276	UseActorTeleport	Descriptive name; JP item-sixteen identity/foot-point placement, target selection and paper variant; exact C
 800595f0	468	FindTeleportTarget	Descriptive name; JP eligible non-player nearest target, vertical bound and wrapped distance/range; exact C
 800597c4	368	ControlTeleport	Descriptive name; JP target-relative relocation at age 96, terrain existence and camera transition; exact C
