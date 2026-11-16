@@ -6126,3 +6126,55 @@ to match the identified streaming global. Transform, defeat/audio and knockback
 motion boundaries remain supplied; contacts are precomputed. These are bounded
 instruction checks, not contact-generation or ordinary-play validation. Captures,
 disc resources, original images and generated compiler output remain outside Git.
+
+## Complete XA archive and playback control (2026-11-16)
+
+`audio_volume.c`, `xa_archive.c`, `xa_play.c` and `xa_update.c` recover JP
+SetMasterVolume `8001674c`/56, LoadXaArchive `80016b9c`/204, PlayXaTrack
+`80016c68`/400 and UpdateXaPlayback `80016df8`/500. The callback also owns the
+five-entry, twenty-byte table at `8001215c`. Text, table and the original
+24/64/48/32-byte frames match with the default profile. With the earlier
+stop/resume/serial-volume bodies, the complete `80016b9c..800170c0` interval
+is matching C. No new assembly or compiler exceptions are used.
+
+Read-only T1 `src/main.exe/OPAUDIO.C::{CdaPlayXA,cbCheckCD,CdaStop}` and
+`src/main.exe/AUDIO.C`, at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`, supply
+related CD/SPU context. T2 has a separate archive initializer, eight-byte track
+table and different callback state machine; those are reconstructed from its
+instructions, callers and stored fields. Private
+`jp-game-module/c/{80016b9c,80016c68,80016df8}.c` exports in the existing campaign
+research directory are analysis only. No exported code or game assets are copied.
+
+T1 `include/psxsdk/{libcd,libsnd}.h` establishes the CdlFILTER shape, command/mode
+constants and SDK declarations. T1's verified symbol/function tables and original
+image were compared read-only: SsSetSerialAttr `8006ec04`/192 maps to T2
+`80075df0`, SsSetMVol `8006ecc4`/80 to `80076230`, CdLastCom `80060734`/16 to
+`80069630`, and CdControlF `800609fc`/308 to `800697fc`, with only code/data
+address relocations differing. These establish bindings, not recovered SDK C.
+
+Archive setup resets playing/state before any SDK call, retries file search only
+on pointer -1, and leaves the table/base location intact on a null-path mute.
+Track selection stops first, scans signed IDs until end_bcd is zero, and returns
+zero/one; the earlier void declaration is corrected. Packed BCD minute/second
+values are converted with the actual SDK, the 150-sector adjustment and doubling
+are retained, and the end position subtracts one. Seek and position failures,
+first-position versus active end-of-track behavior, repeat flags and resume from
+the last position follow retail. `XaReadResetWord` names only the observed reset
+at `8008ea58`; no additional purpose is asserted.
+
+The callback's eight-byte response occupies stack +16..23. Its unaligned four-byte
+copy from response +5 also reads stack +24, the saved return address's first byte.
+That byte is retained in XaReadPosition.track; the three BCD position bytes remain
+unchanged. The source preserves this original overread and its 32-byte frame.
+
+`tools/check_xa.py` reuses the existing instruction/ABI, owned-memory and streaming
+fixture helpers. Retail, rebuilt and independently compiled archive/play/update,
+stop/resume/volume and master-volume C agree on complete owned buffers, guards,
+call arguments, boundary-time state and callback registration. All 25 volume/
+archive, 22 track, 383 state and five callback-mutation cases pass. Nineteen
+persistent steps carry one track through setup, failed/retried seeking, the first
+position, playback, resume, completion, stop and idle. Actual CdIntToPos and
+CdPosToInt execute; drive commands, file search, SPU calls and VSync registration
+are supplied. Existing 84 XA controls and 1,375 map-audio operations still pass.
+This is bounded instruction evidence, not audio output, drive timing or ordinary
+play. Original images, captures and generated output stay outside Git.

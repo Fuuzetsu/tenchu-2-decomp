@@ -29,7 +29,11 @@
 80016534	256	SetCommand	T1 naming reference; JP reverse pattern injection with releases; exact C
 80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
 800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
+8001674c	56	SetMasterVolume	Descriptive name; JP signed-short default volume and stereo SPU master forwarding; exact C
 80016a14	392	PlaySoundEffect	Descriptive name; exact JP C in src/game.exe/audio_play.c; instruction/oracle provenance in SOURCES.md
+80016b9c	204	LoadXaArchive	Descriptive name; JP streaming reset, null mute, CD mode/search retries and file position; exact C
+80016c68	400	PlayXaTrack	Descriptive name; JP sentinel/ID scan, BCD extents, CD filter/mode and callback registration; exact C
+80016df8	500	UpdateXaPlayback	Descriptive name; T1 XA context; JP seek/read/position/error/repeat states and reply-copy behavior; exact C and jump table
 80016fec	84	StopXaTrack	Descriptive name; JP mute, VSync removal, CD pause retry and pointer clearing; exact C
 80017040	60	ResumeXaTrack	Descriptive name; JP retained-track guard, saved volume and seek callback re-registration; exact C
 8001707c	68	SetXaVolume	Descriptive name; JP signed-short default selection and serial stereo volume; exact C

@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 427 C functions / 251,692 text bytes in 314 units,
-plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 431 C functions / 252,852 text bytes in 318 units,
+plus 1,898 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -7570,3 +7570,41 @@ image checks, 24 tool tests and 163-file Python formatting/lint checks pass.
 Continue the remaining physics source-layout boundary and high-use game/engine controllers.
 Loader/preparation/camera and other drafts, recovery of the other twelve images,
 SDK/boundary review and complete ordinary play remain open. The goal stays active.
+
+Physics refinement/integrated replay was committed as `c93e2cb` (Codex). The hurt
+controller's two reversed independent shifts remain unresolved. Extracting its
+delay calculation retains 2,412 bytes but changes thirteen instructions; timer
+helpers and difference-based comparisons introduce other changes. None is adopted.
+
+Four game-side audio routines now match: master volume `8001674c`/56, XA archive
+initialization `80016b9c`/204, track selection `80016c68`/400 and the complete
+playback callback `80016df8`/500, plus its twenty-byte jump table. Their default
+compiler frames are the exact 24/64/48/32 bytes. With the prior stop/resume/volume
+functions, all six functions in `80016b9c..800170c0` now have matching C.
+
+The eight-byte track structure and five playback states are named. Preserve the
+search retry on pointer -1 only, initial state publication, live table after stop,
+first duplicate ID, zero-end sentinel, signed request narrowing, BCD arithmetic,
+double-speed extents, end-minus-one, failed-seek retry, first-position restart,
+repeat/stop decision and resume from the last position. The callback retains its
+four-byte copy from reply +5, whose final byte comes from saved RA beyond the
+eight-byte SDK reply. The extra reset-only word at 8008ea58 remains otherwise
+uninterpreted. SDK names/types are verified against read-only T1 evidence.
+
+The existing fixture machinery now checks the complete XA path as independent C.
+Twenty-five volume/archive, 22 track-selection, 383 state, five callback-mutation
+cases and nineteen carried lifecycle steps pass across three machines. Complete
+owned state, guards, ABI, call arguments, callback registrations and boundary-time
+state agree. CD BCD arithmetic executes directly; drive/search/SPU/VSync boundaries
+are supplied. The existing 84 XA controls and 1,375 streaming-audio operations pass.
+This does not establish actual sound, disc timing or ordinary play.
+
+Coverage is 431 matching C functions / 252,852 text bytes in 318 units, plus
+1,898 read-only bytes, twelve small-data bytes and the unchanged six assembly
+functions. All thirteen images, 24 tool tests and 164-file Python formatting/lint
+pass. Inventory is 437 reviewed of 519 provisional game entries and 449 provisional
+SDK entries; extent/gap/call/data-pointer boundaries are unchanged. Continue mission
+sound-bank loading `80016834` and its initialization/effect-volume/reverb helpers,
+then the remaining game/engine controllers. Physics/hurt and other nonmatching
+bodies, other images, SDK/boundary audit and full ordinary play remain open. The
+complete goal stays active.

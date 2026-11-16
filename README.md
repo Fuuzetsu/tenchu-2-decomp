@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **427 recovered
-C functions / 251,692 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **431 recovered
+C functions / 252,852 text bytes**, plus 1,898 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -178,6 +178,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_map_visibility.py    # nearby-model marking, grid rounding and neighbor fallback
 ./dev.sh python3 tools/check_map_cells.py         # full streaming updater, file retries/cache cycle and XA handoff
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order
+./dev.sh python3 tools/check_xa.py                # complete XA archive/track/playback lifecycle and CD/SPU boundaries
 ./dev.sh python3 tools/check_map_loading.py       # complete mission initializer draft, backgrounds and resident-cell loading
 ./dev.sh python3 tools/check_map_story.py         # complete story initializer draft, EVT bounds and resource overrides
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
@@ -513,6 +514,17 @@ The fixture passes 84 control cases and 1,375 fade/delay operations, including
 signed wrapping, sequence-dependent busy delays, CD retries and callback-time
 state changes. Actual game-level XA controls execute; SDK volume, VSync and CD
 commands remain supplied boundaries, without audio-output or ordinary-play claims.
+
+The complete XA archive loader, track selector and playback callback now match
+1,104 text bytes and a 20-byte jump table. The master-volume helper adds 56 bytes.
+The eight-byte track records, packed BCD times, first-match/sentinel behavior,
+seek/error/repeat states and callback registration are named and preserved.
+The callback retains its four-byte copy from reply byte five, including the byte
+after the eight-byte reply. `check_xa.py` runs all six XA functions and master
+volume as independent C, with 25 archive/volume, 22 track-selection, 383 state,
+five callback-mutation cases and nineteen persistent lifecycle steps. CD position
+arithmetic executes; drive/search/SPU and VSync boundaries are supplied.
+This verifies game-side control flow, not streamed sound or ordinary play.
 
 
 The full map-cell streaming updater now matches 2,384 bytes. Its 171 owned cases,
