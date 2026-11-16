@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 392 C functions / 228,104 text bytes in 284 units,
+Current recovery is 394 C functions / 229,292 text bytes in 285 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6538,3 +6538,61 @@ builds. This checks the recorder adapter, not additional recovered SDK code.
 All thirteen image checks, 24 tool tests and 147-file Python lint/format checks
 pass. Inventory retains 519 provisional game entries, one conflicting extent,
 one gap, 37 unresolved calls and 329 unresolved data pointers.
+
+
+Camera terrain recovery was committed as `e118c18` (Codex). The adjacent smoothing
+pair now matches in `camera_smoothing.c`: SmoothCameraVector `8005f094`/512 and
+MakeCameraDifference `8005f294`/676. Normal compilation and the three verified GP
+externs reproduce all 1,188 bytes. T1 MakeDifSub/MakeDif and the existing T2 PC
+camera provide algorithm/layout context; the original T2 instructions and callers
+establish the differences. CameraSmoothing has three shorts and an SVECTOR at +6;
+its fourteen-byte value is separate from alignment between the two retail globals.
+
+The vector helper captures full-width coordinate deltas before GetVectorLength,
+then narrows the movement vector to signed shorts. Zero length clears XYZ only and
+retains smoothing history. Otherwise the cached length/shift cap precedes cosine;
+speed/acceleration are sampled afterward. Wrapped products, signed division toward
+zero, variable-shift masking and speed truncation are retained. Output uses the
+full calculated speed even though stored speed is short. XYZ writes precede history
+updates, and pad words are untouched. Compiler-emitted signed division checks stay.
+
+The dispatcher snaps only for CameraSnap==1 and does not clear that flag (unlike
+T1). It smooths look before eye. Mode 2 temporarily uses eye shift 3; mode 4/action
+0x211 uses 1; both restore 4. Mode 1/action 0x104 uses look/eye shifts 1/2 and
+acceleration 24, then restores shifts 2/4 and acceleration 14. Mode 14 replaces
+look Y with half the wrapped target/source difference using arithmetic shift before
+smoothing the eye. Each view triple occupies twelve bytes within GsRVIEW2; vector
+helpers do not access the overlapping fourth word. Roll and parent are preserved.
+
+`check_camera_smoothing.py` reuses the existing camera/GTE adapter and owned-state
+fixture. Retail, rebuilt and independently linked C pass 416 actual-math vectors,
+283 supplied-math boundaries, three component overflow traps and 232 dispatcher
+mode/alias cases. Coverage includes full-width/sub-short deltas, masked shifts,
+negative/extreme speed and acceleration, cache/reload ordering across calls,
+mutated local deltas, overlapping inputs/outputs/history and non-boolean snap.
+Guards, ordered calls and returning ABI are checked; trap cases check partial
+writes and the selected BREAK 6 without requiring an epilogue after the exception.
+Supplied negative lengths deliberately expose compiler division guards and do not
+claim such a length is returned during normal camera play.
+
+All 5,520 saved JP camera updates pass again, executing 1,601 view-difference calls
+and 1,756 vector-smoothing calls. Real terrain, geometry and SDK math execute with
+the recovered helpers. Saved camera/history/smoothing/RNG/terrain state, complete
+guarded memory, ordered callbacks and map immutability agree on all three builds.
+The existing recorder's world-root, underwater and final-view boundaries remain;
+other camera bodies still use preserved instructions. This does not prove rendering
+or ordinary-input play, or count unrecovered dispatcher/SDK code as C.
+
+Exact recovery is 394 C functions / 229,292 text bytes in 285 units, with 1,854
+C rodata bytes and 400 reviewed game entries. All thirteen images remain exact;
+24 tool tests and 148-file Python lint/format checks pass. Inventory remains at
+519 provisional game entries, one conflicting extent, one gap, 37 unresolved calls
+and 329 unresolved data pointers. Other twelve images still have zero C recovery.
+
+Continue game/engine camera recovery with `8005f538`/1308 (four endpoint transforms,
+stealth-target/world-root origins and ordinary slope offsets) and `8005fa54`/1320
+(ceiling/terrain clipping and the 34-sample camera ray). Existing T2 geometry.rs,
+private exports, both callers `8005ff7c`/`800608f0` and the full-camera replay are
+available. The transform's scratchpad matrix and repeated actor/target reads need
+preserving; the clipping export elides unreachable compiler divide checks, so
+review original instructions. The complete multi-image goal remains active.

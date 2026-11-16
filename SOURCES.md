@@ -5287,3 +5287,48 @@ All 2,000 existing JP SDK view-matrix records also pass through the adapted GTE
 hook on all three builds. Rotation/translation, complete matrix storage, input
 preservation and outer guards are checked. These records validate the adapter's
 observed operations; they do not add SDK C coverage or establish rendering.
+
+
+## Camera vector smoothing and mode policy (2026-11-16)
+
+`camera_smoothing.c` recovers SmoothCameraVector `8005f094`/512 and
+MakeCameraDifference `8005f294`/676. The names describe verified behavior, not T2
+debug symbols. Both match the normal compiler profile with the observed GP-relative
+CameraSnap/CameraMode/CameraActor accesses. The new CameraSmoothing layout and
+look/eye globals at `80084b0c`/`80084b1c` follow the original loads/stores and retail
+initializers; no initializer or alignment padding is counted as recovered C data.
+
+T1 `src/main.exe/CAMERA.C::{MakeDifSub,MakeDif}`, `game_types.h::TMakeDifInfo` and
+`main.exe.h`'s view-vector casts at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` provide algorithm/type context. T2
+extracts cosine into the already recovered VectorCosineS, retains the snap flag and
+adds mode/action-specific smoothing changes. T1 behavior was not substituted for
+these differences. T2's full-width length calculation, short movement vector,
+wrapped products, signed divisions, cached cap and later live speed/acceleration
+reads were checked instruction by instruction. History is written after output;
+output uses the untruncated speed while history stores it as short.
+
+PC `crates/tenchu-core/src/tenchu2/camera.rs`,
+`crates/tenchu-core/src/camera/smoothing.rs`,
+`crates/tenchu-assets/src/tenchu2/camera.rs` and private
+`tenchu2-campaign-20261108/jp-controllers/c/{8005f094,8005f294}.c`,
+`camera-oracle.py` and `jp-camera-oracle.jsonl` at read-only repository revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` provide prior T2 behavior, layout and
+recording context. Private files are local evidence outside that Git revision.
+The scalar C follows T2 call/write order and raw short snap comparisons; the PC
+camera's owned state and boolean snap abstraction are not copied into the decomp.
+
+`check_camera_smoothing.py` extends the existing camera instruction adapter,
+geometry machine, owned memory and ABI checks. It passes 416 real-math vectors,
+283 bounded math cases, three overflow traps and 232 mode/alias cases against
+retail, rebuilt and independently linked C. Math replies expose callback reloads,
+short/full-width arithmetic and exceptional divisions; the negative supplied
+lengths do not assert normal gameplay reachability. Partial writes at traps and
+complete history/pad/guard state are checked separately from returning ABI.
+
+The same three builds pass all 5,520 existing JP full-camera records with actual
+terrain, geometry and SDK math: 1,601 view-difference and 1,756 smoothing calls.
+Saved snapshots, full owned memory, call order and immutable terrain agree. This
+reuses the previously checked GTE adapter without enlarging its supported scope.
+World attachment, underwater presentation and final view submission keep the
+recorder's boundaries. No new raw-input framework or ordinary-play claim is made.

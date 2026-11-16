@@ -12,14 +12,23 @@ enum CameraView {
     CAMERA_PEEK_RIGHT = 12
 };
 
+typedef struct CameraSmoothing {
+    short shift, acceleration, speed;
+    SVECTOR previous;
+} CameraSmoothing;
+
 extern enum CameraView CameraMode;
 extern enum CameraView PreviousCameraMode;
 extern short CameraAimYaw;
 extern short CameraSnap;
 extern GsRVIEW2 CameraReferenceView;
+extern CameraSmoothing CameraLookSmoothing, CameraEyeSmoothing;
 
 struct Actor;
 int GetActorTerrainPitch(struct Actor *actor);
 void PushCameraFromWalls(VECTOR *position, int margin);
+void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
+                        CameraSmoothing *info);
+void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *difference);
 
 #endif

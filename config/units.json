@@ -3187,6 +3187,20 @@
       ]
     },
     {
+      "start": "0x4d894",
+      "size": 1188,
+      "source": "src/game.exe/camera_smoothing.c",
+      "functions": [
+        "SmoothCameraVector",
+        "MakeCameraDifference"
+      ],
+      "gp_externs": [
+        "CameraSnap",
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
       "start": "0x4ea68",
       "size": 172,
       "source": "src/game.exe/rotate_vector.c",

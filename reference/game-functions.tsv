@@ -396,4 +396,6 @@
 8005ee14	172	GetVectorRotation	T1 EFFECT.C 8003975c; compiler relocation-only identity and exact T2 C
 8005eec0	208	GetVectorLength	T1 algorithm reference; T2 threshold/shift differences and exact C
 8005ef90	260	VectorCosineS	Descriptive name; JP instruction/dataflow review and exact C
+8005f094	512	SmoothCameraVector	Descriptive name; T1 MakeDifSub comparison; T2 short delta, cosine acceleration and divided motion; exact C
+8005f294	676	MakeCameraDifference	Descriptive name; T1 MakeDif comparison; T2 snap retention and mode/action smoothing policy; exact C
 80060268	172	RotateVectorS	T1 EFFECT.C 80039a64; compiler relocation-only identity and exact T2 C
