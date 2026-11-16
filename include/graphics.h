@@ -5,6 +5,19 @@ typedef struct RECT {
     short x, y, w, h;
 } RECT;
 
+typedef struct DR_ENV {
+    unsigned long tag, code[15];
+} DR_ENV;
+
+typedef struct DRAWENV {
+    RECT clip;
+    short ofs[2];
+    RECT tw;
+    unsigned short tpage;
+    unsigned char dtd, dfe, isbg, r0, g0, b0;
+    DR_ENV dr_env;
+} DRAWENV;
+
 typedef struct GsIMAGE {
     unsigned long pmode;
     short px, py;
@@ -219,6 +232,7 @@ int ClearImage(RECT *rect, unsigned char r, unsigned char g, unsigned char b);
 int DrawSync(int mode);
 int ResetGraph(int mode);
 int LoadImage(RECT *rect, unsigned long *pixels);
+DRAWENV *GetDrawEnv(DRAWENV *environment);
 int LoadImage2(RECT *rect, unsigned long *pixels);
 int StoreImage2(RECT *rect, unsigned long *pixels);
 unsigned short GetTPage(int mode, int blend, int x, int y);
@@ -237,6 +251,7 @@ long GsSetRefView2(GsRVIEW2 *view);
 extern unsigned char BackgroundRed;
 extern unsigned char BackgroundGreen;
 extern unsigned char BackgroundBlue;
+extern unsigned char BackgroundColor[3];
 extern short DeferImageSync;
 extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;

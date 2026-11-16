@@ -1,0 +1,13 @@
+# address\tsize\tname\tidentity evidence
+# Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
+800d0668	324	OpenGameMovie	Verified main-image module export; graph/audio setup, buffer allocation, file search and decoder startup; exact C
+800d07ac	224	DecodeGameMovieFrame	Verified main-image module export; decode current buffer, prepare next VLC, restart failed stream and synchronize; exact C
+800d088c	136	CloseGameMovie	Verified main-image module export; unregister callback/ring, pause CD and free five live buffer pointers; exact C
+800d0914	68	SetGameMovieVolume	Verified main-image module export; signed-short argument with saved music-volume fallback; exact C
+800d0958	124	InitGameMovieDecoder	T1 decoder initialization adapted to verified T2 48-byte layout, origins and slice width; exact C
+800d09d4	104	InitGameMovieStream	MDEC reset/callback, 32-sector ring and stream setup followed by CD read startup; exact C
+800d0a3c	344	GameMovieDecodeCallback	Verified registered callback; RGB24 CD interrupt, image-index XOR, slice progression, draw offset and optional upload; exact C
+800d0b94	132	DecodeNextGameMovieVlc	4500-attempt frame acquisition, VLC-buffer XOR, VLC expansion and ring release; exact C
+800d0c18	176	GetNextGameMovieFrame	4500-attempt StGetNext timeout and header-derived dimensions/frame count; exact C
+800d0cc8	116	SyncGameMovieDecoder	Volatile 4500-count completion polling, slice reset on timeout and done-flag clear; exact C
+800d0d3c	128	StartGameMovieRead	Repeated set-location/set-speed retries, VSync and live read-mode submission; exact C

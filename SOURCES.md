@@ -8466,3 +8466,78 @@ the handler-table pointer to ControlNoopItem. This does not prove they are
 unreachable by constructed pointers. All four standalone C bodies match every
 instruction under the unchanged main-image profile, and the full rebuilt images
 retain the same bytes. No code is imported from a sibling repository.
+
+
+### Complete game movie streaming engine
+
+`src/game/movie.bin/{movie_open,movie_callback,movie_frames}.c` recovers all
+eleven game-specific bodies in `800d0668..800d0dbc`: 1,876 exact text bytes and
+the eight-byte clear rectangle at `800d0610`. The verified JP module SHA-256 is
+`cbb929ecfa8b1b3b162f05548eacade56ed6d0b2e0cad2de2f2f1c9f235dcd19`.
+Main-image `RunMovieSequence` loads this module at `800d0610` and calls its
+open/decode/close/volume entries. The complete contiguous instruction review
+establishes the seven internal bodies and their callback/call relationships.
+The module has inherited main GP `8008e464`, but its 4,776-byte text region has
+no GP-relative accesses. Its `-G0` setting is shared by matching, build and
+independent fixtures. No compiler options or source padding were added to
+individual functions.
+
+Read-only T1 revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/menu.exe/OPMOVIE.C`, supplies the established movie algorithm and naming
+leads, checked against every T2 instruction. The macroblock expression's original
+parenthesization also reproduces T2's multiplication order and stack allocation.
+The T2 callback updates its stored image index with XOR independently of the
+saved index used for upload; this ordinary field expression matches its extra
+move and schedule. The source does not use register bindings or artificial
+locals to recover the match.
+
+T2 uses a 48-byte decoder without T1's absolute-rectangle field, 0xf000-byte VLC
+and 0x3000-byte image buffers, 4500-iteration polling, bitwise index toggles and
+unconditional CD speed setup. It has no T1 first-slice remainder handling,
+resolution-change clear, filename-version append, timeout printing or close-time
+pad reset. T2 adds restart on next-VLC failure, back-location fallback, draw-upload
+suppression and a separate signed-short volume entry. Initialization stores the
+complete RGB mode while graphics setup receives its low halfword. Search/retry,
+retained fields, pointer reloads, signed slice overflow and helper order follow
+T2 instructions. These names are descriptive, not recovered T2 debug symbols.
+
+T1 `include/psxsdk/{libpress,libcd,libgpu}.h` corroborates the SDK prototypes,
+32-byte StHEADER, 64-byte DR_ENV, 92-byte DRAWENV and 34816-halfword VLC table.
+T2 GetDrawEnv `8006cdb8` independently copies 92 bytes; the streaming instructions
+confirm header/frame/dimension offsets and all decoder members. The existing main
+BackgroundRed/Green/Blue bindings are adjacent; BackgroundColor is an alias for
+those same three bytes. Read-only PC revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies SDK address leads through
+`private/tenchu2-campaign-20261108/jp-current-functions.tsv`, corroborated by
+T2 callees. In particular, StGetBackloc's return and CdlLOC writes were reviewed
+against `800671ec/72`. SDK implementations have not been imported from T1;
+T2 streaming-library sizes and instructions differ.
+
+`reference/game-movie-functions.tsv` records all eleven reviewed game boundaries.
+The inventory has eleven provisional/reviewed game entries, 24 provisional SDK
+entries, no gaps or extent conflicts, 24 external call targets without entries
+and no unresolved data-pointer targets. MDEC/VLC interior labels still require
+classification; SDK entries are not a completed function census. The remaining
+2,900 SDK text bytes and module state/table data remain disc-owned.
+
+`tools/check_movie_stream.py` reuses ThinkingMachine and the existing guarded
+state, whole-buffer comparison and saved-register/SP/GP checks. All 536 cases
+pass retail, rebuilt and independently linked C: 51 setup/volume/open/close,
+93 CD retry/header/VLC/timeout, 240 decode arithmetic/restart and 152 slice
+callback/buffer/live-mutation cases. These include the last successful and first
+failed 4500-attempt acquisition, unsigned header dimensions and frame bits,
+signed-short dimension/coordinate overflow, negative back-location results,
+ignored VLC status, full RGB mode, saved-volume fallback and live pointer/mode
+mutations. Carried open/four-frame/close flows execute the actual acquisition,
+VLC and synchronization helpers;
+separate twenty-slice chains verify alternating image buffers and exact completion.
+All helper sequences, arguments, output rectangles, owned buffers and guards agree.
+
+CD transport, MDEC/VLC decoding, allocation, audio and GPU operations are supplied
+leaves that clobber caller-saved registers. Frame lifecycle fixtures supply MDEC
+completion at the output boundary; callback fixtures execute the actual callback
+separately. Worst-case nested frame/VLC polling is split into its two actual
+4500-attempt loops, avoiding 20.25 million supplied CD calls without claiming
+real-time behavior. No video pixels, audio stream, interrupt timing, device
+integration or ordinary play is established by this bounded fixture. The existing
+main-image movie sequence checker remains a separate dispatch/restoration check.

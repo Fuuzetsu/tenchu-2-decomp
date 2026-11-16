@@ -72,7 +72,11 @@ arrows and the complete training controller. Its inventory has seven provisional
 seven reviewed boundaries, no gaps or conflicting extents. The complete equipment
 selector is the only nonmatching module body: a verified 3,732-byte draft with one
 differing instruction. All seven identified bodies now have readable source.
-Total exact C is 517 functions / 295,256 text bytes in 395 units.
+The game movie module adds eleven matching C functions / 1,876 text bytes in
+three units, plus eight read-only initializer bytes. All eleven identified
+game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
+module data ownership and actual device/playback validation remain open.
+Total exact C is 528 functions / 297,132 text bytes in 398 units.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -4655,33 +4659,6 @@ retaining the registration and map-loader/renderer matching boundaries. The full
 goal remains active.
 
 
-Retained-helper review after training commit `a7b3fd3` resolves the four remaining
-main-image entries that had no source bodies. The three return-only routines at
-`80034838`, `80053534` and `800583ec`, plus the 20-byte actor health copy at
-`8005a208`, now match as C. ItemHandlers[28] identifies the middle empty routine
-as ControlNoopItem; two unreferenced return-only entries retain address names
-because their semantic identities are not established. SetActorHealthToMaximum
-copies the original halfword without clamping or effects and returns zero.
-The main image and three game overlays contain no JAL/address-word references
-to those other entries. Constructed indirect targets remain part of the audit.
-
-Exact C coverage is 517 functions / 295,256 text bytes in 395 units. GAME.EXE
-adds four functions / 44 bytes / four units, reaching 477 / 271,448 in 357 units.
-Module totals, generated C data and six handwritten functions are unchanged.
-The main inventory now has 520 provisional / 484 reviewed entries; the 36 still
-marked candidate are all represented by existing C drafts (the DebugMenu draft
-is already reviewed separately). The 37 main drafts remain nonmatching.
-One SystemOut extent conflict, 36 unresolved calls and 329 data-pointer targets
-still need final boundary classification. There is no whole-game completion claim.
-
-The hurt-controller comparison was retried with the two comparison operands
-reversed and with natural predecrement/named-loop forms. Reversal changes shared
-tail code and shrinks the body; the other forms retain the original two shifted-
-comparison differences. None replaces the existing draft. All thirteen image
-comparisons, 27 tool tests and 194-file Python checks pass, together with exact
-standalone comparisons for the four retained helpers. Continue substantial game/
-engine recovery, including the game movie module and remaining controller matches.
-
 All thirteen images remain byte-exact. All 24 tool tests and 107-file Python
 format/lint checks pass. The provisional inventory has 311 reviewed game entries;
 its other totals and unresolved boundaries are unchanged. The expanded object
@@ -9187,3 +9164,68 @@ with the exact rebuilt module and independently linked C.
 Continue remaining main game/engine and event matches, module data ownership,
 the other ten images, full boundary review and ordinary-play evidence. The full
 goal remains active.
+
+
+Retained-helper review after training commit `a7b3fd3` resolves the four remaining
+main-image entries that had no source bodies. The three return-only routines at
+`80034838`, `80053534` and `800583ec`, plus the 20-byte actor health copy at
+`8005a208`, now match as C. ItemHandlers[28] identifies the middle empty routine
+as ControlNoopItem; two unreferenced return-only entries retain address names
+because their semantic identities are not established. SetActorHealthToMaximum
+copies the original halfword without clamping or effects and returns zero.
+The main image and three game overlays contain no JAL/address-word references
+to those other entries. Constructed indirect targets remain part of the audit.
+
+Exact C coverage is 517 functions / 295,256 text bytes in 395 units. GAME.EXE
+adds four functions / 44 bytes / four units, reaching 477 / 271,448 in 357 units.
+Module totals, generated C data and six handwritten functions are unchanged.
+The main inventory now has 520 provisional / 484 reviewed entries; the 36 still
+marked candidate are all represented by existing C drafts (the DebugMenu draft
+is already reviewed separately). The 37 main drafts remain nonmatching.
+One SystemOut extent conflict, 36 unresolved calls and 329 data-pointer targets
+still need final boundary classification. There is no whole-game completion claim.
+
+The hurt-controller comparison was retried with the two comparison operands
+reversed and with natural predecrement/named-loop forms. Reversal changes shared
+tail code and shrinks the body; the other forms retain the original two shifted-
+comparison differences. None replaces the existing draft. All thirteen image
+comparisons, 27 tool tests and 194-file Python checks pass, together with exact
+standalone comparisons for the four retained helpers. Continue substantial game/
+engine recovery, including the game movie module and remaining controller matches.
+
+
+The retained main helpers were committed as `8dc6671` (Codex). The game movie
+streaming layer now has all eleven identified game-specific functions recovered
+and matching: 1,876 text bytes in three units and eight read-only initializer
+bytes. T1 OPMOVIE.C and SDK type definitions supplied verified algorithm/layout
+leads; T2's smaller buffers, compact decoder, XOR toggles, 4500-count timeouts,
+CD restart, upload suppression and volume behavior remain intact. The callback's
+final four-byte difference resolved with an ordinary update of its stored image
+index, independently of the saved index used for upload. No compiler-only
+scaffolding or source padding was needed.
+
+The module is registered with inherited main GP and a zero small-data limit.
+Contiguous text review places its 2,900-byte MDEC/VLC library after the streaming
+layer. The inventory has eleven provisional/reviewed game entries, 24 provisional
+SDK entries, no gaps or conflicting extents, 24 external call targets without
+entries and no unresolved data-pointer targets. SDK interior labels and module
+data ownership still need review. Other movie modules remain separate targets;
+their equal file sizes do not establish equivalent code or data.
+
+The stream checker passes 536 retail/rebuilt/independently-linked-C cases: 51
+setup/volume/open/close, 93 transport/header/VLC/timeout, 240 decode/restart and
+152 slice/buffer/callback cases. Complete owned state/guards, helper arguments and
+order, rectangles and returning ABI agree. This includes carried open/four-frame/
+close flows, twenty-slice completion, signed dimensions/coordinate wrap, both
+4500-attempt loop boundaries, header extremes and live pointer/read-mode changes.
+CD transport, MDEC/VLC, allocation, GPU and audio are supplied leaves; completion
+is supplied in lifecycle tests and the actual callback is checked separately.
+There is no decoded-video, interrupt-timing or ordinary-play claim.
+
+Exact C is now 528 functions / 297,132 text bytes in 398 units. GAME.EXE remains
+477 / 271,448 in 357 units; event and data-module totals and the six handwritten
+functions are unchanged. All thirteen image comparisons, 27 tool tests and
+195-file Python formatting/lint checks pass. The existing 229 main-image movie
+sequence cases also pass. Continue the 37 main engine drafts, five event drafts,
+one equipment draft, SDK/data ownership, remaining nine images and full boundary/
+ordinary-play validation. The complete goal remains active.

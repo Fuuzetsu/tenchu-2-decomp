@@ -70,13 +70,19 @@ All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
 edge cases. All seven module bodies are reviewed; only the selector remains
 nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
 presentation and live-callback cases.
-Total exact C coverage is **517 functions / 295,256 text bytes in 395 units**.
+The game movie module adds **eleven matching C functions / 1,876 text bytes**
+and eight read-only initializer bytes. Every identified game-specific streaming
+body is recovered: setup/cleanup, frame acquisition, double buffering, slice
+callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
+raw coverage. The stream checker passes 536 owned cases, including carried
+open/frame/close and twenty-slice sequences, with device operations supplied.
+Total exact C coverage is **528 functions / 297,132 text bytes in 398 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
 increase C coverage. Source-kind and ownership checks reject ambiguous options.
-The event and game data modules use a zero small-data limit (`-G0`), matching
+The three game modules use a zero small-data limit (`-G0`), matching
 their absolute global accesses; other images retain the default `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
 
@@ -187,6 +193,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_game_entry.py # complete main draft, saved selection, resume scans, campaign and menu handoff
 ./dev.sh python3 tools/check_movie_sequence.py # frame/input gates, overlay calls and graphics/map storage restoration
+./dev.sh python3 tools/check_movie_stream.py # full game movie streaming control, retries, slice/buffer arithmetic and cleanup
 ./dev.sh python3 tools/check_introduction.py # title/narration, columns, audio/input/fades and retained resource behavior
 ./dev.sh python3 tools/check_introduction.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_mission_failure.py # complete failure screen, input/fade gates, timeout and resource lifecycle

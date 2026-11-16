@@ -11,6 +11,12 @@
     "sdk_start": "0x800d6ee4",
     "evidence": "JP event exports and complete instruction scan; GAME.EXE calls 800d12cc after loading at 800d0610, with inherited GP 8008e464. Function splits remain provisional."
   },
+  "game/movie.bin": {
+    "text_start": "0x800d0668",
+    "text_end": "0x800d1910",
+    "sdk_start": "0x800d0dbc",
+    "evidence": "Verified main-image movie callers and contiguous instruction review. Eleven streaming functions precede the MDEC/VLC library; SDK boundaries remain provisional. All code uses absolute globals with inherited main GP 8008e464."
+  },
   "game/datamng.bin": {
     "text_start": "0x800d0c60",
     "text_end": "0x800d2f68",

@@ -76,7 +76,9 @@
     "header_size": 0,
     "size": 78636,
     "sha256": "cbb929ecfa8b1b3b162f05548eacade56ed6d0b2e0cad2de2f2f1c9f235dcd19",
-    "load": "0x800d0610"
+    "load": "0x800d0610",
+    "gp": "0x8008e464",
+    "small_data_limit": 0
   },
   "menu/movie.bin": {
     "volume_path": "o:\\cdimage\\menu\\module\\movie.bin",
