@@ -5177,3 +5177,55 @@ voice/smoke emission are bounded consistently with the existing recorder; separa
 helper checks do not turn this into ordinary-play or rendered-output proof.
 Private records/assets and generated analysis remain outside Git; all reference
 repositories stay read-only.
+
+
+## Terrain-trigger activation and projectile handoff (2026-11-16)
+
+`terrain_effect.c::GetTerrainEffect` is exact at `8005e1b8..8005e858`, with its
+88-byte switch table at `80013008`. The private JP export
+`jp-controllers/c/8005e1b8.c`, `objects-oracle.py`, saved
+`jp-objects-oracle.jsonl`, and PC
+`crates/tenchu-core/src/tenchu2/environment/triggers.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` provide analysis/behavior evidence.
+Original instructions, table destinations and recovered normal/ready actor callers
+were reviewed. Existing T2 map-action/object/probe/actor layouts and the separately
+recovered projectile constructors establish the interfaces; no T1 trigger body or
+PC architecture was imported. Already verified T1-derived SDK/vector declarations
+remain in use through those interfaces.
+
+The short global TerrainEffectsDisabled at `8008e9a0` is named for the observed
+gate only; it is distinct from ConcealmentMode and its lifecycle remains open.
+Kind 19's dead-camera transition precedes health/visibility/height checks. All
+other gates preserve signed counts and wrapped inclusive height bounds. Collapse
+activation preserves low state bits; doors and projectiles replace state. Rolling
+activation probes before setting state, reads the action-count low byte into the
+node material, caches the signed target, then reloads list bases/yaw around trig.
+Shift-before-negate scaling and signed actor-height division retain retail results.
+Short index/target locals and sampling target before writing activation reproduce
+the compiler's original load/conversion schedule without padding or exceptions.
+
+The direction VECTOR's pad remains stale stack data at caller SP-20. Arrow
+construction reads and can modify it: INT_MIN selects the fire variant, negative
+values alter vertical velocity, and values above 2048 consume RNG for aiming.
+Smoke copies all four words; spear construction ignores the fourth. Source code
+retains this behavior rather than zeroing the vector. Full angle/position words,
+sound-before-shot ordering, resampling after callbacks and cached return kind
+are checked explicitly.
+
+`check_terrain_effect.py` reuses the item/arrow/spear/cloud expectations, SDK/GTE
+machine, owned-state/ABI helpers and existing object recorder. Its 638 owned cases
+and thirty actual-constructor/cooldown/retrigger sequences pass original, rebuilt
+and independently linked C. The sequences construct sixty projectiles and execute
+the original map-action dispatcher for all 151/301 cooldown updates. Their stack
+pad is explicitly seeded for each activation; dispatcher scratch stack is excluded
+from persistent state comparisons between the activations. Actual item allocation,
+registration, collision and SDK/RNG behavior execute, while sound and terrain
+responses are supplied boundaries.
+
+All 5,000 existing surface records pass with saved object/action/node fields,
+return codes, background state and ordered sound/shoot events, supplemented by
+complete owned-memory guards and ABI comparison. The saved recorder uses terrain
+and projectile stubs and stores only XYZ shot direction; those limits are retained
+in that pass. Actual projectile integration is separate and verifies all four
+vector words. These checks do not prove full mission play, rendered effects or
+ordinary-input replay. Game files and recorded private data remain outside Git.

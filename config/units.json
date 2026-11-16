@@ -3135,6 +3135,21 @@
       ]
     },
     {
+      "start": "0x4c9b8",
+      "size": 1696,
+      "source": "src/game.exe/terrain_effect.c",
+      "functions": [
+        "GetTerrainEffect"
+      ],
+      "gp_externs": [
+        "TerrainEffectsDisabled"
+      ],
+      "rodata": {
+        "start": "0x1808",
+        "size": 88
+      }
+    },
+    {
       "start": "0x4d614",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",

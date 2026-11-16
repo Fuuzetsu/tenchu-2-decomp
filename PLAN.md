@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 379 C functions / 220,760 text bytes in 278 units,
-plus 1,702 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 390 C functions / 226,636 text bytes in 283 units,
+plus 1,790 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -6421,3 +6421,60 @@ remain open. The complete multi-image goal remains active.
 
 All thirteen image checks, 24 tool tests and 145-file Python lint/format checks
 pass for the resurrection increment.
+
+
+Resurrection recovery was committed as `01b34be` (Codex). GetTerrainEffect
+`8005e1b8`/1696 now matches in `terrain_effect.c`, including its 22-entry/88-byte
+switch table at `80013008`. Signed short index/target temporaries, target sampling
+before activation and explicit negation after shifting retain retail scheduling
+under the normal profile. TerrainEffectsDisabled names the short gate at
+`8008e9a0`; its broader writer/lifecycle is not established by this increment.
+
+Surface material must have kind 0x400 and its low-byte index must be below the
+signed action count. Kind -1 rejects. Kind 19 bypasses subsequent actor/height
+gates and, for a dead camera actor, sets camera mode 19 and alternate layout.
+Other kinds require positive health and either camera ownership or flag 0x100000.
+Height gates preserve exact-plane equality or inclusive signed bounds of the
+wrapped floor-plus-height interval. Door kinds 0..3 reject active/missing models
+and replace state with 0x8000. Collapse kinds 6/7 preserve low timer bits and give
+camera actors ownership even when already active. Kind 9 queries terrain before
+activation, replaces the node material with the action-count low byte, and derives
+rock steps by shifting trig results before negating/scaling; target offset is
+cached while action/object bases and yaw are re-read around calls.
+
+Kinds 10/11 emit sound 63 and launch spears; 12/13 emit sound 61 and aim arrows
+at actor position minus signed-height/2; 14/15 launch smoke without a sound.
+Angle scaling, signed shifts, wrapping, full position copies, cached return kind
+and post-callback pointer resampling remain intact. The local direction's fourth
+word is untouched: it can select fire/arc/RNG-assisted aiming in SpawnArrow and
+is copied by smoke construction. It is deliberately not initialized to zero.
+
+`check_terrain_effect.py` passes 638 owned activation cases across retail, rebuilt
+and independently linked C, covering gates, signed counts/indices/heights, wrapped
+intervals, all switch kinds, target models, callbacks and complete guarded state.
+Thirty integration sequences execute actual arrow/spear/cloud construction,
+collision ownership, SDK math, RNG, the full 151/301-update action cooldown and a
+second launch: sixty actual projectiles total. The fourth stack word is explicitly
+seeded with INT_MIN/-1/0/2049/8000 before each activation; unrelated dispatcher
+scratch-stack writes are not treated as persistent surface state.
+
+All 5,000 saved JP surface records in `jp-objects-oracle.jsonl` pass on all three
+builds, including object/action/node changes, return codes, background state and
+ordered sound/shoot events. The recorder's terrain replies and shot boundaries
+are reproduced; its saved shot vectors contain XYZ only. Separate integration
+checks execute actual constructors and validate the fourth word. Sound and terrain
+replies remain bounded; these checks do not establish ordinary play or rendering.
+
+Exact recovery is 390 C functions / 226,636 text bytes in 283 units, with 1,790
+C rodata bytes and 396 reviewed game entries. Continue game/engine recovery: the
+adjacent actor-facing slope query `8005e858`/304 and camera obstruction dispatcher
+`8005e988`/1164 are candidates; review their callers, existing PC implementation
+and saved evidence before naming/recovering them. Older bounce/trail/controller
+code-generation differences and inventory boundaries remain open. The complete
+multi-image goal remains active; other twelve images still have zero C recovery.
+
+All thirteen image checks, 24 tool tests and 146-file Python lint/format checks
+pass. Inventory retains 519 provisional game entries, one conflicting extent,
+one gap, 37 unresolved calls and 329 unresolved data pointers. Existing
+`camera-oracle.py`, `camera-view-oracle.py` and their saved JP JSONL records are
+available in the same private campaign directory for the next camera work.

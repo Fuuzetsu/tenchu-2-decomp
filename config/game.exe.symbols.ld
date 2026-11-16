@@ -494,6 +494,7 @@ PROVIDE(TerrainWallAngles = 0x8008357c);
 PROVIDE(TerrainEscapeDirections = 0x8008359c);
 PROVIDE(ProbeTerrain = 0x8002ded0);
 PROVIDE(GetTerrainEffect = 0x8005e1b8);
+PROVIDE(TerrainEffectsDisabled = 0x8008e9a0);
 PROVIDE(RecordActorDefeat = 0x8002d4f8);
 PROVIDE(DeathMusicPath = 0x80012278);
 PROVIDE(DeathMusicTracks = 0x80081244);

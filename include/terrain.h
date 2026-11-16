@@ -41,6 +41,7 @@ enum TerrainHeightMode {
 #define TERRAIN_MISSING ((int)0x80000000)
 
 extern short TerrainAvoidWater;
+extern short TerrainEffectsDisabled;
 extern TerrainNode *TerrainCurrentNode, *TerrainLastNode;
 extern short TerrainEscapeDirections[][2];
 extern short TerrainWallAngles[];
