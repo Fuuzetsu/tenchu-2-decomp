@@ -41,12 +41,13 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **eighteen recovered C functions / 14,680 text bytes** and
+`game/event.bin` adds **23 recovered C functions / 16,416 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
-dispatch, camera updates, retained control reset and drawn/skipped presentation.
+dispatch, camera updates, retained control reset, drawn/skipped presentation,
+facial animation, image/palette helpers and actor flames.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-Eighteen of nineteen reviewed event functions match. The command dispatcher is
+Twenty-three of twenty-four reviewed event functions match. The command dispatcher is
 a behavior-checked draft with six differing address-setup instructions; its
 2,412 text bytes and 152-byte switch table do not increase exact C coverage.
 The remaining spans are preserved from the disc.
@@ -100,8 +101,9 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_story_playback.py    # complete loop/cleanup, XA catch-up, inputs, picture fades and campaign exits
 ./dev.sh python3 tools/check_story_playback.py --private /path/to/existing/tenchu2-campaign-20261108 # saved JP exit traces with retail presentation
 ./dev.sh python3 tools/check_story_commands.py    # command draft, exact draw/step, live cursors, portraits and captions
+./dev.sh python3 tools/check_story_faces.py       # facial cycles/uploads, TIM/palette edges and real-pool actor flames
 ./dev.sh python3 tools/check_story_commands.py --volume /path/to/TENCHU2/VOLUME.DAT \
-  --private /path/to/existing/tenchu2-campaign-20261108 # existing JP overlay and facial records
+  --private /path/to/existing/tenchu2-campaign-20261108 # existing JP overlay/facial records with independently linked facial C
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --capture /path/to/jp-story-motion-oracle.jsonl # existing JP motion states through retail/recovered actor callers
 ./dev.sh python3 tools/check_story_loading.py --volume /path/to/TENCHU2/VOLUME.DAT \

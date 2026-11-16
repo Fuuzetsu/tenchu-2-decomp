@@ -2879,7 +2879,7 @@ operation order, old-age gating and invalid-division traps are retained.
 `tools/check_sprite_effects.py` extends the same pool/Unicorn fixture to seven
 modes, with 1,737 returning cases and 42 trap cases. Existing private
 `jp-{surface,sprite,sleep-gas,powder-particles}-oracle.jsonl` records contribute
-2,052 sprite-bearing cases, 21,388 descriptors and 174,540 updates; 1,716 records
+2,052 sprite-bearing cases, 21,388 descriptors and 174,540 updates; 1,721 records
 also compare all 283,392 sprite submissions. The sleep-gas cohort substitutes
 sleep gas for dispersing smoke in its saved scenarios; powder adds another
 constructor cohort. No claim of independently captured ordinary-play inputs is
@@ -8011,3 +8011,76 @@ unrecovered facial-animation body alongside each dispatcher placement. RNG state
 held/animated channels and ordered texture/flame events match. These are existing
 bounded instruction records, not newly recorded ordinary play or proof of GPU,
 effect-construction, facial-texture or full scene integration.
+
+## Story facial cycles, image helpers and actor flames (2026-11-17)
+
+`src/game/event.bin/{story_faces,story_face_image,story_face_texture}.c` recover
+the complete adjacent `800d53c4..800d5840` block. `story_flames.c` and
+`story_palette_image.c` recover `800d66bc..800d6908`. All five bodies match under
+the established event-image profile. Their descriptive names are verified from
+retail instructions and callers; none is asserted to be a T2 debug symbol.
+The ignored PC exports `private/tenchu2-campaign-20261108/jp-event/c/800d53c4.c`
+and `800d56b0.c` were consulted as analysis seeds at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`; the existing face recorder and records
+retain the provenance documented above.
+
+The parser/upload interface was compared with the TIM/SDK layouts in
+`../tenchu-decomp/src/main.exe/3DCTRL.C` and `src/trial.exe/3DCTRL.C`, read-only
+at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`. The T1 upload routines do not prove
+the T2 face-patch policy. The new palette helper instead repeats the already
+recovered T2 `src/game.exe/item_image.c` algorithm with its own module descriptor;
+the neighboring `image_load.c` supplies the same palette arithmetic. Sprite
+fields and flame initialization reuse the verified T2 `flame_spawn.c` and
+`actor_burn.c`, with module-specific lifetime, joint traversal and live model
+reads checked against the retail body.
+
+UpdateStoryFaces scans all 32 archive slots, regardless of pause or script-end
+state. It snapshots each animation word, reconstructs two channels, and replaces
+that word after both paths. The first channel suppresses animation for held
+texture low-nibble 8, schedules random starts by `(StoryFrame >> 3) & 15`, and
+tests the signed full-word upload count only at a random start. Its age still
+advances when that upload is suppressed. The second channel has separate random
+choices, held-texture indexing and restart states, and no such upload cap.
+Channel arithmetic is not narrowed after increment; upper-bit carry behavior
+is retained. Calls reread archive pointers, actor models and held textures while
+retaining the original animation snapshot.
+
+DecodeStoryFaceImage skips an optional palette using a signed arithmetic shift
+of the block length. It writes only the palette pointer, pixel coordinates,
+dimensions and pixel pointer. Mode and palette geometry remain untouched. A
+nonnegative slot adds its rectangle origin with halfword wrap. ApplyStoryFaceTexture
+increments the full-word upload counter even for an unmatched model, uses
+unshifted coordinates for signed models below 11, and otherwise searches six
+signed model entries backward. It uploads only pixels, then masks the live shared
+descriptor mode. PrepareStoryPaletteImage executes SDK TIM parsing, conditionally
+sets palette high bits only when no nonblack entry already has one, and returns
+its separate descriptor without GPU submission.
+
+SpawnStoryActorFlames traverses the live signed model part count. Each allocation
+receives four flame frames, a 120-tick lifetime, size 1024, color 128, zero age/
+velocity/gravity/spin, depth -16 and the current model's corresponding joint
+parent. It retains the unused second argument, live model/count rereads and
+original allocation behavior. Ordinary switches, scalar field operations and
+shared formats reproduce all five functions without register pins, patched
+instructions, artificial state or flag exceptions.
+
+`tools/check_story_faces.py` reuses the existing story/ABI machine, scalar RNG,
+owned buffers, sprite payload reference and real effect-pool allocation/registration/
+eviction checks. Retail, rebuilt and separately linked C pass 1,721 facial-cycle
+cases, 512 image/palette cases, 144 integrated facial ticks and 25 flame cases.
+Coverage includes every slot, both cycle families, frame/RNG/upload thresholds,
+cached versus live fields, signed and unaligned palette lengths, overlapping
+image storage, retained descriptor fields, reversed duplicate slot matches,
+counter wrap, upload-time changes, palette edges, zero/negative/full joint
+counts, pool eviction and growing/shrinking or replaced models. Full expected
+buffers preserve guards and immutable fields; ordered calls and returning ABI
+also agree. RNG, SDK TIM parsing and the effect allocator execute directly.
+Integrated facial ticks execute animation, slot selection and decoding together;
+only final GPU transfer remains supplied.
+
+The existing command checker now independently links UpdateStoryFaces as well.
+All 8,847 saved JP facial updates still match their held/animated channels,
+ordered texture/flame events and RNG states. The separate 15,508 overlay updates
+and 930 command/presentation cases remain passing. Saved-record texture/flame
+boundaries stay supplied as required by their original recorder contract;
+ordinary play, pixel rendering and full scene/resource integration remain open.

@@ -92,7 +92,7 @@ class CommandMachine(StoryMotionMachine):
         super().__init__(image, module, replacements)
         for entry in BOUNDARIES:
             put(self, entry, bytes.fromhex("0800e00300000000"))
-        for entry in (*ENTRIES, *BOUNDARIES):
+        for entry in (*ENTRIES, FACES, *BOUNDARIES):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -112,7 +112,7 @@ class CommandMachine(StoryMotionMachine):
         return struct.unpack(fmt, get(self, at, struct.calcsize(fmt)))[0]
 
     def boundary(self, cpu, address, size, data):
-        if address in ENTRIES:
+        if address in (*ENTRIES, FACES):
             if address in self.entries:
                 cpu.reg_write(mips.UC_MIPS_REG_PC, self.entries[address])
             return
@@ -546,7 +546,7 @@ def replay(machines, volume, private):
                     )
             total += 1
     print(
-        f"Saved JP faces: {total} updates pass with the retail facial-animation body; supplied texture/flame boundaries",
+        f"Saved JP faces: {total} updates pass retail/rebuilt/independent command and facial C; supplied texture/flame boundaries",
         flush=True,
     )
 
@@ -589,6 +589,7 @@ def check():
                 (COMMAND, "story_commands.c"),
                 (DRAW, "story_presentation.c"),
                 (STEP, "story_presentation_step.c"),
+                (FACES, "story_faces.c"),
             )
         )
     ]

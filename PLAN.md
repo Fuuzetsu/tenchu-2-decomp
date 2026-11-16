@@ -51,14 +51,15 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds eighteen matching C functions / 14,680 text bytes in
-sixteen units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
+separately. The event module adds 23 matching C functions / 16,416 text bytes in
+21 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
-control reset and drawn/skipped presentation. Its playback
-loop includes 48 reviewed inline scratchpad-stack instruction bytes. Eighteen of
-nineteen reviewed event boundaries match; the command dispatcher is a verified
+control reset, drawn/skipped presentation, facial animation, image/palette helpers
+and actor flames. Its playback loop includes 48 reviewed inline scratchpad-stack
+instruction bytes. Twenty-three of twenty-four reviewed event boundaries match;
+the command dispatcher is a verified
 draft with six differing address-setup instructions. Its separate inventory
-still has 39 provisional entries. Next are facial/resource/dialogue helpers and
+still has 39 provisional entries. Next are remaining resource/dialogue helpers and
 the remaining dispatcher match.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -3260,7 +3261,7 @@ the emitter origin even when no particle drew. It does not apply linear gravity.
 The instruction fixture passes 1,737 returning cases and 42 division-trap cases
 across seven modes. Saved surface/sprite/sleep-gas/powder records contribute 2,052
 sprite-bearing cases / 21,388 descriptors / 174,540 updates. All 283,392 sprite
-submissions in 1,716 records match, including mixed supported modes sharing image
+submissions in 1,721 records match, including mixed supported modes sharing image
 descriptors. Full guarded state, intermediate snapshots, signed arithmetic,
 retained fields, trap-stage writes, removals and ABI are checked. These are the
 existing instruction-oracle records, not ordinary-play validation; projection and
@@ -8819,3 +8820,49 @@ Next: finish the command address-setup match, recover facial animation
 Continue remaining main game/engine drafts and the other eleven images. Full
 event resource/data ownership and ordinary-play validation remain open. The
 complete goal is still active.
+
+Presentation and the verified command draft were committed as `c15ca16` (Codex).
+Complete facial animation `800d53c4`/748, face-image decoding `800d56b0`/168,
+face upload `800d5758`/232, actor flames `800d66bc`/300 and palette preparation
+`800d67e8`/288 now match. The first three extend the exact presentation span to
+`800d4c20..800d5840`; the last two form `800d66bc..800d6908`. The palette helper
+repeats the recovered GAME.EXE item-image algorithm with separate module state.
+
+Facial cycles retain all 32 slots, cached animation versus live held/archive/
+model fields, signed upload-count gating of only the first channel's random
+start, unconditional age advancement after a suppressed upload, and second-
+channel random/restart rules. The decoder retains untouched mode/palette geometry,
+signed palette-length shifts and halfword region offsets. Upload lookup scans
+six model slots backward and increments the counter even on failure. Actor flames
+use the real effect allocator and reread the model and signed joint count after
+each construction. No source-only register pins, artificial state or flag
+exceptions were introduced.
+
+`check_story_faces.py` passes 1,721 owned facial cases, 512 image/palette cases,
+144 integrated facial ticks and 25 flame cases across retail, rebuilt and
+independent C. Whole expected buffers, guards, call order and returning ABI agree.
+RNG, SDK TIM parsing and effect allocation/registration/eviction/memset execute
+directly; only the final GPU transfer is supplied in facial integration. Other
+cases explicitly supply texture calls to test callback mutations. The existing
+command checker now independently links the facial body: all 8,847 saved JP
+facial updates, 15,508 overlay updates and 930 owned command/presentation cases
+remain passing. These are bounded instruction checks, not ordinary play.
+
+Exact C coverage is 495 functions / 286,296 text bytes in 373 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is 23 / 16,416 in 21 units, plus
+48 switch-table bytes. The event inventory has 39 provisional / 24 reviewed
+entries, 23 exact, zero gaps/conflicts and unchanged 86 external/unresolved call
+and 46 data-pointer targets. The six-instruction command draft, 38 main drafts,
+four other provisional main entries, main C data and six handwritten assembly
+functions are unchanged.
+
+All thirteen image comparisons, 27 tool tests and 188-file Python formatting/
+lint checks pass. The focused face/image/flame checks include absent archives
+and inactive nonzero channel bytes; their full expected buffers remain unchanged
+where required.
+
+Next: finish the command address-setup match, recover caption preparation/drawing
+and the texture/character/object/sprite/clothing/portrait resource helpers.
+Continue remaining main game/engine drafts and the other eleven images. Module
+data ownership, full scene integration and ordinary-play validation remain open;
+the complete goal is still active.

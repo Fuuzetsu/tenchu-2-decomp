@@ -18,4 +18,9 @@
 800d42b4	2412	UpdateStoryCommands	Descriptive name; exact-frame effects and frame+1 facial records with live cursors; verified C draft, six address-setup instructions differ
 800d4c20	1684	DrawStoryPresentation	Descriptive name; fade/tint/warp submission, seven portrait packets and caption countdown; exact C plus 24-byte switch table
 800d52b4	272	StepStoryPresentation	Descriptive name; skipped-draw fade and portrait aging without caption updates; exact C plus 24-byte switch table
+800d53c4	748	UpdateStoryFaces	Descriptive name; 32 archive slots, two cached facial cycles, live held textures and RNG/upload-count rules; exact C
+800d56b0	168	DecodeStoryFaceImage	Descriptive name; signed TIM palette skip, retained descriptor fields and optional texture-slot coordinates; exact C
+800d5758	232	ApplyStoryFaceTexture	Descriptive name; full-word upload counter, reverse model-slot lookup, pixel upload and live mode masking; exact C
+800d66bc	300	SpawnStoryActorFlames	Descriptive name; one flame per live model part with real effect-pool construction and joint parents; exact C
+800d67e8	288	PrepareStoryPaletteImage	Descriptive name; SDK TIM parsing and conditional palette high-bit preparation; exact C
 800d6e94	80	LookupStoryMap	Descriptive name; unchecked paired event/map table search with signed halfword resource; exact C

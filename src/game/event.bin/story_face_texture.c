@@ -1,0 +1,28 @@
+#include "story_playback.h"
+
+GsIMAGE *ApplyStoryFaceTexture(void *image, int model)
+{
+    RECT rect;
+    short texture_slot = -1;
+    short slot = 5;
+
+    StoryFaceUploadCount++;
+    if (model > 10) {
+        for (slot = 5; slot >= 0; slot--) {
+            if (model == StoryTextureModels[slot]) {
+                texture_slot = slot;
+                break;
+            }
+        }
+    }
+    if (slot < 0)
+        return 0;
+    DecodeStoryFaceImage((unsigned long *)image + 1, &StoryFaceImage, texture_slot);
+    rect.x = StoryFaceImage.px;
+    rect.y = StoryFaceImage.py;
+    rect.w = StoryFaceImage.pw;
+    rect.h = StoryFaceImage.ph;
+    LoadImage(&rect, StoryFaceImage.pixel);
+    StoryFaceImage.pmode &= 3;
+    return &StoryFaceImage;
+}

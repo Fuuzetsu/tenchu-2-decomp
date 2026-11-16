@@ -4096,6 +4096,46 @@
       }
     },
     {
+      "start": "0x4db4",
+      "size": 748,
+      "source": "src/game/event.bin/story_faces.c",
+      "functions": [
+        "UpdateStoryFaces"
+      ]
+    },
+    {
+      "start": "0x50a0",
+      "size": 168,
+      "source": "src/game/event.bin/story_face_image.c",
+      "functions": [
+        "DecodeStoryFaceImage"
+      ]
+    },
+    {
+      "start": "0x5148",
+      "size": 232,
+      "source": "src/game/event.bin/story_face_texture.c",
+      "functions": [
+        "ApplyStoryFaceTexture"
+      ]
+    },
+    {
+      "start": "0x60ac",
+      "size": 300,
+      "source": "src/game/event.bin/story_flames.c",
+      "functions": [
+        "SpawnStoryActorFlames"
+      ]
+    },
+    {
+      "start": "0x61d8",
+      "size": 288,
+      "source": "src/game/event.bin/story_palette_image.c",
+      "functions": [
+        "PrepareStoryPaletteImage"
+      ]
+    },
+    {
       "start": "0x6884",
       "size": 80,
       "source": "src/game/event.bin/story_map.c",

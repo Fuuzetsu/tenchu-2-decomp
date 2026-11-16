@@ -37,12 +37,17 @@ extern short StoryCaptionWidths[2], StoryCaptionPage;
 extern short StoryResultsFadeDurations[];
 extern GsSPRITE StoryPictureSprite;
 extern GsSPRITE StoryPortraitSprites[7];
+extern GsIMAGE StoryFaceImage;
+extern GsIMAGE StoryPaletteImage;
+extern RECT StoryTextureRegions[6];
 
 void UpdateStoryCommands(int frame);
 void DrawStoryPresentation(int frame);
 void StepStoryPresentation(int frame);
 void UpdateStoryFaces(int frame);
 GsIMAGE *ApplyStoryFaceTexture(void *image, int model);
+void DecodeStoryFaceImage(unsigned long *data, GsIMAGE *image, int texture_slot);
+GsIMAGE *PrepareStoryPaletteImage(unsigned long *data);
 void SpawnStoryActorFlames(StoryMotion *motion, int option);
 void PrepareStoryCaption(void);
 void DrawStoryCaption(short x, short y, unsigned long color);
