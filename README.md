@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **395 recovered
-C functions / 230,612 text bytes**, plus 1,854 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **396 recovered
+C functions / 231,092 text bytes**, plus 1,854 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit. Map visibility includes
 64 reviewed SDK inline GTE matrix-load bytes within its C unit; the map-cell screen
@@ -97,6 +97,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_camera_smoothing.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_camera_clip.py # ceiling limits, camera ray clipping, aliases and arithmetic
 ./dev.sh python3 tools/check_camera_clip.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT --endpoint-draft # also checks the nonmatching transform candidate
+./dev.sh python3 tools/check_camera_stealth.py # preferred poses, seven-angle search, RNG and live reads
+./dev.sh python3 tools/check_camera_stealth.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic and shared model submission
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries

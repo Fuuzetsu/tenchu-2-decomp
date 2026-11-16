@@ -3219,6 +3219,17 @@
       "functions": [
         "RotateVectorS"
       ]
+    },
+    {
+      "start": "0x4f0f0",
+      "size": 480,
+      "source": "src/game.exe/camera_stealth.c",
+      "functions": [
+        "SelectStealthCamera"
+      ],
+      "gp_externs": [
+        "CameraActor"
+      ]
     }
   ]
 }

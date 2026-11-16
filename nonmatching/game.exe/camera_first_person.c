@@ -1,0 +1,101 @@
+/* Candidate: 71 stack instructions differ; the retail frame is 16 bytes larger.
+ * Keep the unexplained extent visible instead of adding artificial storage. */
+#include "camera.h"
+#include "actor_control.h"
+
+void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
+{
+    GsRVIEW2 target;
+    VECTOR anchor, probe;
+    SVECTOR view;
+    short dx, dy;
+    int forward_x, forward_z, i, height;
+
+    dx = dy = 0;
+    if (CameraActor->pad.buttons & PAD_UP)
+        dy = -35;
+    if (CameraActor->pad.buttons & PAD_DOWN)
+        dy = 35;
+    if (CameraActor->pad.buttons & PAD_LEFT)
+        dx = -35;
+    if (CameraActor->pad.buttons & PAD_RIGHT)
+        dx = 35;
+    CameraAimPitch -= dy;
+    CameraAimYaw += dx;
+    if (CameraAimPitch > 910)
+        CameraAimPitch = 910;
+    else if (CameraAimPitch < -796)
+        CameraAimPitch = -796;
+    if (CameraAimYaw > 1024)
+        CameraAimYaw = 1024;
+    else if (CameraAimYaw < -1024)
+        CameraAimYaw = -1024;
+
+    forward_x = rsin(CameraActor->rotation->vy) * 600 >> 12;
+    forward_z = rcos(CameraActor->rotation->vy) * 600 >> 12;
+    setVector(&view, 0, 0, 1800);
+    RotateVectorS(&view, CameraActor->rotation->vx + CameraAimPitch,
+        CameraActor->rotation->vy + CameraAimYaw, CameraActor->rotation->vz);
+    anchor.vx = CameraActor->position->vx;
+    anchor.vz = CameraActor->position->vz;
+    if ((unsigned short)CameraActor->motion.action - 0x510U < 0xf0) {
+        if (CurrentCharacter != 2)
+            anchor.vy = CameraActor->position->vy - 400;
+        else
+            anchor.vy = CameraActor->position->vy - 700;
+    } else {
+        if (CurrentCharacter != 2)
+            anchor.vy = CameraActor->position->vy - 1550;
+        else
+            anchor.vy = CameraActor->position->vy - 1850;
+    }
+    if (CameraActor->motion.action != 0x401) {
+        PushCameraFromWalls(&anchor, 1000);
+        anchor.vx -= forward_x;
+        anchor.vz -= forward_z;
+    } else {
+        anchor.vx += forward_x;
+        anchor.vz += forward_z;
+    }
+    probe = anchor;
+    for (i = 0; i < 15; i++) {
+        height = GetTerrainHeight(probe.vx, probe.vy, probe.vz,
+            TERRAIN_HEIGHT_UNCACHED);
+        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100)
+            break;
+        probe.vy -= 200;
+    }
+    if (view.vy > 0) {
+        anchor.vy -= view.vy + (short)(view.vy / 3);
+        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100) {
+            height = TerrainLastNode->y * 10;
+            if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy &&
+                anchor.vy - height < 500) {
+                anchor.vy = height + 500;
+                anchor.vx += forward_x * 3 >> 1;
+                anchor.vz += forward_z * 3 >> 1;
+            }
+        }
+    } else {
+        anchor.vy += view.vy >> 2;
+        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100) {
+            height = TerrainLastNode->y * 10;
+            if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy) {
+                if (anchor.vy < height + 1000)
+                    anchor.vy = height + 1000;
+            }
+        }
+    }
+    target.vrx = anchor.vx - view.vx;
+    target.vry = anchor.vy - view.vy;
+    target.vrz = anchor.vz - view.vz;
+    target.vpx = anchor.vx + view.vx;
+    target.vpy = anchor.vy + view.vy;
+    target.vpz = anchor.vz + view.vz;
+    difference->vrx = (target.vrx - CameraReferenceView.vrx) / 4;
+    difference->vry = (target.vry - CameraReferenceView.vry) / 4;
+    difference->vrz = (target.vrz - CameraReferenceView.vrz) / 4;
+    difference->vpx = (target.vpx - CameraReferenceView.vpx) / 8;
+    difference->vpy = (target.vpy - CameraReferenceView.vpy) / 8;
+    difference->vpz = (target.vpz - CameraReferenceView.vpz) / 8;
+}

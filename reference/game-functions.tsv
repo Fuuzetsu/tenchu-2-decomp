@@ -400,3 +400,4 @@
 8005f294	676	MakeCameraDifference	Descriptive name; T1 MakeDif comparison; T2 snap retention and mode/action smoothing policy; exact C
 8005fa54	1320	ClipCameraRay	Descriptive name; T2 ceiling limits, stepped terrain ray and clipped distance ratio; exact C
 80060268	172	RotateVectorS	T1 EFFECT.C 80039a64; compiler relocation-only identity and exact T2 C
+800608f0	480	SelectStealthCamera	Descriptive name; JP preferred/random seven-pose scan, fallback policy and exact C

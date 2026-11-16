@@ -20,10 +20,13 @@ typedef struct CameraSmoothing {
 extern enum CameraView CameraMode;
 extern enum CameraView PreviousCameraMode;
 extern short CameraAimYaw;
+extern short CameraAimPitch;
 extern short CameraSnap;
 extern GsRVIEW2 CameraReferenceView;
 extern CameraSmoothing CameraLookSmoothing, CameraEyeSmoothing;
 extern VECTOR StealthCameraOrigins[][3];
+extern SVECTOR StealthCameraPoses[][4][4];
+extern int CameraEyeXHistory[3], CameraEyeYHistory[3], CameraEyeZHistory[3];
 
 struct Actor;
 int GetActorTerrainPitch(struct Actor *actor);
@@ -34,5 +37,8 @@ void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *differen
 void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
                               int preferred);
 int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result);
+int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference);
+void MakeFirstPersonCameraDifference(GsRVIEW2 *difference);
+void SelectStealthCamera(GsRVIEW2 *difference, int preferred);
 
 #endif

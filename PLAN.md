@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 395 C functions / 230,612 text bytes in 286 units,
+Current recovery is 396 C functions / 231,092 text bytes in 287 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -6670,3 +6670,76 @@ snap!=1 and mode!=15. Its mode-15 full GsRVIEW2 copy includes untouched stack ro
 and parent words; do not silently zero them. The first-person helper gives down/
 right inputs precedence when opposite directions are held, applies short clamps,
 and uses a fifteen-query ceiling scan plus distinct signed /4 and /8 smoothing.
+
+
+Camera clipping was committed as `d132b6c` (Codex). SelectStealthCamera
+`800608f0`/480 now matches in `camera_stealth.c`. The normal compiler profile and
+CameraActor GP access reproduce every instruction. Explicit placement calls on
+successful probes and the shared variant index preserve the retail control flow
+and address arithmetic without compiler-only storage or special flags.
+
+Preferred selection caches the signed character index before its first RNG call,
+uses zero for characters >=3, and retains unchecked negative indices. An odd coin
+selects the current action's character pose for one transform/clip attempt. A
+rejected or skipped preferred pose draws another random number and tries seven
+variant-3 poses in cyclic order. Fractions >=4096 accept a pose. Exhaustion falls
+back to the current action's variant 3 when preferred is nonzero, or fixed row 2,
+variant 3 otherwise. Actor/rotation/action reads stay live at the original call
+boundaries. StealthCameraPoses describes the verified 128-byte row / 32-byte
+variant layout at `8008463c`; the original table bytes remain preserved data.
+
+`check_camera_stealth.py` reuses the camera/GTE/owned-state machine and real SDK
+RNG. All 832 focused cases pass retail, rebuilt and independently linked C. They
+cover both coin outcomes, every random starting row, success at each search step,
+exhaustion, signed character/action edges, non-boolean preference, clip thresholds
+and actor/rotation/action/character changes across calls. Full owned state, ordered
+helper calls, RNG state and returning ABI agree. Endpoint, clipping and placement
+are supplied boundaries only in these focused selection cases.
+
+All 5,520 existing JP camera records pass on the same three builds with actual
+terrain, geometry and SDK math: 139 stealth selections, 1,740 placements, 2,782
+first-person updates and 2,508 endpoint transforms execute. All builds receive the
+same initial stack pattern, then retain stack writes across records. Saved state,
+complete guarded memory, call order, ABI and immutable MCD terrain agree. Existing
+world attachment, underwater and view boundaries remain; this does not establish
+ordinary-input play or rendering, or count the preserved callers/SDK as C.
+
+Two additional complete candidates are retained under `nonmatching/game.exe/`:
+
+- `camera_first_person.c`, MakeFirstPersonCameraDifference `80060314`/1500,
+  matches all non-stack instructions. Its 120-byte frame differs from retail 136
+  in 71 stack instructions. The six local target-view stores are required; directly
+  writing final deltas would omit 36 text bytes. The candidate preserves opposite
+  input precedence, short wrap before angle clamps, hero/action height selection,
+  action-0x401 wall bypass, fifteen ceiling probes, positive-pitch signed division
+  by three, negative-pitch arithmetic shift and final /4 and /8 truncation.
+  Strict replay with this candidate alone passes all 5,520 records, including
+  2,782 first-person calls. The sixteen-byte extent between target and anchor
+  remains unexplained and contributes no exact C coverage.
+- `camera_placement.c`, SolveCameraPlacement `8005ff7c`/748, differs in eight
+  stack instructions: frame 128 versus retail 144, plus saved-register slots.
+  All local offsets and non-stack instructions match. It retains fixed-point
+  interpolation, wall/floor gates, mode-15 full view copying and three-sample
+  history filtering. The unused sixteen-byte extent before saved registers is
+  unresolved. Strict replay with this candidate alone fails at zero-based record
+  11: the later first-person ray carries a different untouched fourth vector word,
+  also copied to collision scratch `800c3024` (-2141 retail, -1805 candidate).
+  Recorded camera XYZ fields agree at that point; complete guarded state and call
+  payloads do not. Do not mask the word, reset the stack per record or zero the
+  original uninitialised view/anchor fields to claim equivalence.
+
+The endpoint candidate also passes the stricter common-initial-stack replay on
+all 5,520 records by itself. `--draft first_person`, `--draft endpoints` and
+`--draft placement` select these independent diagnostics; placement is currently
+expected to fail the unchanged full-state comparison. Combining all three also
+fails at record 11. Their matching gaps stay open without artificial frame padding.
+
+Exact recovery is 396 C functions / 231,092 text bytes in 287 units, with 1,854
+C rodata bytes and 402 reviewed game entries. All thirteen image checks, 24 tool
+tests and 150-file Python formatting/lint checks pass. The primary inventory
+remains 519 provisional game entries / 449 SDK entries, one extent conflict, one
+gap, 37 unresolved calls and 329 data pointers. A separate current-Ghidra report
+still contains broader conflicting proposals; it does not replace that baseline.
+The other twelve images have zero C recovery. Continue the complete camera
+dispatcher `80060ad0..80061a1c` and initialization `80061a1c..80061ad0`, while
+preserving the stack-layout and ordinary-play boundaries. The full goal is active.

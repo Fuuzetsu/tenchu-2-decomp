@@ -5380,3 +5380,58 @@ register pins are introduced, and it contributes no matching C coverage. The
 optional fourth replay machine executes the candidate alongside independent
 clipping C and passes all 5,520 records (2,508 endpoint calls) with the same guarded
 state and call order. That behavior evidence does not resolve the original stack-local layout.
+
+
+## Stealth camera selection and placement/first-person candidates (2026-11-16)
+
+`camera_stealth.c` recovers SelectStealthCamera `800608f0`/480. Its descriptive
+name, StealthCameraPoses declaration and 128/32-byte table strides follow the JP
+instructions, private `jp-controllers/c/800608f0.c` and caller `80060ad0`. There
+are no T2 debug symbols. The seven-angle search and preferred-character variation
+are verified T2 behavior, not transferred T1 symbol identities. The original
+table at `8008463c` remains disc-backed data rather than claimed C data recovery.
+
+PC `crates/tenchu-core/src/tenchu2/camera.rs::{stealth,solve}`,
+`crates/tenchu-core/src/tenchu2/camera/geometry.rs::first_person` and
+`crates/tenchu-assets/src/tenchu2/camera.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` provide prior behavior/layout context.
+The scalar C keeps the original signed/unchecked indices, live actor reads and
+raw short flags rather than substituting the PC implementation's safe indexing
+and owned actor snapshots. Local private
+`tenchu2-campaign-20261108/jp-controllers/c/{8005ff7c,80060314,800608f0,80060ad0}.c`,
+`camera-oracle.py` and `jp-camera-oracle.jsonl` provide analysis and recorded
+instruction evidence outside that Git revision.
+
+T1 `src/main.exe/CAMERA.C::{MakeCameraPosition,CameraDirection,CameraType1}` at
+read-only revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related
+view-local, transform, smoothing and critical-camera context. T2's preferred
+selection, ceiling probes, short input clamps, action-specific heights, fixed-point
+shifts and three-sample filtering remain as observed in its own executable.
+
+`check_camera_stealth.py` adapts the existing camera/GTE and owned-memory/ABI
+fixtures. It checks 832 selection cases using real SDK RNG with supplied endpoint,
+clip and placement boundaries, including both RNG coin outcomes, all seven start
+rows, search exhaustion, fraction thresholds and callback mutations. Original,
+rebuilt and independently linked selection C also pass all 5,520 saved JP camera
+updates with actual terrain/SDK math, including 139 selections. Initial stack
+bytes are identical across builds and subsequent stack writes persist. Full guarded
+state/callbacks and immutable MCD data agree; world/underwater/view boundaries
+retain the existing recorder's scope, without an ordinary-play or rendering claim.
+
+`nonmatching/game.exe/camera_first_person.c` reconstructs
+MakeFirstPersonCameraDifference `80060314`/1500. The local GsRVIEW2 target is
+confirmed by six original stack stores, including the ones omitted from the private
+export's simplified expressions. All non-stack instructions match; 71 stack
+instructions differ because its frame is sixteen bytes smaller. This candidate
+alone passes strict full-camera integration on all 5,520 records, with 2,782 calls.
+Its unexplained extent remains open; it is not registered in matching units.
+
+`nonmatching/game.exe/camera_placement.c` reconstructs SolveCameraPlacement
+`8005ff7c`/748. Its eight differences are stack-frame/saved-register instructions;
+the original unused sixteen-byte extent precedes the saved registers. Despite
+identical non-stack instructions, strict replay fails at record 11 when a later
+first-person ray copies a different fourth word from the retained stack into
+`800c3024`. At that point the recorded camera fields still agree, but full owned
+state/call arguments do not. Mode-15 view copying also includes untouched roll and
+parent words. No zeroing, ignored pad comparison or artificial storage is used to
+hide either boundary. The `--draft` diagnostics leave the failure visible.
