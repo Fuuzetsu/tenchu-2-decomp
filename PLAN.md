@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 396 C functions / 231,092 text bytes in 287 units,
+Current recovery is 397 C functions / 231,272 text bytes in 288 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -100,6 +100,13 @@ terrain-query drafts remain open. Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
 generation and the older AI/terrain drafts stays on the matching work list.
+Camera initialization now matches and passes 112 owned cases. All 5,520 saved
+camera records still pass with the exact build. The complete camera dispatcher
+has a nonmatching draft: saved camera fields agree throughout the same replay,
+but 148 records differ in an untouched ray-vector word copied to collision scratch.
+Its sixteen-byte frame difference and seven mirror-path register choices remain
+open. Continue the adjacent in-game HUD initialization/drawing at `80061ad0`,
+keeping these camera boundaries visible; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -6743,3 +6750,61 @@ still contains broader conflicting proposals; it does not replace that baseline.
 The other twelve images have zero C recovery. Continue the complete camera
 dispatcher `80060ad0..80061a1c` and initialization `80061a1c..80061ad0`, while
 preserving the stack-layout and ordinary-play boundaries. The full goal is active.
+
+
+Stealth camera selection was committed as `ce24320` (Codex). InitCamera
+`80061a1c`/180 now matches in `camera_init.c` with the normal compiler profile.
+It first disables the model color effect, using the previously recovered helper.
+A null actor resets roll, mode and snap without replacing CameraActor or touching
+the other view fields. A non-null actor replaces the owner, copies all four
+position words into look/roll and then into eye/look-X, clears roll and immediately
+updates the camera. The overlapping copies deliberately leave look-X equal to the
+position's fourth word; neither a three-component copy nor an assumed zero pad is
+equivalent. The view parent, aiming, history and unrelated state stay untouched.
+
+`check_camera_update.py` passes 112 null/owner/alias/color/live-read cases on
+retail, rebuilt and independently linked C. It executes the actual color-table
+helper, including restoration of all 2,048 bytes when the raw previous mode is
+nonzero. The update boundary records the complete intermediate view and permits
+mutations. Full owned state, callback order, live position reads and ABI agree.
+The same three builds pass all 5,520 existing JP camera records with real terrain
+and SDK math. World attachment, underwater presentation and final view submission
+retain the recorder's boundaries; this does not establish ordinary play/rendering.
+
+`nonmatching/game.exe/camera_update.c` reconstructs the complete UpdateCamera
+`80060ad0`/3916 dispatcher. Its local left/right probe initializers reproduce the
+sixteen small-data bytes at `8008e9a8`. It retains look/item aim, reverse/held/death
+views, stealth transitions, swim poses, action-table selection, four wall probes,
+view submission and underwater color policy. Live actor reads, signed motion
+count at +122, unchecked table indexing, short wrap, timer decrement, strict death
+node bounds and early returns are preserved. The PC model supplies algorithm
+context but its safe indexing, snapshot reads and optional view settings are not
+substituted for retail behavior.
+
+The dispatcher has exactly 21 instruction differences: fourteen stack-frame/save
+instructions (144-byte frame versus retail 160) and seven register choices in the
+held-camera no-hit reflection. All local offsets, other instructions and branch
+destinations match. The unused sixteen-byte extent before saved registers remains
+unexplained; no dummy local, padding, register pin or compiler exception is added.
+The candidate and its small data remain outside matching coverage.
+
+`--update-draft` adds a fourth machine and diagnoses all saved records without
+masking differences or resetting the stack between updates. Recorded camera,
+history, smoothing, RNG and terrain fields agree in all 5,520 records. Full-state
+comparison fails in 148 records, all on the candidate machine: each changes the
+fourth ray-vector word at collision scratch `800c3024` and corresponding callback
+payloads. Callback counts and instrumented entry counts agree. At record zero,
+retail has `b8a79685` and the candidate `c8b7a695`, from distinct locations in the
+identical initial stack pattern. The diagnostic writes ignored mismatch details
+and exits with failure. Strict replay remains the default; identical XYZ is not
+treated as complete equivalence. Standalone fixture linking now permits declared
+small data within its existing bounded reservation, as exercised by this candidate.
+
+Exact recovery is 397 C functions / 231,272 text bytes in 288 units, plus 1,854
+rodata bytes and twelve small-data bytes. There are 403 reviewed game entries,
+including six separately counted handwritten functions. All thirteen images,
+24 tool tests and 151-file Python formatting/lint checks pass. Inventory retains
+519 provisional game / 449 SDK entries, one extent conflict, one gap, 37 unresolved
+calls and 329 data pointers. Continue the adjacent HUD `80061ad0`/264 and
+`80061bd8`/1284, while keeping the camera stack layout, older nonmatching drafts,
+SDK/other-image recovery and ordinary-play evidence open. The full goal is active.

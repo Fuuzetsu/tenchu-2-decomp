@@ -5435,3 +5435,52 @@ first-person ray copies a different fourth word from the retained stack into
 state/call arguments do not. Mode-15 view copying also includes untouched roll and
 parent words. No zeroing, ignored pad comparison or artificial storage is used to
 hide either boundary. The `--draft` diagnostics leave the failure visible.
+
+
+## Camera initialization and complete dispatcher candidate (2026-11-16)
+
+`camera_init.c` recovers InitCamera `80061a1c`/180. Original JP instructions,
+the private `jp-controllers/c/80061a1c.c` export and callers establish its null
+owner policy and overlapping four-word position copies. The original position
+pad becomes look-X before roll is cleared; no assumption that pad is zero is made.
+SetModelColorEffect is the existing recovered color-table helper, not a newly
+counted function. The descriptive camera modes and state names are inferred from
+T2 behavior; no original T2 symbol identity is claimed.
+
+`nonmatching/game.exe/camera_update.c` reconstructs UpdateCamera `80060ad0`/3916
+from its original instructions, private export and camera callees. The two local
+SVECTOR literals reproduce sixteen small-data bytes at `8008e9a8`. Twenty-one
+instructions still differ: fourteen frame/save operations and seven reflection
+register choices. The original unexplained sixteen-byte frame extent remains open;
+the candidate and data are not registered in matching coverage.
+
+PC `crates/tenchu-core/src/tenchu2/camera.rs::{reset,solve,stealth}`,
+`crates/tenchu-core/src/tenchu2/camera/follow.rs`,
+`crates/tenchu-core/src/tenchu2/camera/geometry.rs::first_person` and
+`crates/tenchu-assets/src/tenchu2/camera.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supply prior behavior/table context.
+Their snapshot reads, safe indexing and optional camera settings are not copied.
+The original death condition reads the signed motion count at +122. Private
+`tenchu2-campaign-20261108/jp-controllers/c/{80060ad0,80061a1c}.c`,
+`camera-oracle.py` and `jp-camera-oracle.jsonl` remain external analysis/evidence.
+T1 `src/main.exe/CAMERA.C::{Camera,SetCameraMode,MakeCameraPosition,CameraDirection}`
+at read-only revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides related
+camera initialization, mode and local-view context, not proof of T2 layouts.
+
+`check_camera_update.py` extends the existing owned-memory/camera/GTE fixture.
+All 112 initialization cases pass retail, rebuilt and independently linked C,
+including actual color-table restoration, null actors, overlapping view/position
+inputs, raw mode extremes and callback mutations. Its bounded update callback
+checks the full intermediate view and subsequent writes. All 5,520 existing full
+camera records pass the same three builds with actual terrain and SDK math.
+The recorder's world-root, underwater and view boundaries remain in that replay.
+
+The optional dispatcher candidate agrees with every saved camera field across
+all 5,520 records, but fails complete guarded comparison in 148. Every failing
+record changes the fourth vector word at `800c3024` and ray callback payloads;
+callback/entry counts agree. Both machines receive identical initial stack bytes
+and retain later stack writes. The diagnostic continues collecting differences,
+writes an ignored report and exits with failure; the default replay still stops
+at the first mismatch. No pad masking, stack resets or fabricated frame storage
+turn the candidate into a pass. This is bounded instruction evidence, not ordinary
+mission play, rendered output or completed dispatcher recovery.

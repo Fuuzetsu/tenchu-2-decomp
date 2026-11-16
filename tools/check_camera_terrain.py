@@ -666,9 +666,20 @@ def replay_inputs(row, original):
     return state
 
 
-def replay(machines, directory, volume, original):
+class CameraReplayMismatch(ValueError):
+    def __init__(self, count, failures):
+        self.count, self.failures = count, failures
+        records = len({failure["record"] for failure in failures})
+        super().__init__(
+            f"camera replay differs in {records} of {count} records; "
+            f"{len(failures)} machine comparisons failed"
+        )
+
+
+def replay(machines, directory, volume, original, diagnose=False):
     files = volume_files(File(volume))
     previous, count, exercised = None, 0, Counter()
+    failures = []
     for line in (directory / "jp-camera-oracle.jsonl").read_text().splitlines():
         row = json.loads(line)
         if row["map"] != previous:
@@ -685,7 +696,9 @@ def replay(machines, directory, volume, original):
             map_bytes = get(machines[0], MAP, resource.size)
         state = replay_inputs(row, original)
         snapshots = []
-        for machine in machines:
+        record_failures = []
+        for index, machine in enumerate(machines):
+            failure = {"record": count, "map": previous, "machine": index}
             for at, contents in state.items():
                 put(machine, at, bytes(contents))
             machine.heights = machine.hits = None
@@ -710,9 +723,11 @@ def replay(machines, directory, volume, original):
                     for key, value in row["expected"].items()
                     if actual[key] != value
                 }
-                raise ValueError(
-                    f"camera record {count}, map {previous} differs: {difference}"
-                )
+                if not diagnose:
+                    raise ValueError(
+                        f"camera record {count}, map {previous} differs: {difference}"
+                    )
+                failure["saved"] = difference
             snapshots.append(
                 (
                     {
@@ -725,14 +740,56 @@ def replay(machines, directory, volume, original):
             )
             if get(machine, MAP, len(map_bytes)) != map_bytes:
                 raise ValueError("camera changed immutable MCD terrain")
-        if any(snapshot != snapshots[0] for snapshot in snapshots[1:]):
-            raise ValueError(f"camera guarded state/callbacks differ at record {count}")
+            record_failures.append(failure)
+        for index, snapshot in enumerate(snapshots[1:], 1):
+            if snapshot == snapshots[0]:
+                continue
+            if not diagnose:
+                raise ValueError(
+                    f"camera guarded state/callbacks differ at record {count}"
+                )
+            failure = record_failures[index]
+            memory = []
+            for at, before in snapshots[0][0].items():
+                after = snapshot[0][at]
+                if before != after:
+                    memory.extend(
+                        {
+                            "address": f"{at + offset:08x}",
+                            "retail": before[offset : offset + 4].hex(),
+                            "candidate": after[offset : offset + 4].hex(),
+                        }
+                        for offset in range(0, len(before), 4)
+                        if before[offset : offset + 4] != after[offset : offset + 4]
+                    )
+            if memory:
+                failure["memory"] = memory
+            if snapshot[1] != snapshots[0][1]:
+                changed = [
+                    event
+                    for event, (before, after) in enumerate(
+                        itertools.zip_longest(snapshots[0][1], snapshot[1])
+                    )
+                    if before != after
+                ]
+                first = changed[0]
+                failure["callbacks"] = {
+                    "indices": changed,
+                    "counts": [len(snapshots[0][1]), len(snapshot[1])],
+                    "first_retail": repr(snapshots[0][1][first : first + 1]),
+                    "first_candidate": repr(snapshot[1][first : first + 1]),
+                }
+            if snapshot[2] != snapshots[0][2]:
+                failure["entries"] = [snapshots[0][2], snapshot[2]]
+        failures.extend(failure for failure in record_failures if len(failure) > 3)
         exercised.update(machines[0].entries)
         count += 1
     if count != 5520 or not all(exercised[entry] for entry in (PITCH, PUSH)):
         raise ValueError(
             "camera replay did not cover all saved records and both recovered helpers"
         )
+    if failures:
+        raise CameraReplayMismatch(count, failures)
     return count, exercised
 
 

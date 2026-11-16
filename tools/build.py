@@ -106,10 +106,18 @@ def source_coverage(units):
     return coverage
 
 
-def compile_fixture(source, address, gp_externs=(), rodata_address=None):
+def compile_fixture(
+    source, address, gp_externs=(), rodata_address=None, sdata_address=None
+):
     """Link a standalone GAME.EXE draft into a bounded fixture RAM reservation."""
-    if rodata_address is not None and not address <= rodata_address < address + 0x10000:
-        raise ValueError("draft rodata is outside fixture RAM reservation")
+    data_sections = [
+        (name, at)
+        for name, at in (("rodata", rodata_address), ("sdata", sdata_address))
+        if at is not None
+    ]
+    for name, at in data_sections:
+        if not address <= at < address + 0x10000:
+            raise ValueError(f"draft {name} is outside fixture RAM reservation")
     work = ROOT / ".build/fixtures" / source.stem
     obj = compile_c(source, work, gp_externs)
     script = work.with_suffix(".ld")
@@ -117,10 +125,9 @@ def compile_fixture(source, address, gp_externs=(), rodata_address=None):
         "_gp = 0x8008e464;\n"
         f'INCLUDE "{ROOT / "config/game.exe.symbols.ld"}"\n'
         f'SECTIONS {{ .text {address:#x} : SUBALIGN(4) {{ "{obj}"(.text) }}\n'
-        + (
-            f' .rodata {rodata_address:#x} : SUBALIGN(4) {{ "{obj}"(.rodata) }}\n'
-            if rodata_address is not None
-            else ""
+        + "".join(
+            f' .{name} {at:#x} : SUBALIGN(4) {{ "{obj}"(.{name}) }}\n'
+            for name, at in data_sections
         )
         + " .unexpected : { *(.data .rodata .sdata .sbss .bss COMMON) }\n"
         " /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
@@ -129,8 +136,8 @@ def compile_fixture(source, address, gp_externs=(), rodata_address=None):
     elf, binary = work.with_suffix(".elf"), work.with_suffix(".bin")
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
     sections = ["-j", ".text"]
-    if rodata_address is not None:
-        sections += ["-j", ".rodata"]
+    for name, _ in data_sections:
+        sections += ["-j", "." + name]
     run([PREFIX + "objcopy", "-O", "binary", *sections, elf, binary])
     code = binary.read_bytes()
     if len(code) > 0x10000:

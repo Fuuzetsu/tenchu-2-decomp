@@ -3230,6 +3230,19 @@
       "gp_externs": [
         "CameraActor"
       ]
+    },
+    {
+      "start": "0x5021c",
+      "size": 180,
+      "source": "src/game.exe/camera_init.c",
+      "functions": [
+        "InitCamera"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraSnap",
+        "CameraActor"
+      ]
     }
   ]
 }
