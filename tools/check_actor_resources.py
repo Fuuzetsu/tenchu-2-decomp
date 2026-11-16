@@ -3,7 +3,7 @@
 
 File transport/existence and GPU uploads are supplied. Model creation/freeing,
 pack relocation/freeing, TIM parsing, SDK string/page arithmetic and the allocator
-execute normally. The nonmatching C is linked separately; this is not play proof.
+execute normally. The matching C is linked separately; this is not play proof.
 """
 
 import hashlib
@@ -41,7 +41,7 @@ TEXTURE_KINDS = 0x800C2EA8
 PLACEMENTS = 0x800833E0
 NAMES = 0x80110000
 OLD_CLUT = 0x80112000
-DRAFT = 0x801A0000
+CODE = 0x801A0000
 HEAP_BYTES = 0x20000
 ACTOR_DIRECTORY = b"o:\\cdimage\\game\\actor\\"
 PACK_DIRECTORY = b"o:\\cdimage\\game\\cab\\game\\"
@@ -424,12 +424,10 @@ def main():
     ]
     put(
         machines[2],
-        DRAFT,
-        compile_fixture(ROOT / "nonmatching/game.exe/actor_resources.c", DRAFT),
+        CODE,
+        compile_fixture(ROOT / "src/game.exe/actor_resources.c", CODE),
     )
-    write(
-        machines[2], LOAD_RESOURCES, "<II", 0x08000000 | ((DRAFT >> 2) & 0x3FFFFFF), 0
-    )
+    write(machines[2], LOAD_RESOURCES, "<II", 0x08000000 | ((CODE >> 2) & 0x3FFFFFF), 0)
     count = 0
     for case in cases():
         for profile in range(4):
@@ -439,11 +437,11 @@ def main():
                 ]
                 if snapshots[1:] != snapshots[:1] * 2:
                     raise ValueError(
-                        f"original/rebuilt/draft resource states differ: {case, profile, deferred}"
+                        f"original/rebuilt/independent resource states differ: {case, profile, deferred}"
                     )
                 count += 1
     print(
-        f"Actor resources: {count} cache, ownership, slot and upload cases pass original/rebuilt/separate C draft"
+        f"Actor resources: {count} cache, ownership, slot and upload cases pass original/rebuilt/independent C"
     )
 
 

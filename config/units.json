@@ -608,6 +608,14 @@
       ]
     },
     {
+      "start": "0xa6d4",
+      "size": 1524,
+      "source": "src/game.exe/actor_resources.c",
+      "functions": [
+        "LoadActorResources"
+      ]
+    },
+    {
       "start": "0xacc8",
       "size": 624,
       "source": "src/game.exe/actor_find.c",

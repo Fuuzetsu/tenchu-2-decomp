@@ -8229,3 +8229,30 @@ with changed model headers, reads after temporary-instance release, template
 padding, repeated model relocation and heap coalescing. These are bounded CPU
 resource checks. No captured game data is committed, and no full disc transport,
 GPU rendering, complete scene integration or ordinary-play validation is claimed.
+
+### Exact mission actor resource loading follow-up
+
+`src/game.exe/actor_resources.c` now replaces the former nonmatching source for
+JP `8001bed4..8001c4c8`. The established retail instructions, definitions and
+caller evidence above remain authoritative. The same read-only PC revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` includes the analysis lead at
+`private/tenchu2-campaign-20261108/jp-controllers/c/8001bed4.c`; T1's differing
+`src/main.exe/HUMAN.C` model lifecycle at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` remains comparison context only.
+No sibling code or game assets are newly imported.
+
+Ordinary indexed face and definition traversal removes the extra induction
+pointers. Reusing one phase selector for the character kind, face index and
+texture index reproduces the register lifetimes visible in the retail body.
+This yields the exact 168-byte frame and every instruction under the unchanged
+main-image compiler profile. No unused locals, padding, register bindings,
+volatile accesses, instruction patches or per-function flags are added.
+
+The existing `check_actor_resources.py` now compiles the exact source at its
+independent address. All 120 owned cases still agree with retail and the exact
+rebuild, including whole heap state, alias caches, slot consumption, model face
+bytes, GPU upload data/order, retained CLUT descriptors and empty-cast pack
+lifetime. Its existing supplied file/GPU boundaries and ordinary-play limitation
+are unchanged. The complete function contributes 1,524 text bytes and one function
+to matching coverage; the five event drafts and all other unresolved boundaries
+remain separately tracked.

@@ -84,6 +84,7 @@
 8001b5ac	1832	CreateActor	T1 HUMAN.C context and PC actor/registry/weapon layouts; JP initialization, character dimensions, caches and registration; exact C
 8001bcd4	420	SetupActorInventory	PC loot table/oracle; JP 21-byte clear, six fields, fixed/random counts and RNG order; exact C
 8001be78	92	UsesRelocatedActorTextures	JP resource-loader callers and fixed-layout character switch; exact C
+8001bed4	1524	LoadActorResources	JP two-pass actor model/texture loading, cache aliases, six-slot remapping and pack ownership; exact C
 8001c4c8	624	FindActor	T1 HUMAN.C and PC control context; JP dual kind/radius query, filters, full-word distance arithmetic and stable ties; exact C
 8001c738	440	FindAimTarget	PC aim/oracle and JP origin-part, GTE-normalized cone and signed-halfword squared-distance ranking; exact C
 8001c8f0	712	UpdateAndDrawActors	Descriptive name; T1 visible-character comparison; JP live actor traversal, draw modes, shadow stack and weapon-trail sampling; exact C

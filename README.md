@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **472 recovered
-C functions / 269,880 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **473 recovered
+C functions / 271,404 text bytes**, plus 2,046 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -58,7 +58,7 @@ differences still outside matching coverage.
 The texture archive upload, character and object loaders have behavior-checked
 drafts: the archive and object bodies differ in four and seven register
 instructions, while the 940-byte character body currently compiles to 928 bytes.
-Total exact C coverage is **506 functions / 288,452 text bytes in 384 units**.
+Total exact C coverage is **507 functions / 289,976 text bytes in 385 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -387,11 +387,11 @@ reuse, full new-slot clearing and deferred removal. Nine lifecycle and 45 body
 cases pass retail, rebuilt and independently linked matching C.
 
 
-`nonmatching/game.exe/actor_resources.c` recovers model/texture resource loading.
-The draft and original both occupy 1,524 bytes but differ in register allocation,
-loop induction and a 160-versus-168-byte frame. Its separate fixture checks caches,
-pack ownership, six-slot placement and complete GPU-upload call data. It remains
-outside matching source coverage.
+`src/game.exe/actor_resources.c` matches all 1,524 bytes of model/texture resource
+loading. Indexed face/definition traversal and a shared phase selector preserve
+the original register allocation and 168-byte frame. Its 120-case fixture checks
+caches, pack ownership, six-slot placement and complete GPU-upload call data with
+real allocation, model creation, palette parsing and pack relocation.
 
 `nonmatching/game.exe/actor_physics.c` reconstructs integration, terrain/water
 responses, fatal falls and ordered actor/prop contacts. Its instruction fixture

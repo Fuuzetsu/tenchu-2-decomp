@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
+GAME.EXE recovery is 473 C functions / 271,404 text bytes in 353 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. The event module adds 34 matching C functions / 18,572 text bytes in
@@ -8956,3 +8956,37 @@ checks through these resource bodies using the user's assets; current owned
 resource checks do not yet establish complete scene integration. The other eleven
 images, ordinary-play comparison and the full-game boundary audit remain open.
 The complete goal remains active.
+
+Story resources were committed as `69a6244` (Codex). Returning to the main
+mission/engine path, complete LoadActorResources `8001bed4..8001c4c8` now
+matches all 1,524 bytes. Indexed face and alias-definition traversal, plus one
+selector reused across character lookup, face traversal and texture lookup,
+reproduce the original register allocation and 168-byte frame. The previous
+160-byte frame difference disappears without padding or exceptional flags.
+The readable source moves into `src/game.exe/actor_resources.c` and the exact
+build; no gameplay policy or resource lifetime changes are introduced.
+
+The existing 120-case checker now independently links the exact source. Retail,
+rebuilt and independent C agree on cache aliases, duplicate/cached actors, map-12
+model replacement, fixed versus six-slot textures, slot exhaustion, signed CLUT
+arithmetic, all TIM pixel modes, retained palette descriptors, upload/deferred
+sync order and empty-cast dangling pack behavior. Real allocator, model, pack,
+string and TIM routines execute; file transport/existence and GPU submissions
+remain supplied boundaries. This does not establish ordinary-play evidence.
+
+Exact C coverage is 507 functions / 289,976 text bytes in 385 units. GAME.EXE
+is 473 / 271,404 in 353 units; event.bin remains 34 / 18,572 in 32 units.
+C data and six reviewed handwritten functions are unchanged. Main inventory is
+520 provisional / 480 reviewed boundaries, including the separately counted
+DebugMenu draft. Thirty-seven main-image drafts and four other provisional
+engine entries remain. The one SystemOut extent conflict, 36 unresolved call
+targets and 329 data-pointer targets are unchanged. All thirteen image comparisons,
+27 tool tests and 190-file Python checks pass.
+
+Continue the main actor/controller and mission-loader matches, and the game data
+module's mission equipment path (`InitMissionEquipment` at `800d0c60`, selection
+at `800d0c90`, updates at `800d1fa8`). The module also owns the actor definitions
+and cast tables used by the newly matching resource loader. Existing PC equipment
+records and module analysis are available for reuse. Five event drafts, source
+data ownership, other images and ordinary-play comparison remain open. The
+full-game goal remains active.
