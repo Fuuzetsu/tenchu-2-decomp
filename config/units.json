@@ -3292,6 +3292,27 @@
       "functions": [
         "RunEventSequence"
       ]
+    },
+    {
+      "start": "0x53234",
+      "size": 5588,
+      "source": "src/game.exe/mission.c",
+      "functions": [
+        "RunMission"
+      ],
+      "gp_externs": [
+        "CurrentSequence",
+        "CurrentCharacter",
+        "CurrentMap",
+        "PlayerActor",
+        "StoryDamage",
+        "StoryState",
+        "MissionMusicRadar"
+      ],
+      "rodata": {
+        "start": "0x1b50",
+        "size": 24
+      }
     }
   ]
 }

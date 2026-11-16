@@ -132,8 +132,8 @@ extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);
 extern void (*EffectDrawFunctions[])(Effect *);
 
-void ResetEffectSystem(void);
-void InitEffects(void);
+void ResetEffectSystem(short map);
+void InitEffects(short map);
 void InitMapEffects(short map);
 void UpdateMapEffects(short map);
 void ClearMapEffects(short map);

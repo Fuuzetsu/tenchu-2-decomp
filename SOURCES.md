@@ -5638,3 +5638,50 @@ background fields, callback-time alias changes and signed-short page behavior.
 Full owned state, boundary order/intermediate state and returned-call ABI agree.
 Transport, results, volume, background lifecycle and GPU calls remain supplied
 boundaries, so neither ordinary play nor rendered output is established.
+
+
+## Complete mission lifecycle and objective loop (2026-11-16)
+
+`src/game.exe/mission.c` recovers RunMission `80064a34`/5,588 and the 24-byte jump
+table at `80013350`. The JP instructions, callees, data accesses and private
+`tenchu2-campaign-20261108/jp-controllers/c/80064a34.c` establish the complete
+loading, equipment, actor setup, frame call order, pause, objective/countdown,
+music, carry and cleanup behavior. Full text and table match with the pinned
+default compiler. Names are descriptive, not debug symbols. Resource/overlay
+entry declarations and data labels do not claim recovery of their bodies/data.
+`80066008` is ambient sound, not frame preparation; its reads/RNG/sound calls
+were reviewed before naming the mission's corresponding call.
+
+The PC repository's `crates/tenchu-core/src/tenchu2/{campaign.rs,mission.rs,
+world/mission.rs}` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies prior mission/carry context.
+T1 `src/main.exe/START.C::main` and `STAGE.C::StageSequence` at read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related lifecycle context.
+Neither implementation's architecture, safety guards or presumed function identity
+is substituted for the T2 instructions. The private exports/recorders are external
+to those revisions and remain uncommitted.
+
+Saved selected-item `+0x7de` is verified by the mission's stores/loads at actor
+`+0x1a`; the older campaign recorder calls this field "breath" incorrectly. Actual
+actor breath remains `+7`. The initialized MissionStats pointer `8008e46c` contains
+`800107e0`, identifying its `+8` byte with SaveState detections at `800107e8`.
+This counter is also incremented by the healing/power cheats and decremented by
+certain stealth attacks. The old drain_attacks name was therefore too narrow.
+The complete loop establishes the five leading statistics byte names and the
+controller mapping byte. All renamed existing C users retain exact code.
+
+`tools/check_mission.py` adapts private `mission-oracle.py`,
+`jp-mission-oracle.jsonl`, `jp-mission-population-oracle.jsonl`, `campaign-oracle.py`
+and `jp-campaign-exit-oracle.jsonl`. It extends existing bounded instruction, ABI,
+owned-memory and synthetic TIM helpers; it adds no raw-input recording framework.
+346 owned startup/complete-exit/pause/reset cases and 1,200 music/radar cases
+agree on original, rebuilt and independent C. All 240 saved population records,
+1,800 objective cases / 19,944 condition/countdown steps and 600 carry/time records
+also agree. Objective states are supplied at the original collision boundary after
+executing startup; exit records retain their original arithmetic slice. SDK
+formatting, TIM parsing, memset, distance/direction arithmetic and RNG execute.
+Resource loading, overlays, actor bodies, presentation and audio hardware remain
+observed/supplied boundaries. Their call order and full owned state are checked;
+these fixtures do not establish ordinary play, hardware output or complete game
+recovery. Uninitialized caller-register/history/reset-time behavior is explicitly
+retained and tested with controlled caller stack contents, not silently repaired.

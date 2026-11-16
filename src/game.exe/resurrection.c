@@ -131,7 +131,7 @@ void ControlResurrection(ItemSlot *slot)
             SpawnDispersingSmoke(&position, &object->velocity, 2);
         }
     } else {
-        if (MissionStats->unknown00[0] == 3 || MissionStats->unknown00[0] == 4 ||
+        if (MissionStats->objective == 3 || MissionStats->objective == 4 ||
             (!MapStreamingBusy && XaPlaybackState == -1))
             ResurrectionReturnTicks++;
         if (ResurrectionReturnTicks < 15) {

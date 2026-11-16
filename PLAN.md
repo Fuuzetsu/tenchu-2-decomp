@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 405 C functions / 235,408 text bytes in 292 units,
-plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 406 C functions / 240,996 text bytes in 293 units,
+plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -111,9 +111,10 @@ pickup-notification drawing (`800515b0`/`80051c4c`) also match and pass the same
 records with independently linked C. The campaign dispatcher `80062310` and
 event-module wrapper `8006340c` now match, including all 483 existing route cases.
 Complete mission preparation `800646bc` now has a behavior-checked draft; five
-epilogue scheduling instructions remain different. Continue the complete mission
-loop `80064a34` with the existing campaign entry/exit and mission
-condition/population records; the other twelve images remain unrecovered.
+epilogue scheduling instructions remain different. The complete mission loop
+`80064a34` now matches and passes the saved objective/countdown, population and
+carry-exit records. Continue its ambient-sound and remaining actor lifecycle
+callees; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -7034,3 +7035,65 @@ functions / 235,408 text bytes. The complete goal stays active.
 All thirteen image checks, 24 tool tests and 155-file Python formatting/lint
 checks pass after the shared type additions. The standalone comparison still
 reports exactly the five documented epilogue differences and fails as intended.
+
+Mission preparation was committed as `39a816c` (Codex). `src/game.exe/mission.c`
+now recovers complete RunMission `80064a34`/5,588 and its 24-byte objective jump
+table at `80013350`. Both match under the unchanged compiler profile. A local
+pointer shared by the seven map-twelve stealth assignments preserves the original
+address-load scheduling; normal RECT field order and a conditional failure-count
+expression resolve the other final differences. The signed-short function contract
+also preserves the already-matching campaign caller. No padding, instruction
+patches, volatile barriers or exceptional flags are used.
+
+The function preserves the complete ordered loading pipeline, equipment cancel,
+character-specific weapon/model overrides, map-twelve stealth table replacement,
+health/poison/weapon/inventory restoration, distant actor collision suppression,
+three target slots and population counters. It retains all six objective types,
+signed coordinate/time arithmetic, attack-state deferral, outcome countdowns,
+results fade cutoff, music/radar scheduling, pending file completion and cleanup.
+Objective two can overwrite its detection failure with a successful exit in the
+same tick. Population counts wrap as bytes and count zero-health actors, while
+target completion tests nonzero rather than positive health. Cached objective
+parameters remain distinct from live sequence reads for failure and successor links.
+
+Pause rendering parses the original four-bit TIM and submits individual nonzero
+palette pixels to the other drawing page. Input history, healing and power commands,
+vibration reset, mute/resume and the sixty-tick reset hold remain in source order.
+Retail leaves its initial previous-buttons register, pause history and the reset
+path's finish-tick slot uninitialized. The matching source retains these behaviors;
+owned cases seed the same caller stack and preserve the returned-call ABI. Those
+fixtures do not establish the stack contents produced by all real callees.
+
+The previous preparation note's "breath" name is corrected: saved `+0x7de` copies
+actor `+0x1a`, the selected item, while actor breath is at `+7`. The ten-byte
+statistics prefix now names objective, outcome, bosses, guards and civilians.
+Its `+8` counter is detections, also charged by pause healing and power attacks;
+the initialized MissionStats pointer is `800107e0`, so this aliases the already
+named SaveState detections byte at `+0x7e8`. The saved controller byte `+0xd` selects
+one of four pad mappings. Existing users are renamed without changing their bytes.
+Effect initialization/reset accept the map argument supplied by the mission caller;
+their bodies ignore it and retain their exact instructions.
+
+`check_mission.py` reuses the existing instruction machine, ABI checks, owned guards,
+TIM fixtures and private mission/campaign recorders. All 346 owned startup,
+complete-exit, pause/cheat, reset, carry-alias and callback-mutation cases pass retail,
+rebuilt and independently linked C. Another 1,200 music/radar cases check track
+selection, short narrowing and vibration cadence. All 240 saved population cases,
+1,800 objective cases / 19,944 condition-countdown steps and 600 carry/time exits
+pass with full owned-state and boundary-order agreement. The exit adapter retains
+the recorder's bounded slice; objective records start through complete loading and
+supply their recorded state at the collision boundary. File/overlay transport,
+actor/resource bodies, presentation and audio hardware remain supplied boundaries.
+This is not ordinary-play validation or recovery of those callee bodies.
+
+Current exact coverage is 406 C functions / 240,996 text bytes in 293 units,
+plus 1,878 rodata and twelve small-data bytes; the six assembly functions remain
+separate. Continue UpdateAmbientSound `80066008` and the remaining actor lifecycle
+callees, then the other mission/campaign phase bodies and images. Preparation's
+five epilogue differences, camera/older drafts and ordinary-play evidence remain
+open. The complete goal remains active.
+All thirteen image checks, 24 tool tests and 156-file Python formatting/lint checks
+pass. The campaign's 399 owned transitions, 37 wrapper cases and 483 saved routes
+still pass, as do preparation's 310 owned cases and 336 saved entries. Inventory
+is 412 reviewed of 519 provisional game entries, with 449 provisional SDK entries,
+one extent conflict, one gap, 37 unresolved calls and 329 data pointers.

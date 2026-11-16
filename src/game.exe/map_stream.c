@@ -35,7 +35,7 @@ void UpdateMapStreaming(short reset)
     short end_x, end_z;
     int center_x, center_z;
 
-    if (MissionStats->unknown00[0] == 3 || MissionStats->unknown00[0] == 4)
+    if (MissionStats->objective == 3 || MissionStats->objective == 4)
         return;
     if (reset) {
         MapPendingCell = -1;
@@ -95,7 +95,7 @@ void UpdateMapStreaming(short reset)
             MapCellSlots[MapPendingCell] = CacheMapModel(DiscFile.size, MapStreamX, MapStreamY, MapStreamZ);
             MapPendingCell = -1;
         }
-    } else if (!MissionStats->unknown00[1]) {
+    } else if (!MissionStats->outcome) {
         for (MapStreamX = MapViewMinX; MapStreamX <= MapViewMaxX; MapStreamX++) {
             for (MapStreamZ = MapViewMinZ; MapStreamZ <= MapViewMaxZ; MapStreamZ++) {
                 /* The pinned compiler retains the retail map-four cursor underflow. */

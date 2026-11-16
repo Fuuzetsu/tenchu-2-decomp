@@ -4,7 +4,7 @@
 
 void UpdateMapStreamingAudio(void)
 {
-    if (MissionStats->unknown00[0] == 3 || MissionStats->unknown00[0] == 4)
+    if (MissionStats->objective == 3 || MissionStats->objective == 4)
         return;
     if (MapStreamAudioState == 1) {
         if (XaPlaybackState == -1) {

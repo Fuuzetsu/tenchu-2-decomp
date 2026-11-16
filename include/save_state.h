@@ -21,7 +21,7 @@ typedef struct GameSaveState {
     unsigned char unknown0a;
     unsigned char music_volume;
     unsigned char effects_volume;
-    unsigned char unknown0d;
+    unsigned char control_type;
     unsigned char vibration_disabled;
     unsigned char save_enabled;
     unsigned char unknown10[8];
@@ -36,7 +36,7 @@ typedef struct GameSaveState {
     unsigned char carried_health;
     unsigned char carried_inventory[21];
     unsigned char unknown7d5[9];
-    unsigned char carried_breath;
+    unsigned char carried_selected_item;
     unsigned char unknown7df[9];
     unsigned char detections;
     unsigned char unknown7e9[55];

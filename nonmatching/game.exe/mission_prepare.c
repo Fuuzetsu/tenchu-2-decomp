@@ -38,7 +38,7 @@ void PrepareMissionArea(void)
                 memset(MissionStats, 0, sizeof(*MissionStats));
                 SaveState->equipment_flags = 0x80;
                 SaveState->carried_inventory[0] = 0;
-                SaveState->carried_breath = 0;
+                SaveState->carried_selected_item = 0;
                 SaveState->carried_health = 0;
             }
             for (i = 0; i < 12; i++) {

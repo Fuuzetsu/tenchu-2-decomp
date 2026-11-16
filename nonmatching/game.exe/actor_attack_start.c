@@ -59,8 +59,8 @@ void StartCurrentActorAttack(void)
             }
         }
         if ((style == STEALTH_DRAWING || style == STEALTH_FALLING) &&
-            MissionStats->drain_attacks && (CurrentActor->flags & 2))
-            MissionStats->drain_attacks -= 1;
+            MissionStats->detections && (CurrentActor->flags & 2))
+            MissionStats->detections -= 1;
         CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
         if (!CurrentStealthEvent->effect && (target->flags & 3) == 2)
             CurrentStealthEvent += 1;

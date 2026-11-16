@@ -9,7 +9,7 @@ extern short EffectImagesPending;
 extern char EffectArchivePath[];
 extern GsSPRITE ExtraHitSparkSprite, EffectSprite20, ScreenOverlaySprite, SmallDigitSprite;
 
-void InitEffects(void)
+void InitEffects(short map)
 {
     void *archive;
     PointerBundle *images;

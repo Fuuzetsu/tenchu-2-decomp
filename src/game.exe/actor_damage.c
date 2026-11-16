@@ -300,7 +300,7 @@ void ControlCurrentActorDamage(void)
             value = 0;
             attacker->health -= 5;
             damage = 1000;
-            MissionStats->drain_attacks++;
+            MissionStats->detections++;
         }
         if (value && abs(angle) < (CurrentActor == PlayerActor ? 1280 : 768))
         {

@@ -78,8 +78,8 @@ typedef struct ActorTexturePlacement {
 } ActorTexturePlacement;
 
 typedef struct MissionStatistics {
-    unsigned char unknown00[5];
-    unsigned char killed, stealth_kills, combat_kills, drain_attacks, innocents;
+    unsigned char objective, outcome, bosses, guards, civilians;
+    unsigned char killed, stealth_kills, combat_kills, detections, innocents;
     unsigned short effort;
     int time_tenths;
 } MissionStatistics;

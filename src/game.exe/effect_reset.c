@@ -1,6 +1,6 @@
 #include "effect.h"
 
-void ResetEffectSystem(void)
+void ResetEffectSystem(short map)
 {
     ResetEffects();
 }
