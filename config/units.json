@@ -419,6 +419,19 @@
       ]
     },
     {
+      "start": "0x618c",
+      "size": 936,
+      "source": "src/game.exe/background.c",
+      "functions": [
+        "CreateBackground",
+        "DrawBackground",
+        "FreeBackground"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
       "start": "0x6534",
       "size": 260,
       "source": "src/game.exe/model_color_effect.c",

@@ -28,12 +28,24 @@ typedef struct GsSPRITE {
     long rotate;
 } GsSPRITE;
 
+typedef struct GsCELL {
+    unsigned char u, v;
+    unsigned short cba, flag, tpage;
+} GsCELL;
+
+typedef struct GsMAP {
+    unsigned char cellw, cellh;
+    unsigned short ncellw, ncellh;
+    GsCELL *base;
+    unsigned short *index;
+} GsMAP;
+
 typedef struct GsBG {
     unsigned long attribute;
     short x, y, w, h;
     short scrollx, scrolly;
     unsigned char r, g, b;
-    struct GsMAP *map;
+    GsMAP *map;
     short mx, my, scalex, scaley;
     long rotate;
 } GsBG;
@@ -202,8 +214,10 @@ int DrawSync(int mode);
 int ResetGraph(int mode);
 int LoadImage(RECT *rect, unsigned long *pixels);
 unsigned short GetTPage(int mode, int blend, int x, int y);
+unsigned short GetClut(int x, int y);
 void GsGetTimInfo(unsigned long *image, GsIMAGE *tim);
 void GsSortSprite(GsSPRITE *sprite, GsOT *ot, unsigned short priority);
+void GsSortBg(GsBG *background, GsOT *ot, unsigned short priority);
 void GsSwapDispBuff(void);
 void GsSortClear(unsigned char r, unsigned char g, unsigned char b, GsOT *ot);
 void GsDrawOt(GsOT *ot);

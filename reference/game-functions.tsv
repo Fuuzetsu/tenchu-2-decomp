@@ -50,6 +50,9 @@
 80017848	252	CreateSprite	T1 GsSPRITE ABI/context; JP allocation, texture coordinates and defaults; exact C
 80017944	40	DrawSprite	Descriptive name; JP current ordering table and unsigned priority forwarding; exact C
 8001796c	32	FreeSprite	Descriptive name; JP allocator release wrapper and sprite callers; exact C
+8001798c	804	CreateBackground	Descriptive name; JP four-allocation background ownership, signed dimensions and 16-pixel texture-cell indexing; exact C
+80017cb0	40	DrawBackground	Descriptive name; JP unsigned-short priority and live ordering-table forwarding to GsSortBg; exact C
+80017cd8	92	FreeBackground	Descriptive name; JP cells/index/map/background release order with live map pointer reloads; exact C
 80017d34	260	SetModelColorEffect	Descriptive name; JP two-bank backup, blue saturation and mode transition; exact C
 80017f6c	100	InitModelPart	T1 coordinate context; JP optional allocation, supplied-record retention and SDK parent linking; exact C
 80017fd0	48	UpdateModelPart	T1 UpdateCoordinate algorithm; JP inline part layout and RotMatrixYXZ; exact C

@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 439 C functions / 255,392 text bytes in 324 units,
+Current recovery is 442 C functions / 256,328 text bytes in 325 units,
 plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -7735,3 +7735,44 @@ pointer boundaries are unchanged. Continue remaining game/engine recovery and
 this map-drawing source-layout boundary, alongside actor/camera/loader drafts.
 The other twelve images, SDK/boundary audit and complete ordinary-play validation
 remain open. The full goal stays active.
+
+Mission-map drawing and its packet/state fixture were committed as `53ae8de`
+(Codex). Another review of the grenade, smoke-bomb and sleeping-bomb controllers
+leaves the same three gravity/bounce scheduling instructions different. Ordinary
+scalar widths and inline helpers retain that difference; other helper forms and
+aggregate vector construction change the extent/register allocation. None is
+adopted. Their behavior-checked drafts remain outside matching coverage.
+
+Background creation `8001798c`/804, drawing `80017cb0`/40 and disposal
+`80017cd8`/92 now match in one 936-byte C unit, with the original 48/24/24-byte
+frames and normal compiler profile. GsCELL and GsMAP layouts are verified against
+T1 SDK declarations and T2 accesses. The constructor owns four allocations: the
+36-byte background, 16-byte map, eight-byte texture cells and two-byte indices.
+It retains signed dimension/center arithmetic, signed-short cell-count/index
+narrowing, 16-pixel cells, unmasked mode arithmetic and palette reads after
+texture-page setup. Empty grids still allocate their two empty arrays. Allocation
+failure enters the existing fatal path without partial cleanup. Drawing narrows
+priority to unsigned short and reads the current ordering table. Disposal releases
+cells, indices, map and background, reloading the map pointer between calls.
+
+`check_backgrounds.py` runs retail, rebuilt and independently linked background
+and allocator C, with actual GetTPage/GetClut execution and a supplied GsSortBg
+submission boundary. All 61 construction/drawing/disposal cases pass, including
+eight partial-construction allocation failures. Ten signed/narrowed drawing
+priorities and seven allocator/SDK/free boundary mutations also pass. The checks
+cover zero grids, large grids, signed dimension/count edges, texture-page
+boundaries, unusual mode shift counts, allocation slack, late palette/map reads
+and disposal after a live map-pointer change. Complete owned heap, globals,
+descriptors, padding, guards, allocation chains, call order and returning ABI are
+checked. No GPU rendering or ordinary-play validation is claimed.
+
+Coverage is 442 matching C functions / 256,328 text bytes in 325 units, plus
+1,986 read-only bytes, twelve small-data bytes and six separately counted assembly
+functions. All thirteen image builds, 24 tool tests and 168-file Python lint/format
+checks pass. Existing graphics checks also pass: 48 TIM/palette cases, fifteen
+sprite cases, six bundles and two loading-screen sequences. Inventory is 448
+reviewed of 519 provisional game entries, plus 449 provisional SDK entries, with
+one extent conflict, one gap, 37 unresolved call targets and 329 unresolved data
+pointer targets. Continue remaining game/engine recovery and the existing
+actor/camera/item/map/loader matching boundaries. Other images, SDK/boundary audit
+and complete ordinary-play validation remain open. The full goal stays active.

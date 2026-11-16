@@ -6383,3 +6383,60 @@ owned memory and guards, packet payloads and tags, ordering links, call argument
 return values and preserved ABI on returning paths are checked. Actual rendering,
 disc assets, controller replay and ordinary play remain outside this fixture.
 Private exports, original tables and generated/compiler outputs remain outside Git.
+
+
+## Background texture cells and allocation lifecycle (2026-11-16)
+
+`src/game.exe/background.c` recovers `8001798c`/804, `80017cb0`/40 and
+`80017cd8`/92 as readable matching C. JP instructions and callers are primary;
+the read-only PC campaign export
+`private/tenchu2-campaign-20261108/jp-game-module/c/8001798c.c` at
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied initial data-flow context.
+Names describe the verified behavior; no original T2 symbols are assumed.
+
+T1 at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies GsCELL, GsMAP and
+GsBG declarations from `include/psxsdk/libgs.h`, and the GetClut declaration
+from `include/psxsdk/libgpu.h`. The related SetupBG/DrawBG/DisposeBG in
+`src/main.exe/3DCTRL.C` were reviewed, but their fixed work buffers and ownership
+are not T2's four-allocation implementation. The T2 structure sizes and offsets
+are established by its instructions and matching compilation. The sibling
+repositories remain unchanged.
+
+The GsSortBg binding at `80070db0` also agrees with the local Ghidra PSX loader's
+`data/psyq/450/LIBGS.LIB.json`, `2D_BG0.OBJ`, label GsSortBg at offset zero.
+That signature file has SHA-256
+`69b7e8b260e2b57433f2ac50a4ed91eae219a128cb9bee7369d18d66f5826f37`.
+All 2,081 fixed bytes of its 2,128-byte signature agree; relocation fields are
+masked. This identifies the routine, not the SDK version of the complete image.
+GetClut at `8006f2f0` is verified directly from its packed CLUT-coordinate
+instructions. Neither SDK binding adds recovered SDK C coverage.
+
+Creation allocates the background, map, texture cells and index array separately.
+Dimensions and centers retain signed-short storage and signed division; cell
+counts and indices narrow to signed short even though map dimensions are unsigned
+short. The mode is not sanitized. Empty grids still allocate both arrays, and a
+failed allocation enters the allocator's existing fatal path with earlier
+allocations retained. Each 16-pixel cell retains the original texture-coordinate
+wrap, page setup, subsequent CLUT read and zero flag. Drawing forwards an unsigned
+16-bit priority to the current ordering table. Disposal reloads the map before
+each dependent free and releases background storage last.
+
+`tools/check_backgrounds.py` reuses guarded owned-memory, ABI and allocator
+fixtures. Retail, rebuilt and independently linked background plus allocator C
+pass 61 construction/drawing/disposal cases, including eight fatal allocation
+boundaries, ten priority edges and seven explicit call-boundary mutations.
+Actual allocation/free, GetTPage and GetClut execute; GsSortBg is a supplied
+submission boundary. The independent allocation ledger and expected cell model
+check all owned heap bytes, descriptor/global guards, preserved structure padding,
+allocation/coalescing chains, call arguments/order and normal-return ABI.
+
+Cases cover zero and 2,047-cell grids, signed dimension and cell-count boundaries,
+unusual mode/shift values, page/palette edges, each allocation failure stage and
+small unsplit tails. Mutations exercise descriptor reads after allocation,
+background dimensions before division, map dimensions after allocation sizing,
+palette changes during texture-page setup and live map/descriptor reads between
+cells. Disposal also changes the background's map at the first free boundary,
+verifying subsequent pointer reloads and the retained original map allocation.
+The existing graphics fixtures still pass. No GPU pixels, disc transport or
+ordinary-play evidence are claimed; assets, private exports, signatures and
+generated build output remain outside Git.
