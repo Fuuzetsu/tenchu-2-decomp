@@ -1009,6 +1009,17 @@
       ]
     },
     {
+      "start": "0x1d0f8",
+      "size": 240,
+      "source": "src/game.exe/model_part_collision.c",
+      "functions": [
+        "SetModelPartCollision"
+      ],
+      "gp_externs": [
+        "ActorCollisionCount"
+      ]
+    },
+    {
       "start": "0x1d1e8",
       "size": 988,
       "source": "src/game.exe/collision_compute.c",
@@ -1017,6 +1028,18 @@
       ],
       "gp_externs": [
         "ActorCollisionCount"
+      ]
+    },
+    {
+      "start": "0x1d5c4",
+      "size": 320,
+      "source": "src/game.exe/collision_iterator.c",
+      "functions": [
+        "NextModelCollision"
+      ],
+      "gp_externs": [
+        "ModelCollisionCursor",
+        "CurrentCollisionDistance"
       ]
     },
     {

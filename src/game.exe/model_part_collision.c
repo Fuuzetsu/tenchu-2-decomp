@@ -11,8 +11,9 @@ short SetModelPartCollision(ModelPart *part, short enabled)
     {
         if (ActorCollisionCount >= 64)
             SystemOut(CollisionOverflowMessage);
-        if (part->rotation.pad >= 0)
-            return part->rotation.pad;
+        index = part->rotation.pad;
+        if (index >= 0)
+            return index;
         index = ActorCollisionCount++;
         memset(&ActorCollisions[index], 0, sizeof(ActorCollision));
         part->rotation.pad = index;
@@ -20,7 +21,7 @@ short SetModelPartCollision(ModelPart *part, short enabled)
     }
     else if (part->rotation.pad >= 0)
     {
-        ActorCollisions[part->rotation.pad].offset.flags |= 0x400;
+        ActorCollisions[part->rotation.pad].offset.flags |= COLLISION_REMOVED;
         part->rotation.pad = -1;
     }
     return part->rotation.pad;

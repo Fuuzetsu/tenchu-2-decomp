@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 425 C functions / 251,132 text bytes in 312 units,
+Current recovery is 427 C functions / 251,692 text bytes in 314 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -97,6 +97,8 @@ map cache allocator/compactor now matches and passes owned allocation, overlappi
 move, exhaustion and failure/retry checks. Map texture/archive selection also
 matches and passes owned upload/cleanup checks. Continue the mission streaming paths. The adjacent
 terrain height, probe, ray and traversal bodies now all match exactly.
+Collision registration and iteration also match, completing the adjacent
+registration/generation/iteration/nearby-query block.
 Complete attack
 and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
 independent signed-comparison shifts; resolving that difference, attack code
@@ -7499,3 +7501,40 @@ SDK entries and unchanged extent/gap/call/data-pointer boundaries. Continue the
 adjacent SetModelPartCollision and NextModelCollision matching boundaries, then
 remaining game/engine controllers. Other drafts, the other twelve images and
 complete ordinary-play validation remain open; the full goal remains active.
+
+Terrain probe/traversal was committed as `0ea42ae` (Codex). SetModelPartCollision
+`8002e8f8`/240 and NextModelCollision `8002edc4`/320 now match exactly. Capturing
+the part's existing slot in the same local used for a new allocation reproduces
+the registration copy. Expressing the iterator as a for loop, with the first
+candidate initialized before its combined bound/mask condition, reproduces the
+retail cursor registers and second-candidate arithmetic. Both use the default
+profile; no extra assembly, padding, forced loads or compiler exceptions are used.
+
+Registration still checks capacity before looking at an existing registration,
+clears all 48 bytes of a new slot, and marks removal without compacting or clearing
+the old slot. Iterator failure gates retain cursor/distance as appropriate;
+explicit nonnegative requests bypass contact bits and the active count. Failed
+out-of-range requests still publish their cursor, and successful queries retain
+the original low-halfword distances and untouched pad. T1 is related context,
+not a substitute for these T2-specific behaviors.
+
+The existing collision fixture now executes independently compiled registration,
+generation/compaction, iteration and nearby-query C together on a third machine.
+All complete-state comparisons include every machine. Its 317 iterator edges,
+69 generation/compaction cases and 163 nearby-query cases pass. All 1,500 saved
+JP contact sequences also pass: 6,000 updates, 89,806 iterator/direct-query pairs,
+52,748 registration/removal calls and 19,500 nearby queries. SDK matrix/transform
+boundaries are unchanged. The actor-helper fixture passes its nine registration
+lifecycle and 45 body cases with independent matching registration C, plus the
+existing 80 loot/RNG, 265 texture and seven equip cases. These remain bounded
+instruction checks, not ordinary-play evidence.
+
+Coverage is 427 matching C functions / 251,692 text bytes in 314 units, plus
+unchanged read-only/small data and six separately counted assembly functions.
+All thirteen images, 24 tool tests and 163-file Python formatting/lint pass.
+Inventory is 433 reviewed of 519 provisional game entries, plus 449 provisional
+SDK entries; the extent/gap/call/data-pointer boundaries remain unchanged.
+Return to the complete actor-physics draft `8001d1d8`/4,416 and remaining
+controllers, now backed by matching terrain and collision helpers. Older
+loader/preparation/camera and other drafts, the other twelve images and complete
+ordinary-play validation remain open. The full goal stays active.

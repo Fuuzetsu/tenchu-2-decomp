@@ -6052,3 +6052,41 @@ JP datasets pass with all four C bodies together: 92,000 floors, 23,000 rays,
 the recorded reset and map transitions reset the cursor. These are bounded
 instruction checks, not complete ordinary-play evidence. Assets, RAM, original
 images and generated compiler output remain outside Git.
+
+## Matching collision registration and iteration (2026-11-16)
+
+`src/game.exe/model_part_collision.c` and `src/game.exe/collision_iterator.c`
+now own JP SetModelPartCollision `8002e8f8`/240 and NextModelCollision
+`8002edc4`/320 respectively. Read-only T1
+`src/main.exe/CONFLICT.C::{InsertConflict,DeleteConflict,GetConflictResult}` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related context. Its separate
+insert/delete API, byte contact results and consumed-bit iteration are not
+imported. PC `crates/tenchu-core/src/tenchu2/collision.rs` at
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` corroborates retained slot meanings;
+expandable storage, owned model IDs and multi-target extensions are not copied.
+Retail T2 instructions and the recovered callers establish the matching behavior.
+
+The registration local first holds the existing part index, then the new index
+when allocation is required. This reproduces the retail load/register copy with
+the original 32-byte frame. The iterator's first candidate is initialized in a
+for loop whose condition combines the signed bound with the contact-bit test.
+That reproduces the original loop entry, candidate arithmetic and frameless
+function exactly. Both use the default compiler profile without artificial
+copies, padding, assembly replacements, volatile barriers or exceptional flags.
+
+`tools/check_collision_iterator.py` now independently links all four recovered
+collision helpers, redirecting registration, generation and nearby entries and
+invoking the independent iterator. Its third machine is included in every state
+comparison. The existing 317 iterator, 69 generation and 163 nearby cases pass.
+All 1,500 existing JP contact sequences pass with 6,000 generation/compaction
+steps, 89,806 iterator/direct-query pairs, 52,748 registration/removal calls and
+19,500 nearby calls. Full retained slots, model indices, cursor/distance, shared
+query context, scratchpad and SDK call order are compared where applicable.
+The prior bounded matrix/local-screen/44-bit transform hooks remain supplied.
+
+`tools/check_actor_helpers.py` now links matching registration C for its existing
+nine lifecycle and 45 body cases, including the capacity check before existing-slot
+reuse, deferred removal and repeated registration. The remaining loot, texture
+and equip cases still pass. These fixtures establish bounded instruction behavior,
+not complete ordinary play or full SDK execution. Disc assets, saved records,
+RAM and generated build output remain outside Git.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check collision iteration and replay the existing JP contact oracle.
 
-Iterator and allocation drafts are linked separately; contact generation and
-nearby-object queries run original/rebuilt C bodies. Private replay uses the prior
+The independent machine runs matching C registration, iteration, generation and
+nearby-object query bodies together. Private replay uses the prior
 oracle's bounded SDK matrix/transform hooks, not a complete GTE or play session.
 """
 
@@ -21,11 +21,11 @@ from check_actor_setup import COLLISION_COUNT, COLLISIONS, read, write
 from check_geometry import ROOT, Machine, short, signed
 from check_graphics import get, put
 
-ITERATOR, DRAFT = 0x8002EDC4, 0x801A0000
-ALLOCATE_DRAFT = 0x801B0000
+ITERATOR, SOURCE = 0x8002EDC4, 0x801A0000
 CURSOR, DISTANCE = 0x8008EAE0, 0x8008EAF0
 EXCLUDED, CACHED, ORIGIN = 0x8008EAE2, 0x8008EAE4, 0x8008EAE8
 ALLOCATE, COMPUTE, COVER, TICK = 0x8002E8F8, 0x8002E9E8, 0x8002EF04, 0x8008EAA4
+SOURCE_ENTRIES = {ALLOCATE: 0x801B0000, COMPUTE: 0x801C0000, COVER: 0x801D0000}
 WORLD_MATRIX, LOCAL_SCREEN, TRANSFORM = 0x80074550, 0x80072F60, 0x800703A0
 PARTS, QUERY = 0x80180000, 0x80170000
 IDENTITY = [[4096, 0, 0], [0, 4096, 0], [0, 0, 4096]]
@@ -36,27 +36,25 @@ def physical(address):
 
 
 class CollisionMachine(Machine):
-    def __init__(self, image, entry, allocation_draft=False):
+    def __init__(self, image, source=False):
         super().__init__(image)
-        self.entry = entry
+        self.entry = SOURCE if source else ITERATOR
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.matrices = {}
         self.matrix = None
         self.events = []
-        if allocation_draft:
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE,
-                self.allocate,
-                begin=ALLOCATE,
-                end=ALLOCATE,
-            )
+        if source:
+            for entry in SOURCE_ENTRIES:
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
+                )
         for address in (WORLD_MATRIX, LOCAL_SCREEN, TRANSFORM):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.sdk, begin=address, end=address
             )
 
-    def allocate(self, cpu, address, size, data):
-        cpu.reg_write(mips.UC_MIPS_REG_PC, ALLOCATE_DRAFT)
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, SOURCE_ENTRIES[address])
 
     def sdk(self, cpu, address, size, data):
         source, destination = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
@@ -168,8 +166,8 @@ def compute(machines, slots, count=None):
         ):
             raise ValueError("contact generation changed iterator context")
         snapshots.append(compute_state(machine))
-    if snapshots[0] != snapshots[1]:
-        raise ValueError(f"original/rebuilt contact generation differs: {slots}")
+    if any(state != snapshots[0] for state in snapshots[1:]):
+        raise ValueError(f"contact generation implementations differ: {slots}")
     machine = machines[0]
     return [
         dict(
@@ -297,7 +295,7 @@ def check_edges(machines):
                 else (17, -29, 31, -12345)
             )
             expected = (selected if selected < 64 else -1, selected, delta)
-        if answers != [expected, expected]:
+        if answers != [expected] * len(machines):
             raise ValueError(
                 f"iterator gates, bit order, direct lookup or signed distances differ: {mask, contacts, cursor, requested}: {answers}"
             )
@@ -561,7 +559,7 @@ def replay(machines, directory):
                         raise ValueError(f"unknown oracle operation: {op}")
                 if op == "compute":
                     snapshots = [compute_state(machine) for machine in machines]
-                    if snapshots[0] != snapshots[1]:
+                    if any(state != snapshots[0] for state in snapshots[1:]):
                         raise ValueError(
                             "contact generation changed retained slots, models, scratchpad or SDK call order"
                         )
@@ -576,7 +574,7 @@ def replay(machines, directory):
                         )
                         for machine in machines
                     ]
-                    if snapshots[0] != snapshots[1]:
+                    if any(state != snapshots[0] for state in snapshots[1:]):
                         raise ValueError(
                             "iterator context or retained collision slots differ"
                         )
@@ -593,7 +591,7 @@ def replay(machines, directory):
                         )
                         for machine in machines
                     ]
-                    if snapshots[0] != snapshots[1]:
+                    if any(state != snapshots[0] for state in snapshots[1:]):
                         raise ValueError("allocation or nearby-object context differs")
                     if op in ("add", "remove"):
                         allocations += 1
@@ -612,32 +610,42 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before collision checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/collision_iterator.c",
-        DRAFT,
-        ("ModelCollisionCursor", "CurrentCollisionDistance"),
-    )
-    allocation = compile_fixture(
-        ROOT / "nonmatching/game.exe/model_part_collision.c",
-        ALLOCATE_DRAFT,
-        ("ActorCollisionCount",),
-    )
     machines = [
-        CollisionMachine(original, ITERATOR),
-        CollisionMachine(rebuilt, DRAFT, allocation_draft=True),
+        CollisionMachine(original),
+        CollisionMachine(rebuilt),
+        CollisionMachine(rebuilt, source=True),
     ]
-    put(machines[1], DRAFT, draft)
-    put(machines[1], ALLOCATE_DRAFT, allocation)
+    for name, address, externs in (
+        (
+            "collision_iterator",
+            SOURCE,
+            ("ModelCollisionCursor", "CurrentCollisionDistance"),
+        ),
+        ("model_part_collision", SOURCE_ENTRIES[ALLOCATE], ("ActorCollisionCount",)),
+        ("collision_compute", SOURCE_ENTRIES[COMPUTE], ("ActorCollisionCount",)),
+        (
+            "collision_nearby",
+            SOURCE_ENTRIES[COVER],
+            (
+                "ActorCollisionCount",
+                "NearbyCollisionExcluded",
+                "NearbyCollisionIndex",
+                "NearbyCollisionOrigin",
+            ),
+        ),
+    ):
+        source = compile_fixture(ROOT / f"src/game.exe/{name}.c", address, externs)
+        put(machines[2], address, source)
     print(
-        f"Collision iterator: {check_edges(machines)} gate, bit order, direct-slot and signed-distance edges pass original/draft instructions",
+        f"Collision iterator: {check_edges(machines)} gate, bit order, direct-slot and signed-distance edges pass retail/rebuilt/independent C",
         flush=True,
     )
     print(
-        f"Contact generation: {check_generation(machines)} compaction, frozen-state, overlap and mask cases pass original/rebuilt instructions",
+        f"Contact generation: {check_generation(machines)} compaction, frozen-state, overlap and mask cases pass retail/rebuilt/independent C",
         flush=True,
     )
     print(
-        f"Nearby-object query: {check_nearby(machines)} pointer, tick, cache, flag and wrapped-boundary cases pass original/rebuilt instructions",
+        f"Nearby-object query: {check_nearby(machines)} pointer, tick, cache, flag and wrapped-boundary cases pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:
@@ -645,7 +653,7 @@ def main():
             machines, args.private
         )
         print(
-            f"Existing JP contacts oracle: {sequences} sequences, {updates} collision updates, {queries} iterator/direct-query pairs, {allocations} allocation/removal calls and {covers} nearby-object calls pass original/rebuilt/draft instructions",
+            f"Existing JP contacts oracle: {sequences} sequences, {updates} collision updates, {queries} iterator/direct-query pairs, {allocations} allocation/removal calls and {covers} nearby-object calls pass retail/rebuilt/independent C",
             flush=True,
         )
 

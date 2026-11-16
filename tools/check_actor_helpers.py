@@ -2,7 +2,7 @@
 """Check loot/RNG, texture classes, collision lifecycle and equip context.
 
 Optional private replay reuses the PC port's existing JP loot oracle records.
-The nonmatching collision allocator runs only in a separately linked fixture.
+Collision lifecycle checks also run independently linked matching C.
 """
 
 import argparse
@@ -37,7 +37,7 @@ TEXTURE_KIND = 0x8001BE78
 SET_COLLISION = 0x8001EB44
 SET_PART = 0x8002E8F8
 SET_WEAPON = 0x8001F728
-DRAFT = 0x801A0000
+SOURCE = 0x801A0000
 
 
 class CollisionOverflow(Exception):
@@ -278,24 +278,24 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before actor helper checks")
     machines = [HelperMachine(original), HelperMachine(rebuilt)]
-    draft = HelperMachine(rebuilt)
+    source = HelperMachine(rebuilt)
     put(
-        draft,
-        DRAFT,
+        source,
+        SOURCE,
         compile_fixture(
-            ROOT / "nonmatching/game.exe/model_part_collision.c",
-            DRAFT,
+            ROOT / "src/game.exe/model_part_collision.c",
+            SOURCE,
             ["ActorCollisionCount"],
         ),
     )
-    write(draft, SET_PART, "<II", 0x08000000 | ((DRAFT >> 2) & 0x3FFFFFF), 0)
-    collision_machines = [*machines, draft]
+    write(source, SET_PART, "<II", 0x08000000 | ((SOURCE >> 2) & 0x3FFFFFF), 0)
+    collision_machines = [*machines, source]
     loot = check_loot(machines)
     textures, equips = check_texture_and_equip(machines)
     slots = check_part_lifecycle(collision_machines)
     bodies = check_body_collision(collision_machines)
     print(
-        f"Actor helpers: {loot} loot/RNG, {textures} texture, {equips} equip, {slots} collision lifecycle and {bodies} body cases pass (collision draft checked separately)"
+        f"Actor helpers: {loot} loot/RNG, {textures} texture, {equips} equip, {slots} collision lifecycle and {bodies} body cases pass (collision also checked as independent matching C)"
     )
     if args.private:
         print(

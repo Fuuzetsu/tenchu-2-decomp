@@ -16,9 +16,9 @@ int NextModelCollision(ModelPart *part, short index)
         return -1;
     if (index < 0)
     {
-        index = ModelCollisionCursor;
-        while (++index < 64 &&
-               !((body->contact_bits[index >> 3] >> (index & 7)) & 1))
+        for (index = ModelCollisionCursor + 1;
+             index < 64 && !((body->contact_bits[index >> 3] >> (index & 7)) & 1);
+             index++)
             ;
     }
 

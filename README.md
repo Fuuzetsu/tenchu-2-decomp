@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **425 recovered
-C functions / 251,132 text bytes**, plus 1,878 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **427 recovered
+C functions / 251,692 text bytes**, plus 1,878 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -184,7 +184,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
 ./dev.sh python3 tools/check_actor_helpers.py     # loot/RNG, texture classes and collision lifecycle
-./dev.sh python3 tools/check_collision_iterator.py # original versus separately linked contact iterator
+./dev.sh python3 tools/check_collision_iterator.py # matching collision registration, generation, iteration and nearby queries
 ./dev.sh python3 tools/check_collision_iterator.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
 ./dev.sh python3 tools/check_actor_queries.py     # actor lookup, radius/cone edges and stable ties
@@ -319,10 +319,10 @@ backup. Synthetic conversion and model-construction fixtures agree with retail;
 the original's unused 32-byte stack frame and some loop instructions remain
 unexplained, so the draft does not contribute to matching coverage.
 
-`nonmatching/game.exe/model_part_collision.c` recovers collision-slot registration
-and disabling. Lifecycle and body fixtures agree with retail, but one register-copy
-instruction remains different (236 emitted bytes against 240). It is compiled only
-for a separate fixture and does not replace or increase matching source coverage.
+`src/game.exe/model_part_collision.c` matches all 240 bytes of collision-slot
+registration and disabling. It preserves the capacity check before existing-slot
+reuse, full new-slot clearing and deferred removal. Nine lifecycle and 45 body
+cases pass retail, rebuilt and independently linked matching C.
 
 
 `nonmatching/game.exe/actor_resources.c` recovers model/texture resource loading.
@@ -340,16 +340,17 @@ knockback motion selection are supplied boundaries. The draft emits 4,476 bytes
 against 4,416, with an 80-byte frame against 104 and unresolved register/control
 flow differences. It remains outside matching coverage and is not play evidence.
 
-`nonmatching/game.exe/collision_iterator.c` reconstructs ordered contact-bit
-scanning and explicit slot queries. It emits the original 320 bytes but differs
-in eight instructions involving the initial cursor and loop registers. Its
-fixture passes 317 owned edges and the existing 1,500 JP collision sequences,
+`src/game.exe/collision_iterator.c` matches all 320 bytes of ordered contact-bit
+scanning and explicit slot queries. Its fixture passes 317 owned edges and the
+existing 1,500 JP collision sequences,
 including 89,806 iterator/direct-query pairs. Contact generation is now matching
 C in `src/game.exe/collision_compute.c`. The matching nearby-object query in
 `collision_nearby.c` preserves its retained origin pointer, 64-tick cache and
 wrapped strict bounds. The fixture adds 163 nearby-query cases and replays 52,748
-allocation/removal calls plus 19,500 nearby-object calls. Allocation now uses the
-separately linked draft in this replay too; both drafts remain outside C coverage.
+allocation/removal calls plus 19,500 nearby-object calls. Registration, generation,
+iteration and nearby queries execute as independently linked C together, agreeing
+with retail/rebuilt state throughout. SDK matrix/transform operations remain
+supplied boundaries; this does not establish ordinary play.
 
 `src/game.exe/terrain_probe.c` matches all 772 bytes of centre/corner probing, material
 transitions, step masks, cache resets and the shared fallback result. Its fixture

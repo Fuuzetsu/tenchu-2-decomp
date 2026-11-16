@@ -116,7 +116,9 @@
 8002ded0	772	ProbeTerrain	T1 movement-probe and PC terrain context; JP centre/corner transitions, water/ledge gates, masks and shared result; exact C with reviewed scratchpad stack switch
 8002e1d4	1152	TraverseTerrainRay	T1 passage and PC terrain context; JP signed count, zero-mask node skipping, water transitions, height-based cache reset and conditional backtracking; exact C
 8002e654	676	TraceTerrainRay	T1 passage and PC terrain context; JP normalized steps, signed postdecrement count, asymmetric water transition and backtracking; exact C
+8002e8f8	240	SetModelPartCollision	T1/PC collision context; JP capacity-before-existing-slot check, full slot clear, signed indices and deferred removal; exact C
 8002e9e8	988	ComputeActorCollisions	T1 ComputeAllConflict and PC collision context; JP retained-tail compaction, scratchpad phases, owner exclusion and wrapped Y/X/Z overlaps; exact C
+8002edc4	320	NextModelCollision	T1/PC collision context; JP shared cursor, ascending contact mask, direct retained-slot queries and low-halfword distances; exact C
 8002ef04	344	FindNearbyCollision	Descriptive name; JP retained query pointer, 64-tick cache, exclusions and wrapped strict X/Y/Z bounds; exact C
 8002f05c	88	GetModelWorldPoint	T1 GetAbsolutePosition context; JP optional offset, shared result and SDK world-matrix/transform sequence; exact C
 8002f0b4	104	GetModelScreenPoint	Descriptive name; JP optional offset, shared result and signed SDK depth shift/narrowing; exact C
