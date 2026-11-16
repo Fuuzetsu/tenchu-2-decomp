@@ -7947,6 +7947,7 @@ SDK entries, with unchanged extent/gap/call/data-pointer boundaries. Continue th
 remaining mission/game/engine bodies and nonmatching drafts, then all other images,
 SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
 
+
 Introduction/movie recovery was committed as `6248d5e` (Codex). The complete
 mission-loading glyph routine `800627ac`/996 now matches as readable C, including
 its 120-byte frame. Its sixteen-pixel row buffer is verified from instructions,
@@ -8253,3 +8254,20 @@ is retained. Startup does not establish conventional argc/argv inputs before
 calling main, so those parameters do not justify its eight-byte frame difference.
 Continue the remaining game/engine controllers and loaders, then other images,
 SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
+
+
+Matching bomb controllers were committed as `ee8b776` (Codex). Follow-up
+matching trials leave the map loader and attack starter unchanged. For
+LoadMissionMap, signed/unsigned header-count locals, count-store placement,
+dimension temporaries, product order and loop-counter initialization order do
+not resolve its three-word schedule. Loading local short Z then Y dimensions
+reduces the comparison to two differing words but still does not match; no
+additional locals are retained. Counting bytes after removing the twelve-byte
+header changes the shift/subtract order rather than reproducing retail.
+
+For StartCurrentActorAttack, reusing the existing health/speed/direction/action/
+index locals for character selection, expressing the penalty gate as a range,
+and assigning the table pointer at different source boundaries do not resolve
+the eight A0/V1 differences. Some variants change the frame or other registers;
+none replaces the behavior-checked draft. Next work remains the game/engine
+controllers and loaders, with these unresolved boundaries kept explicit.
