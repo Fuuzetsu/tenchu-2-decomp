@@ -1,0 +1,64 @@
+#include "mission.h"
+#include "actor_ai.h"
+#include "file.h"
+#include "memory.h"
+#include "model_draw.h"
+#include "save_state.h"
+
+int sprintf(char *destination, const char *format, ...);
+void *memcpy(void *destination, const void *source, unsigned int size);
+
+void LoadMissionActors(short character, short map)
+{
+    VECTOR start;
+    char path[128];
+    char *layout;
+    ActorPlacement *placement;
+    short i;
+    int j, kind, value, distance;
+
+    GameDifficulty = 3 - SaveState->difficulty_option;
+    sprintf(path, ActorLayoutFormat, ActorLayoutDirectory, CurrentSequence);
+    layout = LoadFile(path);
+    start = *(VECTOR *)layout;
+    ClearActorPlacements();
+    memcpy(ActorPlacements, layout + 16, 40 * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout + 976, 20 * sizeof(ActorRoute));
+    for (i = 0; i < 40; i++)
+        if (ActorPlacements[i].route != 0)
+            ActorRoutes[ActorPlacements[i].route].owner = i;
+    vfree(layout);
+    PlayerActor = CreateActor(character, &start);
+    SetupActorThinking(&PlayerActor->thinking, 1);
+    PlayerActor->thinking.id = 0;
+    for (i = 0; i < 40; i++) {
+        placement = &ActorPlacements[i];
+        kind = placement->kind;
+        if (kind != -1) {
+            placement->kind = -1;
+            for (j = 0; (value = MapActorKinds[map][character][j]) != -1; j++) {
+                if (value == kind) {
+                    placement->kind = value;
+                    break;
+                }
+            }
+            if (placement->kind != -1)
+                CreatePlacedActor(i, 1);
+        }
+    }
+    distance = ModelDepthLimit * 16;
+    ActorNoticePosition.pad = 0;
+    ActorSightRanges[0].notice = distance - 4000;
+    ActorSightRanges[0].recognize = distance >> 1;
+    ActorSightRanges[0].forget = distance + 2000;
+    ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
+    ActorSightRanges[1].recognize = ActorSightRanges[0].recognize * 7 / 10;
+    ActorSightRanges[1].forget = ActorSightRanges[0].forget * 7 / 10;
+    ActorRadarValue = 0;
+    ActorAlertTimer = 0;
+    ActorFacingAngle = 0;
+    ActorThinkingFlags = 0;
+    ActorNearestDistance = 0;
+    ActorVisibility = 0;
+    ActorPlayerInput = 0;
+}

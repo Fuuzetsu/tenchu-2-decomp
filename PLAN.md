@@ -7336,3 +7336,49 @@ The complete goal stays active.
 All thirteen image checks and 24 tool tests pass; Python formatting/lint passes
 for 161 files. Inventory is 421 reviewed of 519 provisional game entries, with
 449 provisional SDK entries; the extent/gap/call/data boundaries are unchanged.
+
+Placed actor/patrol construction was committed as `7a3fb16` (Codex). Complete
+LoadMissionActors `8002f6f4`/1,068 is now retained as readable nonmatching C in
+`nonmatching/game.exe/mission_actors.c`, with a dedicated bounded checker. The
+candidate emits 1,068 bytes but 99 instruction words differ, including its
+192-byte frame versus retail's 256-byte frame and register/scheduling choices.
+The extra 64 retail frame bytes have no established source-level purpose. This
+function remains excluded from matching coverage; no artificial padding is added.
+
+The loader sets difficulty from the unsigned save byte, formats the live sequence
+path, caches all four player-start words, clears old placement headers, and copies
+the 3,616-byte layout prefix. All forty slots participate in route ownership,
+including empty/rejected actors. Nonzero route indices are signed and unchecked,
+and the last shared owner wins. Ownership precedes filtering; negative indices
+can overwrite placement fields and those writes affect the subsequent filter.
+The file is freed before player creation. Player thinking ID uses a reloaded
+PlayerActor after the assignment call. Cast search uses the function's character
+and map arguments, reads until -1 without a sixteen-entry limit, and observes
+callee changes to later slots/table entries. Sight ranges read depth after the
+last spawn, retain wrapping products and truncate signed division toward zero.
+The remaining specified perception globals reset; neighboring words survive.
+
+`check_mission_actors.py` reuses the placement/ABI/owned-state and volume reader.
+149 sequence/difficulty/cast/arithmetic/route-alias cases and five callback cases
+agree on original, rebuilt and independent draft. Two complete loader cases run
+actual layout allocation/free, player and placed-actor constructors, models,
+motion, thinking/RNG, inventory, collision and patrol allocation. Synthetic
+resources, file transport and terminal weapon equip bound this evidence.
+
+The JP volume contains 56 seq*.lay files among sequences 0..299. All 168
+layout/character combinations pass with 765 accepted placement calls, using the
+verified game/datamng.bin cast tables. This module, loaded at 800d0610, supplies
+the dynamic data at 800d82ac; reading that area from GAME.EXE alone is insufficient.
+The placement fixture now loads the same hash-checked module, also exercising
+actual loot tables during its ten integration steps. Full 3,616/7,000-byte layout
+inputs are retained in owned memory; the loader copies only its known prefix.
+Disc cases bound actor construction and do not establish ordinary gameplay.
+
+Coverage remains 415 matching C functions / 246,424 text bytes in 302 units,
+plus the unchanged data and six assembly functions. Continue adjacent placement
+retirement/mission actor cleanup and remaining game/engine bodies. The loader's
+matching boundary, preparation/camera and older drafts, all other image recovery,
+inventory boundaries and ordinary-play validation remain open. The goal is active.
+All thirteen image checks, the updated placement/loader fixtures and 24 tool
+tests pass; Python formatting/lint passes for 162 files. Inventory remains
+421 reviewed game entries, with the existing SDK and boundary counts unchanged.

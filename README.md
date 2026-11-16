@@ -63,6 +63,8 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
 ./dev.sh python3 tools/check_graphics_init.py     # view/page setup, retained state and initial presentation
 ./dev.sh python3 tools/check_actor_placement.py   # placed actor construction, route conversion and actual allocation lifecycle
+./dev.sh python3 tools/check_mission_actors.py    # complete nonmatching loader, cast filtering and file/actor lifecycle
+./dev.sh python3 tools/check_mission_actors.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains
 ./dev.sh python3 tools/check_presentation.py --trace /path/to/existing/updates.ram.gz
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py

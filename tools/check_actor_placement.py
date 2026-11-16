@@ -51,6 +51,13 @@ BOUNDARIES = {
 class PlacementMachine(ThinkingMachine):
     def __init__(self, image, code=None):
         super().__init__(image)
+        module = json.loads((ROOT / "config/images.json").read_text())[
+            "game/datamng.bin"
+        ]
+        binary = (ROOT / module["path"]).read_bytes()
+        if hashlib.sha256(binary).hexdigest() != module["sha256"]:
+            raise ValueError("actor fixture needs the verified JP game data module")
+        put(self, int(module["load"], 16), binary)
         self.loot_items = get(self, 0x8008E7E0, 6)
         self.code = code or {}
         self.events, self.calls, self.changes = [], Counter(), {}

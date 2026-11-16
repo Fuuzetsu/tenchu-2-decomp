@@ -5907,3 +5907,42 @@ Ten persistent steps exercise actual allocator, models, motion, thinking/RNG,
 inventory, body collision and patrol code, covering both motion-700 branches.
 Synthetic resources and supplied terminal weapon equip bound that evidence;
 these are not saved ordinary-play records or complete game validation.
+
+## Complete mission actor loader evidence (2026-11-16)
+
+`nonmatching/game.exe/mission_actors.c` expresses complete JP LoadMissionActors
+`8002f6f4`/1,068 from retail instructions, its recovered constructors and private
+`tenchu2-campaign-20261108/jp-controllers/c/8002f6f4.c`. The default compiler emits
+the same length but differs in 99 instruction words and stack allocation
+(192 bytes versus 256). It is deliberately not registered as a matching unit.
+There is no evidence for the purpose of the extra retail frame storage, and no
+padding or instruction patch substitutes for that missing source-level knowledge.
+
+The read-only T1 WORLD.C layout lifecycle, PC asset layout parser and scalar world
+construction references cited above supply related context. T2 instructions
+establish the differing file transport, raw prefix copies, unchecked route-owner
+writes, cast-filter order and live state reads. The filename constants at
+800128e4/80012900 and four-word header were verified directly. File format
+validation from the PC asset parser is not imported into the game routine.
+
+`tools/check_mission_actors.py` reuses the existing placement/ABI/guarded-memory
+fixtures and `tools/disc.py` File/volume_files reader. 149 constructed cases cover
+sequence formatting, unsigned save difficulty, argument-selected cast, cast
+sentinels beyond sixteen elements, wrapping depth/seven-tenths arithmetic and
+negative/out-of-range route aliases. Five supplied callback mutations check
+cached start, file-free order, player-pointer reload, later live placement/cast
+reads and late depth selection. Two complete calls execute the actual allocator,
+player/placed actor, model, motion, thinking/RNG, inventory, collision and patrol
+bodies over synthetic resources; file transport and terminal equip are supplied.
+
+All 56 JP seq*.lay files found among sequences 0..299 were checked for all three
+characters: 168 calls and 765 accepted placements agree across retail, rebuilt
+and independent draft. They use the cast data from the verified game/datamng.bin
+module at load address 800d0610, whose identity is recorded in config/images.json.
+That module owns the runtime cast table at 800d82ac; GAME.EXE alone does not
+initialize it. Full file tails (3,616- or 7,000-byte inputs) and owned neighbors
+are compared, while actor construction remains bounded in these disc cases.
+The placement fixture now also loads the hash-checked module, so its integration
+passes use the original loot data alongside supplied model/motion resources.
+These checks are not an input replay or proof of complete ordinary play. All
+assets, modules, generated code and RAM remain outside Git.
