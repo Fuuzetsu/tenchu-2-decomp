@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **448 recovered
-C functions / 260,304 text bytes**, plus 2,026 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **454 recovered
+C functions / 261,316 text bytes**, plus 2,026 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -66,6 +66,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_graphics_init.py     # view/page setup, retained state and initial presentation
 ./dev.sh python3 tools/check_actor_placement.py   # placed actor construction, route conversion and actual allocation lifecycle
 ./dev.sh python3 tools/check_actor_placement_lifecycle.py # reset/removal order, registry swaps and retained patrol allocation
+./dev.sh python3 tools/check_actor_placement_edit.py # slot insertion, camera-relative nearest lookup, route ownership and aliased point edits
 ./dev.sh python3 tools/check_mission_actors.py    # complete nonmatching loader, cast filtering and file/actor lifecycle
 ./dev.sh python3 tools/check_mission_actors.py --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_presentation.py      # packet overflow, frame timing, live page changes and ordering chains

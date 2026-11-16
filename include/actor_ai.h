@@ -116,5 +116,15 @@ void RemoveAllPlacedActors(void);
 Actor *ResetPlacedActor(int index, short free_patrol);
 void ResetAllPlacedActors(void);
 int FindFreeActorPlacement(void);
+int AddActorPlacement(short kind, unsigned short thinking, VECTOR *position, short yaw);
+void RestartAllPlacedActors(void);
+ActorPlacement *FindNearestActorPlacement(int distance, int *index);
+int FindFreeActorRoute(void);
+void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait);
+void SetActorPlacementThinking(int index, unsigned short thinking);
+
+struct DebugMenuEntry;
+extern char ActorRouteFullMessage[];
+extern struct DebugMenuEntry ActorRouteErrorMenu;
 
 #endif

@@ -1753,6 +1753,25 @@
       ]
     },
     {
+      "start": "0x27a68",
+      "size": 160,
+      "source": "src/game.exe/actor_placement_add.c",
+      "functions": [
+        "AddActorPlacement"
+      ]
+    },
+    {
+      "start": "0x27b08",
+      "size": 80,
+      "source": "src/game.exe/actor_placements_restart.c",
+      "functions": [
+        "RestartAllPlacedActors"
+      ],
+      "gp_externs": [
+        "ActorAlertTimer"
+      ]
+    },
+    {
       "start": "0x27b58",
       "size": 504,
       "source": "src/game.exe/actor_placement.c",
@@ -1788,11 +1807,43 @@
       ]
     },
     {
+      "start": "0x28054",
+      "size": 328,
+      "source": "src/game.exe/actor_placement_nearest.c",
+      "functions": [
+        "FindNearestActorPlacement"
+      ]
+    },
+    {
+      "start": "0x2864c",
+      "size": 68,
+      "source": "src/game.exe/actor_route_find_free.c",
+      "functions": [
+        "FindFreeActorRoute"
+      ]
+    },
+    {
       "start": "0x28690",
       "size": 92,
       "source": "src/game.exe/actor_placement_route_clear.c",
       "functions": [
         "ClearActorPlacementRoute"
+      ]
+    },
+    {
+      "start": "0x286ec",
+      "size": 344,
+      "source": "src/game.exe/actor_route_append.c",
+      "functions": [
+        "AppendActorRoutePoint"
+      ]
+    },
+    {
+      "start": "0x28a8c",
+      "size": 32,
+      "source": "src/game.exe/actor_placement_thinking.c",
+      "functions": [
+        "SetActorPlacementThinking"
       ]
     },
     {

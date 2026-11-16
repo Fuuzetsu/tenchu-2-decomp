@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 448 C functions / 260,304 text bytes in 331 units,
+Current recovery is 454 C functions / 261,316 text bytes in 337 units,
 plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -8013,3 +8013,38 @@ images, 24 tool tests and 174-file Python lint/format checks pass. Inventory is
 the extent/gap/unresolved-call/data-pointer boundaries remain unchanged. Continue
 remaining game/engine bodies and matching differences, then other images/modules,
 SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
+
+The game-entry draft and matching VRAM clear were committed as `5e41aac`
+(Codex). Six retained actor-placement/route utilities now match another 1,012
+bytes: placement insertion `80039268`/160, group restart `80039308`/80,
+nearest-placement query `80039854`/328, route-slot search `80039e4c`/68,
+route-point append `80039eec`/344 and thinking-field assignment `8003a28c`/32.
+They reuse the existing placement/route types and verified slot, reset, collision
+and SDK math helpers. No private decompiler body or T1 function is substituted.
+
+Insertion retains actor-index payload and ordered aliased source reads. Nearest
+search captures the camera actor's position once, wraps squared arithmetic and
+keeps the first strictly closer slot. Route allocation skips slot zero and retains
+the free slot's count. Append preserves the complete four-word copy followed by
+live count reads for action, wait and count update; a negative count can overwrite
+the route header and redirect later stores. Group restart frees/recreates patrols,
+enables collision for each returned actor and clears the alert timer last.
+
+`check_actor_placement_edit.py` passes 602 cases and sixteen carried operations
+across retail, rebuilt and independent C. Slot exhaustion, field/index edges,
+overlapping inputs/output, route count/header aliases, fixed and randomized
+wrapped distances, first ties and live callbacks agree on complete guarded state,
+SDK square-root inputs, calls, returns and ABI. Actual slot searches and SDK
+SquareRoot0 execute; the exhaustion debug menu is supplied. The existing lifecycle
+checker passes 254 cases and sixteen actual construction/reset/restart/removal
+steps, including collision-enable order and retained patrol ownership. These
+isolated calls do not establish mission participation, editor UI or ordinary play.
+
+Coverage is 454 matching C functions / 261,316 text bytes in 337 units, with
+unchanged C data and six separately counted assembly functions. All thirteen
+images, 24 tool tests and 175-file Python lint/format checks pass. Inventory is
+460 reviewed of 519 provisional game entries and 449 provisional SDK entries;
+the extent/gap/call/data-pointer boundaries remain unchanged. Continue the
+remaining game/engine bodies and nonmatching controllers/loaders, followed by
+other images/modules, SDK/boundary review and ordinary-play capture/replay. The
+full goal remains active.

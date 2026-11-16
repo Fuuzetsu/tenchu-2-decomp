@@ -6835,3 +6835,81 @@ snapshots, scan reads and returning registers/SP/GP agree. Constructor dispatch,
 campaign routing and the clear helper execute; engine initializers, phase bodies,
 pad/VSync, GPU submission and executable handoff are supplied. The fixture verifies
 entry-side state/control behavior, not a complete boot, GPU output or ordinary play.
+
+## Retained placement and route utilities (2026-11-16)
+
+Six complete GAME.EXE bodies are reconstructed from their retail instructions:
+`AddActorPlacement` at `80039268`/160, `RestartAllPlacedActors` at `80039308`/80,
+`FindNearestActorPlacement` at `80039854`/328, `FindFreeActorRoute` at
+`80039e4c`/68, `AppendActorRoutePoint` at `80039eec`/344 and
+`SetActorPlacementThinking` at `8003a28c`/32. Each has its own matching C unit.
+They use the previously verified 24-byte ActorPlacement and 132-byte ActorRoute
+types, adjacent constructor/reset/patrol readers, and existing collision/math
+bindings. T1 `src/main.exe/HUMAN.C` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was searched for related layout/path
+helpers; no matching T1 body is asserted or imported. No private decompiler body
+was used for this increment; original instructions supply the implementation evidence.
+
+Names are descriptive. An aligned direct-call/address-word scan of all thirteen
+verified images finds only AppendActorRoutePoint's call to FindFreeActorRoute
+among these entry points, and no address-word references. This is not a proof of
+unreachability through indirect/runtime-generated addresses. These routines are
+retained game-side placement/route utilities; no ordinary mission participation
+is inferred from their presence or isolated instruction checks.
+
+AddActorPlacement calls the existing first-free search, returns -1 without reading
+its position if exhausted, and otherwise sets kind/thinking, copies X/Y/Z in
+retail order, stores yaw and clears the route. The old actor-index word survives.
+The low halfwords of input fields are preserved. An explicit failure return
+retains retail's separate successful-result schedule. The thinking setter uses an
+unchecked full-width index and changes only the thinking halfword.
+
+RestartAllPlacedActors visits all forty slots through ResetPlacedActor with patrol
+release enabled. Each nonnull returned actor then receives SetActorCollision(1).
+The alert timer is cleared after the full traversal, including callback changes.
+The new source uses its existing GP binding and matches the 24-byte frame.
+
+FindNearestActorPlacement captures X/Y/Z through CameraActor at `8008ebd4` once.
+It considers every placement whose kind differs from -1, computes three signed
+coordinate differences and low-word squared sums, and calls the original
+SquareRoot0. Only a strict improvement replaces the candidate: ties keep the first
+slot, and a distance equal to the supplied limit does not qualify. The output
+index is always written, including -1, and the return is the selected placement
+pointer or null. An aliased output is written after the entire scan. The original
+56-byte frame and all saved-register choices match.
+
+FindFreeActorRoute searches owners -1 in slots one through nineteen, reserving
+slot zero. AppendActorRoutePoint ignores only placement index -1. A nonpositive
+route claims the first available slot, publishes its owner and route index, and
+retains that slot's existing count and points. Exhaustion invokes DebugMenu with
+the original message at `8001293c` and opaque menu data at `800836c0`; neither
+data object is copied into C. Existing positive route indices are unchecked.
+
+Counts below eight, including negative values, enter the append. All four input
+words are loaded before their point copy is stored. The action and wait stores
+each reread the signed count, followed by the final halfword increment. Count -1
+can place the copied fourth word over owner/count; the subsequent action/wait
+stores then use that newly written count. If it remains -1, the wait store itself
+overwrites owner/count before the increment. The source and fixtures preserve
+these aliasing effects instead of resetting, clamping or caching the count.
+
+`tools/check_actor_placement_edit.py` reuses the guarded-memory, preserved-register
+and bounded SDK/GTE fixtures. All 602 cases and sixteen carried insertion/append/
+clear/thinking/query operations agree across retail, rebuilt and independently
+linked C, including the existing first-free and route-clear helpers. Cases cover
+every first-free position, exhaustion, low-halfword truncation, neighboring
+unchecked indices/routes, negative/full counts, overlapping position copies,
+header/output aliases, strict limits/ties, squared overflow and callback-time
+state changes. The distance expectation invokes an independent retail SDK machine
+on independently calculated wrapped sums; it does not replace the SDK table with
+mathematical square root. Complete owned records, routes, camera/position data,
+outputs and guards, exact SDK inputs/call order, results and returning ABI agree.
+The error menu is supplied; slot searches and SDK arithmetic execute normally.
+
+`check_actor_placement_lifecycle.py` adds a restart traversal with supplied reset/
+collision callbacks and final-timer mutations, then runs the new C body through
+actual actor/model creation, reset, patrol allocation/free and collision code.
+Its 254 policy/lifecycle cases and sixteen actual carried steps pass, including
+collision enabling in placement order, registry swaps, final timer clearing and
+the existing no-free-reset patrol retention. All checks remain isolated state/
+instruction evidence, without editor UI, hardware interaction or ordinary play.

@@ -59,8 +59,18 @@ COLLISION, SETUP_MOTION, FREE_MODEL, MEMSET = (
     0x8007FA10,
 )
 UNKNOWN = 0x8008E848
+RESTART, ALERT = 0x80039308, 0x8008E82C
 SECOND, THIRD = ACTOR + 0x800, ACTOR + 0x1000
-ENTRIES = (FREE_PATROL, CLEAR_ROUTE, REMOVE, REMOVE_ALL, RESET, RESET_ALL, FIND_FREE)
+ENTRIES = (
+    FREE_PATROL,
+    CLEAR_ROUTE,
+    REMOVE,
+    REMOVE_ALL,
+    RESET,
+    RESET_ALL,
+    FIND_FREE,
+    RESTART,
+)
 BOUNDARIES = {
     FREE_PATROL: ("patrol_free", 1),
     CLEAR_ROUTE: ("route_clear", 1),
@@ -120,6 +130,7 @@ def setup(machines, *, index=7, kind=0x20, route=1, count=2, changes=None):
         (SECOND - 8, 376),
         (THIRD - 8, 376),
         (UNKNOWN - 8, 24),
+        (ALERT - 8, 18),
     )
     owned(machines, extra)
     for machine in machines:
@@ -411,7 +422,26 @@ def check_wrappers(machines):
         ("reset", (i, 0)) for i in range(40)
     ]:
         raise ValueError("reset-all did not visit all forty placements")
-    return 2
+    setup(machines)
+    for machine in machines:
+        machine.bound_wrappers = True
+        machine.reset_returns = {i: ACTOR if i % 2 else SECOND for i in range(39)}
+        machine.changes = {
+            ("reset", 1): [change(ALERT, "<h", 123)],
+            ("collision", 38): [change(ALERT, "<h", -1)],
+        }
+    wanted = expected(machines[0])
+    expect_write(wanted, ALERT, "<h", 0)
+    run(machines, RESTART, expected=wanted)
+    calls = [(name, args) for name, args, _, _ in machines[0].cleanup_events]
+    expected_calls = []
+    for i in range(40):
+        expected_calls.append(("reset", (i, 1)))
+        if i < 39:
+            expected_calls.append(("collision", (ACTOR if i % 2 else SECOND, 1)))
+    if calls != expected_calls:
+        raise ValueError("restart-all lost reset/collision order or final alert clear")
+    return 3
 
 
 def clear_events(machines):
@@ -472,6 +502,27 @@ def check_integration(machines):
                 if read(machine, actor, "<I")[0] & 0x10:
                     raise ValueError("actual reset-all retained the 0x10 flag")
         clear_events(machines)
+        expected_enabled = [
+            read(
+                machines[0],
+                ACTORS + read(machines[0], PLACEMENTS + slot * 24 + 20, "<i")[0] * 4,
+                "<I",
+            )[0]
+            for slot in (2, 7, 9)
+        ]
+        run(machines, RESTART)
+        steps += 1
+        if any(read(machine, ALERT, "<h") != (0,) for machine in machines):
+            raise ValueError("actual restart-all retained the alert timer")
+        if [
+            args[0]
+            for name, args, _, _ in machines[0].cleanup_events
+            if name == "collision" and args[1] == 1
+        ] != expected_enabled:
+            raise ValueError(
+                "actual restart-all did not enable each placed actor's collision"
+            )
+        clear_events(machines)
         run(machines, REMOVE, 7)
         steps += 1
         for machine in machines:
@@ -516,6 +567,7 @@ def main():
         (FIND_FREE, "actor_placement_find_free"),
         (PLACE, "actor_placement"),
         (PATROL, "actor_patrol_create"),
+        (RESTART, "actor_placements_restart"),
     )
     for index, (entry, source) in enumerate(sources):
         address = 0x80150000 + index * 0x10000
@@ -527,7 +579,11 @@ def main():
             compile_fixture(
                 path,
                 address,
-                ("ActorUnknownE848",) if entry in (REMOVE, REMOVE_ALL) else (),
+                ("ActorUnknownE848",)
+                if entry in (REMOVE, REMOVE_ALL)
+                else ("ActorAlertTimer",)
+                if entry == RESTART
+                else (),
             ),
         )
     machines = [
