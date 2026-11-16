@@ -3243,6 +3243,20 @@
         "CameraSnap",
         "CameraActor"
       ]
+    },
+    {
+      "start": "0x502d0",
+      "size": 2112,
+      "source": "src/game.exe/hud.c",
+      "functions": [
+        "InitHud",
+        "DrawHud",
+        "DrawHudNumber",
+        "ShowActorHealth"
+      ],
+      "gp_externs": [
+        "HudPulse"
+      ]
     }
   ]
 }

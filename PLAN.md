@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 397 C functions / 231,272 text bytes in 288 units,
+Current recovery is 401 C functions / 233,384 text bytes in 289 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -105,8 +105,10 @@ camera records still pass with the exact build. The complete camera dispatcher
 has a nonmatching draft: saved camera fields agree throughout the same replay,
 but 148 records differ in an untouched ray-vector word copied to collision scratch.
 Its sixteen-byte frame difference and seven mirror-path register choices remain
-open. Continue the adjacent in-game HUD initialization/drawing at `80061ad0`,
-keeping these camera boundaries visible; the other twelve images remain unrecovered.
+open. In-game HUD initialization, drawing, numeric sprites and enemy-health
+registration now match, and all 4,260 saved HUD updates pass. Continue item-strip
+and pickup-notification drawing (`800515b0`/`80051c4c`), then the mission/campaign
+dispatcher at `80062310`; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -6808,3 +6810,67 @@ including six separately counted handwritten functions. All thirteen images,
 calls and 329 data pointers. Continue the adjacent HUD `80061ad0`/264 and
 `80061bd8`/1284, while keeping the camera stack layout, older nonmatching drafts,
 SDK/other-image recovery and ordinary-play evidence open. The full goal is active.
+
+
+Camera initialization and dispatcher evidence were committed as `2912209` (Codex).
+The adjacent complete HUD unit now matches in `hud.c`: InitHud `80061ad0`/264,
+DrawHud `80061bd8`/1284, DrawHudNumber `800620dc`/392 and ShowActorHealth
+`80062264`/172. All 2,112 bytes compile with the normal profile and one verified
+HudPulse GP declaration. Cached breath width, separate RGB stores, an indexed
+five-slot loop and integer digit base/priority reproduce the original arithmetic,
+live reads, store order and register use without compiler exceptions or padding.
+
+Initialization positions four awareness sprites and player/enemy fill/frame
+sprites, clears five actor/timer slots and partially initializes two quads. It
+does not reset pulse or overwrite unrelated sprite/quad metadata. Health requests
+scan all five slots for duplicates before selecting the first null pointer. A
+duplicate does not refresh the timer. Actor kinds with all 0xe0 bits set get -1;
+other kinds get 300. A null request returns without dereferencing null whether
+the slots contain a null entry or are full. Timer state alone does not free a slot.
+
+HUD drawing calls the still-preserved item strip first. Player/enemy widths keep
+signed division then unsigned-short truncation, different low-health blink limits
+and poison colors. Breath width uses one cached read and signed division by 100.
+Awareness preserves the full signed counter, low-byte color arithmetic, -32768
+clear sentinel and distinct -2/-1/zero modes. The pulse reset follows player frame
+submission and precedes enemy blinking. Each live enemy slot is read again after
+number drawing; positive timers decrement after both fill/frame submissions and
+only reaching zero releases the pointer. Nonpositive timers remain unchanged.
+Zero maximum health retains the original BREAK 7 and partial submissions.
+
+Number drawing emits the least-significant digit first, then a one-pixel black
+shadow, retaining live sprite changes at each draw call. Four-byte color writes
+also change the RGB padding byte. X/Y narrow on every update; U is restored to its
+cached integer base at exit. Zero uses its distinct two-submission path without
+the normal final five-pixel leftward movement. Negative values use wrapped signed
+negation and signed remainder; INT_MIN therefore produces negative digit offsets,
+not the PC HUD's unsigned-absolute-value glyphs. Depth is narrowed by DrawSprite.
+
+`check_hud.py` reuses the existing instruction/ABI/guard fixtures and private
+`hud-oracle.py` recording. Initialization, 480 numeric cases, 352 ownership cases,
+67 drawing edges and two zero-maximum division traps pass retail, rebuilt and
+independently linked C. Checks include all byte actor kinds, duplicate/full/null
+slots, extreme health/maxima/pulse/radar values, coordinate/texture wrap, packed
+color padding, timer boundaries and callback mutations of sprites, owner, health,
+radar and tracked pointers. Exceptional paths compare the selected trap and partial
+state rather than requiring an epilogue that does not execute.
+
+All 4,260 existing JP HUD updates across 31 recorded sequences also pass all three
+builds: 43,063 numeric draws and 322 health requests execute. The replay retains
+state between ticks, executes the actual item selection/pickup helpers and the
+recorder's reticle instruction slices, and compares every recorded field plus
+complete guarded memory, full sprite/quad submissions, call order and ABI. GPU
+submission remains bounded; this is neither pixel validation nor ordinary-input
+mission play. The item strip and notification drawing bodies remain preserved
+instructions and do not count as new C.
+
+Exact recovery is 401 C functions / 233,384 text bytes in 289 units, with 1,854
+rodata and twelve small-data bytes. Six handwritten functions remain separately
+counted; there are 407 reviewed game entries. All thirteen image checks, 24 tool
+tests and 152-file Python formatting/lint checks pass. The primary inventory is
+still 519 provisional game / 449 SDK entries, one conflicting extent, one gap,
+37 unresolved calls and 329 data pointers. Continue DrawItemHud `800515b0`/444
+and pickup-notification drawing `80051c4c`/352, using these saved records, then
+review the mission/campaign loop `80062310` and its existing campaign-route oracle.
+Camera stack-layout differences, older nonmatching functions, SDK/other images
+and ordinary-play validation remain open. The complete goal is active.

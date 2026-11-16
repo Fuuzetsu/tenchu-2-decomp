@@ -5484,3 +5484,47 @@ writes an ignored report and exits with failure; the default replay still stops
 at the first mismatch. No pad masking, stack resets or fabricated frame storage
 turn the candidate into a pass. This is bounded instruction evidence, not ordinary
 mission play, rendered output or completed dispatcher recovery.
+
+
+## In-game health, awareness and numeric HUD (2026-11-16)
+
+`hud.c` recovers InitHud `80061ad0`/264, DrawHud `80061bd8`/1284,
+DrawHudNumber `800620dc`/392 and ShowActorHealth `80062264`/172. These are
+descriptive names verified against the JP instructions, callers and private
+`jp-controllers/c/{80061ad0,80061bd8,800620dc,80062264}.c` exports. The existing
+Actor, GsSPRITE, POLY_F4 and packet macros reproduce their layouts; the new header
+names the verified fixed-address sprites, quads, five tracked actors and timers.
+The purpose of HudQuad `800c6b50` beyond partial initialization is not established.
+No T2 debug-symbol identity or original image-data ownership is claimed.
+
+PC `crates/tenchu-core/src/tenchu2/hud.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies prior health, breath,
+awareness, lifetime and sprite-order context. Its optional bandages, extra inventory
+slot, safe actor lookup, unsigned digit magnitude and narrowed pulse representation
+are not imported into the matching decomp. T2 retains live pointer reads, full-width
+pulse arithmetic, signed INT_MIN digit behavior and the original division traps.
+
+T1 `src/main.exe/INFOVIEW.C::{ReqLifeBar,PutLifeBar,PutLifeBarS,PutNumber}` at
+read-only revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related
+health-slot and numeric-sprite context. T2 uses five live actor pointers with a
+separate timer array, suppresses duplicate requests without refreshing their timers,
+keeps kind-mask 0xe0 entries indefinitely and uses distinct widths/blinks. Its
+numeric renderer adds shadows, a special zero path and packed four-byte colors.
+These differences are established by T2 instructions, not assumed from T1 names.
+
+`check_hud.py` adapts private `tenchu2-campaign-20261108/hud-oracle.py` and
+`jp-hud-oracle.jsonl`, which remain outside the PC repository's Git revision.
+The owned fixture uses the existing instruction machine, saved-register/stack
+checks and guarded memory. Initialization, 480 numeric cases, 352 slot-ownership
+cases, 67 drawing edges and two divide-by-zero traps agree on retail, rebuilt and
+independently linked C. Callback mutations verify the cached digit base and live
+sprite/owner/health/radar/slot reads; trap checks retain partial writes. Original
+instructions establish the single cached breath sample used by the quad geometry.
+
+All 4,260 recorded updates in 31 sequences pass all three builds, executing 43,063
+numeric draws and 322 health requests. The adapter retains state between updates,
+uses actual existing item selection/pickup instructions and reproduces the recorder's
+bounded reticle slices. Full guarded memory and raw sprite/quad call payloads are
+compared in addition to every saved HUD field. Item-strip and notification drawing
+remain preserved instructions. Sprite/quad GPU submission stays at the original
+recorder boundary, so these checks do not establish rendered pixels or ordinary play.

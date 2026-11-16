@@ -2,6 +2,7 @@
 #define TENCHU2_ACTOR_DAMAGE_H
 
 #include "actor_control.h"
+#include "hud.h"
 
 extern Actor *DamageFocusActor;
 extern int StoryDamage;
@@ -15,7 +16,6 @@ void SpawnActorBurn(Actor *actor, int parameters);
 void SpawnActorHealing(Actor *actor, int mode);
 void SpawnActorFlameFan(Actor *actor);
 void *ResurrectActor(Actor *actor, Actor *attacker);
-void ShowActorHealth(Actor *actor);
 void SpawnHitBlood(VECTOR *position, short angle);
 void SpawnCorpseBloodPool(Actor *actor);
 
