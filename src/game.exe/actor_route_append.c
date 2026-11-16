@@ -1,7 +1,5 @@
 #include "actor_ai.h"
 
-int DebugMenu(char *title, struct DebugMenuEntry *entries);
-
 void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait)
 {
     ActorPlacement *placement;
@@ -14,7 +12,7 @@ void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait)
     if (placement->route <= 0) {
         route_index = FindFreeActorRoute();
         if (route_index == -1) {
-            DebugMenu(ActorRouteFullMessage, &ActorRouteErrorMenu);
+            DebugMenu(ActorRouteFullMessage, ActorRouteErrorMenu);
             return;
         }
         route = &ActorRoutes[route_index];

@@ -1855,6 +1855,19 @@
       ]
     },
     {
+      "start": "0x28844",
+      "size": 584,
+      "source": "src/game.exe/actor_placement_menu.c",
+      "functions": [
+        "FormatActorRoute",
+        "SetActorPlacementMenuText"
+      ],
+      "rodata": {
+        "start": "0x114c",
+        "size": 20
+      }
+    },
+    {
       "start": "0x28a8c",
       "size": 32,
       "source": "src/game.exe/actor_placement_thinking.c",

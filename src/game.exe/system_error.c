@@ -1,7 +1,6 @@
 #include "system.h"
+#include "debug_menu.h"
 
-struct DebugMenuEntry;
-int DebugMenu(char *title, struct DebugMenuEntry *entries);
 void exit(int status) __attribute__((noreturn));
 
 void SystemOut(char *message)

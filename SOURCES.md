@@ -7324,3 +7324,48 @@ headers. The checks use the established volume index without extracting or
 committing those assets. They establish CPU/ownership behavior, not CD transport,
 streaming timing or ordinary-play capture/replay. No new T1 body, private
 decompiler export or PC runtime architecture is imported.
+
+
+## Retained actor-placement menu helpers (2026-11-16)
+
+`src/game.exe/actor_placement_menu.c` recovers FormatActorRoute
+`8003a044..8003a1a8` and SetActorPlacementMenuText `8003a1a8..8003a28c`
+from the JP instructions, existing ActorPlacement/ActorRoute/ActorDefinition
+layouts and their actual label/format data. Both descriptive names are new;
+there is no T2 symbol or inferred T1 identity. The full 584 text bytes and
+twenty-byte compiler-generated action-pointer array at `8001294c` match.
+Neither body has an aligned JAL or address-word reference in the thirteen
+images. This scan does not rule out computed calls or establish UI reachability.
+
+The route formatter retains the -1 placement sentinel, signed unchecked route
+index, live signed count, unbounded sprintf into 64-byte rows, coordinate division
+by 1000 toward zero and unchecked action selection. The point counter and output
+row have different numbering; retaining both meaningful values reproduces the
+original schedule. It does not clamp the count to eight or clear unused rows.
+The menu-label helper scans 24-byte actor definitions without a terminal-kind
+guard. It caches the matched model-name pointer before the separator store,
+then replaces only six text pointers. The four thinking nibbles are reloaded
+between stores and index the independent label tables without bounds checks.
+The last nibble uses the original signed-halfword load before masking.
+
+`include/debug_menu.h` establishes the shared value/text entry from the separate
+DebugMenu body at `80014af0`: rendering reads +4 and confirmation returns +0.
+The route-exhaustion array at `800836c0` has a -1 value/text pair followed by a
+zero pair. Declaring an array, rather than a single eight-byte object, also
+preserves its absolute addressing under the original small-data compiler rules.
+Existing SystemOut and AppendActorRoutePoint now share this declaration.
+
+`tools/check_actor_placement_menu.py` reuses ThinkingMachine, owned buffers,
+full-state comparison, boundary-state digests and the existing bounded-scan
+exception. It runs the actual SDK sprintf and independently links the complete
+two-function source and its pointer table. The 306 route cases cover signed
+coordinate edges, -1/negative/out-of-range placement and route indices, negative
+and excessive counts, all five actions, callback-time count/coordinate/string
+changes and aliased destinations. The 407 label cases cover every nibble value,
+mixed words, signed definition kinds and first/middle/last matches, cached name
+loads, output/placement/definition/table overlap, and a missing definition whose
+scan passes -1 before stopping at the owned boundary. Entire owned regions,
+guards, ordered formatting arguments/state and returning ABI agree on retail,
+rebuilt and independent C. No format, label or other game asset is committed.
+These checks do not validate rendering or ordinary play, and import no additional
+T1 implementation, PC architecture or private capture.

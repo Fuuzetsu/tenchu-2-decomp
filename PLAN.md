@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 469 C functions / 266,376 text bytes in 350 units,
-plus 2,026 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 471 C functions / 266,960 text bytes in 351 units,
+plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -8323,3 +8323,35 @@ output layout for the two retained placement diagnostics at `8003a044` and
 `8003a1a8`. Recover these engine paths and their boundary evidence alongside the
 remaining controller/loader matching work; the provisional 519 count excludes
 that gap and is not a final function denominator.
+
+The two retained placement diagnostics now match: FormatActorRoute
+`8003a044`/356 and SetActorPlacementMenuText `8003a1a8`/228, plus their
+twenty-byte action-pointer initializer. Separate zero-based point and one-based
+output-row indices preserve the format loop without compiler-only scaffolding.
+The shared DebugMenuEntry definition exposes the eight-byte value/text layout;
+the existing route-error object is correctly declared as an array, including its
+terminator, so the compiler preserves the original addressing.
+
+The existing instruction/owned-state machinery now checks 306 route cases and
+407 menu-label cases against retail, rebuilt and separately linked C. Actual
+SDK sprintf executes. Signed division and indices, live route counts and string
+changes, all action labels, out-of-range thinking nibbles, first matching actor
+definitions and overlapping outputs preserve full guarded state and ABI. A
+missing definition passes an intervening -1 record and reaches the explicit
+owned-memory stopping boundary. All thirteen images have no aligned JAL or
+address-word references to either retained entry; indirect use remains unresolved.
+These are bounded CPU checks, not ordinary-play or editor UI evidence.
+
+All thirteen image checks, 24 tool tests and 179-file Python checks pass.
+The existing placement-edit checker also passes 602 cases and sixteen carried
+steps, and the system checker retains seven launch sequences and four complete
+save initializations.
+
+Coverage is 471 matching C functions / 266,960 text bytes in 351 units, with
+2,046 bytes of C rodata, twelve small-data bytes and the unchanged six assembly
+functions. Inventory is 477 reviewed of 519 provisional game entries, with the
+same 449 SDK candidates, extent conflict, DebugMenu gap and unresolved targets.
+Thirty-eight tracked nonmatching drafts and four other provisional game entries
+remain. Continue the debug-menu body and remaining game/engine matching work,
+then other images/modules, SDK review and ordinary-play capture/replay. The
+complete goal remains active.

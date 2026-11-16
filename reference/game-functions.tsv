@@ -200,6 +200,8 @@
 80039e4c	68	FindFreeActorRoute	Descriptive name; JP first free owner in route slots one through nineteen; exact C
 80039e90	92	ClearActorPlacementRoute	Descriptive name; JP signed unchecked route clearing and retained points; exact C
 80039eec	344	AppendActorRoutePoint	Descriptive name; JP route claim, retained count, ordered aliased point copy and metadata stores; exact C
+8003a044	356	FormatActorRoute	Descriptive name; JP signed route lookup, live count, numbered rows and truncated coordinate formatting; exact C/table
+8003a1a8	228	SetActorPlacementMenuText	Descriptive name; JP unbounded definition scan, value/text menu layout and live thinking-nibble label selection; exact C
 8003a28c	32	SetActorPlacementThinking	Descriptive name; JP unchecked placement index and low-halfword thinking update; exact C
 8003a2ac	416	SampleActorSurroundings	Descriptive name; exact JP C in src/game.exe/actor_surroundings.c; instruction/oracle provenance in SOURCES.md
 8003a44c	1780	InitEffects	Descriptive name; JP pool allocation, one-time archive loading, template setup and framebuffer sprites; exact C

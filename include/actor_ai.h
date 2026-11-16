@@ -2,6 +2,7 @@
 #define TENCHU2_ACTOR_AI_H
 
 #include "actor_control.h"
+#include "debug_menu.h"
 
 typedef struct ActorThinkingRegistration {
     short code;
@@ -122,12 +123,18 @@ void RestartAllPlacedActors(void);
 ActorPlacement *FindNearestActorPlacement(int distance, int *index);
 int FindFreeActorRoute(void);
 void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait);
+int FormatActorRoute(int index, char lines[][64]);
+void SetActorPlacementMenuText(int index, DebugMenuEntry *entries);
 void SetActorPlacementThinking(int index, unsigned short thinking);
 void ImportActorLayout(char *layout);
 void ExportActorLayout(char *layout, int size);
 
-struct DebugMenuEntry;
 extern char ActorRouteFullMessage[];
-extern struct DebugMenuEntry ActorRouteErrorMenu;
+extern DebugMenuEntry ActorRouteErrorMenu[];
+extern char ActorRouteStayText[], ActorRouteLeftText[], ActorRouteRightText[];
+extern char ActorRouteEmptyText[], ActorRouteBackText[];
+extern char ActorRouteHeaderFormat[], ActorRoutePointFormat[], ActorPlacementSeparator[];
+extern char *ActorIdleMenuLabels[], *ActorNoticeMenuLabels[];
+extern char *ActorCombatMenuLabels[], *ActorLostTargetMenuLabels[];
 
 #endif
