@@ -9111,3 +9111,83 @@ two drafts), ten candidates, no gaps/conflicting extents and eighteen external
 call targets. Global exact C totals are 630 image-local bodies / 348,004 text
 bytes / 479 units. Main coverage is unchanged; no original assets, binaries,
 generated analysis or RAM captures are committed.
+
+## Trial perception, corpse variants and retained empty entries
+
+Starting at local `cd2de49`, the main nonmatching sight, chase, victory,
+corpse-notice and corpse-reaction sources provide the reviewed algorithms.
+`../tenchu-decomp/src/trial.exe/THINK.C::register_character_death` at unchanged
+revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was consulted read-only.
+T1 uses different witness, range, passage and reaction policies; its code is
+not imported here. All T2 names, calls and differences below are checked against
+the existing JP executable/module identities, not T1 debug-name assumptions.
+
+CheckActorSight at 800ce1d0..800ce900 (1,840 bytes), GetActorChaseInput at
+800ceaf4..800ceca4 (432) and ThinkActorVictory at 800cf4b8..800cf618 (352)
+reuse the main drafts unchanged with the trial bindings and G0 profile. They
+produce the correct text extents. Only stack offsets differ: 37 instructions
+for sight (120-byte original frame, 104-byte C frame), fourteen for chase
+(48 versus 40) and six for victory (32 versus 24). They remain outside exact-C
+coverage; no padding or compiler-only locals were introduced.
+
+ThinkActorCorpse at 800d076c..800d0a30 has a separate complete 708-byte draft.
+Original calls and stores establish two trial changes: category 10 alone
+suppresses the arrival alert, and arrival or the signed 300-tick timeout always
+installs ThinkActorLookAround. The main kind-6a..6e exemption and random choice
+between looking and wandering are absent. Phase-one turn selection still consumes
+rand before 1024/turn+1, including its original divide-by-zero trap at 800d09e0.
+Movement/forward gating, wrapped horizontal squared distance, full home VECTOR
+publication and byte input retention are preserved. Twenty-one instructions
+differ only by the S0/S1 allocation; arithmetic, calls and branches match. An
+early-return spelling reduced those to six epilogue-scheduling differences but
+did not produce an exact body, so the clearer main-derived draft is retained.
+
+NoticeCurrentActorCorpse at 800cfc7c..800d010c removes both main kind-6a..6e
+filters, for the corpse and observer. Its signed scan is at 800d9a14, verified
+by the original increment/remainder/load/store sequence; the actor count remains
+at 80083db6. Remaining gates, three-axis wrapped distance, half-height eye,
+signed-short ray scaling, alert-before-voice order, marked flags, full chase
+VECTOR and six timer/state reset bytes share the main algorithm. The draft
+compiles to 1,156 against 1,168 bytes, with 64 versus 96 stack bytes, the original
+extra S1 save/initialization/restore and scheduling differences unresolved.
+The original zero-count trap at 800cfcf4 occurs before publishing the scan index;
+the independently linked draft preserves that behavior at its shifted trap.
+
+Input dispatch at 800ccd98 calls ThinkActorConfusion at 800d0bb4, whose entire
+original body is `jr ra` plus a zero return in its delay slot. It now has exact
+C. Four further retained bodies at 800cf630, 800cf638, 800d0490 and 800d0bbc
+have the same complete eight-byte structure. An aligned direct J/JAL and literal
+pointer search over TRIAL.EXE and trial/datamng, mapmake and menulay found no
+references to those four. They retain address-based names and explicitly unknown
+semantic roles, following the existing main func_80034838 convention. They
+are not assigned guessed bait/restoration behavior merely from neighboring code.
+
+`tools/check_trial_perception.py` extends the existing trial AI machine and
+independently compiles all 38 exact module units plus the five complete drafts.
+Source extents and the high-RAM reservation are checked. Main sight, notice and
+alert fixtures now expose their unchanged owned row generators for reuse.
+The 1,404 passing cases comprise 243 sight rows, 88 notice rows, 227 reaction
+rows, 540 victory rows, 96 chase rows, 120 empty-entry calls and ninety carried
+victory ticks. They include signed heights, 32-tick sight scheduling, cover
+return narrowing, distinct argument/current/player actors, short ray scaling,
+scan wrap and zero-count traps, removed category exemptions, deterministic idle
+selection, retained home padding, byte timer wrap and the SDK direction trap.
+
+Retail, rebuilt and independent source agree on full owned records/guards,
+module state, helper order, ray arguments, RNG, terrain cache clearing and
+returning saved registers/SP/GP. Direction, bounded SDK distance, chase steering,
+alerts and RNG execute; nearby cover, terrain ray results, action and voice
+requests remain supplied. Carried victory keeps its timer, RNG and phases across
+ninety calls and reaches its terminal phase. These are owned instruction fixtures,
+not ordinary-play, actual terrain/resource integration or rendering evidence.
+
+The unchanged main checks pass 243 sight, 164 bait setup/restore, 72 discovery
+and 1,290 alert-program/combo cases. Existing trial AI and input checks pass
+2,406 and 930 cases. All thirteen images compare exactly; 29 tool tests and
+203-file Python lint/format checks pass. The current fifty trial data-overlay
+boundaries all have reviewed source: 43 exact bodies and seven drafts spanning
+the identified 32,712-byte text region, with four names unresolved. No gaps or
+extent conflicts remain in this inventory; eighteen call targets are external.
+Exact module C is 21,608 text bytes / 38 units plus six read-only bytes. Global
+totals are 635 image-local bodies / 348,044 text bytes / 483 units. Main coverage,
+its drafts, module data ownership and the complete-game goal remain separate.

@@ -1,5 +1,5 @@
 # address	size	name	identity evidence
-# Reviewed trial data-overlay functions; the remaining inventory is provisional.
+# Reviewed trial data-overlay boundaries; four semantic names remain unresolved.
 800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cc53c	312	LoadMissionActors	Reviewed trial player/AI initialization and sight-range arithmetic; complete C draft differs only in stack offsets
 800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
@@ -9,7 +9,9 @@
 800ce10c	100	SetActorAlertPosition	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce170	64	GetFlatMoveSpeed	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce1d0	1840	CheckActorSight	Reviewed shared main C draft; only stack offsets differ in trial
 800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ceaf4	432	GetActorChaseInput	Reviewed shared main C draft; only stack offsets differ in trial
 800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ced4c	1508	GetActorPatrolInput	Reviewed trial route reversal, animation waits, hazard selection and retained distance calls; exact C
 800cf330	104	GetActorCommandInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -17,15 +19,23 @@
 800cf450	8	IgnoreActorInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf458	48	ReadCurrentActorPad1	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf488	48	ReadCurrentActorPad2	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf4b8	352	ThinkActorVictory	Reviewed shared main C draft; only stack offsets differ in trial
 800cf618	24	GetActorItemInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800cf630	8	func_800cf630	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
+800cf638	8	func_800cf638	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800cf640	436	ThinkActorLookAround	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf7f4	1144	ThinkActorWander	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cfc6c	8	ThinkActorStationary	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cfc74	8	ThinkActorSleep	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cfc7c	1168	NoticeCurrentActorCorpse	Reviewed trial category filters and complete C draft; stack and scheduling differences remain
 800d010c	900	ThinkActorPatrol	Reviewed trial escort/patrol instructions and executable mission-state callers; exact C
+800d0490	8	func_800d0490	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0668	260	ThinkActorInvestigate	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d076c	708	ThinkActorCorpse	Reviewed trial alert filter and deterministic idle callback; complete C draft has register differences
 800d0a30	388	ThinkActorFlee	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0bb4	8	ThinkActorConfusion	Verified direct input-dispatch call and original empty body; exact C
+800d0bbc	8	func_800d0bbc	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800d0bc4	312	ThinkActorCombat	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0cfc	8	ThinkActorApproach	Reviewed trial instructions and behavior-table/caller identity; exact C
 800d0d04	8	ThinkActorGuardHome	Reviewed trial instructions and behavior-table/caller identity; exact C

@@ -236,7 +236,7 @@ def run(machines, row):
     return actual
 
 
-def owned(machines):
+def owned_cases():
     base = dict(
         position=[10000, 0, 20000],
         yaw=0,
@@ -338,8 +338,13 @@ def owned(machines):
             expected_result=1,
         ),
     ]
-    for changes in cases:
-        run(machines, base | changes)
+    return [base | changes for changes in cases]
+
+
+def owned(machines):
+    cases = owned_cases()
+    for row in cases:
+        run(machines, row)
     return len(cases)
 
 

@@ -86,18 +86,21 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
-in the data module at 800cc76c. The trial data module now adds 38 exact C functions /
-21,568 text bytes in 34 units, plus six read-only initializer bytes. These cover
+in the data module at 800cc76c. The trial data module now adds 43 exact C functions /
+21,608 text bytes in 38 units, plus six read-only initializer bytes. These cover
 AI assignment, controller/alert/steering helpers, idle and ranged/dog behavior,
 combat dispatch, blade/unarmed/heavy controllers, pursuit, surroundings sampling,
-trial escort/patrol, route input and waiting. Its inventory has fifty provisional
-boundaries, 40 reviewed: 38 exact C and two complete drafts. Input passes 930 owned cases but remains
+trial escort/patrol, route input, waiting and the empty confusion/reserved entries.
+All fifty current boundaries are reviewed: 43 exact C and seven complete drafts;
+four semantic names remain unresolved. Input passes 930 owned cases but remains
 16 bytes short in its radar branch; player initialization has eleven stack-offset
 differences. The AI checker passes 2,406 cases, including 412 escort/patrol cases;
 another 1,439 cover route/waiting/initialization and carried route state. The
-combat checker passes 4,661 controller/chooser/carried-dispatch cases. Ten
-bodies still need source recovery; the other two trial modules remain raw coverage.
-Total exact C is 630 function bodies / 348,004 text bytes in 479 units, counting
+combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
+perception checker passes 1,404 cases across sight, corpse discovery/reaction,
+chase, victory and empty entries. Those five complete drafts remain outside
+matching coverage; the other two trial modules remain raw coverage.
+Total exact C is 635 function bodies / 348,044 text bytes in 483 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9611,3 +9614,41 @@ coverage is 630 image-local bodies / 348,004 text bytes / 479 units. Main covera
 and its remaining drafts are unchanged. Continue trial corpse/sight/chase and
 remaining input/initializer matches, the main controller drafts and the complete
 SDK/data/other-image audit. The full goal remains active.
+
+Shared trial melee recovery was committed as `cd2de49` (Codex). The remaining
+trial perception and corpse algorithms now have reviewed C. Sight (1,840 bytes),
+chase input (432) and victory (352) reuse the existing main drafts without source
+changes. Their only trial differences are 37, fourteen and six stack-offset
+instructions respectively. The new 708-byte trial corpse-reaction draft differs
+in 21 saved-register assignments. It alerts for main-exempt kinds 6a..6e and
+always installs ThinkActorLookAround at arrival/timeout, consuming no idle-choice
+RNG. Corpse discovery also removes both main kind-6a..6e exemptions; its complete
+draft is 1,156 versus 1,168 original bytes, with frame/saved-register/scheduling
+differences. None of these five drafts increases matching C coverage.
+
+Trial confusion at 800d0bb4 is an actual empty body, called by input dispatch at
+800ccd98. Four other eight-byte zero-return entries at 800cf630, 800cf638,
+800d0490 and 800d0bbc now have exact C under address-based names. No direct
+call/jump or literal function pointer to these four was found in TRIAL.EXE or
+its three modules; their semantic identities remain unresolved. These are
+retained entry bodies, not inserted padding or guessed behavior.
+
+The new perception checker passes 1,404 retail/rebuilt/independent-source cases:
+243 sight, 88 corpse discovery, 227 corpse reaction, 540 victory, 96 chase,
+120 empty-entry and ninety carried victory ticks. It reuses the existing main
+owned rows, now exposed without changing their original checks. Actual direction,
+distance, steering, alerts and RNG execute; cover, terrain rays, actions and
+voice remain supplied boundaries. Owned buffers/guards, callback identity, ray
+arguments, memory/alert publication, original traps and returning ABI agree.
+Main sight, discovery and alert-program checks pass unchanged, as do the existing
+2,406 trial AI and 930 input cases. No ordinary-play claim follows.
+
+All thirteen image comparisons, 29 tool tests and 203-file Python checks pass.
+Every one of the current fifty trial data-overlay boundaries now has reviewed
+source: 43 exact C bodies and seven complete drafts, covering its 32,712-byte
+identified text region. Four names and the complete data/integration audit remain
+open. Exact module C is 21,608 text bytes / 38 units, plus six read-only bytes;
+global exact C is 635 image-local bodies / 348,044 text bytes / 483 units.
+Main coverage and its 37 drafts remain unchanged. Continue the unresolved matching
+work and shared trial engine recovery, then the editor modules and all remaining
+images/SDK/data. This module source milestone does not complete the full goal.

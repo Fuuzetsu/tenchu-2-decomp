@@ -5040,6 +5040,15 @@
       ]
     },
     {
+      "source": "src/trial/datamng.bin/actor_input_reserved.c",
+      "start": "0x3368",
+      "size": 16,
+      "functions": [
+        "func_800cf630",
+        "func_800cf638"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_look_around.c",
       "start": "0x3378",
       "size": 436,
@@ -5080,6 +5089,14 @@
       ]
     },
     {
+      "source": "src/trial/datamng.bin/actor_patrol_reserved.c",
+      "start": "0x41c8",
+      "size": 8,
+      "functions": [
+        "func_800d0490"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_watch.c",
       "start": "0x41d0",
       "size": 464,
@@ -5101,6 +5118,22 @@
       "size": 388,
       "functions": [
         "ThinkActorFlee"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_confusion.c",
+      "start": "0x48ec",
+      "size": 8,
+      "functions": [
+        "ThinkActorConfusion"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_thinking_reserved.c",
+      "start": "0x48f4",
+      "size": 8,
+      "functions": [
+        "func_800d0bbc"
       ]
     },
     {

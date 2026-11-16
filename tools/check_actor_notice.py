@@ -250,7 +250,7 @@ def run(machines, row, private=False, record_ids=None):
         raise ValueError(f"original/separately linked corpse state differs: {row}")
 
 
-def owned(machines):
+def owned_cases():
     base = dict(
         position=[10000, 0, 20000],
         body=[10000, 0, 17000],
@@ -308,8 +308,13 @@ def owned(machines):
         ),
     }.items():
         cases.extend({key: value} for value in values)
-    for changes in cases:
-        run(machines, base | changes)
+    return [base | changes for changes in cases]
+
+
+def owned(machines):
+    cases = owned_cases()
+    for row in cases:
+        run(machines, row)
     return len(cases)
 
 

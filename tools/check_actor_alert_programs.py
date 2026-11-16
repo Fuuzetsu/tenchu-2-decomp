@@ -323,8 +323,7 @@ def base(**changes):
     return row | changes
 
 
-def owned(machines):
-    counts = Counter()
+def owned_cases():
     cases = []
     cases.extend(
         base(cached=flags, forced=forced, remembered=remembered, turn=turn, angle=angle)
@@ -481,7 +480,12 @@ def owned(machines):
         ),
     ]
     cases.extend(base(mode=mode, separate_brain=True) for mode in FUNCTIONS)
-    for row in cases:
+    return cases
+
+
+def owned(machines):
+    counts = Counter()
+    for row in owned_cases():
         run(machines, row)
         counts[row["mode"]] += 1
     return dict(counts)
