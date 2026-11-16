@@ -8312,3 +8312,14 @@ its two constant-load scheduling words, while natural pointer/index loops still
 do not match its backward byte-clear loop. No trial replaces the existing draft.
 Continue game/engine recovery and matching, then all other images/modules,
 SDK/boundary review and ordinary-play capture/replay. The complete goal stays active.
+
+Follow-up review: splitting downed recovery into a complete inline phase with
+actor/delay/motion arguments still leaves Hurt's two shifted-comparison words
+different; the draft is unchanged. The known 1,012-byte inventory gap is the
+distinct DebugMenu body at `80014af0..80014ee4`, reached by SystemOut and the
+route-allocation error path. Its entries are eight-byte value/text pairs (return
+reads word zero, rendering reads the pointer at +4). This also establishes the
+output layout for the two retained placement diagnostics at `8003a044` and
+`8003a1a8`. Recover these engine paths and their boundary evidence alongside the
+remaining controller/loader matching work; the provisional 519 count excludes
+that gap and is not a final function denominator.
