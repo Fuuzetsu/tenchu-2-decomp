@@ -7944,3 +7944,70 @@ all three placements. Different boundary configurations use separate machines.
 No raw recordings, module bytes, assets or generated outputs are added to Git.
 This does not establish ordinary play, full event presentation/resource recovery
 or complete game source ownership.
+
+## Story commands and presentation (2026-11-17)
+
+`src/game/event.bin/{story_presentation,story_presentation_step}.c` reconstruct
+JP `800d4c20..800d53c4` and their two 24-byte compiler switch tables. The complete
+command body `800d42b4..800d4c20` is retained separately in
+`nonmatching/game/event.bin/story_commands.c`: its 2,412-byte text still differs
+in six address-setup instructions at `800d4a8c..800d4aa4`, while its 152-byte
+switch table matches. It is not an exact-C unit. All three descriptive names
+are established by the already recovered playback loop's calls and verified
+module instructions, not debug symbols or an asserted T1 counterpart.
+
+Analysis seeds are the ignored PC exports
+`private/tenchu2-campaign-20261108/jp-event/c/{800d42b4,800d4c20,800d52b4}.c`,
+read-only at `c3bbf1f12635002f6675aaee298b5d48813cbf2e`. The existing
+`story-overlays-oracle.py`, `story-faces-oracle.py` and their
+`jp-story-{overlays,faces}-oracle.jsonl` records supply the historical contracts.
+Source is independently reconstructed against the user's hash-verified JP
+module. Existing PsyQ packet/component macros retain the previously recorded
+SDK provenance. No game assets, raw captures or decompiler exports are imported.
+
+Effect records are 28 bytes and advance only on exact frame equality. Their
+VECTOR padding word carries command-specific identity/variant/warp phase.
+Expression records are eight bytes and advance through `frame + 1`, retaining
+signed arithmetic, negative model/owner rejection and the two packed channels.
+Expression 13 enables channel animation, 14 disables it and restores its held
+texture, 12 ignites the selected actor, and 255 leaves the channel alone. Calls
+retain live cursor, archive and channel rereads; no added malformed-script guard
+changes the original termination behavior.
+
+The dispatcher retains in-place blood-pool height subtraction, null-pool handling,
+four explicit blood emissions, the radial burst's final zero vector, the unused
+computed smoke direction, signed color-component packing, one-based portrait and
+picture identities, picture durations multiplied by five, caption duration 1
+becoming -1, and separate map/background controls. Effect helpers already have
+verified GAME.EXE implementations; this fixture supplies their interfaces.
+
+Drawing preserves separate incoming/outgoing fades, the comparison against the
+old signed elapsed value, narrowing/wrap behavior and live fade fields after
+submission. Tint and framebuffer blend submission stay ordered. Seven portrait
+slots use cached byte-age comparisons for sprite colors, live rereads for quad
+colors, centered unsigned widths, PS1 DMA links and a following texture-page
+packet. The caption counter decrements only on drawn, running frames, with three
+separate submissions and live page/width reads. The skipped-frame helper changes
+only fades and the same seven portrait ages. Normal array indexing and explicit
+byte views recover the instruction sequence without artificial state, register
+pins, instruction edits or new compiler flags.
+
+`tools/check_story_commands.py` reuses StoryMotionMachine, returning ABI checks,
+owned-buffer helpers and the established verified EVT/CAB reader. It passes
+436 command cases and 494 presentation cases on retail, rebuilt and independently
+linked C. These cover all command kinds/defaults, signed timing and parameters,
+facial channel combinations, pool failure, fade and byte-age endpoints, GPU
+packets/ordering-table storage, caption gates and callback changes to cursors,
+archives, held channels, fade fields, portrait ages and caption page. Complete
+owned buffers and ordered semantic call arguments agree; guards and immutable
+fields are checked separately. Supplied callees clobber caller-saved registers.
+
+Optional replay reads six existing overlay traces / 15,508 updates and seven
+facial traces / 8,847 updates. The original recorder filters physical-effect
+commands from overlay scripts and models picture countdown before command
+dispatch; the checker preserves that contract. Facial replay verifies the
+recorded actor identities against their JP animation tracks and runs the original
+unrecovered facial-animation body alongside each dispatcher placement. RNG state,
+held/animated channels and ordered texture/flame events match. These are existing
+bounded instruction records, not newly recorded ordinary play or proof of GPU,
+effect-construction, facial-texture or full scene integration.

@@ -51,12 +51,15 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds sixteen matching C functions / 12,724 text bytes in
-fourteen units for loading/setup, playback/cleanup, map selection, motion, camera
-updates, actor dispatch, interpolation and retained control reset. Its playback
-loop includes 48 reviewed inline scratchpad-stack instruction bytes. All sixteen
-reviewed event boundaries match; its separate inventory still has 39 provisional
-entries. Next are resource helpers and effect/dialogue paths.
+separately. The event module adds eighteen matching C functions / 14,680 text bytes in
+sixteen units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
+map selection, motion, camera updates, actor dispatch, interpolation, retained
+control reset and drawn/skipped presentation. Its playback
+loop includes 48 reviewed inline scratchpad-stack instruction bytes. Eighteen of
+nineteen reviewed event boundaries match; the command dispatcher is a verified
+draft with six differing address-setup instructions. Its separate inventory
+still has 39 provisional entries. Next are facial/resource/dialogue helpers and
+the remaining dispatcher match.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -8771,3 +8774,48 @@ helpers, reusing the existing saved effect/overlay/face records. Keep the remain
 main game/engine drafts and other eleven images on the active plan. Full event
 resource-helper/data ownership and ordinary-play validation
 remain open; the complete goal is still active.
+
+Story playback/cleanup was committed as `2d3a271` (Codex). Complete presentation
+`800d4c20`/1,684 and skipped-draw stepping `800d52b4`/272 now match, together
+with their two 24-byte switch tables. They preserve signed fade postincrement
+and clamp/clear rules, ordered tint/warp submission, all seven portrait ages and
+DMA packets, live color reads, and drawn-only caption countdown/submissions.
+Ordinary array indexing and explicit byte comparison views resolve the code
+generation under the established image flags.
+
+The complete command dispatcher `800d42b4`/2,412 now has a behavior-checked draft
+under `nonmatching/game/event.bin/`. Its entire effect switch and all expression
+operations match; six instructions forming the face-state/archive table addresses
+at `800d4a8c..800d4aa4` still differ. The 152-byte switch table is exact, but neither
+draft text nor data increases exact coverage. Preserve its exact-frame effects
+versus through-frame+1 expressions, live cursors/archives/held channels, signed
+color packing, in-place pool height change and the radial burst's zero final
+direction. No register pins, patched instructions or flag exceptions were added.
+
+`check_story_commands.py` passes 436 owned command cases and 494 draw/step cases
+on retail, rebuilt and independently linked C. Whole guarded buffers, separately
+checked immutable fields, ordered helper arguments and returning ABI agree.
+The same checker reuses six saved JP overlay traces / 15,508 updates and seven
+facial traces / 8,847 updates with the user's verified EVT data. The original
+facial-animation body executes for the latter; facial texture/flame helpers and
+effect/render submissions remain supplied. This is bounded evidence, not full
+event rendering or ordinary play.
+
+Exact C coverage is 490 functions / 284,560 text bytes in 368 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is eighteen / 14,680 in sixteen
+units, plus 48 C-generated switch-table bytes. The event inventory has 39
+provisional / nineteen reviewed entries, eighteen exact, zero gaps/conflicts,
+86 external/unresolved call targets and 46 data-pointer targets. Its prior
+contiguous exact span `800d1150..800d42b4` is unchanged; presentation adds
+`800d4c20..800d53c4`. The 38 main drafts, four other provisional main entries,
+main C data and six handwritten assembly functions are unchanged.
+
+All thirteen image comparisons, 27 tool tests and 187-file Python formatting/
+lint checks pass. The command/presentation fixture and both saved record sets
+pass against the rebuilt image and separately linked C.
+
+Next: finish the command address-setup match, recover facial animation
+`800d53c4`, texture/actor-flame helpers, captions and remaining resource helpers.
+Continue remaining main game/engine drafts and the other eleven images. Full
+event resource/data ownership and ordinary-play validation remain open. The
+complete goal is still active.

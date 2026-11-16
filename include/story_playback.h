@@ -3,16 +3,48 @@
 
 #include "story_resource.h"
 
+typedef struct StoryEffectCommand {
+    short frame, kind;
+    VECTOR position; /* pad is the command's identity, variant or warp phase. */
+    short parameter0, heading, parameter2, duration;
+} StoryEffectCommand;
+
+typedef struct StoryExpression {
+    short frame, model;
+    unsigned int channels;
+} StoryExpression;
+
+enum StoryCommandKind {
+    STORY_SPARKS = 1, STORY_BLOOD, STORY_BLOOD_POOL, STORY_BLOOD_BURST,
+    STORY_FADE_IN, STORY_FADE_OUT, STORY_WHITE_IN, STORY_WHITE_OUT,
+    STORY_WARP, STORY_CLEAR_FADE_WARP, STORY_WATER_SPRAY, STORY_DUST,
+    STORY_WATER_SPRAY_ALT,
+    STORY_SHOW_PORTRAIT = 15, STORY_HIDE_PORTRAIT, STORY_LEAVES,
+    STORY_DISPERSING_SMOKE, STORY_EXPLOSION, STORY_SMOKE, STORY_PICTURE,
+    STORY_FLASH, STORY_CAMERA_ROLL, STORY_SPLASH, STORY_RADIAL_BLOOD,
+    STORY_GREEN_BLOOD, STORY_FIXED_TINT, STORY_CLEAR_TINT, STORY_SLOW_BLOOD,
+    STORY_TINT, STORY_SUBTRACT_TINT, STORY_WARP_ALT,
+    STORY_PALE_BLOOD = 34, STORY_HIDE_MAP, STORY_SHOW_MAP,
+    STORY_CAPTION, STORY_HIDE_CAPTION
+};
+
 extern int StoryFaceUploadCount;
+extern unsigned int StoryTintColor;
 extern short StoryMapVisible, StoryResetHold;
 extern unsigned short StoryPictureDuration, StoryPictureRemaining;
 extern short StoryCaptionRemaining;
+extern short StoryCaptionWidths[2], StoryCaptionPage;
 extern short StoryResultsFadeDurations[];
 extern GsSPRITE StoryPictureSprite;
+extern GsSPRITE StoryPortraitSprites[7];
 
 void UpdateStoryCommands(int frame);
 void DrawStoryPresentation(int frame);
 void StepStoryPresentation(int frame);
 void UpdateStoryFaces(int frame);
+GsIMAGE *ApplyStoryFaceTexture(void *image, int model);
+void SpawnStoryActorFlames(StoryMotion *motion, int option);
+void PrepareStoryCaption(void);
+void DrawStoryCaption(short x, short y, unsigned long color);
 
 #endif

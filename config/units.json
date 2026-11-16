@@ -4072,6 +4072,30 @@
       ]
     },
     {
+      "start": "0x4610",
+      "size": 1684,
+      "source": "src/game/event.bin/story_presentation.c",
+      "functions": [
+        "DrawStoryPresentation"
+      ],
+      "rodata": {
+        "start": "0xae0",
+        "size": 24
+      }
+    },
+    {
+      "start": "0x4ca4",
+      "size": 272,
+      "source": "src/game/event.bin/story_presentation_step.c",
+      "functions": [
+        "StepStoryPresentation"
+      ],
+      "rodata": {
+        "start": "0xaf8",
+        "size": 24
+      }
+    },
+    {
       "start": "0x6884",
       "size": 80,
       "source": "src/game/event.bin/story_map.c",

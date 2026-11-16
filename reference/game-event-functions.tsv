@@ -15,4 +15,7 @@
 800d3be8	884	GetStoryPosition	Descriptive name; JP relative-position interpolation, temporary first-key zeroing/restoration and scaled deltas; exact C
 800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C
 800d4104	432	UpdateStoryRotationSpline	Descriptive name; JP EVT joint/camera rotation keys, 13-bit times and difference tangents; exact C
+800d42b4	2412	UpdateStoryCommands	Descriptive name; exact-frame effects and frame+1 facial records with live cursors; verified C draft, six address-setup instructions differ
+800d4c20	1684	DrawStoryPresentation	Descriptive name; fade/tint/warp submission, seven portrait packets and caption countdown; exact C plus 24-byte switch table
+800d52b4	272	StepStoryPresentation	Descriptive name; skipped-draw fade and portrait aging without caption updates; exact C plus 24-byte switch table
 800d6e94	80	LookupStoryMap	Descriptive name; unchecked paired event/map table search with signed halfword resource; exact C
