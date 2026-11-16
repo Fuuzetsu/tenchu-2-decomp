@@ -5559,3 +5559,44 @@ The independently linked build includes all three HUD source units. State persis
 between updates; GPU submission and reticle slices retain the existing recorder's
 boundaries. These are instruction records, not rendered-pixel or ordinary-play
 validation.
+
+
+## Campaign dispatch and event-module handoff (2026-11-16)
+
+`campaign.c` recovers RunCampaign `80062310`/1180 and `event_sequence.c` recovers
+RunEventSequence `8006340c`/48. The JP instructions and private
+`tenchu2-campaign-20261108/jp-controllers/c/{80062310,8006340c,800646bc,80064a34}.c`
+establish dispatch, fixed module entry, live state reads, previous-area reuse and
+retry/reset behavior. MissionArea names the two adjacent shorts at `8008ebe0`:
+map and character. Both are written together by the preparation routine; this
+structure also reproduces the dispatcher instruction scheduling. Handler contracts
+are signed short as verified by call-result instructions. Names are descriptive,
+not recovered debug symbols. The saved +0x7bd byte is selected_mission; sequence,
+mission-start, pad-map and path data still have original-image ownership.
+
+PC `crates/tenchu-assets/src/tenchu2/campaign.rs::{Kind,Campaign}` and
+`crates/tenchu-core/src/tenchu2/campaign.rs::Run` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supply prior table, phase, failure,
+retry and carry-state context. Their validated indices, graph traversal guards,
+owned state and optional mechanics are not copied into this matching dispatcher.
+T1 `src/main.exe/START.C::main` and `STAGE.C::StageSequence` at read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supply related lifecycle/outcome
+context; T2's five-kind campaign graph and save/module handoffs are verified from
+its own executable. No T1 function identity is inferred from those similarities.
+
+The wrapper calls LoadModule with the original event path at `800131c4`, then
+`800d12cc` in the event overlay loaded at `800d0610`. It ignores the load return
+and sign-extends the overlay status. This recovers the GAME.EXE wrapper only;
+no event.bin source coverage or actual module execution is claimed.
+
+`check_campaign.py` adapts private `campaign-route-oracle.py` and
+`jp-campaign-route-oracle.jsonl`, external to the PC Git revision, using the
+existing instruction machine, saved-register checks and guarded owned memory.
+399 transition and 37 wrapper cases agree on retail, rebuilt and independently
+linked C, including all phase classes, status extremes, live callback changes,
+signed link wrap, unchecked indices, retry resets and save flags. Boundary
+observations compare intermediate state as well as full final guarded memory;
+ABI is checked on returning paths. All 483 saved route cases pass with the
+recorder's second-pack/failure-entry stops. Phase bodies, transport and executable
+handoff are supplied boundaries; these results do not establish ordinary mission
+play, save execution or overlay behavior.

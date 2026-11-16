@@ -19,6 +19,7 @@ int VSync(int mode);
 void CdFlush(void);
 
 void ShowLoadingScreen(void);
+extern char SaveExecutablePath[];
 void LaunchExecutable(char *name, VSyncHandler callback);
 
 #endif

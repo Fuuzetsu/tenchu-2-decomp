@@ -3269,6 +3269,29 @@
       "gp_externs": [
         "HudPulse"
       ]
+    },
+    {
+      "start": "0x50b10",
+      "size": 1180,
+      "source": "src/game.exe/campaign.c",
+      "functions": [
+        "RunCampaign"
+      ],
+      "gp_externs": [
+        "CurrentSequence",
+        "CurrentCharacter",
+        "CurrentResource",
+        "CurrentMap",
+        "PreviousMissionArea"
+      ]
+    },
+    {
+      "start": "0x51c0c",
+      "size": 48,
+      "source": "src/game.exe/event_sequence.c",
+      "functions": [
+        "RunEventSequence"
+      ]
     }
   ]
 }

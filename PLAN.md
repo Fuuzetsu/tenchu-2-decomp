@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 403 C functions / 234,180 text bytes in 290 units,
+Current recovery is 405 C functions / 235,408 text bytes in 292 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -108,8 +108,11 @@ Its sixteen-byte frame difference and seven mirror-path register choices remain
 open. In-game HUD initialization, drawing, numeric sprites and enemy-health
 registration now match, and all 4,260 saved HUD updates pass. Item-strip and
 pickup-notification drawing (`800515b0`/`80051c4c`) also match and pass the same
-records with independently linked C. Continue the mission/campaign dispatcher
-at `80062310`; the other twelve images remain unrecovered.
+records with independently linked C. The campaign dispatcher `80062310` and
+event-module wrapper `8006340c` now match, including all 483 existing route cases.
+Continue mission preparation `800646bc` and the complete mission loop `80064a34`
+with the existing campaign entry/exit and mission condition/population records;
+the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -6922,3 +6925,60 @@ pointers. Continue campaign dispatch `80062310` with the
 existing route oracle, retaining the camera stack-layout differences, older drafts,
 SDK/other-image recovery and ordinary-play validation as unresolved work. The
 complete goal remains active.
+
+
+Item-strip and pickup-notification recovery was committed as `ccb71c3` (Codex).
+The complete campaign dispatcher now matches in `campaign.c`: RunCampaign
+`80062310`/1180. It publishes each sequence and resource/map before releasing the
+file pack, restores the gameplay pad map, updates the saved mission on an exact
+start-row match, then dispatches introduction, movie, event, gameplay or results.
+The adjacent map/character pair at `8008ebe0` is a four-byte MissionArea structure;
+using that verified layout resolves retry-store scheduling. A local masked kind
+and signed-short handler contracts reproduce the remaining branch/register shape.
+No padding, compiler exception, raw instruction or special register is needed.
+
+The loop retains signed-short sequence indices and return status. Event skip
+follows only movie/event links and does not test zero inside that chain. Gameplay
+failure reads the live current sequence's failure link; event or gameplay with a
+missing successor invokes the failure screen. A terminal movie forces status -2
+if the live sequence is still a movie, even when its handler returned -3. Retry
+uses the saved byte mission index without bounds checks, resets resident/previous
+area state and scans consecutive signed-short rows until gameplay. Neither scan
+adds the PC implementation's cycle/bounds protection.
+
+Save-enabled status zero hands off only when the cached successor matches a
+mission start, storing that mission before the call. Other non-retry, non-abort
+negative statuses take the original flag update and SAVE.EXE path. The original
+redundant status -1 flag branch remains. The next link stays cached across all
+handler, loading and handoff boundaries; current sequence/character and selected
+mission reads remain live where the instructions reload them. The saved byte at
++0x7bd is now named selected_mission.
+
+`event_sequence.c` also matches RunEventSequence `8006340c`/48. It loads the event
+module, calls its fixed entry at `800d12cc` and narrows its return to signed short.
+The module load result is not checked. The overlay's own code remains preserved
+and is not counted as recovered by this wrapper.
+
+`check_campaign.py` reuses the existing instruction/ABI/guard fixtures and private
+campaign-route recorder. All 399 owned transitions and 37 event-wrapper cases
+pass retail, rebuilt and independently linked C. They check all five phase kinds,
+unknown kind fallthrough, status narrowing, terminal movie override, retries,
+signed link wrap, out-of-range character/mission inputs backed by owned memory,
+callback mutations, save handoff and a multi-sequence run. Full guarded state and
+state observed at every boundary agree; returning paths restore the ABI. The
+wrapper checks module-load/entry order, ignored load results and live mutations.
+All 483 saved JP route records also pass, preserving their stops at the second
+pack entry or failure-screen entry. Phase handlers, file transport and executable
+handoff remain supplied boundaries; no ordinary-play or overlay execution claim
+follows from these records.
+
+Exact recovery is 405 C functions / 235,408 text bytes in 292 units, plus 1,854
+rodata and twelve small-data bytes. Six handwritten functions remain separate,
+for 411 reviewed game entries. All thirteen images, 24 tool tests and 154-file
+Python formatting/lint checks pass. Inventory remains 519 provisional game /
+449 SDK entries, one extent conflict, one gap, 37 unresolved calls and 329 data
+pointers. Next recover mission preparation `800646bc`, then complete RunMission
+`80064a34`, using `campaign-oracle.py`, `mission-oracle.py` and their existing
+entry/exit, objective/countdown and population records. The camera stack-layout
+and older nonmatching boundaries, SDK/other images and ordinary-play validation
+remain open. The complete goal is active.

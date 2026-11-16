@@ -408,3 +408,5 @@
 80061bd8	1284	DrawHud	Descriptive name; JP health, breath, awareness pulse and live enemy slot expiry; exact C
 800620dc	392	DrawHudNumber	Descriptive name; JP signed digits, mutable sprite shadows, packed color writes and exact C
 80062264	172	ShowActorHealth	Descriptive name; JP duplicate suppression, first free health slot and kind-specific lifetime; exact C
+80062310	1180	RunCampaign	Descriptive name; JP five-kind sequence dispatch, story skip, failure/retry and save handoff; exact C
+8006340c	48	RunEventSequence	Descriptive name; JP event-module loading, fixed overlay entry and signed-short result; exact C

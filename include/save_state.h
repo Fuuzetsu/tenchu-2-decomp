@@ -31,7 +31,7 @@ typedef struct GameSaveState {
     SavedRecordSlot slots[32][3];
     unsigned char unknown77c[32];
     unsigned char flags79c[32];
-    unsigned char selected_character, unknown7bd;
+    unsigned char selected_character, selected_mission;
     unsigned char equipment_flags;
     unsigned char unknown7bf[41];
     unsigned char detections;

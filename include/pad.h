@@ -60,6 +60,7 @@ extern unsigned char PadActuatorAlignment[6];
 extern unsigned char SavedPadMode;
 extern unsigned char VibrationDisabled;
 extern PadButtonMap *PadButtonMapping;
+extern PadButtonMap GamePadButtonMapping[];
 extern PadCommand *PadCommands;
 
 void PadInitDirect(unsigned char *buffer0, unsigned char *buffer1);
