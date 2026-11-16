@@ -8142,3 +8142,90 @@ rectangles from live pages, counts and text cursors. Complete buffers, guards,
 returns and call order are checked. The work-base getter/setter executes directly.
 These checks establish no font-ROM contents, GPU-rendered pixels, full scene
 integration or ordinary-play evidence.
+
+### Event texture, character, prop, sprite, clothing and portrait resources
+
+The user's hash-verified JP `game/event.bin` supplies the authoritative
+`800d5840..800d66bc` instructions, path strings and callers. The PC checkout at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies read-only boundary/type leads
+in `private/tenchu2-campaign-20261108/jp-event/c/{800d5840,800d5874,800d5ad4,
+800d5e80,800d6178,800d63a8,800d63e4,800d6570}.c`. Function and field names here
+are descriptive; there are no T2 debug symbols.
+
+T1 at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies comparison context in
+`src/main.exe/CHRANIM.C` and `3DCTRL.C` (`LoadTIMpack`, `LoadTIMpackAndFree`,
+`LoadTIM` and `GetTIMInfo`). T1's pack format, palette upload gate and sync
+placement differ; those loaders are not imported as T2 algorithms. Existing
+verified T2 `pointer_bundle.c`, `model_create.c`, `model_free.c`, `memory.c`,
+`effect_texture.c` and item-image recovery provide the shared types and helper
+behavior. All retail resource branches and helper relationships are checked
+against T2 instructions and independent C execution.
+
+Five new units match: LoadStoryTextureArchive `800d5840/52`, LoadStorySprite
+`800d6178/560`, LoadStoryClothing `800d63a8/60`, SetStoryClothingTexture
+`800d63e4/396` and LoadStoryPortrait `800d6570/332`. Three complete drafts remain
+outside matching coverage: UploadStoryTextureArchive `800d5874/608` differs in
+four instructions selecting the global-base register; LoadStoryObject
+`800d5e80/760` differs in seven model/asset register instructions; the
+940-byte LoadStoryCharacter at `800d5ad4` compiles to 928 bytes with remaining
+rectangle-pointer allocation and scheduling differences. The image retains
+its established `-G0` profile without per-function exceptions.
+
+The outer texture archive consists of a signed group count and per-group remap
+flags followed by a count/offset table. Those outer offsets are relative to the
+table itself, while inner bundles use the existing base-plus-four relocation.
+The outer table pointer is cached; group and inner counts remain live. Remapped
+groups consume slots from five downward, including empty groups. The remap flag
+is read after image preparation for the pixel/palette pair and again after the
+group for slot consumption. Both pixel and palette uploads execute even when
+TIM parsing retains an earlier palette descriptor. GPU synchronization follows
+every image pair; only the outer wrapper frees the archive.
+
+Character loading interprets mode as signed 16-bit. Negative modes acquire
+character-directory `.arc` data: -1 uploads original coordinates and leaves the
+texture slot alone; lower values become mode four and remap both origins. Every
+mode then acquires `.mdl`, creates and immediately frees a temporary model
+instance, and returns the retained model asset. Nonzero modes read the freed
+instance to patch faces. Faces are cached before GetTPage, while the header's
+signed face count and character slot stay live. The slot decrements even for
+nonpositive face counts. Object loading uses a full-word mode and the event
+directory; nonzero modes upload `.arc` data through sprite origins, while zero
+preincrements the sprite slot. It also reads its freed temporary instance,
+patches palette/UV fields without changing texture pages, and decrements the slot.
+
+Palette rebasing retains signed-short coordinate intermediates and an arithmetic
+shift of the signed palette word. Character/clothing page updates preserve all
+old page bits except the low five; odd character/clothing slots shift V by 128.
+Object slot bits two/one shift V/U respectively, with byte wrap. Clothing scans
+six signed model identities backward, keeps slot zero on failure and uses slot
+six for identities at most ten. Slot six aliases the first two sprite-origin
+pairs. Its GetTPage X comes from the chosen slot but Y comes from the current
+character slot; no slot is consumed.
+
+Named sprites use `.spr`, shift the shared TIM descriptor, upload both rectangles,
+free the file, synchronize, initialize the live sprite slot and assign both signed
+scales. An absent name copies the fifth flame sprite, retaining all template bytes
+before scale assignment. The slot then decrements. Portraits use `.tim`; they
+add slot times 32 to pixel Y and slot to palette Y, upload both rectangles,
+initialize the current portrait sprite, synchronize, free the file and increment
+the live portrait slot. Their return is zero. Clothing acquisition is the plain
+character-directory `.mdl` file wrapper.
+
+`tools/check_story_resources.py` reuses StoryMotionMachine and the existing
+returning-ABI, owned-buffer, bundle/model, TIM and sprite expectations. The real
+formatter, pointer relocation, TIM SDK parser, palette preparation, model
+creation/free, heap allocator, sprite setup and GetTPage execute. File acquisition
+and GPU upload/sync are supplied leaves that clobber caller-saved registers.
+Retail, rebuilt and independently linked C pass 220 archive, 288 character/object,
+73 sprite/portrait/clothing-file, 108 clothing texture and 30 boundary cases,
+plus a twelve-call carried resource sequence. Whole heap and module buffers,
+guards, helper order, upload rectangles/data and returns are compared.
+
+Cases include negative/empty/live counts, nested relative and already relocated
+bundles, remap flags changed during upload, all three TIM pixel modes, signed
+coordinate/scale/palette edges, duplicate/default/missing clothing identities,
+zero/negative face counts, live slot/descriptor changes, cached face pointers
+with changed model headers, reads after temporary-instance release, template
+padding, repeated model relocation and heap coalescing. These are bounded CPU
+resource checks. No captured game data is committed, and no full disc transport,
+GPU rendering, complete scene integration or ordinary-play validation is claimed.

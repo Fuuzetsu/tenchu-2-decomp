@@ -21,6 +21,14 @@
 800d53c4	748	UpdateStoryFaces	Descriptive name; 32 archive slots, two cached facial cycles, live held textures and RNG/upload-count rules; exact C
 800d56b0	168	DecodeStoryFaceImage	Descriptive name; signed TIM palette skip, retained descriptor fields and optional texture-slot coordinates; exact C
 800d5758	232	ApplyStoryFaceTexture	Descriptive name; full-word upload counter, reverse model-slot lookup, pixel upload and live mode masking; exact C
+800d5840	52	LoadStoryTextureArchive	Descriptive name; owned file acquisition, nested texture upload and final release; exact C
+800d5874	608	UploadStoryTextureArchive	Descriptive name; nested relative bundles, live remap flags and reverse texture slots; verified C draft, four global-base register instructions differ
+800d5ad4	940	LoadStoryCharacter	Descriptive name; signed mode selection, archive upload, retained freed-instance header and live texture slot; verified C draft, compiles to 928 bytes
+800d5e80	760	LoadStoryObject	Descriptive name; sprite-slot texture placement and retained freed-instance face patching; verified C draft, seven register instructions differ
+800d6178	560	LoadStorySprite	Descriptive name; optional sprite TIM or flame template, free/sync/init order and signed scale; exact C
+800d63a8	60	LoadStoryClothing	Descriptive name; character-directory model acquisition without temporary instance creation; exact C
+800d63e4	396	SetStoryClothingTexture	Descriptive name; reverse duplicate identity lookup, slot-six alias, independent page Y and signed CLUT/UV patching; exact C
+800d6570	332	LoadStoryPortrait	Descriptive name; TIM upload, portrait-row placement, template/sync/free order and live slot increment; exact C
 800d66bc	300	SpawnStoryActorFlames	Descriptive name; one flame per live model part with real effect-pool construction and joint parents; exact C
 800d67e8	288	PrepareStoryPaletteImage	Descriptive name; SDK TIM parsing and conditional palette high-bit preparation; exact C
 800d6908	124	PrepareStoryCaption	Descriptive name; caption preparation followed by live two-byte text cursor advancement; exact C

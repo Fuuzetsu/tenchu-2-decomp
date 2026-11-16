@@ -41,18 +41,24 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-`game/event.bin` adds **29 recovered C functions / 17,172 text bytes** and
+`game/event.bin` adds **34 matching C functions / 18,572 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
 dispatch, camera updates, retained control reset, drawn/skipped presentation,
-facial animation, image/palette helpers, actor flames and caption preparation/
-glyph conversion, placement and upload.
+facial animation, image/palette helpers, actor flames, caption preparation/
+glyph conversion, placement and upload, sprite/portrait loading and clothing
+texture assignment.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-Twenty-nine of thirty-one reviewed event functions match. The command dispatcher is
+All 39 identified event functions now have reviewed C bodies; 34 match exactly.
+The command dispatcher is
 a behavior-checked draft with six differing address-setup instructions; its
 2,412 text bytes and 152-byte switch table do not increase exact C coverage.
 The 664-byte caption drawing draft passes packet checks, with 29 instruction
 differences still outside matching coverage.
+The texture archive upload, character and object loaders have behavior-checked
+drafts: the archive and object bodies differ in four and seven register
+instructions, while the 940-byte character body currently compiles to 928 bytes.
+Total exact C coverage is **506 functions / 288,452 text bytes in 384 units**.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -106,6 +112,7 @@ applies to builds, standalone matching and independently linked fixtures.
 ./dev.sh python3 tools/check_story_commands.py    # command draft, exact draw/step, live cursors, portraits and captions
 ./dev.sh python3 tools/check_story_faces.py       # facial cycles/uploads, TIM/palette edges and real-pool actor flames
 ./dev.sh python3 tools/check_story_captions.py    # caption packing, glyph conversion/placement/uploads and drawing draft packets
+./dev.sh python3 tools/check_story_resources.py   # texture archives, character/object drafts, sprites, clothing and portraits with real allocation/model/TIM code
 ./dev.sh python3 tools/check_story_commands.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --private /path/to/existing/tenchu2-campaign-20261108 # existing JP overlay/facial records with independently linked facial C
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \

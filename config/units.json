@@ -4120,6 +4120,46 @@
       ]
     },
     {
+      "start": "0x5230",
+      "size": 52,
+      "source": "src/game/event.bin/story_texture_archive.c",
+      "functions": [
+        "LoadStoryTextureArchive"
+      ]
+    },
+    {
+      "start": "0x5b68",
+      "size": 560,
+      "source": "src/game/event.bin/story_sprite_load.c",
+      "functions": [
+        "LoadStorySprite"
+      ]
+    },
+    {
+      "start": "0x5d98",
+      "size": 60,
+      "source": "src/game/event.bin/story_clothing_load.c",
+      "functions": [
+        "LoadStoryClothing"
+      ]
+    },
+    {
+      "start": "0x5dd4",
+      "size": 396,
+      "source": "src/game/event.bin/story_clothing_texture.c",
+      "functions": [
+        "SetStoryClothingTexture"
+      ]
+    },
+    {
+      "start": "0x5f60",
+      "size": 332,
+      "source": "src/game/event.bin/story_portrait_load.c",
+      "functions": [
+        "LoadStoryPortrait"
+      ]
+    },
+    {
       "start": "0x60ac",
       "size": 300,
       "source": "src/game/event.bin/story_flames.c",

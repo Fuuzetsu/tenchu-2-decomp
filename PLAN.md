@@ -51,16 +51,20 @@ menu/open/trial module addresses still need review.
 GAME.EXE recovery is 472 C functions / 269,880 text bytes in 352 units,
 plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. The event module adds 29 matching C functions / 17,172 text bytes in
-27 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
+separately. The event module adds 34 matching C functions / 18,572 text bytes in
+32 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
-and actor flames, caption preparation and glyph conversion/placement/upload.
+and actor flames, caption preparation and glyph conversion/placement/upload,
+sprite/portrait loading and clothing texture assignment.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-Twenty-nine of thirty-one reviewed event boundaries match; the command dispatcher
-and caption drawing are verified drafts with six and 29 differing instructions,
-respectively. Its separate inventory still has 39 provisional entries. Next are
-the eight remaining resource helpers and the two remaining event matches.
+All 39 identified event boundaries now have reviewed C bodies; 34 match.
+Command dispatch, caption drawing, texture archive upload and object loading
+are verified drafts with six, 29, four and seven differing instructions,
+respectively; the 940-byte character loader draft compiles to 928 bytes.
+The separate event inventory has 39 provisional / 39 reviewed entries. Next are
+these five remaining event matches, source data ownership and scene integration,
+alongside the remaining main game/engine drafts.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -8900,3 +8904,55 @@ Next: recover the eight remaining event resource helpers at `800d5840..800d66bc`
 paths), then resolve command/caption matches. Continue remaining main game/engine
 work and all other eleven images. Module data ownership, full scene integration
 and ordinary-play validation remain open. The complete goal remains active.
+
+Caption preparation/glyph helpers and the caption drawing draft were committed
+as `5fb60aa` (Codex). All eight remaining event resource bodies at
+`800d5840..800d66bc` now have readable C. Five match exactly: archive loading
+`800d5840/52`, sprite loading `800d6178/560`, clothing model loading
+`800d63a8/60`, clothing texture assignment `800d63e4/396` and portrait loading
+`800d6570/332`. These add 1,400 exact text bytes under the unchanged image flags.
+
+The three new complete drafts remain in `nonmatching/game/event.bin/`.
+UploadStoryTextureArchive compiles to 608 bytes with four global-base register
+instruction differences. LoadStoryObject compiles to 760 bytes with seven
+instructions differing only in the model/asset register choices. Reusing the
+image/face loop index retains retail's loop-counter allocation. LoadStoryCharacter
+compiles to 928 versus 940 bytes, with rectangle-pointer allocation and scheduling
+still different. No compiler-only locals, register pins or exceptional flags were
+introduced. The command/caption drafts retain their six/29 instruction differences.
+
+The texture-region layout is now named for its pixel and palette origins. The
+clothing default slot six intentionally overlaps sprite-origin data; its texture
+page Y still comes from the live character slot. Character/object loaders retain
+reads through their just-freed temporary instances. Character -1 uploads original
+coordinates without consuming a texture slot; modes below -1 remap textures and
+patch the retained header. Object mode zero preincrements its sprite slot before
+patching. Palette coordinates use signed 16-bit intermediate arithmetic, and
+sprite versus portrait free/sync/template order remains different.
+
+`check_story_resources.py` passes 220 nested archive cases, 288 character/object
+cases, 73 sprite/portrait/clothing-file cases, 108 clothing texture cases and
+30 callback/boundary cases across retail, rebuilt and independently linked C.
+A further twelve-call carried sequence preserves model relocation, repeated face
+patches, slot consumption and heap state. Formatter, pointer relocation, palette
+preparation, TIM parser, model creation/free, allocator and sprite setup execute;
+only file acquisition and GPU upload/sync are supplied. Complete guarded buffers,
+returns, returning ABI, helper order and uploaded data agree. These checks do not
+establish disc transport, rendered scenes or ordinary play.
+
+Exact C coverage is 506 functions / 288,452 text bytes in 384 units: GAME.EXE
+remains 472 / 269,880 in 352 units; event.bin is 34 / 18,572 in 32 units,
+plus 48 switch-table bytes. Its entire identified `800d1150..800d6ee4` text
+span has reviewed C bodies, with 5,384 bytes in five nonmatching drafts. The event
+inventory reports 39 provisional / 39 reviewed entries, no gaps or conflicting
+extents, and unchanged 86 external/unresolved call and 46 data-pointer targets.
+Main drafts, C data and six handwritten assembly functions are unchanged.
+All thirteen exact image comparisons, 27 tool tests and 190-file Python checks
+pass, together with the focused resource fixture against the updated build.
+
+Next: resolve the five event matches and recover source-owned module data while
+continuing the remaining main game/engine work. Extend the existing story loader
+checks through these resource bodies using the user's assets; current owned
+resource checks do not yet establish complete scene integration. The other eleven
+images, ordinary-play comparison and the full-game boundary audit remain open.
+The complete goal remains active.

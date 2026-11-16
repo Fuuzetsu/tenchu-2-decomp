@@ -13,10 +13,23 @@ typedef struct StoryAttachment {
     short actor, weapon;
 } StoryAttachment;
 
+typedef struct StoryTextureRegion {
+    short x, y, clut_x, clut_y;
+} StoryTextureRegion;
+
+typedef struct StoryTextureArchive {
+    int count;
+    int remap[1]; /* Followed by a count and relative bundle pointers. */
+} StoryTextureArchive;
+
 extern char StoryArchiveFormat[], StoryPackFormat[], StoryScriptFormat[];
 extern char StoryRootDirectory[], StoryEventDirectory[], StoryObjectDirectory[];
 extern char StoryFaceArchiveFormat[], StoryModelFormat[], StoryPictureFormat[];
 extern char StoryMusicPath[], StoryHudPath[];
+extern char StoryCharacterDirectory[], StorySpriteFormat[], StoryPortraitFormat[];
+extern StoryTextureRegion StoryTextureRegions[];
+extern short StorySpriteOrigins[4][2];
+extern GsSPRITE StorySprites[4];
 extern short StoryMapTable[]; /* Interleaved event and map identities. */
 extern unsigned char StoryCaptionPalette[32];
 extern XaTrack StoryAudioTracks[];
@@ -38,11 +51,12 @@ void InitStoryScene(void);
 void FreeStoryScene(void);
 int LookupStoryMap(short resource);
 void LoadStoryTextureArchive(char *path);
+int UploadStoryTextureArchive(void *data);
 ModelHeader *LoadStoryCharacter(short mode, char *name);
 ModelHeader *LoadStoryObject(char *name, int mode);
 GsSPRITE *LoadStorySprite(char *name, short scale);
 ModelHeader *LoadStoryClothing(char *name);
 ModelInstance *SetStoryClothingTexture(ModelInstance *model, int identity);
-void LoadStoryPortrait(char *name);
+int LoadStoryPortrait(char *name);
 
 #endif

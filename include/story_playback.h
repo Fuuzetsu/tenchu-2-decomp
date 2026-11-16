@@ -39,7 +39,6 @@ extern GsSPRITE StoryPictureSprite;
 extern GsSPRITE StoryPortraitSprites[7];
 extern GsIMAGE StoryFaceImage;
 extern GsIMAGE StoryPaletteImage;
-extern RECT StoryTextureRegions[6];
 
 typedef struct StoryGlyph {
     unsigned short code;
