@@ -9640,3 +9640,93 @@ are 135 C bodies / 45,364 text bytes / 91 units plus 366 read-only bytes, one
 remain a partial inventory. Global exact C is 706 image-local bodies / 364,104
 text bytes / 527 units; main and overlay counts are unchanged. Full image/SDK/data
 ownership, remaining main matches and ordinary-play validation remain open.
+
+
+## Trial effect resources, texture templates and screen blending
+
+Seven existing main units at `1e8ae99` have verified trial counterparts:
+`effect_init.c` at 8002ed18 (1,780 bytes), `effect_texture.c` at 8003680c
+(964 / three bodies), `screen_blend.c` at 8002f6dc (1,216),
+`screen_blend_prepare.c` at 8002fb9c (444), `screen_pattern_draw.c` at 8002fd58
+(900), `screen_color.c` at 800300dc (324), and `screen_pattern.c` at 80030220
+(488). All nine bodies reuse the reviewed main C unchanged. The texture builders
+are 248/376/340 bytes at 8003680c/80036904/80036a7c. Only actual J26, HI16, LO16
+and GP relocation operands differ; the declared trial links reproduce all fixed
+instructions and target addresses. This increment owns no additional data bytes.
+The main-source, read-only PC analysis and T1 PsyQ references remain those in
+“Complete screen-effect packet generation” and “Effect resource initialization
+and texture templates” above. No sibling repository or asset is changed/imported.
+
+The original trial initializer is called at 80049a80. DrawScreenBlend is called
+at 80029a6c; patterned blends at 80036310/80036368/8004b54c/8004b63c. No direct JAL
+to DrawColorScreenBlend occurs in this image; its identity follows the complete
+fixed instructions, verified dependencies and matching shared algorithm, without
+a claim about ordinary reachability. InitEffects uses the string
+`o:\cdimage\game\effect\effect.arc` at 80012808, preserving the shared game archive.
+Its pending flag is 80083dec; the template block is 800b9950..800b9f74 with the
+small-digit sprite separately at 800ba8a8. Blood-mask X/Y/CLUT are 80084280/82/88.
+These bindings come from original accesses, including explosion/flame array
+strides, archive slots and aliases, rather than an assumed uniform address shift.
+
+Screen cells are 800b94d0, previous tick/pattern at 80083dfc/80083e00, and the six
+framebuffer templates at 800b9c20/50/38/90/d0/e8. The verified shared Get/SetWorkBase
+and CurrentOrderingTable bindings remain applicable. Trial SDK SetSprt is 80061720,
+MargePrim is 800617c0 and SetDrawStp is 80061800. Instruction inspection confirms
+primitive length/code initialization, the <=16-word merge limit, second-tag clear
+and mask-enable command. ClampInt at 8002ec28 is the same nine-instruction wrapped
+subtract/branch clamp as the main dependency; it remains raw, outside matching C
+coverage. The SDK routines also remain outside matching source totals.
+
+`tools/check_screen_effects.py` and `tools/check_effect_resources.py` now accept
+explicit target dictionaries and independent sources. Existing main defaults,
+including template helper imports in item/story/map-object fixtures, are retained.
+Archive slots refer to named template symbols and explicit array offsets. Owned
+resource ranges use their bound list/template/digit/flag addresses. Independent
+observation resolves original entries to relocated source bodies; actual allocation,
+bundle relocation, TIM parsing/loading, all three texture constructors, SetSprt
+and pool reset execute. No replacement archive or source-derived success return
+stands in for these routines. File acquisition and GPU upload/sync are supplied
+with their arguments, palette bytes, pending/deferred state and order checked.
+
+`tools/check_trial_screen.py` passes 1,585 retail/rebuilt/independent cases. They
+include 22 pattern, 304 patterned-overlay, 210 color-overlay, 167 mask/framebuffer
+and 720 template cases; eighteen two-initialization resource sequences; and 144
+screen submissions interleaved after the 36 initializations. Texture cases cover
+all eight mode/shift patterns used by the existing fixture, signed blend bits,
+zero/extreme dimensions, retained sprite padding, UV wrap, quad clearing and
+CLUT arithmetic. Resource sequences cover cleared/positive/negative pending flags,
+both deferred-upload modes, three synthetic archive variants, exact selected-entry
+order, pointer relocation, shared-template aliases, special rain/healing/water/
+digit fields, release-before-screen initialization, all 64 pool slots, preserved
+old pools and subsequent reuse of the freed archive. Main asset content is never
+copied into the fixture or repository.
+
+Screen cases preserve invalid-pattern no-writes with the caller's cache update,
+all 64 cells and per-corner colors, signed argument narrowing, odd ordering depths,
+mask/black-quad submission before the elapsed-time gate, signed tick subtraction
+and the strict nine-tick cutoff, zero versus nonzero page selection, failed packet
+merges and retained tag/UV fields. The carried draws append color and framebuffer
+packets on both pages using initialized or deliberately retained templates, while
+checking resource/heap guards, work advancement, DMA links, scratchpad ownership
+and returning registers/SP/GP. These checks establish CPU state and submissions,
+not GPU pixels, hardware timing or ordinary-play input replay.
+
+Running the existing story-resource regression exposed a pre-existing constructor
+mismatch between MotionMachine and ThinkingMachine. The latter now accepts and
+forwards the explicit sqrt_address argument, leaving its default main SDK binding
+unchanged. Story resources/motion and AI/input pass after this fixture-only repair;
+item resources and map-object loading retain their template-helper behavior.
+
+Main screen/resource and template-helper regressions pass. Trial effects, models,
+engine and graphics pass 2,786 / 339 / 1,905 / 1,631 cases with the expanded
+independent source set. All thirteen images compare exactly; thirty tool tests
+and 209-file Python lint/format checks pass.
+
+New exact coverage is nine functions / 6,116 text bytes / seven C units. Trial now
+has 144 matching bodies / 51,480 text bytes / 98 C units plus 366 read-only bytes,
+one separate 108-byte assembly body and two nonmatching color drafts. The partial
+trial reference has 147 reviewed entries. All 99 independent source units occupy
+80180000..8018fb00 within the existing 64-KiB reservation. Global exact C is 715
+image-local bodies / 370,220 text bytes / 534 units; main and overlay counts remain
+unchanged. Remaining code, SDK/data ownership, other images and ordinary play
+remain open.

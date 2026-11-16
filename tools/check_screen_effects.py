@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check screen-effect patterns, packet chains and framebuffer-blend timing.
 
-Actual SDK work access, packet merging and mask commands execute, as does the
-recovered clamp. These are owned CPU instruction fixtures; they do not validate
+Actual SDK work access, packet merging, mask commands and clamp instructions
+execute. These are owned CPU instruction fixtures; they do not validate
 GPU pixels, captured screen effects or ordinary play.
 """
 
@@ -17,9 +17,9 @@ from unicorn import mips_const as mips
 from check_effect_pool import patch, verify, word
 from check_geometry import ROOT, short, signed
 from check_gpu_packets import (
+    MAIN_SYMBOLS as PACKET_SYMBOLS,
     DEPTHS,
     SOURCE,
-    WORK_BASE,
     PacketMachine,
     integer,
     link,
@@ -47,37 +47,82 @@ CELLS, CACHE, PREVIOUS, TICK, DRAW_PAGE = (
 TEMPLATES = (0x800C52E0, 0x800C5310, 0x800C52F8, 0x800C5350, 0x800C5390, 0x800C53A8)
 SCRATCH = 0x1F800000
 
+TEMPLATE_NAMES = (
+    "ScreenBlendPage0Left",
+    "ScreenBlendPage0Right",
+    "ScreenBlendPage1UpperLeft",
+    "ScreenBlendPage1LowerLeft",
+    "ScreenBlendPage1UpperRight",
+    "ScreenBlendPage1LowerRight",
+)
+MAIN_SYMBOLS = {
+    **PACKET_SYMBOLS,
+    **dict(zip(TEMPLATE_NAMES, TEMPLATES)),
+    "DrawScreenBlend": BLEND,
+    "PrepareScreenBlend": PREPARE,
+    "DrawPatternedScreenBlend": PATTERNED,
+    "DrawColorScreenBlend": COLOR,
+    "InitScreenBlendPattern": INIT,
+    "MargePrim": MERGE,
+    "SetDrawStp": MASK,
+    "ClampInt": CLAMP,
+    "ScreenBlendCells": CELLS,
+    "ScreenBlendPattern": CACHE,
+    "ScreenBlendTick": PREVIOUS,
+    "GameTick": TICK,
+    "DrawingPage": DRAW_PAGE,
+}
+
+
+def templates(symbols):
+    return tuple(symbols[name] for name in TEMPLATE_NAMES)
+
 
 class ScreenMachine(PacketMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.cpu.mem_map(SCRATCH, 0x1000)
-        for entry in (PREPARE, INIT, MERGE, MASK, CLAMP):
+        self.screen_entries = {
+            self.redirects.get(symbols[name], symbols[name]): name
+            for name in (
+                "PrepareScreenBlend",
+                "InitScreenBlendPattern",
+                "MargePrim",
+                "SetDrawStp",
+                "ClampInt",
+            )
+        }
+        for entry in self.screen_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.observe_screen, begin=entry, end=entry
             )
 
     def observe_screen(self, cpu, address, size, data):
+        name = self.screen_entries[address]
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
-        if address == PREPARE:
+        if name == "PrepareScreenBlend":
             self.events.append(("prepare", signed(args[0])))
-        elif address == INIT:
+        elif name == "InitScreenBlendPattern":
             self.events.append(("pattern", args[0], short(args[1])))
-        elif address == CLAMP:
+        elif name == "ClampInt":
             self.events.append(("clamp", *map(signed, args)))
         else:
-            self.events.append(("merge" if address == MERGE else "mask", *args[:2]))
+            self.events.append(("merge" if name == "MargePrim" else "mask", *args[:2]))
 
 
-def setup(machines, cache=-2, length=4):
-    expected = setup_packets(machines)
-    for base, size in ((CELLS - 8, 656), (PREVIOUS - 8, 24), (TEMPLATES[0] - 8, 232)):
+def setup(machines, cache=-2, length=4, symbols=MAIN_SYMBOLS):
+    expected = setup_packets(machines, symbols=symbols)
+    for base, size in (
+        (symbols["ScreenBlendCells"] - 8, 656),
+        (symbols["ScreenBlendTick"] - 8, 24),
+        (templates(symbols)[0] - 8, 232),
+    ):
         expected[base] = bytearray((i * 37 + 17) & 255 for i in range(size))
-    word(expected, CACHE, cache)
-    word(expected, PREVIOUS, 10)
-    word(expected, TICK, 11)
-    patch(expected, DRAW_PAGE, struct.pack("<h", 0))
-    for address in TEMPLATES:
+    word(expected, symbols["ScreenBlendPattern"], cache)
+    word(expected, symbols["ScreenBlendTick"], 10)
+    word(expected, symbols["GameTick"], 11)
+    patch(expected, symbols["DrawingPage"], struct.pack("<h", 0))
+    for address in templates(symbols):
         patch(expected, address + 3, bytes([length]))
         patch(expected, address + 7, b"\x66")
     scratch = bytearray((i * 17 + 53) & 255 for i in range(1024))
@@ -117,18 +162,19 @@ def pattern(expected, destination, mode):
         )
 
 
-def patterned(expected, scratch, intensity, mode, blend, depth):
+def patterned(expected, scratch, intensity, mode, blend, depth, symbols=MAIN_SYMBOLS):
     events = []
     mode = short(mode)
-    if signed(integer(expected, CACHE)) != mode:
-        events.append(("pattern", CELLS, mode))
-        pattern(expected, CELLS, mode)
-        word(expected, CACHE, mode)
-    start = packet = integer(expected, WORK_BASE)
+    if signed(integer(expected, symbols["ScreenBlendPattern"])) != mode:
+        events.append(("pattern", symbols["ScreenBlendCells"], mode))
+        pattern(expected, symbols["ScreenBlendCells"], mode)
+        word(expected, symbols["ScreenBlendPattern"], mode)
+    start = packet = integer(expected, symbols["SDKWorkBase"])
     events.append(("get", start))
     for row, column in itertools.product(range(8), repeat=2):
         delay, *corners = struct.unpack(
-            "<5h", sample(expected, CELLS + (row * 8 + column) * 10, 10)
+            "<5h",
+            sample(expected, symbols["ScreenBlendCells"] + (row * 8 + column) * 10, 10),
         )
         value = short(intensity) - delay * 8
         events.append(("clamp", 0, 255, value))
@@ -151,7 +197,7 @@ def patterned(expected, scratch, intensity, mode, blend, depth):
         packet += 36
     struct.pack_into("<4h", scratch, 36, -160, 120, 40, 30)
     end = texture_page(expected, packet, depth, blend)
-    word(expected, WORK_BASE, end)
+    word(expected, symbols["SDKWorkBase"], end)
     events.append(("set", end, start))
     return events
 
@@ -166,12 +212,12 @@ def flat_quad(expected, packet, color):
     )
 
 
-def color_blend(expected, color, blend, depth):
-    start = integer(expected, WORK_BASE)
+def color_blend(expected, color, blend, depth, symbols=MAIN_SYMBOLS):
+    start = integer(expected, symbols["SDKWorkBase"])
     flat_quad(expected, start, color)
     link(expected, start, depth)
     end = texture_page(expected, start + 24, depth, blend)
-    word(expected, WORK_BASE, end)
+    word(expected, symbols["SDKWorkBase"], end)
     return [("get", start), ("set", end, start)]
 
 
@@ -189,8 +235,8 @@ def mask(expected, packet, enabled, depth):
     link(expected, packet, depth)
 
 
-def prepare(expected, depth):
-    start = integer(expected, WORK_BASE)
+def prepare(expected, depth, symbols=MAIN_SYMBOLS):
+    start = integer(expected, symbols["SDKWorkBase"])
     mask(expected, start, 0, depth)
     page, quad = start + 12, start + 20
     flat_quad(expected, quad, 0)
@@ -199,7 +245,7 @@ def prepare(expected, depth):
     merge(expected, page, quad)
     link(expected, page, depth)
     mask(expected, start + 44, 1, depth)
-    word(expected, WORK_BASE, start + 56)
+    word(expected, symbols["SDKWorkBase"], start + 56)
     return [
         ("prepare", depth),
         ("get", start),
@@ -210,19 +256,22 @@ def prepare(expected, depth):
     ]
 
 
-def framebuffer_blend(expected, intensity, blend, depth):
-    events = prepare(expected, 0)
-    tick, previous = integer(expected, TICK), integer(expected, PREVIOUS)
-    word(expected, PREVIOUS, tick)
+def framebuffer_blend(expected, intensity, blend, depth, symbols=MAIN_SYMBOLS):
+    events = prepare(expected, 0, symbols)
+    tick, previous = (
+        integer(expected, symbols["GameTick"]),
+        integer(expected, symbols["ScreenBlendTick"]),
+    )
+    word(expected, symbols["ScreenBlendTick"], tick)
     if signed(tick - previous) >= 9:
         return events
-    start = packet = integer(expected, WORK_BASE)
+    start = packet = integer(expected, symbols["SDKWorkBase"])
     events.append(("get", start))
-    page = struct.unpack("<h", sample(expected, DRAW_PAGE, 2))[0]
+    page = struct.unpack("<h", sample(expected, symbols["DrawingPage"], 2))[0]
     sprites = (
-        zip(TEMPLATES[:2], (0x100, 0x102))
+        zip(templates(symbols)[:2], (0x100, 0x102))
         if page == 0
-        else zip(TEMPLATES[2:], (0x100, 0x110, 0x102, 0x112))
+        else zip(templates(symbols)[2:], (0x100, 0x110, 0x102, 0x112))
     )
     for source, texture in sprites:
         patch(expected, packet + 8, sample(expected, source, 20))
@@ -233,7 +282,7 @@ def framebuffer_blend(expected, intensity, blend, depth):
         events.append(("merge", packet, packet + 8))
         link(expected, packet, depth)
         packet += 28
-    word(expected, WORK_BASE, packet)
+    word(expected, symbols["SDKWorkBase"], packet)
     events.append(("set", packet, start))
     return events
 
@@ -258,17 +307,19 @@ def run(machines, expected, scratch, entry, args, events):
     verify(machines, expected)
 
 
-def check_patterns(machines):
+def check_patterns(machines, symbols=MAIN_SYMBOLS):
     count = 0
     modes = (-32768, -1, 0, 1, 2, 3, 4, 5, 32767, 0x10000, 0x10004)
-    for mode, destination in itertools.product(modes, (CELLS, SOURCE)):
-        expected, scratch = setup(machines)
+    for mode, destination in itertools.product(
+        modes, (symbols["ScreenBlendCells"], SOURCE)
+    ):
+        expected, scratch = setup(machines, symbols=symbols)
         pattern(expected, destination, mode)
         run(
             machines,
             expected,
             scratch,
-            INIT,
+            symbols["InitScreenBlendPattern"],
             (destination, mode),
             [("pattern", destination, short(mode))],
         )
@@ -276,7 +327,7 @@ def check_patterns(machines):
     return count
 
 
-def check_patterned(machines):
+def check_patterned(machines, symbols=MAIN_SYMBOLS):
     count = 0
     levels = (
         -32768,
@@ -302,26 +353,35 @@ def check_patterned(machines):
     for mode, level, cached in itertools.product(
         (-1, 0, 1, 2, 3, 4, 5, 0x10001), levels, (False, True)
     ):
-        expected, scratch = setup(machines, cache=short(mode) if cached else -2)
+        expected, scratch = setup(
+            machines, cache=short(mode) if cached else -2, symbols=symbols
+        )
         blend, depth = count % 4, DEPTHS[count % len(DEPTHS)]
-        events = patterned(expected, scratch, level, mode, blend, depth)
-        run(machines, expected, scratch, PATTERNED, (level, mode, blend, depth), events)
-        count += 1
-    return count
-
-
-def check_colors(machines):
-    count = 0
-    for color, blend, depth in itertools.product(
-        (0, 1, 0x123456, 0xFFFFFF, 0xFF998877), (-1, 0, 1, 2, 3, 0x10000), DEPTHS
-    ):
-        expected, scratch = setup(machines)
-        events = color_blend(expected, color, blend, depth)
+        events = patterned(expected, scratch, level, mode, blend, depth, symbols)
         run(
             machines,
             expected,
             scratch,
-            COLOR,
+            symbols["DrawPatternedScreenBlend"],
+            (level, mode, blend, depth),
+            events,
+        )
+        count += 1
+    return count
+
+
+def check_colors(machines, symbols=MAIN_SYMBOLS):
+    count = 0
+    for color, blend, depth in itertools.product(
+        (0, 1, 0x123456, 0xFFFFFF, 0xFF998877), (-1, 0, 1, 2, 3, 0x10000), DEPTHS
+    ):
+        expected, scratch = setup(machines, symbols=symbols)
+        events = color_blend(expected, color, blend, depth, symbols)
+        run(
+            machines,
+            expected,
+            scratch,
+            symbols["DrawColorScreenBlend"],
             (color, 0x76543210, blend, depth),
             events,
         )
@@ -329,12 +389,14 @@ def check_colors(machines):
     return count
 
 
-def check_framebuffer(machines):
+def check_framebuffer(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for depth in DEPTHS:
-        expected, scratch = setup(machines)
-        events = prepare(expected, depth)
-        run(machines, expected, scratch, PREPARE, (depth,), events)
+        expected, scratch = setup(machines, symbols=symbols)
+        events = prepare(expected, depth, symbols)
+        run(
+            machines, expected, scratch, symbols["PrepareScreenBlend"], (depth,), events
+        )
         count += 1
     ticks = (
         (0, 0),
@@ -349,21 +411,21 @@ def check_framebuffer(machines):
     for page, (tick, previous), length in itertools.product(
         (0, 1, -1, 2), ticks, (0, 4, 14, 15, 255)
     ):
-        expected, scratch = setup(machines, length=length)
-        word(expected, TICK, tick, machines)
-        word(expected, PREVIOUS, previous, machines)
-        patch(expected, DRAW_PAGE, struct.pack("<h", page), machines)
+        expected, scratch = setup(machines, length=length, symbols=symbols)
+        word(expected, symbols["GameTick"], tick, machines)
+        word(expected, symbols["ScreenBlendTick"], previous, machines)
+        patch(expected, symbols["DrawingPage"], struct.pack("<h", page), machines)
         intensity, blend, depth = (
             (-1, 0, 64, 255, 256)[count % 5],
             count % 4,
             DEPTHS[count % len(DEPTHS)],
         )
-        events = framebuffer_blend(expected, intensity, blend, depth)
+        events = framebuffer_blend(expected, intensity, blend, depth, symbols)
         run(
             machines,
             expected,
             scratch,
-            BLEND,
+            symbols["DrawScreenBlend"],
             (intensity, 0x12345678, blend, depth),
             events,
         )

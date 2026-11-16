@@ -17,32 +17,22 @@ from unicorn import mips_const as mips
 from check_actor_setup import read
 from check_actor_thinking import ThinkingMachine
 from check_effect_pool import (
-    CALLBACK,
-    CURSOR,
-    LIST,
-    RESET,
-    SLOTS,
-    STORAGE,
-    WEATHER,
+    MAIN_SYMBOLS as POOL_SYMBOLS,
     patch,
     verify,
     word,
 )
 from check_geometry import ROOT
 from check_graphics import (
-    DEFER,
-    DRAW_SYNC,
-    IMAGE,
-    LOAD_FILE,
-    LOAD_TIM,
+    MAIN_SYMBOLS as GRAPHICS_SYMBOLS,
     expected_uploads,
     get,
     gpu,
     make_tim,
     put,
 )
-from check_memory import ALLOCATE, BASE, RELEASE, expect_layout, initialize
-from check_screen_effects import TEMPLATES
+from check_memory import expect_layout, initialize
+from check_screen_effects import MAIN_SYMBOLS as SCREEN_SYMBOLS, templates
 from check_water_effects import peek
 
 INIT, SPRITE, GOURAUD, FLAT, SET_SPRITE = (
@@ -55,94 +45,191 @@ INIT, SPRITE, GOURAUD, FLAT, SET_SPRITE = (
 PENDING, PATH = 0x8008E910, 0x800129E4
 SOURCE, DESTINATION = 0x801C0008, 0x801C0108
 SIZES = {SPRITE: 36, GOURAUD: 52, FLAT: 40}
+
+MAIN_SYMBOLS = {
+    **GRAPHICS_SYMBOLS,
+    **POOL_SYMBOLS,
+    **SCREEN_SYMBOLS,
+    "InitEffects": INIT,
+    "InitEffectSprite": SPRITE,
+    "InitEffectGouraudQuad": GOURAUD,
+    "InitEffectFlatQuad": FLAT,
+    "SetSprt": SET_SPRITE,
+    "EffectImagesPending": PENDING,
+    "EffectArchivePath": PATH,
+    "HitSparkSprite": 0x800C5268,
+    "ExtraHitSparkSprite": 0x800C52B8,
+    "WeaponSparkSprite": 0x800C5610,
+    "RainSplashSprite": 0x800C51F0,
+    "EffectSprite20": 0x800C55C0,
+    "SnowSprite": 0x800C5240,
+    "SmokeSprite": 0x800C53C0,
+    "SmallSmokeSprite": 0x800C5448,
+    "EmberSprite": 0x800C5470,
+    "FlameSprites": 0x800C5138,
+    "ScreenOverlaySprite": 0x800C53E8,
+    "ExplosionSprites": 0x800C5038,
+    "DustSprite": 0x800C5598,
+    "HealingSprite": 0x800C55E8,
+    "WaterRippleQuad": 0x800C5218,
+    "WaterSplashSprite": 0x800C5570,
+    "BubbleSprite": 0x800C5498,
+    "LeavesQuad": 0x800C5548,
+    "WindDebrisQuad": 0x800C54E8,
+    "WeaponTrailQuad": 0x800C5410,
+    "ActorShadowQuad": 0x800C5510,
+    "BloodDropSprite": 0x800C5290,
+    "SurfaceBloodQuad": 0x800C5328,
+    "SubmergedBloodSprite": 0x800C5368,
+    "WallBloodQuad": 0x800C5110,
+    "BloodPoolQuad": 0x800C5010,
+    "SmallDigitSprite": 0x800C6B10,
+    "BloodMaskClut": 0x8008EB20,
+    "BloodMaskX": 0x8008EB18,
+    "BloodMaskY": 0x8008EB1A,
+}
+
+
+def template_sizes(symbols):
+    return {
+        symbols[name]: size
+        for name, size in (
+            ("InitEffectSprite", 36),
+            ("InitEffectGouraudQuad", 52),
+            ("InitEffectFlatQuad", 40),
+        )
+    }
+
+
 # Archive entry, template initializer, destinations and blend attribute. The
 # order is the retail resource sequence; entries 11 and 31 are not loaded here.
-RESOURCES = (
-    (16, SPRITE, (0x800C5268, 0x800C52B8), 5),
-    (18, SPRITE, (0x800C5610,), 0),
-    (33, SPRITE, (0x800C51F0,), 5),
-    (20, SPRITE, (0x800C55C0,), 5),
-    (32, SPRITE, (0x800C5240,), 5),
-    (22, SPRITE, (0x800C53C0,), 5),
-    (23, SPRITE, (0x800C5448,), 5),
-    (24, SPRITE, (0x800C5470,), 6),
-    (12, SPRITE, (0x800C5138,), 5),
-    (13, SPRITE, (0x800C515C,), 5),
-    (14, SPRITE, (0x800C5180,), 5),
-    (15, SPRITE, (0x800C51A4, 0x800C51C8), 5),
-    (30, SPRITE, (0x800C53E8,), 4),
-    *((index, SPRITE, (0x800C5038 + (index - 6) * 36,), 5) for index in range(6, 11)),
-    (25, SPRITE, (0x800C50EC,), 6),
-    (19, SPRITE, (0x800C5598,), 5),
-    (21, SPRITE, (0x800C55E8,), 5),
-    (17, FLAT, (0x800C5218,), 5),
-    (29, SPRITE, (0x800C5570,), 5),
-    (34, SPRITE, (0x800C5498,), 5),
-    (35, FLAT, (0x800C5548,), 5),
-    (26, FLAT, (0x800C54E8,), 5),
-    (0, GOURAUD, (0x800C5410,), 5),
-    (28, GOURAUD, (0x800C5510,), 6),
-    (1, SPRITE, (0x800C5290,), 0),
-    (2, FLAT, (0x800C5328,), 5),
-    (3, FLAT, (0x800C5110,), 5),
-    (4, FLAT, (0x800C5010,), 5),
-    (5, 0, (), 0),
-    (27, SPRITE, (0x800C6B10,), 0),
-)
+def resources(symbols):
+    return (
+        (
+            16,
+            symbols["InitEffectSprite"],
+            (symbols["HitSparkSprite"], symbols["ExtraHitSparkSprite"]),
+            5,
+        ),
+        (18, symbols["InitEffectSprite"], (symbols["WeaponSparkSprite"],), 0),
+        (33, symbols["InitEffectSprite"], (symbols["RainSplashSprite"],), 5),
+        (20, symbols["InitEffectSprite"], (symbols["EffectSprite20"],), 5),
+        (32, symbols["InitEffectSprite"], (symbols["SnowSprite"],), 5),
+        (22, symbols["InitEffectSprite"], (symbols["SmokeSprite"],), 5),
+        (23, symbols["InitEffectSprite"], (symbols["SmallSmokeSprite"],), 5),
+        (24, symbols["InitEffectSprite"], (symbols["EmberSprite"],), 6),
+        (12, symbols["InitEffectSprite"], (symbols["FlameSprites"],), 5),
+        (13, symbols["InitEffectSprite"], (symbols["FlameSprites"] + 1 * 36,), 5),
+        (14, symbols["InitEffectSprite"], (symbols["FlameSprites"] + 2 * 36,), 5),
+        (
+            15,
+            symbols["InitEffectSprite"],
+            (symbols["FlameSprites"] + 3 * 36, symbols["FlameSprites"] + 4 * 36),
+            5,
+        ),
+        (30, symbols["InitEffectSprite"], (symbols["ScreenOverlaySprite"],), 4),
+        *(
+            (
+                index,
+                symbols["InitEffectSprite"],
+                (symbols["ExplosionSprites"] + (index - 6) * 36,),
+                5,
+            )
+            for index in range(6, 11)
+        ),
+        (25, symbols["InitEffectSprite"], (symbols["ExplosionSprites"] + 5 * 36,), 6),
+        (19, symbols["InitEffectSprite"], (symbols["DustSprite"],), 5),
+        (21, symbols["InitEffectSprite"], (symbols["HealingSprite"],), 5),
+        (17, symbols["InitEffectFlatQuad"], (symbols["WaterRippleQuad"],), 5),
+        (29, symbols["InitEffectSprite"], (symbols["WaterSplashSprite"],), 5),
+        (34, symbols["InitEffectSprite"], (symbols["BubbleSprite"],), 5),
+        (35, symbols["InitEffectFlatQuad"], (symbols["LeavesQuad"],), 5),
+        (26, symbols["InitEffectFlatQuad"], (symbols["WindDebrisQuad"],), 5),
+        (0, symbols["InitEffectGouraudQuad"], (symbols["WeaponTrailQuad"],), 5),
+        (28, symbols["InitEffectGouraudQuad"], (symbols["ActorShadowQuad"],), 6),
+        (1, symbols["InitEffectSprite"], (symbols["BloodDropSprite"],), 0),
+        (2, symbols["InitEffectFlatQuad"], (symbols["SurfaceBloodQuad"],), 5),
+        (3, symbols["InitEffectFlatQuad"], (symbols["WallBloodQuad"],), 5),
+        (4, symbols["InitEffectFlatQuad"], (symbols["BloodPoolQuad"],), 5),
+        (5, 0, (), 0),
+        (27, symbols["InitEffectSprite"], (symbols["SmallDigitSprite"],), 0),
+    )
 
 
 class ResourceMachine(ThinkingMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
+        self.sizes = template_sizes(symbols)
         self.events = []
-        for entry in (
-            ALLOCATE,
-            RELEASE,
-            RESET,
-            LOAD_FILE,
-            LOAD_TIM,
-            SPRITE,
-            GOURAUD,
-            FLAT,
-            SET_SPRITE,
-        ):
+        self.redirects = {}
+        for address, code, entries in sources:
+            put(self, address, code)
+            for original, offset in entries:
+                self.redirects[original] = address + offset
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
+                )
+        self.resource_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "valloc",
+                "vfree",
+                "ResetEffects",
+                "LoadFile",
+                "LoadTimImage",
+                "InitEffectSprite",
+                "InitEffectGouraudQuad",
+                "InitEffectFlatQuad",
+                "SetSprt",
+            )
+        }
+        for entry in self.resource_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.observe, begin=entry, end=entry
             )
+
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def call(self, address, *arguments, instruction_limit=100000):
         return super().call(
             address,
             *arguments,
-            instruction_limit=400000 if address == INIT else instruction_limit,
+            instruction_limit=400000
+            if address == self.symbols["InitEffects"]
+            else instruction_limit,
         )
 
     def observe(self, cpu, address, size, data):
+        address = self.resource_entries[address]
+        symbols = self.symbols
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
-        if address == RESET:
-            self.events.append((address, read(self, STORAGE, "<I")[0]))
-        elif address == LOAD_FILE:
+        if address == symbols["ResetEffects"]:
+            self.events.append((address, read(self, symbols["EffectStorage"], "<I")[0]))
+        elif address == symbols["LoadFile"]:
             self.events.append(
                 (
                     address,
                     args[0],
-                    read(self, PENDING, "<h")[0],
-                    read(self, STORAGE, "<I")[0],
+                    read(self, symbols["EffectImagesPending"], "<h")[0],
+                    read(self, symbols["EffectStorage"], "<I")[0],
                 )
             )
-        elif address in SIZES:
+        elif address in self.sizes:
             self.events.append((address, *args))
         else:
             self.events.append((address, args[0]))
 
 
-def template(before, entry, descriptor, blend):
+def template(before, entry, descriptor, blend, symbols=MAIN_SYMBOLS):
+    sizes = template_sizes(symbols)
     mode, x, y, width, height, _, cx, cy, _, _, _ = struct.unpack(
         "<IhhHHIhhHHI", descriptor
     )
     scale = (2 - mode) & 31
     page = ((mode & 3) << 7) | ((y & 256) >> 4) | ((x & 1023) >> 6) | ((y & 512) << 2)
-    if entry == SPRITE:
+    if entry == symbols["InitEffectSprite"]:
         result = bytearray(before)
         width = (width << scale) & 65535
         struct.pack_into(
@@ -163,23 +250,30 @@ def template(before, entry, descriptor, blend):
         result[20:23] = bytes((128, 128, 128))
         struct.pack_into("<4HI", result, 24, width >> 1, height >> 1, 4096, 4096, 0)
     else:
-        result = bytearray(SIZES[entry])
+        result = bytearray(sizes[entry])
         u = (x << 2) & ((1 << ((8 - mode) & 31)) - 1)
         right = u + (width << scale) - 1
         bottom = y + height - 1
-        positions = (12, 24, 36, 48) if entry == GOURAUD else (12, 20, 28, 36)
+        positions = (
+            (12, 24, 36, 48)
+            if entry == symbols["InitEffectGouraudQuad"]
+            else (12, 20, 28, 36)
+        )
         for offset, (px, py) in zip(
             positions, ((u, y), (right, y), (u, bottom), (right, bottom)), strict=True
         ):
             result[offset : offset + 2] = bytes((px & 255, py & 255))
         struct.pack_into("<H", result, positions[1] + 2, page | ((blend & 3) << 5))
         struct.pack_into("<H", result, 14, ((cy << 6) | ((cx >> 4) & 63)) & 65535)
-        for offset in (4, 16, 28, 40) if entry == GOURAUD else (4,):
+        for offset in (
+            (4, 16, 28, 40) if entry == symbols["InitEffectGouraudQuad"] else (4,)
+        ):
             result[offset : offset + 3] = bytes((128, 128, 128))
     return bytes(result)
 
 
-def check_templates(machines):
+def check_templates(machines, symbols=MAIN_SYMBOLS):
+    sizes = template_sizes(symbols)
     count = 0
     samples = (
         (0, 0, 0, 0),
@@ -189,7 +283,7 @@ def check_templates(machines):
         (-1, -1, 32768, 256),
     )
     for entry, mode, blend, sample in itertools.product(
-        SIZES,
+        sizes,
         (0, 1, 2, 3, 8, 31, 32, 0xFFFF0001),
         (-2147483648, -1, 0, 5, 6, 0x10000001),
         samples,
@@ -197,8 +291,8 @@ def check_templates(machines):
         descriptor = struct.pack(
             "<IhhHHIhhHHI", mode, *sample, 0x801A0010, -1, -32768, 16, 1, 0x801A1000
         )
-        before = bytes((i * 53 + 19) & 255 for i in range(SIZES[entry]))
-        expected = template(before, entry, descriptor, blend)
+        before = bytes((i * 53 + 19) & 255 for i in range(sizes[entry]))
+        expected = template(before, entry, descriptor, blend, symbols)
         for machine in machines:
             put(machine, SOURCE - 8, b"\x69" * 8 + descriptor + b"\x96" * 8)
             put(machine, DESTINATION - 8, b"\x71" * 8 + before + b"\x17" * 8)
@@ -238,49 +332,60 @@ def archive_bytes(variant):
     return archive, offsets, images
 
 
-def check_initialization(machines):
+def check_initialization(machines, symbols=MAIN_SYMBOLS, after_init=None):
+    sizes = template_sizes(symbols)
     count = 0
     for pending, deferred, variant in itertools.product((0, 1, -1), (0, 1), range(3)):
         archive, offsets, images = archive_bytes(variant)
         file_words, free_words = 8192, 16384
-        file_at, pool = BASE + 8, BASE + (file_words + 2) * 4 + 8
+        file_at, pool = (
+            symbols["MemoryBase"] + 8,
+            symbols["MemoryBase"] + (file_words + 2) * 4 + 8,
+        )
         expected = {
             base: bytearray((i * 29 + 71) & 255 for i in range(size))
             for base, size in (
-                (0x800C4E08, 0x838),
-                (0x800C6B08, 52),
-                (0x8008E908, 36),
-                (STORAGE - 8, 40),
-                (IMAGE - 8, 44),
+                (
+                    symbols["EffectList"] - 8,
+                    symbols["WeaponSparkSprite"] + 48 - (symbols["EffectList"] - 8),
+                ),
+                (symbols["SmallDigitSprite"] - 8, 52),
+                (symbols["EffectImagesPending"] - 8, 36),
+                (symbols["EffectStorage"] - 8, 40),
+                (symbols["LoadedImage"] - 8, 44),
                 (pool, 64 * 248),
-                (DEFER - 8, 18),
+                (symbols["DeferImageSync"] - 8, 18),
             )
         }
-        patch(expected, PENDING, struct.pack("<h", pending))
-        patch(expected, DEFER, struct.pack("<h", deferred))
+        patch(expected, symbols["EffectImagesPending"], struct.pack("<h", pending))
+        patch(expected, symbols["DeferImageSync"], struct.pack("<h", deferred))
         for machine in machines:
-            initialize(machine, [(file_words, True), (free_words, False)])
+            initialize(
+                machine, [(file_words, True), (free_words, False)], symbols=symbols
+            )
             put(machine, file_at, bytes(archive))
             for base, region in expected.items():
                 put(machine, base, bytes(region))
             machine.events.clear()
-        calls, uploads = [(ALLOCATE, 64 * 248)], []
-        word(expected, STORAGE, pool)
+        calls, uploads = [(symbols["valloc"], 64 * 248)], []
+        word(expected, symbols["EffectStorage"], pool)
         if pending:
-            patch(expected, PENDING, bytes(2))
-            calls.append((LOAD_FILE, PATH, 0, pool))
-            uploads.append((LOAD_FILE, PATH))
-            descriptor = bytearray(expected[IMAGE - 8][8:36])
+            patch(expected, symbols["EffectImagesPending"], bytes(2))
+            calls.append((symbols["LoadFile"], symbols["EffectArchivePath"], 0, pool))
+            uploads.append((symbols["LoadFile"], symbols["EffectArchivePath"]))
+            descriptor = bytearray(expected[symbols["LoadedImage"] - 8][8:36])
             struct.pack_into("<I", archive, 0, 0x80000024)
             for i, offset in enumerate(offsets):
                 struct.pack_into("<I", archive, 4 + i * 4, file_at + offset)
-            for index, entry, destinations, blend in RESOURCES:
+            for index, entry, destinations, blend in resources(symbols):
                 pointer = file_at + offsets[index]
-                calls.append((LOAD_TIM, pointer))
-                changed, submissions, pixel_at = expected_uploads(images[index])
+                calls.append((symbols["LoadTimImage"], pointer))
+                changed, submissions, pixel_at = expected_uploads(
+                    images[index], symbols
+                )
                 archive[offsets[index] : offsets[index] + len(changed)] = changed
                 uploads += submissions + (
-                    [] if deferred else [(DRAW_SYNC, 0, bytes(2))]
+                    [] if deferred else [(symbols["DrawSync"], 0, bytes(2))]
                 )
                 mode = struct.unpack_from("<I", changed, 4)[0]
                 struct.pack_into("<I", descriptor, 0, mode & 3)
@@ -290,24 +395,36 @@ def check_initialization(machines):
                     descriptor[16:24] = changed[12:20]
                     struct.pack_into("<I", descriptor, 24, pointer + 20)
                 for destination in destinations:
-                    calls.append((entry, destination, IMAGE, blend))
-                    before = peek(expected, destination, SIZES[entry])
+                    calls.append((entry, destination, symbols["LoadedImage"], blend))
+                    before = peek(expected, destination, sizes[entry])
                     patch(
                         expected,
                         destination,
-                        template(before, entry, descriptor, blend),
+                        template(before, entry, descriptor, blend, symbols),
                     )
                 if index == 2:
-                    destination = 0x800C5368
-                    calls.append((SPRITE, destination, IMAGE, 5))
+                    destination = symbols["SubmergedBloodSprite"]
+                    calls.append(
+                        (
+                            symbols["InitEffectSprite"],
+                            destination,
+                            symbols["LoadedImage"],
+                            5,
+                        )
+                    )
                     patch(
                         expected,
                         destination,
                         template(
-                            peek(expected, destination, SIZES[SPRITE]),
-                            SPRITE,
+                            peek(
+                                expected,
+                                destination,
+                                sizes[symbols["InitEffectSprite"]],
+                            ),
+                            symbols["InitEffectSprite"],
                             descriptor,
                             5,
+                            symbols,
                         ),
                     )
                 if index == 33:
@@ -316,18 +433,18 @@ def check_initialization(machines):
                     patch(expected, destinations[0] + 26, bytes(descriptor[10:12]))
                 if index == 5:
                     cx, cy = struct.unpack_from("<2h", descriptor, 16)
-                    patch(expected, 0x8008EB18, bytes(descriptor[16:20]))
+                    patch(expected, symbols["BloodMaskX"], bytes(descriptor[16:20]))
                     patch(
                         expected,
-                        0x8008EB20,
+                        symbols["BloodMaskClut"],
                         struct.pack("<H", ((cy << 6) | ((cx >> 4) & 63)) & 65535),
                     )
-            patch(expected, IMAGE, bytes(descriptor))
-            patch(expected, 0x800C6B18, struct.pack("<2H", 4, 5))
-            patch(expected, 0x800C6B28, struct.pack("<2h", 2, 3))
-            calls.append((RELEASE, file_at))
+            patch(expected, symbols["LoadedImage"], bytes(descriptor))
+            patch(expected, symbols["SmallDigitSprite"] + 8, struct.pack("<2H", 4, 5))
+            patch(expected, symbols["SmallDigitSprite"] + 24, struct.pack("<2h", 2, 3))
+            calls.append((symbols["vfree"], file_at))
             for destination, x, y, u, v, height in zip(
-                TEMPLATES,
+                templates(symbols),
                 (-160, 0, -160, -160, 0, 0),
                 (-120, -120, -120, -104, -120, -104),
                 (0, 32, 0, 0, 32, 32),
@@ -335,22 +452,22 @@ def check_initialization(machines):
                 (240, 240, 16, 224, 16, 224),
                 strict=True,
             ):
-                calls.append((SET_SPRITE, destination))
+                calls.append((symbols["SetSprt"], destination))
                 patch(expected, destination + 3, b"\x04")
                 patch(expected, destination + 4, bytes((64, 64, 64, 0x66)))
                 patch(expected, destination + 8, struct.pack("<2h2B", x, y, u, v))
                 patch(expected, destination + 16, struct.pack("<2h", 160, height))
-        calls.append((RESET, pool))
+        calls.append((symbols["ResetEffects"], pool))
         for i in range(64):
             word(expected, pool + i * 248 + 4, -1)
-            word(expected, SLOTS + i * 4, pool + i * 248)
-        word(expected, LIST + 8, 0)
-        word(expected, CURSOR, SLOTS)
-        word(expected, CALLBACK, 0)
-        patch(expected, WEATHER, bytes(2))
+            word(expected, symbols["EffectFreeSlots"] + i * 4, pool + i * 248)
+        word(expected, symbols["EffectList"] + 8, 0)
+        word(expected, symbols["EffectFreeCursor"], symbols["EffectFreeSlots"])
+        word(expected, symbols["WeatherAfterUpdate"], 0)
+        patch(expected, symbols["WeatherEnabled"], bytes(2))
         for machine in machines:
-            with gpu(machine, file_at) as actual_uploads:
-                machine.checked_call(INIT)
+            with gpu(machine, file_at, symbols=symbols) as actual_uploads:
+                machine.checked_call(symbols["InitEffects"])
             if machine.events != calls or actual_uploads != uploads:
                 raise ValueError(
                     f"effect initialization call/upload order differs: {pending, deferred, variant}"
@@ -360,22 +477,26 @@ def check_initialization(machines):
             expect_layout(
                 machine,
                 [(file_words, not pending), (3968, True), (free_words - 3970, False)],
+                symbols,
             )
         verify(machines, expected)
+        if after_init is not None:
+            after_init(machines, expected, symbols)
         # A later mission allocates again with the image flag already cleared.
         # The freed archive can become the next pool; the previous pool is retained.
         next_pool = file_at if pending else pool + 64 * 248 + 8
         expected[next_pool] = bytearray(get(machines[0], next_pool, 64 * 248))
-        word(expected, STORAGE, next_pool)
+        word(expected, symbols["EffectStorage"], next_pool)
         for i in range(64):
             word(expected, next_pool + i * 248 + 4, -1)
-            word(expected, SLOTS + i * 4, next_pool + i * 248)
+            word(expected, symbols["EffectFreeSlots"] + i * 4, next_pool + i * 248)
         for machine in machines:
             machine.events.clear()
-            with gpu(machine, file_at) as actual_uploads:
-                machine.checked_call(INIT)
+            with gpu(machine, file_at, symbols=symbols) as actual_uploads:
+                machine.checked_call(symbols["InitEffects"])
             if (
-                machine.events != [(ALLOCATE, 64 * 248), (RESET, next_pool)]
+                machine.events
+                != [(symbols["valloc"], 64 * 248), (symbols["ResetEffects"], next_pool)]
                 or actual_uploads
             ):
                 raise ValueError(
@@ -396,8 +517,11 @@ def check_initialization(machines):
                     (3968, True),
                     (free_words - 7940, False),
                 ],
+                symbols,
             )
         verify(machines, expected)
+        if after_init is not None:
+            after_init(machines, expected, symbols)
         count += 1
     return count
 

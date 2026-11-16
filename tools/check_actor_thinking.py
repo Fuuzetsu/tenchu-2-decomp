@@ -17,7 +17,7 @@ from unicorn import mips_const as mips
 
 from check_actor_actions import CURRENT
 from check_actor_setup import read, write
-from check_geometry import ROOT, Machine, short
+from check_geometry import ROOT, SQRT, Machine, short
 from check_graphics import get, put
 from check_pad import PORTS
 
@@ -30,8 +30,8 @@ OVERRIDE_MAPS = (2, 3, 9, 10, 11, 12, 16, 18, 19)
 
 
 class ThinkingMachine(Machine):
-    def __init__(self, image, *, gp=0x8008E464):
-        super().__init__(image, gp=gp)
+    def __init__(self, image, *, gp=0x8008E464, sqrt_address=SQRT):
+        super().__init__(image, gp=gp, sqrt_address=sqrt_address)
         self.random = []
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.on_random, begin=RANDOM, end=RANDOM

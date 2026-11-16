@@ -5318,6 +5318,21 @@
       ]
     },
     {
+      "start": "0x1d518",
+      "size": 1780,
+      "source": "src/game.exe/effect_init.c",
+      "functions": [
+        "InitEffects"
+      ],
+      "gp_externs": [
+        "EffectImagesPending",
+        "EffectStorage",
+        "BloodMaskX",
+        "BloodMaskY",
+        "BloodMaskClut"
+      ]
+    },
+    {
       "start": "0x1dc0c",
       "size": 32,
       "source": "src/game.exe/effect_reset.c",
@@ -5353,6 +5368,52 @@
         "EffectFreeCursor",
         "WeatherEnabled",
         "WeatherAfterUpdate"
+      ]
+    },
+    {
+      "start": "0x1dedc",
+      "size": 1216,
+      "source": "src/game.exe/screen_blend.c",
+      "functions": [
+        "DrawScreenBlend"
+      ],
+      "gp_externs": [
+        "ScreenBlendTick"
+      ]
+    },
+    {
+      "start": "0x1e39c",
+      "size": 444,
+      "source": "src/game.exe/screen_blend_prepare.c",
+      "functions": [
+        "PrepareScreenBlend"
+      ]
+    },
+    {
+      "start": "0x1e558",
+      "size": 900,
+      "source": "src/game.exe/screen_pattern_draw.c",
+      "functions": [
+        "DrawPatternedScreenBlend"
+      ],
+      "gp_externs": [
+        "ScreenBlendPattern"
+      ]
+    },
+    {
+      "start": "0x1e8dc",
+      "size": 324,
+      "source": "src/game.exe/screen_color.c",
+      "functions": [
+        "DrawColorScreenBlend"
+      ]
+    },
+    {
+      "start": "0x1ea20",
+      "size": 488,
+      "source": "src/game.exe/screen_pattern.c",
+      "functions": [
+        "InitScreenBlendPattern"
       ]
     },
     {
@@ -5412,6 +5473,16 @@
       "functions": [
         "DrawActorShadow",
         "DrawFootShadow"
+      ]
+    },
+    {
+      "start": "0x2500c",
+      "size": 964,
+      "source": "src/game.exe/effect_texture.c",
+      "functions": [
+        "InitEffectSprite",
+        "InitEffectGouraudQuad",
+        "InitEffectFlatQuad"
       ]
     },
     {
