@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 409 C functions / 244,372 text bytes in 296 units,
+Current recovery is 411 C functions / 245,268 text bytes in 298 units,
 plus 1,878 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -114,8 +114,9 @@ Complete mission preparation `800646bc` now has a behavior-checked draft; five
 epilogue scheduling instructions remain different. The complete mission loop
 `80064a34` now matches and passes the saved objective/countdown, population and
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
-actor activation now match and pass their saved records. Continue the remaining
-mission/engine bodies; the other twelve images remain unrecovered.
+actor activation now match and pass their saved records. Frame presentation and
+buffer switching also match; continue graphics initialization and remaining
+mission/engine bodies. The other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -7206,4 +7207,58 @@ Continue the remaining frame/presentation and mission lifecycle bodies, beginnin
 with PresentFrame `80017280` and SwitchDrawingBuffer `800174c4`, whose packet-byte
 accounting was verified while recovering activation. Preparation/camera and older
 matching drafts remain open, as does complete ordinary-play validation.
+The complete goal remains active.
+
+Actor activation was committed as `e420e9e` (Codex). Complete PresentFrame
+`80017280`/580 and SwitchDrawingBuffer `800174c4`/316 now match in
+`src/game.exe/{present_frame,drawing_buffer}.c`. The presentation caller retains
+both source branches' page/work-base handoff; the compiler shares their trailing
+instructions exactly. Buffer switching caches its base as an integer address,
+preserving the original addition operand order. Both use the default compiler
+profile without padding, instruction patches or exceptional flags.
+
+Packet consumption is a signed difference. Reaching 0x14000 bytes resets graphics
+and skips synchronization, submission and clock advancement, but still selects
+and clears the next page. Negative intervals submit without waiting or advancing
+the clock. Normal presentation subtracts 240 scanlines per requested interval
+(or 240 for interval zero). An on-time call compacts the ordering table, waits the
+requested interval and advances one tick. A late call during a pending file read
+also compacts/waits but advances three ticks. Otherwise the persistent signed
+phase advances modulo seven; six calls advance one tick without an additional
+wait/compaction, and the seventh waits VSync(0) and advances three. Submission
+still occurs for all of these non-overflow decisions. The simpler buffer wrapper
+always advances one tick for a nonnegative interval. Neither routine clamps
+invalid incoming pages, phases or wrapping clock values.
+
+The short at `8008e4de` remains explicitly named PresentationUnknownFlag: this
+GAME.EXE function resets it, but the evidence does not establish a broader role.
+The capture's display decision is the local mode register, not this word.
+Live page, ordering-table, color, file-read and tick reads retain their positions
+across callbacks; the return value reloads the page after GsClearOt.
+
+`check_presentation.py` reuses the existing instruction/ABI, owned-memory and
+DMA-chain fixtures. 1,365 overflow/timing/arithmetic cases and twenty callback
+mutations agree on original, rebuilt and independent C. Eighteen more cases run
+actual CompactOrderingTable, SDK work-pointer access and GsClearOt descriptor
+setup, with supplied low-level table fill and GPU boundaries. Twenty-one
+persistent late-frame steps verify three full phase cycles.
+
+All 2,320 display calls in the existing BizHawk training-final capture also pass:
+1,511 decisions use mode one, 694 use mode zero, and 115 use mode six. The checker
+imports the existing capture reader and compares recorded state, clock/page/work
+ownership and the observed decision register. Its VSync input is reconstructed
+from the captured lateness word by undoing the known interval subtraction; it
+does not supply the decision itself. Each call begins at its recorded boundary.
+This verifies the presentation policy under those supplied hardware responses,
+not raw VSync measurement, GPU pixels, complete SDK behavior or whole-game play.
+The movie, RAM and trace remain external to Git.
+
+Coverage is 411 matching C functions / 245,268 text bytes in 298 units, plus the
+unchanged read-only/small data and six assembly functions. All thirteen image
+checks, 24 tool tests and 159-file Python formatting/lint checks pass. Inventory
+is 417 reviewed of 519 provisional game entries, alongside 449 provisional SDK
+entries; the extent conflict, gap, 37 calls and 329 data-pointer boundaries remain.
+Continue graphics initialization `8001715c`/292, then LoadMissionActors `8002f6f4`
+and remaining mission/engine bodies. Preparation/camera and older nonmatching
+drafts, the other twelve images and full ordinary-play evidence remain open.
 The complete goal remains active.

@@ -226,6 +226,45 @@
       ]
     },
     {
+      "start": "0x5a80",
+      "size": 580,
+      "source": "src/game.exe/present_frame.c",
+      "functions": [
+        "PresentFrame"
+      ],
+      "gp_externs": [
+        "PresentationUnknownFlag",
+        "FrameLateness",
+        "LateFramePhase",
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x5cc4",
+      "size": 316,
+      "source": "src/game.exe/drawing_buffer.c",
+      "functions": [
+        "SwitchDrawingBuffer"
+      ],
+      "gp_externs": [
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
       "start": "0x5e00",
       "size": 412,
       "source": "src/game.exe/image_load.c",

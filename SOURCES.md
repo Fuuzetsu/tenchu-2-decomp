@@ -5787,3 +5787,51 @@ XYZ versus four-word home copies and live callback mutations. The existing actio
 weapon and pose boundaries remain supplied; distance/direction and the optional
 body-collision integration execute their real code. This does not establish all
 callee behavior, rendered output or ordinary play.
+
+
+## Complete frame presentation and buffer switching (2026-11-16)
+
+`src/game.exe/present_frame.c` and `drawing_buffer.c` recover PresentFrame
+`80017280`/580 and SwitchDrawingBuffer `800174c4`/316 from the JP instructions,
+mission/loading callers, SDK call boundaries and the already-reviewed packet,
+ordering-table and clock globals. Private
+`tenchu2-campaign-20261108/jp-controllers/c/80017280.c` supplies earlier decompiler
+context for presentation; buffer switching was recovered directly from its JP
+instructions. Both match under the unchanged compiler profile. The duplicated
+page handoff in presentation and integer address arithmetic in buffer switching
+preserve the original compiler's control flow and addition operand order.
+
+T1 `src/main.exe/3DCTRL.C::{InitGraphicsSystem,EndDrawing}` at read-only revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` supplies related packet ownership,
+SDK submission and drawing-page context. Its SkipFrame policy and packet limits
+are different; T2's signed overflow check, seven-phase late-frame policy, pending
+file-read branch and one/three-tick clock changes are verified from T2 itself.
+The cleared short at `8008e4de` retains an explicitly unknown name, distinct from
+the local presentation mode. No T2 debug symbols are inferred.
+
+PC `tools/retail-capture/{probe.rs,inspect_trace.py}` and
+`crates/tenchu-pc/src/retail/tenchu2.rs` at read-only revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` establish the existing recording format,
+entry/decision/return observations and the corresponding captured tick changes.
+Those files were clean at that revision. `tools/check_presentation.py` imports
+that existing trace reader; it adds no raw-input capture/replay framework.
+The private `two-releases-20261110/t2-recorded/training-final/updates.ram.gz`
+recording is external to that revision and has SHA-256
+`a165a3b93b237ce2f94c6bbb8f928eadf05c717fb0fb27ba184a44ea59433132`.
+
+The fixture reuses existing instruction/ABI, guarded-memory and synthetic
+DMA-chain checks. 1,365 policy/arithmetic and twenty live-state mutation cases,
+eighteen actual compaction/SDK descriptor cases and twenty-one persistent phase
+steps pass original, rebuilt and independently linked C. SDK work-pointer
+get/set execute directly. GsClearOt executes its descriptor calculations; its
+low-level table fill is supplied. GPU submission, reset, waits and swaps remain
+observed/supplied boundaries.
+
+All 2,320 recorded display calls pass, including 1,511 mode-one, 694 mode-zero
+and 115 mode-six decisions and the complete selected presentation state. The
+recording stores lateness instead of the raw VSync return; the fixture reverses
+only the known interval subtraction to supply that hardware response, then checks
+the resulting decision against the captured register and tick/page transitions.
+Calls start from their individual recorded states. This does not independently
+validate VSync timing, pixels, other SDK bodies or complete ordinary play. Captured
+RAM, movie inputs and trace data remain outside this repository.
