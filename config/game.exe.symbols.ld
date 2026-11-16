@@ -378,6 +378,7 @@ PROVIDE(ControlCurrentActorWall = 0x80025440);
 PROVIDE(TryEnterCurrentActorWall = 0x800227d8);
 PROVIDE(StartCurrentActorCarry = 0x80020150);
 PROVIDE(NotifyItemPickup = 0x80051bb0);
+PROVIDE(DrawPickupNotifications = 0x80051c4c);
 PROVIDE(GetVectorDifference = 0x8002f5c4);
 PROVIDE(VectorDifference = 0x800c3c48);
 PROVIDE(ActorWallProbe = 0x800c2fe8);

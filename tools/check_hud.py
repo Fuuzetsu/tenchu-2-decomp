@@ -70,8 +70,10 @@ class HudMachine(ThinkingMachine):
         self.entries, self.indices = Counter(), Counter()
         self.bounded_items = True
         self.routes = {at: CODE + at - INIT for at in ENTRIES} if code else {}
+        self.canonical = {target: entry for entry, target in self.routes.items()}
         if code:
             put(self, CODE, code)
+            self.canonical.update({CODE + at - INIT: at for at in TRAPS})
         entries = {*ENTRIES, *TRAPS, SPRITE, QUAD, ITEMS}
         if code:
             entries.update(CODE + at - INIT for at in (*ENTRIES, *TRAPS))
@@ -89,8 +91,7 @@ class HudMachine(ThinkingMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if CODE <= address < CODE + 2112:
-            address += INIT - CODE
+        address = self.canonical.get(address, address)
         if address in ENTRIES:
             self.entries[address] += 1
             return

@@ -14,5 +14,6 @@ void DrawHud(void);
 int DrawHudNumber(int value, short x, short y, int priority);
 void ShowActorHealth(Actor *actor);
 void DrawItemHud(void);
+int DrawPickupNotifications(void);
 
 #endif

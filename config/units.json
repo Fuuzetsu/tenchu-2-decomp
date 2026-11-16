@@ -2672,6 +2672,17 @@
       ]
     },
     {
+      "start": "0x3fdb0",
+      "size": 444,
+      "source": "src/game.exe/item_hud.c",
+      "functions": [
+        "DrawItemHud"
+      ],
+      "gp_externs": [
+        "ItemSelectionRow"
+      ]
+    },
+    {
       "start": "0x3ff6c",
       "size": 808,
       "source": "src/game.exe/item_selection.c",
@@ -2702,10 +2713,11 @@
     },
     {
       "start": "0x403b0",
-      "size": 156,
+      "size": 508,
       "source": "src/game.exe/item_notify.c",
       "functions": [
-        "NotifyItemPickup"
+        "NotifyItemPickup",
+        "DrawPickupNotifications"
       ]
     },
     {

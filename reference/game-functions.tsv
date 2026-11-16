@@ -311,12 +311,14 @@
 80050db8	1624	DrawDynamicMapObjects	Descriptive name; JP dynamic culling, collision lifetime, breaking-model dispatch and placed flame parameters; exact C
 80051410	268	DrawMapObjects	Descriptive name; JP pending flame contacts, actor burn/sound and static/dynamic dispatch; exact C
 8005151c	148	FreeMapObjects	Descriptive name; JP model list and static/dynamic/action release order; exact C
+800515b0	444	DrawItemHud	Descriptive name; JP five-icon traversal, live inventory reads, rotating selection and notification gating; exact C
 8005176c	92	CountActorItems	Descriptive name; JP 21-slot nonzero/quantity count and optional ordered outputs; exact C
 800517c8	260	FindActorItem	Descriptive name; JP byte current index, signed count and full-width direction over 21 wrapping slots; exact C
 800518cc	456	SelectActorItem	Descriptive name; JP inventory cycling, player-only cursor/highlights and sentinel gates; exact C
 80051a94	88	RefreshActorItemSelection	Descriptive name; JP occupied-selection forward/backward refresh versus empty forward selection; exact C
 80051b78	56	RefundActorItem	Descriptive name; JP active-item marker gate, selection restore and byte inventory wrap; exact C
 80051bb0	156	NotifyItemPickup	Descriptive name; JP four-slot item notification queue, negative-slot test and oldest eviction; exact C
+80051c4c	352	DrawPickupNotifications	Descriptive name; JP four-slot notification blink, short lifetime and front-only queue expiry; exact C
 80051dac	440	PlaceMissionItemUnlocks	Descriptive name; JP packed mission/character placement, saved stock gate and map 13 extra unlock; exact C
 80052628	972	TraceItemAim	Descriptive name; JP normalized or explicit terrain stepping, node-boundary skips and conditional failure backtrack; exact C
 800529f4	2488	UpdateItems	Descriptive name; JP deferred unlocks, held model, mutable item dispatch, aim/reticle feedback and explored-grid marking; exact C

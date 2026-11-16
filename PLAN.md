@@ -48,7 +48,7 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 401 C functions / 233,384 text bytes in 289 units,
+Current recovery is 403 C functions / 234,180 text bytes in 290 units,
 plus 1,854 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
@@ -106,9 +106,10 @@ has a nonmatching draft: saved camera fields agree throughout the same replay,
 but 148 records differ in an untouched ray-vector word copied to collision scratch.
 Its sixteen-byte frame difference and seven mirror-path register choices remain
 open. In-game HUD initialization, drawing, numeric sprites and enemy-health
-registration now match, and all 4,260 saved HUD updates pass. Continue item-strip
-and pickup-notification drawing (`800515b0`/`80051c4c`), then the mission/campaign
-dispatcher at `80062310`; the other twelve images remain unrecovered.
+registration now match, and all 4,260 saved HUD updates pass. Item-strip and
+pickup-notification drawing (`800515b0`/`80051c4c`) also match and pass the same
+records with independently linked C. Continue the mission/campaign dispatcher
+at `80062310`; the other twelve images remain unrecovered.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -6874,3 +6875,50 @@ and pickup-notification drawing `80051c4c`/352, using these saved records, then
 review the mission/campaign loop `80062310` and its existing campaign-route oracle.
 Camera stack-layout differences, older nonmatching functions, SDK/other images
 and ordinary-play validation remain open. The complete goal is active.
+
+
+Health/awareness HUD recovery was committed as `dfcc830` (Codex). The remaining
+item strip now matches in `item_hud.c`: DrawItemHud `800515b0`/444. Pickup drawing
+DrawPickupNotifications `80051c4c`/352 extends the existing `item_notify.c` unit;
+its previously recovered 156-byte registration routine remains unchanged. The
+normal compiler profile and verified ItemSelectionRow GP declaration reproduce
+all 796 new bytes. Short coordinates and initializing the cached start alongside
+the loop counter retain the original integer promotion and register lifetimes.
+
+The strip searches the 21-slot inventory and displays at most five occupied
+slots, omitting the numeric count for item zero. It retains the selected index
+after inventory search but reads the live player/inventory again after drawing.
+Cursor rotation wraps by -0x4000 and the row changes only after cursor submission.
+A high-bit selection or failed search skips the entire notification update; a
+zero-row search accepts low-seven-bit indices beyond the inventory without adding
+a clamp. A valid empty traversal still advances notifications.
+
+Notification drawing tests timer bit two before decrementing each occupied
+slot's signed short timer. Negative item slots neither consume space nor age.
+Expired entries are removed only from the front, with at most four shifts; an
+expired later entry behind a live or negative front remains. The final item field
+is cleared to -1 but its timer is retained. A timer initially zero becomes -1
+and therefore does not expire. Sprite indices and callback-time reads remain
+unchecked as in the original.
+
+`check_item_hud.py` extends the existing HUD/selection/guarded-memory fixtures.
+168 notification and 365 strip cases pass retail, rebuilt and independently linked
+C, including holes, zero/negative/wrapping timers, cursor-as-item indices, empty/full
+inventories, all relevant selection gates and callback changes of actor ownership,
+counts, cursor and queue. All 4,260 saved JP HUD updates also pass all three builds,
+executing 4,040 notification updates and 730 pickup registrations. The complete
+HUD, item strip and notification unit are independently linked together for that
+replay; real numeric drawing and inventory search execute. Original HUD ownership,
+arithmetic and division-trap checks also pass after generalizing fixture routes.
+Full guarded state, complete sprite/quad payloads, call order and ABI are compared;
+the existing GPU/reticle boundaries do not establish pixels or ordinary play.
+
+Exact recovery is 403 C functions / 234,180 text bytes in 290 units, plus 1,854
+rodata and twelve small-data bytes. Six handwritten functions remain separate,
+for 409 reviewed game entries. All thirteen images, 24 tool tests and 153-file
+Python formatting/lint checks pass. Inventory retains 519 provisional game /
+449 SDK entries, one extent conflict, one gap, 37 unresolved calls and 329 data
+pointers. Continue campaign dispatch `80062310` with the
+existing route oracle, retaining the camera stack-layout differences, older drafts,
+SDK/other-image recovery and ordinary-play validation as unresolved work. The
+complete goal remains active.

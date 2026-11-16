@@ -5528,3 +5528,34 @@ bounded reticle slices. Full guarded memory and raw sprite/quad call payloads ar
 compared in addition to every saved HUD field. Item-strip and notification drawing
 remain preserved instructions. Sprite/quad GPU submission stays at the original
 recorder boundary, so these checks do not establish rendered pixels or ordinary play.
+
+
+## Item-strip and pickup-notification drawing (2026-11-16)
+
+`item_hud.c` recovers DrawItemHud `800515b0`/444; `item_notify.c` adds
+DrawPickupNotifications `80051c4c`/352 beside the unchanged NotifyItemPickup.
+Descriptive names, layouts, live reads and control flow are verified against the
+JP instructions, existing item/HUD callers and private
+`tenchu2-campaign-20261108/jp-controllers/c/{800515b0,80051c4c}.c` exports.
+No new image-data ownership or original debug-symbol names are claimed.
+
+T1 `src/main.exe/INFOVIEW.C::{DrawItemCursor,PutNumberInline,DrawItemIcon,PutItemList}`
+at read-only revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8` provides related
+item/cursor/notification context. T2 keeps its own 21-item traversal, five visible
+slots, coordinates, rotating cursor, zero-item count suppression and front-only
+notification expiry. PC `crates/tenchu-core/src/tenchu2/hud.rs::inventory` at
+read-only revision `63c82b53e5b250de947b6e508a29a3a32eecbe29` supplies prior
+behavior context; optional bandages, the additional slot and bounds checks are
+not imported. Invalid selections freeze notifications in the original routine.
+
+`check_item_hud.py` reuses the existing instruction/ABI/guarded-memory fixtures,
+verified inventory-search model and private `hud-oracle.py` / `jp-hud-oracle.jsonl`.
+168 notification and 365 traversal cases cover timer/selection boundaries,
+unchecked sprite indices, live owner/inventory/queue mutation and untouched bytes.
+Retail, rebuilt and independently linked C agree on full memory and call payloads.
+All 4,260 saved JP updates also agree, including 4,040 notification updates and
+730 pickup registrations, with actual numeric and inventory-search instructions.
+The independently linked build includes all three HUD source units. State persists
+between updates; GPU submission and reticle slices retain the existing recorder's
+boundaries. These are instruction records, not rendered-pixel or ordinary-play
+validation.
