@@ -198,12 +198,60 @@
       ]
     },
     {
+      "start": "0x4eb4",
+      "size": 152,
+      "source": "src/game.exe/audio_init.c",
+      "functions": [
+        "InitAudioSystem",
+        "ShutdownAudioSystem"
+      ]
+    },
+    {
       "start": "0x4f4c",
       "size": 56,
       "source": "src/game.exe/audio_volume.c",
       "functions": [
         "SetMasterVolume"
       ]
+    },
+    {
+      "start": "0x4f84",
+      "size": 80,
+      "source": "src/game.exe/audio_effect_volume.c",
+      "functions": [
+        "SetSoundEffectVolume"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x4fd4",
+      "size": 96,
+      "source": "src/game.exe/audio_reverb.c",
+      "functions": [
+        "SetSoundReverb"
+      ],
+      "gp_externs": [
+        "SoundBankData"
+      ]
+    },
+    {
+      "start": "0x5034",
+      "size": 480,
+      "source": "src/game.exe/audio_bank.c",
+      "functions": [
+        "LoadMissionSound"
+      ],
+      "gp_externs": [
+        "SoundBankData",
+        "SoundEffectBank",
+        "SoundEffectNote"
+      ],
+      "rodata": {
+        "start": "0x904",
+        "size": 88
+      }
     },
     {
       "start": "0x5214",

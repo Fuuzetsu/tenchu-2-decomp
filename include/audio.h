@@ -3,6 +3,19 @@
 
 #include "cd.h"
 
+typedef struct VabHdr {
+    int form, ver, id;
+    unsigned int fsize;
+    unsigned short reserved0, ps, ts, vs;
+    unsigned char mvol, pan, attr1, attr2;
+    unsigned int reserved1;
+} VabHdr;
+
+enum {
+    VAB_FIXED_METADATA_SIZE = 0xa20,
+    VAB_TONE_BYTES_PER_PROGRAM = 512
+};
+
 typedef struct XaTrack {
     short id;
     unsigned char repeat, channel;
@@ -29,7 +42,17 @@ extern int XaStartSector, XaEndSector, XaPlaybackOffset;
 extern int XaReadResetWord;
 extern short AmbientSoundIntervals[], AmbientBaseVoice, AmbientVariantVoice;
 extern int AmbientBaseTick;
+extern VabHdr *SoundBankData;
+extern unsigned char SoundBankPrefixes[];
+extern char MenuSoundBankFormat[], MenuSoundBankDirectory[];
+extern char MissionSoundBankFormat[], MissionSoundBankDirectory[];
+extern char NoSoundBankBufferMessage[];
 
+void InitAudioSystem(void);
+void ShutdownAudioSystem(void);
+void LoadMissionSound(short character, short map);
+void SetSoundEffectVolume(short volume);
+void SetSoundReverb(short volume);
 void LoadXaArchive(char *path, void *tracks);
 int PlayXaTrack(short track);
 void StopXaTrack(void);
@@ -42,6 +65,22 @@ int PlaySoundEffect(int sound, int parameters);
 void SsSetSerialVol(char channel, short left, short right);
 void SsSetSerialAttr(char channel, char attribute, char mode);
 void SsSetMVol(short left, short right);
+void SsSetRVol(short left, short right);
+void SsInit(void);
+void SsSetTickMode(long mode);
+void SsSetStereo(void);
+void SsSetMono(void);
+void SsStart(void);
+void SsEnd(void);
+void SsQuit(void);
+short SsUtSetReverbType(short type);
+void SsUtSetReverbDepth(short left, short right);
+void SsUtReverbOff(void);
+void SsUtReverbOn(void);
+void SsVabClose(short bank);
+short SsVabOpenHead(unsigned char *header, short bank);
+short SsVabTransBody(unsigned char *body, short bank);
+short SsVabTransCompleted(short mode);
 
 short SsUtKeyOnV(short voice, short bank, short program, short tone,
                   short note, short fine, short left, short right);

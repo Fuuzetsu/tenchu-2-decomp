@@ -18,7 +18,7 @@ typedef struct GameSaveState {
     unsigned int random_seed;
     unsigned char unknown08;
     unsigned char difficulty_option;
-    unsigned char unknown0a;
+    unsigned char mono_sound;
     unsigned char music_volume;
     unsigned char effects_volume;
     unsigned char control_type;

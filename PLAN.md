@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game module load addresses are now verified;
 menu/open/trial module addresses still need review.
 
-Current recovery is 431 C functions / 252,852 text bytes in 318 units,
-plus 1,898 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+Current recovery is 436 C functions / 253,660 text bytes in 322 units,
+plus 1,986 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. All thirteen images remain
 byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -7608,3 +7608,36 @@ sound-bank loading `80016834` and its initialization/effect-volume/reverb helper
 then the remaining game/engine controllers. Physics/hurt and other nonmatching
 bodies, other images, SDK/boundary audit and full ordinary play remain open. The
 complete goal stays active.
+
+The XA recovery was committed as `3c0a94f` (Codex). Mission sound-bank loading
+`80016834`/480 and its 88-byte jump table now match, together with audio setup
+`800166b4`/100, shutdown `80016718`/52, effects volume `80016784`/80 and reverb
+`800167d4`/96. All five use the normal compiler profile and original frames.
+T1's VAB type and setup/disposal routines provide context; T2's global ownership,
+mission selection and mute/restore sequence are recovered from its instructions.
+Save byte 0x0a is identified as mono_sound. SDK bindings are checked against local
+named signatures and their call targets; no SDK C coverage is added.
+
+The bank loader retains close-before-free, a live pointer reload after close,
+stereo/mono selection even on unload, note 36, character/menu paths, signed-short
+arguments, fatal bank-open handling, unsigned program count, sample transfer before
+header-only resizing and map-specific reverb. Loading restores the current saved
+effect volume after VSync; a saved zero does not issue the explicit-zero key-off.
+Reverb captures the bank-presence decision before its SDK call.
+
+`check_audio_bank.py` runs retail, rebuilt and independently linked game audio
+and allocator C. All 72 volume/reverb cases, eight setup/shutdown cases, 139 bank
+loads, six callback mutations and nine persistent lifecycle steps pass. Owned
+memory, guards, register preservation, arguments and boundary-time state agree.
+Actual formatting/free/reallocation execute. File/SPU/VSync/cleanup-registration
+boundaries are supplied; no sound output, transfer timing or ordinary play is
+claimed. The fixture includes failed opens and complete bank replacement/release.
+
+Coverage is 436 matching C functions / 253,660 text bytes in 322 units, plus
+1,986 read-only bytes, twelve small-data bytes and six separately counted assembly
+functions. All thirteen images, 24 tool tests and 165-file Python formatting/lint
+pass. Inventory is 442 reviewed of 519 provisional game entries and 449 provisional
+SDK entries, with unchanged extent/gap/call/data-pointer boundaries. Continue the
+remaining game/engine controllers and source-layout boundaries. Physics, hurt,
+attack, camera and loader drafts, the other twelve images, SDK/boundary review
+and complete ordinary-play validation remain open. The full goal remains active.

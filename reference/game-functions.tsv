@@ -29,7 +29,12 @@
 80016534	256	SetCommand	T1 naming reference; JP reverse pattern injection with releases; exact C
 80016634	112	SetPadVibration	Descriptive name; JP disabled setting, raw motor values and prior duration return; exact C
 800166a4	16	ResetPadActuators	Descriptive name; JP alignment-flag clear; exact C
+800166b4	100	InitAudioSystem	Descriptive name; JP sound initialization, default reverb and cleanup registration; exact C
+80016718	52	ShutdownAudioSystem	Descriptive name; JP bank release and sound SDK shutdown order; exact C
 8001674c	56	SetMasterVolume	Descriptive name; JP signed-short default volume and stereo SPU master forwarding; exact C
+80016784	80	SetSoundEffectVolume	Descriptive name; JP saved-volume default, explicit-zero key-off and signed narrowing; exact C
+800167d4	96	SetSoundReverb	Descriptive name; JP bank-presence gate, reverb enable and stereo depth; exact C
+80016834	480	LoadMissionSound	Descriptive name; T1 VAB context; JP bank ownership, SPU transfer, header retention and mission reverb; exact C and jump table
 80016a14	392	PlaySoundEffect	Descriptive name; exact JP C in src/game.exe/audio_play.c; instruction/oracle provenance in SOURCES.md
 80016b9c	204	LoadXaArchive	Descriptive name; JP streaming reset, null mute, CD mode/search retries and file position; exact C
 80016c68	400	PlayXaTrack	Descriptive name; JP sentinel/ID scan, BCD extents, CD filter/mode and callback registration; exact C

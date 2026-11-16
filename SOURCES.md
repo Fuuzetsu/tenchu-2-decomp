@@ -6178,3 +6178,82 @@ CdPosToInt execute; drive commands, file search, SPU calls and VSync registratio
 are supplied. Existing 84 XA controls and 1,375 map-audio operations still pass.
 This is bounded instruction evidence, not audio output, drive timing or ordinary
 play. Original images, captures and generated output stay outside Git.
+
+## Mission sound-bank ownership and audio setup (2026-11-16)
+
+`audio_init.c` recovers InitAudioSystem `800166b4`/100 and ShutdownAudioSystem
+`80016718`/52. `audio_effect_volume.c`, `audio_reverb.c` and `audio_bank.c` recover
+SetSoundEffectVolume `80016784`/80, SetSoundReverb `800167d4`/96 and LoadMissionSound
+`80016834`/480. The loader also owns the 22-entry, 88-byte table at `80012104`.
+All text/table bytes and 24-byte helper / 296-byte loader frames match under the
+normal compiler profile. No assembly, padding locals or compiler exceptions are
+added. SaveState byte 0x0a selects stereo on zero and mono on nonzero, establishing
+the `mono_sound` field name.
+
+Read-only T1 `src/main.exe/AUDIO.C::{InitSoundEffect,SetupSE,DisposeSE}` and
+`src/main.exe/game_types.h::VabHdr`, at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, provide related initialization,
+transfer/retention and the symbol-derived 32-byte VAB header declaration.
+T2 uses separate globals and a mission-dependent loader instead of T1's
+SoundEffect object. The PC port's `crates/tenchu-assets/src/audio/bank.rs::Bank::parse`,
+read at `63c82b53e5b250de947b6e508a29a3a32eecbe29`, independently identifies the
+program-count offset and the fixed/program table sizes. Its parser validation
+and sample decoding are not copied into the original loader. Private campaign
+`jp-game-module/c/{800166b4,80016834,80076280,800789f0,80079430,800795c0,800795e0}.c`
+exports are analysis references only; the original JP instructions determine
+control flow, types, global reloads and arithmetic.
+
+SDK declarations reuse T1 `include/psxsdk/libsnd.h` where available. The local
+Ghidra PSX loader's `data/psyq/450/LIBSND.LIB.json` named object signatures verify
+the fixed instruction bytes for SsInit, SsEnd, SsQuit, SsSetTickMode, SsStart,
+SsSetMono/Stereo, SsSetRVol, SsUtSetReverbDepth, SsUtReverbOff/On and the four VAB
+calls. The entire SSSTART object, including its internal start routine and both
+wrappers, matches apart from relocation fields, distinguishing SsStart from the
+similarly shaped SpuInitHot wrapper. The mono/stereo pair writes the same SDK
+flag with one/zero. SsUtSetReverbType matches the 460 signature. The off/on
+wrappers call `800794d0`, whose SpuSetReverb body matches the 470 LIBSPU signature;
+the two depth interfaces call the matching SpuSetReverbDepth/ModeParam bodies.
+These are signature-reference versions, not an identification of the whole SDK
+revision. No SDK code is added to reviewed C coverage.
+
+The local signature files are beneath
+`/home/shana/.ghidra/.ghidra_10.3.3_DEV/Extensions/ghidra_psx_ldr/` and have hashes:
+
+- `data/psyq/450/LIBSND.LIB.json`:
+  `9b5cc5f0f57f525bfa5b4174597aa63e00745326ae0fcc6f28fba36457ced640`.
+- `data/psyq/450/LIBSPU.LIB.json`:
+  `d5bbcd3b7b83da43a2fdb6fa8e99ba3aaa6dc073b8fedc9b540ae731f62f9785`.
+- `data/psyq/460/LIBSND.LIB.json`:
+  `32ce19a3ac2cc17aef7edcce09fae8be09b505f82b49ccd9ee05dff57cb5ae9c`.
+- `data/psyq/470/LIBSPU.LIB.json`:
+  `92601a8b9a1f051bacac8670c9644462906969151f828bb64a2ff79a1832eaa0`.
+
+The loader mutes before closing/freeing the prior bank, reloads its pointer after
+SsVabClose, and applies mono/stereo even when a negative character unloads only.
+Nonnegative characters set note 36; 255 selects the menu path, while other values
+index the original unsigned prefix bytes. The signed map feeds formatting and
+the narrowed map-minus-one switch. Open-head failure narrows to short -1 before
+SystemOut. The unsigned program count gives `0xa20 + 512 * ps`: transfer starts
+there, completion is requested before resizing, and only this header allocation
+is retained. The reverb choices and VSync(30) precede master/default-effect volume
+restoration. Negative effect-volume requests read the saved byte without invoking
+explicit-zero key-off. Reverb decides bank availability before entering the SDK.
+
+`tools/check_audio_bank.py` reuses the existing instruction, ABI, guarded-memory
+and allocator fixtures. Retail, rebuilt and independently linked audio/master/
+allocator C pass 72 volume/reverb, eight setup/shutdown, 139 bank-load, six callback
+mutation cases and nine persistent lifecycle steps. Checks include signed argument
+narrowing, all mission reverb selections, menu paths, program counts 0/1/127/128,
+signed SDK bank IDs, failed opens, retained header payload, freed sample capacity,
+neighbor allocation guards, complete owned state and boundary-time call order.
+Mutations check the live post-close pointer, late saved volume, captured header
+size, explicit-volume store and captured reverb decision. Callback addresses in
+the independent setup unit are normalized to their retail identities.
+
+Actual sprintf, free and reallocation instructions execute; file contents, SPU
+operations, VSync and cleanup registration are supplied. SystemOut on failed
+bank opening is an explicit stopping boundary. The carried sequence covers init,
+mission load, saved-zero/explicit-zero volume, reverb, volume restore, unload,
+shutdown and a no-bank reverb request. These checks establish neither audible
+output nor SPU transfer timing or ordinary play. All original assets, signature
+files, private exports and generated compiler output remain outside Git.

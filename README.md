@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **431 recovered
-C functions / 252,852 text bytes**, plus 1,898 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **436 recovered
+C functions / 253,660 text bytes**, plus 1,986 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -179,6 +179,7 @@ increase C coverage. Source-kind and ownership checks reject ambiguous options.
 ./dev.sh python3 tools/check_map_cells.py         # full streaming updater, file retries/cache cycle and XA handoff
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order
 ./dev.sh python3 tools/check_xa.py                # complete XA archive/track/playback lifecycle and CD/SPU boundaries
+./dev.sh python3 tools/check_audio_bank.py        # mission bank ownership, sample transfer, volume/reverb and audio lifecycle
 ./dev.sh python3 tools/check_map_loading.py       # complete mission initializer draft, backgrounds and resident-cell loading
 ./dev.sh python3 tools/check_map_story.py         # complete story initializer draft, EVT bounds and resource overrides
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
@@ -525,6 +526,15 @@ volume as independent C, with 25 archive/volume, 22 track-selection, 383 state,
 five callback-mutation cases and nineteen persistent lifecycle steps. CD position
 arithmetic executes; drive/search/SPU and VSync boundaries are supplied.
 This verifies game-side control flow, not streamed sound or ordinary play.
+
+Audio initialization/shutdown, effect volume, reverb and mission sound-bank
+loading now match another 808 text bytes and an 88-byte jump table. The loader
+preserves mute/close/free order, mono selection, character/menu paths, VAB header
+retention and mission-specific reverb. `check_audio_bank.py` passes 234 cases
+across retail, rebuilt and independently linked C, including the actual allocator,
+complete owned state, callback mutations and a carried audio lifecycle. Formatting
+executes; file acquisition, SPU, VSync and cleanup registration remain supplied.
+This does not establish audible output, transfer timing or ordinary play.
 
 
 The full map-cell streaming updater now matches 2,384 bytes. Its 171 owned cases,
