@@ -7538,3 +7538,35 @@ Return to the complete actor-physics draft `8001d1d8`/4,416 and remaining
 controllers, now backed by matching terrain and collision helpers. Older
 loader/preparation/camera and other drafts, the other twelve images and complete
 ordinary-play validation remain open. The full goal stays active.
+
+Collision registration/iteration was committed as `20ccb31` (Codex). The complete
+actor-physics draft `8001d1d8` now emits the correct 4,416 bytes under the normal
+compiler profile, improving on 4,476. Its obsolete DeathVoiceMode reference is
+corrected to MapStreamingBusy. Material typing, water-depth store selection,
+captured blocked direction/wall angle and signed wall yaw follow the original
+loads and branches. Shared contact-turn and collision-top helpers retain the
+retail arithmetic and remove repeated turning code. The knockback angle still
+feeds the later prop-response gate, including the zero-angle interaction.
+
+Forty-four instructions remain different. Thirty-two are stack references:
+retail reserves 104 bytes with the previous-position vector at +40, while the
+draft reserves 80 bytes with that vector at +24. The other twelve concern a
+wall-turn store/call delay slot, iterator result shift and prop-top registers
+and scheduling. The unused retail stack regions lack a source-level explanation;
+do not fill them with padding or dead locals. No forced reloads, patched code or
+exceptional flags are used, and physics remains outside matching coverage.
+
+The existing physics checker now runs three machines and includes each in all
+full-state/event comparisons. The independent C machine executes physics with
+separately linked matching terrain height, terrain probe and collision iterator
+helpers. All 331 owned arithmetic/water/death/ordered-contact cases pass, as do
+all 17,250 saved JP terrain updates and 20,000 saved JP contact responses.
+Transforms, defeat/audio and knockback motion selection remain supplied, and
+contact lists are precomputed; this is not ordinary-play validation.
+
+Matching coverage remains 427 C functions / 251,692 text bytes in 314 units,
+plus unchanged read-only/small data and six assembly functions. All thirteen
+image checks, 24 tool tests and 163-file Python formatting/lint checks pass.
+Continue the remaining physics source-layout boundary and high-use game/engine controllers.
+Loader/preparation/camera and other drafts, recovery of the other twelve images,
+SDK/boundary review and complete ordinary play remain open. The goal stays active.

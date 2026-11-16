@@ -6090,3 +6090,39 @@ reuse, deferred removal and repeated registration. The remaining loot, texture
 and equip cases still pass. These fixtures establish bounded instruction behavior,
 not complete ordinary play or full SDK execution. Disc assets, saved records,
 RAM and generated build output remain outside Git.
+
+## Actor physics refinement and integrated terrain/contact replay (2026-11-16)
+
+`nonmatching/game.exe/actor_physics.c` is refined against the complete retail
+`8001d1d8..8001e318` instruction sequence. Read-only T1
+`src/main.exe/HUMAN.C::DefaultActionHumanoid` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was rechecked for wall/contact-turn
+context. Its demo stack metadata does not establish T2's local layout. The prior
+PC physics/terrain/contact references and private analysis seed retain the
+provenance recorded above; no new sibling code or architecture is imported.
+
+The material category is kept as an integer after masking; blocked directions
+and wall angles are captured at the retail load sites. Water depth selects one
+store per branch, and wall turning captures the signed yaw before choosing its
+correction. Shared contact turning and collision-top helpers make the repeated
+behavior explicit. The signed result is still reused as the prop-response gate
+after knockback; angle zero retains the original push interaction. The obsolete
+DeathVoiceMode reference is corrected to the already identified MapStreamingBusy.
+
+The default compiler now emits 4,416 bytes, with 44 differing instructions.
+Thirty-two differences are stack references: retail reserves 104 bytes and
+places the local vector at +40, while C reserves 80 and uses +24. The remaining
+twelve concern the wall-turn delay slot, iterator result and prop-top scheduling
+and registers. No unused storage, forced reloads, assembly patches or exceptional
+compiler flags are introduced. This source remains explicitly nonmatching.
+
+`tools/check_actor_physics.py` now compares retail, rebuilt and independent C
+on every full-buffer and event-order comparison. The third machine links the
+physics draft and matching height/probe/iterator C into separate checked RAM
+reservations, with GP imports taken from the matching units. All 331 owned cases,
+17,250 existing JP terrain updates and 20,000 existing JP contact responses pass.
+The recorded `death_mode` key is preserved while its fixture address is renamed
+to match the identified streaming global. Transform, defeat/audio and knockback
+motion boundaries remain supplied; contacts are precomputed. These are bounded
+instruction checks, not contact-generation or ordinary-play validation. Captures,
+disc resources, original images and generated compiler output remain outside Git.

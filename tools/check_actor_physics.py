@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Compare the physics draft with retail instructions and existing JP oracles.
+"""Compare retail/rebuilt physics and independent C with existing JP oracles.
 
-Terrain queries, collision iteration, RNG, direction and velocity execute
-normally. World transforms, defeat statistics/audio and knockback motion selection are
+The independent machine runs the physics draft with matching C terrain height,
+probe and collision iteration. RNG, direction and velocity execute normally.
+World transforms, defeat statistics/audio and knockback motion selection are
 supplied boundaries. Private terrain replay uses the user's MCD resources;
 private body replay uses the prior oracle's flat cell and ordered contacts.
-This does not establish ordinary play or byte matching of the draft.
+This does not establish ordinary play or byte matching of the physics draft.
 """
 
 import argparse
@@ -38,7 +39,7 @@ TERRAIN, TERRAIN_SCRATCH, MAP = 0x8008E804, 0x800C3008, 0x80100000
 CONTACTS, CONTACT_CURSOR, CONTACT_DISTANCE = 0x8002EDC4, 0x8008EAE0, 0x8008EAF0
 EFFECT, DEFEAT_STATS, VOICE = 0x8005E1B8, 0x8002D4F8, 0x8001EC68
 MUSIC, MUSIC_START, CHANGE = 0x80016B9C, 0x80016C68, 0x8001F304
-CAMERA, DEATH_MODE, SEED = 0x8008EBC8, 0x8008EB66, 0x800D05E0
+CAMERA, MAP_STREAMING, SEED = 0x8008EBC8, 0x8008EB66, 0x800D05E0
 ACTOR, POSITION, ROTATION = 0x801B0000, 0x801B1000, 0x801B1020
 MODEL, CLIP, POINT = 0x801B2000, 0x801B5000, 0x801B6000
 GP_EXTERNS = (
@@ -51,13 +52,19 @@ GP_EXTERNS = (
     "CurrentWaterSurface",
     "CurrentWaterBottom",
 )
+SOURCE_HELPERS = {
+    0x8002D960: ("terrain_height", 0x801A0000),
+    0x8002DED0: ("terrain_probe", 0x801A1000),
+    CONTACTS: ("collision_iterator", 0x801A2000),
+}
 
 
 class PhysicsMachine(Machine):
-    def __init__(self, image, entry):
+    def __init__(self, image, entry, source=False):
         super().__init__(image)
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.entry = entry
+        self.source = source
         self.row = {}
         self.events = []
         self.voices = []
@@ -75,6 +82,18 @@ class PhysicsMachine(Machine):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=address, end=address
             )
+        if source:
+            for address in SOURCE_HELPERS:
+                if address != CONTACTS:
+                    self.cpu.hook_add(
+                        unicorn.UC_HOOK_CODE,
+                        self.source_helper,
+                        begin=address,
+                        end=address,
+                    )
+
+    def source_helper(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, SOURCE_HELPERS[address][1])
 
     def boundary(self, cpu, address, size, data):
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
@@ -100,6 +119,8 @@ class PhysicsMachine(Machine):
             result = self.row.get("effect", 0)
         elif address == CONTACTS:
             if "slots" in self.row:
+                if self.source:
+                    self.source_helper(cpu, address, size, data)
                 return
             result = -1
         elif address == DEFEAT_STATS:
@@ -167,7 +188,8 @@ def initialize(machine, row):
     )
     write(machine, PLAYER, "<I", player)
     write(machine, CAMERA, "<i", 0)
-    write(machine, DEATH_MODE, "<h", row.get("death_mode", 0))
+    # Preserve the saved oracle's key for the subsequently identified global.
+    write(machine, MAP_STREAMING, "<h", row.get("death_mode", 0))
     write(machine, ACTOR, "<I", row["flags"])
     write(machine, ACTOR + 4, "<2B", row.get("kind", 0), row["state"])
     write(machine, ACTOR + 8, "<h", row["health"])
@@ -282,13 +304,16 @@ def run(machines, row, ids=None):
                 machine.events[:],
             )
         )
-    if results[0] != results[1] or snapshots[0] != snapshots[1]:
-        differences = {
-            key: (results[0][key], results[1][key])
-            for key in results[0]
-            if results[0][key] != results[1][key]
-        }
-        raise ValueError(f"original/draft physics differ: {differences}; input: {row}")
+    for index in range(1, len(machines)):
+        if results[0] != results[index] or snapshots[0] != snapshots[index]:
+            differences = {
+                key: (results[0][key], results[index][key])
+                for key in results[0]
+                if results[0][key] != results[index][key]
+            }
+            raise ValueError(
+                f"physics machine {index} differs: {differences}; input: {row}"
+            )
     return results[0]
 
 
@@ -576,20 +601,34 @@ def main():
     draft = compile_fixture(
         ROOT / "nonmatching/game.exe/actor_physics.c", DRAFT, GP_EXTERNS
     )
-    machines = [PhysicsMachine(original, PHYSICS), PhysicsMachine(rebuilt, DRAFT)]
-    put(machines[1], DRAFT, draft)
+    machines = [
+        PhysicsMachine(original, PHYSICS),
+        PhysicsMachine(rebuilt, PHYSICS),
+        PhysicsMachine(rebuilt, DRAFT, source=True),
+    ]
+    put(machines[2], DRAFT, draft)
+    units = {
+        unit["source"]: unit
+        for unit in json.loads((ROOT / "config/units.json").read_text())["game.exe"]
+    }
+    for name, address in SOURCE_HELPERS.values():
+        path = f"src/game.exe/{name}.c"
+        code = compile_fixture(ROOT / path, address, units[path].get("gp_externs", ()))
+        if len(code) > 0x1000:
+            raise ValueError(f"physics helper {name} exceeds its RAM reservation")
+        put(machines[2], address, code)
     print(
-        f"Actor physics: {check_edges(machines)} arithmetic, ordered-contact, body-selection, water and death edges pass original/draft instructions",
+        f"Actor physics: {check_edges(machines)} arithmetic, ordered-contact, body-selection, water and death edges pass retail/rebuilt/independent C",
         flush=True,
     )
     if args.private:
         if args.volume:
             print(
-                f"Existing JP physics oracle: {replay_terrain(machines, args.private, args.volume)} terrain updates pass original/draft instructions",
+                f"Existing JP physics oracle: {replay_terrain(machines, args.private, args.volume)} terrain updates pass retail/rebuilt/independent C",
                 flush=True,
             )
         print(
-            f"Existing JP body oracle: {replay_bodies(machines, args.private)} contact responses pass original/draft instructions",
+            f"Existing JP body oracle: {replay_bodies(machines, args.private)} contact responses pass retail/rebuilt/independent C",
             flush=True,
         )
 
