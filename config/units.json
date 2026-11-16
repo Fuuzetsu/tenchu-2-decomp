@@ -2980,6 +2980,20 @@
       ]
     },
     {
+      "start": "0x48a1c",
+      "size": 2000,
+      "source": "src/game.exe/resurrection.c",
+      "functions": [
+        "ResurrectActor",
+        "ControlResurrection"
+      ],
+      "gp_externs": [
+        "ConcealmentMode",
+        "ResurrectionVoiceTicks",
+        "ResurrectionReturnTicks"
+      ]
+    },
+    {
       "start": "0x491ec",
       "size": 828,
       "source": "src/game.exe/item_unlock.c",

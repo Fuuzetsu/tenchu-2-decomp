@@ -5139,3 +5139,41 @@ sequence preserves recorded sound/state outcomes but is not a recording of this
 entry or the resurrection sequence; the latter is subsequent work. No audible
 output or ordinary-play claim is made. Private records/assets and generated
 analysis remain outside Git, and sibling repositories remain read-only.
+
+
+## Resurrection marker selection, decoy and return phases (2026-11-16)
+
+`src/game.exe/resurrection.c` recovers ResurrectActor `8005a21c`/980 and
+ControlResurrection `8005a5f0`/1020. Private JP `jp-controllers/c/8005a21c.c`,
+`8005a5f0.c`, `resurrection-oracle.py` and PC scalar
+`crates/tenchu-core/src/tenchu2/items/resurrection.rs` at revision
+`63c82b53e5b250de947b6e508a29a3a32eecbe29` supplied analysis/behavior references.
+Retail instructions establish the returned payload, marker arithmetic and ties,
+sequential alias-sensitive copies, signed health/fade rules, cached/resampled
+values, streaming gates and continued draw after removal. Private camera helpers
+`8005f294.c` and `80061a1c.c` establish the CameraSnap flag's smoothing bypass;
+full camera recovery remains separate. Existing T2 model/face, actor, item and
+map-streaming layouts are reused. T1 `src/main.exe/ITEM.C`
+ProcItemKawarimi/ReqItemKawarimi at revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were reviewed; their particle-decoy
+flow differs, and no body was imported. Names are descriptive, not T2 symbols.
+
+`tools/check_resurrection.py` reuses arrow/item ownership, SDK/model rotation,
+concealment face layouts, terrain and guarded instruction fixtures. Owned checks
+cover nearest-marker selection, missing markers, full position copies, aliases,
+health and arithmetic extremes, short roll/fade arithmetic, clock wrap, signed
+face counts, callback changes, complete ready/delayed return phases and pool
+recycling. Real allocation/removal, RNG and model coordinate updates execute.
+The constructor's provisional return type is corrected to its observed payload
+pointer; already recovered actor-damage callers continue to match exactly.
+
+All 1,000 `jp-resurrection-oracle.jsonl` rows replay their 18,857 sequential
+updates, including 105 voice events, with actual user MCD terrain. Saved decoy
+transforms, actor health/flags/positions, return state, RNG, fades, voices, smoke
+and expiry supplement complete guarded state/callbacks, ABI and immutable terrain
+comparisons across retail, rebuilt and independent C. Actual item removal retains
+the recorded outcomes. Model drawing, screen fades, action changes and final
+voice/smoke emission are bounded consistently with the existing recorder; separate
+helper checks do not turn this into ordinary-play or rendered-output proof.
+Private records/assets and generated analysis remain outside Git; all reference
+repositories stay read-only.

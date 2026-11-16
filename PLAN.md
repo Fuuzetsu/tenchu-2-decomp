@@ -6355,3 +6355,69 @@ The complete multi-image goal remains active.
 All thirteen image checks, 24 tool tests and 144-file Python lint/format checks
 pass. Inventory retains one conflicting extent, one gap, 37 unresolved calls
 and 329 unresolved data pointers.
+
+
+Relative-audio recovery was committed as `abf149c` (Codex). `resurrection.c` now
+recovers ResurrectActor `8005a21c`/980 and ControlResurrection `8005a5f0`/1020,
+exact under the normal profile with the three observed GP globals. The constructor
+returns its payload; the provisional void declaration is corrected and existing
+actor-damage callers still match. New named state includes the return position,
+voice/return clocks and CameraSnap. The latter's smoothing-bypass behavior is
+supported by `8005f294` and `80061a1c`, rather than inferred solely from revival.
+
+Construction raises health to max only when lower, clears status bits 0xf00 and
+selects the nearest of five nonnull markers using wrapped X/Z differences shifted
+right eight and unsigned squared-distance comparison. Ties retain the first;
+no marker uses actor home. Selection precedes registration, while coordinates
+are re-read after it. The item registers 20/21, copies identity/full source point,
+lowers Y by 600, sets yaw and updates its model. It stores upward smoke velocity,
+owner/attacker, age zero and alternate-layout state, then copies the selected
+return point into actor position/previous XYZ with sequential pointer reloads.
+RNG chooses roll +/-341 and step +/-45. The second model update, sound 52,
+camera mode 22 and terrain query retain their exact order. Missing terrain keeps
+the decoy Y. Actor faces receive 0x60, concealment becomes three, and current
+actor/rotation/motion globals are bound to PlayerActor before action (0,1).
+Neither shared clock is reset by construction.
+
+The nonnegative phase enforces at least signed max-health/2, pins the actor at the
+return point and advances the attacker voice clock only when an attacker exists.
+Every sixteenth such opportunity consumes one RNG draw and emits voice nine only
+when its low two bits are zero. Age increments after that boundary. The decoy
+advances Y by 60 toward the floor, then adds the short roll step while abs(roll)<796.
+Age 15 emits smoke; ages 46..108 fade using the low age halfword. Age >=109 starts
+the negative phase, clears actor face bits/alternate layout, requests camera snap,
+resets the return clock and draws full fade. The negative wait increments only
+for mission-status three/four or idle streaming with XA state -1; it continues
+pinning actor position and scheduling voices until that clock reaches 15. Fade-out
+uses short-truncated age*4+255, then ages by -2. Old age<-63 clears concealment,
+removes the item and resets voice ticks, but still decrements age and draws.
+Signed wraps and post-callback resampling are preserved.
+
+`check_resurrection.py` passes 65 launches, 334 controls and 705 complete lifetime/
+recycling steps across retail, rebuilt and independent C. Actual item ownership,
+RNG and model rotation run. Owned cases cover marker ties/extremes, aliases,
+health edges, signed face counts, roll/floor limits, clock wrap, callback changes,
+ready/delayed streaming and 33 successive launches. Normal readiness expires on
+update 156; the deliberate twenty-update delay expires on update 176. Both
+attacker/no-attacker schedules emit one smoke and draw after final removal.
+
+All 1,000 existing JP resurrection records, containing 18,857 control updates
+and 105 voice events, pass with actual MCD terrain. Saved transforms, return
+position/clocks, health/flags, RNG, fade/voice/smoke and expiry supplement full
+guarded state, ordered callbacks, ABI and terrain immutability. Actual removal
+replaces the recorder's stub without changing saved outcomes. Action changes,
+DrawItem, fade rendering and final voice/smoke emission remain bounded, with
+separate existing helper checks; this does not prove ordinary play or rendering.
+
+Exact recovery is 389 C functions / 224,940 text bytes in 282 units, with 395
+reviewed game entries. Inventory still has 519 provisional game entries, one
+conflicting extent, one gap, 37 unresolved calls and 329 unresolved data pointers.
+The next concrete game/engine path is GetTerrainEffect `8005e1b8`/1696, which
+activates map-object/trap actions from surface probes. Its 5,000 existing surface
+records in `jp-objects-oracle.jsonl` are available; UpdateMapObjectActions
+`8005d78c` and FindMapObjectAction `8005e110` are already recovered, so reuse
+those implementations and fixtures. Older bounce/trail/controller discrepancies
+remain open. The complete multi-image goal remains active.
+
+All thirteen image checks, 24 tool tests and 145-file Python lint/format checks
+pass for the resurrection increment.

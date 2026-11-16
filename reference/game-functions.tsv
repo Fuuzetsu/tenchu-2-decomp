@@ -363,6 +363,8 @@
 80059934	256	UseActorFireBreath	Descriptive name; JP bone-one surface placement and item-seventeen registration; exact C
 80059a34	520	ControlFireBreath	Descriptive name; JP cached phases, resampled three-way blasts and 17-update lifetime; exact C
 80059c3c	772	ThrowActorSleepingBomb	Descriptive name; JP normal/wall launch, terrain fallback, gravity eight and collision ownership; exact C
+8005a21c	980	ResurrectActor	Descriptive name; JP resurrection marker selection, decoy, actor/streaming/face setup; exact C
+8005a5f0	1020	ControlResurrection	Descriptive name; JP decoy motion, voice/smoke/fade phases, streaming wait and removal; exact C
 8005a9ec	320	PlaceItemUnlock	Descriptive name; JP unlock collectible placement, terrain snap and collision setup; exact C
 8005ab2c	508	ControlItemUnlock	Descriptive name; JP temporary display item, player contact, saved stock and inventory unlock; exact C
 8005ad28	812	UpdateItemMotion	Descriptive name; JP unscaled integration, wall/water/landing and missing terrain handling; exact C
