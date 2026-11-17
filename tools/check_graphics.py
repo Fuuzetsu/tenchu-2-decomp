@@ -14,7 +14,7 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from check_geometry import ROOT, Machine
+from check_geometry import ROOT, Machine, memory_address
 from check_memory import BASE, expect_layout, initialize, read, write
 from check_memory import MAIN_SYMBOLS as MEMORY_SYMBOLS
 
@@ -64,11 +64,11 @@ MAIN_SYMBOLS = {
 
 
 def put(machine, address, data):
-    machine.cpu.mem_write(address & 0x1FFFFF, data)
+    machine.cpu.mem_write(memory_address(address), data)
 
 
 def get(machine, address, size):
-    return bytes(machine.cpu.mem_read(address & 0x1FFFFF, size))
+    return bytes(machine.cpu.mem_read(memory_address(address), size))
 
 
 @contextmanager

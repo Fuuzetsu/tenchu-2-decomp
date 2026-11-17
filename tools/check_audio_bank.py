@@ -160,7 +160,7 @@ class BankMachine(ThinkingMachine):
             else {}
         )
         for address, code, entries in sources:
-            put(self, address, code)
+            self.load_source(address, code)
             self.redirects.update(
                 (entry, address + offset) for entry, offset in entries
             )

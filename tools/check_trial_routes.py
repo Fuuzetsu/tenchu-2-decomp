@@ -634,13 +634,16 @@ def main():
         if symbols.setdefault(name, address) != address:
             raise ValueError(f"conflicting trial binding: {name}")
     sources = independent_sources(symbols, MODULE)
-    if any(address + len(code) > DRAFT for address, code, _ in sources):
-        raise ValueError("trial source set overlaps the initialization draft")
     draft = compile_fixture(
         ROOT / "nonmatching/trial/datamng.bin/mission_actors.c", DRAFT, target=MODULE
     )
     if len(draft) != 312:
         raise ValueError("review changed trial initializer draft extent")
+    if any(
+        address < DRAFT + len(draft) and DRAFT < address + len(code)
+        for address, code, _ in sources
+    ):
+        raise ValueError("trial source set overlaps the initialization draft")
     sources.append((DRAFT, draft, [(symbols["LoadMissionActors"], 0)]))
     gp = int(specs[MODULE]["gp"], 0)
     machines = [

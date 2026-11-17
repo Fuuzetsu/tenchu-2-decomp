@@ -10036,3 +10036,41 @@ without overlapping state or weakening independent coverage. Continue main
 matching, remaining trial blood/weather/ripple and specific engine/editor bodies,
 SDK/data ownership, all images and ordinary-play validation. The full goal
 remains active.
+
+Trial sprites were committed as `977318f` (Codex). The independent source pack
+had only 0x3b0 bytes left, so verification storage is now separated from game RAM.
+All declared trial units compile into 81000000..8100fc50 within an explicit
+one-MiB instruction-test arena. The original two-MiB RAM map, GP, heap, stack,
+scratchpad and fixture data remain at their existing addresses. No functions
+are omitted from the independent source set. This changes no game source,
+retail image layout, source coverage or runtime architecture.
+
+The existing instruction machine now loads source into either original RAM or
+the separate arena, rejecting out-of-range spans before mapping/writing. Shared
+memory helpers preserve existing RAM aliases and recognize the arena's physical
+and KSEG addresses, including source constants passed to observed boundaries.
+Trial and shared pool/graphics/audio/resource loaders use this source loader.
+Perception drafts share the arena; the route initializer draft retains its RAM
+location and an actual interval-overlap check. Existing callback/entry/trap
+relocation behavior is retained.
+
+Three new owned machine tests execute code above the old 64-KiB limit, read its
+constants, call back into RAM, preserve GP/SP and low-RAM alias contents, check
+KSEG aliases and reject overflowing source spans without mutation. Main geometry,
+motion, pad, files, memory, system and volume checks pass. Every trial suite passes:
+engine, actors, I/O, models, audio, graphics, effects, screen/resources, particles,
+sprites, AI, routes, perception, combat, actor-update and input. This is fixture
+validation, with the existing device/rendering boundaries and no ordinary-play
+claim. Exact C remains 744 image-local functions / 382,128 text bytes / 553 units.
+All thirteen image comparisons pass, along with 33 tool tests and 212-file
+Python lint/format checks.
+
+Next weather evidence: trial InitRain is 80035d54..80035e3c (232 bytes), followed
+by SetRainDensity at 80035e3c..80035e90 (84). The original initializer stores
+the thunder mode at GP+3b6 (80083dfa), sets DrawRain at GP+840 and unconditionally
+clears WeatherAfterUpdate at GP+848. It omits the main's 80-byte sequence-kind /
+positive-mode selection of UpdateThunder. Shared rain drawing/reset, weather
+controls and snow units have previously located relocation-only candidates.
+Recover this complete weather cluster next, then blood/ripple engines and the
+remaining main matches, trial/editor boundaries, SDK/data, other images and
+ordinary-play work. The full goal remains active.

@@ -16,7 +16,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import ROOT, compile_fixture
-from check_geometry import Machine
+from check_geometry import Machine, memory_address
 from check_memory import read, write
 
 LAUNCH = 0x80014870
@@ -41,11 +41,11 @@ MEMSET = 0x8007FA10
 
 
 def get(machine, address, size):
-    return bytes(machine.cpu.mem_read(address & 0x1FFFFF, size))
+    return bytes(machine.cpu.mem_read(memory_address(address), size))
 
 
 def put(machine, address, value):
-    machine.cpu.mem_write(address & 0x1FFFFF, value)
+    machine.cpu.mem_write(memory_address(address), value)
 
 
 def set_cleanup_count(machine, count):

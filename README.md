@@ -194,6 +194,11 @@ The three game modules and trial data module use a zero small-data limit (`-G0`)
 matching their absolute global accesses; executable sources retain the default
 `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
+Independent trial fixtures place every declared source unit in a bounded test
+arena at `0x81000000`, separate from original game RAM, stack and owned state.
+This keeps source growth from overwriting test data. Retail-address builds and
+original memory layouts remain unchanged; fixture execution is instruction/state
+evidence, with each checker's supplied boundaries documented separately.
 Inventory reports retain calls and pointers without function entries, annotating
 their containing bodies and declared source-data owners. A same-unit pointer
 is evidence for reviewing a local label, not a new function or byte-match claim.

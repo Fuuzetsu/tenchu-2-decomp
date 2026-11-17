@@ -15,7 +15,7 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from check_geometry import ROOT, Machine
+from check_geometry import ROOT, Machine, memory_address
 from check_memory import read, write
 
 INIT = 0x80015BBC
@@ -79,11 +79,11 @@ MAIN_SYMBOLS = {
 
 
 def put(machine, address, data):
-    machine.cpu.mem_write(address & 0x1FFFFF, data)
+    machine.cpu.mem_write(memory_address(address), data)
 
 
 def get(machine, address, count):
-    return bytes(machine.cpu.mem_read(address & 0x1FFFFF, count))
+    return bytes(machine.cpu.mem_read(memory_address(address), count))
 
 
 def halfwords(*values):

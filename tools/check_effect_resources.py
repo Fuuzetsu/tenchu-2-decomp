@@ -164,7 +164,7 @@ class ResourceMachine(ThinkingMachine):
         self.events = []
         self.redirects = {}
         for address, code, entries in sources:
-            put(self, address, code)
+            self.load_source(address, code)
             for original, offset in entries:
                 self.redirects[original] = address + offset
                 self.cpu.hook_add(

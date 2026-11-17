@@ -39,7 +39,7 @@ from check_trial_ai import (
     independent_sources,
     initialize,
 )
-from check_trial_engine import same
+from check_trial_engine import SOURCE, SOURCE_CAPACITY, same
 
 HERO, OTHER, OTHER_WEAPON = 0x801D4000, 0x801C4000, 0x801E4100
 DRAFTS = (
@@ -61,7 +61,7 @@ def source_units(symbols):
             raise ValueError(f"trial draft extent changed: {source}")
         sources.append((address, code, [(symbols[name], 0)]))
         address += len(code)
-    if address > 0x80190000:
+    if address > SOURCE + SOURCE_CAPACITY:
         raise ValueError("trial perception source exceeds reserved fixture space")
     return sources
 

@@ -28,6 +28,19 @@ SIN = 0x8006FB50
 COS = 0x8006FC20
 ATAN = 0x80070B50
 RETURN = 0x80010000
+SOURCE_ARENA = 0x81000000
+SOURCE_CAPACITY = 0x100000
+
+
+def memory_address(address):
+    """Keep independent source storage separate from the fixture's RAM aliases."""
+    physical = address & 0x1FFFFFFF
+    source = SOURCE_ARENA & 0x1FFFFFFF
+    return (
+        physical
+        if source <= physical < source + SOURCE_CAPACITY
+        else address & 0x1FFFFF
+    )
 
 
 def signed(value):
@@ -301,6 +314,7 @@ class Machine:
         )
         self.cpu.mem_map(0, 0x200000)
         self.cpu.mem_write(0x12000, image[2048:])
+        self.source_mapped = False
         self.gte = [0] * 32
         self.sqrt_inputs = []
         self.cpu.hook_add(
@@ -310,10 +324,23 @@ class Machine:
             end=sqrt_address + 0x7C,
         )
 
+    def load_source(self, address, code):
+        physical = address & 0x1FFFFFFF
+        source = SOURCE_ARENA & 0x1FFFFFFF
+        if source <= physical < source + SOURCE_CAPACITY:
+            if physical + len(code) > source + SOURCE_CAPACITY:
+                raise ValueError("independent source exceeds its fixture arena")
+            if not self.source_mapped:
+                self.cpu.mem_map(source, SOURCE_CAPACITY)
+                self.source_mapped = True
+        elif not 0 <= physical <= 0x200000 - len(code):
+            raise ValueError("independent source is outside fixture code/RAM storage")
+        self.cpu.mem_write(physical, code)
+
     def sqrt_hook(self, cpu, address, size, data):
         if address == self.sqrt_address:
             self.sqrt_inputs.append(cpu.reg_read(mips.UC_MIPS_REG_A0))
-        instruction = struct.unpack("<I", cpu.mem_read(address & 0x1FFFFF, 4))[0]
+        instruction = struct.unpack("<I", cpu.mem_read(memory_address(address), 4))[0]
         if instruction >> 26 != 0x12:
             return
         rs, rt, rd = (

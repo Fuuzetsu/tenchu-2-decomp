@@ -20,12 +20,12 @@ from unicorn import mips_const as mips
 from build import compile_fixture
 from check_actor_setup import dimensions, model_header, read, write
 import check_geometry as geometry
-from check_geometry import ROOT, Machine, signed
+from check_geometry import ROOT, SOURCE_ARENA, SOURCE_CAPACITY, Machine, signed
 from check_graphics import get, put
 import check_motion as motion
 from check_motion import MotionMachine, check_poses, check_splines
 
-MAP, WORK, SOURCE = 0x80120000, 0x80130000, 0x80180000
+MAP, WORK, SOURCE = 0x80120000, 0x80130000, SOURCE_ARENA
 STACK, SCRATCHPAD = 0x801FF000, 0x1F800000
 SAVED = [mips.UC_MIPS_REG_S0 + i for i in range(8)] + [mips.UC_MIPS_REG_FP]
 
@@ -67,7 +67,7 @@ class TrialMachine(MotionMachine):
         }
         self.redirects = {}
         for address, code, entries in sources or ():
-            put(self, address, code)
+            self.load_source(address, code)
             for original, offset in entries:
                 self.redirects[original] = address + offset
                 if original == symbols["UpdateModelPart"] and not model_coordinates:
@@ -136,7 +136,7 @@ def independent_sources(symbols, target="trial.exe"):
         ]
         sources.append((address, code, entries))
         address = (address + len(code) + 15) & ~15
-    if address > SOURCE + 0x10000:
+    if address > SOURCE + SOURCE_CAPACITY:
         raise ValueError("independent TRIAL code exceeds its fixture reservation")
     return sources
 

@@ -5,7 +5,7 @@ import hashlib
 import json
 import struct
 
-from check_geometry import ROOT, Machine
+from check_geometry import ROOT, Machine, memory_address
 
 BASE = 0x80141000
 LAST_ALLOCATION = 0x8008E464
@@ -30,13 +30,13 @@ MAIN_SYMBOLS = {
 
 def write(machine, address, *words):
     machine.cpu.mem_write(
-        address & 0x1FFFFF, struct.pack("<" + "I" * len(words), *words)
+        memory_address(address), struct.pack("<" + "I" * len(words), *words)
     )
 
 
 def read(machine, address, count=1):
     return struct.unpack(
-        "<" + "I" * count, machine.cpu.mem_read(address & 0x1FFFFF, count * 4)
+        "<" + "I" * count, machine.cpu.mem_read(memory_address(address), count * 4)
     )
 
 

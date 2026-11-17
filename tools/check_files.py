@@ -14,7 +14,7 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from check_geometry import ROOT, Machine
+from check_geometry import ROOT, Machine, memory_address
 from check_memory import expect_layout, initialize, read, write
 from disc import name_hash
 
@@ -102,7 +102,7 @@ def cd_poll_stubs(machine, replies, symbols=MAIN_SYMBOLS):
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
         parameters = None
         if address in (symbols["CdControl"], symbols["CdControlB"]) and args[1]:
-            parameters = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 3))
+            parameters = bytes(cpu.mem_read(memory_address(args[1]), 3))
         calls.append((address, args, parameters))
         cpu.reg_write(mips.UC_MIPS_REG_V0, pending[address].pop(0) & 0xFFFFFFFF)
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))

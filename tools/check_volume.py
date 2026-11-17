@@ -29,7 +29,7 @@ from check_files import (
     FIND_DISC,
     NAME,
 )
-from check_geometry import Machine
+from check_geometry import Machine, memory_address
 from check_memory import read, write
 from disc import name_hash, open_disc, u32
 
@@ -106,11 +106,11 @@ def transport(machine, volume, *, ready=2, retries=False):
             result = ready
         elif address == CD_CONTROL:
             assert args[0] == 14 and args[2] == 0
-            detail = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 1))
+            detail = bytes(cpu.mem_read(memory_address(args[1]), 1))
             assert detail == b"\x80"
             result = 0  # The original ignores this command's result.
         elif address == CD_SEARCH:
-            detail = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 22)).split(b"\0")[0]
+            detail = bytes(cpu.mem_read(memory_address(args[1]), 22)).split(b"\0")[0]
             assert detail == b"\\TENCHU2\\VOLUME.DAT;1"
             if remaining[CD_SEARCH]:
                 remaining[CD_SEARCH] -= 1
@@ -122,11 +122,11 @@ def transport(machine, volume, *, ready=2, retries=False):
                     + struct.pack("<I", len(volume.pages) * 2048)
                 )
                 record += b"VOLUME.DAT;1".ljust(16, b"\0")
-                cpu.mem_write(args[0] & 0x1FFFFF, record)
+                cpu.mem_write(memory_address(args[0]), record)
                 result = args[0]
         elif address == CD_CONTROL_B:
             assert args[0] == 0x15 and args[2] == 0
-            detail = bytes(cpu.mem_read(args[1] & 0x1FFFFF, 3))
+            detail = bytes(cpu.mem_read(memory_address(args[1]), 3))
             if remaining[CD_CONTROL_B]:
                 remaining[CD_CONTROL_B] -= 1
                 result = 0
@@ -138,7 +138,7 @@ def transport(machine, volume, *, ready=2, retries=False):
             assert current_sector is not None
             page = current_sector - VOLUME_BASE
             assert 0 <= page < len(volume.pages)
-            cpu.mem_write(args[1] & 0x1FFFFF, volume.pages[page])
+            cpu.mem_write(memory_address(args[1]), volume.pages[page])
             reads.append((current_sector, args[1]))
         else:
             assert args[:2] == (0, 0)

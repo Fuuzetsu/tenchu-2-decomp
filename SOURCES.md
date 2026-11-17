@@ -9903,3 +9903,44 @@ one separate 108-byte assembly body and two nonmatching drafts. Its 176 reviewed
 reference entries remain a partial census. Global exact C is 744 image-local
 bodies / 382,128 text bytes / 553 units. Main coverage and remaining drafts are
 unchanged; full source, SDK/data, other-image and ordinary-play work remains open.
+
+
+## Independent trial source storage beyond the original RAM fixture reservation
+
+At `977318f`, 118 trial source units occupied 80180000..8018fc50. Further engine
+recovery would exceed the 64-KiB fixture reservation and overlap owned state.
+`check_geometry.Machine.load_source` now provides a separate one-MiB test-code
+arena at virtual 81000000 / physical 01000000, mapped only for an independent
+machine that loads it. Original two-MiB RAM, heap, stack, scratchpad and fixture
+state stay unchanged. The source set remains complete: every declared unit and
+its declared rodata/sdata are linked, loaded and redirected as before, using the
+existing compiler profile, original global bindings and GP. The current trial
+extent is 81000000..8100fc50. This is instruction-fixture storage, not a game RAM
+expansion or source/coverage change.
+
+Common graphics, memory, motion, pad and system access helpers recognize the new
+arena while retaining their previous RAM alias behavior elsewhere. CD boundary
+parameter observations use the same address rule. Shared effect, texture/packet,
+trail, resource, presentation/background and audio machines call the bounded
+loader; all existing original-entry redirects and supplied callbacks remain.
+Trial AI/module source and appended perception drafts use the arena. The route
+initializer draft remains in its original RAM fixture slot, with intersection
+checked against actual source spans rather than assuming every source ends below
+the draft. Unit bounds and the full arena bound remain explicit.
+
+`tools/tests/test_fixture_memory.py` adds three owned, asset-free cases. Synthetic
+MIPS above the former 64-KiB limit loads source-local constants, reads original
+GP-relative RAM, calls a RAM helper and restores SP/GP without changing the
+corresponding low-RAM bytes. It checks source reads through KSEG aliases and
+multiple loads, existing RAM-only code/alias behavior, and overflow rejection
+before any mapping or writes. The existing trial suites pass with actual compiled
+source at the new addresses, including rodata/sdata, indirect dispatch, scratchpad
+handlers, callback mutations and division traps. Main geometry/motion/pad/file/
+allocator/system/volume regressions pass with the shared access helpers.
+All thirteen image comparisons pass; 33 tool tests and 212-file Python
+lint/format checks pass.
+
+No game code, constants, assets or decompiler output are imported by this change.
+The existing main-source and sibling-research provenance remains applicable.
+Coverage stays at 744 exact C image-local functions / 382,128 text bytes /
+553 units. Full matching, SDK/data/other-image work and ordinary play remain open.
