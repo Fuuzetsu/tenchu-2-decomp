@@ -18,8 +18,14 @@ from build import compile_fixture
 from check_actor_setup import read
 from check_actor_thinking import ThinkingMachine
 from check_effect_pool import patch, verify, word
-from check_effect_resources import FLAT, SIZES, SPRITE, template
-from check_geometry import ROOT
+from check_effect_resources import (
+    FLAT,
+    SPRITE,
+    MAIN_SYMBOLS as EFFECT_SYMBOLS,
+    template,
+    template_sizes,
+)
+from check_geometry import ROOT, SQRT
 from check_graphics import (
     DEFER,
     MAIN_SYMBOLS as GRAPHICS_SYMBOLS,
@@ -35,6 +41,7 @@ from check_graphics import (
     put,
 )
 from check_item_pool import (
+    MAIN_SYMBOLS as POOL_SYMBOLS,
     CURSOR,
     LIST,
     MARKERS,
@@ -50,6 +57,7 @@ from check_memory import ALLOCATE, BASE, LAST_ALLOCATION, RELEASE, expect_layout
 from check_models import COLORS, CREATE, IDENTITY, IDENTITY_MATRIX
 from check_sprite_spawns import half
 from check_water_effects import peek
+from check_trial_surfaces import extend_region
 
 PREPARE, INIT, FREE = 0x80051F64, 0x80052084, 0x80052608
 ITEM_IMAGE, MODELS, NOTIFICATIONS, ICONS = (
@@ -91,77 +99,173 @@ MODEL_ORDER = (
     (31, "tudura"),
     (15, "nigiri"),
 )
-TEXTURES = (
-    *((i + 42, SPRITE, ICONS + i * 36, 0) for i in range(21)),
-    (63, SPRITE, ICONS + 21 * 36, 5),
-    (34, SPRITE, 0x800C6BD0, 0),
-    *((36 + i, SPRITE, 0x800C6A80 + i * 36, 5) for i in range(4)),
-    (40, SPRITE, 0x800C6B68, 0),
-    (35, SPRITE, 0x800C6BF8, 0),
-    (41, SPRITE, 0x800C6B90, 0),
-    (64, FLAT, PAPER, 5),
-)
 ITEM_DIRECTORY = b"o:\\cdimage\\game\\item\\"
 
 
+MAIN_SYMBOLS = {
+    **GRAPHICS_SYMBOLS,
+    **EFFECT_SYMBOLS,
+    **POOL_SYMBOLS,
+    "PrepareItemImage": PREPARE,
+    "InitMissionItems": INIT,
+    "FreeMissionItems": FREE,
+    "ItemImage": ITEM_IMAGE,
+    "ItemModels": MODELS,
+    "ItemNotifications": NOTIFICATIONS,
+    "ItemIcons": ICONS,
+    "PaperQuad": PAPER,
+    "MapExplorationBits": EXPLORED,
+    "MissionMapRevealed": REVEALED,
+    "ConcealmentMode": CONCEALMENT,
+    "CurrentSequence": SEQUENCE,
+    "CurrentCharacter": CHARACTER,
+    "CurrentMap": MAP,
+    "MissionSequenceStarts": STARTS,
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "ItemStorage": STORAGE,
+    "ItemFreeCursor": CURSOR,
+    "ItemList": LIST,
+    "ItemFreeSlots": SLOTS,
+    "ItemResetPending": PENDING,
+    "ItemMarkerPositions": MARKERS,
+    "DeferImageSync": DEFER,
+    "LoadedImage": IMAGE,
+    "ModelColorTables": COLORS,
+    "IdentityMatrix": IDENTITY,
+    "InitEffectSprite": SPRITE,
+    "InitEffectFlatQuad": FLAT,
+    "LoadTimImage": LOAD_TIM,
+    "LoadFile": LOAD_FILE,
+    "valloc": ALLOCATE,
+    "vfree": RELEASE,
+    "CreateModelInstance": CREATE,
+    "ResetItems": RESET,
+    "DrawSync": DRAW_SYNC,
+    "SquareRoot0": SQRT,
+    "ColoredRiceModels": MODELS + 32 * 4,
+    "HudPlayerFrame": 0x800C6BD0,
+    "HudAwarenessIcons": 0x800C6A80,
+    "HudPlayerFill": 0x800C6B68,
+    "HudEnemyFrame": 0x800C6BF8,
+    "HudEnemyFill": 0x800C6B90,
+}
+
+TRIAL_MODEL_ORDER = MODEL_ORDER[:12] + (
+    (1, "miisyo"),
+    (7, "maki1"),
+    (8, "maki2"),
+    (9, "maki3"),
+)
+
+
+def textures(symbols, campaign):
+    sprite, flat = symbols["InitEffectSprite"], symbols["InitEffectFlatQuad"]
+    icons = symbols["ItemIcons"]
+    result = [
+        *((i + 42, sprite, icons + i * 36, 0) for i in range(21)),
+        (63, sprite, icons + 21 * 36, 5),
+        (34, sprite, symbols["HudPlayerFrame"], 0),
+        *((36 + i, sprite, symbols["HudAwarenessIcons"] + i * 36, 5) for i in range(4)),
+        (40, sprite, symbols["HudPlayerFill"], 0),
+        (35, sprite, symbols["HudEnemyFrame"], 0),
+        (41, sprite, symbols["HudEnemyFill"], 0),
+        (64, flat, symbols["PaperQuad"], 5),
+    ]
+    if not campaign:
+        result += [
+            (index, sprite, icons + slot * 36, 0)
+            for index, slot in ((77, 1), (75, 7), (74, 8), (76, 9))
+        ]
+    return result
+
+
 class ItemResourceMachine(ThinkingMachine):
-    def __init__(self, image, routes=()):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        routes=(),
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+        draft=None,
+    ):
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
+        self.symbols = symbols
         self.events = []
-        self.routes = dict(routes)
-        self.canonical = {target: entry for entry, target in routes}
-        for entry in self.routes:
+        self.redirects = dict(routes)
+        for address, contents, entries in sources:
+            self.load_source(address, contents)
+            self.redirects.update(
+                (entry, address + offset) for entry, offset in entries
+            )
+        if draft is not None:
+            self.load_source(0x810F0000, draft)
+            self.redirects[symbols["InitMissionItems"]] = 0x810F0000
+        self.canonical = {target: entry for entry, target in self.redirects.items()}
+        for entry in self.redirects:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
             )
-        for entry in (
-            PREPARE,
-            LOAD_TIM,
-            LOAD_FILE,
-            ALLOCATE,
-            RELEASE,
-            CREATE,
-            SPRITE,
-            FLAT,
-            RESET,
+        for name in (
+            "PrepareItemImage",
+            "LoadTimImage",
+            "LoadFile",
+            "valloc",
+            "vfree",
+            "CreateModelInstance",
+            "InitEffectSprite",
+            "InitEffectFlatQuad",
+            "ResetItems",
         ):
-            at = self.routes.get(entry, entry)
+            entry = symbols[name]
+            at = self.redirects.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.observe, begin=at, end=at)
 
     def call(self, entry, *args, instruction_limit=100000):
         return super().call(
             entry,
             *args,
-            instruction_limit=1000000 if entry == INIT else instruction_limit,
+            instruction_limit=1000000
+            if entry == self.symbols["InitMissionItems"]
+            else instruction_limit,
         )
 
     def redirect(self, cpu, address, size, data):
-        cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def observe(self, cpu, address, size, data):
         address = self.canonical.get(address, address)
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
-        if address == LOAD_FILE:
+        if address == self.symbols["LoadFile"]:
             event = ("file", get(self, args[0], 128).split(b"\0", 1)[0])
-        elif address == PREPARE:
-            event = ("prepare", args[0], read(self, BASE + 4, "<I")[0] >> 31)
-        elif address in (SPRITE, FLAT):
+        elif address == self.symbols["PrepareItemImage"]:
+            event = (
+                "prepare",
+                args[0],
+                read(self, self.symbols["MemoryBase"] + 4, "<I")[0] >> 31,
+            )
+        elif address in (
+            self.symbols["InitEffectSprite"],
+            self.symbols["InitEffectFlatQuad"],
+        ):
             event = (address, *args)
-        elif address == RESET:
-            event = ("reset", read(self, STORAGE, "<I")[0])
+        elif address == self.symbols["ResetItems"]:
+            event = ("reset", read(self, self.symbols["ItemStorage"], "<I")[0])
         else:
             name = {
-                LOAD_TIM: "upload",
-                ALLOCATE: "allocate",
-                RELEASE: "free",
-                CREATE: "model",
+                self.symbols["LoadTimImage"]: "upload",
+                self.symbols["valloc"]: "allocate",
+                self.symbols["vfree"]: "free",
+                self.symbols["CreateModelInstance"]: "model",
             }[address]
             event = (name, args[0])
         self.events.append(event)
 
 
-def descriptor(before, image, address):
-    changed, uploads, pixel = expected_uploads(image)
+def descriptor(before, image, address, symbols=MAIN_SYMBOLS):
+    changed, uploads, pixel = expected_uploads(image, symbols)
     mode = struct.unpack_from("<I", image, 4)[0]
     result = bytearray(before)
     word_mode = mode & 3
@@ -192,7 +296,7 @@ def check_images(machines, symbols=None):
             for base, region in expected.items():
                 put(machine, base, bytes(region))
         image, changed, _ = descriptor(
-            peek(expected, symbols["ItemImage"], 28), data, TIM
+            peek(expected, symbols["ItemImage"], 28), data, TIM, symbols
         )
         patch(expected, TIM, changed)
         patch(expected, symbols["ItemImage"], bytes(image))
@@ -210,9 +314,9 @@ def check_images(machines, symbols=None):
     return len(cases)
 
 
-def texture_images(variant):
+def texture_images(variant, count=65):
     result = []
-    for i in range(65):
+    for i in range(count):
         mode = (i + variant) % 3
         colors = [0, 1, 0x8000, 0x7FFF] * (64 if mode else 4) if mode < 2 else None
         if colors is not None and (i + variant) % 5 == 0:
@@ -226,14 +330,14 @@ def texture_images(variant):
     return result
 
 
-def reset_expected(expected, pool):
-    half(expected, PENDING, 1)
+def reset_expected(expected, pool, symbols=MAIN_SYMBOLS):
+    half(expected, symbols["ItemResetPending"], 1)
     for i in range(32):
         half(expected, pool + i * STRIDE + 2, -1)
-        word(expected, SLOTS + i * 4, pool + i * STRIDE)
-    word(expected, LIST + 4, 0)
-    word(expected, CURSOR, SLOTS)
-    patch(expected, MARKERS, bytes(24))
+        word(expected, symbols["ItemFreeSlots"] + i * 4, pool + i * STRIDE)
+    word(expected, symbols["ItemList"] + 4, 0)
+    word(expected, symbols["ItemFreeCursor"], symbols["ItemFreeSlots"])
+    patch(expected, symbols["ItemMarkerPositions"], bytes(24))
 
 
 def loading_case(
@@ -247,59 +351,81 @@ def loading_case(
     relocated=False,
     sentinel=False,
     alias_mutation=False,
+    symbols=MAIN_SYMBOLS,
+    campaign=True,
 ):
-    expected = owned(
-        (),
-        (
-            (BASE - 8, HEAP_SIZE + 16),
-            (ITEM_IMAGE - 8, 0x970),
-            (PAPER - 8, 56),
-            (LAST_ALLOCATION - 8, 20),
-            (STORAGE - 8, 32),
-            (CONCEALMENT - 8, 48),
-            (SEQUENCE - 8, 28),
-            (DEFER - 8, 18),
-            (IMAGE - 8, 44),
-            (STARTS - 8, 82),
-            (MARKERS - 8, 40),
-            (EXPLORATION - 8, 64),
-            (SAVE, 0x190),
-            (COLORS - 8, 2064),
-            (IDENTITY - 8, 48),
-        ),
+    model_order = MODEL_ORDER if campaign else TRIAL_MODEL_ORDER
+    archive_address = symbols["MemoryBase"] + 8
+    map_file = archive_address + (ARCHIVE_WORDS + 2) * 4
+    model_files = tuple(
+        map_file + (MAP_WORDS + 2) * 4 + i * 72 for i in range(len(model_order))
     )
+    tail = model_files[-1] + MODEL_WORDS * 4
+    sizes = template_sizes(symbols)
+    regions = (
+        (symbols["MemoryBase"] - 8, HEAP_SIZE + 16),
+        (symbols["ItemImage"] - 8, 0xB20),
+        (symbols["PaperQuad"] - 8, 56),
+        (symbols["LastAllocation"] - 8, 20),
+        (symbols["ItemStorage"] - 8, 32),
+        (symbols["ConcealmentMode"] - 8, 48),
+        (symbols["DeferImageSync"] - 8, 18),
+        (symbols["LoadedImage"] - 8, 44),
+        (symbols["ItemMarkerPositions"] - 8, 40),
+        (EXPLORATION - 8, 64),
+        (SAVE, 0x190),
+        (symbols["ModelColorTables"] - 8, 2064),
+        (symbols["IdentityMatrix"] - 8, 48),
+    )
+    if campaign:
+        regions += (
+            (symbols["CurrentSequence"] - 8, 28),
+            (symbols["MissionSequenceStarts"] - 8, 82),
+        )
+    expected = {}
+    for base, size in regions:
+        extend_region((), expected, base, size)
     blocks = [
-        (ARCHIVE, ARCHIVE_WORDS),
-        (MAP_FILE, MAP_WORDS),
-        *((p, MODEL_WORDS) for p in MODEL_FILES),
+        (archive_address, ARCHIVE_WORDS),
+        (map_file, MAP_WORDS),
+        *((p, MODEL_WORDS) for p in model_files),
     ]
     for index, (pointer, size) in enumerate(blocks):
-        next_header = blocks[index + 1][0] - 8 if index + 1 < len(blocks) else TAIL
+        next_header = blocks[index + 1][0] - 8 if index + 1 < len(blocks) else tail
         patch(expected, pointer - 8, struct.pack("<2I", next_header, size | 0x80000000))
-    patch(expected, TAIL, struct.pack("<2I", 0, TAIL_WORDS))
-    word(expected, LAST_ALLOCATION, MODEL_FILES[-1])
-    word(expected, STORAGE, 0)
-    word(expected, EXPLORED, EXPLORATION)
-    word(expected, CONCEALMENT, 3)
-    half(expected, CHARACTER, character)
-    half(expected, SEQUENCE, -1 if records == 0 else (records - 1) * 10)
-    half(expected, MAP, map_id)
-    half(expected, DEFER, -1 if variant & 1 else 1)
-    for hero in range(3):
-        starts = [i * 10 if hero == character else 1000 + i * 10 for i in range(11)]
-        if sentinel and records < 11:
-            starts[records] = -1
-            half(expected, SEQUENCE, 32767)
-        patch(expected, STARTS + hero * 22, struct.pack("<11h", *starts))
-    word(expected, SAVE + 0x78 + (character * 11 + records - 1) * 8, time)
-    patch(expected, IDENTITY, IDENTITY_MATRIX)
-    word(expected, COLORS, 0x12345678)
-    images = texture_images(variant)
-    archive, offsets = bundle(images, ARCHIVE, relocated)
-    patch(expected, ARCHIVE, archive)
+    patch(expected, tail, struct.pack("<2I", 0, TAIL_WORDS))
+    word(expected, symbols["LastAllocation"], model_files[-1])
+    word(expected, symbols["ItemStorage"], 0)
+    word(expected, symbols["ConcealmentMode"], 3)
+    half(expected, symbols["DeferImageSync"], -1 if variant & 1 else 1)
+    if campaign:
+        word(expected, symbols["MapExplorationBits"], EXPLORATION)
+        half(expected, symbols["CurrentCharacter"], character)
+        half(
+            expected,
+            symbols["CurrentSequence"],
+            -1 if records == 0 else (records - 1) * 10,
+        )
+        half(expected, symbols["CurrentMap"], map_id)
+        for hero in range(3):
+            starts = [i * 10 if hero == character else 1000 + i * 10 for i in range(11)]
+            if sentinel and records < 11:
+                starts[records] = -1
+                half(expected, symbols["CurrentSequence"], 32767)
+            patch(
+                expected,
+                symbols["MissionSequenceStarts"] + hero * 22,
+                struct.pack("<11h", *starts),
+            )
+        word(expected, SAVE + 0x78 + (character * 11 + records - 1) * 8, time)
+    patch(expected, symbols["IdentityMatrix"], IDENTITY_MATRIX)
+    word(expected, symbols["ModelColorTables"], 0x12345678)
+    images = texture_images(variant, 65 if campaign else 78)
+    archive, offsets = bundle(images, archive_address, relocated)
+    patch(expected, archive_address, archive)
     map_image = make_tim(1, list(range(256)), height=3)
-    patch(expected, MAP_FILE, map_image)
-    for index, pointer in enumerate(MODEL_FILES):
+    patch(expected, map_file, map_image)
+    for index, pointer in enumerate(model_files):
         model = model_bytes((index * 17 - 201,))
         struct.pack_into(
             "<3h", model, 16, index * 31 - 127, index * 47 - 1500, 319 - index * 19
@@ -310,51 +436,54 @@ def loading_case(
             put(machine, base, bytes(region))
 
     events, uploads = [("file", ITEM_DIRECTORY + b"item.arc")], []
-    word(expected, ARCHIVE, 0x80000041)
-    image = peek(expected, IMAGE, 28)
+    word(expected, archive_address, 0x80000000 | len(images))
+    image = peek(expected, symbols["LoadedImage"], 28)
     changed_images = []
     for offset, data in zip(offsets, images, strict=True):
-        at = ARCHIVE + offset
-        word(expected, ARCHIVE + 4 + len(changed_images) * 4, at)
-        image, changed, submissions = descriptor(image, data, at)
+        at = archive_address + offset
+        word(expected, archive_address + 4 + len(changed_images) * 4, at)
+        image, changed, submissions = descriptor(image, data, at, symbols)
         patch(expected, at, changed)
         changed_images.append(changed)
         events.append(("upload", at))
         uploads += submissions
-    uploads.append((DRAW_SYNC, 0, bytes(2)))
-    events.append(("free", ARCHIVE))
-    item_image = peek(expected, ITEM_IMAGE, 28)
-    for index, entry, target, blend in TEXTURES:
-        at = ARCHIVE + offsets[index]
-        item_image, _, _ = descriptor(item_image, changed_images[index], at)
-        events += [("prepare", at, 0), (entry, target, ITEM_IMAGE, blend)]
+    uploads.append((symbols["DrawSync"], 0, bytes(2)))
+    events.append(("free", archive_address))
+    item_image = peek(expected, symbols["ItemImage"], 28)
+    for index, entry, target, blend in textures(symbols, campaign):
+        at = archive_address + offsets[index]
+        item_image, _, _ = descriptor(item_image, changed_images[index], at, symbols)
+        events += [("prepare", at, 0), (entry, target, symbols["ItemImage"], blend)]
         patch(
             expected,
             target,
-            template(peek(expected, target, SIZES[entry]), entry, item_image, blend),
+            template(
+                peek(expected, target, sizes[entry]), entry, item_image, blend, symbols
+            ),
         )
-    patch(expected, ITEM_IMAGE, bytes(item_image))
-    patch(expected, PAPER + 4, bytes((64, 96, 64)))
-    events.append(("free", ARCHIVE))
-    capacity, following = ARCHIVE_WORDS, MAP_FILE - 8
-    if map_id:
+    patch(expected, symbols["ItemImage"], bytes(item_image))
+    patch(expected, symbols["PaperQuad"] + 4, bytes((64, 96, 64)))
+    events.append(("free", archive_address))
+    capacity, following = ARCHIVE_WORDS, map_file - 8
+    if campaign and map_id:
         events += [
             ("file", f"o:\\cdimage\\game\\stage\\map{map_id}\\map.tim".encode()),
-            ("upload", MAP_FILE),
-            ("free", MAP_FILE),
+            ("upload", map_file),
+            ("free", map_file),
         ]
-        image, changed, submissions = descriptor(image, map_image, MAP_FILE)
-        patch(expected, MAP_FILE, changed)
-        uploads += submissions + [(DRAW_SYNC, 0, bytes(2))]
-        word(expected, MAP_FILE - 4, MAP_WORDS)
+        image, changed, submissions = descriptor(image, map_image, map_file, symbols)
+        patch(expected, map_file, changed)
+        uploads += submissions + [(symbols["DrawSync"], 0, bytes(2))]
+        word(expected, map_file - 4, MAP_WORDS)
         capacity += MAP_WORDS + 2
-        following = MODEL_FILES[0] - 8
-    patch(expected, IMAGE, bytes(image))
-    half(expected, DEFER, 0)
-    patch(expected, EXPLORATION, bytes(48))
-    word(expected, REVEALED, int(1 <= time < 59999))
+        following = model_files[0] - 8
+    patch(expected, symbols["LoadedImage"], bytes(image))
+    half(expected, symbols["DeferImageSync"], 0)
+    if campaign:
+        patch(expected, EXPLORATION, bytes(48))
+        word(expected, symbols["MissionMapRevealed"], int(1 <= time < 59999))
 
-    cursor = BASE
+    cursor = symbols["MemoryBase"]
 
     def allocate(size):
         nonlocal cursor, capacity
@@ -366,15 +495,23 @@ def loading_case(
         capacity -= size // 4 + 2
         patch(expected, next_header, struct.pack("<2I", following, capacity))
         cursor = next_header
-        word(expected, LAST_ALLOCATION, pointer)
+        word(expected, symbols["LastAllocation"], pointer)
         events.append(("allocate", size))
         return pointer
 
     pool = allocate(32 * STRIDE)
-    word(expected, STORAGE, pool)
+    word(expected, symbols["ItemStorage"], pool)
+
+    def model_slot(kind):
+        return (
+            symbols["ItemModels"] + kind * 4
+            if kind < 32
+            else symbols["ColoredRiceModels"] + (kind - 32) * 4
+        )
+
     addresses = {}
     for index, ((kind, name), pointer) in enumerate(
-        zip(MODEL_ORDER, MODEL_FILES, strict=True)
+        zip(model_order, model_files, strict=True)
     ):
         events += [
             ("file", ITEM_DIRECTORY + name.encode() + b".mdl"),
@@ -385,24 +522,27 @@ def loading_case(
         addresses[kind] = model
         if index == 0:
             for slot in range(32):
-                word(expected, MODELS + slot * 4, model)
-        word(expected, MODELS + kind * 4, model)
+                word(expected, symbols["ItemModels"] + slot * 4, model)
+        word(expected, model_slot(kind), model)
     if alias_mutation:
         addresses[22] = 0x80123450
-        word(expected, MODELS + 22 * 4, addresses[22])
-    word(expected, MODELS + 9 * 4, addresses[22])
-    word(expected, MODELS + 12 * 4, addresses[7])
-    word(expected, CONCEALMENT, 0)
+        word(expected, symbols["ItemModels"] + 22 * 4, addresses[22])
+    if campaign:
+        word(expected, symbols["ItemModels"] + 9 * 4, addresses[22])
+        word(expected, symbols["ItemModels"] + 12 * 4, addresses[7])
+    else:
+        patch(expected, symbols["TrialItemCarriers"], bytes(16))
+    word(expected, symbols["ConcealmentMode"], 0)
     for index in range(4):
-        half(expected, NOTIFICATIONS + index * 4, -1)
-    reset_expected(expected, pool)
+        half(expected, symbols["ItemNotifications"] + index * 4, -1)
+    reset_expected(expected, pool, symbols)
     events.append(("reset", pool))
 
-    paths = {ITEM_DIRECTORY + b"item.arc": ARCHIVE}
+    paths = {ITEM_DIRECTORY + b"item.arc": archive_address}
     paths.update(
         {
             ITEM_DIRECTORY + name.encode() + b".mdl": at
-            for (_, name), at in zip(MODEL_ORDER, MODEL_FILES, strict=True)
+            for (_, name), at in zip(model_order, model_files, strict=True)
         }
     )
 
@@ -410,22 +550,34 @@ def loading_case(
         path = get(machine, at, 128).split(b"\0", 1)[0]
         if (
             path == f"o:\\cdimage\\game\\stage\\map{map_id}\\map.tim".encode()
+            and campaign
             and map_id
         ):
-            return MAP_FILE
-        if alias_mutation and path == ITEM_DIRECTORY + b"nigiri.mdl":
-            put(machine, MODELS + 22 * 4, struct.pack("<I", addresses[22]))
+            return map_file
+        if (
+            alias_mutation
+            and path == ITEM_DIRECTORY + model_order[-1][1].encode() + b".mdl"
+        ):
+            put(
+                machine,
+                symbols["ItemModels"] + 22 * 4,
+                struct.pack("<I", addresses[22]),
+            )
         return paths[path]
 
-    layout = [(32 * STRIDE // 4, True), *[(45, True)] * 22, (capacity, False)]
-    if not map_id:
+    layout = [
+        (32 * STRIDE // 4, True),
+        *[(45, True)] * len(model_order),
+        (capacity, False),
+    ]
+    if not campaign or not map_id:
         layout.append((MAP_WORDS, True))
-    layout += [(MODEL_WORDS, True)] * 22 + [(TAIL_WORDS, False)]
+    layout += [(MODEL_WORDS, True)] * len(model_order) + [(TAIL_WORDS, False)]
     for machine in machines:
         machine.events.clear()
-        with gpu(machine, file_data) as calls:
-            machine.checked_call(INIT)
-        actual_uploads = [call for call in calls if call[0] != LOAD_FILE]
+        with gpu(machine, file_data, symbols=symbols) as calls:
+            machine.checked_call(symbols["InitMissionItems"])
+        actual_uploads = [call for call in calls if call[0] != symbols["LoadFile"]]
         if machine.events != events:
             first = next(
                 (i for i, (a, b) in enumerate(zip(machine.events, events)) if a != b),
@@ -436,22 +588,22 @@ def loading_case(
             )
         if actual_uploads != uploads:
             raise ValueError("item texture uploads or sync order differ")
-        expect_layout(machine, layout)
+        expect_layout(machine, layout, symbols)
     verify(machines, expected)
 
     # Teardown resets live links and handlers while retaining allocations and payload.
-    word(expected, LIST + 4, pool, machines)
-    word(expected, CURSOR, SLOTS + 28, machines)
+    word(expected, symbols["ItemList"] + 4, pool, machines)
+    word(expected, symbols["ItemFreeCursor"], symbols["ItemFreeSlots"] + 28, machines)
     half(expected, pool + 2, 17, machines)
-    word(expected, MARKERS, pool + 8, machines)
-    reset_expected(expected, pool)
+    word(expected, symbols["ItemMarkerPositions"], pool + 8, machines)
+    reset_expected(expected, pool, symbols)
     for machine in machines:
         machine.events.clear()
-        with gpu(machine) as calls:
-            machine.checked_call(FREE)
+        with gpu(machine, symbols=symbols) as calls:
+            machine.checked_call(symbols["FreeMissionItems"])
         if machine.events != [("reset", pool)] or calls:
             raise ValueError("mission item teardown freed or reloaded resources")
-        expect_layout(machine, layout)
+        expect_layout(machine, layout, symbols)
     verify(machines, expected)
 
 

@@ -10420,3 +10420,71 @@ models, audio, graphics, effects, screen/resources, particles, sprites, weather,
 surfaces, scene effects, geometry, items, projectiles/grapples, AI, routes,
 perception, combat, actor-update and input. Full source/SDK/data recovery,
 remaining images and ordinary-play validation remain unfinished.
+
+
+## Trial item resources, dispatch and teardown (2026-11-17)
+
+The reviewed GAME.EXE item_init.c/item_update.c and their owned resource/update
+fixtures at `14eefda` supply the algorithms and scalar expectations. The local
+T1 ELF reader at ../tenchu-decomp/tools/reloc_c_literals.py, revision
+78c1d9725eb5, was consulted read-only while inspecting compiler sections/symbols.
+T1's trial ITEM.C initializer was inspected, but its different resource system
+was not copied. The actual T2 trial instructions, calls, file paths and consumers
+establish every changed binding. No sibling repository was modified.
+
+| Function | Trial span | Status |
+| --- | --- | --- |
+| InitMissionItems | 8003a374..8003a7dc, 1,128 bytes | Complete C draft; fourteen stack-offset differences |
+| FreeMissionItems | 8003a7dc..8003a7fc, 32 bytes | Exact shared reset-only body |
+| UpdateItems | 8003abc8..8003b1e4, 1,564 bytes | Exact trial variant |
+
+The loader uses archive entries 77/75/74/76 for icons 1/7/8/9, loads the shared
+blade/grapple/rice models and miisyo/maki1/maki2/maki3, and clears four special-item
+carrier pointers. Actual pickup stores at 8003ea38..8003eab8, HUD comparisons at
+80039ad0..80039bd0 and the drop loop at 8003e36c..8003e3ec establish the
+Actor *TrialItemCarriers[4] interpretation at 800ba6e0 and the item-ID table
+(1,7,8,9) at 80079594. These consumer bodies/table bytes are not owned by this
+increment. ColoredRiceModels is separately based at 800ba6f0. Trial omits the
+campaign map-image/exploration/reveal setup. Retail retains an extra unused
+256-byte stack reservation; the readable draft has no compiler-only padding.
+
+The dispatcher preserves main held-model/aim behavior but omits campaign
+unlock placement and exploration marking. Its relocated calls confirm Square0
+800633c0 and TraceGrappleAim 8003ecb0; the latter is a supplied boundary here,
+not claimed as recovered source. Its ItemAim global is 800ba0e8.
+
+Another 456 item resource/dispatch cases and carried operations check eighteen
+TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
+eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
+relocation/upload preparation, heap/model construction, pool reset, SDK rotations,
+normalization/squaring and overlay setup execute. The loader replaces four trial
+icons, loads sixteen models and clears the four special-item carrier pointers.
+It retains reads from the freed texture bundle and the second free; teardown
+resets links/handlers without releasing allocations. The complete 1,128-byte
+initializer draft differs only in fourteen stack-frame instructions: retail
+reserves an additional unused 256 bytes. It remains outside exact coverage.
+The exact dispatcher omits campaign unlock placement and map exploration while
+retaining live list/callback mutations and aiming arithmetic. Six carried grapple
+sequences use the real handler table through removal and twelve empty ticks.
+Files, GPU uploads/sync, world points, aim replies and final drawing are supplied
+boundaries; these are instruction/state checks, not ordinary-play evidence.
+
+The main resource/update expectations were parameterized rather than replaced.
+Actual trial resource parsing, allocator, model creation, templates/reset and
+SDK math execute against owned synthetic inputs. The entire 177-unit independent
+exact source set occupies 81000000..810174f0, with the initializer/controller
+drafts separately linked at 810f0000 in their own machines. Aliasing, live callback
+mutations, retained freed archive bytes, the second free, teardown retention,
+list links/free-slot order, complete owned state and returning ABI are checked.
+No disc assets, captured RAM or generated output are committed.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass; all 219 Python files
+pass lint/format checks. Main resource initialization/teardown, item update/held
+models, story-resource lifetimes and complete grapple regressions pass. Every
+trial suite passes with the complete 177-unit independent source set: engine,
+actors, I/O, models, audio, graphics, effects, screen/resources, particles, sprites,
+weather, surfaces, scene effects, geometry, inventory/items, projectiles/grapples,
+item resources/update, AI, routes, perception, combat, actor-update and input.
+Full source/SDK/data recovery, remaining images and ordinary-play validation
+remain unfinished.

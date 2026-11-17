@@ -493,6 +493,11 @@ def step(machines, expected, entry, args=()):
             result = None
         elif entry == symbols["LaunchActorGrapple"]:
             result = expected.launch(args[1])
+        elif entry == symbols.get("UpdateItems"):
+            if expected.read(symbols["ItemList"] + 4, "<I"):
+                expected.control()
+            word(expected.state, symbols["ItemAimTicks"], 0)
+            result = None
         elif entry == symbols["ControlGrapple"]:
             expected.control()
             result = None
@@ -621,12 +626,27 @@ def rope_cases(machines, math, symbols=MAIN_SYMBOLS):
     return count
 
 
-def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
+def lifecycle(machines, math, symbols=MAIN_SYMBOLS, *, dispatch=False):
+    def setup_dispatch(expected):
+        if not dispatch:
+            return
+        for name in ("HeldItemModel", "CameraMode", "ItemAimTicks"):
+            extend_region(machines, expected.state, symbols[name] - 8, 20)
+        word(expected.state, symbols["HeldItemModel"], 0, machines)
+        word(expected.state, symbols["CameraMode"], 0, machines)
+
+    def tick(expected):
+        if dispatch:
+            step(machines, expected, symbols["UpdateItems"])
+        else:
+            step(machines, expected, symbols["ControlGrapple"], (POOL,))
+
     count = 0
     for ticks in (0, 1, 4):
         expected = prepare(machines, math, symbols=symbols, ticks=ticks, count=0)
+        setup_dispatch(expected)
         for _ in range(64):
-            step(machines, expected, symbols["ControlGrapple"], (POOL,))
+            tick(expected)
             count += 1
             if not expected.read(symbols["ActiveGrapple"], "<I"):
                 break
@@ -636,6 +656,10 @@ def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
             )
         if expected.read(symbols["ItemList"] + 4, "<I"):
             raise ValueError("finished grapple remained in the item list")
+        if dispatch:
+            for _ in range(2):
+                tick(expected)
+                count += 1
     for aiming in (0, 1, 63):
         expected = prepare(machines, math, symbols=symbols, count=0)
         step(machines, expected, symbols["ResetItems"])
@@ -649,8 +673,9 @@ def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
         )
         step(machines, expected, symbols["LaunchActorGrapple"], (ACTOR, POSITION))
         count += 2
+        setup_dispatch(expected)
         for _ in range(128):
-            step(machines, expected, symbols["ControlGrapple"], (POOL,))
+            tick(expected)
             count += 1
             if not expected.read(symbols["ActiveGrapple"], "<I"):
                 break
@@ -658,6 +683,10 @@ def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
             raise ValueError("launched grapple failed to complete its lifecycle")
         if expected.read(symbols["ItemList"] + 4, "<I"):
             raise ValueError("launched grapple remained linked after removal")
+        if dispatch:
+            for _ in range(2):
+                tick(expected)
+                count += 1
     return count
 
 

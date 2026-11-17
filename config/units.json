@@ -6093,11 +6093,31 @@
       ]
     },
     {
+      "source": "src/trial.exe/item_free.c",
+      "start": "0x28fdc",
+      "size": 32,
+      "functions": [
+        "FreeMissionItems"
+      ]
+    },
+    {
       "start": "0x28ffc",
       "size": 972,
       "source": "src/game.exe/item_aim_trace.c",
       "functions": [
         "TraceItemAim"
+      ]
+    },
+    {
+      "source": "src/trial.exe/item_update.c",
+      "start": "0x293c8",
+      "size": 1564,
+      "functions": [
+        "UpdateItems"
+      ],
+      "gp_externs": [
+        "HeldItemModel",
+        "ItemAimTicks"
       ]
     },
     {

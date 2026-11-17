@@ -22,12 +22,12 @@ from check_geometry import ROOT, SQRT, short, signed
 from check_graphics import get, put
 from check_item_motion import MODE, MODEL_DRAW, UPDATE
 from check_item_pool import IDENTITY, LIST, MOVE, STRIDE, WORLD
-from check_map_models import owned
 from check_map_objects import number
 from check_models import IDENTITY_MATRIX
 from check_sprite_spawns import half
 from check_terrain_height import NORMAL, HeightMachine
 from check_water_effects import peek
+from check_trial_surfaces import extend_region
 
 DISPATCH, CODE, UNLOCK = 0x800529F4, 0x801A0000, 0x80051DAC
 TRACE, GRAPPLE, SQUARE, OVERLAY, SPRITE_DRAW = (
@@ -56,48 +56,115 @@ GP = ("ItemResetPending", "HeldItemModel", "ItemAimTicks", "MapExplorationBits")
 SHOW, HIDE, HELD_CODE, MODELS = 0x8005353C, 0x80053560, 0x801B0000, 0x800C6978
 
 
+MAIN_SYMBOLS = {
+    "UpdateItems": DISPATCH,
+    "PlaceMissionItemUnlocks": UNLOCK,
+    "TraceItemAim": TRACE,
+    "TraceGrappleAim": GRAPPLE,
+    "Square0": SQUARE,
+    "DrawScreenOverlay": OVERLAY,
+    "DrawSprite": SPRITE_DRAW,
+    "HeldItemModel": HELD,
+    "MapExplorationBits": BITS_POINTER,
+    "PlayerActor": PLAYER,
+    "CurrentMap": MAP_ID,
+    "ItemAimTicks": TICKS,
+    "ItemResetPending": PENDING,
+    "CameraMode": CAMERA,
+    "CameraReferenceView": VIEW,
+    "MapExplorationLayers": LAYERS,
+    "MapExplorationScales": SCALES,
+    "ItemHandlers": HANDLERS,
+    "ItemAim": AIM,
+    "ItemAimPosition": AIM_POSITION,
+    "ScreenOverlaySprite": SPRITE,
+    "ShowHeldActorItem": SHOW,
+    "HideHeldActorItem": HIDE,
+    "ItemModels": MODELS,
+    "IdentityMatrix": IDENTITY,
+    "ItemList": LIST,
+    "GetMoveVector": MOVE,
+    "GetModelWorldPoint": WORLD,
+    "UpdateModelPartZYX": UPDATE,
+    "DrawModelInstance": MODEL_DRAW,
+    "ModelDrawMode": MODE,
+    "SquareRoot0": SQRT,
+    "VectorNormalSS": NORMAL,
+}
+
+
 class UpdateMachine(ThinkingMachine):
     normal = HeightMachine.normal
 
-    def __init__(self, image, code=None, held_code=None):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        code=None,
+        held_code=None,
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+        campaign=True,
+    ):
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
+        self.symbols, self.campaign = symbols, campaign
         self.events, self.mutations = [], {}
         self.trace_hit, self.grapple_hit = RAY_HIT, GRAPPLE_HIT
-        self.routes = {}
+        self.redirects = {}
         if code is not None:
             put(self, CODE, code)
-            self.routes[DISPATCH] = CODE
+            self.redirects[symbols["UpdateItems"]] = CODE
         if held_code is not None:
             put(self, HELD_CODE, held_code)
-            self.routes.update({SHOW: HELD_CODE, HIDE: HELD_CODE + 36})
-        for entry in self.routes:
+            self.redirects.update(
+                {
+                    symbols["ShowHeldActorItem"]: HELD_CODE,
+                    symbols["HideHeldActorItem"]: HELD_CODE + 36,
+                }
+            )
+        for address, contents, entries in sources:
+            self.load_source(address, contents)
+            self.redirects.update(
+                (entry, address + offset) for entry, offset in entries
+            )
+        for entry in self.redirects:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
             )
+        normal = symbols["VectorNormalSS"]
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.normal, begin=NORMAL, end=NORMAL + 0xF0
+            unicorn.UC_HOOK_CODE, self.normal, begin=normal, end=normal + 0xF0
         )
+        square = symbols["Square0"]
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.square, begin=SQUARE, end=SQUARE + 32
+            unicorn.UC_HOOK_CODE, self.square, begin=square, end=square + 32
         )
-        for entry in (
-            UNLOCK,
-            UPDATE,
-            MODEL_DRAW,
-            TRACE,
-            GRAPPLE,
-            WORLD,
-            OVERLAY,
-            SPRITE_DRAW,
-            MOVE,
-            *(CALLBACK + i * 4 for i in range(33)),
-        ):
+        self.canonical = {}
+        names = [
+            "UpdateModelPartZYX",
+            "DrawModelInstance",
+            "TraceItemAim",
+            "TraceGrappleAim",
+            "GetModelWorldPoint",
+            "DrawScreenOverlay",
+            "DrawSprite",
+        ]
+        if campaign:
+            names += ["PlaceMissionItemUnlocks", "GetMoveVector"]
+        for name in names:
+            entry = self.redirects.get(symbols[name], symbols[name])
+            self.canonical[entry] = MAIN_SYMBOLS[name]
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
+            )
+        for entry in (CALLBACK + i * 4 for i in range(33)):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def redirect(self, cpu, address, size, data):
-        cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def emit(self, event):
         self.events.append(event)
@@ -106,10 +173,14 @@ class UpdateMachine(ThinkingMachine):
             put(self, target, contents)
 
     def square(self, cpu, address, size, data):
-        if address == SQUARE:
+        if address == self.symbols["Square0"]:
             source = cpu.reg_read(mips.UC_MIPS_REG_A0)
             self.emit(
-                ("square", read(self, source, "<3i"), read(self, AIM_POSITION, "<4i"))
+                (
+                    "square",
+                    read(self, source, "<3i"),
+                    read(self, self.symbols["ItemAimPosition"], "<4i"),
+                )
             )
         instruction = read(self, address, "<I")[0]
         op, base, register = (
@@ -131,6 +202,7 @@ class UpdateMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
     def boundary(self, cpu, address, size, data):
+        address = self.canonical.get(address, address)
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
         if address == UNLOCK:
             event = ("unlock",)
@@ -139,14 +211,14 @@ class UpdateMachine(ThinkingMachine):
                 "update",
                 args[0],
                 get(self, args[0], 88),
-                read(self, MODE, "<h")[0],
+                read(self, self.symbols["ModelDrawMode"], "<h")[0],
             )
         elif address == MODEL_DRAW:
             event = (
                 "model",
                 args[0],
                 get(self, args[0], 180),
-                read(self, MODE, "<h")[0],
+                read(self, self.symbols["ModelDrawMode"], "<h")[0],
             )
         elif CALLBACK <= address <= CALLBACK + 128:
             event = (
@@ -199,7 +271,17 @@ def division10(value):
 
 
 class ExpectedUpdate:
-    def __init__(self, state, math, changes, trace_hit, grapple_hit):
+    def __init__(
+        self,
+        state,
+        math,
+        changes,
+        trace_hit,
+        grapple_hit,
+        symbols=MAIN_SYMBOLS,
+        campaign=True,
+    ):
+        self.symbols, self.campaign = symbols, campaign
         self.state, self.math, self.changes = state, math, changes
         self.trace_hit, self.grapple_hit = trace_hit, grapple_hit
         self.events, self.roots = [], []
@@ -221,37 +303,48 @@ class ExpectedUpdate:
 
     def root(self, value):
         self.roots.append(value & 0xFFFFFFFF)
-        return self.math.call(SQRT, value)
+        return self.math.call(self.symbols["SquareRoot0"], value)
 
     def squares(self):
-        self.emit("square", self.vector(AIM)[:3], self.vector(AIM_POSITION))
-        return [short(v) ** 2 for v in self.vector(AIM)[:3]]
+        self.emit(
+            "square",
+            self.vector(self.symbols["ItemAim"])[:3],
+            self.vector(self.symbols["ItemAimPosition"]),
+        )
+        return [short(v) ** 2 for v in self.vector(self.symbols["ItemAim"])[:3]]
 
     def start(self):
-        if self.read(PENDING, "<h"):
+        if self.campaign and self.read(self.symbols["ItemResetPending"], "<h"):
             self.emit("unlock")
-            half(self.state, PENDING, 0)
-        held = self.read(HELD, "<I")
+            half(self.state, self.symbols["ItemResetPending"], 0)
+        held = self.read(self.symbols["HeldItemModel"], "<I")
         if held:
-            patch(self.state, held + 8, peek(self.state, IDENTITY, 32))
+            patch(
+                self.state,
+                held + 8,
+                peek(self.state, self.symbols["IdentityMatrix"], 32),
+            )
             word(self.state, held + 4, 0)
-            player = self.read(PLAYER, "<I")
+            player = self.read(self.symbols["PlayerActor"], "<I")
             word(self.state, held + 76, self.read(player + 96, "<I") + 0x424)
             part = held + 92
             self.emit(
-                "update", part, bytes(peek(self.state, part, 88)), self.read(MODE, "<h")
+                "update",
+                part,
+                bytes(peek(self.state, part, 88)),
+                self.read(self.symbols["ModelDrawMode"], "<h"),
             )
             put(self.math, SCRATCH, bytes(peek(self.state, part, 88)))
-            self.math.call(UPDATE, SCRATCH)
+            self.math.call(self.symbols["UpdateModelPartZYX"], SCRATCH)
             patch(self.state, part, get(self.math, SCRATCH, 88))
-            half(self.state, MODE, 1)
-            held = self.read(HELD, "<I")
+            half(self.state, self.symbols["ModelDrawMode"], 1)
+            held = self.read(self.symbols["HeldItemModel"], "<I")
             self.emit("model", held, bytes(peek(self.state, held, 180)), 1)
-        slot = self.read(LIST + 4, "<I")
+        slot = self.read(self.symbols["ItemList"] + 4, "<I")
         iterations = 0
         while slot:
             handler = self.read(slot + 2, "<h")
-            callback = self.read(HANDLERS + handler * 4, "<I")
+            callback = self.read(self.symbols["ItemHandlers"] + handler * 4, "<I")
             self.emit(
                 "handler",
                 (callback - CALLBACK) // 4,
@@ -264,52 +357,69 @@ class ExpectedUpdate:
                 raise ValueError("fixture made an unbounded item list")
 
     def aiming(self):
-        camera = self.read(CAMERA)
+        camera = self.read(self.symbols["CameraMode"])
         if camera != 20:
             if camera == 6:
-                word(self.state, AIM + 12, -1)
+                word(self.state, self.symbols["ItemAim"] + 12, -1)
                 self.xyz(
-                    AIM,
+                    self.symbols["ItemAim"],
                     (
-                        self.read(VIEW + 12 + i * 4) - self.read(VIEW + i * 4)
+                        self.read(self.symbols["CameraReferenceView"] + 12 + i * 4)
+                        - self.read(self.symbols["CameraReferenceView"] + i * 4)
                         for i in range(3)
                     ),
                 )
             else:
-                word(self.state, TICKS, 0)
+                word(self.state, self.symbols["ItemAimTicks"], 0)
             return
-        word(self.state, TICKS, self.read(TICKS) + 1)
+        word(
+            self.state,
+            self.symbols["ItemAimTicks"],
+            self.read(self.symbols["ItemAimTicks"]) + 1,
+        )
         direction = tuple(
-            short(self.read(VIEW + 12 + i * 4) - self.read(VIEW + i * 4))
+            short(
+                self.read(self.symbols["CameraReferenceView"] + 12 + i * 4)
+                - self.read(self.symbols["CameraReferenceView"] + i * 4)
+            )
             for i in range(3)
         )
         put(self.math, SCRATCH, struct.pack("<4h", *direction, 0x5A5A))
-        self.math.call(NORMAL, SCRATCH, SCRATCH)
+        self.math.call(self.symbols["VectorNormalSS"], SCRATCH, SCRATCH)
         direction = read(self.math, SCRATCH, "<4h")
-        position = tuple(self.read(VIEW + i * 4) for i in range(3)) + (PAD,)
+        position = tuple(
+            self.read(self.symbols["CameraReferenceView"] + i * 4) for i in range(3)
+        ) + (PAD,)
         self.emit("trace", position, direction, -1)
-        player = self.read(PLAYER, "<I")
+        player = self.read(self.symbols["PlayerActor"], "<I")
         self.emit("world", self.read(player + 96, "<I") + 92, 0)
         attachment = self.vector(ORIGIN)
         hit = (
             self.vector(self.trace_hit)
             if self.trace_hit
             else tuple(
-                signed(self.read(VIEW + i * 4) + direction[i] * 4) for i in range(3)
+                signed(
+                    self.read(self.symbols["CameraReferenceView"] + i * 4)
+                    + direction[i] * 4
+                )
+                for i in range(3)
             )
             + (PAD,)
         )
         difference = [signed(hit[i] - self.vector(ORIGIN)[i]) for i in range(3)]
         dot = signed(sum(signed(difference[i] * direction[i]) for i in range(3)))
         if dot > 0:
-            patch(self.state, AIM_POSITION, struct.pack("<4i", *hit))
-            self.xyz(AIM_POSITION, (hit[i] + (direction[i] >> 3) for i in range(3)))
-            self.xyz(AIM, difference)
+            patch(self.state, self.symbols["ItemAimPosition"], struct.pack("<4i", *hit))
+            self.xyz(
+                self.symbols["ItemAimPosition"],
+                (hit[i] + (direction[i] >> 3) for i in range(3)),
+            )
+            self.xyz(self.symbols["ItemAim"], difference)
             squares = self.squares()
             horizontal = signed(squares[0] + squares[2])
-            word(self.state, AIM + 12, self.root(horizontal))
+            word(self.state, self.symbols["ItemAim"] + 12, self.root(horizontal))
             distance = self.root(signed(horizontal + squares[1]))
-            word(self.state, AIM_POSITION + 12, distance)
+            word(self.state, self.symbols["ItemAimPosition"] + 12, distance)
             scale = (
                 2048
                 if distance > 12288
@@ -318,16 +428,20 @@ class ExpectedUpdate:
                 else 4096
             )
         else:
-            self.xyz(AIM, direction[:3])
+            self.xyz(self.symbols["ItemAim"], direction[:3])
             squares = self.squares()
-            word(self.state, AIM_POSITION + 12, self.root(signed(sum(squares))))
+            word(
+                self.state,
+                self.symbols["ItemAimPosition"] + 12,
+                self.root(signed(sum(squares))),
+            )
             self.xyz(
-                AIM_POSITION,
+                self.symbols["ItemAimPosition"],
                 (self.vector(ORIGIN)[i] + direction[i] * 4 for i in range(3)),
             )
             scale = 2048
-            word(self.state, AIM + 12, -1)
-        selected = self.read(self.read(PLAYER, "<I") + 26, "<B")
+            word(self.state, self.symbols["ItemAim"] + 12, -1)
+        selected = self.read(self.read(self.symbols["PlayerActor"], "<I") + 26, "<B")
         color = 0xFFFFFF
         if not selected:
             self.emit("grapple", position, attachment, direction, -1)
@@ -337,32 +451,50 @@ class ExpectedUpdate:
                 if signed(sum(signed(delta[i] * direction[i]) for i in range(3))) <= 0:
                     hit = None
             if hit:
-                patch(self.state, AIM_POSITION, struct.pack("<4i", *hit))
-                self.xyz(AIM, (hit[i] - self.vector(ORIGIN)[i] for i in range(3)))
+                patch(
+                    self.state,
+                    self.symbols["ItemAimPosition"],
+                    struct.pack("<4i", *hit),
+                )
+                self.xyz(
+                    self.symbols["ItemAim"],
+                    (hit[i] - self.vector(ORIGIN)[i] for i in range(3)),
+                )
                 squares = self.squares()
                 horizontal = signed(squares[0] + squares[2])
-                word(self.state, AIM + 12, self.root(horizontal))
+                word(self.state, self.symbols["ItemAim"] + 12, self.root(horizontal))
                 word(
                     self.state,
-                    AIM_POSITION + 12,
+                    self.symbols["ItemAimPosition"] + 12,
                     self.root(signed(horizontal + squares[1])),
                 )
             else:
                 color = 0x404040
-                word(self.state, AIM + 12, -1)
+                word(self.state, self.symbols["ItemAim"] + 12, -1)
         if color == 0xFFFFFF:
-            word(self.state, SPRITE + 32, self.read(SPRITE + 32) + 0x4000)
+            word(
+                self.state,
+                self.symbols["ScreenOverlaySprite"] + 32,
+                self.read(self.symbols["ScreenOverlaySprite"] + 32) + 0x4000,
+            )
         self.emit("overlay", short(scale), color)
-        word(self.state, SPRITE + 20, color)
-        half(self.state, SPRITE + 28, scale)
-        half(self.state, SPRITE + 30, scale)
-        self.emit("sprite", SPRITE, 1, bytes(peek(self.state, SPRITE, 36)))
+        word(self.state, self.symbols["ScreenOverlaySprite"] + 20, color)
+        half(self.state, self.symbols["ScreenOverlaySprite"] + 28, scale)
+        half(self.state, self.symbols["ScreenOverlaySprite"] + 30, scale)
+        self.emit(
+            "sprite",
+            self.symbols["ScreenOverlaySprite"],
+            1,
+            bytes(peek(self.state, self.symbols["ScreenOverlaySprite"], 36)),
+        )
 
     def exploration(self):
-        player = self.read(PLAYER, "<I")
+        if not self.campaign:
+            return
+        player = self.read(self.symbols["PlayerActor"], "<I")
         position = self.vector(self.read(player + 44, "<I"))
-        map_id = self.read(MAP_ID, "<h")
-        layers = self.read(LAYERS + map_id * 4, "<I")
+        map_id = self.read(self.symbols["CurrentMap"], "<h")
+        layers = self.read(self.symbols["MapExplorationLayers"] + map_id * 4, "<I")
         layer = 0
         while division10(position[1]) <= self.read(layers + layer * 8 + 2, "<h"):
             layer += 1
@@ -372,9 +504,12 @@ class ExpectedUpdate:
         base_x, base_z = packed & 255, packed >> 8
 
         def grid(x, z):
-            current = self.read(MAP_ID, "<h")
-            data = self.read(LAYERS + current * 4, "<I") + layer * 8
-            scale = self.read(SCALES + current * 2, "<h")
+            current = self.read(self.symbols["CurrentMap"], "<h")
+            data = (
+                self.read(self.symbols["MapExplorationLayers"] + current * 4, "<I")
+                + layer * 8
+            )
+            scale = self.read(self.symbols["MapExplorationScales"] + current * 2, "<h")
             dx = signed(signed(division10(x) - self.read(data, "<h")) * scale) >> 16
             dz = signed(signed(division10(z) - self.read(data + 4, "<h")) * scale) >> 16
             return max(0, min(19, signed(base_x + dx) >> 3)), max(
@@ -382,7 +517,9 @@ class ExpectedUpdate:
             )
 
         def mark(x, z):
-            target = self.read(BITS_POINTER, "<I") + z * 3 + x // 8
+            target = (
+                self.read(self.symbols["MapExplorationBits"], "<I") + z * 3 + x // 8
+            )
             patch(self.state, target, bytes([self.read(target, "<B") | 1 << (x & 7)]))
 
         x, z = grid(position[0], position[2])
@@ -390,9 +527,9 @@ class ExpectedUpdate:
         yaw = self.read(self.read(player + 48, "<I") + 2, "<h")
         self.emit("move", 4, 0, yaw)
         put(self.math, SCRATCH, struct.pack("<4i", 0, 0, 0, PAD))
-        self.math.call(MOVE, SCRATCH, 4, 0, yaw)
+        self.math.call(self.symbols["GetMoveVector"], SCRATCH, 4, 0, yaw)
         movement = read(self.math, SCRATCH, "<3i")
-        player = self.read(PLAYER, "<I")
+        player = self.read(self.symbols["PlayerActor"], "<I")
         position = self.vector(self.read(player + 44, "<I"))
         nx, nz = grid(
             signed(position[0] + movement[0]), signed(position[2] + movement[2])
@@ -420,47 +557,57 @@ def setup(
     map_id=0,
     scale=16384,
     changes=(),
+    symbols=MAIN_SYMBOLS,
+    campaign=True,
 ):
-    state = owned(
-        (),
-        (
-            (ACTOR - 8, 376),
-            (OTHER - 8, 376),
-            (POSITION - 8, 48),
-            (ROTATION - 8, 24),
-            (SLOTS - 8, STRIDE * 4 + 16),
-            (HELD_MODEL - 8, 196),
-            (ALT_MODEL - 8, 196),
-            (PLAYER_MODEL - 8, 1280),
-            (LAYER_DATA - 8, 80),
-            (BITS - 8, 64),
-            (ALT_BITS - 8, 64),
-            (RAY_HIT - 8, 32),
-            (GRAPPLE_HIT - 8, 32),
-            (ORIGIN - 8, 32),
-            (HELD - 8, 32),
-            (MAP_ID - 2, 16),
-            (TICKS - 8, 40),
-            (VIEW - 8, 48),
-            (SCALES - 8, 0x220),
-            (IDENTITY - 8, 48),
-            (LIST - 8, 32),
-            (AIM - 8, 32),
-            (AIM_POSITION - 8, 160),
-            (SPRITE - 8, 52),
-            (MODE - 8, 20),
-        ),
+    regions = (
+        (ACTOR - 8, 376),
+        (OTHER - 8, 376),
+        (POSITION - 8, 48),
+        (ROTATION - 8, 24),
+        (SLOTS - 8, STRIDE * 4 + 16),
+        (HELD_MODEL - 8, 196),
+        (ALT_MODEL - 8, 196),
+        (PLAYER_MODEL - 8, 1280),
+        (LAYER_DATA - 8, 80),
+        (BITS - 8, 64),
+        (ALT_BITS - 8, 64),
+        (RAY_HIT - 8, 32),
+        (GRAPPLE_HIT - 8, 32),
+        (ORIGIN - 8, 32),
+        (symbols["HeldItemModel"] - 8, 32),
+        (symbols["PlayerActor"] - 8, 24),
+        (symbols["ItemHandlers"] - 12, 152),
+        (symbols["ItemAimTicks"] - 8, 40),
+        (symbols["CameraReferenceView"] - 8, 48),
+        (symbols["IdentityMatrix"] - 8, 48),
+        (symbols["ItemList"] - 8, 32),
+        (symbols["ItemAim"] - 8, 32),
+        (symbols["ItemAimPosition"] - 8, 160),
+        (symbols["ScreenOverlaySprite"] - 8, 52),
+        (symbols["ModelDrawMode"] - 8, 20),
     )
-    word(state, HELD, HELD_MODEL if held else 0)
-    word(state, PLAYER, ACTOR)
-    half(state, MAP_ID, map_id)
-    half(state, MODE, -9)
-    half(state, PENDING, pending)
-    word(state, TICKS, ticks)
-    word(state, CAMERA, camera)
-    word(state, BITS_POINTER, BITS)
-    patch(state, VIEW, struct.pack("<6i", *view))
-    patch(state, IDENTITY, IDENTITY_MATRIX)
+    if campaign:
+        regions += (
+            (symbols["CurrentMap"] - 2, 16),
+            (symbols["MapExplorationScales"] - 8, 0x220),
+            (symbols["MapExplorationBits"] - 8, 20),
+        )
+    state = {}
+    for base, size in regions:
+        extend_region((), state, base, size)
+    word(state, symbols["HeldItemModel"], HELD_MODEL if held else 0)
+    word(state, symbols["PlayerActor"], ACTOR)
+    if campaign:
+        half(state, symbols["CurrentMap"], map_id)
+    half(state, symbols["ModelDrawMode"], -9)
+    half(state, symbols["ItemResetPending"], pending)
+    word(state, symbols["ItemAimTicks"], ticks)
+    word(state, symbols["CameraMode"], camera)
+    if campaign:
+        word(state, symbols["MapExplorationBits"], BITS)
+    patch(state, symbols["CameraReferenceView"], struct.pack("<6i", *view))
+    patch(state, symbols["IdentityMatrix"], IDENTITY_MATRIX)
     patch(state, POSITION, struct.pack("<4i", *position, -47))
     patch(state, ROTATION, struct.pack("<4h", 0, yaw, 0, -49))
     patch(state, ORIGIN, struct.pack("<4i", *origin))
@@ -475,9 +622,10 @@ def setup(
         patch(state, GRAPPLE_HIT, struct.pack("<4i", *grapple))
     for model in (HELD_MODEL, ALT_MODEL):
         patch(state, model + 172, struct.pack("<4h", 317, -511, 93, -1))
-    for index in range(-1, 24):
-        half(state, SCALES + index * 2, scale)
-        word(state, LAYERS + index * 4, LAYER_DATA)
+    if campaign:
+        for index in range(-1, 24):
+            half(state, symbols["MapExplorationScales"] + index * 2, scale)
+            word(state, symbols["MapExplorationLayers"] + index * 4, LAYER_DATA)
     for index, (x, y, z, packed) in enumerate(
         (
             (0, 1000, 0, 0x3840),
@@ -488,10 +636,10 @@ def setup(
     ):
         patch(state, LAYER_DATA + index * 8, struct.pack("<3hH", x, y, z, packed))
     for index in range(32):
-        word(state, HANDLERS + index * 4, CALLBACK + (index + 1) * 4)
+        word(state, symbols["ItemHandlers"] + index * 4, CALLBACK + (index + 1) * 4)
     if -1 in handlers:
-        word(state, HANDLERS - 4, CALLBACK)
-    word(state, LIST + 4, SLOTS if handlers else 0)
+        word(state, symbols["ItemHandlers"] - 4, CALLBACK)
+    word(state, symbols["ItemList"] + 4, SLOTS if handlers else 0)
     for index, handler in enumerate(handlers):
         half(state, SLOTS + index * STRIDE + 2, handler)
         word(
@@ -509,25 +657,27 @@ def setup(
     return state
 
 
-def case(machines, math, **settings):
-    state = setup(machines, **settings)
+def case(machines, math, *, symbols=MAIN_SYMBOLS, campaign=True, **settings):
+    state = setup(machines, symbols=symbols, campaign=campaign, **settings)
     expected = ExpectedUpdate(
         state,
         math,
         dict(settings.get("changes", ())),
         RAY_HIT if settings.get("ray", (1,)) is not None else 0,
         GRAPPLE_HIT if settings.get("grapple", (1,)) is not None else 0,
+        symbols,
+        campaign,
     )
     expected.start()
     expected.aiming()
     expected.exploration()
-    run(machines, state, DISPATCH, events=expected.events)
+    run(machines, state, symbols["UpdateItems"], events=expected.events)
     for machine in machines:
         if machine.sqrt_inputs != expected.roots:
             raise ValueError("item update changed distance square-root inputs")
 
 
-def checks(machines, math):
+def checks(machines, math, symbols=MAIN_SYMBOLS, campaign=True):
     cases = []
     for camera, pending, held, selected in itertools.product(
         (0, 6, 20, 65556, -1), (0, 1, -1), (False, True), (0, 1)
@@ -547,30 +697,31 @@ def checks(machines, math):
         ((0, 0, 0, 4096, 0, 0), (100, 200, 300, -700, 800, -900), (0, 0, 0, 0, 0, 0)),
     ):
         cases.append(dict(ray=ray, origin=origin, view=view))
-    for position, yaw, scale, map_id in itertools.product(
-        (
-            (0, -1, 0),
-            (0, 0, 0),
-            (0, 10, 0),
-            (-9, 10000, 9),
-            (-327670, -327670, 327670),
-            (2147483647, 2147483647, -2147483648),
-        ),
-        (-32768, -1024, 0, 1024, 32767),
-        (-32768, 0, 16384, 32767),
-        (-1, 0, 23),
-    ):
-        cases.append(
-            dict(
-                camera=0,
-                held=False,
-                handlers=(),
-                position=position,
-                yaw=yaw,
-                scale=scale,
-                map_id=map_id,
+    if campaign:
+        for position, yaw, scale, map_id in itertools.product(
+            (
+                (0, -1, 0),
+                (0, 0, 0),
+                (0, 10, 0),
+                (-9, 10000, 9),
+                (-327670, -327670, 327670),
+                (2147483647, 2147483647, -2147483648),
+            ),
+            (-32768, -1024, 0, 1024, 32767),
+            (-32768, 0, 16384, 32767),
+            (-1, 0, 23),
+        ):
+            cases.append(
+                dict(
+                    camera=0,
+                    held=False,
+                    handlers=(),
+                    position=position,
+                    yaw=yaw,
+                    scale=scale,
+                    map_id=map_id,
+                )
             )
-        )
     cases.extend(
         (
             dict(ticks=2147483647),
@@ -580,13 +731,23 @@ def checks(machines, math):
                 pending=1,
                 changes={
                     "unlock": [
-                        (PENDING, struct.pack("<h", 3)),
-                        (HELD, struct.pack("<I", ALT_MODEL)),
+                        (symbols["ItemResetPending"], struct.pack("<h", 3)),
+                        (symbols["HeldItemModel"], struct.pack("<I", ALT_MODEL)),
                     ]
                 },
             ),
-            dict(changes={"update": [(HELD, struct.pack("<I", ALT_MODEL))]}),
-            dict(changes={"model": [(LIST + 4, struct.pack("<I", SLOTS + STRIDE))]}),
+            dict(
+                changes={
+                    "update": [(symbols["HeldItemModel"], struct.pack("<I", ALT_MODEL))]
+                }
+            ),
+            dict(
+                changes={
+                    "model": [
+                        (symbols["ItemList"] + 4, struct.pack("<I", SLOTS + STRIDE))
+                    ]
+                }
+            ),
             dict(
                 changes={
                     ("handler", 1): [(SLOTS + 4, struct.pack("<I", SLOTS + 2 * STRIDE))]
@@ -594,13 +755,26 @@ def checks(machines, math):
             ),
             dict(
                 changes={
-                    ("handler", 1): [(HANDLERS + 4, struct.pack("<I", CALLBACK + 40))]
+                    ("handler", 1): [
+                        (symbols["ItemHandlers"] + 4, struct.pack("<I", CALLBACK + 40))
+                    ]
                 }
             ),
-            dict(changes={("handler", 3): [(CAMERA, struct.pack("<i", 6))]}),
+            dict(
+                changes={
+                    ("handler", 3): [(symbols["CameraMode"], struct.pack("<i", 6))]
+                }
+            ),
             dict(
                 ray=None,
-                changes={"trace": [(VIEW, struct.pack("<3i", 1000, -500, -100))]},
+                changes={
+                    "trace": [
+                        (
+                            symbols["CameraReferenceView"],
+                            struct.pack("<3i", 1000, -500, -100),
+                        )
+                    ]
+                },
             ),
             dict(
                 changes={
@@ -619,42 +793,55 @@ def checks(machines, math):
                     "overlay": [(POSITION, struct.pack("<4i", 1234, -1234, -4567, 9))]
                 }
             ),
-            dict(
-                changes={
-                    "move": [
-                        (POSITION, struct.pack("<4i", 30000, -1234, -30000, 9)),
-                        (BITS_POINTER, struct.pack("<I", ALT_BITS)),
-                        (SCALES, struct.pack("<h", -32768)),
-                    ]
-                }
-            ),
         )
     )
+    if campaign:
+        cases.extend(
+            (
+                dict(
+                    changes={
+                        "move": [
+                            (POSITION, struct.pack("<4i", 30000, -1234, -30000, 9)),
+                            (
+                                symbols["MapExplorationBits"],
+                                struct.pack("<I", ALT_BITS),
+                            ),
+                            (
+                                symbols["MapExplorationScales"],
+                                struct.pack("<h", -32768),
+                            ),
+                        ]
+                    }
+                ),
+            )
+        )
     for settings in cases:
         try:
-            case(machines, math, **settings)
+            case(machines, math, symbols=symbols, campaign=campaign, **settings)
         except Exception as error:
             raise ValueError(f"item update failed: {settings}") from error
     return len(cases)
 
 
-def held_checks(machines, math):
+def held_checks(machines, math, symbols=MAIN_SYMBOLS, campaign=True):
     cases = 0
     for item, model in itertools.product(
         (-1, 0, 1, 20, 23, 28), (0, HELD_MODEL, ALT_MODEL)
     ):
-        state = setup(machines, camera=0, handlers=())
-        word(state, MODELS + item * 4, model, machines)
-        word(state, HELD, model)
-        run(machines, state, SHOW, (item,))
-        expected = ExpectedUpdate(state, math, {}, 0, 0)
+        state = setup(
+            machines, camera=0, handlers=(), symbols=symbols, campaign=campaign
+        )
+        word(state, symbols["ItemModels"] + item * 4, model, machines)
+        word(state, symbols["HeldItemModel"], model)
+        run(machines, state, symbols["ShowHeldActorItem"], (item,))
+        expected = ExpectedUpdate(state, math, {}, 0, 0, symbols, campaign)
         expected.start()
         expected.aiming()
         expected.exploration()
-        run(machines, state, DISPATCH, events=expected.events)
-        word(state, HELD, 0)
-        run(machines, state, HIDE)
-        run(machines, state, HIDE)
+        run(machines, state, symbols["UpdateItems"], events=expected.events)
+        word(state, symbols["HeldItemModel"], 0)
+        run(machines, state, symbols["HideHeldActorItem"])
+        run(machines, state, symbols["HideHeldActorItem"])
         cases += 1
     return cases
 

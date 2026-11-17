@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **251 matching engine functions / 92,368 text bytes in
-174 units**, plus 398 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **253 matching engine functions / 93,964 text bytes in
+176 units**, plus 398 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -93,7 +93,7 @@ water ripples/spray/splashes, rain/snow/thunder, hit sparks, explosions, line tr
 projected/world geometry, story/screen sprites, quad geometry, fragments,
 ambient ripple/impact emitters, inventory/selection, notification/image helpers,
 item allocation/held models/motion/drawing, item aiming, blade/grapple launch,
-rope/trail drawing, sound-bank loading, stereo effects,
+rope/trail drawing, item dispatch/teardown, sound-bank loading, stereo effects,
 reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
@@ -167,7 +167,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 256 reviewed entries (251 C, one assembly body and four drafts) remain a
+Trial's 259 reviewed entries (253 C, one assembly body and five drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -184,8 +184,8 @@ held models, pool exhaustion/recycling, motion/water arithmetic and both model
 rotation orders. A carried 80-step sequence executes 504 operations and checks
 136 sprite submissions through natural notification expiry. Actual item/pool,
 TIM and SDK rotation code executes; terrain/ray replies, water effects, sound
-and final model/sprite submissions remain supplied. The complete trial item
-resource lifecycle, dispatcher and other projectile/control bodies remain open.
+and final model/sprite submissions remain supplied. Other trial projectile/
+control bodies and the full item/mission integration remain open.
 Another 1,302 projectile/grapple cases and carried steps check item aiming,
 shuriken/kunai construction, grapple launch/state helpers, rope/trail drawing and
 the complete grapple controller draft. They include 120 real-terrain-cell traces,
@@ -195,6 +195,21 @@ square-root/clamp code execute. World attachments, projection, final drawing,
 impact effects and sound remain supplied. The 1,284-byte grapple controller
 reuses the main draft and has the same 22 differing words; it is outside exact
 coverage. Main/trial retail bodies differ only in relocated calls/globals.
+Another 456 item resource/dispatch cases and carried operations check eighteen
+TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
+eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
+relocation/upload preparation, heap/model construction, pool reset, SDK rotations,
+normalization/squaring and overlay setup execute. The loader replaces four trial
+icons, loads sixteen models and clears the four special-item carrier pointers.
+It retains reads from the freed texture bundle and the second free; teardown
+resets links/handlers without releasing allocations. The complete 1,128-byte
+initializer draft differs only in fourteen stack-frame instructions: retail
+reserves an additional unused 256 bytes. It remains outside exact coverage.
+The exact dispatcher omits campaign unlock placement and map exploration while
+retaining live list/callback mutations and aiming arithmetic. Six carried grapple
+sequences use the real handler table through removal and twelve empty ticks.
+Files, GPU uploads/sync, world points, aim replies and final drawing are supplied
+boundaries; these are instruction/state checks, not ordinary-play evidence.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -234,7 +249,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **822 functions / 411,108 text bytes in 610 units**.
+Total exact C coverage is **824 functions / 412,704 text bytes in 612 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -319,6 +334,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_geometry.py    # trial line/projected geometry, story/screen sprites and carried dispatch
 ./dev.sh python3 tools/check_trial_items.py       # trial inventory, notifications, pools, motion, drawing and carried selection
 ./dev.sh python3 tools/check_trial_projectiles.py # trial aiming, blade/grapple launch, ropes and complete grapple draft/lifetimes
+./dev.sh python3 tools/check_trial_item_update.py # trial resource draft, exact dispatch/teardown and dispatched grapple lifetimes
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

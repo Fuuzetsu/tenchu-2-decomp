@@ -94,7 +94,4 @@ void InitMissionItems(void)
     ResetItems();
 }
 
-void FreeMissionItems(void)
-{
-    ResetItems();
-}
+#include "../shared/item_free.inc"
