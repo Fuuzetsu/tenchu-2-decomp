@@ -10018,3 +10018,90 @@ as do trial engine, actors, I/O, models, audio, graphics, effects, screen/resour
 particles, sprites, AI, routes, perception, combat, actor-update and input with
 the complete expanded source pack. Thirty-three tool tests and 213-file Python
 lint/format checks pass.
+
+## Trial blood, impact particles, pools and water surfaces
+
+Twenty-one existing main C units now recover 12,324 text bytes in TRIAL.EXE.
+Each candidate has identical fixed instructions and field offsets, verified
+trial call/global relocations and an exact default-profile target build.
+Sixteen blood/impact functions account for 9,104 bytes within 800339bc..80035d54:
+construction and dispatch, airborne/wall/ground/water/submerged motion, pool
+construction/drawing/placement, corpse-pool placement, broad/narrow impacts,
+directional blood, hit blood and the complete blood emitter. The eight-byte
+jr-ra/nop body at 80035804..8003580c remains unowned: proximity to the main's
+SpawnFuseSparks position does not establish its identity. Five water functions
+account for 3,220 bytes at 800376c8..8003835c: ripple construction/drawing/spawning,
+spray and composite splashes. No C bodies are duplicated or changed in this batch.
+
+The retained handler table binds slots 1/9/10/13 to point/blood/pool/ripple
+drawing. Constructor priorities and handlers, direct reset/draw/emission calls,
+terrain mode/material accesses and actual trial templates establish the
+descriptive names. Existing bindings include the allocator/list/cursor, mask
+coordinates/palette and effect templates. BloodPhase is 80083e04; VectorNormalS
+is 8006214c, using the original SDK normalization body with the existing bounded
+GTE operation hook. SDK code and the original descriptor/table bytes remain
+outside the added C ownership. The main implementations and fixtures are reused
+from this repository at `be55d12`; the earlier blood/surface/water sections retain
+the read-only T1 SDK/algorithm and PC oracle/source provenance. No sibling code,
+architecture, captures, maps, original instructions or assets are imported.
+
+Existing water, surface, blood-motion and blood-construction fixtures now accept
+image symbols/GP and complete independently linked source while retaining their
+main defaults and private-record replay. Hooks and explicit stops follow the
+relocated entries. Scalar expectations keep operation order, old-versus-new age
+tests, repeated plane divisions, signed culling/depth arithmetic, padding, phase
+updates, RNG ordering and live/aliased reads. Trial's nearby phase/weather guard
+regions are owned together. Shared memory observations now preserve the actual
+one-KiB scratchpad, in addition to source storage and existing RAM aliases. An
+owned machine test executes a scratchpad store, observes it through physical/KSEG
+addresses and proves that corresponding low RAM is unchanged; it adds no game
+memory or runtime behavior.
+
+`tools/check_trial_surfaces.py` runs original, exact rebuilt and independently
+linked C. Reused cases comprise 480 water-construction/alias cases, 1,404 ripple
+updates and four division stops, 205 pool-construction cases and 1,296 pool
+updates, 1,425 blood updates and thirteen explicit stops, and 437 blood/impact
+constructions plus six zero-speed stops. Another 180 corpse-pool cases reuse
+the existing wrapper's signed-Y/padding edge grid with actual pool allocation,
+placement, material and eviction logic; the posed model point and terrain result
+are supplied. Every wrapper selects model part one, lowers Y by 1,024 with
+original wrap and retains the full copied VECTOR padding.
+
+Four carried sequences construct blood, pools, ripples, spray and directional
+blood, then add blood/ripple effects after updates begin. Twenty-eight real spawns
+and 1,320 actual DrawEffects ticks check 20,573 tile/sprite/quad submissions,
+retail handler selection, scratchpad callback ABI, phase/RNG, all owned payloads,
+templates/globals, flame UV publication, list/free-slot state and natural expiry.
+The existing BloodOracle receives explicit terrain replies for wall, ground,
+water and submerged contacts; every transition occurs and each sequence ends
+with an empty list. Point, blood, pool and ripple handlers execute together.
+The lower 512 scratchpad bytes and restored caller stack are checked each tick.
+This adds 1,348 carried operations, for 6,798 total trial cases/operations.
+Actual pool ownership/eviction, transforms, model updates, normalization,
+trigonometry, weighted particle initialization, RNG and contact logic execute.
+Terrain heights, projection/matrix composition, final submissions and sound are
+supplied. This is instruction/state evidence, not rendered pixels or ordinary play.
+
+Main private regressions retain all existing evidence: 284 water-construction
+records; 352 ripple drawing / 617 state records (55,990 updates); 332 pool drawing /
+325 state records (38,917 updates); 316 blood drawing / 548 state records (50,824
+updates and 303 sounds); and all 1,200 mixed construction records / 2,270 calls /
+7,475 descriptors. The main blood and mixed-construction replays use actual
+disc-map terrain queries. These remain main-image instruction records, not trial
+captures or ordinary-play validation.
+
+Trial reaches 206 exact C functions / 78,400 text bytes / 145 C units, plus the
+unchanged 366 read-only bytes, separate 108-byte assembly body and two color
+drafts. Its 209 reviewed entries remain a partial census. All 146 trial source
+units occupy 81000000..81013770 in the independent arena. Global exact C is 777
+image-local functions / 397,140 text bytes / 581 units. Main coverage and its
+37 drafts are unchanged; full SDK/data, other-image and ordinary-play work remains.
+
+
+All thirteen image comparisons pass. Main geometry/motion/pad/file/allocator/
+system/volume, particle/sprite/quad/paper/fragment/ambient/story/death/weather
+checks pass, together with the private records above. Every trial suite passes
+with all 146 independent units: engine, actors, I/O, models, audio, graphics,
+effects, screen/resources, particles, sprites, weather, surfaces, AI, routes,
+perception, combat, actor-update and input. All 34 tool tests and 214-file Python
+lint/format checks pass.

@@ -33,12 +33,13 @@ SOURCE_CAPACITY = 0x100000
 
 
 def memory_address(address):
-    """Keep independent source storage separate from the fixture's RAM aliases."""
+    """Preserve scratchpad/source storage alongside the fixture's RAM aliases."""
     physical = address & 0x1FFFFFFF
     source = SOURCE_ARENA & 0x1FFFFFFF
     return (
         physical
         if source <= physical < source + SOURCE_CAPACITY
+        or 0x1F800000 <= physical < 0x1F800400
         else address & 0x1FFFFF
     )
 

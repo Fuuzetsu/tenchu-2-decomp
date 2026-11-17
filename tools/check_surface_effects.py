@@ -22,6 +22,7 @@ from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_model_draw import ROT_TRANS_PERS
 from check_point_effects import (
+    MAIN_SYMBOLS as POINT_SYMBOLS,
     PARENT,
     PROJECT,
     PointMachine,
@@ -43,30 +44,64 @@ TRAPS = {
 }
 
 
+MAIN_SYMBOLS = {
+    **POINT_SYMBOLS,
+    "DrawWaterRipple": RIPPLE_DRAW,
+    "WaterRippleQuad": RIPPLE_QUAD,
+    "DrawFlatTexturedQuad": SUBMIT,
+    "CreateBloodPool": POOL_CREATE,
+    "DrawBloodPool": POOL_DRAW,
+    "SpawnBloodPool": POOL_SPAWN,
+    "BloodPoolQuad": POOL_QUAD,
+    "BloodMaskClut": MASK_CLUT,
+    "GetTerrainHeight": HEIGHT,
+    "TerrainCurrentNode": CURRENT_NODE,
+    "EffectList": LIST,
+    "RotTransPers": ROT_TRANS_PERS,
+    "RotTransPers3": PROJECT,
+}
+
+
+def surface_traps(symbols):
+    return {
+        key: symbols["DrawWaterRipple"] + at - RIPPLE_DRAW for key, at in TRAPS.items()
+    }
+
+
 class SurfaceTrap(Exception):
     pass
 
 
 class SurfaceMachine(PointMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.quad = 0
         self.corners = {}
         self.draws = []
         self.origin = None
         self.terrain_height = 0
         self.terrain_changes = {}
-        for entry in (ROT_TRANS_PERS, SUBMIT, HEIGHT, *TRAPS.values()):
+        self.surface_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in ("RotTransPers", "DrawFlatTexturedQuad", "GetTerrainHeight")
+        }
+        entry = symbols["DrawWaterRipple"]
+        for trap in surface_traps(symbols).values():
+            self.surface_entries[self.redirects.get(entry, entry) + trap - entry] = trap
+        for entry in self.surface_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def boundary(self, cpu, address, size, data):
+        address = self.surface_entries.get(
+            address, self.point_entries.get(address, address)
+        )
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address in TRAPS.values():
+        if address in surface_traps(self.symbols).values():
             self.events.append(("trap", address))
             raise SurfaceTrap(address)
-        if address == ROT_TRANS_PERS:
+        if address == self.symbols["RotTransPers"]:
             if args[2:] != [0, 0]:
                 raise ValueError("surface single-point projection outputs differ")
             self.quad = args[1] - 32
@@ -77,7 +112,7 @@ class SurfaceMachine(PointMachine):
             self.project_index += 1
             put(self, args[1], struct.pack("<2h", *xy))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == PROJECT:
+        elif address == self.symbols["RotTransPers3"]:
             sp = cpu.reg_read(mips.UC_MIPS_REG_SP)
             extra = read(self, sp + 16, "<4I")
             if (args[3], *extra) != (
@@ -95,7 +130,7 @@ class SurfaceMachine(PointMachine):
                 self.corners[index] = point
                 put(self, self.quad + 8 + index * 8, struct.pack("<2h", *screen))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == SUBMIT:
+        elif address == self.symbols["DrawFlatTexturedQuad"]:
             if args[0] != self.quad or args[2] not in (0, 1):
                 raise ValueError("surface quad or blend differs")
             packet = get(self, self.quad, 40)
@@ -110,11 +145,11 @@ class SurfaceMachine(PointMachine):
                     if args[2] == 0
                     else "SubtractMask"
                     if struct.unpack_from("<H", packet, 14)[0]
-                    == read(self, MASK_CLUT, "<H")[0]
+                    == read(self, self.symbols["BloodMaskClut"], "<H")[0]
                     else "Add",
                 )
             )
-        elif address == HEIGHT:
+        elif address == self.symbols["GetTerrainHeight"]:
             self.events.append(("height", *map(signed, args)))
             for target, value in self.terrain_changes.items():
                 put(self, target, value)
@@ -124,7 +159,7 @@ class SurfaceMachine(PointMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def expected_update(expected, active, record, projections, limit):
+def expected_update(expected, active, record, projections, limit, symbols=MAIN_SYMBOLS):
     payload = record + 12
     state = peek(expected, payload, 236)
     age = struct.unpack_from("<h", state, 0x98)[0]
@@ -132,7 +167,7 @@ def expected_update(expected, active, record, projections, limit):
     next_age = short(age + 1)
     patch(expected, payload + 0x98, struct.pack("<h", next_age))
     if next_age >= lifetime:
-        expect_unlink(expected, active, record, len(active) - 1)
+        expect_unlink(expected, active, record, len(active) - 1, symbols=symbols)
         return [("remove", record)], None
     if age < 0:
         return [], None
@@ -145,7 +180,7 @@ def expected_update(expected, active, record, projections, limit):
     depth = struct.unpack_from("<h", state, 0x7C)[0]
     rise_x = struct.unpack_from("<h", state, 0x84)[0]
     rise_z = struct.unpack_from("<h", state, 0x8C)[0]
-    quad = bytearray(peek(expected, RIPPLE_QUAD, 40))
+    quad = bytearray(peek(expected, symbols["WaterRippleQuad"], 40))
     quad[4:7] = bytes([(64 - next_age * 2) & 255]) * 3
     for (sx, sz), (xy, raw_depth, outer_xy, outer_depth) in zip(
         ((-1, -1), (1, -1), (1, 1), (-1, 1)), projections, strict=True
@@ -164,7 +199,7 @@ def expected_update(expected, active, record, projections, limit):
             )
             if trap:
                 # Owned trap cases deliberately stop in the first quadrant.
-                address = TRAPS[axis, trap]
+                address = surface_traps(symbols)[axis, trap]
                 events.append(("trap", address))
                 return events, address
             heights.append(divide(numerator, denominator))
@@ -188,7 +223,9 @@ def expected_update(expected, active, record, projections, limit):
     return events, None
 
 
-def expected_pool_update(expected, active, record, projections, limit):
+def expected_pool_update(
+    expected, active, record, projections, limit, symbols=MAIN_SYMBOLS
+):
     payload = record + 12
     data = peek(expected, payload, 236)
     age = struct.unpack_from("<h", data, 0x98)[0]
@@ -196,7 +233,7 @@ def expected_pool_update(expected, active, record, projections, limit):
     next_age = short(age + 1)
     patch(expected, payload + 0x98, struct.pack("<h", next_age))
     if age >= lifetime:
-        expect_unlink(expected, active, record, len(active) - 1)
+        expect_unlink(expected, active, record, len(active) - 1, symbols=symbols)
         return [("remove", record)], None
     parent = struct.unpack_from("<I", data, 0x94)[0]
     events = transform_events(data[:12], bytes(6), parent)
@@ -213,7 +250,7 @@ def expected_pool_update(expected, active, record, projections, limit):
             else 0
         )
         corners.append((short(x), short(y), short(z)))
-    quad = bytearray(peek(expected, POOL_QUAD, 40))
+    quad = bytearray(peek(expected, symbols["BloodPoolQuad"], 40))
     xy, raw_depth, outer_xy, outer_depth = projections[0]
     events.append(("project_one", corners[3]))
     struct.pack_into("<2h", quad, 32, *xy)
@@ -232,12 +269,21 @@ def expected_pool_update(expected, active, record, projections, limit):
         events.append(("quad", bytes(quad), ordering_depth, 1))
         page = struct.unpack_from("<H", quad, 22)[0]
         struct.pack_into("<H", quad, 22, (page & 0xFF9F) | 0x40)
-        quad[14:16] = peek(expected, MASK_CLUT, 2)
+        quad[14:16] = peek(expected, symbols["BloodMaskClut"], 2)
         events.append(("quad", bytes(quad), ordering_depth, 1))
     return events, None
 
 
-def update(machines, expected, active, record, projections, limit, pool=False):
+def update(
+    machines,
+    expected,
+    active,
+    record,
+    projections,
+    limit,
+    pool=False,
+    symbols=MAIN_SYMBOLS,
+):
     origin = dict(zip("xyz", struct.unpack("<3i", peek(expected, record + 12, 12))))
     for machine in machines:
         machine.record = record
@@ -246,12 +292,12 @@ def update(machines, expected, active, record, projections, limit, pool=False):
         machine.draws.clear()
         machine.origin = origin
     oracle = expected_pool_update if pool else expected_update
-    events, trap = oracle(expected, active, record, projections, limit)
+    events, trap = oracle(expected, active, record, projections, limit, symbols=symbols)
     if trap is None:
         run(
             machines,
             expected,
-            POOL_DRAW if pool else RIPPLE_DRAW,
+            symbols["DrawBloodPool"] if pool else symbols["DrawWaterRipple"],
             (record,),
             events=events,
         )
@@ -259,7 +305,7 @@ def update(machines, expected, active, record, projections, limit, pool=False):
         for machine in machines:
             machine.events.clear()
             try:
-                machine.checked_call(RIPPLE_DRAW, record)
+                machine.checked_call(symbols["DrawWaterRipple"], record)
             except SurfaceTrap as error:
                 if error.args != (trap,) or machine.events != events:
                     raise ValueError("ripple trap stage/events differ") from error
@@ -269,23 +315,31 @@ def update(machines, expected, active, record, projections, limit, pool=False):
     return trap
 
 
-def install_quad(machines, expected, private=False):
+def install_quad(machines, expected, private=False, symbols=MAIN_SYMBOLS):
     quad = bytearray((i * 13 + 79) & 255 for i in range(40))
     if private:
         quad = bytearray(40)
         struct.pack_into("<I", quad, 0, 17)
         quad[4:7] = bytes([128]) * 3
-    expected[RIPPLE_QUAD - 8] = bytearray(b"\x69" * 8 + quad + b"\x96" * 8)
+    expected[symbols["WaterRippleQuad"] - 8] = bytearray(
+        b"\x69" * 8 + quad + b"\x96" * 8
+    )
     for machine in machines:
-        put(machine, RIPPLE_QUAD - 8, bytes(expected[RIPPLE_QUAD - 8]))
+        put(
+            machine,
+            symbols["WaterRippleQuad"] - 8,
+            bytes(expected[symbols["WaterRippleQuad"] - 8]),
+        )
     # The first template follows the free-slot table, including its old end guard.
     if private:
         struct.pack_into("<I", quad, 0, 4)
-    region = expected[LIST - 8]
-    region[POOL_QUAD - (LIST - 8) :] = quad + b"\x96" * 8
+    region = expected[symbols["EffectList"] - 8]
+    region[symbols["BloodPoolQuad"] - (symbols["EffectList"] - 8) :] = (
+        quad + b"\x96" * 8
+    )
     for machine in machines:
-        put(machine, LIST - 8, bytes(region))
-    patch(expected, MASK_CLUT, struct.pack("<H", 0xBEEF), machines)
+        put(machine, symbols["EffectList"] - 8, bytes(region))
+    patch(expected, symbols["BloodMaskClut"], struct.pack("<H", 0xBEEF), machines)
 
 
 def state(age, lifetime, speed, plane, parent=0):
@@ -300,17 +354,25 @@ def state(age, lifetime, speed, plane, parent=0):
     return bytes(result)
 
 
-def setup(machines, data, selected=0, limit=100, private=False, pool=False):
-    expected, active = prepare(machines, 3, (1, -2, 3, -4), 1)
+def setup(
+    machines,
+    data,
+    selected=0,
+    limit=100,
+    private=False,
+    pool=False,
+    symbols=MAIN_SYMBOLS,
+):
+    expected, active = prepare(machines, 3, (1, -2, 3, -4), 1, symbols=symbols)
     record = active[selected]
     patch(expected, record + 12, data, machines)
     word(expected, record + 4, 10 if pool else 13, machines)
-    install_limit(machines, expected, limit)
-    install_quad(machines, expected, private)
+    install_limit(machines, expected, limit, symbols=symbols)
+    install_quad(machines, expected, private, symbols=symbols)
     return expected, active, record
 
 
-def check_owned(machines):
+def check_owned(machines, symbols=MAIN_SYMBOLS):
     count = traps = 0
     planes = ((1, 1, 0, 0), (317, 521, -701, 997), (-1, -32768, 32767, -32768))
     visible = [((0, 0), 400, ((17, -23), (-31, 47), (61, -73)), 407)] * 4
@@ -324,8 +386,11 @@ def check_owned(machines):
         if plane[0] == -1 and speed == -2147483648:
             continue
         data = state(age, lifetime, speed, plane, PARENT if count % 2 else 0)
-        expected, active, record = setup(machines, data, count % 3)
-        if update(machines, expected, active, record, visible, 100) is not None:
+        expected, active, record = setup(machines, data, count % 3, symbols=symbols)
+        if (
+            update(machines, expected, active, record, visible, 100, symbols=symbols)
+            is not None
+        ):
             raise ValueError("unexpected owned ripple trap")
         count += 1
 
@@ -348,9 +413,9 @@ def check_owned(machines):
             for i in range(4)
         ]
         expected, active, record = setup(
-            machines, state(1, 32, -567, planes[1]), limit=limit
+            machines, state(1, 32, -567, planes[1]), limit=limit, symbols=symbols
         )
-        update(machines, expected, active, record, projections, limit)
+        update(machines, expected, active, record, projections, limit, symbols=symbols)
         count += 1
 
     for plane, speed, wanted in (
@@ -359,14 +424,19 @@ def check_owned(machines):
         ((-1, 1, 1, 0), -2147483648, ("x", "overflow")),
         ((1, -1, 0, 1), -2147483648, ("z", "overflow")),
     ):
-        expected, active, record = setup(machines, state(0, 32, speed, plane))
-        if update(machines, expected, active, record, visible, 100) != TRAPS[wanted]:
+        expected, active, record = setup(
+            machines, state(0, 32, speed, plane), symbols=symbols
+        )
+        if (
+            update(machines, expected, active, record, visible, 100, symbols=symbols)
+            != surface_traps(symbols)[wanted]
+        ):
             raise ValueError("wrong explicit ripple division trap")
         traps += 1
     return count, traps
 
 
-def check_pool_updates(machines):
+def check_pool_updates(machines, symbols=MAIN_SYMBOLS):
     count = 0
     planes = (
         (1, 1, 0, 0),
@@ -404,8 +474,12 @@ def check_pool_updates(machines):
         planes,
     ):
         data = state(age, lifetime, 0x12345678, plane, PARENT if count % 2 else 0)
-        expected, active, record = setup(machines, data, count % 3, pool=True)
-        update(machines, expected, active, record, visible, 100, pool=True)
+        expected, active, record = setup(
+            machines, data, count % 3, pool=True, symbols=symbols
+        )
+        update(
+            machines, expected, active, record, visible, 100, pool=True, symbols=symbols
+        )
         count += 1
     edges = (
         (0, 0),
@@ -421,15 +495,30 @@ def check_pool_updates(machines):
     for xy, z, limit, age in itertools.product(edges, depths, (-1, 0, 100), (1, 236)):
         projections = [(xy, z, visible[0][2], depths[count % len(depths)])]
         expected, active, record = setup(
-            machines, state(age, 300, 0, planes[1]), limit=limit, pool=True
+            machines,
+            state(age, 300, 0, planes[1]),
+            limit=limit,
+            pool=True,
+            symbols=symbols,
         )
-        update(machines, expected, active, record, projections, limit, pool=True)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            projections,
+            limit,
+            pool=True,
+            symbols=symbols,
+        )
         count += 1
     return count
 
 
-def expected_pool_spawn(expected, active, source, height, changes, events):
-    record = construct(expected, active, 9, 10, events)
+def expected_pool_spawn(
+    expected, active, source, height, changes, events, symbols=MAIN_SYMBOLS
+):
+    record = construct(expected, active, 9, 10, events, symbols=symbols)
     payload = record + 12
     word(expected, payload + 0x94, 0)
     patch(expected, payload, peek(expected, source, 16))
@@ -450,7 +539,7 @@ def expected_pool_spawn(expected, active, source, height, changes, events):
         for offset, value in ((0x84, 0), (0x8C, 0), (0x74, 1), (0x7C, 1)):
             half(offset, value)
     else:
-        node = field(CURRENT_NODE, "<I")
+        node = field(symbols["TerrainCurrentNode"], "<I")
         word(expected, payload + 4, height)
         half(0x74, field(node + 8) - field(node + 4))
         half(0x7C, field(node + 10) - field(node + 6))
@@ -461,19 +550,27 @@ def expected_pool_spawn(expected, active, source, height, changes, events):
         elif slope == 0xC000:
             half(0x84, 0)
             half(0x8C, field(node + 2))
-        node = field(CURRENT_NODE, "<I")
+        node = field(symbols["TerrainCurrentNode"], "<I")
         if field(node + 12) & 0xF00 in (0x200, 0x300):
             half(0x98, field(payload + 0xA8) - 128)
     return record
 
 
-def check_pool_construction(machines):
+def check_pool_construction(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for initial in (0, 61, 62):
-        expected, active = prepare(machines, initial, (1, -2, 3, -4), 1)
+        expected, active = prepare(
+            machines, initial, (1, -2, 3, -4), 1, symbols=symbols
+        )
         events = []
-        record = construct(expected, active, 9, 10, events)
-        run(machines, expected, POOL_CREATE, result=record + 12, events=events)
+        record = construct(expected, active, 9, 10, events, symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["CreateBloodPool"],
+            result=record + 12,
+            events=events,
+        )
         count += 1
 
     cases = [
@@ -494,7 +591,11 @@ def check_pool_construction(machines):
     cases += [(62, height, 0x4000, "query") for height in (-2147483648, 3719)]
     for initial, height, material, alias in cases:
         expected, active = prepare(
-            machines, initial, (2147483647, -2147483648, -1907, 0x12345678), 1
+            machines,
+            initial,
+            (2147483647, -2147483648, -1907, 0x12345678),
+            1,
+            symbols=symbols,
         )
         expected[NODE - 8] = bytearray(
             b"\x69" * 8
@@ -503,11 +604,11 @@ def check_pool_construction(machines):
             )
             + b"\x96" * 8
         )
-        expected[CURRENT_NODE - 8] = bytearray(
+        expected[symbols["TerrainCurrentNode"] - 8] = bytearray(
             b"\x69" * 8 + struct.pack("<I", NODE) + b"\x96" * 8
         )
         for machine in machines:
-            for base in (NODE - 8, CURRENT_NODE - 8):
+            for base in (NODE - 8, symbols["TerrainCurrentNode"] - 8):
                 put(machine, base, bytes(expected[base]))
         source = POSITION
         target = active[4] + 12 if initial == 62 else None
@@ -517,7 +618,7 @@ def check_pool_construction(machines):
         elif alias == "parent":
             source = target + 0x94
         elif alias == "node":
-            word(expected, CURRENT_NODE, target + 0x70, machines)
+            word(expected, symbols["TerrainCurrentNode"], target + 0x70, machines)
             changes = {
                 target + 0x70: struct.pack(
                     "<6h2H", -1, 111, -123, 0, 32767, -15872, 0x8000, 0
@@ -533,9 +634,16 @@ def check_pool_construction(machines):
             machine.terrain_height = height
             machine.terrain_changes = changes
         events = []
-        record = expected_pool_spawn(expected, active, source, height, changes, events)
+        record = expected_pool_spawn(
+            expected, active, source, height, changes, events, symbols=symbols
+        )
         run(
-            machines, expected, POOL_SPAWN, (source,), result=record + 12, events=events
+            machines,
+            expected,
+            symbols["SpawnBloodPool"],
+            (source,),
+            result=record + 12,
+            events=events,
         )
         count += 1
     return count

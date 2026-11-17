@@ -44,6 +44,7 @@ from check_point_effects import (
 )
 from check_sprite_effects import PROJECT as BILLBOARD, SUBMIT as SPRITE, divide
 from check_surface_effects import (
+    MAIN_SYMBOLS as SURFACE_SYMBOLS,
     CURRENT_NODE,
     HEIGHT,
     MASK_CLUT,
@@ -86,24 +87,85 @@ TRAPS = {
 }
 
 
+MAIN_SYMBOLS = {
+    **SURFACE_SYMBOLS,
+    "CreateBloodEffect": CREATE,
+    "DrawBloodEffect": DRAW,
+    "DrawAirborneBlood": AIR,
+    "DrawSubmergedBlood": SUBMERGED,
+    "DrawWallBlood": WALL,
+    "DrawGroundBlood": GROUND,
+    "DrawWaterBlood": WATER,
+    "BloodDropSprite": DROP_IMAGE,
+    "SubmergedBloodSprite": SUBMERGED_IMAGE,
+    "WallBloodQuad": WALL_IMAGE,
+    "SurfaceBloodQuad": SURFACE_IMAGE,
+    "BloodMaskX": MASK_XY,
+    "PlayActorSound": SOUND,
+    "TerrainCurrentNode": CURRENT_NODE,
+    "GetTerrainHeight": HEIGHT,
+    "BloodMaskClut": MASK_CLUT,
+    "DrawFlatTexturedQuad": SUBMIT,
+    "RotTransPers": ROT_TRANS_PERS,
+    "RotTransPers3": PROJECT,
+    "ProjectModelPoint": BILLBOARD,
+    "DrawSprite": SPRITE,
+    "EffectFreeCursor": CURSOR,
+    "EffectList": LIST,
+    "EffectFreeSlots": SLOTS,
+}
+
+MODE_NAMES = {
+    AIR: "DrawAirborneBlood",
+    WALL: "DrawWallBlood",
+    GROUND: "DrawGroundBlood",
+    WATER: "DrawWaterBlood",
+    SUBMERGED: "DrawSubmergedBlood",
+}
+
+
+def blood_callbacks(symbols):
+    return tuple(symbols[name] for name in MODE_NAMES.values())
+
+
+def blood_traps(symbols):
+    return {
+        (symbols[MODE_NAMES[entry]], axis, kind): symbols[MODE_NAMES[entry]]
+        + at
+        - entry
+        for (entry, axis, kind), at in TRAPS.items()
+    }
+
+
 class BloodStop(Exception):
     pass
 
 
 class BloodMachine(SurfaceMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.cpu.mem_map(0x1F800000, 0x1000)
         # The surface captures reject any access through a null terrain node.
         self.cpu.hook_add(unicorn.UC_HOOK_MEM_READ, self.null_read, begin=12, end=15)
         self.responses = []
         self.response_index = 0
-        self.blood_mode = AIR
+        self.blood_mode = self.symbols["DrawAirborneBlood"]
         self.blood_index = 0
         self.projection = (400, (0, 0))
         self.sprite_address = 0
         self.sounds = []
-        for entry in (*CALLBACKS, BILLBOARD, SPRITE, SOUND, *TRAPS.values()):
+        self.blood_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                *MODE_NAMES.values(),
+                "ProjectModelPoint",
+                "DrawSprite",
+                "PlayActorSound",
+            )
+        }
+        for (entry, _, _), trap in blood_traps(symbols).items():
+            self.blood_entries[self.redirects.get(entry, entry) + trap - entry] = trap
+        for entry in self.blood_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -113,15 +175,19 @@ class BloodMachine(SurfaceMachine):
         raise BloodStop("null_node", address)
 
     def boundary(self, cpu, address, size, data):
+        address = self.blood_entries.get(
+            address,
+            self.surface_entries.get(address, self.point_entries.get(address, address)),
+        )
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address in TRAPS.values():
+        if address in blood_traps(self.symbols).values():
             self.events.append(("trap", address))
             raise BloodStop("trap", address)
-        if address in CALLBACKS:
+        if address in blood_callbacks(self.symbols):
             self.blood_mode, self.blood_index = address, signed(args[1])
             self.events.append(("blood", address, signed(args[1])))
             return
-        if address == BILLBOARD:
+        if address == self.symbols["ProjectModelPoint"]:
             self.sprite_address = args[1] - 4
             part = get(self, args[0], 88)
             self.events.append(("billboard", part))
@@ -129,25 +195,25 @@ class BloodMachine(SurfaceMachine):
             if xy is not None:
                 put(self, args[1], struct.pack("<2h", *xy))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == SPRITE:
+        elif address == self.symbols["DrawSprite"]:
             if args[0] != self.sprite_address:
                 raise ValueError("blood sprite address differs")
             self.events.append(("sprite", get(self, args[0], 36), short(args[1])))
-        elif address == HEIGHT:
+        elif address == self.symbols["GetTerrainHeight"]:
             self.events.append(("height", *map(signed, args)))
             if self.responses is None:
                 return
             result, node, changes = self.responses[self.response_index]
             self.response_index += 1
-            put(self, CURRENT_NODE, struct.pack("<I", node))
+            put(self, self.symbols["TerrainCurrentNode"], struct.pack("<I", node))
             for target, value in changes.items():
                 put(self, target, value)
             cpu.reg_write(mips.UC_MIPS_REG_V0, result & 0xFFFFFFFF)
-        elif address == SOUND:
+        elif address == self.symbols["PlayActorSound"]:
             position = read(self, args[0], "<3i")
             self.events.append(("sound", position, short(args[1])))
             self.sounds.append(dict(zip("xyz", position)))
-        elif address == ROT_TRANS_PERS:
+        elif address == self.symbols["RotTransPers"]:
             self.quad = args[1] - 32
             if not args[2] or not args[3]:
                 raise ValueError("blood projection omitted its SDK output words")
@@ -159,7 +225,7 @@ class BloodMachine(SurfaceMachine):
             for target, value in zip(args[2:], (0x12345678, 0xFEDCBA98), strict=True):
                 put(self, target, struct.pack("<I", value))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == PROJECT:
+        elif address == self.symbols["RotTransPers3"]:
             extra = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<4I")
             if (args[3], *extra[:2]) != tuple(self.quad + 8 + i * 8 for i in range(3)):
                 raise ValueError("blood quad projection order differs")
@@ -174,7 +240,7 @@ class BloodMachine(SurfaceMachine):
             for target, value in zip(extra[2:], (0x87654321, 0x98BADCFE), strict=True):
                 put(self, target, struct.pack("<I", value))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == SUBMIT:
+        elif address == self.symbols["DrawFlatTexturedQuad"]:
             self.origin = dict(
                 zip("xyz", read(self, self.record + 12 + self.blood_index * 16, "<3i"))
             )
@@ -186,8 +252,17 @@ class BloodMachine(SurfaceMachine):
 
 class BloodOracle:
     def __init__(
-        self, expected, active, record, projection, projections, limit, responses
+        self,
+        expected,
+        active,
+        record,
+        projection,
+        projections,
+        limit,
+        responses,
+        symbols=MAIN_SYMBOLS,
     ):
+        self.symbols = symbols
         self.expected, self.active, self.record = expected, active, record
         self.payload = record + 12
         self.projection, self.projections, self.limit = projection, projections, limit
@@ -212,9 +287,9 @@ class BloodOracle:
     def divide(self, numerator, denominator, mode, axis):
         numerator = signed(numerator)
         if denominator == 0:
-            self.stop("trap", TRAPS[mode, axis, "zero"])
+            self.stop("trap", blood_traps(self.symbols)[mode, axis, "zero"])
         if numerator == MISSING and denominator == -1:
-            self.stop("trap", TRAPS[mode, axis, "overflow"])
+            self.stop("trap", blood_traps(self.symbols)[mode, axis, "overflow"])
         return divide(numerator, denominator)
 
     def position(self, i):
@@ -223,13 +298,15 @@ class BloodOracle:
     def height(self, x, y, z):
         self.events.append(("height", signed(x), signed(y), signed(z), 2))
         result, node, changes = next(self.responses)
-        word(self.expected, CURRENT_NODE, node)
+        word(self.expected, self.symbols["TerrainCurrentNode"], node)
         for target, value in changes.items():
             patch(self.expected, target, value)
         return result
 
     def node(self):
-        return struct.unpack("<I", peek(self.expected, CURRENT_NODE, 4))[0]
+        return struct.unpack(
+            "<I", peek(self.expected, self.symbols["TerrainCurrentNode"], 4)
+        )[0]
 
     def node_half(self, pointer, offset):
         if not pointer:
@@ -238,21 +315,36 @@ class BloodOracle:
 
     def callback(self, mode, i):
         self.events.append(("blood", mode, i))
-        if mode in (AIR, SUBMERGED):
+        if mode in (
+            self.symbols["DrawAirborneBlood"],
+            self.symbols["DrawSubmergedBlood"],
+        ):
             self.billboard(mode, i)
         else:
             self.surface(mode, i)
 
     def billboard(self, mode, i):
         sprite = bytearray(
-            peek(self.expected, DROP_IMAGE if mode == AIR else SUBMERGED_IMAGE, 36)
+            peek(
+                self.expected,
+                self.symbols["BloodDropSprite"]
+                if mode == self.symbols["DrawAirborneBlood"]
+                else self.symbols["SubmergedBloodSprite"],
+                36,
+            )
         )
         self.events.append(("clear_transform", 0, 88))
         parent = self.field(0x94, "<I")
         for axis in range(3):
             velocity = self.field(0x40 + i * 8 + axis * 2)
-            delta = velocity if mode == AIR else 0 if axis == 1 else velocity >> 1
-            if mode == AIR or axis != 1:
+            delta = (
+                velocity
+                if mode == self.symbols["DrawAirborneBlood"]
+                else 0
+                if axis == 1
+                else velocity >> 1
+            )
+            if mode == self.symbols["DrawAirborneBlood"] or axis != 1:
                 self.word(
                     i * 16 + axis * 4, self.field(i * 16 + axis * 4, "<i") + delta
                 )
@@ -275,16 +367,16 @@ class BloodOracle:
             )
             struct.pack_into("<2h", sprite, 28, scale, scale)
             fade = (self.field(0xA8) - self.field(0x98 + i * 2)) * 2
-            if mode == AIR:
+            if mode == self.symbols["DrawAirborneBlood"]:
                 self.events.append(("sprite", bytes(sprite), short(depth)))
             elif fade < 128:
                 sprite[20:23] = bytes([fade & 255]) * 3
                 self.events.append(("sprite", bytes(sprite), short(depth)))
                 attribute = struct.unpack_from("<I", sprite)[0]
                 struct.pack_into("<I", sprite, 0, (attribute & 0xCFFFFFFF) | 0x20000000)
-                sprite[16:20] = peek(self.expected, MASK_XY, 4)
+                sprite[16:20] = peek(self.expected, self.symbols["BloodMaskX"], 4)
                 self.events.append(("sprite", bytes(sprite), short(depth)))
-        if mode == SUBMERGED:
+        if mode == self.symbols["DrawSubmergedBlood"]:
             self.word(0x64 + i * 4, self.field(0x64 + i * 4, "<i") + 30)
             return
         self.half(0x42 + i * 8, self.field(0x42 + i * 8) + self.field(0xAA))
@@ -339,12 +431,12 @@ class BloodOracle:
                 self.half(0x8C + i * 2, self.node_half(node, 2))
 
     def surface(self, mode, i):
-        if mode == WALL:
+        if mode == self.symbols["DrawWallBlood"]:
             self.half(0xA0 + i * 2, self.field(0xA0 + i * 2) + 1)
         position = struct.pack("<3i", *self.position(i))
         self.events.extend(transform_events(position, bytes(6), self.field(0x94, "<I")))
         radius = self.field(0x64 + i * 4, "<i")
-        if mode == WALL:
+        if mode == self.symbols["DrawWallBlood"]:
             radius = short(radius)
             slide = self.field(0xA0 + i * 2)
             limit = signed(
@@ -376,10 +468,16 @@ class BloodOracle:
                     (radius, positive_x + positive_z, radius),
                 )
             )
-            if mode == WATER:
+            if mode == self.symbols["DrawWaterBlood"]:
                 self.word(0x64 + i * 4, radius + 10)
         quad = bytearray(
-            peek(self.expected, WALL_IMAGE if mode == WALL else SURFACE_IMAGE, 40)
+            peek(
+                self.expected,
+                self.symbols["WallBloodQuad"]
+                if mode == self.symbols["DrawWallBlood"]
+                else self.symbols["SurfaceBloodQuad"],
+                40,
+            )
         )
         xy, raw_depth, outer_xy, outer_depth = self.projections[0]
         self.events.append(("project_one", corners[3]))
@@ -393,14 +491,14 @@ class BloodOracle:
         depth = signed(depth + (signed(outer_depth) >> 2)) >> 1
         fade = (self.field(0xA8) - self.field(0x98 + i * 2)) * 2
         if fade >= 128:
-            if mode != WATER:
+            if mode != self.symbols["DrawWaterBlood"]:
                 self.events.append(("quad", bytes(quad), depth, 0))
         else:
             quad[4:7] = bytes([fade & 255]) * 3
             self.events.append(("quad", bytes(quad), depth, 1))
             page = struct.unpack_from("<H", quad, 22)[0]
             struct.pack_into("<H", quad, 22, (page & 0xFF9F) | 0x40)
-            quad[14:16] = peek(self.expected, MASK_CLUT, 2)
+            quad[14:16] = peek(self.expected, self.symbols["BloodMaskClut"], 2)
             self.events.append(("quad", bytes(quad), depth, 1))
 
     def dispatch(self):
@@ -412,30 +510,48 @@ class BloodOracle:
                 alive += 1
                 if self.field(0x98 + i * 2) >= 0:
                     contact = self.field(0x60 + i, "<B")
-                    self.callback(CALLBACKS[contact] if contact < 5 else AIR, i)
+                    self.callback(
+                        blood_callbacks(self.symbols)[contact]
+                        if contact < 5
+                        else self.symbols["DrawAirborneBlood"],
+                        i,
+                    )
         if not alive:
-            expect_unlink(self.expected, self.active, self.record, len(self.active) - 1)
+            expect_unlink(
+                self.expected,
+                self.active,
+                self.record,
+                len(self.active) - 1,
+                self.symbols,
+            )
             self.events.append(("remove", self.record))
 
 
 VISIBLE = [((0, 0), 400, ((17, -23), (-31, 47), (61, -73)), 407)]
 
 
-def setup(machines, data, count=3, selected=1, private=False):
-    expected = reset(machines, ARENA)
-    active = seed_list(machines, expected, ARENA, [i % 5 for i in range(count)])
-    word(expected, CURSOR, SLOTS + count * 4, machines)
+def setup(machines, data, count=3, selected=1, private=False, symbols=MAIN_SYMBOLS):
+    expected = reset(machines, ARENA, symbols=symbols)
+    active = seed_list(
+        machines, expected, ARENA, [i % 5 for i in range(count)], symbols=symbols
+    )
+    word(
+        expected,
+        symbols["EffectFreeCursor"],
+        symbols["EffectFreeSlots"] + count * 4,
+        machines,
+    )
     record = active[selected] if count else None
     if data is not None:
         patch(expected, record + 12, data, machines)
         word(expected, record + 4, 9, machines)
-    install_limit(machines, expected, 100)
-    install_quad(machines, expected, private)
+    install_limit(machines, expected, 100, symbols=symbols)
+    install_quad(machines, expected, private, symbols=symbols)
     for address, length, image in (
-        (DROP_IMAGE, 36, 1),
-        (SUBMERGED_IMAGE, 36, 2),
-        (WALL_IMAGE, 40, 3),
-        (SURFACE_IMAGE, 40, 2),
+        (symbols["BloodDropSprite"], 36, 1),
+        (symbols["SubmergedBloodSprite"], 36, 2),
+        (symbols["WallBloodQuad"], 40, 3),
+        (symbols["SurfaceBloodQuad"], 40, 2),
     ):
         template = bytearray((i * 31 + image * 17) & 255 for i in range(length))
         if private:
@@ -446,13 +562,13 @@ def setup(machines, data, count=3, selected=1, private=False):
         expected[address - 8] = bytearray(b"\x69" * 8 + template + b"\x96" * 8)
         for machine in machines:
             put(machine, address - 8, bytes(expected[address - 8]))
-    patch(expected, MASK_XY, struct.pack("<2h", 512, 493), machines)
-    expected[CURRENT_NODE - 8] = bytearray(
+    patch(expected, symbols["BloodMaskX"], struct.pack("<2h", 512, 493), machines)
+    expected[symbols["TerrainCurrentNode"] - 8] = bytearray(
         b"\x69" * 8 + struct.pack("<I", NODE) + b"\x96" * 8
     )
     expected[NODE - 8] = bytearray(b"\x69" * 8 + bytes(32) + b"\x96" * 8)
     for machine in machines:
-        for base in (CURRENT_NODE - 8, NODE - 8):
+        for base in (symbols["TerrainCurrentNode"] - 8, NODE - 8):
             put(machine, base, bytes(expected[base]))
     return expected, active, record
 
@@ -493,25 +609,34 @@ def update(
     expected,
     active,
     record,
-    entry=DRAW,
+    entry=None,
     index=0,
     responses=(),
     projection=(400, (11, -13)),
     projections=VISIBLE,
     limit=100,
+    symbols=MAIN_SYMBOLS,
 ):
+    entry = symbols["DrawBloodEffect"] if entry is None else entry
     oracle = BloodOracle(
-        expected, active, record, projection, projections, limit, responses
+        expected,
+        active,
+        record,
+        projection,
+        projections,
+        limit,
+        responses,
+        symbols=symbols,
     )
     stop = None
     try:
-        if entry == DRAW:
+        if entry == symbols["DrawBloodEffect"]:
             oracle.dispatch()
         else:
             oracle.callback(entry, index)
     except BloodStop as error:
         stop = error.args
-    args = (record,) if entry == DRAW else (record + 12, index)
+    args = (record,) if entry == symbols["DrawBloodEffect"] else (record + 12, index)
     for machine in machines:
         machine.record = record
         machine.responses = responses
@@ -547,30 +672,50 @@ def update(
     return stop
 
 
-def check_owned(machines):
+def check_owned(machines, symbols=MAIN_SYMBOLS):
     count = traps = 0
     for initial in (0, 61, 62):
-        expected, active, _ = setup(machines, None, initial, selected=0)
+        expected, active, _ = setup(
+            machines, None, initial, selected=0, symbols=symbols
+        )
         events = []
-        record = construct(expected, active, 8, 9, events)
-        run(machines, expected, CREATE, result=record + 12, events=events)
+        record = construct(expected, active, 8, 9, events, symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["CreateBloodEffect"],
+            result=record + 12,
+            events=events,
+        )
         count += 1
     for mode, index, age, radius in itertools.product(
-        (WALL, GROUND, WATER, SUBMERGED),
+        (
+            symbols["DrawWallBlood"],
+            symbols["DrawGroundBlood"],
+            symbols["DrawWaterBlood"],
+            symbols["DrawSubmergedBlood"],
+        ),
         range(4),
         (-32768, -1, 0, 116, 117, 179, 180, 32767),
         (-2147483648, -32768, 0, 371, 32767, 2147483647),
     ):
         data = owned_state(age=age, radius=radius)
-        expected, active, record = setup(machines, data)
-        update(machines, expected, active, record, mode, index)
+        expected, active, record = setup(machines, data, symbols=symbols)
+        update(machines, expected, active, record, mode, index, symbols=symbols)
         count += 1
     for mode, xy, z in itertools.product(
-        (WALL, GROUND, WATER, SUBMERGED),
+        (
+            symbols["DrawWallBlood"],
+            symbols["DrawGroundBlood"],
+            symbols["DrawWaterBlood"],
+            symbols["DrawSubmergedBlood"],
+        ),
         ((192, 152), (-192, -152), (193, 0), (-193, 0), (0, 153), (0, -153)),
         (0, 1, 3, 4, -1, -4, 400, 403, 404, 2147483647),
     ):
-        expected, active, record = setup(machines, owned_state(age=179))
+        expected, active, record = setup(
+            machines, owned_state(age=179), symbols=symbols
+        )
         update(
             machines,
             expected,
@@ -580,6 +725,7 @@ def check_owned(machines):
             count % 4,
             projection=(z, xy),
             projections=[(xy, z, VISIBLE[0][2], -1)],
+            symbols=symbols,
         )
         count += 1
     for index, material, height in itertools.product(
@@ -587,20 +733,38 @@ def check_owned(machines):
         (0, 0x200, 0x300, 0x400, 0x8000, 0x8200, 0xC000, 0xC300),
         (MISSING, -2147483647, -6000, 0, 2147483647),
     ):
-        expected, active, record = setup(machines, owned_state())
+        expected, active, record = setup(machines, owned_state(), symbols=symbols)
         replies = [
             response(height, material),
             response(-1907, material, second_material=0xC200),
         ]
-        update(machines, expected, active, record, AIR, index, replies)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            symbols["DrawAirborneBlood"],
+            index,
+            replies,
+            symbols=symbols,
+        )
         count += 1
     # Dry/wet second probes, changed nodes and the unguarded missing-node path.
     for first, second, node in itertools.product(
         (MISSING, 100000), (MISSING, 0), (0, NODE, NODE + 16)
     ):
-        expected, active, record = setup(machines, owned_state())
+        expected, active, record = setup(machines, owned_state(), symbols=symbols)
         replies = [response(first, 0x300, second_material=0x8200), (second, node, {})]
-        stop = update(machines, expected, active, record, AIR, 0, replies)
+        stop = update(
+            machines,
+            expected,
+            active,
+            record,
+            symbols["DrawAirborneBlood"],
+            0,
+            replies,
+            symbols=symbols,
+        )
         traps += stop is not None
         count += stop is None
     for contact, age, lifetime in itertools.product(
@@ -609,11 +773,21 @@ def check_owned(machines):
         (-32768, -1, 0, 180, 32767),
     ):
         expected, active, record = setup(
-            machines, owned_state(age, lifetime, contact), selected=count % 3
+            machines,
+            owned_state(age, lifetime, contact),
+            selected=count % 3,
+            symbols=symbols,
         )
-        update(machines, expected, active, record, responses=[response(100000)] * 8)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            responses=[response(100000)] * 8,
+            symbols=symbols,
+        )
         count += 1
-    for mode in (GROUND, WATER):
+    for mode in (symbols["DrawGroundBlood"], symbols["DrawWaterBlood"]):
         for plane, radius, wanted in (
             ((0, 1, 0, 0), 317, ("x", "zero")),
             ((1, 0, 0, 0), 317, ("z", "zero")),
@@ -621,19 +795,25 @@ def check_owned(machines):
             ((1, -1, 0, 1), MISSING, ("z", "overflow")),
         ):
             expected, active, record = setup(
-                machines, owned_state(radius=radius, plane=plane)
+                machines, owned_state(radius=radius, plane=plane), symbols=symbols
             )
-            if update(machines, expected, active, record, mode) != (
+            if update(machines, expected, active, record, mode, symbols=symbols) != (
                 "trap",
-                TRAPS[mode, *wanted],
+                blood_traps(symbols)[mode, *wanted],
             ):
                 raise ValueError("wrong blood plane division trap")
             traps += 1
-    for mode in (AIR, SUBMERGED):
-        expected, active, record = setup(machines, owned_state())
+    for mode in (symbols["DrawAirborneBlood"], symbols["DrawSubmergedBlood"]):
+        expected, active, record = setup(machines, owned_state(), symbols=symbols)
         if update(
-            machines, expected, active, record, mode, projection=(0x40000000, (0, 0))
-        ) != ("trap", TRAPS[mode, "scale", "zero"]):
+            machines,
+            expected,
+            active,
+            record,
+            mode,
+            projection=(0x40000000, (0, 0)),
+            symbols=symbols,
+        ) != ("trap", blood_traps(symbols)[mode, "scale", "zero"]):
             raise ValueError("wrong blood scale division trap")
         traps += 1
     return count, traps

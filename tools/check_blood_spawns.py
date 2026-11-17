@@ -21,6 +21,7 @@ from check_actor_physics import MAP, TERRAIN, load_map
 from check_actor_setup import read
 from check_actor_thinking import SEED
 from check_blood_effects import (
+    MAIN_SYMBOLS as BLOOD_SYMBOLS,
     ARENA,
     CURRENT_NODE,
     BloodMachine,
@@ -30,7 +31,14 @@ from check_blood_effects import (
 from check_effect_pool import CAPACITY, CURSOR, LIST, SLOTS, STRIDE, patch, verify, word
 from check_geometry import COS, ROOT, SIN, short, signed
 from check_graphics import get, put
-from check_particle_bursts import CONTROLS, POINT, TABLES, initialize, integer
+from check_particle_bursts import (
+    MAIN_SYMBOLS as PARTICLE_SYMBOLS,
+    CONTROLS,
+    POINT,
+    TABLES,
+    initialize,
+    integer,
+)
 from check_sprite_effects import divide
 from check_sprite_spawns import half, random15
 from check_surface_effects import POOL_SPAWN, decode as decode_surface
@@ -59,17 +67,43 @@ NORMAL, NORMAL_INPUT, NORMAL_OUTPUT = 0x8006FDDC, 0x801E0088, 0x801E00A8
 ZERO_SPEED = BLOOD + 0x90
 
 
+MAIN_SYMBOLS = {
+    **BLOOD_SYMBOLS,
+    **PARTICLE_SYMBOLS,
+    "SpawnBlood": BLOOD,
+    "SpawnHitBlood": HIT,
+    "SpawnImpactParticles": IMPACT,
+    "SpawnDirectionalBlood": DIRECTED,
+    "SpawnNarrowImpactParticles": NARROW,
+    "BloodPhase": PHASE,
+    "VectorNormalS": NORMAL,
+    "InitPointBurst": POINT,
+    "PointBurstWeights": TABLES,
+    "RandomSeed": SEED,
+    "rsin": SIN,
+    "rcos": COS,
+}
+
+
 class ZeroBloodSpeed(Exception):
     pass
 
 
 class BloodSpawnMachine(BloodMachine):
-    def __init__(self, image):
-        super().__init__(image)
-        for entry in (NORMAL, POINT, ZERO_SPEED):
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
+        self.zero_speed = symbols["SpawnBlood"] + 0x90
+        self.spawn_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in ("VectorNormalS", "InitPointBurst")
+        }
+        entry = self.redirects.get(symbols["SpawnBlood"], symbols["SpawnBlood"]) + 0x90
+        self.spawn_entries[entry] = self.zero_speed
+        for entry in self.spawn_entries:
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.spawn, begin=entry, end=entry)
+        normal = symbols["VectorNormalS"]
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.normal, begin=0x8006FE50, end=0x8006FF0C
+            unicorn.UC_HOOK_CODE, self.normal, begin=normal + 0x74, end=normal + 0x130
         )
 
     normal = HeightMachine.normal
@@ -80,10 +114,11 @@ class BloodSpawnMachine(BloodMachine):
         self.events.append(("move", target, *map(short, args[1:])))
 
     def spawn(self, cpu, address, size, data):
-        if address == ZERO_SPEED:
+        address = self.spawn_entries[address]
+        if address == self.zero_speed:
             self.events.append(("zero_speed",))
             raise ZeroBloodSpeed()
-        elif address == NORMAL:
+        elif address == self.symbols["VectorNormalS"]:
             source = cpu.reg_read(mips.UC_MIPS_REG_A0)
             self.events.append(("normal", source, read(self, source, "<3i")))
         else:
@@ -92,16 +127,22 @@ class BloodSpawnMachine(BloodMachine):
             self.events.append(("burst", args[0], args[1], controls, signed(args[3])))
 
 
-def setup(machines, count, seed=1, phase=0):
-    expected, active, _ = prepare_blood(machines, None, count, 0)
+def setup(machines, count, seed=1, phase=0, symbols=MAIN_SYMBOLS):
+    expected, active, _ = prepare_blood(machines, None, count, 0, symbols=symbols)
     for address, data in (
         (POSITION, struct.pack("<4i", 1234567, -7654321, 32768, 0x76543210)),
         (DIRECTION, struct.pack("<4i", -70000, 12345, 80000, -17)),
-        (SEED, struct.pack("<I", seed)),
-        (PHASE, struct.pack("<I", phase & 0xFFFFFFFF)),
+        (symbols["RandomSeed"], struct.pack("<I", seed)),
     ):
         expected[address - 8] = bytearray(b"\x69" * 8 + data + b"\x96" * 8)
-    expected[TABLES - 8] = bytearray(get(machines[0], TABLES - 8, 256))
+    base = symbols["WeatherEnabled"] - 8
+    region = expected[base]
+    end = symbols["BloodPhase"] + 12
+    region.extend(bytes((i * 17 + 71) & 255 for i in range(end - base - len(region))))
+    word(expected, symbols["BloodPhase"], phase)
+    expected[symbols["PointBurstWeights"] - 8] = bytearray(
+        get(machines[0], symbols["PointBurstWeights"] - 8, 256)
+    )
     for machine in machines:
         machine.random.clear()
         for base, data in expected.items():
@@ -109,67 +150,97 @@ def setup(machines, count, seed=1, phase=0):
     return expected, active
 
 
-def move(math_machine, forward, yaw):
+def move(math_machine, forward, yaw, symbols=MAIN_SYMBOLS):
     forward, yaw = short(forward), short(yaw)
-    sine = short(-math_machine.call(SIN, yaw))
-    cosine = short(-math_machine.call(COS, yaw))
+    sine = short(-math_machine.call(symbols["rsin"], yaw))
+    cosine = short(-math_machine.call(symbols["rcos"], yaw))
     return short(signed(sine * forward) >> 12), short(signed(cosine * forward) >> 12)
 
 
-def burst(expected, payload, source, controls, gravity, events):
+def burst(expected, payload, source, controls, gravity, events, symbols=MAIN_SYMBOLS):
     controls = tuple(tuple(map(short, vector)) for vector in controls)
     events.append(("burst", payload, source, controls, gravity))
     data = bytearray().join(struct.pack("<4h", *v, 0) for v in controls)
-    initialize(expected | {CONTROLS: data}, payload, source, CONTROLS, gravity, 0)
+    initialize(
+        expected | {CONTROLS: data},
+        payload,
+        source,
+        CONTROLS,
+        gravity,
+        0,
+        symbols=symbols,
+    )
 
 
 def remainder(value, divisor):
     return value - divide(value, divisor) * divisor
 
 
-def blood(expected, active, source, yaw, speed, gravity, events, math_machine):
+def blood(
+    expected,
+    active,
+    source,
+    yaw,
+    speed,
+    gravity,
+    events,
+    math_machine,
+    symbols=MAIN_SYMBOLS,
+):
     spread = signed(speed) >> 1
     for i in range(3):
-        payload = construct(expected, active, 4, 1, events) + 12
+        payload = construct(expected, active, 4, 1, events, symbols=symbols) + 12
         word(expected, payload + 0xE4, 0)
         controls = []
         for j in range(4):
-            value = random15(expected, events)
+            value = random15(expected, events, symbols=symbols)
             if not spread:
                 events.append(("zero_speed",))
                 raise ZeroBloodSpeed()
             forward = short(speed - remainder(value, spread))
             angle = short(yaw + (-64 if j % 2 == 0 else 64))
             events.append(("move", "controls", forward, 0, angle))
-            x, z = move(math_machine, forward, angle)
+            x, z = move(math_machine, forward, angle, symbols=symbols)
             controls.append((x, -20 if j < 2 else 0, z))
-        burst(expected, payload, source, controls, short(gravity >> 1), events)
+        burst(
+            expected,
+            payload,
+            source,
+            controls,
+            short(gravity >> 1),
+            events,
+            symbols=symbols,
+        )
         half(expected, payload + 0xDC, -i * 4)
         half(expected, payload + 0xDE, 24)
         patch(expected, payload + 0xD0, bytes((128, 0, 0)))
         patch(expected, payload + 0xD4, bytes(6))
         half(expected, payload + 0xE2, 0)
-    word(expected, PHASE, (integer(expected, PHASE, "<I") + 1) & 1)
-    payload = construct(expected, active, 8, 9, events) + 12
+    word(
+        expected,
+        symbols["BloodPhase"],
+        (integer(expected, symbols["BloodPhase"], "<I") + 1) & 1,
+    )
+    payload = construct(expected, active, 8, 9, events, symbols=symbols) + 12
     word(expected, payload + 0x94, 0)
     for j, offset in enumerate((-160, 160, -320, 320)):
-        value = random15(expected, events)
-        phase = integer(expected, PHASE, "<H")
+        value = random15(expected, events, symbols=symbols)
+        phase = integer(expected, symbols["BloodPhase"], "<H")
         forward = short(speed + phase * 32 - remainder(value, spread))
         angle = short(yaw + offset)
         target = payload + 0x40 + j * 8
         events.append(("move", target, forward, 0, angle))
-        x, z = move(math_machine, forward, angle)
+        x, z = move(math_machine, forward, angle, symbols=symbols)
         half(expected, target, x)
         half(expected, target + 4, z)
     half(expected, payload + 0xA8, 180)
     half(expected, payload + 0xAA, gravity)
     for j in range(4):
         half(expected, payload + 0x98 + j * 2, integer(expected, payload + 0xA8, "<h"))
-    count = random15(expected, events) & 3
+    count = random15(expected, events, symbols=symbols) & 3
     for j in range(count + 1):
-        value = random15(expected, events)
-        phase = integer(expected, PHASE, "<H")
+        value = random15(expected, events, symbols=symbols)
+        phase = integer(expected, symbols["BloodPhase"], "<H")
         half(
             expected,
             payload + 0x42 + j * 8,
@@ -177,41 +248,58 @@ def blood(expected, active, source, yaw, speed, gravity, events, math_machine):
         )
         patch(expected, payload + j * 16, peek(expected, source, 16))
         half(expected, payload + 0x98 + j * 2, -j - phase * 4)
-        word(expected, payload + 0x64 + j * 4, random15(expected, events) % 200 + 150)
+        word(
+            expected,
+            payload + 0x64 + j * 4,
+            random15(expected, events, symbols=symbols) % 200 + 150,
+        )
 
 
 def impact(
-    expected, active, source, direction, mode, color, gravity, events, math_machine
+    expected,
+    active,
+    source,
+    direction,
+    mode,
+    color,
+    gravity,
+    events,
+    math_machine,
+    symbols=MAIN_SYMBOLS,
 ):
     vector = struct.unpack("<3i", peek(expected, direction, 12))
-    if mode == DIRECTED:
+    if mode == symbols["SpawnDirectionalBlood"]:
         normal = tuple(map(short, vector))
     else:
         events.append(("normal", direction, vector))
         put(math_machine, NORMAL_INPUT, struct.pack("<3i", *vector))
-        math_machine.call(NORMAL, NORMAL_INPUT, NORMAL_OUTPUT)
+        math_machine.call(symbols["VectorNormalS"], NORMAL_INPUT, NORMAL_OUTPUT)
         normal = read(math_machine, NORMAL_OUTPUT, "<3h")
-    if mode == NARROW:
+    if mode == symbols["SpawnNarrowImpactParticles"]:
         heights, shift, gravity = (-10, -20, 20, 10), 9, 0
     else:
-        start, end = (-20, 40) if mode == DIRECTED else (-40, -20)
+        start, end = (
+            (-20, 40) if mode == symbols["SpawnDirectionalBlood"] else (-40, -20)
+        )
         heights = [
-            (start if i < 2 else end) - random15(expected, events) % 20
+            (start if i < 2 else end) - random15(expected, events, symbols=symbols) % 20
             for i in range(4)
         ]
         shift = 8
-        gravity = short(gravity) if mode == DIRECTED else 6
-    payload = construct(expected, active, 4, 1, events) + 12
+        gravity = short(gravity) if mode == symbols["SpawnDirectionalBlood"] else 6
+    payload = construct(expected, active, 4, 1, events, symbols=symbols) + 12
     word(expected, payload + 0xE4, 0)
     x, _, z = normal
     controls = [
         ((x + side * z) >> shift, heights[i], (z + side * x) >> shift)
         for i, side in enumerate((2, -2, 2, -2))
     ]
-    burst(expected, payload, source, controls, gravity, events)
-    half(expected, payload + 0xDE, 30 if mode == DIRECTED else 24)
+    burst(expected, payload, source, controls, gravity, events, symbols=symbols)
+    half(
+        expected, payload + 0xDE, 30 if mode == symbols["SpawnDirectionalBlood"] else 24
+    )
     half(expected, payload + 0xDC, 0)
-    if mode == DIRECTED:
+    if mode == symbols["SpawnDirectionalBlood"]:
         word(expected, payload + 0xD0, color)
     else:
         patch(expected, payload + 0xD0, bytes((128, 128, 64)))
@@ -246,7 +334,7 @@ def run(machines, expected, entry, args, events, result=None, stopped=False):
     verify(machines, expected)
 
 
-def check_owned(machines, math_machine):
+def check_owned(machines, math_machine, symbols=MAIN_SYMBOLS):
     count = traps = 0
     yaws = (-2147483648, -65537, -32768, -1, 0, 1024, 32767, 65536, 2147483647)
     gravities = (-2147483648, -65537, -32768, -1, 0, 17, 32767, 65536, 2147483647)
@@ -255,7 +343,9 @@ def check_owned(machines, math_machine):
         (0, 1, 17, 0xFFFFFFFF),
         (-2147483648, -65537, -32768, -3, -1, 2, 100, 32767, 65536, 2147483647),
     ):
-        expected, active = setup(machines, initial, seed, count % 4 - 2)
+        expected, active = setup(
+            machines, initial, seed, count % 4 - 2, symbols=symbols
+        )
         args = (
             POSITION,
             yaws[count % len(yaws)],
@@ -263,33 +353,78 @@ def check_owned(machines, math_machine):
             gravities[count % len(gravities)],
         )
         events = []
-        blood(expected, active, *args, events, math_machine)
-        run(machines, expected, BLOOD, args, events)
+        blood(expected, active, *args, events, math_machine, symbols=symbols)
+        run(machines, expected, symbols["SpawnBlood"], args, events)
         count += 1
     for initial, yaw in itertools.product((0, 60, 62), yaws):
-        expected, active = setup(machines, initial, 0x12345678, count % 2)
+        expected, active = setup(
+            machines, initial, 0x12345678, count % 2, symbols=symbols
+        )
         events = []
-        blood(expected, active, POSITION, short(yaw), 100, 20, events, math_machine)
-        run(machines, expected, HIT, (POSITION, yaw), events)
+        blood(
+            expected,
+            active,
+            POSITION,
+            short(yaw),
+            100,
+            20,
+            events,
+            math_machine,
+            symbols=symbols,
+        )
+        run(machines, expected, symbols["SpawnHitBlood"], (POSITION, yaw), events)
         count += 1
     for initial, offset in itertools.product((0, 61, 62), (0, 12, 28, 0xE4)):
-        expected, active = setup(machines, initial, 0xDEADBEEF, 1)
+        expected, active = setup(machines, initial, 0xDEADBEEF, 1, symbols=symbols)
         victim = ARENA if initial == 0 else active[4] if initial == 62 else active[-1]
         source = victim + offset
         events = []
-        blood(expected, active, source, -32767, -777, -65537, events, math_machine)
-        run(machines, expected, BLOOD, (source, -32767, -777, -65537), events)
+        blood(
+            expected,
+            active,
+            source,
+            -32767,
+            -777,
+            -65537,
+            events,
+            math_machine,
+            symbols=symbols,
+        )
+        run(
+            machines,
+            expected,
+            symbols["SpawnBlood"],
+            (source, -32767, -777, -65537),
+            events,
+        )
         count += 1
     for initial, speed in itertools.product((0, 61, 62), (0, 1)):
-        expected, active = setup(machines, initial, 17, 0xFFFFFFFF)
+        expected, active = setup(machines, initial, 17, 0xFFFFFFFF, symbols=symbols)
         events = []
         try:
-            blood(expected, active, POSITION, 0, speed, 20, events, math_machine)
+            blood(
+                expected,
+                active,
+                POSITION,
+                0,
+                speed,
+                20,
+                events,
+                math_machine,
+                symbols=symbols,
+            )
         except ZeroBloodSpeed:
             pass
         else:
             raise ValueError("zero-speed model did not stop")
-        run(machines, expected, BLOOD, (POSITION, 0, speed, 20), events, stopped=True)
+        run(
+            machines,
+            expected,
+            symbols["SpawnBlood"],
+            (POSITION, 0, speed, 20),
+            events,
+            stopped=True,
+        )
         traps += 1
     vectors = (
         (0, 0, 0),
@@ -301,9 +436,16 @@ def check_owned(machines, math_machine):
         (-70000, 12345, 80000),
     )
     for mode, initial, vector, seed in itertools.product(
-        (IMPACT, DIRECTED, NARROW), (0, 61, 62), vectors, (0, 1, 0xFFFFFFFF)
+        (
+            symbols["SpawnImpactParticles"],
+            symbols["SpawnDirectionalBlood"],
+            symbols["SpawnNarrowImpactParticles"],
+        ),
+        (0, 61, 62),
+        vectors,
+        (0, 1, 0xFFFFFFFF),
     ):
-        expected, active = setup(machines, initial, seed)
+        expected, active = setup(machines, initial, seed, symbols=symbols)
         patch(expected, DIRECTION, struct.pack("<3i", *vector), machines)
         color, gravity = (
             (0x00000080, 0xFF123456, 0)[count % 3],
@@ -320,10 +462,11 @@ def check_owned(machines, math_machine):
             gravity,
             events,
             math_machine,
+            symbols=symbols,
         )
         args = (
             (POSITION, DIRECTION, color, gravity)
-            if mode == DIRECTED
+            if mode == symbols["SpawnDirectionalBlood"]
             else (POSITION, DIRECTION)
         )
         run(
@@ -332,11 +475,18 @@ def check_owned(machines, math_machine):
             mode,
             args,
             events,
-            result=result if mode == DIRECTED else None,
+            result=result if mode == symbols["SpawnDirectionalBlood"] else None,
         )
         count += 1
-    for mode, offset in itertools.product((IMPACT, DIRECTED, NARROW), (0, 12, 28)):
-        expected, active = setup(machines, 62, 17)
+    for mode, offset in itertools.product(
+        (
+            symbols["SpawnImpactParticles"],
+            symbols["SpawnDirectionalBlood"],
+            symbols["SpawnNarrowImpactParticles"],
+        ),
+        (0, 12, 28),
+    ):
+        expected, active = setup(machines, 62, 17, symbols=symbols)
         victim = active[4]
         patch(expected, victim + 12, struct.pack("<4i", 17, -31, 4096, 255), machines)
         events = []
@@ -350,10 +500,11 @@ def check_owned(machines, math_machine):
             -17,
             events,
             math_machine,
+            symbols=symbols,
         )
         args = (
             (victim + offset, victim + 12, 0xFE000080, -17)
-            if mode == DIRECTED
+            if mode == symbols["SpawnDirectionalBlood"]
             else (victim + offset, victim + 12)
         )
         run(
@@ -362,7 +513,7 @@ def check_owned(machines, math_machine):
             mode,
             args,
             events,
-            result=result if mode == DIRECTED else None,
+            result=result if mode == symbols["SpawnDirectionalBlood"] else None,
         )
         count += 1
     return count, traps

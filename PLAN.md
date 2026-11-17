@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 185 matching engine functions / 66,076 text bytes in
-124 units, plus 366 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 206 matching engine functions / 78,400 text bytes in
+145 units, plus 366 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -93,7 +93,8 @@ presentation, TIM/bundle loading, backgrounds, loading screens, sound-bank loadi
 stereo effects, volume/reverb, XA playback, effect allocation/dispatch, resource
 initialization, screen blends, texture animation/scrolling, point/rectangle
 particles, weapon trails, effect transforms, primitive packets, sprite motion/
-dispatch, movement trails, dust/smoke/flame construction, rain/snow/thunder and actor controllers
+dispatch, movement trails, dust/smoke/flame construction, blood/contact/pools,
+impact particles, water ripple/spray/splash, rain/snow/thunder and actor controllers
 are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
@@ -124,6 +125,11 @@ carried sequences execute 960 actual dispatcher ticks and 42,554 supplied
 line/sprite submissions, including disable/enable/clear transitions. Rain clears
 the thunder callback in trial; snow retains an existing callback. Terrain,
 matrix/projection, final drawing and flash/audio remain supplied boundaries.
+Another 6,798 blood/water cases check construction, contact, lifetime, geometry,
+RNG, aliasing, eviction and traps, including 180 corpse-pool wrapper cases. Four
+carried sequences execute 28 spawns / 1,320 dispatcher ticks / 20,573 submissions,
+all contact transitions and natural removal. Terrain, projection/composition,
+final drawing and sound remain supplied; wrapper cases supply the model point.
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
@@ -142,7 +148,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 756 function bodies / 384,816 text bytes in 560 units, counting
+Total exact C is 777 function bodies / 397,140 text bytes in 581 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -10116,3 +10122,51 @@ trial suite pass, as do 33 tool tests and 213-file Python lint/format checks.
 Continue remaining trial blood/ripple and specific engine/editor bodies, the
 main matching drafts, SDK/data ownership, other images and ordinary-play
 validation. The full game remains the active goal.
+
+
+Trial weather was committed as `be55d12` (Codex). Twenty-one blood/impact/water
+units now share the verified main C unchanged, adding 12,324 exact text bytes.
+Sixteen blood/impact bodies occupy 9,104 bytes within 800339bc..80035d54; the
+intervening 80035804..8003580c jr-ra/nop body stays unowned without a verified
+identity. Five water bodies occupy 800376c8..8003835c (3,220 bytes). Construction,
+dispatch, airborne/wall/ground/water/submerged behavior, pools/corpse placement,
+broad/narrow impacts, directional/hit/emitted blood, ripples, spray and composite
+splashes retain original arithmetic, lifetime, aliasing, padding, RNG and traps.
+
+The existing water/surface/blood fixtures now accept trial symbols/GP and the
+complete independent source set. Reused owned cases pass alongside 180 corpse
+wrapper cases covering signed Y lowering, VECTOR padding, terrain/materials and
+allocation/eviction. Four carried sequences perform 28 real spawns and 1,320
+actual DrawEffects ticks, checking 20,573 submissions, all four blood contact
+transitions, natural removal, complete owned state, list/free-slot behavior,
+RNG/phase, handler selection, flame UV changes, ABI and 512-byte scratchpad guards.
+Total trial surface verification is 6,798 cases/operations. Allocation, weighted
+bursts, movement/normalization, transforms and contacts execute; terrain replies,
+projection/composition, final drawing and sound remain supplied. The corpse
+wrapper cases supply the posed model point. Shared observation helpers now
+preserve actual scratchpad memory, verified by an owned CPU-store/alias test.
+
+Main replay retains all existing water construction and ripple/pool/blood
+records, including 55,990 ripple updates, 38,917 pool updates, 50,824 blood updates,
+303 sounds and all 1,200 construction records / 2,270 calls / 7,475 descriptors.
+The main blood/construction replays execute actual disc terrain queries. This is
+main-image instruction evidence, not trial captures or ordinary-play proof.
+
+Trial reaches 206 C functions / 78,400 text bytes / 145 C units, with unchanged
+366 read-only bytes, one separate 108-byte assembly body and two color drafts.
+Its 209 reviewed reference entries remain a partial census. The 146 independent
+units occupy 81000000..81013770. Global exact C is 777 image-local functions /
+397,140 text bytes / 581 units; main coverage and its 37 drafts remain unchanged.
+
+Next shared candidates include trial hit sparks, quad construction/drawing,
+fragments and ambient water/impact effects. Verify those against their actual
+trial callers/data, including any empty or changed callbacks; 51 prior shared
+candidates remain outside trial ownership. Continue the remaining main matches,
+trial/editor census and logic, SDK/data, other images and ordinary-play work.
+The complete-game goal remains active.
+
+
+All thirteen exact-image comparisons and the broad main/trial regressions pass
+with the complete 146-unit independent trial set. The retained private main
+records pass as detailed above. All 34 tool tests and 214-file Python lint/format
+checks pass. Source/SDK/data recovery and ordinary play remain unfinished.

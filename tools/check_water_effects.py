@@ -53,6 +53,15 @@ MAIN_SYMBOLS = {
     "RandomSeed": SEED,
     "GetMoveSpeed": MOVE_SPEED,
     "WaterSplashSprite": SPLASH_SPRITE,
+    "CreatePointEffect": POINT_CREATE,
+    "CreateWaterRipple": RIPPLE_CREATE,
+    "CreateSpriteEffect": SPRITE_CREATE,
+    "SpawnWaterRipple": RIPPLE,
+    "SpawnWaterSpray": SPRAY,
+    "SpawnWaterSplash": SPLASH,
+    "DrawEmberSpriteEffect": EMBER_MOTION,
+    "rsin": SIN,
+    "rcos": COS,
 }
 
 
@@ -149,8 +158,8 @@ def construct(expected, active, priority, handler, events, symbols=MAIN_SYMBOLS)
     return record
 
 
-def ripple(expected, active, source, speed, events):
-    record = construct(expected, active, 12, 13, events)
+def ripple(expected, active, source, speed, events, symbols=MAIN_SYMBOLS):
+    record = construct(expected, active, 12, 13, events, symbols=symbols)
     payload = record + 12
     # Input is sampled after allocation, registration and the parent-pointer store.
     word(expected, payload + 0x94, 0)
@@ -162,8 +171,8 @@ def ripple(expected, active, source, speed, events):
     return record
 
 
-def spray_burst(expected, active, source, size, lifetime, events):
-    seed = struct.unpack("<I", peek(expected, SEED, 4))[0]
+def spray_burst(expected, active, source, size, lifetime, events, symbols=MAIN_SYMBOLS):
+    seed = struct.unpack("<I", peek(expected, symbols["RandomSeed"], 4))[0]
 
     def random15():
         nonlocal seed
@@ -171,7 +180,7 @@ def spray_burst(expected, active, source, size, lifetime, events):
         seed, value = next_random(seed)
         return value
 
-    record = construct(expected, active, 4, 1, events)
+    record = construct(expected, active, 4, 1, events, symbols=symbols)
     payload = record + 12
     word(expected, payload + 0xE4, 0)
     position = list(struct.unpack("<4i", peek(expected, source, 16)))
@@ -193,17 +202,17 @@ def spray_burst(expected, active, source, size, lifetime, events):
         )
     patch(expected, payload + 0xD0, bytes((127, 127, 143)))
     patch(expected, payload + 0xDE, struct.pack("<3h", lifetime, 8, 1))
-    word(expected, SEED, seed)
+    word(expected, symbols["RandomSeed"], seed)
     return record
 
 
-def spray(expected, active, source, size, events):
+def spray(expected, active, source, size, events, symbols=MAIN_SYMBOLS):
     for _ in range(4):
-        spray_burst(expected, active, source, size, 32, events)
+        spray_burst(expected, active, source, size, 32, events, symbols=symbols)
 
 
-def splash(expected, active, source, size, events, math_machine):
-    record = construct(expected, active, 6, 7, events)
+def splash(expected, active, source, size, events, math_machine, symbols=MAIN_SYMBOLS):
+    record = construct(expected, active, 6, 7, events, symbols=symbols)
     payload = record + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
@@ -218,22 +227,25 @@ def splash(expected, active, source, size, events, math_machine):
         ),
     )
     word(expected, payload + 0x28, 1)
-    word(expected, payload + 0x2C, SPLASH_SPRITE)
+    word(expected, payload + 0x2C, symbols["WaterSplashSprite"])
     patch(expected, payload + 0xCC, struct.pack("<h", 16))
     y = struct.unpack("<i", peek(expected, payload + 4, 4))[0]
     word(expected, payload + 4, y - 60)
     speed = short(size >> 5)
     for i in range(8):
-        sine = short(-math_machine.call(SIN, i * 512))
-        cosine = short(-math_machine.call(COS, i * 512))
+        sine = short(-math_machine.call(symbols["rsin"], i * 512))
+        cosine = short(-math_machine.call(symbols["rcos"], i * 512))
         x = short(signed(sine * speed) >> 12)
         z = short(signed(cosine * speed) >> 12)
         patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
         events.append(("move", payload + 0x7C + i * 8, speed, 0, i * 512))
-    word(expected, payload + 0xDC, EMBER_MOTION)
+    word(expected, payload + 0xDC, symbols["DrawEmberSpriteEffect"])
     for i in range(4):
-        points = spray_burst(expected, active, source, size, 20, events) + 12
-        ring = construct(expected, active, 12, 13, events) + 12
+        points = (
+            spray_burst(expected, active, source, size, 20, events, symbols=symbols)
+            + 12
+        )
+        ring = construct(expected, active, 12, 13, events, symbols=symbols) + 12
         word(expected, ring + 0x94, 0)
         # The new allocation may have evicted and cleared the spray record.
         x = struct.unpack("<i", peek(expected, source, 4))[0]
@@ -250,21 +262,27 @@ def splash(expected, active, source, size, events, math_machine):
         word(expected, ring + 8, z + dz * 8)
 
 
-def check_construction(machines):
+def check_construction(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for initial, (entry, priority, handler) in itertools.product(
         (0, 61, 62),
-        ((POINT_CREATE, 4, 1), (RIPPLE_CREATE, 12, 13), (SPRITE_CREATE, 6, 7)),
+        (
+            (symbols["CreatePointEffect"], 4, 1),
+            (symbols["CreateWaterRipple"], 12, 13),
+            (symbols["CreateSpriteEffect"], 6, 7),
+        ),
     ):
-        expected, active = prepare(machines, initial, (1, 2, 3, -4), 0x12345678)
+        expected, active = prepare(
+            machines, initial, (1, 2, 3, -4), 0x12345678, symbols=symbols
+        )
         events = []
-        record = construct(expected, active, priority, handler, events)
+        record = construct(expected, active, priority, handler, events, symbols=symbols)
         run(machines, expected, entry, result=record + 12, events=events)
         count += 1
     return count
 
 
-def check_spawns(machines):
+def check_spawns(machines, symbols=MAIN_SYMBOLS):
     positions = (
         (0, 0, 0, 17),
         (-1, -5, -32768, -19),
@@ -273,31 +291,50 @@ def check_spawns(machines):
     speeds = (-2147483648, -65536, -1, 0, 20, 59, 32767, 65536, 2147483647)
     ripples = sprays = 0
     for initial, position, speed in itertools.product((0, 61, 62), positions, speeds):
-        expected, active = prepare(machines, initial, position, 0x87654321)
+        expected, active = prepare(
+            machines, initial, position, 0x87654321, symbols=symbols
+        )
         events = []
-        ripple(expected, active, POSITION, speed, events)
-        run(machines, expected, RIPPLE, (POSITION, speed), events=events)
+        ripple(expected, active, POSITION, speed, events, symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["SpawnWaterRipple"],
+            (POSITION, speed),
+            events=events,
+        )
         ripples += 1
     sizes = (-2147483648, -32768, -5, -4, -1, 0, 1, 3, 4, 1024, 65537, 2147483647)
     for initial, seed, size in itertools.product(
         (0, 60, 61, 62), (0, 1, 0xFFFFFFFF), sizes
     ):
         expected, active = prepare(
-            machines, initial, positions[sprays % len(positions)], seed
+            machines, initial, positions[sprays % len(positions)], seed, symbols=symbols
         )
         events = []
-        spray(expected, active, POSITION, size, events)
-        run(machines, expected, SPRAY, (POSITION, size), events=events)
+        spray(expected, active, POSITION, size, events, symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["SpawnWaterSpray"],
+            (POSITION, size),
+            events=events,
+        )
         if any(len(machine.random) != 240 for machine in machines):
             raise ValueError("water spray did not use exactly 240 RNG draws")
         sprays += 1
     return ripples, sprays
 
 
-def check_aliases(machines):
+def check_aliases(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for entry, value in itertools.product(
-        (RIPPLE, SPRAY, SPLASH), (-5, 0, 1024, 2147483647)
+        (
+            symbols["SpawnWaterRipple"],
+            symbols["SpawnWaterSpray"],
+            symbols["SpawnWaterSplash"],
+        ),
+        (-5, 0, 1024, 2147483647),
     ):
         for initial, source in (
             (0, POOL),
@@ -305,20 +342,30 @@ def check_aliases(machines):
             (61, POOL + 60 * STRIDE),
             (62, POOL + 4 * STRIDE + 12),
         ):
-            expected, active = prepare(machines, initial, (1, -2, 3, -4), 17)
+            expected, active = prepare(
+                machines, initial, (1, -2, 3, -4), 17, symbols=symbols
+            )
             events = []
-            if entry == SPLASH:
-                splash(expected, active, source, value, events, machines[0])
+            if entry == symbols["SpawnWaterSplash"]:
+                splash(
+                    expected,
+                    active,
+                    source,
+                    value,
+                    events,
+                    machines[0],
+                    symbols=symbols,
+                )
             else:
-                (ripple if entry == RIPPLE else spray)(
-                    expected, active, source, value, events
+                (ripple if entry == symbols["SpawnWaterRipple"] else spray)(
+                    expected, active, source, value, events, symbols=symbols
                 )
             run(machines, expected, entry, (source, value), events=events)
             count += 1
     return count
 
 
-def check_splashes(machines):
+def check_splashes(machines, symbols=MAIN_SYMBOLS):
     count = 0
     positions = (
         (0, 0, 0, 17),
@@ -330,11 +377,17 @@ def check_splashes(machines):
         (0, 54, 60, 61, 62), (0, 1, 0xFFFFFFFF), sizes
     ):
         expected, active = prepare(
-            machines, initial, positions[count % len(positions)], seed
+            machines, initial, positions[count % len(positions)], seed, symbols=symbols
         )
         events = []
-        splash(expected, active, POSITION, size, events, machines[0])
-        run(machines, expected, SPLASH, (POSITION, size), events=events)
+        splash(expected, active, POSITION, size, events, machines[0], symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["SpawnWaterSplash"],
+            (POSITION, size),
+            events=events,
+        )
         if any(len(machine.random) != 240 for machine in machines):
             raise ValueError("water splash did not use exactly 240 RNG draws")
         count += 1
@@ -344,13 +397,21 @@ def check_splashes(machines):
     for victim, alias, size in itertools.product(
         (0, 61), (None, 0, 12), (-5, 1024, 2147483647)
     ):
-        expected, active = prepare(machines, 62, (121, -777, -333, -1), 0xFEDCBA98)
+        expected, active = prepare(
+            machines, 62, (121, -777, -333, -1), 0xFEDCBA98, symbols=symbols
+        )
         for i, record in enumerate(active):
             word(expected, record, 4 if i == victim else i % 4, machines)
         source = POSITION if alias is None else active[victim] + alias
         events = []
-        splash(expected, active, source, size, events, machines[0])
-        run(machines, expected, SPLASH, (source, size), events=events)
+        splash(expected, active, source, size, events, machines[0], symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["SpawnWaterSplash"],
+            (source, size),
+            events=events,
+        )
         count += 1
     return count
 

@@ -5614,6 +5614,153 @@
       ]
     },
     {
+      "start": "0x221bc",
+      "size": 64,
+      "source": "src/game.exe/blood_create.c",
+      "functions": [
+        "CreateBloodEffect"
+      ]
+    },
+    {
+      "start": "0x221fc",
+      "size": 316,
+      "source": "src/game.exe/blood_draw.c",
+      "functions": [
+        "DrawBloodEffect"
+      ]
+    },
+    {
+      "start": "0x22338",
+      "size": 1080,
+      "source": "src/game.exe/blood_airborne.c",
+      "functions": [
+        "DrawAirborneBlood"
+      ]
+    },
+    {
+      "start": "0x22770",
+      "size": 584,
+      "source": "src/game.exe/blood_submerged.c",
+      "functions": [
+        "DrawSubmergedBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskX",
+        "BloodMaskY"
+      ]
+    },
+    {
+      "start": "0x229b8",
+      "size": 812,
+      "source": "src/game.exe/blood_wall.c",
+      "functions": [
+        "DrawWallBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x22ce4",
+      "size": 1128,
+      "source": "src/game.exe/blood_ground.c",
+      "functions": [
+        "DrawGroundBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x2314c",
+      "size": 1040,
+      "source": "src/game.exe/blood_water.c",
+      "functions": [
+        "DrawWaterBlood"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x2355c",
+      "size": 64,
+      "source": "src/game.exe/blood_pool_create.c",
+      "functions": [
+        "CreateBloodPool"
+      ]
+    },
+    {
+      "start": "0x2359c",
+      "size": 1084,
+      "source": "src/game.exe/blood_pool_draw.c",
+      "functions": [
+        "DrawBloodPool"
+      ],
+      "gp_externs": [
+        "BloodMaskClut"
+      ]
+    },
+    {
+      "start": "0x239d8",
+      "size": 92,
+      "source": "src/game.exe/corpse_blood_pool.c",
+      "functions": [
+        "SpawnCorpseBloodPool"
+      ]
+    },
+    {
+      "start": "0x23a34",
+      "size": 348,
+      "source": "src/game.exe/blood_pool_spawn.c",
+      "functions": [
+        "SpawnBloodPool"
+      ]
+    },
+    {
+      "start": "0x23b90",
+      "size": 432,
+      "source": "src/game.exe/impact_particles.c",
+      "functions": [
+        "SpawnImpactParticles"
+      ]
+    },
+    {
+      "start": "0x23d40",
+      "size": 460,
+      "source": "src/game.exe/directional_blood.c",
+      "functions": [
+        "SpawnDirectionalBlood"
+      ]
+    },
+    {
+      "start": "0x23f0c",
+      "size": 248,
+      "source": "src/game.exe/narrow_impact_particles.c",
+      "functions": [
+        "SpawnNarrowImpactParticles"
+      ]
+    },
+    {
+      "start": "0x2400c",
+      "size": 44,
+      "source": "src/game.exe/hit_blood.c",
+      "functions": [
+        "SpawnHitBlood"
+      ]
+    },
+    {
+      "start": "0x24038",
+      "size": 1308,
+      "source": "src/game.exe/blood_spawn.c",
+      "functions": [
+        "SpawnBlood"
+      ],
+      "gp_externs": [
+        "BloodPhase"
+      ]
+    },
+    {
       "start": "0x24554",
       "size": 316,
       "source": "src/trial.exe/rain_init.c",
@@ -5728,6 +5875,46 @@
         "DrawTexturedQuad",
         "DrawFlatTexturedQuad",
         "DrawFlatQuad"
+      ]
+    },
+    {
+      "start": "0x25ec8",
+      "size": 64,
+      "source": "src/game.exe/ripple_create.c",
+      "functions": [
+        "CreateWaterRipple"
+      ]
+    },
+    {
+      "start": "0x25f08",
+      "size": 1904,
+      "source": "src/game.exe/ripple_draw.c",
+      "functions": [
+        "DrawWaterRipple"
+      ]
+    },
+    {
+      "start": "0x26678",
+      "size": 112,
+      "source": "src/game.exe/water_ripple.c",
+      "functions": [
+        "SpawnWaterRipple"
+      ]
+    },
+    {
+      "start": "0x266e8",
+      "size": 388,
+      "source": "src/game.exe/water_spray.c",
+      "functions": [
+        "SpawnWaterSpray"
+      ]
+    },
+    {
+      "start": "0x2686c",
+      "size": 752,
+      "source": "src/game.exe/water_splash.c",
+      "functions": [
+        "SpawnWaterSplash"
       ]
     },
     {

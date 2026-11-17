@@ -75,6 +75,21 @@ class IndependentSourceMemoryTest(unittest.TestCase):
         for address in (0x10080, 0x80010080, 0xA0010080, 0x80210080):
             self.assertEqual(read(machine, address), (0x12345678,))
 
+    def test_scratchpad_observations_match_cpu_without_aliasing_ram(self):
+        machine = Machine(bytes(2052))
+        machine.cpu.mem_map(0x1F800000, 0x1000)
+        machine.load_source(
+            0x80011000,
+            struct.pack("<4I", 0x3C081F80, 0xAD0403FC, 0x03E00008, 0),
+        )
+        write(machine, 0x800003FC, 0x71696917)
+        machine.call(0x80011000, 0x12345678)
+        for address in (0x1F8003FC, 0x9F8003FC, 0xBF8003FC):
+            self.assertEqual(read(machine, address), (0x12345678,))
+        put(machine, 0x1F8003FC, struct.pack("<I", 0x76543210))
+        self.assertEqual(machine.cpu.mem_read(0x1F8003FC, 4), b"\x10\x32\x54\x76")
+        self.assertEqual(read(machine, 0x800003FC), (0x71696917,))
+
 
 if __name__ == "__main__":
     unittest.main()
