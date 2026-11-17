@@ -10105,3 +10105,92 @@ with all 146 independent units: engine, actors, I/O, models, audio, graphics,
 effects, screen/resources, particles, sprites, weather, surfaces, AI, routes,
 perception, combat, actor-update and input. All 34 tool tests and 214-file Python
 lint/format checks pass.
+
+
+## Trial quads, fragments, hit sparks and ambient emitters
+
+This increment reuses unchanged sources already reviewed in this repository at
+`0cf96d0` (Codex), with their original T1/local-research provenance retained above.
+It imports no new sibling code or generated decompiler output. Trial bindings
+come from the hash-checked retail TRIAL.EXE, not unverified T1 debug names.
+Normalized shared candidates were checked against actual trial calls/globals,
+then the pinned compiler/linker reproduced every owned byte:
+
+| Shared main source | Trial text range | Bytes / functions |
+| --- | --- | --- |
+| `src/game.exe/hit_sparks.c` | `80032b48..80032c34` | 236 / 1 |
+| `src/game.exe/quad_effect.c` | `80037428..80037478` | 80 / 1 |
+| `src/game.exe/quad_draw.c` | `80037478..800376a0` | 552 / 1 |
+| `src/game.exe/fragment_effect.c` | `80038374..80038488` | 276 / 2 |
+| `src/game.exe/fragment_draw.c` | `80038b40..80038f20` | 992 / 1 |
+| `src/game.exe/ambient_effects.c` | `80039604..80039834` | 560 / 2 |
+
+The draw routine's local identity matrix owns 32 read-only bytes at
+`8001283c..8001285c`. Its original prologue explicitly loads that address.
+The initializer uses a separate original identity matrix at `80079544`; both
+contain the expected fixed-point identity. Original DrawEffects handler-table
+slots 11/12 point to DrawFragmentEffect `80038420` and DrawQuadEffect `80037478`.
+Actual fragment calls establish PushMatrix `80062370`, PopMatrix `80062414`,
+OuterProduct12 `800633f0`, VectorNormal `80062160`, RotMatrixX `80062e90`,
+MulMatrix `800624c0` and RotTransPers4 `800628b0`. Push/pop read the stack offset
+at `8007e280` and save matrix words immediately after it. These SDK/data bindings
+do not count as source recovery for the SDK bodies or their original data.
+
+`nonmatching/game.exe/fragment_init.c` also describes the complete trial
+`80038488..80038b40` constructor. Compiling it at the trial address produces the
+correct 1,720-byte extent but the same 30 differing words as the main draft,
+primarily initial constant placement and register allocation. It remains outside
+exact coverage, with no padding, register pins or source duplication. Independent
+execution checks its entire construction behavior, actual allocation and SDK
+matrix stack, 16 RNG calls per fragment, six UV samples all overwriting u0,
+retained bytes, centroid recentering, direction normalization/cross products,
+face progression and original zero-face division stop at `80038aa8`.
+
+The eleven original jr-ra/nop bodies within `800376a0..800376c8`,
+`8003835c..80038374` and `800395ec..80039604` remain unnamed and unowned.
+Adjacency to the shared effect bodies does not prove their main-game identities.
+
+The existing quad, fragment, ambient and spark expectations accept image bindings
+and separately linked source, retaining the original main defaults and cases.
+`tools/check_trial_scene_effects.py` passes 1,435 owned cases/operations for original,
+rebuilt and independently linked trial source, including the shared initializer
+draft: 42 fragment constructor/exhaustion/trap cases, 240 fragment draw cases,
+62 direct lifetime ticks, three quad allocations, 576 quad draws, 320 ambient
+ripple cases, 36 ambient impacts, 63 spark construction/alias cases and 93 carried
+operations. Carried checks create 64 fragments and two quad records, execute 90
+actual DrawEffects ticks and compare 2,647 fragment packets / 48 supplied quad
+submissions. Both systems remove naturally, with empty follow-up frames checked.
+All owned fields/guards, pool/free-list state, heap coalescing, RNG, handler order,
+flame UV updates, returning ABI and 512-byte scratchpad guards agree. Real
+allocator, transforms, SDK stack/normalization/cross products/rotation/multiply
+and fragment packet helpers execute. Terrain, camera composition, projection
+and final quad/sprite submission are supplied; the quad mutation callback is an
+owned fixture boundary. This is not trial capture, GPU-pixel or ordinary-play
+validation.
+
+Main regressions retain 240 saved paper states / 28,038 dispatcher calls and the
+complete paper replay's 655 constructors. All 1,800 saved sprite construction
+records / 9,233 calls / 24,879 descriptors pass. Main quad/wind, fragments, ambient,
+effect geometry, grapple launch/control, arrows and story face/flame checks pass.
+These are main-image instruction records, not trial play recordings.
+
+Trial reaches 214 matching C functions / 81,096 text bytes / 151 C units, plus
+398 read-only bytes, one separate 108-byte assembly body and three complete C
+drafts. The 218 reviewed entries remain a partial census. All 152 independent
+units occupy `81000000..81014230`. Global exact C is 785 image-local functions /
+399,836 text bytes / 587 units; the main's 477 C functions and 37 drafts are
+unchanged. Forty-five prior shared trial candidates remain outside ownership.
+
+
+The carried trial sprite sequence now also creates both hit-spark variants:
+eleven spawns / 112 real dispatcher ticks / 963 supplied sprite submissions pass,
+including the original empty-smoke retention and expiry behavior. The full sprite
+suite reaches 2,654 cases with the complete independent source set.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass, with 215 Python
+files passing lint/format checks. The affected main regressions and every trial
+suite pass with all 152 independent units: engine, actors, I/O, models, audio,
+graphics, effects, screen/resources, particles, sprites, weather, surfaces,
+scene effects, AI, routes, perception, combat, actor-update and input. Source/SDK/
+data ownership and ordinary-play validation remain unfinished.

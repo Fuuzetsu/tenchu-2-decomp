@@ -93,6 +93,9 @@ IMAGES = (
 MAIN_SYMBOLS = {
     **WATER_SYMBOLS,
     "SpawnMovementTrail": TRAIL,
+    "SpawnHitSparks": SPARKS,
+    "HitSparkSprite": HIT_IMAGE,
+    "WeaponSparkSprite": WEAPON_IMAGE,
     "SpawnSmoke": SMOKE_SPAWN,
     "SpawnFlame": FLAME,
     "SpawnDispersingSmoke": DISPERSING_SPAWN,
@@ -177,8 +180,8 @@ def half(expected, address, value, machines=()):
     patch(expected, address, struct.pack("<h", short(value)), machines)
 
 
-def sparks(expected, active, source, impact, events):
-    record = construct(expected, active, 6, 7, events)
+def sparks(expected, active, source, impact, events, symbols=MAIN_SYMBOLS):
+    record = construct(expected, active, 6, 7, events, symbols)
     payload = record + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
@@ -187,7 +190,11 @@ def sparks(expected, active, source, impact, events):
     if impact in (0, 1):
         start, end = (2048, 512) if impact == 0 else (1536, 256)
         patch(expected, payload + 0x20, struct.pack("<4h", start, start, end, end))
-        word(expected, payload + 0x2C, HIT_IMAGE if impact == 0 else WEAPON_IMAGE)
+        word(
+            expected,
+            payload + 0x2C,
+            symbols["HitSparkSprite"] if impact == 0 else symbols["WeaponSparkSprite"],
+        )
     word(expected, payload + 0x28, 1)
     half(expected, payload + 0x12, 1)
     half(expected, payload + 0xCC, 4)

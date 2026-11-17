@@ -15,7 +15,7 @@ from unicorn import mips_const as mips
 
 from check_actor_setup import read
 from check_blood_spawns import (
-    DIRECTED,
+    MAIN_SYMBOLS as BLOOD_SYMBOLS,
     NORMAL_INPUT,
     NORMAL_OUTPUT,
     BloodSpawnMachine,
@@ -28,23 +28,38 @@ from check_geometry import ROOT, signed
 from check_graphics import put
 from check_map_effects import PLAYER, VIEW
 from check_sprite_spawns import half, random15
-from check_surface_effects import CURRENT_NODE, HEIGHT, NODE
+from check_surface_effects import NODE
 from check_water_effects import POSITION, peek, ripple
 
 RIPPLE, IMPACT, NORMAL = 0x80047208, 0x80047334, 0x8006FDF0
 ACTOR = 0x80170000
 RIPPLE_POSITION, IMPACT_POSITION, DIRECTION = 0x801FEFE0, 0x801FEFD8, 0x801FEFE8
-MUTATIONS = ((POSITION, 11), (POSITION + 8, -13), (VIEW + 12, 17), (VIEW + 20, -19))
+MAIN_SYMBOLS = {
+    **BLOOD_SYMBOLS,
+    "SpawnAmbientWaterRipple": RIPPLE,
+    "SpawnAmbientImpact": IMPACT,
+    "VectorNormal": NORMAL,
+    "PlayerActor": PLAYER,
+    "CameraReferenceView": VIEW,
+}
+
+
+def mutation_targets(symbols):
+    view = symbols["CameraReferenceView"]
+    return ((POSITION, 11), (POSITION + 8, -13), (view + 12, 17), (view + 20, -19))
 
 
 class AmbientMachine(BloodSpawnMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.height = 0
         self.current_node = NODE
         self.mutate_random = 0
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.observe_normal, begin=NORMAL, end=NORMAL
+            unicorn.UC_HOOK_CODE,
+            self.observe_normal,
+            begin=symbols["VectorNormal"],
+            end=symbols["VectorNormal"],
         )
 
     def observe_normal(self, cpu, address, size, data):
@@ -57,7 +72,7 @@ class AmbientMachine(BloodSpawnMachine):
         super().on_random(cpu, address, size, data)
         if self.mutate_random:
             self.mutate_random -= 1
-            for target, delta in MUTATIONS:
+            for target, delta in mutation_targets(self.symbols):
                 put(
                     self,
                     target,
@@ -65,11 +80,19 @@ class AmbientMachine(BloodSpawnMachine):
                 )
 
     def boundary(self, cpu, address, size, data):
-        if address != HEIGHT:
+        address = self.blood_entries.get(
+            address,
+            self.surface_entries.get(address, self.point_entries.get(address, address)),
+        )
+        if address != self.symbols["GetTerrainHeight"]:
             return super().boundary(cpu, address, size, data)
         args = tuple(signed(cpu.reg_read(mips.UC_MIPS_REG_A0 + i)) for i in range(4))
         self.events.append(("height", *args))
-        put(self, CURRENT_NODE, struct.pack("<I", self.current_node))
+        put(
+            self,
+            self.symbols["TerrainCurrentNode"],
+            struct.pack("<I", self.current_node),
+        )
         cpu.reg_write(mips.UC_MIPS_REG_V0, self.height & 0xFFFFFFFF)
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
@@ -78,11 +101,15 @@ def integer(expected, address):
     return struct.unpack("<i", peek(expected, address, 4))[0]
 
 
-def setup(machines, initial, seed, mutations):
-    expected, active = setup_blood(machines, initial, seed)
-    for base, size in ((ACTOR - 8, 0x178), (PLAYER - 8, 20), (VIEW - 8, 48)):
+def setup(machines, initial, seed, mutations, symbols=MAIN_SYMBOLS):
+    expected, active = setup_blood(machines, initial, seed, symbols=symbols)
+    for base, size in (
+        (ACTOR - 8, 0x178),
+        (symbols["PlayerActor"] - 8, 20),
+        (symbols["CameraReferenceView"] - 8, 48),
+    ):
         expected[base] = bytearray((i * 19 + 61) & 255 for i in range(size))
-    word(expected, PLAYER, ACTOR)
+    word(expected, symbols["PlayerActor"], ACTOR)
     word(expected, ACTOR + 0x2C, POSITION)
     patch(
         expected,
@@ -91,7 +118,7 @@ def setup(machines, initial, seed, mutations):
     )
     patch(
         expected,
-        VIEW,
+        symbols["CameraReferenceView"],
         struct.pack("<6i", -0x7FFFFFF0, 300, 0x7FFFFFF0, 99999, -700, -99999),
     )
     for machine in machines:
@@ -101,16 +128,16 @@ def setup(machines, initial, seed, mutations):
     return expected, active
 
 
-def root_random(expected, events, remaining):
-    value = random15(expected, events)
+def root_random(expected, events, remaining, symbols=MAIN_SYMBOLS):
+    value = random15(expected, events, symbols=symbols)
     if remaining[0]:
         remaining[0] -= 1
-        for target, delta in MUTATIONS:
+        for target, delta in mutation_targets(symbols):
             word(expected, target, integer(expected, target) + delta)
     return value
 
 
-def check_ripples(machines):
+def check_ripples(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for initial, seed, height, material, mutations in itertools.product(
         (0, 62),
@@ -119,16 +146,16 @@ def check_ripples(machines):
         (0, 0x200, 0x300, 0x8200, 0xFFFF),
         (0, 2),
     ):
-        expected, active = setup(machines, initial, seed, mutations)
+        expected, active = setup(machines, initial, seed, mutations, symbols=symbols)
         events, remaining = [], [mutations]
         position = list(struct.unpack("<4i", peek(expected, POSITION, 16)))
         position[1] = signed(position[1] - 4096)
-        if root_random(expected, events, remaining) & 3:
+        if root_random(expected, events, remaining, symbols=symbols) & 3:
             for axis in (0, 2):
-                value = root_random(expected, events, remaining) & 4095
+                value = root_random(expected, events, remaining, symbols=symbols) & 4095
                 delta = signed(
-                    integer(expected, VIEW + 12 + axis * 4)
-                    - integer(expected, VIEW + axis * 4)
+                    integer(expected, symbols["CameraReferenceView"] + 12 + axis * 4)
+                    - integer(expected, symbols["CameraReferenceView"] + axis * 4)
                 )
                 position[axis] = signed(position[axis] - 2048 + signed(delta + value))
         events.append(("height", *position[:3], 0))
@@ -137,31 +164,33 @@ def check_ripples(machines):
         for machine in machines:
             put(machine, NODE + 16 + 12, struct.pack("<H", material))
             machine.height, machine.current_node = height, node
-        word(expected, CURRENT_NODE, node)
+        word(expected, symbols["TerrainCurrentNode"], node)
         if height != -2147483648 and material & 0xF00 == 0x200:
             position[1] = height
-            speed = (root_random(expected, events, remaining) & 15) + 20
+            speed = (
+                root_random(expected, events, remaining, symbols=symbols) & 15
+            ) + 20
             expected[RIPPLE_POSITION] = bytearray(struct.pack("<4i", *position))
-            ripple(expected, active, RIPPLE_POSITION, speed, events)
+            ripple(expected, active, RIPPLE_POSITION, speed, events, symbols=symbols)
         else:
             expected[RIPPLE_POSITION] = bytearray(struct.pack("<4i", *position))
-        run(machines, expected, RIPPLE, (), events)
+        run(machines, expected, symbols["SpawnAmbientWaterRipple"], (), events)
         count += 1
     return count
 
 
-def check_impacts(machines, math_machine):
+def check_impacts(machines, math_machine, symbols=MAIN_SYMBOLS):
     count = 0
     for initial, seed, mutations in itertools.product(
         (0, 61, 62), (0, 1, 2, 3, 0x7FFFFFFF, 0xFFFFFFFF), (0, 2)
     ):
-        expected, active = setup(machines, initial, seed, mutations)
+        expected, active = setup(machines, initial, seed, mutations, symbols=symbols)
         events, remaining = [], [mutations]
         position = list(struct.unpack("<4i", peek(expected, POSITION, 16)))
         for axis in (0, 2):
             position[axis] = signed(
                 position[axis]
-                + (root_random(expected, events, remaining) & 4095)
+                + (root_random(expected, events, remaining, symbols=symbols) & 4095)
                 - 2048
             )
         position[1] = signed(position[1] - 4096)
@@ -172,7 +201,7 @@ def check_impacts(machines, math_machine):
         )
         events.append(("normal32", direction))
         put(math_machine, NORMAL_INPUT, struct.pack("<3i", *direction))
-        math_machine.call(NORMAL, NORMAL_INPUT, NORMAL_OUTPUT)
+        math_machine.call(symbols["VectorNormal"], NORMAL_INPUT, NORMAL_OUTPUT)
         normal = read(math_machine, NORMAL_OUTPUT, "<3i")
         expected[IMPACT_POSITION] = bytearray(struct.pack("<4i", *position))
         expected[DIRECTION] = bytearray(
@@ -183,14 +212,15 @@ def check_impacts(machines, math_machine):
             active,
             IMPACT_POSITION,
             DIRECTION,
-            DIRECTED,
+            symbols["SpawnDirectionalBlood"],
             0x3070,
             1,
             events,
             math_machine,
+            symbols=symbols,
         )
         half(expected, payload + 0xDE, 120)
-        run(machines, expected, IMPACT, (), events)
+        run(machines, expected, symbols["SpawnAmbientImpact"], (), events)
         count += 1
     return count
 

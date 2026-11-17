@@ -5585,6 +5585,14 @@
       ]
     },
     {
+      "start": "0x21348",
+      "size": 236,
+      "source": "src/game.exe/hit_sparks.c",
+      "functions": [
+        "SpawnHitSparks"
+      ]
+    },
+    {
       "start": "0x21908",
       "size": 404,
       "source": "src/game.exe/actor_burn.c",
@@ -5878,6 +5886,22 @@
       ]
     },
     {
+      "start": "0x25c28",
+      "size": 80,
+      "source": "src/game.exe/quad_effect.c",
+      "functions": [
+        "CreateQuadEffect"
+      ]
+    },
+    {
+      "start": "0x25c78",
+      "size": 552,
+      "source": "src/game.exe/quad_draw.c",
+      "functions": [
+        "DrawQuadEffect"
+      ]
+    },
+    {
       "start": "0x25ec8",
       "size": 64,
       "source": "src/game.exe/ripple_create.c",
@@ -5918,6 +5942,27 @@
       ]
     },
     {
+      "start": "0x26b74",
+      "size": 276,
+      "source": "src/game.exe/fragment_effect.c",
+      "functions": [
+        "CreateFragmentEffect",
+        "DrawFragmentEffect"
+      ]
+    },
+    {
+      "start": "0x27340",
+      "size": 992,
+      "source": "src/game.exe/fragment_draw.c",
+      "functions": [
+        "DrawModelFragments"
+      ],
+      "rodata": {
+        "start": "0x103c",
+        "size": 32
+      }
+    },
+    {
       "start": "0x27720",
       "size": 416,
       "source": "src/game.exe/dispersing_spawn.c",
@@ -5931,6 +5976,15 @@
       "source": "src/game.exe/sprite_dispersing.c",
       "functions": [
         "DrawDispersingSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x27e04",
+      "size": 560,
+      "source": "src/game.exe/ambient_effects.c",
+      "functions": [
+        "SpawnAmbientWaterRipple",
+        "SpawnAmbientImpact"
       ]
     },
     {

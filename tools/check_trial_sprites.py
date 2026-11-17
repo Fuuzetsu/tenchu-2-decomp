@@ -69,6 +69,8 @@ def setup(machines, symbols, initial=0, seed=1, case=0):
             "SmokePuffSprite",
             "WaterSplashSprite",
             "BubbleSprite",
+            "HitSparkSprite",
+            "WeaponSparkSprite",
         )
     ]
     for base, size in (
@@ -92,6 +94,7 @@ def spawn(machines, expected, active, symbols, name, args):
         "SpawnSmoke": spawns.smoke,
         "SpawnFlame": spawns.flame,
         "SpawnDispersingSmoke": spawns.dispersing,
+        "SpawnHitSparks": spawns.sparks,
     }[name]
     if name == "SpawnSmoke":
         predict(expected, active, *args, events, machines[0], symbols)
@@ -233,6 +236,8 @@ def check_carried(machines, symbols):
         + [
             ("SpawnDispersingSmoke", (water.POSITION, spawns.VELOCITY, 0)),
             ("SpawnFlame", (water.POSITION, 1024, 10)),
+            ("SpawnHitSparks", (water.POSITION, 0)),
+            ("SpawnHitSparks", (water.POSITION, 1)),
         ]
     )
     for name, args in calls:
@@ -305,7 +310,7 @@ def check_carried(machines, symbols):
     if active:
         raise ValueError("trial empty callbacks bypassed dispatcher lifetime removal")
     print(
-        f"Trial carried sprites: 9 spawns / 112 ticks / {submissions} submissions; empty smoke retention/removal pass",
+        f"Trial carried sprites: {len(calls)} spawns / 112 ticks / {submissions} submissions; empty smoke retention/removal pass",
         flush=True,
     )
     return len(calls) + 112

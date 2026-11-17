@@ -23,8 +23,7 @@ from check_geometry import ROOT, signed
 from check_graphics import get, put
 from check_model_draw import ROT_TRANS_PERS
 from check_point_effects import (
-    PROJECT,
-    ROTATE,
+    MAIN_SYMBOLS as POINT_SYMBOLS,
     SCRATCH,
     PointMachine,
     coordinate,
@@ -50,28 +49,50 @@ MOTIONS = {
     0x80044740: "Scatter",
 }
 
+MAIN_SYMBOLS = {
+    **POINT_SYMBOLS,
+    "CreateQuadEffect": CREATE,
+    "DrawQuadEffect": DRAW,
+    "SpawnLeaves": LEAVES,
+    "SpawnWindDebris": DEBRIS,
+    "UpdateWindQuads": WIND,
+    "LeavesQuad": LEAVES_QUAD,
+    "WindDebrisQuad": DEBRIS_QUAD,
+    "DrawFlatTexturedQuad": SUBMIT,
+    "RotTransPers": ROT_TRANS_PERS,
+}
+
 
 class QuadMachine(PointMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.quad = 0
         self.mutations = {}
         self.zero_projection = False
-        for entry in (ROT_TRANS_PERS, SUBMIT, WIND, MUTATE):
+        self.quad_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in ("RotTransPers", "DrawFlatTexturedQuad", "UpdateWindQuads")
+            if name in symbols
+        }
+        self.quad_entries[MUTATE] = MUTATE
+        for entry in self.quad_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def boundary(self, cpu, address, size, data):
+        address = self.quad_entries.get(
+            address, self.point_entries.get(address, address)
+        )
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == WIND:
+        if address == self.symbols.get("UpdateWindQuads"):
             self.events.append(("wind", args[0]))
             return
         if address == MUTATE:
             self.events.append(("mutation", args[0]))
             for target, payload in self.mutations.items():
                 put(self, target, payload)
-        elif address == ROT_TRANS_PERS:
+        elif address == self.symbols["RotTransPers"]:
             if args[2:] != [0, 0]:
                 raise ValueError("quad projection optional outputs changed")
             self.quad = args[1] - 32
@@ -84,7 +105,7 @@ class QuadMachine(PointMachine):
             self.project_index += 1
             put(self, args[1], struct.pack("<2h", *xy))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == PROJECT:
+        elif address == self.symbols["RotTransPers3"]:
             extra = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<4I")
             if (args[3], *extra) != (
                 self.quad + 8,
@@ -100,7 +121,7 @@ class QuadMachine(PointMachine):
             for i, point in enumerate(xy):
                 put(self, self.quad + 8 + i * 8, struct.pack("<2h", *point))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == SUBMIT:
+        elif address == self.symbols["DrawFlatTexturedQuad"]:
             if args[0] != self.quad:
                 raise ValueError("quad submission source changed")
             self.events.append(
@@ -115,9 +136,9 @@ def field(expected, address, fmt="<h"):
     return struct.unpack(fmt, peek(expected, address, struct.calcsize(fmt)))[0]
 
 
-def setup(machines, count=0, seed=1):
+def setup(machines, count=0, seed=1, symbols=MAIN_SYMBOLS):
     expected, active = prepare(
-        machines, count, (-2147483648, 2147483647, -1234, 71), seed
+        machines, count, (-2147483648, 2147483647, -1234, 71), seed, symbols=symbols
     )
     expected[WIND_VECTOR - 8] = bytearray(
         b"\x69" * 8
@@ -134,21 +155,37 @@ def setup(machines, count=0, seed=1):
     return expected, active
 
 
-def construct_quad(expected, active, events):
-    record = construct(expected, active, 11, 12, events)
+def construct_quad(expected, active, events, symbols=MAIN_SYMBOLS):
+    record = construct(expected, active, 11, 12, events, symbols=symbols)
     half(expected, record + 12 + 0xDA, 1)
     events[-1] = ("register", record, peek(expected, record, 248))
     return record
 
 
-def spawn(expected, active, entry, source, wind, count, concentrated, events):
-    horizontal = 4095 if entry == LEAVES and concentrated else 16383
-    vertical = 4095 if entry == LEAVES and concentrated else 8191
+def spawn(
+    expected,
+    active,
+    entry,
+    source,
+    wind,
+    count,
+    concentrated,
+    events,
+    symbols=MAIN_SYMBOLS,
+):
+    horizontal = 4095 if entry == symbols["SpawnLeaves"] and concentrated else 16383
+    vertical = 4095 if entry == symbols["SpawnLeaves"] and concentrated else 8191
     for _ in range(max(0, count)):
-        data = construct_quad(expected, active, events) + 12
+        data = construct_quad(expected, active, events, symbols=symbols) + 12
         patch(expected, data, peek(expected, source, 16))
         half(expected, data + 0xDA, 8)
-        word(expected, data + 0xD0, LEAVES_QUAD if entry == LEAVES else DEBRIS_QUAD)
+        word(
+            expected,
+            data + 0xD0,
+            symbols["LeavesQuad"]
+            if entry == symbols["SpawnLeaves"]
+            else symbols["WindDebrisQuad"],
+        )
         half(expected, data + 0xD8, 1)
         for i, corner in enumerate(
             ((-80, -80, 0), (80, -80, 0), (-80, 80, 0), (80, 80, 0))
@@ -158,50 +195,82 @@ def spawn(expected, active, entry, source, wind, count, concentrated, events):
             half(
                 expected,
                 data + 0x10 + i * 8,
-                (random15(expected, events) & horizontal) - ((horizontal + 1) >> 1),
+                (random15(expected, events, symbols=symbols) & horizontal)
+                - ((horizontal + 1) >> 1),
             )
             half(
-                expected, data + 0x12 + i * 8, -(random15(expected, events) & vertical)
+                expected,
+                data + 0x12 + i * 8,
+                -(random15(expected, events, symbols=symbols) & vertical),
             )
             half(
                 expected,
                 data + 0x14 + i * 8,
-                (random15(expected, events) & horizontal) - ((horizontal + 1) >> 1),
+                (random15(expected, events, symbols=symbols) & horizontal)
+                - ((horizontal + 1) >> 1),
             )
-            half(expected, data + 0x52 + i * 6, random15(expected, events) & 4095)
+            half(
+                expected,
+                data + 0x52 + i * 6,
+                random15(expected, events, symbols=symbols) & 4095,
+            )
             for axis, mask, bias in ((0, 127, -64), (2, 127, -64), (1, 63, 0)):
-                value = random15(expected, events) & mask
+                value = random15(expected, events, symbols=symbols) & mask
                 velocity = (field(expected, wind + axis * 4, "<i") >> 3) + value + bias
                 half(expected, data + 0x80 + i * 6 + axis * 2, velocity)
-            half(expected, data + 0x50 + i * 6, random15(expected, events) & 4095)
-            half(expected, data + 0x54 + i * 6, random15(expected, events) & 4095)
+            half(
+                expected,
+                data + 0x50 + i * 6,
+                random15(expected, events, symbols=symbols) & 4095,
+            )
+            half(
+                expected,
+                data + 0x54 + i * 6,
+                random15(expected, events, symbols=symbols) & 4095,
+            )
         word(expected, data + 0xDC, -4 * count)
         word(expected, data + 0xE0, 120)
-        word(expected, data + 0xE4, WIND)
+        word(expected, data + 0xE4, symbols["UpdateWindQuads"])
 
 
-def check_construction(machines):
+def check_construction(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for initial in (0, 61, 62):
-        expected, active = setup(machines, initial)
+        expected, active = setup(machines, initial, symbols=symbols)
         events = []
-        record = construct_quad(expected, active, events)
-        run(machines, expected, CREATE, result=record + 12, events=events)
+        record = construct_quad(expected, active, events, symbols=symbols)
+        run(
+            machines,
+            expected,
+            symbols["CreateQuadEffect"],
+            result=record + 12,
+            events=events,
+        )
         count += 1
+    if "SpawnLeaves" not in symbols or "SpawnWindDebris" not in symbols:
+        return count
     for entry, initial, amount, concentrated, seed in itertools.product(
-        (LEAVES, DEBRIS),
+        (symbols["SpawnLeaves"], symbols["SpawnWindDebris"]),
         (0, 61, 62),
         (-2147483648, -1, 0, 1, 2, 4),
         (0, 1, -1),
         (0, 0xFFFFFFFF),
     ):
-        expected, active = setup(machines, initial, seed)
+        expected, active = setup(machines, initial, seed, symbols=symbols)
         events = []
         spawn(
-            expected, active, entry, POSITION, WIND_VECTOR, amount, concentrated, events
+            expected,
+            active,
+            entry,
+            POSITION,
+            WIND_VECTOR,
+            amount,
+            concentrated,
+            events,
+            symbols=symbols,
         )
         args = (POSITION, WIND_VECTOR, amount) + (
-            (concentrated,) if entry == LEAVES else ()
+            (concentrated,) if entry == symbols["SpawnLeaves"] else ()
         )
         run(machines, expected, entry, args, events=events)
         count += 1
@@ -255,24 +324,47 @@ def seed_quad(machines, expected, record, count, age, lifetime, motion):
     return data
 
 
-def check_motion(machines):
+def check_motion(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for particles, age in itertools.product(
         (-32768, -1, 0, 1, 8, 9), (-2147483648, -1, 0, 119, 2147483647)
     ):
-        expected, active = setup(machines, 1)
-        data = seed_quad(machines, expected, active[0], particles, age, 120, WIND)
+        expected, active = setup(machines, 1, symbols=symbols)
+        data = seed_quad(
+            machines,
+            expected,
+            active[0],
+            particles,
+            age,
+            120,
+            symbols["UpdateWindQuads"],
+        )
         wind_update(expected, data)
-        run(machines, expected, WIND, (data,), events=[("wind", data)])
+        run(
+            machines,
+            expected,
+            symbols["UpdateWindQuads"],
+            (data,),
+            events=[("wind", data)],
+        )
         count += 1
     return count
 
 
-def draw(expected, active, record, projections, limit, mutations, math_machine):
+def draw(
+    expected,
+    active,
+    record,
+    projections,
+    limit,
+    mutations,
+    math_machine,
+    symbols=MAIN_SYMBOLS,
+):
     data, events = record + 12, []
     quad = bytearray(peek(expected, field(expected, data + 0xD0, "<I"), 40))
     motion = field(expected, data + 0xE4, "<I")
-    if motion == WIND:
+    if motion == symbols.get("UpdateWindQuads"):
         events.append(("wind", data))
         wind_update(expected, data)
     elif motion == MUTATE:
@@ -299,7 +391,7 @@ def draw(expected, active, record, projections, limit, mutations, math_machine):
             parent = field(expected, data + 0xD4, "<I")
             part = coordinate(position, rotation, parent)
             put(math_machine, SCRATCH, bytes(part))
-            math_machine.call(ROTATE, SCRATCH + 80, SCRATCH + 4)
+            math_machine.call(symbols["RotMatrixYXZ"], SCRATCH + 80, SCRATCH + 4)
             events += transform_events(
                 position, rotation, parent, get(math_machine, SCRATCH, 88)
             )
@@ -325,12 +417,12 @@ def draw(expected, active, record, projections, limit, mutations, math_machine):
                     ("quad", bytes(quad), depth, field(expected, data + 0xD8))
                 )
     if age_next >= lifetime:
-        expect_unlink(expected, active, record, len(active) - 1)
+        expect_unlink(expected, active, record, len(active) - 1, symbols=symbols)
         events.append(("remove", record))
     return events
 
 
-def check_drawing(machines, math_machine):
+def check_drawing(machines, math_machine, symbols=MAIN_SYMBOLS):
     count = 0
     samples = [
         ((0, 0), 0),
@@ -355,13 +447,14 @@ def check_drawing(machines, math_machine):
         (-1, 0, 1, 8),
         (-2147483648, -1, 0, 118, 119, 2147483647),
         (-1, 0, 120, 2147483647),
-        (0, WIND, MUTATE),
+        (0, MUTATE)
+        + ((symbols["UpdateWindQuads"],) if "UpdateWindQuads" in symbols else ()),
         (-1, 0, 100),
     ):
-        expected, active = setup(machines, 3)
+        expected, active = setup(machines, 3, symbols=symbols)
         record = active[count % 3]
         data = seed_quad(machines, expected, record, particles, age, lifetime, motion)
-        install_limit(machines, expected, limit)
+        install_limit(machines, expected, limit, symbols=symbols)
         mutations = (
             {TEMPLATE + 4: b"\x12\x34\x56", data + 0xD8: struct.pack("<h", 1)}
             if motion == MUTATE
@@ -371,9 +464,16 @@ def check_drawing(machines, math_machine):
             machine.projections = projections
             machine.mutations = mutations
         events = draw(
-            expected, active, record, projections, limit, mutations, math_machine
+            expected,
+            active,
+            record,
+            projections,
+            limit,
+            mutations,
+            math_machine,
+            symbols=symbols,
         )
-        run(machines, expected, DRAW, (record,), events=events)
+        run(machines, expected, symbols["DrawQuadEffect"], (record,), events=events)
         count += 1
     return count
 

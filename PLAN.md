@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 206 matching engine functions / 78,400 text bytes in
-145 units, plus 366 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 214 matching engine functions / 81,096 text bytes in
+151 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -94,8 +94,8 @@ stereo effects, volume/reverb, XA playback, effect allocation/dispatch, resource
 initialization, screen blends, texture animation/scrolling, point/rectangle
 particles, weapon trails, effect transforms, primitive packets, sprite motion/
 dispatch, movement trails, dust/smoke/flame construction, blood/contact/pools,
-impact particles, water ripple/spray/splash, rain/snow/thunder and actor controllers
-are covered;
+impact particles, water ripple/spray/splash, rain/snow/thunder, hit sparks, quads,
+fragments, ambient ripple/impact emitters and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,310 I/O cases check controller
@@ -115,9 +115,9 @@ acquisition and GPU upload/sync supplied. Another 2,725 particle/trail/packet ca
 check arithmetic, lifetime, transforms, ring buffers, overlap and DMA links. Two
 carried trails execute real pool, scratchpad dispatch and packet writing across
 112 ticks and 462 submissions, including final submission before forced removal.
-Projection/matrix composition remains supplied. Another 2,652 sprite cases check
+Projection/matrix composition remains supplied. Another 2,654 sprite cases check
 construction, RNG, exhaustion, motion, lifetime and division traps, including
-nine mixed effects across 112 scratchpad-dispatch ticks and 957 supplied sprite
+eleven mixed effects across 112 scratchpad-dispatch ticks and 963 supplied sprite
 submissions. The trial smoke callback is empty, preserving stalled particle ages;
 the dispatcher still removes expired records. Another 12,628 weather cases check
 allocation, density/timer traps, RNG, block resets and rain/snow drawing. Six
@@ -130,6 +130,13 @@ RNG, aliasing, eviction and traps, including 180 corpse-pool wrapper cases. Four
 carried sequences execute 28 spawns / 1,320 dispatcher ticks / 20,573 submissions,
 all contact transitions and natural removal. Terrain, projection/composition,
 final drawing and sound remain supplied; wrapper cases supply the model point.
+Another 1,435 scene-effect cases cover quads, fragments, ambient emitters and hit
+sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 supplied
+quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
+execute; camera composition, projection, terrain and final quad/sprite submission
+remain supplied. The shared 1,720-byte fragment initializer is a separately
+executed draft with 30 differing words. Trial's 218 reviewed entries remain a
+partial census: 214 matching C, one assembly body and three complete drafts.
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
@@ -148,7 +155,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 777 function bodies / 397,140 text bytes in 581 units, counting
+Total exact C is 785 function bodies / 399,836 text bytes in 587 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -10170,3 +10177,58 @@ All thirteen exact-image comparisons and the broad main/trial regressions pass
 with the complete 146-unit independent trial set. The retained private main
 records pass as detailed above. All 34 tool tests and 214-file Python lint/format
 checks pass. Source/SDK/data recovery and ordinary play remain unfinished.
+
+
+Trial surfaces were committed as `0cf96d0` (Codex). Six more units now share the
+unchanged verified main C: hit sparks, quad construction/drawing, fragment
+construction/drawing and ambient ripple/impact emission. They add eight matching
+functions / 2,696 text bytes plus a 32-byte identity-matrix initializer at
+8001283c. Actual trial calls/data and the original handler-table entries establish
+the bindings; the shared fragment initializer at 80038488..80038b40 remains a
+complete nonmatching draft, with the same 30 differing words as the main body.
+Its source is reused from nonmatching/game.exe/fragment_init.c, without a duplicate
+body or inclusion in exact C coverage.
+
+The existing quad, fragment, ambient and hit-spark expectations now accept image
+bindings and independent source. Trial scene effects pass 1,435 owned cases /
+operations: 42 fragment construction/exhaustion/trap cases, 240 fragment drawing
+cases, 62 direct lifetime ticks, three quad allocations, 576 quad drawing cases,
+320 ambient ripples, 36 ambient impacts, 63 hit-spark construction/alias cases and
+93 carried operations. The carried sequences create a full 64-fragment system and
+two quads, then run 64 and 26 actual DrawEffects ticks, including empty frames
+after natural removal. They check 2,647 fragment packets, 48 quad submissions,
+heap coalescing, effect list/free slots, RNG, callback order, flame UV updates,
+returning ABI and 512-byte scratchpad guards. Projection/camera composition,
+terrain replies and final quad/sprite drawing are supplied boundaries; actual
+allocation, SDK matrix stack, normalization, cross products, rotation/multiplication
+and fragment packet writing execute. No trial capture, pixels or ordinary play
+is claimed.
+
+The original 8-byte empty bodies at 800376a0..800376c8, 8003835c..80038374 and
+800395ec..80039604 remain unowned: position alone does not establish main-game
+callback names. The six recovered units leave 45 prior shared candidates outside
+trial ownership. Next are explosion construction, line trails, projected/world
+lines and story/screen sprites; then remaining item/camera engines, full
+trial/editor boundaries, main matching drafts, SDK/data, other images and
+ordinary-play work.
+
+Trial reaches 214 matching C functions / 81,096 text bytes / 151 C units, plus
+398 read-only bytes, one separate 108-byte assembly body and three complete C
+drafts. Its 218 reviewed entries are still a partial census. All 152 independent
+units occupy 81000000..81014230. Global exact C is 785 image-local functions /
+399,836 text bytes / 587 units. Main's 477 C functions and 37 drafts are unchanged.
+The complete-game goal remains active.
+
+
+The carried trial sprite sequence now also creates both hit-spark variants:
+eleven spawns / 112 real dispatcher ticks / 963 supplied sprite submissions pass,
+including the original empty-smoke retention and expiry behavior. The full sprite
+suite reaches 2,654 cases with the complete independent source set.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass, with 215 Python
+files passing lint/format checks. The affected main regressions and every trial
+suite pass with all 152 independent units: engine, actors, I/O, models, audio,
+graphics, effects, screen/resources, particles, sprites, weather, surfaces,
+scene effects, AI, routes, perception, combat, actor-update and input. Source/SDK/
+data ownership and ordinary-play validation remain unfinished.

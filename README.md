@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **206 matching engine functions / 78,400 text bytes in
-145 units**, plus 366 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **214 matching engine functions / 81,096 text bytes in
+151 units**, plus 398 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -89,7 +89,8 @@ backgrounds, effect allocation/dispatch, resource/template initialization, scree
 blends, texture animation/scrolling, point/rectangle particles, weapon trails,
 effect transforms, primitive packet writers, sprite motion/dispatch, movement
 trails, dust/smoke/flame construction, blood motion/contact/pools, impact particles,
-water ripples/spray/splashes, rain/snow/thunder, sound-bank loading, stereo effects,
+water ripples/spray/splashes, rain/snow/thunder, hit sparks, quad geometry, fragments,
+ambient ripple/impact emitters, sound-bank loading, stereo effects,
 reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
@@ -136,9 +137,9 @@ lifetime, transforms, ring buffers, packet overlap and DMA links. Two carried
 trails execute actual allocation, scratchpad dispatch, packet writing and removal
 over 112 ticks with 462 submissions. Particle projection/matrix composition is
 supplied; these checks do not establish pixels or ordinary play.
-Another 2,652 sprite cases check construction, RNG order, pool exhaustion,
-aliasing, motion, lifetime and division traps. Nine mixed effects run through
-112 actual dispatcher ticks, checking 957 sprite submissions. Trial's smoke
+Another 2,654 sprite cases check construction, RNG order, pool exhaustion,
+aliasing, motion, lifetime and division traps. Eleven mixed effects run through
+112 actual dispatcher ticks, checking 963 sprite submissions. Trial's smoke
 motion callback is empty; its constructed particles retain their ages, while
 dispatcher expiry and pool eviction remain available. Projection and final
 sprite submission remain supplied boundaries.
@@ -154,6 +155,17 @@ spawns and 1,320 real dispatcher ticks, checking 20,573 submissions and natural
 removal through wall/ground/water/submerged transitions. The corpse-pool wrapper
 passes 180 cases. Terrain, projection/composition, final drawing and sound remain
 supplied; the wrapper cases also supply the posed model point.
+Another 1,435 scene-effect cases cover quads, fragment construction/drawing,
+ambient ripple/impact emitters and hit sparks, including aliasing and exhaustion.
+Carried fragment/quad sequences execute 90 dispatcher ticks, checking 2,647
+fragment packets and 48 supplied quad submissions through natural cleanup.
+Real pool/heap, RNG, matrix stack, normalization, cross products, rotation,
+multiplication and packet routines execute. Terrain replies, camera composition,
+projection and final quad/sprite submissions remain supplied. The complete shared
+fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
+instruction words. It is independently executed, separate from exact coverage.
+Trial's 218 reviewed entries (214 C, one assembly body and three drafts) remain a
+partial census. These checks do not establish trial captures or ordinary play.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -192,7 +204,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **777 functions / 397,140 text bytes in 581 units**.
+Total exact C coverage is **785 functions / 399,836 text bytes in 587 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -273,6 +285,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_sprites.py     # trial sprite motion, constructors, RNG and retained empty smoke callback
 ./dev.sh python3 tools/check_trial_weather.py     # trial rain/snow/thunder and carried weather dispatch
 ./dev.sh python3 tools/check_trial_surfaces.py    # trial blood, impact particles, water and carried surface dispatch
+./dev.sh python3 tools/check_trial_scene_effects.py # trial quads, fragments, sparks, ambient emitters and carried dispatch
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

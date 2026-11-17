@@ -18,12 +18,14 @@ from unicorn import mips_const as mips
 from build import compile_fixture
 from check_actor_idle import next_random
 from check_actor_setup import read
-from check_effect_pool import MEMSET, expect_unlink, patch, run, verify, word
-from check_geometry import COS, ROOT, SIN, short, signed
-from check_gpu_packets import GET_WORK, SET_WORK, WORK_BASE, integer, link
+from check_effect_pool import expect_unlink, patch, run, verify, word
+from check_geometry import ROOT, short, signed
+from check_gpu_packets import integer, link
+from check_gpu_packets import MAIN_SYMBOLS as PACKET_SYMBOLS
 from check_gpu_packets import setup as packet_setup
 from check_graphics import get, put
-from check_memory import ALLOCATE, BASE, LAST_ALLOCATION, RELEASE, expect_layout
+from check_memory import BASE, expect_layout
+from check_memory import MAIN_SYMBOLS as MEMORY_SYMBOLS
 from check_model_draw import GET_LS, SET_LS
 from check_models import IDENTITY_MATRIX
 from check_motion import MotionMachine
@@ -31,6 +33,7 @@ from check_sprite_effects import divide
 from check_sprite_spawns import half, random15
 from check_terrain_height import HeightMachine
 from check_water_effects import WaterMachine, construct, peek, prepare
+from check_water_effects import MAIN_SYMBOLS as WATER_SYMBOLS
 
 CREATE, UPDATE, INIT, DRAW = 0x80045A84, 0x80045B30, 0x80045B98, 0x80046250
 NORMAL, CROSS, ROTATE, MULTIPLY = 0x8006FDF0, 0x80070D00, 0x800709B0, 0x80070150
@@ -47,6 +50,28 @@ SYSTEM, MATH_INPUT = BASE + 8, 0x801C0008
 SYSTEM_SIZE, CAPACITY = 8196, 10000
 DRAFT = 0x801A0000
 
+MAIN_SYMBOLS = {
+    **WATER_SYMBOLS,
+    **MEMORY_SYMBOLS,
+    **PACKET_SYMBOLS,
+    "CreateFragmentEffect": CREATE,
+    "DrawFragmentEffect": UPDATE,
+    "CreateModelFragments": INIT,
+    "DrawModelFragments": DRAW,
+    "VectorNormal": NORMAL,
+    "OuterProduct12": CROSS,
+    "RotMatrixX": ROTATE,
+    "MulMatrix": MULTIPLY,
+    "PushMatrix": PUSH,
+    "PopMatrix": POP,
+    "RotTransPers3": TRIPLE,
+    "RotTransPers4": QUADRUPLE,
+    "SDKMatrixStack": MATRIX_STACK,
+    "IdentityMatrix": IDENTITY,
+    "GsGetLs": GET_LS,
+    "GsSetLsMatrix": SET_LS,
+}
+
 
 class ZeroFaces(Exception):
     pass
@@ -55,15 +80,22 @@ class ZeroFaces(Exception):
 class FragmentMachine(WaterMachine):
     normal = HeightMachine.normal
 
-    def __init__(self, image, draft=None):
-        super().__init__(image)
+    def __init__(
+        self, image, draft=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.gte_control = [0] * 32
         self.gte_data = self.gte
         self.projections = []
         self.projection_index = 0
         if draft is not None:
             put(self, DRAFT, draft)
-            self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.redirect, begin=INIT, end=INIT)
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                self.redirect_draft,
+                begin=symbols["CreateModelFragments"],
+                end=symbols["CreateModelFragments"],
+            )
             for offset in range(0, len(draft), 4):
                 if struct.unpack_from("<I", draft, offset)[0] == 0x0007000D:
                     self.cpu.hook_add(
@@ -72,33 +104,42 @@ class FragmentMachine(WaterMachine):
                         begin=DRAFT + offset,
                         end=DRAFT + offset,
                     )
+        normal = symbols["VectorNormal"]
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.normal, begin=NORMAL, end=0x8006FF0C
+            unicorn.UC_HOOK_CODE, self.normal, begin=normal, end=normal + 0x11C
         )
-        for begin, end in ((PUSH, MULTIPLY + 0x10C), (CROSS, CROSS + 0x58)):
-            self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.cop2, begin=begin, end=end)
-        for entry in (
-            ALLOCATE,
-            RELEASE,
-            PUSH,
-            POP,
-            NORMAL,
-            CROSS,
-            ROTATE,
-            MULTIPLY,
-            GET_LS,
-            SET_LS,
-            TRIPLE,
-            QUADRUPLE,
-            GET_WORK,
-            SET_WORK,
-            0x800461B8,
+        for begin, end in (
+            (symbols["PushMatrix"], symbols["MulMatrix"] + 0x10C),
+            (symbols["OuterProduct12"], symbols["OuterProduct12"] + 0x58),
         ):
+            self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.cop2, begin=begin, end=end)
+        self.zero_faces_address = symbols["CreateModelFragments"] + 0x620
+        self.fragment_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "valloc",
+                "vfree",
+                "PushMatrix",
+                "PopMatrix",
+                "VectorNormal",
+                "OuterProduct12",
+                "RotMatrixX",
+                "MulMatrix",
+                "GsGetLs",
+                "GsSetLsMatrix",
+                "RotTransPers3",
+                "RotTransPers4",
+                "GsGetWorkBase",
+                "GsSetWorkBase",
+            )
+        }
+        self.fragment_entries[self.zero_faces_address] = self.zero_faces_address
+        for entry in self.fragment_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
-    def redirect(self, cpu, address, size, data):
+    def redirect_draft(self, cpu, address, size, data):
         cpu.reg_write(mips.UC_MIPS_REG_PC, DRAFT)
 
     def zero_faces(self, cpu, address, size, data):
@@ -111,7 +152,10 @@ class FragmentMachine(WaterMachine):
         return super().call(address, *arguments, instruction_limit=300000)
 
     def observe(self, cpu, address, size, data):
-        if address == MEMSET and cpu.reg_read(mips.UC_MIPS_REG_A2) == 80:
+        if (
+            self.pool_entries.get(address) == "memset"
+            and cpu.reg_read(mips.UC_MIPS_REG_A2) == 80
+        ):
             self.events.append(("clear_coordinate", cpu.reg_read(mips.UC_MIPS_REG_A1)))
         else:
             super().observe(cpu, address, size, data)
@@ -144,42 +188,48 @@ class FragmentMachine(WaterMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
     def boundary(self, cpu, address, size, data):
+        address = self.fragment_entries[address]
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == 0x800461B8:
+        if address == self.zero_faces_address:
             raise ZeroFaces()
-        if address in (ALLOCATE, RELEASE):
+        if address in (self.symbols["valloc"], self.symbols["vfree"]):
             self.events.append(
-                ("allocate_heap" if address == ALLOCATE else "free", args[0])
+                (
+                    "allocate_heap" if address == self.symbols["valloc"] else "free",
+                    args[0],
+                )
             )
-        elif address in (PUSH, POP):
-            self.events.append(("push" if address == PUSH else "pop",))
-        elif address == NORMAL:
+        elif address in (self.symbols["PushMatrix"], self.symbols["PopMatrix"]):
+            self.events.append(
+                ("push" if address == self.symbols["PushMatrix"] else "pop",)
+            )
+        elif address == self.symbols["VectorNormal"]:
             self.events.append(("normal", read(self, args[0], "<3i")))
-        elif address == CROSS:
+        elif address == self.symbols["OuterProduct12"]:
             self.events.append(
                 ("cross", read(self, args[0], "<3i"), read(self, args[1], "<3i"))
             )
-        elif address in (ROTATE, MULTIPLY):
+        elif address in (self.symbols["RotMatrixX"], self.symbols["MulMatrix"]):
             self.events.append(
                 ("rotate", signed(args[0]), get(self, args[1], 32))
-                if address == ROTATE
+                if address == self.symbols["RotMatrixX"]
                 else ("multiply", get(self, args[0], 32), get(self, args[1], 32))
             )
-        elif address in (GET_WORK, SET_WORK):
+        elif address in (self.symbols["GsGetWorkBase"], self.symbols["GsSetWorkBase"]):
             self.events.append(
-                ("get", read(self, WORK_BASE, "<I")[0])
-                if address == GET_WORK
-                else ("set", args[0], read(self, WORK_BASE, "<I")[0])
+                ("get", read(self, self.symbols["SDKWorkBase"], "<I")[0])
+                if address == self.symbols["GsGetWorkBase"]
+                else ("set", args[0], read(self, self.symbols["SDKWorkBase"], "<I")[0])
             )
-        elif address == GET_LS:
+        elif address == self.symbols["GsGetLs"]:
             self.events.append(("coordinate", get(self, args[0], 80)))
             put(self, args[1], get(self, args[0] + 4, 32))
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
-        elif address == SET_LS:
+        elif address == self.symbols["GsSetLsMatrix"]:
             self.events.append(("set_matrix", get(self, args[0], 32)))
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
         else:
-            count = 3 if address == TRIPLE else 4
+            count = 3 if address == self.symbols["RotTransPers3"] else 4
             tail = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<6I")
             inputs = args[:count]
             outputs = ([args[3]] + list(tail[:2])) if count == 3 else list(tail[:4])
@@ -200,27 +250,36 @@ def cross(a, b):
     return tuple((a[j] * b[k] - a[k] * b[j]) >> 12 for j, k in ((1, 2), (2, 0), (0, 1)))
 
 
-def normalize(machine, vector):
+def normalize(machine, vector, symbols=MAIN_SYMBOLS):
     put(machine, MATH_INPUT, struct.pack("<4i", *vector, 0))
-    machine.call(NORMAL, MATH_INPUT, MATH_INPUT)
+    machine.call(symbols["VectorNormal"], MATH_INPUT, MATH_INPUT)
     return read(machine, MATH_INPUT, "<3i")
 
 
-def setup(machines, seed=1, active_count=0, face_count=7, velocity=(0, -4096, 0)):
-    expected, active = prepare(machines, active_count, (0, 0, 0, 0), seed)
+def setup(
+    machines,
+    seed=1,
+    active_count=0,
+    face_count=7,
+    velocity=(0, -4096, 0),
+    symbols=MAIN_SYMBOLS,
+):
+    expected, active = prepare(
+        machines, active_count, (0, 0, 0, 0), seed, symbols=symbols
+    )
     for base, size in (
-        (BASE - 8, CAPACITY * 4 + 24),
-        (LAST_ALLOCATION - 8, 20),
+        (symbols["MemoryBase"] - 8, CAPACITY * 4 + 24),
+        (symbols["LastAllocation"] - 8, 20),
         (MODEL - 8, 32),
         (HEADER - 8, 48),
         (FACES - 8, 64 * 28 + 16),
         (BOUNDS - 8, 48),
         (VELOCITY - 8, 32),
-        (IDENTITY - 8, 48),
+        (symbols["IdentityMatrix"] - 8, 48),
     ):
         expected[base] = bytearray((i * 23 + 67) & 255 for i in range(size))
-    patch(expected, BASE, struct.pack("<II", 0, CAPACITY))
-    word(expected, LAST_ALLOCATION, SYSTEM)
+    patch(expected, symbols["MemoryBase"], struct.pack("<II", 0, CAPACITY))
+    word(expected, symbols["LastAllocation"], (symbols["MemoryBase"] + 8))
     word(expected, MODEL, HEADER)
     word(expected, HEADER + 12, FACES)
     half(expected, HEADER + 10, face_count)
@@ -230,47 +289,55 @@ def setup(machines, seed=1, active_count=0, face_count=7, velocity=(0, -4096, 0)
         struct.pack("<8i", 0x7FFFFF00, -500, -0x7FFFFF00, 19, 8193, -32769, 65537, 23),
     )
     patch(expected, VELOCITY, struct.pack("<4i", *velocity, -911))
-    patch(expected, IDENTITY, IDENTITY_MATRIX)
+    patch(expected, symbols["IdentityMatrix"], IDENTITY_MATRIX)
     for machine in machines:
         for base, data in expected.items():
             put(machine, base, bytes(data))
-        put(machine, MATRIX_STACK, bytes(4))
+        put(machine, symbols["SDKMatrixStack"], bytes(4))
         machine.gte_control[:] = [0x12340000 + i * 101 for i in range(32)]
         machine.projection_index = 0
     return expected, active
 
 
-def allocate(expected):
-    split = SYSTEM + SYSTEM_SIZE
-    patch(expected, BASE, struct.pack("<II", split, 0x80000000 | (SYSTEM_SIZE // 4)))
+def allocate(expected, symbols=MAIN_SYMBOLS):
+    split = (symbols["MemoryBase"] + 8) + SYSTEM_SIZE
+    patch(
+        expected,
+        symbols["MemoryBase"],
+        struct.pack("<II", split, 0x80000000 | (SYSTEM_SIZE // 4)),
+    )
     patch(expected, split, struct.pack("<II", 0, CAPACITY - SYSTEM_SIZE // 4 - 2))
 
 
-def initialize(expected, speed, gravity, events, math_machine):
+def initialize(expected, speed, gravity, events, math_machine, symbols=MAIN_SYMBOLS):
     events.extend([("allocate_heap", SYSTEM_SIZE), ("push",)])
-    allocate(expected)
-    half(expected, SYSTEM, 64)
-    half(expected, SYSTEM + 2, gravity)
+    allocate(expected, symbols=symbols)
+    half(expected, (symbols["MemoryBase"] + 8), 64)
+    half(expected, (symbols["MemoryBase"] + 8) + 2, gravity)
     bounds = struct.unpack("<8i", peek(expected, BOUNDS, 32))
     velocity = struct.unpack("<3i", peek(expected, VELOCITY, 12))
     face_count = struct.unpack("<h", peek(expected, HEADER + 10, 2))[0]
     face, threshold = 0, 64
     for i in range(64):
-        at, source = SYSTEM + 4 + i * 128, FACES + face * 28
+        at, source = (symbols["MemoryBase"] + 8) + 4 + i * 128, FACES + face * 28
         texture = peek(expected, source, 28)
         word(expected, at, 0)
         patch(expected, at + 0x4F, b"\x09")
         patch(expected, at + 0x53, b"\x34")
         for start, end in ((4, 6), (5, 7), (6, 8), (7, 9), (8, 4), (9, 5)):
-            t = random15(expected, events) & 255
+            t = random15(expected, events, symbols=symbols) & 255
             uv = texture[start] + ((texture[end] - texture[start]) * t >> 8)
             patch(expected, at + 0x58, bytes([uv & 255]))
         for j in range(3):
             patch(expected, at + 0x50 + j * 12, bytes([texture[12 + j * 2]]) * 3)
         patch(expected, at + 0x66, texture[2:4])
         patch(expected, at + 0x5A, texture[:2])
-        patch(expected, at + 4, peek(expected, IDENTITY, 32))
-        grid = ((i & 7) * 2 + 1, random15(expected, events) & 15, (i >> 2) | 1)
+        patch(expected, at + 4, peek(expected, symbols["IdentityMatrix"], 32))
+        grid = (
+            (i & 7) * 2 + 1,
+            random15(expected, events, symbols=symbols) & 15,
+            (i >> 2) | 1,
+        )
         for axis in range(3):
             word(
                 expected,
@@ -279,9 +346,9 @@ def initialize(expected, speed, gravity, events, math_machine):
             )
         points = [
             [
-                (random15(expected, events) & 511) - 256,
+                (random15(expected, events, symbols=symbols) & 511) - 256,
                 0,
-                (random15(expected, events) & 511) - 256,
+                (random15(expected, events, symbols=symbols) & 511) - 256,
             ]
             for _ in range(3)
         ]
@@ -293,22 +360,22 @@ def initialize(expected, speed, gravity, events, math_machine):
                 struct.pack("<3h", point[0] - middle[0], 0, point[2] - middle[1]),
             )
         direction = tuple(
-            signed(value + (random15(expected, events) & 1023) - 512)
+            signed(value + (random15(expected, events, symbols=symbols) & 1023) - 512)
             for value in velocity
         )
         events.append(("normal", direction))
-        direction = normalize(math_machine, direction)
+        direction = normalize(math_machine, direction, symbols=symbols)
         up = (
             (0, 0, -direction[1])
             if direction[0] == direction[2] == 0
             else (0, -4096, 0)
         )
         events.extend([("cross", up, direction), ("normal", cross(up, direction))])
-        right = normalize(math_machine, cross(up, direction))
+        right = normalize(math_machine, cross(up, direction), symbols=symbols)
         events.extend(
             [("cross", direction, right), ("normal", cross(direction, right))]
         )
-        up = normalize(math_machine, cross(direction, right))
+        up = normalize(math_machine, cross(direction, right), symbols=symbols)
         patch(
             expected, at + 4, struct.pack("<9h", *map(short, (*right, *up, *direction)))
         )
@@ -327,7 +394,7 @@ def initialize(expected, speed, gravity, events, math_machine):
     events.append(("pop",))
 
 
-def check_construction(machines, math_machine):
+def check_construction(machines, math_machine, symbols=MAIN_SYMBOLS):
     count = 0
     cases = [
         (seed, faces, speed, gravity)
@@ -358,19 +425,28 @@ def check_construction(machines, math_machine):
         cases.append((1, 7, 64, 5, vertical))
     for seed, faces, speed, gravity, velocity in cases:
         for initial in (0, 61, 62):
-            expected, active = setup(machines, seed, initial, faces, velocity)
+            expected, active = setup(
+                machines, seed, initial, faces, velocity, symbols=symbols
+            )
             events = []
-            record = construct(expected, active, 10, 11, events)
+            record = construct(expected, active, 10, 11, events, symbols=symbols)
             try:
-                initialize(expected, speed, gravity, events, math_machine)
-                word(expected, record + 32, SYSTEM)
+                initialize(
+                    expected, speed, gravity, events, math_machine, symbols=symbols
+                )
+                word(expected, record + 32, (symbols["MemoryBase"] + 8))
             except ZeroFaces:
                 pass
             for machine in machines:
                 machine.events.clear()
                 try:
                     result = machine.checked_call(
-                        CREATE, MODEL, BOUNDS, VELOCITY, speed, gravity
+                        symbols["CreateFragmentEffect"],
+                        MODEL,
+                        BOUNDS,
+                        VELOCITY,
+                        speed,
+                        gravity,
                     )
                     if not faces or (result & 0xFFFFFFFF) != record + 12:
                         raise ValueError("fragment construction result/trap differs")
@@ -389,9 +465,11 @@ def check_construction(machines, math_machine):
                     raise ValueError(
                         f"fragment construction sequence differs at {mismatch}: {machine.events[mismatch : mismatch + 2]} != {events[mismatch : mismatch + 2]}"
                     )
-                expect_layout(machine, [(2049, True), (CAPACITY - 2051, False)])
+                expect_layout(
+                    machine, [(2049, True), (CAPACITY - 2051, False)], symbols=symbols
+                )
                 if faces and (
-                    read(machine, MATRIX_STACK, "<I")[0] != 0
+                    read(machine, symbols["SDKMatrixStack"], "<I")[0] != 0
                     or machine.gte_control[:8]
                     != [0x12340000 + i * 101 for i in range(8)]
                 ):
@@ -403,9 +481,9 @@ def check_construction(machines, math_machine):
     return count
 
 
-def rotation_x(matrix, angle, math_machine):
-    sine = math_machine.call(SIN, angle)
-    cosine = math_machine.call(COS, angle)
+def rotation_x(matrix, angle, math_machine, symbols=MAIN_SYMBOLS):
+    sine = math_machine.call(symbols["rsin"], angle)
+    cosine = math_machine.call(symbols["rcos"], angle)
     values = list(struct.unpack("<9h", matrix[:18]))
     result = bytearray(matrix)
     for j in range(3):
@@ -432,12 +510,14 @@ def multiply(matrix, right):
     return struct.pack("<8hi", *values[:8], values[8]) + matrix[20:]
 
 
-def draw(expected, velocity, projections, events, math_machine):
-    count, gravity = struct.unpack("<2h", peek(expected, SYSTEM, 4))
+def draw(expected, velocity, projections, events, math_machine, symbols=MAIN_SYMBOLS):
+    count, gravity = struct.unpack(
+        "<2h", peek(expected, (symbols["MemoryBase"] + 8), 4)
+    )
     events.append(("clear_coordinate", 0))
     rotation = IDENTITY_MATRIX
     for i in range(max(0, count)):
-        at = SYSTEM + 4 + i * 128
+        at = (symbols["MemoryBase"] + 8) + 4 + i * 128
         matrix = peek(expected, at + 4, 32)
         events.extend(
             [("coordinate", bytes(4) + matrix + bytes(44)), ("set_matrix", matrix)]
@@ -454,7 +534,7 @@ def draw(expected, velocity, projections, events, math_machine):
         for j in range(corners):
             patch(expected, at + 84 + j * 12, struct.pack("<2h", *xy[j]))
         if depth < 8192:
-            work, size = integer(expected, WORK_BASE), 52 if quad else 40
+            work, size = integer(expected, symbols["SDKWorkBase"]), 52 if quad else 40
             events.append(("get", work))
             for offset in range(0, size, 16):
                 patch(
@@ -464,10 +544,10 @@ def draw(expected, velocity, projections, events, math_machine):
                 )
             link(expected, work, depth >> 2)
             events.append(("set", work + size, work))
-            word(expected, WORK_BASE, work + size)
+            word(expected, symbols["SDKWorkBase"], work + size)
         vx, vy, vz, spin = struct.unpack("<4h", peek(expected, at + 68, 8))
         events.append(("rotate", -spin, rotation))
-        rotation = rotation_x(rotation, -spin, math_machine)
+        rotation = rotation_x(rotation, -spin, math_machine, symbols=symbols)
         events.append(("multiply", matrix, rotation))
         patch(expected, at + 4, multiply(matrix, rotation))
         for axis, delta in enumerate((vx, vy, vz)):
@@ -481,7 +561,20 @@ def draw(expected, velocity, projections, events, math_machine):
         half(expected, at + 70, vy + gravity)
 
 
-def check_drawing(machines, math_machine):
+def expected_update(
+    expected, active, record, projections, events, math_machine, symbols=MAIN_SYMBOLS
+):
+    draw(expected, record + 16, projections, events, math_machine, symbols)
+    age = signed(integer(expected, record + 12))
+    word(expected, record + 12, age + 1)
+    if age > 60:
+        events.append(("free", symbols["MemoryBase"] + 8))
+        patch(expected, symbols["MemoryBase"], struct.pack("<II", 0, CAPACITY))
+        expect_unlink(expected, active, record, len(active) - 1, symbols)
+        events.append(("remove", record))
+
+
+def check_drawing(machines, math_machine, symbols=MAIN_SYMBOLS):
     checked = 0
     for count, raw, age, spin in itertools.product(
         (-1, 0, 1, 3),
@@ -489,20 +582,20 @@ def check_drawing(machines, math_machine):
         (-1, 60, 61, 0x7FFFFFFF),
         (-32768, -22, 32767),
     ):
-        expected, active = setup(machines)
-        expected.update(packet_setup(machines))
+        expected, active = setup(machines, symbols=symbols)
+        expected.update(packet_setup(machines, symbols=symbols))
         events = []
-        record = construct(expected, active, 10, 11, [])
-        allocate(expected)
+        record = construct(expected, active, 10, 11, [], symbols=symbols)
+        allocate(expected, symbols=symbols)
         word(expected, record + 12, age)
-        word(expected, record + 32, SYSTEM)
+        word(expected, record + 32, (symbols["MemoryBase"] + 8))
         patch(
             expected, record + 16, struct.pack("<4i", 0x7FFFFFFF, -0x7FFFFFFF, -17, 123)
         )
-        half(expected, SYSTEM, count)
-        half(expected, SYSTEM + 2, 32767)
+        half(expected, (symbols["MemoryBase"] + 8), count)
+        half(expected, (symbols["MemoryBase"] + 8) + 2, 32767)
         for i in range(max(0, count)):
-            at = SYSTEM + 4 + i * 128
+            at = (symbols["MemoryBase"] + 8) + 4 + i * 128
             word(expected, at, (0, 1, -1)[i % 3])
             patch(
                 expected,
@@ -536,41 +629,38 @@ def check_drawing(machines, math_machine):
             for base, data in expected.items():
                 put(machine, base, bytes(data))
             machine.projections = projections
-        draw(expected, record + 16, projections, events, math_machine)
-        word(expected, record + 12, age + 1)
-        if age > 60:
-            events.append(("free", SYSTEM))
-            patch(expected, BASE, struct.pack("<II", 0, CAPACITY))
-            expect_unlink(expected, active, record, 0)
-            events.append(("remove", record))
-        run(machines, expected, UPDATE, (record,), events=events)
+        expected_update(
+            expected, active, record, projections, events, math_machine, symbols
+        )
+        run(machines, expected, symbols["DrawFragmentEffect"], (record,), events=events)
         for machine in machines:
             expect_layout(
                 machine,
                 [(CAPACITY, False)]
                 if age > 60
                 else [(2049, True), (CAPACITY - 2051, False)],
+                symbols=symbols,
             )
         checked += 1
     return checked
 
 
-def check_lifetime(machines, math_machine):
-    expected, active = setup(machines)
+def check_lifetime(machines, math_machine, symbols=MAIN_SYMBOLS):
+    expected, active = setup(machines, symbols=symbols)
     events = []
-    record = construct(expected, active, 10, 11, events)
-    initialize(expected, 71, 19, events, math_machine)
-    word(expected, record + 32, SYSTEM)
+    record = construct(expected, active, 10, 11, events, symbols=symbols)
+    initialize(expected, 71, 19, events, math_machine, symbols=symbols)
+    word(expected, record + 32, (symbols["MemoryBase"] + 8))
     run(
         machines,
         expected,
-        CREATE,
+        symbols["CreateFragmentEffect"],
         (MODEL, BOUNDS, VELOCITY, 71, 19),
         record + 12,
         events,
     )
-    for age in range(62):
-        expected.update(packet_setup(machines))
+    for _ in range(62):
+        expected.update(packet_setup(machines, symbols=symbols))
         projections = [
             (((i, -i), (i + 1, -i - 2), (i + 3, -i - 4), (0, 0)), 100 + i * 4)
             for i in range(64)
@@ -579,16 +669,12 @@ def check_lifetime(machines, math_machine):
             machine.projections = projections
             machine.projection_index = 0
         events = []
-        draw(expected, record + 16, projections, events, math_machine)
-        word(expected, record + 12, age + 1)
-        if age > 60:
-            events.append(("free", SYSTEM))
-            patch(expected, BASE, struct.pack("<II", 0, CAPACITY))
-            expect_unlink(expected, active, record, 0)
-            events.append(("remove", record))
-        run(machines, expected, UPDATE, (record,), events=events)
+        expected_update(
+            expected, active, record, projections, events, math_machine, symbols
+        )
+        run(machines, expected, symbols["DrawFragmentEffect"], (record,), events=events)
     for machine in machines:
-        expect_layout(machine, [(CAPACITY, False)])
+        expect_layout(machine, [(CAPACITY, False)], symbols=symbols)
     return 62
 
 
