@@ -5614,6 +5614,99 @@
       ]
     },
     {
+      "start": "0x24554",
+      "size": 316,
+      "source": "src/trial.exe/rain_init.c",
+      "functions": [
+        "InitRain",
+        "SetRainDensity"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride",
+        "WeatherThunderMode",
+        "WeatherEnabled",
+        "WeatherDraw",
+        "WeatherAfterUpdate"
+      ]
+    },
+    {
+      "start": "0x24690",
+      "size": 804,
+      "source": "src/game.exe/rain_draw.c",
+      "functions": [
+        "DrawRain"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride"
+      ]
+    },
+    {
+      "start": "0x249b4",
+      "size": 256,
+      "source": "src/game.exe/rain_reset.c",
+      "functions": [
+        "ResetRainBlock"
+      ]
+    },
+    {
+      "start": "0x24ab4",
+      "size": 228,
+      "source": "src/game.exe/weather_control.c",
+      "functions": [
+        "EnableWeather",
+        "DisableWeather",
+        "ClearWeather",
+        "UpdateThunder"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherEnabled",
+        "ThunderTime",
+        "ThunderDelay"
+      ]
+    },
+    {
+      "start": "0x24b98",
+      "size": 312,
+      "source": "src/game.exe/snow_init.c",
+      "functions": [
+        "InitSnow",
+        "SetSnowDensity"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride",
+        "WeatherEnabled",
+        "WeatherDraw"
+      ]
+    },
+    {
+      "start": "0x24cd0",
+      "size": 548,
+      "source": "src/game.exe/snow_draw.c",
+      "functions": [
+        "DrawSnow"
+      ],
+      "gp_externs": [
+        "WeatherBlocks",
+        "WeatherBlockCount",
+        "WeatherStride"
+      ]
+    },
+    {
+      "start": "0x24ef4",
+      "size": 224,
+      "source": "src/game.exe/snow_reset.c",
+      "functions": [
+        "ResetSnowBlock"
+      ]
+    },
+    {
       "start": "0x2500c",
       "size": 964,
       "source": "src/game.exe/effect_texture.c",

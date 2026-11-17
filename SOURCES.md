@@ -9944,3 +9944,77 @@ No game code, constants, assets or decompiler output are imported by this change
 The existing main-source and sibling-research provenance remains applicable.
 Coverage stays at 744 exact C image-local functions / 382,128 text bytes /
 553 units. Full matching, SDK/data/other-image work and ordinary play remain open.
+
+
+## Trial rain, snow, thunder and carried weather dispatch
+
+Twelve functions / 2,688 text bytes in seven units now recover the contiguous
+trial weather region 80035d54..800367d4. Six existing main units are shared
+unchanged: rain drawing (804 bytes), rain reset (256), weather controls/thunder
+(228), snow initialization/density (312), snow drawing (548) and snow reset
+(224). Their fixed instructions and field offsets agree, with verified trial
+call/global relocations. Original rain/snow calls at 80036164 and 800366a4
+identify their respective resetters. Initializers publish the draw callbacks;
+the existing trial dispatcher calls WeatherDraw and WeatherAfterUpdate. This
+does not establish that an ordinary trial/editor route selects these routines.
+
+The rain initializer/density unit at 80035d54..80035e90 is 316 bytes, versus
+396 in the main executable. Both share `src/shared/rain_init.inc`: the int input
+is copied to the halfword WeatherThunderMode, then reset to zero for density.
+This source form matches both original register allocations and returning paths.
+The earlier main-only short-input/separate-local declaration is replaced without
+changing any emitted main bytes. Main rain selects UpdateThunder for positive
+mode outside sequence kind 0x10. Trial omits those 80 instruction bytes and
+always clears WeatherAfterUpdate, even for a positive requested mode. Snow
+initialization still retains the previous callback. Density shifts/division
+traps, partial payload initialization and allocation failure behavior are kept.
+
+Verified trial globals are WeatherBlocks 80083df0, count/enabled/stride/mode at
+80083df4/6/8/a, ThunderTime/Delay at 80083e08/a and draw/after callbacks at
+80084284/c. Existing CameraReferenceView 80089d80, terrain cursor 80083ddc,
+rain/snow templates 800b9b30/800b9b80, RNG seed 800cbe38 and heap 800db000 remain
+the original bindings. No templates, original instructions or assets are embedded
+in these sources. The shared main implementation and instruction fixtures are
+from this repository at `6ab1c52`; the earlier weather sections retain the
+read-only T1 SDK/algorithm and PC campaign/view provenance. No sibling changes
+or additional imported implementation are involved.
+
+`check_weather.py` and `check_weather_drawing.py` now accept image bindings/GP
+and separately linked source, retaining their main defaults. All declared trial
+units are independently compiled, loaded and redirected; observed boundaries
+and arithmetic stops follow the relocated entries. Drawing observations support
+both normal RAM and the actual scratchpad stack. The main checks still pass
+112 initialization cases, 195 controls, 42 density stops, 10,317 thunder ticks,
+112 resets and 858 drawing ticks plus two scale stops.
+
+`check_trial_weather.py` applies all those cases to original, exact rebuilt and
+independently linked trial C. Six carried sequences initialize rain or snow
+with/without an existing thunder callback, then execute 160 actual DrawEffects
+ticks each. Density reduction, four disabled ticks, re-enabling and final clear
+preserve allocation, payloads and callback state. The expectations check 42,554
+line/sprite submissions, six thunder flashes and two delayed sounds, all owned
+weather/heap/template/global bytes, RNG and terrain-query order, flame UV updates,
+scratchpad guards and returning ABI. Rain/snow callbacks use the scratchpad stack;
+the thunder callback runs after the normal stack is restored. Trial rain suppresses
+the prior callback while snow retains it. Total trial weather coverage is 12,628
+cases/operations, including 960 dispatcher ticks and thirty initializer/control
+operations. Another 320 drawing ticks and 10,240 thunder ticks carry state in the
+reused cases. Actual allocation, RNG, resetters, movement, coordinate updates and
+effect transforms execute. Terrain heights, matrix composition/projection, final
+line/sprite drawing and thunder flash/audio are supplied. These are instruction
+and state checks, without a GPU pixel, captured-weather or ordinary-play claim.
+
+The full independent trial pack is now 125 units at 81000000..81010700, crossing
+the former 64-KiB boundary without reducing source coverage. Trial reaches 185
+exact C bodies / 66,076 text bytes / 124 C units, with 366 read-only bytes, one
+separate 108-byte assembly body and two unchanged color drafts. The 188 reviewed
+trial reference entries remain a partial census. Global exact C reaches 756
+image-local functions / 384,816 text bytes / 560 units; main coverage and its
+37 drafts are unchanged. Full source, SDK/data, other images and ordinary play
+remain open.
+
+All thirteen image comparisons pass. Main weather and drawing regressions pass,
+as do trial engine, actors, I/O, models, audio, graphics, effects, screen/resources,
+particles, sprites, AI, routes, perception, combat, actor-update and input with
+the complete expanded source pack. Thirty-three tool tests and 213-file Python
+lint/format checks pass.

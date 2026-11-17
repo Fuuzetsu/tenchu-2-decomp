@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 173 matching engine functions / 63,388 text bytes in
-117 units, plus 366 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 185 matching engine functions / 66,076 text bytes in
+124 units, plus 366 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -93,7 +93,7 @@ presentation, TIM/bundle loading, backgrounds, loading screens, sound-bank loadi
 stereo effects, volume/reverb, XA playback, effect allocation/dispatch, resource
 initialization, screen blends, texture animation/scrolling, point/rectangle
 particles, weapon trails, effect transforms, primitive packets, sprite motion/
-dispatch, movement trails, dust/smoke/flame construction and actor controllers
+dispatch, movement trails, dust/smoke/flame construction, rain/snow/thunder and actor controllers
 are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
@@ -118,7 +118,13 @@ Projection/matrix composition remains supplied. Another 2,652 sprite cases check
 construction, RNG, exhaustion, motion, lifetime and division traps, including
 nine mixed effects across 112 scratchpad-dispatch ticks and 957 supplied sprite
 submissions. The trial smoke callback is empty, preserving stalled particle ages;
-the dispatcher still removes expired records. Two reviewed color drafts remain nonmatching:
+the dispatcher still removes expired records. Another 12,628 weather cases check
+allocation, density/timer traps, RNG, block resets and rain/snow drawing. Six
+carried sequences execute 960 actual dispatcher ticks and 42,554 supplied
+line/sprite submissions, including disable/enable/clear transitions. Rain clears
+the thunder callback in trial; snow retains an existing callback. Terrain,
+matrix/projection, final drawing and flash/audio remain supplied boundaries.
+Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
@@ -136,7 +142,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 744 function bodies / 382,128 text bytes in 553 units, counting
+Total exact C is 756 function bodies / 384,816 text bytes in 560 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -10074,3 +10080,39 @@ controls and snow units have previously located relocation-only candidates.
 Recover this complete weather cluster next, then blood/ripple engines and the
 remaining main matches, trial/editor boundaries, SDK/data, other images and
 ordinary-play work. The full goal remains active.
+
+The independent fixture arena was committed as `6ab1c52` (Codex). The complete
+trial rain/snow/thunder cluster now adds twelve exact C functions / 2,688 text
+bytes / seven units at 80035d54..800367d4. Six units share unchanged main source.
+Rain initialization shares one implementation with a campaign-only thunder gate:
+its input is stored as the halfword weather mode, then reset to base density.
+Both main and trial compile exactly with the recovered int parameter. Trial's
+232-byte initializer always clears WeatherAfterUpdate, omitting the main's
+80-byte sequence-kind/positive-mode selection. Snow retains a previous callback.
+
+The existing weather/state/drawing fixtures now take image bindings and support
+independently linked source, original trap locations and scratchpad observations.
+Main regressions retain all previous cases. Trial passes 12,628 original/rebuilt/
+independent cases: 112 initializations, 195 controls, 42 density stops, 10,317
+thunder ticks, 112 resets, 858 drawing returns, two scale stops and 990 carried
+operations. Six initialized rain/snow sequences each run 160 real DrawEffects
+ticks, including density reduction, four disabled ticks, re-enabling and clear.
+They check 42,554 supplied line/sprite submissions, six flashes and two sounds,
+all owned state/guards, RNG and terrain-query order, flame UV changes and ABI.
+Rain/snow use the scratchpad stack; retained thunder runs on the normal stack.
+Actual allocator, transforms, movement, model updates and resetters execute.
+Terrain, matrix/projection, final drawing and thunder flash/audio remain supplied;
+no captured-weather, GPU-pixel or ordinary-play claim is made.
+
+Trial reaches 185 matching C functions / 66,076 text bytes / 124 C units, plus
+366 read-only bytes, one separate 108-byte assembly body and two color drafts.
+The 188 reviewed reference entries remain a partial census. All 125 independent
+units now occupy 81000000..81010700, beyond the former 64-KiB reservation, with
+the full source set retained. Global exact C is 756 image-local functions /
+384,816 text bytes / 560 units. Main coverage and its 37 drafts are unchanged.
+All thirteen images compare exactly; main weather/drawing and every existing
+trial suite pass, as do 33 tool tests and 213-file Python lint/format checks.
+
+Continue remaining trial blood/ripple and specific engine/editor bodies, the
+main matching drafts, SDK/data ownership, other images and ordinary-play
+validation. The full game remains the active goal.

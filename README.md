@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **173 matching engine functions / 63,388 text bytes in
-117 units**, plus 366 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **185 matching engine functions / 66,076 text bytes in
+124 units**, plus 366 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -88,7 +88,7 @@ sprites, graphics setup/presentation, TIM images/bundles, loading screens,
 backgrounds, effect allocation/dispatch, resource/template initialization, screen
 blends, texture animation/scrolling, point/rectangle particles, weapon trails,
 effect transforms, primitive packet writers, sprite motion/dispatch, movement
-trails, dust/smoke/flame construction, sound-bank loading, stereo effects,
+trails, dust/smoke/flame construction, rain/snow/thunder, sound-bank loading, stereo effects,
 reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
@@ -141,6 +141,12 @@ aliasing, motion, lifetime and division traps. Nine mixed effects run through
 motion callback is empty; its constructed particles retain their ages, while
 dispatcher expiry and pool eviction remain available. Projection and final
 sprite submission remain supplied boundaries.
+Another 12,628 weather cases cover allocation, density/timer traps, RNG, block
+resets and complete rain/snow drawing. Six carried sequences execute 960 real
+dispatcher ticks and check 42,554 line/sprite submissions, including disable/enable
+and clear transitions. Trial rain always clears the thunder callback; snow retains
+an existing callback. Terrain, matrix/projection, final drawing and thunder
+flash/audio remain supplied boundaries.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -179,7 +185,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **744 functions / 382,128 text bytes in 553 units**.
+Total exact C coverage is **756 functions / 384,816 text bytes in 560 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -258,6 +264,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_screen.py      # trial resource/template ownership, screen blends and initialized packet chains
 ./dev.sh python3 tools/check_trial_particles.py   # trial particles, primitive packets and carried weapon trails
 ./dev.sh python3 tools/check_trial_sprites.py     # trial sprite motion, constructors, RNG and retained empty smoke callback
+./dev.sh python3 tools/check_trial_weather.py     # trial rain/snow/thunder and carried weather dispatch
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

@@ -17,7 +17,7 @@ extern short ThunderTime, ThunderDelay;
 extern void (*WeatherDraw)(void);
 extern GsSPRITE RainSplashSprite, SnowSprite;
 
-int InitRain(short thunder);
+int InitRain(int density);
 int InitSnow(int density);
 void SetRainDensity(int density);
 void SetSnowDensity(int density);

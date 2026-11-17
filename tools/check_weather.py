@@ -15,9 +15,9 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_actor_setup import read
-from check_actor_thinking import SEED, ThinkingMachine
+from check_actor_thinking import RANDOM, SEED, ThinkingMachine
 from check_effect_pool import patch, verify, word
-from check_geometry import ROOT, short, signed
+from check_geometry import ROOT, SQRT, short, signed
 from check_graphics import get, put
 from check_memory import ALLOCATE, BASE, LAST_ALLOCATION
 from check_particle_bursts import integer
@@ -43,9 +43,51 @@ HEIGHT, CURRENT, FLASH, SOUND, ERROR = (
     0x80016A14,
     0x80014ACC,
 )
-TRAPS = (0x800427A8, 0x80042DE8)
 HEAP_BYTES, BLOCK_SIZE, MISSING = 0x5000, 252, -0x80000000
 PAYLOAD = BASE + 8
+
+
+MAIN_SYMBOLS = {
+    "InitRain": RAIN,
+    "SetRainDensity": RAIN_DENSITY,
+    "ResetRainBlock": RAIN_RESET,
+    "EnableWeather": ENABLE,
+    "DisableWeather": DISABLE,
+    "ClearWeather": CLEAR,
+    "UpdateThunder": THUNDER,
+    "InitSnow": SNOW,
+    "SetSnowDensity": SNOW_DENSITY,
+    "ResetSnowBlock": SNOW_RESET,
+    "WeatherBlocks": BLOCKS,
+    "WeatherBlockCount": COUNT,
+    "WeatherEnabled": ENABLED,
+    "WeatherStride": STRIDE,
+    "WeatherThunderMode": MODE,
+    "WeatherDraw": DRAW,
+    "WeatherAfterUpdate": AFTER,
+    "ThunderTime": TIME,
+    "ThunderDelay": DELAY,
+    "CurrentSequence": SEQUENCE,
+    "SequenceRecords": SEQUENCES,
+    "CameraReferenceView": VIEW,
+    "GetTerrainHeight": HEIGHT,
+    "TerrainCurrentNode": CURRENT,
+    "DrawPatternedScreenBlend": FLASH,
+    "PlaySoundEffect": SOUND,
+    "SystemOut": ERROR,
+    "valloc": ALLOCATE,
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "RandomSeed": SEED,
+    "rand": RANDOM,
+    "SquareRoot0": SQRT,
+    "DrawRain": 0x800427D8,
+    "DrawSnow": 0x80042E18,
+}
+
+
+def density_traps(symbols):
+    return tuple(symbols[name] + 36 for name in ("SetRainDensity", "SetSnowDensity"))
 
 
 class WeatherStop(Exception):
@@ -53,87 +95,149 @@ class WeatherStop(Exception):
 
 
 class WeatherMachine(ThinkingMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        self.symbols = symbols
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
         self.events = []
         self.allocation = None
         self.heights = []
         self.height_index = 0
         self.camera_delta = 0
-        for entry in (ALLOCATE, HEIGHT, FLASH, SOUND, ERROR, *TRAPS):
+        self.redirects = {}
+        for address, code, entries in sources:
+            self.load_source(address, code)
+            for original, offset in entries:
+                self.redirects[original] = address + offset
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
+                )
+        self.boundary_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "valloc",
+                "GetTerrainHeight",
+                "DrawPatternedScreenBlend",
+                "PlaySoundEffect",
+                "SystemOut",
+            )
+        }
+        for name, trap in zip(
+            ("SetRainDensity", "SetSnowDensity"), density_traps(symbols)
+        ):
+            entry = self.redirects.get(symbols[name], symbols[name]) + 36
+            self.boundary_entries[entry] = trap
+        for entry in self.boundary_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
+        if symbols["rand"] != RANDOM:
+            entry = symbols["rand"]
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.on_random, begin=entry, end=entry
+            )
+
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def on_random(self, cpu, address, size, data):
-        super().on_random(cpu, address, size, data)
-        self.events.append(("random", read(self, SEED, "<I")[0]))
+        if address != self.symbols["rand"]:
+            return
+        self.random.append(read(self, self.symbols["RandomSeed"], "<I")[0])
+        self.events.append(("random", self.random[-1]))
 
     def boundary(self, cpu, address, size, data):
+        symbols = self.symbols
+        address = self.boundary_entries[address]
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address in TRAPS or address == ERROR:
+        if address in density_traps(symbols) or address == symbols["SystemOut"]:
             self.events.append(("stop", address))
             raise WeatherStop(address)
-        if address == ALLOCATE:
+        if address == symbols["valloc"]:
             self.events.append(("allocate", args[0]))
             if self.allocation is None:
                 return
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.allocation)
-        elif address == HEIGHT:
+        elif address == symbols["GetTerrainHeight"]:
             self.events.append(
-                ("height", tuple(map(signed, args)), read(self, CURRENT, "<I")[0])
+                (
+                    "height",
+                    tuple(map(signed, args)),
+                    read(self, symbols["TerrainCurrentNode"], "<I")[0],
+                )
             )
             if self.height_index >= len(self.heights):
                 raise ValueError("unexpected extra weather terrain query")
             height = self.heights[self.height_index]
             self.height_index += 1
-            put(self, CURRENT, struct.pack("<I", 0x80110000 + self.height_index * 16))
+            put(
+                self,
+                symbols["TerrainCurrentNode"],
+                struct.pack("<I", 0x80110000 + self.height_index * 16),
+            )
             for offset in (12, 20):
-                value = signed(read(self, VIEW + offset, "<i")[0] + self.camera_delta)
-                put(self, VIEW + offset, struct.pack("<i", value))
+                value = signed(
+                    read(self, symbols["CameraReferenceView"] + offset, "<i")[0]
+                    + self.camera_delta
+                )
+                put(
+                    self,
+                    symbols["CameraReferenceView"] + offset,
+                    struct.pack("<i", value),
+                )
             cpu.reg_write(mips.UC_MIPS_REG_V0, height & 0xFFFFFFFF)
-        elif address == FLASH:
+        elif address == symbols["DrawPatternedScreenBlend"]:
             self.events.append(("flash", *map(signed, args)))
         else:
             self.events.append(("sound", *args[:2]))
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def setup(machines, seed=1, sequence=17, kind=0x31):
+def setup(machines, seed=1, sequence=17, kind=0x31, symbols=MAIN_SYMBOLS):
+    payload = symbols["MemoryBase"] + 8
     expected = {
         base: bytearray((i * 29 + 71) & 255 for i in range(size))
         for base, size in (
-            (BASE - 8, HEAP_BYTES + 16),
-            (LAST_ALLOCATION - 8, 20),
-            (BLOCKS - 8, TIME + 12 - (BLOCKS - 8)),
-            (DRAW - 8, 28),
-            (SEED - 8, 20),
-            (SEQUENCE - 8, 18),
-            (VIEW - 8, 48),
-            (CURRENT - 8, 20),
+            (symbols["MemoryBase"] - 8, HEAP_BYTES + 16),
+            (symbols["LastAllocation"] - 8, 20),
+            (
+                symbols["WeatherBlocks"] - 8,
+                symbols["ThunderTime"] + 12 - (symbols["WeatherBlocks"] - 8),
+            ),
+            (symbols["WeatherDraw"] - 8, 28),
+            (symbols["RandomSeed"] - 8, 20),
+            (symbols["CurrentSequence"] - 8, 18),
+            (symbols["CameraReferenceView"] - 8, 48),
+            (symbols["TerrainCurrentNode"] - 8, 20),
         )
     }
-    expected[SEQUENCES - 8] = bytearray(get(machines[0], SEQUENCES - 8, 0x1040))
-    word(expected, BASE, 0)
-    word(expected, BASE + 4, (HEAP_BYTES - 8) // 4)
-    word(expected, LAST_ALLOCATION, PAYLOAD)
-    word(expected, BLOCKS, PAYLOAD)
+    if "SequenceRecords" in symbols:
+        expected[symbols["SequenceRecords"] - 8] = bytearray(
+            get(machines[0], symbols["SequenceRecords"] - 8, 0x1040)
+        )
+        half(expected, symbols["SequenceRecords"] + sequence * 16, kind)
+    word(expected, symbols["MemoryBase"], 0)
+    word(expected, symbols["MemoryBase"] + 4, (HEAP_BYTES - 8) // 4)
+    word(expected, symbols["LastAllocation"], payload)
+    word(expected, symbols["WeatherBlocks"], payload)
     for address, value in (
-        (COUNT, 23),
-        (ENABLED, -7),
-        (STRIDE, 3),
-        (MODE, 123),
-        (TIME, 17),
-        (DELAY, 5),
-        (SEQUENCE, sequence),
-        (SEQUENCES + sequence * 16, kind),
+        (symbols["WeatherBlockCount"], 23),
+        (symbols["WeatherEnabled"], -7),
+        (symbols["WeatherStride"], 3),
+        (symbols["WeatherThunderMode"], 123),
+        (symbols["ThunderTime"], 17),
+        (symbols["ThunderDelay"], 5),
+        (symbols["CurrentSequence"], sequence),
     ):
         half(expected, address, value)
-    word(expected, DRAW, 0x80012340)
-    word(expected, AFTER, 0x80012380)
-    word(expected, SEED, seed)
-    word(expected, CURRENT, 0x80112340)
-    patch(expected, VIEW, struct.pack("<8i", 1, 2, 3, 70000, -3000, -80000, 4, 0))
+    word(expected, symbols["WeatherDraw"], 0x80012340)
+    word(expected, symbols["WeatherAfterUpdate"], 0x80012380)
+    word(expected, symbols["RandomSeed"], seed)
+    word(expected, symbols["TerrainCurrentNode"], 0x80112340)
+    patch(
+        expected,
+        symbols["CameraReferenceView"],
+        struct.pack("<8i", 1, 2, 3, 70000, -3000, -80000, 4, 0),
+    )
     for machine in machines:
         machine.events.clear()
         machine.random.clear()
@@ -177,122 +281,161 @@ def run(machines, expected, entry, args=(), events=(), result=None, stop=None):
     verify(machines, expected)
 
 
-def initialize(expected, entry, density, mode, kind, null):
-    count = 8 if entry == RAIN else signed(8 << (density & 31))
+def initialize(
+    expected,
+    entry,
+    density,
+    mode,
+    kind,
+    null,
+    symbols=MAIN_SYMBOLS,
+    *,
+    campaign_thunder=True,
+):
+    payload = symbols["MemoryBase"] + 8
+    count = 8 if entry == symbols["InitRain"] else signed(8 << (density & 31))
     length = count * BLOCK_SIZE & 0xFFFFFFFF
-    if entry == RAIN:
-        half(expected, MODE, mode)
-    word(expected, BLOCKS, 0 if null else PAYLOAD)
+    if entry == symbols["InitRain"]:
+        half(expected, symbols["WeatherThunderMode"], mode)
+    word(expected, symbols["WeatherBlocks"], 0 if null else payload)
     if null:
         return [("allocate", length)]
-    end = PAYLOAD + length
-    word(expected, BASE, end)
-    word(expected, BASE + 4, 0x80000000 | (length // 4))
+    end = payload + length
+    word(expected, symbols["MemoryBase"], end)
+    word(expected, symbols["MemoryBase"] + 4, 0x80000000 | (length // 4))
     word(expected, end, 0)
     word(expected, end + 4, (HEAP_BYTES - length - 16) // 4)
-    word(expected, DRAW, 0x800427D8 if entry == RAIN else 0x80042E18)
-    if entry == RAIN:
-        word(expected, AFTER, THUNDER if kind & 0xF0 != 0x10 and short(mode) > 0 else 0)
+    word(
+        expected,
+        symbols["WeatherDraw"],
+        symbols["DrawRain"] if entry == symbols["InitRain"] else symbols["DrawSnow"],
+    )
+    if entry == symbols["InitRain"]:
+        word(
+            expected,
+            symbols["WeatherAfterUpdate"],
+            symbols["UpdateThunder"]
+            if campaign_thunder and kind & 0xF0 != 0x10 and short(mode) > 0
+            else 0,
+        )
     for i in range(max(0, count)):
-        block = PAYLOAD + i * BLOCK_SIZE
+        block = payload + i * BLOCK_SIZE
         patch(expected, block, bytes(192 + 12))
         for j in range(16):
-            time = (i + j - 16) * (2 if entry == RAIN else 8)
+            time = (i + j - 16) * (2 if entry == symbols["InitRain"] else 8)
             half(
                 expected,
                 block + 220 + j * 2,
-                -4 if entry == RAIN and time <= 0 else time,
+                -4 if entry == symbols["InitRain"] and time <= 0 else time,
             )
-    half(expected, COUNT, count)
-    half(expected, STRIDE, 1)
-    half(expected, ENABLED, 1)
+    half(expected, symbols["WeatherBlockCount"], count)
+    half(expected, symbols["WeatherStride"], 1)
+    half(expected, symbols["WeatherEnabled"], 1)
     return [("allocate", length)]
 
 
-def check_initialization(machines):
+def check_initialization(machines, symbols=MAIN_SYMBOLS, *, campaign_thunder=True):
     cases = 0
     for mode, kind, null in itertools.product(
         (-32768, -1, 0, 1, 32767, 65536, 65537),
         (0, 0x10, 0x1F, 0x20, 0x31, 0xF010),
         (False, True),
     ):
-        expected = setup(machines, sequence=258, kind=kind)
+        expected = setup(machines, sequence=258, kind=kind, symbols=symbols)
         if null:
             for machine in machines:
                 machine.allocation = 0
-        events = initialize(expected, RAIN, 0, mode, kind, null)
-        run(machines, expected, RAIN, (mode,), events, result=0)
+        events = initialize(
+            expected,
+            symbols["InitRain"],
+            0,
+            mode,
+            kind,
+            null,
+            symbols,
+            campaign_thunder=campaign_thunder,
+        )
+        run(machines, expected, symbols["InitRain"], (mode,), events, result=0)
         cases += 1
     for density, null in itertools.product(
         (-32, -1, 0, 1, 2, 3, 28, 29, 30, 31, 32, 33, 0x7FFFFFFF), (False, True)
     ):
-        expected = setup(machines)
+        expected = setup(machines, symbols=symbols)
         if null:
             for machine in machines:
                 machine.allocation = 0
-        events = initialize(expected, SNOW, density, 0, 0, null)
-        run(machines, expected, SNOW, (density,), events, result=0)
+        events = initialize(expected, symbols["InitSnow"], density, 0, 0, null, symbols)
+        run(machines, expected, symbols["InitSnow"], (density,), events, result=0)
         cases += 1
     # Real allocation exhaustion stops before the initializer's null-result branch.
-    for entry, argument in ((RAIN, -4), (SNOW, 0)):
-        expected = setup(machines)
-        word(expected, BASE + 4, 0x80000001, machines)
-        if entry == RAIN:
-            half(expected, MODE, argument)
+    for entry, argument in ((symbols["InitRain"], -4), (symbols["InitSnow"], 0)):
+        expected = setup(machines, symbols=symbols)
+        word(expected, symbols["MemoryBase"] + 4, 0x80000001, machines)
+        if entry == symbols["InitRain"]:
+            half(expected, symbols["WeatherThunderMode"], argument)
         run(
             machines,
             expected,
             entry,
             (argument,),
-            (("allocate", 2016), ("stop", ERROR)),
-            stop=ERROR,
+            (("allocate", 2016), ("stop", symbols["SystemOut"])),
+            stop=symbols["SystemOut"],
         )
         cases += 1
     return cases
 
 
-def check_controls(machines):
+def check_controls(machines, symbols=MAIN_SYMBOLS):
     cases, stops = 0, 0
     for entry, count, density in itertools.product(
-        (RAIN_DENSITY, SNOW_DENSITY),
+        (symbols["SetRainDensity"], symbols["SetSnowDensity"]),
         (-32768, -1, 0, 1, 7, 8, 16, 64, 32767),
         (-1, 0, 1, 2, 5, 12, 15, 27, 28, 29, 31, 32, 33),
     ):
-        expected = setup(machines)
-        half(expected, COUNT, count, machines)
+        expected = setup(machines, symbols=symbols)
+        half(expected, symbols["WeatherBlockCount"], count, machines)
         requested = signed(8 << (density & 31))
         stop, events = None, []
         if count >= requested:
             if requested:
-                half(expected, STRIDE, divide(count, requested))
+                half(expected, symbols["WeatherStride"], divide(count, requested))
             else:
-                stop = TRAPS[entry == SNOW_DENSITY]
+                stop = density_traps(symbols)[entry == symbols["SetSnowDensity"]]
                 events.append(("stop", stop))
         run(machines, expected, entry, (density,), events, stop=stop)
         cases += stop is None
         stops += stop is not None
-    for entry in (ENABLE, DISABLE, CLEAR):
-        expected = setup(machines)
-        half(expected, ENABLED, int(entry == ENABLE))
-        if entry == CLEAR:
-            word(expected, BLOCKS, 0)
+    for entry in (
+        symbols["EnableWeather"],
+        symbols["DisableWeather"],
+        symbols["ClearWeather"],
+    ):
+        expected = setup(machines, symbols=symbols)
+        half(
+            expected, symbols["WeatherEnabled"], int(entry == symbols["EnableWeather"])
+        )
+        if entry == symbols["ClearWeather"]:
+            word(expected, symbols["WeatherBlocks"], 0)
         run(machines, expected, entry)
         cases += 1
     return cases, stops
 
 
-def thunder(expected):
+def thunder(expected, symbols=MAIN_SYMBOLS):
     events = []
-    time, delay = (integer(expected, at, "<h") for at in (TIME, DELAY))
+    time, delay = (
+        integer(expected, at, "<h")
+        for at in (symbols["ThunderTime"], symbols["ThunderDelay"])
+    )
     if time == 0:
-        if random15(expected, events) & 255 == 0:
+        if random15(expected, events, symbols) & 255 == 0:
             events.append(("flash", 128, 0, 1, 4))
-            delay = random15(expected, events) & 31
-            half(expected, DELAY, delay)
-            half(expected, TIME, delay + 4)
+            delay = random15(expected, events, symbols) & 31
+            half(expected, symbols["ThunderDelay"], delay)
+            half(expected, symbols["ThunderTime"], delay + 4)
     else:
         time = short(time - 1)
-        half(expected, TIME, time)
+        half(expected, symbols["ThunderTime"], time)
         if time >= delay:
             events.append(("flash", short((time - delay) * 32), 0, 1, 4))
         elif time == 0:
@@ -300,85 +443,113 @@ def thunder(expected):
     return events
 
 
-def check_thunder(machines):
+def check_thunder(machines, symbols=MAIN_SYMBOLS):
     cases = 0
     for time, delay in itertools.product(
         (-32768, -1, 0, 1, 2, 4, 5, 31, 32, 35, 32767),
         (-32768, -1, 0, 1, 4, 31, 32767),
     ):
-        expected = setup(machines)
-        half(expected, TIME, time, machines)
-        half(expected, DELAY, delay, machines)
-        run(machines, expected, THUNDER, events=thunder(expected))
+        expected = setup(machines, symbols=symbols)
+        half(expected, symbols["ThunderTime"], time, machines)
+        half(expected, symbols["ThunderDelay"], delay, machines)
+        run(
+            machines,
+            expected,
+            symbols["UpdateThunder"],
+            events=thunder(expected, symbols),
+        )
         cases += 1
     # Keep real state between calls, including the flash and delayed sound.
     for seed in range(256):
-        expected = setup(machines, seed=seed)
-        half(expected, TIME, 0, machines)
+        expected = setup(machines, seed=seed, symbols=symbols)
+        half(expected, symbols["ThunderTime"], 0, machines)
         for _ in range(40):
-            run(machines, expected, THUNDER, events=thunder(expected))
+            run(
+                machines,
+                expected,
+                symbols["UpdateThunder"],
+                events=thunder(expected, symbols),
+            )
             cases += 1
     return cases
 
 
 def reset_block(
-    expected, entry, delay, heights, camera_delta, payload=PAYLOAD, query_offset=0
+    expected,
+    entry,
+    delay,
+    heights,
+    camera_delta,
+    payload=None,
+    query_offset=0,
+    symbols=MAIN_SYMBOLS,
 ):
+    payload = symbols["MemoryBase"] + 8 if payload is None else payload
     events = []
     patch(
         expected,
         payload + 192,
-        struct.pack("<3i", 0, 480 if entry == RAIN_RESET else 120, 0),
+        struct.pack("<3i", 0, 480 if entry == symbols["ResetRainBlock"] else 120, 0),
     )
-    if entry == RAIN_RESET:
+    if entry == symbols["ResetRainBlock"]:
         patch(expected, payload + 204, bytes((16, 24, 24)))
     for i, height in enumerate(heights):
-        time = short((i + delay) * (2 if entry == RAIN_RESET else 8))
+        time = short((i + delay) * (2 if entry == symbols["ResetRainBlock"] else 8))
         x = signed(
-            integer(expected, VIEW + 12, "<i")
-            + (random15(expected, events) & 16383)
+            integer(expected, symbols["CameraReferenceView"] + 12, "<i")
+            + (random15(expected, events, symbols) & 16383)
             - 8192
         )
         z = signed(
-            integer(expected, VIEW + 20, "<i")
-            + (random15(expected, events) & 16383)
+            integer(expected, symbols["CameraReferenceView"] + 20, "<i")
+            + (random15(expected, events, symbols) & 16383)
             - 8192
         )
-        if entry == RAIN_RESET:
-            word(expected, CURRENT, 0)
+        if entry == symbols["ResetRainBlock"]:
+            word(expected, symbols["TerrainCurrentNode"], 0)
         events.append(
-            ("height", (x, -0x40000000, z, 1), integer(expected, CURRENT, "<I"))
+            (
+                "height",
+                (x, -0x40000000, z, 1),
+                integer(expected, symbols["TerrainCurrentNode"], "<I"),
+            )
         )
-        word(expected, CURRENT, 0x80110000 + (query_offset + i + 1) * 16)
+        word(
+            expected,
+            symbols["TerrainCurrentNode"],
+            0x80110000 + (query_offset + i + 1) * 16,
+        )
         for offset in (12, 20):
             word(
                 expected,
-                VIEW + offset,
-                integer(expected, VIEW + offset, "<i") + camera_delta,
+                symbols["CameraReferenceView"] + offset,
+                integer(expected, symbols["CameraReferenceView"] + offset, "<i")
+                + camera_delta,
             )
         patch(expected, payload + i * 12, struct.pack("<3i", x, height, z))
         half(expected, payload + 220 + i * 2, -4 if height == MISSING else time)
     return events
 
 
-def check_respawn(machines):
+def check_respawn(machines, symbols=MAIN_SYMBOLS):
+    payload = symbols["MemoryBase"] + 8
     cases = 0
     heights = [MISSING, -32768, 0, 32767, 0x7FFFFFFF, -1, 1, -12345678] * 2
     for entry, delay, center, delta, seed in itertools.product(
-        (RAIN_RESET, SNOW_RESET),
+        (symbols["ResetRainBlock"], symbols["ResetSnowBlock"]),
         (-0x80000000, -32768, -1, 0, 1, 32767, 0x7FFFFFFF),
         (0, 0x7FFFFFFF),
         (0, 17),
         (0, 0xFFFFFFFF),
     ):
-        expected = setup(machines, seed=seed)
+        expected = setup(machines, seed=seed, symbols=symbols)
         for offset in (12, 20):
-            word(expected, VIEW + offset, center, machines)
+            word(expected, symbols["CameraReferenceView"] + offset, center, machines)
         for machine in machines:
             machine.heights = heights
             machine.camera_delta = delta
-        events = reset_block(expected, entry, delay, heights, delta)
-        run(machines, expected, entry, (PAYLOAD, delay), events)
+        events = reset_block(expected, entry, delay, heights, delta, symbols=symbols)
+        run(machines, expected, entry, (payload, delay), events)
         cases += 1
     return cases
 
