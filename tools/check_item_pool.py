@@ -19,7 +19,7 @@ from check_actor_setup import COLLISIONS, COLLISION_COUNT
 from check_actor_thinking import RANDOM, SEED, ThinkingMachine
 from check_collision_iterator import ALLOCATE as COLLISION
 from check_effect_pool import MEMSET, patch, run, verify, word
-from check_geometry import COS, ROOT, SIN, short, signed
+from check_geometry import COS, ROOT, SIN, SQRT, short, signed
 from check_graphics import get, put
 from check_map_models import owned
 from check_map_objects import number
@@ -79,7 +79,7 @@ class ItemMachine(ThinkingMachine):
         gp=0x8008E464,
         sources=(),
     ):
-        super().__init__(image, gp=gp)
+        super().__init__(image, gp=gp, sqrt_address=symbols.get("SquareRoot0", SQRT))
         self.symbols = symbols
         self.events, self.mutations = [], {}
         self.height, self.attachment = 1500, (310, -521, 731, -941)

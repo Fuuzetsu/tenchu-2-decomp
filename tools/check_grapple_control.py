@@ -46,7 +46,8 @@ from check_item_pool import (
     SLOTS,
     WORLD_RESULT,
 )
-from check_map_models import owned
+from check_grapple_launch import MAIN_SYMBOLS as GRAPPLE_SYMBOLS
+from check_trial_surfaces import extend_region
 from check_map_object_contacts import PLAYER
 from check_model_draw import ROT_TRANS_PERS
 from check_pickup_control import ACTOR_B
@@ -58,10 +59,50 @@ CONTROL, ROPE, TRAIL = 0x80054810, 0x80054D14, 0x80054EA8
 TRANSFORM, IMPACT, POINTS, PULL = 0x8003D588, 0x80041AE4, 0x800C6768, 0x800C6A10
 CODE, ROPE_CODE, LAUNCH_CODE = 0x801A0000, 0x801B0000, 0x801C0000
 
+DRAFT = 0x810F0000
+MAIN_SYMBOLS = {
+    **GRAPPLE_SYMBOLS,
+    "ControlGrapple": CONTROL,
+    "DrawGrappleRope": ROPE,
+    "UpdateGrappleTrail": TRAIL,
+    "SetEffectTransform": TRANSFORM,
+    "SpawnImpactParticles": IMPACT,
+    "GrapplePoints": POINTS,
+    "GrapplePullDirection": PULL,
+    "PlayerActor": PLAYER,
+    "RotTransPers": ROT_TRANS_PERS,
+    "DrawGouraudLine": LINE_SUBMIT,
+    "DrawItem": DRAW,
+    "memset": MEMSET,
+    "VectorNormal": NORMAL,
+    "SquareRoot0": SQRT,
+    "ActiveGrapple": ACTIVE,
+    "GrapplePointCount": COUNT,
+    "GrappleTicks": TICKS,
+    "ItemAimTicks": AIM_TICKS,
+    "ItemAimPosition": AIM_POSITION,
+    "GrapplePosition": GRAPPLE_POSITION,
+    "LaunchActorGrapple": LAUNCH,
+    "ModelWorldPoint": WORLD_RESULT,
+    "ItemFreeCursor": CURSOR,
+    "ItemFreeSlots": SLOTS,
+    "ItemList": LIST,
+    "ResetItems": RESET,
+}
+
 
 class TravelMachine(GrappleMachine):
-    def __init__(self, image, codes=()):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        codes=(),
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+        draft=None,
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.projections = (((-150, 91), 1600), ((120, -77), 3200))
         for original, target, code in codes:
             self.routes[original] = target
@@ -71,24 +112,33 @@ class TravelMachine(GrappleMachine):
                 unicorn.UC_HOOK_CODE, self.boundary, begin=target, end=target
             )
         if codes:
-            self.routes[TRAIL] = ROPE_CODE + 404
-            self.canonical[ROPE_CODE + 404] = TRAIL
+            self.routes[self.symbols["UpdateGrappleTrail"]] = ROPE_CODE + 404
+            self.canonical[ROPE_CODE + 404] = self.symbols["UpdateGrappleTrail"]
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE,
                 self.boundary,
                 begin=ROPE_CODE + 404,
                 end=ROPE_CODE + 404,
             )
+        if draft is not None:
+            self.load_source(DRAFT, draft)
+            self.redirects[symbols["ControlGrapple"]] = DRAFT
+            self.canonical[DRAFT] = symbols["ControlGrapple"]
+            entry = symbols["ControlGrapple"]
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
+            )
         for entry in (
-            CONTROL,
-            ROPE,
-            TRAIL,
-            TRANSFORM,
-            ROT_TRANS_PERS,
-            LINE_SUBMIT,
-            IMPACT,
-            DRAW,
+            self.symbols["ControlGrapple"],
+            self.symbols["DrawGrappleRope"],
+            self.symbols["UpdateGrappleTrail"],
+            self.symbols["SetEffectTransform"],
+            self.symbols["RotTransPers"],
+            self.symbols["DrawGouraudLine"],
+            self.symbols["SpawnImpactParticles"],
+            self.symbols["DrawItem"],
         ):
+            entry = self.redirects.get(entry, entry)
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -98,20 +148,20 @@ class TravelMachine(GrappleMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         canonical = self.canonical.get(address, address)
-        if canonical == CONTROL:
+        if canonical == self.symbols["ControlGrapple"]:
             return
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if canonical == MEMSET and args[2] == 8:
+        if canonical == self.symbols["memset"] and args[2] == 8:
             event = ("zero_origin", args[1], args[2])
-        elif canonical == ROPE:
+        elif canonical == self.symbols["DrawGrappleRope"]:
             event = ("rope", args[0])
-        elif canonical == TRAIL:
+        elif canonical == self.symbols["UpdateGrappleTrail"]:
             event = ("trail", get(self, args[0], 8) if args[0] else None)
-        elif canonical == TRANSFORM:
+        elif canonical == self.symbols["SetEffectTransform"]:
             event = ("transform", get(self, args[0], 16), args[1])
-        elif canonical == ROT_TRANS_PERS:
+        elif canonical == self.symbols["RotTransPers"]:
             event = ("project", get(self, args[0], 8), args[2], args[3])
-        elif canonical == LINE_SUBMIT:
+        elif canonical == self.symbols["DrawGouraudLine"]:
             event = (
                 "line",
                 get(self, args[0] + 4, 3),
@@ -121,9 +171,9 @@ class TravelMachine(GrappleMachine):
                 short(args[1]),
                 signed(args[2]),
             )
-        elif canonical == IMPACT:
+        elif canonical == self.symbols["SpawnImpactParticles"]:
             event = ("impact", get(self, args[0], 16), read(self, args[1], "<3i"))
-        elif canonical == DRAW:
+        elif canonical == self.symbols["DrawItem"]:
             event = ("draw", args[0], get(self, args[0], 148))
         else:
             return super().boundary(cpu, address, size, data)
@@ -134,17 +184,21 @@ class TravelMachine(GrappleMachine):
             (event[0], index), self.mutations.get(event[0], ())
         ):
             put(self, target, contents)
-        if canonical == ROT_TRANS_PERS:
+        if canonical == self.symbols["RotTransPers"]:
             xy, depth = self.projections[min(index, len(self.projections) - 1)]
             put(self, args[1], struct.pack("<2h", *xy))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        if canonical not in (MEMSET, ROPE, TRAIL):
+        if canonical not in (
+            self.symbols["memset"],
+            self.symbols["DrawGrappleRope"],
+            self.symbols["UpdateGrappleTrail"],
+        ):
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 class ExpectedTravel(ExpectedGrapple):
-    def __init__(self, state, math, mutations=None):
-        super().__init__(state, math, mutations)
+    def __init__(self, state, math, mutations=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, math, mutations, symbols)
         self.projections = (((-150, 91), 1600), ((120, -77), 3200))
         self.roots = []
 
@@ -154,21 +208,21 @@ class ExpectedTravel(ExpectedGrapple):
     def normal_with_length(self, vector):
         self.emit("normal", tuple(vector))
         put(self.math, MATH_INPUT, struct.pack("<4i", *vector, 0))
-        length = self.math.call(NORMAL, MATH_INPUT, MATH_INPUT)
+        length = self.math.call(self.symbols["VectorNormal"], MATH_INPUT, MATH_INPUT)
         return read(self.math, MATH_INPUT, "<3i"), length
 
     def world_hand(self):
         index = self.indices["world"]
-        actor = self.read(PLAYER, "<I")
+        actor = self.read(self.symbols["PlayerActor"], "<I")
         self.emit("world", self.read(actor + 96, "<I") + 1060, 0)
         patch(
             self.state,
-            WORLD_RESULT,
+            self.symbols["ModelWorldPoint"],
             struct.pack(
                 "<4i", *self.attachments[min(index, len(self.attachments) - 1)]
             ),
         )
-        return WORLD_RESULT
+        return self.symbols["ModelWorldPoint"]
 
     def transform(self, position):
         self.emit("transform", peek(self.state, position, 16), 0)
@@ -187,16 +241,20 @@ class ExpectedTravel(ExpectedGrapple):
     def trail(self, point):
         self.emit("trail", point)
         if point is not None:
-            count = self.read(COUNT)
-            patch(self.state, POINTS + count * 8, point)
+            count = self.read(self.symbols["GrapplePointCount"])
+            patch(self.state, self.symbols["GrapplePoints"] + count * 8, point)
             if count < 64:
-                word(self.state, COUNT, count + 1)
-        color = self.color(self.read(POINTS + 4))
+                word(self.state, self.symbols["GrapplePointCount"], count + 1)
+        color = self.color(self.read(self.symbols["GrapplePoints"] + 4))
         i = 1
-        while i < self.read(COUNT):
-            following = self.color(self.read(POINTS + 8 * i + 4))
-            first = struct.unpack("<2h", peek(self.state, POINTS + 8 * (i - 1), 4))
-            last = struct.unpack("<2h", peek(self.state, POINTS + 8 * i, 4))
+        while i < self.read(self.symbols["GrapplePointCount"]):
+            following = self.color(self.read(self.symbols["GrapplePoints"] + 8 * i + 4))
+            first = struct.unpack(
+                "<2h", peek(self.state, self.symbols["GrapplePoints"] + 8 * (i - 1), 4)
+            )
+            last = struct.unpack(
+                "<2h", peek(self.state, self.symbols["GrapplePoints"] + 8 * i, 4)
+            )
             self.emit(
                 "line",
                 color,
@@ -204,11 +262,11 @@ class ExpectedTravel(ExpectedGrapple):
                 following,
                 last,
                 0,
-                self.read(POINTS + 8 * (i - 1) + 4),
+                self.read(self.symbols["GrapplePoints"] + 8 * (i - 1) + 4),
             )
             color = following
             i += 1
-        return self.read(COUNT)
+        return self.read(self.symbols["GrapplePointCount"])
 
     def rope(self, object=POOL + 8):
         self.emit("rope", object)
@@ -230,47 +288,63 @@ class ExpectedTravel(ExpectedGrapple):
                 self.emit("zero_origin", 0, 8)
                 self.transform(self.world_hand())
                 hand, _ = self.project()
-                count = self.read(COUNT)
+                count = self.read(self.symbols["GrapplePointCount"])
                 for i in range(max(0, count - 1)):
                     for axis in range(2):
-                        last = self.read(POINTS + (count - 1) * 8 + axis * 2, "<h")
+                        last = self.read(
+                            self.symbols["GrapplePoints"] + (count - 1) * 8 + axis * 2,
+                            "<h",
+                        )
                         target = signed(
                             hand[axis] + divide(signed((last - hand[axis]) * i), count)
                         )
-                        address = POINTS + i * 8 + axis * 2
+                        address = self.symbols["GrapplePoints"] + i * 8 + axis * 2
                         half(
                             self.state,
                             address,
                             signed(self.read(address, "<h") * 3 + target) >> 2,
                         )
                 self.trail(None)
-                ticks = self.read(TICKS)
-                word(self.state, TICKS, ticks - 1)
+                ticks = self.read(self.symbols["GrappleTicks"])
+                word(self.state, self.symbols["GrappleTicks"], ticks - 1)
                 if ticks <= 0:
                     word(self.state, POOL + 8, self.read(POOL + 8) + 1)
                     vector = tuple(
                         signed(
                             self.read(POOL + 40 + 4 * i)
-                            - self.read(GRAPPLE_POSITION + 4 * i)
+                            - self.read(self.symbols["GrapplePosition"] + 4 * i)
                         )
                         for i in range(3)
                     )
-                    patch(self.state, PULL, struct.pack("<3i", *vector))
+                    patch(
+                        self.state,
+                        self.symbols["GrapplePullDirection"],
+                        struct.pack("<3i", *vector),
+                    )
                     vector, length = self.normal_with_length(vector)
-                    patch(self.state, PULL, struct.pack("<3i", *vector))
+                    patch(
+                        self.state,
+                        self.symbols["GrapplePullDirection"],
+                        struct.pack("<3i", *vector),
+                    )
                     self.roots.append(length & 0xFFFFFFFF)
-                    word(self.state, PULL + 12, self.math.call(SQRT, length))
-                    if self.read(PULL + 4) > 0:
+                    word(
+                        self.state,
+                        self.symbols["GrapplePullDirection"] + 12,
+                        self.math.call(self.symbols["SquareRoot0"], length),
+                    )
+                    if self.read(self.symbols["GrapplePullDirection"] + 4) > 0:
                         word(self.state, POOL + 8, self.read(POOL + 8) + 1)
             else:
                 direction = tuple(
                     signed(
-                        self.read(AIM_POSITION + 4 * i) - self.read(POOL + 40 + 4 * i)
+                        self.read(self.symbols["ItemAimPosition"] + 4 * i)
+                        - self.read(POOL + 40 + 4 * i)
                     )
                     for i in range(3)
                 )
                 direction, _ = self.normal_with_length(direction)
-                ticks = self.read(TICKS)
+                ticks = self.read(self.symbols["GrappleTicks"])
                 velocity = tuple(
                     signed(self.read(POOL + 104 + 4 * i) * ticks + direction[i]) >> 4
                     for i in range(3)
@@ -279,7 +353,11 @@ class ExpectedTravel(ExpectedGrapple):
                 velocity, _ = self.normal_with_length(velocity)
                 patch(self.state, POOL + 104, struct.pack("<3i", *velocity))
                 speed = self.read(POOL + 136)
-                word(self.state, TICKS, self.read(TICKS) - 1)
+                word(
+                    self.state,
+                    self.symbols["GrappleTicks"],
+                    self.read(self.symbols["GrappleTicks"]) - 1,
+                )
                 for i in range(3):
                     word(
                         self.state,
@@ -287,14 +365,18 @@ class ExpectedTravel(ExpectedGrapple):
                         self.read(POOL + 40 + 4 * i)
                         + (signed(velocity[i] * speed) >> 12),
                     )
-                if self.read(TICKS) < 0:
-                    patch(self.state, POOL + 40, peek(self.state, AIM_POSITION, 12))
+                if self.read(self.symbols["GrappleTicks"]) < 0:
+                    patch(
+                        self.state,
+                        POOL + 40,
+                        peek(self.state, self.symbols["ItemAimPosition"], 12),
+                    )
                     word(self.state, POOL + 136, 0)
                     self.emit(
                         "impact", peek(self.state, POOL + 40, 16), tuple(direction)
                     )
                     self.emit("sound", POOL + 40, 49, peek(self.state, POOL + 40, 16))
-                    word(self.state, TICKS, 4)
+                    word(self.state, self.symbols["GrappleTicks"], 4)
                 self.transform(POOL + 40)
                 self.emit("zero_origin", 0, 8)
                 xy, depth = self.project()
@@ -305,15 +387,25 @@ class ExpectedTravel(ExpectedGrapple):
             for i in range(3):
                 word(
                     self.state,
-                    GRAPPLE_POSITION + 4 * i,
-                    self.read(GRAPPLE_POSITION + 4 * i)
-                    + (signed(self.read(PULL + 4 * i) * 400) >> 12),
+                    self.symbols["GrapplePosition"] + 4 * i,
+                    self.read(self.symbols["GrapplePosition"] + 4 * i)
+                    + (
+                        signed(
+                            self.read(self.symbols["GrapplePullDirection"] + 4 * i)
+                            * 400
+                        )
+                        >> 12
+                    ),
                 )
-            word(self.state, PULL + 12, self.read(PULL + 12) - 400)
-            if self.read(PULL + 12) <= 0:
+            word(
+                self.state,
+                self.symbols["GrapplePullDirection"] + 12,
+                self.read(self.symbols["GrapplePullDirection"] + 12) - 400,
+            )
+            if self.read(self.symbols["GrapplePullDirection"] + 12) <= 0:
                 word(self.state, POOL + 8, self.read(POOL + 8) + 1)
         else:
-            word(self.state, ACTIVE, 0)
+            word(self.state, self.symbols["ActiveGrapple"], 0)
             self.remove(POOL)
             return
         word(self.state, POOL + 16, 0)
@@ -335,30 +427,33 @@ def prepare(
     origin=(0, 0, 0, 123),
     changes=None,
     projections=None,
+    symbols=MAIN_SYMBOLS,
 ):
-    previous, _ = launch_state((), math)
+    previous, _ = launch_state((), math, symbols=symbols)
     state = previous.state
-    del state[AIM_POSITION - 8]
-    state.update(
-        owned((), ((POINTS - 16, 0x2E0), (PLAYER - 8, 20), (ACTOR_B - 8, 376)))
-    )
-    word(state, PLAYER, ACTOR)
-    word(state, CURSOR, SLOTS + 4)
-    word(state, LIST + 4, POOL)
+    for address, size in (
+        (symbols["GrapplePoints"] - 16, 0x2E0),
+        (symbols["PlayerActor"] - 8, 20),
+        (ACTOR_B - 8, 376),
+    ):
+        extend_region((), state, address, size)
+    word(state, symbols["PlayerActor"], ACTOR)
+    word(state, symbols["ItemFreeCursor"], symbols["ItemFreeSlots"] + 4)
+    word(state, symbols["ItemList"] + 4, POOL)
     word(state, POOL + 4, 0)
     half(state, POOL, 0)
     half(state, POOL + 2, 6)
     word(state, POOL + 8, phase)
     word(state, POOL + 136, speed)
-    word(state, ACTIVE, POOL + 8)
-    word(state, COUNT, count)
-    word(state, TICKS, ticks)
+    word(state, symbols["ActiveGrapple"], POOL + 8)
+    word(state, symbols["GrapplePointCount"], count)
+    word(state, symbols["GrappleTicks"], ticks)
     patch(state, POOL + 40, struct.pack("<4i", *position))
     patch(state, POOL + 104, struct.pack("<4i", *velocity))
     for i in range(-2, 68):
         patch(
             state,
-            POINTS + i * 8,
+            symbols["GrapplePoints"] + i * 8,
             struct.pack(
                 "<2hi",
                 short(i * 1111 - 30000),
@@ -366,10 +461,10 @@ def prepare(
                 signed(i * 47 - 63),
             ),
         )
-    patch(state, AIM_POSITION, struct.pack("<4i", *target))
-    patch(state, PULL, struct.pack("<4i", *pull))
-    patch(state, GRAPPLE_POSITION, struct.pack("<4i", *origin))
-    expected = ExpectedTravel(state, math, changes)
+    patch(state, symbols["ItemAimPosition"], struct.pack("<4i", *target))
+    patch(state, symbols["GrapplePullDirection"], struct.pack("<4i", *pull))
+    patch(state, symbols["GrapplePosition"], struct.pack("<4i", *origin))
+    expected = ExpectedTravel(state, math, changes, symbols)
     if projections is not None:
         expected.projections = projections
     for machine in machines:
@@ -385,6 +480,7 @@ def prepare(
 
 
 def step(machines, expected, entry, args=()):
+    symbols = expected.symbols
     expected.events.clear()
     expected.indices.clear()
     expected.roots.clear()
@@ -392,15 +488,15 @@ def step(machines, expected, entry, args=()):
         machine.indices.clear()
         machine.normal_address = None
     try:
-        if entry == RESET:
+        if entry == symbols["ResetItems"]:
             expected.reset()
             result = None
-        elif entry == LAUNCH:
+        elif entry == symbols["LaunchActorGrapple"]:
             result = expected.launch(args[1])
-        elif entry == CONTROL:
+        elif entry == symbols["ControlGrapple"]:
             expected.control()
             result = None
-        elif entry == ROPE:
+        elif entry == symbols["DrawGrappleRope"]:
             expected.rope()
             result = None
         else:
@@ -437,7 +533,7 @@ def step(machines, expected, entry, args=()):
     return False
 
 
-def control_cases(machines, math):
+def control_cases(machines, math, symbols=MAIN_SYMBOLS):
     cases = [
         dict(phase=p, speed=s, ticks=t, count=n)
         for p, s, t, n in itertools.product(
@@ -470,92 +566,97 @@ def control_cases(machines, math):
     cases += [
         dict(ticks=0, changes={event: changes})
         for event, changes in (
-            (("normal", 0), [(TICKS, struct.pack("<i", 0))]),
+            (("normal", 0), [(symbols["GrappleTicks"], struct.pack("<i", 0))]),
             ("impact", [(POOL + 40, struct.pack("<4i", 123, 456, 789, 321))]),
-            ("sound", [(TICKS, struct.pack("<i", 99))]),
-            (("project", 0), [(COUNT, struct.pack("<i", 62))]),
-            (("line", 0), [(COUNT, struct.pack("<i", 1))]),
+            ("sound", [(symbols["GrappleTicks"], struct.pack("<i", 99))]),
+            (("project", 0), [(symbols["GrapplePointCount"], struct.pack("<i", 62))]),
+            (("line", 0), [(symbols["GrapplePointCount"], struct.pack("<i", 1))]),
         )
     ]
     trapped = 0
     for settings in cases:
         try:
-            expected = prepare(machines, math, **settings)
-            trapped += step(machines, expected, CONTROL, (POOL,))
+            expected = prepare(machines, math, symbols=symbols, **settings)
+            trapped += step(machines, expected, symbols["ControlGrapple"], (POOL,))
         except Exception as error:
             raise ValueError(f"grapple control failed: {settings}") from error
     return len(cases), trapped
 
 
-def rope_cases(machines, math):
+def rope_cases(machines, math, symbols=MAIN_SYMBOLS):
     count = 0
     for near, far, xy in itertools.product(
         (-2147483648, -1, 0, 15, 16, 1536, 4000, 2147483647),
         (-2147483648, -1, 0, 16, 1536, 4000, 2147483647),
         (((-32768, 32767), (32767, -32768)), ((111, -222), (-333, 444))),
     ):
-        expected = prepare(machines, math, projections=((xy[0], near), (xy[1], far)))
-        step(machines, expected, ROPE, (POOL + 8,))
+        expected = prepare(
+            machines, math, symbols=symbols, projections=((xy[0], near), (xy[1], far))
+        )
+        step(machines, expected, symbols["DrawGrappleRope"], (POOL + 8,))
         count += 1
     for n, source in itertools.product(
-        (-1, 0, 1, 2, 62, 63, 64, 65), (0, POSITION, POINTS, POINTS + 4)
+        (-1, 0, 1, 2, 62, 63, 64, 65),
+        (0, POSITION, symbols["GrapplePoints"], symbols["GrapplePoints"] + 4),
     ):
-        expected = prepare(machines, math, count=n)
+        expected = prepare(machines, math, symbols=symbols, count=n)
         patch(
             expected.state,
             POSITION,
             struct.pack("<2hi", -32768, 32767, -2147483648),
             machines,
         )
-        step(machines, expected, TRAIL, (source,))
+        step(machines, expected, symbols["UpdateGrappleTrail"], (source,))
         count += 1
     for changes in (
-        [(COUNT, struct.pack("<i", 5))],
-        [(COUNT, struct.pack("<i", 0))],
-        [(POINTS + 16, struct.pack("<2hi", 321, -654, 700))],
+        [(symbols["GrapplePointCount"], struct.pack("<i", 5))],
+        [(symbols["GrapplePointCount"], struct.pack("<i", 0))],
+        [(symbols["GrapplePoints"] + 16, struct.pack("<2hi", 321, -654, 700))],
     ):
-        expected = prepare(machines, math, changes={("line", 0): changes})
-        step(machines, expected, TRAIL, (0,))
+        expected = prepare(
+            machines, math, symbols=symbols, changes={("line", 0): changes}
+        )
+        step(machines, expected, symbols["UpdateGrappleTrail"], (0,))
         count += 1
     return count
 
 
-def lifecycle(machines, math):
+def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
     count = 0
     for ticks in (0, 1, 4):
-        expected = prepare(machines, math, ticks=ticks, count=0)
+        expected = prepare(machines, math, symbols=symbols, ticks=ticks, count=0)
         for _ in range(64):
-            step(machines, expected, CONTROL, (POOL,))
+            step(machines, expected, symbols["ControlGrapple"], (POOL,))
             count += 1
-            if not expected.read(ACTIVE, "<I"):
+            if not expected.read(symbols["ActiveGrapple"], "<I"):
                 break
         else:
             raise ValueError(
                 "grapple lifecycle failed to finish within its travel budget"
             )
-        if expected.read(LIST + 4, "<I"):
+        if expected.read(symbols["ItemList"] + 4, "<I"):
             raise ValueError("finished grapple remained in the item list")
     for aiming in (0, 1, 63):
-        expected = prepare(machines, math, count=0)
-        step(machines, expected, RESET)
-        word(expected.state, ACTIVE, 0, machines)
-        word(expected.state, AIM_TICKS, aiming, machines)
+        expected = prepare(machines, math, symbols=symbols, count=0)
+        step(machines, expected, symbols["ResetItems"])
+        word(expected.state, symbols["ActiveGrapple"], 0, machines)
+        word(expected.state, symbols["ItemAimTicks"], aiming, machines)
         patch(
             expected.state,
             POSITION,
             struct.pack("<4i", 1200, -2400, 3600, 4096),
             machines,
         )
-        step(machines, expected, LAUNCH, (ACTOR, POSITION))
+        step(machines, expected, symbols["LaunchActorGrapple"], (ACTOR, POSITION))
         count += 2
         for _ in range(128):
-            step(machines, expected, CONTROL, (POOL,))
+            step(machines, expected, symbols["ControlGrapple"], (POOL,))
             count += 1
-            if not expected.read(ACTIVE, "<I"):
+            if not expected.read(symbols["ActiveGrapple"], "<I"):
                 break
         else:
             raise ValueError("launched grapple failed to complete its lifecycle")
-        if expected.read(LIST + 4, "<I"):
+        if expected.read(symbols["ItemList"] + 4, "<I"):
             raise ValueError("launched grapple remained linked after removal")
     return count
 

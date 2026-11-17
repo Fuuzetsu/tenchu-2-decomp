@@ -30,6 +30,9 @@ from check_effect_pool import (
     verify,
     word,
 )
+from check_effect_pool import MAIN_SYMBOLS as EFFECT_SYMBOLS
+from check_grapple_launch import MAIN_SYMBOLS as GRAPPLE_SYMBOLS
+from check_trial_surfaces import extend_region
 from check_geometry import ROOT
 from check_graphics import get, put
 from check_grapple_launch import (
@@ -54,23 +57,45 @@ from check_water_effects import construct, peek
 SHURIKEN, KUNAI, TRAIL = 0x8005356C, 0x80053D64, 0x8003C848
 CODE, EFFECT_POOL = 0x801A0000, 0x80100000
 
+MAIN_SYMBOLS = {
+    **GRAPPLE_SYMBOLS,
+    **EFFECT_SYMBOLS,
+    "ThrowActorShuriken": SHURIKEN,
+    "ThrowActorKunai": KUNAI,
+    "CreateWeaponTrail": TRAIL,
+    "AllocateEffect": EFFECT_ALLOCATE,
+    "RegisterEffect": EFFECT_REGISTER,
+    "RemoveEffect": EFFECT_REMOVE,
+    "EffectFreeCursor": EFFECT_CURSOR,
+    "EffectFreeSlots": EFFECT_SLOTS,
+    "memset": MEMSET,
+    "ModelWorldPoint": WORLD_RESULT,
+    "ActorCollisions": COLLISIONS,
+    "ActorCollisionCount": COLLISION_COUNT,
+    "ItemFreeCursor": CURSOR,
+    "ItemFreeSlots": SLOTS,
+}
+
 
 class BladeMachine(GrappleMachine):
-    def __init__(self, image, codes=()):
-        super().__init__(image)
+    def __init__(
+        self, image, codes=(), *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         for entry, target, code in codes:
             self.routes[entry] = target
             self.canonical[target] = entry
             put(self, target, code)
         for entry in (
-            SHURIKEN,
-            KUNAI,
-            TRAIL,
-            EFFECT_ALLOCATE,
-            EFFECT_REGISTER,
-            EFFECT_REMOVE,
+            self.symbols["ThrowActorShuriken"],
+            self.symbols["ThrowActorKunai"],
+            self.symbols["CreateWeaponTrail"],
+            self.symbols["AllocateEffect"],
+            self.symbols["RegisterEffect"],
+            self.symbols["RemoveEffect"],
             *self.routes.values(),
         ):
+            entry = self.redirects.get(entry, entry)
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -80,19 +105,26 @@ class BladeMachine(GrappleMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in (SHURIKEN, KUNAI):
+        if entry in (
+            self.symbols["ThrowActorShuriken"],
+            self.symbols["ThrowActorKunai"],
+        ):
             return
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
-        if entry == TRAIL:
+        if entry == self.symbols["CreateWeaponTrail"]:
             event = ("trail_create",)
-        elif entry == EFFECT_ALLOCATE:
+        elif entry == self.symbols["AllocateEffect"]:
             event = ("effect_allocate",)
-        elif entry == EFFECT_REGISTER:
+        elif entry == self.symbols["RegisterEffect"]:
             event = ("effect_register", args[0], get(self, args[0], EFFECT_STRIDE))
-        elif entry == EFFECT_REMOVE:
+        elif entry == self.symbols["RemoveEffect"]:
             event = ("effect_remove", args[0])
-        elif entry == MEMSET and args[2] == EFFECT_STRIDE:
-            event = ("effect_clear", *args, read(self, EFFECT_CURSOR, "<I")[0])
+        elif entry == self.symbols["memset"] and args[2] == EFFECT_STRIDE:
+            event = (
+                "effect_clear",
+                *args,
+                read(self, self.symbols["EffectFreeCursor"], "<I")[0],
+            )
         else:
             return super().boundary(cpu, address, size, data)
         index = self.indices[event[0]]
@@ -105,25 +137,39 @@ class BladeMachine(GrappleMachine):
 
 
 class ExpectedBlade(ExpectedGrapple):
-    def __init__(self, state, math, effects, changes=None):
-        super().__init__(state, math, changes)
+    def __init__(self, state, math, effects, changes=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, math, changes, symbols)
         self.effects = effects
 
     def launch_blade(self, entry, direction):
         slot = self.allocate()
         self.emit("world", self.value(ACTOR + 96) + 1060, 0)
-        patch(self.state, WORLD_RESULT, struct.pack("<4i", *self.attachments[0]))
-        half(self.state, slot, 4 if entry == SHURIKEN else 30)
-        half(self.state, slot + 2, 0 if entry == SHURIKEN else 1)
+        patch(
+            self.state,
+            self.symbols["ModelWorldPoint"],
+            struct.pack("<4i", *self.attachments[0]),
+        )
+        half(self.state, slot, 4 if entry == self.symbols["ThrowActorShuriken"] else 30)
+        half(
+            self.state,
+            slot + 2,
+            0 if entry == self.symbols["ThrowActorShuriken"] else 1,
+        )
         self.register(slot)
-        patch(self.state, slot + 40, peek(self.state, WORLD_RESULT, 16))
+        patch(
+            self.state, slot + 40, peek(self.state, self.symbols["ModelWorldPoint"], 16)
+        )
         velocity = self.normal(struct.unpack("<3i", peek(self.state, direction, 12)))
         patch(self.state, slot + 104, struct.pack("<4i", *velocity, 0))
         word(self.state, slot + 128, ACTOR)
-        word(self.state, slot + 136, 500 if entry == SHURIKEN else 300)
+        word(
+            self.state,
+            slot + 136,
+            500 if entry == self.symbols["ThrowActorShuriken"] else 300,
+        )
         self.emit("trail_create")
         events = []
-        effect = construct(self.state, self.effects, 0, 0, events)
+        effect = construct(self.state, self.effects, 0, 0, events, self.symbols)
         for event in events:
             self.emit("effect_" + event[0], *event[1:])
         half(self.state, effect + 12 + 0xC2, 4)
@@ -132,7 +178,7 @@ class ExpectedBlade(ExpectedGrapple):
         if velocity[0] == velocity[2] == 0:
             up = (0, 0, -velocity[1])
         else:
-            up = (0, 4096 if entry == SHURIKEN else -4096, 0)
+            up = (0, 4096 if entry == self.symbols["ThrowActorShuriken"] else -4096, 0)
         along = self.normal(self.cross(up, velocity))
         velocity = struct.unpack("<3i", peek(self.state, slot + 104, 12))
         up = self.normal(self.cross(velocity, along))
@@ -148,11 +194,11 @@ class ExpectedBlade(ExpectedGrapple):
         collision = self.collision(slot + 16, 1)
         patch(
             self.state,
-            COLLISIONS + collision * 48 + 28,
+            self.symbols["ActorCollisions"] + collision * 48 + 28,
             struct.pack("<3h", 400, 100, 400),
         )
-        word(self.state, COLLISIONS + collision * 48 + 36, ACTOR)
-        half(self.state, COLLISIONS + collision * 48 + 26, 0x5044)
+        word(self.state, self.symbols["ActorCollisions"] + collision * 48 + 36, ACTOR)
+        half(self.state, self.symbols["ActorCollisions"] + collision * 48 + 26, 0x5044)
         return slot + 8
 
 
@@ -164,12 +210,19 @@ def prepare(
     effects=0,
     source=POSITION,
     changes=None,
+    symbols=MAIN_SYMBOLS,
 ):
-    state = initial(())
-    state.update(effect_reset((), EFFECT_POOL))
-    active = seed_list((), state, EFFECT_POOL, [i % 5 for i in range(effects)])
-    word(state, EFFECT_CURSOR, EFFECT_SLOTS + effects * 4)
-    expected = ExpectedBlade(state, math, active, changes)
+    state = initial((), symbols=symbols)
+    for address, region in effect_reset((), EFFECT_POOL, symbols=symbols).items():
+        extend_region((), state, address, len(region))
+        patch(state, address, bytes(region))
+    # Trial's effect guard covers the adjacent item-storage pointer.
+    word(state, symbols["ItemStorage"], POOL)
+    active = seed_list(
+        (), state, EFFECT_POOL, [i % 5 for i in range(effects)], symbols=symbols
+    )
+    word(state, symbols["EffectFreeCursor"], symbols["EffectFreeSlots"] + effects * 4)
+    expected = ExpectedBlade(state, math, active, changes, symbols)
     expected.reset()
     expected.events.clear()
     expected.indices.clear()
@@ -222,7 +275,7 @@ def launch(machines, expected, entry, source=POSITION):
     return False
 
 
-def cases(machines, math):
+def cases(machines, math, symbols=MAIN_SYMBOLS):
     directions = (
         (0, 0, 0),
         (0, -4096, 0),
@@ -242,23 +295,30 @@ def cases(machines, math):
         dict(direction=d, effects=n)
         for d, n in itertools.product(directions, (0, 61, 62))
     ]
-    settings += [dict(source=s) for s in (WORLD_RESULT, POOL + 40, POOL + 104)]
+    settings += [
+        dict(source=s) for s in (symbols["ModelWorldPoint"], POOL + 40, POOL + 104)
+    ]
     settings += [
         dict(changes={event: changes})
         for event, changes in (
             ("allocate", [(ACTOR + 96, struct.pack("<I", MODEL + 88))]),
             (("world", 0), [(POSITION, struct.pack("<3i", 0, -4096, 0))]),
-            ("register", [(WORLD_RESULT, struct.pack("<4i", 99, -88, 77, -66))]),
+            (
+                "register",
+                [(symbols["ModelWorldPoint"], struct.pack("<4i", 99, -88, 77, -66))],
+            ),
             ("register", [(POSITION, struct.pack("<3i", 0, 0, -4096))]),
             ("trail_create", [(POOL + 104, struct.pack("<3i", 0, 4096, 0))]),
             ("trail_create", [(POOL + 136, struct.pack("<i", -1))]),
-            ("collision", [(COLLISION_COUNT, struct.pack("<h", 5))]),
+            ("collision", [(symbols["ActorCollisionCount"], struct.pack("<h", 5))]),
         )
     ]
     count = trapped = 0
-    for entry, setting in itertools.product((SHURIKEN, KUNAI), settings):
+    for entry, setting in itertools.product(
+        (symbols["ThrowActorShuriken"], symbols["ThrowActorKunai"]), settings
+    ):
         try:
-            expected = prepare(machines, math, **setting)
+            expected = prepare(machines, math, symbols=symbols, **setting)
             trapped += launch(
                 machines, expected, entry, setting.get("source", POSITION)
             )
@@ -270,11 +330,18 @@ def cases(machines, math):
     return count, trapped
 
 
-def lifecycle(machines, math):
-    expected = prepare(machines, math)
+def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
+    expected = prepare(machines, math, symbols=symbols)
     for i in range(33):
-        launch(machines, expected, SHURIKEN if i & 1 else KUNAI)
-    if expected.value(CURSOR) != SLOTS + 30 * 4 or len(expected.effects) != 33:
+        launch(
+            machines,
+            expected,
+            symbols["ThrowActorShuriken"] if i & 1 else symbols["ThrowActorKunai"],
+        )
+    if (
+        expected.value(symbols["ItemFreeCursor"]) != symbols["ItemFreeSlots"] + 30 * 4
+        or len(expected.effects) != 33
+    ):
         raise ValueError("blade launch changed item recycling or effect ownership")
     return 33
 

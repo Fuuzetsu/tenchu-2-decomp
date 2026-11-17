@@ -17,7 +17,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_physics import MAP, TERRAIN, load_map
+from check_actor_physics import MAP, TERRAIN, TERRAIN_SCRATCH, load_map
 from check_actor_setup import read, write
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
@@ -125,9 +125,11 @@ def cell(
     count=None,
     size=2000,
     origin=(-1000, -1000),
+    terrain_address=TERRAIN,
+    default_probe=TERRAIN_SCRATCH,
 ):
     for machine in machines:
-        initialize(machine)
+        initialize(machine, terrain_address, default_probe)
         put(machine, MAP, bytes(0x400))
         write(machine, MAP, "<I6h", 0xA0000000, *origin, 1, 1, size, 1)
         write(
@@ -142,8 +144,8 @@ def cell(
         )
         for index, value in enumerate(nodes):
             write(machine, MAP + 0x100 + index * 16, "<6h2H", *value)
-        write(machine, TERRAIN + 16, "<H", 0x9876)
-        write(machine, TERRAIN + 24, "<I", 0x76543210)
+        write(machine, terrain_address + 16, "<H", 0x9876)
+        write(machine, terrain_address + 24, "<I", 0x76543210)
 
 
 def check_edges(machines):

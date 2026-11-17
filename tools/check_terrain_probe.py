@@ -69,11 +69,11 @@ class ProbeMachine(Machine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def initialize(machine):
-    put(machine, TERRAIN, bytes(28))
-    write(machine, TERRAIN, "<I", MAP)
-    write(machine, TERRAIN + 18, "<h", 37)  # Adjacent collision counter.
-    for address in (RESULT, TERRAIN_SCRATCH):
+def initialize(machine, terrain=TERRAIN, default_probe=TERRAIN_SCRATCH):
+    put(machine, terrain, bytes(28))
+    write(machine, terrain, "<I", MAP)
+    write(machine, terrain + 18, "<h", 37)  # Adjacent collision counter.
+    for address in (RESULT, default_probe):
         put(machine, address - 8, b"\x69" * 8 + bytes(16) + b"\x96" * 8)
 
 

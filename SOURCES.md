@@ -10341,3 +10341,82 @@ models, audio, graphics, effects, screen/resources, particles, sprites, weather,
 surfaces, scene effects, geometry, items, AI, routes, perception, combat,
 actor-update and input. Full source/SDK/data recovery, remaining images and
 ordinary-play validation remain unfinished.
+
+
+## Trial aiming, blade/grapple launches, ropes and grapple-controller draft
+
+This increment reuses unchanged main sources at `b14f702` (Codex), retaining
+their existing T1/local-research provenance. Five units add nine exact functions /
+3,924 text bytes after checking normalized instructions, actual trial calls/
+globals and a byte-exact build with the pinned compiler:
+
+| Shared main source | Trial text range | Bytes / functions |
+| --- | --- | --- |
+| `src/game.exe/item_aim_trace.c` | `8003a7fc..8003abc8` | 972 / 1 |
+| `src/game.exe/shuriken_launch.c` | `8003b3a4..8003b5a8` | 516 / 1 |
+| `src/game.exe/kunai_launch.c` | `8003bb9c..8003bda4` | 520 / 1 |
+| `src/game.exe/grapple_launch.c` | `8003c23c..8003c648` | 1,036 / 4 |
+| `src/game.exe/grapple_rope.c` | `8003cb4c..8003cebc` | 880 / 2 |
+
+The complete `nonmatching/game.exe/grapple_control.c` draft is reused separately
+at trial 8003c648..8003cb4c (1,284 bytes). Comparing the original main body at
+80054810 proves identical instructions after call/global relocation. Read-only
+analysis uses `../tenchu-decomp/tools/shared_symbols.py` and its ELF reader at
+`78c1d9725eb5`. GP references were reconstructed from the actual retail GP-relative
+instructions/named main globals, because the draft schedules one GrappleTicks
+load at a different offset. Every non-relocation bit remains identical. Existing
+trial bindings agree, and the newly inferred GrapplePullDirection is 800ba708.
+Both main and trial drafts compile to 1,284 bytes with the same 22 differing word
+offsets. No duplicate C body or exact-coverage credit is introduced.
+
+Original trial UpdateItems at 8003abc8 loads the callback table at 8007959c;
+slot 6 holds ControlGrapple 8003c648, matching the launcher's handler index.
+This establishes the callback identity, without claiming data or dispatcher
+source ownership. GrapplePointCount/GrappleTicks/ActiveGrapple are at
+80083e14/80083e18/80083e0c, ItemAimTicks at 80084298, GrapplePosition at 800ba0d8,
+ItemAimPosition at 800ba650 and GrapplePoints at 800ba450. The trace result is
+800b9f98. SDK normalization, square-root and cross-product entries remain the
+previously verified trial bindings.
+
+The shared aiming, blade and grapple fixtures now accept image bindings and
+independently linked code. Real-cell aiming reuses the existing terrain builder
+with target-specific context/default-probe addresses. Item/effect fixtures use
+the selected SDK square-root address. Existing region merging accounts for the
+trial's adjacent pool/global guards rather than overlapping inconsistent state.
+`check_trial_projectiles.py` passes 1,302 cases/steps: 177 supplied aim cases,
+120 real-terrain traces, 170 grapple launches (eleven SDK traps), fifteen helper
+sequences, 98 blade launches (six SDK traps), 33 carried blade launches, 327
+controller cases (one SDK trap), 147 rope/trail cases and 215 grapple lifetime
+steps. The latter cover six sequences, three starting from actual launch.
+
+All cases compare return ABI, complete owned state/guards, callback order,
+mutations/aliases and retained GTE controls. The thirty-slot item recycling keeps
+33 weapon trails after the carried blade launches. Negative trace counts,
+node skips/cache invalidation, signed/short arithmetic, normalization/division
+traps, sequential grapple yaw arithmetic, the rope blue-channel quirk and writes
+beyond the capped trail history are preserved. Real pool/collision, terrain,
+normalization/cross products, trigonometry, square-root and clamp code executes.
+World attachments, projection, final drawing, impact particles and sound are
+supplied. No trial ordinary-play, capture or pixel validation is claimed.
+
+Trial reaches 251 exact C functions / 92,368 text bytes / 174 C units, plus
+unchanged 398 read-only bytes, one separate 108-byte assembly body and four
+drafts. Its 256 reviewed references remain a partial census. All 175 independent
+exact units occupy `81000000..81016eb0`; the grapple draft is at `810f0000`.
+Global exact C is 822 image-local functions / 411,108 text bytes / 610 units.
+Main coverage is unchanged; twenty-two prior shared trial candidates remain
+outside ownership.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass, with 218 Python
+files passing lint/format checks. All affected main item/weapon/terrain fixtures
+pass, including the complete grapple-targeting draft and terrain-triggered
+projectile sequences. Existing private main records retain 785 shuriken / 815
+kunai traces, 1,000 caltrop construction/update records, both height-query archives
+and 17,250 sequential terrain probes. These remain main-image instruction
+records, not new trial ordinary-play evidence.
+Every trial suite passes with all 175 independent units: engine, actors, I/O,
+models, audio, graphics, effects, screen/resources, particles, sprites, weather,
+surfaces, scene effects, geometry, items, projectiles/grapples, AI, routes,
+perception, combat, actor-update and input. Full source/SDK/data recovery,
+remaining images and ordinary-play validation remain unfinished.

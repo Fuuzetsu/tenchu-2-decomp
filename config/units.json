@@ -6093,6 +6093,14 @@
       ]
     },
     {
+      "start": "0x28ffc",
+      "size": 972,
+      "source": "src/game.exe/item_aim_trace.c",
+      "functions": [
+        "TraceItemAim"
+      ]
+    },
+    {
       "start": "0x299e4",
       "size": 392,
       "source": "src/game.exe/item_pool.c",
@@ -6118,6 +6126,51 @@
       ],
       "gp_externs": [
         "HeldItemModel"
+      ]
+    },
+    {
+      "start": "0x29ba4",
+      "size": 516,
+      "source": "src/game.exe/shuriken_launch.c",
+      "functions": [
+        "ThrowActorShuriken"
+      ]
+    },
+    {
+      "start": "0x2a39c",
+      "size": 520,
+      "source": "src/game.exe/kunai_launch.c",
+      "functions": [
+        "ThrowActorKunai"
+      ]
+    },
+    {
+      "start": "0x2aa3c",
+      "size": 1036,
+      "source": "src/game.exe/grapple_launch.c",
+      "functions": [
+        "LaunchActorGrapple",
+        "GetGrappleStatus",
+        "ReleaseGrapple",
+        "GetGrapplePosition"
+      ],
+      "gp_externs": [
+        "ActiveGrapple",
+        "GrapplePointCount",
+        "GrappleTicks",
+        "ItemAimTicks"
+      ]
+    },
+    {
+      "start": "0x2b34c",
+      "size": 880,
+      "source": "src/game.exe/grapple_rope.c",
+      "functions": [
+        "DrawGrappleRope",
+        "UpdateGrappleTrail"
+      ],
+      "gp_externs": [
+        "GrapplePointCount"
       ]
     },
     {

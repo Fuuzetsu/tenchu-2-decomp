@@ -15,7 +15,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_physics import MAP, TERRAIN
+from check_actor_physics import MAP, TERRAIN, TERRAIN_SCRATCH
 from check_actor_setup import read
 from check_actor_thinking import ThinkingMachine
 from check_effect_pool import patch, verify, word
@@ -31,46 +31,74 @@ TRACE, CODE, HIT = 0x80052628, 0x801A0000, 0x800C62E0
 POSITION, DIRECTION, NODE = 0x80140008, 0x80141008, 0x80142008
 CURRENT = 0x8008E810
 
+MAIN_SYMBOLS = {
+    "TraceItemAim": TRACE,
+    "ItemAimTracePosition": HIT,
+    "TerrainCurrentNode": CURRENT,
+    "CurrentTerrain": TERRAIN,
+    "VectorNormalSS": NORMAL,
+    "SquareRoot0": SQRT,
+    "TerrainDefaultProbe": TERRAIN_SCRATCH,
+    "GetTerrainHeight": 0x8002D960,
+}
+
 
 class AimDivisionTrap(Exception):
     pass
 
 
-class AimMachine(HeightMachine):
-    checked_call = ThinkingMachine.checked_call
-
-    def __init__(self, image, code=None):
-        super().__init__(image)
+class AimMachine(ThinkingMachine):
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
+        self.symbols = symbols
+        self.cpu.mem_map(0x1F800000, 0x1000)
         self.replies, self.mutations, self.normal_address = None, {}, None
         self.queries = []
-        self.linked = code is not None
+        self.redirects = {}
         if code is not None:
             put(self, CODE, code)
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, self.redirect, begin=TRACE, end=TRACE
+            self.redirects[symbols["TraceItemAim"]] = CODE
+        for address, contents, entries in sources:
+            self.load_source(address, contents)
+            self.redirects.update(
+                (entry, address + offset) for entry, offset in entries
             )
-        for offset in (0x220, 0x2A4):
-            for base in (TRACE, CODE) if self.linked else (TRACE,):
-                self.cpu.hook_add(
-                    unicorn.UC_HOOK_CODE,
-                    self.trap,
-                    begin=base + offset,
-                    end=base + offset,
-                )
+        for entry in self.redirects:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
+            )
+        height = self.redirects.get(
+            symbols["GetTerrainHeight"], symbols["GetTerrainHeight"]
+        )
+        self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.height, begin=height, end=height)
+        normal = symbols["VectorNormalSS"]
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.normal, begin=normal, end=normal + 0xF0
+        )
+        trace = self.redirects.get(symbols["TraceItemAim"], symbols["TraceItemAim"])
+        self.traps = {trace + offset: offset for offset in (0x220, 0x2A4)}
+        for address in self.traps:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.trap, begin=address, end=address
+            )
 
     def redirect(self, cpu, address, size, data):
-        cpu.reg_write(mips.UC_MIPS_REG_PC, CODE)
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.redirects[address])
 
     def trap(self, cpu, address, size, data):
-        raise AimDivisionTrap(address - (CODE if address >= CODE else TRACE))
+        raise AimDivisionTrap(self.traps[address])
 
     def normal(self, cpu, address, size, data):
         self.normal_address = address
-        super().normal(cpu, address, size, data)
+        HeightMachine.normal(self, cpu, address, size, data)
 
     def height(self, cpu, address, size, data):
         args = tuple(signed(cpu.reg_read(mips.UC_MIPS_REG_A0 + i)) for i in range(4))
-        self.queries.append((*args, read(self, CURRENT, "<I")[0]))
+        self.queries.append(
+            (*args, read(self, self.symbols["TerrainCurrentNode"], "<I")[0])
+        )
         if self.replies is None:
             return
         index = len(self.queries) - 1
@@ -81,7 +109,11 @@ class AimMachine(HeightMachine):
             put(self, target, contents)
         put(self, NODE, struct.pack("<6h2H", *reply_node(reply)))
         if "current" in reply:
-            put(self, CURRENT, struct.pack("<I", NODE if reply["current"] else 0))
+            put(
+                self,
+                self.symbols["TerrainCurrentNode"],
+                struct.pack("<I", NODE if reply["current"] else 0),
+            )
         cpu.reg_write(mips.UC_MIPS_REG_V0, reply.get("height", 0) & 0xFFFFFFFF)
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
@@ -94,34 +126,38 @@ def reply_node(reply):
     )
 
 
-def normalize(math, direction, count):
+def normalize(math, direction, count, symbols=MAIN_SYMBOLS):
     count = short(count)
     roots = []
     if count > 0:
         return direction[:3], count, roots
     put(math, DIRECTION, struct.pack("<4h", *direction))
-    length = math.call(NORMAL, DIRECTION, DIRECTION + 16)
+    length = math.call(symbols["VectorNormalSS"], DIRECTION, DIRECTION + 16)
     roots.append(length & 0xFFFFFFFF)
-    if math.call(SQRT, length) == 0:
+    if math.call(symbols["SquareRoot0"], length) == 0:
         return None, count, roots
     step = tuple(value >> 4 for value in read(math, DIRECTION + 16, "<3h"))
     if count == 0:
         squared = sum(value * value for value in direction[:3]) & 0xFFFFFFFF
         roots.append(squared)
-        count = short((math.call(SQRT, squared) & 0xFFFFFFFF) >> 8)
+        count = short((math.call(symbols["SquareRoot0"], squared) & 0xFFFFFFFF) >> 8)
     else:
         count = 62
     return step, count, roots
 
 
-def expected_trace(state, step, count, replies, position, mutations):
+def expected_trace(
+    state, step, count, replies, position, mutations, symbols=MAIN_SYMBOLS
+):
     queries = []
     if step is None or step[0] == step[2] == 0:
         return 0, queries, None
-    patch(state, HIT, peek(state, position, 16))
+    patch(state, symbols["ItemAimTracePosition"], peek(state, position, 16))
     while True:
-        point = list(struct.unpack("<3i", peek(state, HIT, 12)))
-        queries.append((*point, 1, number(state, CURRENT, "<I")))
+        point = list(
+            struct.unpack("<3i", peek(state, symbols["ItemAimTracePosition"], 12))
+        )
+        queries.append((*point, 1, number(state, symbols["TerrainCurrentNode"], "<I")))
         index = len(queries) - 1
         if index >= len(replies):
             raise ValueError("expected aiming exhausted supplied terrain replies")
@@ -130,17 +166,19 @@ def expected_trace(state, step, count, replies, position, mutations):
             patch(state, target, contents)
         patch(state, NODE, struct.pack("<6h2H", *reply_node(reply)))
         if "current" in reply:
-            word(state, CURRENT, NODE if reply["current"] else 0)
-        point = list(struct.unpack("<3i", peek(state, HIT, 12)))
+            word(state, symbols["TerrainCurrentNode"], NODE if reply["current"] else 0)
+        point = list(
+            struct.unpack("<3i", peek(state, symbols["ItemAimTracePosition"], 12))
+        )
         if reply.get("height", 0) == MISSING:
-            if number(state, CURRENT, "<I"):
+            if number(state, symbols["TerrainCurrentNode"], "<I"):
                 patch(
                     state,
-                    HIT,
+                    symbols["ItemAimTracePosition"],
                     struct.pack("<3i", *(signed(p - d) for p, d in zip(point, step))),
                 )
-            return HIT, queries, None
-        current = number(state, CURRENT, "<I")
+            return symbols["ItemAimTracePosition"], queries, None
+        current = number(state, symbols["TerrainCurrentNode"], "<I")
         if not current:
             raise ValueError("successful supplied height must publish a terrain node")
         division = number(state, current + 14, "<h")
@@ -165,11 +203,11 @@ def expected_trace(state, step, count, replies, position, mutations):
             advance = max(1, signed(min(distances) + 1))
         count = short(count - advance)
         point = [signed(p + signed(d * advance)) for p, d in zip(point, step)]
-        patch(state, HIT, struct.pack("<3i", *point))
+        patch(state, symbols["ItemAimTracePosition"], struct.pack("<3i", *point))
         if not division:
             distance = signed(point[1] - reply.get("height", 0))
             if signed(abs(distance)) >= 500:
-                word(state, CURRENT, 0)
+                word(state, symbols["TerrainCurrentNode"], 0)
         if count <= 0:
             return 0, queries, None
 
@@ -183,22 +221,23 @@ def supplied_case(
     replies=({"current": True},),
     mutations=(),
     alias=False,
+    symbols=MAIN_SYMBOLS,
 ):
     mutations = dict(mutations)
-    source = HIT if alias else POSITION
+    source = symbols["ItemAimTracePosition"] if alias else POSITION
     state = owned(
         (),
         (
-            (HIT - 8, 32),
+            (symbols["ItemAimTracePosition"] - 8, 32),
             (POSITION - 8, 32),
             (DIRECTION - 8, 24),
             (NODE - 8, 32),
-            (CURRENT - 8, 20),
+            (symbols["TerrainCurrentNode"] - 8, 20),
         ),
     )
     patch(state, source, struct.pack("<4i", *position, 0x12345678))
     patch(state, DIRECTION, struct.pack("<4h", *direction, -1234))
-    word(state, CURRENT, NODE)
+    word(state, symbols["TerrainCurrentNode"], NODE)
     for machine in machines:
         for address, contents in state.items():
             put(machine, address, bytes(contents))
@@ -206,15 +245,17 @@ def supplied_case(
         machine.queries.clear()
         machine.normal_address = None
     try:
-        step, remaining, roots = normalize(math, (*direction, -1234), count)
+        step, remaining, roots = normalize(math, (*direction, -1234), count, symbols)
     except unicorn.UcError as error:
         if error.errno != unicorn.UC_ERR_EXCEPTION:
             raise
         squares = [value * value for value in direction]
-        fault = 0x8006FE70 if sum(squares[:2]) > 0x7FFFFFFF else 0x8006FE74
+        fault = symbols["VectorNormalSS"] + (
+            0x50 if sum(squares[:2]) > 0x7FFFFFFF else 0x54
+        )
         for machine in machines:
             try:
-                machine.checked_call(TRACE, source, DIRECTION, count)
+                machine.checked_call(symbols["TraceItemAim"], source, DIRECTION, count)
             except unicorn.UcError as actual:
                 if (
                     actual.errno != unicorn.UC_ERR_EXCEPTION
@@ -228,11 +269,14 @@ def supplied_case(
         verify(machines, state)
         return
     result, queries, trap = expected_trace(
-        state, step, remaining, replies, source, mutations
+        state, step, remaining, replies, source, mutations, symbols
     )
     for machine in machines:
         try:
-            actual = machine.checked_call(TRACE, source, DIRECTION, count) & 0xFFFFFFFF
+            actual = (
+                machine.checked_call(symbols["TraceItemAim"], source, DIRECTION, count)
+                & 0xFFFFFFFF
+            )
         except AimDivisionTrap as failure:
             if failure.args != (trap,):
                 raise ValueError("wrong aiming division trap") from failure
@@ -246,7 +290,7 @@ def supplied_case(
     verify(machines, state)
 
 
-def supplied_checks(machines, math):
+def supplied_checks(machines, math, symbols=MAIN_SYMBOLS):
     cases = []
     for direction, count in itertools.product(
         (
@@ -326,7 +370,14 @@ def supplied_checks(machines, math):
         (
             dict(
                 replies=[dict(current=True)],
-                mutations={0: [(HIT, struct.pack("<4i", -100, 499, 300, -456))]},
+                mutations={
+                    0: [
+                        (
+                            symbols["ItemAimTracePosition"],
+                            struct.pack("<4i", -100, 499, 300, -456),
+                        )
+                    ]
+                },
             ),
             dict(
                 count=3,
@@ -346,13 +397,13 @@ def supplied_checks(machines, math):
     )
     for settings in cases:
         try:
-            supplied_case(machines, math, **settings)
+            supplied_case(machines, math, symbols=symbols, **settings)
         except Exception as error:
             raise ValueError(f"item aim case failed: {settings}") from error
     return len(cases)
 
 
-def map_checks(machines):
+def map_checks(machines, symbols=MAIN_SYMBOLS):
     cases = 0
     for direction, count, material, y in itertools.product(
         ((128, 0, 0), (-128, 0, 128), (127, 1, 0), (0, -100, 0)),
@@ -360,20 +411,27 @@ def map_checks(machines):
         (0, 0x200, 0x300),
         (-1, 1),
     ):
-        cell(machines, [node(material=material)])
+        cell(
+            machines,
+            [node(material=material)],
+            terrain_address=symbols["CurrentTerrain"],
+            default_probe=symbols["TerrainDefaultProbe"],
+        )
         observed = []
         for machine in machines:
             machine.replies = None
             machine.queries.clear()
-            put(machine, HIT - 8, bytes([0x69] * 32))
+            put(machine, symbols["ItemAimTracePosition"] - 8, bytes([0x69] * 32))
             put(machine, POSITION, struct.pack("<4i", 0, y, 0, -987))
             put(machine, DIRECTION, struct.pack("<4h", *direction, 1234))
-            result = machine.checked_call(TRACE, POSITION, DIRECTION, count)
+            result = machine.checked_call(
+                symbols["TraceItemAim"], POSITION, DIRECTION, count
+            )
             observed.append(
                 (
                     result,
-                    get(machine, HIT - 8, 32),
-                    get(machine, TERRAIN, 28),
+                    get(machine, symbols["ItemAimTracePosition"] - 8, 32),
+                    get(machine, symbols["CurrentTerrain"], 28),
                     get(machine, MAP, 0x400),
                     get(machine, POSITION, 16),
                     get(machine, DIRECTION, 8),

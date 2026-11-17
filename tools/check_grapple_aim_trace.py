@@ -53,6 +53,7 @@ class GrappleMachine(AimMachine):
         super().__init__(image)
         if code is not None:
             put(self, CODE, code)
+            self.redirects[TRACE] = CODE
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, begin=TRACE, end=TRACE
             )

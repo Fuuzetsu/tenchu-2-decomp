@@ -15,7 +15,7 @@ from unicorn import mips_const as mips
 
 from check_actor_setup import read
 from check_actor_thinking import ThinkingMachine
-from check_geometry import ROOT
+from check_geometry import ROOT, SQRT
 from check_graphics import get, put
 
 RESET, ALLOCATE, REGISTER, REMOVE = 0x8003B264, 0x8003B2BC, 0x8003B354, 0x8003B390
@@ -48,7 +48,7 @@ class NullEffectRead(Exception):
 
 class PoolMachine(ThinkingMachine):
     def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
-        super().__init__(image, gp=gp)
+        super().__init__(image, gp=gp, sqrt_address=symbols.get("SquareRoot0", SQRT))
         self.symbols = symbols
         self.events = []
         self.redirects = {}
