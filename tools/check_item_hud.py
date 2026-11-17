@@ -36,11 +36,19 @@ from check_hud import (
     setup,
 )
 from check_item_selection import FIND, ExpectedSelection
+from check_item_selection import MAIN_SYMBOLS as SELECTION_SYMBOLS
+from check_map_models import owned
 from check_sprite_spawns import half
 from check_water_effects import peek
 
 NOTIFY = 0x80051C4C
 ITEM_CODE, NOTICE_CODE = CODE + 0x1000, CODE + 0x2000
+MAIN_SYMBOLS = {
+    **SELECTION_SYMBOLS,
+    "NotifyItemPickup": PICKUP,
+    "DrawPickupNotifications": NOTIFY,
+    "ItemNotifications": NOTICES,
+}
 
 
 class ItemHudMachine(HudMachine):
@@ -96,8 +104,8 @@ class ItemHudMachine(HudMachine):
 
 
 class ExpectedItemHud(ExpectedSelection):
-    def __init__(self, state, changes=None):
-        super().__init__(state)
+    def __init__(self, state, changes=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, symbols=symbols)
         self.changes, self.indices = changes or {}, {}
 
     def emit(self, *event):
@@ -110,29 +118,57 @@ class ExpectedItemHud(ExpectedSelection):
     def sprite(self, at):
         self.emit("sprite", at, 1, bytes(peek(self.state, at, 36)))
 
+    def pickup(self, item):
+        self.emit("pickup", signed(item))
+        notices = self.symbols["ItemNotifications"]
+        index = next((i for i in range(4) if self.read(notices + i * 4, "<h") < 0), 4)
+        if index == 4:
+            for i in range(3):
+                patch(
+                    self.state,
+                    notices + i * 4,
+                    peek(self.state, notices + (i + 1) * 4, 4),
+                )
+            index = 3
+        half(self.state, notices + index * 4, item)
+        half(self.state, notices + index * 4 + 2, 60)
+        return index
+
     def notifications(self):
         self.emit("notifications")
         x = 128
         for i in range(4):
-            at = NOTICES + i * 4
+            at = self.symbols["ItemNotifications"] + i * 4
             if self.read(at, "<h") < 0:
                 continue
             if self.read(at + 2, "<h") & 2:
-                half(self.state, ICONS + self.read(at, "<h") * 36 + 4, x)
-                half(self.state, ICONS + self.read(at, "<h") * 36 + 6, 58)
-                self.sprite(ICONS + self.read(at, "<h") * 36)
+                half(
+                    self.state,
+                    self.symbols["ItemIcons"] + self.read(at, "<h") * 36 + 4,
+                    x,
+                )
+                half(
+                    self.state,
+                    self.symbols["ItemIcons"] + self.read(at, "<h") * 36 + 6,
+                    58,
+                )
+                self.sprite(self.symbols["ItemIcons"] + self.read(at, "<h") * 36)
             x = short(x - 24)
             half(self.state, at + 2, self.read(at + 2, "<h") - 1)
         for _ in range(4):
-            if self.read(NOTICES, "<h") < 0 or self.read(NOTICES + 2, "<h"):
+            if self.read(self.symbols["ItemNotifications"], "<h") < 0 or self.read(
+                self.symbols["ItemNotifications"] + 2, "<h"
+            ):
                 break
             for i in range(3):
                 patch(
                     self.state,
-                    NOTICES + i * 4,
-                    peek(self.state, NOTICES + (i + 1) * 4, 4),
+                    self.symbols["ItemNotifications"] + i * 4,
+                    peek(
+                        self.state, self.symbols["ItemNotifications"] + (i + 1) * 4, 4
+                    ),
                 )
-            half(self.state, NOTICES + 12, -1)
+            half(self.state, self.symbols["ItemNotifications"] + 12, -1)
 
     def items(self):
         self.emit("items")
@@ -171,17 +207,30 @@ class ExpectedItemHud(ExpectedSelection):
         self.notifications()
 
 
-def notification_check(machines, notices, changes=None):
-    state = setup()
+def notification_check(machines, notices, changes=None, symbols=MAIN_SYMBOLS):
+    state = owned((), ((symbols["ItemIcons"] - 8, 128 * 36 + 16),))
     for i, (item, ticks) in enumerate(notices):
-        patch(state, NOTICES + i * 4, struct.pack("<2h", item, ticks))
-    seed(machines, state, changes, bounded_items=False)
-    expected = ExpectedItemHud(state, changes)
+        patch(
+            state, symbols["ItemNotifications"] + i * 4, struct.pack("<2h", item, ticks)
+        )
+    for machine in machines:
+        machine.events.clear()
+        machine.indices.clear()
+        machine.mutations = changes or {}
+        for address, data in state.items():
+            put(machine, address, bytes(data))
+    expected = ExpectedItemHud(state, changes, symbols)
     expected.notifications()
-    run(machines, state, NOTIFY, result=0, events=expected.events)
+    run(
+        machines,
+        state,
+        symbols["DrawPickupNotifications"],
+        result=0,
+        events=expected.events,
+    )
 
 
-def notification_checks(machines):
+def notification_checks(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for mask, ticks in itertools.product(
         range(16), (-32768, -1, 0, 1, 2, 3, 4, 59, 60, 32767)
@@ -190,7 +239,7 @@ def notification_checks(machines):
             (item if mask & (1 << i) else -1, ticks)
             for i, item in enumerate((0, 7, 20, 21))
         ]
-        notification_check(machines, notices)
+        notification_check(machines, notices, symbols=symbols)
         count += 1
     for notices in (
         ((0, 2), (1, 1), (2, 1), (3, 1)),
@@ -198,16 +247,19 @@ def notification_checks(machines):
         ((-32768, 0), (1, 1), (2, 1), (3, 1)),
         ((40, 2), (-2, -32768), (60, 3), (21, 1)),
     ):
-        notification_check(machines, notices)
+        notification_check(machines, notices, symbols=symbols)
         count += 1
     for index in range(4):
         changes = {
             ("sprite", index): [
-                (NOTICES, struct.pack("<8h", 20, 1, 19, 0, -1, -32768, 0, 3)),
-                (ICONS + 20 * 36 + 4, struct.pack("<2h", -32768, 32767)),
+                (
+                    symbols["ItemNotifications"],
+                    struct.pack("<8h", 20, 1, 19, 0, -1, -32768, 0, 3),
+                ),
+                (symbols["ItemIcons"] + 20 * 36 + 4, struct.pack("<2h", -32768, 32767)),
             ]
         }
-        notification_check(machines, [(i, 2) for i in range(4)], changes)
+        notification_check(machines, [(i, 2) for i in range(4)], changes, symbols)
         count += 1
     return count
 

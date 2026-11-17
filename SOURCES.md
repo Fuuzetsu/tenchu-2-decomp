@@ -10268,3 +10268,76 @@ with all 158 independent units: engine, actors, I/O, models, audio, graphics,
 effects, screen/resources, particles, sprites, weather, surfaces, scene effects,
 geometry, AI, routes, perception, combat, actor-update and input. Full source/SDK/
 data recovery, remaining images and ordinary-play validation are unfinished.
+
+
+## Trial inventory, notifications, item ownership, motion and drawing
+
+This increment reuses unchanged main sources at `47e5a9c` (Codex), retaining
+their recorded T1/local-research provenance. No new sibling code or generated
+decompiler output is imported. Normalized candidates were checked against the
+hash-verified trial instructions, actual calls/globals and the pinned compiler.
+The twelve units add nineteen exact C bodies / 4,684 text bytes:
+
+| Shared main source | Trial text range | Bytes / functions |
+| --- | --- | --- |
+| `src/game.exe/item_selection.c` | `80039c14..80039f3c` | 808 / 3 |
+| `src/game.exe/item_refresh.c` | `80039f3c..80039f94` | 88 / 1 |
+| `src/game.exe/item_consume.c` | `80039f94..8003a020` | 140 / 1 |
+| `src/game.exe/item_refund.c` | `8003a020..8003a058` | 56 / 1 |
+| `src/game.exe/item_notify.c` | `8003a058..8003a254` | 508 / 2 |
+| `src/game.exe/item_image.c` | `8003a254..8003a374` | 288 / 1 |
+| `src/game.exe/item_pool.c` | `8003b1e4..8003b36c` | 392 / 4 |
+| `src/game.exe/item_held.c` | `8003b374..8003b3a4` | 48 / 2 |
+| `src/game.exe/item_motion.c` | `8003d824..8003db50` | 812 / 1 |
+| `src/game.exe/item_scaled_motion.c` | `8003db50..8003df18` | 968 / 1 |
+| `src/game.exe/item_draw.c` | `8003df18..8003e038` | 288 / 1 |
+| `src/game.exe/item_draw_yxz.c` | `8003e038..8003e158` | 288 / 1 |
+
+DrawItem at 8003df18 calls UpdateModelPartZYX at 800185b4; DrawItemYXZ at
+8003e038 calls UpdateModelPart at 80018584. These previously verified coordinate
+helpers use RotMatrixZYX 80062c00 and RotMatrixYXZ 80062970, disambiguating the
+two otherwise identical drawing shapes. Inventory uses PlayerActor 80083e58,
+ItemSelectionRow 80083e20 and ItemIcons 800ba138; notifications are at 800ba718.
+The item pool uses storage/cursor/reset at 80084290/80084294/8008429c,
+list/free-slots at 800b9fb8/800ba058 and six marker pointers at 80079564.
+HeldItemModel is 80083e1c, ItemModels is 800ba660 and ItemImage is 800b9f78.
+These are verified bindings, not additional initialized-data/BSS ownership.
+The empty 8-byte body at 8003b36c..8003b374 remains unowned/unnamed.
+
+The main selection, pool, motion, image and HUD fixtures now accept image
+bindings/independent source, and consumption/refund expectations share the
+existing pure state oracle. All supplied callback hooks observe the independently
+relocated entries too. `check_trial_items.py` passes 8,882 owned cases/operations:
+56 counts, 2,304 searches, 1,607 selections, 359 refreshes, 3,072 consume/refunds,
+160 pickup requests, 168 notification draws, eighteen TIM palettes, 76 held-model
+operations, ninety pool cases, 412 motion cases, 28 draws per rotation order and
+504 carried operations across eighty steps. The carried sequence checks twelve
+pickup requests and 136 sprite submissions, ending with all notices expired.
+
+The checks retain return ABI, full owned records/guards, callback ordering,
+live callback mutations, inventory byte/short narrowing, output/model aliases,
+item 0 nonconsumption, notification overflow and head-only expiry, pool recycling
+and original null-read traps. Actual pool/collision code, TIM parsing and SDK
+rotations execute. Terrain/ray replies, water effects, sound and final model/
+sprite submissions remain supplied; there is no claim of full trial item
+resource/dispatcher recovery, rendered pixels, captures or ordinary play.
+
+Trial reaches 242 exact C functions / 88,444 text bytes / 169 C units, with
+unchanged 398 read-only bytes, one separate 108-byte assembly body and three
+drafts. Its 246 reviewed references remain a partial census. All 170 independent
+units occupy `81000000..81015f40`. Global exact C is 813 image-local functions /
+407,184 text bytes / 605 units; main coverage is unchanged. Twenty-seven prior
+shared trial candidates remain outside ownership.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass; all 217 Python
+files pass lint/format checks. Main selection/pool/motion regressions and all
+affected item/weapon/lifecycle fixtures pass. Existing saved JP records retain
+5,080 consumption / 20,320 initiation entries and 4,260 guarded HUD updates
+(4,040 notification draws / 730 pickup requests). These remain main-image
+instruction records, not new trial capture/play evidence.
+Every trial suite passes with all 170 independent units: engine, actors, I/O,
+models, audio, graphics, effects, screen/resources, particles, sprites, weather,
+surfaces, scene effects, geometry, items, AI, routes, perception, combat,
+actor-update and input. Full source/SDK/data recovery, remaining images and
+ordinary-play validation remain unfinished.

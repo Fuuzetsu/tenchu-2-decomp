@@ -165,6 +165,22 @@ def verify(machine, before, changes, calls, action, mode):
         )
 
 
+def inventory_result(consume, item, quantity):
+    changes = {}
+    if consume:
+        result = int(item >= 128 or quantity == 0)
+        if result == 0:
+            changes[0x1B] = item
+            if item != 0:
+                changes[0x150 + item] = quantity - 1
+    else:
+        result = 0
+        if item < 128:
+            changes[0x1A] = item
+            changes[0x150 + item] = (quantity + 1) & 255
+    return result, changes
+
+
 def owned_inventory(machines):
     count = 0
     for entry, item, quantity, player in itertools.product(
@@ -177,21 +193,10 @@ def owned_inventory(machines):
         )
         if item < 128:
             row["counts"][item] = quantity
-        changes, calls = {}, []
-        if entry == CONSUME:
-            calls = [["consume", ACTOR]]
-            result = int(item >= 128 or quantity == 0)
-            if result == 0:
-                changes[0x1B] = item
-                if item != 0:
-                    changes[0x150 + item] = quantity - 1
-            elif item < 128 and player:
-                calls.append(["sound", POSITION, 6])
-        else:
-            result = 0
-            if item < 128:
-                changes[0x1A] = item
-                changes[0x150 + item] = (quantity + 1) & 255
+        result, changes = inventory_result(entry == CONSUME, item, quantity)
+        calls = [["consume", ACTOR]] if entry == CONSUME else []
+        if entry == CONSUME and result and item < 128 and player:
+            calls.append(["sound", POSITION, 6])
         for machine in machines:
             initialize(machine, row)
             before = snapshot(machine)

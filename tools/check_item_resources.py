@@ -22,6 +22,7 @@ from check_effect_resources import FLAT, SIZES, SPRITE, template
 from check_geometry import ROOT
 from check_graphics import (
     DEFER,
+    MAIN_SYMBOLS as GRAPHICS_SYMBOLS,
     DRAW_SYNC,
     IMAGE,
     LOAD_FILE,
@@ -173,24 +174,35 @@ def descriptor(before, image, address):
     return result, changed, uploads
 
 
-def check_images(machines):
+def check_images(machines, symbols=None):
+    symbols = symbols or {
+        **GRAPHICS_SYMBOLS,
+        "PrepareItemImage": PREPARE,
+        "ItemImage": ITEM_IMAGE,
+    }
     cases = list(palette_cases())
     cases += [(mode, None) for mode in (0x40000000, 0x80000002)]
     for mode, colors in cases:
         data = make_tim(mode, colors)
-        expected = owned((), ((TIM - 8, len(data) + 16), (ITEM_IMAGE - 8, 44)))
+        expected = owned(
+            (), ((TIM - 8, len(data) + 16), (symbols["ItemImage"] - 8, 44))
+        )
         patch(expected, TIM, data)
         for machine in machines:
             for base, region in expected.items():
                 put(machine, base, bytes(region))
-        image, changed, _ = descriptor(peek(expected, ITEM_IMAGE, 28), data, TIM)
+        image, changed, _ = descriptor(
+            peek(expected, symbols["ItemImage"], 28), data, TIM
+        )
         patch(expected, TIM, changed)
-        patch(expected, ITEM_IMAGE, bytes(image))
+        patch(expected, symbols["ItemImage"], bytes(image))
         for machine in machines:
             machine.events.clear()
-            with gpu(machine) as calls:
-                result = machine.checked_call(PREPARE, TIM) & 0xFFFFFFFF
-            if result != ITEM_IMAGE or calls:
+            with gpu(machine, symbols=symbols) as calls:
+                result = (
+                    machine.checked_call(symbols["PrepareItemImage"], TIM) & 0xFFFFFFFF
+                )
+            if result != symbols["ItemImage"] or calls:
                 raise ValueError(
                     "item image preparation uploaded data or returned the wrong descriptor"
                 )

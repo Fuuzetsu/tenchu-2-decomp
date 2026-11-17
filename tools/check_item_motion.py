@@ -20,6 +20,7 @@ from check_effect_pool import patch, run, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_item_pool import ItemMachine, TERRAIN
+from check_item_pool import MAIN_SYMBOLS as POOL_SYMBOLS
 from check_map_models import owned
 from check_map_object_drawing import MODE, MODEL_DRAW
 from check_map_objects import number
@@ -45,24 +46,54 @@ SOURCES = (
     (DRAW_YXZ, "item_draw_yxz", 288),
 )
 
+MAIN_SYMBOLS = {
+    **POOL_SYMBOLS,
+    "UpdateItemMotion": MOTION,
+    "UpdateItemScaledMotion": SCALED,
+    "DrawItem": DRAW,
+    "DrawItemYXZ": DRAW_YXZ,
+    "UpdateModelPart": UPDATE_YXZ,
+    "RotMatrixYXZ": ROTATE_YXZ,
+    "TraverseTerrainRay": TRAVERSE,
+    "SpawnWaterRipple": RIPPLE,
+    "SpawnWaterSplash": SPLASH,
+    "UpdateModelPartZYX": UPDATE,
+    "RotMatrixZYX": ROTATE,
+    "TerrainCurrentNode": CURRENT,
+    "ItemModels": TABLE,
+    "ModelDrawMode": MODE,
+    "DrawModelInstance": MODEL_DRAW,
+    "GetTerrainHeight": TERRAIN,
+}
+
 
 class MotionMachine(ItemMachine):
-    def __init__(self, image, routes=(), code=()):
-        super().__init__(image, routes, code)
+    def __init__(
+        self,
+        image,
+        routes=(),
+        code=(),
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+    ):
+        super().__init__(image, routes, code, symbols=symbols, gp=gp, sources=sources)
         self.probes, self.replies, self.ray_hit = 0, ((1000, 0),), None
         self.ripple_replacement = None
         for entry in (
-            MOTION,
-            SCALED,
-            DRAW,
-            DRAW_YXZ,
-            TRAVERSE,
-            RIPPLE,
-            SPLASH,
-            UPDATE,
-            UPDATE_YXZ,
-            MODEL_DRAW,
+            self.symbols["UpdateItemMotion"],
+            self.symbols["UpdateItemScaledMotion"],
+            self.symbols["DrawItem"],
+            self.symbols["DrawItemYXZ"],
+            self.symbols["TraverseTerrainRay"],
+            self.symbols["SpawnWaterRipple"],
+            self.symbols["SpawnWaterSplash"],
+            self.symbols["UpdateModelPartZYX"],
+            self.symbols["UpdateModelPart"],
+            self.symbols["DrawModelInstance"],
         ):
+            entry = self.redirects.get(entry, entry)
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -72,69 +103,93 @@ class MotionMachine(ItemMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if canonical in (MOTION, SCALED, DRAW, DRAW_YXZ):
+        if canonical in (
+            self.symbols["UpdateItemMotion"],
+            self.symbols["UpdateItemScaledMotion"],
+            self.symbols["DrawItem"],
+            self.symbols["DrawItemYXZ"],
+        ):
             return
         if canonical not in (
-            TRAVERSE,
-            RIPPLE,
-            SPLASH,
-            TERRAIN,
-            UPDATE,
-            UPDATE_YXZ,
-            MODEL_DRAW,
+            self.symbols["TraverseTerrainRay"],
+            self.symbols["SpawnWaterRipple"],
+            self.symbols["SpawnWaterSplash"],
+            self.symbols["GetTerrainHeight"],
+            self.symbols["UpdateModelPartZYX"],
+            self.symbols["UpdateModelPart"],
+            self.symbols["DrawModelInstance"],
         ):
             return super().boundary(cpu, address, size, data)
+        address = canonical
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == TERRAIN:
+        if address == self.symbols["GetTerrainHeight"]:
             event = ("terrain", self.probes, *map(signed, args))
-        elif address == TRAVERSE:
+        elif address == self.symbols["TraverseTerrainRay"]:
             event = (
                 "ray",
                 get(self, args[0], 16),
                 get(self, args[1], 6),
                 short(args[2]),
             )
-        elif address in (RIPPLE, SPLASH):
+        elif address in (
+            self.symbols["SpawnWaterRipple"],
+            self.symbols["SpawnWaterSplash"],
+        ):
             event = (
-                "ripple" if address == RIPPLE else "splash",
+                "ripple" if address == self.symbols["SpawnWaterRipple"] else "splash",
                 get(self, args[0], 16),
                 signed(args[1]),
             )
-        elif address in (UPDATE, UPDATE_YXZ):
+        elif address in (
+            self.symbols["UpdateModelPartZYX"],
+            self.symbols["UpdateModelPart"],
+        ):
             event = (
                 "update",
                 args[0],
                 get(self, args[0], 88),
-                struct.unpack("<h", get(self, MODE, 2))[0],
+                struct.unpack("<h", get(self, self.symbols["ModelDrawMode"], 2))[0],
             )
         else:
             event = (
                 "model",
                 args[0],
                 get(self, args[0], 180),
-                struct.unpack("<h", get(self, MODE, 2))[0],
+                struct.unpack("<h", get(self, self.symbols["ModelDrawMode"], 2))[0],
             )
         self.events.append(event)
         for target, contents in self.mutations.get(
-            (event[0], self.probes) if address == TERRAIN else event[0], ()
+            (event[0], self.probes)
+            if address == self.symbols["GetTerrainHeight"]
+            else event[0],
+            (),
         ):
             put(self, target, contents)
-        if address == TERRAIN:
+        if address == self.symbols["GetTerrainHeight"]:
             height, material = self.replies[min(self.probes, len(self.replies) - 1)]
             self.probes += 1
-            put(self, CURRENT, struct.pack("<I", NODE))
+            put(self, self.symbols["TerrainCurrentNode"], struct.pack("<I", NODE))
             put(self, NODE + 12, struct.pack("<H", material & 65535))
             cpu.reg_write(mips.UC_MIPS_REG_V0, height & 0xFFFFFFFF)
-        elif address == TRAVERSE:
+        elif address == self.symbols["TraverseTerrainRay"]:
             cpu.reg_write(mips.UC_MIPS_REG_V0, HIT if self.ray_hit is not None else 0)
-        elif address == RIPPLE and self.ripple_replacement is not None:
+        elif (
+            address == self.symbols["SpawnWaterRipple"]
+            and self.ripple_replacement is not None
+        ):
             put(self, args[0], struct.pack("<4i", *self.ripple_replacement))
-        if address not in (UPDATE, UPDATE_YXZ):
+        if address not in (
+            self.symbols["UpdateModelPartZYX"],
+            self.symbols["UpdateModelPart"],
+        ):
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 class ExpectedMotion:
-    def __init__(self, state, replies, hit, mutations, replacement):
+    def __init__(
+        self, state, replies, hit, mutations, replacement, symbols=MAIN_SYMBOLS
+    ):
+        self.symbols = symbols
         self.state, self.replies, self.hit = state, replies, hit
         self.mutations, self.replacement = mutations or {}, replacement
         self.events, self.probes = [], 0
@@ -155,7 +210,7 @@ class ExpectedMotion:
         self.emit("terrain", self.probes, self.value(32), y, self.value(40), 2)
         height, material = self.replies[min(self.probes, len(self.replies) - 1)]
         self.probes += 1
-        word(self.state, CURRENT, NODE)
+        word(self.state, self.symbols["TerrainCurrentNode"], NODE)
         half(self.state, NODE + 12, material)
         return height
 
@@ -199,7 +254,7 @@ class ExpectedMotion:
                     self.set(36, self.value(36) - self.value(100))
             else:
                 self.set(132, height)
-                node = number(self.state, CURRENT, "<I")
+                node = number(self.state, self.symbols["TerrainCurrentNode"], "<I")
                 material = number(self.state, node + 12, "<H") & 0xF00
                 if material in (0x200, 0x300):
                     water = True
@@ -237,7 +292,7 @@ class ExpectedMotion:
 def motion_case(
     machines,
     *,
-    entry=MOTION,
+    entry=None,
     position=(100, -300, 500, -777),
     velocity=(123, 17, -89, 32),
     state=1,
@@ -248,36 +303,44 @@ def motion_case(
     mutations=None,
     replacement=None,
     ticks=1,
+    symbols=MAIN_SYMBOLS,
 ):
+    entry = symbols["UpdateItemMotion"] if entry is None else entry
     memory = owned(
-        (), ((SLOT - 8, 164), (CURRENT - 8, 20), (NODE - 8, 48), (HIT - 8, 32))
+        (),
+        (
+            (SLOT - 8, 164),
+            (symbols["TerrainCurrentNode"] - 8, 20),
+            (NODE - 8, 48),
+            (HIT - 8, 32),
+        ),
     )
     patch(memory, OBJECT + 32, struct.pack("<4i", *position))
     patch(memory, OBJECT + 96, struct.pack("<4i", *velocity))
     word(memory, OBJECT + 4, flags)
     word(memory, OBJECT + 128, state)
     word(memory, OBJECT + 132, floor)
-    word(memory, CURRENT, NODE)
+    word(memory, symbols["TerrainCurrentNode"], NODE)
     half(memory, NODE + 12, 0)
     half(memory, NODE + 28, 0x300)
     if hit is not None:
         patch(memory, HIT, struct.pack("<4i", *hit))
-    expected = ExpectedMotion(memory, replies, hit, mutations, replacement)
+    expected = ExpectedMotion(memory, replies, hit, mutations, replacement, symbols)
     for machine in machines:
         machine.probes, machine.replies, machine.ray_hit = 0, replies, hit
         machine.mutations, machine.ripple_replacement = mutations or {}, replacement
         for address, data in memory.items():
             put(machine, address, bytes(data))
     for _ in range(ticks):
-        result = expected.step(entry == SCALED)
+        result = expected.step(entry == symbols["UpdateItemScaledMotion"])
         run(machines, memory, entry, (OBJECT,), result & 0xFFFFFFFF, expected.events)
         expected.events.clear()
 
 
-def motion_cases(machines):
+def motion_cases(machines, symbols=MAIN_SYMBOLS):
     cases = []
     for entry, state, (height, material), hit in itertools.product(
-        (MOTION, SCALED),
+        (symbols["UpdateItemMotion"], symbols["UpdateItemScaledMotion"]),
         (-2147483648, -1, 0, 1, 500, 501, 4096, 2147483647),
         (
             (-2147483648, 0),
@@ -298,7 +361,7 @@ def motion_cases(machines):
             )
         )
     for entry, height, y, flags in itertools.product(
-        (MOTION, SCALED),
+        (symbols["UpdateItemMotion"], symbols["UpdateItemScaledMotion"]),
         (-2147483648, 0, 20, 21, 1000),
         (-1, 0, 19, 20, 21),
         (0, 1, 0x80000000),
@@ -314,7 +377,7 @@ def motion_cases(machines):
             )
         )
     for entry, axis, value in itertools.product(
-        (MOTION, SCALED),
+        (symbols["UpdateItemMotion"], symbols["UpdateItemScaledMotion"]),
         range(3),
         (
             -2147483648,
@@ -339,7 +402,7 @@ def motion_cases(machines):
             )
         )
     for entry, velocity in itertools.product(
-        (MOTION, SCALED),
+        (symbols["UpdateItemMotion"], symbols["UpdateItemScaledMotion"]),
         (
             (-2147483648, 2147483647, 65535, 1),
             (32768, -32769, 65537, -2147483648),
@@ -348,7 +411,7 @@ def motion_cases(machines):
         ),
     ):
         cases.append(dict(entry=entry, state=4097, velocity=velocity))
-    for entry in (MOTION, SCALED):
+    for entry in (symbols["UpdateItemMotion"], symbols["UpdateItemScaledMotion"]):
         for y in (-1, 0, 1):
             cases.append(
                 dict(
@@ -365,7 +428,14 @@ def motion_cases(machines):
                 dict(
                     entry=entry,
                     state=501,
-                    mutations={"ray": [(CURRENT, struct.pack("<I", NODE + 16))]},
+                    mutations={
+                        "ray": [
+                            (
+                                symbols["TerrainCurrentNode"],
+                                struct.pack("<I", NODE + 16),
+                            )
+                        ]
+                    },
                 ),
                 dict(
                     entry=entry,
@@ -414,7 +484,7 @@ def motion_cases(machines):
         )
     for case in cases:
         try:
-            motion_case(machines, **case)
+            motion_case(machines, symbols=symbols, **case)
         except Exception as error:
             raise ValueError(f"item motion case failed: {case}") from error
     return len(cases)
@@ -424,21 +494,23 @@ def drawing_case(
     machines,
     math,
     *,
-    entry=DRAW,
+    entry=None,
     item=1,
     rotation=(317, -511, 93, -1),
     change=None,
     alias=None,
+    symbols=MAIN_SYMBOLS,
 ):
+    entry = symbols["DrawItem"] if entry is None else entry
     model = MODEL_A if alias is None else SLOT + alias
     memory = owned(
         (),
         (
             (SLOT - 192, 512),
-            (TABLE - 8, 128),
+            (symbols["ItemModels"] - 8, 128),
             (MODEL_A - 8, 196),
             (MODEL_B - 8, 196),
-            (MODE - 8, 20),
+            (symbols["ModelDrawMode"] - 8, 20),
         ),
     )
     half(memory, SLOT, item)
@@ -446,14 +518,20 @@ def drawing_case(
     if alias == -16:
         half(memory, SLOT + 28, 2)
     for index in range(-1, 28):
-        word(memory, TABLE + index * 4, model if index == item else MODEL_B)
+        word(
+            memory,
+            symbols["ItemModels"] + index * 4,
+            model if index == item else MODEL_B,
+        )
     for machine in machines:
         machine.mutations = change or {}
         for address, data in memory.items():
             put(machine, address, bytes(data))
 
     def selected():
-        return number(memory, TABLE + number(memory, SLOT, "<h") * 4, "<I")
+        return number(
+            memory, symbols["ItemModels"] + number(memory, SLOT, "<h") * 4, "<I"
+        )
 
     patch(memory, selected() + 172, peek(memory, OBJECT + 112, 8))
     destination = selected() + 4
@@ -466,24 +544,31 @@ def drawing_case(
             "update",
             part,
             peek(memory, part, 88),
-            number(memory, MODE, "<h"),
+            number(memory, symbols["ModelDrawMode"], "<h"),
         )
     ]
     for address, data in (change or {}).get("update", ()):
         patch(memory, address, data)
     put(math, PART, peek(memory, part, 88))
-    math.call(ROTATE_YXZ if entry == DRAW_YXZ else ROTATE, PART + 80, PART + 4)
+    math.call(
+        symbols["RotMatrixYXZ"]
+        if entry == symbols["DrawItemYXZ"]
+        else symbols["RotMatrixZYX"],
+        PART + 80,
+        PART + 4,
+    )
     patch(memory, part + 4, get(math, PART + 4, 32))
     word(memory, part, 0)
     model = selected()
-    half(memory, MODE, 1)
+    half(memory, symbols["ModelDrawMode"], 1)
     events.append(("model", model, peek(memory, model, 180), 1))
     for address, data in (change or {}).get("model", ()):
         patch(memory, address, data)
     run(machines, memory, entry, (SLOT,), 0, events)
 
 
-def drawing_cases(machines, math, entry=DRAW):
+def drawing_cases(machines, math, entry=None, symbols=MAIN_SYMBOLS):
+    entry = symbols["DrawItem"] if entry is None else entry
     count = 0
     for item, rotation in itertools.product(
         (-1, 0, 1, 20, 27),
@@ -494,19 +579,26 @@ def drawing_cases(machines, math, entry=DRAW):
             (4096, -4096, 16384, -32768),
         ),
     ):
-        drawing_case(machines, math, entry=entry, item=item, rotation=rotation)
+        drawing_case(
+            machines, math, symbols=symbols, entry=entry, item=item, rotation=rotation
+        )
         count += 1
     for change in (
-        {"update": [(TABLE + 4, struct.pack("<I", MODEL_B))]},
+        {"update": [(symbols["ItemModels"] + 4, struct.pack("<I", MODEL_B))]},
         {"update": [(SLOT, struct.pack("<h", 2))]},
         {"update": [(MODEL_A + 172, struct.pack("<4h", 91, 93, 95, 97))]},
         {"model": [(SLOT, struct.pack("<h", 2))]},
     ):
-        drawing_case(machines, math, entry=entry, change=change)
+        drawing_case(machines, math, symbols=symbols, entry=entry, change=change)
         count += 1
     for alias in (0, 16, -16, -172):
         drawing_case(
-            machines, math, entry=entry, alias=alias, rotation=(2, -511, 93, -1)
+            machines,
+            math,
+            symbols=symbols,
+            entry=entry,
+            alias=alias,
+            rotation=(2, -511, 93, -1),
         )
         count += 1
     return count

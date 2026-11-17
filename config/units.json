@@ -6039,6 +6039,120 @@
       ]
     },
     {
+      "start": "0x28414",
+      "size": 808,
+      "source": "src/game.exe/item_selection.c",
+      "functions": [
+        "CountActorItems",
+        "FindActorItem",
+        "SelectActorItem"
+      ],
+      "gp_externs": [
+        "ItemSelectionRow"
+      ]
+    },
+    {
+      "start": "0x2873c",
+      "size": 88,
+      "source": "src/game.exe/item_refresh.c",
+      "functions": [
+        "RefreshActorItemSelection"
+      ]
+    },
+    {
+      "start": "0x28794",
+      "size": 140,
+      "source": "src/game.exe/item_consume.c",
+      "functions": [
+        "ConsumeActorItem"
+      ]
+    },
+    {
+      "start": "0x28820",
+      "size": 56,
+      "source": "src/game.exe/item_refund.c",
+      "functions": [
+        "RefundActorItem"
+      ]
+    },
+    {
+      "start": "0x28858",
+      "size": 508,
+      "source": "src/game.exe/item_notify.c",
+      "functions": [
+        "NotifyItemPickup",
+        "DrawPickupNotifications"
+      ]
+    },
+    {
+      "start": "0x28a54",
+      "size": 288,
+      "source": "src/game.exe/item_image.c",
+      "functions": [
+        "PrepareItemImage"
+      ]
+    },
+    {
+      "start": "0x299e4",
+      "size": 392,
+      "source": "src/game.exe/item_pool.c",
+      "functions": [
+        "ResetItems",
+        "AllocateItem",
+        "RegisterItem",
+        "RemoveItem"
+      ],
+      "gp_externs": [
+        "ItemStorage",
+        "ItemFreeCursor",
+        "ItemResetPending"
+      ]
+    },
+    {
+      "start": "0x29b74",
+      "size": 48,
+      "source": "src/game.exe/item_held.c",
+      "functions": [
+        "ShowHeldActorItem",
+        "HideHeldActorItem"
+      ],
+      "gp_externs": [
+        "HeldItemModel"
+      ]
+    },
+    {
+      "start": "0x2c024",
+      "size": 812,
+      "source": "src/game.exe/item_motion.c",
+      "functions": [
+        "UpdateItemMotion"
+      ]
+    },
+    {
+      "start": "0x2c350",
+      "size": 968,
+      "source": "src/game.exe/item_scaled_motion.c",
+      "functions": [
+        "UpdateItemScaledMotion"
+      ]
+    },
+    {
+      "start": "0x2c718",
+      "size": 288,
+      "source": "src/game.exe/item_draw.c",
+      "functions": [
+        "DrawItem"
+      ]
+    },
+    {
+      "start": "0x2c838",
+      "size": 288,
+      "source": "src/game.exe/item_draw_yxz.c",
+      "functions": [
+        "DrawItemYXZ"
+      ]
+    },
+    {
       "start": "0x2eba0",
       "size": 416,
       "source": "src/game.exe/actor_audio_relative.c",
