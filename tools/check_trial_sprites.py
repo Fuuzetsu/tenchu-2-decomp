@@ -26,6 +26,8 @@ import check_water_effects as water
 
 
 class TrialSpriteMachine(sprites.SpriteMachine, water.WaterMachine):
+    sound = spawns.SpriteSpawnMachine.sound
+
     def __init__(self, image, *, symbols, gp, sources=()):
         super().__init__(
             image,
@@ -42,6 +44,8 @@ class TrialSpriteMachine(sprites.SpriteMachine, water.WaterMachine):
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.dispatch_entry, begin=entry, end=entry
         )
+        entry = self.redirects.get(symbols["PlayActorSound"], symbols["PlayActorSound"])
+        self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.sound, begin=entry, end=entry)
 
     def dispatch_entry(self, cpu, address, size, data):
         self.record = cpu.reg_read(mips.UC_MIPS_REG_A0)
@@ -71,6 +75,8 @@ def setup(machines, symbols, initial=0, seed=1, case=0):
             "BubbleSprite",
             "HitSparkSprite",
             "WeaponSparkSprite",
+            "ExplosionSprites",
+            "EmberSprite",
         )
     ]
     for base, size in (
@@ -95,8 +101,9 @@ def spawn(machines, expected, active, symbols, name, args):
         "SpawnFlame": spawns.flame,
         "SpawnDispersingSmoke": spawns.dispersing,
         "SpawnHitSparks": spawns.sparks,
+        "SpawnExplosion": spawns.explosion,
     }[name]
-    if name == "SpawnSmoke":
+    if name in ("SpawnSmoke", "SpawnExplosion"):
         predict(expected, active, *args, events, machines[0], symbols)
     else:
         predict(expected, active, *args, events, symbols)
@@ -238,6 +245,9 @@ def check_carried(machines, symbols):
             ("SpawnFlame", (water.POSITION, 1024, 10)),
             ("SpawnHitSparks", (water.POSITION, 0)),
             ("SpawnHitSparks", (water.POSITION, 1)),
+            ("SpawnExplosion", (water.POSITION, 0)),
+            ("SpawnExplosion", (water.POSITION, 1)),
+            ("SpawnExplosion", (water.POSITION, 2)),
         ]
     )
     for name, args in calls:
@@ -316,6 +326,56 @@ def check_carried(machines, symbols):
     return len(calls) + 112
 
 
+def check_explosions(machines, symbols):
+    count = 0
+    kinds = (-2147483648, -1, 0, 1, 2, 3, 65536, 65538, 2147483647)
+    for initial, seed, kind, position in itertools.product(
+        (0, 56, 61, 62), (0, 1, 0xFFFFFFFF), kinds, range(3)
+    ):
+        expected, active = setup(machines, symbols, initial, seed, position)
+        spawn(
+            machines,
+            expected,
+            active,
+            symbols,
+            "SpawnExplosion",
+            (water.POSITION, kind),
+        )
+        if any(
+            len(machine.random) != (96 if kind == 0 else 30) for machine in machines
+        ):
+            raise ValueError("trial explosion RNG count differs")
+        count += 1
+    for kind, (initial, source) in itertools.product(
+        (0, 1, 2),
+        (
+            (0, water.POOL),
+            (0, water.POOL + 12),
+            (61, water.POOL + 60 * pool.STRIDE),
+            (62, water.POOL + 4 * pool.STRIDE + 12),
+            (0, symbols["RandomSeed"] - 4),
+            (62, symbols["RandomSeed"] - 4),
+        ),
+    ):
+        expected, active = setup(machines, symbols, initial, case=2)
+        spawn(machines, expected, active, symbols, "SpawnExplosion", (source, kind))
+        count += 1
+    for victim, kind in itertools.product((0, 61), (0, 1, 2)):
+        expected, active = setup(machines, symbols, 62)
+        for i, record in enumerate(active):
+            pool.word(expected, record, 4 if i == victim else i % 4, machines)
+        spawn(
+            machines,
+            expected,
+            active,
+            symbols,
+            "SpawnExplosion",
+            (water.POSITION, kind),
+        )
+        count += 1
+    return count
+
+
 def check():
     spec = json.loads((ROOT / "config/images.json").read_text())["trial.exe"]
     original = (ROOT / spec["path"]).read_bytes()
@@ -331,6 +391,7 @@ def check():
         for image, code in ((original, ()), (rebuilt, ()), (rebuilt, sources))
     ]
     counts = check_spawns(machines, symbols)
+    counts["explosions"] = check_explosions(machines, symbols)
     print(f"Trial sprite construction: {counts}", flush=True)
     counts["motion returns"], counts["motion traps"] = sprites.check_owned(
         machines, symbols, (symbols["DrawSmokeSpriteEffect"],)

@@ -16,11 +16,12 @@ from unicorn import mips_const as mips
 
 from build import compile_fixture
 from check_actor_setup import read
-from check_effect_pool import MEMSET, expect_unlink, patch, run, word
+from check_effect_pool import expect_unlink, patch, run, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
-from check_model_draw import DEPTH_LIMIT, ROT_TRANS_PERS
-from check_point_effects import PROJECT, PointMachine, install_limit, transform_events
+from check_model_draw import ROT_TRANS_PERS
+from check_point_effects import PointMachine, install_limit, transform_events
+from check_point_effects import MAIN_SYMBOLS as POINT_SYMBOLS
 from check_quad_effects import field
 from check_sprite_spawns import half
 from check_terrain_height import NORMAL, HeightMachine
@@ -43,16 +44,43 @@ SOURCE, POINTS, ACTOR, MATH_INPUT, MATH_OUTPUT = (
     0x801B0028,
 )
 
+MAIN_SYMBOLS = {
+    **POINT_SYMBOLS,
+    "CreateLineTrail": LINE_CREATE,
+    "DrawLineTrail": LINE_DRAW,
+    "UpdateLineTrail": LINE_PUSH,
+    "CreateProjectedQuadEffect": QUAD_CREATE,
+    "DrawProjectedQuadEffect": QUAD_DRAW,
+    "DrawActorShadow": ACTOR_SHADOW,
+    "DrawFootShadow": SHADOW,
+    "DrawGouraudLine": LINE_SUBMIT,
+    "DrawTexturedQuad": QUAD_SUBMIT,
+    "ActorShadowQuad": SHADOW_QUAD,
+    "DrawWorldLine": WORLD_LINE,
+    "RotTransPers": ROT_TRANS_PERS,
+    "VectorNormalSS": NORMAL,
+}
+
 
 class GeometryMachine(PointMachine):
     normal = HeightMachine.normal
 
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
+        normal = symbols["VectorNormalSS"]
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.normal, begin=NORMAL, end=NORMAL + 0xF0
+            unicorn.UC_HOOK_CODE, self.normal, begin=normal, end=normal + 0xF0
         )
-        for entry in (NORMAL, ROT_TRANS_PERS, LINE_SUBMIT, QUAD_SUBMIT):
+        self.geometry_entries = {
+            self.redirects.get(symbols[name], symbols[name]): symbols[name]
+            for name in (
+                "VectorNormalSS",
+                "RotTransPers",
+                "DrawGouraudLine",
+                "DrawTexturedQuad",
+            )
+        }
+        for entry in self.geometry_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -60,17 +88,23 @@ class GeometryMachine(PointMachine):
         self.mutation = None
 
     def observe(self, cpu, address, size, data):
-        if address == MEMSET and cpu.reg_read(mips.UC_MIPS_REG_A2) == 8:
+        if (
+            self.pool_entries.get(address) == "memset"
+            and cpu.reg_read(mips.UC_MIPS_REG_A2) == 8
+        ):
             self.events.append(("clear_origin", cpu.reg_read(mips.UC_MIPS_REG_A1), 8))
         else:
             super().observe(cpu, address, size, data)
 
     def boundary(self, cpu, address, size, data):
+        address = self.geometry_entries.get(
+            address, self.point_entries.get(address, address)
+        )
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == NORMAL:
+        if address == self.symbols["VectorNormalSS"]:
             self.events.append(("normal", read(self, args[0], "<3h")))
             return
-        if address == LINE_SUBMIT:
+        if address == self.symbols["DrawGouraudLine"]:
             self.events.append(
                 (
                     "line",
@@ -82,11 +116,11 @@ class GeometryMachine(PointMachine):
                     signed(args[2]),
                 )
             )
-        elif address == QUAD_SUBMIT:
+        elif address == self.symbols["DrawTexturedQuad"]:
             self.events.append(
                 ("quad", get(self, args[0], 52), signed(args[1]), signed(args[2]))
             )
-        elif address == ROT_TRANS_PERS:
+        elif address == self.symbols["RotTransPers"]:
             self.events.append(("project", read(self, args[0], "<3h")))
             xy, depth = self.projections[self.project_index]
             self.project_index += 1
@@ -96,7 +130,7 @@ class GeometryMachine(PointMachine):
             put(self, args[2], struct.pack("<I", 0x12345678))
             put(self, args[3], struct.pack("<I", 0xFEDCBA98))
             cpu.reg_write(mips.UC_MIPS_REG_V0, depth & 0xFFFFFFFF)
-        elif address == PROJECT and self.shadow:
+        elif address == self.symbols["RotTransPers3"] and self.shadow:
             self.events.append(
                 ("triple", tuple(read(self, target, "<3h") for target in args[:3]))
             )
@@ -110,20 +144,20 @@ class GeometryMachine(PointMachine):
             put(self, extra[2], struct.pack("<I", 0x76543210))
             put(self, extra[3], struct.pack("<I", 0x89ABCDEF))
             if self.mutation:
-                put(self, SHADOW_QUAD + 4, self.mutation)
+                put(self, self.symbols["ActorShadowQuad"] + 4, self.mutation)
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.triple_depth & 0xFFFFFFFF)
         else:
             return super().boundary(cpu, address, size, data)
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def setup(machines, count=0):
-    expected, active = prepare(machines, count, (0, 0, 0, 0), 1)
+def setup(machines, count=0, symbols=MAIN_SYMBOLS):
+    expected, active = prepare(machines, count, (0, 0, 0, 0), 1, symbols=symbols)
     for base, size in (
         (SOURCE - 8, 64),
         (POINTS - 8, 80),
         (ACTOR - 8, 0x180),
-        (SHADOW_QUAD - 8, 68),
+        (symbols["ActorShadowQuad"] - 8, 68),
     ):
         expected[base] = bytearray((i * 47 + 19) & 255 for i in range(size))
         for machine in machines:
@@ -136,24 +170,36 @@ def setup(machines, count=0):
 
 
 class WorldLineMachine(GeometryMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.source = code is not None
         if code is not None:
             put(self, WORLD_LINE_CODE, code)
-        self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.boundary, begin=WORLD_LINE, end=WORLD_LINE
-        )
+        if code is not None:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                self.boundary,
+                begin=symbols["DrawWorldLine"],
+                end=symbols["DrawWorldLine"],
+            )
 
     def boundary(self, cpu, address, size, data):
-        if address == WORLD_LINE:
+        address = self.geometry_entries.get(
+            address, self.point_entries.get(address, address)
+        )
+        if address == self.symbols["DrawWorldLine"]:
             if self.source:
                 cpu.reg_write(mips.UC_MIPS_REG_PC, WORLD_LINE_CODE)
             return
-        if address not in (PROJECT, LINE_SUBMIT):
+        if address not in (
+            self.symbols["RotTransPers3"],
+            self.symbols["DrawGouraudLine"],
+        ):
             return super().boundary(cpu, address, size, data)
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == PROJECT:
+        if address == self.symbols["RotTransPers3"]:
             self.events.append(
                 ("triple", tuple(read(self, target, "<3h") for target in args[:3]))
             )
@@ -165,7 +211,11 @@ class WorldLineMachine(GeometryMachine):
             for target, xy in zip((args[3], *extra[:2]), self.triple_xy, strict=True):
                 put(self, target, struct.pack("<2h", *xy))
             if self.changed_limit is not None:
-                put(self, DEPTH_LIMIT, struct.pack("<i", self.changed_limit))
+                put(
+                    self,
+                    self.symbols["ModelDepthLimit"],
+                    struct.pack("<i", self.changed_limit),
+                )
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.triple_depth & 0xFFFFFFFF)
         else:
             self.events.append(
@@ -182,7 +232,7 @@ class WorldLineMachine(GeometryMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def check_world_lines(machines):
+def check_world_lines(machines, symbols=MAIN_SYMBOLS):
     cases = []
     for depth, limit, xy in itertools.product(
         (-2147483648, -5, -4, -1, 0, 1, 3, 4, 4095, 4096, 4099, 4100, 2147483647),
@@ -203,7 +253,7 @@ def check_world_lines(machines):
         cases.append((4096, 1024, (192, 152), offset, changed))
     colors = (0, 0xFFFFFFFF, 0x00AA5F7F, 0xAB123456)
     for i, (raw, limit, xy, offset, changed) in enumerate(cases):
-        state, _ = setup(machines)
+        state, _ = setup(machines, symbols=symbols)
         patch(
             state,
             SOURCE,
@@ -227,9 +277,9 @@ def check_world_lines(machines):
         events = transform_events(peek(state, SOURCE, 12), bytes(6), 0)
         events.append(("triple", ((0, 0, 0), delta, (0, 0, 0))))
         triple = ((32767, -32768), xy, (-321, 654))
-        install_limit(machines, state, limit)
+        install_limit(machines, state, limit, symbols=symbols)
         if changed is not None:
-            word(state, DEPTH_LIMIT, changed)
+            word(state, symbols["ModelDepthLimit"], changed)
         depth = raw >> 2
         if (
             depth != 0
@@ -244,31 +294,65 @@ def check_world_lines(machines):
         run(
             machines,
             state,
-            WORLD_LINE,
+            symbols["DrawWorldLine"],
             (SOURCE, SOURCE + offset, colors[i % len(colors)]),
             events=events,
         )
     return len(cases)
 
 
-def check_construction(machines):
+def check_construction(machines, symbols=MAIN_SYMBOLS):
     count = 0
-    for entry, priority, handler in ((LINE_CREATE, 3, 3), (QUAD_CREATE, 7, 8)):
+    for entry, priority, handler in (
+        (symbols["CreateLineTrail"], 3, 3),
+        (symbols["CreateProjectedQuadEffect"], 7, 8),
+    ):
         for initial in (0, 61, 62):
-            expected, active = setup(machines, initial)
+            expected, active = setup(machines, initial, symbols=symbols)
             events = []
-            record = construct(expected, active, priority, handler, events)
+            record = construct(
+                expected, active, priority, handler, events, symbols=symbols
+            )
             run(machines, expected, entry, result=record + 12, events=events)
             count += 1
     return count
 
 
-def check_lines(machines):
+def line_events(expected, active, record, symbols=MAIN_SYMBOLS):
+    data = record + 12
+    colors = list(peek(expected, data + 0xC0, 3))
+    steps = struct.unpack("<3h", peek(expected, data + 0xC4, 6))
+    blend, finished, amount = struct.unpack("<3h", peek(expected, data + 0xCC, 6))
+    events = []
+    for i in range(max(0, amount - 1)):
+        following = [
+            max(0, min(255, value + step))
+            for value, step in zip(colors, steps, strict=True)
+        ]
+        events.append(
+            (
+                "line",
+                bytes(colors),
+                struct.unpack("<2h", peek(expected, data + i * 4, 4)),
+                bytes(following),
+                struct.unpack("<2h", peek(expected, data + (i + 1) * 4, 4)),
+                blend,
+                1,
+            )
+        )
+        colors = following
+    if finished:
+        expect_unlink(expected, active, record, len(active) - 1, symbols=symbols)
+        events.append(("remove", record))
+    return events
+
+
+def check_lines(machines, symbols=MAIN_SYMBOLS):
     samples = draws = 0
     for amount, source_kind in itertools.product(
         (-1, 0, 1, 46, 47, 48, 52), ("external", "unaligned", "overlap", "stop")
     ):
-        expected, active = setup(machines, 1)
+        expected, active = setup(machines, 1, symbols=symbols)
         data = active[0] + 12
         half(expected, data + 0xD0, amount)
         for machine in machines:
@@ -289,7 +373,7 @@ def check_lines(machines):
         run(
             machines,
             expected,
-            LINE_PUSH,
+            symbols["UpdateLineTrail"],
             (data, source),
             result=field(expected, data + 0xD0) & 0xFFFFFFFF,
         )
@@ -299,47 +383,44 @@ def check_lines(machines):
         (0, 1, -1),
         ((0, 0, 0), (-32768, 32767, -1), (17, -19, 257)),
     ):
-        expected, active = setup(machines, 3)
+        expected, active = setup(machines, 3, symbols=symbols)
         record = active[1]
         data = record + 12
         patch(expected, data + 0xC0, bytes((5, 128, 250, 0x71)), machines)
         patch(expected, data + 0xC4, struct.pack("<3h", *steps), machines)
         patch(expected, data + 0xCC, struct.pack("<3h", -3, finished, amount), machines)
-        colors = [5, 128, 250]
-        events = []
-        for i in range(max(0, amount - 1)):
-            following = [
-                max(0, min(255, value + step))
-                for value, step in zip(colors, steps, strict=True)
-            ]
-            events.append(
-                (
-                    "line",
-                    bytes(colors),
-                    struct.unpack("<2h", peek(expected, data + i * 4, 4)),
-                    bytes(following),
-                    struct.unpack("<2h", peek(expected, data + (i + 1) * 4, 4)),
-                    -3,
-                    1,
-                )
-            )
-            colors = following
-        if finished:
-            expect_unlink(expected, active, record, 2)
-            events.append(("remove", record))
-        run(machines, expected, LINE_DRAW, (record,), events=events)
+        events = line_events(expected, active, record, symbols)
+        run(machines, expected, symbols["DrawLineTrail"], (record,), events=events)
         draws += 1
     return samples, draws
 
 
-def check_projected(machines):
+def projected_events(expected, record, projections):
+    data = record + 12
+    parent = field(expected, data + 0x88, "<I")
+    blend = field(expected, data + 0x8C)
+    depths = [depth for _, depth in projections]
+    events = [("clear_origin", 0, 8)]
+    for i, (xy, _) in enumerate(projections):
+        events += transform_events(
+            peek(expected, field(expected, data + i * 4, "<I"), 12), bytes(6), parent
+        )
+        events.append(("project", (0, 0, 0)))
+        patch(expected, data + 0x54 + 8 + i * 12, struct.pack("<2h", *xy))
+    events.append(
+        ("quad", peek(expected, data + 0x54, 52), signed(sum(depths)) >> 4, blend)
+    )
+    return events
+
+
+def check_projected(machines, symbols=MAIN_SYMBOLS):
     count = 0
     for parent, blend, depths in itertools.product(
         (0, 0x801D0100),
         (-32768, 0, 1, 32767),
         ((4, 8, 12, 16), (0, -1, -4, -2147483648), (2147483647,) * 4),
     ):
-        expected, active = setup(machines, 1)
+        expected, active = setup(machines, 1, symbols=symbols)
         record = active[0]
         data = record + 12
         patch(
@@ -354,24 +435,21 @@ def check_projected(machines):
             ((short(i * 8192 - 32768), short(32767 - i * 53)), depth)
             for i, depth in enumerate(depths)
         ]
-        events = [("clear_origin", 0, 8)]
-        for i, (xy, _) in enumerate(projections):
-            events += transform_events(
-                peek(expected, POINTS + i * 16, 12), bytes(6), parent
-            )
-            events.append(("project", (0, 0, 0)))
-            patch(expected, data + 0x54 + 8 + i * 12, struct.pack("<2h", *xy))
-        events.append(
-            ("quad", peek(expected, data + 0x54, 52), signed(sum(depths)) >> 4, blend)
-        )
+        events = projected_events(expected, record, projections)
         for machine in machines:
             machine.projections = projections
-        run(machines, expected, QUAD_DRAW, (record,), events=events)
+        run(
+            machines,
+            expected,
+            symbols["DrawProjectedQuadEffect"],
+            (record,),
+            events=events,
+        )
         count += 1
     return count
 
 
-def shadow_geometry(feet, width, math_machine):
+def shadow_geometry(feet, width, math_machine, symbols=MAIN_SYMBOLS):
     first, second = feet
     heights = [max(foot[1], foot[3]) for foot in feet]
     position = (
@@ -390,7 +468,7 @@ def shadow_geometry(feet, width, math_machine):
     if abs(along[1]) > 1024:
         return None
     put(math_machine, MATH_INPUT, struct.pack("<4h", *along, 0))
-    squared = math_machine.call(NORMAL, MATH_INPUT, MATH_OUTPUT)
+    squared = math_machine.call(symbols["VectorNormalSS"], MATH_INPUT, MATH_OUTPUT)
     normal = read(math_machine, MATH_OUTPUT, "<3h")
     scaled = tuple(short((component * width) >> 12) for component in normal)
     original = along
@@ -404,7 +482,7 @@ def shadow_geometry(feet, width, math_machine):
     return position, original, (negative(along), negative(across), across, along)
 
 
-def check_shadows(machines, math_machine):
+def check_shadows(machines, math_machine, symbols=MAIN_SYMBOLS):
     cases = 0
     feet_cases = [
         ((0, 0, 0, -2147483648), (x, y, z, floor))
@@ -436,11 +514,11 @@ def check_shadows(machines, math_machine):
     for feet, width, projection, limit in itertools.product(
         feet_cases, (-32768, -1, 0, 1, 512, 32767), samples, (-1, 100)
     ):
-        expected, _ = setup(machines)
+        expected, _ = setup(machines, symbols=symbols)
         patch(expected, ACTOR + 0x120, struct.pack("<8i", *feet[0], *feet[1]), machines)
         patch(expected, ACTOR + 12, struct.pack("<h", width), machines)
-        install_limit(machines, expected, limit)
-        geometry = shadow_geometry(feet, width, math_machine)
+        install_limit(machines, expected, limit, symbols=symbols)
+        geometry = shadow_geometry(feet, width, math_machine, symbols=symbols)
         triple = ((-32768, 32767), (12, -34), (-512, 511))
         raw_triple = -2147483648 if cases % 2 else 2147483647
         mutation = b"\x12\x34\x56" if cases % 3 == 0 else None
@@ -460,8 +538,8 @@ def check_shadows(machines, math_machine):
             ):
                 events.append(("triple", (corners[1], corners[2], corners[0])))
                 if mutation:
-                    patch(expected, SHADOW_QUAD + 4, mutation)
-                quad = bytearray(peek(expected, SHADOW_QUAD, 52))
+                    patch(expected, symbols["ActorShadowQuad"] + 4, mutation)
+                quad = bytearray(peek(expected, symbols["ActorShadowQuad"], 52))
                 for i, point in enumerate((triple[2], triple[0], triple[1], xy)):
                     struct.pack_into("<2h", quad, 8 + i * 12, *point)
                 events.append(
@@ -474,7 +552,9 @@ def check_shadows(machines, math_machine):
             machine.triple_depth = raw_triple
             machine.mutation = mutation
         entry, args = (
-            (ACTOR_SHADOW, (ACTOR,)) if cases % 2 else (SHADOW, (ACTOR + 0x120, width))
+            (symbols["DrawActorShadow"], (ACTOR,))
+            if cases % 2
+            else (symbols["DrawFootShadow"], (ACTOR + 0x120, width))
         )
         run(machines, expected, entry, args, events=events)
         cases += 1

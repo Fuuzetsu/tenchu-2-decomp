@@ -61,6 +61,9 @@ STORY_SPRITE, SCREEN_OVERLAY, OVERLAY_SPRITE = 0x80046B94, 0x8004311C, 0x800C53E
 
 MAIN_SYMBOLS = {
     "ProjectModelPoint": POINT,
+    "DrawStorySprite": STORY_SPRITE,
+    "DrawScreenOverlay": SCREEN_OVERLAY,
+    "ScreenOverlaySprite": OVERLAY_SPRITE,
     "DrawProjectedSprite": SPRITE_DRAW,
     "DrawModelInstance": MODEL_DRAW,
     "ProjectModelVertices": PROJECT,
@@ -403,7 +406,7 @@ def check_sprites(machines, symbols=MAIN_SYMBOLS):
     return len(cases)
 
 
-def check_effect_sprites(machines):
+def check_effect_sprites(machines, symbols=MAIN_SYMBOLS):
     cases = [
         ((137, -211), raw, limit)
         for raw, limit in (
@@ -436,8 +439,8 @@ def check_effect_sprites(machines):
             struct.pack_into("<2h", sprite, 28, *scales)
             put(machine, MODEL - 8, b"\x69" * 8 + position + b"\x96" * 8)
             put(machine, SPRITE - 8, b"\x69" * 8 + bytes(sprite) + b"\x96" * 8)
-            put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
-            put(machine, CURRENT_OT, struct.pack("<I", OT))
+            put(machine, symbols["ModelDepthLimit"], struct.pack("<i", limit))
+            put(machine, symbols["CurrentOrderingTable"], struct.pack("<I", OT))
             part_calls = []
 
             def inspect(cpu, address, size, data):
@@ -446,14 +449,14 @@ def check_effect_sprites(machines):
                     (
                         coordinate,
                         get(machine, coordinate, 88),
-                        word(machine, DEPTH_LIMIT),
+                        word(machine, symbols["ModelDepthLimit"]),
                     )
                 )
 
             def project_mutation():
                 put(
                     machine,
-                    DEPTH_LIMIT,
+                    symbols["ModelDepthLimit"],
                     struct.pack("<i", signed(limit + 300 + mutation)),
                 )
 
@@ -462,8 +465,11 @@ def check_effect_sprites(machines):
                     put(machine, address + 20, b"\x5b")
                     put(machine, address + 28, bytes.fromhex("efbefeca"))
 
+            entry = getattr(machine, "redirects", {}).get(
+                symbols["ProjectModelPoint"], symbols["ProjectModelPoint"]
+            )
             handle = machine.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, inspect, begin=POINT, end=POINT
+                unicorn.UC_HOOK_CODE, inspect, begin=entry, end=entry
             )
             try:
                 with drawing(
@@ -472,8 +478,9 @@ def check_effect_sprites(machines):
                     raw,
                     on_project=project_mutation,
                     on_sort=sprite_mutation,
+                    symbols=symbols,
                 ) as calls:
-                    machine.checked_call(STORY_SPRITE, MODEL, SPRITE)
+                    machine.checked_call(symbols["DrawStorySprite"], MODEL, SPRITE)
             finally:
                 machine.cpu.hook_del(handle)
             coordinate = bytearray(88)
@@ -511,7 +518,8 @@ def check_effect_sprites(machines):
                     sprite[20] = 91
             if (
                 calls != expected_calls
-                or word(machine, DEPTH_LIMIT) != (limit + mutation) & 0xFFFFFFFF
+                or word(machine, symbols["ModelDepthLimit"])
+                != (limit + mutation) & 0xFFFFFFFF
                 or get(machine, SPRITE - 8, 52) != b"\x69" * 8 + sprite + b"\x96" * 8
                 or get(machine, MODEL - 8, 32) != b"\x69" * 8 + position + b"\x96" * 8
             ):
@@ -524,15 +532,19 @@ def check_effect_sprites(machines):
     ):
         for machine in machines:
             sprite = bytearray((i * 23 + 11) & 255 for i in range(36))
-            put(machine, OVERLAY_SPRITE - 8, b"\x69" * 8 + bytes(sprite) + b"\x96" * 8)
-            put(machine, CURRENT_OT, struct.pack("<I", OT))
+            put(
+                machine,
+                symbols["ScreenOverlaySprite"] - 8,
+                b"\x69" * 8 + bytes(sprite) + b"\x96" * 8,
+            )
+            put(machine, symbols["CurrentOrderingTable"], struct.pack("<I", OT))
             struct.pack_into("<I", sprite, 20, color)
             struct.pack_into("<2h", sprite, 28, short(scale), short(scale))
-            with drawing(machine) as calls:
-                machine.checked_call(SCREEN_OVERLAY, scale, color)
+            with drawing(machine, symbols=symbols) as calls:
+                machine.checked_call(symbols["DrawScreenOverlay"], scale, color)
             if (
                 calls != [("sprite", bytes(sprite), OT, 1)]
-                or get(machine, OVERLAY_SPRITE - 8, 52)
+                or get(machine, symbols["ScreenOverlaySprite"] - 8, 52)
                 != b"\x69" * 8 + sprite + b"\x96" * 8
             ):
                 raise ValueError("screen overlay color/pad/scales or priority differs")

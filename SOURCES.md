@@ -10194,3 +10194,77 @@ suite pass with all 152 independent units: engine, actors, I/O, models, audio,
 graphics, effects, screen/resources, particles, sprites, weather, surfaces,
 scene effects, AI, routes, perception, combat, actor-update and input. Source/SDK/
 data ownership and ordinary-play validation remain unfinished.
+
+
+## Trial explosions, line/projected geometry and story/screen sprites
+
+This increment reuses unchanged main sources at `57cabdf` (Codex), retaining
+their existing T1 and local-research provenance above. No new sibling source or
+generated decompiler output is imported. Normalized candidates were checked
+against actual hash-verified trial calls/globals and rebuilt with the pinned
+compiler. The following six units add nine exact functions / 2,664 text bytes:
+
+| Shared main source | Trial text range | Bytes / functions |
+| --- | --- | --- |
+| `src/game.exe/explosion_spawn.c` | `80032c34..800330f8` | 1,220 / 1 |
+| `src/game.exe/line_trail.c` | `8003336c..80033554` | 488 / 3 |
+| `src/game.exe/projected_quad.c` | `80033554..80033664` | 272 / 2 |
+| `src/game.exe/screen_overlay.c` | `800367d4..8003680c` | 56 / 1 |
+| `src/game.exe/story_sprite.c` | `80039484..800395ec` | 360 / 1 |
+| `src/game.exe/world_line.c` | `80039834..80039940` | 268 / 1 |
+
+Original handler-table slots 3/8 name DrawLineTrail `800333a8` and
+DrawProjectedQuadEffect `80033598`. All SDK, pool, sprite-template and camera
+bindings used here were already independently established; no SDK code/data
+ownership is inferred from those bindings. The two empty 8-byte bodies at
+`800330f8..80033108` remain unowned and unnamed without caller/data identity.
+
+`check_effect_geometry.py` and the story/screen portion of `check_model_draw.py`
+now accept image bindings and independently linked C. The original main cases
+remain available unchanged. Shared scalar expectations cover line buffering and
+color clamping, four-point projection and signed depth accumulation, shadow
+geometry, world-line coordinate narrowing/aliasing, screen/depth culling, all
+four packed color bytes, temporary story depth-limit expansion and signed scale
+restoration. Live depth-limit and sprite mutations remain in the cases.
+
+`tools/check_trial_geometry.py` passes 1,397 original/rebuilt/independent cases /
+operations: six constructors, 28 line samples, 72 line draws, 24 projected quads,
+648 actor/foot shadows, 327 world lines, 162 story/screen sprites and 130 carried
+operations. The latter create both effects, append 60 points, finish the trail,
+explicitly remove the persistent quad and execute 66 real DrawEffects ticks.
+They compare 1,725 line / 65 quad submissions, all owned state/guards, actual
+handler order, pool/free-slot lists, flame UV updates, ABI and scratchpad guards.
+The capped 47-point history, continuing writes to slot 47 and final draw before
+trail removal are retained. The projected quad has no invented lifetime.
+
+Explosion expectations reuse `check_sprite_spawns.py` with trial bindings.
+Another 348 construction/exhaustion/alias cases include both RNG lengths
+(96 for kind 0, 30 otherwise), all signed kinds, selective full-pool eviction,
+source overlap with allocated records/RNG state and kind 2 sound suppression.
+The existing carried trial sprite test now includes kinds 0, 1 and 2 alongside
+its other effects: fourteen construction calls / 112 dispatcher ticks / 2,021
+sprite submissions. The full trial sprite suite passes 3,005 cases with all 158
+independent source units. Allocation, sprite dispatch/motion, transforms,
+trigonometry and normalization execute; camera composition, projection and final
+line/quad/sprite drawing plus sound playback remain supplied. These checks are
+not trial captures, rendered pixels or ordinary-play validation.
+
+Main model drawing, geometry/world lines and grapple-control regressions pass.
+The main sprite replay retains all 1,800 construction records / 9,233 calls /
+24,879 descriptors, alongside its owned explosion, fuse and other emitters.
+These saved records establish main-image instruction behavior only.
+
+Trial reaches 223 matching C functions / 83,760 text bytes / 157 C units, with
+unchanged 398 read-only bytes, a separate 108-byte assembly body and three
+complete drafts. Its 227 reviewed entries remain a partial census. The 158
+independent units occupy `81000000..81014cc0`. Global exact C is 794 image-local
+functions / 402,500 text bytes / 593 units; main coverage is unchanged.
+Thirty-nine prior shared trial candidates remain outside ownership.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass; all 216 Python files
+pass lint/format checks. The affected main regressions and every trial suite pass
+with all 158 independent units: engine, actors, I/O, models, audio, graphics,
+effects, screen/resources, particles, sprites, weather, surfaces, scene effects,
+geometry, AI, routes, perception, combat, actor-update and input. Full source/SDK/
+data recovery, remaining images and ordinary-play validation are unfinished.

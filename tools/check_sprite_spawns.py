@@ -25,7 +25,6 @@ from check_particle_bursts import CONTROLS, TABLES, initialize, initialize_direc
 from check_sprite_effects import (
     DISPERSING,
     DUST,
-    EMBERS,
     HEALING,
     SLEEP_GAS,
     SMOKE,
@@ -94,6 +93,9 @@ MAIN_SYMBOLS = {
     **WATER_SYMBOLS,
     "SpawnMovementTrail": TRAIL,
     "SpawnHitSparks": SPARKS,
+    "SpawnExplosion": EXPLOSION,
+    "ExplosionSprites": EXPLOSION_IMAGES,
+    "EmberSprite": EMBER_IMAGE,
     "HitSparkSprite": HIT_IMAGE,
     "WeaponSparkSprite": WEAPON_IMAGE,
     "SpawnSmoke": SMOKE_SPAWN,
@@ -317,17 +319,21 @@ def flame_fan(expected, active, source, events, math_machine):
         patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
 
 
-def explosion(expected, active, source, kind, events, math_machine):
+def explosion(
+    expected, active, source, kind, events, math_machine, symbols=MAIN_SYMBOLS
+):
     mask, center = (2047, 1024) if kind == 0 else (1023, 512)
     for group in range(4 if kind == 0 else 1):
-        payload = construct(expected, active, 6, 7, events) + 12
+        payload = construct(expected, active, 6, 7, events, symbols=symbols) + 12
         word(expected, payload + 0xD8, 0)
         patch(expected, payload, peek(expected, source, 12))
         patch(expected, payload + 0x20, struct.pack("<4h", 3072, 3072, 1024, 1024))
         patch(
             expected,
             payload + 0x2C,
-            struct.pack("<5I", *(EXPLOSION_IMAGES + i * 36 for i in range(5))),
+            struct.pack(
+                "<5I", *(symbols["ExplosionSprites"] + i * 36 for i in range(5))
+            ),
         )
         patch(expected, payload + 0x4C, struct.pack("<5h", 2, 2, 2, 3, 4))
         word(expected, payload + 0x28, 5)
@@ -336,16 +342,16 @@ def explosion(expected, active, source, kind, events, math_machine):
         patch(expected, payload + 0x14, bytes((128, 128, 128)))
         for i in range(6):
             half(expected, payload + 0xBC + i * 2, -((i >> 1) + group * 4))
-            y = -(random15(expected, events) & mask)
-            x = (random15(expected, events) & mask) - center
-            z = (random15(expected, events) & mask) - center
+            y = -(random15(expected, events, symbols=symbols) & mask)
+            x = (random15(expected, events, symbols=symbols) & mask) - center
+            z = (random15(expected, events, symbols=symbols) & mask) - center
             patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
-    payload = construct(expected, active, 6, 7, events) + 12
+    payload = construct(expected, active, 6, 7, events, symbols=symbols) + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
     half(expected, payload + 0xE, -60)
     patch(expected, payload + 0x20, struct.pack("<4h", 1024, 1024, 3072, 3072))
-    word(expected, payload + 0x2C, PUFF_IMAGE)
+    word(expected, payload + 0x2C, symbols["SmokePuffSprite"])
     word(expected, payload + 0x28, 1)
     count = 8 if kind == 0 else 4
     half(expected, payload + 0x12, count)
@@ -354,17 +360,17 @@ def explosion(expected, active, source, kind, events, math_machine):
     patch(expected, payload + 0x18, struct.pack("<3h", -4, -4, -4))
     for i in range(count):
         half(expected, payload + 0xBC + i * 2, -4 - i * 2)
-        y = -(random15(expected, events) & 1023)
-        x = (random15(expected, events) & mask) - center
-        z = (random15(expected, events) & mask) - center
+        y = -(random15(expected, events, symbols=symbols) & 1023)
+        x = (random15(expected, events, symbols=symbols) & mask) - center
+        z = (random15(expected, events, symbols=symbols) & mask) - center
         patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
     if kind == 0:
-        payload = construct(expected, active, 6, 7, events) + 12
+        payload = construct(expected, active, 6, 7, events, symbols=symbols) + 12
         word(expected, payload + 0xD8, 0)
         patch(expected, payload, peek(expected, source, 12))
         half(expected, payload + 0xE, -20)
         patch(expected, payload + 0x20, struct.pack("<4h", 6144, 6144, 128, 128))
-        word(expected, payload + 0x2C, EMBER_IMAGE)
+        word(expected, payload + 0x2C, symbols["EmberSprite"])
         word(expected, payload + 0x28, 1)
         half(expected, payload + 0x12, 8)
         half(expected, payload + 0xCC, 16)
@@ -375,10 +381,10 @@ def explosion(expected, active, source, kind, events, math_machine):
             half(expected, payload + 0xBC + i * 2, -4)
             angle = i * 512
             events.append(("move", payload + 0x7C + i * 8, 511, 0, angle))
-            x = short((short(-math_machine.call(SIN, angle)) * 511) >> 12)
-            z = short((short(-math_machine.call(COS, angle)) * 511) >> 12)
+            x = short((short(-math_machine.call(symbols["rsin"], angle)) * 511) >> 12)
+            z = short((short(-math_machine.call(symbols["rcos"], angle)) * 511) >> 12)
             patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
-        word(expected, payload + 0xDC, EMBERS)
+        word(expected, payload + 0xDC, symbols["DrawEmberSpriteEffect"])
     if kind != 2:
         events.append(
             ("sound", source, struct.unpack("<3i", peek(expected, source, 12)), 51)

@@ -5593,6 +5593,14 @@
       ]
     },
     {
+      "start": "0x21434",
+      "size": 1220,
+      "source": "src/game.exe/explosion_spawn.c",
+      "functions": [
+        "SpawnExplosion"
+      ]
+    },
+    {
       "start": "0x21908",
       "size": 404,
       "source": "src/game.exe/actor_burn.c",
@@ -5610,6 +5618,25 @@
       "source": "src/game.exe/flame_spawn.c",
       "functions": [
         "SpawnFlame"
+      ]
+    },
+    {
+      "start": "0x21b6c",
+      "size": 488,
+      "source": "src/game.exe/line_trail.c",
+      "functions": [
+        "CreateLineTrail",
+        "DrawLineTrail",
+        "UpdateLineTrail"
+      ]
+    },
+    {
+      "start": "0x21d54",
+      "size": 272,
+      "source": "src/game.exe/projected_quad.c",
+      "functions": [
+        "CreateProjectedQuadEffect",
+        "DrawProjectedQuadEffect"
       ]
     },
     {
@@ -5862,6 +5889,14 @@
       ]
     },
     {
+      "start": "0x24fd4",
+      "size": 56,
+      "source": "src/game.exe/screen_overlay.c",
+      "functions": [
+        "DrawScreenOverlay"
+      ]
+    },
+    {
       "start": "0x2500c",
       "size": 964,
       "source": "src/game.exe/effect_texture.c",
@@ -5979,12 +6014,28 @@
       ]
     },
     {
+      "start": "0x27c84",
+      "size": 360,
+      "source": "src/game.exe/story_sprite.c",
+      "functions": [
+        "DrawStorySprite"
+      ]
+    },
+    {
       "start": "0x27e04",
       "size": 560,
       "source": "src/game.exe/ambient_effects.c",
       "functions": [
         "SpawnAmbientWaterRipple",
         "SpawnAmbientImpact"
+      ]
+    },
+    {
+      "start": "0x28034",
+      "size": 268,
+      "source": "src/game.exe/world_line.c",
+      "functions": [
+        "DrawWorldLine"
       ]
     },
     {
