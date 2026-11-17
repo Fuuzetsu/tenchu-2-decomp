@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 253 matching engine functions / 93,964 text bytes in
-176 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 260 matching engine functions / 96,876 text bytes in
+179 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -98,7 +98,7 @@ impact particles, water ripple/spray/splash, rain/snow/thunder, hit sparks, expl
 line trails, projected/world geometry, story/screen sprites, fragments, ambient
 ripple/impact emitters, inventory/selection, notification/image helpers, item
 allocation/held models/motion/drawing, aiming, blade/grapple launch, rope/trail
-drawing, item dispatch/teardown and actor controllers are covered;
+drawing, item dispatch/teardown, pickups/carriers and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,310 I/O cases check controller
@@ -138,8 +138,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 259 reviewed entries remain a
-partial census: 253 matching C, one assembly body and five complete drafts.
+executed draft with 30 differing words. Trial's 266 reviewed entries remain a
+partial census: 260 matching C, one assembly body and five complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -181,6 +181,22 @@ retaining live list/callback mutations and aiming arithmetic. Six carried grappl
 sequences use the real handler table through removal and twelve empty ticks.
 Files, GPU uploads/sync, world points, aim replies and final drawing are supplied
 boundaries; these are instruction/state checks, not ordinary-play evidence.
+Another 1,164 pickup cases/operations cover construction/recycling, flight/
+collection/settling, special-item origins/carriers and actor drops. Five carried
+sequences run placement, collection, dropping, landing and recollection through
+the real dispatcher; three further ticks exercise the persistent empty handler.
+Trial stores carriers for item IDs 1/7/8/9 instead of changing their inventories;
+item 1 is player-only. Those items return to their recorded placement origin
+when a successful terrain query finds their current Y above 5000, retaining the
+already-written floor/handler and VECTOR padding. Placement compares the full
+32-bit item argument before narrowing the stored item/flags. Live callbacks and
+carrier/table mutations, unsigned inventory wrapping, collision ownership,
+notifications, reset/recycling and returning ABI are checked. The complete
+180-unit executable set and 38-unit AI module execute independently together.
+Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
+module alert publication run. Terrain, posed world points, flight-motion results,
+drawing, actor action/selection, sound and explosions remain supplied boundaries.
+These are owned instruction/state fixtures, not ordinary-play evidence.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -200,7 +216,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 824 function bodies / 412,704 text bytes in 612 units, counting
+Total exact C is 831 function bodies / 415,616 text bytes in 615 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -10528,3 +10544,83 @@ weather, surfaces, scene effects, geometry, inventory/items, projectiles/grapple
 item resources/update, AI, routes, perception, combat, actor-update and input.
 Full source/SDK/data recovery, remaining images and ordinary-play validation
 remain unfinished.
+
+
+Trial item resources/dispatch was committed as `5c65cd1` (Codex).
+Seven further trial functions now match 2,912 text bytes in three C units:
+PlaceItemPickup 8003e158/532, DropActorTrialItems 8003e36c/128,
+DropHeldActorItem 8003e3ec/536, ControlThrownPickup 8003e604/276,
+ControlItemPickup 8003e718/1204, ControlFallingPickup 8003ebcc/228 and
+ControlNoopItem 8003b36c/8. The actual ItemHandlers entries 24/25/26/28 verify
+the controller identities. The generic empty handler is now named from its
+verified dispatch use, not merely its proximity to the allocator.
+
+The main drop/flight/falling bodies are shared through three .inc files;
+main source counts and all bytes remain unchanged. Trial placement additionally
+records four VECTOR origins at 800ba0f8; the drop wrapper uses the four short
+IDs at 80079594 and clears matching carrier slots after each real drop call.
+The common placement argument is refined to int: retail compares the incoming
+32-bit value in the trial switch while narrowing slot/flag stores. High-word
+aliases such as 65537 therefore store item 1 without recording item 1's origin.
+Every main caller still compiles identically with the refined declaration.
+include/trial_item.h holds these verified trial-specific declarations and is also
+used by the existing initializer draft. No new initialized-data ownership is claimed.
+
+Another 1,164 pickup cases/operations cover construction/recycling, flight/
+collection/settling, special-item origins/carriers and actor drops. Five carried
+sequences run placement, collection, dropping, landing and recollection through
+the real dispatcher; three further ticks exercise the persistent empty handler.
+Trial stores carriers for item IDs 1/7/8/9 instead of changing their inventories;
+item 1 is player-only. Those items return to their recorded placement origin
+when a successful terrain query finds their current Y above 5000, retaining the
+already-written floor/handler and VECTOR padding. Placement compares the full
+32-bit item argument before narrowing the stored item/flags. Live callbacks and
+carrier/table mutations, unsigned inventory wrapping, collision ownership,
+notifications, reset/recycling and returning ABI are checked. The complete
+180-unit executable set and 38-unit AI module execute independently together.
+Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
+module alert publication run. Terrain, posed world points, flight-motion results,
+drawing, actor action/selection, sound and explosions remain supplied boundaries.
+These are owned instruction/state fixtures, not ordinary-play evidence.
+
+The pickup checker reuses the existing pool/constructor and controller oracles,
+parameterized for image bindings and campaign/trial rules. Its counts are 205
+construction cases, 94 create/recycle/release operations, 404 control cases,
+eighteen refresh cases, 253 special-item/alias/mutation cases, 87 carrier-drop
+cases and 103 carried-dispatch operations. All combinations of four carrier slots are
+exercised across empty/player/other owners, plus alternate owner and live table/
+carrier mutations. The existing independent-source helper now accepts an aligned
+start address within the same bounded arena so both images' full source sets
+coexist: trial at 81000000..81018060 and its data module at 81018060..8101d5f0.
+No source filtering or duplicate raw-input test framework is introduced.
+
+Trial reaches 260 exact C functions / 96,876 text bytes / 179 C units, with
+unchanged 398 read-only bytes, one 108-byte assembly body and five complete drafts.
+The 266 reviewed references remain a partial census. Global exact C is 831
+image-local bodies / 415,616 text bytes / 615 C units. Main remains 477 exact C
+plus 37 drafts. No draft is moved into exact coverage by the runtime checks.
+
+Next are trial grapple targeting and remaining blade/projectile/camera engines,
+special-item HUD/mission integration, full trial/editor census, main matching
+drafts, SDK/data ownership, other images and ordinary-play validation. Twenty-two
+prior shared candidates remain unowned. The full goal remains active.
+
+
+Next-step retail inspection: TraceGrappleAim is 940 bytes at 8003ecb0..8003f05c.
+Besides relocated calls/globals and internal jumps, it differs from the main
+8005bed0 body at +0x2dc: the final accepted-target material rejection mask is
+0x300 rather than 0xf00. The earlier missing-height check still uses 0xf00.
+Its scratch result is 800b9fa8. Reuse requires preserving this trial-specific
+mask; these observations do not add source or matching coverage.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass; all 220 Python files
+pass lint/format checks. The main pool/constructor, pickup/refresh, resource, item
+dispatch, blade launch and grapple regressions pass. Every trial suite passes
+with all 180 executable units or its complete module source set: engine, actors,
+I/O, models, audio, graphics, effects, screen/resources, particles, sprites,
+weather, surfaces, scene effects, geometry, inventory/items, projectiles/grapples,
+resources/update, AI, routes, perception, combat, actor-update and input. The new
+pickup suite additionally runs all 218 executable/module units together. Full
+source/SDK/data recovery, remaining images and ordinary-play validation remain
+unfinished.

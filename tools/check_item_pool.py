@@ -26,6 +26,7 @@ from check_map_objects import number
 from check_models import IDENTITY_MATRIX
 from check_sprite_spawns import half
 from check_water_effects import peek
+from check_trial_surfaces import extend_region
 
 RESET, ALLOCATE, REGISTER, REMOVE = 0x800533AC, 0x80053420, 0x800534A8, 0x800534E4
 PLACE, DROP = 0x8005B65C, 0x8005B774
@@ -373,7 +374,28 @@ class ExpectedItem:
             self.symbols["ActorCollisions"] + collision * 48 + 26,
             item | 0x1200,
         )
+        if (
+            entry == self.symbols["PlaceItemPickup"]
+            and "TrialItemSpawnPositions" in self.symbols
+        ):
+            if item in (1, 7, 8, 9):
+                patch(
+                    self.state,
+                    self.symbols["TrialItemSpawnPositions"]
+                    + (1, 7, 8, 9).index(item) * 16,
+                    peek(self.state, slot + 40, 16),
+                )
         return slot + 8
+
+
+def pickup_globals(machines, expected):
+    if "TrialItemSpawnPositions" in expected.symbols:
+        extend_region(
+            machines,
+            expected.state,
+            expected.symbols["TrialItemSpawnPositions"] - 8,
+            80,
+        )
 
 
 def execute(machines, expected, entry, args=(), result=None):
@@ -470,7 +492,7 @@ def pickup_case(
     machines,
     math,
     *,
-    entry=DROP,
+    entry=None,
     actor=ACTOR,
     position=POSITION,
     item=1,
@@ -480,10 +502,13 @@ def pickup_case(
     changes=None,
     xyz=(111, -222, 333, -444),
     attachment=(310, -521, 731, -941),
+    symbols=MAIN_SYMBOLS,
 ):
-    expected = reset_case(machines, math)
-    word(expected.state, SEED, seed, machines)
-    half(expected.state, COLLISION_COUNT, collisions, machines)
+    expected = reset_case(machines, math, symbols=symbols)
+    pickup_globals(machines, expected)
+    entry = entry or symbols["DropHeldActorItem"]
+    word(expected.state, symbols["RandomSeed"], seed, machines)
+    half(expected.state, symbols["ActorCollisionCount"], collisions, machines)
     patch(expected.state, POSITION, struct.pack("<4i", *xyz), machines)
     expected.height, expected.attachment = height, attachment
     expected.mutations = changes or {}
@@ -491,16 +516,27 @@ def pickup_case(
         machine.height, machine.attachment = height, attachment
         machine.mutations = changes or {}
     result = expected.pickup(entry, actor, position, item)
-    args = (position, short(item)) if entry == PLACE else (actor, position, item)
+    args = (
+        (position, item)
+        if entry == symbols["PlaceItemPickup"]
+        else (actor, position, item)
+    )
     execute(machines, expected, entry, args, result)
 
 
-def pickup_cases(machines, math):
+def pickup_cases(machines, math, symbols=MAIN_SYMBOLS):
     cases = []
     for item, collisions in itertools.product(
         (-32768, -1, 0, 1, 6, 15, 32767, 65535), (-1, 0, 7, 63)
     ):
-        cases.append(dict(entry=PLACE, actor=0, item=item, collisions=collisions))
+        cases.append(
+            dict(
+                entry=symbols["PlaceItemPickup"],
+                actor=0,
+                item=item,
+                collisions=collisions,
+            )
+        )
     for (actor, position), seed, height in itertools.product(
         ((0, POSITION), (ACTOR, POSITION), (ACTOR, 0)),
         (0, 1, 317, 0x12345678, 0x7FFFFFFF, 0xFFFFFFFF),
@@ -523,7 +559,11 @@ def pickup_cases(machines, math):
     cases.extend(
         (
             dict(changes={"register": [(POSITION, struct.pack("<4i", 7, 8, 9, 10))]}),
-            dict(changes={"random": [(SEED, struct.pack("<I", 0x97531))]}),
+            dict(
+                changes={
+                    "random": [(symbols["RandomSeed"], struct.pack("<I", 0x97531))]
+                }
+            ),
             dict(
                 changes={"terrain": [(POOL + 44, struct.pack("<i", 0x1357))]},
                 height=-2147483648,
@@ -537,25 +577,30 @@ def pickup_cases(machines, math):
     )
     for case in cases:
         try:
-            pickup_case(machines, math, **case)
+            pickup_case(machines, math, symbols=symbols, **case)
         except Exception as error:
             raise ValueError(f"pickup case failed: {case}") from error
     return len(cases)
 
 
-def pickup_lifecycle(machines, math):
-    expected = reset_case(machines, math)
+def pickup_lifecycle(machines, math, symbols=MAIN_SYMBOLS):
+    expected = reset_case(machines, math, symbols=symbols)
+    pickup_globals(machines, expected)
     for machine in machines:
         machine.height, machine.attachment = expected.height, expected.attachment
     active = []
     for index in range(34):
-        entry = DROP if index < 30 else PLACE
+        entry = (
+            symbols["DropHeldActorItem"] if index < 30 else symbols["PlaceItemPickup"]
+        )
         actor, position = ((0, POSITION), (ACTOR, POSITION), (ACTOR, 0))[index % 3]
-        if entry == PLACE:
+        if entry == symbols["PlaceItemPickup"]:
             actor, position = 0, POSITION
         result = expected.pickup(entry, actor, position, index % 21)
         args = (
-            (position, index % 21) if entry == PLACE else (actor, position, index % 21)
+            (position, index % 21)
+            if entry == symbols["PlaceItemPickup"]
+            else (actor, position, index % 21)
         )
         execute(machines, expected, entry, args, result)
         if len(active) == 30:
@@ -564,10 +609,13 @@ def pickup_lifecycle(machines, math):
         active.append(result - 8)
     for slot in reversed(active):
         expected.collision(slot + 16, 0)
-        execute(machines, expected, COLLISION, (slot + 16, 0))
+        execute(machines, expected, symbols["SetModelPartCollision"], (slot + 16, 0))
         expected.remove(slot)
-        execute(machines, expected, REMOVE, (slot,))
-    if expected.value(LIST + 4) or expected.value(CURSOR) != SLOTS:
+        execute(machines, expected, symbols["RemoveItem"], (slot,))
+    if (
+        expected.value(symbols["ItemList"] + 4)
+        or expected.value(symbols["ItemFreeCursor"]) != symbols["ItemFreeSlots"]
+    ):
         raise ValueError("pickup lifecycle leaked an owned slot")
     return 34 + len(active) * 2
 

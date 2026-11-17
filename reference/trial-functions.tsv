@@ -238,6 +238,7 @@
 8003b258	136	AllocateItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b2e0	60	RegisterItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b31c	80	RemoveItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8003b36c	8	ControlNoopItem	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 8003b374	36	ShowHeldActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b398	12	HideHeldActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b3a4	516	ThrowActorShuriken	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -253,6 +254,12 @@
 8003db50	968	UpdateItemScaledMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003df18	288	DrawItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003e038	288	DrawItemYXZ	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8003e158	532	PlaceItemPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003e36c	128	DropActorTrialItems	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003e3ec	536	DropHeldActorItem	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003e604	276	ControlThrownPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003e718	1204	ControlItemPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003ebcc	228	ControlFallingPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

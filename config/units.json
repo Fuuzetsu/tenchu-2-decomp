@@ -6137,6 +6137,14 @@
       ]
     },
     {
+      "start": "0x29b6c",
+      "size": 8,
+      "source": "src/game.exe/item_noop.c",
+      "functions": [
+        "ControlNoopItem"
+      ]
+    },
+    {
       "start": "0x29b74",
       "size": 48,
       "source": "src/game.exe/item_held.c",
@@ -6223,6 +6231,26 @@
       "source": "src/game.exe/item_draw_yxz.c",
       "functions": [
         "DrawItemYXZ"
+      ]
+    },
+    {
+      "start": "0x2c958",
+      "size": 1196,
+      "source": "src/trial.exe/item_pickups.c",
+      "functions": [
+        "PlaceItemPickup",
+        "DropActorTrialItems",
+        "DropHeldActorItem"
+      ]
+    },
+    {
+      "start": "0x2ce04",
+      "size": 1708,
+      "source": "src/trial.exe/item_pickup_control.c",
+      "functions": [
+        "ControlThrownPickup",
+        "ControlItemPickup",
+        "ControlFallingPickup"
       ]
     },
     {

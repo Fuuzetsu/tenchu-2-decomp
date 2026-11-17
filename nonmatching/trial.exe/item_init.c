@@ -1,12 +1,9 @@
-#include "item.h"
+#include "trial_item.h"
 #include "actor_control.h"
 #include "effect.h"
 #include "file.h"
 #include "hud.h"
 #include "memory.h"
-
-extern Actor *TrialItemCarriers[4];
-extern char ItemMiisyoModelPath[], ItemMaki1ModelPath[], ItemMaki2ModelPath[], ItemMaki3ModelPath[];
 
 void InitMissionItems(void)
 {

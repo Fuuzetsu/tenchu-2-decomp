@@ -90,7 +90,7 @@ short CountActorItems(Actor *actor, short *kinds, int *quantity);
 unsigned char FindActorItem(Actor *actor, unsigned char current, int count, int previous);
 extern GsSPRITE ItemIcons[];
 extern short ItemSelectionRow;
-ItemObject *PlaceItemPickup(VECTOR *position, short item);
+ItemObject *PlaceItemPickup(VECTOR *position, int item);
 ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 ItemObject *PlaceActorHealingRice(Actor *actor);
 void ActivateItemPickup(ItemSlot *slot);

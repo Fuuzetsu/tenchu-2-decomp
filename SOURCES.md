@@ -10488,3 +10488,85 @@ weather, surfaces, scene effects, geometry, inventory/items, projectiles/grapple
 item resources/update, AI, routes, perception, combat, actor-update and input.
 Full source/SDK/data recovery, remaining images and ordinary-play validation
 remain unfinished.
+
+
+## Trial pickup construction, carriers and controllers (2026-11-17)
+
+The source and scalar expectations derive from this repository at `5c65cd1`:
+src/game.exe/item_pickups.c, item_pickup_control.c, item_noop.c,
+tools/check_item_pool.py and check_pickup_control.py. The shared drop, flight and
+falling code now resides in src/shared/item_drop.inc, item_thrown_pickup.inc and
+item_falling_pickup.inc and remains byte-identical in the main image. All trial
+changes come from the user's verified TRIAL.EXE and trial/datamng.bin; no sibling
+repository or copyrighted input/output is modified or committed.
+
+| Function | Trial address | Exact bytes |
+| --- | --- | ---: |
+| PlaceItemPickup | 8003e158 | 532 |
+| DropActorTrialItems | 8003e36c | 128 |
+| DropHeldActorItem | 8003e3ec | 536 |
+| ControlThrownPickup | 8003e604 | 276 |
+| ControlItemPickup | 8003e718 | 1204 |
+| ControlFallingPickup | 8003ebcc | 228 |
+| ControlNoopItem | 8003b36c | 8 |
+
+Actual ItemHandlers 8007959c entries 24/25/26/28 establish the four controller
+identities, including the previously unnamed empty body. PlaceItemPickup's
+switch records item 1/7/8/9 origins in TrialItemSpawnPositions 800ba0f8; it compares
+the full int argument, separately from narrowed slot/flag storage. Refining the
+common declaration from short to int preserves all main code/callers exactly.
+The four-short TrialCarrierItemKinds table at 80079594 and the previously verified
+TrialItemCarriers 800ba6e0 govern ordered dropping/clearing. Those arrays remain
+external data spans, without recovery credit for their bytes.
+
+The trial controller retains the main ordinary-item and grenade paths but omits
+the campaign save-stock ceiling. It restricts item 1 to PlayerActor, records the
+four special carriers instead of inventory/selection changes, and restores their
+recorded XYZ at current Y > 5000 only after a successful height query. It retains
+the previously stored floor/handler, clears the coordinate flag and leaves VECTOR
+padding untouched. The original declaration/ordering and live global rereads are
+preserved; source ownership and matching are established by all-byte rebuilds.
+
+Another 1,164 pickup cases/operations cover construction/recycling, flight/
+collection/settling, special-item origins/carriers and actor drops. Five carried
+sequences run placement, collection, dropping, landing and recollection through
+the real dispatcher; three further ticks exercise the persistent empty handler.
+Trial stores carriers for item IDs 1/7/8/9 instead of changing their inventories;
+item 1 is player-only. Those items return to their recorded placement origin
+when a successful terrain query finds their current Y above 5000, retaining the
+already-written floor/handler and VECTOR padding. Placement compares the full
+32-bit item argument before narrowing the stored item/flags. Live callbacks and
+carrier/table mutations, unsigned inventory wrapping, collision ownership,
+notifications, reset/recycling and returning ABI are checked. The complete
+180-unit executable set and 38-unit AI module execute independently together.
+Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
+module alert publication run. Terrain, posed world points, flight-motion results,
+drawing, actor action/selection, sound and explosions remain supplied boundaries.
+These are owned instruction/state fixtures, not ordinary-play evidence.
+
+check_trial_pickups.py runs both original and rebuilt images with their original
+AI overlay, then repeats against all 218 independently linked executable/module
+units. The existing bounded source arena now supports an explicit aligned start
+for a second pack: 81000000..81018060 for the executable, then
+81018060..8101d5f0 for the overlay. Module alert publication executes the recovered
+SetActorAlertPosition 800ce10c and its actual duration/notice data. Construction,
+exhaustion/recycling, payload/guard preservation, full-width/short aliases, origin
+updates after callbacks, item eligibility, inventory wrapping, owner restrictions,
+notification order, carrier/drop mutations and returning ABI are checked with
+owned synthetic state. Five carried pickup/carry/drop/settle/recollect sequences
+plus the empty callback span 103 dispatch/construction operations. Flight outcomes,
+terrain replies, posed world points, drawing, actions/selection, sound and explosion
+remain explicit supplied boundaries. No ordinary-play, GPU-pixel or capture claim
+is made.
+
+
+All thirteen exact-image comparisons and 34 tool tests pass; all 220 Python files
+pass lint/format checks. The main pool/constructor, pickup/refresh, resource, item
+dispatch, blade launch and grapple regressions pass. Every trial suite passes
+with all 180 executable units or its complete module source set: engine, actors,
+I/O, models, audio, graphics, effects, screen/resources, particles, sprites,
+weather, surfaces, scene effects, geometry, inventory/items, projectiles/grapples,
+resources/update, AI, routes, perception, combat, actor-update and input. The new
+pickup suite additionally runs all 218 executable/module units together. Full
+source/SDK/data recovery, remaining images and ordinary-play validation remain
+unfinished.

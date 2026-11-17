@@ -103,11 +103,13 @@ class TrialMachine(MotionMachine):
         return result
 
 
-def independent_sources(symbols, target="trial.exe"):
+def independent_sources(symbols, target="trial.exe", *, start_address=SOURCE):
     units = json.loads((ROOT / "config/units.json").read_text())[target]
     spec = json.loads((ROOT / "config/images.json").read_text())[target]
     base = int(spec["load"], 0) - spec["header_size"]
-    sources, address = [], SOURCE
+    if not SOURCE <= start_address < SOURCE + SOURCE_CAPACITY or start_address % 16:
+        raise ValueError("independent source start is outside its aligned arena")
+    sources, address = [], start_address
     for unit in units:
         if "data" in unit or not unit.get("size"):
             raise ValueError(
