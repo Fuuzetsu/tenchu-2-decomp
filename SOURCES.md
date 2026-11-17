@@ -9815,3 +9815,91 @@ Its 166 reviewed reference entries remain a partial census. Global exact C is
 734 image-local bodies / 376,052 text bytes / 543 units. Main coverage and drafts
 are unchanged. Full SDK/data ownership, remaining images/boundaries and
 ordinary-play validation remain open.
+
+
+## Trial sprite motion, emitters and empty smoke callback
+
+Nine main sources at `8e562cb` match trial unchanged: `sprite_effect.c` at
+800319b8 (80 bytes), `sprite_draw.c` at 80031a08 (1,088), `movement_trail.c`
+at 80031e48 (676), `smoke_spawn.c` at 800320ec (1,140), `sprite_dust.c` at
+80032560 (544), `sprite_embers.c` at 80032788 (960), `flame_spawn.c` at
+8003329c (200), `dispersing_spawn.c` at 80038f20 (416), and
+`sprite_dispersing.c` at 800390c0 (964). Each contains one function. Fixed
+instructions and all trial call/global relocations reproduce 6,068 text bytes.
+The main-source and read-only PC/T1 provenance remains recorded above under
+“Sprite dispatch, linear motion and embers”, “Smoke and dust sprite motion”,
+“Healing, dispersing and sleep-gas sprite callbacks”, “Dust, smoke and sleep-gas
+construction” and “Movement trails and complete healing construction”.
+No sibling source or game asset is modified or newly imported.
+
+The eight bytes at 80032780 are an empty `jr ra` / `nop` callback, bounded by
+the complete dust and ember functions. The verified SpawnSmoke constructor
+assigns this address to its large/fast smoke records; its descriptive identity
+is therefore supported by an actual stored callback, despite having no direct
+JAL. `src/trial.exe/sprite_smoke.c` preserves this empty body and compiles exactly.
+Main's full smoke motion remains unchanged. DrawSpriteEffect is entry seven in
+the retail trial handler table. SpawnMovementTrail has direct JAL callers at
+800243b0, 8002b624, 8002be44 and 8002c8a4. No T2 debug names or ordinary-play
+reachability of every constructor mode are asserted.
+
+Dependencies retain the previously verified trial pool, RNG, geometry and model
+bindings. SmokePuffSprite is 800b9a2c, FlameSprites 800b9a78, SmokeSprite
+800b9d00, SmallSmokeSprite 800b9d88, BubbleSprite 800b9dd8,
+WaterSplashSprite 800b9eb0 and DustSprite 800b9ed8. These are verified source
+references and remain external data; this increment owns no new data bytes.
+The actual rand at 80071d80 updates the seed at 800cbe38. GetMoveSpeed and SDK
+sine/cosine execute with trial bindings. ProjectModelPoint at 800185e4 and
+DrawSprite at 80017ef4 are supplied rendering boundaries in this fixture.
+
+Existing sprite-motion and emitter expectations now accept explicit symbols,
+GP and independent sources while retaining main/private-replay defaults. The
+motion observer resolves relocated callbacks and BREAK sites by verified function
+offsets. An explicit empty-motion set models the reviewed trial smoke body.
+Stack-local model observations use physical addresses so the real scratchpad
+dispatcher can run. Owned sprite images move from 80180008 to 80160008, keeping
+their existing size/stride and guards separate from independent code. The 118
+trial source units now occupy 80180000..8018fc50 within the checked 64-KiB
+reservation; only 0x3b0 bytes remain. Future larger source batches need a verified
+fixture placement or source-selection change before extending this reservation.
+
+`tools/check_trial_sprites.py` passes 2,652 retail/rebuilt/independent cases:
+three sprite allocations, 567 movement-trail constructions, 216 smoke cases,
+189 flames, 189 dispersing clouds, 102 alias/unused-null boundaries, 1,243
+motion returns, 22 division traps and 121 carried operations. Constructor checks
+cover empty/61/62-record pools, recursive eviction and double clears, ordered
+registration snapshots, full-word kinds, signed velocity narrowing, weather
+gates, exact RNG entry seeds and draws, source fields erased by allocation,
+and dispersing-cloud RNG for hidden particles. Actual pool, memset, emitters,
+RNG and geometry helpers execute; no successful allocation is fabricated.
+
+Motion checks retain pre/post-increment ages, signed wrap, zero/negative counts,
+color narrowing, per-mode projection and scale order, frame timing, shared image
+mutation, rotation retention, vertical integration, custom-callback expiry
+changes and partial state at identified division traps. Actual model-part update,
+SDK rotation, clamp, callback dispatch and list removal execute; projection and
+final sprite submission remain explicit boundaries.
+
+The carried sequence constructs nine mixed movement/dust/smoke/flame/dispersing
+effects with real RNG and allocation, then runs 112 DrawEffects ticks through
+the retail table and scratchpad stack. It checks 957 sprite submissions, every
+owned payload/template/global byte, list/cursor state, input guards, signed tick
+wrap, flame UV publication, scratchpad guards and returning ABI. At tick 95 only
+the two empty-smoke records remain, with their complete constructor payloads
+unchanged. Setting their last-particle ages to their lifetimes at tick 96 causes
+normal dispatcher removal, including adjacent-list traversal, followed by empty
+frames. The forced age change is an owned boundary case; no ordinary-play or
+GPU pixel evidence is claimed.
+
+Main sprite-motion/construction, quad, weather/drawing, blood construction, paper,
+fragment, ambient and story-face/image/flame regressions pass. Trial engine,
+actors, I/O, models, audio, graphics, effects, screen/resources, particles, AI,
+routes, perception, combat, actor-update and input regressions pass with the
+expanded independent source set. All thirteen images compare exactly; thirty
+tool tests and 211-file Python lint/format checks pass.
+
+New exact coverage is ten functions / 6,076 text bytes / ten C units. Trial
+reaches 173 C bodies / 63,388 text bytes / 117 C units plus 366 read-only bytes,
+one separate 108-byte assembly body and two nonmatching drafts. Its 176 reviewed
+reference entries remain a partial census. Global exact C is 744 image-local
+bodies / 382,128 text bytes / 553 units. Main coverage and remaining drafts are
+unchanged; full source, SDK/data, other-image and ordinary-play work remains open.

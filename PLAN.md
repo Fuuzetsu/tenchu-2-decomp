@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 163 matching engine functions / 57,312 text bytes in
-107 units, plus 366 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 173 matching engine functions / 63,388 text bytes in
+117 units, plus 366 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -92,7 +92,8 @@ allocation, model construction/coordinates/drawing, sprites, graphics setup/
 presentation, TIM/bundle loading, backgrounds, loading screens, sound-bank loading,
 stereo effects, volume/reverb, XA playback, effect allocation/dispatch, resource
 initialization, screen blends, texture animation/scrolling, point/rectangle
-particles, weapon trails, effect transforms, primitive packets and actor controllers
+particles, weapon trails, effect transforms, primitive packets, sprite motion/
+dispatch, movement trails, dust/smoke/flame construction and actor controllers
 are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
@@ -113,7 +114,11 @@ acquisition and GPU upload/sync supplied. Another 2,725 particle/trail/packet ca
 check arithmetic, lifetime, transforms, ring buffers, overlap and DMA links. Two
 carried trails execute real pool, scratchpad dispatch and packet writing across
 112 ticks and 462 submissions, including final submission before forced removal.
-Projection/matrix composition remains supplied. Two reviewed color drafts remain nonmatching:
+Projection/matrix composition remains supplied. Another 2,652 sprite cases check
+construction, RNG, exhaustion, motion, lifetime and division traps, including
+nine mixed effects across 112 scratchpad-dispatch ticks and 957 supplied sprite
+submissions. The trial smoke callback is empty, preserving stalled particle ages;
+the dispatcher still removes expired records. Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
@@ -131,7 +136,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 734 function bodies / 376,052 text bytes in 543 units, counting
+Total exact C is 744 function bodies / 382,128 text bytes in 553 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -9986,3 +9991,48 @@ Main coverage remains 477 C, six handwritten assembly and 37 complete drafts.
 Continue remaining main matches and shared trial sprite/movement/weather engines,
 trial/editor boundaries, SDK/data ownership, other images and ordinary-play
 validation. The full goal remains active.
+
+Trial particles/trails/packets were committed as `8e562cb` (Codex). The next
+increment adds ten exact C functions / 6,076 text bytes / ten units for sprite
+construction/dispatch, movement trails, smoke/flame/dispersing construction and
+dust/ember/dispersing motion. Nine reuse unchanged main sources. The trial smoke
+callback at 80032780 is an empty return, assigned by the large/fast smoke
+constructors; a separate eight-byte trial C body preserves it. Source identity
+is supported by the constructor assignments and exact boundaries/instructions.
+
+Existing sprite and emitter fixtures now accept target bindings and independently
+linked source, retaining main and private-replay defaults. Physical stack reads
+support actual scratchpad dispatch. Owned sprite image descriptors now occupy
+80160008 rather than overlapping the independent source reservation at 80180000.
+The new trial checker passes 2,652 cases: three constructors, 567 movement trails,
+216 smoke, 189 flame, 189 dispersing, 102 alias/unused-null cases, 1,243 motion
+returns, 22 division traps and 121 carried operations. Actual pool, RNG, geometry,
+rotation, effect dispatch and removal execute; projection and final sprite
+submission are supplied. Construction checks retain exhaustion/double clears,
+source destruction by allocation, ordered registration and every RNG entry seed.
+
+Nine mixed effects run across 112 DrawEffects ticks with the retail handler table
+and scratchpad stack, checking 957 submissions, shared templates, list/cursor
+state, signed tick wrap, flame UV publication, guards and returning ABI. At tick
+95 only the two records using empty smoke motion remain, with their complete
+constructor payloads unchanged. An owned age mutation at tick 96 exercises their
+normal dispatcher expiry and adjacent removal, followed by empty-list frames.
+These are CPU instruction/state checks, not ordinary-play evidence.
+
+Main sprite, quad, weather/drawing, blood construction, paper, fragment, ambient
+and story-face/image/flame regressions pass. Trial engine, actors, I/O, models,
+audio, graphics, effects, screen/resources, particles, AI, routes, perception,
+combat, actor-update and input regressions pass. All thirteen images compare
+exactly; thirty tool tests and 211-file Python lint/format checks pass.
+
+Trial reaches 173 C functions / 63,388 text bytes / 117 units, plus unchanged
+366 read-only bytes, one separate 108-byte assembly body and two color drafts.
+Its 176 reviewed entries remain a partial census. Global exact C is 744
+image-local bodies / 382,128 text bytes / 553 units. Main coverage and its 37
+drafts remain unchanged. The 118 independent trial units occupy
+80180000..8018fc50, leaving only 0x3b0 bytes in the checked reservation. Before
+further large trial batches, revise and verify fixture source placement/selection
+without overlapping state or weakening independent coverage. Continue main
+matching, remaining trial blood/weather/ripple and specific engine/editor bodies,
+SDK/data ownership, all images and ordinary-play validation. The full goal
+remains active.

@@ -33,6 +33,7 @@ from check_sprite_effects import (
     integer,
 )
 from check_water_effects import (
+    MAIN_SYMBOLS as WATER_SYMBOLS,
     POOL,
     POSITION,
     SPLASH_SPRITE,
@@ -87,6 +88,26 @@ IMAGES = (
         EMBER_IMAGE: 24,
     }
 )
+
+
+MAIN_SYMBOLS = {
+    **WATER_SYMBOLS,
+    "SpawnMovementTrail": TRAIL,
+    "SpawnSmoke": SMOKE_SPAWN,
+    "SpawnFlame": FLAME,
+    "SpawnDispersingSmoke": DISPERSING_SPAWN,
+    "DrawDustSpriteEffect": DUST,
+    "DrawSmokeSpriteEffect": SMOKE,
+    "DrawDispersingSpriteEffect": DISPERSING,
+    "FlameSprites": FLAMES,
+    "DustSprite": DUST_IMAGE,
+    "SmokeSprite": SMOKE_IMAGE,
+    "SmallSmokeSprite": SMALL_SMOKE_IMAGE,
+    "SmokePuffSprite": PUFF_IMAGE,
+    "BubbleSprite": BUBBLE_IMAGE,
+    "rsin": SIN,
+    "rcos": COS,
+}
 
 
 class SpriteSpawnMachine(WaterMachine):
@@ -175,14 +196,14 @@ def sparks(expected, active, source, impact, events):
     half(expected, payload + 0xD0, 0)
 
 
-def set_flame(expected, payload, size, lifetime):
+def set_flame(expected, payload, size, lifetime, symbols=MAIN_SYMBOLS):
     patch(expected, payload + 0xC, bytes(6))
     half(expected, payload + 0xCE, 0)
     patch(expected, payload + 0x20, struct.pack("<4h", *([short(size)] * 4)))
     patch(
         expected,
         payload + 0x2C,
-        struct.pack("<4I", *(FLAMES + i * 36 for i in range(4))),
+        struct.pack("<4I", *(symbols["FlameSprites"] + i * 36 for i in range(4))),
     )
     word(expected, payload + 0x28, 4)
     half(expected, payload + 0x12, 1)
@@ -191,11 +212,11 @@ def set_flame(expected, payload, size, lifetime):
     half(expected, payload + 0xD0, 0)
 
 
-def flame(expected, active, source, size, lifetime, events):
-    payload = construct(expected, active, 6, 7, events) + 12
+def flame(expected, active, source, size, lifetime, events, symbols=MAIN_SYMBOLS):
+    payload = construct(expected, active, 6, 7, events, symbols) + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
-    set_flame(expected, payload, size, lifetime)
+    set_flame(expected, payload, size, lifetime, symbols)
     half(expected, payload + 0xBC, 0)
 
 
@@ -215,11 +236,11 @@ def burn(expected, active, parameters, events):
         word(expected, payload + 0xD4, -16)
 
 
-def random15(expected, events):
-    seed = integer(expected, SEED, "<I")
+def random15(expected, events, symbols=MAIN_SYMBOLS):
+    seed = integer(expected, symbols["RandomSeed"], "<I")
     events.append(("random", seed))
     seed, value = next_random(seed)
-    word(expected, SEED, seed)
+    word(expected, symbols["RandomSeed"], seed)
     return value
 
 
@@ -373,10 +394,10 @@ def fuse(expected, active, source, events):
     half(expected, payload + 0xE2, 1)
 
 
-def trail(expected, active, source, velocity, kind, events):
-    if kind == 0 and integer(expected, WEATHER, "<h"):
+def trail(expected, active, source, velocity, kind, events, symbols=MAIN_SYMBOLS):
+    if kind == 0 and integer(expected, symbols["WeatherEnabled"], "<h"):
         return
-    payload = construct(expected, active, 6, 7, events) + 12
+    payload = construct(expected, active, 6, 7, events, symbols) + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
     bubbles = kind not in (0, 1)
@@ -386,15 +407,21 @@ def trail(expected, active, source, velocity, kind, events):
         half(expected, payload + 0xC, -integer(expected, velocity, "<h") >> 1)
         half(expected, payload + 0xE, 0)
         half(expected, payload + 0x10, -integer(expected, velocity + 4, "<h") >> 1)
-    image = BUBBLE_IMAGE if bubbles else DUST_IMAGE if kind == 0 else SPLASH_SPRITE
+    image = (
+        symbols["BubbleSprite"]
+        if bubbles
+        else symbols["DustSprite"]
+        if kind == 0
+        else symbols["WaterSplashSprite"]
+    )
     word(expected, payload + 0x2C, image)
     size = (64, 64, 256, 256) if bubbles else (256, 256, 1024, 1024)
     patch(expected, payload + 0x20, struct.pack("<4h", *size))
     count = 4 if bubbles else 8
     for i in range(count):
         mask, center = (255, 128) if bubbles else (511, 256)
-        x = (random15(expected, events) & mask) - center
-        z = (random15(expected, events) & mask) - center
+        x = (random15(expected, events, symbols) & mask) - center
+        z = (random15(expected, events, symbols) & mask) - center
         y = -(3 - i) * 128 if bubbles else 0
         patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, y, z))
         half(expected, payload + 0xBC + i * 2, -i * (2 if bubbles else 1))
@@ -446,10 +473,12 @@ def heal(expected, active, mode, events):
     half(expected, payload + 0xE2, 1)
 
 
-def smoke(expected, active, source, kind, events, math_machine):
-    if kind not in range(5) or (kind == 0 and integer(expected, WEATHER, "<h")):
+def smoke(expected, active, source, kind, events, math_machine, symbols=MAIN_SYMBOLS):
+    if kind not in range(5) or (
+        kind == 0 and integer(expected, symbols["WeatherEnabled"], "<h")
+    ):
         return
-    payload = construct(expected, active, 6, 7, events) + 12
+    payload = construct(expected, active, 6, 7, events, symbols) + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
     patch(
@@ -463,7 +492,13 @@ def smoke(expected, active, source, kind, events, math_machine):
     word(
         expected,
         payload + 0x2C,
-        (DUST_IMAGE, SMOKE_IMAGE, SMALL_SMOKE_IMAGE, PUFF_IMAGE, PUFF_IMAGE)[kind],
+        (
+            symbols["DustSprite"],
+            symbols["SmokeSprite"],
+            symbols["SmallSmokeSprite"],
+            symbols["SmokePuffSprite"],
+            symbols["SmokePuffSprite"],
+        )[kind],
     )
     word(expected, payload + 0x28, 1)
     half(expected, payload + 0x12, 8 if kind < 3 else 1)
@@ -479,26 +514,36 @@ def smoke(expected, active, source, kind, events, math_machine):
         for i in range(8):
             half(expected, payload + 0xBC + i * 2, -i * (0, 8, 4)[kind])
             if kind == 1:
-                angle = short(random15(expected, events))
+                angle = short(random15(expected, events, symbols))
                 events.append(("move", payload + 0x7C + i * 8, 127, 0, angle))
-                x = short((short(-math_machine.call(SIN, angle)) * 127) >> 12)
-                z = short((short(-math_machine.call(COS, angle)) * 127) >> 12)
+                x = short(
+                    (short(-math_machine.call(symbols["rsin"], angle)) * 127) >> 12
+                )
+                z = short(
+                    (short(-math_machine.call(symbols["rcos"], angle)) * 127) >> 12
+                )
             else:
                 mask, center = (511, 256) if kind == 0 else (63, 32)
-                x = (random15(expected, events) & mask) - center
-                z = (random15(expected, events) & mask) - center
+                x = (random15(expected, events, symbols) & mask) - center
+                z = (random15(expected, events, symbols) & mask) - center
                 if kind == 0:
                     half(
                         expected,
                         payload + 0x4C + i * 2,
-                        (random15(expected, events) & 255) + 128,
+                        (random15(expected, events, symbols) & 255) + 128,
                     )
             patch(expected, payload + 0x7C + i * 8, struct.pack("<3h", x, 0, z))
-        word(expected, payload + 0xDC, DUST if kind == 0 else SMOKE)
+        word(
+            expected,
+            payload + 0xDC,
+            symbols["DrawDustSpriteEffect"]
+            if kind == 0
+            else symbols["DrawSmokeSpriteEffect"],
+        )
 
 
-def dispersing(expected, active, source, velocity, kind, events):
-    payload = construct(expected, active, 6, 7, events) + 12
+def dispersing(expected, active, source, velocity, kind, events, symbols=MAIN_SYMBOLS):
+    payload = construct(expected, active, 6, 7, events, symbols) + 12
     word(expected, payload + 0xD8, 0)
     patch(expected, payload, peek(expected, source, 12))
     for axis in range(3):
@@ -508,7 +553,11 @@ def dispersing(expected, active, source, velocity, kind, events):
             integer(expected, velocity + axis * 4, "<i"),
         )
     patch(expected, payload + 0x20, struct.pack("<4h", 512, 512, 4608, 4608))
-    word(expected, payload + 0x2C, PUFF_IMAGE if kind == 3 else SMOKE_IMAGE)
+    word(
+        expected,
+        payload + 0x2C,
+        symbols["SmokePuffSprite"] if kind == 3 else symbols["SmokeSprite"],
+    )
     half(expected, payload + 0x12, 1 if kind == 3 else 8)
     word(expected, payload + 0x28, 1)
     half(expected, payload + 0xCC, 64)
@@ -521,9 +570,9 @@ def dispersing(expected, active, source, velocity, kind, events):
             half(
                 expected,
                 payload + 0x7C + i * 8 + axis * 2,
-                (random15(expected, events) & 255) - 127,
+                (random15(expected, events, symbols) & 255) - 127,
             )
-    word(expected, payload + 0xDC, DISPERSING)
+    word(expected, payload + 0xDC, symbols["DrawDispersingSpriteEffect"])
 
 
 def sleep_gas(expected, active, source, phase, events, math_machine):

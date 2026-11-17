@@ -17,11 +17,11 @@ import unicorn
 from unicorn import mips_const as mips
 
 from check_actor_setup import read
-from check_effect_pool import MEMSET, PoolMachine, expect_unlink, patch, run, verify
+from check_effect_pool import PoolMachine, expect_unlink, patch, run, verify
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_models import IDENTITY_MATRIX, UPDATE
-from check_water_effects import peek, prepare
+from check_water_effects import MAIN_SYMBOLS as WATER_SYMBOLS, peek, prepare
 
 DRAW, EMBERS, PROJECT, SUBMIT = 0x8003D708, 0x8003E7C8, 0x80018030, 0x80017944
 SMOKE, DUST = 0x8003E480, 0x8003E260
@@ -45,7 +45,7 @@ STAGES = {
     DISPERSING: "dispersing",
     SLEEP_GAS: "sleep_gas",
 }
-CUSTOM, PARENT, IMAGES = 0x801DF000, 0x801D0000, 0x80180008
+CUSTOM, PARENT, IMAGES = 0x801DF000, 0x801D0000, 0x80160008
 IMAGE_COUNT, IMAGE_STRIDE = 35, 64
 TRAPS = {
     "linear_scale": 0x8003D91C,
@@ -67,6 +67,46 @@ TRAPS = {
     "sleep_gas_lifetime": 0x800458A4,
     "sleep_gas_scale": 0x8004599C,
 }
+
+
+MOTION_SYMBOLS = {
+    "Embers": "DrawEmberSpriteEffect",
+    "Smoke": "DrawSmokeSpriteEffect",
+    "Dust": "DrawDustSpriteEffect",
+    "Healing": "DrawHealingSpriteEffect",
+    "Dispersing": "DrawDispersingSpriteEffect",
+    "SleepGas": "DrawSleepGasSpriteEffect",
+}
+MAIN_SYMBOLS = {
+    **WATER_SYMBOLS,
+    "DrawSpriteEffect": DRAW,
+    "UpdateModelPart": UPDATE,
+    "ProjectModelPoint": PROJECT,
+    "DrawSprite": SUBMIT,
+    **{symbol: MODES[name] for name, symbol in MOTION_SYMBOLS.items()},
+}
+
+
+def modes(symbols):
+    return {"Linear": 0} | {
+        name: symbols[symbol]
+        for name, symbol in MOTION_SYMBOLS.items()
+        if symbol in symbols
+    }
+
+
+def trap_sites(symbols, empty_motions=()):
+    result = {}
+    for name, entry in modes(symbols).items():
+        if entry in empty_motions:
+            continue
+        stage = STAGES[MODES[name]]
+        original = MODES[name] or DRAW
+        target = entry or symbols["DrawSpriteEffect"]
+        for key, address in TRAPS.items():
+            if key.startswith(stage + "_"):
+                result[key] = target + address - original
+    return result
 
 
 class SpriteTrap(Exception):
@@ -97,49 +137,81 @@ def drawing(sprite, descriptor, depth, position):
 
 
 class SpriteMachine(PoolMachine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+        empty_motions=(),
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.record = 0
         self.projection = (16, None)
         self.last_position = None
         self.draws = []
         self.custom_changes = {}
-        for entry in (
-            UPDATE,
-            PROJECT,
-            SUBMIT,
-            *CALLBACKS,
-            CUSTOM,
-            *TRAPS.values(),
-        ):
+        self.callbacks = set(modes(symbols).values()) - {0}
+        self.traps = set(trap_sites(symbols, empty_motions).values())
+        self.sprite_entries = {
+            self.redirects.get(entry, entry): entry
+            for entry in (
+                symbols["UpdateModelPart"],
+                symbols["ProjectModelPoint"],
+                symbols["DrawSprite"],
+                *self.callbacks,
+                CUSTOM,
+            )
+        }
+        for name, entry in modes(symbols).items():
+            original = MODES[name] or DRAW
+            target = entry or symbols["DrawSpriteEffect"]
+            actual = self.redirects.get(target, target)
+            stage = STAGES[MODES[name]]
+            for key, address in TRAPS.items():
+                if (
+                    key.startswith(stage + "_")
+                    and target + address - original in self.traps
+                ):
+                    self.sprite_entries[actual + address - original] = (
+                        target + address - original
+                    )
+        for entry in self.sprite_entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
 
     def observe(self, cpu, address, size, data):
-        if address == MEMSET and cpu.reg_read(mips.UC_MIPS_REG_A2) == 88:
+        if (
+            self.pool_entries.get(address) == "memset"
+            and cpu.reg_read(mips.UC_MIPS_REG_A2) == 88
+        ):
             self.events.append(("clear_model", cpu.reg_read(mips.UC_MIPS_REG_A1), 88))
         else:
             super().observe(cpu, address, size, data)
 
     def boundary(self, cpu, address, size, data):
+        address = self.sprite_entries.get(address, address)
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2)]
         payload = self.record + 12
-        if address in TRAPS.values():
+        if address in self.traps:
             self.events.append(("trap", address))
             raise SpriteTrap(address)
-        if address in CALLBACKS:
+        if address in self.callbacks:
             self.events.append(("motion", args[0]))
             return
         if address == CUSTOM:
             self.events.append(("custom", args[0], get(self, args[0], 236)))
             for offset, value in self.custom_changes.items():
                 put(self, args[0] + offset, value)
-        elif address == UPDATE:
-            self.events.append(("coordinate", get(self, args[0], 88)))
+        elif address == self.symbols["UpdateModelPart"]:
+            self.events.append(
+                ("coordinate", bytes(cpu.mem_read(args[0] & 0x1FFFFFFF, 88)))
+            )
             return
-        elif address == PROJECT:
-            part = get(self, args[0], 88)
+        elif address == self.symbols["ProjectModelPoint"]:
+            part = bytes(cpu.mem_read(args[0] & 0x1FFFFFFF, 88))
             self.last_position = vector(part, 24)
             self.events.append(
                 (
@@ -181,7 +253,17 @@ def divide(a, b):
     return -result if (a < 0) != (b < 0) else result
 
 
-def expected_update(expected, active, record, projection, changes, direct=None):
+def expected_update(
+    expected,
+    active,
+    record,
+    projection,
+    changes,
+    direct=None,
+    *,
+    symbols=MAIN_SYMBOLS,
+    empty_motions=(),
+):
     payload = record + 12
     events, draws = [], []
 
@@ -195,22 +277,34 @@ def expected_update(expected, active, record, projection, changes, direct=None):
         return peek(expected, payload, 236)
 
     def trap(stage):
-        events.append(("trap", TRAPS[stage]))
-        return events, draws, TRAPS[stage]
+        address = trap_sites(symbols, empty_motions)[stage]
+        events.append(("trap", address))
+        return events, draws, address
 
     motion = direct if direct is not None else field(0xDC, "<I")
     if motion == CUSTOM:
         events.append(("custom", payload, snapshot()))
         for offset, value in changes.items():
             patch(expected, payload + offset, value)
+    elif motion in empty_motions:
+        events.append(("motion", payload))
     else:
-        linear, ember, smoke, dust, healing, dispersing, gas = (
-            motion == entry
-            for entry in (0, EMBERS, SMOKE, DUST, HEALING, DISPERSING, SLEEP_GAS)
-        )
-        if motion not in STAGES:
+        stages = {entry: STAGES[MODES[name]] for name, entry in modes(symbols).items()}
+        if motion not in stages:
             raise ValueError("unsupported sprite motion in fixture")
-        stage = STAGES[motion]
+        stage = stages[motion]
+        linear, ember, smoke, dust, healing, dispersing, gas = (
+            stage == name
+            for name in (
+                "linear",
+                "ember",
+                "smoke",
+                "dust",
+                "healing",
+                "dispersing",
+                "sleep_gas",
+            )
+        )
         if not linear:
             events.append(("motion", payload))
         events.append(("clear_model", 0, 88))
@@ -357,16 +451,38 @@ def expected_update(expected, active, record, projection, changes, direct=None):
         and field(0xBC + (field(0x12) - 1) * 2) >= field(0xCC)
     ):
         events.append(("remove", record))
-        expect_unlink(expected, active, record, len(active) - 1)
+        expect_unlink(expected, active, record, len(active) - 1, symbols)
     return events, draws, None
 
 
-def update(machines, expected, active, record, projection, changes=None, direct=None):
+def update(
+    machines,
+    expected,
+    active,
+    record,
+    projection,
+    changes=None,
+    direct=None,
+    *,
+    symbols=MAIN_SYMBOLS,
+    empty_motions=(),
+):
     changes = {} if changes is None else changes
     events, draws, trap = expected_update(
-        expected, active, record, projection, changes, direct
+        expected,
+        active,
+        record,
+        projection,
+        changes,
+        direct,
+        symbols=symbols,
+        empty_motions=empty_motions,
     )
-    entry, argument = (direct, record + 12) if direct is not None else (DRAW, record)
+    entry, argument = (
+        (direct, record + 12)
+        if direct is not None
+        else (symbols["DrawSpriteEffect"], record)
+    )
     for machine in machines:
         machine.record = record
         machine.projection = projection
@@ -427,50 +543,45 @@ def owned_state(count, lifetime, age, motion, case):
     return bytes(state)
 
 
-def setup_owned(machines, state, index=1):
-    expected, active = prepare(machines, 3, (1, -2, 3, -4), 0x12345678)
+def setup_owned(machines, state, index=1, symbols=MAIN_SYMBOLS):
+    expected, active = prepare(machines, 3, (1, -2, 3, -4), 0x12345678, symbols)
     record = active[index]
     patch(expected, record + 12, state, machines)
     install_images(machines, expected)
     return expected, active, record
 
 
-def check_owned(machines):
+def check_owned(machines, symbols=MAIN_SYMBOLS, empty_motions=()):
+    callbacks = tuple(entry for entry in modes(symbols).values() if entry)
     returning = trapped = 0
     for motion, lifetime, age, count in itertools.product(
-        MODES.values(),
+        modes(symbols).values(),
         (-32768, -1, 0, 1, 2, 8, 16, 32, 32767),
         (-32768, -2, -1, 0, 1, 15, 31, 32766, 32767),
         (0, 1, 8),
     ):
         case = returning + trapped
         state = owned_state(count, lifetime, age, motion, case)
-        expected, active, record = setup_owned(machines, state, case % 3)
+        expected, active, record = setup_owned(machines, state, case % 3, symbols)
         depth = (-1, 0, 1, 16, 1201, 32767, 65535)[case % 7]
-        _, trap = update(machines, expected, active, record, (depth, (-32768, 32767)))
+        _, trap = update(
+            machines,
+            expected,
+            active,
+            record,
+            (depth, (-32768, 32767)),
+            symbols=symbols,
+            empty_motions=empty_motions,
+        )
         returning += trap is None
         trapped += trap is not None
 
-    for stage, motion in (
-        ("linear_scale", 0),
-        ("linear_frames", 0),
-        ("ember_lifetime", EMBERS),
-        ("ember_scale", EMBERS),
-        ("ember_frames", EMBERS),
-        ("smoke_lifetime", SMOKE),
-        ("smoke_scale", SMOKE),
-        ("smoke_frames", SMOKE),
-        ("dust_lifetime", DUST),
-        ("dust_scale", DUST),
-        ("healing_lifetime", HEALING),
-        ("healing_scale", HEALING),
-        ("healing_frames", HEALING),
-        ("dispersing_lifetime", DISPERSING),
-        ("dispersing_scale", DISPERSING),
-        ("dispersing_frames", DISPERSING),
-        ("sleep_gas_lifetime", SLEEP_GAS),
-        ("sleep_gas_scale", SLEEP_GAS),
-    ):
+    for stage, site in trap_sites(symbols, empty_motions).items():
+        motion = next(
+            entry
+            for name, entry in modes(symbols).items()
+            if stage.startswith(STAGES[MODES[name]] + "_")
+        )
         state = bytearray(owned_state(1, 16, 1, motion, 0))
         struct.pack_into("<h", state, 0x5C, 0)
         struct.pack_into("<h", state, 0x4C, 0)
@@ -482,12 +593,20 @@ def check_owned(machines):
         if stage.endswith("lifetime"):
             struct.pack_into("<h", state, 0xBC, 32767)
             struct.pack_into("<h", state, 0xCC, 0)
-        expected, active, record = setup_owned(machines, bytes(state))
+        expected, active, record = setup_owned(machines, bytes(state), symbols=symbols)
         depth = 0x40000000 if stage == "dust_scale" else 1
-        if motion == HEALING:
+        if stage.startswith("healing_"):
             depth = 0x40000010 if stage == "healing_scale" else 17
-        _, trap = update(machines, expected, active, record, (depth, (5, -7)))
-        if trap != TRAPS[stage]:
+        _, trap = update(
+            machines,
+            expected,
+            active,
+            record,
+            (depth, (5, -7)),
+            symbols=symbols,
+            empty_motions=empty_motions,
+        )
+        if trap != site:
             raise ValueError(f"wrong explicit sprite trap: {stage}")
         trapped += 1
 
@@ -499,27 +618,58 @@ def check_owned(machines):
     )
     for changed in changes:
         expected, active, record = setup_owned(
-            machines, owned_state(1, 16, 0, CUSTOM, 0)
+            machines, owned_state(1, 16, 0, CUSTOM, 0), symbols=symbols
         )
-        update(machines, expected, active, record, (0, None), changed)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            (0, None),
+            changed,
+            symbols=symbols,
+            empty_motions=empty_motions,
+        )
         returning += 1
-    for motion, count, age in itertools.product(CALLBACKS, (-1, 0, 8), (-1, 16)):
+    for motion, count, age in itertools.product(callbacks, (-1, 0, 8), (-1, 16)):
         expected, active, record = setup_owned(
-            machines, owned_state(count, 16, age, motion, 3)
+            machines, owned_state(count, 16, age, motion, 3), symbols=symbols
         )
-        update(machines, expected, active, record, (16, None), direct=motion)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            (16, None),
+            direct=motion,
+            symbols=symbols,
+            empty_motions=empty_motions,
+        )
         returning += 1
     for motion, fade in itertools.product(
-        (SMOKE, DUST, HEALING, DISPERSING, SLEEP_GAS), (-3, -1, 1, 3)
+        (
+            entry
+            for name, entry in modes(symbols).items()
+            if name not in ("Linear", "Embers")
+        ),
+        (-3, -1, 1, 3),
     ):
         state = bytearray(owned_state(8, 32, 1, motion, 3))
         state[0x14] = 128
         struct.pack_into("<h", state, 0x18, fade)
-        if motion == DUST:
+        if motion == symbols.get("DrawDustSpriteEffect"):
             struct.pack_into("<8h", state, 0x6C, *([-32768, 32767] * 4))
             struct.pack_into("<i", state, 0x28, 0)
-        expected, active, record = setup_owned(machines, bytes(state))
-        update(machines, expected, active, record, (16, None))
+        expected, active, record = setup_owned(machines, bytes(state), symbols=symbols)
+        update(
+            machines,
+            expected,
+            active,
+            record,
+            (16, None),
+            symbols=symbols,
+            empty_motions=empty_motions,
+        )
         returning += 1
     return returning, trapped
 

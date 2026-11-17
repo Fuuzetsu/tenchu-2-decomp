@@ -5523,6 +5523,68 @@
       ]
     },
     {
+      "start": "0x201b8",
+      "size": 80,
+      "source": "src/game.exe/sprite_effect.c",
+      "functions": [
+        "CreateSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x20208",
+      "size": 1088,
+      "source": "src/game.exe/sprite_draw.c",
+      "functions": [
+        "DrawSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x20648",
+      "size": 676,
+      "source": "src/game.exe/movement_trail.c",
+      "functions": [
+        "SpawnMovementTrail"
+      ],
+      "gp_externs": [
+        "WeatherEnabled"
+      ]
+    },
+    {
+      "start": "0x208ec",
+      "size": 1140,
+      "source": "src/game.exe/smoke_spawn.c",
+      "functions": [
+        "SpawnSmoke"
+      ],
+      "gp_externs": [
+        "WeatherEnabled"
+      ]
+    },
+    {
+      "start": "0x20d60",
+      "size": 544,
+      "source": "src/game.exe/sprite_dust.c",
+      "functions": [
+        "DrawDustSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x20f80",
+      "size": 8,
+      "source": "src/trial.exe/sprite_smoke.c",
+      "functions": [
+        "DrawSmokeSpriteEffect"
+      ]
+    },
+    {
+      "start": "0x20f88",
+      "size": 960,
+      "source": "src/game.exe/sprite_embers.c",
+      "functions": [
+        "DrawEmberSpriteEffect"
+      ]
+    },
+    {
       "start": "0x21908",
       "size": 404,
       "source": "src/game.exe/actor_burn.c",
@@ -5533,6 +5595,14 @@
         "start": "0x102c",
         "size": 14
       }
+    },
+    {
+      "start": "0x21a9c",
+      "size": 200,
+      "source": "src/game.exe/flame_spawn.c",
+      "functions": [
+        "SpawnFlame"
+      ]
     },
     {
       "start": "0x21e64",
@@ -5565,6 +5635,22 @@
         "DrawTexturedQuad",
         "DrawFlatTexturedQuad",
         "DrawFlatQuad"
+      ]
+    },
+    {
+      "start": "0x27720",
+      "size": 416,
+      "source": "src/game.exe/dispersing_spawn.c",
+      "functions": [
+        "SpawnDispersingSmoke"
+      ]
+    },
+    {
+      "start": "0x278c0",
+      "size": 964,
+      "source": "src/game.exe/sprite_dispersing.c",
+      "functions": [
+        "DrawDispersingSpriteEffect"
       ]
     },
     {
