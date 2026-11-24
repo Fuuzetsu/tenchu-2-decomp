@@ -565,10 +565,11 @@ def mutation_cases(machines, component):
     return count
 
 
-def route_lifetimes(machines, component):
+def route_lifetimes(machines, component, *, routes=None, frames=80):
     s, ticks = component.symbols, 0
     actor = ACTOR + STRIDE
-    routes = ((0, 1, 2, 3, 0), (1, 1, 1), (0x80, 1, 0xFC, 3), (0xB4, 0xD8))
+    if routes is None:
+        routes = ((0, 1, 2, 3, 0), (1, 1, 1), (0x80, 1, 0xFC, 3), (0xB4, 0xD8))
     for route in routes:
         state = state_for(component)
         placement(state, s, 1, 3, 15, 15, route)
@@ -582,7 +583,7 @@ def route_lifetimes(machines, component):
         pointer = expected.patrol(actor, 1)
         expected.check(state, "CreateTrialActorPatrol", actor, 1, result=pointer)
         state = expected.state
-        for _ in range(80):
+        for _ in range(frames):
 
             def value(at, fmt="<h"):
                 return struct.unpack(fmt, peek(state, at, struct.calcsize(fmt)))[0]

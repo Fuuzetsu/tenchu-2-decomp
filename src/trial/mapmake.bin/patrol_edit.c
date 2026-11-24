@@ -1,0 +1,132 @@
+#include "trial_editor.h"
+#include "audio.h"
+
+/* The dispatcher supplies a cell, but patrol edits use the retained placement.
+ * Commands preserve separate movement, facing, wait-count and stationary bits. */
+void EditTrialPatrol(TrialMapCell *cell)
+{
+    TrialMapPlacement *placement = &TrialMapPlacements[TrialEditorPatrolPlacement];
+    short column, row, dx, dz;
+    short wait;
+    short facing;
+
+    if (TrialEditorRawPressedInput == 0x2000) {
+        if (placement->route_count == 1 &&
+            ((placement->route[0] & 12) >> 2) != TrialEditorPatrolFacing)
+            placement->route[0] = (placement->route[0] & ~12) |
+                ((TrialEditorPatrolFacing & 3) << 2);
+        /* World offsets narrow before either camera vector is changed. */
+        dx = (placement->column - TrialEditorCursor[0]) * 1000;
+        dz = (placement->row - TrialEditorCursor[1]) * 1000;
+        TrialEditorEye.vx += dx;
+        TrialEditorTarget.vx += dx;
+        TrialEditorEye.vz -= dz;
+        TrialEditorTarget.vz -= dz;
+        TrialEditorCursor[0] = placement->column;
+        TrialEditorCursor[1] = placement->row;
+        UpdateTrialEditorView();
+        TrialEditorMode = TRIAL_EDITOR_ACTORS;
+        PlaySoundEffect(1, 127);
+    } else if (TrialEditorRawPressedInput == 0x4000) {
+        if (placement->route_count > 1) {
+            placement->route_count--;
+            TrialEditorPatrolFacing = GetTrialPatrolPosition(TrialEditorPatrolPlacement,
+                placement->route_count, &column, &row);
+            dx = (column - TrialEditorCursor[0]) * 1000;
+            dz = (row - TrialEditorCursor[1]) * 1000;
+            TrialEditorEye.vx += dx;
+            TrialEditorTarget.vx += dx;
+            TrialEditorEye.vz -= dz;
+            TrialEditorTarget.vz -= dz;
+            TrialEditorCursor[0] = column;
+            TrialEditorCursor[1] = row;
+            UpdateTrialEditorView();
+            PlaySoundEffect(3, 127);
+        }
+    } else if (TrialEditorRawPressedInput == 0x8000) {
+        /* Count zero intentionally reads the byte before the route array. */
+        wait = (placement->route[placement->route_count - 1] & 0x70) >> 4;
+        if (placement->route[placement->route_count - 1] >> 7) {
+            if (wait == 1) {
+                placement->route_count--;
+                PlaySoundEffect(7, 127);
+            } else if (wait != 0) {
+                placement->route[placement->route_count - 1] = (placement->route[placement->route_count - 1] & ~0x70) |
+                    (((wait - 1) & 7) << 4);
+                PlaySoundEffect(7, 127);
+            }
+        }
+    } else if (TrialEditorRawPressedInput == 0x1000) {
+        wait = (placement->route[placement->route_count - 1] & 0x70) >> 4;
+        facing = (placement->route[placement->route_count - 1] & 12) >> 2;
+        if (!(placement->route[placement->route_count - 1] >> 7) || facing != TrialEditorPatrolFacing ||
+            placement->route_count == 1) {
+            if (placement->route_count < 160) {
+                placement->route[placement->route_count] &= ~3;
+                placement->route[placement->route_count] =
+                    (placement->route[placement->route_count] & ~12) |
+                    ((TrialEditorPatrolFacing & 3) << 2);
+                placement->route[placement->route_count] =
+                    (placement->route[placement->route_count] & ~0x70) | 0x10;
+                placement->route[placement->route_count] |= 0x80;
+                placement->route_count++;
+                PlaySoundEffect(7, 127);
+            } else
+                PlaySoundEffect(6, 127);
+        } else if (wait != 7) {
+            placement->route[placement->route_count - 1] = (placement->route[placement->route_count - 1] & ~0x70) |
+                (((wait + 1) & 7) << 4);
+            PlaySoundEffect(7, 127);
+        }
+    } else if (placement->route_count < 160) {
+        /* Turn first; only a repeated facing attempts a terrain-checked step. */
+        if (TrialEditorPressedInput == 0x10 && TrialEditorCursor[1] != 0) {
+            if (TrialEditorPatrolFacing != 0) {
+                TrialEditorPatrolFacing = 0;
+                TrialEditorSkipCursor = 1;
+            } else if (CanTrialPatrolStep(0, TrialEditorCursor[0], TrialEditorCursor[1])) {
+                placement->route[placement->route_count] &= ~3;
+                goto move;
+            } else
+                TrialEditorSkipCursor = 1;
+        } else if (TrialEditorPressedInput == 0x40 && TrialEditorCursor[1] != 31) {
+            if (TrialEditorPatrolFacing != 2) {
+                TrialEditorPatrolFacing = 2;
+                TrialEditorSkipCursor = 1;
+            } else if (CanTrialPatrolStep(2, TrialEditorCursor[0], TrialEditorCursor[1])) {
+                placement->route[placement->route_count] =
+                    (placement->route[placement->route_count] & ~3) | 2;
+                goto move;
+            } else
+                TrialEditorSkipCursor = 1;
+        } else if (TrialEditorPressedInput == 0x20 && TrialEditorCursor[0] != 31) {
+            if (TrialEditorPatrolFacing != 1) {
+                TrialEditorPatrolFacing = 1;
+                TrialEditorSkipCursor = 1;
+            } else if (CanTrialPatrolStep(1, TrialEditorCursor[0], TrialEditorCursor[1])) {
+                placement->route[placement->route_count] =
+                    (placement->route[placement->route_count] & ~3) | 1;
+                goto move;
+            } else
+                TrialEditorSkipCursor = 1;
+        } else if (TrialEditorPressedInput == 0x80 && TrialEditorCursor[0] != 0) {
+            if (TrialEditorPatrolFacing != 3) {
+                TrialEditorPatrolFacing = 3;
+                TrialEditorSkipCursor = 1;
+            } else if (CanTrialPatrolStep(3, TrialEditorCursor[0], TrialEditorCursor[1])) {
+                placement->route[placement->route_count] |= 3;
+move:
+                /* The cursor moves later in the shared tool dispatcher. */
+                placement->route[placement->route_count] &= ~12;
+                placement->route[placement->route_count] &= ~0x70;
+                placement->route[placement->route_count] &= ~0x80;
+                placement->route_count++;
+                PlaySoundEffect(7, 127);
+            } else
+                TrialEditorSkipCursor = 1;
+        }
+    } else if (TrialEditorPressedInput & 0xf0) {
+        PlaySoundEffect(6, 127);
+        TrialEditorSkipCursor = 1;
+    }
+}

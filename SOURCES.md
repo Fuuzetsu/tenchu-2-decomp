@@ -14497,3 +14497,88 @@ scalar/type probes provide no justified fix, so no volatile annotation, artifici
 reload or compiler exception is added. The remaining function drafts and their
 instruction gaps stay open. Generated wrappers, compiler/disassembly outputs,
 image payloads, volume data and replay records remain ignored.
+
+
+## Complete trial patrol editor (2026-11-25)
+
+Starting from `6ec5a96`, `src/trial/mapmake.bin/patrol_edit.c` owns
+EditTrialPatrol at 800d276c..800d2de0, all 1,652 bytes in the pinned JP module
+(SHA-256 `6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`).
+The exact tool dispatcher calls it at 800d1574, then moves the cursor only if
+TrialEditorSkipCursor is clear. Actor editing establishes the retained placement
+slot, route origin and initial facing. GetTrialPatrolPosition, the terrain-step
+predicate and the mission runtime constructor independently corroborate the
+packed command representation. The semantic name is recovered from those T2
+callers and data, not from debug symbols.
+
+The 164-byte placement has four header bytes and 160 command bytes. Each command
+retains movement in bits 0..1, facing in 2..3, wait count in 4..6 and stationary
+state in bit 7. Raw pressed inputs 2000/4000/8000/1000 return to actor mode, undo,
+shorten a wait and lengthen/add a wait. Remapped cardinal inputs first change
+facing and suppress cursor movement, then attempt a terrain-checked step. These
+are exact-value tests; directional chords are not treated as individual presses.
+
+The original instructions establish signed-short cursor/facing/placement globals,
+byte route counts and signed-short camera deltas. Both scaled offsets are
+narrowed before updating either eye or target vector. Wait edits retain separate
+field writes and the seven-count cap; capacity is 160. The unchecked zero count
+reads the byte immediately before the route array. Equality-only coordinate
+edges, unchecked signed placement indices and reads beyond a malformed route's
+capacity remain unchanged. Callback state is live, while the placement pointer
+is retained across calls. The predicate's return narrows to a short.
+
+Read-only comparison source is `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/trial.exe/EditTrialPatrols.c`. Its turn-before-step, wait, undo and exit
+semantics provide context, but T1 combines those with a different interactive
+editor and explicit waypoint records. T2's packed bytes, capacity, input branches
+and camera arithmetic come from its own instructions. No T1 implementation,
+symbol identity or record layout is imported. Existing T2 source in
+`include/trial_map.h`, `include/trial_editor.h`, the map module's `tool_control.c`,
+`patrol_position.c`, `patrol_validate.c`, the complete `actor_edit.c`/`patrol_step.c`
+drafts and `src/trial.exe/mission_patrol.c` supplies the reviewed local context.
+
+The readable source matches with the unchanged pinned compiler after preserving
+the two camera-offset evaluations, signed-short wait/facing locals and direct
+last-command indexing. There are no dummy locals, instruction patches, forced
+registers, padding or compiler-profile exceptions. The shared movement tail
+preserves the separate command-field writes. The original full module and
+generated compiler/disassembly outputs stay under ignored `.build/` paths.
+
+`tools/check_trial_patrol_edit.py` reuses the existing guarded editor machine
+and scalar expectations, replacing its supplied patrol boundary with execution
+of the complete body. Actual tool dispatch, actor entry, cursor/camera controls,
+route traversal and terrain-step checks run; the three existing actor/lookup/
+predicate drafts also link independently and remain outside exact coverage.
+Sound and final SDK view publication are supplied. All 3,880 command/edge/capacity
+cases and 29 callback/narrowed-return cases pass retail, rebuilt and independent
+C with complete owned state, guards and returning ABI checked. These include
+all 256 command bytes, zero/one/full/malformed counts, invalid signed slots,
+wrapped camera deltas, turn-only movement, blocked cells and live state mutations.
+
+Another 347 carried real tool-dispatch calls / 1,392 ordered events enter patrol
+mode through actor editing, build a closed route, grow/shrink waits, undo, reject
+a blocked step, fill capacity, refuse further appends, exit and re-enter. Five
+actual saved command arrays then feed the separately loaded runtime module.
+The existing `tools/check_trial_placements.py::route_lifetimes` now accepts optional
+routes and frame counts; its default four routes / eighty ticks each are unchanged.
+The editor checker uses five routes / 512 ticks each. Actual heap allocation,
+CreateTrialActorPatrol, GetActorPatrolInput and FreeTrialActorPatrols execute with
+independently linked C, checking decoded records, owned state, ABI and cleanup.
+
+Those 2,560 AI ticks supply waypoint-arrival positions/yaw, use the saved origin
+(15,15), and suppress unrelated random idle actions. They retain open/closed
+traversal, wait state and the original dangling patrol pointer after freeing.
+This is a bounded editor-output/runtime-consumer check, not navigation physics,
+rendered patrol evidence or ordinary editor/gameplay input capture.
+
+Existing actor-editor, navigation and placement regressions pass, including
+3,600 actor cases / 64 carried calls, 7,737 step cases / 34,195 validation predicate
+calls and fourteen complete mission returns / 3,167 frames. The map module now has
+seventeen exact C functions / 8,572 bytes plus four complete nonmatching drafts.
+Its provisional 42-entry inventory has 21 reviewed bodies, no conflicting extents
+or gaps and 54 call targets without local entries. The increment adds one exact
+function / 1,652 text bytes and no data, assembly or ordinary-play coverage.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+257-file Python lint/format. No binary, asset, RAM capture or generated output is
+added to source control.

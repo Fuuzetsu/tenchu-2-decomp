@@ -9,6 +9,7 @@
 800d1500	316	ControlTrialEditorTools	JP caller 800cdde8 supplies current working cell; camera then selected tool/cursor, live exit and mode-switch/validation gates; exact C
 800d163c	2444	EditTrialTerrain	JP caller 800d154c; terrain/object rotation, variant and palette changes, placement/removal and held-input repeat; exact C
 800d1fc8	1956	EditTrialActors	JP caller 800d1564; placement/relocation, mission-aware deletion, facing, palette repeat and patrol-entry transitions; complete behavior-checked 1932-byte C draft, stack/control/register differences remain
+800d276c	1652	EditTrialPatrol	JP caller 800d1574; packed movement/wait edits, turn-before-step terrain gates, undo and actor-mode return with narrowed camera offsets; exact C
 800d2de0	1120	CanPlaceTrialTerrain	JP caller 800d1cb4; exact-edge neighbor selection, six placement categories, occupied-cell/height/action and object gates; complete behavior-checked 1112-byte C draft, branch/register differences remain
 800d3240	1024	MoveTrialEditorCursor	JP caller 800d1590; cached cardinal directions, live repeat/mode/sound state, edge stops, half-cell eye/target motion and actual view update; exact C
 800d3640	1028	ControlTrialEditorCamera	JP caller 800d1518; exact button chords, terrain-view cycle, yaw/pitch/zoom motion and equality-only post-publication stops; exact C
