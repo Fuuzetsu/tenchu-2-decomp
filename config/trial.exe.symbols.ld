@@ -925,5 +925,10 @@ PROVIDE(StealthEventTables = 0x800d897c);
 PROVIDE(StealthActions = 0x8007926c);
 PROVIDE(StealthAttackOrigin = 0x800b8760);
 PROVIDE(StoryDamage = 0x80083e54);
+
+/* Trial damage keeps the resurrection call, whose retail body returns null. */
+PROVIDE(ResurrectActor = 0x80040648);
+/* Ledge transition lookup at 80022424 and 800225ec. */
+PROVIDE(TerrainLedgeTransitions = 0x8007925c);
 PROVIDE(ControlCurrentActorAttack = 0x80029804);
 PROVIDE(ControlCurrentActorHurt = 0x8002ad28);

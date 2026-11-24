@@ -15037,3 +15037,95 @@ compiler output remain ignored under .build/trial-combat-20261125. No game asset
 binaries, captured RAM or generated
 outputs enter the commit. Exact-C, data-only, handwritten and ordinary-play totals
 are unchanged; trial's partial census grows to 382 entries, including 33 drafts.
+
+## Trial damage resolver, ledge entry and resurrection binding (2026-11-25)
+
+The JP trial image hash remains pinned in config/images.json. The main candidate
+is src/game.exe/actor_damage.c at this repository's `7bd80c4`, now shared through
+src/shared/actor_damage.inc with explicit TRIAL_ACTOR_CONTROLS variants. Trial
+ControlCurrentActorDamage is bounded by 800206e4..80022044, including its complete
+return and the following reviewed falling entry. The caller at 8001f2ec verifies
+the existing current-actor ABI. All 6,496 text bytes and the thirty-word hit table
+at 80012248 match with the pinned compiler and verified trial GP/call/data bindings.
+Main remains exact at 800202bc..80021de8 with its table at 800122b4.
+
+Trial's 80020a6c..80020a84 grenade branch contains no campaign map-19 inventory
+logic. The melee gate at 80021074..80021094 rejects kind 0x11 when its attacker is
+the player. The subsequent short-delta subdivision and local point construction
+remain in retail despite the absence of TraceTerrainRay; the candidate preserves
+them. The guard path lacks main's save-bit life-drain block. At 800216d8..800216fc,
+kind 0x11 triples the already-scaled short damage; main's early-map reduction is
+absent. Save equipment flags are still read at 800107be. The death path at
+80021f20..80021f50 lacks the campaign streaming guard and proceeds directly to
+the blood gate without main's map-twelve suppression.
+
+Both inventory-20 revival branches converge on the call at 80021aac to 80040648.
+That entry is exactly JR RA / MOVE V0,ZERO, ending before the next independent
+entry at 80040650. src/trial.exe/actor_resurrect.c recovers this original disabled
+behavior. A dry-land revival consumes the item but leaves health zero; the water
+branch calls the already recovered empty SpawnActorHealing and then restores
+maximum health. These are original entries and callers, not replacement stubs.
+
+Trial ControlCurrentActorLedge spans 800221b8..80022828, with calls at 800220b4,
+80023b30, 8002413c and 80025dc4/80025e38/80025e88/80025eb8. Its candidate was
+nonmatching/game.exe/actor_ledge_entry.c at `7bd80c4`; the trial body now matches
+all 1,648 bytes in src/trial.exe/actor_ledge_entry.c. Cardinal snapping is explicit
+at 800222e4..800222f0. The fan accepts zero or 0x400 material categories at
+800223f8..80022408 and reads TerrainLedgeTransitions at 8007925c (sixteen verified
+bytes). This is a symbol binding, not additional initialized-data ownership.
+There is no diagonal retry, rectangle rescue, redundant middle-floor gate or
+campaign story unlock. Centre orientation still uses material bits 14..15,
+separately from the transition lookup's bits 12..13.
+
+An existing hang initializes a real TerrainProbe at sp+16, calls GetTerrainEffect
+at 8002257c and only afterward applies height/material/transition eligibility.
+The short result selects return two or one. This explains trial's used sixteen-byte
+local extent; main's unmatched frame remains a separate open problem. A new grab's
+farther sample at 8002270c..80022740 uses twice the last offset, rejects missing or
+lower surfaces, and retains the earlier floor for final actor Y. The ordinary
+profile reproduces the full 112-byte frame and all instructions without padding
+or compiler-specific scaffolding.
+
+Read-only naming/behavior context remains ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, src/main.exe/MOTION.C::DamageControl
+and HangCheck. T1 layouts and actions differ; the existing main-T2 provenance above
+continues to apply. ../tenchu-shinobi-gaisen-pc at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+crates/tenchu-core/src/tenchu2/control/damage.rs and the existing private
+private/tenchu2-campaign-20261108/{damage,ledge}-oracle.py provide prior context.
+No Rust architecture, optional gameplay modifiers or generated exports are imported.
+The new checker reuses this repository's reviewed actor/combat fixture layouts.
+../tenchu-decomp-glitch-research README.md at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` retains the ordinary BizHawk workflow;
+../tenchu-viewer README.md at `677cdc1f37710eec17b0479e7714dc3be09f2003` distinguishes
+static preview equipment/collision from live observations. No sibling is modified.
+
+tools/check_trial_damage_ledge.py independently links all 250 exact trial C units,
+one assembly unit and the existing hurt draft. It passes 5,348 owned cases:
+608 gates/kinds, 588 object hits/item timing, 868 melee scaling/guards, 474
+revival/death/status, 2,468 ledge material/fan/search, 324 existing hangs and eighteen
+carried actual trap checks. It compares full guarded buffers, globals, ordered
+calls, RNG and returning ABI across retail, rebuilt and independent source.
+All 256 kind bytes, signed skills, NPC/player identities, armor and damage powers,
+parry thresholds and failed selection, map exceptions, revival depletion and
+status/death precedence are covered. Ledge checks separate transition and
+orientation bits, use distinct node records, and cover signed widths/yaws,
+first/last search steps, missing/farther heights and narrowed effect returns.
+
+The carried lethal-hit sequence executes actual damage, hurt/death dispatch,
+trial carrier clearing, pool allocation, collision registration, item dispatch
+and pickup motion through 64 actor ticks, 64 item ticks, four drops and 256 supplied
+draws. The trap sequences use actual GetTerrainEffect and retain activation across
+three checks, including arrow activation before a failing reach check. Terrain
+samples, posed coordinates, motion selection/timing, equipment, effect/projectile
+construction and final presentation are supplied. CPU integration evidence does
+not add ordinary-play, physical navigation or rendering coverage.
+
+Main regressions pass 408 owned damage and 2,048 stealth cases. Required check-all
+passes all thirteen images; test passes 34 tool tests and 262-file Python lint/format.
+The increment adds three exact image-local C bodies / 8,152 text bytes / three
+units and 120 read-only bytes. Global exact C is 943 / 496,716 / 707; trial is
+351 / 166,360 / 250, with 385 reviewed boundaries in its still-partial census.
+Main's 34 drafts, trial's 33 drafts, initialized-data-only ownership and handwritten
+coverage remain separate. All generated probes/listings remain ignored under
+.build/trial-damage-20261125 and .build/match; no assets or binary outputs are committed.

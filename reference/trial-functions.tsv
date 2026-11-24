@@ -102,7 +102,9 @@
 80020178	916	UpdateCurrentActorStatus	Exact shared C; trial player poison-death XA path omits campaign streaming guard; signed health, RNG, kind remaps and ordered calls verified
 8002050c	108	IsActorStealthVulnerable	Exact shared C; trial permits E0/F0 families while retaining health and drawn-weapon exclusions; all 256 kind bytes verified
 80020578	364	StartCurrentActorCarry	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800206e4	6496	ControlCurrentActorDamage	Exact shared damage resolver; trial kind-11 player immunity/triple NPC damage, absent terrain ray/campaign secrets and retained disabled resurrection verified against retail
 80022044	372	ControlCurrentActorFalling	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800221b8	1648	ControlCurrentActorLedge	Exact trial ledge entry; cardinal-only fan, hazard material/effect result and farther-height rejection verified against retail
 80022828	448	TryEnterCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022e9c	556	StartCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800230c8	1476	StartCurrentActorAttack	Reviewed shared complete C draft; trial rejects E0/F0 stealth targets at entry and omits kind-two style remapping; eight lookup-register differences, not exact coverage
@@ -316,6 +318,7 @@
 80040550	8	UseActorHealingRice	Verified trial medicine caller at 80029608; retail returns zero without changing actor state; exact C
 80040558	8	RestoreActorBreath	Verified swimming caller at 80027b50; retail returns zero without changing breath; exact C
 80040570	8	PlaceActorMine	Verified item caller at 800294c4; retail returns null without allocation; exact C
+80040648	8	ResurrectActor	Exact retail zero-return entry called by both damage revival branches; retains consumed inventory without dry-land revival
 80040668	304	GetActorTerrainPitch	Exact shared main C; trial endpoint call 800413a8, live actor/terrain reads, signed pitch gate and clamp verified
 80040798	1164	PushCameraFromWalls	Exact shared main C and 64-byte table at 80012a98; placement/first-person callers and all cardinal/diagonal thresholds verified
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

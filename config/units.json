@@ -5415,11 +5415,41 @@
       ]
     },
     {
+      "start": "0xeee4",
+      "size": 6496,
+      "source": "src/trial.exe/actor_damage.c",
+      "functions": [
+        "ControlCurrentActorDamage"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput",
+        "DamageFocusActor"
+      ],
+      "rodata": {
+        "start": "0xa48",
+        "size": 120
+      }
+    },
+    {
       "start": "0x10844",
       "size": 372,
       "source": "src/game.exe/actor_falling.c",
       "functions": [
         "ControlCurrentActorFalling"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0x109b8",
+      "size": 1648,
+      "source": "src/trial.exe/actor_ledge_entry.c",
+      "functions": [
+        "ControlCurrentActorLedge"
       ],
       "gp_externs": [
         "CurrentAction",
@@ -6955,6 +6985,14 @@
       "source": "src/trial.exe/item_mine.c",
       "functions": [
         "PlaceActorMine"
+      ]
+    },
+    {
+      "start": "0x2ee48",
+      "size": 8,
+      "source": "src/trial.exe/actor_resurrect.c",
+      "functions": [
+        "ResurrectActor"
       ]
     },
     {

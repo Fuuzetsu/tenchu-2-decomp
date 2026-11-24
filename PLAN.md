@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 348 matching engine functions / 158,208 text bytes in
-247 units, plus 1,342 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 351 matching engine functions / 166,360 text bytes in
+250 units, plus 1,462 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -147,8 +147,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 382 reviewed entries remain a
-partial census: 348 matching C, one assembly body and 33 complete drafts.
+executed draft with 30 differing words. Trial's 385 reviewed entries remain a
+partial census: 351 matching C, one assembly body and 33 complete drafts.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -168,7 +168,15 @@ Another 5,308 owned cases execute their full returns with retail/rebuilt/indepen
 C. A carried hurt/death sequence adds 64 actor and 64 item-dispatch ticks, four
 actual drops through landing and 256 supplied draws. These remain CPU/source
 checks with supplied motion/poses, equipment, projectile/effect and presentation
-boundaries. Exact-C, data-only and ordinary-play coverage are unchanged.
+boundaries. Those drafts add no exact-C coverage.
+Trial damage resolution (6,496 bytes), ledge entry (1,648) and the original null
+resurrection entry (eight) now match, with another 120-byte hit table. Shared main
+damage stays exact. Another 5,348 cases verify trial combat scaling, guards,
+revival/status/death and ledge material/probe/effect rules. A lethal hit carries
+through 64 actor and 64 item ticks, four actual drops and 256 supplied draws;
+eighteen carried ledge/trap checks execute real activation before eligibility.
+Terrain samples, poses, motion selection/timing and presentation remain supplied.
+Data-only, handwritten and ordinary-play coverage are unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -391,7 +399,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 940 function bodies / 488,564 text bytes in 704 units, counting
+Total exact C is 943 function bodies / 496,716 text bytes in 707 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13813,3 +13821,65 @@ Continue main physics/attack and other compiler-layout gaps, with the trial
 combat bodies exposing the same compiler boundaries for comparison. Complete the
 remaining trial/other-image census, remaining executable/module and data/SDK/
 indirect-call recovery, and ordinary-play integration. The full goal remains active.
+
+## Exact trial damage, ledge entry and disabled resurrection (2026-11-25)
+
+Starting from `7bd80c4`, ControlCurrentActorDamage at 800206e4 / 6,496 bytes,
+ControlCurrentActorLedge at 800221b8 / 1,648 and ResurrectActor at 80040648 / eight
+now match exactly, together with the 120-byte hit dispatch table at 80012248.
+The damage controller shares src/shared/actor_damage.inc with main; main's
+6,956-byte body and 120-byte table remain exact. Trial ledge entry is a separate
+readable scalar implementation. No compiler-profile exceptions, dummy storage,
+forced registers or instruction replacements are used.
+
+Trial damage preserves the unused short delta subdivision after removing the
+terrain-ray call. Kind 0x11 ignores player melee hits and receives triple melee
+damage from other attackers, after the normal skill/armor/NPC scaling. Campaign
+map-19 inventory manipulation, life-drain attacks and early-map damage reduction
+are absent. The player death music lacks the streaming guard, and map twelve
+still emits blood. Armor, guard thresholds, poison/sleep/confusion, defeat order,
+signed health/recoil and root-yaw arithmetic remain intact. Both revival branches
+consume inventory; dry-land resurrection returns null without reviving, while
+the water path still sets maximum health after the existing empty healing entry.
+
+Trial ledge entry snaps to cardinal directions and requires all three fan probes;
+there is no diagonal retry or two-of-three rectangle exception. It accepts material
+category 0x400 as well as zero, retaining the separate transition-table and centre
+orientation checks. An existing hang builds a real sixteen-byte TerrainProbe,
+executes GetTerrainEffect before testing eligibility, and returns two for a
+nonnegative short result or one otherwise. Successful new grabs additionally
+require a present farther sample no lower than the first edge. Campaign's map-23
+unlock is absent. Main's separate ledge frame mismatch remains unresolved.
+
+tools/check_trial_damage_ledge.py passes 5,348 cases with retail, rebuilt and all
+250 independently linked trial C units plus the existing assembly unit and hurt
+draft: 608 damage gates/kinds, 588 object hits/item timing, 868 melee scaling/guards,
+474 revival/death/status, 2,468 ledge fans/search, 324 existing hangs and eighteen
+carried actual trap checks. Full owned actor/model/clip/position/collision/auxiliary
+buffers, globals, ordered supplied calls, RNG, surrounding guards and returning
+ABI agree. The terrain transition matrix and orientation bits are tested separately;
+query nodes have distinct addresses so centre capture persists across later probes.
+
+A lethal hit carries through 64 actual actor-state and 64 item-dispatch ticks,
+four real pool allocations/drops and 256 supplied drawing calls. Knockback proceeds
+through landing and death, carrier slots stay cleared and the pickups reach their
+landed handlers. The ledge sequences execute real trap activation: a failing reach
+check still fires an arrow once, while later checks retain its activated state.
+Terrain samples, poses, motion selection/timing, equipment, projectile/effect
+construction and presentation remain supplied boundaries. These are CPU integration
+checks; ordinary-play/navigation/rendering coverage is unchanged.
+
+Main damage regressions pass 408 owned damage and 2,048 stealth-eligibility cases.
+Required check-all passes all thirteen images; test passes all 34 tool tests and
+262-file Python lint/format. Probe outputs, executable images and assets remain
+ignored. Exact C is now 943 image-local functions / 496,716 text bytes / 707 units.
+Trial is 351 / 166,360 / 250 with 1,462 read-only bytes. Its partial census contains
+385 entries: 351 exact C, 33 complete drafts and one handwritten function. Main
+remains 480 exact C plus 34 complete drafts; data-only and handwritten totals are
+unchanged.
+
+Continue the main physics/attack and other documented matching gaps. Trial's
+UpdateCurrentActorPhysics at 8001d4dc..8001ef98 remains raw (6,844 bytes versus the
+4,416-byte main candidate) and is the next connected engine investigation. Finish
+the trial/other-image census, remaining executable/module and data/SDK/indirect-call
+recovery, then ordinary-play integration. The complete multi-image goal remains active.
