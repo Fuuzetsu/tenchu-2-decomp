@@ -25,6 +25,16 @@ typedef struct SplineControl {
     SVECTOR end_tangent;
 } SplineControl;
 
+enum {
+    SPLINE_FRACTION_SCALE = 32,
+    SPLINE_BASIS_ROWS = SPLINE_FRACTION_SCALE + 1
+};
+
+/* Four signed 12-bit-fraction weights; the last halfword is not padding. */
+typedef struct SplineBasisRow {
+    short start_position, end_position, start_tangent, end_tangent;
+} SplineBasisRow;
+
 typedef struct MotionManager {
     short action, count, loop, part_count;
     unsigned int mask;
@@ -51,7 +61,7 @@ void HoldMotion(MotionManager *manager);
 void ActiveMotion(MotionManager *manager);
 void UpdateSplineControl(SplineControl *control);
 void GetSpline(SVECTOR *vector, SplineControl *control, short count);
-void EvaluateSpline(SVECTOR *vector, SplineControl *control, SVECTOR *basis);
-extern SVECTOR SplineBasis[33];
+void EvaluateSpline(SVECTOR *vector, SplineControl *control, SplineBasisRow *basis);
+extern SplineBasisRow SplineBasis[SPLINE_BASIS_ROWS];
 
 #endif

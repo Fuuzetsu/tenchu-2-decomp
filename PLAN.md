@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 11,455
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 11,719
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -365,15 +365,20 @@ and ordinary editor play remain unverified. The module has sixteen exact C bodie
 and four drafts.
 Total exact C is 922 function bodies / 462,952 text bytes in 689 units, counting
 shared functions separately in each compiled image.
-34 separate data units now own 36,087 initialized bytes: twelve main
-units / 12,182 bytes across actor, terrain, stealth, AI and item tables, including
+35 separate data units now own 36,351 initialized bytes: thirteen main
+units / 12,446 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
-sequence/start tables, three actor command tables and four button mappings;
+sequence/start tables, three actor command tables, four button mappings and
+all 33 spline basis rows;
 twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+Spline coefficients agree with independent cubic formulas. Relocated table and
+motion C pass 796 carried fraction seeks and all 1,191 JP clips / 13,213 recorded
+pose states, alongside 152 evaluator, 110 tangent/seek and 176 playback cases.
+The bounded COP2 and publication hooks do not establish rendered animation/play.
 The input tables pass 808 mapping/analog and 155 recognition/injection cases,
 200 carried sequences / 4,000 input ticks, and twenty actual ready-controller
 checks with independently linked C data and consumers. SDK transport and the
@@ -13337,3 +13342,39 @@ The shared 33-row spline basis was also inspected in main/trial and remains an
 unowned engine-data candidate. Continue main game/engine source and matching,
 then other images/modules and full boundary/SDK/data and ordinary-play audits.
 The complete multi-image goal remains active.
+
+
+## Main animation spline data and typed coefficients (2026-11-25)
+
+Starting from `500bbcf`, spline_basis.c owns all 264 initialized bytes at
+80081d54..80081e5c. Its 33 four-halfword rows include both endpoints and preserve
+individual truncation: some position-weight pairs sum to 4095. All 132 signed
+coefficients agree with independently evaluated Hermite cubics. The four named
+SplineBasisRow fields replace a misleading vector/pad representation without
+changing layout or instructions. The 32/33 constants now have shared names in
+main and story interpolation; the separate handwritten evaluator remains exact.
+Its split GTE MAC and CPU end-tangent arithmetic is unchanged.
+
+The new fixture links the table and actual motion/selection/overlay C at
+independent addresses, poisons the original coefficients and checks table guards
+after every call. All 152 evaluator, 110 tangent/seek and 176 playback cases pass.
+Another 796 carried seeks traverse every fraction forward/backward in adjacent
+intervals, retaining signed-byte interval wrap, key cursor updates and the
+out-of-duration early exit. Complete key/control/output buffers, output padding
+and ABI agree. All 1,191 JP clips / 13,213 saved pose states also pass independently
+linked C, with the original table poisoned. The existing bounded COP2 and matrix-
+publication hooks remain supplied; these are source/CPU records, not ordinary
+play or rendered-animation evidence.
+
+Story regressions retain 1,754 tangent, 4,320 interpolation and 860 caller cases.
+All thirteen images pass check-all; test passes 34 tool tests and 255-file Python
+lint/format. GAME owns 11,719 initialized data bytes plus 739 small-data bytes.
+Data-only ownership is 35 units / 36,351 initialized bytes across images,
+including thirteen GAME units / 12,446 bytes. Exact text remains 922 image-local
+functions / 462,952 bytes / 689 units, including 480 GAME functions and 34 main
+drafts. Assembly and ordinary-play coverage are unchanged.
+
+The equal TRIAL spline table remains raw data pending explicit independent-data
+fixture support. Continue remaining main game/engine matches and data ownership,
+then other executable/module recovery and full boundary/SDK and ordinary-play
+integration. The complete multi-image goal remains active.

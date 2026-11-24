@@ -4134,6 +4134,14 @@
         "start": "0x6fc54",
         "size": 240
       }
+    },
+    {
+      "source": "src/game.exe/spline_basis.c",
+      "functions": [],
+      "data": {
+        "start": "0x70554",
+        "size": 264
+      }
     }
   ],
   "game/event.bin": [

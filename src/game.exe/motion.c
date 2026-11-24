@@ -156,6 +156,6 @@ void GetSpline(SVECTOR *vector, SplineControl *control, short count)
         control->key = key;
         UpdateSplineControl(control);
     }
-    fraction = ((count - key->time) * 32) / (key[1].time - key->time);
+    fraction = ((count - key->time) * SPLINE_FRACTION_SCALE) / (key[1].time - key->time);
     EvaluateSpline(vector, control, &SplineBasis[fraction]);
 }

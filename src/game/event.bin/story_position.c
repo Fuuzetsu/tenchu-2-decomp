@@ -30,7 +30,7 @@ int GetStoryPosition(VECTOR *vector, StorySplineControl *control, short frame, i
         saved = *key;
         key->x = key->y = key->z = 0;
         if (end != start)
-            fraction = ((frame - start) * 32) / (end - start);
+            fraction = ((frame - start) * SPLINE_FRACTION_SCALE) / (end - start);
         else
             fraction = 0;
         EvaluateSpline(&interpolated, (SplineControl *)control, &SplineBasis[fraction]);

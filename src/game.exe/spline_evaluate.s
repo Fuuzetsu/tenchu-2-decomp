@@ -1,4 +1,4 @@
-# EvaluateSpline(SVECTOR *out, SplineControl *control, SVECTOR *basis)
+# EvaluateSpline(SVECTOR *out, SplineControl *control, SplineBasisRow *basis)
 #
 # Load the first three Hermite coefficients into GTE V0. Construct the
 # rotation matrix with each row [key0.axis, key1.axis, start_tangent.axis].

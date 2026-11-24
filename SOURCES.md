@@ -14336,3 +14336,77 @@ passes all thirteen images; test passes 34 tool tests and 254-file Python
 lint/format. This adds two data units / 480 bytes, with no change to matching
 function/text, assembly or ordinary-play coverage. Generated fixture wrappers,
 compiler output and original/rebuilt image payloads stay ignored.
+
+
+## Main Hermite basis ownership and coefficient semantics (2026-11-25)
+
+Starting from `500bbcf`, `src/game.exe/spline_basis.c` owns 264 exact initialized
+bytes at 80081d54..80081e5c in the pinned JP GAME.EXE. The immediately following
+WeaponDefinitions span is already owned separately. GetSpline at 8001b468 uses
+a five-bit fraction and eight-byte stride; the reviewed EvaluateSpline body at
+8002f628 reads four signed coefficients. Its first three weights form the GTE
+vector for key0, key1 and the start tangent. The fourth weight multiplies the
+end tangent separately on the CPU before the existing logical shift and final
+short narrowing. It is a meaningful coefficient, not padding.
+
+SplineBasisRow now names those four halfwords. The size/alignment and all caller
+instructions remain unchanged; the existing 204-byte handwritten evaluator is
+still counted separately. SPLINE_FRACTION_SCALE and SPLINE_BASIS_ROWS name the
+proven 32/33 constants in gameplay and event interpolation without replacing any
+arithmetic or adding bounds checks. The 33 rows include both endpoints.
+
+Every coefficient exactly equals the corresponding cubic evaluated at n/32,
+scaled by 4096 and truncated independently toward zero. With integer n, the
+numerators over eight are:
+
+- start position: 2*n^3 - 96*n^2 + 32768;
+- end position: -2*n^3 + 96*n^2;
+- start tangent: n^3 - 64*n^2 + 1024*n;
+- end tangent: n^3 - 32*n^2.
+
+Consequently some position pairs sum to 4095, and negative end weights must not
+be rounded downward or combined into a normalized interpolation expression.
+This is a checked mathematical description of the authored table, not a claim
+that the game computes it at runtime. The C retains explicit original values.
+
+Read-only comparison sources are `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, `src/main.exe/ACTION.C`,
+`game_types.h`, `main.exe.h`, `src/menu.exe/ACTION.C`, and
+`reference/psxsym-data.tsv`. They corroborate the four-weight Hermite role and
+33-row convention. T1 uses a different spline control layout and cached table
+row, so neither its implementation nor its debug identity is asserted for T2.
+
+Read-only `../tenchu-shinobi-gaisen-pc` at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/motions.rs`,
+`crates/tenchu-core/src/motion.rs` and `tenchu2/motion.rs`, corroborates the table
+extent and the split MAC/end-tangent evaluation. Its validation and widened
+intermediate behavior are not imported. Existing `private/tenchu2-campaign-20261108/`
+`jp-motion-library.json` and `jp-pose-oracle.jsonl` are read in place, never copied
+into source control. The unchanged check_motion.py fixture supplies their format
+and bounded COP2/matrix-publication hooks as previously documented.
+
+`tools/check_spline_data.py` compiles the table with actual playback, tangent,
+seek, selection and overlay C at independent addresses. All 264 compiled bytes
+must agree with retail and with independently evaluated integer cubics. Source
+runs overwrite the original table with unrelated values; full tables and both
+guards are checked after every call. The checker also verifies returning ABI.
+The evaluator still uses its original reviewed instructions with the existing
+COP2 hook, while matrix publication is supplied.
+
+All 152 evaluator, 110 tangent/seek and 176 playback cases pass retail, rebuilt
+and independent C. Another 796 calls carry the key cursor forward and backward
+through every fraction in three adjacent intervals, with durations that include
+the original signed-byte tangent-interval wrap, and out-of-duration early exits.
+Complete key/control/output buffers and guards agree; output padding remains
+untouched. All 1,191 JP clips / 13,213 recorded pose states also pass independent
+C with the original coefficient table poisoned. These records exercise saved
+selection, overlay, seek and carried playback, not ordinary input-driven play.
+
+The story regression retains 1,754 tangent, 4,320 interpolation and 860 caller
+cases, including aliases and source restoration. All thirteen images pass
+check-all; test passes 34 tool tests and 255-file Python lint/format. This adds
+one data unit / 264 bytes and no matching function/text, assembly or ordinary-
+play coverage. The equal TRIAL table remains outside source-data ownership.
+Generated fixture wrappers, compiler output, private clip/pose records and image
+payloads remain ignored.

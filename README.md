@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 11,455 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 11,719 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -668,15 +668,21 @@ and ordinary editor play remain unverified.
 Total exact C coverage is **922 functions / 462,952 text bytes in 689 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-34 additional data units own **36,087 initialized bytes**. Twelve GAME
-units account for 12,182 bytes in actor, terrain, stealth, AI and item tables,
+35 additional data units own **36,351 initialized bytes**. Thirteen GAME
+units account for 12,446 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
-tables, three actor command tables and four physical-button mappings. The other
-twenty-two units own the game data module's actor, motion, cast, stealth, weapon-timing and loot
-definitions. The earlier tables' 64 handler references use named functions.
+tables, three actor command tables, four physical-button mappings and all 33
+Hermite spline rows. The other twenty-two units own the game data module's
+actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+The spline rows retain individually truncated coefficients and the separately
+shifted end-tangent contribution. All 132 coefficients agree with independent
+cubic formulas. Relocated table/consumer C passes 796 carried fraction seeks
+and the existing 1,191 JP clips / 13,213 recorded pose states, alongside the
+arithmetic/playback fixtures. COP2 arithmetic and matrix publication use the
+existing bounded hooks; this does not establish rendered animation or play.
 The input tables preserve newest-first command patterns, explicit sentinels and
 the two unused jumping rows. Relocated C data and actual packet/history/command
 code pass 808 mapping/analog cases, 155 recognition/injection cases and 200
@@ -777,6 +783,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_presentation.py --trace /path/to/existing/updates.ram.gz
 # Optional --capture-reader /path/to/tenchu-shinobi-gaisen-pc/tools/retail-capture/inspect_trace.py
 ./dev.sh python3 tools/check_motion.py            # spline arithmetic, masks and playback transitions
+./dev.sh python3 tools/check_spline_data.py       # exact basis data, all fractions and independent motion C; optional --private pose records
 ./dev.sh python3 tools/check_trial_engine.py      # shared trial engine, target GP/data, owned state and independent C
 ./dev.sh python3 tools/check_trial_io.py          # trial pad lifecycle/history/vibration, packs and carried CD-read states
 ./dev.sh python3 tools/check_trial_models.py      # trial allocator, models/sprites, color variants and carried draw dispatch

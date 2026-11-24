@@ -27,7 +27,7 @@ short GetStoryRotation(SVECTOR *vector, StorySplineControl *control, short frame
     if (!((key[1].flags >> 13) & 1) && end - start < 64)
     {
         if (end != start)
-            fraction = ((frame - start) * 32) / (end - start);
+            fraction = ((frame - start) * SPLINE_FRACTION_SCALE) / (end - start);
         else
             fraction = 0;
         EvaluateSpline(vector, (SplineControl *)control, &SplineBasis[fraction]);
