@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Check trial object rendering, broken models and flame-contact construction.
 
-Actual allocation/free, copying, coordinate rotation and collision allocation/
-removal execute. Projection, final submissions and object collision registration
-are supplied boundaries. Static/dynamic C drafts execute separately from exact
-coverage. These are owned CPU lifetimes, not rendered output or ordinary play.
+Actual allocation/free, copying, coordinate rotation and collision registration/
+removal execute. Projection and final submissions are supplied boundaries.
+Static/dynamic drawing and object registration C drafts execute separately from
+exact coverage. These are owned CPU lifetimes, not rendered output or ordinary play.
 """
 
 from collections import Counter
@@ -16,7 +16,7 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_thinking import ThinkingMachine
+from check_actor_thinking import SAVED, ThinkingMachine
 from check_effect_pool import patch, verify, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
@@ -59,8 +59,11 @@ NAMES = {
     "ProjectModelPoint": "project",
     "DrawSprite": "sprite",
     "memset": "clear",
+    "rcos": "cos",
+    "rsin": "sin",
+    "SystemOut": "overflow",
 }
-SUPPLIED = {"model", "screen", "register", "project", "sprite"}
+SUPPLIED = {"model", "screen", "project", "sprite", "overflow"}
 
 
 class DivisionTrap(Exception):
@@ -74,6 +77,7 @@ class RenderingMachine(ThinkingMachine):
         self.events, self.mutations, self.totals = [], {}, Counter()
         self.allocations, self.releases = 0, 0
         self.replies, self.probes = (1,), 0
+        self.trig_calls = 0
         self.projection = (16, (137, -211))
         self.routes = {}
         for at, code, entries in sources:
@@ -88,7 +92,10 @@ class RenderingMachine(ThinkingMachine):
         for entry in self.names:
             at = self.routes.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=at, end=at)
-        for name in ("PlayActorSound", "rand", "GetTerrainHeight", "SystemOut"):
+        self.registration = self.routes.get(
+            symbols["RegisterMapObjectCollision"], symbols["RegisterMapObjectCollision"]
+        )
+        for name in ("PlayActorSound", "rand", "GetTerrainHeight"):
             if name in symbols:
                 at = self.routes.get(symbols[name], symbols[name])
                 self.cpu.hook_add(
@@ -121,7 +128,17 @@ class RenderingMachine(ThinkingMachine):
     def boundary(self, cpu, address, size, data):
         name = self.names[self.canonical.get(address, address)]
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
-        if name == "clear":
+        if name in ("sin", "cos"):
+            caller = cpu.reg_read(mips.UC_MIPS_REG_RA)
+            if not self.registration <= caller < self.registration + 600:
+                return
+            # The registration body retains the selected slot in S7. Observe
+            # flags/owner before the arithmetic callbacks, as well as their yaw.
+            slot = short(cpu.reg_read(mips.UC_MIPS_REG_S7))
+            record = self.symbols["ActorCollisions"] + slot * 48
+            event = (name, signed(args[0]), self.trig_calls, get(self, record, 48))
+            self.trig_calls += 1
+        elif name == "clear":
             if args[2] != 88:
                 return
             event = (name, args[0], args[1], args[2])
@@ -147,6 +164,8 @@ class RenderingMachine(ThinkingMachine):
         self.events.append(event)
         self.totals[name] += 1
         key = (name, event[2]) if name == "allocate" else (name,)
+        if name in ("sin", "cos"):
+            key = (name, event[2])
         if (
             name == "update"
             and args[0] == self.symbols["MapFlameContact"]
@@ -201,6 +220,7 @@ class Scene(ExpectedRemnant):
         collision_count=8,
         previous=-1,
         frame=False,
+        object_slot=3,
     ):
         s = symbols
         state = owned(
@@ -260,6 +280,8 @@ class Scene(ExpectedRemnant):
                 self.state.update(
                     owned((), ((STACK - (40 if frame else 0) - 64 + 16, 16),))
                 )
+        elif frame:
+            self.state.update(owned((), ((STACK - 88, 16),)))
         for at, value in (
             (s["MapDynamicObjects"], OBJECT),
             (s["MapStaticObjects"], STATIC),
@@ -283,7 +305,7 @@ class Scene(ExpectedRemnant):
         if frame:
             half(state, s["MapStaticObjectCount"], 0)
             half(state, s["MapObjectActionCount"], 0)
-            for i in range(64):
+            for i in range(-1, 65):
                 word(state, s["ActorCollisions"] + i * 48 + 16, 0)
                 patch(state, s["ActorCollisions"] + i * 48 + 40, bytes(8))
         half(state, PHASE, phase)
@@ -336,7 +358,7 @@ class Scene(ExpectedRemnant):
                     state, at + 24, struct.pack("<4i", -1357, 2468, -3579, 0x12345678)
                 )
                 patch(state, at + 88, struct.pack("<4i", *map(signed, position)))
-                half(state, at + 86, 3 + i)
+                half(state, at + 86, object_slot + i)
                 half(state, at + 104, action)
                 half(state, at + 106, phase)
                 word(state, at + 108, ATTACKER)
@@ -405,7 +427,11 @@ class Scene(ExpectedRemnant):
         self.install()
 
     def emit(self, event):
-        if (
+        if event[0] in ("sin", "cos"):
+            self.events.append(event)
+            for at, data in self.mutations.get((event[0], event[2]), ()):
+                patch(self.state, at, data)
+        elif (
             event[0] == "update"
             and event[1] == self.symbols["MapFlameContact"]
             and ("global_update",) in self.mutations
@@ -417,10 +443,12 @@ class Scene(ExpectedRemnant):
             super().emit(event)
 
     def install(self):
+        self.trig_calls = 0
         for machine in self.machines:
             machine.events.clear()
             machine.mutations = self.mutations
             machine.allocations, machine.releases, machine.probes = 0, 0, 0
+            machine.trig_calls = 0
             machine.replies, machine.projection = self.replies, self.projection
             for at, data in self.state.items():
                 put(machine, at, bytes(data))
@@ -436,6 +464,8 @@ class Scene(ExpectedRemnant):
 
     def collision(self, part, enabled):
         self.emit(("collision", part, enabled))
+        if enabled and self.value(self.symbols["ActorCollisionCount"]) >= 64:
+            self.emit(("overflow", self.symbols["CollisionOverflowMessage"]))
         slot = self.value(part + 86)
         if enabled and slot < 0:
             slot = self.value(self.symbols["ActorCollisionCount"])
@@ -449,6 +479,53 @@ class Scene(ExpectedRemnant):
             half(self.state, at, self.value(at, "<H") | 0x400)
             half(self.state, part + 86, -1)
         return self.value(part + 86)
+
+    def register(self, index, dimensions):
+        s, state = self.symbols, self.state
+        self.emit(("register", index))
+
+        def active():
+            return (self.value(s["MapDynamicObjects"], "<I") + index * 120) & 0xFFFFFFFF
+
+        obj = active()
+        if self.value(obj + 86) != -1 or self.value(obj + 116) == 18:
+            return
+        half(state, obj + 86, -1)
+        record = s["ActorCollisions"] + self.collision(obj, 1) * 48
+        half(state, record + 26, 0x1000)
+        word(state, record + 36, active())
+        kind = self.value(active() + 116)
+        if kind == 4:
+            dimensions = (1000, 400, 1000)
+        elif kind == 5:
+            values = []
+            for name, symbol in (("cos", "rcos"), ("sin", "rsin")) * 2:
+                yaw = self.value(active() + 114)
+                self.emit((name, yaw, self.trig_calls, peek(state, record, 48)))
+                self.trig_calls += 1
+                values.append(self.component.call(s[symbol], yaw))
+            dimensions = (
+                (1000 * values[0] >> 12) - (10 * values[1] >> 12),
+                500,
+                (10 * values[2] >> 12) + (1000 * values[3] >> 12),
+            )
+            half(state, record + 26, 0x1200)
+        elif kind in (6, 7):
+            dimensions = (1000, 5, 1000)
+            half(state, record + 26, 0x1200)
+        elif kind == 14:
+            dimensions = (30, 4000, 30)
+        elif kind in (11, 13, 15):
+            height = self.value(active() + 118, "<H") + 300
+            if kind == 11:
+                quadrant = (self.value(active() + 114, "<H") >> 10) & 3
+                dimensions = (
+                    (1000, height, 500) if quadrant % 2 == 0 else (500, height, 1000)
+                )
+            else:
+                width = 1000 if kind == 13 else 500
+                dimensions = (width, height, width)
+        patch(state, record + 28, struct.pack("<3h", *map(short, dimensions)))
 
     def unregister(self, index):
         s = self.symbols
@@ -576,7 +653,9 @@ class Scene(ExpectedRemnant):
                     self.unregister(index)
             else:
                 if self.dynamic and self.value(obj + 116) != -1:
-                    self.emit(("register", index))
+                    # These are the original/draft drawing caller's live
+                    # S4/S3/S0 values on unhandled registration kinds.
+                    self.register(index, (view_y, view, obj))
                 if (
                     self.dynamic
                     and self.value(obj + 116) == 14
@@ -698,8 +777,10 @@ class Scene(ExpectedRemnant):
 
     def step(self, distance=16000, kind=0, scale=1024):
         self.events.clear()
+        self.trig_calls = 0
         for machine in self.machines:
             machine.events.clear()
+            machine.trig_calls = 0
         if self.frame:
             part = self.symbols["MapFlameContact"]
             if self.value(part + 86) != -1:
@@ -882,6 +963,145 @@ def flame_checks(machines, component, symbols):
     return len(cases), traps
 
 
+def registration_step(scene, index, saved, remove=False):
+    scene.events.clear()
+    scene.trig_calls = 0
+    if remove:
+        scene.unregister(index)
+    else:
+        scene.register(index, (saved[4], saved[3], saved[0]))
+    for machine in scene.machines:
+        machine.events.clear()
+        machine.trig_calls = 0
+        for register, value in zip(SAVED, saved):
+            machine.cpu.reg_write(register, value)
+        machine.call(
+            scene.symbols[
+                "UnregisterMapObjectCollision"
+                if remove
+                else "RegisterMapObjectCollision"
+            ],
+            index,
+        )
+        if (
+            machine.cpu.reg_read(mips.UC_MIPS_REG_SP) != STACK
+            or machine.cpu.reg_read(mips.UC_MIPS_REG_GP) != machine.gp
+            or [machine.cpu.reg_read(register) for register in SAVED] != list(saved)
+        ):
+            raise ValueError("trial object registration failed to preserve its ABI")
+        if machine.events != scene.events:
+            raise ValueError(
+                f"trial object registration calls differ: {machine.events} != {scene.events}"
+            )
+    verify(scene.machines, scene.state)
+
+
+def registration_checks(machines, component, symbols):
+    patterns = (
+        tuple(0x12340000 + i * 17 for i in range(9)),
+        tuple(0xFFFF8000 + i * 19 for i in range(9)),
+        (0x7FFFFFFF, 0, 0x80000000, 0xAAAAFFFF, 0xBBBB8000, 5, 6, 7, 8),
+    )
+    cases = [
+        dict(kind=kind, variant=variant, yaw=yaw)
+        for kind, variant, yaw in itertools.product(
+            (4, 5, 6, 7, 11, 13, 14, 15),
+            (-32768, -301, -300, -1, 0, 32467, 32767),
+            (-32768, -4097, -3073, -1, 0, 1023, 1024, 2047, 2048, 3071, 3072, 32767),
+        )
+    ]
+    cases += [
+        dict(kind=kind, saved=saved)
+        for kind, saved in itertools.product(
+            (-32768, -2, -1, 0, 1, 2, 3, 8, 9, 10, 12, 16, 17, 19, 20, 32767),
+            patterns,
+        )
+    ]
+    cases += [
+        dict(kind=kind, object_slot=slot, collision_count=count)
+        for kind, slot, count in itertools.product(
+            (0, 5, 14, 18), (-32768, -2, -1, 0, 63), (-1, 0, 63, 64)
+        )
+    ]
+    cases += [
+        dict(index=index, count=count, kind=kind)
+        for index, count, kind in itertools.product(
+            (-65536, -1, 0, 1, 65536, 0x40000000), (-32768, 0, 1, 32767), (5, 11, 18)
+        )
+    ]
+    cases += [dict(change=change, kind=5) for change in ("allocation", "yaw", "slot")]
+    for options in cases:
+        setup = dict(options)
+        saved, index = setup.pop("saved", patterns[0]), setup.pop("index", 0)
+        change = setup.pop("change", None)
+        setup.setdefault("object_slot", -1)
+        scene = Scene(machines, component, symbols, **setup)
+        word(scene.state, symbols["MapDynamicObjects"], OBJECT - index * 120)
+        if change == "allocation":
+            scene.mutations[("collision",)] = [
+                (symbols["MapDynamicObjects"], struct.pack("<I", OTHER_DYNAMIC)),
+                (OTHER_DYNAMIC + 114, struct.pack("<3h", 1024, 11, 32767)),
+            ]
+        elif change == "yaw":
+            scene.mutations[("cos", 0)] = [(OBJECT + 114, struct.pack("<h", -32768))]
+            scene.mutations[("sin", 1)] = [(OBJECT + 114, struct.pack("<h", 1025))]
+            scene.mutations[("cos", 2)] = [
+                (symbols["MapDynamicObjects"], struct.pack("<I", OTHER_DYNAMIC)),
+                (OTHER_DYNAMIC + 114, struct.pack("<3h", -3073, 18, -1234)),
+            ]
+        elif change == "slot":
+            scene.mutations[("collision",)] = [(OBJECT + 86, struct.pack("<h", 17))]
+        scene.install()
+        try:
+            registration_step(scene, index, saved)
+        except Exception as error:
+            raise ValueError(f"trial object registration failed: {options}") from error
+
+    steps = 0
+    for kind, count in itertools.product((0, 4, 5, 7, 11, 14, 18), (0, 62)):
+        scene = Scene(
+            machines,
+            component,
+            symbols,
+            kind=kind,
+            object_slot=-1,
+            collision_count=count,
+        )
+        for remove in (False, False, True, True, False, False, True):
+            registration_step(scene, 0, patterns[0], remove)
+            steps += 1
+    return len(cases), steps
+
+
+def visibility_lifetimes(machines, component, symbols):
+    ticks, allocations, removals = 0, 0, 0
+    for kind in (0, 4, 5, 6, 7, 11, 13, 14, 15, 18, 19):
+        scene = Scene(
+            machines,
+            component,
+            symbols,
+            dynamic=True,
+            frame=True,
+            kind=kind,
+            phase=0,
+            object_slot=-1,
+            variant=123,
+            position=(0, 0, 1000, 9876),
+        )
+        for tick in range(90):
+            # Consecutive visible calls retain a collider. The last two frames
+            # of each group hide the object, removing it once before re-entry.
+            scene.step(16000 if tick % 10 < 8 else 0)
+            ticks += 1
+            allocations += sum(
+                event[0] == "collision" and event[2] == 1 for event in scene.events
+            )
+            removals += sum(
+                event[0] == "collision" and event[2] == 0 for event in scene.events
+            )
+    return ticks, allocations, removals
+
+
 def carried(machines, component, symbols):
     ticks, allocations = 0, 0
     for yaw in (-32768, -1, 0, 1024, 32767):
@@ -967,6 +1187,12 @@ def main():
             1420,
             ("MapDynamicObjectCount", "MapDynamicObjects"),
         ),
+        (
+            "map_object_collision",
+            "RegisterMapObjectCollision",
+            600,
+            ("MapDynamicObjects",),
+        ),
     ):
         code = compile_fixture(
             ROOT / f"nonmatching/trial.exe/{name}.c", start, gp, target="trial.exe"
@@ -984,6 +1210,13 @@ def main():
         f"Trial remnants: {resources} resource cases pass with actual allocator/rotation",
         flush=True,
     )
+    registrations, registration_ticks = registration_checks(
+        machines, component, symbols
+    )
+    print(
+        f"Trial object collision: {registrations} registration cases and {registration_ticks} carried register/remove steps pass with actual collision allocation and trigonometry",
+        flush=True,
+    )
     drawing = drawing_checks(machines, component, symbols)
     print(
         f"Trial static/dynamic drawing: {drawing} cases pass, including both C drafts",
@@ -995,6 +1228,11 @@ def main():
         flush=True,
     )
     ticks, frames, allocations, collisions = carried(machines, component, symbols)
+    visibility, created, removed = visibility_lifetimes(machines, component, symbols)
+    print(
+        f"Trial object visibility: {visibility} full frames / {created} collision allocations / {removed} removals pass with actual registration, contacts and actions",
+        flush=True,
+    )
     if any(machine.totals != machines[0].totals for machine in machines[1:]):
         raise ValueError("trial rendering callback totals differ")
     print(

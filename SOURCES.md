@@ -11640,3 +11640,105 @@ editor paths, remaining matches, complete SDK/data/indirect audits and ordinary
 play remain open. The registration body at 800478e0 / 600 uses kind-specific fixed
 dimensions but leaves dimension registers unwritten for unhandled kinds; that
 boundary must be preserved rather than silently initialized in future source.
+
+
+## Trial collision registration and visibility transitions (2026-11-24)
+
+RegisterMapObjectCollision at 800478e0..80047b38 now has a complete 600-byte C
+draft in nonmatching/trial.exe/map_object_collision.c. The seed was this repo's
+nonmatching/game.exe/map_object_collision.c at `7e859a5`, with trial behavior
+derived from the original instructions and its dynamic-draw caller at 80049560.
+A whole-image scan found that one direct call and no aligned stored pointers;
+the three trial overlays contain neither. This does not close indirect calls.
+
+T1 src/main.exe/WORLD.C::DrawConstruction was consulted for context, read-only
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. No T1 registration implementation or
+debug identity was imported. Other read-only references remain the PC repo at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e, glitch research at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and viewer at
+677cdc1f37710eec17b0479e7714dc3be09f2003. No new external code or data is copied.
+There are no known T2 debug symbols.
+
+The pinned build with MapDynamicObjects as its only GP external preserves all
+600 text bytes of extent and the 56-byte frame. Six instructions at
+80047950..80047964 differ: retail constructs the ActorCollisions base in V1
+before the slot*48 index in V0; the draft constructs the index in V1 and base in
+V0, then adds them into S6. The other 144 instructions match, including saved
+register allocation and the final dimension stores. The draft is excluded from
+config/units.json and exact C coverage. No padding, register pins, barriers or
+instruction replacement is introduced.
+
+The entry has no object-count/index bounds test. Registration requires an exact
+-1 sentinel and kind !=18, then calls the actual SetModelPartCollision. Its
+signed-short result is retained as an int. The collision record is cached while
+the object pointer is reloaded; flags 1000 and owner are written before dimensions.
+The handled dimensions are:
+
+- Kind 4: 1000/400/1000.
+- Kind 5: yaw-rotated half-width 1000 and half-depth 10, height 500, flags 1200.
+  Each of the four cos/sin calls reloads the array pointer and signed yaw. The
+  selected kind and owner remain cached across those calls.
+- Kinds 6/7: 1000/5/1000, flags 1200.
+- Kind 14: 30/4000/30.
+- Kind 15: 500/(placement+300)/500.
+- Kind 11: height placement+300; yaw quadrants 0/2 use 1000/500 for X/Z,
+  while quadrants 1/3 use 500/1000.
+- Kind 13: 1000/(placement+300)/1000.
+
+The placement field is the existing campaign `cell` member at object+118; its
+broader trial loading meaning is not yet recovered. LHU loads, quadrant masking
+and final halfword narrowing are preserved. Unhandled kinds leave width, height
+and depth uninitialized; original and pinned draft store incoming S4/S3/S0 low
+halves. Three incoming register patterns and actual drawing callers verify this
+machine behavior. The C source explicitly records the quirk instead of adding
+initialization. It does not promise portable behavior under a different compiler,
+and ordinary reachability of these input kinds remains unproven.
+
+check_trial_map_rendering.py now links the registration draft alongside both
+drawing drafts and all 209 exact executable units, for 212 independent units.
+Registration is no longer a supplied boundary. Its new 875 cases cover every
+handled kind, signed yaw/quadrant/height edges, unhandled kinds and register
+patterns, exact versus other negative sentinels, full-width index multiplication,
+ignored signed object counts and collision counts -1/0/63/64. Mutation cases
+replace the array during allocation, change yaw between all four trig calls,
+replace array/kind during trigonometry, and turn an initially absent slot into
+an existing one at the helper entry. Observed 48-byte collision payloads prove
+flags/owner publication before trig callbacks. Ninety-eight carried steps check
+repeated registration, one-time removal, repeated removal and reallocation.
+
+Eleven full-frame sequences (kinds 0/4/5/6/7/11/13/14/15/18/19) run ninety frames
+each, with eight visible and two hidden frames in each ten-frame group. The 990
+frames perform 91 allocations and 91 removals, including flame allocation/removal
+and the drawing caller's inherited dimensions on unhandled kinds. Each sequence
+carries memory without resetting between calls. Actual static/dynamic drawing,
+registration/removal, contact and action stages execute; contacts/actions have
+empty input in these visibility scenes. This does not add collision generation
+or active-contact/action-chain coverage beyond the separate existing fixture.
+
+The prior 71 resource cases, 537 drawing cases, 893 flame cases (84 actual division
+traps), five breaking lifetimes / 420 ticks / twenty allocations and three flame
+lifetimes / 540 full frames / nine allocations still pass. Per build totals are
+77 creations, 308 allocations, 77 copies, 3,944 coordinate updates, 147 remnant-free
+entries, 304 heap releases, 2,515 model submissions, 2,878 registration entries,
+365 unregistrations, 1,338 collision operations, 254 cos and 254 sin calls from
+registration, 671 screen replies, 1,545 local clears/projections and 1,194 sprite
+submissions. Three overflow diagnostic calls use the expected message pointer.
+All owned memory/guards, ordered payloads and returning ABI agree. Division-trap
+cases still stop at the actual trap without a returning-ABI claim.
+
+SDK trigonometry, slot clearing/allocation, deferred removal, heap/model lifetimes
+and recovered frame stages execute. Screen/projection replies, final model/sprite
+submissions and overflow diagnostic output remain supplied; sound, RNG and terrain
+remain forbidden in these scenes. This is CPU evidence, not an ordinary-play
+recording or rendered validation. No assets, captured RAM or generated listings
+are committed.
+
+Required check-all passes all thirteen exact image comparisons; test passes all
+34 tool tests and 230-file Python lint/format checks. The reviewed trial inventory
+now has 314 entries: 299 exact C, one assembly and fourteen complete drafts.
+Exact coverage remains trial 118,184 text bytes / 208 C units and global 872
+image-local bodies / 439,148 text bytes / 646 C units. Main remains 479 exact C
+and 35 drafts. Next are trial object/model loading and the 80043d00..800478e0
+control span, with the candidate initializer at 800469f4 and its placement tables
+needed to resolve the registration input domain. Remaining matches, broader map/
+editor work, complete SDK/data/indirect audits and ordinary play remain open.

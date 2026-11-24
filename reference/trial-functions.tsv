@@ -300,6 +300,7 @@
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
+800478e0	600	RegisterMapObjectCollision	Complete trial C draft; six address-setup words differ; fixed kind-specific bounds, skipped kind 18, live yaw/list reloads and inherited S4/S3/S0 dimensions verified against caller 80049560
 80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
 80047b88	1620	UpdateMapObjectContacts	Exact trial variant and 48-byte switch table; eight handled kinds, fixed fragment cube, static model table, absent map-cell gate and preserved object-index explosion exclusion
 800481dc	276	IsMapObjectOnScreen	Exact shared main C; trial static/dynamic callers, map view matrix and actual SDK projection transport verified

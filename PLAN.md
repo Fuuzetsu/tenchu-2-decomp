@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 313 reviewed entries remain a
-partial census: 299 matching C, one assembly body and thirteen complete drafts.
+executed draft with 30 differing words. Trial's 314 reviewed entries remain a
+partial census: 299 matching C, one assembly body and fourteen complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -11551,3 +11551,58 @@ register values, an unresolved source/behavior boundary that must not be silentl
 initialized. Remaining main/trial matching gaps, complete inventories/SDK/data/
 indirect audits and ordinary play stay open. No game assets or generated outputs
 are committed; the full multi-image goal remains active.
+
+
+## Trial object registration and visibility lifetimes (2026-11-24)
+
+The rendering/remnant increment was committed as `7e859a5` (Codex).
+RegisterMapObjectCollision at 800478e0 / 600 bytes now has a complete readable
+draft in nonmatching/trial.exe/map_object_collision.c. Six instructions at
+80047950..80047964 still differ in base/index address setup; the remaining 144
+instructions and 56-byte frame match. The draft stays outside the matching
+manifest. No padding, pinned registers, barriers or inline assembly is used.
+
+Trial registers only an exact -1 collision sentinel and skips kind 18. Its fixed
+kind-specific dimensions replace campaign model bounds. Kind 5 retains four live
+yaw/list reads through actual SDK trigonometry; kinds 11/13/15 use the placement
+field plus 300 for height, narrowing only at the final stores. Flags and owner
+are written before dimension handling. Unhandled kinds use incoming S4/S3/S0 low
+halves. This is preserved and checked under the pinned compiler; it is not a
+portable-C initialization guarantee. Whether loading admits those kinds remains
+an open input-domain question.
+
+check_trial_map_rendering.py now executes object registration in all three builds
+instead of supplying it. All 209 exact executable units and three complete drafts
+are independently linked. New checks pass 875 registration cases and 98 carried
+register/remove steps, including all handled kinds, height/yaw narrowing edges,
+three incoming register patterns for unhandled kinds, non--1 sentinels, signed
+index wrapping, ignored object counts, collision counts -1/0/63/64 and callback
+changes to the array, yaw, kind and existing slot. Full collision records at each
+trigonometric call establish flags/owner publication before arithmetic. Actual
+slot allocation, clearing, SDK math and deferred removal execute. Three overflow
+diagnostic calls are checked and supplied.
+
+Eleven additional scenes carry 990 full DrawMapObjects frames through eight
+visible/two hidden frames per group. They allocate and remove 91 contacts, retain
+existing slots across consecutive visible frames, and cover fixed, rotated,
+height-derived, flame and unhandled kinds. Actual drawing, registration/removal,
+contact and action stages execute; the last two receive empty contact/action
+inputs. The prior 71 remnant cases, 537 drawing cases, 893 flame cases (84 traps),
+420 breaking ticks and 540 flame frames still pass. Projection/screen replies,
+final submissions and overflow output remain supplied. These are CPU fixtures,
+not ordinary-play captures or visible rendering evidence.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+230-file Python lint/format checks. Trial's partial inventory is now 314 reviewed
+entries: 299 exact C functions, one assembly body and fourteen complete drafts.
+Exact coverage is unchanged: trial 118,184 text bytes / 208 C units; global 872
+image-local functions / 439,148 text bytes / 646 C units. Main remains 479 exact
+C functions and 35 drafts.
+
+Next are trial object/model loading and the earlier 80043d00..800478e0 span,
+particularly the candidate initializer beginning at 800469f4 and its placement
+tables. This should resolve the valid kind/height/variant domain before broader
+map storage, visibility, streaming and editor work. The registration match,
+remaining main/trial drafts, full inventories/SDK/data/indirect audits and ordinary
+play remain open. No game assets or generated outputs are committed; the full
+multi-image goal stays active.

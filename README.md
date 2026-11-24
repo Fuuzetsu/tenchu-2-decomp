@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 313 reviewed entries (299 C, one assembly body and thirteen drafts) remain a
+Trial's 314 reviewed entries (299 C, one assembly body and fourteen drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -384,12 +384,23 @@ Placed flames retain trial offsets, scale overrides and invisible-phase reset.
 Another 1,501 owned cases and 960 carried ticks pass, including 84 division traps,
 five complete breaking lifetimes and three 180-frame flame sequences. The latter
 execute actual object-frame drawing, flame collision removal/allocation, contacts
-and empty action updates. Both drawing drafts run alongside all 209 exact
-executable units. Actual allocation/free, copying, SDK YXZ rotation and collision
-allocation/removal execute; screen/projection replies, final submissions and
-object collision registration remain supplied. Full guarded state, stack vectors,
+and empty action updates. Both drawing drafts and the registration draft run
+alongside all 209 exact executable units. Actual allocation/free, copying, SDK
+YXZ rotation and collision registration/removal execute; screen/projection replies
+and final submissions remain supplied. Full guarded state, stack vectors,
 ordered payloads and ABI agree. These checks do not establish ordinary play or
-visible output; loading and the registration body remain open.
+visible output; loading and the remaining matching differences stay open.
+
+The complete 600-byte trial collision-registration draft retains six address-setup
+instruction differences. Fixed kind-specific sizes replace campaign model bounds;
+kind 18 skips registration. Unhandled kinds preserve incoming register dimensions,
+verified with three register patterns and actual drawing callers. Another 875
+cases, 98 carried register/remove steps and 990 full object frames pass all three
+builds. The frames allocate/remove 91 contacts across repeated visibility changes;
+contact/action stages execute with empty contact inputs. Actual SDK trigonometry,
+slot allocation and deferred removal execute. Three overflow diagnostic calls are
+supplied and checked. This adds reviewed source and integration evidence without
+increasing exact C coverage.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -578,6 +589,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_map_object_dynamic.py # dynamic collision/drawing and complete breaking-model lifecycles
 ./dev.sh python3 tools/check_map_object_remnant.py # remnant geometry, paired resource cleanup and aliased face blend bits
 ./dev.sh python3 tools/check_map_object_actions.py # door timers, terrain collapse, rolling objects and repeated action sequences
+./dev.sh python3 tools/check_trial_map_contacts.py # trial contacts/actions, frame dispatch and array cleanup
+./dev.sh python3 tools/check_trial_map_rendering.py # trial drawing, registration, visibility, flame and remnant lifetimes
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges
