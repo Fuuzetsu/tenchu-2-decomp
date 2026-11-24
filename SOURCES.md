@@ -12634,3 +12634,138 @@ layout proof. Initial T2 dependency inspection identifies 8002e430..8002e680 /
 -3200/-3200, dimensions 4x4 and cell size 1600, then partitions the ordered node
 stream through helper 8002e0c0. Full recovery and independent cases for both
 remain next work; these observations are not added to the reviewed TSV yet.
+
+
+## Trial collision-node generation, grouping and publication (2026-11-24)
+
+This increment starts at local revision `477de5a` and uses the hash-checked JP
+TRIAL.EXE identity in config/images.json. Five reviewed source bodies are added:
+
+| Body | Retail span | Result |
+| --- | --- | --- |
+| CountTrialTerrainNodes | 80050398..8005046c / 212 | Exact C, src/trial.exe/terrain_node_count.c |
+| BuildTrialTerrainNodes | 8005046c..80050b94 / 1,832 | Complete draft, nonmatching/trial.exe/terrain_nodes.c; 1,792 bytes, 40-byte frame versus 32 |
+| BuildTrialCollisionMap | 80050b94..80050cac / 280 | Exact C, src/trial.exe/terrain_collision_build.c |
+| PublishTrialCollisionMap | 8002e430..8002e680 / 592 | Complete draft, nonmatching/trial.exe/terrain_publish.c; full size/frame, three differing words |
+| InitTrialTerrainCell | 8002e0c0..8002e430 / 880 | Exact C, src/trial.exe/terrain_cell.c |
+
+Direct callers are 80049ac4, 80050bc0, 80050c1c, 80050c74 and 8002e604 for the
+coordinator, counter, emitter, publisher and cell helper respectively. A full
+trial/mapmake/datamng/menulay direct-call and aligned-pointer scan finds only
+these callers and no stored entry pointers. The previous correction stands:
+80050c68 calls InitTrialMapObjects; it is not a separate function entry. This
+scan does not replace the eventual indirect-call and full-region audits.
+
+The fixed runtime TrialCollisionMap is 272 bytes at 800b87a0: the existing
+sixteen-byte TerrainMap header followed by sixteen TerrainCell records. The
+existing TrialTerrainBuildScratch global at 80083e78 is now typed TerrainNode *;
+its address, allocation and existing cleanup behavior are unchanged. Its contents
+are retained collision nodes, not temporary geometry vertices. Existing
+TrialMapLayout, TrialObjectDefinitions and CurrentTerrain bindings are confirmed
+by the new bodies. No static data, BSS allocation or raw span is newly owned by C.
+
+Sibling sources were consulted read-only at unchanged revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/trial.exe/BuildTrialCollisionMap.c and terrain_geometry.h. T1 supplies a
+  conceptual collision/slope reference, but serializes level-indexed data and
+  merges surfaces differently. Its implementation is not copied as T2 proof.
+- ../tenchu-decomp-glitch-research
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`, reference/ghidra_types.h:
+  AreaNodeType has the candidate eight-short node shape. Its NodeIndexType differs
+  from T2's TerrainCell, so the T2 metadata fields are established by original
+  writes and the already recovered GetTerrainHeight consumer.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  docs/tenchu2-sandbox.md: TRIAL/editor stages remain unported there; the campaign
+  collision description is supporting context, not a trial implementation.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, PROVENANCE.md:
+  Gaisen metadata/ownership evidence, not T2 identities or ordinary-play proof.
+
+Local consumers and fixtures reused from `477de5a` are include/terrain.h,
+src/game.exe/terrain_height.c, the existing trial placement/footprint/shading C,
+and tools/check_trial_map_loading.py / check_trial_map_terrain.py. New names are
+based on the verified T2 call/data path; no T2 debug-symbol attribution is made.
+
+The count is capacity, not an emitted-record total. It uses action-mask precedence
+0x30 -> three, else 0x88 -> two, else one for every cell. A nonempty object adds one
+when its signed flags have a low nibble and are not exactly 3, or its high group
+is 0x1000/0x2000. Emission has different branch priorities and can omit records.
+The coordinator allocates and clears capacity * 16, carries one node cursor across
+sixteen chunk calls, then passes the original capacity to both object setup and
+publication, reloading the global base between calls. Zero-filled spares remain.
+
+Emission narrows each chunk coordinate after multiplying by eight and visits
+64 layout entries. Node rectangles are in tenths of renderer units. Action bits
+2/4 select signed slopes, with bit 2 taking priority; rotations zero/two use
+material 0xc000, one/default use 0x8000. The 0x488 branch emits water/hazard layers
+with exact action 8/0x400 exceptions. The 0x30 branch emits object/ground, a zero
+height 0x100 layer, and a lower layer whose material depends on exact action 0x10.
+The 0x40 branch may add an action-object layer before height 3000/material 0x400.
+The remaining branch omits ground at upper heights six and above.
+
+Object top height is upper_height * 100 + definition.height * 10 and is emitted
+only through 600. Variant 0x50 skips top/kind selection. Kind 3 suppresses the
+corresponding ground even if its top was too high to emit. Every emitted node
+retains division -1. Combined action flags, high signed values and copied live
+layout fields are not normalized into a different representation.
+
+Publication clears the fixed map, sets origins -3200/-3200, dimensions 4x4 and
+cell size 1600, and installs CurrentTerrain. Descending Z and ascending X select
+only the contiguous prefix whose bounds fit the current cell, with inclusive
+edge comparisons; it does not search past a rejected node. The destination map
+pointer and column count are live between cell calls. Even empty cells retain
+the current non-null node pointer and their seeded extrema.
+
+The cell helper seeds minimum=700 and maximum=-400, stores the signed-short count
+and original node pointer, and zeros three starts. It scans heights by signed-short
+steps of 50 from that minimum through maximum, collects pointers into the original
+64-slot local array, exchanges whole sixteen-byte records, then advances only by
+the number matched. This differs from a general or stable sort; other heights
+can remain in the residual suffix. Three quarter-range thresholds use truncating
+division and successive short additions. The first node at/above each threshold
+sets that start; absent starts remain zero. The exact C preserves original unchecked
+capacity and wrapping, including malformed cases outside the bounded fixture.
+
+The new tools/check_trial_collision_build.py uses independent scalar oracles for
+all five bodies and reuses the existing object/footprint/shading oracle. Only the
+already verified allocator implementation supplies leaf allocation/free results.
+It executes retail, exact rebuilt and 233 independently linked units: 225 exact
+executable units including one assembly body, plus eight drafts. No new function
+provides its own expected result.
+
+Passing focused checks comprise 128 paired capacity/emission cases, 72 cell cases
+and eight publications. They cover flags/priority, ordinary/default rotations,
+upper/lower bytes, short-wrapped and negative chunk origins, two-byte-aligned node
+records, negative counts, all 64 pointer slots, mixed/fifty-unit/non-fifty-unit
+heights, extrema seeds, rejected prefixes and a live CurrentTerrain/node mutation.
+TerrainCell itself retains the original four-byte pointer alignment requirement.
+Full node and metadata bytes, guards, call order and returning ABI are checked.
+
+Six complete collision lifetimes carry flat/mixed layouts and an empty final chunk
+through actual counting, allocation, emission, object/trap initialization,
+footprint extension, model-face shading, sorting and publication. Synthetic model
+records are owned fixture inputs. The published data then feeds 384 actual
+uncached GetTerrainHeight calls at tile centers spanning chunk boundaries. A
+separate node scan checks heights/slopes/masks; return values, current/last node,
+node index and material caches are compared. The entire owned state is checked
+before restoring only those transient query caches for actual cleanup.
+
+Per-implementation totals are capacity 134, emission 224, cell 296, publication
+14, clear 44, allocate/free 30 each, object initialization/finalization six each,
+coverage eight, footprint 24, action tagging twelve, object shade four, model
+shade sixteen, target selection four, extension sixteen and footprint queries
+128. Six map builds and six cleanups pass with the complete 256-KiB heap and
+all guarded input/map/object/model state carried forward. This is generated CPU
+collision evidence; swept probes/rays, rendered output, actual device behavior
+and ordinary play are not established. The fixture rejects inputs that exceed
+64 collected pointers or make the short-height scan nonterminating; the recovered
+C does not add such guards or claim repaired retail behavior.
+
+Required check-all passes thirteen exact images. Test passes 34 tool tests and
+238-file Python lint/format checks. Three exact bodies add 1,372 bytes: global
+888 image-local C functions / 448,072 text bytes / 662 units, and trial 315 C /
+127,108 text bytes / 224 units. Trial read-only 574 and assembly 108 bytes remain
+separate and unchanged. Its partial reviewed inventory has 345 entries: 315 exact
+C, one assembly and 29 drafts. No assets, captured memory, binaries or generated
+outputs are committed. Matching gaps, larger resource/mission integration,
+remaining images/modules, ownership audits and ordinary play remain open.

@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 312 matching engine functions / 125,736 text bytes in
-221 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 315 matching engine functions / 127,108 text bytes in
+224 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 340 reviewed entries remain a
-partial census: 312 matching C, one assembly body and twenty-seven complete drafts.
+executed draft with 30 differing words. Trial's 345 reviewed entries remain a
+partial census: 315 matching C, one assembly body and twenty-nine complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 885 function bodies / 446,700 text bytes in 659 units, counting
+Total exact C is 888 function bodies / 448,072 text bytes in 662 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -12134,3 +12134,86 @@ CurrentTerrain with origins -3200/-3200, four columns/rows and 1600-unit cells,
 then consumes the ordered nodes through cell helper 8002e0c0. Recover and verify
 both dependencies along with the three builders above; neither has reviewed
 C/TSV coverage yet.
+
+
+## Trial collision construction and published-map queries (2026-11-24)
+
+The visibility increment was committed as `477de5a` (Codex). Five complete trial
+collision bodies now have readable C. CountTrialTerrainNodes at 80050398..8005046c
+/ 212, InitTrialTerrainCell at 8002e0c0..8002e430 / 880 and BuildTrialCollisionMap
+at 80050b94..80050cac / 280 match exactly. BuildTrialTerrainNodes at
+8005046c..80050b94 / 1,832 emits 1,792 bytes with a 40-byte frame versus retail's
+32. PublishTrialCollisionMap at 8002e430..8002e680 / 592 emits the full length and
+56-byte frame, with three differing register/add-immediate instructions. Both
+remain behavior-checked drafts outside exact coverage.
+
+The direct trial callers are 80049ac4 (coordinator), 80050bc0 (capacity), 80050c1c
+(emission), 80050c74 (publication) and 8002e604 (cell initialization). Full trial
+and three-overlay scans find no other direct callers or aligned stored pointers
+for these entries; broader indirect ownership remains an open audit. The former
+void TrialTerrainBuildScratch declaration is now a TerrainNode pointer. Its
+address and resource lifetime are unchanged. TrialCollisionMap binds the fixed
+272-byte runtime map at 800b87a0; no raw data span is promoted to source ownership.
+
+The counter estimates capacity over all 1,024 cells. Action masks 0x30, then 0x88,
+then the default contribute three, two or one records; selected signed object
+flags add another. Emission instead visits sixteen eight-by-eight chunks, wraps
+short chunk origins after multiplying by eight, and emits ordered slopes,
+water/hazard layers, object tops and ground rectangles. Slope action bit 2 takes
+precedence over bit 4. Object kind 3 can suppress ground even when the object top
+is too high to emit; the 0x50 variant skips that top/kind selection. Exact action
+comparisons distinguish special material and height writes from combined flags.
+The full capacity, including zero-filled spare records, goes to object setup and
+publication; it is not replaced by the emitted count.
+
+Publication initializes a four-by-four map with origins -3200/-3200 and 1600-unit
+cells. It consumes only each cell's contiguous matching prefix of the input node
+stream, then reloads CurrentTerrain for the next destination. Cell initialization
+seeds minimum/maximum to 700/-400, collects at most the original 64 local pointer
+slots per tested height, and swaps nodes in place while stepping a signed-short
+height by 50. Other height values can remain outside that grouping. Three
+quartile starts use successive short additions and first qualifying records;
+unfound starts retain zero. No general sort, overflow guard or output-count
+repair is added to the recovered C.
+
+check_trial_collision_build.py passes 128 paired capacity/emission cases,
+72 cell cases and eight publication cases. Cases exercise action-mask precedence,
+all rotations including the default branch, signed flag combinations, upper/lower
+height bytes, wrapped/negative origins, two-byte-aligned nodes, negative counts,
+all 64 local pointer slots, non-fifty-unit heights, extrema seeds, ordered-prefix
+rejection and a live CurrentTerrain/node change. New bodies have separate scalar
+oracles; only already verified allocator code supplies allocation/free results.
+
+Six actual coordinator lifetimes carry flat/mixed maps and an empty final chunk
+through real allocation/clear, sixteen emissions, object/trap setup, footprints,
+terrain-model shading, cell grouping and publication. Each published map receives
+64 uncached height queries across cell boundaries, for 384 queries total. Returns,
+node/material caches and unchanged owned state agree; the same allocations are
+then released with actual FreeMapObjects and vfree. Per-implementation totals are
+134 capacity calls, 224 chunk emissions, 296 cell initializations, fourteen
+publications, six object initializations and thirty allocations/frees. The full
+256-KiB heap, guarded node/map/object/model state, ordered callbacks and returning
+ABI agree in retail, rebuilt and 233 independent units (225 exact executable
+units including one assembly body, plus eight drafts).
+
+The fixture uses owned model records and layouts, not captured game assets or
+ordinary-play traces. It does not claim swept probes/rays, rendered output or
+ordinary play. The original unchecked 64-pointer local buffer and short-height
+wrap are retained; overflowing/nonterminating malformed cases are outside these
+bounded fixtures. Node-emitter frame/scheduling and publisher's three instruction
+differences remain matching work.
+
+Required check-all passes all thirteen exact images. Test passes 34 tool tests
+and 238-file Python lint/format checks. Exact C is now 888 image-local functions /
+448,072 text bytes / 662 units globally. Trial has 315 exact C / 127,108 text bytes /
+224 units, plus unchanged 574 read-only and 108 assembly bytes. The partial trial
+inventory has 345 entries: 315 exact C, one assembly and 29 complete drafts. Main
+remains 479 exact C and 35 drafts; full inventories and ordinary play remain open.
+
+Next close the node-emitter and publication gaps and connect resource/mesh,
+visibility, object and collision construction in a carried trial mission setup.
+The coordinator's caller at 80049ac4 supplies that next entry path. Extend actual
+probe/ray evidence on generated terrain, recover the terrain-trigger variant
+at 80043d00, close earlier drafts (including the 12-byte chunk gap), and continue
+remaining images/modules and SDK/data/indirect ownership audits. The complete
+multi-image goal stays active.

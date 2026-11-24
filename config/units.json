@@ -5268,6 +5268,14 @@
       ]
     },
     {
+      "source": "src/trial.exe/terrain_cell.c",
+      "start": "0x1c8c0",
+      "size": 880,
+      "functions": [
+        "InitTrialTerrainCell"
+      ]
+    },
+    {
       "start": "0x1ce80",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -6714,6 +6722,25 @@
       "source": "src/trial.exe/terrain_light_heights.c",
       "functions": [
         "GetTrialTerrainLightHeights"
+      ]
+    },
+    {
+      "source": "src/trial.exe/terrain_node_count.c",
+      "start": "0x3eb98",
+      "size": 212,
+      "functions": [
+        "CountTrialTerrainNodes"
+      ]
+    },
+    {
+      "source": "src/trial.exe/terrain_collision_build.c",
+      "start": "0x3f394",
+      "size": 280,
+      "functions": [
+        "BuildTrialCollisionMap"
+      ],
+      "gp_externs": [
+        "TrialTerrainBuildScratch"
       ]
     },
     {

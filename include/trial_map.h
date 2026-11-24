@@ -75,7 +75,8 @@ extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCo
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
 extern TrialTerrainLightSamples *TrialTerrainWorkspace;
-extern void *TrialTerrainBuildScratch;
+extern TerrainNode *TrialTerrainBuildScratch;
+extern TerrainMap TrialCollisionMap;
 extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
 extern unsigned char TrialTerrainLightBase[11];
 extern short TrialTerrainSlopeShadeCorners[2][4][3];
@@ -121,5 +122,10 @@ void ShadeTrialTerrainModel(int row, int column, int x, int y, int z,
 void ShadeTrialObjectTerrain(int row, int column, int height, short rotation);
 void FinalizeTrialObjectSurfaces(TerrainNode *nodes, int count);
 void InitTrialMapObjects(TerrainNode *nodes, int count);
+int CountTrialTerrainNodes(void);
+int BuildTrialTerrainNodes(TerrainNode *nodes, short column, short row);
+void BuildTrialCollisionMap(void);
+void PublishTrialCollisionMap(TerrainNode *nodes, int count);
+void InitTrialTerrainCell(TerrainNode *nodes, TerrainCell *cell, int count);
 
 #endif
