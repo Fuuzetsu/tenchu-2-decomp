@@ -3,7 +3,7 @@
 int IsTrialTrapCovered(TerrainNode *nodes, int count, int row, int column)
 {
     int i = 0;
-    TrialMapCell *cell = TrialMapLayout + column + row * 32;
+    TrialMapCell *cell = &TrialMapLayout[row][column];
     int x = TrialTrapProbeOffsets[cell->terrain_rotation][0] + 100 - (16 - column) * 200;
     int z = (16 - row) * 200 + (TrialTrapProbeOffsets[cell->terrain_rotation][1] - 100);
     int y = -((cell->heights >> 8) * 100) + 50;

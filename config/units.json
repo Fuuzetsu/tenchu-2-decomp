@@ -6522,6 +6522,30 @@
       ]
     },
     {
+      "start": "0x34008",
+      "size": 680,
+      "source": "src/trial.exe/map_object_footprint.c",
+      "functions": [
+        "ApplyTrialObjectFootprint"
+      ]
+    },
+    {
+      "start": "0x34a50",
+      "size": 400,
+      "source": "src/trial.exe/map_surface_finalize.c",
+      "functions": [
+        "FinalizeTrialObjectSurfaces"
+      ]
+    },
+    {
+      "start": "0x34fec",
+      "size": 520,
+      "source": "src/trial.exe/map_object_shade.c",
+      "functions": [
+        "ShadeTrialObjectTerrain"
+      ]
+    },
+    {
       "start": "0x36338",
       "size": 80,
       "source": "src/game.exe/map_object_collision_remove.c",

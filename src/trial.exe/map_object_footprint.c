@@ -1,0 +1,63 @@
+#include "trial_map.h"
+
+void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int column,
+                               short model)
+{
+    short kind = TrialObjectDefinitions[model].flags & 15;
+    TerrainNode *ground;
+    int i, height, x, z;
+    short rotation;
+    short mask; /* Other nonzero kinds retain the original unwritten mask. */
+
+    if (kind == 0 || kind == 3)
+        return;
+    ground = 0;
+    i = 0;
+    height = -((TrialMapLayout[row][column].heights >> 8) * 100);
+    rotation = TrialMapLayout[row][column].object_rotation;
+    x = -((16 - column) * 200) + 100;
+    z = (16 - row) * 200 - 100;
+    for (; i < count; i++) {
+        if (nodes[i].x1 < x && x < nodes[i].x2 &&
+            nodes[i].z1 < z && z < nodes[i].z2 && nodes[i].y == height) {
+            ground = &nodes[i];
+            break;
+        }
+    }
+    if (!ground)
+        return;
+    if (kind == 1) {
+        mask = 0x0660;
+        ground->division = ~mask;
+        ground->material |= 0x4000;
+    } else if (kind == 2) {
+        if (rotation == 0 || rotation == 2)
+            mask = 0x0ff0;
+        else
+            mask = 0x6666;
+        ground->division = ~mask;
+        ground->material |= 0x4000;
+    } else if (kind == 4) {
+        if (rotation == 0)
+            mask = 0x00ff;
+        else if (rotation == 1)
+            mask = 0x3333;
+        else if (rotation == 2)
+            mask = 0xff00;
+        else
+            mask = 0xcccc;
+        ground->division = ~mask;
+        ground->material |= 0x4000;
+    }
+    height -= TrialObjectDefinitions[model].height * 10;
+    if (height < -600)
+        return;
+    for (i = 0; i < count; i++) {
+        if (nodes[i].x1 < x && x < nodes[i].x2 &&
+            nodes[i].z1 < z && z < nodes[i].z2 && nodes[i].y == height) {
+            nodes[i].division = mask;
+            nodes[i].material |= 0x4000;
+            return;
+        }
+    }
+}

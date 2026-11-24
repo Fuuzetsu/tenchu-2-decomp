@@ -22,9 +22,12 @@ typedef struct TrialTrapTarget {
     unsigned short cell; /* Row in the high byte, column in the low byte. */
 } TrialTrapTarget;
 
-extern TrialMapCell TrialMapLayout[32 * 32];
+extern TrialMapCell TrialMapLayout[32][32];
 extern TrialObjectDefinition TrialObjectDefinitions[];
 extern short TrialTrapProbeOffsets[][2], TrialTrapActionOffsets[][2];
+extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];
+extern short TrialRectangularFootprints[];
+extern ModelInstance *TrialTerrainModels[16];
 
 short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
                          int count, int switches);
@@ -33,6 +36,10 @@ void TagTrialActionSurface(TerrainNode *nodes, int count, int row, int column,
 int IsTrialTrapCovered(TerrainNode *nodes, int count, int row, int column);
 void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int column,
                                short model);
+short GetTrialObjectFootprint(int row, int column, short height);
+void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised);
+void ShadeTrialTerrainModel(int row, int column, int x, int y, int z,
+                           int rotation);
 void ShadeTrialObjectTerrain(int row, int column, int height, short rotation);
 void FinalizeTrialObjectSurfaces(TerrainNode *nodes, int count);
 void InitTrialMapObjects(TerrainNode *nodes, int count);

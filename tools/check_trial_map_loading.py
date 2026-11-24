@@ -83,9 +83,14 @@ def payload(name, args, read):
 
 
 class LoadingMachine(ThinkingMachine):
-    def __init__(self, image, symbols, gp, sources=()):
+    event_payload = staticmethod(payload)
+
+    def __init__(
+        self, image, symbols, gp, sources=(), *, supplied=SUPPLIED, names=NAMES
+    ):
         super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
         self.symbols = symbols
+        self.supplied = supplied
         self.events, self.mutations, self.occurrences, self.totals = (
             [],
             {},
@@ -101,7 +106,7 @@ class LoadingMachine(ThinkingMachine):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, at, begin=entry, end=entry
             )
-        self.names = {symbols[name]: event for name, event in NAMES.items()}
+        self.names = {symbols[name]: event for name, event in names.items()}
         for entry in self.names:
             at = self.routes.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=at, end=at)
@@ -129,14 +134,16 @@ class LoadingMachine(ThinkingMachine):
             struct.unpack("<2i", get(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, 8))
         )
         self.events.append(
-            payload(name, args, lambda at, size: get(self, at & 0xFFFFFFFF, size))
+            self.event_payload(
+                name, args, lambda at, size: get(self, at & 0xFFFFFFFF, size)
+            )
         )
         key = (name, self.occurrences[name])
         self.occurrences[name] += 1
         self.totals[name] += 1
         for at, contents in self.mutations.get(key, ()):
             put(self, at, contents)
-        if name in SUPPLIED:
+        if name in self.supplied:
             cpu.reg_write(mips.UC_MIPS_REG_V0, 12345)
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
@@ -186,6 +193,8 @@ def initial_state(s, heap=False):
 
 
 class Expected:
+    event_payload = staticmethod(payload)
+
     def __init__(self, machines, component, symbols, state):
         self.machines, self.component, self.s, self.state = (
             machines,
@@ -202,7 +211,7 @@ class Expected:
 
     def emit(self, name, *args):
         self.events.append(
-            payload(
+            self.event_payload(
                 name, args, lambda at, size: peek(self.state, at & 0xFFFFFFFF, size)
             )
         )

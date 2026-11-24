@@ -35,7 +35,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     MapObjectActionCount = 1;
     for (row = 0; row < 32; row++) {
         for (column = 0; column < 32; column++) {
-            cell = &TrialMapLayout[column + row * 32];
+            cell = &TrialMapLayout[row][column];
             model = cell->object;
             if (model != 63) {
                 group = TrialObjectDefinitions[model].flags & 0xf000;
@@ -79,7 +79,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
      * priority. Keep both passes, including their different cap behavior. */
     for (row = 0; row < 32; row++) {
         for (column = 0; column < 32; column++) {
-            cell = &TrialMapLayout[column + row * 32];
+            cell = &TrialMapLayout[row][column];
             model = cell->object;
             if (model != 63) {
                 group = TrialObjectDefinitions[model].flags & 0xf000;
@@ -184,7 +184,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
 
     for (row = 0; row < 32; row++) {
         for (column = 0; column < 32; column++) {
-            cell = &TrialMapLayout[column + row * 32];
+            cell = &TrialMapLayout[row][column];
             if ((cell->action & 0xf000) == 0x5000 && targets_count > 0 &&
                 action_index < MapObjectActionCount) {
                 height = -(cell->heights >> 8) * 100;
@@ -199,7 +199,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     action->kind = 14;
                 target_row = targets[target].cell >> 8;
                 target_column = targets[target].cell & 255;
-                cell = &TrialMapLayout[target_column + target_row * 32];
+                cell = &TrialMapLayout[target_row][target_column];
                 action->position.vy = (short)(-(cell->heights >> 8) * 1000 + 500);
                 action->position.vx = TrialTrapActionOffsets[cell->terrain_rotation][0] +
                                       1000 - (16 - target_column) * 2000;

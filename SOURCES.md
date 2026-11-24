@@ -11852,3 +11852,113 @@ in 647 units. The prior 574 trial read-only bytes, separate 108 assembly bytes
 and main 479 exact C / 35 drafts are unchanged. Next are actual footprint and
 terrain shading/finalization, object/model loading, broader map/editor recovery,
 remaining matches, SDK/data/indirect audits and ordinary-play verification.
+
+
+## Trial object footprints and terrain-model shading (2026-11-24)
+
+This increment recovers six entries directly from the verified Japanese
+TRIAL.EXE and the placement calls recovered at `8717516`. T1's read-only
+src/trial.exe/BuildTrialCollisionMap.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides context for central 0660 masks,
+raised surfaces and the collision/renderer scale. T2's neighbor-query rules,
+rectangle compaction and model-shading bodies are separately recovered; no T1
+body or debug identity was imported. Shared structures come from this repo's
+include/terrain.h and include/model.h at `8717516`.
+
+Other read-only references remain ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e (docs/tenchu2-sandbox.md),
+../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511
+(reference/ghidra_types.h search), and ../tenchu-viewer at
+677cdc1f37710eec17b0479e7714dc3be09f2003 (PROVENANCE.md). These contain no imported
+implementation for the new entries. Siblings remain unchanged. T2 has no known
+debug symbols; all six names are descriptive identities checked against callers.
+
+Exact C and direct callers:
+
+- ApplyTrialObjectFootprint 80045808..80045ab0 / 680, called at 80047274/80047508.
+- FinalizeTrialObjectSurfaces 80046250..800463e0 / 400, called at 8004789c.
+- ShadeTrialObjectTerrain 800467ec..800469f4 / 520, called at 800472f8/80047550.
+
+Complete drafts and direct callers:
+
+- GetTrialObjectFootprint 80045ab0..80045c08 / 344, called at 80045ea0. Current
+  compiler extent is 348 bytes, with no frame.
+- ExtendTrialObjectFootprint 80045c08..80046250 / 1,608, called at
+  80046374/800463ac. Current extent is 1,560 with a 72-byte frame versus 80.
+- ShadeTrialTerrainModel 80046524..800467ec / 712, called at 800469bc. Current
+  extent is 708; both versions have a 16-byte frame.
+
+All six use absolute globals without GP external declarations. Whole-image scans
+found no aligned stored pointers to them, and no direct calls or aligned pointers
+in the three trial overlays. Indirect reachability remains open. Compiler and
+original listings remain ignored; only the three exact bodies enter units.json.
+
+The verified flat sixteen-pointer TrialTerrainModels table is at 800c00a0.
+TrialFootprintNeighborTests at 8007a114 and TrialFootprintNeighborMasks at 8007a128
+contain nine halfwords each, indexed by the eight surrounding positions in a
+3-by-3 neighborhood; the center is skipped. TrialRectangularFootprints at 8007a13c
+contains nineteen shape masks and a zero terminator. These spans retain raw image
+ownership. The fixture supplies explicit owned mask values; it does not commit
+extracted binaries, game models or generated data.
+
+The trial grid is now declared as [32][32]. Its physical 12-byte layout is
+unchanged. The initializer draft consequently emits 3,208 bytes with a 120-byte
+frame versus retail 3,820/112; the coverage helper remains 324 bytes with 41
+differing words. Both are rechecked through all prior loading cases. No extra
+stack space, register constraints or fake instructions are added to close gaps.
+
+Placement uses shape bits 0..3, matches strict rectangle interiors at the cell's
+height and replaces division masks, retaining material bits and adding 4000.
+Definition height times ten selects the raised level, with a strict <-600 early
+exit. Shape 1 uses 0660; shape 2 uses 0ff0/6666; shape 4 selects four half-cell
+masks by rotation. Kinds 0/3 return. Other kinds preserve the original unwritten
+mask: pinned exact C stores incoming T3's low half if a raised node is found.
+Thirty-three cases cover kinds 5..15 and three register seeds. This is evidence
+about the pinned implementation, not portable C or ordinary reachability.
+
+The query's negative-base rejection precedes the empty-object sentinel. Kinds
+1/2 require equal short heights; kind 4 uses the earlier height rule alone.
+Extension caches the original footprint while applying live node/table changes,
+queries even neighbors irrelevant to its mask, and retains row-major order.
+Recognized raised masks become full rectangles with narrowed 50-unit edge trims.
+Finalization skips masks zero/-1, takes the first eligible overlapping surface,
+orders by signed Y, then skips through that pair's second index. Equal heights,
+aliased nodes and interleaved eligible surfaces are covered explicitly.
+
+Model shading caches the face/vertex pointers but reloads the model header's
+signed face count between faces. Exactly -1 is the skipped vertex offset; other
+signed offsets align through arithmetic shift by three. Positive vertex Y skips
+shading. Optional cardinal half-plane gates use rotation's low fifteen bits.
+The two texture-page paths retain their separate distance divisors, horizontal
+limits and cutoffs. Written pairs of shade bytes retain wrapping 1-distance.
+The wrapper calls four terrain chunks in fixed order with signed /8 and %8,
+2000-unit local coordinates, 16000-unit neighbor offsets and short rotation.
+
+check_trial_map_terrain.py runs original, rebuilt and 219 independently linked
+units (213 exact plus six drafts). Its scalar oracle computes mask neighborhoods
+and rectangular bounds independently and compares all guarded inputs/outputs,
+the full owned heap, callback payloads and returning ABI. All 3,313 helper cases
+pass: 1,280 queries, 648 placements, 643 extensions, 38 finalizations, 479 model
+shaders and 225 dispatchers. Cases include all nineteen rectangle masks, strict
+edges, inherited registers, aliasing, halfword/full-width wrap, live query/table
+changes, positive/negative heights, signed/unaligned vertex offsets and cutoffs.
+An overlapping model header/face case verifies the changing face count.
+
+Twelve owned layouts carry their surfaces, shaded models and heap through 36
+load/free lifetimes. Actual placement, trap selection/coverage, tagging, footprint,
+query, extension, finalization, shading, allocation/clearing and cleanup execute.
+Only dispatcher-only out-of-grid tests supply the shading leaf. Per-build totals
+are 5,933 queries, 828 footprint calls, 850 extensions, 74 finalizations, 1,667
+model-shading calls, 297 dispatchers, 72 trap coverage calls, 108 tags, 36 trap
+selections and 144 allocations/clears/frees. No file loading, rendering, RNG or
+diagnostics execute. Initial model resources and terrain nodes are synthetic;
+ordinary play and rendered output are not established.
+
+The existing loading checker retains all 3,208 helper cases and 288 layouts / 302
+lifetimes with 216 units. Required check-all passes thirteen exact images; test
+passes 34 tool tests and 232-file Python lint/format checks. No assets, RAM or
+generated build/disassembly output is committed. Trial reaches 303 exact C /
+120,020 text bytes / 212 C units; its partial inventory has 324 reviewed entries
+(303 exact C, one assembly, twenty drafts). Global exact C reaches 876 functions /
+440,984 text bytes / 650 units. Next are object/model resources and the broader
+map builder, remaining matches, SDK/data/indirect audits and ordinary play.
