@@ -18,6 +18,7 @@ from unicorn import mips_const as mips
 from build import compile_fixture
 from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
 from check_arrows import ExpectedArrow
+from check_arrows import MAIN_SYMBOLS as ARROW_SYMBOLS
 from check_effect_pool import MEMSET, patch, run, word
 from check_fire_arrows import ExpectedFireArrow, FireArrowMachine
 from check_geometry import COS, ROOT, SIN, short, signed
@@ -32,6 +33,7 @@ from check_spear_traps import ExpectedSpear
 from check_sprite_effects import divide
 from check_sprite_spawns import half
 from check_status_cloud import SMOKE, ExpectedCloud
+from check_status_cloud import MAIN_SYMBOLS as CLOUD_SYMBOLS
 from check_water_effects import peek
 
 EFFECT, CODE = 0x8005E1B8, 0x801A0000
@@ -107,6 +109,10 @@ class SurfaceMachine(FireArrowMachine):
 
 
 class ExpectedSurface(ExpectedFireArrow):
+    def __init__(self, state, math, changes=None):
+        super().__init__(state, math, changes, {**ARROW_SYMBOLS, **CLOUD_SYMBOLS})
+        self.fire_variant = True
+
     def action(self, index):
         return self.read(ACTIONS, "<I") + index * 112
 

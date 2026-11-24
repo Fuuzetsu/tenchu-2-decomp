@@ -10909,3 +10909,91 @@ committed. Trial now has 270 exact C bodies / 102,716 text bytes / 187 C units,
 plus one assembly and seven drafts in a 278-entry partial census. Global exact
 C is 843 image-local bodies / 423,680 text bytes / 625 units. Full source/SDK/data
 recovery, remaining inventories and ordinary-play validation remain open.
+
+
+## Trial spear traps, status clouds and gun projectiles (2026-11-24)
+
+This increment reuses src/game.exe/spear_variant.c, spear_trap.c, status_cloud.c,
+gun_launch.c and gun_control.c, plus tools/check_spear_traps.py,
+check_status_cloud.py, check_guns.py and check_terrain_effect.py from this
+repository at `6296d33`. All five complete source units compile unchanged for
+trial. The original main recovery provenance remains the spear, cloud, gun and
+projectile-wrapper sections above: private jp-controllers/c/8005caf0.c,
+8005cd40.c, 8005ce94.c, 8005cf1c.c, 8005d070.c, 8005d1d4.c and 8005d480.c;
+trap-oracle.py, cloud-oracle.py, ranged-oracle.py and objects-oracle.py; and
+crates/tenchu-core/src/tenchu2/items/{trap,cloud,gun}.rs in the PC sibling at
+`63c82b53e5b250de947b6e508a29a3a32eecbe29`. The retained poison wrappers are
+established by retail instructions, not asserted private exports or known use.
+Earlier read-only T1 src/main.exe/ITEM.C comparisons at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` remain documented above. No new T1
+body/debug identity is imported; names are descriptive T2 identities.
+
+| Trial identity | Address | Exact text bytes |
+| --- | --- | ---: |
+| SpawnPoisonSpearTrap | 8003f860 | 68 |
+| SpawnSpearTrap | 8003f8a4 | 592 |
+| ControlSpearTrap | 8003faf4 | 340 |
+| SpawnSmokeTrap | 8003fc48 | 68 |
+| SpawnPoisonCloud | 8003fc8c | 68 |
+| SpawnSpitProjectile | 8003fcd0 | 340 |
+| ControlStatusCloud | 8003fe24 | 356 |
+| FireActorGun | 8003ff88 | 684 |
+| ControlGun | 80040234 | 364 |
+
+The five units occupy 2,880 contiguous bytes and match the hash-verified trial
+image under its unchanged compiler profile. Retail main/trial comparisons have
+two, 23, seventeen, thirteen and eleven differing words per unit respectively;
+each is a relocated call, global reference or internal jump. Trial spear calls
+are at 8003f868/80044134, smoke at 800441d4, spit at 80028ab8/8003fc50/8003fc94,
+and gun fire at 8002a04c. Handler slots 18/20/22 point to the three controllers.
+The gun controller's alert call resolves to the trial AI module's 800ce10c body.
+Aligned JAL/address scans of trial and all three overlays find no references to
+the poison-spear or poison-cloud wrappers. Their ordinary callers remain open;
+the exact flag stores and downstream controller behavior establish the names.
+
+The three existing instruction fixtures now use image bindings/GP and support
+complete independently linked source packs. Spears and guns share the generic
+arrow/flight foundation, while clouds use the mapped item/collision fixture.
+Gun distance/terrain observers and scalar alert state follow trial addresses,
+including the relocated AI module. The main terrain-trigger oracle supplies its
+main symbol set and fire-sentinel policy to shared arrow/cloud launch methods.
+This keeps its existing real-projectile checks compatible with the shared oracles.
+
+tools/check_trial_traps.py independently links 193 exact executable units and
+38 module units, verifies the three retail handler entries, and checks 2,019
+cases/operations with eighteen matching SDK traps. The spear suite contributes
+842 cases/operations, including twelve launches and 504 actual UpdateItems ticks;
+clouds contribute 801, including six launches and 166 dispatcher ticks; guns
+contribute 376, including sixteen launches and eighty dispatcher ticks.
+Spear sequences retain ignored motion returns, age-35 reversal, age-40 expiry,
+drawing after removal and subsequent collision checks. Two three-cloud cycles
+retain emission types, age-dependent growth, final extents, simultaneous removal
+and reuse. Eight gun combinations each execute two complete shots, preserving
+delayed resolution, contact/miss distinctions and actual AI-module alert writes.
+Empty ticks verify that removed items no longer dispatch. Signed age/coordinate
+edges, live callbacks, aliases, full guarded state and returning ABI are checked.
+
+Actual pool/collision ownership, contact iteration, SDK normalization/distance
+and AI alert publication execute. Owned flight/trace replies, world attachments
+and final drawing/impact/smoke/audio remain supplied boundaries. The existing
+private/tenchu2-campaign-20261108 records in ../tenchu-shinobi-gaisen-pc, current
+read-only revision `c3bbf1f12635002f6675aaee298b5d48813cbf2e`, supplement them:
+jp-trap-oracle.jsonl provides 300 cases and 120 further terrain lifetime steps;
+jp-cloud-oracle.jsonl provides 24 lifetimes / 1,944 updates; jp-ranged-oracle.jsonl
+provides 544 gun records. All pass main and trial. Spear replay checks both the
+recorded disabled-index boundary and actual helper, retaining nine explicitly
+explained cue differences. Gun replay executes actual targeted/free terrain
+traversal and height queries. The verified ignored VOLUME.DAT described above
+supplies unchanged resources. These are reused main CPU records, not trial play
+captures or ordinary-play proof.
+
+The dependent main terrain-trigger suite passes 638 owned cases, thirty real
+projectile/retrigger sequences and all 5,000 existing jp-objects-oracle.jsonl
+surface records. Trial arrows pass 1,259 cases/operations and 1,013 records with
+all 231 units independently linked. Required check-all passes all thirteen
+images; test passes 34 tool tests and 225-file Python lint/format checks. No game
+data, records, RAM or generated outputs are committed. Trial reaches 279 exact
+C bodies / 105,596 text bytes / 192 C units and 287 reviewed boundaries including
+one assembly and seven drafts. Global exact C is 852 image-local bodies /
+426,560 text bytes / 630 C units. Full source/SDK/data recovery, complete
+inventories and ordinary-play validation remain open.

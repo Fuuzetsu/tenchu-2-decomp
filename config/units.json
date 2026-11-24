@@ -6346,6 +6346,50 @@
       ]
     },
     {
+      "start": "0x2e060",
+      "size": 68,
+      "source": "src/game.exe/spear_variant.c",
+      "functions": [
+        "SpawnPoisonSpearTrap"
+      ]
+    },
+    {
+      "start": "0x2e0a4",
+      "size": 932,
+      "source": "src/game.exe/spear_trap.c",
+      "functions": [
+        "SpawnSpearTrap",
+        "ControlSpearTrap"
+      ]
+    },
+    {
+      "start": "0x2e448",
+      "size": 832,
+      "source": "src/game.exe/status_cloud.c",
+      "functions": [
+        "SpawnSmokeTrap",
+        "SpawnPoisonCloud",
+        "SpawnSpitProjectile",
+        "ControlStatusCloud"
+      ]
+    },
+    {
+      "start": "0x2e788",
+      "size": 684,
+      "source": "src/game.exe/gun_launch.c",
+      "functions": [
+        "FireActorGun"
+      ]
+    },
+    {
+      "start": "0x2ea34",
+      "size": 364,
+      "source": "src/game.exe/gun_control.c",
+      "functions": [
+        "ControlGun"
+      ]
+    },
+    {
       "start": "0x2eba0",
       "size": 416,
       "source": "src/game.exe/actor_audio_relative.c",

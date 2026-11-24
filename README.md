@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **270 matching engine functions / 102,716 text bytes in
-187 units**, plus 398 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **279 matching engine functions / 105,596 text bytes in
+192 units**, plus 398 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -93,7 +93,8 @@ water ripples/spray/splashes, rain/snow/thunder, hit sparks, explosions, line tr
 projected/world geometry, story/screen sprites, quad geometry, fragments,
 ambient ripple/impact emitters, inventory/selection, notification/image helpers,
 item allocation/held models/motion/drawing, item aiming, blade/grapple launch,
-rope/trail drawing, item dispatch/teardown, pickups/carriers, sound-bank loading, stereo effects,
+rope/trail drawing, item dispatch/teardown, pickups/carriers, arrows, spear traps,
+status clouds, gun projectiles, sound-bank loading, stereo effects,
 reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
@@ -167,7 +168,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 278 reviewed entries (270 C, one assembly body and seven drafts) remain a
+Trial's 287 reviewed entries (279 C, one assembly body and seven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -279,12 +280,26 @@ both main-game fire-arrow sentinel tests. Another 1,259 cases/operations check
 launches, mutable distance/RNG, contact ordering, cached-bone attachment, clamp
 overflow, expiry and recycling, including eight SDK traps. Three carried arrows
 run through 502 actual dispatcher ticks, retaining drawing after final removal.
-All 226 exact executable/module units link independently. Actual pool/collision
+All 231 exact executable/module units link independently. Actual pool/collision
 ownership, iteration, SDK transpose/composition and bounded GTE math execute;
 owned motion results, final drawing/impact/audio remain supplied. Another 1,013
 existing JP instruction records pass with real terrain and movement, checking
 the recorded collision-disable boundary separately from the actual helper.
 These are reused main-game records, not trial play captures.
+
+Trial spear traps, smoke/poison/spit clouds and gun projectiles add nine exact
+shared C bodies. Another 2,019 cases/operations include eighteen SDK traps and
+34 carried launches over 750 real item-dispatcher ticks. Spears preserve ignored
+motion results, reversal, expiry and collision work after removal/drawing; clouds
+preserve variant emission, delayed collider growth, simultaneous expiry and
+recycling; gun shots preserve the two-update delay and trial AI-module alerts.
+All 231 executable/module source units link independently. Actual item/collision
+ownership, iteration, SDK math and alerts execute. Owned motion/traces, posed
+attachments and final effects/drawing/audio remain supplied. Existing JP records
+pass 300 spear cases plus 120 terrain lifetime steps, 24 cloud lifetimes / 1,944
+updates, and 544 gun shots with actual terrain queries/traversal. The nine known
+spear recorder/actual-disable cue differences remain explicitly checked.
+These are instruction/state checks, not ordinary-play evidence.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -324,7 +339,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **843 functions / 423,680 text bytes in 625 units**.
+Total exact C coverage is **852 functions / 426,560 text bytes in 630 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -419,6 +434,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_colored_rice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_trial_arrows.py # trial constructor variants, bone embedding, expiry and real dispatch
 ./dev.sh python3 tools/check_trial_arrows.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_trial_traps.py # spear/cloud/gun lifetimes, real dispatch, recycling and trial AI alerts
+./dev.sh python3 tools/check_trial_traps.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

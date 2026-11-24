@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 270 matching engine functions / 102,716 text bytes in
-187 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 279 matching engine functions / 105,596 text bytes in
+192 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -98,7 +98,8 @@ impact particles, water ripple/spray/splash, rain/snow/thunder, hit sparks, expl
 line trails, projected/world geometry, story/screen sprites, fragments, ambient
 ripple/impact emitters, inventory/selection, notification/image helpers, item
 allocation/held models/motion/drawing, aiming, blade/grapple launch, rope/trail
-drawing, item dispatch/teardown, pickups/carriers and actor controllers are covered;
+drawing, item dispatch/teardown, pickups/carriers, arrows, spear traps, status
+clouds, gun projectiles and actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,310 I/O cases check controller
@@ -138,8 +139,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 278 reviewed entries remain a
-partial census: 270 matching C, one assembly body and seven complete drafts.
+executed draft with 30 differing words. Trial's 287 reviewed entries remain a
+partial census: 279 matching C, one assembly body and seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -250,12 +251,26 @@ both main-game fire-arrow sentinel tests. Another 1,259 cases/operations check
 launches, mutable distance/RNG, contact ordering, cached-bone attachment, clamp
 overflow, expiry and recycling, including eight SDK traps. Three carried arrows
 run through 502 actual dispatcher ticks, retaining drawing after final removal.
-All 226 exact executable/module units link independently. Actual pool/collision
+All 231 exact executable/module units link independently. Actual pool/collision
 ownership, iteration, SDK transpose/composition and bounded GTE math execute;
 owned motion results, final drawing/impact/audio remain supplied. Another 1,013
 existing JP instruction records pass with real terrain and movement, checking
 the recorded collision-disable boundary separately from the actual helper.
 These are reused main-game records, not trial play captures.
+
+Trial spear traps, smoke/poison/spit clouds and gun projectiles add nine exact
+shared C bodies. Another 2,019 cases/operations include eighteen SDK traps and
+34 carried launches over 750 real item-dispatcher ticks. Spears preserve ignored
+motion results, reversal, expiry and collision work after removal/drawing; clouds
+preserve variant emission, delayed collider growth, simultaneous expiry and
+recycling; gun shots preserve the two-update delay and trial AI-module alerts.
+All 231 executable/module source units link independently. Actual item/collision
+ownership, iteration, SDK math and alerts execute. Owned motion/traces, posed
+attachments and final effects/drawing/audio remain supplied. Existing JP records
+pass 300 spear cases plus 120 terrain lifetime steps, 24 cloud lifetimes / 1,944
+updates, and 544 gun shots with actual terrain queries/traversal. The nine known
+spear recorder/actual-disable cue differences remain explicitly checked.
+These are instruction/state checks, not ordinary-play evidence.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -275,7 +290,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 843 function bodies / 423,680 text bytes in 625 units, counting
+Total exact C is 852 function bodies / 426,560 text bytes in 630 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -10992,3 +11007,81 @@ Seventeen prior shared candidates remain unowned. Next are trial spear traps,
 status clouds, gun projectiles and camera engines, remaining main matching gaps,
 full SDK/data/indirect-call and image inventories, and ordinary-play validation.
 The complete multi-image goal remains active.
+
+## Trial spear traps, status clouds and gun impacts (2026-11-24)
+
+Arrow recovery was committed as `6296d33` (Codex). Nine further trial functions
+now reuse five complete main-game C units: spear_variant.c, spear_trap.c,
+status_cloud.c, gun_launch.c and gun_control.c. Their contiguous 2,880-byte span
+is 8003f860..800403a0. All bodies match the unchanged compiler profile; no source
+padding, instruction substitutions or assembly expansion is introduced. Direct
+retail comparisons differ in two, 23, seventeen, thirteen and eleven words per
+unit, respectively, all verified relocated calls/globals/internal jumps.
+
+Spear construction is called by the map trap at 80044134 and poison wrapper at
+8003f868. The smoke wrapper is called at 800441d4; actor spit at 80028ab8 and both
+cloud wrappers call the shared spit constructor. Actor gun fire calls 8003ff88
+at 8002a04c. Retail item-handler slots 18/20/22 name the three controllers.
+Trial gun control calls SetActorAlertPosition in the AI module at 800ce10c,
+instead of the main executable's helper. No direct call or stored pointer to
+SpawnPoisonSpearTrap or SpawnPoisonCloud was found across the trial executable
+and its three overlays. Their behavior and complete extents are verified, but
+their ordinary use and the full indirect-call census remain unresolved.
+
+The main spear/cloud/gun checkers now accept target bindings/GP and independent
+source packs. Spears and guns use the generic arrow/flight machinery; cloud
+ownership uses the generic item fixture. Gun distance, scratch trace positions,
+terrain observations and unconditional cause-one alert state use target bindings.
+Real SDK calls, overflow/traps, input aliases and callback mutation order remain
+checked. The main terrain-trigger fixture explicitly selects the main arrow/
+cloud symbols and fire-sentinel policy when invoking the shared launch oracles;
+its real projectile sequences remain supported after this generalization.
+
+The new check_trial_traps.py links all 193 executable units (192 C and one
+assembly) plus 38 AI-module C units independently and verifies the retail handler
+table before execution. It passes 2,019 owned cases/operations:
+
+- Spears: 28 launches, 151 controls, 117 lifetime/recycling steps, thirty poison
+  variants, then twelve carried launches and 504 real dispatcher ticks. Three
+  normalization traps agree. Six ordinary/poison/contact scenarios each execute
+  two full lifetimes with slot reuse and empty ticks. Negative/zero/positive
+  motion results are ignored, reversal occurs at age 35, and expiry at age 40
+  still draws and checks collisions afterward.
+- Clouds: 58 launches, 223 controls and 348 lifetime/recycling steps, then six
+  carried launches and 166 dispatcher ticks. Two cycles create smoke, poison and
+  spit together, emit their respective variants, grow colliders during ages
+  33..64, retain the final extent, retire all three at 81 and reuse their slots.
+  Signed age overflow and post-emission age/index changes remain in owned cases.
+- Guns: 82 launches, 133 controls and 65 lifetime/recycling steps, then sixteen
+  carried launches and eighty dispatcher ticks. Fifteen normalization traps agree.
+  Target/no-target, hit/miss and contact/no-contact combinations each execute two
+  complete shots and empty ticks. Contact resolution waits two updates; miss
+  effects and half-duration AI-module alerts precede actual collision/item removal.
+
+Full owned state/guards, callback history and returning ABI agree across retail,
+rebuilt and independently linked C. Pool/collision ownership, collision iteration,
+SDK normalization/distance and the actual trial AI alert helper execute. Owned
+motion/traces, posed attachments and final drawing/effects/audio remain supplied.
+
+Existing main JP records pass both images: 300 spears plus 120 real-terrain
+lifetime steps, 24 cloud lifetimes / 1,944 updates, and 544 gun shots with real
+targeted/free terrain traversal and height queries. The nine known spear
+capture-boundary cue differences are explicitly checked: the recorder retains
+the disabled collider index, whereas the actual helper clears it. Original/
+rebuilt/independent state/events agree within each boundary. Terrain remains
+unchanged. No new trial capture, rendered output or ordinary-play proof is claimed.
+
+Main spear/cloud/gun regressions pass, together with 638 main terrain-trigger
+cases, thirty real projectile/retrigger sequences and all 5,000 saved surface
+records. Trial arrows pass 1,259 cases/operations and 1,013 saved records with the
+expanded 231-unit source pack. All thirteen exact image comparisons, 34 tool
+tests and 225-file Python lint/format checks pass.
+
+Trial now has 279 exact C functions / 105,596 text bytes / 192 C units, one
+separate assembly body and seven drafts in its 287-entry partial inventory.
+Global exact C is 852 image-local bodies / 426,560 text bytes / 630 C units.
+Main remains 479 exact C bodies and 35 drafts; assembly/data coverage is unchanged.
+Twelve prior shared candidates remain unowned. Next are trial camera terrain,
+smoothing, clipping/stealth and initialization, map-object/mission engines,
+remaining main matching gaps, full SDK/data/indirect-call and image inventories,
+and ordinary-play validation. The complete multi-image goal remains active.

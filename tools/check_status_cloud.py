@@ -7,6 +7,7 @@ guarded state, callback and ABI checks; these are not ordinary-play evidence.
 """
 
 import argparse
+from functools import partial
 import hashlib
 import itertools
 import json
@@ -17,13 +18,11 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_setup import COLLISIONS
 from check_effect_pool import patch, run, word
 from check_geometry import ROOT, signed
 from check_graphics import get, put
 from check_item_pool import (
-    IDENTITY,
-    LIST,
+    MAIN_SYMBOLS as ITEM_SYMBOLS,
     POOL,
     POSITION,
     ExpectedItem,
@@ -37,14 +36,37 @@ from check_water_effects import peek
 
 SMOKE, POISON, SPIT, CONTROL = 0x8005CE94, 0x8005CED8, 0x8005CF1C, 0x8005D070
 EMIT, CODE, DIRECTION = 0x80046630, 0x801A0000, 0x80154008
-ENTRIES = (SMOKE, POISON, SPIT, CONTROL)
+ENTRY_NAMES = (
+    "SpawnSmokeTrap",
+    "SpawnPoisonCloud",
+    "SpawnSpitProjectile",
+    "ControlStatusCloud",
+)
+MAIN_SYMBOLS = {
+    **ITEM_SYMBOLS,
+    **dict(zip(ENTRY_NAMES, (SMOKE, POISON, SPIT, CONTROL), strict=True)),
+    "SpawnDispersingSmoke": EMIT,
+}
 
 
 class CloudMachine(ItemMachine):
-    def __init__(self, image, code=None):
-        routes = [(entry, CODE + entry - SMOKE) for entry in ENTRIES] if code else ()
-        super().__init__(image, routes, ((CODE, code),) if code else ())
-        for entry in (*ENTRIES, EMIT):
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        entries = tuple(symbols[name] for name in ENTRY_NAMES)
+        routes = (
+            [(entry, CODE + entry - entries[0]) for entry in entries] if code else ()
+        )
+        super().__init__(
+            image,
+            routes,
+            ((CODE, code),) if code else (),
+            symbols=symbols,
+            gp=gp,
+            sources=sources,
+        )
+        for original in (*entries, symbols["SpawnDispersingSmoke"]):
+            entry = self.redirects.get(original, original)
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -54,9 +76,9 @@ class CloudMachine(ItemMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in ENTRIES:
+        if entry in (self.symbols[name] for name in ENTRY_NAMES):
             return
-        if entry != EMIT:
+        if entry != self.symbols["SpawnDispersingSmoke"]:
             return super().boundary(cpu, address, size, data)
         position, direction, kind = (
             cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)
@@ -79,25 +101,36 @@ class CloudMachine(ItemMachine):
 class ExpectedCloud(ExpectedItem):
     read = ExpectedPickup.read
 
+    def __init__(self, state, math, mutations=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, math, mutations, symbols)
+
     def spawn(self, entry, position, direction):
         slot = self.allocate()
         half(self.state, slot, 25)
         half(self.state, slot + 2, 20)
         self.register(slot)
         word(self.state, slot + 128, 0)
-        patch(self.state, slot + 20, peek(self.state, IDENTITY, 32))
+        patch(
+            self.state, slot + 20, peek(self.state, self.symbols["IdentityMatrix"], 32)
+        )
         patch(self.state, slot + 40, peek(self.state, position, 16))
         word(self.state, slot + 136, 0)
         patch(self.state, slot + 104, peek(self.state, direction, 16))
         half(self.state, slot + 102, -1)
         index = self.collision(slot + 16, 1)
-        collider = COLLISIONS + 48 * index
+        collider = self.symbols["ActorCollisions"] + 48 * index
         patch(self.state, collider + 28, struct.pack("<3h", 40, 20, 40))
         word(self.state, collider + 36, 0)
         half(self.state, collider + 26, 0x5012)
-        if entry != SPIT:
-            collider = COLLISIONS + 48 * self.read(slot + 102, "<h")
-            half(self.state, collider + 26, 0x500A if entry == SMOKE else 0x501C)
+        if entry != self.symbols["SpawnSpitProjectile"]:
+            collider = self.symbols["ActorCollisions"] + 48 * self.read(
+                slot + 102, "<h"
+            )
+            half(
+                self.state,
+                collider + 26,
+                0x500A if entry == self.symbols["SpawnSmokeTrap"] else 0x501C,
+            )
         return slot + 8
 
     def control(self, slot):
@@ -109,7 +142,9 @@ class ExpectedCloud(ExpectedItem):
             self.remove(slot)
             return
         if age & 63 == 1 and age < 20:
-            collider = COLLISIONS + 48 * self.read(slot + 102, "<h")
+            collider = self.symbols["ActorCollisions"] + 48 * self.read(
+                slot + 102, "<h"
+            )
             kind = self.read(collider + 26, "<H") & 63
             self.emit(
                 "cloud",
@@ -121,21 +156,25 @@ class ExpectedCloud(ExpectedItem):
             )
         if 32 < self.read(slot + 8) < 65:
             for axis in range(3):
-                collider = COLLISIONS + 48 * self.read(slot + 102, "<h")
+                collider = self.symbols["ActorCollisions"] + 48 * self.read(
+                    slot + 102, "<h"
+                )
                 size = 4000 if axis == 1 else self.read(slot + 8, "<h") << 6
                 half(self.state, collider + 28 + axis * 2, size)
 
 
-def prepare(machines, *, launch=False, age=0, flags=0x5012, changes=None):
-    state = initial(())
+def prepare(
+    machines, *, launch=False, age=0, flags=0x5012, changes=None, symbols=MAIN_SYMBOLS
+):
+    state = initial((), symbols=symbols)
     state.update(owned((), ((DIRECTION - 8, 32),)))
     patch(state, DIRECTION, struct.pack("<4i", 17, -23, 31, -41))
-    expected = ExpectedCloud(state, None)
+    expected = ExpectedCloud(state, None, symbols=symbols)
     expected.reset()
     if not launch:
-        expected.spawn(SPIT, POSITION, DIRECTION)
+        expected.spawn(symbols["SpawnSpitProjectile"], POSITION, DIRECTION)
         word(state, POOL + 8, age)
-        half(state, COLLISIONS + 26, flags)
+        half(state, symbols["ActorCollisions"] + 26, flags)
         word(state, POOL + 16, -1)
     expected.events.clear()
     expected.mutations = changes or {}
@@ -148,7 +187,7 @@ def prepare(machines, *, launch=False, age=0, flags=0x5012, changes=None):
 
 def step(machines, expected, entry, *args):
     expected.events.clear()
-    if entry == CONTROL:
+    if entry == expected.symbols["ControlStatusCloud"]:
         args = args or (POOL,)
         result = expected.control(*args)
     else:
@@ -157,25 +196,28 @@ def step(machines, expected, entry, *args):
     run(machines, expected.state, entry, args, result, expected.events)
 
 
-def checks(machines):
+def checks(machines, symbols=MAIN_SYMBOLS):
+    prepare_image = partial(prepare, symbols=symbols)
     launches = controls = 0
     vectors = (
         (0, 0, 0, 0),
         (-2147483648, 2147483647, -1, -2147483648),
         (2147483647, -2147483648, 1, 2147483647),
     )
-    for entry, position, direction in itertools.product(ENTRIES[:3], vectors, vectors):
-        expected = prepare(machines, launch=True)
+    for entry, position, direction in itertools.product(
+        tuple(symbols[name] for name in ENTRY_NAMES[:3]), vectors, vectors
+    ):
+        expected = prepare_image(machines, launch=True)
         patch(expected.state, POSITION, struct.pack("<4i", *position), machines)
         patch(expected.state, DIRECTION, struct.pack("<4i", *direction), machines)
         step(machines, expected, entry)
         launches += 1
     for entry, position, direction in itertools.product(
-        ENTRIES[:3],
-        (POSITION, POOL + 40, IDENTITY),
+        tuple(symbols[name] for name in ENTRY_NAMES[:3]),
+        (POSITION, POOL + 40, symbols["IdentityMatrix"]),
         (DIRECTION, POOL + 104, POOL + 128),
     ):
-        expected = prepare(machines, launch=True)
+        expected = prepare_image(machines, launch=True)
         step(machines, expected, entry, position, direction)
         launches += 1
     for age, flags, collision in itertools.product(
@@ -202,58 +244,84 @@ def checks(machines):
         (0x500A, 0x5012, 0x501C, 0xFFFF),
         (-1, 0, 63),
     ):
-        expected = prepare(machines, age=age)
+        expected = prepare_image(machines, age=age)
         half(expected.state, POOL + 102, collision, machines)
-        half(expected.state, COLLISIONS + 48 * collision + 26, flags, machines)
-        step(machines, expected, CONTROL)
+        half(
+            expected.state,
+            symbols["ActorCollisions"] + 48 * collision + 26,
+            flags,
+            machines,
+        )
+        step(machines, expected, symbols["ControlStatusCloud"])
         controls += 1
     for entry, event, changes in (
-        (SPIT, "allocate", [(POSITION, struct.pack("<4i", 9, -8, 7, -6))]),
-        (SMOKE, "register", [(DIRECTION, struct.pack("<4i", -5, 4, -3, 2))]),
-        (POISON, "register", [(POOL + 8, struct.pack("<i", -123))]),
         (
-            SPIT,
+            symbols["SpawnSpitProjectile"],
+            "allocate",
+            [(POSITION, struct.pack("<4i", 9, -8, 7, -6))],
+        ),
+        (
+            symbols["SpawnSmokeTrap"],
+            "register",
+            [(DIRECTION, struct.pack("<4i", -5, 4, -3, 2))],
+        ),
+        (
+            symbols["SpawnPoisonCloud"],
+            "register",
+            [(POOL + 8, struct.pack("<i", -123))],
+        ),
+        (
+            symbols["SpawnSpitProjectile"],
             "collision",
             [(POOL + 102, struct.pack("<h", 2)), (POOL + 8, struct.pack("<i", 17))],
         ),
-        (CONTROL, "cloud", [(POOL + 8, struct.pack("<i", 33))]),
+        (symbols["ControlStatusCloud"], "cloud", [(POOL + 8, struct.pack("<i", 33))]),
         (
-            CONTROL,
+            symbols["ControlStatusCloud"],
             "cloud",
             [(POOL + 8, struct.pack("<i", 64)), (POOL + 102, struct.pack("<h", -1))],
         ),
-        (CONTROL, "cloud", [(POOL + 8, struct.pack("<i", 65))]),
-        (CONTROL, "cloud", [(POOL + 8, struct.pack("<i", 81))]),
-        (CONTROL, "cloud", [(POOL + 8, struct.pack("<i", -2147483648))]),
-        (CONTROL, "collision", [(POOL + 8, struct.pack("<i", -1))]),
-        (CONTROL, "remove", [(POOL + 8, struct.pack("<i", 0))]),
+        (symbols["ControlStatusCloud"], "cloud", [(POOL + 8, struct.pack("<i", 65))]),
+        (symbols["ControlStatusCloud"], "cloud", [(POOL + 8, struct.pack("<i", 81))]),
+        (
+            symbols["ControlStatusCloud"],
+            "cloud",
+            [(POOL + 8, struct.pack("<i", -2147483648))],
+        ),
+        (
+            symbols["ControlStatusCloud"],
+            "collision",
+            [(POOL + 8, struct.pack("<i", -1))],
+        ),
+        (symbols["ControlStatusCloud"], "remove", [(POOL + 8, struct.pack("<i", 0))]),
     ):
-        expected = prepare(
+        expected = prepare_image(
             machines,
-            launch=entry != CONTROL,
+            launch=entry != symbols["ControlStatusCloud"],
             age=0 if event == "cloud" else 80,
             changes={event: changes},
         )
         step(machines, expected, entry)
-        if entry == CONTROL:
+        if entry == symbols["ControlStatusCloud"]:
             controls += 1
         else:
             launches += 1
     return launches, controls
 
 
-def lifecycle(machines):
+def lifecycle(machines, symbols=MAIN_SYMBOLS):
+    prepare_image = partial(prepare, symbols=symbols)
     count = 0
-    for entry in ENTRIES[:3]:
-        expected = prepare(machines, launch=True)
+    for entry in tuple(symbols[name] for name in ENTRY_NAMES[:3]):
+        expected = prepare_image(machines, launch=True)
         step(machines, expected, entry)
         count += 1
         for age in range(1, 82):
-            step(machines, expected, CONTROL)
+            step(machines, expected, symbols["ControlStatusCloud"])
             count += 1
-            if expected.read(POOL + 8) != age or bool(expected.value(LIST + 4)) != (
-                age < 81
-            ):
+            if expected.read(POOL + 8) != age or bool(
+                expected.value(symbols["ItemList"] + 4)
+            ) != (age < 81):
                 raise ValueError("cloud changed its complete item lifetime")
             if expected.read(POOL + 102, "<h") != (0 if age < 81 else -1):
                 raise ValueError("cloud changed its complete collider lifetime")
@@ -264,42 +332,62 @@ def lifecycle(machines):
         count += 1
         if expected.read(POOL + 8) != 0:
             raise ValueError("reused cloud retained its old age")
-        expected = prepare(machines, launch=True)
+        expected = prepare_image(machines, launch=True)
         for _ in range(33):
             step(machines, expected, entry)
             count += 1
     return count
 
 
-def replay(machines, directory):
+def replay(machines, directory, symbols=MAIN_SYMBOLS):
+    prepare_image = partial(prepare, symbols=symbols)
     rows = updates = 0
     with (directory / "jp-cloud-oracle.jsonl").open() as records:
         for number, line in enumerate(records):
             row = json.loads(line)
-            expected = prepare(machines, launch=True)
+            expected = prepare_image(machines, launch=True)
             state = expected.state
             patch(state, POSITION, struct.pack("<4i", *row["position"], 0), machines)
             patch(state, DIRECTION, struct.pack("<4i", *row["direction"], 0), machines)
-            step(machines, expected, SMOKE if row["trap"] else SPIT)
+            step(
+                machines,
+                expected,
+                symbols["SpawnSmokeTrap"]
+                if row["trap"]
+                else symbols["SpawnSpitProjectile"],
+            )
             initial = {
-                "flags": expected.read(COLLISIONS + 26, "<H"),
-                "size": list(struct.unpack("<3h", peek(state, COLLISIONS + 28, 6))),
+                "flags": expected.read(symbols["ActorCollisions"] + 26, "<H"),
+                "size": list(
+                    struct.unpack(
+                        "<3h", peek(state, symbols["ActorCollisions"] + 28, 6)
+                    )
+                ),
             }
             if (
                 initial != row["initial"]
                 or expected.value(POOL + 128)
-                or expected.value(COLLISIONS + 36)
+                or expected.value(symbols["ActorCollisions"] + 36)
             ):
                 raise ValueError(f"cloud record {number} changed launch")
             for tick, recorded in enumerate(row["states"]):
                 if recorded["flags"] is not None:
-                    half(state, COLLISIONS + 26, recorded["flags"], machines)
-                step(machines, expected, CONTROL)
+                    half(
+                        state,
+                        symbols["ActorCollisions"] + 26,
+                        recorded["flags"],
+                        machines,
+                    )
+                step(machines, expected, symbols["ControlStatusCloud"])
                 actual = {
                     "flags": recorded["flags"],
                     "age": expected.read(POOL + 8),
-                    "alive": bool(expected.value(LIST + 4)),
-                    "size": list(struct.unpack("<3h", peek(state, COLLISIONS + 28, 6))),
+                    "alive": bool(expected.value(symbols["ItemList"] + 4)),
+                    "size": list(
+                        struct.unpack(
+                            "<3h", peek(state, symbols["ActorCollisions"] + 28, 6)
+                        )
+                    ),
                     "cues": [
                         [
                             list(struct.unpack("<3i", event[2][:12])),

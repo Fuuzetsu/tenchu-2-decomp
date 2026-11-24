@@ -272,6 +272,15 @@
 8003f0e4	808	SpawnArrow	Verified actor/trap callers and exact shared constructor variant; trial omits both main fire-sentinel tests, retaining ordinary item/handler/flags
 8003f40c	1020	ControlArrow	Verified main counterpart, trial SDK/global bindings and ItemHandlers[16]; exact shared C, bone embedding and real dispatcher lifetimes
 8003f808	88	ControlEmbeddedArrow	Verified main counterpart and ItemHandlers[17]; exact shared C, postincrement expiry and draw after removal through real dispatch
+8003f860	68	SpawnPoisonSpearTrap	Exact shared main wrapper, trial spear call and live collider flags 0x505a; callers unresolved in trial executable/overlays
+8003f8a4	592	SpawnSpearTrap	Exact shared main constructor with verified trial calls/globals; map trap call at 80044134 and complete dispatcher lifetimes
+8003faf4	340	ControlSpearTrap	Exact shared main controller and ItemHandlers[18]; ignored motion results, age-35 reversal and post-removal drawing/contact checks retained
+8003fc48	68	SpawnSmokeTrap	Exact shared main wrapper and map trap call at 800441d4; trial spit constructor and flags 0x500a
+8003fc8c	68	SpawnPoisonCloud	Exact shared main wrapper, trial spit call and flags 0x501c; callers unresolved in trial executable/overlays
+8003fcd0	340	SpawnSpitProjectile	Exact shared main constructor, actor call at 80028ab8 and both cloud wrappers; full vector/padding and unowned collider preserved
+8003fe24	356	ControlStatusCloud	Exact shared main controller and ItemHandlers[20]; signed ages, callback resampling, growth and 81-tick multi-item expiry verified
+8003ff88	684	FireActorGun	Exact shared main constructor and actor call at 8002a04c; target-dependent trace/range arithmetic and terrain record replay verified
+80040234	364	ControlGun	Exact shared main controller and ItemHandlers[22]; delayed contacts and trial AI-module alert call at 800ce10c verified
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
