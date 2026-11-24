@@ -1,6 +1,24 @@
 /* JP trial map-building overlay; inherited main-image symbols and GP. */
 INCLUDE "config/trial.exe.symbols.ld"
 
+PROVIDE(TrialEditorMissionData = 0x800bab18);
+PROVIDE(TrialEditorActorChoices = 0x800d41f0);
+PROVIDE(TrialEditorActorChoiceCount = 0x800d41ee);
+PROVIDE(TrialEditorActorChoiceIndex = 0x800d4068);
+PROVIDE(TrialEditorActorChoiceColumn = 0x800d406a);
+PROVIDE(TrialEditorChoiceRepeatTicks = 0x800d405a);
+PROVIDE(TrialEditorPatrolPlacement = 0x800d4066);
+PROVIDE(TrialEditorPatrolFacing = 0x800d41c4);
+PROVIDE(TrialEditorPatrolPreviewStep = 0x800d41c0);
+PROVIDE(TrialEditorPatrolPreviewDirection = 0x800d41c2);
+PROVIDE(TrialEditorSkipCursor = 0x800d41be);
+PROVIDE(FindFreeTrialPlacement = 0x800ce1ac);
+PROVIDE(FindTrialPlacementKind = 0x800ce1ec);
+PROVIDE(ControlTrialEditorTools = 0x800d1500);
+PROVIDE(EditTrialActors = 0x800d1fc8);
+PROVIDE(EditTrialTerrain = 0x800d163c);
+PROVIDE(EditTrialPatrol = 0x800d276c);
+
 PROVIDE(TrialEditorActorKinds = 0x8007b06c);
 PROVIDE(TrialEditorCursor = 0x80084300);
 PROVIDE(TrialEditorEye = 0x800bcc10);

@@ -330,13 +330,14 @@ another 1,439 cover route/waiting/initialization and carried route state. The
 combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
-matching coverage. The map-building module now has thirteen exact C functions /
-4,096 text bytes in thirteen units, covering packing, actor-kind lookup, terrain
+matching coverage. The map-building module now has fifteen exact C functions /
+4,476 text bytes in fifteen units, covering packing, actor-kind/free-placement lookup, terrain
 variants, cursor coordinates, axis rotations, packed patrol traversal, validation,
-camera updates/controls, cursor movement and input remapping. The 1,124-byte
-terrain-step predicate remains a complete nonmatching draft. Its 42-entry
-inventory is provisional, with fourteen reviewed bodies; the tool-editing
-controllers and resource/rendering paths remain raw. The trial menu-layout module
+camera updates/controls, cursor movement, input remapping and tool dispatch.
+The 1,124-byte terrain-step predicate remains a complete nonmatching draft;
+actor editing and placement-kind lookup add complete 1,932/64-byte drafts against
+1,956/72 retail bytes. Its 42-entry inventory is provisional, with eighteen
+reviewed bodies; terrain/patrol editing and resource/rendering paths remain raw. The trial menu-layout module
 still has no recovered C. The new editor checker passes eight full-map cases,
 4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
 plus 48 carried edit/pack calls, including independently linked C and real SDK
@@ -346,7 +347,11 @@ publication supplied. Camera/cursor controls add 407/2,736 cases, four live-call
 mutations and 385 carried calls / 313 clamp, sound and view events. Actual clamp,
 rotations and trigonometry execute; sound and final SDK view publication remain
 supplied. These are instruction/state checks, not ordinary-play evidence.
-Total exact C is 918 function bodies / 459,916 text bytes in 685 units, counting
+Actor editing and tool dispatch add 3,600 cases plus 64 carried calls / 228
+events, including unique-kind relocation, mission-dependent deletion, rotation,
+palette repeat, patrol entry and live mode/input changes. Terrain/patrol editing,
+sound and SDK view publication remain supplied; the other helpers execute.
+Total exact C is 920 function bodies / 460,296 text bytes in 687 units, counting
 shared functions separately in each compiled image.
 Twenty-eight separate data units now own 30,773 initialized bytes: six main
 units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
@@ -421,7 +426,7 @@ epilogue scheduling instructions remain different. The complete mission loop
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
-loading and remaining mission/engine bodies. Seven images have no C recovery yet.
+loading and remaining mission/engine bodies. Six images have no C recovery yet.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -12920,3 +12925,63 @@ remains 479 exact C / 35 drafts. Data and assembly coverage are unchanged.
 Continue the editor tool dispatcher and complete terrain, actor-placement and
 patrol-editing controllers, the remaining main game/engine matches, all other
 images/modules and ordinary-play verification. The full goal remains active.
+
+
+## Editor tool dispatch and actor editing (2026-11-25)
+
+Starting from `f401481`, ControlTrialEditorTools at 800d1500 / 316 bytes and
+FindFreeTrialPlacement at 800ce1ac / 64 bytes now match. The dispatcher executes
+camera controls first, then terrain/actor/patrol editing and optional cursor
+movement. Camera-modifier input skips the editing/cursor block without clearing
+its skip flag. Exit and mode-switch tests use live state afterward, even when
+the editing block was skipped. Only exact mode two inhibits those tests; every
+other nonzero/non-one tool mode dispatches patrol editing. The mode toggle uses
+XOR one, and the post-sound mode determines whether route validation runs.
+
+EditTrialActors at 800d1fc8..800d276c has a complete 1,932-byte draft against
+1,956 retail bytes. Placement checks terrain/object support, reuses existing
+records for kind pages 00/10/90/e0/f0, or finds a free slot subject to the signed
+population limit. Relocation first writes the new cell reference and then clears
+the old one; when the cells alias, the reference is lost. New/relocated records
+keep trailing route bytes and reset only count/first command. An inconsistent
+full pool returns before palette-repeat bookkeeping, without a rejection sound.
+Deletion retains protected kind pages and mission-specific exceptions, and
+reads the record kind before checking the empty-cell sentinel 255. Facing changes
+replace the whole first command with the wait bit and new facing. Patrol entry
+uses actual packed traversal, short camera translations, view publication,
+preview reset and the mode-two transition. Palette movement retains exact pressed
+words, repeat threshold/parity, signed wrapping and five-column cursor limits.
+
+FindTrialPlacementKind at 800ce1ec / 72 retail bytes has a complete 64-byte draft.
+Its first 56 bytes match; the failure-return tail lacks the original redundant
+short narrowing. Ordinary loop/local/return variants did not close it. Actor
+editing still differs in stack reservation (40 versus 64 bytes), deletion branch/
+register choices, patrol addressing and camera-expression scheduling. No padding,
+register pins, instruction replacements or compiler-profile changes were added.
+Both bodies remain outside exact coverage, alongside the earlier step predicate.
+
+The owned checker runs all fifteen exact module units plus those three drafts
+independently against original and rebuilt instructions. It passes 189 lookup,
+542 placement, 640 deletion, 728 facing/patrol-entry, 1,280 palette-repeat and
+221 dispatch/live-callback cases: 3,600 total. Five callbacks mutate input, mode,
+cursor suppression or preview state. Guards cover the retained mission, working
+map, adjacent storage, complete module and main-image camera/control globals.
+Counts up to 255 retain cross-record traversal. Carried inputs execute 64 actual
+dispatcher calls / 228 ordered events through creation, deletion, slot reuse,
+palette repeat, unique-kind relocation, mode switching/validation and patrol entry.
+The unrecovered patrol boundary supplies the return to actor mode before the
+dispatcher exit test. Terrain/patrol editing, sound and final SDK view publication
+remain supplied; camera, cursor, traversal, validation, clamp, rotations and SDK
+trigonometry execute. This is not ordinary-play or rendered-editor evidence.
+
+All thirteen images pass check-all; test passes 34 tool tests and 248-file Python
+lint/format checks. Camera regressions retain 407 camera, 2,736 cursor, four live
+mutations and 385 carried calls / 313 events. The provisional module inventory
+now has eighteen reviewed of 42 entries, with no gaps/conflicts, 54 external call
+targets and no data-pointer targets without entries. Exact C totals are 920
+image-local functions / 460,296 text bytes / 687 units; mapmake contributes
+fifteen bodies / 4,476 bytes. GAME remains 479 exact C and 35 drafts; data and
+handwritten assembly coverage are unchanged. Next recover terrain/patrol editing,
+resolve these draft matches and the remaining main game/engine drafts, then the
+other images, full boundary/data audits and ordinary-play integration. The full
+goal remains active.

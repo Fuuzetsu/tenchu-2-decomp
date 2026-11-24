@@ -10,6 +10,29 @@ enum TrialEditorMode {
     TRIAL_EDITOR_PATROLS
 };
 
+/* Reviewed map and placement regions of the retained mission record. The two
+ * intervening regions have not yet been assigned source-level fields. */
+typedef struct TrialEditorMission {
+    TrialMissionHeader header;
+    unsigned char unknown020c[0x74];
+    TrialPackedCell packed_map[1024];
+    unsigned char unknown0a80[0x800];
+    TrialMapPlacement placements[20];
+} TrialEditorMission;
+
+typedef struct TrialEditorActorChoice {
+    unsigned char kind, thumbnail;
+} TrialEditorActorChoice;
+
+extern TrialEditorMission TrialEditorMissionData;
+extern TrialEditorActorChoice TrialEditorActorChoices[];
+extern short TrialEditorActorChoiceCount, TrialEditorActorChoiceIndex;
+extern short TrialEditorActorChoiceColumn; /* Selected column in the five-icon strip. */
+extern short TrialEditorChoiceRepeatTicks;
+extern short TrialEditorPatrolPlacement, TrialEditorPatrolFacing;
+extern short TrialEditorPatrolPreviewStep, TrialEditorPatrolPreviewDirection;
+extern short TrialEditorSkipCursor;
+
 extern unsigned char *TrialEditorActorKinds[]; /* Per-map, 255-terminated lists. */
 extern short TrialEditorCursor[2]; /* Column and row in the 32x32 map. */
 extern VECTOR TrialEditorEye, TrialEditorTarget;
@@ -39,5 +62,11 @@ void UpdateTrialEditorView(void);
 unsigned short RemapTrialEditorInput(unsigned short input);
 void ControlTrialEditorCamera(short only_when_moving);
 void MoveTrialEditorCursor(void);
+short FindFreeTrialPlacement(void);
+short FindTrialPlacementKind(unsigned char kind);
+int ControlTrialEditorTools(TrialMapCell *cell);
+void EditTrialActors(TrialMapCell *cell);
+void EditTrialTerrain(TrialMapCell *cell);
+void EditTrialPatrol(TrialMapCell *cell);
 
 #endif

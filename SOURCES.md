@@ -13793,3 +13793,91 @@ validation passes / 34,195 calls, 640 remappings and 80 view updates. The
 provisional module inventory has fourteen reviewed of 42 entries, no gaps or
 extent conflicts, 54 external call targets and no data-pointer targets without
 entries. The remaining 28 proposed bodies still need review.
+
+
+## Mapmake tool dispatch, placement lookup and actor editing
+
+Starting from local `f401481`, the pinned JP trial/mapmake.bin image, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528,
+supplies ControlTrialEditorTools 800d1500..800d163c / 316 bytes and
+FindFreeTrialPlacement 800ce1ac..800ce1ec / 64 bytes. Both complete C bodies
+match under the unchanged -G0 module profile. The dispatcher caller at 800cdde8
+passes the working cell selected by signed cursor row/column. Its calls at
+800d154c/800d1564/800d1574 distinguish terrain, actor and patrol tools. The free
+lookup caller at 800d21a4 consumes its signed short result, while the preceding
+kind lookup call at 800d20e4 supplies the selected actor kind byte.
+
+The complete FindTrialPlacementKind draft owns the reviewed 800ce1ec..800ce234
+boundary as source evidence, not matching coverage. It compiles to 64 of the
+original 72 bytes: the first 56 bytes agree and only the failure-return tail
+differs. Direct-return, assignment, break, while/do, local-type and shared-return
+variants remain ignored analysis artifacts. No candidate is counted as a whole
+matching body or imported as a byte patch.
+
+EditTrialActors is the complete reviewed 800d1fc8..800d276c / 1,956-byte boundary.
+Its draft compiles to 1,932 bytes, retaining a 40-byte frame versus retail's
+64-byte frame and further branch/register/address-scheduling differences. The
+source recovers placement and unique-kind relocation, terrain/object gates,
+mission-dependent deletion, first-command facing, route-entry camera shifts,
+preview reset and the palette's repeat/scroll state. The code lives under
+nonmatching/trial/mapmake.bin and is executed independently; it adds no exact C.
+
+T2's 800bab18 retained mission record supplies the already-reviewed header at
+offset zero, the packed map at +280 (800bad98) and twenty 164-byte placements at
++1280 (800bbd98). TrialEditorMission describes those verified regions while
+keeping +20c..+280 and +a80..+1280 opaque. This is data-layout evidence, not
+unexplained compiler-frame storage or a new initialized-data ownership claim.
+The lookup bodies and the actor editor's direct +1280 loads verify the enclosing
+record base. Existing TrialPackedMap/TrialMapPlacements symbols remain aliases.
+
+The actor-choice builder at 800cc49c initializes two-byte kind/thumbnail entries
+at 800d41f0 and publishes their short count at 800d41ee. Rendering at
+800cff0c..800d0024 corroborates the signed selected index at 800d4068, the
+selected column in a five-thumbnail horizontal strip at 800d406a, and the second
+entry byte's sprite-pointer indexing. The strip places sprites at X=-63+40*i,
+Y=83, and its cursor uses the same column scale. These consumers correct the
+initial row interpretation; all committed names use ActorChoiceColumn.
+The shared choice-repeat counter is 800d405a. Patrol selection/facing are
+800d4066/800d41c4. The preview's step/direction at 800d41c0/c2 are corroborated by
+800d1408..800d149c, including signed stepping and endpoint reversal. The
+800d41be flag suppresses one cursor call and is cleared only inside the tool
+dispatch block. Terrain/patrol tool bodies and preview rendering remain raw.
+
+Read-only T1 revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/EditTrialCharacters.c and mission_editor.h, was consulted for
+placement/editor context. T1 uses a different loop, selection palette, terrain
+layout and protection rules; no body or field layout was transferred. The
+earlier recorded PC, glitch-research and viewer revisions remain background
+provenance, with no additional imported code, asset or runtime capture here.
+
+tools/check_trial_editor_actors.py links fifteen exact module units and all three
+complete nonmatching drafts into an independent source arena. It checks original,
+rebuilt and source executions, returning ABI, full owned memory and ordered
+calls/events. Its 3,600 cases comprise 189 first-match/free-slot/narrowed-kind
+lookups, 542 placement/relocation/support/full-pool cases, 640 objective/kind
+deletions, 728 facing/patrol-entry cases, 1,280 palette/repeat cases and 221 actual
+dispatcher cases, including five supplied callback mutations. The memory guard
+includes the unchecked slot-255 kind read and route counts up to 255 crossing
+record boundaries. Same-cell relocation preserves the lost cell reference;
+full-pool lookup failure preserves the untouched repeat counter; deletion
+preserves the early sentinel-adjacent read and signed population wrap.
+
+Carried input adds 64 calls through the actual tool dispatcher and 228 ordered
+events. It creates, rotates and deletes a normal placement, reuses its slot,
+repeats palette input, creates then relocates a unique kind without incrementing
+population again, toggles modes/validates and enters patrol editing. Explicit
+postconditions check both old/new cell references, population and patrol mode.
+The unrecovered patrol-edit boundary supplies its return to actor mode before
+the dispatcher's exit request is checked. Camera/cursor, placement lookup,
+packed route traversal, validation/step predicate, clamp, rotations and SDK
+sine/cosine execute. Terrain/patrol editing, sound and final SDK view publication
+are supplied; this establishes neither rendered editor output nor ordinary play.
+
+Required check-all retains all thirteen byte-exact images. Test passes 34 tool
+tests and 248-file Python lint/format checks. Camera regression retains 407/2,736
+camera/cursor cases, four mutations and 385 carried calls / 313 events. The
+inventory now reviews eighteen of 42 provisional entries with no gaps/conflicts,
+54 external call targets and no data-pointer targets without entries. Twenty-four
+proposed bodies remain unreviewed. This increment adds two exact functions /
+380 text bytes / two units; initialized-data, assembly and ordinary-play
+coverage are unchanged.

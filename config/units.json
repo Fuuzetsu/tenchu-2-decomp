@@ -7423,11 +7423,27 @@
       ]
     },
     {
+      "start": "0x1ee4",
+      "size": 64,
+      "source": "src/trial/mapmake.bin/placement_free.c",
+      "functions": [
+        "FindFreeTrialPlacement"
+      ]
+    },
+    {
       "start": "0x1f6c",
       "size": 296,
       "source": "src/trial/mapmake.bin/patrol_validate.c",
       "functions": [
         "ValidateTrialPatrols"
+      ]
+    },
+    {
+      "start": "0x5238",
+      "size": 316,
+      "source": "src/trial/mapmake.bin/tool_control.c",
+      "functions": [
+        "ControlTrialEditorTools"
       ]
     },
     {

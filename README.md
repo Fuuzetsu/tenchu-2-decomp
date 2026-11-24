@@ -616,11 +616,11 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-The map-building module, `trial/mapmake.bin`, adds **thirteen matching C functions /
-4,096 text bytes**: map packing, actor-kind lookup, terrain-variant application
+The map-building module, `trial/mapmake.bin`, adds **fifteen matching C functions /
+4,476 text bytes**: map packing, actor-kind/free-placement lookup, terrain-variant application
 and cycling, cursor coordinates, two vector rotations, packed patrol traversal,
-patrol validation, camera updates/controls, cursor movement and input remapping.
-Its inventory has 42 provisional entries, fourteen reviewed. Checks compare original,
+patrol validation, camera updates/controls, cursor movement, input remapping and
+tool dispatch. Its inventory has 42 provisional entries, eighteen reviewed. Checks compare original,
 rebuilt and independently linked C across eight full maps, 4,683 actor-kind cases,
 1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
 edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,
@@ -637,7 +637,15 @@ mutations and 385 carried calls / 313 clamp, sound and view events. These retain
 exact button chords, repeat timing, half-cell camera movement, signed wrapping
 and equality-only motion stops. Actual clamp/rotation/trigonometry run; sound
 and final SDK view publication remain supplied.
-Total exact C coverage is **918 functions / 459,916 text bytes in 685 units**.
+Actor placement/editing and the placement-kind search have complete nonmatching
+drafts: 1,932 versus 1,956 bytes, and 64 versus 72. Another 3,600 cases and 64
+carried calls / 228 ordered events check creation/relocation, mission-dependent
+deletion, facing, palette repeat, patrol entry and the real tool dispatcher.
+Camera/cursor, route traversal/validation and their helpers execute; terrain and
+patrol editing, sound and SDK view publication remain supplied. The drafts retain
+the same-cell relocation bug, full-pool early return and live callback reloads.
+These are instruction/state fixtures, not ordinary editor/play evidence.
+Total exact C coverage is **920 functions / 460,296 text bytes in 687 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME
