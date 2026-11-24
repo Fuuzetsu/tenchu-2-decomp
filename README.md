@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **299 matching engine functions / 118,184 text bytes in
-208 units**, plus 574 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **300 matching engine functions / 118,420 text bytes in
+209 units**, plus 574 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 314 reviewed entries (299 C, one assembly body and fourteen drafts) remain a
+Trial's 318 reviewed entries (300 C, one assembly body and seventeen drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -356,7 +356,7 @@ trial omits the campaign cell gate, several handlers and item-drop RNG. Its fram
 routine burns every body contact, draws static/dynamic objects, then updates
 contacts and actions. Cleanup preserves the three stored array pointers and leaves
 model ownership separate. Another 599 contact / 129 dispatcher cases, 96 carried
-frames and ten repeated-cleanup cases pass with all 247 executable/AI-module
+frames and ten repeated-cleanup cases pass with all 248 executable/AI-module
 source units linked independently. Actual collision iteration/removal, lookup,
 action updates, alerts and frees execute; drawing, terrain replies, effect
 construction, rumble and sound remain supplied. This does not establish complete
@@ -385,7 +385,7 @@ Another 1,501 owned cases and 960 carried ticks pass, including 84 division trap
 five complete breaking lifetimes and three 180-frame flame sequences. The latter
 execute actual object-frame drawing, flame collision removal/allocation, contacts
 and empty action updates. Both drawing drafts and the registration draft run
-alongside all 209 exact executable units. Actual allocation/free, copying, SDK
+alongside all 210 exact executable units. Actual allocation/free, copying, SDK
 YXZ rotation and collision registration/removal execute; screen/projection replies
 and final submissions remain supplied. Full guarded state, stack vectors,
 ordered payloads and ABI agree. These checks do not establish ordinary play or
@@ -401,6 +401,18 @@ contact/action stages execute with empty contact inputs. Actual SDK trigonometry
 slot allocation and deferred removal execute. Three overflow diagnostic calls are
 supplied and checked. This adds reviewed source and integration evidence without
 increasing exact C coverage.
+
+Trial map loading now has complete readable source for object placement, trap
+selection/coverage and terrain action tagging. The 236-byte tagging helper matches;
+the other three bodies remain nonmatching drafts. The 32-by-32 grid uses 12-byte
+cells, distinct from the campaign layout and T1 trial format. Placement retains
+allocation order, trap reuse and tie rules, narrowed trap heights and the original
+disagreement between counting and filling object actions at the 125-entry cap.
+Tests preserve the resulting writes beyond the counted dynamic allocation.
+The checker passes 3,208 helper cases and 302 load/free lifetimes across 288 owned
+layouts, with 213 independently linked units. Actual allocation, clearing, trap
+helpers, tagging and cleanup execute; footprint adjustment, shading and surface
+finalization remain supplied. These are CPU checks, not ordinary-play evidence.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -440,7 +452,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **872 functions / 439,148 text bytes in 646 units**.
+Total exact C coverage is **873 functions / 439,384 text bytes in 647 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -591,6 +603,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_map_object_actions.py # door timers, terrain collapse, rolling objects and repeated action sequences
 ./dev.sh python3 tools/check_trial_map_contacts.py # trial contacts/actions, frame dispatch and array cleanup
 ./dev.sh python3 tools/check_trial_map_rendering.py # trial drawing, registration, visibility, flame and remnant lifetimes
+./dev.sh python3 tools/check_trial_map_loading.py # trial grid placement, trap selection, action tags and load/free cycles
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

@@ -300,6 +300,10 @@
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
+800455f8	292	FindTrialTrapTarget	Complete trial C draft; seven T2/T3 allocation words differ; caller 800476d4, strict distance ties, used-target reuse and signed-short selection verified
+8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
+800463e0	324	IsTrialTrapCovered	Complete trial C draft; 41 address/arithmetic scheduling words differ; callers 80046c18/800475c0, 12-byte cells and rotated probe offsets verified
+800469f4	3820	InitTrialMapObjects	Complete trial C draft compiles to 3176 bytes; caller 80050c68, three grid passes, allocation/fill cap disagreement, placement heights and trap action construction verified
 800478e0	600	RegisterMapObjectCollision	Complete trial C draft; six address-setup words differ; fixed kind-specific bounds, skipped kind 18, live yaw/list reloads and inherited S4/S3/S0 dimensions verified against caller 80049560
 80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
 80047b88	1620	UpdateMapObjectContacts	Exact trial variant and 48-byte switch table; eight handled kinds, fixed fragment cube, static model table, absent map-cell gate and preserved object-index explosion exclusion

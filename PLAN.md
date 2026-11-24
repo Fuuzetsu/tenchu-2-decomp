@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 299 matching engine functions / 118,184 text bytes in
-208 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 300 matching engine functions / 118,420 text bytes in
+209 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 314 reviewed entries remain a
-partial census: 299 matching C, one assembly body and fourteen complete drafts.
+executed draft with 30 differing words. Trial's 318 reviewed entries remain a
+partial census: 300 matching C, one assembly body and seventeen complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 872 function bodies / 439,148 text bytes in 646 units, counting
+Total exact C is 873 function bodies / 439,384 text bytes in 647 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11606,3 +11606,81 @@ map storage, visibility, streaming and editor work. The registration match,
 remaining main/trial drafts, full inventories/SDK/data/indirect audits and ordinary
 play remain open. No game assets or generated outputs are committed; the full
 multi-image goal stays active.
+
+## Trial grid object placement and trap assignment (2026-11-24)
+
+Collision registration was committed as `99fd05d` (Codex). Four further trial
+boundaries now have complete readable source, derived from T2 instructions and
+checked against the initializer's caller at 80050c68:
+
+- FindTrialTrapTarget, 800455f8 / 292 bytes: complete draft, seven register words
+  differ. The signed-short selection and used counters, wrapped Manhattan
+  distance, strict first-target ties and reuse rules are retained.
+- TagTrialActionSurface, 8004571c / 236 bytes: exact C. The first strictly
+  containing terrain rectangle at the requested height receives material 0400
+  plus the low seven action bits, retaining the original high material nibble.
+- IsTrialTrapCovered, 800463e0 / 324 bytes: complete draft with 41 differing
+  address/arithmetic scheduling words. It uses rotated 200-unit probe offsets
+  and a strict surface-height test, with no new grid bounds checks.
+- InitTrialMapObjects, 800469f4 / 3,820 bytes: complete draft compiling to 3,176
+  bytes, with a 104-byte frame against retail's 112. Matching remains open;
+  no register pins, padding or instruction replacement is introduced.
+
+The new trial_map.h describes the verified 12-byte grid cell, four-byte object
+definition and four-byte trap target. The 32-by-32 grid, twelve model slots and
+definition table are separate from campaign file rows. T1's trial grid has a
+different format; its collision-map source was only a geometry reference.
+The new names are descriptive identities, not recovered T2 debug symbols.
+
+Placement initializes model height metadata, counts objects/actions/traps,
+allocates and clears static/dynamic/action/temporary-target arrays in that order,
+fills object records, then associates switches with trap targets. It preserves
+zero-sized allocations, kind-specific yaw masks, flame orientation narrowing,
+signed-short trap Y values, live metadata reloads, finalization and temporary
+target release. Cleanup executes the existing exact FreeMapObjects body.
+
+The original count pass includes switches in grid order while the fill pass
+gives object actions priority. With enough early switches, the fill can write
+more dynamic records than were counted and allocated. Eighteen cap layouts
+explicitly check those different counts and all resulting heap bytes. This
+behavior is retained. A supplied footprint mutation also makes a previously
+counted trap covered before target filling: the later selection still uses the
+original target count and can select a cleared, unfilled target entry.
+
+The recovered initializer constructs collision kinds 4/5/6/7/11/13/14/15 and
+flame kind 18. This resolves the ordinary record kinds produced by this entry,
+without proving all callers or other constructors. The existing `cell` field
+holds unsigned definition height times 100 for breakable kinds and 10/20/30/70
+hexadecimal variant flags for flames. Registration's inherited dimensions on
+other kinds remain preserved; no global field rename or initialization is added.
+
+check_trial_map_loading.py passes 3,208 owned helper cases and 288 layouts / 302
+carried load-free lifetimes in original, rebuilt and independently linked source.
+Its 213 source units comprise 210 exact executable units and these three drafts.
+The fixture compares guarded grid/metadata/models/nodes, the full 256-KiB owned
+heap, ordered callback payloads and returning ABI. Actual allocation/free,
+clearing, trap selection/coverage, tagging and cleanup execute. Footprint
+adjustment, terrain shading and surface finalization remain supplied boundaries.
+No ordinary play, rendered output, new captured RAM or full map construction is
+claimed. The signed-short target loop's large-count wrap is not exercised.
+
+The rendering regression passes with all 213 independent units, retaining 875
+registration cases, 98 carried register/remove steps, 990 visibility frames,
+71 resource cases, 537 drawing cases, 893 flame cases (84 division traps), 420
+breaking ticks and 540 flame frames. Contacts/actions also pass with 248 exact
+executable/AI units: 599 contact cases, 428 action cases, 129 dispatch cases,
+96 contact frames, 1,442 action/frame steps and ten repeated cleanup cases.
+Required check-all passes all thirteen exact images; test passes 34 tool tests
+and 231-file Python lint/format checks.
+
+Trial now has 300 exact C functions / 118,420 text bytes / 209 C units; its 574
+read-only bytes and separate 108 assembly bytes are unchanged. The partial trial
+inventory has 318 reviewed entries: 300 exact C, one assembly and seventeen
+drafts. Global exact C is 873 image-local bodies / 439,384 text bytes / 647 units.
+Main remains 479 exact C functions and 35 drafts.
+
+Next are footprint adjustment at 80045808 / 680, its query at 80045ab0 / 344,
+adjacency masks at 80045c08 / 1,608, finalization at 80046250 / 400 and shading
+at 80046524 / 712 and 800467ec / 520, followed by the preceding object/model
+resource path at 80043d00..80045454. Complete map/editor recovery, remaining
+matches, full inventories/SDK/data/indirect audits and ordinary play remain open.

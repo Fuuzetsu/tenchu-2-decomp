@@ -6514,6 +6514,14 @@
       ]
     },
     {
+      "start": "0x33f1c",
+      "size": 236,
+      "source": "src/trial.exe/map_action_surface.c",
+      "functions": [
+        "TagTrialActionSurface"
+      ]
+    },
+    {
       "start": "0x36338",
       "size": 80,
       "source": "src/game.exe/map_object_collision_remove.c",

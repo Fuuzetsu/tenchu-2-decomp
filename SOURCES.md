@@ -11742,3 +11742,113 @@ and 35 drafts. Next are trial object/model loading and the 80043d00..800478e0
 control span, with the candidate initializer at 800469f4 and its placement tables
 needed to resolve the registration input domain. Remaining matches, broader map/
 editor work, complete SDK/data/indirect audits and ordinary play remain open.
+
+
+## Trial map object initialization and trap targets (2026-11-24)
+
+Four trial entries were recovered from the original Japanese TRIAL.EXE under
+the existing verified image identity. This repository's src/game.exe/map_object_load.c,
+include/map_object.h and include/terrain.h at `99fd05d` supplied campaign record
+layout context. Trial placement is a separately recovered implementation: it
+walks 12-byte grid cells rather than the campaign's loaded file records.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were
+src/trial.exe/BuildTrialCollisionMap.c and src/trial.exe/terrain_geometry.h.
+They helped interpret 16-byte terrain surfaces, coverage masks and the ten-to-one
+renderer/collision scale. T1's two-byte trial cells are not the T2 layout; no T1
+initializer body or debug identity was imported. Other read-only reference
+revisions remain PC c3bbf1f12635002f6675aaee298b5d48813cbf2e, glitch research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. No new code or data from those trees
+was copied, and sibling repositories were not modified. T2 has no known debug
+symbols; the names here describe verified behavior.
+
+The reviewed entries and whole-image direct-call evidence are:
+
+- FindTrialTrapTarget 800455f8..8004571c, called at 800476d4.
+- TagTrialActionSurface 8004571c..80045808, called at 80046e4c, 80046f64 and
+  8004785c.
+- IsTrialTrapCovered 800463e0..80046524, called at 80046c18 and 800475c0.
+- InitTrialMapObjects 800469f4..800478e0, called at 80050c68.
+
+No aligned stored pointers to these entries were found in the executable, and
+none of the three trial overlays contains a direct call or aligned pointer to
+them. This scan does not close indirect reachability. Original disassembly and
+standalone compiler listings remain ignored under .build/.
+
+TagTrialActionSurface is exact for all 236 bytes with no GP external declarations.
+FindTrialTrapTarget has the correct 292-byte extent with seven T2/T3 allocation
+differences at 800455f8/8004564c/800456ac/800456c4/800456d0/800456d4/800456f0.
+IsTrialTrapCovered has the correct 324-byte extent with 41 address/arithmetic
+scheduling differences. The initializer emits 3,176 bytes against 3,820 and uses
+a 104-byte frame against 112. It combines equivalent kind-6/7 and common
+breakable initialization branches in readable scalar C. Its GP externals are
+PreviousMapFlameCollision, MapDynamicObjectCount, MapStaticObjectCount,
+MapObjectActionCount, MapStaticObjects, MapDynamicObjects and MapObjectActions;
+MapObjectModelCount uses absolute addressing. All three drafts are excluded from
+config/units.json and exact C totals. No compiler-only padding or register pins
+were introduced.
+
+Verified trial storage is TrialMapObjectModels at 800bcc50 (twelve pointers),
+TrialObjectDefinitions at 800bcc80 (twelve four-byte rows) and TrialMapLayout at
+800bccb0 (32-by-32 twelve-byte cells). Each cell contains terrain/rotation and
+object/rotation bytes, packed heights, action and two still-unknown halfwords.
+The high height byte drives object placement. TrialTrapProbeOffsets at 8007a164
+contains (0,200), (200,0), (0,-200), (-200,0); TrialTrapActionOffsets at 8007a174
+uses the corresponding 1000-unit offsets. These data spans remain unowned image
+coverage; the fixture supplies owned values without adding binary data to git.
+
+Target selection counts used low bits with signed-short accumulation and uses
+strictly smaller wrapped Manhattan distances. It permits reuse when switches
+outnumber targets or all targets were used, retains the first tie and returns
+-1 when no candidate beats 32767. Surface tagging uses strict rectangle edges,
+full-width height equality and first-match termination. Coverage combines the
+cell's terrain orientation and height with the probe table, uses strict edges
+and node.y below the computed height, and adds no new index guards.
+
+Initialization retains four ordered allocations/clears, action-zero kind 19,
+dynamic/static placement, collapse tags, flame/breakable metadata, trap assignment
+and finalization/free. Trap action Y narrows to signed short before VECTOR storage.
+The different count/fill action-cap rules can write beyond the counted dynamic
+array; tests retain the affected heap and action bytes. Footprint changes can
+also reduce filled trap entries without reducing the cached allocated count.
+These are CPU-derived behaviors, not claims that ordinary maps trigger them.
+
+The new check_trial_map_loading.py executes all 210 exact executable units and
+the three drafts from independently linked source, alongside original and
+rebuilt images. An owned scalar placement model computes expected records,
+surface changes and callback order; its heap operations use the separately
+verified original allocator component. Actual valloc/vfree/memset, selection,
+coverage, tagging and FreeMapObjects execute in all three compared builds.
+ApplyTrialObjectFootprint at 80045808, ShadeTrialObjectTerrain at 800467ec and
+FinalizeTrialObjectSurfaces at 80046250 remain supplied callbacks, including
+explicit mutation cases. RNG, file loading, drawing and diagnostic output are
+forbidden during these cases.
+
+All 3,208 helper cases and 288 layouts / 302 carried load-free lifetimes pass.
+They include strict boundaries, full-width arithmetic, target reuse/ties and
+retained flags, all placed kinds, rotations/heights, covered traps, zero/negative
+model counts, cap disagreement and changed metadata/coverage between passes.
+The signed-short loop wrapping on target counts above 32767 is outside this set.
+Per-build placement entries are 3,869 selections, 3,574 tags, 1,349 coverage
+queries, 1,208 allocations/clears/frees, 410 footprint calls, 281 shade calls and
+302 finalizations. Full guarded owned memory, all heap bytes, ordered payloads
+and returning ABI agree. Memory is carried through repeated loading and cleanup;
+recorded input, instructions or rendered pixels are not substituted for source.
+
+The rendering fixture also passes with 213 independent units, including its 990
+visibility frames, 420 breaking ticks, 540 flame frames and 84 actual division
+traps. Contacts/actions pass with all 248 exact executable/AI units and retain
+their 96 contact frames and 1,442 carried action/frame steps.
+Required check-all passes thirteen exact images; test passes 34 tool tests
+and 231-file Python lint/format checks. This is CPU evidence, not new ordinary
+play, GPU output or complete trial map construction. No assets, binaries, RAM
+or generated compiler/disassembly outputs are committed.
+
+Trial's partial inventory reaches 318 reviewed boundaries: 300 exact C, one
+assembly body and seventeen complete drafts. Exact trial text is 118,420 bytes
+in 209 C units; global exact C is 873 image-local functions / 439,384 text bytes
+in 647 units. The prior 574 trial read-only bytes, separate 108 assembly bytes
+and main 479 exact C / 35 drafts are unchanged. Next are actual footprint and
+terrain shading/finalization, object/model loading, broader map/editor recovery,
+remaining matches, SDK/data/indirect audits and ordinary-play verification.
