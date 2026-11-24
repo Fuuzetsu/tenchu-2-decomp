@@ -4902,6 +4902,14 @@
       ]
     },
     {
+      "start": "0xac40",
+      "size": 8,
+      "source": "src/trial.exe/actor_inventory.c",
+      "functions": [
+        "SetupActorInventory"
+      ]
+    },
+    {
       "start": "0xafc8",
       "size": 624,
       "source": "src/game.exe/actor_find.c",
@@ -6657,6 +6665,14 @@
         "MapStaticObjects",
         "MapDynamicObjects",
         "MapObjectActions"
+      ]
+    },
+    {
+      "start": "0x3a53c",
+      "size": 528,
+      "source": "src/trial.exe/mission_patrol.c",
+      "functions": [
+        "CreateTrialActorPatrol"
       ]
     },
     {

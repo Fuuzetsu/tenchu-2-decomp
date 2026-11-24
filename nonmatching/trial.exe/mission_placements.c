@@ -1,0 +1,109 @@
+#include "trial_mission.h"
+#include "item.h"
+
+void SetupTrialMissionActors(void)
+{
+    VECTOR position;
+    TrialMapPlacement *placement = TrialMapPlacements;
+    TrialMapCell *cell;
+    Actor *actor;
+    short objective;
+    int i, height, group;
+    short thinking;
+
+    TrialRemainingEnemies = 0;
+    PlayerActor->position->vx = placement->column * 2000 - 31000;
+    PlayerActor->position->vz = 31000 - placement->row * 2000;
+    PlayerActor->position->vy =
+        -((TrialMapLayout[placement->row][placement->column].heights >> 8) * 1000);
+    PlayerActor->position->pad = ((placement->route[0] & 12) << 8) + 2048;
+    PlayerActor->rotation->vy = PlayerActor->position->pad;
+    PlayerActor->home = *PlayerActor->position;
+    objective = TrialMissionFlags & 15;
+    ReadPadPorts();
+    for (i = 1; i < 20; i++) {
+        placement = &TrialMapPlacements[i];
+        if (placement->kind == 255)
+            continue;
+        cell = &TrialMapLayout[placement->row][placement->column];
+        if (cell->action & 0x400)
+            height = (unsigned char)cell->heights;
+        else
+            height = -(cell->heights >> 8);
+        height *= 1000;
+        if ((unsigned char)(placement->kind + 0x70) < 4) {
+            position.vx = placement->column * 2000 - 31000;
+            position.vy = height;
+            position.vz = 31000 - placement->row * 2000;
+            /* Retail retains the fourth vector word from the caller's stack. */
+            PlaceItemPickup(&position, TrialPlacementItems[placement->kind & 15]);
+            continue;
+        }
+        actor = CreateActor(placement->kind, &TrialActorSpawnOrigin);
+        actor->position->vx = placement->column * 2000 - 31000;
+        actor->position->vz = 31000 - placement->row * 2000;
+        actor->position->vy = height;
+        actor->position->pad = ((placement->route[0] & 12) << 8) + 2048;
+        actor->rotation->vy = actor->position->pad;
+        actor->home = *actor->position;
+        if (actor->kind == 0x11)
+            actor->health = actor->max_health = 50;
+        group = 0;
+        if ((actor->kind & 0xf0) == 0x10) {
+            actor->target = 0;
+            group = 1;
+        } else if (objective == 0 && actor->kind == 0xed) {
+            group = 1;
+            actor->target = 0;
+            actor->health = -1;
+        } else if ((actor->kind & 0xf0) == 0x60) {
+            actor->target = PlayerActor;
+            group = 2;
+        } else if ((unsigned int)((unsigned short)objective - 3) < 2)
+            actor->target = Actors[1];
+        else
+            actor->target = PlayerActor;
+        if (group != 1 && UpdateMotion(&actor->motion, 0x700) < 0) {
+            UpdateMotion(&actor->motion, 0x100);
+            actor->state = 1;
+            actor->flags |= 2;
+            SetActorWeapon(actor, 0);
+        } else
+            UpdateMotion(&actor->motion, 0);
+        if (placement->route_count >= 2 || actor->kind == 0x11) {
+            if (group == 2)
+                thinking = 0x1518;
+            else
+                thinking = i & 1 ? 0x2118 : 0x2128;
+        } else if (group == 1)
+            thinking = 0;
+        else if (group == 2)
+            thinking = 0x1513;
+        else if (height > 0)
+            thinking = i & 1 ? 0x2114 : 0x2124;
+        else
+            thinking = i & 1 ? 0x2113 : 0x2123;
+        actor->flags |= SetupActorThinking(&actor->thinking, thinking);
+        if (objective == 4) {
+            if (actor->kind == 0x10) {
+                actor->health = actor->max_health = 50;
+                actor->thinking.functions[0] = IgnoreActorInput;
+                actor->flags &= ~16;
+                actor->thinking.functions[1] = 0;
+            }
+        } else if (actor->kind == 0x11) {
+            actor->flags &= ~16;
+            actor->thinking.functions[1] = 0;
+        }
+        actor->thinking.patrol.wait = 0;
+        actor->thinking.patrol.index = 0;
+        if (placement->route_count < 2)
+            actor->thinking.patrol.points = 0;
+        else
+            CreateTrialActorPatrol(actor, i);
+        actor->thinking.id = i;
+        SetupActorInventory(actor);
+        if (group == 0)
+            TrialRemainingEnemies++;
+    }
+}

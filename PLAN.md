@@ -12371,3 +12371,69 @@ rather than supplying their calls. The node-emitter and 12-byte terrain-chunk
 matching gaps remain. Continue generated-terrain ray evidence, other images and
 modules, SDK/data/indirect ownership audits and ordinary-play verification.
 The full multi-image goal stays active.
+
+
+## Trial actor placement and exact packed patrol creation (2026-11-24)
+
+Starting from `9552ea7`, the placement dependency is now fully bounded and has a
+readable C body. The previously proposed 8004b768..8004bf4c span actually contains
+two functions: SetupTrialMissionActors at 8004b768..8004bd3c / 1,492 bytes, and
+CreateTrialActorPatrol at 8004bd3c..8004bf4c / 528 bytes. The placement draft emits
+1,500 bytes with the original 80-byte frame. The patrol decoder matches exactly
+with its original 56-byte frame; the direction temporary is a short. The retained
+empty SetupActorInventory at 8001c440..8001c448 also matches eight bytes. Do not
+substitute the main game's inventory initializer into this trial call.
+
+Placement recovers player/home setup, unsigned cell heights and the action-400
+positive-height path, pickups 90..93, actor groups, objective-specific targeting,
+motion fallback, parity/height/route-selected AI policies, escort/kind exceptions,
+patrol setup and the short enemy counter. The objective is cached before pad
+polling. Height is cached before actor creation while coordinates/facing are
+reloaded afterward. The pickup vector retains its fourth stack word. Counts are
+based on the cached group even if a later callback changes actor health/kind.
+
+The 164-byte placement record now names its count at byte three and 160 command
+bytes at byte four. T2 uses packed direction and facing/wait commands rather than
+T1's absolute waypoint format. Decoder allocation, scratch clearing, movement,
+waits, live counts, signed placement indices and the partly unwritten sentinel
+are preserved. Counts below two clear only the stored patrol pointer; nonempty
+routes set index zero and step one. Existing route input consumes these records.
+
+check_trial_placements.py passes 789 scalar patrol cases, 1,024 scalar placement
+cases and 36 live-boundary cases in retail, rebuilt and independently linked C.
+These cover all 256 command bytes and input kinds, all 16 objective nibbles,
+placement parity, both height paths, signed-short motion results, altered created
+kinds, live player/record/AI/count changes, negative and narrowed indices, and
+retained actor/vector/heap/scratch bytes. The scalar decoder/placement oracle
+uses only the separately reviewed heap as a component; AI policy lookup is
+checked against the actual table. Supplied boundaries clobber caller-saved
+registers, and returning SP/GP/saved registers are checked.
+
+Four generated patrol lifetimes run 320 actual GetActorPatrolInput ticks and
+then free their real allocations, including open reversal, closed routes and
+facing waits. Another fourteen complete RunTrialMission executions / 3,167
+frames cover success and failure for each objective while executing placement,
+patrol decoding, AI assignment, empty inventory initialization, real heap
+allocation and actual patrol cleanup. All three patrol allocations per mission
+are released, retained pointers and the final allocator-marker reset are checked.
+Actor construction, motion changes, weapons and pickups remain supplied, as do
+the earlier resource, world simulation, HUD, device and rendering boundaries.
+These are owned instruction fixtures, not ordinary play or full actor lifetimes.
+
+Required check-all passes thirteen exact images. Test passes 34 tool tests and
+241-file Python lint/format checks. The prior mission checker also passes its
+330 helper, 94 complete-loop and 154 boundary/handoff cases after making its
+execution boundaries configurable. Exact C now totals 895 image-local functions /
+450,964 text bytes / 667 units. Trial has 322 exact C / 130,000 text bytes / 229
+units; its 638 read-only bytes and 108 assembly bytes are unchanged. Its partial
+TSV has 353 entries: 322 C, one assembly and thirty complete drafts. GAME remains
+479 exact C and 35 drafts.
+
+Next recover the complete trial CreateActor boundary (8001bc4c..8001c440), verify
+its T2 differences against the main constructor, and carry real actor/model
+creation and destruction through these mission cases. Close placement's eight-byte
+matching gap, the loop's instruction/table differences, the node emitter and the
+12-byte terrain-chunk gap without compiler-only scaffolding. Connect actual
+resource, mesh, visibility, object and collision lifetimes through mission entry;
+continue remaining images/modules, ownership audits and ordinary-play evidence.
+The full multi-image goal remains active.

@@ -13004,3 +13004,99 @@ entries: 320 C, one assembly and 29 complete drafts. Matching the loop, recoveri
 the placement builder, carrying real resource/actor lifetimes through entry,
 remaining images/modules, ownership audits and ordinary-play evidence stay open.
 Only authored source, tests, symbols, inventory and documentation are committed.
+
+
+## Trial placement builder and packed patrol decoder
+
+Baseline: local `9552ea7`. Read-only comparison against `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` used
+`src/trial.exe/SetupTrialObjectivePlacements.c` and
+`src/trial.exe/SetupTrialMission.c`. These suggest placement/objective roles, but
+T1's absolute waypoint expansion and reverse-route construction do not describe
+T2's packed command format. No T1 name or field was accepted as identity proof.
+Local main actor creation, inventory, resource and pickup sources were consulted
+alongside the already reviewed trial AI assignment and route-input bodies.
+No sibling repository was modified; no new PC/viewer/research code was imported.
+
+The hash-verified JP trial image establishes three boundaries:
+
+- SetupTrialMissionActors, 8004b768..8004bd3c / 1,492 bytes, frame 80. Direct caller
+  80049ae0 is inside RunTrialMission. The complete draft compiles to 1,500 bytes
+  with the same frame; address formation, register scheduling and branch layout
+  remain different. This body contributes no exact C coverage.
+- CreateTrialActorPatrol, 8004bd3c..8004bf4c / 528 bytes, frame 56. Caller 8004bccc
+  is the placement builder. The scalar C matches every instruction; a short
+  direction temporary preserves the original narrowing/register sequence.
+- SetupActorInventory, 8001c440..8001c448 / eight bytes, no frame. Caller 8004bcd8
+  is the placement builder. The original body is just return/nop. The following
+  entry at 8001c448 is a separate resource routine; the main initializer cannot
+  be imported here.
+
+Aligned direct-call and stored-entry scans of trial.exe, trial/datamng.bin,
+trial/mapmake.bin and trial/menulay.bin found no additional references to these
+three entries. The executable's placement records begin at 800bbd98: twenty
+164-byte records with kind/column/row/count in bytes 0..3 and 160 command bytes
+at offset four. Cell lookups use the 32-by-32, twelve-byte grid at 800bccb0.
+Spawn origin 80077a70 contains four zero words; the pickup table at 8007a19c
+contains 1, 8, 7, 9. These remain bindings to retained data, not new source-owned
+data coverage. The larger serialized mission record remains incompletely owned.
+
+Player setup always uses placement zero, regardless of kind. X/Z are
+column*2000-31000 and 31000-row*2000. Player Y always negates the high height byte
+before scaling by 1000. Other actors/pickups use the positive low byte when cell
+action has bit 400, otherwise the negative high byte. Facing is derived from
+command-zero bits 2..3 plus 2048, retained in position.pad and rotation.vy;
+home receives the complete vector. Height is cached before creation, while the
+placement coordinates/facing remain live. Pickup kinds 90..93 leave the vector's
+fourth stack word untouched and do not create actors or increment enemy count.
+
+The objective nibble is cached before ReadPadPorts. Group 10 and objective-zero
+kind ed target null (ed gets health -1); group 60 targets the live player; other
+actors target actor one for objectives three/four and the player otherwise.
+Motion 700 failure is tested as a signed short, then requests 100, sets state one
+and flag two, and equips weapon zero. Group one instead requests motion zero.
+Route length, actor kind 11, group, placement parity and cached positive height
+choose the thinking code. Actual SetupActorThinking updates the handlers and
+returns flags. Objective four kind 10 gets health 50, input disabled and its
+second handler cleared; other objectives clear that handler on kind 11. The
+remaining-enemy short increments from the cached group after inventory setup.
+
+Patrol allocation requests (count+1)*12 bytes. A count below two clears only the
+stored points pointer. Otherwise coordinates are read after allocation and each
+iteration clears twelve bytes at scratchpad 1f800000. Commands with bit seven
+clear use low bits 0..1 to move one cell (row minus, column plus, row plus, column
+minus). Commands with bit seven set retain position, use bits 2..3 for facing
+and bits 4..6 for wait. Full x/z/direction/wait records are copied from scratch.
+The live count determines both loop extent and sentinel location. Only the
+sentinel wait short is set to -1; its other bytes retain allocation contents.
+Final actor state is index zero, step one and the allocated pointer. The signed
+placement parameter is narrowed before addressing and has no range guard.
+
+check_trial_placements.py links the new draft and exact bodies alongside the
+reviewed allocator, mission helpers, direction helper, overlay AI assignment,
+route input and full mission draft. Its scalar oracles pass 789 decoder cases,
+1,024 placement cases and 36 live mutation/narrowing cases. All command bytes,
+all placement input kinds, all objective nibbles, parity, height alternatives,
+short motion results, created-kind differences, live globals, partial sentinels,
+no-op inventory and owned guards are checked. The allocator is a separately
+verified component oracle; newly recovered placement/decoder code never supplies
+its own expected results. Caller-saved clobbering and returning ABI are checked.
+
+Four generated routes feed 320 real route-input ticks and actual cleanup. Route
+poses are explicitly supplied arrival samples, with waits and reversal carried
+between calls; this is not actor simulation or a recorded play route. Fourteen
+complete mission runs / 3,167 frames (success and failure for all seven objectives)
+execute placement, decoding, AI registration, allocation and freeing from the
+actual loop. Each creates/frees three patrol buffers. Actor constructors, motion,
+equipment and pickup replies remain supplied, as do earlier resource acquisition,
+world simulation, HUD/device and rendering boundaries. Uninitialized pickup pad
+words are explicit fixture inputs at the placement entry. No pixels or ordinary
+play are established. Prior mission-loop coverage also passes unchanged.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+241 Python lint/format files. Exact C rises by two functions / 536 text bytes to
+895 functions / 450,964 bytes / 667 units. Trial is 322 functions / 130,000 bytes /
+229 units, with unchanged read-only/assembly coverage and thirty complete drafts.
+Raw preserved spans, readable drafts, byte-matching C and play evidence remain
+separate. Only authored source, checks, symbols, inventory and documentation are
+committed; generated code/disassembly and proprietary inputs remain ignored.

@@ -43,7 +43,8 @@ typedef struct TrialTerrainCorners {
 
 typedef struct TrialMapPlacement {
     unsigned char kind, column, row; /* Kind 255 marks an unused placement. */
-    unsigned char unknown3[161];
+    unsigned char route_count;
+    unsigned char route[160]; /* Packed movement or facing/wait commands. */
 } TrialMapPlacement;
 
 typedef struct TrialObjectDefinition {

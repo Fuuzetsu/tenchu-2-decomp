@@ -121,6 +121,9 @@ def store(machine, address, value, fmt="<I"):
 
 
 class MissionMachine(ThinkingMachine):
+    calls = CALLS
+    execute = EXECUTE
+
     def __init__(self, image, symbols, sources=()):
         super().__init__(image, gp=0x80083A44, sqrt_address=symbols["SquareRoot0"])
         self.symbols, self.routes, self.names = symbols, {}, {}
@@ -132,7 +135,7 @@ class MissionMachine(ThinkingMachine):
                 self.cpu.hook_add(
                     unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
                 )
-        for name in CALLS:
+        for name in self.calls:
             at = self.routes.get(symbols[name], symbols[name])
             self.names[at] = name
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.observe, begin=at, end=at)
@@ -176,7 +179,9 @@ class MissionMachine(ThinkingMachine):
         name, s = self.names[address], self.symbols
         index = self.indices[name]
         self.indices[name] += 1
-        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(CALLS[name]))
+        args = tuple(
+            cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(self.calls[name])
+        )
         if name == "UpdateCamera":
             self.frame += 1
             if self.frame > 900:
@@ -187,7 +192,7 @@ class MissionMachine(ThinkingMachine):
             self.callback(self, name, index)
         if name == "sprintf":
             args = (*args[1:], read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16))
-        elif name == "memset" and args[0] != STATS:
+        elif name == "memset" and 0x801FE000 <= args[0] < 0x801FF000:
             args = ("previous_events", *args[1:])
         elif name == "LoadFilePack" and args[0]:
             args = (get(self, args[0], 64).split(b"\0", 1)[0],)
@@ -196,7 +201,7 @@ class MissionMachine(ThinkingMachine):
             raise BoundaryStop(name)
         if self.stop and self.stop == (name, index):
             raise BoundaryStop(self.stop)
-        if name in EXECUTE:
+        if name in self.execute:
             return
         result = 0
         if name == "ReadPadPorts":

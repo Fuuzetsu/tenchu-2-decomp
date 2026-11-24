@@ -16,9 +16,12 @@ extern char TrialMissionPackFormat[], TrialMissionPackDirectory[];
 extern char TrialMissionPackPath[];
 extern unsigned char TrialMissionPackPrefixes[];
 extern char TrialPauseImagePath[], TrialQuitImagePath[];
+extern VECTOR TrialActorSpawnOrigin;
+extern int TrialPlacementItems[4];
 
 short RunTrialMission(void);
 void SetupTrialMissionActors(void);
+TrialActorWaypoint *CreateTrialActorPatrol(Actor *actor, short placement);
 void FreeTrialActorPatrols(void);
 void CountTrialRemainingEnemies(short force);
 void StopTrialActorThinking(void);
