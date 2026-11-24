@@ -4142,6 +4142,14 @@
         "start": "0x70554",
         "size": 264
       }
+    },
+    {
+      "source": "src/game.exe/camera_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x72828",
+        "size": 2788
+      }
     }
   ],
   "game/event.bin": [

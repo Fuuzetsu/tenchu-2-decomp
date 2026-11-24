@@ -14410,3 +14410,90 @@ one data unit / 264 bytes and no matching function/text, assembly or ordinary-
 play coverage. The equal TRIAL table remains outside source-data ownership.
 Generated fixture wrappers, compiler output, private clip/pose records and image
 payloads remain ignored.
+
+
+## Main camera pose, selector and origin data (2026-11-25)
+
+Starting from `344a00b`, `src/game.exe/camera_data.c` owns all 2,788 initialized
+bytes at 80084028..80084b0c in the pinned JP GAME.EXE. The five consecutive arrays
+are 22 pairs of CameraPose records (1,408 bytes), five idle mode words (20),
+32 ready mode words (128), seven groups of four stealth poses (896) and seven
+groups of three VECTOR origins (336). The following two mutable smoothing
+descriptors remain raw; their fourteen-byte type and sixteen-byte spacing still
+need separate ownership. No alignment or unexplained state is silently absorbed.
+
+The reviewed UpdateCamera caller at 80060ad0 selects standard rows by mode and
+the actor's weapon-drawn flag, with special swim, death, hold and reverse paths.
+TransformCameraEndpoints at 8005f538 and SolveCameraPlacement at 8005ff7c establish
+the four points as two reference endpoints and two near/far eye endpoints.
+SelectStealthCamera at 800608f0 uses the three character variants and generic
+variant three, preserving its preferred coin, randomized seven-row search and
+fallback. The endpoint routine uses the actor or target model root and rotates
+the origin X/Z components separately before adding the Y offset. Exact caller
+loads, shifts and strides verify each element width and table boundary; mode
+three remains numerically identified rather than assigned an unproven name.
+
+The source preserves every vector pad, all zero/duplicate rows and physical array
+adjacency. Idle's action mask is fifteen although it has only five authored
+entries: indices five through fifteen read the start of the ready table. Ready
+masks with thirty-one. The stealth action mask and signed character-less-than-
+three check are also left unchecked; negative character values are not clamped.
+The new fixture exercises character -1 reading preceding table entries where
+the complete access remains inside this owned span. It does not claim to bound
+every invalid actor/action combination.
+
+Read-only comparison sources are `../tenchu-shinobi-gaisen-pc` at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/camera.rs`, and `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, `src/main.exe/CAMERA.C`.
+The PC parser corroborates the five table extents; its validation, narrowed mode
+representation and omission of vector pads are not imported. T1's named camera
+poses provide role/comparison context, not T2 identity or data values. Initializers
+come from the hash-verified JP image and are retained as typed readable C.
+
+`tools/check_camera_data.py` independently links the tables with the exact stealth
+selector and complete endpoint/dispatcher drafts. Source runs overwrite the
+original tables with unrelated bytes and check the full relocated payload and
+both sets of guards after every call. The existing camera machine supplies its
+bounded GTE model; the scalar matrix expectation reuses the already documented
+`check_story_camera.py::rotation_matrix`. Actual SDK rotation, transformation,
+trigonometry and RNG code executes. Terrain pitch/height, posed model-root lookup,
+clip replies, final placement, view publication and color effects are supplied.
+
+All 976 endpoint cases check all 44 standard and 28 stealth poses, all 21 origins,
+actor/target roots, generic kind-19 behavior, character-height differences and
+cardinal/noncardinal rotations. Full output VECTOR pads remain untouched. All
+1,024 dispatch cases cover every low-byte idle/ready action and both weapon states,
+including mask aliases, the five-entry idle overrun and previous-stealth mode.
+Two sequences carry actual view, last-mode and counter state through 288 updates.
+Another 568 selection cases execute real endpoint transforms through preferred,
+search and fallback paths, checking ordered clip inputs, selected full poses,
+RNG state, negative character indexing and target/generic variants. All owned
+actor, input, camera, root and output buffers, guards and returning ABI agree
+between retail, rebuilt and independent C.
+
+The supplied clip boundary checks the defined endpoint XYZ values; uninitialized
+local VECTOR pads remain outside that boundary. The separate strict whole-camera
+draft replay's 148 ray-pad discrepancies are still unresolved and are not masked,
+reclassified or counted as passes here. Direct endpoint outputs check all four
+words of every VECTOR. These authored source/CPU checks do not establish rendered
+camera behavior or ordinary play, and neither draft gains exact C coverage.
+
+Existing regressions retain 72 terrain-pitch and 267 wall-push cases, 416 actual-
+math/283 supplied-math smoothing cases, three overflow traps, 232 mode/alias cases,
+790 clipping cases, 832 selection cases and 112 initialization cases. All 5,520
+existing JP camera records pass retail/rebuilt and independent initialization C,
+with actual terrain/SDK math and guarded state. Private records remain at the PC
+sibling's `private/tenchu2-campaign-20261108/jp-camera-oracle.jsonl`; the existing
+ignored `.build/disc/volume.dat` supplies the verified JP terrain resources.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+256-file Python lint/format. This adds one data unit / 2,788 bytes and no matching
+function/text, assembly or ordinary-play coverage.
+
+The main hurt and caltrop matching gaps were also reviewed before selecting this
+data increment. The caltrop constructor still compiles to 836 versus 844 bytes:
+the compiler forwards the newly stored speed while retail reloads it. Existing
+scalar/type probes provide no justified fix, so no volatile annotation, artificial
+reload or compiler exception is added. The remaining function drafts and their
+instruction gaps stay open. Generated wrappers, compiler/disassembly outputs,
+image payloads, volume data and replay records remain ignored.

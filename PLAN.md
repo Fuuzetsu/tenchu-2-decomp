@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 11,719
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 14,507
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -365,16 +365,22 @@ and ordinary editor play remain unverified. The module has sixteen exact C bodie
 and four drafts.
 Total exact C is 922 function bodies / 462,952 text bytes in 689 units, counting
 shared functions separately in each compiled image.
-35 separate data units now own 36,351 initialized bytes: thirteen main
-units / 12,446 bytes across actor, terrain, stealth, AI and item tables, including
+36 separate data units now own 39,139 initialized bytes: fourteen main
+units / 15,234 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
 sequence/start tables, three actor command tables, four button mappings and
-all 33 spline basis rows;
+all 33 spline basis rows, standard/stealth camera poses, mode selectors and origins;
 twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+Camera data and actual consumers pass 976 endpoint cases, 1,024 dispatch cases,
+288 carried updates and 568 stealth searches with the retail table locations
+poisoned in independent-source runs. All 44 standard poses, 37 selectors,
+28 stealth poses and 21 origins are owned. Real SDK matrix/trig code executes;
+terrain, model-root, clip, placement and view/color boundaries are supplied.
+The existing strict whole-camera draft stack-pad mismatch remains unresolved.
 Spline coefficients agree with independent cubic formulas. Relocated table and
 motion C pass 796 carried fraction seeks and all 1,191 JP clips / 13,213 recorded
 pose states, alongside 152 evaluator, 110 tangent/seek and 176 playback cases.
@@ -13378,3 +13384,55 @@ The equal TRIAL spline table remains raw data pending explicit independent-data
 fixture support. Continue remaining main game/engine matches and data ownership,
 then other executable/module recovery and full boundary/SDK and ordinary-play
 integration. The complete multi-image goal remains active.
+
+
+## Main camera data and independent consumer checks (2026-11-25)
+
+Starting from `344a00b`, camera_data.c owns 2,788 exact initialized bytes at
+80084028..80084b0c: 44 standard poses, five idle and 32 ready mode selectors,
+28 stealth poses and 21 character-specific origins. Existing types retain all
+vector pads and 32-bit mode entries. The following mutable smoothing descriptors
+remain outside this data unit. T1 names are comparison context; table extents and
+semantics are verified against T2 instructions, callers and the original image.
+
+The source retains the five-entry idle table immediately before ready data;
+idle's mask still permits reads into that next array. Stealth keeps the signed
+character check, action mask, preferred coin, randomized seven-row search and
+fallback. Duplicate/zero rows and physical adjacency are preserved without new
+bounds checks or invented sentinel interpretation.
+
+The new fixture links data with the actual stealth selector and complete endpoint/
+dispatcher drafts at independent addresses, then poisons the original tables.
+All 976 endpoint cases verify actual SDK matrix/transformation code against scalar
+fixed-point expectations, including untouched VECTOR pads. Another 1,024 dispatch
+cases and 288 carried updates check idle/ready masks, both weapon states, view
+accumulation and previous-mode behavior. All 568 stealth cases check real endpoint
+transforms, ordered clip inputs, RNG and final pose selection, including negative
+character indexing within the owned span. Complete owned state, guards and ABI
+agree for retail, rebuilt and independently linked C.
+
+Terrain pitch/height, posed model roots, clip replies, placement and view/color
+publication are supplied boundaries. Clip observes defined XYZ values; the
+separate strict whole-camera draft replay still has its documented 148 ray-pad
+discrepancies. Those failures remain open, and neither draft becomes matching.
+These are authored CPU/source-data checks, not ordinary or rendered camera play.
+
+Camera regressions retain 72 pitch, 267 wall-push, 416 actual-math smoothing,
+283 supplied-math smoothing, three overflow traps, 232 mode/alias, 790 clipping,
+832 selection and 112 initialization cases. All 5,520 existing JP camera records
+pass retail/rebuilt and independent initialization C with real terrain/SDK math.
+All thirteen images pass check-all; test passes 34 tool tests and 256-file Python
+lint/format.
+
+GAME owns 14,507 initialized data bytes plus 739 small-data bytes. Data-only
+ownership is 36 units / 39,139 initialized bytes across images, including fourteen
+GAME units / 15,234 bytes. Exact text remains 922 image-local functions / 462,952
+bytes / 689 units, including 480 GAME functions and 34 complete main drafts.
+Assembly and ordinary-play coverage are unchanged.
+
+The hurt/caltrop matching review did not justify changing types or forcing compiler
+reloads; the caltrop constructor remains 836 compiled versus 844 retail bytes.
+Continue the remaining main game/engine matches and data ownership, then other
+executable/module recovery. Main SDK/indirect-call and all-image boundary audits,
+remaining editor bodies, TRIAL data-fixture support and ordinary-play integration
+remain open. The full multi-image goal is active.

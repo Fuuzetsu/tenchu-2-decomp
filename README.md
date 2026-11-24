@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 11,719 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 14,507 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -668,15 +668,23 @@ and ordinary editor play remain unverified.
 Total exact C coverage is **922 functions / 462,952 text bytes in 689 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-35 additional data units own **36,351 initialized bytes**. Thirteen GAME
-units account for 12,446 bytes in actor, terrain, stealth, AI and item tables,
+36 additional data units own **39,139 initialized bytes**. Fourteen GAME
+units account for 15,234 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
 tables, three actor command tables, four physical-button mappings and all 33
-Hermite spline rows. The other twenty-two units own the game data module's
+Hermite spline rows, plus standard/stealth camera poses, mode selectors and
+character-specific camera origins. The other twenty-two units own the game data module's
 actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+The camera tables retain all 44 standard poses, 37 mode selectors, 28 stealth
+poses and 21 origins, including vector pads and the idle selector's reads into
+the following ready table. Relocated data and actual consumers pass 976 endpoint
+cases, 1,024 dispatch cases, 288 carried updates and 568 stealth searches, with
+the original tables poisoned. SDK matrix/trig code executes; terrain, model-root,
+clip, placement and view/color boundaries are supplied. The complete camera
+draft's uninitialized stack-pad discrepancy and ordinary-play validation remain open.
 The spline rows retain individually truncated coefficients and the separately
 shifted end-tangent contribution. All 132 coefficients agree with independent
 cubic formulas. Relocated table/consumer C passes 796 carried fraction seeks
@@ -897,6 +905,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_camera_update.py # initialization, overlapping position copies, null owner and color restoration
 ./dev.sh python3 tools/check_camera_update.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 # Add --update-draft to diagnose the nonmatching dispatcher; it currently reports failure.
+./dev.sh python3 tools/check_camera_data.py # relocated poses/mode tables/origins, actual transforms and carried camera dispatch
 ./dev.sh python3 tools/check_hud.py # health slots, signed digits, drawing edges, callback changes and division traps
 ./dev.sh python3 tools/check_hud.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_hud.py # item-strip traversal, selection gates and notification expiry
