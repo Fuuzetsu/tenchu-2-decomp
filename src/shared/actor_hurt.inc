@@ -55,9 +55,8 @@ static inline void UpdateDownedActor(void)
 
     if ((CurrentActor->kind & 0xf0) < 0xe0)
     {
-        delay = -60;
-        if (!(CurrentActor->flags & 0x800))
-            delay = -((CurrentActor->max_health - CurrentActor->health) / 2);
+        delay = (CurrentActor->flags & 0x800) ? -60 :
+            -((CurrentActor->max_health - CurrentActor->health) / 2);
     }
     actor = CurrentActor;
     if (actor->health == 0)
@@ -73,7 +72,7 @@ static inline void UpdateDownedActor(void)
     else
     {
         CurrentActorMotion->loop--;
-        if (delay > CurrentActorMotion->loop)
+        if (CurrentActorMotion->loop < delay)
         {
             CurrentAction = 0xa26;
             CurrentActionSpeed = 1;

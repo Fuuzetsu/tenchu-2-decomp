@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
-C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **481 recovered
+C functions / 276,296 text bytes**, plus 2,198 bytes of C-generated read-only data
 and 739 bytes of small data, alongside 15,487 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -41,7 +41,7 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-another 34 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The results-number renderer now matches all 212 bytes, including live sprite/text
@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **352 matching engine functions / 168,700 text bytes in
-251 units**, plus 1,462 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **353 matching engine functions / 171,108 text bytes in
+252 units**, plus 1,614 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -192,7 +192,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 387 reviewed entries (352 C, one assembly body and 34 drafts) remain a
+Trial's 387 reviewed entries (353 C, one assembly body and 33 drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item
 initiation now share exact source with the main image. Trial retains its own
@@ -211,17 +211,23 @@ independent C. Two death sequences also run 128 actual item-dispatch ticks,
 creating eight pickups through the real pool and carrying them through landing,
 with 472 supplied draws. Terrain, poses, motion selection/timing, equipment and
 presentation remain supplied boundaries; ordinary-play coverage is unchanged.
-All twelve trial actor-state handlers now have readable source. Attack entry,
-attack playback and hurt add three complete nonmatching drafts covering 9,296
-retail text bytes. They share the main drafts, preserving trial's E0/F0 stealth
+All twelve trial actor-state handlers now have readable source. Attack entry and
+attack playback remain two complete nonmatching drafts covering 6,888 retail
+text bytes. They share the main drafts, preserving trial's E0/F0 stealth
 entry restriction, unchanged kind-two stealth styles, ordinary arrows on every
-map, knockback item drops and airborne blood on map twelve. Hurt retains two
-reordered shifts, attack entry eight register differences, and attack playback
-its frame/register-allocation mismatch; none adds exact-C coverage. Another
-5,308 cases pass retail/rebuilt/independent C drafts through full returns.
+map, knockback item drops and airborne blood on map twelve. Hurt preserves
+the original recoil and signed delay behavior. Attack entry retains eight register
+differences, and attack playback its frame/register-allocation mismatch; those
+two remain outside exact-C coverage. Another 5,308 combat cases pass
+retail/rebuilt/independent C through full returns.
 A 64-tick hurt/death sequence also runs 64 actual item ticks, four real drops
 through landing and 256 supplied draws. Motion selection, posed roots, equipment,
 projectile/effect creation and presentation remain supplied boundaries.
+Hurt playback now matches both images: 2,412 main bytes and 2,408 trial bytes,
+each with its 152-byte table. A conditional downed-delay expression and signed
+loop comparison reproduce the original shift order without compiler scaffolding.
+The main checker compares retail, rebuilt and independently linked source;
+trial combat, damage and physics sequences use the normal matching unit.
 Trial damage resolution and ledge entry now match another 8,144 text bytes,
 plus the original eight-byte zero-return resurrection entry and 120-byte hit table.
 Damage shares the exact main implementation with explicit trial differences:
@@ -725,7 +731,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **944 functions / 499,056 text bytes in 708 units**.
+Total exact C coverage is **946 functions / 503,876 text bytes in 710 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 37 additional data units own **40,119 initialized bytes**. Fifteen GAME
@@ -891,7 +897,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_controls.py # trial standing/crouching, status, stealth, item entry and carried state dispatch
 ./dev.sh python3 tools/check_trial_actor_states.py # trial swim/fall/item/death, disabled helpers and death-to-pickup dispatch
-./dev.sh python3 tools/check_trial_actor_combat.py # trial attack-entry/attack/hurt drafts, clashes and knockback-to-pickup dispatch
+./dev.sh python3 tools/check_trial_actor_combat.py # exact trial hurt, attack drafts, clashes and knockback-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_damage_ledge.py # exact damage/ledge entry, revival quirks, actual traps and lethal-hit-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_physics.py # complete physics draft, real terrain queries and carried damage/death/item integration
 ./dev.sh python3 tools/check_trial_activation.py # exact corpse/population policy and actual collision-body lifetimes
@@ -1120,7 +1126,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_attack_start.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_attack.py # full attack draft, clashes, projectiles, combos and stealth updates
 ./dev.sh python3 tools/check_actor_attack.py --private /path/to/existing/tenchu2-campaign-20261108
-./dev.sh python3 tools/check_actor_hurt.py # hurt draft, recoil, sleep, knockback and death handoff
+./dev.sh python3 tools/check_actor_hurt.py # exact hurt, recoil, sleep, knockback and death handoff
 ./dev.sh python3 tools/check_actor_hurt.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_death.py # corpse carrying, drowning, all stealth sequences and collision cleanup
 ./dev.sh python3 tools/check_actor_death.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT

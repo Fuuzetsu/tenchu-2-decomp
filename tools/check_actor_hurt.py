@@ -36,7 +36,7 @@ from check_actor_thinking import DIFFICULTY, SEED, ThinkingMachine
 from check_geometry import MOVE_SPEED, ROOT, short, signed
 from check_graphics import get, put
 
-CONTROL, DRAFT = 0x8002BA28, 0x801A0000
+CONTROL, SOURCE = 0x8002BA28, 0x801A0000
 VELOCITY, VOICE, RUMBLE = 0x8001F564, 0x8001EC68, 0x8001FCBC
 POINT, BLOOD, RIPPLE, PARTICLES = 0x801D2000, 0x80042104, 0x8004518C, 0x8003DB48
 HIDE, WEAPON, ALIGN, DEATH = 0x80053560, 0x8001F768, 0x8002D354, 0x8002C394
@@ -275,8 +275,10 @@ def run(machines, row, registry=0):
                 ),
             )
         )
-    if results[0] != results[1]:
-        raise ValueError(f"retail/draft hurt state or calls differ: {row}")
+    if any(result != results[0] for result in results[1:]):
+        raise ValueError(
+            f"retail/rebuilt/independent hurt state or calls differ: {row}"
+        )
     return results[0][0]
 
 
@@ -712,13 +714,17 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before hurt checks")
     code = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_hurt.c",
-        DRAFT,
+        ROOT / "src/game.exe/actor_hurt.c",
+        SOURCE,
         ["CurrentAction", "CurrentActionSpeed", "CurrentInput"],
-        DRAFT + 0x8000,
+        SOURCE + 0x8000,
     )
-    machines = [HurtMachine(original), HurtMachine(rebuilt, DRAFT)]
-    put(machines[1], DRAFT, code)
+    machines = [
+        HurtMachine(original),
+        HurtMachine(rebuilt),
+        HurtMachine(original, SOURCE),
+    ]
+    put(machines[2], SOURCE, code)
     for name, check in (
         ("recoil", check_recoil),
         ("sleep", check_sleep),
@@ -728,7 +734,7 @@ def main():
         ("callbacks", check_callbacks),
     ):
         print(
-            f"Hurt {name}: {check(machines)} owned cases pass retail/draft instructions",
+            f"Hurt {name}: {check(machines)} owned cases pass retail/rebuilt/independent C",
             flush=True,
         )
     if args.private:

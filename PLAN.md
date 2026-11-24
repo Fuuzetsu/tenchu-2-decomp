@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 15,487
+GAME.EXE recovery is 481 C functions / 276,296 text bytes in 361 units,
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 15,487
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. Another 34 complete C drafts remain nonmatching. All 520 currently
+separately. Another 33 complete C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 352 matching engine functions / 168,700 text bytes in
-251 units, plus 1,462 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 353 matching engine functions / 171,108 text bytes in
+252 units, plus 1,614 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -148,7 +148,7 @@ quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
 executed draft with 30 differing words. Trial's 387 reviewed entries remain a
-partial census: 352 matching C, one assembly body and 34 complete drafts.
+partial census: 353 matching C, one assembly body and 33 complete drafts.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -160,10 +160,13 @@ cases and 320 carried actor-dispatch ticks. Two death sequences also execute
 472 supplied draws. Trial's rear-bank/escape quirks, kind 0x11 falling damage and
 death drop behavior are retained; terrain, poses, motion selection/timing,
 equipment and presentation remain supplied. Ordinary-play coverage is unchanged.
-All twelve trial actor-state handlers now have readable source. Attack entry,
-attack playback and hurt are three new complete nonmatching drafts / 9,296 retail
-text bytes, sharing the corresponding main candidates. Hurt retains two reordered
-shifts, entry eight register differences, and attack its frame/allocation mismatch.
+All twelve trial actor-state handlers now have readable source. Attack entry and
+attack playback remain two complete nonmatching drafts / 6,888 retail text bytes,
+sharing the corresponding main candidates. Entry retains eight register
+differences, and attack its frame/allocation mismatch. Hurt now matches its full
+2,408-byte trial body and 152-byte table, along with main's 2,412 bytes and table.
+A conditional downed-delay expression and signed loop comparison preserve the
+original shift order under the ordinary compiler profile.
 Another 5,308 owned cases execute their full returns with retail/rebuilt/independent
 C. A carried hurt/death sequence adds 64 actor and 64 item-dispatch ticks, four
 actual drops through landing and 256 supplied draws. These remain CPU/source
@@ -410,7 +413,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 944 function bodies / 499,056 text bytes in 708 units, counting
+Total exact C is 946 function bodies / 503,876 text bytes in 710 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -495,10 +498,9 @@ matches and passes owned upload/cleanup checks. Continue the mission streaming p
 terrain height, probe, ray and traversal bodies now all match exactly.
 Collision registration and iteration also match, completing the adjacent
 registration/generation/iteration/nearby-query block.
-Complete attack
-and hurt controllers have behavior-checked nonmatching drafts. Hurt differs only in the order of two
-independent signed-comparison shifts; resolving that difference, attack code
-generation and the older AI/terrain drafts stays on the matching work list.
+The complete hurt controller now matches both main and trial images. Attack has
+a behavior-checked nonmatching draft; its code generation and the older
+AI/terrain drafts stay on the matching work list.
 Camera initialization now matches and passes 112 owned cases. All 5,520 saved
 camera records still pass with the exact build. The complete camera dispatcher
 has a nonmatching draft: saved camera fields agree throughout the same replay,
@@ -13968,3 +13970,52 @@ Continue main physics/attack and the other documented matching gaps using both
 image variants as evidence, then the remaining trial/other-image census and
 game/engine bodies. Finish remaining executable/module, data, SDK and indirect-call
 recovery and ordinary-play integration. The complete multi-image goal stays active.
+
+## Exact main and trial hurt playback (2026-11-25)
+
+Starting from `fa468ff`, ControlCurrentActorHurt now matches both complete bodies:
+GAME.EXE at 8002ba28..8002c394 / 2,412 bytes and TRIAL.EXE at
+8002ad28..8002b690 / 2,408 bytes. Each also owns its exact 152-byte switch table,
+at 8001276c and 80012690 respectively. Both wrappers moved from nonmatching to
+src and share src/shared/actor_hurt.inc under the ordinary pinned compiler profile.
+
+The remaining main shifts at 8002c130/8002c134 and trial shifts at
+8002b42c/8002b430 resolve by expressing the downed delay as one conditional value
+and comparing the decremented loop against that delay. The sleep flag still
+selects -60; other ordinary kinds use negated truncating division of health loss
+by two. Nonhuman kinds retain zero. Short loop wrap, negative-frame return,
+strict comparison and callback order are unchanged. No padding, register pins,
+inline assembly or compiler-option exceptions were added. Earlier operand-only
+rewrites changed other branches; the retained combined scalar form matches all
+instructions in both images.
+
+The main checker now explicitly compares three machines: original, rebuilt and
+independently linked exact C/table, including every machine in its full-state
+comparison. All 3,215 owned cases and 50,800 existing JP records across 127 kinds
+pass. Those records execute actual motion selection/recovery, arithmetic, RNG
+and movement. Poses, spline publication, root commitment, presentation, equipment,
+floor alignment, alerts and death retain their documented supplied boundaries.
+
+Trial combat passes 5,308 cases; damage/ledge passes 5,348; physics passes 1,161.
+Their independently linked matching source set now supplies hurt directly,
+removing its separate draft overrides. Each retained lethal/hurt handoff runs
+64 actor and 64 item ticks, four real drops through landing and 256 supplied
+draws; physics additionally executes 161 physics calls with actual terrain queries.
+These remain CPU/source checks with their documented contact-generation, pose,
+motion-timing, equipment and presentation boundaries. Ordinary-play coverage is
+unchanged.
+
+Required check-all passes all thirteen images. Test passes 34 tool tests and
+264-file Python lint/format. Exact C is 946 image-local functions / 503,876 text
+bytes / 710 units. Main is 481 / 276,296 / 361 with 2,198 read-only bytes and 33
+remaining drafts. Trial is 353 / 171,108 / 252 with 1,614 read-only bytes and 33
+drafts. Main's 520 reviewed game-region boundaries and trial's partial 387-entry
+census are unchanged. Data-only and handwritten totals remain separate.
+
+Continue attack entry/playback, physics and the other documented main matching
+gaps, plus remaining game/engine recovery and the all-image boundary/data/SDK
+audit. The complete multi-image goal remains active.
+Additional attack-entry lookup probes (column-base, table-pointer and assignment
+inside the effect test) retain its eight A0/V1 differences. Conditional event
+selection and split row pointers change the size and are not adopted. Their
+evidence remains ignored in .build/main-controller-layout-20261125.

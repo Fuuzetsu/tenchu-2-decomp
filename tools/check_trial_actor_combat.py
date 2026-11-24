@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute complete trial attack-entry, attack and hurt drafts through return.
+"""Execute exact trial hurt and complete attack-entry/attack drafts through return.
 
 Retail, rebuilt and independent C run real arithmetic, RNG, action wrappers,
 collision iteration and carrier clearing. Motion selection, posed coordinates,
@@ -1108,7 +1108,6 @@ def main():
     drafts = (
         ("actor_attack_start", "StartCurrentActorAttack", False),
         ("actor_attack", "ControlCurrentActorAttack", True),
-        ("actor_hurt", "ControlCurrentActorHurt", True),
     )
     for index, (file, function, table) in enumerate(drafts):
         address = SOURCE_ARENA + 0xC0000 + index * 0x10000
@@ -1142,7 +1141,7 @@ def main():
         ("stealth playback", check_stealth_playback),
     ):
         print(
-            f"Trial combat {label}: {check(machines)} cases pass retail/rebuilt/independent C drafts; guards/returning ABI",
+            f"Trial combat {label}: {check(machines)} cases pass retail/rebuilt/independent C; guards/returning ABI",
             flush=True,
         )
     print(

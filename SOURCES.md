@@ -15222,3 +15222,63 @@ Global exact C is 944 / 499,056 / 708 units; trial is 352 / 168,700 / 251 with
 387 reviewed entries in its partial census. Data-only, handwritten and ordinary-
 play coverage are unchanged. Probes, compiled outputs and logs remain ignored
 under .build/trial-physics-20261125 and .build/match.
+
+## Exact main/trial hurt controller promotion (2026-11-25)
+
+The reviewed shared candidate at this repository's `fa468ff` is now exact in both
+images: ControlCurrentActorHurt at GAME.EXE 8002ba28..8002c394 (2,412 text bytes)
+and TRIAL.EXE 8002ad28..8002b690 (2,408). Each image contributes its 38-entry,
+152-byte switch table, at 8001276c and 80012690 respectively. Hash-checked
+standalone comparisons and full-image builds verify both code and tables.
+The wrappers are now src/game.exe/actor_hurt.c and src/trial.exe/actor_hurt.c;
+src/shared/actor_hurt.inc retains the verified trial carrier-drop and map-twelve
+blood differences.
+
+The last two independent shifts at main 8002c130/8002c134 and trial
+8002b42c/8002b430 are resolved with an ordinary conditional downed-delay value
+and a loop-less-than-delay comparison. Short narrowing, health-loss truncation
+toward zero, sleep's fixed -60 delay, zero delay for kind families E0/F0, timer
+wrap, negative-frame early return and death-callback ordering are unchanged.
+The retained expression reproduces the original 40-byte frame and every
+instruction under the pinned compiler profile. No forced registers, dummy
+storage, instruction substitutions or profile exceptions are involved.
+
+Read-only context was rechecked in ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+src/main.exe/MOTION.C::ActDAMAGE, and ../tenchu-shinobi-gaisen-pc at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+crates/tenchu-core/src/tenchu2/control/hurt.rs. The T1 controller differs in
+duration/landing behavior and does not provide T2 symbols. PC's signed recovery
+delay supplies comparison context, not imported state architecture. The earlier
+main/trial instruction and caller evidence above remains authoritative.
+../tenchu-decomp-glitch-research README.md at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` retains the ordinary BizHawk workflow;
+../tenchu-viewer README.md at `677cdc1f37710eec17b0479e7714dc3be09f2003` keeps
+static preview distinct from live observations. No sibling was modified.
+
+tools/check_actor_hurt.py now compares retail, rebuilt and independently linked
+exact C/table explicitly, checking every machine's complete guarded state and
+ordered calls. It passes 3,215 owned cases plus all 50,800 existing records across
+127 kinds in ../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/
+jp-hurt-oracle.jsonl. The associated hurt-oracle.py and motion/library fixtures
+remain private evidence outside the recorded PC revision. Movement, motion
+selection/recovery, RNG and arithmetic execute; root commitment, spline updates,
+posed points, presentation, equipment, alerts, floor alignment and death retain
+the existing supplied boundaries.
+
+Trial's independently linked matching set now includes hurt as a normal unit;
+the combat, damage/ledge and physics checkers remove their duplicate draft
+overrides. They pass 5,308, 5,348 and 1,161 cases respectively. Their three retained
+hurt/lethal sequences each carry 64 actor and 64 item ticks, four actual drops
+through landed handlers and 256 supplied draws. The physics checker also executes
+161 physics calls with actual terrain height/probe code. This is CPU integration
+with documented contact-generation, pose, motion-selection/timing, equipment
+and presentation boundaries, not ordinary-play or rendering verification.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+264-file Python lint/format. The promotion adds two exact image-local functions,
+4,820 text bytes, two units and 304 read-only table bytes. Global exact C is
+946 / 503,876 / 710; main is 481 / 276,296 / 361, trial 353 / 171,108 / 252.
+Both now have 33 remaining complete drafts. Boundary census, data-only ownership,
+handwritten and ordinary-play coverage are unchanged. Ignored comparison probes
+and verification logs are in .build/main-controller-layout-20261125 and .build/match.

@@ -591,28 +591,16 @@ def main():
         raise ValueError("run the exact trial build before physics checks")
     symbols, gp = bindings(), int(spec["gp"], 0)
     sources = independent_sources(symbols)
-    for i, (file, entry, imports, table) in enumerate(
-        (
-            ("actor_physics", ENTRY, GP_EXTERNS, False),
-            (
-                "actor_hurt",
-                "ControlCurrentActorHurt",
-                ("CurrentAction", "CurrentActionSpeed", "CurrentInput"),
-                True,
-            ),
-        )
-    ):
-        address = SOURCE_ARENA + 0xC0000 + i * 0x10000
-        if any(first <= address < first + len(code) for first, code, _ in sources):
-            raise ValueError("physics draft overlaps independent source")
-        code = compile_fixture(
-            ROOT / f"nonmatching/trial.exe/{file}.c",
-            address,
-            imports,
-            address + 0x8000 if table else None,
-            target="trial.exe",
-        )
-        sources.append((address, code, [(symbols[entry], 0)]))
+    address = SOURCE_ARENA + 0xC0000
+    if any(first <= address < first + len(code) for first, code, _ in sources):
+        raise ValueError("physics draft overlaps independent source")
+    code = compile_fixture(
+        ROOT / "nonmatching/trial.exe/actor_physics.c",
+        address,
+        GP_EXTERNS,
+        target="trial.exe",
+    )
+    sources.append((address, code, [(symbols[ENTRY], 0)]))
     machines = [
         PhysicsMachine(original, symbols, gp),
         PhysicsMachine(rebuilt, symbols, gp),

@@ -14,9 +14,8 @@ import json
 
 from unicorn import mips_const as mips
 
-from build import compile_fixture
 from check_actor_setup import read, write
-from check_geometry import ROOT, SOURCE_ARENA, short
+from check_geometry import ROOT, short
 from check_graphics import get, put
 from check_trial_actor_combat import (
     ACTOR,
@@ -759,17 +758,6 @@ def main():
         raise ValueError("run the exact TRIAL.EXE build before damage/ledge checks")
     symbols, gp = bindings(), int(spec["gp"], 0)
     sources = independent_sources(symbols)
-    address = SOURCE_ARENA + 0xC0000
-    if any(first <= address < first + len(code) for first, code, _ in sources):
-        raise ValueError("hurt draft overlaps independent source")
-    code = compile_fixture(
-        ROOT / "nonmatching/trial.exe/actor_hurt.c",
-        address,
-        ["CurrentAction", "CurrentActionSpeed", "CurrentInput"],
-        address + 0x8000,
-        target="trial.exe",
-    )
-    sources.append((address, code, [(symbols["ControlCurrentActorHurt"], 0)]))
     machines = [
         DamageLedgeMachine(original, symbols, gp),
         DamageLedgeMachine(rebuilt, symbols, gp),
