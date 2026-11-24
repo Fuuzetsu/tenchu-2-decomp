@@ -15830,3 +15830,83 @@ bringing data-only totals to 47 / 45,951. Exact C text remains 957 / 509,048 /
 unchanged. Failed main object-range probes remain ignored in
 .build/main-engine-matching-20261125, and effect images/code/logs stay in
 .build/effect-data-20261125 and .build/fixtures. No sibling repository is modified.
+
+## Trial system entries and shared handoff verification (2026-11-25)
+
+Primary evidence is the hash-verified Japanese GAME.EXE/TRIAL.EXE pair and the
+complete contiguous trial block at 80014e74..800154e8:
+
+| Entry | GAME | TRIAL | Retail bytes | Source status |
+| --- | --- | --- | --- | --- |
+| LaunchExecutable | 80014870 | 80014e74 | 288 | Exact shared C |
+| InitSaveState | 80014990 | 80014f94 | 316 | Shared complete 312-byte draft |
+| SystemOut | 80014acc | 800150d0 | 36 | Exact shared C |
+| DebugMenu | 80014af0 | 800150f4 | 1,012 | Shared complete 1,064-byte draft |
+
+Launch has thirteen changed words between images: eleven call relocations and
+the two instructions addressing the cleanup table. Trial mission calls at
+80049e80 and 80049f60 establish its handoff role. Its cleanup table/count are
+800843c8/80083a48; the stack halfword serves first as the signed loop index and
+then as CD mode bytes. EXEC fields +0x20/+0x24 become 801ffff0/zero after callbacks
+are stopped. The remaining fields are preserved. Transport calls resolve to
+trial's VSyncCallback 8005d090, VSync 8005cdd0, CdFlush 8005b980, CdInit 80059790,
+CdControlB 8005bc30, CdReadExec 8005cb70, StopCallback 8005d0f4 and Exec 80059780.
+
+SystemOut differs only at the DebugMenu and exit calls. Trial calls at 800147bc,
+80015588, 80016f60 and 8002d994 establish allocation/file/audio/collision use.
+Its null-title fallback remains 8001202c; it passes a null entry list to
+DebugMenu and then zero to exit at 800733d0. The terminal call retains the
+24-byte fatal frame. InitSaveState differs only at its two memset calls, to
+80071d50; no direct caller was found in 800146c0..800595f8. Its fixed 80010000
+save block, 0x828-byte extent, loops, stores and defaults establish the identity.
+The missing flag-loop pointer decrement and constant ordering remain draft gaps.
+
+All 42 DebugMenu word differences are calls, absolute global references or
+internal jumps. Trial titles/selections/replacement index are
+80084388/80084368/80083a50; its row format and unselected prefix are
+80083a54/80083a5c. The other text constants remain at their GAME addresses.
+Actual strncmp 80071f70 and strncpy 80071ff0 execute in the fixtures. Their
+symbols follow complete T2 call/argument review, not T1 debug-symbol assignment.
+
+Read-only comparison context at rechecked revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/FILEIO.C::LoadExecEx and run_exec_file.c. T1 uses a different
+  handoff/cleanup arrangement; these provide context, not a copied T2 body.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-core/src/tenchu2/progress.rs::Stock::default and Progress::default.
+  Stock defaults and the first-record 59999 sentinel corroborate the named save
+  fields. The complete fixed layout and untouched-byte behavior come from T2.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's existing BizHawk ordinary-play/capture distinction; no new capture.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone/live-RAM distinction; viewer output is not runtime proof.
+
+check_system.py now independently compiles both images' launcher, error wrapper,
+cleanup registration and save draft, with the separate complete menu draft for
+fatal integration. Each image passes ten launch cases, four full save resets
+and six actual fatal-menu sequences. Three retained registrations and two launches
+execute six supplied callbacks, including actual registration during dispatch.
+New registration reseeds through real srand; duplicates preserve the seed. The
+trial srand store at 80071db8 verifies seed address 800cbe38 independently.
+Cleanup count/table, EXEC/name buffers, save bytes, diagnostic state and guards,
+ordered calls, returning ABI and terminal frame state are checked.
+
+The parameterized diagnostic checker preserves 278 cases and twenty retained
+sessions per image, including aliases, negative/wrapped cache state, input repeat
+and live mutations. Actual strncmp/strncpy execute. Arbitrary callbacks, loading,
+CD/Exec, font, pad, presentation and terminal exit remain supplied; this adds no
+executable-transfer, rendered UI or ordinary-play evidence.
+
+Two exact entries add 324 text bytes; two existing complete drafts gain reviewed
+trial boundaries. Global exact C is 959 / 509,372 / 721; trial is 366 / 176,604 /
+263 with 37 drafts and six handwritten bodies among 409 reviewed entries in its
+partial census. Main source counts and initialized-data/assembly coverage are
+unchanged. Outputs remain ignored in .build/trial-system-20261125, .build/match
+and .build/fixtures; no sibling repositories are modified.
+
+Required check-all passes all thirteen images; test passes 34 repository tests
+and 271-file Python lint/format. Regression retains main file/hash/pack/poll/bundle/
+cleanup checks, 1,310 trial I/O cases, 330 trial mission helpers, 94 complete
+mission cases / 26,356 frames and 154 boundary/live-handoff cases. Their existing
+transport, resource, input and presentation boundaries remain supplied.

@@ -5,9 +5,10 @@ SDK title comparison/copy execute. Font output, presentation, pad samples and
 VSync are supplied boundaries; these are CPU transitions, not UI or play tests.
 """
 
-import hashlib
+import argparse
 import itertools
 import json
+import re
 import struct
 
 import unicorn
@@ -21,25 +22,33 @@ from check_effect_pool import patch, verify, word
 from check_geometry import ROOT, Machine, short, signed
 from check_graphics import get, put
 from check_map_models import owned
+from check_trial_camera import verified_images
 
-MENU, CODE = 0x80014AF0, 0x800F0000
-LOAD, OPEN, PRINT = 0x8006B800, 0x8006B8A0, 0x8006BE78
-PRESENT, PAD, VSYNC = 0x80017280, 0x80015D38, 0x8006AA90
-COMPARE, COPY = 0x8007FC30, 0x8007FCB0
-NEXT, TITLES, SELECTIONS, COLORS = 0x8008E470, 0x8008EC10, 0x8008EBF0, 0x8008E4D8
-TITLE_FORMAT, ROW_FORMAT, MORE = 0x80012038, 0x8008E474, 0x80012050
-SELECTED, OTHER = 0x80012044, 0x8008E47C
+CODE = 0x800F0000
 ENTRIES, TITLE, TEXT = 0x80110000, 0x80120000, 0x80130000
 BOUNDARIES = {
-    LOAD: ("load", 2),
-    OPEN: ("open", 6),
-    PRINT: ("print", 0),
-    PRESENT: ("present", 1),
-    PAD: ("pad", 0),
-    VSYNC: ("vsync", 1),
-    COMPARE: ("compare", 3),
-    COPY: ("copy", 3),
+    "FntLoad": ("load", 2),
+    "FntOpen": ("open", 6),
+    "FntPrint": ("print", 0),
+    "PresentFrame": ("present", 1),
+    "ReadPadPorts": ("pad", 0),
+    "VSync": ("vsync", 1),
+    "strncmp": ("compare", 3),
+    "strncpy": ("copy", 3),
 }
+
+
+def bindings(target):
+    return {
+        name: int(address, 16)
+        for name, address in re.findall(
+            r"PROVIDE\((\w+) = (0x[0-9a-f]+)\);",
+            (ROOT / f"config/{target}.symbols.ld").read_text(),
+        )
+    }
+
+
+MAIN_SYMBOLS = bindings("game.exe")
 
 
 def string(image, state, at, limit=256):
@@ -67,12 +76,14 @@ def event(image, state, name, args):
 
 
 class MenuMachine(ThinkingMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+    def __init__(self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464):
+        super().__init__(image, gp=gp)
+        self.symbols = s = symbols
+        self.boundaries = {s[name]: value for name, value in BOUNDARIES.items()}
         self.image, self.code = image, code
         if code:
             put(self, CODE, code)
-        for entry in (MENU, *BOUNDARIES):
+        for entry in (s["DebugMenu"], *self.boundaries):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -81,14 +92,19 @@ class MenuMachine(ThinkingMachine):
         return Machine.call(self, entry, *args, instruction_limit=1000000)
 
     def boundary(self, cpu, address, size, data):
-        if address == MENU:
+        s = self.symbols
+        if address == s["DebugMenu"]:
             if self.code:
                 cpu.reg_write(mips.UC_MIPS_REG_PC, CODE)
             return
-        name, count = BOUNDARIES[address]
-        if address == PRINT:
+        name, count = self.boundaries[address]
+        if address == s["FntPrint"]:
             template = cpu.reg_read(mips.UC_MIPS_REG_A0)
-            count = {TITLE_FORMAT: 2, ROW_FORMAT: 3, MORE: 1}[template]
+            count = {
+                s["DebugMenuTitleFormat"]: 2,
+                s["DebugMenuRowFormat"]: 3,
+                s["DebugMenuMoreText"]: 1,
+            }[template]
         args = tuple(
             cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(min(count, 4))
         )
@@ -102,9 +118,9 @@ class MenuMachine(ThinkingMachine):
         self.counts[name] = index + 1
         for at, changed in self.changes.get((name, index), ()):
             put(self, at, changed)
-        if address in (COMPARE, COPY):
+        if address in (s["strncmp"], s["strncpy"]):
             return
-        if address == PAD:
+        if address == s["ReadPadPorts"]:
             if not self.samples:
                 raise ValueError("debug menu requested an unexpected pad sample")
             result = self.samples.pop(0)
@@ -115,28 +131,36 @@ class MenuMachine(ThinkingMachine):
 
 
 def state_for(
-    image, count=3, cached=None, selection=0, title=b"route-edit", next_title=0
+    image,
+    count=3,
+    cached=None,
+    selection=0,
+    title=b"route-edit",
+    next_title=0,
+    *,
+    symbols=MAIN_SYMBOLS,
 ):
+    s = symbols
     state = owned(
         (),
         (
-            (NEXT - 8, 32),
-            (COLORS - 8, 24),
-            (SELECTIONS - 128, 384),
+            (s["DebugMenuNextTitle"] - 8, 32),
+            (s["BackgroundRed"] - 8, 24),
+            (s["DebugMenuSelections"] - 128, 384),
             (ENTRIES - 256, 1024),
             (TITLE - 8, 272),
             (TEXT - 8, 1536 + 16),
         ),
     )
-    start = NEXT - 8 - 0x80011800
-    patch(state, NEXT - 8, image[start : start + 32])
-    word(state, NEXT, next_title)
-    patch(state, TITLES, bytes(64))
-    patch(state, SELECTIONS, bytes(32))
+    start = s["DebugMenuNextTitle"] - 8 - 0x80011800
+    patch(state, s["DebugMenuNextTitle"] - 8, image[start : start + 32])
+    word(state, s["DebugMenuNextTitle"], next_title)
+    patch(state, s["DebugMenuTitles"], bytes(64))
+    patch(state, s["DebugMenuSelections"], bytes(32))
     patch(state, TITLE, title + b"\0")
     if cached is not None:
-        patch(state, TITLES + cached * 8, title[:8].ljust(8, b"\0"))
-        word(state, SELECTIONS + cached * 4, selection)
+        patch(state, s["DebugMenuTitles"] + cached * 8, title[:8].ljust(8, b"\0"))
+        word(state, s["DebugMenuSelections"] + cached * 4, selection)
     for i in range(-32, 64):
         text = TEXT + (i + 32) * 16
         patch(state, text, f"row {i}".encode() + b"\0")
@@ -150,7 +174,8 @@ def state_for(
 
 
 class ExpectedMenu:
-    def __init__(self, image, state, samples, changes):
+    def __init__(self, image, state, samples, changes, symbols=MAIN_SYMBOLS):
+        self.symbols = symbols
         self.image, self.state, self.samples, self.changes = (
             image,
             state,
@@ -183,28 +208,34 @@ class ExpectedMenu:
         return None
 
     def find(self, title):
+        s = self.symbols
         for index in range(8):
-            if self.boundary("compare", TITLES + index * 8, title, 8):
+            if self.boundary("compare", s["DebugMenuTitles"] + index * 8, title, 8):
                 return index
         return None
 
     def run(self, title, entries):
+        s = self.symbols
         m = self.state
         self.boundary("load", 960, 256)
         self.boundary("open", -144, -104, 288, 208, 0, 2048)
-        patch(m, COLORS, bytes(3))
+        patch(m, s["BackgroundRed"], bytes(3))
         selection = top = count = 0
         if entries:
             while value(m, entries + count * 8 + 4):
                 count += 1
             cached = self.find(title)
-            selection = 0 if cached is None else value(m, SELECTIONS + cached * 4, "<i")
+            selection = (
+                0
+                if cached is None
+                else value(m, s["DebugMenuSelections"] + cached * 4, "<i")
+            )
             if selection >= count:
                 selection = count - 1
             top = max(0, signed(selection - 10))
         buttons = repeat = 0
         while buttons not in (0x2000, 0x4000):
-            self.boundary("print", TITLE_FORMAT, title)
+            self.boundary("print", s["DebugMenuTitleFormat"], title)
             if entries:
                 row = top
                 for visible in range(20):
@@ -213,14 +244,16 @@ class ExpectedMenu:
                         break
                     self.boundary(
                         "print",
-                        ROW_FORMAT,
-                        SELECTED if row == selection else OTHER,
+                        s["DebugMenuRowFormat"],
+                        s["DebugMenuSelectedPrefix"]
+                        if row == selection
+                        else s["DebugMenuOtherPrefix"],
                         text,
                     )
                     row = signed(row + 1)
                 else:
                     if value(m, (entries + signed(top + 20) * 8 + 4) & 0xFFFFFFFF):
-                        self.boundary("print", MORE)
+                        self.boundary("print", s["DebugMenuMoreText"])
             self.boundary("present", 0)
             previous, buttons = buttons, self.boundary("pad")
             if previous:
@@ -248,11 +281,17 @@ class ExpectedMenu:
         if entries:
             index = self.find(title)
             if index is None:
-                index = value(m, NEXT, "<i")
+                index = value(m, s["DebugMenuNextTitle"], "<i")
                 following = signed(index + 1)
-                word(m, NEXT, abs(following) % 8 * (-1 if following < 0 else 1))
-            self.boundary("copy", (TITLES + index * 8) & 0xFFFFFFFF, title, 8)
-            word(m, (SELECTIONS + index * 4) & 0xFFFFFFFF, selection)
+                word(
+                    m,
+                    s["DebugMenuNextTitle"],
+                    abs(following) % 8 * (-1 if following < 0 else 1),
+                )
+            self.boundary(
+                "copy", (s["DebugMenuTitles"] + index * 8) & 0xFFFFFFFF, title, 8
+            )
+            word(m, (s["DebugMenuSelections"] + index * 4) & 0xFFFFFFFF, selection)
         self.boundary("present", 0)
         return (
             value(m, (entries + selection * 8) & 0xFFFFFFFF, "<i")
@@ -262,6 +301,7 @@ class ExpectedMenu:
 
 
 def check_case(machines, image, state, args, samples, label, changes=None, fresh=True):
+    s = machines[0].symbols
     changes = changes or {}
     for machine in machines:
         machine.events, machine.counts, machine.changes = [], {}, changes
@@ -270,12 +310,12 @@ def check_case(machines, image, state, args, samples, label, changes=None, fresh
         if fresh:
             for at, data in state.items():
                 put(machine, at, bytes(data))
-    expected = ExpectedMenu(image, state, samples, changes)
+    expected = ExpectedMenu(image, state, samples, changes, s)
     result = expected.run(*args)
     if expected.samples:
         raise ValueError(f"{label}: unused expected pad samples")
     for i, machine in enumerate(machines):
-        actual = machine.checked_call(MENU, *args)
+        actual = machine.checked_call(s["DebugMenu"], *args)
         if actual != result or machine.events != expected.events or machine.samples:
             raise ValueError(
                 f"{label}: machine {i} return, boundary order/state or pad samples differ"
@@ -283,23 +323,19 @@ def check_case(machines, image, state, args, samples, label, changes=None, fresh
     verify(machines, state)
 
 
-def check():
-    image = (ROOT / "discs/jp/game.exe").read_bytes()
-    rebuilt = (ROOT / ".build/game.exe/image.bin").read_bytes()
-    spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
-    if hashlib.sha256(image).hexdigest() != spec["sha256"] or rebuilt != image:
-        raise ValueError("run the exact GAME.EXE build first")
-    code = compile_fixture(
-        ROOT / "nonmatching/game.exe/debug_menu.c", CODE, ("DebugMenuNextTitle",)
-    )
-    machines = [MenuMachine(image), MenuMachine(rebuilt), MenuMachine(image, code)]
+def check_cases(machines, image):
+    s = machines[0].symbols
+
+    def prepare(*args, **kwargs):
+        return state_for(image, *args, symbols=s, **kwargs)
+
     count = 0
     for size, cached, selection in itertools.product(
         (0, 1, 19, 20, 21, 41),
         (None, 0, 3, 7),
         (-2147483648, -2147483647, -3, 0, 10, 20, 40, 99),
     ):
-        state = state_for(image, size, cached, selection)
+        state = prepare(size, cached, selection)
         check_case(
             machines,
             image,
@@ -327,7 +363,7 @@ def check():
         check_case(
             machines,
             image,
-            state_for(image, size),
+            prepare(size),
             (TITLE, entries),
             schedule,
             f"pad {entries, size, schedule}",
@@ -337,7 +373,7 @@ def check():
         check_case(
             machines,
             image,
-            state_for(image, next_title=next_title),
+            prepare(next_title=next_title),
             (TITLE, ENTRIES),
             (0x2000, 0),
             f"cache cursor {next_title}",
@@ -347,14 +383,14 @@ def check():
         check_case(
             machines,
             image,
-            state_for(image, title=title),
+            prepare(title=title),
             (TITLE, ENTRIES),
             (0x2000, 0),
             f"title length {len(title)}",
         )
         count += 1
-    for title in (TITLES + 24, TEXT):
-        state = state_for(image, cached=3, selection=2)
+    for title in (s["DebugMenuTitles"] + 24, TEXT):
+        state = prepare(cached=3, selection=2)
         check_case(
             machines,
             image,
@@ -365,13 +401,13 @@ def check():
         )
         count += 1
     for offset in (-1, 1):
-        state = state_for(image)
-        patch(state, TITLES - 1, bytes(range(33, 98)) + b"\0")
+        state = prepare()
+        patch(state, s["DebugMenuTitles"] - 1, bytes(range(33, 98)) + b"\0")
         check_case(
             machines,
             image,
             state,
-            (TITLES + offset, ENTRIES),
+            (s["DebugMenuTitles"] + offset, ENTRIES),
             (0x2000, 0),
             f"overlapping title copy {offset}",
         )
@@ -380,23 +416,28 @@ def check():
         {("print", 1): [(ENTRIES + 12, bytes(4))]},
         {("present", 0): [(TITLE, b"changed-title\0")]},
         {("present", 1): [(ENTRIES, struct.pack("<i", -1234567))]},
-        {("compare", 0): [(TITLES, b"route-ed"), (SELECTIONS, struct.pack("<i", 2))]},
+        {
+            ("compare", 0): [
+                (s["DebugMenuTitles"], b"route-ed"),
+                (s["DebugMenuSelections"], struct.pack("<i", 2)),
+            ]
+        },
         {("copy", 0): [(TITLE, b"new\0")]},
-        {("pad", 1): [(NEXT, struct.pack("<i", 7))]},
-        {("present", 0): [(TITLES + 48, b"route-ed")]},
+        {("pad", 1): [(s["DebugMenuNextTitle"], struct.pack("<i", 7))]},
+        {("present", 0): [(s["DebugMenuTitles"] + 48, b"route-ed")]},
     )
     for change in mutations:
         check_case(
             machines,
             image,
-            state_for(image),
+            prepare(),
             (TITLE, ENTRIES),
             (0x2000, 0),
             f"live mutation {change}",
             change,
         )
         count += 1
-    state = state_for(image, 41)
+    state = prepare(41)
     for index in range(20):
         patch(
             state,
@@ -413,8 +454,33 @@ def check():
             f"carried menu {index}",
             fresh=index == 0,
         )
+    return count, 20
+
+
+def check():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--target", choices=("game.exe", "trial.exe"), default="game.exe"
+    )
+    args = parser.parse_args()
+    specs = json.loads((ROOT / "config/images.json").read_text())
+    image, rebuilt = verified_images(args.target, specs)
+    symbols = bindings(args.target)
+    gp = int(specs[args.target]["gp"], 0)
+    code = compile_fixture(
+        ROOT / "nonmatching/game.exe/debug_menu.c",
+        CODE,
+        ("DebugMenuNextTitle",),
+        target=args.target,
+    )
+    machines = [
+        MenuMachine(image, symbols=symbols, gp=gp),
+        MenuMachine(rebuilt, symbols=symbols, gp=gp),
+        MenuMachine(image, code, symbols=symbols, gp=gp),
+    ]
+    count, carried = check_cases(machines, image)
     print(
-        f"Debug menu: {count} transition/cache/alias cases and 20 carried menus pass retail/rebuilt/independent draft; actual strncmp/strncpy, rendered text arguments, live data, full guarded state and ABI; font/presentation/pad/VSync supplied"
+        f"{args.target} debug menu: {count} transition/cache/alias cases and {carried} carried menus pass retail/rebuilt/independent draft; actual strncmp/strncpy, text arguments, live data, full guarded state and ABI; font/presentation/pad/VSync supplied"
     )
 
 

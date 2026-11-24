@@ -7662,6 +7662,25 @@
         "start": "0x67b64",
         "size": 480
       }
+    },
+    {
+      "start": "0x3674",
+      "size": 288,
+      "source": "src/game.exe/executable.c",
+      "functions": [
+        "LaunchExecutable"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x38d0",
+      "size": 36,
+      "source": "src/game.exe/system_error.c",
+      "functions": [
+        "SystemOut"
+      ]
     }
   ],
   "trial/datamng.bin": [

@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **364 matching engine functions / 176,280 text bytes in
-261 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
+TRIAL.EXE now contains **366 matching engine functions / 176,604 text bytes in
+263 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -132,8 +132,17 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 405 reviewed boundaries: 364 matching C, 35 complete
+Trial's partial census now has 409 reviewed boundaries: 366 matching C, 37 complete
 nonmatching drafts and six handwritten functions.
+Executable handoff and fatal-error handling now share exact GAME C. The adjacent
+save initializer and diagnostic menu reuse complete nonmatching drafts. Both
+images pass ten launch cases, three retained cleanup registrations through two
+launches/six callbacks, four complete save resets and six fatal paths through the
+actual menu. Another 278 menu cases and twenty retained menu sessions pass per
+image, including title-cache aliases and live mutations. Independent C, guarded
+state and returning ABI are checked; fatal paths stop at exit with its original
+frame intact. Loading, arbitrary callbacks, CD/Exec, font, pad, presentation and
+exit are supplied; actual executable transfer and ordinary play remain unverified.
 Eight HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
 registration, mission timers, notices and failure prompts. The complete HUD
 initializer and clock renderer remain drafts, each four bytes shorter than retail.
@@ -766,7 +775,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **957 functions / 509,048 text bytes in 719 units**.
+Total exact C coverage is **959 functions / 509,372 text bytes in 721 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 47 additional data units own **45,951 initialized bytes**. Twenty-one GAME
@@ -907,8 +916,9 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
 ./dev.sh python3 tools/check_input_tables.py      # four real button maps, actor commands, carried packet/history sequences and ready selection
-./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
+./dev.sh python3 tools/check_system.py            # both images: live cleanup/handoff, save defaults and actual fatal menu
 ./dev.sh python3 tools/check_debug_menu.py        # complete debug-menu draft, scrolling, repeat, title cache and aliased state
+./dev.sh python3 tools/check_debug_menu.py --target trial.exe
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence
 ./dev.sh python3 tools/check_backgrounds.py       # texture cells, allocation failures, draw dispatch and disposal
 ./dev.sh python3 tools/check_graphics_init.py     # view/page setup, retained state and initial presentation

@@ -1305,3 +1305,4 @@ PROVIDE(DrawSpriteEffect = 0x8003d708);
 PROVIDE(DrawBloodEffect = 0x80040150);
 PROVIDE(DrawBloodPool = 0x800414f0);
 PROVIDE(DrawWaterRipple = 0x80044828);
+PROVIDE(InitSaveState = 0x80014990);

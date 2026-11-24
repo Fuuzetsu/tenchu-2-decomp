@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 364 matching engine functions / 176,280 text bytes in
-261 units, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
+TRIAL.EXE now adds 366 matching engine functions / 176,604 text bytes in
+263 units, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -148,8 +148,18 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 405 reviewed entries remain a
-partial census: 364 matching C, six assembly bodies and 35 complete drafts.
+executed draft with 30 differing words. Trial's 409 reviewed entries remain a
+partial census: 366 matching C, six assembly bodies and 37 complete drafts.
+Executable handoff and fatal-error handling now use exact shared GAME source;
+the adjacent save initializer and diagnostic menu reuse complete nonmatching C.
+Both images pass ten launch cases, three retained cleanup registrations through
+two launches/six callbacks, four complete save resets and six actual fatal-menu
+paths, plus 278 menu cases and twenty retained menu sessions per image. Guards,
+live callback changes, actual registration/RNG/memset, title comparison/copy and
+returning ABI agree across retail/rebuilt/independent C. Fatal checks stop at exit
+with the original 24-byte frame intact. Loading, arbitrary callbacks, CD/Exec,
+font/pad/presentation and terminal exit remain supplied; no executable transfer
+or ordinary-play coverage is added.
 Eight HUD bodies now match, with complete initializer/clock drafts each four
 bytes shorter than retail. Another 947 owned cases and two division traps pass
 retail/rebuilt/independent C, plus 493 carried calls through 484 HUD/failure frames.
@@ -434,7 +444,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 957 function bodies / 509,048 text bytes in 719 units, counting
+Total exact C is 959 function bodies / 509,372 text bytes in 721 units, counting
 shared functions separately in each compiled image.
 47 separate data units now own 45,951 initialized bytes: twenty-one main
 units / 19,298 bytes across actor, terrain, stealth, AI and item tables, including
@@ -14469,3 +14479,70 @@ Probes remain ignored in .build/main-engine-matching-20261125; effect outputs ar
 in .build/effect-data-20261125 and .build/fixtures. Continue the main game/engine
 matching gaps and remaining source data, then every other executable/module and
 the full boundary/SDK/indirect-call and ordinary-play audits. The goal is active.
+
+## Trial system block and shared executable handoff (2026-11-25)
+
+Starting from `e36b895`, the complete 1,652-byte system block at
+80014e74..800154e8 is reviewed. LaunchExecutable (288 bytes) and SystemOut
+(36 bytes) compile exactly from the existing GAME sources. Main/trial comparisons
+have thirteen and two changed words respectively, all verified calls/address
+relocations. The launcher is reached by both mission exit paths; the fatal
+wrapper is reached by allocation, file, sound-bank and collision failures.
+
+Launch preserves signed-short cleanup counts, rechecks the count after each
+callback and reads each handler live. CD mode and executable reads retry without
+limits; VSync callbacks are disabled before cleanup and restored before reading.
+Only EXEC's stack address/size are changed, to 801ffff0 and zero. SystemOut
+selects the default title only for a null argument, runs the diagnostic menu
+without entries, then calls exit(0) without returning. No source body is duplicated.
+
+The adjoining InitSaveState (80014f94 / 316) differs from GAME only at its two
+memset calls. It retains the same complete 312-byte draft, including stock,
+record, slot and option defaults over all 0x828 saved bytes. No direct caller was
+found in the scanned trial game region; its identity follows the complete body
+and fixed saved-state accesses. DebugMenu (800150f4 / 1,012) has 42 relocated
+words and no other body differences from GAME. Its shared draft remains 1,064
+bytes. Both are now recorded as reviewed trial drafts, outside exact C coverage;
+the original compiler residuals remain unresolved.
+
+check_system.py now runs three independent lanes for both images. Ten launch
+cases cover negative/maximum cleanup counts, growth/shrinkage, replacement of a
+later callback, modified mode bytes across CD retries and executable read retries.
+A retained sequence executes three real registrations (including a duplicate),
+then two launches with six callbacks. The first callback tail-calls actual
+registration to append a new callback during traversal; the second launch repeats
+that registration. New entries reseed the actual RNG, while duplicates preserve
+it. Callback bodies and transport remain supplied.
+
+Four complete-buffer save cases execute actual memset and preserve guards, clear
+order and ABI. Six fatal cases execute SystemOut and the complete menu, reaching
+exit(0) after confirm/cancel, held-input release and idle/directional frames with
+null or explicit titles. Ordered text/presentation/input events, all owned state,
+callee-saved registers and the pending 24-byte fatal frame agree. The terminal
+exit is observed and stopped; no BIOS exit or executable transfer is claimed.
+
+check_debug_menu.py now accepts explicit target symbols and GP. Both images retain
+278 transition/cache/alias cases and twenty consecutive menu sessions with actual
+SDK strncmp/strncpy. Empty menus, negative cached selections, wrapped replacement
+indices, paging, input repeats, overlapping titles and live callback changes remain
+covered. Font output, pad sampling, presentation and VSync are supplied, so these
+checks establish CPU/source behavior rather than rendered UI or ordinary play.
+
+Two exact entries / 324 text bytes raise global C coverage to 959 image-local
+functions / 509,372 text bytes / 721 units. Trial becomes 366 / 176,604 / 263 with
+37 complete drafts and six handwritten functions among 409 reviewed entries in
+its partial census. Main stays at 481 exact functions / 33 drafts. Initialized
+data, assembly and ordinary-play coverage are unchanged. Generated comparisons,
+linked fixtures and logs remain ignored in .build/trial-system-20261125,
+.build/match and .build/fixtures.
+
+Continue main game/engine matching using primary instruction/type evidence, the
+remaining trial/other-image boundaries, SDK/data/indirect-call audits and the
+existing BizHawk ordinary-play workflow. The full multi-image goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images, and
+./dev.sh ./Build test passes 34 repository tests with 271-file Python lint/format.
+Main file regressions retain 333 hashes, pack/path cases, eight read-setup and
+thirteen polling cases, bundles and cleanup/RNG checks. Trial I/O retains all
+1,310 cases. Trial mission retains 330 helpers, 94 complete cases / 26,356 frames
+and 154 boundary/live-handoff cases, with the existing supplied boundaries.
