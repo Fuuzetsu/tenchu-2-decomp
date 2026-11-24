@@ -3971,6 +3971,17 @@
       ]
     },
     {
+      "start": "0x52bc0",
+      "size": 212,
+      "source": "src/game.exe/result_number.c",
+      "functions": [
+        "DrawResultNumber"
+      ],
+      "gp_externs": [
+        "ResultNumberSprite"
+      ]
+    },
+    {
       "start": "0x52c94",
       "size": 552,
       "source": "src/game.exe/mission_failure.c",

@@ -18,7 +18,8 @@ short RunResults(short mode)
     unsigned long buffer[160];
     short i, j, score, rank, count, item, amount, sequence;
     short intensity, green, blue;
-    short buttons, previous, result;
+    int buttons, previous_buttons;
+    short result;
     unsigned long *file;
     GsBG *background;
     GsSPRITE *rank_sprite;
@@ -81,9 +82,9 @@ short RunResults(short mode)
     file = LoadFile(ResultRanksImagePath);
     rank_sprite = CreateSprite(LoadTimImage(file));
     vfree(file);
-    rank_sprite->x = 46;
     rank_sprite->y = 60;
-    rank_sprite->h = (rank_sprite->h / 7 + (rank_sprite->h - rank_sprite->h / 7) / 2) / 4;
+    rank_sprite->x = 46;
+    rank_sprite->h /= 7;
     rank_sprite->my = rank_sprite->h / 2;
 
     if (MissionStats->bosses < MissionStats->combat_kills &&
@@ -215,13 +216,13 @@ short RunResults(short mode)
         SaveState->records[1][10].time_tenths != MISSION_RECORD_UNCLEARED)
         SaveState->unknown08 |= 2;
 
-    /* Retail leaves the prior input uninitialized before the first poll. */
+    /* Retail leaves the prior input uninitialized before the first poll.
+       That first test uses the full word; each new pad value is signed short. */
     result = 0;
     do {
         VSync(2);
-        previous = buttons;
         buttons = ReadPadPorts();
-        if (previous == 0) {
+        if (previous_buttons == 0) {
             if (buttons == 8)
                 result = -1;
             else if (buttons == 0x4000)
@@ -231,13 +232,17 @@ short RunResults(short mode)
             else if (buttons == 0x2000)
                 break;
         }
+        previous_buttons = buttons;
     } while (result == 0);
     PlaySoundEffect(2, 127);
     VSync(60);
-    rectangle.x = rectangle.y = 0;
+    rectangle.x = 0;
+    rectangle.y = 0;
     rectangle.w = 320;
     rectangle.h = 480;
-    BackgroundRed = BackgroundGreen = BackgroundBlue = 0;
+    BackgroundRed = 0;
+    BackgroundGreen = 0;
+    BackgroundBlue = 0;
     ClearImage(&rectangle, 0, 0, 0);
     PresentFrame(0);
     LoadMissionSound(-1, -1);

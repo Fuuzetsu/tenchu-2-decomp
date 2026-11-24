@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **479 recovered
-C functions / 273,672 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
+C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
 and 739 bytes of small data, alongside 6,141 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -41,9 +41,14 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-another 35 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 34 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
+The results-number renderer now matches all 212 bytes, including live sprite/text
+reloads and its empty-string path. The full results-screen draft retains the
+uninitialized first-input word and the signed-short narrowing of subsequent
+polls. Its 600 saved score/reward cases, 28 complete framebuffer/resource/input
+cases and 22 number-rendering cases pass; device calls remain supplied boundaries.
 `game/event.bin` adds **35 matching C functions / 19,180 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
@@ -645,7 +650,7 @@ Camera/cursor, route traversal/validation and their helpers execute; terrain and
 patrol editing, sound and SDK view publication remain supplied. The drafts retain
 the same-cell relocation bug, full-pool early return and live callback reloads.
 These are instruction/state fixtures, not ordinary editor/play evidence.
-Total exact C coverage is **920 functions / 460,296 text bytes in 687 units**.
+Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME

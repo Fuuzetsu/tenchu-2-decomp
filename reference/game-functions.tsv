@@ -512,8 +512,8 @@
 80062b90	1660	RunIntroduction	Descriptive name; JP title/narration, sprite slices and columns, XA/input/fade transitions and asymmetric cleanup; exact C/table
 8006320c	512	RunMovieSequence	Descriptive name; JP frame-count gate, movie overlay, caller-held input, frame loop and graphics/map storage restore; exact C
 8006340c	48	RunEventSequence	Descriptive name; JP event-module loading, fixed overlay entry and signed-short result; exact C
-8006343c	3972	RunResults	Reviewed full JP body/callers and nonmatching/game.exe/mission_results.c; complete behavior-checked C draft, not matching coverage
-800643c0	212	DrawResultNumber	Reviewed full JP body/callers and nonmatching/game.exe/result_number.c; complete behavior-checked C draft, not matching coverage
+8006343c	3972	RunResults	Reviewed full JP body/callers and nonmatching/game.exe/mission_results.c; complete behavior-checked 3940-byte draft, including full-word initial input latch; not matching coverage
+800643c0	212	DrawResultNumber	Reviewed full JP body and result-screen callers; explicit empty-string guard and cursor loop retain live sprite/text callbacks; exact C
 80064494	552	RunMissionFailure	Descriptive name; JP character background, input release gate, fade cadence, timeout and cleanup; exact C
 800646bc	888	PrepareMissionArea	Reviewed full JP body/callers and nonmatching/game.exe/mission_prepare.c; complete behavior-checked C draft, not matching coverage
 80064a34	5588	RunMission	Descriptive name; JP complete loading, pause, six objectives, countdown, carry state and cleanup; exact C/table and saved mission replay

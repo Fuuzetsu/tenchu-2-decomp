@@ -507,7 +507,7 @@ def full_checks(original, rebuilt, rows):
         ROOT / "nonmatching/game.exe/mission_results.c", FULL_CODE, GP
     )
     number = compile_fixture(
-        ROOT / "nonmatching/game.exe/result_number.c",
+        ROOT / "src/game.exe/result_number.c",
         NUMBER_CODE,
         ["ResultNumberSprite"],
     )
@@ -531,6 +531,20 @@ def full_checks(original, rebuilt, rows):
         check_full_case(machines, rows[1], 0, page, 8, frame, inputs=[8, 0, 8])
         check_full_case(machines, rows[1], 0, page, 8, frame, inputs=[8], prior=0)
         count += 2
+        # The first prior-input test uses the entire incoming S7 word. Later
+        # polls replace it with the signed-short result of ReadPadPorts.
+        for prior in (0x10000, 0x80000000, 0xFFFF0000, 0x12340000):
+            check_full_case(
+                machines,
+                rows[1],
+                0,
+                page,
+                8,
+                frame,
+                inputs=[8, 0, 0x10008],
+                prior=prior,
+            )
+            count += 1
     print(
         f"Result numbers: {number_checks(machines)} glyph/coordinate/live-pointer cases pass",
         flush=True,

@@ -48,11 +48,11 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 479 C functions / 273,672 text bytes in 359 units,
+GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
 plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,141
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. Another 35 complete C drafts remain nonmatching. All 520 currently
+separately. Another 34 complete C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
@@ -12985,3 +12985,45 @@ handwritten assembly coverage are unchanged. Next recover terrain/patrol editing
 resolve these draft matches and the remaining main game/engine drafts, then the
 other images, full boundary/data audits and ordinary-play integration. The full
 goal remains active.
+
+
+## Exact results numbers and first-input fidelity (2026-11-25)
+
+Starting from `7da595f`, DrawResultNumber at 800643c0..80064494 now matches
+all 212 bytes. An explicit empty-string guard followed by a cursor do/while loop
+recovers the original control flow under the unchanged compiler profile. The
+source moves from nonmatching to src/game.exe/result_number.c and becomes an
+owned GAME unit. Spaces still advance X; every other nonzero byte selects a
+glyph with unsigned-character arithmetic. The global sprite and future text
+remain live across submissions, and the initial texture V is restored through
+the final sprite pointer.
+
+The full RunResults draft now compiles to 3,940 versus 3,972 retail bytes.
+Its rank-image slicing uses ordinary division by seven instead of an expanded
+division identity, and rectangle/background clearing follows retail store order.
+A new regression exposed a real first-input mismatch: the old short latch tested
+only the low half of incoming S7, while retail tests all 32 bits. A separate int
+previous-input latch preserves that initial caller word and receives each newly
+narrowed pad value after the decision. The pinned compiled draft retains S7 for
+this state; no initialization, register pin, padding or instruction patch is used.
+The routine remains a complete nonmatching draft, with register, instruction and
+scheduling differences still unresolved.
+
+All 600 existing JP score/record/reward records, 28 complete framebuffer/resource/
+input cases and 22 glyph/coordinate/live-pointer cases pass original, rebuilt and
+independently linked source. The eight added complete calls cover four nonzero
+incoming words with zero low halves on both drawing pages, and a supplied pad
+word with high bits set verifies subsequent signed-short narrowing. The prior
+source fails the new ordered-call comparison. Device/file/allocation boundaries
+remain supplied; these checks add no ordinary-play or displayed-frame evidence.
+
+Required check-all passes all thirteen exact images. Test passes 34 tool tests
+and 248-file Python lint/format checks. GAME now has 480 exact C bodies / 273,884
+text bytes / 360 units and 34 complete drafts. Overall exact C is 921 image-local
+functions / 460,508 text bytes / 688 units. Data and handwritten assembly totals
+are unchanged. The main census still reviews 520 game boundaries; 449 SDK
+proposals, the existing SystemOut extent disagreement, 36 unclassified call
+targets and 329 data-pointer targets remain audit work. Next continue the main
+results, mission preparation, actor and engine matches, then the remaining
+images/modules, data/boundary audits and ordinary-play integration. The complete
+multi-image goal remains active.

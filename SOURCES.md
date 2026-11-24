@@ -13881,3 +13881,66 @@ inventory now reviews eighteen of 42 provisional entries with no gaps/conflicts,
 proposed bodies remain unreviewed. This increment adds two exact functions /
 380 text bytes / two units; initialized-data, assembly and ordinary-play
 coverage are unchanged.
+
+
+## Exact result-number drawing and full-word results input
+
+Starting from local `7da595f`, the pinned JP GAME.EXE, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+supplies DrawResultNumber at 800643c0..80064494 / 212 bytes. The complete C body
+now lives at src/game.exe/result_number.c. Its explicit empty-text guard and
+cursor do/while loop reproduce every instruction, including the 32-byte frame,
+under the existing profile and ResultNumberSprite GP binding. No partial byte
+replacement, compiler option change or assembly workaround is involved.
+
+The original result-screen callers at 8006380c onward corroborate the text and
+signed-short coordinate interface. Glyph selection preserves unsigned plain char,
+space advancement, '+'/'-' indices ten/eleven, eight-unit X increments, wrapped
+texture V and reloads of the live global sprite after DrawSprite. The initial V
+is restored through whichever sprite pointer is live when the loop ends. Existing
+number-only checks include all 255 nonzero character values, an empty string,
+embedded NUL, signs/spaces, zero/large heights, coordinate overflow and callbacks
+that replace the sprite pointer or edit a future text character.
+
+RunResults remains nonmatching at 8006343c..800643c0 / 3,972 retail bytes; its
+revised draft emits 3,940. The rank-height sequence at 800637c0..8006380c uses
+unsigned division by seven followed by halving for the sprite origin. The earlier
+expanded quotient expression was mathematically equivalent but obscured that
+operation. Ordinary `h /= 7` recovers the intended scalar calculation. The
+rank-coordinate and final rectangle/background assignments now follow the
+retail order. Instruction selection, register allocation and other scheduling
+differences remain, so this routine contributes no exact C coverage.
+
+At 800642d0 retail copies the entire incoming S7 word, narrows the new pad result
+at 800642d4/800642dc and tests the prior word at 800642d8. The prior draft's short
+local instead discarded the prior word's upper half, accepting an initial key
+when a caller supplied a nonzero word such as 00010000. The source now separates
+the int previous-input latch from the current decoded buttons and updates it
+after the decision. Its pinned compiled body retains incoming S7, tests all bits
+on the first poll and narrows each new ReadPadPorts result. S7, stack and GP are
+restored on return. This deliberately retains the uninitialized first-poll quirk;
+it does not add a zero initial state or hide a register mismatch in the fixture.
+
+Read-only PC revision c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-game-module/c/8006343c.c, was consulted for
+control-flow context and its retained unaff_s7 observation. The existing private
+jp-results-oracle.jsonl in that directory supplies the same 600 saved scoring,
+record and reward cases. T1 revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/main.exe/STAGE.C, remains scoring context only; no T1 algorithm or layout is
+substituted. The previously recorded viewer and glitch-research revisions remain
+background provenance, with no new imported code or capture from either.
+
+The owned checker now runs 28 complete calls in addition to the 600 phase cases
+and 22 number cases. Four initial S7 words (00010000, 80000000, ffff0000 and
+12340000) are tested on both pages with press/release/press input; the final
+supplied pad value 00010008 verifies new-value narrowing. The old source fails
+the new ordered-event comparison; the corrected draft passes without changing
+the original or rebuilt images. Whole guarded state, rows, resource/drawing
+order, return values and RNG remain checked. TIM parsing/preparation, formatting
+and RNG execute; files, allocation, GPU operations, pad/VSync and sound remain
+supplied. This establishes no ordinary-input capture or rendered results screen.
+
+All thirteen rebuilt image comparisons and 34 tool tests pass, as do Python lint
+and format checks for 248 files. The increment adds one matching C function /
+212 text bytes / one GAME unit; it adds no data or handwritten assembly coverage.
+Assets, private exports, compiler variants and generated listings remain ignored.
