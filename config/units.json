@@ -5563,6 +5563,19 @@
       ]
     },
     {
+      "start": "0x111e8",
+      "size": 1204,
+      "source": "src/trial.exe/actor_water.c",
+      "functions": [
+        "ControlCurrentActorWater"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ]
+    },
+    {
       "start": "0x1169c",
       "size": 556,
       "source": "src/game.exe/actor_jump_start.c",
@@ -6308,6 +6321,14 @@
       "source": "src/game.exe/explosion_spawn.c",
       "functions": [
         "SpawnExplosion"
+      ]
+    },
+    {
+      "start": "0x21900",
+      "size": 8,
+      "source": "src/trial.exe/actor_healing.c",
+      "functions": [
+        "SpawnActorHealing"
       ]
     },
     {

@@ -15654,3 +15654,79 @@ Trial mission retains 330 helpers, 94 full cases / 26,356 frames and 154 boundar
 cases. Required check-all passes all thirteen images, and test passes 34
 repository tests plus 269-file Python lint/format. Their supplied boundaries and
 ordinary-play limitations remain unchanged.
+
+## Trial water control and the disabled healing effect (2026-11-25)
+
+Primary evidence is the hash-verified JP TRIAL.EXE. ControlCurrentActorWater
+owns 800229e8..80022e9c (1,204 bytes, 24-byte frame), called by the reviewed
+DispatchCurrentActorState at 8001f30c. The main-image implementation at
+80022998 / 1,100 bytes, already exact in `f4f9e84`, moves unchanged into shared
+source with the trial-only suffix. Both wrappers compile to their entire retail
+instruction sequences under the ordinary pinned profile. The trial suffix at
+80022dac..80022e14 is 104 bytes, not an inferred T1 behavior.
+
+The suffix tests kind & f0 == 10 and health != 0, including negative health.
+It calls SpawnCurrentActorSplash(1) before assigning b08/speed one, calls
+ChangeCurrentActorAction and then clears the reloaded actor's health. The later
+live-motion comparison can return zero, allowing death dispatch in the same
+frame. The shared rules preserve the kind-75 exemption, zero-health b08/b0a
+selection, clip-duration-minus-one narrowing, wading recovery, surface position,
+submerged action whitelist and delayed height/restart writes.
+
+Trial's calls bind ChangeCurrentActorAction at 8001f758, RecoverCurrentActor at
+8001fa7c, PlayActorVoice at 8001f0bc, SpawnCurrentActorSplash at 8002c6a0 and
+GetModelDimensions at 8002e740. CurrentActor/Bottom/Surface/Position/Motion/
+Rotation/Velocity/Depth occupy 80084220..8008423f; the input/action/speed halfwords
+use GP offsets 804/806/808. PlayerActor is 80083e58 and CameraMode is 800842b0.
+No new guessed symbol addresses are needed.
+
+SpawnActorHealing at 80033100..80033108 is jr ra / nop. Its direct JAL callers
+are 80021ac4 in damage handling, 80027b60 in swimming and 8002961c in item
+handling. The existing actor/effect declaration and those arguments identify
+the empty trial counterpart; the real campaign particle implementation remains
+separate. The no-op does not dereference even null/invalid actor pointers.
+
+Read-only sibling context, rechecked at these revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/MOTION.C::SwimCheck. T1's model-motion availability, camera and
+  splash flow differ; its debug names provide comparison context only.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-core/src/tenchu2/control/dispatch.rs::water_control and the
+  water-depth context in crates/tenchu-core/src/tenchu2/physics.rs. These describe
+  campaign behavior; the
+  trial drowning suffix is independently established by T2 instructions.
+  private/tenchu2-campaign-20261108/jp-dispatch-oracle.jsonl and its motion
+  library are reused read-only for regression and remain uncommitted.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's existing BizHawk ordinary-play workflow; no new capture is claimed.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone/live-RAM distinction; viewer output is not runtime proof here.
+
+tools/check_trial_water.py independently links the complete trial source pack
+and compares guarded state, ordered calls, action requests and returning ABI.
+Its 850 scalar, nine callback-mutation and 24 no-op cases supply recovery,
+motion changes and presentation. Callback cases redirect actor, motion,
+position, rotation and velocity globals and alter health, requests, clip time,
+height and water levels to establish the live-read/write order.
+
+One retained swimming sequence executes 64 actor ticks, two actual recoveries
+and the real breath/healing no-ops. Four drowning sequences execute another
+192 actor ticks and 192 item ticks, sixteen actual drops through landing and
+620 supplied draws. Three trial kinds enter death in the first frame; the
+player sequence reaches it through actual breath/health drain. Real actions,
+swimming/death, collision cleanup, item allocation and handlers execute.
+Terrain, poses, animation selection/timing, equipment and presentation remain
+supplied. These are source/CPU fixtures, not ordinary-play or rendered evidence.
+
+Regression retains 3,134 authored campaign dispatch/environment cases and all
+24,000 saved JP records, plus 3,107 trial state cases and 320 actor / 128 item
+ticks with eight actual drops. Two exact bodies / 1,212 bytes raise global C
+coverage to 957 functions / 509,048 text bytes / 719 units. Trial is 364 /
+176,280 / 261 with 35 drafts and six handwritten bodies among 405 partially
+inventoried boundaries. Main, initialized-data, handwritten and ordinary-play
+coverage are unchanged. Outputs remain ignored in .build/trial-water-control-20261125
+and .build/fixtures; no sibling repositories are modified.
+
+Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
+test passes all 34 repository tests and 270-file Python lint/format.

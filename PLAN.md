@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 362 matching engine functions / 175,068 text bytes in
-259 units, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
+TRIAL.EXE now adds 364 matching engine functions / 176,280 text bytes in
+261 units, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -148,8 +148,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 403 reviewed entries remain a
-partial census: 362 matching C, six assembly bodies and 35 complete drafts.
+executed draft with 30 differing words. Trial's 405 reviewed entries remain a
+partial census: 364 matching C, six assembly bodies and 35 complete drafts.
 Eight HUD bodies now match, with complete initializer/clock drafts each four
 bytes shorter than retail. Another 947 owned cases and two division traps pass
 retail/rebuilt/independent C, plus 493 carried calls through 484 HUD/failure frames.
@@ -173,6 +173,14 @@ cases and 320 carried actor-dispatch ticks. Two death sequences also execute
 472 supplied draws. Trial's rear-bank/escape quirks, kind 0x11 falling damage and
 death drop behavior are retained; terrain, poses, motion selection/timing,
 equipment and presentation remain supplied. Ordinary-play coverage is unchanged.
+The 1,204-byte water-transition controller and eight-byte disabled healing
+effect now match. Trial's kind-10..1f drowning rule retains splash/action/health
+write order and the same-frame death handoff. Another 883 scalar/callback/no-op
+cases and 256 carried actor ticks execute water, swimming, recovery, breath-item
+and death paths. Four death sequences execute 192 item ticks, sixteen actual
+drops through landing and 620 supplied draws. Terrain, poses, animation
+selection/timing, equipment and presentation remain supplied; no ordinary-play
+coverage is added.
 All twelve trial actor-state handlers now have readable source. Attack entry and
 attack playback remain two complete nonmatching drafts / 6,888 retail text bytes,
 sharing the corresponding main candidates. Entry retains eight register
@@ -426,7 +434,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 955 function bodies / 507,836 text bytes in 717 units, counting
+Total exact C is 957 function bodies / 509,048 text bytes in 719 units, counting
 shared functions separately in each compiled image.
 43 separate data units now own 44,871 initialized bytes: nineteen main
 units / 18,758 bytes across actor, terrain, stealth, AI and item tables, including
@@ -14336,3 +14344,58 @@ cases / 26,356 frames and 154 boundary cases after the typed table-name change.
 Required check-all passes all thirteen images; test passes 34 repository tests
 and 269-file Python lint/format. These regressions retain their documented
 supplied boundaries and add no ordinary-play coverage.
+
+## Trial water transitions and disabled healing (2026-11-25)
+
+Starting from `f4f9e84`, ControlCurrentActorWater at 800229e8..80022e9c now
+matches all 1,204 bytes. The existing 1,100-byte campaign controller moves into
+src/shared/actor_water.inc; the trial wrapper adds its 104-byte drowning rule.
+After ordinary depth handling, kinds 0x10..0x1f with nonzero health emit a splash,
+request action b08 at speed mode one, change action and then clear the live
+actor's health. Negative health also enters this path. The actor/motion globals
+remain live across callbacks. When motion selection succeeds, the final action
+comparison returns zero and the outer dispatcher executes death in the same
+frame. The common kind-75 exemption, zero-health clip-end selection, surface
+snaps, wading recovery, height narrowing and animation restart remain intact.
+
+SpawnActorHealing at 80033100..80033108 is the original empty trial entry.
+Damage, swimming and item callers establish its identity; it neither reads its
+arguments nor spawns particles. The campaign effect implementation is unchanged.
+This is a reviewed retail no-op, not a placeholder for unrecovered code.
+
+tools/check_trial_water.py adds 850 scalar cases, nine callback-mutation cases
+and 24 disabled-entry cases against retail, rebuilt and independently linked C.
+The checks cover all water action groups, signed health, kind boundaries,
+requested/live motion disagreement, failed supplied motion changes, short/word
+wrapping and live actor/position/motion changes at external calls. Complete owned
+regions, guards, ordered calls, requests, returns and returning ABI agree.
+Recovery, action selection and presentation are supplied in these isolated cases.
+
+A retained 64-tick swimming sequence executes actual water, swimming, recovery
+and action wrappers. It consumes one breath item, calls both actual disabled
+breath/healing entries, crosses depth transitions and returns to standing via
+two real recoveries. Four retained drowning sequences add 192 actor and 192
+item-dispatch ticks: three kind-group cases (including negative health) enter
+death in the first frame, and a player reaches drowning through periodic breath/
+health drain. Actual death, collision cleanup, pool allocation and pickup
+handlers drop sixteen carriers through landing, with 620 supplied draws.
+Terrain, poses, motion selection/timing, equipment and presentation remain
+supplied; these CPU/source checks do not add ordinary-play evidence.
+
+Campaign regression retains 55 priority/action, 1,732 breathing, 488 camera/item,
+720 falling and 139 water cases, plus all 24,000 saved JP dispatch records.
+The trial state regression retains 3,107 cases, 320 carried actor ticks, 128
+item ticks, eight drops and 472 supplied draws. The two new bodies add 1,212
+exact text bytes: global exact C is 957 image-local functions / 509,048 text
+bytes / 719 units. Trial is 364 / 176,280 / 261, with 35 complete drafts and six
+handwritten bodies among 405 boundaries in its partial census. Main remains
+481 / 276,296 / 361 with 33 complete drafts. Data and handwritten coverage are
+unchanged. Generated probes, linked code, images and logs remain ignored under
+.build/trial-water-control-20261125 and .build/fixtures.
+
+Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
+test passes 34 repository tests and Python lint/format across 270 files.
+
+Continue the main game/engine matching gaps, data/SDK and indirect-call audits,
+remaining trial boundaries and all other images, followed by ordinary-play
+integration through the existing BizHawk workflow. The full goal remains active.

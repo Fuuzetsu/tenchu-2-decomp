@@ -112,6 +112,7 @@
 80022044	372	ControlCurrentActorFalling	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800221b8	1648	ControlCurrentActorLedge	Exact trial ledge entry; cardinal-only fan, hazard material/effect result and farther-height rejection verified against retail
 80022828	448	TryEnterCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800229e8	1204	ControlCurrentActorWater	Exact shared C; dispatcher caller 8001f30c and trial kind-10..1f drowning suffix verified; live callbacks, same-frame death and actual item-drop handoff retained
 80022e9c	556	StartCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800230c8	1476	StartCurrentActorAttack	Reviewed shared complete C draft; trial rejects E0/F0 stealth targets at entry and omits kind-two style remapping; eight lookup-register differences, not exact coverage
 8002368c	532	StartCurrentActorItem	Exact shared C; trial accepts only items 0/4/5/12, refunds others without item-20 rejection sound; real consumption/action wrappers verified
@@ -193,6 +194,7 @@
 80032788	960	DrawEmberSpriteEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80032b48	236	SpawnHitSparks	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80032c34	1220	SpawnExplosion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80033100	8	SpawnActorHealing	Verified empty trial entry; damage/swimming/item callers 80021ac4/80027b60/8002961c, unchanged owned state and actual breath-item handoff verified; exact C
 80033108	404	SpawnActorBurn	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003329c	200	SpawnFlame	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003336c	60	CreateLineTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

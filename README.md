@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **362 matching engine functions / 175,068 text bytes in
-259 units**, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
+TRIAL.EXE now contains **364 matching engine functions / 176,280 text bytes in
+261 units**, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -132,7 +132,7 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 403 reviewed boundaries: 362 matching C, 35 complete
+Trial's partial census now has 405 reviewed boundaries: 364 matching C, 35 complete
 nonmatching drafts and six handwritten functions.
 Eight HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
 registration, mission timers, notices and failure prompts. The complete HUD
@@ -238,6 +238,14 @@ independent C. Two death sequences also run 128 actual item-dispatch ticks,
 creating eight pickups through the real pool and carrying them through landing,
 with 472 supplied draws. Terrain, poses, motion selection/timing, equipment and
 presentation remain supplied boundaries; ordinary-play coverage is unchanged.
+The complete 1,204-byte trial water-transition controller and empty eight-byte
+healing-effect entry now match. Trial forces kinds 0x10..0x1f with nonzero health
+into drowning after depth handling, then can dispatch death in the same frame.
+Another 883 scalar/callback/disabled-entry cases and 256 carried actor ticks
+verify this handoff, actual swimming/recovery and the disabled breath-item effect.
+Four death sequences execute 192 item ticks, sixteen real drops through landing
+and 620 supplied draws. Terrain, poses, animation selection/timing, equipment and
+presentation remain supplied; these are CPU/source checks, not ordinary play.
 All twelve trial actor-state handlers now have readable source. Attack entry and
 attack playback remain two complete nonmatching drafts covering 6,888 retail
 text bytes. They share the main drafts, preserving trial's E0/F0 stealth
@@ -758,7 +766,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **955 functions / 507,836 text bytes in 717 units**.
+Total exact C coverage is **957 functions / 509,048 text bytes in 719 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 43 additional data units own **44,871 initialized bytes**. Nineteen GAME
@@ -941,6 +949,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_controls.py # trial standing/crouching, status, stealth, item entry and carried state dispatch
 ./dev.sh python3 tools/check_trial_actor_states.py # trial swim/fall/item/death, disabled helpers and death-to-pickup dispatch
+./dev.sh python3 tools/check_trial_water.py # water transitions, disabled healing and actual swimming/death/drop handoff
 ./dev.sh python3 tools/check_trial_actor_combat.py # exact trial hurt, attack drafts, clashes and knockback-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_damage_ledge.py # exact damage/ledge entry, revival quirks, actual traps and lethal-hit-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_physics.py # complete physics draft, real terrain queries and carried damage/death/item integration
