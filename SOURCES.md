@@ -10997,3 +10997,88 @@ C bodies / 105,596 text bytes / 192 C units and 287 reviewed boundaries includin
 one assembly and seven drafts. Global exact C is 852 image-local bodies /
 426,560 text bytes / 630 C units. Full source/SDK/data recovery, complete
 inventories and ordinary-play validation remain open.
+
+
+## Trial shared camera engines (2026-11-24)
+
+This increment reuses src/game.exe/camera_terrain.c, camera_smoothing.c,
+camera_clip.c, camera_stealth.c and camera_init.c, and the corresponding five
+tools/check_camera_*.py instruction fixtures from this repository at `6b9f64a`.
+All source bodies compile unchanged. The original camera-recovery sections above
+record their main-image provenance: ../tenchu-decomp/src/main.exe/CAMERA.C,
+game_types.h and main.exe.h at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`, plus
+../tenchu-shinobi-gaisen-pc/crates/tenchu-core/src/tenchu2/camera.rs,
+camera/{geometry.rs,follow.rs}, crates/tenchu-assets/src/tenchu2/camera.rs and
+crates/tenchu-pc/src/tenchu2/tests/source_camera.rs at
+`63c82b53e5b250de947b6e508a29a3a32eecbe29`. T1 CAMERA.C and the PC geometry source
+were consulted read-only again at the current revisions
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` and
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`. No T1 debug identity or different
+PC camera policy is substituted for the hash-verified T2 trial instructions.
+
+| Trial identity | Address | Exact text bytes |
+| --- | --- | ---: |
+| GetActorTerrainPitch | 80040668 | 304 |
+| PushCameraFromWalls | 80040798 | 1,164 |
+| SmoothCameraVector | 80040ea4 | 512 |
+| MakeCameraDifference | 800410a4 | 676 |
+| ClipCameraRay | 80041864 | 1,320 |
+| SelectStealthCamera | 80042700 | 480 |
+| InitCamera | 80043664 | 180 |
+
+The complete five units have 37, 41, 27, 22 and eleven changed retail words versus
+their main counterparts; every change is a relocated global, call or internal
+jump. Trial GP-relative camera accesses resolve through 80083a44. CameraMode,
+CameraSnap and CameraActor are 800842b0/800842b8/800842bc; the current character
+is the signed short at 80083e4e. CameraLookSmoothing/CameraEyeSmoothing resolve to
+8007a0f4/8007a104; StealthCameraPoses is 80079c24. The latter structures/table stay
+original data. The exact local push initializer is separately owned at 80012a98
+(file offset 0x1298), with its full 64 bytes verified by the complete image build.
+
+Aligned JAL/address scans of TRIAL.EXE and its three overlays find pitch called
+at 800413a8, wall push at 80041e78/80042374, camera difference at 80041f30,
+clipping at 80041df8/8004279c/80042828, and selection at 80042b00/80042edc.
+Smoothing has nine call sites within MakeCameraDifference. Initialization is
+called at 80049bd8/8004a128/8004a58c/8004a738/8004a9f0/8004aa9c/8004aaf0/
+8004ae8c/8004b080. No aligned stored entry pointers or overlay references were
+found by that scan; this does not close the indirect-call census. The raw endpoint,
+placement and dispatcher entries are bound for calls without claiming their
+source ownership. Trial's 3,460-byte dispatcher differs from the 3,916-byte main
+body and needs its own variant review.
+
+The generalized camera fixtures preserve owned scalar expectations, guarded
+memory, live mutation points, division traps and returning ABI while accepting
+target symbols/GP and arbitrary independently linked source packs. They observe
+resolved source entries and target math/RNG/terrain addresses. The original
+bounded GTE model remains unchanged; it is not a complete GPU/GTE implementation.
+check_trial_camera.py verifies both image identities and links the full 198-unit
+trial executable source set. It passes 3,151 owned cases/operations: 339 terrain,
+934 smoothing (including three division traps), 790 clipping, 832 stealth and
+112 initialization cases, plus 144 carried smoothing ticks. The carried sequence
+feeds both view differences back into retained vectors over nine mode/action/
+snap phases, retaining speed and direction history. Actual geometry/SDK math,
+RNG and color restoration run. Terrain/placement replies and the initialization
+update callback remain supplied; the color helper remains a separately reviewed
+nonmatching source boundary even though its original instructions execute here.
+
+Optional --main-private/--volume regression links all five shared main units
+together. The private/tenchu2-campaign-20261108/jp-camera-oracle.jsonl and
+jp-camera-view-oracle.jsonl files in the PC sibling at current read-only revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` contain 5,520 camera and 2,000 SDK view
+records. The earlier camera sections document camera-oracle.py and
+camera-view-oracle.py provenance. All records pass, using the verified ignored
+VOLUME.DAT described above and actual MCD terrain/SDK math. Pitch/push/smooth/
+difference/clip/selection execute 343/4,214/1,756/1,601/2,369/139 times. Saved state,
+full guards, callback order, ABI and map immutability agree. World roots,
+underwater presentation and final view submission keep the recorder boundaries;
+SDK view records separately check matrices. These are existing main-game CPU
+records, not new trial captures, rendered evidence or ordinary-play proof.
+
+All five main owned suites pass. Required check-all passes all thirteen images;
+test passes 34 tool tests and 226-file Python lint/format checks. No assets, RAM,
+records or generated outputs are committed. Trial reaches 286 exact C bodies /
+110,232 text bytes / 197 C units, with 462 read-only bytes and 294 reviewed
+boundaries including one assembly body and seven drafts. Global exact C is
+859 image-local bodies / 431,196 text bytes / 635 units. Trial's other camera
+bodies, complete inventories, SDK/data recovery and ordinary-play validation
+remain open.

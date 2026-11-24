@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **279 matching engine functions / 105,596 text bytes in
-192 units**, plus 398 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **286 matching engine functions / 110,232 text bytes in
+197 units**, plus 462 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -94,7 +94,8 @@ projected/world geometry, story/screen sprites, quad geometry, fragments,
 ambient ripple/impact emitters, inventory/selection, notification/image helpers,
 item allocation/held models/motion/drawing, item aiming, blade/grapple launch,
 rope/trail drawing, item dispatch/teardown, pickups/carriers, arrows, spear traps,
-status clouds, gun projectiles, sound-bank loading, stereo effects,
+status clouds, gun projectiles, camera terrain/smoothing/clipping/selection/setup,
+sound-bank loading, stereo effects,
 reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
@@ -168,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 287 reviewed entries (279 C, one assembly body and seven drafts) remain a
+Trial's 294 reviewed entries (286 C, one assembly body and seven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -301,6 +302,18 @@ updates, and 544 gun shots with actual terrain queries/traversal. The nine known
 spear recorder/actual-disable cue differences remain explicitly checked.
 These are instruction/state checks, not ordinary-play evidence.
 
+Seven shared trial camera helpers now add 4,636 exact text bytes and a 64-byte
+wall-push initializer. Another 3,151 owned cases/operations cover terrain pitch,
+wall avoidance, vector/mode smoothing, ceiling/ray clipping, stealth search and
+initialization, including three division traps and 144 carried smoothing ticks.
+All 198 executable units link independently; real geometry/SDK math, RNG and
+color restoration execute. Terrain/placement replies and initialization's update
+callback are supplied in owned cases. All 5,520 existing main-game JP camera
+records pass with the shared helpers linked together, actual terrain and SDK math;
+all 2,000 SDK view-matrix records also pass. These are main regression records,
+not trial captures or ordinary-play proof. Trial endpoint, placement, first-person
+and dispatcher recovery remains separate from these seven exact helpers.
+
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -339,7 +352,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **852 functions / 426,560 text bytes in 630 units**.
+Total exact C coverage is **859 functions / 431,196 text bytes in 635 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,

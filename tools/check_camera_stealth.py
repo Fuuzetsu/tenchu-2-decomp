@@ -8,6 +8,7 @@ first-person and endpoint drafts remain outside matching coverage.
 
 import argparse
 from collections import Counter
+from functools import partial
 import hashlib
 import itertools
 import json
@@ -19,17 +20,15 @@ from unicorn import mips_const as mips
 
 from build import compile_fixture
 from check_actor_setup import read
-from check_actor_thinking import SEED
 from check_camera_clip import CLIP, ENDPOINTS
 from check_camera_terrain import (
     ACTOR,
-    CAMERA,
     CODE,
     OTHER_ACTOR,
     OTHER_ROTATION,
     ROTATION,
-    SEQUENCE,
     CameraMachine,
+    MAIN_SYMBOLS as CAMERA_SYMBOLS,
     replay,
 )
 from check_effect_pool import patch, run, word
@@ -40,27 +39,50 @@ from check_map_objects import number
 from check_sprite_spawns import half
 
 SELECT, PLACE, FIRST_PERSON = 0x800608F0, 0x8005FF7C, 0x80060314
-POSES, RESULT, HERO = 0x8008463C, 0x801D1000, SEQUENCE + 2
+POSES, RESULT = 0x8008463C, 0x801D1000
+MAIN_SYMBOLS = {
+    **CAMERA_SYMBOLS,
+    "SelectStealthCamera": SELECT,
+    "SolveCameraPlacement": PLACE,
+    "MakeFirstPersonCameraDifference": FIRST_PERSON,
+    "TransformCameraEndpoints": ENDPOINTS,
+    "ClipCameraRay": CLIP,
+    "StealthCameraPoses": POSES,
+}
 POINTS = struct.pack("<16i", *(i * 137 - 1000 for i in range(16)))
 CLIPPED = struct.pack("<4i", 127, -48, 900, 123)
 DIFFERENCE = struct.pack("<6i", 127, -48, 900, -10, 60, 400)
 
 
 class StealthMachine(CameraMachine):
-    def __init__(self, image, code=None, drafts=()):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        code=None,
+        drafts=(),
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.bounded, self.fractions = False, ()
-        self.routes = {}
-        self.original_entries = {SELECT, PLACE, FIRST_PERSON, ENDPOINTS}
-        replacements = [(SELECT, CODE, code)] if code else []
+        self.original_entries = {
+            symbols[name]
+            for name in (
+                "SelectStealthCamera",
+                "SolveCameraPlacement",
+                "TransformCameraEndpoints",
+                "MakeFirstPersonCameraDifference",
+            )
+            if name in symbols
+        }
+        replacements = [(symbols["SelectStealthCamera"], CODE, code)] if code else []
         for original, relocated, source in [*replacements, *drafts]:
-            put(self, relocated, source)
-            self.routes[original] = relocated
-        self.entries_by_address = {at: at for at in self.original_entries}
-        self.entries_by_address.update(
-            (relocated, original) for original, relocated in self.routes.items()
-        )
-        for entry in {*self.entries_by_address, CLIP}:
+            self.load_source(relocated, source)
+            self.route(original, relocated)
+        for original in self.original_entries | {symbols["ClipCameraRay"]}:
+            entry = self.routes.get(original, original)
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.selection, begin=entry, end=entry
             )
@@ -76,23 +98,23 @@ class StealthMachine(CameraMachine):
     def on_random(self, cpu, address, size, data):
         super().on_random(cpu, address, size, data)
         if self.bounded:
-            self.emit(("rand", read(self, SEED, "<I")[0]))
+            self.emit(("rand", read(self, self.symbols["RandomSeed"], "<I")[0]))
 
     def selection(self, cpu, address, size, data):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        address = self.entries_by_address.get(address, address)
+        address = self.canonical.get(address, address)
         if address in self.original_entries:
             self.entries[address] += 1
-        if not self.bounded or address == SELECT:
+        if not self.bounded or address == self.symbols["SelectStealthCamera"]:
             return
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
-        if address == ENDPOINTS:
+        if address == self.symbols["TransformCameraEndpoints"]:
             self.points = args[2]
             self.emit(("endpoints", args[0], args[1], signed(args[3])))
             put(self, self.points, POINTS)
-        elif address == CLIP:
+        elif address == self.symbols["ClipCameraRay"]:
             if args[:3] != (self.points + 32, self.points + 48, self.points + 64):
                 raise ValueError("stealth clip arguments no longer refer to its points")
             if get(self, self.points, len(POINTS)) != POINTS:
@@ -100,7 +122,7 @@ class StealthMachine(CameraMachine):
             index = self.emit(("clip",))
             put(self, args[2], CLIPPED)
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.fractions[index] & 0xFFFFFFFF)
-        elif address == PLACE:
+        elif address == self.symbols["SolveCameraPlacement"]:
             self.emit(("placement", *args[:3]))
             put(self, args[2], DIFFERENCE)
         else:
@@ -111,7 +133,8 @@ class StealthMachine(CameraMachine):
 
 
 class ExpectedSelection:
-    def __init__(self, state, fractions, mutations):
+    def __init__(self, state, fractions, mutations, symbols=MAIN_SYMBOLS):
+        self.symbols = symbols
         self.state, self.fractions, self.mutations = state, fractions, mutations
         self.events, self.indices = [], Counter()
 
@@ -124,14 +147,20 @@ class ExpectedSelection:
         return index
 
     def rand(self):
-        seed = number(self.state, SEED, "<I")
+        seed = number(self.state, self.symbols["RandomSeed"], "<I")
         self.emit(("rand", seed))
-        seed = (number(self.state, SEED, "<I") * 0x41C64E6D + 12345) & 0xFFFFFFFF
-        word(self.state, SEED, seed)
+        seed = (
+            number(self.state, self.symbols["RandomSeed"], "<I") * 0x41C64E6D + 12345
+        ) & 0xFFFFFFFF
+        word(self.state, self.symbols["RandomSeed"], seed)
         return seed >> 16 & 32767
 
     def actor_field(self, offset, fmt):
-        return number(self.state, number(self.state, CAMERA, "<I") + offset, fmt)
+        return number(
+            self.state,
+            number(self.state, self.symbols["CameraActor"], "<I") + offset,
+            fmt,
+        )
 
     def probe(self, pose, preferred):
         self.emit(("endpoints", self.actor_field(48, "<I"), pose, preferred))
@@ -140,48 +169,64 @@ class ExpectedSelection:
     def select(self, preferred, result):
         pose = None
         if preferred:
-            hero = number(self.state, HERO, "<h")
+            hero = number(self.state, self.symbols["CurrentCharacter"], "<h")
             variant = hero if hero < 3 else 0
             if self.rand() & 1:
-                candidate = POSES + (self.actor_field(120, "<H") & 7) * 128
+                candidate = (
+                    self.symbols["StealthCameraPoses"]
+                    + (self.actor_field(120, "<H") & 7) * 128
+                )
                 candidate += variant * 32
                 if self.probe(candidate, 1):
                     pose = candidate
         if pose is None:
             start = self.rand() % 7
             for index in range(7):
-                candidate = POSES + ((start + index) % 7) * 128 + 96
+                candidate = (
+                    self.symbols["StealthCameraPoses"]
+                    + ((start + index) % 7) * 128
+                    + 96
+                )
                 if self.probe(candidate, 0):
                     pose = candidate
                     break
         if pose is None:
             row = (self.actor_field(120, "<H") & 7) if preferred else 2
-            pose = POSES + row * 128 + 96
+            pose = self.symbols["StealthCameraPoses"] + row * 128 + 96
         self.emit(("placement", self.actor_field(48, "<I"), pose, result))
         patch(self.state, result, DIFFERENCE)
 
 
-def prepare(machines, seed=0, hero=0, action=0x301, fractions=(), mutations=None):
+def prepare(
+    machines,
+    seed=0,
+    hero=0,
+    action=0x301,
+    fractions=(),
+    mutations=None,
+    *,
+    symbols=MAIN_SYMBOLS,
+):
     state = owned(
         (),
         (
             (ACTOR - 8, 0x390),
-            (CAMERA - 8, 20),
+            (symbols["CameraActor"] - 8, 20),
             (ROTATION - 8, 0x120),
-            (SEED - 8, 20),
-            (HERO - 8, 18),
+            (symbols["RandomSeed"] - 8, 20),
+            (symbols["CurrentCharacter"] - 8, 18),
             (RESULT - 8, 48),
         ),
     )
     spans = sorted((at, at + len(data)) for at, data in state.items())
     assert all(left[1] <= right[0] for left, right in zip(spans, spans[1:]))
-    word(state, CAMERA, ACTOR)
+    word(state, symbols["CameraActor"], ACTOR)
     word(state, ACTOR + 48, ROTATION)
     word(state, OTHER_ACTOR + 48, OTHER_ROTATION)
     half(state, ACTOR + 120, action)
     half(state, OTHER_ACTOR + 120, 0x305)
-    half(state, HERO, hero)
-    word(state, SEED, seed)
+    half(state, symbols["CurrentCharacter"], hero)
+    word(state, symbols["RandomSeed"], seed)
     for machine in machines:
         machine.bounded, machine.fractions = True, fractions
         machine.mutations = mutations or {}
@@ -190,19 +235,26 @@ def prepare(machines, seed=0, hero=0, action=0x301, fractions=(), mutations=None
         machine.random.clear()
         for at, contents in state.items():
             put(machine, at, bytes(contents))
-    return ExpectedSelection(state, fractions, mutations or {})
+    return ExpectedSelection(state, fractions, mutations or {}, symbols)
 
 
-def check_case(machines, preferred, **options):
-    expected = prepare(machines, **options)
+def check_case(machines, preferred, *, symbols=MAIN_SYMBOLS, **options):
+    expected = prepare(machines, symbols=symbols, **options)
     expected.select(preferred, RESULT)
-    run(machines, expected.state, SELECT, (RESULT, preferred), events=expected.events)
+    run(
+        machines,
+        expected.state,
+        symbols["SelectStealthCamera"],
+        (RESULT, preferred),
+        events=expected.events,
+    )
     for machine in machines:
         if machine.indices != expected.indices:
             raise ValueError("stealth helper counts differ from the selected search")
 
 
-def checks(machines):
+def checks(machines, symbols=MAIN_SYMBOLS):
+    check_case_for = partial(check_case, symbols=symbols)
     count = 0
     # The sixteen seeds exercise both coin outcomes and every starting row.
     starts, coins = set(), set()
@@ -210,7 +262,7 @@ def checks(machines):
         value = ((seed * 0x41C64E6D + 12345) & 0xFFFFFFFF) >> 16 & 32767
         starts.add(value % 7)
         coins.add(value & 1)
-        check_case(
+        check_case_for(
             machines,
             preferred,
             seed=seed,
@@ -225,7 +277,7 @@ def checks(machines):
         (-7, 2),
         (-2147483648, -1, 0, 4095, 4096, 4097, 2147483647),
     ):
-        check_case(
+        check_case_for(
             machines,
             preferred,
             hero=hero,
@@ -237,15 +289,15 @@ def checks(machines):
         for preferred, seed, fraction in itertools.product(
             (0, 1), (0, 3), (4095, 4096)
         ):
-            check_case(
+            check_case_for(
                 machines,
                 preferred,
                 seed=seed,
                 fractions=(fraction,) * 9,
                 mutations={
                     event: [
-                        (CAMERA, struct.pack("<I", OTHER_ACTOR)),
-                        (HERO, struct.pack("<h", 2)),
+                        (symbols["CameraActor"], struct.pack("<I", OTHER_ACTOR)),
+                        (symbols["CurrentCharacter"], struct.pack("<h", 2)),
                         (ACTOR + 48, struct.pack("<I", OTHER_ROTATION)),
                         (ACTOR + 120, struct.pack("<h", 0x306)),
                     ]

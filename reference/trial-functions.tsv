@@ -283,7 +283,14 @@
 80040234	364	ControlGun	Exact shared main controller and ItemHandlers[22]; delayed contacts and trial AI-module alert call at 800ce10c verified
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80040668	304	GetActorTerrainPitch	Exact shared main C; trial endpoint call 800413a8, live actor/terrain reads, signed pitch gate and clamp verified
+80040798	1164	PushCameraFromWalls	Exact shared main C and 64-byte table at 80012a98; placement/first-person callers and all cardinal/diagonal thresholds verified
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040cd0	208	GetVectorLength	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040da0	260	VectorCosineS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80040ea4	512	SmoothCameraVector	Exact shared main C; full-width length then short delta, wrapped speed/history arithmetic, division traps and carried state verified
+800410a4	676	MakeCameraDifference	Exact shared main C and placement caller 80041f30; trial GP/state, live mode/action changes and temporary smoothing restoration verified
+80041864	1320	ClipCameraRay	Exact shared main C; placement/stealth callers, trial sequence/terrain globals, ceiling loops, ray fractions and aliases verified
 80042078	172	RotateVectorS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
+80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified

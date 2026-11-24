@@ -8,6 +8,7 @@ the dispatcher candidate remains outside matching coverage.
 
 import argparse
 from collections import Counter
+from functools import partial
 import hashlib
 import itertools
 import json
@@ -21,16 +22,13 @@ from build import compile_fixture
 from check_actor_setup import read
 from check_camera_terrain import (
     ACTOR,
-    CAMERA,
-    CAMERA_STATE,
     CODE,
     OTHER_ACTOR,
     OTHER_POSITION,
     POSITION,
-    REFERENCE,
-    UNDERWATER,
     UPDATE,
     CameraMachine,
+    MAIN_SYMBOLS as CAMERA_SYMBOLS,
     CameraReplayMismatch,
     replay,
 )
@@ -44,7 +42,13 @@ from check_water_effects import peek
 
 INIT, DRAFT = 0x80061A1C, CODE + 0x1000
 COLORS, SAVED_COLORS, COLOR_MODE = 0x80081544, 0x800C26A8, 0x8008E4E0
-MODE, SNAP = CAMERA_STATE + 16, CAMERA_STATE + 24
+MAIN_SYMBOLS = {
+    **CAMERA_SYMBOLS,
+    "InitCamera": INIT,
+    "ModelColorTables": COLORS,
+    "SavedModelColorTables": SAVED_COLORS,
+    "ModelColorEffect": COLOR_MODE,
+}
 GP_EXTERNS = ("CameraMode", "CameraSnap", "CameraActor")
 UPDATE_GP = (
     "CameraMode",
@@ -62,17 +66,27 @@ UPDATE_GP = (
 
 
 class UpdateMachine(CameraMachine):
-    def __init__(self, image, code=None, draft=None):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        code=None,
+        draft=None,
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.bounded_update, self.real_colors = True, True
-        self.routes = {}
-        entries = {INIT, UPDATE}
-        for original, at, source in ((INIT, CODE, code), (UPDATE, DRAFT, draft)):
+        for name, at, source in (
+            ("InitCamera", CODE, code),
+            ("UpdateCamera", DRAFT, draft),
+        ):
+            original = symbols[name]
             if source:
-                put(self, at, source)
-                self.routes[original] = at
-                entries.add(at)
-        for entry in entries:
+                self.load_source(at, source)
+                self.route(original, at)
+            entry = self.routes.get(original, original)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.camera, begin=entry, end=entry)
 
     def emit(self, event):
@@ -83,7 +97,10 @@ class UpdateMachine(CameraMachine):
             put(self, at, contents)
 
     def boundary(self, cpu, address, size, data):
-        if address == UNDERWATER and self.real_colors:
+        if (
+            self.canonical.get(address, address) == self.symbols["SetModelColorEffect"]
+            and self.real_colors
+        ):
             mode = signed(cpu.reg_read(mips.UC_MIPS_REG_A0))
             self.emit(("underwater", mode))
             self.underwater = mode != 0
@@ -94,41 +111,45 @@ class UpdateMachine(CameraMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        address = {CODE: INIT, DRAFT: UPDATE}.get(address, address)
+        address = self.canonical.get(address, address)
         self.entries[address] += 1
-        if address == UPDATE and self.bounded_update:
+        if address == self.symbols["UpdateCamera"] and self.bounded_update:
             self.emit(
                 (
                     "update",
-                    read(self, CAMERA, "<I")[0],
-                    read(self, MODE, "<i")[0],
-                    read(self, SNAP, "<h")[0],
-                    get(self, REFERENCE, 32),
+                    read(self, self.symbols["CameraActor"], "<I")[0],
+                    read(self, self.symbols["CameraMode"], "<i")[0],
+                    read(self, self.symbols["CameraSnap"], "<h")[0],
+                    get(self, self.symbols["CameraReferenceView"], 32),
                 )
             )
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def setup(machines, mode, position, mutations):
+def setup(machines, mode, position, mutations, symbols=MAIN_SYMBOLS):
     state = owned(
         (),
         (
             (ACTOR - 8, 0x390),
             (POSITION - 8, 0x150),
-            (REFERENCE - 8, 48),
-            (CAMERA_STATE - 8, 48),
-            (COLORS - 8, 2064),
-            (SAVED_COLORS - 8, 2064),
-            (COLOR_MODE - 8, 20),
+            (symbols["CameraReferenceView"] - 8, 48),
+            ((symbols["CameraMode"] - 16) - 8, 48),
+            (symbols["ModelColorTables"] - 8, 2064),
+            (symbols["SavedModelColorTables"] - 8, 2064),
+            (symbols["ModelColorEffect"] - 8, 20),
         ),
     )
     spans = sorted((at, at + len(data)) for at, data in state.items())
     assert all(a[1] <= b[0] for a, b in zip(spans, spans[1:]))
-    word(state, CAMERA, OTHER_ACTOR)
+    word(state, symbols["CameraActor"], OTHER_ACTOR)
     word(state, ACTOR + 44, position)
     word(state, OTHER_ACTOR + 44, position)
-    word(state, COLOR_MODE, mode)
-    patch(state, SAVED_COLORS, bytes((i * 19 + 71) & 255 for i in range(2048)))
+    word(state, symbols["ModelColorEffect"], mode)
+    patch(
+        state,
+        symbols["SavedModelColorTables"],
+        bytes((i * 19 + 71) & 255 for i in range(2048)),
+    )
     for machine in machines:
         machine.mutations = mutations
         machine.indices.clear()
@@ -139,9 +160,17 @@ def setup(machines, mode, position, mutations):
     return state
 
 
-def check_init(machines, actor=ACTOR, mode=1, position=POSITION, mutations=None):
+def check_init(
+    machines,
+    actor=ACTOR,
+    mode=1,
+    position=POSITION,
+    mutations=None,
+    *,
+    symbols=MAIN_SYMBOLS,
+):
     mutations = mutations or {}
-    expected = setup(machines, mode, position, mutations)
+    expected = setup(machines, mode, position, mutations, symbols)
     events, indices = [], Counter()
 
     def emit(event):
@@ -152,28 +181,45 @@ def check_init(machines, actor=ACTOR, mode=1, position=POSITION, mutations=None)
             patch(expected, at, data)
 
     emit(("underwater", 0))
-    if number(expected, COLOR_MODE, "<i"):
-        patch(expected, COLORS, peek(expected, SAVED_COLORS, 2048))
-        word(expected, COLOR_MODE, 0)
-    word(expected, MODE, 0)
-    half(expected, SNAP, 1)
+    if number(expected, symbols["ModelColorEffect"], "<i"):
+        patch(
+            expected,
+            symbols["ModelColorTables"],
+            peek(expected, symbols["SavedModelColorTables"], 2048),
+        )
+        word(expected, symbols["ModelColorEffect"], 0)
+    word(expected, symbols["CameraMode"], 0)
+    half(expected, symbols["CameraSnap"], 1)
     if actor:
-        word(expected, CAMERA, actor)
+        word(expected, symbols["CameraActor"], actor)
         at = number(expected, actor + 44, "<I")
-        patch(expected, REFERENCE + 12, peek(expected, at, 16))
-        patch(expected, REFERENCE, peek(expected, REFERENCE + 12, 16))
-    word(expected, REFERENCE + 24, 0)
+        patch(expected, symbols["CameraReferenceView"] + 12, peek(expected, at, 16))
+        patch(
+            expected,
+            symbols["CameraReferenceView"],
+            peek(expected, symbols["CameraReferenceView"] + 12, 16),
+        )
+    word(expected, symbols["CameraReferenceView"] + 24, 0)
     if actor:
-        emit(("update", actor, 0, 1, bytes(peek(expected, REFERENCE, 32))))
-    run(machines, expected, INIT, (actor,), events=events)
+        emit(
+            (
+                "update",
+                actor,
+                0,
+                1,
+                bytes(peek(expected, symbols["CameraReferenceView"], 32)),
+            )
+        )
+    run(machines, expected, symbols["InitCamera"], (actor,), events=events)
     for machine in machines:
         if machine.indices != indices or machine.entries != Counter(
-            {INIT: 1, UPDATE: bool(actor)}
+            {symbols["InitCamera"]: 1, symbols["UpdateCamera"]: bool(actor)}
         ):
             raise ValueError("camera initialization call counts differ")
 
 
-def checks(machines):
+def checks(machines, symbols=MAIN_SYMBOLS):
+    check_init_for = partial(check_init, symbols=symbols)
     count = 0
     for actor, mode, position in itertools.product(
         (0, ACTOR, OTHER_ACTOR),
@@ -181,16 +227,16 @@ def checks(machines):
         (
             POSITION,
             OTHER_POSITION,
-            REFERENCE,
-            REFERENCE + 4,
-            REFERENCE + 12,
-            REFERENCE + 20,
+            symbols["CameraReferenceView"],
+            symbols["CameraReferenceView"] + 4,
+            symbols["CameraReferenceView"] + 12,
+            symbols["CameraReferenceView"] + 20,
         ),
     ):
-        check_init(machines, actor=actor, mode=mode, position=position)
+        check_init_for(machines, actor=actor, mode=mode, position=position)
         count += 1
     for event, actor in itertools.product(("underwater", "update"), (0, ACTOR)):
-        check_init(
+        check_init_for(
             machines,
             actor=actor,
             mutations={
@@ -200,10 +246,10 @@ def checks(machines):
                         OTHER_POSITION,
                         struct.pack("<4i", -2147483648, 2147483647, -9876, -12345),
                     ),
-                    (REFERENCE, bytes(range(32))),
-                    (CAMERA, struct.pack("<I", OTHER_ACTOR)),
-                    (MODE, struct.pack("<i", -7)),
-                    (SNAP, struct.pack("<h", -3)),
+                    (symbols["CameraReferenceView"], bytes(range(32))),
+                    (symbols["CameraActor"], struct.pack("<I", OTHER_ACTOR)),
+                    (symbols["CameraMode"], struct.pack("<i", -7)),
+                    (symbols["CameraSnap"], struct.pack("<h", -3)),
                 ]
             },
         )

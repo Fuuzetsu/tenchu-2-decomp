@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 279 matching engine functions / 105,596 text bytes in
-192 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 286 matching engine functions / 110,232 text bytes in
+197 units, plus 462 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -99,7 +99,8 @@ line trails, projected/world geometry, story/screen sprites, fragments, ambient
 ripple/impact emitters, inventory/selection, notification/image helpers, item
 allocation/held models/motion/drawing, aiming, blade/grapple launch, rope/trail
 drawing, item dispatch/teardown, pickups/carriers, arrows, spear traps, status
-clouds, gun projectiles and actor controllers are covered;
+clouds, gun projectiles, camera terrain/smoothing/clipping/selection/setup and
+actor controllers are covered;
 the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,310 I/O cases check controller
@@ -139,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 287 reviewed entries remain a
-partial census: 279 matching C, one assembly body and seven complete drafts.
+executed draft with 30 differing words. Trial's 294 reviewed entries remain a
+partial census: 286 matching C, one assembly body and seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -272,6 +273,18 @@ updates, and 544 gun shots with actual terrain queries/traversal. The nine known
 spear recorder/actual-disable cue differences remain explicitly checked.
 These are instruction/state checks, not ordinary-play evidence.
 
+Seven shared trial camera helpers now add 4,636 exact text bytes and a 64-byte
+wall-push initializer. Another 3,151 owned cases/operations cover terrain pitch,
+wall avoidance, vector/mode smoothing, ceiling/ray clipping, stealth search and
+initialization, including three division traps and 144 carried smoothing ticks.
+All 198 executable units link independently; real geometry/SDK math, RNG and
+color restoration execute. Terrain/placement replies and initialization's update
+callback are supplied in owned cases. All 5,520 existing main-game JP camera
+records pass with the shared helpers linked together, actual terrain and SDK math;
+all 2,000 SDK view-matrix records also pass. These are main regression records,
+not trial captures or ordinary-play proof. Trial endpoint, placement, first-person
+and dispatcher recovery remains separate from these seven exact helpers.
+
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
@@ -290,7 +303,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 852 function bodies / 426,560 text bytes in 630 units, counting
+Total exact C is 859 function bodies / 431,196 text bytes in 635 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11083,5 +11096,74 @@ Global exact C is 852 image-local bodies / 426,560 text bytes / 630 C units.
 Main remains 479 exact C bodies and 35 drafts; assembly/data coverage is unchanged.
 Twelve prior shared candidates remain unowned. Next are trial camera terrain,
 smoothing, clipping/stealth and initialization, map-object/mission engines,
+remaining main matching gaps, full SDK/data/indirect-call and image inventories,
+and ordinary-play validation. The complete multi-image goal remains active.
+
+
+## Trial shared camera engines (2026-11-24)
+
+Spear/cloud/gun recovery was committed as `6b9f64a` (Codex). Seven trial camera
+functions now reuse five unchanged, readable main-game C units: camera_terrain.c,
+camera_smoothing.c, camera_clip.c, camera_stealth.c and camera_init.c. Their 4,636
+text bytes and the wall-push table's 64 initializer bytes match under the pinned,
+unchanged compiler profile. Complete retail comparisons differ in 37, 41, 27,
+22 and eleven words per unit, all verified relocated calls/globals/internal jumps.
+
+The reviewed trial entries are GetActorTerrainPitch at 80040668 (304 bytes),
+PushCameraFromWalls at 80040798 (1,164), SmoothCameraVector at 80040ea4 (512),
+MakeCameraDifference at 800410a4 (676), ClipCameraRay at 80041864 (1,320),
+SelectStealthCamera at 80042700 (480), and InitCamera at 80043664 (180).
+The local push table is 80012a98; look/eye smoothing records are 8007a0f4/8007a104,
+and stealth poses are 80079c24. The latter records/table remain original data.
+Trial calls establish pitch in endpoint construction, push in placement and
+first-person logic, clipping in placement/stealth search, selection in UpdateCamera,
+and nine initialization sites. Names remain descriptive T2 identities, not debug
+symbols transferred from T1.
+
+The five main instruction fixtures now accept target bindings/GP and independent
+source packs. Original and relocated entries retain the same observation/trap
+sites; scalar expectations use the target's actual math, state and RNG. The new
+check_trial_camera.py executes all 198 exact executable units independently and
+passes 3,151 owned cases/operations:
+
+- 72 pitch and 267 wall-push cases, retaining missing-height/delta gates, signed
+  limits, cache resets, all masks, corner thresholds, aliases and live reads.
+- 416 actual-math vectors, 283 supplied-math boundaries, three explicit division
+  overflow traps and 232 mode/alias cases. A further 144 carried ticks feed
+  differences back into both source vectors across nine mode/action/snap phases,
+  retaining acceleration histories and temporary smoothing changes.
+- 790 clipping cases, including ceiling iteration limits, live mode/sequence
+  reads, missing surfaces, narrowed coordinates, ray fractions and aliases.
+- 832 stealth cases covering both RNG coins, all starting rows, preferred search,
+  exhaustive/fallback paths, signed character/action inputs and mutations.
+- 112 initialization cases covering null/actor owners, all overlapping view-copy
+  inputs, actual color-table restoration and live changes around the update call.
+
+Full owned state/guards, callback ordering, arithmetic traps and returning ABI
+agree across original/rebuilt/independent C. Geometry/SDK math, trial RNG and the
+original color-restoration body execute. Owned terrain and placement replies,
+plus the initialization update callback, remain supplied boundaries.
+
+The same new checker also regresses all five independently linked main camera
+units together against the existing 5,520 JP camera records. Actual terrain and
+SDK math execute: 343 pitch, 4,214 push, 1,756 smooth, 1,601 difference, 2,369 clip
+and 139 stealth-selection calls are observed. All saved states, complete guarded
+memory, callback ordering, returning ABI and immutable map resources agree.
+All 2,000 existing JP SDK view-matrix records pass too. World roots, underwater
+presentation and final view submission retain the recorder's supplied boundaries.
+These main regression records are not new trial captures or ordinary-play proof.
+
+All five main owned suites pass. Required check-all passes all thirteen image
+comparisons; test passes 34 tool tests and 226-file Python lint/format checks.
+Trial reaches 286 exact C functions / 110,232 text bytes / 197 C units, plus 462
+read-only bytes, one separate assembly body and seven drafts in its 294-entry
+partial inventory. Global exact C reaches 859 image-local bodies / 431,196 text
+bytes / 635 C units. Main remains 479 exact C bodies and 35 drafts; assembly and
+initialized-data ownership are unchanged.
+
+Seven prior shared-unit candidates remain unowned. Trial endpoint, placement,
+first-person and complete camera-dispatcher recovery remains open; the dispatcher
+is 3,460 bytes versus main's 3,916, so sharing its main draft requires a separate
+variant review. Next are those camera boundaries, map-object/mission engines,
 remaining main matching gaps, full SDK/data/indirect-call and image inventories,
 and ordinary-play validation. The complete multi-image goal remains active.

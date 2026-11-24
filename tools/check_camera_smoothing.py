@@ -7,6 +7,7 @@ the real geometry and SDK math. This is not ordinary-play or rendering evidence.
 """
 
 import argparse
+from functools import partial
 from collections import Counter
 import hashlib
 import itertools
@@ -22,15 +23,13 @@ from build import compile_fixture
 from check_actor_setup import read
 from check_camera_terrain import (
     ACTOR,
-    CAMERA,
-    CAMERA_STATE,
     CODE,
-    SMOOTHING,
     CameraMachine,
+    MAIN_SYMBOLS as CAMERA_SYMBOLS,
     replay,
 )
 from check_effect_pool import patch, verify, word
-from check_geometry import COSINE, LENGTH, ROOT, Machine, short, signed
+from check_geometry import ROOT, Machine, short, signed
 from check_graphics import put
 from check_map_models import owned
 from check_map_objects import number
@@ -40,8 +39,13 @@ from check_water_effects import peek
 
 SMOOTH, DIFFERENCE = 0x8005F094, 0x8005F294
 SOURCE, TARGET, DESTINATION, INFO = (0x801D1000 + i * 256 for i in range(4))
-MODE, SNAP = CAMERA_STATE + 16, CAMERA_STATE + 24
-LOOK, EYE = SMOOTHING, SMOOTHING + 16
+MODE, SNAP = CAMERA_SYMBOLS["CameraMode"], CAMERA_SYMBOLS["CameraSnap"]
+LOOK, EYE = CAMERA_SYMBOLS["CameraLookSmoothing"], CAMERA_SYMBOLS["CameraEyeSmoothing"]
+MAIN_SYMBOLS = {
+    **CAMERA_SYMBOLS,
+    "SmoothCameraVector": SMOOTH,
+    "MakeCameraDifference": DIFFERENCE,
+}
 GP_EXTERNS = ("CameraSnap", "CameraMode", "CameraActor")
 TRAPS = {
     0x8005F18C: (0, 7),
@@ -58,16 +62,34 @@ class ArithmeticTrap(Exception):
 
 
 class SmoothingMachine(CameraMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.replies, self.changes, self.delta_changes = None, {}, {}
-        self.routes = {SMOOTH: CODE, DIFFERENCE: CODE + 512} if code else {}
         if code:
-            put(self, CODE, code)
-        entries = {SMOOTH, DIFFERENCE, LENGTH, COSINE, *TRAPS}
-        if code:
-            entries.update(CODE + at - SMOOTH for at in (SMOOTH, DIFFERENCE, *TRAPS))
-        for entry in entries:
+            self.load_source(CODE, code)
+            self.route(symbols["SmoothCameraVector"], CODE)
+            self.route(symbols["MakeCameraDifference"], CODE + 512)
+        self.traps = {}
+        for at, details in TRAPS.items():
+            for start in {
+                symbols["SmoothCameraVector"],
+                self.routes.get(
+                    symbols["SmoothCameraVector"], symbols["SmoothCameraVector"]
+                ),
+            }:
+                self.traps[start + at - SMOOTH] = details
+        entries = {
+            self.routes.get(symbols[name], symbols[name])
+            for name in (
+                "SmoothCameraVector",
+                "MakeCameraDifference",
+                "GetVectorLength",
+                "VectorCosineS",
+            )
+        }
+        for entry in entries | self.traps.keys():
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.smoothing, begin=entry, end=entry
             )
@@ -84,13 +106,13 @@ class SmoothingMachine(CameraMachine):
         if address in self.routes:
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
-        if CODE <= address < CODE + 1188:
-            address += SMOOTH - CODE
-        if address in TRAPS:
-            self.emit(("trap", *TRAPS[address]))
-            raise ArithmeticTrap(*TRAPS[address])
+        if address in self.traps:
+            self.emit(("trap", *self.traps[address]))
+            raise ArithmeticTrap(*self.traps[address])
+        address = self.canonical.get(address, address)
+        symbols = self.symbols
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
-        if address == SMOOTH:
+        if address == symbols["SmoothCameraVector"]:
             self.entries[address] += 1
             self.emit(
                 (
@@ -101,18 +123,18 @@ class SmoothingMachine(CameraMachine):
                     read(self, args[3], "<6h"),
                 )
             )
-        elif address == DIFFERENCE:
+        elif address == symbols["MakeCameraDifference"]:
             self.entries[address] += 1
             self.emit(
                 (
                     "difference",
                     args[:3],
-                    read(self, MODE, "<i")[0],
-                    read(self, SNAP, "<h")[0],
+                    read(self, symbols["CameraMode"], "<i")[0],
+                    read(self, symbols["CameraSnap"], "<h")[0],
                 )
             )
         elif self.replies is not None:
-            if address == LENGTH:
+            if address == symbols["GetVectorLength"]:
                 name = "length"
                 index = self.emit((name, tuple(map(signed, args[:3]))))
             else:
@@ -129,7 +151,10 @@ class SmoothingMachine(CameraMachine):
 
 
 class ExpectedSmoothing:
-    def __init__(self, state, math, replies, changes, delta_changes):
+    def __init__(
+        self, state, math, replies, changes, delta_changes, symbols=MAIN_SYMBOLS
+    ):
+        self.symbols = symbols
         self.state, self.math, self.replies = state, math, replies
         self.changes, self.delta_changes = changes, delta_changes
         self.events, self.indices = [], Counter()
@@ -170,7 +195,7 @@ class ExpectedSmoothing:
         length = (
             self.reply("length", delta)[1]
             if self.replies is not None
-            else self.math.call(LENGTH, *delta)
+            else self.math.call(self.symbols["GetVectorLength"], *delta)
         )
         if length == 0:
             for i in range(3):
@@ -201,11 +226,11 @@ class ExpectedSmoothing:
             (
                 "difference",
                 (source, target, destination),
-                self.value(MODE),
-                self.value(SNAP, "<h"),
+                self.value(self.symbols["CameraMode"]),
+                self.value(self.symbols["CameraSnap"], "<h"),
             )
         )
-        if self.value(SNAP, "<h") == 1:
+        if self.value(self.symbols["CameraSnap"], "<h") == 1:
             for offset in range(0, 24, 4):
                 word(
                     self.state,
@@ -213,30 +238,37 @@ class ExpectedSmoothing:
                     self.value(target + offset) - self.value(source + offset),
                 )
             return
-        mode = self.value(MODE)
+        mode = self.value(self.symbols["CameraMode"])
         action = (
-            self.value(self.value(CAMERA, "<I") + 120, "<h") if mode in (1, 4) else None
+            self.value(self.value(self.symbols["CameraActor"], "<I") + 120, "<h")
+            if mode in (1, 4)
+            else None
         )
         look, eye = (
-            (source + 12, target + 12, destination + 12, LOOK),
-            (source, target, destination, EYE),
+            (
+                source + 12,
+                target + 12,
+                destination + 12,
+                self.symbols["CameraLookSmoothing"],
+            ),
+            (source, target, destination, self.symbols["CameraEyeSmoothing"]),
         )
         if mode == 1 and action == 0x104:
-            half(self.state, LOOK, 1)
-            half(self.state, EYE, 2)
-            half(self.state, LOOK + 2, 24)
-            half(self.state, EYE + 2, 24)
+            half(self.state, self.symbols["CameraLookSmoothing"], 1)
+            half(self.state, self.symbols["CameraEyeSmoothing"], 2)
+            half(self.state, self.symbols["CameraLookSmoothing"] + 2, 24)
+            half(self.state, self.symbols["CameraEyeSmoothing"] + 2, 24)
             self.smooth(*look)
             self.smooth(*eye)
-            half(self.state, LOOK + 2, 14)
-            half(self.state, EYE + 2, 14)
-            half(self.state, LOOK, 2)
-            half(self.state, EYE, 4)
+            half(self.state, self.symbols["CameraLookSmoothing"] + 2, 14)
+            half(self.state, self.symbols["CameraEyeSmoothing"] + 2, 14)
+            half(self.state, self.symbols["CameraLookSmoothing"], 2)
+            half(self.state, self.symbols["CameraEyeSmoothing"], 4)
         else:
             self.smooth(*look)
             temporary = 3 if mode == 2 else 1 if mode == 4 and action == 0x211 else None
             if temporary is not None:
-                half(self.state, EYE, temporary)
+                half(self.state, self.symbols["CameraEyeSmoothing"], temporary)
             if mode == 14:
                 word(
                     self.state,
@@ -245,7 +277,7 @@ class ExpectedSmoothing:
                 )
             self.smooth(*eye)
             if temporary is not None:
-                half(self.state, EYE, 4)
+                half(self.state, self.symbols["CameraEyeSmoothing"], 4)
 
 
 def prepare(
@@ -262,6 +294,7 @@ def prepare(
     replies=None,
     changes=None,
     delta_changes=None,
+    symbols=MAIN_SYMBOLS,
 ):
     state = owned(
         (),
@@ -270,8 +303,8 @@ def prepare(
             (TARGET - 8, 80),
             (DESTINATION - 8, 80),
             (INFO - 8, 48),
-            (SMOOTHING - 8, 48),
-            (CAMERA_STATE - 8, 48),
+            (symbols["CameraLookSmoothing"] - 8, 48),
+            ((symbols["CameraMode"] - 16) - 8, 48),
             (ACTOR - 8, 392),
         ),
     )
@@ -280,14 +313,18 @@ def prepare(
         raise ValueError("camera smoothing fixture regions overlap")
     patch(state, SOURCE, struct.pack("<6i", *source))
     patch(state, TARGET, struct.pack("<6i", *target))
-    for at, values in ((INFO, info), (LOOK, info), (EYE, eye)):
+    for at, values in (
+        (INFO, info),
+        (symbols["CameraLookSmoothing"], info),
+        (symbols["CameraEyeSmoothing"], eye),
+    ):
         patch(state, at, struct.pack("<6h", *values))
-    word(state, MODE, mode)
-    half(state, SNAP, snap)
-    word(state, CAMERA, ACTOR)
+    word(state, symbols["CameraMode"], mode)
+    half(state, symbols["CameraSnap"], snap)
+    word(state, symbols["CameraActor"], ACTOR)
     half(state, ACTOR + 120, action)
     expected = ExpectedSmoothing(
-        state, math, replies, changes or {}, delta_changes or {}
+        state, math, replies, changes or {}, delta_changes or {}, symbols
     )
     for machine in machines:
         for at, contents in state.items():
@@ -306,7 +343,11 @@ def prepare(
 def check_case(machines, expected, entry, args):
     trap = None
     try:
-        (expected.smooth if entry == SMOOTH else expected.difference)(*args)
+        (
+            expected.smooth
+            if entry == expected.symbols["SmoothCameraVector"]
+            else expected.difference
+        )(*args)
     except ArithmeticTrap as error:
         trap = error.args
     for machine in machines:
@@ -328,7 +369,8 @@ def check_case(machines, expected, entry, args):
     return trap is not None
 
 
-def checks(machines, math):
+def checks(machines, math, symbols=MAIN_SYMBOLS):
+    prepare_image = partial(prepare, symbols=symbols)
     vectors = [
         (0, 0, 0),
         (1, -1, 1),
@@ -357,8 +399,13 @@ def checks(machines, math):
     ]
     counts = [0, 0, 0]
     for settings in cases:
-        expected = prepare(machines, math, **settings)
-        check_case(machines, expected, SMOOTH, (SOURCE, TARGET, DESTINATION, INFO))
+        expected = prepare_image(machines, math, **settings)
+        check_case(
+            machines,
+            expected,
+            symbols["SmoothCameraVector"],
+            (SOURCE, TARGET, DESTINATION, INFO),
+        )
         counts[0] += 1
     scripted = [
         dict(
@@ -393,15 +440,25 @@ def checks(machines, math):
         )
     )
     for settings in scripted:
-        expected = prepare(machines, math, **settings)
-        check_case(machines, expected, SMOOTH, (SOURCE, TARGET, DESTINATION, INFO))
+        expected = prepare_image(machines, math, **settings)
+        check_case(
+            machines,
+            expected,
+            symbols["SmoothCameraVector"],
+            (SOURCE, TARGET, DESTINATION, INFO),
+        )
         counts[1] += 1
     for destination in (SOURCE, SOURCE + 4, TARGET, TARGET + 4, INFO, INFO + 4):
-        expected = prepare(machines, math)
-        check_case(machines, expected, SMOOTH, (SOURCE, TARGET, destination, INFO))
+        expected = prepare_image(machines, math)
+        check_case(
+            machines,
+            expected,
+            symbols["SmoothCameraVector"],
+            (SOURCE, TARGET, destination, INFO),
+        )
         counts[0] += 1
     for axis in range(3):
-        expected = prepare(
+        expected = prepare_image(
             machines,
             math,
             source=(0,) * 6,
@@ -410,7 +467,10 @@ def checks(machines, math):
             replies={"length": -1, "cosine": 4096},
         )
         if not check_case(
-            machines, expected, SMOOTH, (SOURCE, TARGET, DESTINATION, INFO)
+            machines,
+            expected,
+            symbols["SmoothCameraVector"],
+            (SOURCE, TARGET, DESTINATION, INFO),
         ):
             raise ValueError("overflow fixture did not reach the selected component")
         counts[2] += 1
@@ -419,8 +479,13 @@ def checks(machines, math):
     for mode, action, snap in itertools.product(
         modes, (0, 0x104, 0x211), (-32768, -1, 0, 1, 2, 32767)
     ):
-        expected = prepare(machines, math, mode=mode, action=action, snap=snap)
-        check_case(machines, expected, DIFFERENCE, (SOURCE, TARGET, DESTINATION))
+        expected = prepare_image(machines, math, mode=mode, action=action, snap=snap)
+        check_case(
+            machines,
+            expected,
+            symbols["MakeCameraDifference"],
+            (SOURCE, TARGET, DESTINATION),
+        )
         count += 1
     for mode, action, snap, destination in itertools.product(
         (0, 1, 2, 4, 14),
@@ -428,7 +493,7 @@ def checks(machines, math):
         (0, 1),
         (SOURCE, TARGET, SOURCE + 4, TARGET + 4),
     ):
-        expected = prepare(
+        expected = prepare_image(
             machines,
             math,
             mode=mode,
@@ -437,11 +502,16 @@ def checks(machines, math):
             source=(2147483647, -2147483648, 123, -456, 789, -1011),
             target=(-2147483648, 2147483647, -12, 34, -56, 78),
         )
-        check_case(machines, expected, DIFFERENCE, (SOURCE, TARGET, destination))
+        check_case(
+            machines,
+            expected,
+            symbols["MakeCameraDifference"],
+            (SOURCE, TARGET, destination),
+        )
         count += 1
     for mode, action in ((1, 0x104), (2, 0), (4, 0x211), (14, 0)):
         for index in (0, 1):
-            expected = prepare(
+            expected = prepare_image(
                 machines,
                 math,
                 mode=mode,
@@ -449,14 +519,19 @@ def checks(machines, math):
                 replies={"length": (1000, 2000), "cosine": (-4096, 4096)},
                 changes={
                     ("cosine", index): [
-                        (MODE, struct.pack("<i", 22)),
-                        (SNAP, struct.pack("<h", 1)),
-                        (EYE, struct.pack("<2h", 7, 99)),
+                        (symbols["CameraMode"], struct.pack("<i", 22)),
+                        (symbols["CameraSnap"], struct.pack("<h", 1)),
+                        (symbols["CameraEyeSmoothing"], struct.pack("<2h", 7, 99)),
                         (TARGET + 16, struct.pack("<i", -1000)),
                     ]
                 },
             )
-            check_case(machines, expected, DIFFERENCE, (SOURCE, TARGET, DESTINATION))
+            check_case(
+                machines,
+                expected,
+                symbols["MakeCameraDifference"],
+                (SOURCE, TARGET, DESTINATION),
+            )
             count += 1
     return counts, count
 

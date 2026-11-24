@@ -7,6 +7,7 @@ and world/underwater/view boundaries. This is not ordinary-play or rendering evi
 """
 
 import argparse
+from functools import partial
 from collections import Counter
 import hashlib
 import itertools
@@ -23,7 +24,18 @@ from check_actor_setup import read
 from check_actor_thinking import SEED, ThinkingMachine
 from check_collision_iterator import physical
 from check_effect_pool import patch, run, word
-from check_geometry import ATAN, COS, ROOT, SIN, Machine, short, signed
+from check_geometry import (
+    ATAN,
+    COS,
+    COSINE,
+    LENGTH,
+    ROOT,
+    SIN,
+    SQRT,
+    Machine,
+    short,
+    signed,
+)
 from check_graphics import get, put
 from check_map_models import owned
 from check_map_objects import number
@@ -82,12 +94,59 @@ DIRECTIONS = (
 )
 
 
+MAIN_SYMBOLS = {
+    "GetActorTerrainPitch": PITCH,
+    "PushCameraFromWalls": PUSH,
+    "UpdateCamera": UPDATE,
+    "GetTerrainHeight": HEIGHT,
+    "TraverseTerrainRay": TRAVERSAL,
+    "rsin": SIN,
+    "rcos": COS,
+    "ratan2": ATAN,
+    "GetModelWorldPoint": WORLD,
+    "SetModelColorEffect": UNDERWATER,
+    "GsSetRefView2": VIEW,
+    "GsGetLw": 0x80074550,
+    "SquareRoot0": SQRT,
+    "CurrentTerrain": TERRAIN,
+    "TerrainCurrentNode": CURRENT,
+    "TerrainTraversalPosition": HIT,
+    "CameraActor": CAMERA,
+    "CameraMode": CAMERA_STATE + 16,
+    "CameraSnap": CAMERA_STATE + 24,
+    "CameraLookSmoothing": SMOOTHING,
+    "CameraEyeSmoothing": SMOOTHING + 16,
+    "CameraReferenceView": REFERENCE,
+    "CurrentSequence": SEQUENCE,
+    "CurrentCharacter": SEQUENCE + 2,
+    "RandomSeed": SEED,
+    "rand": 0x8007FA40,
+    "GetVectorLength": LENGTH,
+    "VectorCosineS": COSINE,
+}
+
+
+class CameraMath(Machine):
+    def __init__(self, image, *, symbols=MAIN_SYMBOLS, gp=0x8008E464):
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
+        self.aliases = {
+            MAIN_SYMBOLS[name]: symbols[name]
+            for name in ("rsin", "rcos", "ratan2", "GetVectorLength", "VectorCosineS")
+        }
+
+    def call(self, entry, *args, **options):
+        return super().call(self.aliases.get(entry, entry), *args, **options)
+
+
 class CameraMachine(ThinkingMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, gp=gp, sqrt_address=symbols["SquareRoot0"])
+        self.symbols = symbols
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.control, self.gte = [0] * 32, [0] * 32
-        self.routes = {PITCH: CODE, PUSH: CODE + 304} if code else {}
+        self.routes, self.canonical = {}, {}
         self.events, self.mutations, self.indices, self.entries = (
             [],
             {},
@@ -96,26 +155,56 @@ class CameraMachine(ThinkingMachine):
         )
         self.heights, self.hits, self.underwater = None, None, False
         self.real_view = False
+        for at, data, entries in sources:
+            self.load_source(at, data)
+            for entry, offset in entries:
+                self.route(entry, at + offset)
         if code:
-            put(self, CODE, code)
-        for entry in (
-            PITCH,
-            PUSH,
-            HEIGHT,
-            TRAVERSAL,
-            SIN,
-            COS,
-            ATAN,
-            WORLD,
-            UNDERWATER,
-            VIEW,
+            self.load_source(CODE, code)
+            self.route(symbols["GetActorTerrainPitch"], CODE)
+            self.route(symbols["PushCameraFromWalls"], CODE + 304)
+        for name in (
+            "GetActorTerrainPitch",
+            "PushCameraFromWalls",
+            "GetTerrainHeight",
+            "TraverseTerrainRay",
+            "rsin",
+            "rcos",
+            "ratan2",
+            "GetModelWorldPoint",
+            "SetModelColorEffect",
+            "GsSetRefView2",
         ):
+            entry = self.routes.get(symbols[name], symbols[name])
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.cop2, begin=0x8006FCC0, end=0x80074550
+            unicorn.UC_HOOK_CODE,
+            self.cop2,
+            begin=symbols["SquareRoot0"],
+            end=symbols["GsGetLw"],
         )
+        if symbols["rand"] != MAIN_SYMBOLS["rand"]:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                self.on_random,
+                begin=symbols["rand"],
+                end=symbols["rand"],
+            )
+
+    def route(self, original, relocated):
+        self.routes[original] = relocated
+        self.canonical[relocated] = original
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
+        )
+
+    def redirect(self, cpu, address, size, data):
+        cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
+
+    def on_random(self, cpu, address, size, data):
+        self.random.append(read(self, self.symbols["RandomSeed"], "<I")[0])
 
     def call(self, entry, *args):
         return Machine.call(self, entry, *args, instruction_limit=2000000)
@@ -219,34 +308,44 @@ class CameraMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
     def boundary(self, cpu, address, size, data):
-        if address in (PITCH, PUSH):
+        if address in self.routes:
+            self.redirect(cpu, address, size, data)
+            return
+        address = self.canonical.get(address, address)
+        symbols = self.symbols
+        if address in (symbols["GetActorTerrainPitch"], symbols["PushCameraFromWalls"]):
             self.entries[address] += 1
-            if address in self.routes:
-                cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if address == HEIGHT:
+        if address == symbols["GetTerrainHeight"]:
             event = (
                 "height",
                 *map(signed, args[:3]),
                 short(args[3]),
-                read(self, CURRENT, "<I")[0],
+                read(self, symbols["TerrainCurrentNode"], "<I")[0],
             )
-        elif address == TRAVERSAL:
+        elif address == symbols["TraverseTerrainRay"]:
             event = (
                 "ray",
                 get(self, args[0], 16),
                 read(self, args[1], "<3h"),
                 short(args[2]),
-                read(self, CURRENT, "<I")[0],
+                read(self, symbols["TerrainCurrentNode"], "<I")[0],
             )
-        elif address in (SIN, COS, ATAN):
-            event = ({SIN: "sin", COS: "cos", ATAN: "atan"}[address], signed(args[0]))
-            if address == ATAN:
+        elif address in (symbols["rsin"], symbols["rcos"], symbols["ratan2"]):
+            event = (
+                {
+                    symbols["rsin"]: "sin",
+                    symbols["rcos"]: "cos",
+                    symbols["ratan2"]: "atan",
+                }[address],
+                signed(args[0]),
+            )
+            if address == symbols["ratan2"]:
                 event += (signed(args[1]),)
-        elif address == WORLD:
+        elif address == symbols["GetModelWorldPoint"]:
             event = ("world", args[0], args[1])
-        elif address == UNDERWATER:
+        elif address == symbols["SetModelColorEffect"]:
             event = ("underwater", signed(args[0]))
         else:
             event = ("view", get(self, args[0], 32))
@@ -257,41 +356,46 @@ class CameraMachine(ThinkingMachine):
             put(self, at, contents)
         scripted = (
             self.heights
-            if address == HEIGHT
+            if address == symbols["GetTerrainHeight"]
             else self.hits
-            if address == TRAVERSAL
+            if address == symbols["TraverseTerrainRay"]
             else None
         )
         if scripted is not None:
             reply = scripted[index]
             node = NODE + index * 16
-            put(self, TERRAIN + 8, struct.pack("<2I", node, node))
-            put(self, TERRAIN + 16, struct.pack("<H", 0x1234 + index))
-            put(self, TERRAIN + 24, struct.pack("<I", index))
-            if address == HEIGHT:
+            put(self, symbols["CurrentTerrain"] + 8, struct.pack("<2I", node, node))
+            put(self, symbols["CurrentTerrain"] + 16, struct.pack("<H", 0x1234 + index))
+            put(self, symbols["CurrentTerrain"] + 24, struct.pack("<I", index))
+            if address == symbols["GetTerrainHeight"]:
                 result = reply
             elif reply is None:
                 result = 0
             elif isinstance(reply, int):
                 result = reply
             else:
-                put(self, HIT, struct.pack("<4i", *reply))
-                result = HIT
+                put(
+                    self,
+                    symbols["TerrainTraversalPosition"],
+                    struct.pack("<4i", *reply),
+                )
+                result = symbols["TerrainTraversalPosition"]
             cpu.reg_write(mips.UC_MIPS_REG_V0, result & 0xFFFFFFFF)
-        elif address == WORLD:
+        elif address == symbols["GetModelWorldPoint"]:
             cpu.reg_write(
                 mips.UC_MIPS_REG_V0,
                 WORLD_POINT if args[0] == MODEL + 92 else WORLD_POINT + 256,
             )
-        elif address == UNDERWATER:
+        elif address == symbols["SetModelColorEffect"]:
             self.underwater = args[0] != 0
-        elif address != VIEW or self.real_view:
+        elif address != symbols["GsSetRefView2"] or self.real_view:
             return
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
 class ExpectedQueries:
-    def __init__(self, state, math, heights, hits, mutations):
+    def __init__(self, state, math, heights, hits, mutations, symbols=MAIN_SYMBOLS):
+        self.symbols = symbols
         self.state, self.math, self.heights, self.hits, self.mutations = (
             state,
             math,
@@ -314,15 +418,19 @@ class ExpectedQueries:
 
     def response(self, index):
         node = NODE + index * 16
-        patch(self.state, TERRAIN + 8, struct.pack("<2I", node, node))
-        half(self.state, TERRAIN + 16, 0x1234 + index)
-        word(self.state, TERRAIN + 24, index)
+        patch(
+            self.state,
+            self.symbols["CurrentTerrain"] + 8,
+            struct.pack("<2I", node, node),
+        )
+        half(self.state, self.symbols["CurrentTerrain"] + 16, 0x1234 + index)
+        word(self.state, self.symbols["CurrentTerrain"] + 24, index)
 
     def pitch(self):
         offsets = []
-        for entry in (SIN, COS):
+        for entry in (self.symbols["rsin"], self.symbols["rcos"]):
             angle = self.value(self.value(ACTOR + 48, "<I") + 2, "<h")
-            self.emit("sin" if entry == SIN else "cos", angle)
+            self.emit("sin" if entry == self.symbols["rsin"] else "cos", angle)
             offsets.append(divide(-self.math.call(entry, angle), 16))
         levels = []
         for index in range(2):
@@ -331,7 +439,7 @@ class ExpectedQueries:
             if index:
                 xyz[0] = signed(xyz[0] + offsets[0])
                 xyz[2] = signed(xyz[2] + offsets[1])
-            word(self.state, CURRENT, 0)
+            word(self.state, self.symbols["TerrainCurrentNode"], 0)
             self.emit("height", *xyz, 3, 0)
             self.response(index)
             if self.heights[index] == MISSING:
@@ -341,7 +449,7 @@ class ExpectedQueries:
         if delta < -699:
             return 0
         self.emit("atan", delta, 256)
-        return max(-341, min(341, self.math.call(ATAN, delta, 256)))
+        return max(-341, min(341, self.math.call(self.symbols["ratan2"], delta, 256)))
 
     def push(self, margin):
         origin = peek(self.state, POINT, 16)
@@ -349,7 +457,7 @@ class ExpectedQueries:
         for index, direction in enumerate(DIRECTIONS):
             if index == 4 and mask % 5:
                 break
-            word(self.state, CURRENT, 0)
+            word(self.state, self.symbols["TerrainCurrentNode"], 0)
             self.emit("ray", origin, direction, 12, 0)
             self.response(index)
             reply = self.hits[index]
@@ -359,7 +467,11 @@ class ExpectedQueries:
                 hit = struct.unpack("<4i", peek(self.state, reply, 16))
             else:
                 hit = reply
-                patch(self.state, HIT, struct.pack("<4i", *hit))
+                patch(
+                    self.state,
+                    self.symbols["TerrainTraversalPosition"],
+                    struct.pack("<4i", *hit),
+                )
             x, _, z, _ = struct.unpack("<4i", peek(self.state, POINT, 16))
             conditions = (
                 z <= signed(hit[2] + margin + 200),
@@ -390,6 +502,7 @@ def prepare(
     position=(100, -200, 300, -444),
     yaw=317,
     mutations=None,
+    symbols=MAIN_SYMBOLS,
 ):
     state = owned(
         (),
@@ -399,8 +512,8 @@ def prepare(
             (OTHER_POSITION - 8, 64),
             (POINT - 8, 32),
             (NODE - 8, 144),
-            (TERRAIN - 8, 48),
-            (HIT - 8, 32),
+            (symbols["CurrentTerrain"] - 8, 48),
+            (symbols["TerrainTraversalPosition"] - 8, 32),
         ),
     )
     word(state, ACTOR + 44, POSITION)
@@ -415,7 +528,7 @@ def prepare(
     spans = sorted((at, at + len(contents)) for at, contents in state.items())
     if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
         raise ValueError("camera query fixture regions overlap")
-    expected = ExpectedQueries(state, math, heights, hits, mutations or {})
+    expected = ExpectedQueries(state, math, heights, hits, mutations or {}, symbols)
     for machine in machines:
         for at, contents in state.items():
             put(machine, at, bytes(contents))
@@ -425,7 +538,8 @@ def prepare(
     return expected
 
 
-def checks(machines, math):
+def checks(machines, math, symbols=MAIN_SYMBOLS):
+    prepare_image = partial(prepare, symbols=symbols)
     pitches = [
         dict(heights=(first, second))
         for first, second in itertools.product(
@@ -462,12 +576,12 @@ def checks(machines, math):
             )
         )
     for settings in pitches:
-        expected = prepare(machines, math, **settings)
+        expected = prepare_image(machines, math, **settings)
         result = expected.pitch()
         run(
             machines,
             expected.state,
-            PITCH,
+            symbols["GetActorTerrainPitch"],
             (ACTOR,),
             result & 0xFFFFFFFF,
             expected.events,
@@ -529,12 +643,18 @@ def checks(machines, math):
         )
     for settings in walls:
         margin = settings["margin"]
-        expected = prepare(
+        expected = prepare_image(
             machines, math, **{k: v for k, v in settings.items() if k != "margin"}
         )
         expected.push(margin)
         try:
-            run(machines, expected.state, PUSH, (POINT, margin), events=expected.events)
+            run(
+                machines,
+                expected.state,
+                symbols["PushCameraFromWalls"],
+                (POINT, margin),
+                events=expected.events,
+            )
         except Exception as error:
             raise ValueError(f"wall push failed: {settings}") from error
     return len(pitches), len(walls)

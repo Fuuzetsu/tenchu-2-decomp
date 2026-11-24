@@ -6399,6 +6399,19 @@
       ]
     },
     {
+      "start": "0x2ee68",
+      "size": 1468,
+      "source": "src/game.exe/camera_terrain.c",
+      "functions": [
+        "GetActorTerrainPitch",
+        "PushCameraFromWalls"
+      ],
+      "rodata": {
+        "start": "0x1298",
+        "size": 64
+      }
+    },
+    {
       "start": "0x2f424",
       "size": 172,
       "source": "src/game.exe/vector_rotation.c",
@@ -6423,11 +6436,61 @@
       ]
     },
     {
+      "start": "0x2f6a4",
+      "size": 1188,
+      "source": "src/game.exe/camera_smoothing.c",
+      "functions": [
+        "SmoothCameraVector",
+        "MakeCameraDifference"
+      ],
+      "gp_externs": [
+        "CameraSnap",
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
+      "start": "0x30064",
+      "size": 1320,
+      "source": "src/game.exe/camera_clip.c",
+      "functions": [
+        "ClipCameraRay"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
       "start": "0x30878",
       "size": 172,
       "source": "src/game.exe/rotate_vector.c",
       "functions": [
         "RotateVectorS"
+      ]
+    },
+    {
+      "start": "0x30f00",
+      "size": 480,
+      "source": "src/game.exe/camera_stealth.c",
+      "functions": [
+        "SelectStealthCamera"
+      ],
+      "gp_externs": [
+        "CameraActor"
+      ]
+    },
+    {
+      "start": "0x31e64",
+      "size": 180,
+      "source": "src/game.exe/camera_init.c",
+      "functions": [
+        "InitCamera"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraSnap",
+        "CameraActor"
       ]
     }
   ],
