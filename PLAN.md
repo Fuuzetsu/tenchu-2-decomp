@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 10,975
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 11,455
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -365,15 +365,19 @@ and ordinary editor play remain unverified. The module has sixteen exact C bodie
 and four drafts.
 Total exact C is 922 function bodies / 462,952 text bytes in 689 units, counting
 shared functions separately in each compiled image.
-32 separate data units now own 35,607 initialized bytes: ten main
-units / 11,702 bytes across actor, terrain, stealth, AI and item tables, including
+34 separate data units now own 36,087 initialized bytes: twelve main
+units / 12,182 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
-sequence/start tables;
+sequence/start tables, three actor command tables and four button mappings;
 twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+The input tables pass 808 mapping/analog and 155 recognition/injection cases,
+200 carried sequences / 4,000 input ticks, and twenty actual ready-controller
+checks with independently linked C data and consumers. SDK transport and the
+ready status gate are supplied; full state/guards and returning ABI are checked.
 The campaign tables own all 259 records and 33 signed starts. Relocated data
 passes 6,216 transition cases, 232 complete routing checks / 9,832 carried phases
 and 112 objective checks covering all 56 gameplay records. Real routing and
@@ -13289,3 +13293,47 @@ bytes. Assembly and ordinary-play evidence are unchanged. Continue main game/
 engine matching and source-data ownership, then remaining editor/patrol/resource
 and other executable/module recovery. Full boundary/SDK audits and ordinary-
 play integration remain open; the multi-image goal is active.
+
+
+## Main input mapping and actor command data (2026-11-25)
+
+Starting from `c376a44`, two GAME.EXE data units now recover 480 exact initialized
+bytes: four physical-button mappings at 80081454..80081544 and three five-record
+actor command tables at 80083410..80083500. Every mapping retains its fourteen
+physical/logical mask pairs and zero sentinel. Commands retain sixteen-byte
+records, newest-first inputs, zero input termination, command -1 table endings
+and the final jumping table's two unused zero records. T1's different encoding
+and variable command format are comparison context only; no T1 identity or data
+is assumed.
+
+The new checker independently compiles both tables and their actual packet,
+pad/history, recognition/injection, AI wrapper and ready-controller consumers.
+The original table locations are poisoned during source runs. All 808 mapping/
+analog cases, 155 recognition/injection cases, 200 carried sequences / 4,000
+input ticks and twenty ready-controller cases pass with complete owned state,
+guards and returning ABI checked. Only SDK transport and the ready status gate
+are supplied. Existing memcpy/memset and all intervening input code execute.
+The cases preserve command priority, one-word recognition consumption, the
+ready controller consuming then rejecting 0607, AI using the jumping table only
+for 0910, release requirements for repeated equal presses, and age-eight expiry.
+These are authored CPU/source-data checks, not ordinary-play or device evidence.
+
+Pad regressions retain 342 port, 517 input, eight history, 31 vibration and seven
+lifecycle cases plus recognition/injection. Standing/status retain 1,175/2,435
+cases; crouch/carry/wall-entry retain 1,283/312/441 plus 100 vector and forty pickup
+cases. All thirteen images pass check-all; test passes 34 tool tests and
+254-file Python lint/format.
+
+GAME now owns 11,455 initialized data bytes plus 739 small-data bytes. Data-only
+ownership is 34 units / 36,087 initialized bytes across images, including twelve
+GAME units / 12,182 bytes. Exact text remains 922 image-local functions /
+462,952 bytes / 689 units, including 480 GAME functions and 34 complete main
+drafts. Assembly and ordinary-play evidence are unchanged. Matching raw copies
+of these tables were found in TRIAL.EXE, but their source-data ownership remains
+open because its independent-source fixture currently rejects data-only units.
+Do not add the trial manifests without providing those data fixtures.
+
+The shared 33-row spline basis was also inspected in main/trial and remains an
+unowned engine-data candidate. Continue main game/engine source and matching,
+then other images/modules and full boundary/SDK/data and ordinary-play audits.
+The complete multi-image goal remains active.

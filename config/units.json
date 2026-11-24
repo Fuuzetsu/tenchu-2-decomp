@@ -4118,6 +4118,22 @@
         "start": "0x7332c",
         "size": 4210
       }
+    },
+    {
+      "source": "src/game.exe/actor_command_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71c10",
+        "size": 240
+      }
+    },
+    {
+      "source": "src/game.exe/pad_button_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x6fc54",
+        "size": 240
+      }
     }
   ],
   "game/event.bin": [

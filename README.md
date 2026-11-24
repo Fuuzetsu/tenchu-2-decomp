@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 10,975 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 11,455 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -668,15 +668,21 @@ and ordinary editor play remain unverified.
 Total exact C coverage is **922 functions / 462,952 text bytes in 689 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-32 additional data units own **35,607 initialized bytes**. Ten GAME
-units account for 11,702 bytes in actor, terrain, stealth, AI and item tables,
+34 additional data units own **36,087 initialized bytes**. Twelve GAME
+units account for 12,182 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
-input, mission item unlock placements/selections and campaign sequence/start
-tables. The other twenty-two units
-own the game data module's actor, motion, cast, stealth, weapon-timing and loot
+input, mission item unlock placements/selections, campaign sequence/start
+tables, three actor command tables and four physical-button mappings. The other
+twenty-two units own the game data module's actor, motion, cast, stealth, weapon-timing and loot
 definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+The input tables preserve newest-first command patterns, explicit sentinels and
+the two unused jumping rows. Relocated C data and actual packet/history/command
+code pass 808 mapping/analog cases, 155 recognition/injection cases and 200
+carried sequences / 4,000 input ticks. Twenty actual ready-controller cases
+retain command priority and consumption of a rejected jump command. SDK
+transport and the ready status gate are supplied; these are CPU checks.
 The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
 contact centers/radii, shared names, lazy model caches and the final sentinel.
 All 58 weapon groups pass 174 equip/refresh/sheathe steps against original,
@@ -748,6 +754,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_volume.py            # original versus nonmatching lookup draft
 ./dev.sh python3 tools/check_volume.py --disc /path/to/disc.cue
 ./dev.sh python3 tools/check_pad.py               # pad lifecycle, analog input, history and vibration
+./dev.sh python3 tools/check_input_tables.py      # four real button maps, actor commands, carried packet/history sequences and ready selection
 ./dev.sh python3 tools/check_system.py            # launch sequencing and nonmatching save initialization
 ./dev.sh python3 tools/check_debug_menu.py        # complete debug-menu draft, scrolling, repeat, title cache and aliased state
 ./dev.sh python3 tools/check_graphics.py          # TIM palettes, sprites, bundles and loading sequence

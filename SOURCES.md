@@ -14259,3 +14259,80 @@ Python lint/format. The module inventory has twenty reviewed of 42 provisional
 entries, no gaps or conflicting extents, and 54 unresolved external/internal
 call targets. Coverage adds one exact body / 2,444 bytes / one unit; data,
 handwritten assembly and ordinary-play coverage are unchanged.
+
+
+## Main controller mappings and actor command tables (2026-11-25)
+
+Starting from `c376a44`, two GAME.EXE data units recover 480 initialized bytes
+from the pinned JP executable (SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`).
+`src/game.exe/pad_button_data.c` owns 80081454..80081544: four fifteen-record
+PadButtonMap arrays at 80081454/80081490/800814cc/80081508. Each contains fourteen
+physical-to-logical masks and a zero sentinel. ReadPadPorts at 80015d38 proves
+the four-byte stride, active-low packet decoding, unsigned physical mask read,
+logical OR and zero termination. RunMission selects these four exact bases
+from the saved control scheme and restores the default mapping on exit.
+
+`src/game.exe/actor_command_data.c` owns 80083410..80083500 as three five-record
+arrays. Existing standing/ready/crouch/wall/jump consumers establish the bases
+80083410/80083460/800834b0; the next owned ActorStateHandlers table starts at
+80083500. Every command is a signed short followed by seven signed-short input
+slots. Inputs are compared newest first until zero, while command -1 terminates
+the table. Standing has four repeated-direction patterns; crouching has four
+R1-held direction/release/direction patterns. The final table has jump 0607 and
+ready attack 0910, its sentinel, and two unused zero records. Those records are
+preserved, without introducing a command-zero sentinel or extending the scan.
+
+Read-only comparison sources:
+
+- `../tenchu-decomp` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  `src/main.exe/PADCMD.C`, `padcmd.h` and `game_types.h`: context for command
+  generation and alternative button mappings. T1 has a different command
+  representation, termination, ids and button encoding; neither its values nor
+  types are transferred into T2.
+- `../tenchu-shinobi-gaisen-pc` at
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  `crates/tenchu-assets/src/tenchu2/commands.rs`: corroborates fixed sixteen-byte
+  records, signed command termination and zero-terminated input sequences. Its
+  256-row parser limit and input validation are not imported into retail C.
+
+The same raw command/mapping bytes were compared in TRIAL.EXE at
+8007913c..8007922c and 80077180..80077270. This increment owns only the GAME
+copies; the separate trial data ownership and independent-source fixture setup
+remain open. During selection, SplineBasis was also inspected in both images
+and found equal, but no motion-data ownership is claimed in this increment.
+
+`tools/check_input_tables.py` compiles the actual pad decoding, input copying,
+history, command recognition/injection, AI command wrapper and ready controller
+with both source tables linked at independent addresses. It verifies all 480
+compiled data bytes against the retail payload, poisons the original tables in
+source runs, and checks full owned state, table/buffer guards and returning ABI.
+Only SDK transport and the ready controller's status gate are supplied. Existing
+memcpy/memset code executes; the ready cases exercise command selection, not
+its other movement, attack, terrain or audio paths.
+
+All 808 mapping/analog cases cover the four schemes, every individual physical
+bit and two-bit chord, all-held/released input and analog threshold combinations.
+The 155 recognition/injection cases check every command, perturbed histories,
+unknown and narrowed ids, exact one-word consumption and AI table selection.
+AI uses the jumping table only for command 0910; other ids use standing,
+including unrecognized crouch/jump requests. The twenty ready-controller cases
+preserve standing-before-jump priority and the recognized 0607 history being
+consumed even though the ready controller rejects that action.
+
+Another 200 carried sequences execute 4,000 input ticks through actual packet
+mapping, pad reads, history and command consumption. Every command runs under
+each control scheme, with zero/one/seven/eight/nine-frame release gaps and ten
+additional released frames. Equal consecutive presses require an intervening
+release; age exactly eight clears history. Previous state feeds every subsequent
+call. These are authored CPU/source-data checks, not captured pad input,
+ordinary-play evidence or a completed controller/device integration claim.
+
+Existing regressions retain 342 port-decoder, 517 pad-input, eight history,
+31 vibration and seven lifecycle cases; command recognition/injection also pass.
+Standing/status retain 1,175/2,435 cases, and crouch/carry/wall-entry retain
+1,283/312/441 cases plus 100 vector and forty pickup cases. Required check-all
+passes all thirteen images; test passes 34 tool tests and 254-file Python
+lint/format. This adds two data units / 480 bytes, with no change to matching
+function/text, assembly or ordinary-play coverage. Generated fixture wrappers,
+compiler output and original/rebuilt image payloads stay ignored.
