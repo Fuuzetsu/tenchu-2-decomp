@@ -725,16 +725,29 @@ def check_contacts(machines, math):
     return len(cases)
 
 
-def check_lookup(machines):
+LOOKUP_SYMBOLS = {
+    "MapObjectActionCount": COUNT + 6,
+    "MapObjectActions": ACTIONS,
+    "FindMapObjectAction": FIND,
+}
+
+
+def check_lookup(machines, *, symbols=LOOKUP_SYMBOLS):
     cases = 0
     for count, kind, target in itertools.product(
         (-32768, -1, 0, 1, 2, 3, 256, 65536, 65539),
         (-32768, -1, 0, 7, 65543),
         (-32768, -1, 0, 255, 65535),
     ):
-        expected = owned((), ((ACTION_DATA - 8, 256 * 112 + 16), (COUNT - 8, 48)))
-        half(expected, COUNT + 6, count)
-        word(expected, ACTIONS, ACTION_DATA)
+        expected = owned(
+            (),
+            (
+                (ACTION_DATA - 8, 256 * 112 + 16),
+                (symbols["MapObjectActionCount"] - 14, 48),
+            ),
+        )
+        half(expected, symbols["MapObjectActionCount"], count)
+        word(expected, symbols["MapObjectActions"], ACTION_DATA)
         rows = [(-32768, 255), (7, -1), (7, -1), (-1, -32768)] + [(0, 0)] * 252
         for i, pair in enumerate(rows):
             patch(expected, ACTION_DATA + i * 112 + 104, struct.pack("<2h", *pair))
@@ -748,7 +761,12 @@ def check_lookup(machines):
             machine.mutations = {}
             for address, contents in expected.items():
                 put(machine, address, bytes(contents))
-            if signed(machine.checked_call(FIND, kind, target)) != result:
+            if (
+                signed(
+                    machine.checked_call(symbols["FindMapObjectAction"], kind, target)
+                )
+                != result
+            ):
                 raise ValueError(f"action lookup differs: {count, kind, target}")
             verify([machine], expected)
         cases += 1

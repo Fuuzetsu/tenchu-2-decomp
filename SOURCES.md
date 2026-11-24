@@ -11198,3 +11198,111 @@ owned policy cases against the draft and fails on the first seeded reverse case.
 The default command passes the original/independent-helper reverse cases and
 only claims the draft's initialized death/freeze subset; it does not silently
 turn that reverse comparison into a pass.
+
+## Trial map helpers and mission-loading graphics (2026-11-24)
+
+This increment reuses this repository's verified main implementations from
+`d23aa55`: src/game.exe/{map_object_find_action,map_object_collision_remove,
+map_object_screen,map_distance,mission_loading}.c. Their original main recovery
+and provenance are recorded in the corresponding sections above. No algorithm or
+T1 debug identity is inferred from a similar function name. Full trial bodies,
+relocated operands, callers and target builds are independently checked.
+
+| Trial function | Address / text bytes | Main counterpart | Changed retail words |
+| --- | --- | --- | ---: |
+| FindMapObjectAction | 80043c58 / 168 | 8005e110 | 6 |
+| UnregisterMapObjectCollision | 80047b38 / 80 | 8004e0d4 | 3 |
+| IsMapObjectOnScreen | 800481dc / 276 | 8004f168 | 2 |
+| ShowMissionLoading | 8004c12c / 996 | 800627ac | 19 |
+| GetMapVectorLength | 80051b20 / 208 | 8004b46c | 3 |
+
+All changed words are actual call/global/internal-jump relocations; every fixed
+instruction, field offset, branch, constant and register matches. Compiling the
+unchanged main bodies with trial's actual GP 80083a44 reproduces all 1,728 bytes
+under the pinned profile. Comments explain preserved quirks without changing the
+main or trial instructions. No padding, register pins, new assembly exceptions or
+compiler flags are introduced.
+
+The action count/pointer are 800842d4/800842e0; dynamic object count/pointer are
+800842d0/800842d8. Trial contact caller 80047e60 supplies kind at object +116 and
+the signed object index; the result selects a 112-byte action and writes state
+at +108. The lookup body reads kind/target at +104/+106 and preserves negative
+count returning zero. Dynamic drawing calls removal at 8004953c after failed
+screen acceptance or a negative model index. The removal wrapper compares the
+full signed index only against the upper count bound, uses a 120-byte record,
+and tests the collision slot at +86 against -1 before calling the independently
+recovered SetModelPartCollision at 8002d95c.
+
+Object screen callers are 8004886c and 80049514 in static/dynamic drawing.
+The helper uses MapViewRotation at 800ca750 and SDK ProjectVertexGte at 80063450;
+the latter's input loads and RTPS instruction identify its role. Its 68 inline
+SDK matrix/screen transport bytes have the same accounting as the main C body;
+external projection SDK code remains original coverage. The separate length
+copy is called at 80051d58 after three component gates in map visibility.
+The same instruction shape also occurs at camera GetVectorLength 80040cd0;
+caller context, not the duplicate signature alone, establishes the map identity.
+
+Loading uses the original cached pointer at 80083e70, DrawingPage 80084204 and
+path at 80012cd0, which still names o:\cdimage\game\image\kuji.tim. Verified trial
+calls are LoadFile 80015528, GsGetTimInfo 80066180, LoadImage 8005ebc8, DrawSync
+8005e91c and vfree 800149ec. Eighteen executable JAL sites include recursion at
+8004c4a4: mission setup calls span 800499e0..80049bb4 and another loader's calls
+span 80052c00..80052cbc. The trial/menulay.bin sites 800cc770 and 800cc848 pass
+steps seven/eight. Aligned scans of all three trial modules find no further calls
+to these five entries, and no aligned stored entry pointers. This is not a full
+indirect-call audit. The helper's source ownership does not recover its callers
+or the menu overlay.
+
+Read-only sibling revisions were rechecked: tenchu-decomp
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; tenchu-shinobi-gaisen-pc
+c3bbf1f12635002f6675aaee298b5d48813cbf2e; tenchu-decomp-glitch-research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511; tenchu-viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. T1 src/main.exe/WORLD.C::IsVisible was
+consulted again: its radius/near-depth test differs from the T2 point predicate
+and is not imported. The PC private/tenchu2-campaign-20261108/
+jp-game-module/c/800627ac.c and jp-controllers/c/8005e110.c remain analysis seeds
+already documented above; their inferred types do not supersede retail frames,
+field widths or callers. The research README's BizHawk workflow and viewer
+README's distinction between presentation culling and collision/vision support
+the existing evidence boundaries; no new gameplay policy is imported from either.
+
+check_trial_map_helpers.py links all 203 exact executable units independently
+and runs 225 lookup cases, 57 screen cases, 386 collision-removal cases and 345
+vectors at each length entry. Complete owned state/guards and returning ABI agree
+with original/rebuilt trial. Lookup keeps negative-count and first-duplicate
+behavior. Screen checks retain all scratchpad words/padding and matrix registers,
+including changed limits and signed short edges, while supplying RTPS results.
+The 384 repeated-removal cases execute 768 calls; two additional live mutations
+change the collider slot or global owner/count at the removal-helper boundary.
+Actual collision removal checks the current slot and retains the selected part
+pointer. Negative/wrapped indices, noncanonical negative sentinels, flags and
+repeated removal remain visible. SDK square root executes with the established
+bounded leading-zero hook, checking wrapped absolute/square/rescaling arithmetic.
+
+The existing mission-loading fixture now takes explicit target symbols/GP and
+independent source packs. Its 730 owned cases and two actual-asset lifecycles pass
+trial, with 1,022 loading entries, twelve file acquisitions, 977 parses, 13,991
+uploads, 974 synchronizations and 37 frees observed per build. Each lifecycle
+retains the same heap/cache across steps zero through eight and repeated cleanup.
+All 65,536 pixel words execute in both conversion modes. Full descriptor, local
+row/padding, heap, globals, guarded inputs, ordered callbacks and returning ABI
+are checked. Three missing images stop at parser argument four; widths exceeding
+sixteen are an explicit unchecked stack-overwrite boundary, not fixture coverage.
+Actual trial SDK TIM parsing and allocator free execute; file acquisition and
+GPU upload/sync are supplied. The ignored .build/blade-replay/VOLUME.DAT provides
+the same verified 4,628-byte KUJI.TIM identity recorded above. No image pixels,
+original path/cache data, RAM or generated output are committed.
+
+Main regression remains 732 loading cases, 57 screen / 574 ambient-sound cases,
+and 765 contacts / 225 lookups after generalizing the shared fixtures. Required
+check-all passes all thirteen image comparisons and test passes 34 tool tests
+plus 228-file Python lint/format checks. These are bounded CPU and disc-asset
+checks, not trial captures, visible output or ordinary-play proof.
+
+Trial exact C increases to 291 functions / 111,960 text bytes / 202 C units;
+read-only ownership stays 462 bytes and separate assembly stays 108 bytes.
+Its 303-entry partial inventory contains those 291 bodies, one assembly body and
+eleven drafts. Global exact C is 864 image-local functions / 432,924 text bytes /
+640 C units. Main remains 479 exact C functions and 35 drafts. Full trial and
+module inventories, larger object/map/editor functions, remaining main matching
+gaps, SDK/data ownership and ordinary-play validation remain open.

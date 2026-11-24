@@ -298,3 +298,8 @@
 80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
 800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; 14 frame/save and seven reflection-register instructions differ; raw reverse mode reads unwritten local words
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
+80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
+80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
+800481dc	276	IsMapObjectOnScreen	Exact shared main C; trial static/dynamic callers, map view matrix and actual SDK projection transport verified
+8004c12c	996	ShowMissionLoading	Exact shared main C; executable and menulay callers, original KUJI path, trial cache/page and allocator/SDK bindings verified
+80051b20	208	GetMapVectorLength	Exact shared main C; map visibility caller 80051d58 distinguishes separate copy from camera length at 80040cd0

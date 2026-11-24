@@ -18,6 +18,7 @@ void ShowMissionLoading(short step)
         GsGetTimInfo(MissionLoadingImage + 1, &image);
         rectangle.h = 1;
         for (y = 0; y < (unsigned short)(image.ph / 9); y++) {
+            /* Row/glyph strides stay fixed even when the TIM width differs. */
             source = (short *)image.pixel + (short)(step % 10) * 256 + y * 16;
             for (x = 0; x < image.pw; x++) {
                 if (step >= 10) {
@@ -36,6 +37,7 @@ void ShowMissionLoading(short step)
                 ;
             for (end = x; end < image.pw && pixels[end] != 0; end++)
                 ;
+            /* Only the first opaque run is uploaded, rounded to pixel pairs. */
             if (x != image.pw) {
                 if (x & 1)
                     x--;

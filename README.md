@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **286 matching engine functions / 110,232 text bytes in
-197 units**, plus 462 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **291 matching engine functions / 111,960 text bytes in
+202 units**, plus 462 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 298 reviewed entries (286 C, one assembly body and eleven drafts) remain a
+Trial's 303 reviewed entries (291 C, one assembly body and eleven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -335,6 +335,20 @@ at 800b878c and its callback payload; camera state and entry/callback counts agr
 The seeded reverse diagnostic additionally exposes coordinate differences from
 the shorter dispatcher frame. No comparison is suppressed or counted as a pass.
 
+Five more shared trial engine functions match: map-object action lookup, collision
+removal, screen culling, the separate map-vector length copy and mission-loading
+graphics. They add 1,728 text bytes using unchanged main implementations and
+verified trial calls/globals. The target-aware owned checks pass 225 lookups,
+57 screen cases, 386 removal cases, 345 vectors at both length entries, and 732
+loading-image cases including two lifecycles with the user's disc asset. All 203
+executable units are linked independently. Collision removal, SDK square root,
+TIM parsing and allocator free execute; RTPS output, file acquisition and GPU
+upload/synchronization remain supplied. Negative counts/indices, repeated removal,
+full-width arithmetic, live local/global reads and unwritten odd-row padding stay
+visible. Trial's menu overlay also calls the loading helper for steps seven/eight;
+its remaining implementation is still open. These checks do not establish pixels
+or ordinary play.
+
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -373,7 +387,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **859 functions / 431,196 text bytes in 635 units**.
+Total exact C coverage is **864 functions / 432,924 text bytes in 640 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,

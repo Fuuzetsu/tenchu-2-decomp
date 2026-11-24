@@ -6492,6 +6492,53 @@
         "CameraSnap",
         "CameraActor"
       ]
+    },
+    {
+      "start": "0x32458",
+      "size": 168,
+      "source": "src/game.exe/map_object_find_action.c",
+      "functions": [
+        "FindMapObjectAction"
+      ]
+    },
+    {
+      "start": "0x36338",
+      "size": 80,
+      "source": "src/game.exe/map_object_collision_remove.c",
+      "functions": [
+        "UnregisterMapObjectCollision"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapDynamicObjectCount"
+      ]
+    },
+    {
+      "start": "0x369dc",
+      "size": 276,
+      "source": "src/game.exe/map_object_screen.c",
+      "functions": [
+        "IsMapObjectOnScreen"
+      ]
+    },
+    {
+      "start": "0x3a92c",
+      "size": 996,
+      "source": "src/game.exe/mission_loading.c",
+      "functions": [
+        "ShowMissionLoading"
+      ],
+      "gp_externs": [
+        "MissionLoadingImage"
+      ]
+    },
+    {
+      "start": "0x40320",
+      "size": 208,
+      "source": "src/game.exe/map_distance.c",
+      "functions": [
+        "GetMapVectorLength"
+      ]
     }
   ],
   "trial/datamng.bin": [

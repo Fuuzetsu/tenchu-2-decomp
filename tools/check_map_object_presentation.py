@@ -80,7 +80,12 @@ class PresentationMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def screen_case(machines, position, result, mutation=None, matrix=MATRIX):
+SCREEN_SYMBOLS = {"MapViewRotation": ROTATION, "ProjectVertexGte": PROJECT}
+
+
+def screen_case(
+    machines, position, result, mutation=None, matrix=MATRIX, *, symbols=SCREEN_SYMBOLS
+):
     initial = bytes((i * 37 + 23) & 255 for i in range(1024))
     expected_scratch = bytearray(initial)
     struct.pack_into("<3h", expected_scratch, 0, *map(short, position))
@@ -89,8 +94,8 @@ def screen_case(machines, position, result, mutation=None, matrix=MATRIX):
     struct.pack_into("<2h", expected_scratch, 12, *limits)
     struct.pack_into("<2h", expected_scratch, 8, *map(short, result[:2]))
     accepted = abs(short(result[0])) <= limits[0] and abs(short(result[1])) <= limits[1]
-    expected = owned((), ((ROTATION - 8, 48),))
-    patch(expected, ROTATION, matrix)
+    expected = owned((), ((symbols["MapViewRotation"] - 8, 48),))
+    patch(expected, symbols["MapViewRotation"], matrix)
     initial_controls = [0x12345678 + i for i in range(32)]
     expected_controls = [
         *struct.unpack("<5I", matrix[:20]),
@@ -111,7 +116,10 @@ def screen_case(machines, position, result, mutation=None, matrix=MATRIX):
             machine,
             entry,
             [[result]],
-            code_ranges=((entry, entry + 272), (PROJECT, PROJECT + 20)),
+            code_ranges=(
+                (entry, entry + 272),
+                (symbols["ProjectVertexGte"], symbols["ProjectVertexGte"] + 20),
+            ),
             controls=controls,
         ) as inputs:
             actual = machine.checked_call(entry, *position)
@@ -126,7 +134,7 @@ def screen_case(machines, position, result, mutation=None, matrix=MATRIX):
         verify([machine], expected)
 
 
-def check_screen(machines):
+def check_screen(machines, *, symbols=SCREEN_SYMBOLS):
     cases = list(
         itertools.product(
             (
@@ -151,17 +159,18 @@ def check_screen(machines):
         )
     )
     for position, result in cases:
-        screen_case(machines, position, result)
+        screen_case(machines, position, result, symbols=symbols)
     for limits, result in itertools.product(
         ((0, 0), (-1, 256), (320, -1), (32767, 32767)),
         ((0, 0, 0), (320, 256, 123), (-32768, 0, 65535)),
     ):
-        screen_case(machines, (12, -34, 56), result, limits)
+        screen_case(machines, (12, -34, 56), result, limits, symbols=symbols)
     screen_case(
         machines,
         (1, 2, 3),
         (0, 0, 123),
         matrix=bytes((i * 47 + 31) & 255 for i in range(32)),
+        symbols=symbols,
     )
     return len(cases) + 13
 

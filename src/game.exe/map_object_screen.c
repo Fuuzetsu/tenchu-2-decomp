@@ -19,6 +19,7 @@ short IsMapObjectOnScreen(short x, short y, short z)
     LoadGteRotation(&MapViewRotation);
     ProjectVertexGte((SVECTOR *)0x1f800000);
     StoreGteScreenPoint(screen);
+    /* Inclusive signed XY limits; the projected depth is not tested here. */
     if (abs(screen[0]) <= *limit_x && abs(screen[1]) <= *limit_y)
         return 1;
     return 0;

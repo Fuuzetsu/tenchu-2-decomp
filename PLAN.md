@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 286 matching engine functions / 110,232 text bytes in
-197 units, plus 462 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 291 matching engine functions / 111,960 text bytes in
+202 units, plus 462 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 298 reviewed entries remain a
-partial census: 286 matching C, one assembly body and eleven complete drafts.
+executed draft with 30 differing words. Trial's 303 reviewed entries remain a
+partial census: 291 matching C, one assembly body and eleven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 859 function bodies / 431,196 text bytes in 635 units, counting
+Total exact C is 864 function bodies / 432,924 text bytes in 640 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11272,3 +11272,69 @@ Required check-all passes all thirteen images; test passes 34 tool tests and
 are committed. Next identified engine spans include map-object action lookup
 (80043c58), collision removal (80047b38), screen culling (800481dc) and mission
 loading (8004c12c), alongside the remaining matching/layout and whole-image audits.
+
+
+## Trial map helpers and mission-loading graphics (2026-11-24)
+
+The complete camera drafts were committed as `d23aa55` (Codex). Five further
+trial engine functions now reuse unchanged, readable main C with verified target
+bindings and the pinned compiler profile:
+
+- FindMapObjectAction, 80043c58 / 168 bytes.
+- UnregisterMapObjectCollision, 80047b38 / 80 bytes.
+- IsMapObjectOnScreen, 800481dc / 276 bytes.
+- ShowMissionLoading, 8004c12c / 996 bytes.
+- GetMapVectorLength, 80051b20 / 208 bytes.
+
+All 1,728 text bytes match. Complete main/trial comparisons differ in 6/3/2/19/3
+words respectively, entirely relocated globals, calls or internal jumps. The
+map-length caller at 80051d58 distinguishes it from the identical camera copy at
+80040cd0. Trial object contact and static/dynamic drawing callers verify the
+remaining helper roles. Eighteen executable loading calls include self-recursion;
+two further calls in trial/menulay.bin request steps seven/eight. That overlay's
+larger implementation is not recovered by owning this shared executable helper.
+
+The new check_trial_map_helpers.py links all 203 exact executable units
+independently and passes original/rebuilt/source comparisons:
+
+- 225 action lookups: argument/count narrowing, first duplicate, absent rows,
+  and negative-count return zero.
+- 57 screen cases: inclusive signed XY limits, ignored projected depth,
+  full scratchpad/retained padding, real matrix/SDK register transport, and live
+  screen-limit mutation. RTPS result arithmetic is supplied.
+- 386 removal cases: 384 repeated cases / 768 calls plus two live mutation
+  cases. Signed negative and wrapped indices, count limits, sentinel -1 versus
+  other negatives, all exercised collider slots, exact removed flags and
+  idempotence agree. Actual SetModelPartCollision executes; owned callback changes
+  expose the helper's already-selected object pointer and current slot reads.
+- 345 vector inputs at each of the two length entries, retaining signed abs
+  overflow, arithmetic rescaling and wrapped square accumulation. SDK square root
+  executes with the existing bounded leading-zero register hook.
+- 730 owned loading cases plus two original-disc KUJI.TIM lifecycles, covering
+  both drawing pages, every 16-bit color word in both modes, recursion/cache reuse,
+  live descriptor/row/page/cache changes, unknown/interior frees and repeated
+  cleanup. Three missing images stop at the unchecked parser argument; widths
+  above sixteen remain an unexecuted stack-overwrite boundary.
+
+The loading cases observe 1,022 entries, twelve file requests, 977 TIM parses,
+13,991 uploads, 974 synchronizations and 37 frees per build. Full guarded state,
+row-buffer padding, ordered callbacks and returning ABI agree. Actual trial TIM
+parsing and allocator free execute. File acquisition and GPU upload/sync remain
+supplied. The asset, path and cache retain original data ownership; no game bytes
+or generated outputs are committed. These are CPU/asset fixtures, not rendered
+output, trial recordings or ordinary-play proof.
+
+Shared main regressions pass 732 loading cases, 57 screen / 574 ambient-sound cases
+and 765 object-contact / 225 lookup cases. Required check-all passes all thirteen
+images; test passes 34 tool tests and 228-file Python lint/format checks.
+
+Trial reaches 291 exact C functions / 111,960 text bytes in 202 C units, plus 462
+read-only bytes and the separate 108-byte assembly body. Its partial inventory
+has 303 reviewed entries: 291 C, one assembly and eleven drafts. Global exact C
+reaches 864 image-local functions / 432,924 text bytes in 640 C units. Main remains
+479 exact C bodies with 35 drafts; other image, data and assembly totals are
+unchanged. The earlier shared-unit search leaves only executable handoff and
+fatal-error wrappers unowned. Next engine work is trial object contacts/drawing,
+map storage/visibility/streaming and mission/editor sequencing, alongside main
+matching gaps, full boundary/SDK/data audits and ordinary-play validation. The
+complete multi-image goal remains active.

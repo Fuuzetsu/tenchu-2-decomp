@@ -7,6 +7,7 @@ supplied boundaries. This does not establish displayed output or ordinary play.
 """
 
 import argparse
+from functools import partial
 import hashlib
 import itertools
 import json
@@ -32,12 +33,19 @@ RUN, CODE, MEMORY_C = 0x800627AC, 0x80180000, 0x80190000
 PARSE, CACHE, PAGE, PATH = 0x80073DD0, 0x8008E9D0, 0x8008EA94, 0x800130B4
 FILE, OTHER, CAPACITY = BASE + 8, 0x80150000, 8192
 STACKS = (0x801FF000 - 120, 0x801FF000 - 240)
-BOUNDARIES = {
-    LOAD_FILE: "file",
-    PARSE: "parse",
-    LOAD_IMAGE: "upload",
-    DRAW_SYNC: "sync",
-    RELEASE: "free",
+MAIN_SYMBOLS = {
+    "ShowMissionLoading": RUN,
+    "LoadFile": LOAD_FILE,
+    "GsGetTimInfo": PARSE,
+    "LoadImage": LOAD_IMAGE,
+    "DrawSync": DRAW_SYNC,
+    "valloc": ALLOCATE,
+    "vfree": RELEASE,
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "MissionLoadingImage": CACHE,
+    "DrawingPage": PAGE,
+    "MissionLoadingImagePath": PATH,
 }
 
 
@@ -46,22 +54,50 @@ class MissingImage(Exception):
 
 
 class LoadingMachine(ThinkingMachine):
-    def __init__(self, image, code=None, memory=None):
-        super().__init__(image)
+    def __init__(
+        self,
+        image,
+        code=None,
+        memory=None,
+        *,
+        symbols=MAIN_SYMBOLS,
+        gp=0x8008E464,
+        sources=(),
+    ):
+        super().__init__(image, gp=gp)
+        self.symbols = symbols
         self.events, self.counts, self.changes = [], {}, {}
-        self.file_result = FILE
+        self.file_result = symbols["MemoryBase"] + 8
         routes = (
-            {} if code is None else {RUN: CODE, RELEASE: MEMORY_C + RELEASE - ALLOCATE}
+            {}
+            if code is None
+            else {
+                symbols["ShowMissionLoading"]: CODE,
+                symbols["vfree"]: MEMORY_C + symbols["vfree"] - symbols["valloc"],
+            }
         )
-        self.canonical = {target: entry for entry, target in routes.items()}
         if code is not None:
             put(self, CODE, code)
             put(self, MEMORY_C, memory)
+        for address, contents, entries in sources:
+            self.load_source(address, contents)
+            routes.update((entry, address + offset) for entry, offset in entries)
+        self.canonical = {target: entry for entry, target in routes.items()}
         for entry, target in routes.items():
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, target, begin=entry, end=entry
             )
-        for entry in (RUN, *BOUNDARIES):
+        self.boundaries = {
+            symbols[name]: event
+            for name, event in (
+                ("LoadFile", "file"),
+                ("GsGetTimInfo", "parse"),
+                ("LoadImage", "upload"),
+                ("DrawSync", "sync"),
+                ("vfree", "free"),
+            )
+        }
+        for entry in (symbols["ShowMissionLoading"], *self.boundaries):
             at = routes.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=at, end=at)
 
@@ -72,15 +108,16 @@ class LoadingMachine(ThinkingMachine):
         return super().call(entry, *args, instruction_limit=instruction_limit)
 
     def boundary(self, cpu, address, size, data):
+        symbols = self.symbols
         entry = self.canonical.get(address, address)
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
-        if entry == RUN:
+        if entry == symbols["ShowMissionLoading"]:
             self.events.append(("run", args[0]))
             return
-        name = BOUNDARIES[entry]
-        if entry == LOAD_FILE:
+        name = self.boundaries[entry]
+        if entry == symbols["LoadFile"]:
             event = (name, args[0], get(self, args[0], 40).split(b"\0", 1)[0])
-        elif entry == LOAD_IMAGE:
+        elif entry == symbols["LoadImage"]:
             rect = struct.unpack("<4h", get(self, args[0], 8))
             sp = cpu.reg_read(mips.UC_MIPS_REG_SP)
             event = (
@@ -91,20 +128,20 @@ class LoadingMachine(ThinkingMachine):
                 get(self, sp + 56, 32),
             )
         else:
-            event = (name, *args[: 2 if entry == PARSE else 1])
+            event = (name, *args[: 2 if entry == symbols["GsGetTimInfo"] else 1])
         self.events.append(event)
         index = self.counts.get(name, 0)
         self.counts[name] = index + 1
         for at, changed in self.changes.get((name, index), ()):
             put(self, at, changed)
-        if entry == PARSE:
+        if entry == symbols["GsGetTimInfo"]:
             if args[0] == 4:
                 raise MissingImage
             return
-        if entry == RELEASE:
+        if entry == symbols["vfree"]:
             return
         cpu.reg_write(
-            mips.UC_MIPS_REG_V0, self.file_result if entry == LOAD_FILE else 0
+            mips.UC_MIPS_REG_V0, self.file_result if entry == symbols["LoadFile"] else 0
         )
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
@@ -126,15 +163,19 @@ def make_image(width=16, height=144, mode=2, palette=False):
 
 
 class ExpectedLoading(ExpectedBackground):
-    def __init__(self, machines, blob, cached, page, changes, file_result):
+    def __init__(
+        self, machines, blob, cached, page, changes, file_result, symbols=MAIN_SYMBOLS
+    ):
+        self.symbols = symbols
+        base = symbols["MemoryBase"]
         self.memory = owned(
             (),
             (
-                (BASE - 8, (CAPACITY + 2) * 4 + 16),
+                (base - 8, (CAPACITY + 2) * 4 + 16),
                 (OTHER - 8, len(blob) + 528),
-                (LAST_ALLOCATION - 8, 20),
-                (CACHE - 8, 20),
-                (PAGE - 8, 18),
+                (symbols["LastAllocation"] - 8, 20),
+                (symbols["MissionLoadingImage"] - 8, 20),
+                (symbols["DrawingPage"] - 8, 18),
                 *((sp + 16, 72) for sp in STACKS),
             ),
         )
@@ -142,15 +183,15 @@ class ExpectedLoading(ExpectedBackground):
         self.file_result = file_result
         words = (len(blob) + 3) // 4
         self.blocks = [
-            [BASE, words, True],
-            [BASE + (words + 2) * 4, CAPACITY - words - 2, False],
+            [base, words, True],
+            [base + (words + 2) * 4, CAPACITY - words - 2, False],
         ]
         self.header(0)
         self.header(1)
-        word(self.memory, LAST_ALLOCATION, FILE)
-        word(self.memory, CACHE, cached)
-        half(self.memory, PAGE, page)
-        patch(self.memory, FILE, blob)
+        word(self.memory, symbols["LastAllocation"], base + 8)
+        word(self.memory, symbols["MissionLoadingImage"], cached)
+        half(self.memory, symbols["DrawingPage"], page)
+        patch(self.memory, base + 8, blob)
         patch(self.memory, OTHER, blob)
         for machine in machines:
             machine.changes, machine.file_result = changes, file_result
@@ -162,15 +203,20 @@ class ExpectedLoading(ExpectedBackground):
     def run(self, raw_step, depth=0):
         self.events.append(("run", raw_step & 0xFFFFFFFF))
         m, step, sp = self.memory, short(raw_step), STACKS[depth]
+        cache, page = self.symbols["MissionLoadingImage"], self.symbols["DrawingPage"]
         if step < 0:
-            if value(m, CACHE):
-                self.release(value(m, CACHE))
-                word(m, CACHE, 0)
+            if value(m, cache):
+                self.release(value(m, cache))
+                word(m, cache, 0)
             return
-        if step == 0 and value(m, CACHE) == 0:
-            self.event("file", PATH, b"o:\\cdimage\\game\\image\\kuji.tim")
-            word(m, CACHE, self.file_result)
-        file = value(m, CACHE)
+        if step == 0 and value(m, cache) == 0:
+            self.event(
+                "file",
+                self.symbols["MissionLoadingImagePath"],
+                b"o:\\cdimage\\game\\image\\kuji.tim",
+            )
+            word(m, cache, self.file_result)
+        file = value(m, cache)
         descriptor, rectangle, pixels = sp + 16, sp + 48, sp + 56
         self.event("parse", file + 4, descriptor)
         if file == 0:
@@ -209,7 +255,7 @@ class ExpectedLoading(ExpectedBackground):
                 end += end & 1
                 rect = (
                     short(first + (step % 10 - 4) * 20 - (width // 2 - 160)),
-                    short(row + (448 if value(m, PAGE, "<h") == 0 else 208)),
+                    short(row + (448 if value(m, page, "<h") == 0 else 208)),
                     end - first,
                 )
                 patch(m, rectangle, struct.pack("<3h", *rect))
@@ -233,13 +279,25 @@ def case(
     label,
     steps=(1,),
     blob=None,
-    cached=FILE,
+    cached=None,
     page=0,
     changes=None,
-    file_result=FILE,
+    file_result=None,
+    *,
+    symbols=MAIN_SYMBOLS,
 ):
+    if cached is None:
+        cached = symbols["MemoryBase"] + 8
+    if file_result is None:
+        file_result = symbols["MemoryBase"] + 8
     expected = ExpectedLoading(
-        machines, blob or make_image(), cached, page, changes or {}, file_result
+        machines,
+        blob or make_image(),
+        cached,
+        page,
+        changes or {},
+        file_result,
+        symbols,
     )
     for step in steps:
         stopped = False
@@ -250,7 +308,7 @@ def case(
         for index, machine in enumerate(machines):
             actual_stop = False
             try:
-                machine.checked_call(RUN, step)
+                machine.checked_call(symbols["ShowMissionLoading"], step)
             except MissingImage:
                 actual_stop = True
             if actual_stop != stopped:
@@ -267,12 +325,117 @@ def case(
                 )
                 raise ValueError(f"{label}: machine {index} event differs: {mismatch}")
             expect_layout(
-                machine, [(words, used) for _, words, used in expected.blocks]
+                machine, [(words, used) for _, words, used in expected.blocks], symbols
             )
         try:
             verify(machines, expected.memory)
         except ValueError as error:
             raise ValueError(f"{label}, step {step}: {error}") from error
+
+
+def checks(machines, volume=None, *, symbols=MAIN_SYMBOLS):
+    run_case = partial(case, machines, symbols=symbols)
+    file = symbols["MemoryBase"] + 8
+    cache, page_address = symbols["MissionLoadingImage"], symbols["DrawingPage"]
+    count = 0
+    for step, page in itertools.product(
+        (
+            -32768,
+            -1,
+            0,
+            1,
+            8,
+            9,
+            10,
+            11,
+            18,
+            19,
+            20,
+            32767,
+            0x10000,
+            0xFFFF0008,
+            0x80008000,
+        ),
+        (-32768, -1, 0, 1, 32767),
+    ):
+        run_case(f"step/page {step, page}", (step,), page=page)
+        count += 1
+    for width, height in itertools.product(
+        (0, 1, 2, 3, 15, 16), (0, 1, 8, 9, 17, 18, 143, 144, 145)
+    ):
+        for step in (1, 11):
+            run_case(
+                f"dimensions {width, height, step}",
+                (step,),
+                make_image(width, height),
+            )
+            count += 1
+    for height in (32767, 32768, 65535):
+        run_case(f"empty tall image {height}", blob=make_image(0, height))
+        count += 1
+    for mode, palette in itertools.product(range(4), (False, True)):
+        run_case(
+            f"TIM mode {mode, palette}",
+            (0, -1),
+            make_image(mode=mode, palette=palette),
+            cached=0,
+        )
+        count += 1
+    for fill, step in itertools.product((0, 1, 0x8000, 0xFFFF), (1, 11)):
+        blob = make_image()[:20] + struct.pack("<2304H", *([fill] * 2304))
+        run_case(f"solid glyph {fill, step}", (step,), blob)
+        count += 1
+    for first in range(0, 65536, 256):
+        blob = bytearray(make_image())
+        struct.pack_into("<256H", blob, 20 + 512, *range(first, first + 256))
+        for step in (1, 11):
+            run_case(f"RGB555 {first, step}", (step,), bytes(blob))
+            count += 1
+    for cached in (0, file, OTHER, file + 4):
+        run_case(f"cleanup {cached:#x}", (-1, -1), cached=cached)
+        count += 1
+    for step, file_result in ((1, file), (11, file), (0, 0)):
+        run_case(
+            f"missing image {step, file_result}",
+            (step,),
+            cached=0,
+            file_result=file_result,
+        )
+        count += 1
+    mutations = (
+        {("upload", 0): ((page_address, struct.pack("<h", -1)),)},
+        {("upload", 0): ((STACKS[0] + 26, struct.pack("<H", 9)),)},
+        {("upload", 0): ((STACKS[0] + 24, struct.pack("<H", 3)),)},
+        {("upload", 0): ((STACKS[0] + 28, struct.pack("<I", OTHER + 20)),)},
+        {("upload", 0): ((file + 20 + 512 + 32, bytes(32)),)},
+        {("upload", 0): ((cache, struct.pack("<I", OTHER)),)},
+        {("sync", 0): ((cache, struct.pack("<I", OTHER)),)},
+        {("free", 0): ((cache, struct.pack("<I", OTHER)),)},
+    )
+    for index, changes in enumerate(mutations):
+        run_case(f"live mutation {index}", (0, 1, -1), changes=changes)
+        count += 1
+    run_case("carried mission loading", (*range(9), -1, -1), cached=0)
+    count += 1
+    if volume:
+        volume = volume_files(File(volume))
+        span = volume[(name_hash(r"o:\cdimage\game\image"), name_hash("kuji.tim"))]
+        blob = span.read(0, span.size)
+        if (
+            hashlib.sha256(blob).hexdigest()
+            != "3709601ffd45bab938784df242060c4b4a7d08304a2a4113298c38b357d747db"
+        ):
+            raise ValueError("wrong JP KUJI.TIM identity")
+        for page in (0, 1):
+            run_case(
+                f"disc image lifecycle {page}",
+                (*range(9), -1, -1),
+                blob,
+                cached=0,
+                page=page,
+            )
+            count += 1
+    return count
 
 
 def check():
@@ -297,108 +460,7 @@ def check():
         LoadingMachine(rebuilt),
         LoadingMachine(original, code, memory),
     ]
-    count = 0
-    for step, page in itertools.product(
-        (
-            -32768,
-            -1,
-            0,
-            1,
-            8,
-            9,
-            10,
-            11,
-            18,
-            19,
-            20,
-            32767,
-            0x10000,
-            0xFFFF0008,
-            0x80008000,
-        ),
-        (-32768, -1, 0, 1, 32767),
-    ):
-        case(machines, f"step/page {step, page}", (step,), page=page)
-        count += 1
-    for width, height in itertools.product(
-        (0, 1, 2, 3, 15, 16), (0, 1, 8, 9, 17, 18, 143, 144, 145)
-    ):
-        for step in (1, 11):
-            case(
-                machines,
-                f"dimensions {width, height, step}",
-                (step,),
-                make_image(width, height),
-            )
-            count += 1
-    for height in (32767, 32768, 65535):
-        case(machines, f"empty tall image {height}", blob=make_image(0, height))
-        count += 1
-    for mode, palette in itertools.product(range(4), (False, True)):
-        case(
-            machines,
-            f"TIM mode {mode, palette}",
-            (0, -1),
-            make_image(mode=mode, palette=palette),
-            cached=0,
-        )
-        count += 1
-    for fill, step in itertools.product((0, 1, 0x8000, 0xFFFF), (1, 11)):
-        blob = make_image()[:20] + struct.pack("<2304H", *([fill] * 2304))
-        case(machines, f"solid glyph {fill, step}", (step,), blob)
-        count += 1
-    for first in range(0, 65536, 256):
-        blob = bytearray(make_image())
-        struct.pack_into("<256H", blob, 20 + 512, *range(first, first + 256))
-        for step in (1, 11):
-            case(machines, f"RGB555 {first, step}", (step,), bytes(blob))
-            count += 1
-    for cached in (0, FILE, OTHER, FILE + 4):
-        case(machines, f"cleanup {cached:#x}", (-1, -1), cached=cached)
-        count += 1
-    for step, file_result in ((1, FILE), (11, FILE), (0, 0)):
-        case(
-            machines,
-            f"missing image {step, file_result}",
-            (step,),
-            cached=0,
-            file_result=file_result,
-        )
-        count += 1
-    mutations = (
-        {("upload", 0): ((PAGE, struct.pack("<h", -1)),)},
-        {("upload", 0): ((STACKS[0] + 26, struct.pack("<H", 9)),)},
-        {("upload", 0): ((STACKS[0] + 24, struct.pack("<H", 3)),)},
-        {("upload", 0): ((STACKS[0] + 28, struct.pack("<I", OTHER + 20)),)},
-        {("upload", 0): ((FILE + 20 + 512 + 32, bytes(32)),)},
-        {("upload", 0): ((CACHE, struct.pack("<I", OTHER)),)},
-        {("sync", 0): ((CACHE, struct.pack("<I", OTHER)),)},
-        {("free", 0): ((CACHE, struct.pack("<I", OTHER)),)},
-    )
-    for index, changes in enumerate(mutations):
-        case(machines, f"live mutation {index}", (0, 1, -1), changes=changes)
-        count += 1
-    case(machines, "carried mission loading", (*range(9), -1, -1), cached=0)
-    count += 1
-    if args.volume:
-        volume = volume_files(File(args.volume))
-        span = volume[(name_hash(r"o:\cdimage\game\image"), name_hash("kuji.tim"))]
-        blob = span.read(0, span.size)
-        if (
-            hashlib.sha256(blob).hexdigest()
-            != "3709601ffd45bab938784df242060c4b4a7d08304a2a4113298c38b357d747db"
-        ):
-            raise ValueError("wrong JP KUJI.TIM identity")
-        for page in (0, 1):
-            case(
-                machines,
-                f"disc image lifecycle {page}",
-                (*range(9), -1, -1),
-                blob,
-                cached=0,
-                page=page,
-            )
-            count += 1
+    count = checks(machines, args.volume)
     print(
         f"Mission loading: {count} cases, including every RGB555 word in both modes; retail/rebuilt/independent C agree"
     )
