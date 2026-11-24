@@ -6551,6 +6551,34 @@
       ]
     },
     {
+      "start": "0x36af0",
+      "size": 704,
+      "source": "src/trial.exe/map_object_flame.c",
+      "functions": [
+        "DrawMapObjectFlame"
+      ],
+      "gp_externs": [
+        "PreviousMapFlameCollision"
+      ]
+    },
+    {
+      "start": "0x371b8",
+      "size": 1244,
+      "source": "src/trial.exe/map_object_remnant.c",
+      "functions": [
+        "CreateMapObjectRemnant",
+        "FreeMapObjectRemnant"
+      ]
+    },
+    {
+      "start": "0x37694",
+      "size": 1004,
+      "source": "src/trial.exe/map_object_breaking.c",
+      "functions": [
+        "DrawBreakingMapObject"
+      ]
+    },
+    {
       "start": "0x3800c",
       "size": 308,
       "source": "src/trial.exe/map_object_dispatch.c",

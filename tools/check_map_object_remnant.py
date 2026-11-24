@@ -40,6 +40,18 @@ COPY, DRAFT = 0x8007F960, 0x801A0000
 FREE_PAIR, BLEND = 0x8005087C, 0x80050910
 BLEND_MODEL, BLEND_HEADER, BLEND_FACES = 0x80170008, 0x80170108, 0x80090008
 
+MAIN_SYMBOLS = {
+    "MemoryBase": BASE,
+    "LastAllocation": LAST_ALLOCATION,
+    "valloc": ALLOCATE,
+    "vfree": RELEASE,
+    "RotMatrixYXZ": ROTATE,
+    "MapObjectModels": MODELS,
+    "CreateMapObjectRemnant": CREATE,
+    "FreeMapObjectRemnant": FREE,
+    "DrawBreakingMapObject": BREAKING,
+}
+
 
 class RemnantMachine(ThinkingMachine):
     def __init__(self, image, code=None, helpers=None):
@@ -111,8 +123,9 @@ class RemnantMachine(ThinkingMachine):
 
 
 class ExpectedRemnant:
-    def __init__(self, state, component, mutations):
+    def __init__(self, state, component, mutations, symbols=None):
         self.state, self.component, self.mutations = state, component, mutations
+        self.symbols = MAIN_SYMBOLS if symbols is None else symbols
         self.events, self.allocations = [], 0
         self.releases = 0
 
@@ -132,25 +145,31 @@ class ExpectedRemnant:
 
     def memory(self, entry, argument):
         # The already verified allocator is a component oracle, not a new heap model.
-        put(self.component, BASE - 8, peek(self.state, BASE - 8, 4112))
-        put(self.component, LAST_ALLOCATION, peek(self.state, LAST_ALLOCATION, 4))
+        base, last = self.symbols["MemoryBase"], self.symbols["LastAllocation"]
+        put(self.component, base - 8, peek(self.state, base - 8, 4112))
+        put(self.component, last, peek(self.state, last, 4))
         result = self.component.call(entry, argument) & 0xFFFFFFFF
-        patch(self.state, BASE - 8, get(self.component, BASE - 8, 4112))
-        patch(self.state, LAST_ALLOCATION, get(self.component, LAST_ALLOCATION, 4))
+        patch(self.state, base - 8, get(self.component, base - 8, 4112))
+        patch(self.state, last, get(self.component, last, 4))
         return result
 
     def allocate(self, size):
         self.emit(("allocate", size, self.allocations))
         self.allocations += 1
-        return self.memory(ALLOCATE, size)
+        return self.memory(self.symbols["valloc"], size)
 
     def model(self):
-        return self.value(self.value(MODELS, "<I") + self.value(OBJECT + 112) * 4, "<I")
+        table = self.symbols.get("TrialMapObjectModels")
+        if table is None:
+            table = self.value(self.symbols["MapObjectModels"], "<I")
+        return self.value(table + self.value(OBJECT + 112) * 4, "<I")
 
     def update(self, part):
         self.emit(("update", part, peek(self.state, part, 88)))
         put(self.component, ROTATE_PART, peek(self.state, part, 88))
-        self.component.call(ROTATE, ROTATE_PART + 80, ROTATE_PART + 4)
+        self.component.call(
+            self.symbols["RotMatrixYXZ"], ROTATE_PART + 80, ROTATE_PART + 4
+        )
         patch(self.state, part + 4, get(self.component, ROTATE_PART + 4, 32))
         word(self.state, part, 0)
 
@@ -215,9 +234,9 @@ class ExpectedRemnant:
                     header if offset is None else self.value(header + offset, "<I")
                 )
                 self.emit(("release", pointer))
-                self.memory(RELEASE, pointer)
+                self.memory(self.symbols["vfree"], pointer)
             self.emit(("release", model))
-            self.memory(RELEASE, model)
+            self.memory(self.symbols["vfree"], model)
 
     def free_pair(self, models):
         self.emit(("free_pair", models))
@@ -266,12 +285,19 @@ def resource_case(
     change=None,
     coupled=False,
     release_mode=None,
+    symbols=None,
 ):
+    s = MAIN_SYMBOLS if symbols is None else symbols
+    base, last = s["MemoryBase"], s["LastAllocation"]
+    table = s.get("TrialMapObjectModels", TABLE)
+    pointer_regions = (
+        () if "TrialMapObjectModels" in s else ((s["MapObjectModels"] - 8, 20),)
+    )
     expected = owned(
         (),
         (
             (OBJECT - 8, 136),
-            (TABLE - 8, 32),
+            (table - 8, 32),
             (MODEL_A - 8, 196),
             (MODEL_B - 8, 196),
             (HEADER_A - 8, 48),
@@ -280,24 +306,25 @@ def resource_case(
             (VERTICES - 24, 16 * 8 + 48),
             (ATTACKER - 8, 376),
             (ROTATION - 8, 32),
-            (MODELS - 8, 20),
-            (BASE - 8, 4112),
-            (LAST_ALLOCATION - 8, 20),
+            *pointer_regions,
+            (base - 8, 4112),
+            (last - 8, 20),
         ),
     )
     for address, value in (
-        (MODELS, TABLE),
-        (TABLE, MODEL_A),
-        (TABLE + 4, MODEL_B),
+        (table, MODEL_A),
+        (table + 4, MODEL_B),
         (MODEL_A, HEADER_A),
         (MODEL_B, HEADER_B),
         (OBJECT + 108, ATTACKER),
         (ATTACKER + 48, ROTATION),
-        (BASE, 0),
-        (BASE + 4, 1022),
-        (LAST_ALLOCATION, BASE + 8),
+        (base, 0),
+        (base + 4, 1022),
+        (last, base + 8),
     ):
         word(expected, address, value)
+    if "TrialMapObjectModels" not in s:
+        word(expected, s["MapObjectModels"], table)
     for header in (HEADER_A, HEADER_B):
         half(expected, header + 8, len(ys) if vertex_count is None else vertex_count)
         half(expected, header + 10, len(offsets) if face_count is None else face_count)
@@ -339,11 +366,15 @@ def resource_case(
         machine.mutations = mutations
         for address, contents in expected.items():
             put(machine, address, bytes(contents))
-    oracle = ExpectedRemnant(expected, component, mutations)
+    oracle = ExpectedRemnant(expected, component, mutations, s)
     model = oracle.first_breaking_tick() if coupled else oracle.create()
     for machine in machines:
         result = (
-            machine.checked_call(BREAKING if coupled else CREATE, OBJECT) & 0xFFFFFFFF
+            machine.checked_call(
+                s["DrawBreakingMapObject" if coupled else "CreateMapObjectRemnant"],
+                OBJECT,
+            )
+            & 0xFFFFFFFF
         )
         if (not coupled and result != model) or machine.events != oracle.events:
             raise ValueError(
@@ -360,21 +391,21 @@ def resource_case(
     oracle.events.clear()
     oracle.free(model)
     for machine in machines:
-        machine.checked_call(FREE, model)
+        machine.checked_call(s["FreeMapObjectRemnant"], model)
         if machine.events != oracle.events:
             raise ValueError("remnant allocation release order differs")
         if release_mode is None:
-            expect_layout(machine, [(1022, False)])
+            expect_layout(machine, [(1022, False)], s)
     verify(machines, expected)
     for machine in machines:
         machine.events.clear()
-        machine.checked_call(FREE, 0)
+        machine.checked_call(s["FreeMapObjectRemnant"], 0)
         if machine.events != [("free", 0)]:
             raise ValueError("null remnant performed resource releases")
     verify(machines, expected)
 
 
-def check_resources(machines, component):
+def check_resources(machines, component, symbols=None):
     cases = [
         dict(ys=ys, offsets=faces)
         for ys, faces in itertools.product(
@@ -418,7 +449,7 @@ def check_resources(machines, component):
     cases += [dict(release_mode=mode) for mode in ("null_faces", "duplicate")]
     for options in cases:
         try:
-            resource_case(machines, component, **options)
+            resource_case(machines, component, symbols=symbols, **options)
         except Exception as error:
             raise ValueError(f"remnant resource case failed: {options}") from error
     return len(cases)

@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **295 matching engine functions / 115,232 text bytes in
-205 units**, plus 574 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **299 matching engine functions / 118,184 text bytes in
+208 units**, plus 574 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 307 reviewed entries (295 C, one assembly body and eleven drafts) remain a
+Trial's 313 reviewed entries (299 C, one assembly body and thirteen drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -356,7 +356,7 @@ trial omits the campaign cell gate, several handlers and item-drop RNG. Its fram
 routine burns every body contact, draws static/dynamic objects, then updates
 contacts and actions. Cleanup preserves the three stored array pointers and leaves
 model ownership separate. Another 599 contact / 129 dispatcher cases, 96 carried
-frames and ten repeated-cleanup cases pass with all 244 executable/AI-module
+frames and ten repeated-cleanup cases pass with all 247 executable/AI-module
 source units linked independently. Actual collision iteration/removal, lookup,
 action updates, alerts and frees execute; drawing, terrain replies, effect
 construction, rumble and sound remain supplied. This does not establish complete
@@ -372,6 +372,24 @@ retriggers at frames 0, 61 and 122. The two collapse sequences explicitly rearm
 the cleared active bit as an owned input; they do not establish natural animation.
 The prior 96 contact frames now execute actual action updates too. No new trial
 capture or ordinary-play evidence is claimed.
+
+Trial flame drawing and broken-object creation/free/animation add four exact C
+functions / 2,952 text bytes. Complete static/dynamic drawing drafts add reviewed
+source for another 2,452 bytes; eight projection scheduling words and 28 register
+allocation/save words respectively remain nonmatching. Trial skips static effect
+records, gives tall models a separate distance rule, preserves static X rotation,
+and omits campaign cell/near-pitch gates and the breakage sound at state 30.
+Placed flames retain trial offsets, scale overrides and invisible-phase reset.
+
+Another 1,501 owned cases and 960 carried ticks pass, including 84 division traps,
+five complete breaking lifetimes and three 180-frame flame sequences. The latter
+execute actual object-frame drawing, flame collision removal/allocation, contacts
+and empty action updates. Both drawing drafts run alongside all 209 exact
+executable units. Actual allocation/free, copying, SDK YXZ rotation and collision
+allocation/removal execute; screen/projection replies, final submissions and
+object collision registration remain supplied. Full guarded state, stack vectors,
+ordered payloads and ABI agree. These checks do not establish ordinary play or
+visible output; loading and the registration body remain open.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -411,7 +429,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **868 functions / 436,196 text bytes in 643 units**.
+Total exact C coverage is **872 functions / 439,148 text bytes in 646 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,

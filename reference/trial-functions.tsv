@@ -303,6 +303,12 @@
 80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
 80047b88	1620	UpdateMapObjectContacts	Exact trial variant and 48-byte switch table; eight handled kinds, fixed fragment cube, static model table, absent map-cell gate and preserved object-index explosion exclusion
 800481dc	276	IsMapObjectOnScreen	Exact shared main C; trial static/dynamic callers, map view matrix and actual SDK projection transport verified
+800482f0	704	DrawMapObjectFlame	Exact trial placed flame; direct coordinates, variant scale, invisible phase reset, all-kind collider allocation and low-byte phase retention
+800485b0	1032	DrawStaticMapObjects	Complete behavior-checked trial C draft; eight projection argument scheduling/register words differ; negative kinds skip, tall models use full distance, pitch has no near exception
+800489b8	1148	CreateMapObjectRemnant	Exact trial static-table variant; four allocations, full model/header copies, three-face truncation, vertex/UV edits and attacker yaw
+80048e34	96	FreeMapObjectRemnant	Exact null-guarded four-allocation cleanup; trial heap coalescing and alias cases verified
+80048e94	1004	DrawBreakingMapObject	Exact trial kind-14 lifecycle; static models, absent state-30 sound, wrapped falling/tilting and final cleanup
+80049280	1420	DrawDynamicMapObjects	Complete behavior-checked trial C draft; loop/model-table registers differ; no cell gate, trial flame variants and actual remnant/flame lifetimes verified
 8004980c	248	DrawMapObjects	Exact trial variant; unfiltered flame body contacts, ordered drawing then actual contacts/actions, removal and previous-slot retention
 80049904	60	FreeMapObjects	Exact trial cleanup; free static/dynamic/action arrays in order, preserve stored pointers and separate static model-table ownership
 8004c12c	996	ShowMissionLoading	Exact shared main C; executable and menulay callers, original KUJI path, trial cache/page and allocator/SDK bindings verified

@@ -1,0 +1,94 @@
+#include "actor_control.h"
+#include "camera.h"
+#include "map_model.h"
+#include "model_draw.h"
+
+int abs(int value);
+
+#define Maximum3(x, y, z) ((x) > (y) ? ((x) > (z) ? (x) : (z)) : ((y) > (z) ? (y) : (z)))
+
+void DrawDynamicMapObjects(int distance)
+{
+    short i = 0;
+    int view_y, x, y, z, range;
+    MapDynamicObject *object;
+    VECTOR flame_position;
+
+    view_y = CameraReferenceView.vry - CameraReferenceView.vpy;
+    for (; i < MapDynamicObjectCount; i++) {
+        object = &MapDynamicObjects[i];
+        if ((unsigned short)object->kind - 6U < 2)
+            ModelDrawMode = 3;
+        else
+            ModelDrawMode = 1;
+        y = object->position.vy - CameraActor->position->vy;
+        if (object->kind > 9 && object->kind != 18 && object->action != 0)
+            object->state++;
+        if (object->model < 0)
+            goto hidden;
+        if ((int)TrialMapObjectModels[object->model]->header->signature >= 700)
+            ModelDrawMode |= 0x8000;
+        else {
+            if (view_y > 1500) {
+                if (CameraReferenceView.vpy > object->position.vy) {
+                    UnregisterMapObjectCollision(i);
+                    continue;
+                }
+            } else if (view_y < -1500) {
+                if (CameraReferenceView.vpy < object->position.vy)
+                    goto hidden;
+            }
+        }
+        x = object->position.vx - CameraActor->position->vx;
+        z = object->position.vz - CameraActor->position->vz;
+        range = Maximum3(abs(x), abs(y), abs(z));
+        if (range > distance * 3 / 4 ||
+            (range > 3000 && !IsMapObjectOnScreen(
+                object->position.vx - CameraReferenceView.vpx,
+                object->position.vy - TrialMapObjectModels[object->model]->header->signature -
+                    CameraReferenceView.vpy,
+                object->position.vz - CameraReferenceView.vpz)) ||
+            object->model < 0) {
+hidden:
+            UnregisterMapObjectCollision(i);
+        } else {
+            if (object->kind != -1)
+                RegisterMapObjectCollision(i);
+            if (object->kind == 14 && object->action != 0)
+                DrawBreakingMapObject(object);
+            else {
+                TrialMapObjectModels[object->model]->parts[0].coord.coord.t[0] = object->position.vx;
+                TrialMapObjectModels[object->model]->parts[0].coord.coord.t[1] = object->position.vy;
+                TrialMapObjectModels[object->model]->parts[0].coord.coord.t[2] = object->position.vz;
+                TrialMapObjectModels[object->model]->parts[0].rotation.vx = 0;
+                TrialMapObjectModels[object->model]->parts[0].rotation.vy = object->yaw;
+                TrialMapObjectModels[object->model]->parts[0].rotation.vz = 0;
+                TrialMapObjectModels[object->model]->root.coord.flg = 0;
+                UpdateModelPart(&TrialMapObjectModels[object->model]->parts[0]);
+                DrawModelInstance(TrialMapObjectModels[object->model]);
+                if (object->kind == 18) {
+                    flame_position = *(VECTOR *)object->part.coord.coord.t;
+                    /* Trial stores the placement/flame variant in the campaign cell field. */
+                    if (object->cell == 0x10)
+                        flame_position.vy = object->position.vy - 2150;
+                    else if (object->cell == 0x20)
+                        flame_position.vy = object->position.vy - 900;
+                    else if (object->cell == 0x70)
+                        flame_position.vy = object->position.vy - 1150;
+                    else if (object->cell == 0x30) {
+                        flame_position.vy = object->position.vy - 500;
+                        if (object->yaw == 0)
+                            flame_position.vz -= 500;
+                        else if (object->yaw == 1024)
+                            flame_position.vx -= 500;
+                        else if (object->yaw == 2048)
+                            flame_position.vz += 500;
+                        else
+                            flame_position.vx += 500;
+                    }
+                    DrawMapObjectFlame(&flame_position, object->cell, 1024, &object->state);
+                }
+            }
+        }
+    }
+}

@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 295 matching engine functions / 115,232 text bytes in
-205 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 299 matching engine functions / 118,184 text bytes in
+208 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 307 reviewed entries remain a
-partial census: 295 matching C, one assembly body and eleven complete drafts.
+executed draft with 30 differing words. Trial's 313 reviewed entries remain a
+partial census: 299 matching C, one assembly body and thirteen complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 868 function bodies / 436,196 text bytes in 643 units, counting
+Total exact C is 872 function bodies / 439,148 text bytes in 646 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11471,3 +11471,83 @@ Next are trial object loading, collision registration, static/dynamic drawing
 and map storage/visibility/streaming, alongside the remaining main matches,
 complete inventories/SDK/data/indirect audits, mission/editor modules and ordinary
 play. No generated outputs or game assets are committed. The full goal stays active.
+
+
+## Trial object rendering, remnants and flame frames (2026-11-24)
+
+The action/controller increment was committed as `32b49e2` (Codex). The six
+remaining rendering/remnant bodies at 800482f0..8004980c now have readable C.
+Four match under the unchanged pinned profile: DrawMapObjectFlame at 800482f0 /
+704 bytes, CreateMapObjectRemnant at 800489b8 / 1,148, FreeMapObjectRemnant at
+80048e34 / 96, and DrawBreakingMapObject at 80048e94 / 1,004. Their three units
+add 2,952 exact text bytes. Static drawing at 800485b0 / 1,032 and dynamic drawing
+at 80049280 / 1,420 are complete behavior-checked drafts, with eight projection
+argument scheduling/register words and 28 loop/model-table register/save words
+still differing. They remain outside the matching manifest.
+
+Trial static drawing skips negative/effect kinds. Headers at least 2,000 use
+full distance and bypass pitch/screen tests; other models use wrapped distance*3
+with signed division by four. The >=700 draw flag remains, but the campaign's
+near-pitch exception, alternate camera origin, effect/sound paths and unconditional
+final flag are absent. Static X rotation is retained. Dynamic drawing omits the
+campaign cell gate and kind-19 collision exclusion, keeps state advancement
+before visibility, and uses trial placement parameters for flame offsets.
+
+The remnant algorithm preserves four allocations, cached source header versus
+live model reads, complete root/part copies, three-face truncation, signed vertex
+offsets, UV byte wrapping and attacker yaw stored in the copied signature field.
+The falling/tilting routine omits the campaign state-30 sound, retains signed
+narrowing and both model submissions, and releases the resource after state 80.
+Flame drawing uses direct XYZ, variant scales 4096/2048, phase reset when depth
+is nonpositive, all-kind collider allocation, and a live low-byte phase reload
+after callbacks. Divide-by-zero traps and the unwritten fourth coordinate word
+remain visible. No code/data/BSS padding or compiler-specific scaffolding is added.
+
+check_trial_map_rendering.py executes all 209 exact executable units plus both
+drawing drafts independently. The original/rebuilt/source comparisons pass:
+
+- 71 resource cases, reusing the main remnant oracle with explicit trial heap,
+  static-table and YXZ transform bindings. Allocation-time model changes,
+  signed face/vertex edges, UV wrapping, full copies and cleanup aliases agree.
+- 537 drawing cases for height/distance/pitch boundaries, old near/cell gates,
+  model/count/kind handling, negative counts, wrapped arithmetic, retained X,
+  full-width versus short screen results, trial flame variants and live changes.
+- 893 flame cases, including 84 original division traps, invisible/visible phases,
+  kind scales, slot/count edges, callbacks and preserved low-byte phase bits.
+- Five complete breaking lifetimes: 420 dynamic-draw ticks, twenty allocations,
+  actual remnant creation and coalesced cleanup, including tilted YXZ transforms.
+- Three full flame frame sequences: 540 DrawMapObjects calls. Projection is
+  invisible for frames 20..24; collisions allocate at frames 70, 117 and 164 in
+  each sequence. Nine allocations and removals execute through actual drawing,
+  collision, contact and action code. The latter two stages have no active object
+  work in these flame-only scenes, but their writes over the drawing local vector
+  are checked.
+
+Per build the suite records 77 creations, 308 allocations, 304 releases, 3,079
+coordinate updates, 1,723 model submissions, 325 collision operations, 1,473
+projections and 1,122 sprite submissions. Guards cover heap, source models,
+objects, globals, collisions and initialized local buffers, with full callback
+payloads and returning ABI. The original division traps bypass returning-ABI
+claims. Projection/screen replies, final submissions and object collision
+registration remain supplied. These are CPU lifetimes, not rendered output or
+ordinary-play recordings.
+
+The unchanged main expectations pass 71 remnant, 23 paired-model and sixty blend
+cases after adapting the shared fixture. Trial contacts/actions also pass with
+all 247 exact executable/AI units. Required check-all passes thirteen images;
+test passes 34 tool tests and 230-file Python lint/format checks.
+
+Trial reaches 299 exact C functions / 118,184 text bytes in 208 C units, with
+574 read-only bytes and the separate 108-byte assembly body unchanged. Its
+313-entry partial inventory contains 299 exact C, one assembly and thirteen
+drafts. Global exact C reaches 872 image-local bodies / 439,148 text bytes in
+646 C units. Main remains 479 exact C functions and 35 drafts.
+
+Next are RegisterMapObjectCollision at 800478e0 / 600 bytes, trial object/model
+loading and the earlier 80043d00..800478e0 object/control span, then map storage/
+visibility/streaming and mission/editor modules. The registration body uses fixed
+kind-specific dimensions and skips kind 18; unhandled kinds retain incoming
+register values, an unresolved source/behavior boundary that must not be silently
+initialized. Remaining main/trial matching gaps, complete inventories/SDK/data/
+indirect audits and ordinary play stay open. No game assets or generated outputs
+are committed; the full multi-image goal remains active.

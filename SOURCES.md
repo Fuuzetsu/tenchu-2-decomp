@@ -11520,3 +11520,123 @@ eleven drafts. Global exact C reaches 868 image-local bodies / 436,196 text byte
 in 643 C units; main remains 479 exact C bodies with 35 drafts. Larger trial
 object/map/loading/drawing paths, main matching gaps, full inventories/SDK/data/
 indirect audits, editor modules and ordinary-play validation remain open.
+
+
+## Trial object rendering, broken models and flame lifetimes (2026-11-24)
+
+The six functions at 800482f0..8004980c now have complete reviewed C. Exact units
+are src/trial.exe/map_object_flame.c (800482f0 / 704 bytes), map_object_remnant.c
+(CreateMapObjectRemnant 800489b8 / 1,148 and FreeMapObjectRemnant 80048e34 / 96),
+and map_object_breaking.c (80048e94 / 1,004). Their 2,952 text bytes match under
+the unchanged pinned profile. Flame alone marks PreviousMapFlameCollision as a
+GP external; remnant/breaking need no overrides. No frame fillers, register pins,
+barriers, inline instruction replacements or optimization changes are used.
+
+nonmatching/trial.exe/map_object_static.c and map_object_dynamic.c cover the
+complete 1,032-byte / 1,420-byte bodies at 800485b0 / 80049280. Static has eight
+remaining projection argument scheduling/register words; dynamic has 28 words
+from the exchanged loop/model-table registers and their frame saves/restores.
+Both retain the original text length and full frame extent, and both execute in
+the fixture. Neither is installed in the matching manifest or counted as exact C.
+Their GP externals are the respective object count and array pointer, as verified
+by original instructions. MapStaticObjectCount is bound at 800842d2.
+
+The code seeds are this repository's five corresponding main map_object_*.c
+sources at `32b49e2`; main bodies, callers and earlier provenance are recorded
+above. The PC private/tenchu2-campaign-20261108/jp-controllers/c/80050db8.c and
+800503b0.c were consulted read-only at c3bbf1f12635002f6675aaee298b5d48813cbf2e.
+T1 src/main.exe/WORLD.C::DrawConstruction was revisited for construction context
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no T1 drawing body or debug identity
+is imported. Other read-only references remain tenchu-decomp-glitch-research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and tenchu-viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. Trial instructions and callers establish
+the names and variants; there are no known T2 debug symbols.
+
+The executable's direct calls are flame 800497bc, static 800498c8, remnant
+80048eb8, remnant-free 80048fdc, breaking 80049588 and dynamic 800498d0. No aligned
+stored pointers to those entries were found in the executable; no direct calls
+or aligned pointers were found in its three overlays. This establishes the
+object-frame/breaking chain but does not close the indirect-call audit.
+
+Static drawing is reduced from main's 2,096 bytes. Negative/effect records are
+skipped; actor-relative distance is always used. Signed header values >=2,000
+use the full distance with no pitch or screen predicate. Other records use
+signed division of wrapped distance*3 by four. Values >=700 set mode 8001;
+smaller models use pitch cutoffs +/-1,500 with no campaign near exception.
+The screen test remains conditional above 3,000 and narrows all arguments.
+Static X rotation and phase stay untouched, yaw is copied, Z is cleared, and
+there is no unconditional final mode OR. Dynamic drawing retains its 6/7 mode,
+pre-culling state advance and negative-model gate, omits campaign alternate-origin,
+near-pitch and map-cell logic, and registers kind 19 as well. Trial's registration
+body is still supplied in this fixture and remains separate source work.
+
+Trial kind-18 flame placement interprets the field at object +118 as a placement
+variant: 10/20/70 offset Y by -2150/-900/-1150; 30 offsets Y by -500 and X/Z by
+500 according to yaw 0/1024/2048/other. Other variants keep the copied coordinate
+Y. All four original translation words are copied. The existing campaign `cell`
+member is documented at this trial use rather than renamed without loading proof.
+Flame receives scale 1024 and the variant; its body overrides scale to 4096/2048
+for 20/30, copies direct XYZ and retains all 36 sprite bytes. Nonpositive projected
+depth clears phase. Positive depth preserves the original signed division and
+short scale clamping before sprite submission. Every kind can allocate a flame
+collision; kind zero uses 150/100/150 and other kinds 500/300/500. The old slot is
+restored after coordinate publication, then the current low phase byte is ORed
+with the returned/stored slot. Callback-set bit 7 is preserved at that last reload.
+
+Remnants reuse the main algorithm through trial's static model table: four heap
+allocations, a cached source header with later live model reads, complete 88-byte
+root/part copies, signed vertex offsets, -2000 to -1000 vertex adjustment, at most
+three copied faces, UV-byte additions of seventeen and attacker yaw stored in
+signature. Fewer than three selected faces leave the allocated remainder intact.
+Breaking creates on state one, uses YXZ rotation for falling/tilting, draws remnant
+then original model, and frees after state 80 before invalidating the object.
+The campaign sound at state 30 is absent. Cleanup retains the null guard and
+ordered faces/vertices/header/model frees, including aliases and null members.
+
+check_map_object_remnant.py now accepts explicit heap/call/table/rotation bindings
+for its resource cases. Main defaults retain their original addresses and
+expectations; trial uses its own static table and SDK RotMatrixYXZ. The new
+check_trial_map_rendering.py independently links all 209 exact executable units
+(208 C and one assembly) plus the two drawing drafts. Original, rebuilt and
+independent execution pass 71 resource cases, 537 static/dynamic cases and 893
+flame cases. The latter include 84 genuine zero-divisor instruction traps.
+Cases cover live model/list/count/kind changes, projection-result narrowing,
+wrapped coordinates, signed counts, pitch/height/range edges, static retained X,
+flame offsets/scales, null/negative/existing slots, alias-like callback writes and
+all copied/retained VECTOR and sprite words. Unexpected sound, RNG, terrain and
+fatal-error calls are rejected.
+
+Five broken-object lifetimes carry 420 dynamic updates, twenty actual allocations
+and all cleanup through coalescing. Their nonzero yaw and tilt exercise YXZ order
+with actual SDK math. Three flame scenes carry 540 actual DrawMapObjects frames,
+including the recovered drawing, flame helper, contact handler and action update.
+The latter stages have no active work for these kind-18 objects, but their writes
+over the drawing's local vector are retained and checked. Projection is invisible
+for ticks 20..24; each scene allocates at 70, 117 and 164, then removes that
+collision on the following frame. Nine flame allocations result. Neither the
+stack nor heap is reset between carried ticks.
+
+Per build, observed calls are 77 creations, 308 allocations, 77 copies, 3,079
+coordinate updates, 147 remnant-free entries, 304 heap releases, 1,723 model
+submissions, 1,155 supplied registrations, 125 actual unregistrations, 325 collision
+operations, 671 screen replies, 1,473 clears/projections and 1,122 sprite submissions.
+Complete owned state/guards, initialized local buffers, ordered payloads and
+returning ABI agree. Trap cases compare writes/events up to the trap and make no
+returning-ABI claim. Allocation/free/copying, SDK transforms, flame collision
+allocation/removal and the recovered object frame stages execute. Projection,
+screen replies, final model/sprite submissions and object collision registration
+remain supplied. No visible output, new trial capture or ordinary-play evidence
+is claimed. Assets, RAM and generated disassemblies/reports remain ignored.
+
+Main regressions pass 71 resources, 23 paired-model cases and sixty blend cases.
+Trial contacts/actions pass with all 247 exact executable/AI units. Required
+check-all passes all thirteen images; test passes 34 tool tests and 230-file Python
+lint/format checks. Trial reaches 299 exact C functions / 118,184 text bytes in
+208 C units, with 574 read-only bytes and separate assembly 108 unchanged. Its
+313 partial reviewed boundaries comprise 299 exact C, one assembly and thirteen
+drafts. Global exact C is 872 image-local bodies / 439,148 text bytes in 646 units;
+main remains 479 exact C with 35 drafts. Registration/loading, larger map/mission/
+editor paths, remaining matches, complete SDK/data/indirect audits and ordinary
+play remain open. The registration body at 800478e0 / 600 uses kind-specific fixed
+dimensions but leaves dimension registers unwritten for unhandled kinds; that
+boundary must be preserved rather than silently initialized in future source.
