@@ -13358,3 +13358,98 @@ retains 94 bone-dimension, three cache-reset and 36 complete-actor cases.
 These two data-only units add 6,298 initialized bytes: 5,508 table bytes and
 790 string/alignment bytes. Five data-only units now own 6,862 initialized
 bytes, with text/function, read-only and handwritten-assembly totals unchanged.
+
+
+## Campaign actor, motion registration and mission-cast data
+
+This increment begins at local revision `77028e7`. It uses the verified JP
+game/datamng.bin SHA-256
+`e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b`
+and the previously recorded GAME.EXE identity. Read-only PC revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/registry.rs`, supplies the existing table-layout
+and cast interpretation lead. Original module bytes and the already recovered
+T2 consumers determine extents, aliases, signed fields and writable caches.
+No Rust implementation or game resource file is imported.
+
+The main-image consumers inspected are src/game.exe/actor_resources.c,
+actor_create.c, actor_placement_menu.c, mission.c, motion_setup.c and motion.c.
+ActorDefinitions is searched in 24-byte steps; resource loading shares cached
+headers by model-name comparison, while creation uses the exact weapon,
+turn/sight/skill/health and registry fields. Mission setup can replace model-name
+pointers and gameplay values, so these definitions remain mutable.
+SetupMotionRegist at 8001a638 scans eight-byte rows until a negative action,
+resolves clip IDs through MotionLibrary and fills the pointer field.
+UpdateMotion at 8001a824 searches the selected actor registry before the common
+fallback. LoadMotion establishes the common registry at 800d2f68. Cast traversal
+uses 24 maps, three character choices and sixteen signed-short slots, stopping
+at the first -1 in each list.
+
+src/game/datamng.bin/actor_definitions.c owns 3,144 bytes at
+800d74e4..800d812c, with 130 active definitions and one sentinel.
+actor_model_names.c owns 657 bytes at 800d0610..800d08a1 for all 78 referenced
+model names. Original spelling, distinct string objects and shared pointers are
+preserved; the next three alignment bytes stay raw. actor_casts.c owns 2,304
+bytes at 800d82ac..800d8bac, including all 72 lists / 252 active references and
+their zero-initialized tails. include/actor_registry.h declares the model-name
+and registry symbols; the existing ActorDefinition/MotionRegistry types are used
+without layout changes.
+
+The sixteen actor_motion_*.c files own all 86 registries reached from these
+definitions or the common-registry global. There are 2,063 records / 16,504
+bytes: 1,977 action-to-clip mappings and 86 exact {-1, -1, 0} sentinels.
+All initial clip caches are zero. The original model identifier and first actor
+kind distinguish names when one model uses several different registries. The
+single action-0/clip-637 table is shared by thirteen actors; the Seki registry
+contains only its sentinel and therefore uses common fallback for selection.
+Every shared registry remains one C object rather than duplicated initializers.
+
+The owned extents span 800d2f68..800d7150 with deliberate gaps: fifteen extra
+terminator records and two other motion-shaped lists at 800d6998..800d6a18 and
+800d6b10..800d6b88. These are not reached from the reviewed actor/common pointers;
+their full reference/identity audit remains open, and their bytes stay raw.
+Contiguous groups use separate source units so no synthetic padding or guessed
+extra array extent is needed. config/units.json records all nineteen data spans.
+
+tools/check_actor_registry.py checks actor fields, all model names, distinct and
+shared pointer identities, casts, weapon-kind references and every registry
+against the original. All nineteen C data sources are also linked together in
+the separate source arena; a fixture-only accessor returns the relocated actor,
+common-registry and cast addresses. Every nested name/registry pointer must lie
+in that arena, and scalar comparisons retain the original object-sharing graph.
+
+The real SetupMotionRegist resolves all 1,210 distinct clip IDs in an authored
+library and later replaces those caches with pointers into a second library
+location. Every registration row and sentinel is checked after both passes.
+Real UpdateMotion executes all first-pass registered actions plus common
+fallback and absent-action cases, followed by a second pass after rebinding.
+The shared scalar selection expectations check clamping, blend/count state,
+cached motion/key pointers, tangent fields and wrapped model rotations. Original,
+rebuilt and independently relocated data agree on 2,404 selections and 2,560
+carried PlayMotion frames, complete guarded model/manager/control state,
+publication traces and returning ABI. Supplied library/clip bytes and unrelated
+module/source bytes must remain unchanged. Only the manager's registry pointer
+is normalized in cross-implementation playback snapshots; its full value is
+checked separately at each selection.
+
+Existing check_motion.py COP2 arithmetic and matrix-publication transport are
+reused, with clip_data/selected_state from check_motion_setup.py. The latter now
+accepts an explicit clip address; MotionMachine accepts an explicit instruction
+budget for the longer library searches. Prior defaults are unchanged. These
+are synthetic instruction fixtures, not actual animation/model assets, full
+mission resource loading, rendered pixels or ordinary-play evidence.
+
+For the unrelated equipment-selector review, read-only T1 revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/main.exe/BriefingAndInventorySelectionScreen.c`, remains comparison context
+only. Ordinary casts, conditional stores and a byte local do not close the
+already documented 240/-16 load difference. No selector source or SDK type is
+changed and no new function match is claimed.
+
+Required check-all passes all thirteen exact images. Test passes 34 tool tests
+and 244-file Python formatting/lint. Existing motion checks retain their
+152/4/8/6 setup and 152/110/176 evaluator/tangent/playback counts; actor-resource
+and setup checks retain 120 and 94/3/36 cases, respectively. Module inventory
+retains seven reviewed boundaries, zero gaps/conflicts, 38 unresolved call
+targets and 17 data-pointer targets. These nineteen data-only units add 22,609
+initialized bytes without increasing exact function or text coverage.

@@ -4389,6 +4389,158 @@
       "functions": [
         "SpawnMissionArrow"
       ]
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_players.c",
+      "functions": [],
+      "data": {
+        "start": "0x2958",
+        "size": 2656
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_seki_kagami.c",
+      "functions": [],
+      "data": {
+        "start": "0x33d0",
+        "size": 328
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_genbu.c",
+      "functions": [],
+      "data": {
+        "start": "0x3520",
+        "size": 304
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_byakko.c",
+      "functions": [],
+      "data": {
+        "start": "0x3658",
+        "size": 160
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_suzaku.c",
+      "functions": [],
+      "data": {
+        "start": "0x3700",
+        "size": 296
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_motosei_siun.c",
+      "functions": [],
+      "data": {
+        "start": "0x3830",
+        "size": 296
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_garan.c",
+      "functions": [],
+      "data": {
+        "start": "0x3960",
+        "size": 152
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_boron.c",
+      "functions": [],
+      "data": {
+        "start": "0x3a00",
+        "size": 144
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_motohide.c",
+      "functions": [],
+      "data": {
+        "start": "0x3a98",
+        "size": 136
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_yorojyu_toda.c",
+      "functions": [],
+      "data": {
+        "start": "0x3b28",
+        "size": 336
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_kamadoma.c",
+      "functions": [],
+      "data": {
+        "start": "0x3c80",
+        "size": 160
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_yuki_tahai.c",
+      "functions": [],
+      "data": {
+        "start": "0x3d28",
+        "size": 328
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_syaohai_group.c",
+      "functions": [],
+      "data": {
+        "start": "0x3e78",
+        "size": 856
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_guards_civilians.c",
+      "functions": [],
+      "data": {
+        "start": "0x41d8",
+        "size": 8624
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_mura_ol.c",
+      "functions": [],
+      "data": {
+        "start": "0x6408",
+        "size": 248
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_roujin_animals.c",
+      "functions": [],
+      "data": {
+        "start": "0x6578",
+        "size": 1480
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_model_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x0",
+        "size": 657
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_definitions.c",
+      "functions": [],
+      "data": {
+        "start": "0x6ed4",
+        "size": 3144
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_casts.c",
+      "functions": [],
+      "data": {
+        "start": "0x7c9c",
+        "size": 2304
+      }
     }
   ],
   "game/movie.bin": [

@@ -128,13 +128,25 @@ def initial_state(machine, new_bones=3, duration=20, blend=4, model_bones=5):
 
 
 def selected_state(
-    clip, pointers, model, state, controls, model_bones, action, new_bones, overlay
+    clip,
+    pointers,
+    model,
+    state,
+    controls,
+    model_bones,
+    action,
+    new_bones,
+    overlay,
+    *,
+    clip_address=None,
 ):
     saved_state, saved_controls = bytes(state), bytes(controls)
     parts = min(model_bones, new_bones)
     struct.pack_into("<4h", state, 0, action, short(-clip["blend"]), 0, parts)
     struct.pack_into("<I", state, 8, struct.unpack_from("<I", state, 8)[0] | 0x80000000)
-    struct.pack_into("<I", state, 12, CLIP if clip["id"] == 7 else SECOND_CLIP)
+    if clip_address is None:
+        clip_address = CLIP if clip["id"] == 7 else SECOND_CLIP
+    struct.pack_into("<I", state, 12, clip_address)
     for index in range(parts + 1):
         struct.pack_into("<I", controls, index * 20, pointers[index])
         struct.pack_into("<h", controls, index * 20 + 10, clip["duration"])

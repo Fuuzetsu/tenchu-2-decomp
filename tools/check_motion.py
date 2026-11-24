@@ -117,9 +117,9 @@ class MotionMachine(Machine):
             return
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
-    def call(self, address, *arguments):
+    def call(self, address, *arguments, instruction_limit=100000):
         self.published.clear()
-        return super().call(address, *arguments)
+        return super().call(address, *arguments, instruction_limit=instruction_limit)
 
 
 def tangent_values(track, index, duration):

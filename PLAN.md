@@ -75,6 +75,10 @@ arrows and the complete training controller. Its inventory has seven provisional
 seven reviewed boundaries, no gaps or conflicting extents. The complete equipment
 selector is the only nonmatching module body: a verified 3,732-byte draft with one
 differing instruction. All seven identified bodies now have readable source.
+Nineteen separate data units own 22,609 initialized bytes for 130 actor
+definitions, 78 model names, 86 motion registries and 72 mission/character casts.
+The registry checker executes two library bindings, 2,404 selections and 2,560
+carried playback frames with original/rebuilt instructions and relocated C data.
 The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
@@ -327,9 +331,11 @@ chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
 Total exact C is 904 function bodies / 455,212 text bytes in 671 units, counting
 shared functions separately in each compiled image.
-Five separate data units now own 6,862 initialized bytes across fourteen actor,
-terrain, stealth, AI and item tables, including 64 named handler references,
-plus the 153-record weapon table and its 98 model-name strings.
+Twenty-four separate data units now own 29,471 initialized bytes: five main
+units / 6,862 bytes across fourteen actor, terrain, stealth, AI and item tables,
+including 64 named handler references, plus the 153-record weapon table and its
+98 model-name strings; nineteen game data-module units / 22,609 bytes own actor,
+motion and mission-cast definitions.
 These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -12614,3 +12620,58 @@ Read-only and assembly coverage are unchanged.
 Continue the remaining game/engine matching gaps and actor/motion/resource data
 ownership, then the SDK and indirect-call audit, other images/modules and
 ordinary-play verification. The complete multi-image goal remains active.
+
+
+## Campaign actor, motion and cast definitions (2026-11-24)
+
+Starting from `77028e7`, nineteen initialized-data units now recover 22,609 bytes
+in game/datamng.bin. ActorDefinitions at 800d74e4..800d812c contains 130 active
+24-byte records and its sentinel. Actor model names at 800d0610..800d08a1 own
+657 bytes across 78 ordinary C strings, with the following three alignment bytes
+left raw. Health, weapon kind, turn rate, sight penalty, skill, shared names,
+motion-registry references and initial model caches remain exactly as stored.
+MapActorKinds at 800d82ac..800d8bac owns 2,304 bytes for 24 maps / three characters
+/ sixteen slots, including 252 active cast references and their terminating -1
+and zero tails.
+
+Sixteen files group the 86 referenced motion registries by contiguous extent.
+They contain 2,063 eight-byte records: 1,977 action-to-clip mappings and 86
+sentinels, covering 1,210 distinct clip IDs. This includes the common fallback,
+85 actor-specific/shared tables and the empty Seki registry. Names identify the
+original model resource and first actor kind where needed; shared pointers
+retain their exact identities. Fifteen extra terminator records and two other
+unreferenced motion-shaped tables between these extents stay unowned. No padding
+objects or invented animation assets were introduced to bridge the gaps.
+
+check_actor_registry.py compares every actor scalar/name, pointer alias, cast,
+weapon-kind reference and motion record. It compiles all nineteen data sources
+together into the separate source arena and obtains their addresses through a
+fixture accessor, ensuring all name/registry pointers are actually relocated.
+Real SetupMotionRegist binds every table to authored clips, then binds again to
+a second library location to check cache replacement without changing sentinels.
+Real UpdateMotion preserves actor-specific priority, common fallback, missing
+actions, part-count clamping, blend counters, tangent state and rotation wrapping.
+All registered actions are selected in the first pass; a second pass rechecks
+selection after cache replacement. The three implementations agree on 2,404
+selections and 2,560 carried PlayMotion frames, complete owned state, callback
+traces and returning ABI. The existing motion fixture supplies only matrix
+publication and its documented spline COP2 arithmetic; clips are synthetic.
+This establishes neither actual MDL/MOT acquisition nor ordinary play.
+
+Shared motion helpers accept an explicit clip address and instruction budget;
+existing callers retain their previous defaults. Required check-all passes all
+thirteen images; test passes 34 tool tests and 244-file Python formatting/lint.
+Motion regressions retain 152 selection/overlay, four registry, eight lifecycle,
+six library, 152 evaluator, 110 tangent/seek and 176 playback cases. Actor resource
+checks retain 120 cases, and actor setup retains 94 dimension, three reset and
+36 creation cases. Module inventory remains seven reviewed entries, no extent
+conflicts or gaps; 38 call and 17 data-pointer targets still require review.
+
+The equipment selector's highlight load remains nonmatching after ordinary
+conditional, narrowing and local-variable variants. No SDK type, register pin,
+padding or instruction patch was used. Exact C text totals remain 904 image-local
+functions / 455,212 bytes / 671 units; GAME remains 479 C and 35 drafts. The new
+data brings all data-only ownership to 24 units / 29,471 initialized bytes.
+Continue main game/engine matching, the remaining data-module tables and their
+consumers, other images/modules, complete boundary audits and ordinary-play
+verification. The full multi-image goal remains active.

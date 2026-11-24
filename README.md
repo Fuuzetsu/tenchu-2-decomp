@@ -73,6 +73,13 @@ All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
 edge cases. All seven module bodies are reviewed; only the selector remains
 nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
 presentation and live-callback cases.
+Nineteen data-only units recover another **22,609 initialized bytes** in this
+module: 130 actor definitions plus sentinel, 78 model names, 86 motion registries
+and 72 mission/character cast lists. Their 1,977 action-to-clip mappings retain
+shared tables and mutable caches. All registries pass two library bindings,
+2,404 selections and 2,560 carried playback frames with original/rebuilt code
+and independently relocated C data. Clips are authored fixtures; actual model
+assets, matrix publication and ordinary play remain outside these checks.
 The game movie module adds **eleven matching C functions / 1,876 text bytes**
 and eight read-only initializer bytes. Every identified game-specific streaming
 body is recovered: setup/cleanup, frame acquisition, double buffering, slice
@@ -602,9 +609,11 @@ trial-specific logic and modules remain open.
 Total exact C coverage is **904 functions / 455,212 text bytes in 671 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-Five additional data units own **6,862 initialized bytes**: fourteen actor,
+Twenty-four additional data units own **29,471 initialized bytes**. Five GAME
+units account for 6,862 bytes: fourteen actor,
 terrain, stealth, AI and item tables, the 153-record weapon definition table,
-and all 98 of its model-name strings. The earlier tables' 64 handler references
+and all 98 of its model-name strings. The other nineteen units own the game
+data module's actor, motion and cast definitions. The earlier tables' 64 handler references
 use named functions. Data units do not increase function counts or text coverage.
 The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
 contact centers/radii, shared names, lazy model caches and the final sentinel.
@@ -728,6 +737,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_story_loading.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --capture /path/to/jp-story-motion-oracle.jsonl # the same 145 JP events through the recovered resource loader
 ./dev.sh python3 tools/check_motion_setup.py      # library relocation, registries and selection
+./dev.sh python3 tools/check_actor_registry.py    # all campaign actor/motion tables, casts, cache rebinding and playback
 ./dev.sh python3 tools/check_models.py            # model construction, coordinates and color tables
 ./dev.sh python3 tools/check_model_draw.py        # projection gates, sprite scaling and draw dispatch
 ./dev.sh python3 tools/check_ordering.py          # handwritten DMA-chain compaction
