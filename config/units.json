@@ -4067,6 +4067,14 @@
         "start": "0x7cd00",
         "size": 721
       }
+    },
+    {
+      "source": "src/game.exe/actor_loot_items.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cfe0",
+        "size": 6
+      }
     }
   ],
   "game/event.bin": [
@@ -4540,6 +4548,30 @@
       "data": {
         "start": "0x7c9c",
         "size": 2304
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/stealth_events.c",
+      "functions": [],
+      "data": {
+        "start": "0x6b40",
+        "size": 820
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/weapon_motion_frames.c",
+      "functions": [],
+      "data": {
+        "start": "0x6e74",
+        "size": 92
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/loot_definitions.c",
+      "functions": [],
+      "data": {
+        "start": "0x7b1c",
+        "size": 384
       }
     }
   ],

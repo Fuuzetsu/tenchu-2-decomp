@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **479 recovered
 C functions / 273,672 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 733 bytes of small data, alongside 6,141 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 6,141 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -73,13 +73,21 @@ All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
 edge cases. All seven module bodies are reviewed; only the selector remains
 nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
 presentation and live-callback cases.
-Nineteen data-only units recover another **22,609 initialized bytes** in this
+Twenty-two data-only units recover **23,905 initialized bytes** in this
 module: 130 actor definitions plus sentinel, 78 model names, 86 motion registries
-and 72 mission/character cast lists. Their 1,977 action-to-clip mappings retain
+and 72 mission/character cast lists, alongside stealth-event sequences, weapon
+timing overrides and loot definitions. Their 1,977 action-to-clip mappings retain
 shared tables and mutable caches. All registries pass two library bindings,
 2,404 selections and 2,560 carried playback frames with original/rebuilt code
 and independently relocated C data. Clips are authored fixtures; actual model
 assets, matrix publication and ordinary play remain outside these checks.
+The 21 stealth sequences retain packed blood directions and named voice/weapon/
+motion controls. Twenty-eight character/style and map-twelve executions pass
+3,359 carried event frames / 196 cues; 84 additional cases preserve exact-frame
+gating and the controller's missing end-marker guard. Weapon timing adds 276
+cases across all 22 overrides and the duration/3 fallback. All 47 loot definitions
+and six destination slots pass 1,024 actor-kind/RNG cases. Saved JP death,
+transition/floor and loot records also retain their 27,600 / 23,000 / 13,000 passes.
 The game movie module adds **eleven matching C functions / 1,876 text bytes**
 and eight read-only initializer bytes. Every identified game-specific streaming
 body is recovered: setup/cleanup, frame acquisition, double buffering, slice
@@ -609,11 +617,11 @@ trial-specific logic and modules remain open.
 Total exact C coverage is **904 functions / 455,212 text bytes in 671 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-Twenty-four additional data units own **29,471 initialized bytes**. Five GAME
-units account for 6,862 bytes: fourteen actor,
-terrain, stealth, AI and item tables, the 153-record weapon definition table,
-and all 98 of its model-name strings. The other nineteen units own the game
-data module's actor, motion and cast definitions. The earlier tables' 64 handler references
+Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME
+units account for 6,868 bytes in actor, terrain, stealth, AI and item tables,
+the 153-record weapon definition table, all 98 model-name strings and the loot
+destination indices. The other twenty-two units own the game data module's
+actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references
 use named functions. Data units do not increase function counts or text coverage.
 The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
 contact centers/radii, shared names, lazy model caches and the final sentinel.
@@ -879,7 +887,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_map_effects.py       # map selection, ambient RNG and effect/stack dispatch
 ./dev.sh python3 tools/check_screen_effects.py    # fade patterns, color overlays and framebuffer-blend timing
 ./dev.sh python3 tools/check_actor_setup.py       # bone dimensions, actor creation and shared caches
-./dev.sh python3 tools/check_actor_helpers.py     # loot/RNG, texture classes and collision lifecycle
+./dev.sh python3 tools/check_actor_helpers.py     # all loot definitions/RNG, texture classes and collision lifecycle
 ./dev.sh python3 tools/check_collision_iterator.py # matching collision registration, generation, iteration and nearby queries
 ./dev.sh python3 tools/check_collision_iterator.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_resources.py   # two-pass loads, model aliases and texture placement
@@ -921,7 +929,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_jump.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_swimming.py # shoreline probes, swimming/diving, kicks, grapple and breathing
 ./dev.sh python3 tools/check_actor_swimming.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_actor_transitions.py # weapon timing, falls, landings, recovery, spit and floor alignment
+./dev.sh python3 tools/check_actor_transitions.py # all weapon timings, falls, landings, recovery, spit and floor alignment
 ./dev.sh python3 tools/check_actor_transitions.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_attack_start.py # attack draft and complete paired stealth setup
 ./dev.sh python3 tools/check_actor_attack_start.py --private /path/to/existing/tenchu2-campaign-20261108
@@ -929,7 +937,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_attack.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_hurt.py # hurt draft, recoil, sleep, knockback and death handoff
 ./dev.sh python3 tools/check_actor_hurt.py --private /path/to/existing/tenchu2-campaign-20261108
-./dev.sh python3 tools/check_actor_death.py # corpse carrying, drowning, stealth events and collision cleanup
+./dev.sh python3 tools/check_actor_death.py # corpse carrying, drowning, all stealth sequences and collision cleanup
 ./dev.sh python3 tools/check_actor_death.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_splash.py # water effects, recursive ripples, breathing particles and alert ordering
 ./dev.sh python3 tools/check_terrain_init.py --volume /path/to/TENCHU2/VOLUME.DAT # collision reset, alternate maps and MCD relocation

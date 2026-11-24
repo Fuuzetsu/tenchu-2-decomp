@@ -13,6 +13,7 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import struct
 
 import unicorn
 from unicorn import mips_const as mips
@@ -27,6 +28,7 @@ from check_actor_actions import (
     load_actor_motions,
 )
 from check_actor_input import assert_record, terrain_state
+from check_actor_helpers import load_campaign_data
 from check_actor_ledge import (
     ACTOR,
     CAMERA,
@@ -414,6 +416,40 @@ def check_weapons(machines):
     return count + 2
 
 
+def check_retail_weapon_frames(machines):
+    load_campaign_data(machines)
+    before = get(machines[0], TABLE, 23 * 4)
+    rows = list(struct.iter_unpack("<hh", before))
+    if rows[-1] != (-1, 0) or len({motion for motion, _ in rows}) != 23:
+        raise ValueError("retail weapon frame kinds/sentinel differ")
+    checked = 0
+    for clip, frame in [*rows[:-1], (0, 10)]:
+        for action, named, delta in itertools.product(
+            (0x700, 0x701), (False, True), (-1, 0, 1)
+        ):
+            mode = action - 0x700
+            calls = [["weapon", mode]] if delta == 0 else []
+            if delta == 0 and named:
+                calls.append(["voice", mode])
+            owned(
+                machines,
+                case(
+                    action=action,
+                    flags=0x40 if mode else 0,
+                    named=named,
+                    duration=31,
+                    clip=clip,
+                    frame=frame + delta,
+                    table=rows,
+                ),
+                calls=calls,
+            )
+            if any(get(machine, TABLE, len(before)) != before for machine in machines):
+                raise ValueError("weapon transition changed its timing table")
+            checked += 1
+    return checked
+
+
 def check_falling(machines):
     count = 0
     for kind, loops, last_y in itertools.product(
@@ -793,6 +829,7 @@ def main():
     machines = [TransitionMachine(original), TransitionMachine(rebuilt)]
     for name, check in (
         ("weapon timing", check_weapons),
+        ("retail weapon timing", check_retail_weapon_frames),
         ("falling", check_falling),
         ("landing", check_landing),
         ("recovery/spit", check_recovery),

@@ -23,6 +23,21 @@ typedef struct StealthEvent {
     unsigned char effect, parameter;
 } StealthEvent;
 
+enum StealthEffect {
+    STEALTH_EFFECT_VICTIM_VOICE = 0,
+    STEALTH_EFFECT_BLOOD = 1,
+    STEALTH_EFFECT_ATTACKER_CUE = 2,
+    STEALTH_EFFECT_CONTROL = 4
+};
+
+enum StealthControl {
+    STEALTH_HOLD_WEAPON = 1,
+    STEALTH_RELEASE_WEAPON,
+    STEALTH_FREEZE_ROOT,
+    STEALTH_FINISH,
+    STEALTH_FOCUS_VICTIM
+};
+
 typedef struct WeaponMotionFrame {
     short motion, frame;
 } WeaponMotionFrame;

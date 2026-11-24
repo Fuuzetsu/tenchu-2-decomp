@@ -13,6 +13,7 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import struct
 
 import unicorn
 from unicorn import mips_const as mips
@@ -28,6 +29,7 @@ from check_actor_actions import (
     load_actor_motions,
 )
 from check_actor_idle import next_random
+from check_actor_helpers import load_campaign_data
 from check_actor_input import assert_record, terrain_state
 from check_actor_ledge import ACTOR, CLIPS, MODEL, POSITION, ROTATION, initialize
 from check_actor_physics import MAP, TERRAIN, load_map
@@ -328,44 +330,46 @@ def prepare(machine, row, registry):
         write(machine, clip + 0x60, "<4h", *row.get("key", [11, -22, 33, 44]))
 
 
+def snapshot(machine, ids=None):
+    actual = {}
+    for name, (address, fmt) in FIELDS.items():
+        value = read(machine, address, fmt)
+        actual[name] = value[0] if len(value) == 1 else list(value)
+    actual.update(
+        target=IDS[read(machine, ACTOR + 0x5C, "<I")[0]],
+        focus=IDS[read(machine, FOCUS, "<I")[0]],
+        next=(read(machine, EVENT_POINTER, "<I")[0] - machine.event_base) // 4,
+        clip=read(machine, read(machine, ACTOR + 0x84, "<I")[0], "<h")[0],
+        calls=machine.calls[:],
+        random=len(machine.random),
+        **terrain_state(machine, ids or {0: None, NODE: [-1, 0]}),
+    )
+    return (
+        actual,
+        (
+            get(machine, ACTOR - 8, 0x4010),
+            get(machine, B - 8, 0x7010),
+            get(machine, OTHER, 0x200),
+            get(machine, CURRENT, 48),
+            get(machine, COLLISIONS - 64, 0x448),
+            get(machine, POINT, 16),
+            get(machine, EVENT, 32),
+            get(machine, EVENT_POINTER, 8),
+            get(machine, TERRAIN, 28),
+            machine.events[:],
+            machine.queries[:],
+            machine.random[:],
+            machine.sqrt_inputs[:],
+        ),
+    )
+
+
 def run(machines, row, registry=0, ids=None, entry=CONTROL):
     results = []
     for machine in machines:
         prepare(machine, row, registry)
         machine.checked_call(entry, *([ACTOR] if entry == POOL else []))
-        actual = {}
-        for name, (address, fmt) in FIELDS.items():
-            value = read(machine, address, fmt)
-            actual[name] = value[0] if len(value) == 1 else list(value)
-        actual.update(
-            target=IDS[read(machine, ACTOR + 0x5C, "<I")[0]],
-            focus=IDS[read(machine, FOCUS, "<I")[0]],
-            next=(read(machine, EVENT_POINTER, "<I")[0] - machine.event_base) // 4,
-            clip=read(machine, read(machine, ACTOR + 0x84, "<I")[0], "<h")[0],
-            calls=machine.calls[:],
-            random=len(machine.random),
-            **terrain_state(machine, ids or {0: None, NODE: [-1, 0]}),
-        )
-        results.append(
-            (
-                actual,
-                (
-                    get(machine, ACTOR - 8, 0x4010),
-                    get(machine, B - 8, 0x7010),
-                    get(machine, OTHER, 0x200),
-                    get(machine, CURRENT, 48),
-                    get(machine, COLLISIONS - 64, 0x448),
-                    get(machine, POINT, 16),
-                    get(machine, EVENT, 32),
-                    get(machine, EVENT_POINTER, 8),
-                    get(machine, TERRAIN, 28),
-                    machine.events[:],
-                    machine.queries[:],
-                    machine.random[:],
-                    machine.sqrt_inputs[:],
-                ),
-            )
-        )
+        results.append(snapshot(machine, ids))
     if results[0] != results[1]:
         raise ValueError(f"retail/rebuilt death state or calls differ: {row}")
     return results[0][0]
@@ -757,6 +761,40 @@ def check_cleanup(machines):
     return count
 
 
+def stealth_effect(effect, parameter, yaw):
+    wanted = dict(calls=[])
+    if effect == 0:
+        wanted["calls"] = [["voice", False, parameter]]
+    elif effect == 1:
+        wanted["calls"] = [
+            ["voice", False, 30],
+            ["point", "actor", parameter & 63],
+            ["blood", [123, 456, 789], short(yaw + (parameter >> 6) * 1024)],
+        ]
+    elif effect == 2:
+        wanted["calls"] = (
+            [["voice", True, parameter]] if parameter < 12 else [["sound", parameter]]
+        )
+        if parameter in (12, 13, 14, 15):
+            wanted["calls"].append(
+                [
+                    "rumble",
+                    *{12: (4, 1), 13: (3, 2), 14: (4, 1), 15: (2, 3)}[parameter],
+                ]
+            )
+    elif effect == 4:
+        low = parameter & 15
+        if low in (1, 2):
+            wanted["calls"] = [["grip", 0, 3, 3 - low]]
+        if low == 3:
+            wanted.update(mask=0xFFFFFFFE, velocity=[0, -5, 0])
+        if low == 4:
+            wanted["loops"] = 1
+        if low == 5:
+            wanted["focus"] = 5
+    return wanted
+
+
 def check_stealth(machines):
     count = 0
     for action, dy, target, flags in itertools.product(
@@ -809,37 +847,7 @@ def check_stealth(machines):
             focus=9,
         )
         wanted = dict(calls=[], next=1, loops=0, focus=9, mask=0x12345)
-        if effect == 0:
-            wanted["calls"] = [["voice", False, parameter]]
-        elif effect == 1:
-            wanted["calls"] = [
-                ["voice", False, 30],
-                ["point", "actor", parameter & 63],
-                ["blood", [123, 456, 789], short(32760 + (parameter >> 6) * 1024)],
-            ]
-        elif effect == 2:
-            wanted["calls"] = (
-                [["voice", True, parameter]]
-                if parameter < 12
-                else [["sound", parameter]]
-            )
-            if parameter in (12, 13, 14, 15):
-                wanted["calls"].append(
-                    [
-                        "rumble",
-                        *{12: (4, 1), 13: (3, 2), 14: (4, 1), 15: (2, 3)}[parameter],
-                    ]
-                )
-        elif effect == 4:
-            low = parameter & 15
-            if low in (1, 2):
-                wanted["calls"] = [["grip", 0, 3, 3 - low]]
-            if low == 3:
-                wanted.update(mask=0xFFFFFFFE, velocity=[0, -5, 0])
-            if low == 4:
-                wanted["loops"] = 1
-            if low == 5:
-                wanted["focus"] = 5
+        wanted.update(stealth_effect(effect, parameter, 32760))
         owned(machines, row, **wanted)
         if effect == 4 and parameter & 15 in (1, 2):
             assert [e for e in machines[0].events if e[0] == "grip_context"] == [
@@ -851,6 +859,115 @@ def check_stealth(machines):
         owned(machines, case(action=0xB10, frame=frame), calls=[], next=0)
         count += 1
     return count
+
+
+def check_retail_event_tables(machines):
+    load_campaign_data(machines)
+    pointers = read(machines[0], EVENT_TABLE, "<21I")
+    if len(set(pointers)) != 20 or pointers[14] != pointers[18]:
+        raise ValueError("retail stealth sequence sharing differs")
+    programs = {}
+    for at in sorted({*pointers, 0x800D741C}):
+        events = []
+        for index in range(64):
+            event = read(machines[0], at + index * 4, "<hBB")
+            events.append(event)
+            if event[0] == -1:
+                break
+        if events[-1] != (-1, 0, 0) or any(
+            first[0] >= second[0] for first, second in zip(events[:-2], events[1:-1])
+        ):
+            raise ValueError("stealth sequence frames or marker differ")
+        programs[at] = events
+    if sum(map(len, programs.values())) != 184:
+        raise ValueError("retail stealth record count differs")
+    styles = (0xB16, 0xB14, 0xB15, 0xB10, 0xB11, 0xB12, 0xB13)
+    cases = [(index // 7, index % 7, at) for index, at in enumerate(pointers)]
+    cases += [(2, style, 0x800D741C) for style in range(7)]
+    frames, events_seen, gates = 0, 0, 0
+    for hero, style, at in cases:
+        events = programs[at]
+        row = case(
+            hero=hero,
+            style=style,
+            action=styles[style],
+            frame=0,
+            rotation=[10, 32760, 20],
+            focus=9,
+        )
+        row.pop("event")
+        for machine in machines:
+            # The map-twelve mission replaces all seven Tatsumaru pointers.
+            if at == 0x800D741C:
+                put(machine, EVENT_TABLE + 14 * 4, struct.pack("<7I", *([at] * 7)))
+            prepare(machine, row, 0)
+        table_before = get(machines[0], 0x800D7150, 820)
+        expected = snapshot(machines[0])[0]
+        next_event = 0
+        for frame in range(events[-2][0] + 3):
+            # Supply natural motion completion after the last cue, unless the
+            # event sequence itself requests completion first.
+            if frame == events[-2][0] + 2 and expected["loops"] == 0:
+                expected["loops"] = 1
+                for machine in machines:
+                    write(machine, ACTOR + 0x7C, "<h", 1)
+            expected.update(frame=frame, calls=[], random=0)
+            if expected["loops"] > 0:
+                expected.update(
+                    loops=-32768,
+                    focus=None,
+                    mask=0xFFFFFFFF,
+                    velocity=[0, -5, 0],
+                    body_flags=0x2000,
+                    body_size=[250, 200, 250],
+                    calls=[["body", 1]],
+                )
+            elif events[next_event][0] == frame:
+                _, effect, parameter = events[next_event]
+                expected.update(stealth_effect(effect, parameter, 32760))
+                next_event += 1
+                expected["next"] = next_event
+                events_seen += 1
+            results = []
+            for machine in machines:
+                for sequence in (
+                    machine.calls,
+                    machine.events,
+                    machine.queries,
+                    machine.random,
+                    machine.sqrt_inputs,
+                ):
+                    sequence.clear()
+                write(machine, ACTOR + 0x7A, "<h", frame)
+                machine.checked_call(CONTROL)
+                results.append(snapshot(machine))
+                if read(machine, EVENT_POINTER, "<I")[0] != at + next_event * 4:
+                    raise ValueError("retail stealth event cursor differs")
+                if get(machine, 0x800D7150, 820) != table_before:
+                    raise ValueError("death controller changed its event tables")
+            if results[0] != results[1]:
+                raise ValueError("carried retail stealth state/callbacks differ")
+            assert_record(
+                results[0][0], expected, f"retail stealth {hero, style, frame}"
+            )
+            frames += 1
+            if expected["loops"] == -32768:
+                break
+        if next_event != len(events) - 1 or expected["loops"] != -32768:
+            raise ValueError("retail stealth sequence did not reach cleanup")
+        for skipped in (events[0][0] + 1, events[-2][0] + 1):
+            owned(machines, row | dict(frame=skipped), calls=[], next=0)
+            gates += 1
+        # The controller does not check the -1 marker: a negative blend count
+        # of -1 plays voice zero and advances past it. Preserve that behavior.
+        owned(
+            machines,
+            row | dict(frame=-1, next=len(events) - 1),
+            calls=[["voice", False, 0]],
+            next=len(events),
+        )
+        gates += 1
+    return frames, events_seen, gates
 
 
 def check_callbacks(machines):
@@ -1023,6 +1140,12 @@ def main():
             f"Death {name}: {check(machines)} owned cases pass retail/rebuilt instructions",
             flush=True,
         )
+    frames, events, gates = check_retail_event_tables(machines)
+    print(
+        f"Retail stealth: 28 sequences / {frames} carried frames / {events} cues / "
+        f"{gates} skip/marker checks pass original/rebuilt instructions",
+        flush=True,
+    )
     if args.private:
         counts = replay(machines, args.private, args.volume)
         print(

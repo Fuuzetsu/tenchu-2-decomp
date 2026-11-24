@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 479 C functions / 273,672 text bytes in 359 units,
-plus 2,046 bytes of C-generated read-only data, 733 small-data bytes and 6,141
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,141
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 35 complete C drafts remain nonmatching. All 520 currently
@@ -75,8 +75,10 @@ arrows and the complete training controller. Its inventory has seven provisional
 seven reviewed boundaries, no gaps or conflicting extents. The complete equipment
 selector is the only nonmatching module body: a verified 3,732-byte draft with one
 differing instruction. All seven identified bodies now have readable source.
-Nineteen separate data units own 22,609 initialized bytes for 130 actor
-definitions, 78 model names, 86 motion registries and 72 mission/character casts.
+Twenty-two separate data units own 23,905 initialized bytes for 130 actor
+definitions, 78 model names, 86 motion registries, 72 mission/character casts,
+21 stealth-event sequences and their pointer table, 22 weapon timing overrides
+and 47 loot definitions, including their markers/sentinels.
 The registry checker executes two library bindings, 2,404 selections and 2,560
 carried playback frames with original/rebuilt instructions and relocated C data.
 The game movie module adds eleven matching C functions / 1,876 text bytes in
@@ -331,11 +333,11 @@ chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
 Total exact C is 904 function bodies / 455,212 text bytes in 671 units, counting
 shared functions separately in each compiled image.
-Twenty-four separate data units now own 29,471 initialized bytes: five main
-units / 6,862 bytes across fourteen actor, terrain, stealth, AI and item tables,
-including 64 named handler references, plus the 153-record weapon table and its
-98 model-name strings; nineteen game data-module units / 22,609 bytes own actor,
-motion and mission-cast definitions.
+Twenty-eight separate data units now own 30,773 initialized bytes: six main
+units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
+64 named handler references, plus the 153-record weapon table, its 98 model-name
+strings and six loot destination indices; twenty-two game data-module units /
+23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -12675,3 +12677,59 @@ data brings all data-only ownership to 24 units / 29,471 initialized bytes.
 Continue main game/engine matching, the remaining data-module tables and their
 consumers, other images/modules, complete boundary audits and ordinary-play
 verification. The full multi-image goal remains active.
+
+
+## Stealth cues, weapon timing and actor loot (2026-11-24)
+
+Starting from `099023d`, four data-only units replace another 1,302 raw bytes.
+stealth_events.c owns 820 bytes at 800d7150..800d7484: twenty normal sequences,
+the separate Tatsumaru map-twelve sequence and the 3x7 pointer table. Its 184
+four-byte records include 163 cues and 21 final {-1, 0, 0} markers. Tatsumaru's
+drawing and back styles share one sequence. The cue/control enums also humanise
+ControlCurrentActorDeath without changing its instructions. Blood parameters
+retain the low-six-bit body part and high-two-bit quarter-turn encoding.
+
+weapon_motion_frames.c owns 92 bytes at 800d7484..800d74e0 for 22 clip/frame
+overrides and the {-1, 0} sentinel. The following AttackDefinitions pointer
+remains unowned. loot_definitions.c owns 384 bytes at 800d812c..800d82ac for 47
+actor kinds plus sentinel. Signed-looking byte initializers retain the original
+unsigned fixed-count encoding; positive amounts still consume RNG for 0..2*n.
+actor_loot_items.c owns six small-data bytes at 8008e7e0..8008e7e6 for inventory
+slots 4/5/6/10/2/8; its two following alignment bytes stay raw.
+
+The death checker carries all 21 ordinary character/style selections and all
+seven map-twelve overrides through event dispatch and collision cleanup. The
+original and rebuilt instructions agree on 3,359 carried frames / 196 cues,
+complete guarded actor/context/collision state, callbacks, RNG and returning
+ABI. Expected state tracks voice/sound/rumble order, blood joint/yaw, weapon
+context, frozen-root masks, victim focus and termination. Animation count/loop,
+posed points, presentation, equipment and collision setup are supplied boundaries;
+this does not claim complete motion/stealth integration or ordinary play.
+
+Another 84 checks cover missed-frame gating and negative marker counts. The
+controller tests only exact frame equality; it neither catches up skipped events
+nor checks for the -1 marker. At that marker with animation count -1, it plays
+victim voice zero and advances past the array. The data and named controls retain
+this behavior. No sentinel guard or multi-event catch-up loop was added.
+
+The transition checker adds 276 before/at/after cases for all 22 timing overrides
+and the duration/3 fallback, covering draw/sheathe and named/unnamed weapons.
+The helper checker adds 1,024 cases over all byte-sized actor kinds and four RNG
+seeds, checking the 21-byte clear, initial class-dependent random item, fixed/
+random quantities, RNG sequence, guards and unchanged source tables. Shared
+snapshot/effect/loot expectation helpers retain the previous checker behavior.
+Existing JP records also pass: 27,600 death, 18,400 transition, 4,600 floor and
+13,000 loot states. The lost /tmp volume cache was reconstructed from the
+verified local disc into ignored .build/disc/volume.dat for these read-only
+replays; no game resource enters Git.
+
+Required check-all passes thirteen exact images; test passes 34 tool tests and
+244-file Python formatting/lint. Existing owned death cases retain
+216/177/200/560/171/8, transitions retain 437/180/340/307/121, and actor helpers
+retain 80/265/7/9/45. Function/text/read-only/assembly coverage is unchanged:
+904 matching C functions / 455,212 text bytes / 671 units, including GAME's
+479 exact C and 35 drafts. Data-only ownership is now 28 units / 30,773 bytes;
+GAME small-data is 739 bytes and game/datamng.bin data is 23,905 bytes.
+Continue remaining gameplay matching gaps, module data/state ownership, the SDK
+and indirect-call audits, all remaining images/modules and ordinary-play
+verification. The complete goal remains active.

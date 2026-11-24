@@ -13453,3 +13453,90 @@ and setup checks retain 120 and 94/3/36 cases, respectively. Module inventory
 retains seven reviewed boundaries, zero gaps/conflicts, 38 unresolved call
 targets and 17 data-pointer targets. These nineteen data-only units add 22,609
 initialized bytes without increasing exact function or text coverage.
+
+
+## Stealth event programs, weapon frames and loot definitions
+
+This increment begins from local revision `099023d`, using the recorded JP
+GAME.EXE and game/datamng.bin identities. Read-only PC revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/registry/stealth.rs`, supplies the existing cue
+interpretation lead. The earlier registry.rs and loot.rs provenance above also
+applies. The JP consumers in src/game.exe/actor_death.c, actor_transitions.c,
+actor_inventory.c, actor_equipment.c and mission.c determine parameter decoding,
+lookup order, state changes and map-twelve pointer replacement. No T1 identity,
+Rust code or external asset is substituted for these instructions.
+
+src/game/datamng.bin/stealth_events.c owns 800d7150..800d7484 / 820 bytes. There
+are twenty ordinary event arrays and one map-twelve array, totaling 184 four-byte
+records including 21 {-1, 0, 0} markers. The final 84 bytes contain three rows
+of seven pointers in drawing/falling/crouching/front/back/right/left order.
+Tatsumaru drawing and back share the array at 800d7348; the map-twelve array is
+at 800d741c. Mission setup replaces all seven Tatsumaru pointers with that array.
+Ordinary typed arrays and named references preserve both sharing and record order.
+
+include/actor_control.h names the four implemented effects and five controls.
+The existing ControlCurrentActorDeath switch uses those constants with no
+instruction changes. Victim voice, blood, attacker voice/sound, weapon hold/
+release, root freezing, finish and victim focus follow the JP call/store order.
+Blood parameters retain their part index and quarter-turn bits; attacker cue
+values twelve and above remain sound identifiers, not actor voice numbers.
+The original effect-3/default skip behavior is unchanged.
+
+src/game/datamng.bin/weapon_motion_frames.c owns 800d7484..800d74e0 / 92 bytes:
+22 clip/frame overrides and a {-1, 0} sentinel. ControlCurrentActorTransitions
+at 80028704 searches this table for both drawing and sheathing, falling back to
+signed duration/3 only when absent. The following four-byte AttackDefinitions
+pointer remains outside owned data. src/game/datamng.bin/loot_definitions.c owns
+800d812c..800d82ac / 384 bytes, with 47 actor rows and their sentinel.
+src/game.exe/actor_loot_items.c owns the six destination bytes at
+8008e7e0..8008e7e6, leaving the following two alignment bytes raw. The original
+unsigned-byte fields are retained: negative initializers encode fixed quantities
+through wrapping, while positive amounts use rand() modulo (2*amount + 1).
+SetupActorInventory at 8001bcd4 still clears 21 bytes and performs the kind-group
+0x20/0x30 random-item draw before looking up its six configured loot columns.
+
+tools/check_actor_death.py now loads the exact original/rebuilt data module
+and carries all 21 character/style selections plus seven map-twelve overrides
+through dispatch and cleanup. Scalar cue expectations and complete guarded
+actor/player/context/collision state agree across 3,359 event frames / 196 cues.
+Callback traces include blood part/yaw, audio/rumble, temporary player context,
+root freeze, focus and collision teardown. Animation counts and completion are
+supplied; posed world points, audio/effects, weapon changes and collision setup
+retain the existing explicit fixture boundaries. No actual animation/resource
+acquisition, pixels or ordinary-play result is claimed.
+
+The 84 additional skip/marker checks preserve two concrete edge behaviors.
+Missing an event's exact frame leaves its cursor unchanged, even on a later
+frame beyond the final cue. When the cursor is at {-1, 0, 0} and motion count is
+-1, the controller calls victim voice zero and increments beyond the marker;
+there is no terminal-frame guard. Original/rebuilt data and the humanised switch
+retain this behavior. The checker extracts shared snapshot and effect expectation
+helpers without changing the previous comparisons or callback boundaries.
+
+tools/check_actor_transitions.py adds 276 cases covering each actual timing
+override and an absent-clip fallback, with adjacent frame counts, draw/sheathe
+state and named/unnamed weapons. tools/check_actor_helpers.py adds 1,024 cases
+over every byte-sized actor kind and four seeds. Its shared scalar loot model
+checks the initial class draw, fixed/random amounts, exact RNG advancement,
+the 21-byte inventory clear and all surrounding bytes. Data tables must remain
+unchanged. These two checkers retain their existing supplied equipment, voice,
+terrain and presentation boundaries.
+
+The existing private JP records remain read-only under
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/`:
+`jp-death-oracle.jsonl`, `jp-special-oracle.jsonl` and `jp-loot-oracle.jsonl` retain
+their previous 27,600 / 23,000 / 13,000 passing totals. The missing historical
+/tmp volume cache was replaced locally with ignored `.build/disc/volume.dat`,
+read from the existing `.build/disc/source.bin` via tools/disc.py. GAME.EXE and
+game/datamng.bin were hash-checked before extraction. The 176,523,264-byte volume
+has SHA-256 `e7101bc7aedf9369981626fcd4c08c709a66350329da9cea55ced3002e45c770`;
+its metadata remains ignored at .build/disc/volume.json. This reuses the saved
+instruction workflow and does not create or claim an ordinary-play capture.
+
+All thirteen images remain exact; the required 34 tool tests and 244-file Python
+formatting/lint pass. Prior owned death cases retain 216/177/200/560/171/8;
+transitions retain 437/180/340/307/121; helpers retain 80/265/7/9/45.
+The four data-only units add 1,302 initialized bytes. Exact text/function,
+read-only and handwritten-assembly coverage is unchanged; the named death
+controls are a humanisation of an already matching function.

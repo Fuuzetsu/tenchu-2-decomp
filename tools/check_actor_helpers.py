@@ -57,6 +57,71 @@ class HelperMachine(ActorMachine):
         raise CollisionOverflow
 
 
+def load_campaign_data(machines):
+    """Reload the verified original/rebuilt module after synthetic table cases."""
+    spec = json.loads((ROOT / "config/images.json").read_text())["game/datamng.bin"]
+    original = (ROOT / spec["path"]).read_bytes()
+    rebuilt = (ROOT / ".build/game/datamng.bin/image.bin").read_bytes()
+    if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
+        raise ValueError("run the exact game data-module build before table checks")
+    for machine, data in zip(machines, (original, rebuilt), strict=True):
+        put(machine, int(spec["load"], 0), data)
+
+
+def loot_inventory(kind, amounts, items, seed):
+    inventory = bytearray(21)
+
+    def random15():
+        nonlocal seed
+        seed = (seed * 1103515245 + 12345) & 0xFFFFFFFF
+        return (seed >> 16) & 32767
+
+    if kind & 0xF0 in (0x20, 0x30):
+        inventory[15] = random15() % 3
+    if amounts is not None:
+        for item, amount in zip(items, amounts, strict=True):
+            if amount:
+                inventory[item] = (
+                    (-amount & 255) if amount & 128 else random15() % (amount * 2 + 1)
+                )
+    return inventory, seed
+
+
+def check_retail_loot(machines):
+    load_campaign_data(machines)
+    table = get(machines[0], LOOT, 48 * 8)
+    rows = list(struct.iter_unpack("<h6B", table))
+    if rows[-1] != (-1, 0, 0, 0, 0, 0, 0) or len({row[0] for row in rows}) != 48:
+        raise ValueError("retail loot kinds/sentinel differ")
+    definitions = {kind: amounts for kind, *amounts in rows[:-1]}
+    items = get(machines[0], ITEMS, 6)
+    if items != bytes((4, 5, 6, 10, 2, 8)):
+        raise ValueError("retail loot destinations differ")
+    for kind in range(256):
+        for seed in (0, 1, 0x7FFFFFFF, 0xFFFFFFFF):
+            before = bytearray((i * 17 + 23) & 255 for i in range(360))
+            before[4] = kind
+            expected = bytearray(before)
+            inventory, expected_seed = loot_inventory(
+                kind, definitions.get(kind), items, seed
+            )
+            expected[0x150:0x165] = inventory
+            for machine in machines:
+                put(machine, ACTOR - 8, b"\x69" * 8 + before + b"\x96" * 8)
+                write(machine, SEED, "<I", seed)
+                machine.call(SET_INVENTORY, ACTOR)
+                if (
+                    get(machine, ACTOR - 8, 376) != b"\x69" * 8 + expected + b"\x96" * 8
+                    or read(machine, SEED, "<I")[0] != expected_seed
+                    or get(machine, LOOT, len(table)) != table
+                    or get(machine, ITEMS, 6) != items
+                ):
+                    raise ValueError(
+                        f"retail loot inventory/RNG/source differs: {kind, seed}"
+                    )
+    return 1024
+
+
 def check_loot(machines):
     cases = []
     rows = ((0, 0, 0, 0, 0, 0), (1, 2, 127, 128, 254, 255), (255, 255, 1, 2, 3, 4))
@@ -67,24 +132,7 @@ def check_loot(machines):
     for case_index, (kind, amounts, seed) in enumerate(cases):
         # Deliberate repeated destinations check overwrite order, including slot 15.
         items = (0, 3, 7, 15, 20, 0) if case_index & 1 else (0, 1, 2, 3, 4, 5)
-        inventory = bytearray(21)
-        expected_seed = seed
-
-        def random15():
-            nonlocal expected_seed
-            expected_seed = (expected_seed * 1103515245 + 12345) & 0xFFFFFFFF
-            return (expected_seed >> 16) & 32767
-
-        if kind & 0xF0 in (0x20, 0x30):
-            inventory[15] = random15() % 3
-        if amounts is not None:
-            for item, amount in zip(items, amounts):
-                if amount:
-                    inventory[item] = (
-                        (-amount & 255)
-                        if amount & 128
-                        else random15() % (amount * 2 + 1)
-                    )
+        inventory, expected_seed = loot_inventory(kind, amounts, items, seed)
         before = bytearray((i * 17 + 23) & 255 for i in range(360))
         before[4] = kind
         expected = bytearray(before)
@@ -290,6 +338,9 @@ def main():
     )
     write(source, SET_PART, "<II", 0x08000000 | ((SOURCE >> 2) & 0x3FFFFFF), 0)
     collision_machines = [*machines, source]
+    print(
+        f"Retail loot: 47 definitions / six destinations pass {check_retail_loot(machines)} actor-kind/RNG cases"
+    )
     loot = check_loot(machines)
     textures, equips = check_texture_and_equip(machines)
     slots = check_part_lifecycle(collision_machines)

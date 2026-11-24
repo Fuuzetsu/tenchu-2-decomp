@@ -183,16 +183,16 @@ void ControlCurrentActorDeath(void)
         {
             switch (CurrentStealthEvent->effect)
             {
-            case 0:
+            case STEALTH_EFFECT_VICTIM_VOICE:
                 PlayActorVoice(CurrentActor, CurrentStealthEvent->parameter);
                 break;
-            case 1:
+            case STEALTH_EFFECT_BLOOD:
                 PlayActorVoice(CurrentActor, 30);
                 i = CurrentActorRotation->vy + (CurrentStealthEvent->parameter >> 6) * 1024;
                 SpawnHitBlood(GetModelWorldPoint(
                     &CurrentActor->model->parts[CurrentStealthEvent->parameter & 0x3f].coord, 0), i);
                 break;
-            case 2:
+            case STEALTH_EFFECT_ATTACKER_CUE:
                 if (CurrentStealthEvent->parameter >= 12)
                 {
                     PlayActorSound(0, CurrentStealthEvent->parameter);
@@ -213,29 +213,29 @@ void ControlCurrentActorDeath(void)
                 else
                     PlayActorVoice(PlayerActor, CurrentStealthEvent->parameter);
                 break;
-            case 4:
+            case STEALTH_EFFECT_CONTROL:
                 switch (CurrentStealthEvent->parameter & 0xf)
                 {
-                case 1:
+                case STEALTH_HOLD_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
                     SwapCurrentActorWeapons(0, 3, 2);
                     CurrentActor = saved;
                     break;
-                case 2:
+                case STEALTH_RELEASE_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
                     SwapCurrentActorWeapons(0, 3, 1);
                     CurrentActor = saved;
                     break;
-                case 3:
+                case STEALTH_FREEZE_ROOT:
                     UpdateActorVelocity(-1);
                     CurrentActorMotion->mask = -2;
                     break;
-                case 4:
+                case STEALTH_FINISH:
                     CurrentActorMotion->loop = 1;
                     break;
-                case 5:
+                case STEALTH_FOCUS_VICTIM:
                     DamageFocusActor = CurrentActor;
                     break;
                 }
