@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 338 matching engine functions / 141,704 text bytes in
-240 units, plus 922 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 348 matching engine functions / 158,208 text bytes in
+247 units, plus 1,342 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -147,13 +147,19 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 369 reviewed entries remain a
-partial census: 338 matching C, one assembly body and 30 complete drafts.
+executed draft with 30 differing words. Trial's 379 reviewed entries remain a
+partial census: 348 matching C, one assembly body and 30 complete drafts.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
 execute normally; terrain/ledge, motion selection/timing, root poses,
 attack/jump/carry requests and presentation remain supplied boundaries.
+Swimming, transitions, item actions, death and six disabled helpers add 3,107
+cases and 320 carried actor-dispatch ticks. Two death sequences also execute
+128 real item-dispatch ticks, eight actual pool allocations/drops, landing and
+472 supplied draws. Trial's rear-bank/escape quirks, kind 0x11 falling damage and
+death drop behavior are retained; terrain, poses, motion selection/timing,
+equipment and presentation remain supplied. Ordinary-play coverage is unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -376,7 +382,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 930 function bodies / 472,060 text bytes in 697 units, counting
+Total exact C is 940 function bodies / 488,564 text bytes in 704 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13664,3 +13670,67 @@ controllers; existing main bodies are candidates to verify against trial callers
 and data. The complete trial boundary census, remaining executable/module and
 data/SDK/indirect-call audits, and ordinary-play integration remain open. The full
 multi-image goal remains active.
+
+## Trial swimming, transitions, item actions and death (2026-11-25)
+
+Starting from `1d14486`, four complete state controllers now match: swimming
+at 80026048 / 7,108 bytes, transitions at 80028244 / 2,532, item actions at
+80028c28 / 3,036 and death at 8002b690 / 3,780. They share the existing main
+implementations through src/shared/actor_swimming.inc, actor_transitions.inc,
+actor_item.inc and actor_death.inc. All four main bodies remain exact.
+Six additional eight-byte retail trial entries are recovered: empty floor
+alignment and zero-return healing potion, antidote, healing rice, breath restore
+and mine placement. These are verified original disabled behavior, not replacement
+scaffolds. Total addition is ten functions / 16,504 text bytes / seven units,
+plus 420 switch-table bytes, under the unchanged pinned compiler profile.
+
+Trial's swimming idle state probes behind the actor at yaw +2048 +/-64 before
+allowing backward movement. Either dry bank or a height below the actor clears
+the down input. Dive/exit probes extend the border mask but retain the initial
+50-unit escape vector instead of recalculating the main game's 100-unit vector.
+Transitions apply the ten-point falling deduction to kind 0x11 as well as difficulty
+one, retaining the earlier impact/death gates. The floor-align call is still made
+but has no effect in trial. Item actions omit main cases 5/7/10..14, retaining
+the aim/cancel/grapple, rice, caltrop and medicine-call paths. The retained medicine
+entries do nothing. Death omits campaign blood emissions/pools, preserves the
+kind-dependent initial RNG call on every map, and drops carried trial items on
+both ordinary and stealth death completion.
+
+tools/check_trial_actor_states.py passes 3,107 owned cases against retail,
+rebuilt and independently linked C. It checks the added rear probes, retained
+escape vector, signed falling thresholds/health, actual weapon timing lookup,
+grapple/camera/item transitions, disabled medicine/floor/mine behavior, body
+collision narrowing, stealth events, carried corpses and death drop calls.
+Owned actor/model/clip/position/collision state, ordered calls, RNG, surrounding
+guards and returning ABI agree. The boundary harness now intercepts independently
+relocated callees within the same C unit as well as retail entry points; the
+death drop check exposed the previously missing internal-call interception.
+
+Five sequences carry 320 actual actor-dispatch ticks with supplied motion timing
+and poses. Two death sequences also run the actual trial drop constructor, pool,
+collision registration, item dispatcher and pickup motion across 128 item ticks.
+Eight items are allocated once, leave the carrier table and reach landed-pickup
+handlers; 472 supplied drawing calls agree. Terrain, pose acquisition/coordinate
+publication, motion selection/timing, equipment, attack/jump requests and final
+presentation remain boundaries. These are CPU/source integration checks, not
+ordinary play or physical navigation/rendering evidence.
+
+Main regressions pass 4,686 swimming, 1,661 transition/floor, 2,564 item and
+1,332 death cases, plus 28 existing stealth sequences / 3,359 frames / 196 cues
+and 84 skip/marker checks. The prior trial controls retain all 7,793 cases and
+195 dispatch ticks with the corrected boundary harness. Required check-all
+passes all thirteen images; test passes 34 tool tests and 260-file Python
+lint/format. Assets and generated outputs remain ignored.
+
+Exact C is now 940 image-local functions / 488,564 text bytes / 704 units.
+Trial has 348 matching functions / 158,208 bytes / 247 units and 1,342 read-only
+bytes among 379 reviewed entries; thirty complete drafts and one assembly
+function remain separately counted. Main remains 480 matching C plus 34 complete
+drafts. Data-only, handwritten and ordinary-play totals are unchanged.
+
+Ten of the twelve trial actor-state handlers now have matching source. Next are
+the attack (80029804) and hurt (8002ad28) handlers and their attack-start path,
+alongside the documented main physics/attack/compiler-layout gaps. Continue the
+full trial/other-image boundary census, remaining source data and SDK/indirect-call
+audits, executable/module recovery and ordinary-play integration. The multi-image
+goal remains active.

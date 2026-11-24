@@ -14823,3 +14823,110 @@ Main regressions pass 1,175 standing, 2,435 status, 1,283 crouch, 312 carry,
 test passes 34 tool tests and 259-file Python lint/format. Probe/disassembly/build
 outputs are ignored under .build/trial-actor-controls-20261125; no game assets,
 binaries, captured RAM or generated output enter the commit.
+
+
+## Shared trial swimming, transitions, item actions and death (2026-11-25)
+
+At local `1d14486`, the exact main sources actor_swimming.c, actor_transitions.c,
+actor_item.c and actor_death.c supply candidates for the remaining trial actor
+handlers. Full trial instructions, jump tables, data references and callers
+establish each difference. The source is factored into corresponding
+src/shared/*.inc implementations with explicit TRIAL_ACTOR_CONTROLS branches;
+the four existing main implementations remain exact. Descriptive names do not
+assert T2 debug symbols.
+
+| Function | Trial span | Text bytes | Read-only table |
+| --- | --- | ---: | --- |
+| ControlCurrentActorSwimming | 80026048..80027c0c | 7108 | 800124e8 / 224 |
+| ControlCurrentActorTransitions | 80028244..80028c28 | 2532 | 800125c8 / 64 |
+| ControlCurrentActorItem | 80028c28..80029804 | 3036 | 80012608 / 40 |
+| ControlCurrentActorDeath | 8002b690..8002c554 | 3780 | 80012728 / 92 |
+| AlignCurrentActorToFloor | 8002c554..8002c55c | 8 | — |
+| UseActorHealingPotion | 80040540..80040548 | 8 | — |
+| UseActorAntidote | 80040548..80040550 | 8 | — |
+| UseActorHealingRice | 80040550..80040558 | 8 | — |
+| RestoreActorBreath | 80040558..80040560 | 8 | — |
+| PlaceActorMine | 80040570..80040578 | 8 | — |
+
+The four controllers occupy ActorStateHandlers indices 5, 7, 8 and 11 in the
+table at 8007922c. Floor alignment is an actual empty retail entry; the other
+five small entries return zero. Their presence is corroborated by the retained
+controller calls: floor at 80028630/8002b93c/8002c50c, medicine at
+800295e0/800295f0/80029608, breath at 80027b50 and mine at 800294c4.
+These are recovered disabled trial behaviors, not supplied production stubs.
+
+The new bindings follow the actual loads: PreviousCameraMode 800842c0,
+SwimProbeCorners 80079288, CorpseProbeCorners 80079298,
+TerrainEscapeDirections 800792c8, CurrentStealthEvent 80083dc4 and
+DamageFocusActor 80083dc8. The corner arrays remain distinct despite equal
+contents. GameDifficulty 800d995e agrees with the existing trial/datamng binding;
+WeaponMotionFrames 800d89d0 belongs to that loaded module. SpawnActorHealing at
+80033100 is a verified callee binding only, with no added body ownership.
+None of these data references adds initialized-data coverage in this increment.
+
+The read-only T1 comparison remains ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, src/main.exe/MOTION.C::ActSWIM,
+turn_swimmer, ActSTATE, ActITEM and ActDEAD. Its action/state layout and control
+rules differ; original symbol identity is not transferred. The established
+main-source provenance above remains applicable. The existing PC reference at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` was consulted read-only, including
+private/tenchu2-campaign-20261108/swimming-oracle.py; local check_actor_swimming.py,
+check_actor_transitions.py, check_actor_item.py and check_actor_death.py retain
+the recorded scalar/oracle conventions. No port architecture, private records
+or decompiler output is imported. The earlier read-only workflow context in
+../tenchu-decomp-glitch-research (`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`)
+and ../tenchu-viewer (`677cdc1f37710eec17b0479e7714dc3be09f2003`) remains
+unchanged; neither contributes new T2 source or ordinary-play evidence here.
+
+Swimming's additional idle/backward branch probes two banks 750 units away at
+yaw +2048 +/-64, rejecting down input for either zero material or height below
+the live actor Y. Null nodes retain material -1. The later dive/exit probes
+extend the mask but do not recompute the escape vector, preserving the initial
+50-unit displacement even when the added mask changes. Ordinary scalar C matches
+the original 80-byte frame and all 7,108 bytes without padding or register tricks.
+
+Transitions add the kind 0x11 alternative to the ten-point fall deduction while
+retaining the prior speed/death/difficulty gates. The floor call remains but does
+nothing. Item control omits main cases 5/7/10..14; its retained medicine and mine
+calls execute the disabled entries, while aim/cancel/grapple and rice/caltrop
+branches remain. Death removes campaign blood emissions/pools, retains the
+kind-dependent initial RNG call even on map twelve, and invokes DropActorTrialItems
+after both ordinary and stealth completion. Both calls naturally share the retail
+tail when compiled; adding only the ordinary-death call was insufficient and was
+not adopted. The unchanged GCC 2.8.1 profile emits every final text/table byte.
+
+tools/check_trial_actor_states.py independently links all 247 trial C executable
+units and the existing assembly unit. Its 3,107 cases comprise 24 disabled-entry,
+564 shoreline, 484 other swimming, 419 transition, 400 item and 1,216 death cases.
+The checker executes actual RNG, velocity/SDK math, recovery, action wrappers,
+collision registration, disabled helpers and trial carrier clearing. Owned
+buffers, ordered boundary calls, seeds, guards and returning ABI agree. Caller
+stack storage receives identical initial bytes where a VECTOR producer leaves
+its pad untouched; the resulting copied pad is compared, not ignored.
+
+The shared control fixture now installs supplied boundaries at relocated entries
+as well as retail addresses. The independently compiled trial pickup unit calls
+its own DropHeldActorItem directly; the death test caught that path bypassing the
+retail-address-only hook. The correction keeps the external contract identical
+across all three machines. The existing 7,793 controller cases / 195 dispatch
+ticks retain their passes.
+
+Five sequences carry 320 real actor-state dispatch ticks. Two death sequences
+remove the supplied drop boundary, allocate eight real items, clear all carrier
+slots and run 128 real item-dispatch ticks through the original handler table.
+Actual pool, drop construction, collision ownership and pickup movement execute;
+the eight pickups naturally switch from thrown to landed handlers. Full pool
+records/list/free cursor, actor/collision state and 472 supplied drawing calls
+agree after each tick. Terrain, posed roots/coordinate publication, motion
+selection/timing, equipment, external attack/jump requests and presentation remain
+supplied. This is CPU/source integration evidence, not rendered, navigated or
+ordinary gameplay.
+
+Main regressions pass 4,686 swimming, 1,661 transition/floor, 2,564 item and 1,332
+death cases, plus 28 stealth sequences / 3,359 frames / 196 cues and 84 skip/marker
+checks. Required check-all passes all thirteen images; test passes 34 tool tests
+and 260-file Python lint/format. Ten functions / 16,504 text bytes / seven units
+and 420 read-only bytes are added; data-only, handwritten and ordinary-play totals
+are unchanged. Generated probes, listings and build output remain ignored under
+.build/trial-actor-states-20261125. No assets, game binaries or captured RAM enter
+the commit.

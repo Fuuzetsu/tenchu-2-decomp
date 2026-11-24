@@ -1,0 +1,533 @@
+#include "actor_damage.h"
+#include "item.h"
+#include "model_draw.h"
+
+int rand(void);
+
+static inline void TurnSwimmer(int turn)
+{
+    SVECTOR *rotation = CurrentActorRotation;
+    int yaw = rotation->vy;
+    int turned;
+
+    if (!(CurrentInput & PAD_RIGHT))
+        turned = yaw - turn;
+    else
+        turned = yaw + turn;
+    rotation->vy = turned;
+    UpdateActorVelocity(1);
+}
+
+void ControlCurrentActorSwimming(void)
+{
+    SVECTOR offset, escape = ProjectionOrigin;
+    int i, value;
+    ModelPart *part;
+
+    for (i = CurrentWaterDepth == WATER_SWIMMING ? 0 : 4; i < 4; i++)
+    {
+        value = GetTerrainHeight(CurrentActorPosition->vx + SwimProbeCorners[i][0] * 500,
+            CurrentWaterSurface - 500, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 500,
+            TERRAIN_HEIGHT_UNCACHED);
+        if (TerrainCurrentNode && (TerrainCurrentNode->material & 0xf00) != 0x200 &&
+            (TerrainCurrentNode->material & 0xf00) != 0x300)
+            value = TERRAIN_MISSING;
+        if (value < CurrentActorPosition->vy || value == TERRAIN_MISSING)
+            escape.pad |= 1 << i;
+    }
+    escape.vx = TerrainEscapeDirections[escape.pad][0] * 50;
+    escape.vz = TerrainEscapeDirections[escape.pad][1] * 50;
+    switch ((short)(CurrentActorMotion->action - 0x500))
+    {
+    case 0:
+    case 1:
+        if (CurrentWaterDepth < 1 || (CurrentAction == 0x500 && !(CurrentInput & PAD_UP)) ||
+            (CurrentAction == 0x501 && !(CurrentInput & PAD_DOWN)))
+            RecoverCurrentActor();
+        else if ((CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000))
+            StartCurrentActorAttack();
+        else if (CurrentInput & 0x4000)
+            StartCurrentActorJump();
+        else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
+            TurnSwimmer(CurrentActor->turn);
+        if (CurrentActorMotion->count == 0 || CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
+            SpawnCurrentActorSplash(2);
+        break;
+    case 0x10:
+        if (CurrentActorMotion->loop > 0)
+        {
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+            CurrentActorRotation->vx = 0;
+        }
+        else if (CurrentActorMotion->count == 1)
+            SpawnCurrentActorSplash(2);
+        else if (rand() % 5 == 0)
+        {
+            SpawnCurrentActorSplash(3);
+            CurrentActorRotation->vx /= 2;
+        }
+        break;
+    case 0x11:
+    {
+        struct { int height, material; } banks[2];
+
+        i = 750;
+        GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy - 64);
+        banks[0].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
+            CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
+        banks[0].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+        GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 64);
+        banks[1].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
+            CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
+        banks[1].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+        if (banks[0].material == 0 && banks[0].height <= CurrentActorPosition->vy &&
+            banks[1].material == 0 && banks[1].height <= CurrentActorPosition->vy)
+        {
+            CurrentAction = 0x520;
+            CurrentActionSpeed = 1;
+        }
+        else if ((CurrentInput & 0x4000) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        {
+            CurrentAction = 0x521;
+            CurrentActionSpeed = 1;
+        }
+        else if (!(CurrentInput & PAD_UP))
+        {
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
+            TurnSwimmer(CurrentActor->turn);
+        if (escape.pad)
+        {
+            CurrentActorPosition->vx += escape.vx;
+            CurrentActorPosition->vz += escape.vz;
+        }
+        if (CurrentActorMotion->count == 0)
+            SpawnCurrentActorSplash(2);
+        break;
+    }
+    case 0x12:
+        if ((CurrentInput & 0x800) && CurrentWaterBottom - CurrentWaterSurface >= 1000)
+        {
+            CurrentAction = 0x536;
+            CurrentActionSpeed = 1;
+        }
+        else if ((CurrentInput & 0x4000) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        {
+            CurrentAction = 0x521;
+            CurrentActionSpeed = 1;
+        }
+        else if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000) &&
+            CurrentActor == CameraActor && CurrentActor->selected == 0)
+        {
+            CurrentAction = 0x514;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & PAD_UP)
+        {
+            CurrentAction = 0x511;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
+            TurnSwimmer(CurrentActor->turn);
+        if (escape.pad)
+        {
+            CurrentActorPosition->vx += escape.vx;
+            CurrentActorPosition->vz += escape.vz;
+            CurrentInput = 0;
+        }
+#if TRIAL_ACTOR_CONTROLS
+        if (CurrentInput & PAD_DOWN)
+        {
+            struct { int height, material; } banks[2];
+
+            i = 750;
+            GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 2048 - 64);
+            banks[0].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
+                CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
+            banks[0].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+            GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 2048 + 64);
+            banks[1].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
+                CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
+            banks[1].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+            if (banks[0].material == 0 || banks[0].height < CurrentActorPosition->vy ||
+                banks[1].material == 0 || banks[1].height < CurrentActorPosition->vy)
+                CurrentInput &= ~PAD_DOWN;
+        }
+#endif
+        GetMoveSpeed(CurrentActorVelocity, CurrentInput & PAD_DOWN ? -30 : 0, 0, CurrentActorRotation->vy);
+        break;
+    case 0x13:
+        if (CurrentActorMotion->count == 1)
+        {
+            SpawnCurrentActorSplash(1);
+            if ((CurrentInput & 0x8000) && CurrentActor->kind != 2)
+                EquipCurrentActorWeapon(0);
+        }
+        else if (CurrentActorRotation->vx)
+            CurrentActorRotation->vx /= 2;
+        if (CurrentActorMotion->loop > 0)
+        {
+            CommitActorRootPosition();
+            CurrentAction = 0x606;
+            CurrentActorPosition->vy -= 80;
+            CurrentActorRotation->vx = 0;
+            ChangeCurrentActorAction(CurrentAction, 1);
+            CurrentActorMotion->count = 5;
+            GetMoveSpeed(CurrentActorVelocity, 150, 0, CurrentActorRotation->vy);
+            PlayActorVoice(CurrentActor, 21);
+            PlayActorVoice(CurrentActor, 11);
+        }
+        break;
+    case 0x14:
+        if (CurrentActorMotion->count == 1)
+        {
+            PreviousCameraMode = CameraMode;
+            CameraMode = 20;
+            PlayActorVoice(CurrentActor, 32);
+        }
+        else if (CurrentActorMotion->loop > 0)
+            CurrentActorMotion->loop = -1;
+        else if (!(CurrentInput & 0x1000))
+        {
+            CurrentAction = 0x515;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & 0x8000)
+        {
+            PlayActorSound(CurrentActorPosition, 6);
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+            CameraMode = PreviousCameraMode;
+        }
+        break;
+    case 0x15:
+    {
+        VECTOR direction;
+
+        if (CurrentActorMotion->count == 1)
+        {
+            CameraMode = 19;
+            value = CurrentActorRotation->vy;
+            direction = ItemAim;
+            CurrentActorRotation->vy +=
+                (i = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? i : 0;
+            LaunchActorGrapple(CurrentActor, &direction);
+            if (GetGrappleStatus() < 0)
+            {
+                CurrentAction = 0x512;
+                CurrentActionSpeed = 1;
+                CurrentActorRotation->vy = value;
+                CameraMode = PreviousCameraMode;
+                return;
+            }
+            PlayActorVoice(CurrentActor, 33);
+        }
+        else
+        {
+            if (CurrentActorMotion->loop > 0)
+            {
+                CurrentActorMotion->loop = -1;
+                UpdateActorVelocity(-1);
+            }
+            switch (i = GetGrappleStatus())
+            {
+            case 0:
+                return;
+            case 1:
+                direction = ItemAim;
+                i = SquareRoot0(direction.vx * direction.vx + direction.vz * direction.vz);
+                part = &CurrentActor->model->parts[0];
+                CurrentActorRotation->vy = GetDirection(direction.vx, direction.vz, 0);
+                part->rotation.vx = ratan2(i, -direction.vy);
+                part->rotation.vy = 0;
+                part->rotation.vz = 0;
+                part->coord.coord.t[0] = 0;
+                part->coord.coord.t[1] = 0;
+                part->coord.coord.t[2] = 0;
+                UpdateModelPart(part);
+                CurrentAction = 0x804;
+                CurrentActionSpeed = 1;
+                CurrentActorMotion->mask = -2;
+                PlayActorVoice(CurrentActor, 22);
+                SpawnCurrentActorSplash(1);
+                break;
+            default:
+                CurrentAction = 0x512;
+                CurrentActionSpeed = 1;
+                CameraMode = PreviousCameraMode;
+            }
+        }
+        break;
+    }
+    case 0x20:
+        if (CurrentActorMotion->count == 1)
+            SpawnCurrentActorSplash(2);
+        else if (CurrentActorMotion->loop > 0)
+            RecoverCurrentActor();
+        if (CurrentActorMotion->count >= 40)
+        {
+            i = 45;
+            if (CurrentWaterDepth != -1)
+                CurrentActorVelocity->vy = -15;
+            else
+                i = 20;
+            GetMoveSpeed(CurrentActorVelocity, i, 0, CurrentActorRotation->vy);
+        }
+        break;
+    case 0x21:
+        for (i = 0; i < 4; i++)
+        {
+            value = GetTerrainHeight(CurrentActorPosition->vx + SwimProbeCorners[i][0] * 1000,
+                CurrentWaterSurface - 100, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 1000,
+                TERRAIN_HEIGHT_UNCACHED);
+            if (value < CurrentWaterSurface || value == TERRAIN_MISSING ||
+                !(TerrainCurrentNode->material & 0xf00))
+                escape.pad |= 1 << i;
+        }
+#if !TRIAL_ACTOR_CONTROLS
+        escape.vx = TerrainEscapeDirections[escape.pad][0] * 100;
+        escape.vz = TerrainEscapeDirections[escape.pad][1] * 100;
+#endif
+        if (escape.pad)
+        {
+            CurrentActorPosition->vx += escape.vx;
+            CurrentActorPosition->vz += escape.vz;
+        }
+        if (CurrentWaterDepth == WATER_SWIMMING)
+        {
+            if (CurrentActorMotion->count == 1)
+                SpawnCurrentActorSplash(2);
+            else if (CurrentActorMotion->loop > 0)
+                SpawnCurrentActorSplash(4);
+            else if (rand() % 5 == 0)
+                SpawnCurrentActorSplash(3);
+        }
+        CurrentActorPosition->vy += 150;
+        if (CurrentWaterBottom - CurrentWaterSurface <= 1000)
+        {
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+        }
+        if (CurrentActorMotion->loop > 0)
+        {
+            if (CurrentActor->kind != 2)
+                EquipCurrentActorWeapon(1);
+            *CurrentActorPosition = *GetModelWorldPoint(&CurrentActor->model->parts[0].coord, 0);
+            CurrentActor->height = (GetModelDimensions(CurrentActor->model)->vy + 200) / 2;
+            CurrentActorRotation->vx = 0;
+            CommitActorRootPosition();
+            CurrentAction = 0x530;
+            CurrentActionSpeed = 1;
+        }
+        break;
+    case 0x22:
+        if (CurrentActorMotion->count == 1)
+        {
+            SpawnCurrentActorSplash(1);
+            if (CurrentActor->kind == 2 && (CurrentActor->flags & 0x200000))
+                SwapCurrentActorWeapons(0, 3, 1);
+        }
+        else if (CurrentActorMotion->loop > 0)
+        {
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+        }
+        else if (rand() % 5 == 0)
+            SpawnCurrentActorSplash(3);
+        for (i = 0; i < 4; i++)
+        {
+            value = GetTerrainHeight(CurrentActorPosition->vx + SwimProbeCorners[i][0] * 1000,
+                CurrentWaterSurface - 100, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 1000,
+                TERRAIN_HEIGHT_UNCACHED);
+            if (value < CurrentWaterSurface || value == TERRAIN_MISSING ||
+                !(TerrainCurrentNode->material & 0xf00))
+                escape.pad |= 1 << i;
+        }
+#if !TRIAL_ACTOR_CONTROLS
+        escape.vx = TerrainEscapeDirections[escape.pad][0] * 100;
+        escape.vz = TerrainEscapeDirections[escape.pad][1] * 100;
+#endif
+        if (escape.pad)
+        {
+            CurrentActorPosition->vx += escape.vx;
+            CurrentActorPosition->vz += escape.vz;
+        }
+        break;
+    case 0x30:
+        if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+        {
+            CurrentAction = 0x533;
+            CurrentActionSpeed = 1;
+        }
+        else if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000) &&
+            CurrentActor->inventory[3] && CurrentActor->selected == 3)
+        {
+            CurrentAction = 0x537;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & 0xf0)
+        {
+            CurrentAction = 0x531;
+            CurrentActionSpeed = 1;
+        }
+        if (CurrentActorMotion->count == 0 && (rand() & 1))
+            SpawnCurrentActorSplash(5);
+        break;
+    case 0x31:
+        if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+        {
+            CurrentAction = 0x533;
+            CurrentActionSpeed = 1;
+        }
+        else if (!(CurrentInput & 0xf0))
+        {
+            CurrentAction = 0x530;
+            CurrentActionSpeed = 1;
+        }
+        else
+        {
+            value = CurrentActor->turn / 2;
+            if (CurrentInput & PAD_RIGHT)
+                CurrentActorRotation->vy += value;
+            if (CurrentInput & PAD_LEFT)
+                CurrentActorRotation->vy -= value;
+            if ((CurrentInput & PAD_UP) && CurrentActorRotation->vx < 512)
+                CurrentActorRotation->vx += value;
+            if ((CurrentInput & PAD_DOWN) && CurrentActorRotation->vx > -512)
+                CurrentActorRotation->vx -= value;
+        }
+        if (CurrentActorVelocity->vx || CurrentActorVelocity->vy || CurrentActorVelocity->vz)
+        {
+            CurrentActorVelocity->vx /= 2;
+            CurrentActorVelocity->vz /= 2;
+            CurrentActorVelocity->vy /= 2;
+        }
+        if (CurrentActorMotion->count == 0 && (rand() & 1))
+            SpawnCurrentActorSplash(5);
+        break;
+    case 0x32:
+        if (CurrentActorRotation->vx)
+            CurrentActorRotation->vx /= 2;
+        if (CurrentActorMotion->count == 1)
+            PlayActorVoice(CurrentActor, 26);
+        else if (CurrentActorMotion->loop > 0)
+        {
+            CurrentAction = 0x530;
+            CurrentActionSpeed = 1;
+            CurrentActorRotation->vy += 2048;
+            CurrentActor->model->parts[0].rotation.vy = 0;
+            SpawnCurrentActorSplash(5);
+        }
+        break;
+    case 0x33:
+    case 0x34:
+        if (CurrentActorMotion->action == 0x533)
+        {
+            if (CurrentActorMotion->loop > 0)
+                CurrentActorMotion->loop = -1;
+            else if (CurrentActorMotion->loop < 0)
+            {
+                CurrentActorMotion->loop--;
+                if (CurrentActorMotion->loop <= -31)
+                {
+                    CurrentAction = 0x530;
+                    CurrentActionSpeed = 1;
+                }
+                else
+                {
+                    value = 0;
+                    for (i = 0; i < 7; i++)
+                        if (CurrentActor->pad.history[i] & 0x4000)
+                            value++;
+                    if (value >= 3)
+                    {
+                        CurrentAction = 0x534;
+                        CurrentActionSpeed = 1;
+                    }
+                    else if (value)
+                        CurrentActorMotion->loop = 0;
+                }
+            }
+        }
+        else if (CurrentActorMotion->loop >= 2)
+        {
+            CurrentAction = 0x533;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentActorMotion->loop)
+        {
+            value = 0;
+            for (i = 0; i < 7; i++)
+                if (CurrentActor->pad.history[i] & 0x4000)
+                    value++;
+            if (value >= 3)
+                CurrentActorMotion->loop = 0;
+        }
+        if (CurrentActorMotion->count == 1 && (rand() & 1))
+            SpawnCurrentActorSplash(5);
+        if ((CurrentInput & 0x4800) == 0x4800)
+        {
+            CurrentAction = 0x532;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & 0x40f0)
+        {
+            value = CurrentActor->turn;
+            if (CurrentInput & PAD_RIGHT)
+                CurrentActorRotation->vy += value;
+            if (CurrentInput & PAD_LEFT)
+                CurrentActorRotation->vy -= value;
+            if ((CurrentInput & PAD_UP) && CurrentActorRotation->vx < 512)
+                CurrentActorRotation->vx += value;
+            if ((CurrentInput & PAD_DOWN) && CurrentActorRotation->vx > -512)
+                CurrentActorRotation->vx -= value;
+            UpdateActorVelocity(1);
+            GetMoveSpeed(&offset, CurrentActorMotion->motion->forward_speed, CurrentActorMotion->motion->side_speed,
+                CurrentActorRotation->vx);
+            CurrentActorVelocity->vy = -offset.vx;
+        }
+        break;
+    case 0x35:
+        if (CurrentActorMotion->loop > 0)
+        {
+            CurrentAction = 0x530;
+            CurrentActionSpeed = 1;
+        }
+        break;
+    case 0x36:
+        if (!(CurrentInput & 0x800))
+        {
+            CurrentAction = 0x512;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
+            TurnSwimmer((short)(CurrentActor->turn / 3));
+        if (CurrentActorMotion->count == 1)
+            ShowHeldActorItem(23);
+        if (CurrentAction != 0x536)
+            HideHeldActorItem();
+        if (rand() % 10 == 0)
+            SpawnCurrentActorSplash(3);
+        break;
+    case 0x37:
+        if (CurrentActorMotion->loop > 0)
+        {
+            CurrentAction = 0x530;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentActorMotion->count == 1)
+            CurrentActor->inventory[3]--;
+        else if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
+        {
+            RestoreActorBreath(CurrentActor);
+            SpawnActorHealing(CurrentActor, 2);
+        }
+        break;
+    }
+    if (CurrentWaterDepth != WATER_SUBMERGED &&
+        ((CurrentActorMotion->loop >= 0 && CurrentActorMotion->count == 0) || GameTick % 30 == 0))
+        SpawnCurrentActorSplash(3);
+}

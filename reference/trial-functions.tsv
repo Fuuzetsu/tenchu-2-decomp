@@ -111,7 +111,12 @@
 800248b0	1524	ControlCurrentActorCrouch	Exact shared C and 132-byte jump table; trial omits corpse looting and steep-slope stop, retaining forward terrain/water gating and root commits
 80024ea4	3264	ControlCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80025b64	1252	UpdateCurrentActorLedge	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80026048	7108	ControlCurrentActorSwimming	Exact shared C and 224-byte table; trial rear-bank probes and retained initial escape vector verified with water, grapple, RNG and disabled-breath behavior
 80027c0c	1592	ControlCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80028244	2532	ControlCurrentActorTransitions	Exact shared C and 64-byte table; trial kind 0x11 falling damage, module weapon timing, recovery, spit ownership and disabled floor call verified
+80028c28	3036	ControlCurrentActorItem	Exact shared C and 40-byte table; trial omits unsupported action bodies but retains aim/cancel, grapple, caltrop/rice and disabled medicine/mine calls
+8002b690	3780	ControlCurrentActorDeath	Exact shared C and 92-byte tables; trial omits campaign blood paths and drops trial carriers on ordinary/stealth completion; actual item-pool/dispatcher handoff verified
+8002c554	8	AlignCurrentActorToFloor	Verified empty retail trial entry, called by falling/death; exact C, unchanged owned state and returning ABI
 8002c55c	324	RecordActorDefeat	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002c6a0	560	SpawnCurrentActorSplash	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002c8d0	244	InitTerrain	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -303,6 +308,11 @@
 80040234	364	ControlGun	Exact shared main controller and ItemHandlers[22]; delayed contacts and trial AI-module alert call at 800ce10c verified
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80040540	8	UseActorHealingPotion	Verified trial medicine caller at 800295e0; retail returns zero without changing actor state; exact C
+80040548	8	UseActorAntidote	Verified trial medicine caller at 800295f0; retail returns zero without changing actor state; exact C
+80040550	8	UseActorHealingRice	Verified trial medicine caller at 80029608; retail returns zero without changing actor state; exact C
+80040558	8	RestoreActorBreath	Verified swimming caller at 80027b50; retail returns zero without changing breath; exact C
+80040570	8	PlaceActorMine	Verified item caller at 800294c4; retail returns null without allocation; exact C
 80040668	304	GetActorTerrainPitch	Exact shared main C; trial endpoint call 800413a8, live actor/terrain reads, signed pitch gate and clamp verified
 80040798	1164	PushCameraFromWalls	Exact shared main C and 64-byte table at 80012a98; placement/first-person callers and all cardinal/diagonal thresholds verified
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

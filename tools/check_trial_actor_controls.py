@@ -79,10 +79,22 @@ PRESENTATION = (
 
 
 class ControlMachine(TrialMachine):
+    boundaries = LEAVES
+
     def __init__(self, image, symbols, gp, sources=None):
         self.leaves, self.events, self.random = {}, [], []
-        self.leaf_names = {symbols[name]: name for name in LEAVES}
+        self.leaf_names = {symbols[name]: name for name in self.boundaries}
         super().__init__(image, symbols, gp, sources)
+        # Calls between functions in one linked unit can target the relocated
+        # entry directly. Apply supplied boundaries there as well as at retail
+        # addresses, so the source run uses the same external contract.
+        self.leaf_names.update(
+            {
+                self.redirects[address]: name
+                for address, name in self.leaf_names.items()
+                if address in self.redirects
+            }
+        )
         for address in self.leaf_names:
             if address not in self.redirects:
                 self.cpu.hook_add(
@@ -108,7 +120,9 @@ class ControlMachine(TrialMachine):
         name = self.leaf_names[address]
         if name not in self.leaves:
             return
-        args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(LEAVES[name]))
+        args = tuple(
+            cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(self.boundaries[name])
+        )
         self.events.append((name, args, action_state(self)))
         reply = self.leaves[name]
         if isinstance(reply, list):

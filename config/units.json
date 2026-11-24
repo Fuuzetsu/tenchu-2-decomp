@@ -5551,6 +5551,23 @@
       }
     },
     {
+      "start": "0x14848",
+      "size": 7108,
+      "source": "src/trial.exe/actor_swimming.c",
+      "functions": [
+        "ControlCurrentActorSwimming"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xce8",
+        "size": 224
+      }
+    },
+    {
       "start": "0x1640c",
       "size": 1592,
       "source": "src/game.exe/actor_jump.c",
@@ -5561,6 +5578,66 @@
         "CurrentAction",
         "CurrentActionSpeed",
         "CurrentInput"
+      ]
+    },
+    {
+      "start": "0x16a44",
+      "size": 2532,
+      "source": "src/trial.exe/actor_transitions.c",
+      "functions": [
+        "ControlCurrentActorTransitions"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xdc8",
+        "size": 64
+      }
+    },
+    {
+      "start": "0x17428",
+      "size": 3036,
+      "source": "src/trial.exe/actor_item.c",
+      "functions": [
+        "ControlCurrentActorItem"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xe08",
+        "size": 40
+      }
+    },
+    {
+      "start": "0x19e90",
+      "size": 3780,
+      "source": "src/trial.exe/actor_death.c",
+      "functions": [
+        "ControlCurrentActorDeath"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentStealthEvent",
+        "DamageFocusActor"
+      ],
+      "rodata": {
+        "start": "0xf28",
+        "size": 92
+      }
+    },
+    {
+      "start": "0x1ad54",
+      "size": 8,
+      "source": "src/trial.exe/actor_floor.c",
+      "functions": [
+        "AlignCurrentActorToFloor"
       ]
     },
     {
@@ -6859,6 +6936,25 @@
       "functions": [
         "PlayActorVoiceRelativeTo",
         "PlayActorSoundRelativeTo"
+      ]
+    },
+    {
+      "start": "0x2ed40",
+      "size": 32,
+      "source": "src/trial.exe/item_medicine.c",
+      "functions": [
+        "UseActorHealingPotion",
+        "UseActorAntidote",
+        "UseActorHealingRice",
+        "RestoreActorBreath"
+      ]
+    },
+    {
+      "start": "0x2ed70",
+      "size": 8,
+      "source": "src/trial.exe/item_mine.c",
+      "functions": [
+        "PlaceActorMine"
       ]
     },
     {

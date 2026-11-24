@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **338 matching engine functions / 141,704 text bytes in
-240 units**, plus 922 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **348 matching engine functions / 158,208 text bytes in
+247 units**, plus 1,342 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -192,7 +192,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 369 reviewed entries (338 C, one assembly body and thirty drafts) remain a
+Trial's 379 reviewed entries (348 C, one assembly body and thirty drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item
 initiation now share exact source with the main image. Trial retains its own
@@ -202,6 +202,15 @@ rebuilt and independently linked C with full owned buffers, guards and returning
 ABI checked. Actual command recognition, RNG, velocity, recovery, consumption
 and action wrappers execute. Terrain/ledge replies, motion selection/timing,
 posed roots, attack/jump/carry requests and presentation remain supplied.
+Swimming, transitions, item actions and death also share exact main/trial source.
+Trial retains its rear-bank swim check, old escape vector after later probes,
+kind 0x11 falling damage and item drops at death completion. Floor alignment,
+medicine and mine placement are verified empty/zero-return trial entries.
+Another 3,107 cases and 320 carried actor-dispatch ticks pass retail/rebuilt/
+independent C. Two death sequences also run 128 actual item-dispatch ticks,
+creating eight pickups through the real pool and carrying them through landing,
+with 472 supplied draws. Terrain, poses, motion selection/timing, equipment and
+presentation remain supplied boundaries; ordinary-play coverage is unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -682,7 +691,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **930 functions / 472,060 text bytes in 697 units**.
+Total exact C coverage is **940 functions / 488,564 text bytes in 704 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 37 additional data units own **40,119 initialized bytes**. Fifteen GAME
@@ -847,6 +856,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_traps.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_controls.py # trial standing/crouching, status, stealth, item entry and carried state dispatch
+./dev.sh python3 tools/check_trial_actor_states.py # trial swim/fall/item/death, disabled helpers and death-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
 ./dev.sh python3 tools/check_trial_input.py        # complete trial input draft, copied-actor sight and carried inputs

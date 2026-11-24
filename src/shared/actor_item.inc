@@ -1,0 +1,389 @@
+#include "actor_damage.h"
+#include "item.h"
+#include "model_draw.h"
+
+int abs(int value);
+int rand(void);
+
+void ControlCurrentActorItem(void)
+{
+    VECTOR direction;
+    ModelPart *part;
+    int value, old_yaw;
+#if !TRIAL_ACTOR_CONTROLS
+    short turn;
+#endif
+
+    switch ((short)(CurrentActorMotion->action - 0x800))
+    {
+    case 2:
+        if (!(CurrentInput & 0x1000))
+        {
+            CurrentAction = 0x803;
+            CurrentActionSpeed = 1;
+        }
+        else if (CurrentActorMotion->count == 1)
+            PlayActorVoice(CurrentActor, 32);
+        else if (CurrentActorMotion->loop > 0)
+        {
+            CurrentActorMotion->loop = -1;
+            UpdateActorVelocity(-1);
+            if (CurrentActor == CameraActor)
+            {
+                PreviousCameraMode = CameraMode;
+                CameraMode = 20;
+            }
+        }
+        break;
+    case 3:
+        if (CurrentActorMotion->loop == 0 && CurrentActorMotion->count <= 4)
+        {
+            if (CurrentActorMotion->count >= 4)
+            {
+                old_yaw = CurrentActorRotation->vy;
+                if (CurrentActor == CameraActor && CameraMode == 20)
+                {
+                    direction = ItemAim;
+                    CameraMode = 19;
+                    CurrentActorRotation->vy +=
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                }
+                else if (CurrentActor == PlayerActor)
+                {
+                    GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
+                    ItemAim = direction;
+                }
+                else
+                {
+                    direction = *GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
+                    VectorNormal(&direction, &ItemAim);
+                }
+                switch (CurrentActor->active_item)
+                {
+                case 0:
+                    if (CurrentActor != CameraActor)
+                        return;
+                    CameraMode = 19;
+                    LaunchActorGrapple(CurrentActor, &direction);
+                    if (GetGrappleStatus() < 0)
+                    {
+                        CurrentActorRotation->vy = old_yaw;
+                        CameraMode = PreviousCameraMode;
+                        RecoverCurrentActor();
+                        return;
+                    }
+                    break;
+                case 4:
+                    if (CurrentActor == CameraActor)
+                        CameraMode = PreviousCameraMode;
+                    ThrowActorShuriken(CurrentActor, &direction);
+                    if ((CurrentActor->kind & 0xf0) == 0x40 && rand() % 3 == 0 && GameDifficulty == 1)
+                        CurrentActorMotion->count = 0;
+                    break;
+                }
+                PlayActorVoice(CurrentActor, 33);
+            }
+        }
+        else if (CurrentActor->active_item == 0)
+        {
+            if (CurrentActorMotion->loop > 0)
+            {
+                CurrentActorMotion->loop = -1;
+                UpdateActorVelocity(-1);
+            }
+            switch (value = GetGrappleStatus())
+            {
+            case 0:
+                return;
+            case 1:
+                direction = ItemAim;
+                value = SquareRoot0(direction.vx * direction.vx + direction.vz * direction.vz);
+                part = &CurrentActor->model->parts[0];
+                CurrentActorRotation->vy = GetDirection(direction.vx, direction.vz, 0);
+                part->rotation.vx = ratan2(value, -direction.vy);
+                part->rotation.vy = 0;
+                part->rotation.vz = 0;
+                part->coord.coord.t[0] = 0;
+                part->coord.coord.t[1] = 0;
+                part->coord.coord.t[2] = 0;
+                UpdateModelPart(part);
+                CurrentAction = 0x804;
+                CurrentActionSpeed = 1;
+                CurrentActorMotion->mask = -2;
+                PlayActorVoice(CurrentActor, 22);
+                break;
+            default:
+                CurrentActorMotion->loop = 1;
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (GetGrappleStatus() != 1 || (CurrentActor->flags & 0x5c000))
+        {
+            ReleaseGrapple();
+            direction = ItemAim;
+            while (abs(direction.vx) > 400 || abs(direction.vy) > 400 || abs(direction.vz) > 400)
+            {
+                direction.vx >>= 1;
+                direction.vy >>= 1;
+                direction.vz >>= 1;
+            }
+            CurrentActorPosition->vx -= direction.vx;
+            CurrentActorPosition->vz -= direction.vz;
+            *CurrentActorVelocity = ProjectionOrigin;
+            if (abs(direction.vy) > abs(direction.vx) && abs(direction.vy) > abs(direction.vz))
+                CurrentActorVelocity->vy = -100;
+            CurrentAction = 0x702;
+            CurrentActionSpeed = 0;
+            CurrentActorMotion->mask = -1;
+            ChangeCurrentActorAction(CurrentAction, 0);
+            CurrentActorMotion->count = -10;
+            return;
+        }
+        GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
+        ItemAim = direction;
+        *CurrentActorPosition = *GetGrapplePosition();
+        CurrentActorPosition->vy += (short)CurrentActor->height / 4;
+        return;
+    case 8:
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
+            PlayActorVoice(CurrentActor, 34);
+        if (CurrentActorMotion->loop > 0)
+        {
+            switch (CurrentActor->active_item)
+            {
+            case 7:
+                PlaceActorMine(CurrentActor);
+                break;
+            case 12:
+                PlaceActorColoredRice(CurrentActor);
+                break;
+            }
+        }
+        break;
+    case 9:
+        if (CurrentActor == PlayerActor && CurrentActorMotion->count == 1)
+            ShowHeldActorItem(CurrentActor->active_item);
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time * 2 / 3)
+        {
+            PlayActorSound(CurrentActorPosition, 54);
+            if (CurrentActor == PlayerActor)
+                HideHeldActorItem();
+            switch (CurrentActor->active_item)
+            {
+            case 1:
+                UseActorHealingPotion(CurrentActor);
+                SpawnActorHealing(CurrentActor, 0);
+                break;
+            case 2:
+                UseActorAntidote(CurrentActor);
+                SpawnActorHealing(CurrentActor, 1);
+                break;
+            case 15:
+                UseActorHealingRice(CurrentActor);
+                SpawnActorHealing(CurrentActor, 0);
+                break;
+            }
+            if (CurrentActor != PlayerActor)
+                ShowActorHealth(CurrentActor);
+        }
+        break;
+    case 6:
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == 5)
+            SpawnActorCaltrops(CurrentActor);
+        break;
+#if !TRIAL_ACTOR_CONTROLS
+    case 5:
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
+        {
+            PlayActorVoice(CurrentActor, 10);
+            switch (CurrentActor->active_item)
+            {
+            case 6:
+            case 18:
+                if (CurrentActor == CameraActor && CameraMode == 6)
+                {
+                    direction = ItemAim;
+                    turn = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy);
+                    CameraAimYaw = 0;
+                    CurrentActorRotation->vy += turn;
+                }
+                else
+                    GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
+                if (CurrentActor->active_item == 6)
+                    ThrowActorGrenade(CurrentActor, &direction);
+                else
+                    ThrowActorSleepingBomb(CurrentActor, &direction);
+                break;
+            case 10:
+                ThrowActorSmokeBomb(CurrentActor);
+                break;
+            }
+        }
+        break;
+    case 7:
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == 11)
+        {
+            ThrowActorPoisonedRice(CurrentActor);
+            if (StoryState == 0 && CurrentMap == 18 &&
+                CurrentActorPosition->vx / 1000 == 31 && CurrentActorPosition->vz / 1000 == -54)
+            {
+                StoryState = 1;
+                CurrentActor->max_health = 150;
+                CurrentActor->health = 150;
+                CurrentActor->flags &= ~ACTOR_POISONED;
+                SpawnActorHealing(CurrentActor, 0);
+                PlayActorSound(0, 1);
+            }
+        }
+        break;
+    case 10:
+        if (CurrentActorMotion->count == 1)
+        {
+            PlayActorVoice(CurrentActor, 36);
+            if (CurrentActor->active_item == 13)
+                UseActorInvisibility(CurrentActor);
+        }
+        break;
+    case 11:
+        switch (CurrentActor->active_item)
+        {
+        case 14:
+            if (CurrentActorMotion->count == 15)
+            {
+                UseActorConfusionPowder(CurrentActor);
+                PlayActorVoice(CurrentActor, 38);
+            }
+            break;
+        case 8:
+            if (CurrentActor == PlayerActor)
+            {
+                if (CurrentActorMotion->count == 1)
+                    ShowHeldActorItem(23);
+                else if (CurrentActorMotion->loop > 0)
+                    HideHeldActorItem();
+            }
+            if (CurrentActorMotion->count == 14 && (CurrentInput & 0x1000))
+            {
+                if (!CurrentActorMotion->loop)
+                {
+                    CurrentActorMotion->count++;
+                    CurrentActorMotion->loop = -1;
+                }
+                UpdateActorVelocity(-1);
+                if (CurrentActor == CameraActor)
+                {
+                    PreviousCameraMode = CameraMode;
+                    CameraMode = 20;
+                }
+            }
+            else if (CurrentActorMotion->loop && CurrentActorMotion->count == 15)
+            {
+                if (!(CurrentInput & 0x1000))
+                    CurrentActorMotion->loop = 0;
+            }
+            else if (CurrentActorMotion->count == 16)
+            {
+                if (CurrentActor == CameraActor && CameraMode == 20)
+                {
+                    direction = ItemAim;
+                    CurrentActorRotation->vy +=
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                    CameraMode = PreviousCameraMode;
+                }
+                else if (CurrentActor == PlayerActor)
+                    GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
+                else
+                    VectorNormal(GetVectorDifference(CurrentActorPosition, CurrentActor->target->position), &direction);
+                FireActorPoisonDart(CurrentActor, &direction);
+                PlayActorVoice(CurrentActor, 38);
+            }
+            break;
+        }
+        break;
+    case 12:
+        if (CurrentActor->active_item == 9)
+        {
+            if (CurrentActorMotion->count == 17 && (CurrentInput & 0x1000))
+            {
+                if (!CurrentActorMotion->loop)
+                {
+                    CurrentActorMotion->count++;
+                    CurrentActorMotion->loop = -1;
+                }
+                UpdateActorVelocity(-1);
+                if (CurrentActor == CameraActor)
+                {
+                    PreviousCameraMode = CameraMode;
+                    CameraMode = 20;
+                }
+            }
+            else if (CurrentActorMotion->loop && CurrentActorMotion->count == 18)
+            {
+                if (!(CurrentInput & 0x1000))
+                    CurrentActorMotion->loop = 0;
+            }
+            else if (CurrentActorMotion->count == 19)
+            {
+                if (CurrentActor == CameraActor && CameraMode == 20)
+                {
+                    direction = ItemAim;
+                    CurrentActorRotation->vy +=
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                    CameraMode = PreviousCameraMode;
+                }
+                else
+                {
+                    GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
+                    direction.pad = 0;
+                }
+                FireActorFireArrow(CurrentActor, &direction);
+            }
+        }
+        break;
+    case 13:
+    case 14:
+        switch (CurrentActor->active_item)
+        {
+        case 16:
+            if (CurrentActorMotion->count == 1)
+            {
+                UseActorTeleport(CurrentActor);
+                PlayActorVoice(CurrentActor, 37);
+            }
+            else if (CurrentActorMotion->count >= 110)
+                RecoverCurrentActor();
+            break;
+        case 17:
+            if (CurrentActorMotion->count == 30)
+                UseActorFireBreath(CurrentActor);
+            break;
+        }
+        break;
+#endif
+    case 0:
+    case 1:
+        if (CurrentActorMotion->count == 1)
+            UpdateActorVelocity(-1);
+        break;
+    }
+    switch (CurrentAction)
+    {
+    case 0x802:
+    case 0x80b:
+    case 0x80c:
+        if (CurrentActorMotion->loop == -1 && (CurrentInput & 0x8000))
+        {
+            CurrentActor->inventory[CurrentActor->active_item]++;
+            PlayActorSound(CurrentActorPosition, 6);
+            HideHeldActorItem();
+            if (CurrentActor == CameraActor && CameraMode == 20)
+                CameraMode = PreviousCameraMode;
+            CurrentActorMotion->loop = 1;
+        }
+        break;
+    }
+    if (CurrentActorMotion->loop > 0)
+        RecoverCurrentActor();
+}
