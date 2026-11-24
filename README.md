@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **479 recovered
 C functions / 273,672 text bytes**, plus 2,046 bytes of C-generated read-only data
-and twelve bytes of small data. The effect dispatcher includes 48 reviewed
+and 733 bytes of small data, alongside 6,141 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -602,9 +602,16 @@ trial-specific logic and modules remain open.
 Total exact C coverage is **904 functions / 455,212 text bytes in 671 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-Three additional data units own **564 initialized bytes** in fourteen actor,
-terrain, stealth, AI and item tables. All 64 handler references use named
-functions. Data units do not increase function counts or text coverage.
+Five additional data units own **6,862 initialized bytes**: fourteen actor,
+terrain, stealth, AI and item tables, the 153-record weapon definition table,
+and all 98 of its model-name strings. The earlier tables' 64 handler references
+use named functions. Data units do not increase function counts or text coverage.
+The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
+contact centers/radii, shared names, lazy model caches and the final sentinel.
+All 58 weapon groups pass 174 equip/refresh/sheathe steps against original,
+rebuilt and independently relocated C data. Repeated body parts retain their
+contact slot and receive the last applicable record's center/radius. These
+instruction checks use synthetic actors/models and do not establish ordinary play.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -923,7 +930,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_wall.py # wall alignment, sliding, throwing and cover release
 ./dev.sh python3 tools/check_actor_wall.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_actions.py     # action fallback, overlays, contexts and velocity
-./dev.sh python3 tools/check_actor_equipment.py   # weapon slots, contact masks, trails and voice order
+./dev.sh python3 tools/check_actor_equipment.py   # all weapon groups, slots, contacts, trails and voice order
 ./dev.sh python3 tools/check_actor_dispatch.py    # state/falling/water control, breathing and camera/item gates
 ./dev.sh python3 tools/check_actor_dispatch.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_actor_update.py      # actor tick order, visibility, travel, feet and head tracking

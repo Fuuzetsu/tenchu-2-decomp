@@ -49,7 +49,8 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 479 C functions / 273,672 text bytes in 359 units,
-plus 2,046 bytes of C-generated read-only data and twelve small-data bytes. Six reviewed handwritten functions
+plus 2,046 bytes of C-generated read-only data, 733 small-data bytes and 6,141
+initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 35 complete C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
@@ -78,8 +79,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 317 matching engine functions / 128,984 text bytes in
-226 units, plus 638 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 331 matching engine functions / 134,248 text bytes in
+233 units, plus 638 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +141,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 346 reviewed entries remain a
-partial census: 317 matching C, one assembly body and twenty-eight complete drafts.
+executed draft with 30 differing words. Trial's 363 reviewed entries remain a
+partial census: 331 matching C, one assembly body and 31 complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,10 +325,11 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 890 function bodies / 449,948 text bytes in 664 units, counting
+Total exact C is 904 function bodies / 455,212 text bytes in 671 units, counting
 shared functions separately in each compiled image.
-Three separate data units now own 564 initialized bytes across fourteen actor,
-terrain, stealth, AI and item tables, including 64 named handler references.
+Five separate data units now own 6,862 initialized bytes across fourteen actor,
+terrain, stealth, AI and item tables, including 64 named handler references,
+plus the 153-record weapon table and its 98 model-name strings.
 These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
@@ -12567,3 +12569,48 @@ simulation, object actions/rendering, effects/items and module loading around
 these missions; finish remaining images/modules and ordinary-play verification.
 The synthetic resource lifetimes establish neither pixels nor ordinary play,
 and the full multi-image goal remains active.
+
+
+## GAME weapon definition and model-name ownership (2026-11-24)
+
+Starting from `b82c51e`, weapon_data.c owns the complete WeaponDefinitions table
+at 80081e5c..800833e0: 153 typed 36-byte records / 5,508 bytes. Its 152 active
+records form 58 consecutive kind groups; kind 0xff is a real empty group and
+only the final kind -1 terminates the table. Attachment parts/slots, trail
+endpoints, contact centers/radii, shared name pointers and zero-initialized
+model caches retain their original order and values. The reserved halfword is
+zero throughout and retains its unresolved meaning. No English weapon identity
+was inferred from a numeric kind or resource name.
+
+weapon_model_names.c supplies all 98 referenced identifiers as ordinary C
+strings with their original case/spelling. Six longer names own 69 data bytes
+at 800121b8..800121fd; the other 92 own 721 small-data bytes at
+8008e500..8008e7d1. The following three alignment bytes in each span stay raw.
+Together the two units add 6,298 initialized bytes without adding functions.
+After resolving name pointers, all 153 TRIAL records at 80077b88..8007910c
+match GAME's scalar fields and string identities. Trial data ownership remains
+open; the independent trial linker currently rejects initialized-data units.
+
+The equipment checker now consumes every real group through equip, refresh
+and sheathe: 174 carried steps in original/rebuilt instructions and with an
+independently compiled, relocated C table and name strings. Scalar expectations
+check draw flags, single/dual weapon swaps, part-slot registration, contact
+offset/radius/owner/flags, removal, retained slots and all owned actor/model
+state. Repeated body parts retain their first slot while the last applicable
+record overwrites contact geometry. Table and string bytes remain unchanged.
+Actors and models are synthetic; this does not load actual weapon assets,
+establish complete actor/resource integration or provide ordinary-play evidence.
+
+Required check-all passes thirteen exact images. Test passes 34 tool tests and
+243-file Python formatting/lint. Existing equipment cases retain their
+192 equip/context, 240 contact/trail and 144 swap/voice results; actor setup
+retains 94 bone-dimension, three cache-reset and 36 complete-actor cases.
+Exact C totals remain 904 image-local functions / 455,212 text bytes / 671 units.
+GAME remains 479 exact C / 35 drafts / six reviewed assembly functions.
+Its five data-only units now own 6,862 initialized bytes: 6,141 data and 721
+small-data bytes, alongside twelve small-data bytes in an existing text unit.
+Read-only and assembly coverage are unchanged.
+
+Continue the remaining game/engine matching gaps and actor/motion/resource data
+ownership, then the SDK and indirect-call audit, other images/modules and
+ordinary-play verification. The complete multi-image goal remains active.

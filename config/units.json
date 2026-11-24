@@ -4047,6 +4047,26 @@
         "start": "0x726fc",
         "size": 116
       }
+    },
+    {
+      "source": "src/game.exe/weapon_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x7065c",
+        "size": 5508
+      }
+    },
+    {
+      "source": "src/game.exe/weapon_model_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x9b8",
+        "size": 69
+      },
+      "sdata": {
+        "start": "0x7cd00",
+        "size": 721
+      }
     }
   ],
   "game/event.bin": [

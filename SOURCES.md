@@ -13301,3 +13301,60 @@ Only the two empty map-effect functions add exact coverage: sixteen bytes,
 bringing totals to 904 functions / 455,212 bytes / 671 units. Trial is now
 331 exact C / 134,248 bytes / 233 units, with unchanged 638 read-only bytes,
 108 assembly bytes and 31 complete drafts.
+
+
+## GAME weapon definitions and model identifiers
+
+This increment begins from local revision `b82c51e`. The verified JP images are
+GAME.EXE SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`
+and TRIAL.EXE SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`.
+The existing WeaponDefinition layout in include/actor.h is checked against
+src/game.exe/actor_create.c, actor_equipment.c, actor_frame.c,
+actor_transitions.c and model_part_collision.c. Their prior sibling provenance
+is recorded above. No additional sibling code or knowledge is imported here.
+
+CreateActor at 8001b5ac finds a matching kind, iterates consecutive records,
+loads named models lazily, attaches each to its selected body part and stores
+the instance in the designated weapon slot. Its reset path clears cached model
+headers until kind -1. EquipCurrentActorWeapon at 8001f768 uses the same group
+boundary, part, center and radius fields; the draw path consumes the two trail
+endpoints. These consumers establish the 36-byte record interpretation and
+table boundary, rather than a guessed resource count or T1 debug name.
+
+src/game.exe/weapon_data.c owns 153 records at 80081e5c..800833e0, including the
+final sentinel. The 152 active records contain 58 distinct consecutive groups,
+including the initial empty 0xff group. Every reserved halfword and model cache
+initializer is zero. src/game.exe/weapon_model_names.c and
+include/weapon_models.h name all 98 distinct string objects without translating
+their original identifiers. Ordinary C arrays reproduce 69 data bytes at
+800121b8..800121fd and 721 small-data bytes at 8008e500..8008e7d1. Each span's
+following three alignment bytes remain unowned; there are no padding objects
+or embedded model assets. Strong C definitions replace the corresponding
+retail-address linker symbols in whole-image linkage.
+
+The corresponding TRIAL table at 80077b88..8007910c also has 153 records and
+98 names. Resolving name pointers before comparison leaves every scalar and
+string identity equal to GAME. This supports later reuse, but neither trial
+data ownership nor trial initialized-data fixture support is claimed here.
+
+tools/check_actor_equipment.py retains its original equipment/contact/swap
+fixtures and adds all 58 actual groups. Each runs mode 0, then 2, then 1 through
+the real equipment, model-part collision and swap code. A third machine uses
+the rebuilt consumers with both new C data units independently linked into
+the source arena, including relocated name pointers. Scalar expectations
+verify all 174 steps per implementation, including first-slot retention and
+last-record geometry when a group repeats a body part. Every table scalar and
+name identity is compared, as are complete owned actor/model/contact states,
+guards, current-actor context and callback traces. Equipment leaves all table
+and string bytes intact. The fixture supplies synthetic models and actor
+records; it does not exercise actual MDL loading or ordinary play.
+
+All thirteen rebuilt images remain exact. The required 34 tool tests and
+243-file Python formatting/lint checks pass. The equipment companion retains
+192 equip/context, 240 contact/trail and 144 swap/voice cases; actor setup
+retains 94 bone-dimension, three cache-reset and 36 complete-actor cases.
+These two data-only units add 6,298 initialized bytes: 5,508 table bytes and
+790 string/alignment bytes. Five data-only units now own 6,862 initialized
+bytes, with text/function, read-only and handwritten-assembly totals unchanged.

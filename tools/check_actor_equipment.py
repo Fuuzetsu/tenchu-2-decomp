@@ -15,8 +15,9 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
+from build import compile_fixture
 from check_actor_setup import COLLISION_COUNT, COLLISIONS, read, write
-from check_geometry import ROOT, Machine, short
+from check_geometry import ROOT, SOURCE_ARENA, Machine, short
 from check_graphics import get, put
 
 EQUIP = 0x8001F768
@@ -351,6 +352,120 @@ def check_equipping(machines):
     return checked
 
 
+def check_definition_groups(machines, rebuilt):
+    """Consume every actual weapon group, including a relocated typed C table."""
+    fixture = ROOT / ".build/fixtures/weapon_tables_combined.c"
+    fixture.parent.mkdir(parents=True, exist_ok=True)
+    fixture.write_text(
+        '#include "../../src/game.exe/weapon_model_names.c"\n'
+        '#include "../../src/game.exe/weapon_data.c"\n'
+    )
+    source = compile_fixture(
+        fixture,
+        SOURCE_ARENA,
+        data_address=SOURCE_ARENA,
+        sdata_address=SOURCE_ARENA + 0x3000,
+    )
+    independent = EquipmentMachine(rebuilt)
+    independent.load_source(SOURCE_ARENA, source)
+    # Six nine-byte names occupy the first 72 .data bytes with normal alignment.
+    sources = [(machine, WEAPON_TABLE) for machine in machines]
+    sources.append((independent, SOURCE_ARENA + 72))
+    table = get(machines[0], WEAPON_TABLE, 153 * 36)
+    rows = list(struct.iter_unpack("<hhI12hI", table))
+    if rows[-1] != (-1, *([0] * 15)) or any(row[1] or row[-1] for row in rows):
+        raise ValueError("weapon sentinel/reserved/cache initializers differ")
+    groups = []
+    for index, row in enumerate(rows[:-1]):
+        if not groups or groups[-1][0] != row[0]:
+            groups.append((row[0], index))
+    if len(groups) != 58 or len({kind for kind, _ in groups}) != 58:
+        raise ValueError("weapon kinds do not form 58 distinct contiguous groups")
+    groups.append((-1, 152))
+    checked, names = 0, set()
+    for machine, at in sources:
+        actual = get(machine, at, len(table))
+        for expected, row in zip(
+            rows, struct.iter_unpack("<hhI12hI", actual), strict=True
+        ):
+            if (*expected[:2], *expected[3:]) != (*row[:2], *row[3:]):
+                raise ValueError("relocated weapon scalar fields differ")
+            if bool(row[2]) != bool(expected[2]):
+                raise ValueError("relocated weapon null name differs")
+            if row[2]:
+                name = get(machine, row[2], 16).split(b"\0", 1)[0]
+                original = get(machines[0], expected[2], 16).split(b"\0", 1)[0]
+                if name != original:
+                    raise ValueError("relocated weapon resource name differs")
+                names.add(name)
+        for (kind, first), (_, end) in zip(groups, groups[1:]):
+            initialize(machine, count=17, weapon=at + first * 36)
+            # A scalar contact map preserves repeated body parts: the last row
+            # overwrites its offset/radius but does not allocate another slot.
+            contacts = {}
+            for row in rows[first:end]:
+                if row[14]:
+                    contacts[row[6]] = (row[11:14], row[14])
+            for mode in (0, 2, 1):
+                expected = state(machine)
+                if mode in (0, 1):
+                    flags = struct.unpack_from("<I", expected["actor"])[0]
+                    struct.pack_into("<I", expected["actor"], 0, flags ^ 0x40)
+                    pairs = (
+                        ((1, 4), (0, 3))
+                        if kind & 0xF00 == 0x200
+                        else (((0, 3),) if kind & 0xF00 == 0x100 else ())
+                    )
+                    for a, b in pairs:
+                        left, right = (
+                            struct.unpack_from("<I", expected["actor"], 100 + i * 4)[0]
+                            for i in (a, b)
+                        )
+                        struct.pack_into("<I", expected["actor"], 100 + a * 4, right)
+                        struct.pack_into("<I", expected["actor"], 100 + b * 4, left)
+                if mode in (0, 2):
+                    expected["count"] = len(contacts)
+                    for slot, (part, (center, radius)) in enumerate(contacts.items()):
+                        offset = slot * 48
+                        expected["slots"][offset : offset + 48] = bytes(48)
+                        struct.pack_into(
+                            "<I", expected["slots"], offset, MODEL + 92 + part * 88
+                        )
+                        struct.pack_into(
+                            "<3hH3h",
+                            expected["slots"],
+                            offset + 20,
+                            *center,
+                            0xC000,
+                            radius,
+                            radius,
+                            radius,
+                        )
+                        struct.pack_into("<I", expected["slots"], offset + 36, ACTOR)
+                        struct.pack_into(
+                            "<h", expected["model"], 92 + part * 88 + 86, slot
+                        )
+                else:
+                    for slot, part in enumerate(contacts):
+                        struct.pack_into(
+                            "<H", expected["slots"], slot * 48 + 26, 0xC400
+                        )
+                        struct.pack_into(
+                            "<h", expected["model"], 92 + part * 88 + 86, -1
+                        )
+                machine.call(EQUIP, mode)
+                if state(machine) != expected or get(machine, at, len(table)) != actual:
+                    raise ValueError(
+                        f"weapon definition lifetime differs: {kind:#x}, mode {mode}"
+                    )
+                checked += 1
+        if machine is independent and get(machine, SOURCE_ARENA, len(source)) != source:
+            raise ValueError("weapon consumers changed relocated names/table bytes")
+    if len(names) != 98:
+        raise ValueError("weapon model-name identity count differs")
+    return checked // len(sources)
+
+
 def oracle_state(machine):
     slots, contacts = [], 0
     for index in range(read(machine, COLLISION_COUNT, "<h")[0]):
@@ -459,6 +574,10 @@ def main():
     )
     print(
         f"Actor equipment: {equips} equip/context, {contacts} contact/trail and {swaps} swap/voice cases pass original/rebuilt instructions"
+    )
+    definitions = check_definition_groups(machines, rebuilt)
+    print(
+        f"Weapon definitions: 58 real groups / 98 names / {definitions} equip-refresh-sheathe steps pass original/rebuilt/relocated C data"
     )
     if args.private:
         print(
