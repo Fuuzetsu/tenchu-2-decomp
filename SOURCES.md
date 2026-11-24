@@ -15440,3 +15440,72 @@ Eight new exact C bodies / 3,236 bytes / six units bring global exact C to
 its partial census is 402 reviewed entries. Assembly, initialized-data ownership
 and ordinary-play coverage are unchanged. Generated outputs remain ignored in
 .build/trial-hud-20261125 and .build/match.
+
+## Mutable model color-bank initialization and actual packet consumers (2026-11-25)
+
+JP GAME.EXE's 80081544..80081d44 and TRIAL.EXE's 80077270..80077a70 contain the
+same 2,048-byte initializer: unsigned word 255, followed by 2,044 zero bytes.
+Its SHA-256 is `dbd45121513f1dc88948043c5ad4035a0f853ced6a52de76b2c64fcdc72d747d`.
+src/game.exe/model_color_data.c expresses this as the two mutable 256-word banks
+already declared by include/model.h. The build manifest owns one data-only unit
+per image; no extracted table or palette asset is committed.
+
+Verified complete T2 consumers establish extent and meaning:
+
+| Consumer | GAME | TRIAL | Binding evidence |
+| --- | --- | --- | --- |
+| SetModelColors | 80017e38 / 308 | 800183ec / 308 | Short bank index, 256 RGB words, full 2,048-byte backup |
+| SetModelColorEffect | 80017d34 / 260 | 800182e4 / 264 | Both 256-word banks, backup/restore, distinct blue-channel rules |
+| CreateModelInstance | 800181a4 / 540 | 80018758 / 540 | Full-word 255 sentinel during new header relocation; initializes banks zero then one |
+| DrawModelInstance | 800183c0 / 572 | 80018974 / 572 | Modes 0/1/6 select bank zero; 2/3/4/5 select bank one |
+| DrawModelFaces | 80018e6c / 5832 | 80019420 / 5832 | CurrentModelColors and unsigned-byte shade indices feed actual packet words |
+
+The color loader remains a complete 292-byte draft against 308 retail bytes;
+its frame/scheduling gap is unchanged and is not counted as matching C. The
+other listed C bodies and handwritten face source already match. Existing
+constructor and color checker provenance is recorded above. The single 255
+initializer is a lazy-initialization marker, not a runtime grayscale palette.
+
+Sibling repositories were consulted read-only at these rechecked revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/3DCTRL.C for model/coordinate/graphics context; WORLD.C was also
+  searched during the collision investigation. No T1 table or new code is copied.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-assets/src/tenchu2/model.rs for MDL/bone layout and
+  crates/tenchu-pc/src/tenchu2/native/tests.rs::native_character_shading_matches_the_retail_color_table
+  for prior RAM-derived palette indexing at 81544. This is context, not proof of
+  startup contents or a new execution of that ignored Rust test. No RAM or game
+  model data is imported.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md for the existing BizHawk ordinary-play workflow.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  offline/live model evaluation and shading limitations. No viewer output is
+  treated as exact gameplay evidence.
+
+tools/check_model_color_data.py compiles the initializer with its four C consumers
+and separately links the reviewed face assembly. Source banks live at 801a8000;
+the original locations contain poison and reads there are rejected. Each image
+passes 53 existing color/model cases plus seventeen carried load/color/release
+calls and 105 actual bank-selection/face-packet draws. All seven modes, triangle
+and quad geometry, three depth ranges, distinct bank contents, repeated and
+changed effect modes, restores and replacement during an active effect are checked.
+Full color/backup arrays, pointers, packet arenas, ordering chains, work cursor,
+guards and returning ABI agree with retail. Real allocator, model-header
+relocation, coordinates/SDK rotation and color operations execute. Camera matrices,
+projected vertices and the existing bounded NCLIP/AVSZ3 replies remain supplied.
+These CPU/source checks do not add pixels, timing or ordinary-play evidence.
+
+The general trial source loader now materializes pure data units from compiled C
+at their retail bindings; relocation proof comes from the separate consumer
+fixture, not from that normal-address loading. Existing renderer/spline suites
+retain 792 cases and one depth trap per image; trial engine and model suites
+retain 1,905 and 357. Required check-all passes all thirteen images, and test
+passes 34 repository tests plus 267-file Python lint/format.
+
+This adds 4,096 initialized bytes across two image-local data units. Global
+data-only ownership is 39 units / 44,215 bytes. Exact C remains 954 functions /
+507,112 text bytes / 716 units, with unchanged draft and handwritten counts.
+Generated images, linked code and logs remain ignored under
+.build/model-color-data-20261125. New collision range probes remain ignored under
+.build/main-object-range-20261125 and do not change its nonmatching source.

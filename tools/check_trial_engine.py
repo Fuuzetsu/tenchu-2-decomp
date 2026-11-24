@@ -118,9 +118,31 @@ def independent_sources(symbols, target="trial.exe", *, start_address=SOURCE):
         raise ValueError("independent source start is outside its aligned arena")
     sources, address = [], start_address
     for unit in units:
+        if (
+            not unit.get("size")
+            and set(unit) <= {"source", "functions", "data"}
+            and "data" in unit
+        ):
+            # The ordinary engine fixture keeps globals at their retail bindings.
+            # Load owned initialized storage from C too; separate data-consumer
+            # fixtures relocate and poison its original address to test binding.
+            data = unit["data"]
+            destination = base + int(data["start"], 0)
+            payload = compile_fixture(
+                ROOT / unit["source"],
+                destination,
+                target=target,
+                data_address=destination,
+            )
+            if len(payload) != data["size"]:
+                raise ValueError(
+                    f"independent TRIAL data extent changed: {unit['source']}"
+                )
+            sources.append((destination, payload, []))
+            continue
         if "data" in unit or not unit.get("size"):
             raise ValueError(
-                "declare initialized-data fixtures before adding TRIAL data units"
+                "declare mixed text/data fixtures before adding those TRIAL units"
             )
         end = address + unit["size"]
         data_addresses = {}

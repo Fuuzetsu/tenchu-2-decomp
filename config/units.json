@@ -4174,6 +4174,13 @@
         "start": "0x72150",
         "size": 980
       }
+    },
+    {
+      "source": "src/game.exe/model_color_data.c",
+      "data": {
+        "start": "0x6fd44",
+        "size": 2048
+      }
     }
   ],
   "game/event.bin": [
@@ -7556,6 +7563,13 @@
         "MapScreenLimitX",
         "MapScreenLimitY"
       ]
+    },
+    {
+      "source": "src/game.exe/model_color_data.c",
+      "data": {
+        "start": "0x65a70",
+        "size": 2048
+      }
     }
   ],
   "trial/datamng.bin": [

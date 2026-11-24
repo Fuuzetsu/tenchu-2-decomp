@@ -106,11 +106,12 @@ class FaceMachine(Machine):
 class Packets:
     """Semantic packet construction, retaining untouched bytes and OT contents."""
 
-    def __init__(self, before, ordering, cursor):
+    def __init__(self, before, ordering, cursor, palette=PALETTE):
         self.data = bytearray(before)
         self.ordering = bytearray(ordering)
         self.cursor = cursor
         self.commands = []
+        self.palette = palette
 
     def word(self, offset, value):
         struct.pack_into("<I", self.data, offset, value & 0xFFFFFFFF)
@@ -170,7 +171,7 @@ class Packets:
             expanded_uv.append(
                 tuple((uv[a][axis] + uv[b][axis]) >> 1 for axis in range(2))
             )
-            expanded_colors.append(PALETTE[(shades[a] + shades[b]) >> 1])
+            expanded_colors.append(self.palette[(shades[a] + shades[b]) >> 1])
         if count == 3:
             topology = ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))
         else:
@@ -178,7 +179,7 @@ class Packets:
             expanded_uv.append(
                 tuple(sum(p[axis] for p in uv) >> 2 for axis in range(2))
             )
-            expanded_colors.append(PALETTE[sum(shades) >> 2])
+            expanded_colors.append(self.palette[sum(shades) >> 2])
             topology = ((0, 4, 7, 8), (4, 1, 8, 5), (7, 8, 2, 6), (8, 5, 6, 3))
         stride = 40 if count == 3 else 52
         offsets = [self.cursor + i * stride for i in range(4)]
@@ -219,7 +220,7 @@ class Packets:
             depth = max(depths) >> 4
         shades, uv = face["shades"][:count], face["uv"][:count]
         palette, page = face["palette"], face["page"]
-        colors = [PALETTE[index] for index in shades]
+        colors = [self.palette[index] for index in shades]
         start = self.cursor
         stride = 40 if count == 3 else 52
         code = 0x34 if count == 3 else 0x3C
@@ -250,12 +251,14 @@ class Packets:
         if faded:
             deltas = [max(0, signed((z >> 4) - fog_base)) for z in depths]
             colors = [
-                PALETTE[max(0, shade - delta)] for shade, delta in zip(shades, deltas)
+                self.palette[max(0, shade - delta)]
+                for shade, delta in zip(shades, deltas)
             ]
             if special_fog:
                 for index, delta in enumerate(deltas):
                     self.word(
-                        start + stride + 4 + index * 8, PALETTE[max(0, 255 - delta)]
+                        start + stride + 4 + index * 8,
+                        self.palette[max(0, 255 - delta)],
                     )
         if mode == 0 or (mode in (4, 5) and count == 3):
             code |= 2 if page & 0x60 else 0

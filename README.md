@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **481 recovered
 C functions / 276,296 text bytes**, plus 2,198 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 15,487 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 17,535 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -102,7 +102,8 @@ callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE now contains **361 matching engine functions / 174,344 text bytes in
-258 units**, plus 1,614 read-only switch/initializer bytes. These cover file/module
+258 units**, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -752,17 +753,26 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **954 functions / 507,112 text bytes in 716 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-37 additional data units own **40,119 initialized bytes**. Fifteen GAME
-units account for 16,214 bytes in actor, terrain, stealth, AI and item tables,
+39 additional data units own **44,215 initialized bytes**. Sixteen GAME
+units account for 18,262 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
 tables, three actor command tables, four physical-button mappings and all 33
 Hermite spline rows, plus standard/stealth camera poses, mode selectors and
 character-specific camera origins, plus 24 map-render and 24 texture-animation rows,
-nine story-region overrides and eight visibility windows. The other twenty-two units own the game data module's
-actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
+nine story-region overrides and eight visibility windows, plus two mutable model
+color banks and their lazy-initialization sentinel. One trial data unit owns the
+same 2,048-byte initializer. Twenty-two units own the game data module's actor,
+motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+The color banks and actual consumers pass 53 existing model/color cases per image
+with the source tables relocated and the original locations poisoned. Each image
+also carries seventeen load/color/release calls through 105 actual draw-dispatch
+and face-packet calls. Allocation, coordinates, RGB packing, color effects, bank
+selection and packets execute; camera matrices, projected vertices and bounded
+face COP2 operations remain supplied. These are CPU/source-data checks, not pixels
+or ordinary play. The separate color loader remains a nonmatching C draft.
 The 980-byte map-engine table block has named rendering flags and palette-animation
 fields. Actual resource selection, mission/story loading, drawing, visibility,
 streaming and animation consumers pass 2,226 authored-data cases plus 1,664 carried
@@ -951,6 +961,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
 ./dev.sh python3 tools/check_model_pipeline.py    # trial projection/packets/spline source, RAM/scratchpad handoffs
 ./dev.sh python3 tools/check_model_pipeline.py --target game.exe  # shared main renderer/source regression
+./dev.sh python3 tools/check_model_color_data.py # owned main/trial color banks, lazy model setup, effects and actual face packets
 ./dev.sh python3 tools/check_gpu_packets.py       # effect packets, DMA links, overlap and work-buffer advancement
 ./dev.sh python3 tools/check_texture_effects.py   # animated VRAM copies, scroll splits and optional JP scroll replay
 ./dev.sh python3 tools/check_texture_effects.py --private /path/to/existing/tenchu2-campaign-20261108

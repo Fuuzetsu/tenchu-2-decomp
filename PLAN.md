@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 481 C functions / 276,296 text bytes in 361 units,
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 15,487
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 17,535
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 33 complete C drafts remain nonmatching. All 520 currently
@@ -86,7 +86,8 @@ three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 361 matching engine functions / 174,344 text bytes in
-258 units, plus 1,614 read-only switch/initializer bytes. It reuses the existing
+258 units, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -420,17 +421,24 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 954 function bodies / 507,112 text bytes in 716 units, counting
 shared functions separately in each compiled image.
-37 separate data units now own 40,119 initialized bytes: fifteen main
-units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
+39 separate data units now own 44,215 initialized bytes: sixteen main
+units / 18,262 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
 sequence/start tables, three actor command tables, four button mappings and
 all 33 spline basis rows, standard/stealth camera poses, mode selectors and origins,
-24 map-render and 24 animation rows, nine story overrides and eight visibility windows;
-twenty-two game data-module units /
+24 map-render and 24 animation rows, nine story overrides and eight visibility windows,
+plus both mutable model color banks and their lazy-initialization sentinel;
+one trial data unit owns the same 2,048-byte initializer. Twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+Both images' relocated color banks pass 53 existing model/color cases, plus
+seventeen carried lifecycle calls through 105 actual bank-selection/face-packet
+draws per image. Original table reads are rejected. Actual allocation, coordinates,
+RGB packing and color effects execute; camera matrices, projected vertices and
+bounded face COP2 operations remain supplied. The color loader draft, rendered
+pixels and ordinary-play evidence remain separate unresolved boundaries.
 The map-engine data and actual consumers pass 2,226 authored-data cases and 1,664
 carried texture/palette updates. Independently linked C rejects reads from the
 original table span and preserves all relocated data/guards. File acquisition,
@@ -14150,3 +14158,60 @@ mask grows to 772. These are saved in .build/actor-corpse-flow-20261125 and do n
 change the draft. Next: the documented main game/engine matching gaps, trial HUD
 drafts and real item-strip handoff, remaining trial/other-image boundaries and
 data/SDK ownership, followed by broader ordinary-play evidence. The goal is active.
+
+## Main/trial model color-bank ownership and renderer handoff (2026-11-25)
+
+Starting from `9dce2d0`, src/game.exe/model_color_data.c owns both 256-word mutable
+model color banks. The complete 2,048-byte initializer matches at GAME 80081544
+and TRIAL 80077270: the first word is 255 and every remaining byte is zero.
+CreateModelInstance tests that full-word sentinel only while relocating a new
+header, then initializes both banks through SetModelColors. The initializer is
+not a grayscale palette. Sharing it leaves the distinct main/trial color effects
+intact: main saturates blue at 247; trial wraps and replaces zero with 255.
+
+tools/check_model_color_data.py runs retail, rebuilt and independently compiled
+data/consumers for both images. The independent path relocates the banks to
+801a8000, poisons their original location and rejects reads there. Existing
+coverage adds 53 cases per image: thirteen color transitions, 24 carried effect
+calls and sixteen model creation/release variants, including pre-relocated
+headers, sentinel handling and forward hierarchy links.
+
+Each image also carries seventeen load/color/release calls through 105 actual
+DrawModelInstance/DrawModelFaces calls. Distinct authored RGB banks, repeated
+nonzero modes, mode changes/restores and RGB replacement during an active effect
+feed both triangle and quad faces across all seven draw modes and three depths.
+Real model allocation, header relocation, coordinates/SDK rotation, color packing,
+backup/restore, bank selection and independently linked handwritten face packets
+execute. Complete banks, backups, pointer selection, packet arenas, ordering links,
+cursor, guards and returning ABI agree. Camera matrices/projected vertices and
+the existing bounded face COP2 operations are supplied. This is source/CPU data
+evidence, not a rendered image, device timing or ordinary-play capture.
+
+The general trial independent-source loader now loads pure initialized-data units
+from C at their normal bindings. Mixed text/data units remain explicitly rejected
+pending a declared fixture layout. The separate color-data fixture verifies
+relocated consumers; loading data at its normal address is not counted as that
+proof. The face packet scalar checker accepts an explicit palette so the carried
+sequence checks the actual effect results without overwriting a global oracle.
+
+Regressions retain 792 renderer/spline cases and one depth trap per image,
+1,905 trial engine cases and 357 trial model cases. Required check-all passes
+all thirteen images; test passes 34 repository tests and 267-file Python checks.
+Ignored logs are in .build/model-color-data-20261125. The independent source
+sequence supplies ordinary projection but executes final packet emission; the
+old model draw fixture retains its separately documented submission boundary.
+
+Initialized-data-only ownership rises to 39 units / 44,215 bytes: sixteen main
+units / 18,262 bytes, twenty-two game data-module units / 23,905 bytes, and one
+trial unit / 2,048 bytes. Main's C data section is now 17,535 bytes, alongside
+unchanged small-data/read-only sections. Exact C remains 954 image-local functions
+/ 507,112 text bytes / 716 units. Main's 33 and trial's 35 complete drafts, all
+function inventories, handwritten coverage and ordinary-play coverage are unchanged.
+
+Main RegisterMapObjectCollision probes using separate kind equality, a signed
+interval, <= comparison and a kind local all retain the 560-byte candidate
+against 564 retail bytes. Casting kind before subtraction grows to 568; a switch
+shrinks to 556 with other changes. No source replaces the existing draft. The
+probes are ignored in .build/main-object-range-20261125. Continue the documented
+main game/engine matches and remaining code/data/SDK ownership, with full
+ordinary-play integration still required. The complete multi-image goal is active.
