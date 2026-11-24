@@ -19,7 +19,6 @@ from unicorn import mips_const as mips
 from build import compile_fixture
 from check_actor_physics import MAP, TERRAIN as TERRAIN_STATE, load_map
 from check_actor_setup import ACTORS, COUNT, read
-from check_blade_control import PLAYER
 from check_caltrops import ROTATION
 from check_confusion_powder import PowderMachine
 from check_effect_pool import patch, run, word
@@ -30,6 +29,7 @@ from check_item_mine import ExpectedMine, prepare as mine_inputs
 from check_item_motion import CURRENT, NODE
 from check_item_pool import ACTOR, IDENTITY, MODEL, POOL, POSITION, WORLD_RESULT
 from check_map_models import owned
+from check_map_object_contacts import PLAYER
 from check_pickup_control import CAMERA
 from check_sprite_spawns import half
 from check_water_effects import peek

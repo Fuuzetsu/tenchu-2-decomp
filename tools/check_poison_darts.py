@@ -28,7 +28,9 @@ from check_blade_control import (
     prepare as flight_state,
     projectile_state,
 )
+from check_blade_control import MAIN_SYMBOLS as FLIGHT_SYMBOLS
 from check_blade_launch import BladeMachine
+from check_blade_launch import MAIN_SYMBOLS as LAUNCH_SYMBOLS
 from check_effect_pool import (
     CURSOR as EFFECT_CURSOR,
     SLOTS as EFFECT_SLOTS,
@@ -64,7 +66,7 @@ EFFECT_POOL = 0x80180008
 
 class DartMachine(FlightMachine, BladeMachine):
     def __init__(self, image, codes=()):
-        super().__init__(image, codes)
+        super().__init__(image, codes, symbols={**LAUNCH_SYMBOLS, **FLIGHT_SYMBOLS})
         for entry in (LAUNCH, CONTROL, MOTION):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry

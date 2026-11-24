@@ -10654,3 +10654,61 @@ checks pass. Main has 479 exact C bodies and 35 drafts; trial has 262 exact C bo
 and four drafts. Global exact C is 835 image-local bodies / 420,064 text bytes /
 619 units. SDK/data recovery, remaining images and ordinary-play validation remain
 unfinished.
+
+
+## Trial blade controllers and dispatch (2026-11-24)
+
+This increment reuses nonmatching/game.exe/shuriken_control.c,
+nonmatching/game.exe/kunai_control.c and tools/check_blade_control.py from this
+repository at `a1c8745`. The original private JP analysis and record provenance
+remain the shuriken/kunai section above: PC revision
+`e365f77e930781c51f749a3562a01f98195d7203`. The current read-only PC checkout is
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`; its existing
+private/tenchu2-campaign-20261108/jp-projectile-oracle.jsonl is the replay input.
+Read-only reference src/main.exe/ITEM.C and EFFECT.C in ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` were consulted for the trail/vector
+layout. T1 uses a different projectile afterimage system; no T1 body or inferred
+extra vector is imported. No sibling repository is modified.
+
+| Trial identity | Address | Retail text bytes | Evidence |
+| --- | --- | ---: | --- |
+| ControlShuriken | 8003b5a8 | 1,524 | ItemHandlers[0], matching main field/instruction flow and relocated calls/data |
+| ControlKunai | 8003bda4 | 1,176 | ItemHandlers[1], matching main field/instruction flow and relocated calls/data |
+
+The verified retail ItemHandlers table is at 8007959c. All non-relocation
+instructions agree with main; the direct word comparisons differ in 45 shuriken
+and 41 kunai words, each accounted for by calls, global addresses or internal
+jumps. Both reused drafts compile to the original text lengths under trial GP
+80083a44. As in main, the eight-byte SP+0x60..0x67 interval remains unexplained:
+shuriken frames are 160 retail / 152 compiled bytes, kunai 128 / 120. Only stack
+offsets differ. The decompiler's left-vector array extent is not independent
+evidence for an unused object. Both bodies remain outside exact source ownership.
+
+tools/check_trial_blades.py verifies image identities and handler entries, links
+all 182 executable and 38 AI-module exact units independently, and places the
+two drafts in separate fixture reservations. It passes 462 scalar-oracle cases
+(one SDK normalization trap), twelve carried steps and fourteen actual dispatcher
+ticks across retail, rebuilt and independent source. It checks full owned state,
+guards, ABI and callback mutation timing, including speed/gravity, projection
+cutoff, trail ring/stop semantics, owner/contact ordering, signed midpoint wrap,
+continued collision iteration after removal, and shuriken pickup handoff versus
+kunai retirement. Collision iteration, trail updates, pool removal and the module
+SetActorAlertPosition at 800ce10c execute. Owned-case motion/projection results,
+final drawing, impact and sound are supplied. The carried sequence ends at the
+shuriken handoff and does not claim its later collection.
+
+Both main and trial also pass all 785 shuriken / 815 kunai existing JP CPU
+records with actual scaled motion and terrain queries. The locally restored
+VOLUME.DAT is verified against the user's existing disc import and stays in the
+ignored build directory; its SHA-256 is
+e7101bc7aedf9369981626fcd4c08c709a66350329da9cea55ced3002e45c770.
+Complete guarded state, record outputs, callback order and unchanged terrain
+resources agree. These are reused main-game instruction records, not trial or
+ordinary-play captures, and projection/final graphics/effects/audio stay supplied.
+No assets, captures, records or generated output enter version control.
+
+Main blade, caltrop (167 cases/steps), mine (209), poison-dart (408) and teleport
+(668) regressions pass. All thirteen images remain exact; 34 tool tests and
+221-file Python lint/format checks pass. Exact C remains 835 image-local bodies /
+420,064 text bytes / 619 units; trial has 269 reviewed boundaries with six drafts.
+The full census, remaining source/SDK/data recovery and ordinary play remain open.

@@ -167,7 +167,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 267 reviewed entries (262 C, one assembly body and four drafts) remain a
+Trial's 269 reviewed entries (262 C, one assembly body and six drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -236,6 +236,18 @@ Actual pool, collision iteration, RNG, movement helpers, refresh/notifications a
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
 These are owned instruction/state fixtures, not ordinary-play evidence.
+
+Trial shuriken/kunai controllers reuse the complete main drafts and add 488 owned
+cases/operations: 462 cases, twelve carried steps and fourteen actual dispatcher
+ticks. Collision iteration, trail rings, pool removal and AI-module alert publication
+execute with all 220 exact executable/module units independently linked. Shuriken
+landing hands ownership to pickup handler 24; kunai landing removes the item and
+two subsequent dispatcher ticks remain empty. The existing 1,600 main-game JP CPU
+records also pass through trial with actual scaled motion and terrain resources.
+Projection, final drawing, impact and sound remain supplied. These are reused
+instruction records, not trial play captures. Both drafts compile to the original
+text lengths but retain an unresolved eight-byte stack interval, so they add no
+exact C coverage.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -362,6 +374,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_projectiles.py # trial aiming, blade/grapple launch, exact ropes/controller and lifetimes
 ./dev.sh python3 tools/check_trial_item_update.py # trial resource draft, exact dispatch/teardown and dispatched grapple lifetimes
 ./dev.sh python3 tools/check_trial_pickups.py # trial construction, carriers, dropping and executable/module dispatch sequences
+./dev.sh python3 tools/check_trial_blades.py # trial blade drafts, collision/trails, AI alerts and real item dispatch
+./dev.sh python3 tools/check_trial_blades.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C

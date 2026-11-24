@@ -138,8 +138,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 267 reviewed entries remain a
-partial census: 262 matching C, one assembly body and four complete drafts.
+executed draft with 30 differing words. Trial's 269 reviewed entries remain a
+partial census: 262 matching C, one assembly body and six complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -207,6 +207,18 @@ Actual pool, collision iteration, RNG, movement helpers, refresh/notifications a
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
 These are owned instruction/state fixtures, not ordinary-play evidence.
+
+Trial shuriken/kunai controllers reuse the complete main drafts and add 488 owned
+cases/operations: 462 cases, twelve carried steps and fourteen actual dispatcher
+ticks. Collision iteration, trail rings, pool removal and AI-module alert publication
+execute with all 220 exact executable/module units independently linked. Shuriken
+landing hands ownership to pickup handler 24; kunai landing removes the item and
+two subsequent dispatcher ticks remain empty. The existing 1,600 main-game JP CPU
+records also pass through trial with actual scaled motion and terrain resources.
+Projection, final drawing, impact and sound remain supplied. These are reused
+instruction records, not trial play captures. Both drafts compile to the original
+text lengths but retain an unresolved eight-byte stack interval, so they add no
+exact C coverage.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -10723,3 +10735,52 @@ Next are trial blade/caltrop/projectile and camera engines, the remaining main
 matching drafts, special-item HUD/mission integration, full SDK/data/indirect-call
 audits, trial/editor census, the other executables and ordinary-play validation.
 The prior 22 shared candidates remain unowned. The full goal remains active.
+
+
+## Trial blade controllers and dispatch (2026-11-24)
+
+The shared grapple controller was committed as `a1c8745` (Codex). Trial
+ControlShuriken at 8003b5a8 / 1,524 bytes and ControlKunai at 8003bda4 / 1,176
+bytes now have reviewed inventory entries, symbol bindings and independent
+execution of the existing main C drafts. Retail handler entries 0/1 and complete
+main/trial instruction comparisons establish their identities. Fixed instructions
+and field offsets agree; only calls, globals and internal jump addresses relocate.
+
+Both drafts emit the original text lengths. Their only mismatches remain stack
+offsets: shuriken reserves 152 rather than 160 bytes; kunai reserves 120 rather
+than 128. The unused retail interval at SP+0x60..0x67 follows the two projection
+vectors. The Ghidra array extent is inferred from this gap and does not establish
+a third vector. No unused object or padding is added. These bodies remain drafts
+and do not change exact C coverage.
+
+The shared blade fixture accepts image symbols, GP and independently linked
+source packs. This also repairs the inherited collision oracle's stale symbol
+map. The poison-dart combined launch/flight fixture supplies both symbol sets;
+teleport imports its player address from the defining fixture. Main defaults and
+the existing private-record replay interface remain intact.
+
+The new trial suite passes 462 cases (including one SDK normalization trap),
+twelve carried controller steps and fourteen real UpdateItems ticks, with all
+220 exact executable/AI-module units and both separate drafts independently
+linked. Actual collision iteration, trail ring writes, pool removal and module
+alert publication execute. Shuriken landing transfers to pickup handler 24 and
+keeps item ownership; kunai landing removes the item and two empty ticks verify
+its retirement. The sequence stops at the shuriken handoff; later collection is
+covered separately by the pickup suite. Full guarded state, callback order,
+normalization inputs and returning ABI are checked. Motion outcomes, projection,
+final drawing, impact particles and sound are supplied for the owned cases.
+
+The existing private main-game projectile CPU records pass through both images:
+785 shuriken and 815 kunai records per image, executing actual scaled motion and
+terrain queries against the verified local disc resources. This is reuse of
+instruction-oracle records, not a new trial capture or ordinary-play evidence.
+Main blade cases/steps also pass; caltrop, mine, poison-dart and teleport
+regressions pass after the shared fixture changes. All thirteen exact-image
+checks, 34 tool tests and 221-file Python lint/format checks pass.
+
+Trial's partial census is now 269 reviewed bodies: 262 exact C, one assembly and
+six complete drafts. Main remains 479 exact C / 35 drafts / six assembly bodies.
+Global exact C remains 835 image-local bodies / 420,064 text bytes / 619 units.
+Next are trial caltrop/projectile and camera engines, remaining main matching
+drafts, special-item integration, SDK/data/indirect-call audits, complete image
+inventories and ordinary-play validation. The full goal remains active.

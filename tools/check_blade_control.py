@@ -19,58 +19,71 @@ from unicorn import mips_const as mips
 
 from build import compile_fixture
 from check_actor_physics import MAP, TERRAIN, load_map
-from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
-from check_collision_iterator import CURSOR as CONTACT_CURSOR, ITERATOR
+from check_actor_setup import read
 from check_effect_pool import patch, run, verify, word
 from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_grapple_launch import ExpectedGrapple, GrappleMachine, GrappleMath
-from check_item_motion import DRAW, RIPPLE, SCALED, SPLASH
-from check_item_pool import ACTOR, CURSOR, LIST, POOL, SLOTS, TERRAIN as HEIGHT, initial
-from check_map_models import owned
-from check_map_object_contacts import (
-    ALERT,
-    ALERT_DURATIONS,
-    ALERT_TIMER,
-    DIFFICULTY,
-    NOTICE,
-    PLAYER,
-)
+from check_grapple_launch import MAIN_SYMBOLS as GRAPPLE_SYMBOLS
+from check_item_motion import RIPPLE, SCALED, SPLASH
+from check_item_pool import ACTOR, POOL, initial
 from check_pickup_control import ACTOR_B, ExpectedPickup
+from check_pickup_control import MAIN_SYMBOLS as PICKUP_SYMBOLS
 from check_point_effects import PROJECT, TRANSFORM
 from check_sprite_spawns import half
+from check_trial_surfaces import extend_region
 from check_water_effects import peek
 from disc import File, name_hash, volume_files
 
 SHURIKEN, KUNAI = 0x80053770, 0x80053F6C
 IMPACT, TRAIL_UPDATE = 0x80041AE4, 0x8003C888
 CODE, TRAIL, PARTS = 0x801A0000, 0x80160008, 0x80161008
+MAIN_SYMBOLS = {
+    **PICKUP_SYMBOLS,
+    **GRAPPLE_SYMBOLS,
+    "ControlShuriken": SHURIKEN,
+    "ControlKunai": KUNAI,
+    "UpdateItemScaledMotion": SCALED,
+    "CurrentTerrain": TERRAIN,
+    "SetEffectTransform": TRANSFORM,
+    "RotTransPers3": PROJECT,
+    "SpawnImpactParticles": IMPACT,
+    "UpdateWeaponTrail": TRAIL_UPDATE,
+    "SpawnWaterRipple": RIPPLE,
+    "SpawnWaterSplash": SPLASH,
+}
 
 
 class FlightMachine(GrappleMachine):
-    def __init__(self, image, codes=()):
-        super().__init__(image)
+    def __init__(
+        self, image, codes=(), *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.motion_result, self.real_motion = 0, False
         self.depth, self.xy = 400, ((123, -456), (-789, 1023), (2345, -3456))
         for entry, target, code in codes:
             self.routes[entry] = target
             self.canonical[target] = entry
             put(self, target, code)
-        for entry in (
-            SHURIKEN,
-            KUNAI,
-            SCALED,
-            DRAW,
-            ITERATOR,
-            ALERT,
-            TRANSFORM,
-            PROJECT,
-            IMPACT,
-            TRAIL_UPDATE,
-            RIPPLE,
-            SPLASH,
-            *self.routes.values(),
-        ):
+        entries = set(self.routes.values())
+        entries.update(
+            self.redirects.get(symbols[name], symbols[name])
+            for name in (
+                "ControlShuriken",
+                "ControlKunai",
+                "UpdateItemScaledMotion",
+                "DrawItem",
+                "NextModelCollision",
+                "SetActorAlertPosition",
+                "SetEffectTransform",
+                "RotTransPers3",
+                "SpawnImpactParticles",
+                "UpdateWeaponTrail",
+                "SpawnWaterRipple",
+                "SpawnWaterSplash",
+            )
+        )
+        for entry in entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -80,28 +93,33 @@ class FlightMachine(GrappleMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in (SHURIKEN, KUNAI) or (self.real_motion and entry == HEIGHT):
+        if entry in (self.symbols["ControlShuriken"], self.symbols["ControlKunai"]) or (
+            self.real_motion and entry == self.symbols["GetTerrainHeight"]
+        ):
             return
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
-        if entry == SCALED:
+        if entry == self.symbols["UpdateItemScaledMotion"]:
             event = ("motion", get(self, args[0], 140))
-        elif entry == DRAW:
+        elif entry == self.symbols["DrawItem"]:
             event = ("draw", get(self, args[0], 148))
-        elif entry == ITERATOR:
+        elif entry == self.symbols["NextModelCollision"]:
             event = ("query", args[0], short(args[1]))
-        elif entry == ALERT:
+        elif entry == self.symbols["SetActorAlertPosition"]:
             event = ("alert", short(args[0]), args[1], get(self, args[1], 16))
-        elif entry == TRANSFORM:
+        elif entry == self.symbols["SetEffectTransform"]:
             event = ("transform", get(self, args[0], 16), args[1])
-        elif entry == PROJECT:
+        elif entry == self.symbols["RotTransPers3"]:
             event = ("project", *(read(self, p, "<3h") for p in args[:3]))
-        elif entry == IMPACT:
+        elif entry == self.symbols["SpawnImpactParticles"]:
             event = ("impact", read(self, args[0], "<3i"), read(self, args[1], "<3i"))
-        elif entry == TRAIL_UPDATE:
+        elif entry == self.symbols["UpdateWeaponTrail"]:
             event = ("trail", args[0], get(self, args[1], 12) if args[1] else None)
-        elif entry in (RIPPLE, SPLASH):
+        elif entry in (
+            self.symbols["SpawnWaterRipple"],
+            self.symbols["SpawnWaterSplash"],
+        ):
             event = (
-                "ripple" if entry == RIPPLE else "splash",
+                "ripple" if entry == self.symbols["SpawnWaterRipple"] else "splash",
                 read(self, args[0], "<3i"),
                 signed(args[1]),
             )
@@ -114,18 +132,22 @@ class FlightMachine(GrappleMachine):
             (event[0], index), self.mutations.get(event[0], ())
         ):
             put(self, target, contents)
-        if entry == PROJECT:
+        if entry == self.symbols["RotTransPers3"]:
             extra = read(self, cpu.reg_read(mips.UC_MIPS_REG_SP) + 16, "<4I")
             if extra[2:] != (0, 0):
                 raise ValueError("blade projection changed its optional outputs")
             for target, xy in zip((args[3], *extra[:2]), self.xy, strict=True):
                 put(self, target, struct.pack("<2h", *xy))
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.depth & 0xFFFFFFFF)
-        elif entry == SCALED:
+        elif entry == self.symbols["UpdateItemScaledMotion"]:
             if self.real_motion:
                 return
             cpu.reg_write(mips.UC_MIPS_REG_V0, self.motion_result & 0xFFFFFFFF)
-        if entry not in (ITERATOR, ALERT, TRAIL_UPDATE):
+        if entry not in (
+            self.symbols["NextModelCollision"],
+            self.symbols["SetActorAlertPosition"],
+            self.symbols["UpdateWeaponTrail"],
+        ):
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
@@ -133,8 +155,8 @@ class ExpectedFlight(ExpectedGrapple):
     read = ExpectedPickup.read
     query = ExpectedPickup.query
 
-    def __init__(self, state, math, changes=None):
-        super().__init__(state, math, changes)
+    def __init__(self, state, math, changes=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, math, changes, symbols)
         self.depth, self.xy = 400, ((123, -456), (-789, 1023), (2345, -3456))
 
     def velocity(self):
@@ -147,17 +169,22 @@ class ExpectedFlight(ExpectedGrapple):
         self.emit("sound", POOL + 40, sound, peek(self.state, POOL + 40, 16))
 
     def alert(self):
-        if self.read(POOL + 128, "<I") != self.read(PLAYER, "<I"):
+        if self.read(POOL + 128, "<I") != self.read(self.symbols["PlayerActor"], "<I"):
             return
         self.emit("alert", 1, POOL + 40, peek(self.state, POOL + 40, 16))
-        difficulty = self.read(DIFFICULTY, "<h")
+        difficulty = self.read(self.symbols["GameDifficulty"], "<h")
         half(
             self.state,
-            ALERT_TIMER,
-            self.read(ALERT_DURATIONS + 2 * (difficulty - 1), "<h") >> 1,
+            self.symbols["ActorAlertTimer"],
+            self.read(self.symbols["ActorAlertDurations"] + 2 * (difficulty - 1), "<h")
+            >> 1,
         )
-        patch(self.state, NOTICE, peek(self.state, POOL + 40, 12))
-        word(self.state, NOTICE + 12, 1)
+        patch(
+            self.state,
+            self.symbols["ActorNoticePosition"],
+            peek(self.state, POOL + 40, 12),
+        )
+        word(self.state, self.symbols["ActorNoticePosition"] + 12, 1)
 
     def trail(self, point=None, clear=False):
         trail = self.read(POOL + 144, "<I")
@@ -186,7 +213,7 @@ class ExpectedFlight(ExpectedGrapple):
         self.remove(POOL)
 
     def control_blade(self, entry, result):
-        if entry == SHURIKEN:
+        if entry == self.symbols["ControlShuriken"]:
             half(self.state, POOL + 122, self.read(POOL + 122, "<h") + 227)
         speed = self.read(POOL + 136)
         reverse = tuple(signed(-n) for n in self.velocity())
@@ -196,14 +223,14 @@ class ExpectedFlight(ExpectedGrapple):
             self.remove(POOL)
             return
         current = self.read(POOL + 136)
-        if current <= (250 if entry == SHURIKEN else 150):
+        if current <= (250 if entry == self.symbols["ControlShuriken"] else 150):
             word(self.state, POOL + 116, self.read(POOL + 116) + (2 if current else 16))
         if current:
             word(self.state, POOL + 136, current - 1)
         if self.read(POOL + 136) and self.read(POOL + 144, "<I"):
             self.emit("transform", peek(self.state, POOL + 40, 16), 0)
             x, _, z = self.velocity()
-            shift = 5 if entry == SHURIKEN else 6
+            shift = 5 if entry == self.symbols["ControlShuriken"] else 6
             right = (short(z >> shift), 0, short(signed(-x) >> shift))
             left = (short(signed(-z) >> shift), 0, short(x >> shift))
             self.emit("project", left, right, right)
@@ -211,7 +238,9 @@ class ExpectedFlight(ExpectedGrapple):
                 self.trail(
                     struct.pack("<4hi", *self.xy[2], *self.xy[0], self.depth >> 2)
                 )
-            elif entry == SHURIKEN or self.read(POOL + 144, "<I"):
+            elif entry == self.symbols["ControlShuriken"] or self.read(
+                POOL + 144, "<I"
+            ):
                 self.trail(clear=True)
         if not self.read(POOL + 136) and speed:
             self.emit("impact", self.xyz(), reverse)
@@ -219,7 +248,7 @@ class ExpectedFlight(ExpectedGrapple):
             self.alert()
             self.stop_trail()
         if result:
-            if entry == KUNAI:
+            if entry == self.symbols["ControlKunai"]:
                 self.collision(POOL + 16, 0)
                 self.stop_trail()
                 self.remove(POOL)
@@ -243,22 +272,23 @@ class ExpectedFlight(ExpectedGrapple):
                         value if column == 1 else -value,
                     )
             slot = self.read(POOL + 102, "<h")
-            word(self.state, COLLISIONS + 48 * slot + 16, 0)
+            word(self.state, self.symbols["ActorCollisions"] + 48 * slot + 16, 0)
             half(
                 self.state,
-                COLLISIONS + 48 * slot + 26,
-                self.read(COLLISIONS + 48 * slot + 26, "<H") & ~0x4040,
+                self.symbols["ActorCollisions"] + 48 * slot + 26,
+                self.read(self.symbols["ActorCollisions"] + 48 * slot + 26, "<H")
+                & ~0x4040,
             )
-            word(self.state, COLLISIONS + 48 * slot + 36, 0)
+            word(self.state, self.symbols["ActorCollisions"] + 48 * slot + 36, 0)
             self.stop_trail()
         word(self.state, POOL + 16, 0)
         self.emit("draw", peek(self.state, POOL, 148))
         own = self.read(POOL + 102, "<h")
-        if not self.read(COLLISIONS + own * 48 + 16):
+        if not self.read(self.symbols["ActorCollisions"] + own * 48 + 16):
             return
         self.query(True)
         while (index := self.query()) >= 0:
-            contact = COLLISIONS + 48 * index
+            contact = self.symbols["ActorCollisions"] + 48 * index
             flags = self.read(contact + 26, "<H")
             if flags & 0x2000:
                 if self.read(contact + 36, "<I") != self.read(POOL + 128, "<I"):
@@ -289,7 +319,7 @@ def prepare(
     machines,
     math,
     *,
-    entry=SHURIKEN,
+    entry=None,
     speed=300,
     gravity=16,
     result=0,
@@ -303,32 +333,30 @@ def prepare(
     changes=None,
     trail_count=3,
     trail_next=3,
+    symbols=MAIN_SYMBOLS,
 ):
-    state = initial(())
-    del state[COLLISION_COUNT - 8]
-    state.update(
-        owned(
-            (),
-            (
-                (CONTACT_CURSOR - 8, 36),
-                (PLAYER - 8, 20),
-                (NOTICE - 8, 32),
-                (ALERT_TIMER - 8, 40),
-                (TRAIL - 16, 512),
-                (PARTS - 8, 64 * 88 + 16),
-                (TERRAIN, 32),
-            ),
-        )
-    )
-    expected = ExpectedFlight(state, math, changes)
+    entry = symbols["ControlShuriken"] if entry is None else entry
+    state = initial((), symbols=symbols)
+    del state[symbols["ActorCollisionCount"] - 8]
+    for address, size in (
+        (symbols["ModelCollisionCursor"] - 8, 36),
+        (symbols["PlayerActor"] - 8, 20),
+        (symbols["ActorNoticePosition"] - 8, 32),
+        (symbols["ActorAlertTimer"] - 8, 40),
+        (TRAIL - 16, 512),
+        (PARTS - 8, 64 * 88 + 16),
+        (symbols["CurrentTerrain"], 32),
+    ):
+        extend_region((), state, address, size)
+    expected = ExpectedFlight(state, math, changes, symbols)
     expected.reset()
     expected.events.clear()
     expected.indices.clear()
-    word(state, CURSOR, SLOTS + 4)
-    word(state, LIST + 4, POOL)
+    word(state, symbols["ItemFreeCursor"], symbols["ItemFreeSlots"] + 4)
+    word(state, symbols["ItemList"] + 4, POOL)
     word(state, POOL + 4, 0)
-    half(state, POOL, 4 if entry == SHURIKEN else 30)
-    half(state, POOL + 2, 0 if entry == SHURIKEN else 1)
+    half(state, POOL, 4 if entry == symbols["ControlShuriken"] else 30)
+    half(state, POOL + 2, 0 if entry == symbols["ControlShuriken"] else 1)
     word(state, POOL + 8, 0)
     patch(state, POOL + 40, struct.pack("<4i", *position, -6543))
     patch(state, POOL + 104, struct.pack("<4i", *velocity, gravity))
@@ -337,14 +365,14 @@ def prepare(
     word(state, POOL + 136, speed)
     word(state, POOL + 144, TRAIL if trail else 0)
     half(state, POOL + 102, slot)
-    word(state, PLAYER, ACTOR)
-    half(state, DIFFICULTY, 1)
-    patch(state, ALERT_DURATIONS, struct.pack("<4h", 111, 222, 333, 444))
+    word(state, symbols["PlayerActor"], ACTOR)
+    half(state, symbols["GameDifficulty"], 1)
+    patch(state, symbols["ActorAlertDurations"], struct.pack("<4h", 111, 222, 333, 444))
     for at in (TRAIL, TRAIL + 256):
         patch(state, at + 0xC0, struct.pack("<6h", 0, 4, 2, trail_next, 0, trail_count))
     mask = 0
     for index, flags, other_owner in contacts:
-        at = COLLISIONS + index * 48
+        at = symbols["ActorCollisions"] + index * 48
         word(state, at, PARTS + index * 88)
         patch(
             state,
@@ -359,7 +387,7 @@ def prepare(
         half(state, at + 26, flags)
         word(state, at + 36, other_owner)
         mask |= 1 << index
-    own = COLLISIONS + slot * 48
+    own = symbols["ActorCollisions"] + slot * 48
     word(state, own, POOL + 16)
     patch(state, own + 4, struct.pack("<4i", *position, len(contacts)))
     half(state, own + 26, 0x5044)
@@ -380,7 +408,9 @@ def prepare(
     return expected
 
 
-def step(machines, expected, entry, result=0):
+def step(machines, expected, entry, result=0, *, dispatch=False):
+    call_entry = expected.symbols["UpdateItems"] if dispatch else entry
+    args = () if dispatch else (POOL,)
     expected.events.clear()
     expected.indices.clear()
     for machine in machines:
@@ -395,7 +425,7 @@ def step(machines, expected, entry, result=0):
         for machine in machines:
             machine.events.clear()
             try:
-                machine.checked_call(entry, POOL)
+                machine.checked_call(call_entry, *args)
             except unicorn.UcError as actual:
                 if (
                     actual.errno != fault.errno
@@ -410,11 +440,13 @@ def step(machines, expected, entry, result=0):
                 raise ValueError("trapping blade landing changed callback order")
         verify(machines, expected.state)
         return True
-    run(machines, expected.state, entry, (POOL,), events=expected.events)
+    if dispatch:
+        word(expected.state, expected.symbols["ItemAimTicks"], 0)
+    run(machines, expected.state, call_entry, args, events=expected.events)
     return False
 
 
-def cases(machines, math):
+def cases(machines, math, symbols=MAIN_SYMBOLS):
     settings = [
         dict(speed=speed, result=result, trail=trail, owner=owner)
         for speed, result, trail, owner in itertools.product(
@@ -481,9 +513,11 @@ def cases(machines, math):
         )
     ]
     count = trapped = 0
-    for entry, setting in itertools.product((SHURIKEN, KUNAI), settings):
+    for entry, setting in itertools.product(
+        (symbols["ControlShuriken"], symbols["ControlKunai"]), settings
+    ):
         try:
-            expected = prepare(machines, math, entry=entry, **setting)
+            expected = prepare(machines, math, entry=entry, symbols=symbols, **setting)
             trapped += step(machines, expected, entry, setting.get("result", 0))
         except Exception as error:
             raise ValueError(
@@ -493,21 +527,29 @@ def cases(machines, math):
     return count, trapped
 
 
-def sequences(machines, math):
+def sequences(machines, math, symbols=MAIN_SYMBOLS, *, dispatch=False):
     count = 0
-    for entry in (SHURIKEN, KUNAI):
-        expected = prepare(machines, math, entry=entry, speed=4)
+    for entry in (symbols["ControlShuriken"], symbols["ControlKunai"]):
+        expected = prepare(machines, math, entry=entry, speed=4, symbols=symbols)
+        if dispatch:
+            for name in ("HeldItemModel", "CameraMode", "ItemAimTicks"):
+                extend_region(machines, expected.state, symbols[name] - 8, 20)
+                word(expected.state, symbols[name], 0, machines)
         for result in (0, 0, 0, 0, 0, 1):
-            step(machines, expected, entry, result)
+            step(machines, expected, entry, result, dispatch=dispatch)
             count += 1
-        if entry == SHURIKEN:
+        if entry == symbols["ControlShuriken"]:
             if (
                 expected.read(POOL + 2, "<h") != 24
-                or expected.read(LIST + 4, "<I") != POOL
+                or expected.read(symbols["ItemList"] + 4, "<I") != POOL
             ):
                 raise ValueError("landed shuriken lost its pickup ownership")
-        elif expected.read(LIST + 4, "<I"):
+        elif expected.read(symbols["ItemList"] + 4, "<I"):
             raise ValueError("landed kunai retained its item ownership")
+        elif dispatch:
+            for _ in range(2):
+                run(machines, expected.state, symbols["UpdateItems"])
+                count += 1
     return count
 
 
@@ -539,7 +581,7 @@ def projectile_state(machine, kind):
     }
 
 
-def replay(machines, math, directory, volume):
+def replay(machines, math, directory, volume, symbols=MAIN_SYMBOLS):
     def xyz(vector):
         return tuple(vector[axis] for axis in ("x", "y", "z"))
 
@@ -549,7 +591,11 @@ def replay(machines, math, directory, volume):
         for number, line in enumerate(records):
             row = json.loads(line)
             before, kind = row["before"], row["before"]["kind"]
-            entry = SHURIKEN if kind == "Shuriken" else KUNAI
+            entry = (
+                symbols["ControlShuriken"]
+                if kind == "Shuriken"
+                else symbols["ControlKunai"]
+            )
             flight = before["flight"]
             other = row["other_index"]
             contacts = (
@@ -567,6 +613,7 @@ def replay(machines, math, directory, volume):
                 trail=before["trail"],
                 trail_count=0,
                 trail_next=0,
+                symbols=symbols,
             )
             state = expected.state
             word(state, POOL + 12, int(flight["submerged"]), machines)
@@ -584,8 +631,8 @@ def replay(machines, math, directory, volume):
                 struct.pack("<3i", *row["other_position"]),
                 machines,
             )
-            word(state, TERRAIN, MAP, machines)
-            patch(state, TERRAIN + 4, bytes(28), machines)
+            word(state, symbols["CurrentTerrain"], MAP, machines)
+            patch(state, symbols["CurrentTerrain"] + 4, bytes(28), machines)
             if map_id != row["map"]:
                 map_id = row["map"]
                 source = files[
@@ -624,8 +671,15 @@ def replay(machines, math, directory, volume):
                     elif event[0] == "splash":
                         cues.append(["splash", list(event[1])])
                 alive = ("remove", POOL) not in machine.events
-                flags = read(machine, COLLISIONS + 48 + 26, "<H")[0] & ~0x400
-                owner = None if read(machine, COLLISIONS + 48 + 36, "<I")[0] == 0 else 0
+                flags = (
+                    read(machine, symbols["ActorCollisions"] + 48 + 26, "<H")[0]
+                    & ~0x400
+                )
+                owner = (
+                    None
+                    if read(machine, symbols["ActorCollisions"] + 48 + 36, "<I")[0] == 0
+                    else 0
+                )
                 if (
                     after != row["after"]
                     or cues != row["cues"]
