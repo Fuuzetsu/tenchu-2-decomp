@@ -6236,6 +6236,14 @@
       ]
     },
     {
+      "start": "0x2ba08",
+      "size": 344,
+      "source": "src/game.exe/caltrop_control.c",
+      "functions": [
+        "ControlCaltrops"
+      ]
+    },
+    {
       "start": "0x2c024",
       "size": 812,
       "source": "src/game.exe/item_motion.c",

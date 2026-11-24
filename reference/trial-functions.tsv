@@ -252,6 +252,8 @@
 8003c648	1284	ControlGrapple	Verified complete JP body, item handler and shared exact C; cached flight blend count, smoothing, pull and removal preserved
 8003cb4c	404	DrawGrappleRope	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003cce0	476	UpdateGrappleTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8003cebc	844	SpawnActorCaltrops	Complete shared main C draft; verified trial actor calls, camera/RNG/pool globals and instruction relocation; emits 836 bytes because speed is forwarded instead of reloaded
+8003d208	344	ControlCaltrops	Verified retail handler 2 and shared exact main C; flight/settling, owner reset, contact removal and pool recycling retained
 8003d824	812	UpdateItemMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003db50	968	UpdateItemScaledMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003df18	288	DrawItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

@@ -302,6 +302,7 @@ PROVIDE(ControlGrapple = 0x8003c648);
 PROVIDE(DrawGrappleRope = 0x8003cb4c);
 PROVIDE(UpdateGrappleTrail = 0x8003cce0);
 PROVIDE(SpawnActorCaltrops = 0x8003cebc);
+PROVIDE(ControlCaltrops = 0x8003d208);
 PROVIDE(UpdateItemMotion = 0x8003d824);
 PROVIDE(UpdateItemScaledMotion = 0x8003db50);
 PROVIDE(DrawItem = 0x8003df18);

@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 262 matching engine functions / 99,100 text bytes in
-181 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 263 matching engine functions / 99,444 text bytes in
+182 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -138,8 +138,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 269 reviewed entries remain a
-partial census: 262 matching C, one assembly body and six complete drafts.
+executed draft with 30 differing words. Trial's 271 reviewed entries remain a
+partial census: 263 matching C, one assembly body and seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -175,7 +175,7 @@ checked. The trial final material gate uses 0x300; the main uses 0xf00. Both kee
 0xf00 for the missing-height retry. The 940-byte main targeting draft now matches,
 and the trial body reuses the same exact shared source with its own mask. Posed
 attachment points and final sprite submissions remain supplied. The trial
-projectile suite totals 3,379 cases/operations with all 182 independent source units.
+projectile suite totals 3,379 cases/operations with all 183 independent source units.
 Another 456 item resource/dispatch cases and carried operations check eighteen
 TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
 eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
@@ -202,7 +202,7 @@ already-written floor/handler and VECTOR padding. Placement compares the full
 32-bit item argument before narrowing the stored item/flags. Live callbacks and
 carrier/table mutations, unsigned inventory wrapping, collision ownership,
 notifications, reset/recycling and returning ABI are checked. The complete
-182-unit executable set and 38-unit AI module execute independently together.
+183-unit executable set and 38-unit AI module execute independently together.
 Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
@@ -211,7 +211,7 @@ These are owned instruction/state fixtures, not ordinary-play evidence.
 Trial shuriken/kunai controllers reuse the complete main drafts and add 488 owned
 cases/operations: 462 cases, twelve carried steps and fourteen actual dispatcher
 ticks. Collision iteration, trail rings, pool removal and AI-module alert publication
-execute with all 220 exact executable/module units independently linked. Shuriken
+execute with all 221 exact executable/module units independently linked. Shuriken
 landing hands ownership to pickup handler 24; kunai landing removes the item and
 two subsequent dispatcher ticks remain empty. The existing 1,600 main-game JP CPU
 records also pass through trial with actual scaled motion and terrain resources.
@@ -219,6 +219,18 @@ Projection, final drawing, impact and sound remain supplied. These are reused
 instruction records, not trial play captures. Both drafts compile to the original
 text lengths but retain an unresolved eight-byte stack interval, so they add no
 exact C coverage.
+
+The trial caltrop controller shares exact main C; scattering reuses the complete
+main draft, still 836 bytes versus 844 retail because of speed-store forwarding.
+Another 230 cases/operations check scattering, settling, contacts and recycling,
+including two SDK traps and six carried sequences with twelve four-item scatters
+and 51 actual dispatcher ticks. Settled items skip motion, clear their actor
+owners and remain drawable until contact removes them; all four returned slots
+are reused. Real pool/collision ownership, RNG and SDK math execute with the full
+221-unit executable/module source pack. Another 1,000 existing JP instruction
+records pass four-item construction, RNG and control replay with actual terrain
+and movement. Posed attachments, final drawing/effects and audio remain supplied.
+These checks do not establish ordinary play.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -10784,3 +10796,55 @@ Global exact C remains 835 image-local bodies / 420,064 text bytes / 619 units.
 Next are trial caltrop/projectile and camera engines, remaining main matching
 drafts, special-item integration, SDK/data/indirect-call audits, complete image
 inventories and ordinary-play validation. The full goal remains active.
+
+
+## Trial caltrop scattering and lifetime (2026-11-24)
+
+Trial blade verification was committed as `283d787` (Codex). ControlCaltrops at
+8003d208 now reuses all 344 exact bytes of src/game.exe/caltrop_control.c.
+Trial handler entry 2 confirms the identity; fourteen retail word differences
+from main are calls, globals or internal jump relocations. SpawnActorCaltrops
+at 8003cebc / 844 bytes likewise differs from main in fifteen relocated words,
+with actor call sites at 80025834 and 800296a8. It reuses the complete existing
+main draft, whose 836-byte output still forwards the random speed instead of
+performing retail's store/reload. No new compiler exception or workaround is
+introduced; scattering remains outside exact coverage.
+
+The caltrop fixture now resolves image symbols/GP and independently linked source.
+Its collision oracle accepts an explicit model part, allowing all four spawned
+items to be checked together without replacing the real list/handler dispatch.
+The shared scalar source still caches horizontal camera direction, resamples
+actor action/model/position for each item, preserves the two hand-spread paths,
+double hand offset, normalization traps, yaw-based fallback, four RNG advances,
+signed products, collision sizes/flags and fourth-payload return.
+
+The trial suite passes 67 scatter cases (two SDK traps), 87 control cases and
+thirteen carried steps, plus six multi-item sequences with twelve four-item
+scatters and 51 actual dispatcher ticks: 230 cases/operations. All 183 exact
+executable units and 38 AI-module units are independently linked; scattering is
+one separate draft. The carried sequences cover the three action modes, flight,
+landing, persistent settled drawing, body-contact or missing-floor removal,
+empty ticks and reuse of all four returned slots. Settled items skip motion
+even when the supplied motion outcome is negative. Sound occurs before owner
+clears; live callbacks, continued contact iteration, full owned bytes/guards,
+RNG and returning ABI agree across retail, rebuilt and independent source.
+Owned-case motion and posed attachment replies, drawing, water effects and
+sound remain supplied boundaries.
+
+All 1,000 existing main-game JP caltrop records also pass through both main and
+trial, checking four-item construction, final RNG and controller output/cues
+with actual terrain/motion. These are reused CPU instruction records, not
+ordinary-play captures. Main pickups/refresh and blade controls pass after the
+collision-oracle change; trial pickups pass 1,164 operations, blades pass 488,
+and projectiles/grapples pass 3,379 using the expanded independent source packs.
+All thirteen exact-image checks, 34 tool tests and 222-file Python lint/format
+checks pass.
+
+Trial reaches 263 exact C functions / 99,444 text bytes / 182 C units. Its partial
+census is 271 reviewed bodies: 263 C, one assembly and seven complete drafts.
+Main remains 479 exact C functions and 35 drafts. Global exact C is now 836
+image-local bodies / 420,408 text bytes / 620 C units. Assembly/data coverage is
+unchanged. Twenty-one prior shared candidates remain unowned. Next are colored
+rice and remaining projectile/camera engines, main matching gaps, special-item
+integration, full SDK/data/indirect-call and image inventories, and ordinary-play
+validation. The complete multi-image goal remains active.

@@ -214,12 +214,12 @@ class ExpectedPickup(ExpectedItem):
     def read(self, address, fmt="<i"):
         return number(self.state, address, fmt)
 
-    def query(self, reset=False):
-        self.emit("query", 0 if reset else POOL + 16, 0 if reset else -1)
+    def query(self, reset=False, *, part=POOL + 16):
+        self.emit("query", 0 if reset else part, 0 if reset else -1)
         if reset:
             half(self.state, self.symbols["ModelCollisionCursor"], -1)
             return -1
-        slot = self.read(POOL + 102, "<h")
+        slot = self.read(part + 86, "<h")
         if slot < 0:
             return -1
         body = self.symbols["ActorCollisions"] + slot * 48

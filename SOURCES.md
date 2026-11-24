@@ -10712,3 +10712,62 @@ Main blade, caltrop (167 cases/steps), mine (209), poison-dart (408) and telepor
 221-file Python lint/format checks pass. Exact C remains 835 image-local bodies /
 420,064 text bytes / 619 units; trial has 269 reviewed boundaries with six drafts.
 The full census, remaining source/SDK/data recovery and ordinary play remain open.
+
+
+## Trial caltrop scattering and lifetime (2026-11-24)
+
+This increment reuses src/game.exe/caltrop_control.c,
+nonmatching/game.exe/caltrop_spawn.c and tools/check_caltrops.py from this
+repository at `283d787`. The original JP analysis seeds and scalar/reference
+review remain documented in the caltrop section above: private
+jp-controllers/c/80055084.c, jp-items/800553d0.c, caltrop-oracle.py and
+crates/tenchu-core/src/tenchu2/items/caltrop.rs in ../tenchu-shinobi-gaisen-pc at
+`e365f77e930781c51f749a3562a01f98195d7203`. Replay reuses that sibling's existing
+private/tenchu2-campaign-20261108/jp-caltrop-oracle.jsonl; its current read-only
+checkout is `c3bbf1f12635002f6675aaee298b5d48813cbf2e`. No new T1 body, private
+record, captured state, generated output or game asset is imported into Git.
+
+| Trial identity | Address | Retail text bytes | Source status |
+| --- | --- | ---: | --- |
+| SpawnActorCaltrops | 8003cebc | 844 | Complete shared main draft emits 836 bytes; speed-store forwarding unresolved |
+| ControlCaltrops | 8003d208 | 344 | Shared exact main C, no compiler-profile change |
+
+The user's hash-verified main/trial images establish both complete bodies.
+Fifteen scatter and fourteen controller word differences are accounted for by
+relocated calls, global addresses and internal jumps; fixed instructions and
+field offsets agree. Trial actor call sites 80025834/800296a8 select scattering;
+the retail ItemHandlers table at 8007959c selects the controller at index 2.
+CameraReferenceView is 80089d80, IdentityMatrix 80079544, ActorCollisions
+800b88b0, rand 80071d80 and its seed 800cbe38. The standalone normal-profile
+controller comparison matches all 344 bytes, and the complete target rebuild
+owns that span. Scattering keeps the existing documented store/reload boundary
+and owns no retail text.
+
+The shared fixture now accepts target bindings, GP and independent source packs;
+its expected collision query accepts an explicit model part for multi-item
+dispatch. tools/check_trial_caltrops.py verifies image hashes and handler 2, links
+all 183 exact executable and 38 module units, and places the scatter draft in a
+separate reservation. It compares 67 scatter cases (two normalization traps),
+87 controllers and thirteen carried steps with the scalar oracle. Six further
+sequences run twelve four-item scatters and 51 actual UpdateItems ticks through
+flight, landing, persistent settled drawing, contact/missing-floor retirement,
+empty dispatch and four-slot reuse. All owned state/guards, RNG, callback order,
+normalization fault state and returning ABI agree across retail, rebuilt and
+independent source. Pool/collision ownership, iteration, RNG and SDK math execute;
+owned motion/attachment outcomes, final drawing, water effects and sound are
+supplied. These are 230 cases/operations, not an ordinary-play trace.
+
+All 1,000 existing main JP caltrop instruction records pass both main and trial
+four-item launch/RNG and update/cue replay using actual terrain and motion.
+Terrain comes from the verified ignored VOLUME.DAT described in the trial blade
+section above; complete guarded state, callback order and unchanged terrain are
+also compared. No new trial capture or ordinary-play evidence is claimed.
+
+Main caltrop, pickup/refresh (422 cases) and blade (474 cases/steps) regressions
+pass. Trial pickups (1,164), blades (488) and projectiles/grapples (3,379) pass with
+the complete expanded source packs. All thirteen image comparisons, 34 tool
+tests and 222-file Python lint/format checks pass. Trial now has 263 exact C
+bodies / 99,444 text bytes / 182 C units, plus one separate assembly body and
+seven drafts in its 271-entry partial census. Global exact C is 836 image-local
+bodies / 420,408 text bytes / 620 units. Full source/SDK/data recovery, complete
+inventories and ordinary-play validation remain unfinished.

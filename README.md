@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **262 matching engine functions / 99,100 text bytes in
-181 units**, plus 398 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **263 matching engine functions / 99,444 text bytes in
+182 units**, plus 398 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -167,7 +167,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 269 reviewed entries (262 C, one assembly body and six drafts) remain a
+Trial's 271 reviewed entries (263 C, one assembly body and seven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -204,7 +204,7 @@ checked. The trial final material gate uses 0x300; the main uses 0xf00. Both kee
 0xf00 for the missing-height retry. The 940-byte main targeting draft now matches,
 and the trial body reuses the same exact shared source with its own mask. Posed
 attachment points and final sprite submissions remain supplied. The trial
-projectile suite totals 3,379 cases/operations with all 182 independent source units.
+projectile suite totals 3,379 cases/operations with all 183 independent source units.
 Another 456 item resource/dispatch cases and carried operations check eighteen
 TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
 eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
@@ -231,7 +231,7 @@ already-written floor/handler and VECTOR padding. Placement compares the full
 32-bit item argument before narrowing the stored item/flags. Live callbacks and
 carrier/table mutations, unsigned inventory wrapping, collision ownership,
 notifications, reset/recycling and returning ABI are checked. The complete
-182-unit executable set and 38-unit AI module execute independently together.
+183-unit executable set and 38-unit AI module execute independently together.
 Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
@@ -240,7 +240,7 @@ These are owned instruction/state fixtures, not ordinary-play evidence.
 Trial shuriken/kunai controllers reuse the complete main drafts and add 488 owned
 cases/operations: 462 cases, twelve carried steps and fourteen actual dispatcher
 ticks. Collision iteration, trail rings, pool removal and AI-module alert publication
-execute with all 220 exact executable/module units independently linked. Shuriken
+execute with all 221 exact executable/module units independently linked. Shuriken
 landing hands ownership to pickup handler 24; kunai landing removes the item and
 two subsequent dispatcher ticks remain empty. The existing 1,600 main-game JP CPU
 records also pass through trial with actual scaled motion and terrain resources.
@@ -248,6 +248,18 @@ Projection, final drawing, impact and sound remain supplied. These are reused
 instruction records, not trial play captures. Both drafts compile to the original
 text lengths but retain an unresolved eight-byte stack interval, so they add no
 exact C coverage.
+
+The trial caltrop controller shares exact main C; scattering reuses the complete
+main draft, still 836 bytes versus 844 retail because of speed-store forwarding.
+Another 230 cases/operations check scattering, settling, contacts and recycling,
+including two SDK traps and six carried sequences with twelve four-item scatters
+and 51 actual dispatcher ticks. Settled items skip motion, clear their actor
+owners and remain drawable until contact removes them; all four returned slots
+are reused. Real pool/collision ownership, RNG and SDK math execute with the full
+221-unit executable/module source pack. Another 1,000 existing JP instruction
+records pass four-item construction, RNG and control replay with actual terrain
+and movement. Posed attachments, final drawing/effects and audio remain supplied.
+These checks do not establish ordinary play.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -287,7 +299,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **835 functions / 420,064 text bytes in 619 units**.
+Total exact C coverage is **836 functions / 420,408 text bytes in 620 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -376,6 +388,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_pickups.py # trial construction, carriers, dropping and executable/module dispatch sequences
 ./dev.sh python3 tools/check_trial_blades.py # trial blade drafts, collision/trails, AI alerts and real item dispatch
 ./dev.sh python3 tools/check_trial_blades.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
+./dev.sh python3 tools/check_trial_caltrops.py # trial scatter draft, exact control, real dispatcher and four-item recycling
+./dev.sh python3 tools/check_trial_caltrops.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
