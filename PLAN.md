@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,597
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,765
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -353,11 +353,12 @@ palette repeat, patrol entry and live mode/input changes. Terrain/patrol editing
 sound and SDK view publication remain supplied; the other helpers execute.
 Total exact C is 921 function bodies / 460,508 text bytes in 688 units, counting
 shared functions separately in each compiled image.
-Thirty separate data units now own 31,229 initialized bytes: eight main
-units / 7,324 bytes across actor, terrain, stealth, AI and item tables, including
+31 separate data units now own 31,397 initialized bytes: nine main
+units / 7,492 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
-reveal-input data; twenty-two game data-module units /
+reveal-input data and the mission item unlock placements/selections;
+twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -13081,3 +13082,49 @@ match; the committed renderer draft is unchanged. Keep those analyses in ignored
 .build/main-engine-next-20261125. Continue main game/engine matches and remaining
 source data, then the other images/modules, full audits and ordinary-play work.
 The complete goal remains active.
+
+
+## Mission item unlock tables and persistent collection (2026-11-25)
+
+Starting from `965bda8`, mission_item_data.c owns the 168 initialized bytes at
+80083f70..80084018: 24 four-byte pickup records and 24 three-character selection
+rows. Ordinary C initializers reproduce the complete span exactly. Every pickup
+record is used by the table or the extra map-13/Tatsumaru placement. The table
+contains 37 primary selections; the extra placement is checked independently.
+Coordinates retain their unsigned byte bias and cell-center conversion, saved
+stock 255 remains the locked-item gate, and selection value 127 skips a primary
+spawn. No new bounds check, sentinel reinterpretation or gameplay change is made.
+
+The new fixture links the actual placement body and tables at independent
+addresses, along with independently linked construction/collection functions.
+Its original table location is overwritten with inactive selections so surviving
+retail data cannot satisfy source-table checks. All 440 placement cases pass:
+every map/character with stock 0/254/255 and present/missing terrain, plus the
+map-13 primary/extra ownership combinations. All 72 map/character lifecycles
+pass 326 carried calls through spawn, player collection, respawn suppression,
+pool reset and another suppression check. Complete owned state, table guards,
+ordered callbacks and returning ABI agree with retail and rebuilt instructions.
+Real item/collision ownership, contact iteration, stock/inventory changes,
+notification and selection refresh execute; terrain, model drawing, actions,
+selection and sound remain supplied. This is authored CPU evidence, not ordinary
+play or rendered pickups.
+
+Existing unlock regressions retain 118 construction, 233 mission-placement,
+233 collection cases and 44 lifecycle steps. The scalar oracle accepts optional
+table addresses while retaining its original defaults. Required check-all passes
+all thirteen images; test passes 34 tool tests and 250-file Python lint/format.
+GAME now owns 6,765 data bytes plus 739 small-data bytes. Data-only ownership is
+31 units / 31,397 initialized bytes across images. Exact text remains 921
+image-local functions / 460,508 bytes / 688 units, including 480 GAME functions
+and 34 complete nonmatching drafts. Assembly and ordinary-play coverage are
+unchanged.
+
+Fresh shuriken/kunai/poison-dart controller matches retain 28/14/12 differing
+words, all frame or stack-offset choices around an unexplained eight-byte
+interval. Natural projection scopes and inline helpers did not close the gaps.
+T1's afterimage paths use different projection calls and do not justify adding
+unused T2 storage; no padding, register pin or compiler exception is introduced.
+The equipment selector still differs only in its highlight immediate. Continue
+main game/engine matching and remaining source data, then other executable/module
+recovery, complete boundary/SDK audits and ordinary-play integration. The full
+goal remains active.

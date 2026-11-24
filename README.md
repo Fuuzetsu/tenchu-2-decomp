@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 6,597 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 6,765 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -653,13 +653,14 @@ These are instruction/state fixtures, not ordinary editor/play evidence.
 Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-Thirty additional data units own **31,229 initialized bytes**. Eight GAME
-units account for 7,324 bytes in actor, terrain, stealth, AI and item tables,
+31 additional data units own **31,397 initialized bytes**. Nine GAME
+units account for 7,492 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
-destination indices, plus mission-map markers, colors, scales, layers and reveal
-input. The other twenty-two units own the game data module's
-actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references
-use named functions. Data units do not increase function counts or text coverage.
+destination indices, plus mission-map markers, colors, scales, layers, reveal
+input and mission item unlock placements/selections. The other twenty-two units
+own the game data module's actor, motion, cast, stealth, weapon-timing and loot
+definitions. The earlier tables' 64 handler references use named functions.
+Data units do not increase function counts or text coverage.
 The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
 contact centers/radii, shared names, lazy model caches and the final sentinel.
 All 58 weapon groups pass 174 equip/refresh/sheathe steps against original,
@@ -671,6 +672,13 @@ including duplicate records, zero scale and unchecked traversal beyond the final
 height threshold. Another 636 exploration cases and 72 carried updates pass with
 independently relocated C tables and the actual item updater. Existing renderer
 checks retain their packet, reveal-input and unterminated-search coverage.
+Mission item data adds 168 exact bytes for 24 pickup records and 72 map/character
+selections, including the separate map-13/Tatsumaru unlock. All 440 placement
+cases and 72 collection/recheck/reset lifecycles (326 carried calls) pass with
+independently relocated tables and the original table location overwritten.
+Actual item/collision ownership, contact iteration, stock/inventory updates,
+notification and refresh execute; terrain, drawing, actions, selection and sound
+remain supplied. These checks do not establish ordinary play or displayed items.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -922,6 +930,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_resurrection.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_item_update.py # item dispatch, held models, aim feedback and explored-map marking
 ./dev.sh python3 tools/check_item_unlock.py # mission unlock placement, player collection, saved stock and recycling
+./dev.sh python3 tools/check_mission_item_data.py # all 72 map/character selections and carried unlock lifecycles with relocated C tables
 ./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup
 ./dev.sh python3 tools/check_map_screen.py        # 36 samples, screen acceptance and complete culling handoffs
 ./dev.sh python3 tools/check_map_culling.py       # full view windows, distance gates and projection dispatch

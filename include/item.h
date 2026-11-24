@@ -37,6 +37,7 @@ typedef struct MapExplorationLayer {
 } MapExplorationLayer;
 
 typedef struct MissionItemPlacement {
+    /* Unsigned cell coordinates, biased by 127; item is the stock index. */
     unsigned char x, y, z, item;
 } MissionItemPlacement;
 

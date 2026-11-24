@@ -14021,3 +14021,60 @@ tests and 249-file Python lint/format checks pass. The increment adds two C data
 units / 456 initialized bytes, no recovered functions or text, and no assembly
 or ordinary-play coverage. Generated source wrappers, binary payloads, compiler
 experiments and disassembly remain ignored.
+
+
+## Mission item unlock table ownership (2026-11-25)
+
+`src/game.exe/mission_item_data.c` recovers the JP GAME.EXE initialized span
+80083f70..80084018 as 24 MissionItemPlacement records followed by the 24-by-three
+MissionItemIndices table. The exact retail identity remains
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`.
+The existing exact PlaceMissionItemUnlocks body at 80051dac..80051f64 proves
+the unsigned coordinate/item widths, three-byte map stride, cached selected
+character, stock gate, 127 selection threshold and separate record-five lookup
+for map thirteen/character two. Adjacent ItemHandlers and MissionMapRevealCommand
+ownership delimit the complete 168-byte span. The mission controller's armor/
+model branches corroborate character order as Rikimaru, Ayame, Tatsumaru.
+
+Read-only reinspection of `../tenchu-shinobi-gaisen-pc` at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`, ignored
+`private/tenchu2-campaign-20261108/jp-controllers/c/80051dac.c`, corroborates the
+earlier analysis seed. Its omitted constructor argument remains resolved by
+retail instructions and the existing exact C body. No sibling implementation,
+capture, binary payload or generated analysis is added to this repository.
+
+Every one of the 24 records is reached: 37 primary map/character selections
+reference all but record five, which supplies the extra map-13/Tatsumaru pickup.
+The packed coordinates retain `(byte - 127) * 1000 + 500`; the caller leaves the
+fourth VECTOR word untouched and construction copies it. Stock 255 alone permits
+placement. The 127 rows are ordinary threshold inputs; the code remains unchecked
+for malformed maps, characters and indices, as covered by the existing fixture.
+
+`tools/check_mission_item_data.py` reuses the existing item-unlock instruction
+fixture and independently links the data with its actual placement consumer.
+Construction and collection are separately linked into the same source run.
+The linked 168-byte payload is checked in full, and the original data location
+contains inactive selections during the relocated run. All owned gameplay
+buffers, table guards, ordered calls and returning ABI agree on 440 placement
+cases and 72 complete lifecycles / 326 carried calls. The cycles collect all
+selected pickups and recheck persistent stock both before and after pool reset.
+Terrain replies, model drawing, action changes, selection and sound are supplied;
+item/collision ownership, contact iteration, notification and refresh execute.
+This establishes CPU/source-data fidelity, not actual terrain acquisition,
+rendered pickups or ordinary-input play.
+
+The shared expected-state placement method now accepts optional table addresses;
+its default addresses and earlier cases are unchanged. Existing regressions pass
+118 construction, 233 placement, 233 collection cases and 44 lifecycle steps.
+All thirteen images remain exact; 34 tool tests and 250-file Python formatting/
+lint pass. This adds one data unit / 168 bytes, with no new function/text,
+assembly or ordinary-play coverage.
+
+The same review consulted `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/main.exe/ITEM.C::ReqItemLaunch` and
+`src/main.exe/EFFECT.C::DrawAfterimage`, for the remaining T2 projectile stack
+differences. T1's two trail endpoints and separate projection path provide no
+evidence for a third T2 vertex or eight bytes of unused local storage. Fresh
+scope/inline-helper experiments remain ignored and no speculative source change
+is incorporated.

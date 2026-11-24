@@ -4102,6 +4102,14 @@
         "start": "0x72818",
         "size": 16
       }
+    },
+    {
+      "source": "src/game.exe/mission_item_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x72770",
+        "size": 168
+      }
     }
   ],
   "game/event.bin": [

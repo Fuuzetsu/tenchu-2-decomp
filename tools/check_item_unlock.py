@@ -115,12 +115,12 @@ class ExpectedUnlock(ExpectedPickup):
         half(self.state, collision + 26, item | 0x1200)
         return slot + 8
 
-    def mission(self):
+    def mission(self, placements=PLACEMENTS, indices=INDICES):
         character = self.read(SAVE + 0x7BC, "<B")
-        index = self.read(INDICES + self.read(MAP, "<h") * 3 + character, "<B")
+        index = self.read(indices + self.read(MAP, "<h") * 3 + character, "<B")
 
         def try_place(record, character):
-            x, y, z, item = peek(self.state, PLACEMENTS + 4 * record, 4)
+            x, y, z, item = peek(self.state, placements + 4 * record, 4)
             if self.read(SAVE + 24 + character * 30 + item, "<B") == 255:
                 self.place(
                     struct.pack(
