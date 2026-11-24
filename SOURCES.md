@@ -13540,3 +13540,36 @@ transitions retain 437/180/340/307/121; helpers retain 80/265/7/9/45.
 The four data-only units add 1,302 initialized bytes. Exact text/function,
 read-only and handwritten-assembly coverage is unchanged; the named death
 controls are a humanisation of an already matching function.
+
+## Exact nested story texture archive upload
+
+Starting from `db06e7e`, the recorded JP game/event.bin identity supplies the
+608-byte UploadStoryTextureArchive body at 800d5874..800d5ad4. Existing event
+resource provenance above remains applicable. The four remaining instructions
+match when each source-relative pixel/CLUT coordinate precedes addition of its
+destination-region origin in scalar C. Signed halfword inputs keep these
+intermediates within 32-bit range; the stores, register choices, branches and
+helper calls all match the original. No compiler profile, SDK declaration,
+register constraint or inline assembly changes were used.
+
+src/game/event.bin/story_texture_upload.c now owns that text span. The existing
+independent resource fixture selects it from src rather than nonmatching and
+retains 220 archive, 288 character/object, 73 file/sprite, 108 clothing and
+30 live-boundary cases plus twelve carried calls. Original, rebuilt and separately
+linked C agree on guarded buffers, heap state, uploaded data, return values,
+callback order and ABI. Files and GPU upload/sync remain supplied leaves; this
+adds no actual device, rendered-scene or ordinary-play evidence.
+
+Read-only PC revision c3bbf1f12635002f6675aaee298b5d48813cbf2e was rechecked.
+Its private/tenchu2-campaign-20261108/jp-event/c/800d5e80.c and
+jp-controllers/c/8002ba28.c were consulted for neighboring object-loader and
+hurt-controller lifetime/comparison leads. Their ordinary C variants did not
+match; no exported decompiler output or variant was imported. The existing
+T1 revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 was also rechecked; no new
+T1 identity or implementation transfer is claimed.
+
+All thirteen images, 34 tool tests and 244-file Python lint/format checks pass.
+The event inventory has 39 reviewed entries with no gaps or conflicting extents;
+86 external call and 46 data-pointer targets remain unresolved by that census.
+This adds one matching C function / 608 text bytes; data, handwritten assembly
+and runtime/ordinary-play coverage remain separate and unchanged.

@@ -64,7 +64,7 @@ SOURCES = (
     (PORTRAIT, "story_portrait_load.c"),
     (PREPARE, "story_palette_image.c"),
 )
-DRAFTS = {ARCHIVE_UPLOAD, CHARACTER, OBJECT}
+DRAFTS = {CHARACTER, OBJECT}
 OBSERVED = {
     FILE: "file",
     RELOCATE: "bundle",

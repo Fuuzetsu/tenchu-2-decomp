@@ -4337,6 +4337,14 @@
       ]
     },
     {
+      "start": "0x5264",
+      "size": 608,
+      "source": "src/game/event.bin/story_texture_upload.c",
+      "functions": [
+        "UploadStoryTextureArchive"
+      ]
+    },
+    {
       "start": "0x6884",
       "size": 80,
       "source": "src/game/event.bin/story_map.c",

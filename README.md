@@ -44,23 +44,25 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 another 35 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
-`game/event.bin` adds **34 matching C functions / 18,572 text bytes** and
+`game/event.bin` adds **35 matching C functions / 19,180 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
 dispatch, camera updates, retained control reset, drawn/skipped presentation,
 facial animation, image/palette helpers, actor flames, caption preparation/
 glyph conversion, placement and upload, sprite/portrait loading and clothing
-texture assignment.
+texture assignment and nested texture archive upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-All 39 identified event functions now have reviewed C bodies; 34 match exactly.
+All 39 identified event functions now have reviewed C bodies; 35 match exactly.
 The command dispatcher is
 a behavior-checked draft with six differing address-setup instructions; its
 2,412 text bytes and 152-byte switch table do not increase exact C coverage.
 The 664-byte caption drawing draft passes packet checks, with 29 instruction
 differences still outside matching coverage.
-The texture archive upload, character and object loaders have behavior-checked
-drafts: the archive and object bodies differ in four and seven register
-instructions, while the 940-byte character body currently compiles to 928 bytes.
+The character and object loaders have behavior-checked drafts: the object body
+differs in seven register instructions, while the 940-byte character body
+currently compiles to 928 bytes. The 608-byte texture archive uploader matches;
+resource checks retain 719 cases and a twelve-call carried sequence with actual
+bundle, TIM, model and allocator code. File acquisition and GPU calls are supplied.
 The game data module adds **six matching C functions / 5,236 text bytes** and
 40 bytes of C-generated switch tables:
 mission attack-table initialization, equipment-description texture generation and
@@ -614,7 +616,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **904 functions / 455,212 text bytes in 671 units**.
+Total exact C coverage is **905 functions / 455,820 text bytes in 672 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME

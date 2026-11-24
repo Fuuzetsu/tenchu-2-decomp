@@ -54,19 +54,19 @@ initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 35 complete C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
-indirect-call audit remains open. The event module adds 34 matching C functions / 18,572 text bytes in
-32 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
+indirect-call audit remains open. The event module adds 35 matching C functions / 19,180 text bytes in
+33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
 and actor flames, caption preparation and glyph conversion/placement/upload,
-sprite/portrait loading and clothing texture assignment.
+sprite/portrait loading, clothing texture assignment and nested archive upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-All 39 identified event boundaries now have reviewed C bodies; 34 match.
-Command dispatch, caption drawing, texture archive upload and object loading
-are verified drafts with six, 29, four and seven differing instructions,
+All 39 identified event boundaries now have reviewed C bodies; 35 match.
+Command dispatch, caption drawing and object loading
+are verified drafts with six, 29 and seven differing instructions,
 respectively; the 940-byte character loader draft compiles to 928 bytes.
 The separate event inventory has 39 provisional / 39 reviewed entries. Next are
-these five remaining event matches, source data ownership and scene integration,
+these four remaining event matches, source data ownership and scene integration,
 alongside the remaining main game/engine drafts. The game data module now adds
 six matching C functions / 5,236 text bytes in six units, plus forty switch-table
 bytes: attack-table loading,
@@ -331,7 +331,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 904 function bodies / 455,212 text bytes in 671 units, counting
+Total exact C is 905 function bodies / 455,820 text bytes in 672 units, counting
 shared functions separately in each compiled image.
 Twenty-eight separate data units now own 30,773 initialized bytes: six main
 units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
@@ -12733,3 +12733,36 @@ GAME small-data is 739 bytes and game/datamng.bin data is 23,905 bytes.
 Continue remaining gameplay matching gaps, module data/state ownership, the SDK
 and indirect-call audits, all remaining images/modules and ordinary-play
 verification. The complete goal remains active.
+
+
+## Exact story texture archive uploader (2026-11-24)
+
+The stealth/loot increment was committed as `db06e7e` (Codex).
+UploadStoryTextureArchive at 800d5874 now matches all 608 bytes under the unchanged
+-G0 event profile. Computing each source-relative pixel/palette coordinate before
+adding the destination origin resolves the four global-base register differences.
+The source moves from nonmatching to src and owns its actual module span.
+Nested bundle relocation, live inner/outer counts and remap flags, reverse slot
+consumption, unconditional pixel/palette uploads and per-image synchronization
+retain their exact instructions. No helper boundary, data layout or compiler
+setting changes.
+
+The existing resource checker now compiles this exact source independently.
+All 220 archive, 288 character/object, 73 sprite/portrait/clothing-file,
+108 clothing-texture and 30 callback/boundary cases pass, along with the
+12-call carried sequence. Real bundle/TIM/model/heap code executes; file
+acquisition and GPU calls remain supplied. These checks are not ordinary play.
+Required check-all retains thirteen exact images; test passes 34 tool tests
+and 244-file Python lint/format checks. The event inventory remains 39 reviewed
+entries with no gaps or extent conflicts, and 86 call/46 data-pointer targets
+without entries still need audit.
+
+Exact C coverage is now 905 image-local functions / 455,820 text bytes /
+672 units. The event module has 35 exact C / 19,180 bytes / 33 units and four
+remaining drafts. GAME stays at 479 exact C / 35 drafts. Data and assembly
+coverage are unchanged. Ordinary expression, local-lifetime and comparison
+variants did not close the hurt controller's two-instruction scheduling gap,
+attack initiation's eight register differences or object loading's seven
+register differences; their committed drafts remain unchanged. Continue these
+main game/engine gaps, remaining images/modules and ordinary-play verification.
+The complete multi-image goal remains active.

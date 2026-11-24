@@ -16,17 +16,17 @@ int UploadStoryTextureArchive(void *data)
         for (index = 0; index < (bundle->count & 0x7fffffff); index++) {
             image = PrepareStoryPaletteImage((unsigned long *)bundle->entries[index]);
             if (archive->remap[group]) {
-                rect.x = StoryTextureRegions[slot].x +
-                         (image->px - StoryTextureRegions[0].x);
-                rect.y = StoryTextureRegions[slot].y +
-                         (image->py - StoryTextureRegions[0].y);
+                rect.x = (image->px - StoryTextureRegions[0].x) +
+                         StoryTextureRegions[slot].x;
+                rect.y = (image->py - StoryTextureRegions[0].y) +
+                         StoryTextureRegions[slot].y;
                 rect.w = image->pw;
                 rect.h = image->ph;
                 LoadImage(&rect, image->pixel);
-                rect.x = StoryTextureRegions[slot].clut_x +
-                         (image->cx - StoryTextureRegions[0].clut_x);
-                rect.y = StoryTextureRegions[slot].clut_y +
-                         (image->cy - StoryTextureRegions[0].clut_y);
+                rect.x = (image->cx - StoryTextureRegions[0].clut_x) +
+                         StoryTextureRegions[slot].clut_x;
+                rect.y = (image->cy - StoryTextureRegions[0].clut_y) +
+                         StoryTextureRegions[slot].clut_y;
             } else {
                 rect.x = image->px;
                 rect.y = image->py;

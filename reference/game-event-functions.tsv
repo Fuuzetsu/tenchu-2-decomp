@@ -22,7 +22,7 @@
 800d56b0	168	DecodeStoryFaceImage	Descriptive name; signed TIM palette skip, retained descriptor fields and optional texture-slot coordinates; exact C
 800d5758	232	ApplyStoryFaceTexture	Descriptive name; full-word upload counter, reverse model-slot lookup, pixel upload and live mode masking; exact C
 800d5840	52	LoadStoryTextureArchive	Descriptive name; owned file acquisition, nested texture upload and final release; exact C
-800d5874	608	UploadStoryTextureArchive	Descriptive name; nested relative bundles, live remap flags and reverse texture slots; verified C draft, four global-base register instructions differ
+800d5874	608	UploadStoryTextureArchive	Descriptive name; nested relative bundles, live remap flags and reverse texture slots; exact C
 800d5ad4	940	LoadStoryCharacter	Descriptive name; signed mode selection, archive upload, retained freed-instance header and live texture slot; verified C draft, compiles to 928 bytes
 800d5e80	760	LoadStoryObject	Descriptive name; sprite-slot texture placement and retained freed-instance face patching; verified C draft, seven register instructions differ
 800d6178	560	LoadStorySprite	Descriptive name; optional sprite TIM or flame template, free/sync/init order and signed scale; exact C
