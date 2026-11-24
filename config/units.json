@@ -7404,5 +7404,71 @@
         "SampleActorSurroundings"
       ]
     }
+  ],
+  "trial/mapmake.bin": [
+    {
+      "start": "0xf4",
+      "size": 96,
+      "source": "src/trial/mapmake.bin/map_pack.c",
+      "functions": [
+        "PackTrialMap"
+      ]
+    },
+    {
+      "start": "0x154",
+      "size": 128,
+      "source": "src/trial/mapmake.bin/actor_kind.c",
+      "functions": [
+        "FindTrialEditorActorKind"
+      ]
+    },
+    {
+      "start": "0x789c",
+      "size": 76,
+      "source": "src/trial/mapmake.bin/terrain_variant_apply.c",
+      "functions": [
+        "ApplyTrialTerrainVariant"
+      ]
+    },
+    {
+      "start": "0x78e8",
+      "size": 420,
+      "source": "src/trial/mapmake.bin/terrain_variant_cycle.c",
+      "functions": [
+        "CycleTrialTerrainVariant"
+      ]
+    },
+    {
+      "start": "0x7a8c",
+      "size": 84,
+      "source": "src/trial/mapmake.bin/cursor_position.c",
+      "functions": [
+        "GetTrialEditorCursorPosition"
+      ]
+    },
+    {
+      "start": "0x7ae0",
+      "size": 212,
+      "source": "src/trial/mapmake.bin/vector_y.c",
+      "functions": [
+        "RotateTrialEditorVectorY"
+      ]
+    },
+    {
+      "start": "0x7bb4",
+      "size": 212,
+      "source": "src/trial/mapmake.bin/vector_x.c",
+      "functions": [
+        "RotateTrialEditorVectorX"
+      ]
+    },
+    {
+      "start": "0x7c88",
+      "size": 232,
+      "source": "src/trial/mapmake.bin/patrol_position.c",
+      "functions": [
+        "GetTrialPatrolPosition"
+      ]
+    }
   ]
 }

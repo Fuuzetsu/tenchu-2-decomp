@@ -111,7 +111,9 @@
     "size": 34880,
     "sha256": "6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528",
     "load": "0x800cc2c8",
-    "gp": "0x80083a44"
+    "gp": "0x80083a44",
+    "small_data_limit": 0,
+    "entry": "0x800cd290"
   },
   "trial/menulay.bin": {
     "volume_path": "o:\\cdimage\\trial\\module\\menulay.bin",

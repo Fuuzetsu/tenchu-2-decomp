@@ -330,8 +330,16 @@ another 1,439 cover route/waiting/initialization and carried route state. The
 combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
-matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 905 function bodies / 455,820 text bytes in 672 units, counting
+matching coverage. The map-building module now has eight exact C functions /
+1,460 text bytes in eight units, covering packing, actor-kind lookup, terrain
+variants, cursor coordinates, axis rotations and packed patrol traversal.
+Its 42-entry inventory is provisional, with eight reviewed bodies; the editor
+controllers and resource/rendering paths remain raw. The trial menu-layout module
+still has no recovered C. The new editor checker passes eight full-map cases,
+4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
+plus 48 carried edit/pack calls, including independently linked C and real SDK
+sine/cosine. These are instruction/state checks, not ordinary-play evidence.
+Total exact C is 913 function bodies / 457,280 text bytes in 680 units, counting
 shared functions separately in each compiled image.
 Twenty-eight separate data units now own 30,773 initialized bytes: six main
 units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
@@ -12766,3 +12774,43 @@ attack initiation's eight register differences or object loading's seven
 register differences; their committed drafts remain unchanged. Continue these
 main game/engine gaps, remaining images/modules and ordinary-play verification.
 The complete multi-image goal remains active.
+
+
+## First map-building overlay recovery (2026-11-24)
+
+Starting from `979c4b8`, trial/mapmake.bin now owns eight matching C bodies /
+1,460 text bytes. The verified loader at 80045508/80045578 and entry call at
+80045518 establish entry 800cd290. Code runs from 800cc3bc to 800d4038 and uses
+absolute globals, with SDK calls in TRIAL.EXE; the module therefore uses -G0.
+The inventory has 42 provisional entries, eight reviewed, no extent conflicts
+or gaps, and 54 external call targets without entries in this module census.
+The remaining 34 proposed bodies and its initialized data still need review.
+
+PackTrialMap writes all 1,024 working cells without masking indices to six bits.
+FindTrialEditorActorKind retains the one-based byte result, including one for a
+missing kind and wrap at index 255. Terrain cycling reverses direction for group
+mode one and bypasses that mode's height/placement gate. Counts and variant
+indices remain unchecked. Application preserves live definition reads and
+height-before-action writes. Cursor conversion writes X before reading row,
+retaining Y/padding. Both axis rotations retain overflow and the untouched stack
+padding copied with XYZ. Packed patrol traversal ignores route_count and bits
+4..6, supports waiting/facing commands and leaves facing unassigned for nonpositive
+steps. No clamps, default results or padding initialization were added.
+
+The new checker compares guarded state, outputs and returning ABI across original,
+rebuilt and independently linked C: eight maps / 8,192 cells, 4,683 actor-kind
+cases, 32 terrain applications, 1,536 variant cycles, 96 cursor cases, 384 rotations
+and 416 patrol cases. Forty-eight carried edit/pack calls retain state between
+calls and execute the actual variant application helper. Actual SDK sine/cosine
+run; separately seeded stack/register values expose the original uninitialized
+results. The complete module image must remain unchanged. Editor controllers,
+resource loading, rendering and ordinary-play validation remain open.
+
+Required check-all passes all thirteen exact images. Test passes 34 tool tests
+and 245-file Python formatting/lint. Coverage is now 913 image-local C functions /
+457,280 text bytes / 680 units. GAME remains 479 exact C and 35 drafts; data and
+handwritten assembly coverage are unchanged. Ordinary type, local-lifetime and
+comparison variants did not close the corpse/fragment, event-command or caption
+gaps; their committed drafts remain unchanged. Continue main game/engine matching
+and editor camera/placement/patrol controllers, then remaining images, complete
+boundary/data audits and ordinary-play evidence. The full goal remains active.

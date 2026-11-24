@@ -1,0 +1,10 @@
+# address	size	name	identity evidence
+# Reviewed boundaries; other automatic splits remain provisional.
+800cc3bc	96	PackTrialMap	JP callers 800cd4a8/800cd66c/800cd6b8/800cd6fc; packs 1024 working cells without field masks; exact C
+800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C
+800d3b64	76	ApplyTrialTerrainVariant	JP callers 800d1d80/800d1f54/800d3d38; byte terrain selection then live definition height/action copies; exact C
+800d3bb0	420	CycleTrialTerrainVariant	JP callers 800d17b0/800d1824/800d1c2c; reversible variant wrap and placement/height gate; exact C
+800d3d54	84	GetTrialEditorCursorPosition	Complete JP leaf; no direct call/aligned pointer found in TRIAL.EXE or this overlay; signed cell coordinates to world X/Z, retains Y/pad; exact C
+800d3da8	212	RotateTrialEditorVectorY	JP camera caller 800d3ab8; sine then cosine, X/Z arithmetic and copied uninitialized pad; exact C
+800d3e7c	212	RotateTrialEditorVectorX	JP camera caller 800d3aa8; sine then cosine, Z/Y arithmetic and copied uninitialized pad; exact C
+800d3f50	232	GetTrialPatrolPosition	JP callers 800d24e4/800d28f0; packed movement/wait traversal, unchecked count and nonpositive-count facing; exact C

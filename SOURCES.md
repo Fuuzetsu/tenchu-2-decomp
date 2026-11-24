@@ -13573,3 +13573,75 @@ The event inventory has 39 reviewed entries with no gaps or conflicting extents;
 86 external call and 46 data-pointer targets remain unresolved by that census.
 This adds one matching C function / 608 text bytes; data, handwritten assembly
 and runtime/ordinary-play coverage remain separate and unchanged.
+
+
+## Trial map-building overlay helpers
+
+Starting from local revision `979c4b8`, the authoritative image is the existing
+hash-verified JP trial/mapmake.bin, SHA-256
+`6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`,
+loaded at 800cc2c8 with inherited trial GP 80083a44. TRIAL.EXE calls the loader
+at 80045508/80045578 and enters the overlay at 800cd290 from 80045518. Its path
+pointer is 80012b78; the existing loader uses the module load-slot word at
+80012804. The reviewed code interval 800cc3bc..800d4038 has no GP-relative
+accesses and calls SDK routines in TRIAL.EXE. The image's -G0 setting follows
+these instructions, not a per-function matching exception.
+
+The new reference/trial-mapmake-functions.tsv records eight complete boundaries
+and their T2 callers. src/trial/mapmake.bin owns packing at 800cc3bc / 96 bytes,
+actor-kind lookup at 800cc41c / 128, terrain application at 800d3b64 / 76,
+variant cycling at 800d3bb0 / 420, cursor conversion at 800d3d54 / 84,
+Y/X vector rotation at 800d3da8 and 800d3e7c / 212 each, and packed patrol
+traversal at 800d3f50 / 232. Descriptive names follow T2 data/call behavior;
+no debug identity is claimed. No direct call or aligned pointer to the cursor
+leaf was found in TRIAL.EXE or this overlay. The camera helper at 800d3a44 calls
+the X and Y rotations at 800d3aa8/800d3ab8. Patrol-editor callers are 800d24e4
+and 800d28f0. Existing trial_map.h layouts and trial_ai.h mission-header ownership
+supply the verified shared types; no decompiler output is imported.
+
+Read-only comparison sources are:
+
+- `../tenchu-decomp`, revision
+  `78c1d9725eb5bd7da87b974ab87a3395f36619d8`: src/trial.exe/mission_editor.h,
+  terrain_geometry.h, IsTrialPatrolStepBlocked.c, EditTrialPatrols.c and
+  SetupTrialMission.c provide editor/route context. T1's four-byte route records
+  differ from T2's packed bytes. The matrix-based rotation in src/trial.exe/EFFECT.C is not
+  identified as either T2 axis helper. No T1 implementation is transferred.
+- `../tenchu-shinobi-gaisen-pc`, revision
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`:
+  crates/tenchu-assets/src/tenchu2/layout.rs provides campaign-route context;
+  that representation is distinct from this trial packed route and is not imported.
+- `../tenchu-decomp-glitch-research`, revision
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`: file inventory only; no new code
+  or identity evidence is taken from it.
+- `../tenchu-viewer`, revision
+  `677cdc1f37710eec17b0479e7714dc3be09f2003`: README.md patrol context and
+  BIZHAWK.md capture/replay workflow remain reference material. This increment
+  adds no capture or ordinary-play claim.
+
+The C preserves unmasked packed indices, missing-kind return one, byte index
+wrap, unchecked terrain groups/counts, group-mode-one reversal/gate bypass,
+aliased read/write order, signed coordinate narrowing and fixed-point overflow.
+Both rotations copy an uninitialized VECTOR pad from their stack temporary.
+Nonpositive patrol steps leave facing in the incoming T4 register; positive
+steps decode wait bit seven and heading bits two/three, otherwise moving by
+bits zero/one. Neither route_count nor a 160-step bound is checked by this leaf.
+
+New tools/check_trial_editor.py runs the original image, exact rebuild and all
+eight C units linked into the separate source arena. Scalar expectations compare
+entire owned buffers/guards and returning ABI. It passes eight maps / 8,192 cells,
+4,683 kind lookups, 32 applications, 1,536 cycles, 96 cursor cases, 384 rotations,
+416 patrol cases and 48 carried edit/pack calls. Actual sine/cosine and the nested
+terrain-application body execute. Seeded stack/T4 values verify the untouched
+results instead of assuming zero; inputs include aliasing, narrowing, overflow,
+invalid counts and all 256 patrol command bytes. The full module must remain
+unchanged. These helpers require no supplied device callbacks, but their tests
+do not execute editor resource acquisition, rendering or the interactive loop.
+
+All thirteen image comparisons, 34 tool tests and 245-file Python lint/format
+checks pass. The provisional inventory reports 42 entries / eight reviewed,
+zero extent conflicts/gaps, 54 external call targets and no data-pointer targets
+without entries. This is not a completed census. This increment adds eight
+exact C functions / 1,460 bytes / eight units; source data, handwritten assembly
+and ordinary-play coverage are unchanged. Generated analysis and all game bytes
+remain in ignored directories.

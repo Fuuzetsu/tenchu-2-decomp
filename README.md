@@ -616,7 +616,16 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **905 functions / 455,820 text bytes in 672 units**.
+The map-building module, `trial/mapmake.bin`, adds **eight matching C functions /
+1,460 text bytes**: map packing, actor-kind lookup, terrain-variant application
+and cycling, cursor coordinates, two vector rotations and packed patrol traversal.
+Its inventory has 42 provisional entries, eight reviewed. Checks compare original,
+rebuilt and independently linked C across eight full maps, 4,683 actor-kind cases,
+1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
+edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,
+uninitialized results and write ordering remain intact; the editor loop, resources,
+rendering and ordinary play are not covered by these helper checks.
+Total exact C coverage is **913 functions / 457,280 text bytes in 680 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME
@@ -636,8 +645,8 @@ This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
 to C; explicit `kind: "asm"` entries have separate byte/unit totals and never
 increase C coverage. Source-kind and ownership checks reject ambiguous options.
-The three game modules and trial data module use a zero small-data limit (`-G0`),
-matching their absolute global accesses; executable sources retain the default
+The three game modules and trial data/map-building modules use a zero small-data
+limit (`-G0`), matching their absolute global accesses; executable sources retain the default
 `-G8` profile. The same image setting
 applies to builds, standalone matching and independently linked fixtures.
 Independent trial fixtures place every declared source unit in a bounded test
@@ -661,6 +670,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/inventory.py --target game/datamng.bin
 ./dev.sh python3 tools/disassemble.py trial/datamng.bin
 ./dev.sh python3 tools/inventory.py --target trial/datamng.bin
+./dev.sh python3 tools/disassemble.py trial/mapmake.bin
+./dev.sh python3 tools/inventory.py --target trial/mapmake.bin
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp
 ./dev.sh python3 tools/t1_candidates.py ../tenchu-decomp --instruction-shape \
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
@@ -790,6 +801,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
 ./dev.sh python3 tools/check_trial_actor_setup.py # real trial actor/model/motion construction, texture relocation, player initialization and mission arena reset
 ./dev.sh python3 tools/check_trial_mission_resources.py # theme/CAB/mesh/collision/visibility/actor lifetimes through mission cleanup and arena reset
+./dev.sh python3 tools/check_trial_editor.py # map packing, variants, cursor/rotation/patrol helpers and carried edits
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges
