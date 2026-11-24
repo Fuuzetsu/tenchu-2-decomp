@@ -14019,3 +14019,68 @@ Additional attack-entry lookup probes (column-base, table-pointer and assignment
 inside the effect test) retain its eight A0/V1 differences. Conditional event
 selection and split row pointers change the size and are not adopted. Their
 evidence remains ignored in .build/main-controller-layout-20261125.
+
+## Shared trial projection, face packets and spline assembly (2026-11-25)
+
+Starting from `2f9a908`, five more trial game/engine bodies use the reviewed main
+handwritten sources. ProjectModelVertices at 80018c3c is 560 bytes; its software
+variant at 80018e6c is 636; its clamped variant at 800190e8 is 824. DrawModelFaces
+at 80019420 owns 5,832 bytes through the motion-loader boundary at 8001aae8,
+including its 56-byte dispatch table. EvaluateSpline at 8002ec4c is 204 bytes.
+All five complete spans match after linking against trial globals and addresses.
+No instructions, assets or generated listings were copied into new source files.
+
+Trial DrawModelInstance's direct calls verify all four rendering entries.
+GetSpline calls EvaluateSpline at 8001bc28. DrawModelFaces and the SDK work-pointer
+accessors independently establish SdkWorkBase at 800ca848. SDK initialization at
+80066018/8006601c sets ZSF3 to 0x155, as in the existing face oracle. These are
+verified T2 identities and bindings, not inferred T1 debug symbols.
+
+tools/check_model_pipeline.py runs both game.exe and trial.exe against retail,
+rebuilt and independently relocated versions of the five assembly units. The
+source path poisons all five original spans, including the original face table.
+Each image passes 792 cases: 133 software projection, 94 batch/clamped, 315 full
+packet/ordering/subdivision, 98 carried projection/face pairs and 152 spline
+arithmetic cases, plus the retained software depth-subtraction overflow trap.
+Returning stack, GP and saved registers are checked. Guarded inputs, projected
+vertices, complete packet arenas, ordering links and work cursors are checked.
+
+The carried cases use both RAM and scratchpad, triangle and quad faces, all seven
+valid draw modes and seven depths across clipping/subdivision/fog boundaries.
+They retain the packet cursor and ordering chains for seven successive draws.
+Software count+1, rounded batch triples and final lookahead remain observable.
+H and RTPT results are supplied; NCLIP, AVSZ3 and spline MVMVA use the existing
+bounded operation models. Matrix setup/draw dispatch, full GTE behavior, GPU
+timing/rasterization and ordinary play remain outside this new fixture. Positive
+face counts with invalid modes 7..15 still have the original unchecked dispatch;
+only their nonpositive-count exits are covered here.
+
+TrialMachine now hooks spline COP2 operations at the independently relocated
+evaluator as well as its retail address. Its existing engine checker retains
+1,905 owned cases, and the trial model checker retains 357. The main motion
+regression retains 152 evaluator, 110 tangent/seek and 176 playback cases.
+Trial graphics retains 1,631 cases, including presentation and compaction.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+265-file Python lint/format. Verification logs remain ignored in
+.build/trial-handwritten-20261125.
+
+Exact C remains 946 image-local functions / 503,876 text bytes / 710 units.
+Trial remains 353 C functions / 171,108 bytes / 252 units, plus 1,614 read-only
+bytes and 33 complete drafts. Its handwritten count rises from one / 108 bytes
+to six / 8,164 text-section bytes; main remains six / 8,164. The added 8,056 bytes
+are assembly coverage, not C. Trial's partial reference census rises from 387 to
+392: 353 exact C, 33 drafts and six handwritten functions. Initialized-data-only
+ownership and ordinary-play coverage are unchanged.
+
+Additional readable main attack probes (paired/per-collision inline disabled
+tests, signed/unsigned flag forms and alternative initial range tests) do not
+match. The compiler retains the disable mask in a saved register and spills the
+weapon pointer, unlike retail; most forms remain 5,584 versus 5,592 bytes with
+96-byte versus 88-byte frames. They remain ignored in
+.build/main-attack-shape-20261125. Physics still has 44 differing words in each
+image, including its unexplained 80-byte versus 104-byte frame. No dummy storage
+or register pinning is introduced to close these gaps.
+
+Continue main attack/physics and the other documented C gaps, then remaining
+trial/other-image game/engine recovery, the full boundary/data/SDK audit and
+ordinary-play integration. The complete multi-image goal remains active.

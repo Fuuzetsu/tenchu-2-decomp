@@ -70,6 +70,13 @@ class TrialMachine(MotionMachine):
             self.load_source(address, code)
             for original, offset in entries:
                 self.redirects[original] = address + offset
+                if original == symbols["EvaluateSpline"]:
+                    self.cpu.hook_add(
+                        unicorn.UC_HOOK_CODE,
+                        self.cop2,
+                        begin=address + offset,
+                        end=address + offset + 0xC8,
+                    )
                 if original == symbols["UpdateModelPart"] and not model_coordinates:
                     continue
                 self.cpu.hook_add(
@@ -449,7 +456,7 @@ def main():
         "vectors": check_vectors(machines),
     }
     print(
-        f"TRIAL engine: {sum(counts.values())} owned cases pass retail/rebuilt/independent C; {counts}; returning ABI/guards"
+        f"TRIAL engine: {sum(counts.values())} owned cases pass retail/rebuilt/independent source; {counts}; returning ABI/guards"
     )
 
 

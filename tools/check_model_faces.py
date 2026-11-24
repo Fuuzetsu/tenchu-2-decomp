@@ -33,6 +33,16 @@ VERTEX_BUFFER = 0x8008E4EC
 MODE = 0x8008E4F0
 BIAS = 0x8008E4F2
 LIMIT = 0x8008EA98
+SYMBOLS = {
+    "DrawModelFaces": DRAW,
+    "SdkWorkBase": WORK_BASE,
+    "CurrentOrderingTable": CURRENT_OT,
+    "CurrentModelColors": CURRENT_COLORS,
+    "ModelVertexBuffer": VERTEX_BUFFER,
+    "ModelDrawMode": MODE,
+    "ModelOrderingBias": BIAS,
+    "ModelDepthLimit": LIMIT,
+}
 PACKET_SIZE = 4096
 OT_WORDS = 4096
 PALETTE = [
@@ -51,11 +61,14 @@ def triangle_depth(depths):
 
 
 class FaceMachine(Machine):
-    def __init__(self, image):
-        super().__init__(image)
+    def __init__(self, image, *, symbols=SYMBOLS, **kwargs):
+        super().__init__(image, **kwargs)
         self.registers = [0] * 32
         self.commands = []
-        self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.cop2, begin=DRAW, end=END - 4)
+        entry = symbols["DrawModelFaces"]
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.cop2, begin=entry, end=entry + END - DRAW - 4
+        )
 
     def cop2(self, cpu, address, size, data):
         instruction = struct.unpack("<I", get(self, address, 4))[0]
@@ -293,7 +306,7 @@ def encode_face(face):
     )
 
 
-def check(machines):
+def check(machines, symbols=SYMBOLS):
     cases = []
     for count in (3, 4):
         offsets = (0, 8, 16, -1 if count == 3 else 24)
@@ -414,20 +427,21 @@ def check(machines):
             put(machine, PACKETS - 8, b"\x69" * 8 + before + b"\x96" * 8)
             put(machine, ORG - 16, ordering)
             for address, value in (
-                (WORK_BASE, PACKETS + cursor),
-                (CURRENT_OT, OT),
-                (CURRENT_COLORS, COLORS),
-                (VERTEX_BUFFER, VERTICES),
-                (LIMIT, limit),
+                (symbols["SdkWorkBase"], PACKETS + cursor),
+                (symbols["CurrentOrderingTable"], OT),
+                (symbols["CurrentModelColors"], COLORS),
+                (symbols["ModelVertexBuffer"], VERTICES),
+                (symbols["ModelDepthLimit"], limit),
             ):
                 put(machine, address, struct.pack("<I", value & 0xFFFFFFFF))
-            put(machine, MODE, struct.pack("<Hh", mode, bias))
+            put(machine, symbols["ModelDrawMode"], struct.pack("<H", mode))
+            put(machine, symbols["ModelOrderingBias"], struct.pack("<h", bias))
             saved = [0x31570000 + i * 37 for i in range(8)]
             for i, value in enumerate(saved):
                 machine.cpu.reg_write(mips.UC_MIPS_REG_S0 + i, value)
             machine.cpu.reg_write(mips.UC_MIPS_REG_FP, 0x71717171)
             machine.commands.clear()
-            machine.call(DRAW, HEADER)
+            machine.call(symbols["DrawModelFaces"], HEADER)
             actual = get(machine, PACKETS, PACKET_SIZE)
             if actual != expected.data:
                 offset = next(
@@ -437,7 +451,7 @@ def check(machines):
                     f"face packet mismatch at byte {offset:#x}, case {case_index}: {mode, limit, bias, count}, {faces}, {vertices}; actual {actual[offset : offset + 8].hex()}, expected {expected.data[offset : offset + 8].hex()}"
                 )
             if (
-                get(machine, WORK_BASE, 4)
+                get(machine, symbols["SdkWorkBase"], 4)
                 != struct.pack("<I", PACKETS + expected.cursor)
                 or get(machine, ORG - 16, len(ordering)) != expected.ordering
                 or machine.commands != expected.commands

@@ -246,7 +246,7 @@ def check_splines(machines):
     return checked
 
 
-def check_evaluator(machines):
+def check_evaluator(machines, *, entry=EVALUATE):
     rows = machines[0].basis + [
         (32767,) * 4,
         (-32768,) * 4,
@@ -299,7 +299,7 @@ def check_evaluator(machines):
                     + struct.pack("<4h", 123, -456, 789, 0x4321)
                     + b"\x96" * 8,
                 )
-                machine.call(EVALUATE, OUTPUT, CONTROLS, CLIP + 0x100)
+                machine.call(entry, OUTPUT, CONTROLS, CLIP + 0x100)
                 if get(machine, OUTPUT - 8, 24) != b"\x69" * 8 + expected + b"\x96" * 8:
                     raise ValueError(
                         f"spline MAC/narrowing/output guard differs: {row}, {first, second, start, end}"

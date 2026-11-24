@@ -65,6 +65,10 @@
 80018974	572	DrawModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018bb0	32	FreeModelInstance	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018bd0	108	CompactOrderingTable	Verified trial presentation callers and complete instruction identity with main handwritten DMA traversal; source assembly counted separately
+80018c3c	560	ProjectModelVertices	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
+80018e6c	636	ProjectModelVerticesSoftware	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
+800190e8	824	ProjectModelVerticesClamped	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
+80019420	5832	DrawModelFaces	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
 8001aae8	260	LoadMotion	Exact shared main algorithm with verified trial paths/library/common table; mission caller 80049ab4; actual file allocation, relocation and registration checked
 8001abec	236	LoadTrialMenuMotion	Exact trial C; menulay callers 800cc65c/800ccb90; releases prior library and loads/relocates demo.mot for nonnegative short mode, retaining common registrations
 8001acd8	220	SetupMotionRegist	Exact shared main algorithm; callers 8001abd4/8001ade0 and menulay 800cc668; first matching motion id and original null-entry access preserved
@@ -146,6 +150,7 @@
 8002ead0	96	GetDirection	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002eb30	184	GetHorizontalDistanceAndDirection	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002ebe8	64	GetVectorDifference	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8002ec4c	204	EvaluateSpline	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
 8002ed18	1780	InitEffects	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f40c	32	ResetEffectSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f42c	8	InitMapEffects	Verified TRIAL mission-entry caller and complete empty body; trial omits campaign weather setup; exact target C

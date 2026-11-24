@@ -495,6 +495,8 @@ PROVIDE(GsClearOt = 0x80065d50);
 PROVIDE(GsGetTimInfo = 0x80066180);
 PROVIDE(GsSetWorkBase = 0x80066340);
 PROVIDE(GsGetWorkBase = 0x80066350);
+/* Shared by DrawModelFaces and the SDK work-pointer accessors. */
+PROVIDE(SdkWorkBase = 0x800ca848);
 PROVIDE(GsSetRefView2 = 0x80066360);
 PROVIDE(GsGetLw = 0x80066900);
 PROVIDE(GsGetLs = 0x80066c40);

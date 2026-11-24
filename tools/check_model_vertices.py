@@ -28,6 +28,14 @@ READ_H = 0x80018A70
 CLIP_DEPTH = 0x80018AD4
 DEPTH_LIMIT = 0x8008EA98
 VERTEX_BUFFER = 0x8008E4EC
+SYMBOLS = {
+    "ProjectModelVerticesSoftware": PROJECT,
+    "ProjectModelVertices": BATCH,
+    "ProjectModelVerticesClamped": CLAMPED,
+    "ModelDrawMode": DRAW_MODE,
+    "ModelDepthLimit": DEPTH_LIMIT,
+    "ModelVertexBuffer": VERTEX_BUFFER,
+}
 PART = 0x80110000
 MATRIX = 0x80111000
 VERTICES = 0x80112000
@@ -36,7 +44,7 @@ IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
 
 @contextmanager
-def projection_distance(machine, value):
+def projection_distance(machine, value, *, entry=PROJECT):
     reads = []
 
     def hook(cpu, address, size, data):
@@ -47,7 +55,8 @@ def projection_distance(machine, value):
         cpu.reg_write(mips.UC_MIPS_REG_T0, value & 0xFFFFFFFF)
         cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
-    handle = machine.cpu.hook_add(unicorn.UC_HOOK_CODE, hook, begin=READ_H, end=READ_H)
+    read_h = entry + READ_H - PROJECT
+    handle = machine.cpu.hook_add(unicorn.UC_HOOK_CODE, hook, begin=read_h, end=read_h)
     try:
         yield reads
     finally:
@@ -81,7 +90,7 @@ def project(vertex, matrix, translation, distance, limit):
     return struct.pack("<2h2H", short(x), short(y), depth & 65535, flags), True
 
 
-def check_software(machines):
+def check_software(machines, symbols=SYMBOLS):
     cases = []
     for x, y, z in (
         (0, 0, -1),
@@ -159,14 +168,15 @@ def check_software(machines):
             put(
                 machine, OUTPUT - 8, b"\x69" * 8 + b"\xa5" * len(expected) + b"\x96" * 8
             )
-            put(machine, VERTEX_BUFFER, struct.pack("<I", OUTPUT))
-            put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
+            put(machine, symbols["ModelVertexBuffer"], struct.pack("<I", OUTPUT))
+            put(machine, symbols["ModelDepthLimit"], struct.pack("<i", limit))
             saved = [0x31570000 + i * 37 for i in range(8)]
             for i, value in enumerate(saved):
                 machine.cpu.reg_write(mips.UC_MIPS_REG_S0 + i, value)
             machine.cpu.reg_write(mips.UC_MIPS_REG_FP, 0x71717171)
-            with projection_distance(machine, distance) as reads:
-                machine.call(PROJECT, PART, MATRIX)
+            entry = symbols["ProjectModelVerticesSoftware"]
+            with projection_distance(machine, distance, entry=entry) as reads:
+                machine.call(entry, PART, MATRIX)
             if (
                 get(machine, OUTPUT - 8, len(expected) + 16)
                 != b"\x69" * 8 + expected + b"\x96" * 8
@@ -193,13 +203,15 @@ def check_software(machines):
     return len(cases)
 
 
-def check_depth_trap(machines):
+def check_depth_trap(machines, symbols=SYMBOLS):
+    entry = symbols["ProjectModelVerticesSoftware"]
+    clip_depth = entry + CLIP_DEPTH - PROJECT
     for machine in machines:
         put(machine, PART, struct.pack("<4hII", 0, 0, 0, -1, 0, VERTICES))
         put(machine, VERTICES, bytes(8))
         put(machine, MATRIX, struct.pack("<9h2x3i", *IDENTITY, 0, 0, 0x7FFFFFFF))
-        put(machine, DEPTH_LIMIT, struct.pack("<i", -1))
-        put(machine, VERTEX_BUFFER, struct.pack("<I", OUTPUT))
+        put(machine, symbols["ModelDepthLimit"], struct.pack("<i", -1))
+        put(machine, symbols["ModelVertexBuffer"], struct.pack("<I", OUTPUT))
         put(machine, OUTPUT, b"\xa5" * 8)
         reached = []
 
@@ -207,15 +219,15 @@ def check_depth_trap(machines):
             reached.append(address)
 
         handle = machine.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, at_sub, begin=CLIP_DEPTH, end=CLIP_DEPTH
+            unicorn.UC_HOOK_CODE, at_sub, begin=clip_depth, end=clip_depth
         )
         try:
-            with projection_distance(machine, 300):
+            with projection_distance(machine, 300, entry=entry):
                 try:
-                    machine.call(PROJECT, PART, MATRIX)
+                    machine.call(entry, PART, MATRIX)
                 except unicorn.UcError as error:
                     if error.errno != unicorn.UC_ERR_EXCEPTION or reached != [
-                        CLIP_DEPTH
+                        clip_depth
                     ]:
                         raise
                 else:
@@ -310,7 +322,7 @@ def batch_record(x, y, z, mode, limit, clamped):
     return struct.pack("<2h2H", x, y, z, flags)
 
 
-def check_batches(machines):
+def check_batches(machines, symbols=SYMBOLS):
     triples = [
         [(-160, -128, 1599), (159, 127, 1600), (160, 128, 1601)],
         [(-161, -129, 1), (0, 0, 65535), (137, -211, 0)],
@@ -330,7 +342,11 @@ def check_batches(machines):
         for index in (0, 7, 65535)
         for triple in triples
     ]
-    for entry in (BATCH, CLAMPED):
+    for name, clamped in (
+        ("ProjectModelVertices", False),
+        ("ProjectModelVerticesClamped", True),
+    ):
+        entry = symbols[name]
         for count, mode, limit, index, results in cases:
             groups = max(1, (count + 2) // 3)
             vertices = bytearray((i * 19 + 31) & 255 for i in range((groups + 1) * 24))
@@ -339,7 +355,7 @@ def check_batches(machines):
                 "<4hII", 123, -456, 789, -1, count & 0xFFFFFFFF, VERTICES
             )
             expected = b"".join(
-                batch_record(*vertex, mode, limit, entry == CLAMPED)
+                batch_record(*vertex, mode, limit, clamped)
                 for triple in results[:groups]
                 for vertex in triple
             )
@@ -355,11 +371,14 @@ def check_batches(machines):
                     OUTPUT - 8,
                     b"\x69" * 8 + before + b"\xa5" * len(expected) + b"\x96" * 8,
                 )
-                put(machine, VERTEX_BUFFER, struct.pack("<I", OUTPUT))
-                put(machine, DEPTH_LIMIT, struct.pack("<i", limit))
-                put(machine, DRAW_MODE, struct.pack("<H", mode))
+                put(machine, symbols["ModelVertexBuffer"], struct.pack("<I", OUTPUT))
+                put(machine, symbols["ModelDepthLimit"], struct.pack("<i", limit))
+                put(machine, symbols["ModelDrawMode"], struct.pack("<H", mode))
                 machine.cpu.reg_write(mips.UC_MIPS_REG_S2, 0x71717171)
-                with projected_triangles(machine, entry, results) as inputs:
+                extent = 824 if clamped else 560
+                with projected_triangles(
+                    machine, entry, results, code_ranges=((entry, entry + extent - 4),)
+                ) as inputs:
                     machine.call(entry, PART)
                 if (
                     get(machine, OUTPUT - 8, len(before) + len(expected) + 16)

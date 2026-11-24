@@ -5211,6 +5211,42 @@
       ]
     },
     {
+      "kind": "asm",
+      "start": "0x743c",
+      "size": 560,
+      "source": "src/game.exe/model_project_batch.s",
+      "functions": [
+        "ProjectModelVertices"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x766c",
+      "size": 636,
+      "source": "src/game.exe/model_project_software.s",
+      "functions": [
+        "ProjectModelVerticesSoftware"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x78e8",
+      "size": 824,
+      "source": "src/game.exe/model_project_clamped.s",
+      "functions": [
+        "ProjectModelVerticesClamped"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x7c20",
+      "size": 5832,
+      "source": "src/game.exe/model_faces.s",
+      "functions": [
+        "DrawModelFaces"
+      ]
+    },
+    {
       "start": "0x92e8",
       "size": 2196,
       "source": "src/trial.exe/motion_setup.c",
@@ -5936,6 +5972,15 @@
       "source": "src/game.exe/vector_difference.c",
       "functions": [
         "GetVectorDifference"
+      ]
+    },
+    {
+      "kind": "asm",
+      "start": "0x1d44c",
+      "size": 204,
+      "source": "src/game.exe/spline_evaluate.s",
+      "functions": [
+        "EvaluateSpline"
       ]
     },
     {

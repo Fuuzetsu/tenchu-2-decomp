@@ -122,8 +122,17 @@ reverb/volume and XA playback,
 geometry helpers and shared actor lookup, drawing, dispatch, actions, weapons,
 recovery, wall/ledge/jump, audio and effect helpers.
 Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
-instruction bytes; its effect dispatcher includes another 48. A separate 108-byte
-handwritten ordering-table compactor is exact and excluded from C coverage.
+instruction bytes; its effect dispatcher includes another 48. Six reviewed
+handwritten functions / 8,164 text-section bytes are exact and excluded from C
+coverage: ordering-table compaction, three vertex projectors, face packets and
+spline evaluation. The total includes the face renderer's 56-byte dispatch table.
+The shared main/trial rendering checker passes 792 cases and a depth-overflow trap
+per image on retail, rebuilt and independently relocated source. Its 98 carried
+projection/face pairs retain actual output buffers, packet cursors and ordering
+links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
+remain supplied; rendered pixels and ordinary-play coverage are unchanged.
+Trial's partial census now has 392 reviewed boundaries: 353 matching C, 33 complete
+nonmatching drafts and six handwritten functions.
 The trial checkers pass 1,905 engine cases
 and 892 actor transition/contact cases, including independently relocated C and
 switch tables.
@@ -931,6 +940,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_ordering.py          # handwritten DMA-chain compaction
 ./dev.sh python3 tools/check_model_vertices.py    # CPU projection and batched GTE clipping/lookahead
 ./dev.sh python3 tools/check_model_faces.py       # face packets, fog, subdivision and ordering links
+./dev.sh python3 tools/check_model_pipeline.py    # trial projection/packets/spline source, RAM/scratchpad handoffs
+./dev.sh python3 tools/check_model_pipeline.py --target game.exe  # shared main renderer/source regression
 ./dev.sh python3 tools/check_gpu_packets.py       # effect packets, DMA links, overlap and work-buffer advancement
 ./dev.sh python3 tools/check_texture_effects.py   # animated VRAM copies, scroll splits and optional JP scroll replay
 ./dev.sh python3 tools/check_texture_effects.py --private /path/to/existing/tenchu2-campaign-20261108

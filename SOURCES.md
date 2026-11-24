@@ -15282,3 +15282,77 @@ Required check-all passes all thirteen images; test passes 34 tool tests and
 Both now have 33 remaining complete drafts. Boundary census, data-only ownership,
 handwritten and ordinary-play coverage are unchanged. Ignored comparison probes
 and verification logs are in .build/main-controller-layout-20261125 and .build/match.
+
+## Trial handwritten rendering and spline reuse (2026-11-25)
+
+Starting from `2f9a908`, config/units.json binds five existing reviewed GAME sources
+to their complete trial counterparts: src/game.exe/model_project_batch.s at
+80018c3c / 560 bytes, model_project_software.s at 80018e6c / 636,
+model_project_clamped.s at 800190e8 / 824, model_faces.s at 80019420 / 5,832 and
+spline_evaluate.s at 8002ec4c / 204. Their semantic macro includes are unchanged.
+Pinned assembler/linker comparisons match every byte with trial bindings. The
+face extent includes its 56-byte mode table and ends exactly at LoadMotion,
+8001aae8. All five remain explicitly kind=asm, separate from C and raw spans.
+
+Trial DrawModelInstance calls the standard projector at 80018ac4/80018b68, the
+software projector at 80018b28, the clamped projector at 80018b78, and face
+submission at 80018b3c/80018b84. GetSpline calls the evaluator at 8001bc28.
+The face entry at 80019468/8001946c loads 800ca848; GsSetWorkBase at 80066340 and
+GsGetWorkBase at 80066350 store/load the same pointer. This independently verifies
+the new SdkWorkBase binding. Trial SDK words 24080155 and 48c8e800 at
+80066018/8006601c initialize ZSF3 to 341, supporting the reused AVSZ3 boundary.
+Complete instruction identity, these actual callers and the target globals
+establish reuse; similarity or a T1 name alone is not counted as proof.
+
+Read-only references remain at:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/eval_spline_gte_.c and docs/gte-policy.md corroborate the separately
+  shifted end-tangent term and the historical handwritten GTE implementation.
+  T2's own reviewed source, ABI and byte comparisons determine this recovery.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-assets/src/tenchu2/model.rs, especially the 28-byte face decoder,
+  corroborates UV/page/palette/shade layout. Its exact -1 triangle sentinel is
+  narrower than retail's signed negative fourth offset; retail remains decisive.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511,
+  README.md: the existing ordinary-play BizHawk path remains the relevant workflow.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003, README.md:
+  standalone inspection and optional live BizHawk observation remain distinct
+  from gameplay evidence. No viewer output is used to claim T2 renderer recovery.
+
+tools/check_model_pipeline.py reuses the existing projection, face-packet and
+spline scalar expectations, parameterizing their image bindings rather than
+duplicating the algorithms. It checks retail, rebuilt and independently relocated
+assembly, poisoning all five original spans in the independent case. Each image
+passes 792 cases and the software depth-overflow trap: 133 software, 94 batched,
+315 packet/ordering/subdivision, 98 carried projection/face and 152 spline cases.
+Every returning call checks saved registers, GP and stack. All owned input/output
+guards, full packet bytes including untouched fields, ordering words, GTE command
+traces and work cursor are compared with the scalar expectations.
+
+The carried cases project into both ordinary RAM and scratchpad and feed the
+actual resulting records to triangle/quad packet construction. Seven valid modes
+each retain packets and ordering chains through seven depth changes. The software
+count+1 behavior, batch rounding/lookahead, clipping, subdivision, fog and signed
+ordering bias remain intact. The fixture supplies H/RTPT results and implements
+only the documented NCLIP/AVSZ3 and spline MVMVA operations. Invalid positive-count
+mode-table overreads, matrix setup/draw dispatch, full GTE behavior, GPU output and
+timing remain outside this new check. This is source/CPU integration evidence,
+not a captured frame, ordinary play or complete renderer/runtime verification.
+
+The existing trial independent-source loader also installs the spline COP2 hook
+at the relocated evaluator. Trial regressions retain 1,905 engine, 357 model and
+1,631 graphics cases, including the existing motion/pose, allocator, dispatch,
+presentation and compaction sequences. Main motion retains 152 evaluator,
+110 tangent/seek and 176 playback cases. Their previously documented supplied
+boundaries remain unchanged.
+
+This adds five handwritten image-local functions / 8,056 text-section bytes,
+including 56 table bytes, and no C coverage. Main and trial each have six
+handwritten functions / 8,164 bytes. Global exact C remains 946 functions /
+503,876 text bytes / 710 units. Trial's partial census is now 392 entries:
+353 exact C, 33 complete drafts and six handwritten functions. Data-only and
+ordinary-play coverage are unchanged. Probes, linked images and logs stay ignored
+under .build/trial-handwritten-20261125 and .build/match.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+265-file Python lint/format.
