@@ -14689,3 +14689,47 @@ coverage. Generated wrappers, compiler output, disassembly, images and fixture
 outputs remain ignored.
 Required check-all passes all thirteen images; test passes 34 tool tests and
 258-file Python lint/format. No binary, asset or generated output enters Git.
+
+
+## Matching shared model-color effects (2026-11-25)
+
+At local `d3ac6cb`, src/game.exe/model_color_effect.c owns the exact 260-byte
+main implementation; nonmatching/trial.exe/model_color_effect.c holds the complete
+264-byte trial draft. These existing T2 bodies, their original instructions and
+verified data references supply src/shared/model_color_effect.inc. The per-image
+wrappers select the main clamp or trial wrap behavior. No new sibling code,
+debug symbols, assets or decompiler output are imported. The existing model/SDK
+and read-only sibling provenance recorded above remains applicable.
+
+An indexed loop with a separate first-bank store and reload before the second
+bank write matches all trial bytes at 800182e4..800183ec. The same shared source
+keeps main 80017d34..80017e38 exact. This supersedes the earlier unresolved
+four-word setup-order boundary; the original signed pointer comparison now comes
+from ordinary indexed C under the unchanged GCC 2.8.1 profile. No register pin,
+padding, instruction replacement or additional compiler flag is used.
+
+The trial direct calls at 80042adc and 8004363c belong to the reviewed camera
+freeze/underwater dispatcher; 80043674 belongs to InitCamera's initial reset.
+Their main counterparts are 80060d44, 800619f4 and 80061a2c. Existing shared
+camera source corroborates those decisions, without promoting its nonmatching
+dispatchers. Trial tables/backup/mode remain at 80077270/800b7e20/80083ac0;
+main remains at 80081544/800c26a8/8008e4e0. CurrentModelColors is retained.
+
+The existing model checkers now execute the matching effect independently in
+both images. Their carried fixture builds expectations by editing separate RGB
+bytes, using arithmetic modulo/clamping rather than the C packed-word expression.
+Each image passes 24 consecutive requests over all 256 initial blue values,
+unequal banks, varied red/green/high bytes, repeated/full-width signed modes,
+successive enables and restoration of the latest backup. All tables, backups,
+mode guards and current-bank pointer are checked after each call. The main suite
+also passes thirteen color, eighteen coordinate and sixteen construction/release
+cases; trial passes 357 total cases/operations with returning ABI checks and all
+234 exact C executable units plus its assembly unit independently linked.
+The separate 292-byte color-table initializer remains a draft against 308 bytes.
+Broader trial projection/submission boundaries are unchanged; these are CPU/source
+checks, not GPU output, camera integration or ordinary-play proof.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+258-file Python lint/format. Only one new trial C body / 264 bytes / one unit is
+added to exact coverage. Main, data, assembly and ordinary-play totals are unchanged.
+Ignored probe/build/check logs are in .build/fragment-match-20261125.

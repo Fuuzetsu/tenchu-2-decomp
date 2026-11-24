@@ -20,7 +20,6 @@ from check_trial_engine import TrialMachine, bindings, independent_sources, same
 
 DESCRIPTOR = 0x80120000
 COLOR_DRAFT = 0x801A0000
-EFFECT_DRAFT = 0x801A1000
 
 
 def trial_blue(value):
@@ -52,36 +51,7 @@ def check_sprites(machines, symbols):
 
 
 def check_color_wrap(machines, symbols):
-    colors = b"".join(struct.pack("<I", 0xA0001234 | (i << 16)) for i in range(256))
-    original = colors + b"\x5a" * 1024
-    modes = (1, 1, 2, 0, -1, 0)
-    for machine in machines:
-        put(machine, symbols["ModelColorTables"], original)
-        put(machine, symbols["SavedModelColorTables"], b"\x96" * 2048)
-        memory.write(machine, symbols["ModelColorEffect"], 0)
-    current, backup, previous = original, b"\x96" * 2048, 0
-    for mode in modes:
-        if mode != previous:
-            if mode:
-                backup = current
-                current = (
-                    b"".join(
-                        struct.pack("<I", (value & 0xFFFF) | trial_blue(value))
-                        for (value,) in struct.iter_unpack("<I", current[:1024])
-                    )
-                    * 2
-                )
-            else:
-                current = backup
-            previous = mode
-        for machine in machines:
-            machine.call("SetModelColorEffect", mode)
-            assert get(machine, symbols["ModelColorTables"], 2048) == current
-            assert get(machine, symbols["SavedModelColorTables"], 2048) == backup
-            assert memory.read(machine, symbols["ModelColorEffect"]) == (
-                mode & 0xFFFFFFFF,
-            )
-    return len(modes)
+    return models.check_color_effect_lifetime(machines, symbols, wrap_blue=True)
 
 
 def check_carried_models(machines, symbols):
@@ -152,13 +122,6 @@ def check():
             "CurrentModelColors",
             292,
         ),
-        (
-            "nonmatching/trial.exe/model_color_effect.c",
-            "SetModelColorEffect",
-            EFFECT_DRAFT,
-            "ModelColorEffect",
-            264,
-        ),
     ):
         code = compile_fixture(ROOT / path, address, [extern], target="trial.exe")
         assert len(code) == expected
@@ -180,7 +143,7 @@ def check():
         "carried models": check_carried_models(machines, symbols),
     }
     print(
-        f"Trial models: {sum(counts.values())} owned cases pass retail/rebuilt/independent C and color drafts; {counts}; returning ABI"
+        f"Trial models: {sum(counts.values())} owned cases pass retail/rebuilt/independent C and color-loading draft; {counts}; returning ABI"
     )
 
 

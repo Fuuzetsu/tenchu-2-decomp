@@ -54,7 +54,7 @@
 80017f3c	804	CreateBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018260	40	DrawBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018288	92	FreeBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-800182e4	264	SetModelColorEffect	Reviewed trial blue-channel wrap/zero-to-255 variant; complete C draft has four address/constant setup reorderings; runtime checked, not matching coverage
+800182e4	264	SetModelColorEffect	Exact shared C with trial blue-channel wrap/zero-to-255 variant; indexed traversal, retained red/green, two-bank backup/restore and repeated mode transitions verified
 800183ec	308	SetModelColors	Verified shared main color-table algorithm; 292-byte complete draft versus original 308; runtime checked, not matching coverage
 80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018584	48	UpdateModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

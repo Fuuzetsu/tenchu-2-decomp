@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **331 matching engine functions / 134,248 text bytes in
-233 units**, plus 638 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **332 matching engine functions / 134,512 text bytes in
+234 units**, plus 638 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -131,13 +131,14 @@ Another 1,310 I/O cases check pad lifecycle/decoding, filename hashing, pack
 lookup, read retries/completion, pointer bundles and cleanup/RNG behavior,
 including independently linked C and the pad dispatch table. Device transport,
 directory lookup and allocation remain supplied boundaries.
-The separate model checker passes 339 allocation, coordinate, color, sprite,
+The separate model checker passes 357 allocation, coordinate, color, sprite,
 projection, draw-dispatch and carried creation/drawing/release cases. It executes
 the actual allocator and SDK coordinate/rotation routines, with matrix/projection
-and polygon submission supplied. Trial color effects wrap blue and replace zero
-with 255; the complete draft has four address/constant setup reorderings. The
-shared color-table draft is 292 versus 308 original bytes. Both remain outside
-matching coverage.
+and polygon submission supplied. The trial color effect now matches all 264 bytes;
+it wraps blue and replaces zero with 255, while the shared main variant clamps
+at 247. Each image passes 24 carried mode changes over all 256 blue values, with
+independent C, full table/backup guards and retained current-bank selection. The
+shared color-table initializer remains a 292-byte draft against 308 retail bytes.
 The audio checker passes 2,416 owned cases, including sound cooldown/panning,
 bank ownership and carried XA seek/error/retry/playback transitions. Trial banks
 load from the trial directory and omit campaign map-specific reverb selection.
@@ -191,7 +192,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 363 reviewed entries (331 C, one assembly body and thirty-one drafts) remain a
+Trial's 363 reviewed entries (332 C, one assembly body and thirty drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -673,7 +674,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **923 functions / 464,604 text bytes in 690 units**.
+Total exact C coverage is **924 functions / 464,868 text bytes in 691 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 37 additional data units own **40,119 initialized bytes**. Fifteen GAME

@@ -5121,6 +5121,17 @@
       ]
     },
     {
+      "start": "0x6ae4",
+      "size": 264,
+      "source": "src/trial.exe/model_color_effect.c",
+      "functions": [
+        "SetModelColorEffect"
+      ],
+      "gp_externs": [
+        "ModelColorEffect"
+      ]
+    },
+    {
       "start": "0x6d20",
       "size": 196,
       "source": "src/game.exe/model_coordinates.c",

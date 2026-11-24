@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 331 matching engine functions / 134,248 text bytes in
-233 units, plus 638 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 332 matching engine functions / 134,512 text bytes in
+234 units, plus 638 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -112,7 +112,7 @@ the full trial boundary census, editor-specific bodies and its modules remain
 open. Trial checks pass 1,905 engine and 892 actor cases, including independently
 linked C and relocated switch tables; another 1,310 I/O cases check controller
 transitions, packs, read retries/completion and cleanup with device/allocation
-boundaries supplied. Another 339 model cases execute the actual allocator,
+boundaries supplied. Another 357 model cases execute the actual allocator,
 coordinate/rotation code and repeated model lifetimes with projection/polygon
 submission supplied. Another 2,416 audio cases execute the actual allocator,
 formatting, sine and CD-position arithmetic, with file contents, device calls
@@ -148,7 +148,7 @@ quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
 executed draft with 30 differing words. Trial's 363 reviewed entries remain a
-partial census: 331 matching C, one assembly body and 31 complete drafts.
+partial census: 332 matching C, one assembly body and 30 complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -313,9 +313,11 @@ at 800b878c and its callback payload; camera state and entry/callback counts agr
 The seeded reverse diagnostic additionally exposes coordinate differences from
 the shorter dispatcher frame. No comparison is suppressed or counted as a pass.
 
-Two reviewed color drafts remain nonmatching:
-the trial effect has four address/constant setup reorderings; color-table initialization
-compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
+The trial color effect now matches all 264 bytes through the shared indexed-loop
+source, preserving its blue wrap and zero-to-255 rule versus the main cap of 247.
+Both images pass 24 carried mode changes over all 256 blue values with independent
+C and complete table/backup guards. Color-table initialization remains a complete
+292-byte draft against 308 retail bytes. Another 1,103 cases check the trial update
 and module handoff. All three trial overlays load at 800cc2c8, with input dispatch
 in the data module at 800cc76c. The trial data module now adds 43 exact C functions /
 21,608 text bytes in 38 units, plus six read-only initializer bytes. These cover
@@ -369,7 +371,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 923 function bodies / 464,604 text bytes in 690 units, counting
+Total exact C is 924 function bodies / 464,868 text bytes in 691 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13554,3 +13556,49 @@ main drafts. Handwritten assembly and ordinary-play coverage are unchanged.
 Continue main game/engine matching and remaining source data, the SDK/indirect-call
 and all-image boundary audits, other executable/module recovery and ordinary-play
 integration. The full multi-image goal remains active.
+
+
+## Matching trial model-color effect (2026-11-25)
+
+Starting from `d3ac6cb`, SetModelColorEffect at 800182e4..800183ec now matches
+all 264 trial bytes. The indexed traversal retains the first-bank store/reload
+before writing bank two and resolves the four constant/address setup differences
+of the pointer-loop draft. The unchanged compiler profile emits the original
+signed loop comparison. No padding, forced registers or instruction edits are used.
+
+The implementation shares src/shared/model_color_effect.inc with the existing
+260-byte main function, which remains exact. Trial adds 32 to blue modulo 256
+and substitutes 255 for a wrapped zero; main retains its cap at 247. Both retain
+red/green, clear the high byte, duplicate the transformed first bank and preserve
+the current-bank pointer. An identical mode request does nothing. Changing to
+another nonzero mode replaces the backup with the current tables before applying
+the effect again; disabling restores that latest backup. Full-width negative modes
+are not narrowed. The actual callers are camera freeze/underwater updates and
+camera initialization, whose separate matching status is unchanged.
+
+The model checker now independently links the main effect as well as the existing
+color-loading draft. Both image suites carry 24 mode requests across all 256 blue
+values, initially unequal banks, varied red/green/high bytes and distinct backup
+contents. Full tables, backups, surrounding guards, mode and the retained current
+pointer agree after every call. These checks include repeated requests, signed
+mode extremes, ten successive nonzero changes and restoration. Trial retains its
+returning-register ABI checks. Its entire suite passes 357 cases/operations;
+main retains thirteen color, eighteen coordinate and sixteen model lifecycle cases
+in addition to the 24 new carried calls. Projection/drawing boundaries in the
+broader trial suite remain supplied. This is CPU/source evidence, not rendered
+underwater colors or ordinary play.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+258-file Python lint/format. The trial effect leaves the nonmatching directory;
+the separate color-table initializer remains 292 bytes against retail's 308.
+Main fragment-constructor probes did not close its thirty differing words and
+were not adopted. The main physics/attack and other documented gaps remain open.
+Ignored probe and verification logs are under .build/fragment-match-20261125.
+
+Exact C is now 924 image-local functions / 464,868 text bytes / 691 units.
+Trial has 332 matching functions / 134,512 bytes / 234 units, thirty complete
+drafts and one separately counted assembly function among 363 reviewed entries.
+Main stays at 480 matching C functions and 34 complete drafts. Data ownership,
+assembly and ordinary-play coverage are unchanged. Continue main game/engine
+matching, complete trial/editor and other-image recovery, remaining data/SDK/
+indirect-call audits and ordinary-play integration. The full goal remains active.

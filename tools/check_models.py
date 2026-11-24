@@ -2,7 +2,7 @@
 """Check model allocation/coordinates and vertex-color state with synthetic data.
 
 The real allocator, memset, coordinate initialization and SDK rotation routines
-execute. A third fixture redirects color loading to its separately linked C draft.
+execute. A third fixture independently links the color effect and color-loading draft.
 No drawing, hardware timing or ordinary-play validation is claimed.
 """
 
@@ -32,6 +32,7 @@ PART = 0x80160000
 PARENT = 0x80161000
 RGB = 0x80170000
 DRAFT = 0x801A0000
+EFFECT_SOURCE = DRAFT + 0x1000
 IDENTITY_MATRIX = struct.pack("<9h2x3i", 4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 0, 0, 0)
 GRAY_BANK = b"".join(struct.pack("<I", value * 0x10101) for value in range(256))
 
@@ -126,6 +127,90 @@ def check_colors(machines, symbols=MAIN_SYMBOLS, blue_transform=None):
                 raise ValueError("color effect state differs")
         checked = 13
     return checked
+
+
+def check_color_effect_lifetime(machines, symbols=MAIN_SYMBOLS, *, wrap_blue=False):
+    """Carry all blue values through mode changes, saturation/wrap and restores."""
+    current = bytes(
+        channel
+        for bank in range(2)
+        for index in range(256)
+        for channel in (
+            (index * 17 + 3 + bank * 73) & 255,
+            (index * 31 + 7 + bank * 11) & 255,
+            (index + bank * 37) & 255,
+            (index * 19 + 0x80 + bank * 23) & 255,
+        )
+    )
+    backup = bytes((index * 13 + 0x96) & 255 for index in range(2048))
+    modes = (
+        0,
+        1,
+        1,
+        2,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        -2147483648,
+        -2147483648,
+        2147483647,
+        0,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        0,
+    )
+    previous = 0
+    current_pointer = struct.pack("<I", symbols["ModelColorTables"] + 0x4FC)
+    guards = b"\x69" * 8, b"\x96" * 8
+    for machine in machines:
+        for name, payload in (
+            ("ModelColorTables", current),
+            ("SavedModelColorTables", backup),
+            ("ModelColorEffect", struct.pack("<i", previous)),
+        ):
+            put(machine, symbols[name] - 8, guards[0] + payload + guards[1])
+        put(machine, symbols["CurrentModelColors"], current_pointer)
+    for mode in modes:
+        if mode != previous:
+            if mode:
+                backup = current
+                transformed = bytearray(current[:1024])
+                for offset in range(0, 1024, 4):
+                    blue = transformed[offset + 2] + 32
+                    if wrap_blue:
+                        blue %= 256
+                        if blue == 0:
+                            blue = 255
+                    else:
+                        blue = min(blue, 247)
+                    transformed[offset + 2] = blue
+                    transformed[offset + 3] = 0
+                current = bytes(transformed) * 2
+            else:
+                current = backup
+            previous = mode
+        for machine in machines:
+            machine.call(symbols["SetModelColorEffect"], mode)
+            for name, payload in (
+                ("ModelColorTables", current),
+                ("SavedModelColorTables", backup),
+                ("ModelColorEffect", struct.pack("<i", previous)),
+            ):
+                assert get(machine, symbols[name] - 8, len(payload) + 16) == (
+                    guards[0] + payload + guards[1]
+                ), (name, mode, wrap_blue)
+            assert get(machine, symbols["CurrentModelColors"], 4) == current_pointer
+    return len(modes)
 
 
 def check_coordinates(machines, symbols=MAIN_SYMBOLS):
@@ -328,12 +413,22 @@ def main():
         SET_COLORS,
         struct.pack("<II", 0x08000000 | ((DRAFT >> 2) & 0x3FFFFFF), 0),
     )
+    effect = compile_fixture(
+        ROOT / "src/game.exe/model_color_effect.c", EFFECT_SOURCE, ["ModelColorEffect"]
+    )
+    put(draft, EFFECT_SOURCE, effect)
+    put(
+        draft,
+        SET_EFFECT,
+        struct.pack("<II", 0x08000000 | ((EFFECT_SOURCE >> 2) & 0x3FFFFFF), 0),
+    )
     machines.append(draft)
     colors = check_colors(machines)
+    lifetime = check_color_effect_lifetime(machines)
     coordinates = check_coordinates(machines)
     models = check_creation(machines)
     print(
-        f"Models: {colors} color transitions, {coordinates} coordinate cases and {models} creation/release cases pass original/rebuilt/color draft"
+        f"Models: {colors} color transitions, {lifetime} carried color-effect calls, {coordinates} coordinate cases and {models} creation/release cases pass original/rebuilt/independent color C and loading draft"
     )
 
 
