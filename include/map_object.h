@@ -36,6 +36,8 @@ typedef struct MapObjectRow {
 } MapObjectRow;
 
 extern ModelInstance **MapObjectModels;
+/* Trial keeps its model pointers in a static table rather than an allocated list. */
+extern ModelInstance *TrialMapObjectModels[];
 extern short MapObjectModelCount;
 extern short MapStaticObjectCount, MapDynamicObjectCount, MapObjectActionCount;
 extern MapObjectBounds *MapObjectDimensions;

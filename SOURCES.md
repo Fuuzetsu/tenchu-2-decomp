@@ -11306,3 +11306,116 @@ eleven drafts. Global exact C is 864 image-local functions / 432,924 text bytes 
 640 C units. Main remains 479 exact C functions and 35 drafts. Full trial and
 module inventories, larger object/map/editor functions, remaining main matching
 gaps, SDK/data ownership and ordinary-play validation remain open.
+
+## Trial object contacts, frame dispatch and cleanup (2026-11-24)
+
+src/trial.exe/map_object_contacts.c reconstructs the complete retail body at
+80047b88..800481dc: 1,620 exact text bytes and the 48-byte switch table at
+80012b9c. src/trial.exe/map_object_dispatch.c reconstructs DrawMapObjects at
+8004980c / 248 bytes and FreeMapObjects at 80049904 / sixty bytes. Both units
+compile exactly under the pinned unchanged profile, including all frame/save
+instructions and store order. No compiler-only storage, barriers, register pins,
+assembly exception or altered optimization option is used.
+
+The starting knowledge is this repository's main map_object_contacts.c and
+map_object_dispatch.c at `aa9642f`, with their earlier provenance recorded above.
+The PC private/tenchu2-campaign-20261108/jp-controllers/c/8004e124.c was consulted
+read-only again at c3bbf1f12635002f6675aaee298b5d48813cbf2e. Its partial vector
+inference and campaign branches do not override the trial instruction evidence.
+T1 src/main.exe/WORLD.C::DrawConstruction was reviewed for prior rendering context
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no T1 object body or debug identity is
+imported. The other read-only references remain tenchu-decomp-glitch-research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and tenchu-viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. Descriptive T2 names follow the verified
+callers, field accesses and existing declarations, not unavailable T2 symbols.
+
+Trial's contact handler uses a 96-byte frame and initializes two complete VECTORs
+at frame +24/+40 with Y velocities -512/-128. Only the first is passed onward by
+its remaining branches; both memset calls and initializations are present in
+retail. The original main body is 4,164 bytes. Trial removes the map-cell gate,
+rolling/paired-door/collapse behavior, material updates and item-drop RNG. Its
+switch has twelve entries for kinds 4..15: 4 targets 800480ec, 5 targets 80047cc0,
+6/7 target 80047db4, 11/13/15 target 80047f24, 14 targets 80047e94, and the four
+other kinds return to iteration at 80047c58. There are eight handled kinds.
+
+The weapon fragment path uses a fixed cube: copy all four translation words,
+subtract 500 from X/Z/Y, and store 1,000 in the extent's X/Z/Y fields. The fourth
+extent word remains untouched. Impact paths zero only those three fields.
+Weapon fragments receive speed ten / gravity seven and age 45; impacts receive
+speed 180 / gravity ten. No source model dimensions, terrain changes, drops or
+random calls are introduced. The model pointers reside directly in a static
+table at 800bcc50. include/map_object.h declares this separately as
+TrialMapObjectModels[] rather than changing main's allocated MapObjectModels
+pointer or inventing a verified table length. Fragment bounds are at 800bcb18.
+Their BSS/data ownership remains separate from these C functions.
+
+Door masks, first action match, negative action-count behavior, record/slot
+removal, attacker-owner resampling and all global reloads follow the original.
+The explosive-object exclusion at 80048120..8004813c indexes ActorCollisions by
+the object index; the contact index supplies the other exclusion. This preserves
+the campaign bug. Explosion handling sets collision flags to 5007 and publishes
+an alert through actual trial/datamng.bin::SetActorAlertPosition at 800ce10c.
+
+DrawMapObjects reads MapFlameContact at 800bcb38 and saves its slot to
+PreviousMapFlameCollision at 80083e5c. Unlike main, every contact with body flag
+2000 is burned: actor kind and drawn-weapon flag are not gates. Burn precedes sound
+and the actor's current position is reloaded afterward. Flame removal follows
+iteration. The dispatcher then calls static drawing at 800485b0, dynamic drawing
+at 80049280, the recovered contact handler and action updates at 80043718, in that
+order. The direct map-draw caller at 8004f338 passes ModelDepthLimit shifted left
+four; its mission-frame caller at 80049d18 confirms the engine path. The sole
+trial contact caller is inside this dispatcher at 800498d8.
+
+Cleanup loads and frees static objects at 800842dc, dynamic objects at 800842d8
+and actions at 800842e0, in order. It leaves their pointers stored and does not
+free the separate model table. All three original vfree calls execute in checks.
+No direct call or aligned stored entry pointer for cleanup was found in trial or
+its three modules. An executable scan also found no addiu/ori materialization
+with that entry's low halfword. This does not close its indirect-reachability
+audit. No overlay contains a direct call/aligned pointer to the three new entries.
+
+check_trial_map_contacts.py uses the established guarded-memory, collision, ABI
+and heap models. It links all 205 exact executable units plus 38 exact AI-module
+units independently, loading each original/rebuilt module at its verified base.
+All source jump-table targets relocate with the independently linked contact
+body. Tests check complete state/guards, both original local vectors, ordered
+callbacks and returning SP/GP/saved registers against original/rebuilt execution.
+
+The 599 owned contact cases cover handled/ignored kinds, every low six-bit door
+mask, player ownership, action flags/counts/first matches, signed model/collision
+slot gates, ignored cell indices, contact bits 0/31/63, narrowed distances,
+wrapped coordinates and retained VECTOR words. Nine live-boundary scenarios
+mutate player position/pointer, object arrays, contact owners, counts, models or
+the static model table. The 129 dispatch cases additionally cover the removed
+campaign actor gate, negative/absent/active flame slots, mixed body flags,
+full-width distance arguments, burn-time position changes and draw-time changes
+that the later contact stage must see.
+
+Eight carried scenarios exercise all eight handled kinds over two six-frame
+contact cycles each: 96 actual frame-dispatch/contact calls with empty frames,
+contact onset, post-contact frames and explicit rearming of the same owned slot.
+Effects occur once per cycle. Drawing and action updates remain bounded callbacks,
+so this does not establish complete object animation or natural resource loading.
+Ten cleanup scenarios each execute twice, checking all free permutations, aliases,
+null/interior/unknown pointers, live changes to later array pointers, coalescing,
+and unchanged stored array/model pointers. Sixty actual vfree calls execute.
+The allocator model is reused from the existing background fixture.
+
+Per build, the combined checks observe 824 contact entries, 2,120 queries,
+184 removals, 42 action lookups, 73 AI alerts, 89 fragment requests, 22 explosion
+requests, 28 burns and sixty frees. Static drawing, dynamic drawing and action
+updates each run 225 times around the actual recovered contact stage. Collision
+iteration/removal, lookup, AI alert publication and heap free execute. Drawing,
+action updates, rumble, sound, burns, fragments and explosions remain supplied
+boundaries. The checker rejects unexpected terrain, RNG or item-drop calls.
+No rendered output, new trial recording or ordinary-play proof is claimed.
+
+Required check-all passes all thirteen image comparisons; test passes 34 tool
+tests and 229-file Python lint/format checks. Trial reaches 294 matching C
+functions / 113,888 text bytes in 204 C units, plus 510 C read-only bytes and the
+separate 108-byte assembly body. Its partial inventory has 306 reviewed entries:
+294 C, one assembly, eleven drafts. Global exact C is 867 image-local functions /
+434,852 text bytes in 642 C units. Main remains 479 exact C functions and 35
+drafts. Trial's action controller at 80043718..80043c58, larger drawing/loading/map
+routines, remaining main matches, full inventories/SDK/data and ordinary-play
+validation remain open. Assets, RAM and generated analysis are uncommitted.

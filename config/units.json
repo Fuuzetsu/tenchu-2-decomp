@@ -6514,11 +6514,43 @@
       ]
     },
     {
+      "start": "0x36388",
+      "size": 1620,
+      "source": "src/trial.exe/map_object_contacts.c",
+      "functions": [
+        "UpdateMapObjectContacts"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapDynamicObjectCount",
+        "MapObjectActions"
+      ],
+      "rodata": {
+        "start": "0x139c",
+        "size": 48
+      }
+    },
+    {
       "start": "0x369dc",
       "size": 276,
       "source": "src/game.exe/map_object_screen.c",
       "functions": [
         "IsMapObjectOnScreen"
+      ]
+    },
+    {
+      "start": "0x3800c",
+      "size": 308,
+      "source": "src/trial.exe/map_object_dispatch.c",
+      "functions": [
+        "DrawMapObjects",
+        "FreeMapObjects"
+      ],
+      "gp_externs": [
+        "PreviousMapFlameCollision",
+        "MapStaticObjects",
+        "MapDynamicObjects",
+        "MapObjectActions"
       ]
     },
     {
