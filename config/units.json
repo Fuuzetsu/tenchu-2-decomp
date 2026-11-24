@@ -5383,6 +5383,26 @@
       ]
     },
     {
+      "start": "0xe978",
+      "size": 916,
+      "source": "src/trial.exe/actor_control_status.c",
+      "functions": [
+        "UpdateCurrentActorStatus"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0xed0c",
+      "size": 108,
+      "source": "src/trial.exe/actor_stealth.c",
+      "functions": [
+        "IsActorStealthVulnerable"
+      ]
+    },
+    {
       "start": "0xed78",
       "size": 364,
       "source": "src/game.exe/actor_carry.c",
@@ -5430,6 +5450,70 @@
         "CurrentAction",
         "CurrentInput"
       ]
+    },
+    {
+      "start": "0x11e8c",
+      "size": 532,
+      "source": "src/trial.exe/actor_item_start.c",
+      "functions": [
+        "StartCurrentActorItem"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
+      "start": "0x120a0",
+      "size": 1464,
+      "source": "src/trial.exe/actor_normal.c",
+      "functions": [
+        "ControlCurrentActorNormal"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xac0",
+        "size": 20
+      }
+    },
+    {
+      "start": "0x12658",
+      "size": 2648,
+      "source": "src/trial.exe/actor_ready.c",
+      "functions": [
+        "ControlCurrentActorReady"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xad8",
+        "size": 132
+      }
+    },
+    {
+      "start": "0x130b0",
+      "size": 1524,
+      "source": "src/trial.exe/actor_crouch.c",
+      "functions": [
+        "ControlCurrentActorCrouch"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentInput",
+        "CurrentActionSpeed"
+      ],
+      "rodata": {
+        "start": "0xb60",
+        "size": 132
+      }
     },
     {
       "start": "0x136a4",

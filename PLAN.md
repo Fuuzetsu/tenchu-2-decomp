@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 332 matching engine functions / 134,512 text bytes in
-234 units, plus 638 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 338 matching engine functions / 141,704 text bytes in
+240 units, plus 922 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -147,8 +147,13 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 363 reviewed entries remain a
-partial census: 332 matching C, one assembly body and 30 complete drafts.
+executed draft with 30 differing words. Trial's 369 reviewed entries remain a
+partial census: 338 matching C, one assembly body and 30 complete drafts.
+Normal/ready/crouch control, status, stealth and item initiation add another
+7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
+C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
+execute normally; terrain/ledge, motion selection/timing, root poses,
+attack/jump/carry requests and presentation remain supplied boundaries.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -371,7 +376,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 924 function bodies / 464,868 text bytes in 691 units, counting
+Total exact C is 930 function bodies / 472,060 text bytes in 697 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13602,3 +13607,60 @@ Main stays at 480 matching C functions and 34 complete drafts. Data ownership,
 assembly and ordinary-play coverage are unchanged. Continue main game/engine
 matching, complete trial/editor and other-image recovery, remaining data/SDK/
 indirect-call audits and ordinary-play integration. The full goal remains active.
+
+
+## Shared trial actor controls (2026-11-25)
+
+Starting from `d8b47c8`, six newly reviewed trial functions add 7,192 matching
+text bytes and 284 switch-table bytes: UpdateCurrentActorStatus (916),
+IsActorStealthVulnerable (108), StartCurrentActorItem (532),
+ControlCurrentActorNormal (1,464), ControlCurrentActorReady (2,648) and
+ControlCurrentActorCrouch (1,524). Their full boundaries and callers are recorded
+in reference/trial-functions.tsv and SOURCES.md. The three controllers are the
+first entries in the retail actor-state handler table at 8007922c.
+
+Six shared implementations retain the exact existing GAME variants. Trial omits
+the player poison-death streaming guard, permits E0/F0 stealth families, accepts
+only items 0/4/5/12 and refunds unsupported items without the main item-20 sound.
+The normal/ready controllers omit campaign secrets and map-specific random
+footsteps; kind two still blocks action 701, but kind zero's sequence restriction
+is absent. Crouch omits corpse looting and the steep-slope stop while retaining
+the forward terrain/water-edge probe. The ready recovery label follows the
+trial control-flow layout without removing the actual recovery call. No frame
+padding, forced registers, compiler-option change or instruction replacement is
+used. Main's six corresponding bodies remain byte-identical.
+
+tools/check_trial_actor_controls.py passes 7,793 owned cases and 195 carried
+state-dispatch ticks against retail, rebuilt and independently linked C with
+relocated switch tables. Coverage includes all 256 stealth kinds, status priority,
+signed health wrap, RNG consumption, death calls, item refunds/overlay failure,
+actual command tables, signed turns/yaw wrap, input priority, ledge restoration,
+surface sounds, guard/dash/carry recovery, crouch water-edge stops and root
+commits. Full actor/model/clip/position/state buffers, ordered calls, guards and
+returning ABI agree. Three carried sequences execute real pad history and the
+retail handler table across states zero/one/two, ending in actual item entry and
+consumption. Terrain/ledge replies, motion selection and timing, posed roots,
+collision-free positions, attack/jump/carry requests and presentation are supplied;
+these are CPU/source checks, not ordinary-play or navigation-physics evidence.
+
+Main regressions pass 1,175 standing, 2,435 status, 1,283 crouch, 312 carry,
+441 wall-entry, 140 vector/pickup, 3,072 consumption/refund, 1,764 item-entry,
+2,048 stealth and 408 damage cases. The existing trial actor suite retains all
+892 cases. Required check-all passes all thirteen images; test passes 34 tool
+tests and 259-file Python lint/format. No assets or generated outputs are committed.
+
+Exact C is now 930 image-local functions / 472,060 text bytes / 697 units.
+Trial has 338 matching functions / 141,704 bytes / 240 units and 922 read-only
+bytes; its partial census has 369 entries, including thirty complete drafts and
+one separately counted assembly function. Main remains at 480 matching C and
+34 complete drafts. Data-only ownership, assembly and ordinary-play totals are
+unchanged. Main mission-actor/file-loader/projectile frame probes did not justify
+new source and were not adopted.
+
+Continue the main physics/attack and other documented matching gaps. Additional
+trial engine work remains in the raw swimming (80026048), transition (80028244),
+item (80028c28), attack (80029804), hurt (8002ad28) and death (8002b690)
+controllers; existing main bodies are candidates to verify against trial callers
+and data. The complete trial boundary census, remaining executable/module and
+data/SDK/indirect-call audits, and ordinary-play integration remain open. The full
+multi-image goal remains active.

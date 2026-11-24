@@ -14733,3 +14733,93 @@ Required check-all passes all thirteen images; test passes 34 tool tests and
 258-file Python lint/format. Only one new trial C body / 264 bytes / one unit is
 added to exact coverage. Main, data, assembly and ordinary-play totals are unchanged.
 Ignored probe/build/check logs are in .build/fragment-match-20261125.
+
+
+## Shared trial status, standing/crouching and item entry (2026-11-25)
+
+At local `d8b47c8`, the existing exact src/game.exe/actor_control_status.c,
+actor_stealth.c, actor_item_start.c, actor_normal.c, actor_ready.c and
+actor_crouch.c provide candidate T2 implementations. Their code now lives in
+the corresponding src/shared/*.inc files, with per-image wrappers selecting
+TRIAL_ACTOR_CONTROLS. The full trial instruction spans, GP accesses, calls and
+switch tables establish the trial differences; this is not a symbol transfer
+or a match based solely on function shape.
+
+| Trial function | Reviewed span | Text bytes | Switch table |
+| --- | --- | ---: | --- |
+| UpdateCurrentActorStatus | 80020178..8002050c | 916 | — |
+| IsActorStealthVulnerable | 8002050c..80020578 | 108 | — |
+| StartCurrentActorItem | 8002368c..800238a0 | 532 | — |
+| ControlCurrentActorNormal | 800238a0..80023e58 | 1464 | 800122c0 / 20 bytes |
+| ControlCurrentActorReady | 80023e58..800248b0 | 2648 | 800122d8 / 132 bytes |
+| ControlCurrentActorCrouch | 800248b0..80024ea4 | 1524 | 80012360 / 132 bytes |
+
+ActorStateHandlers at 8007922c begins with the normal/ready/crouch pointers,
+followed by the separately reviewed wall and ledge handlers. The actual dispatcher
+at 8001f2ac calls this table. Actor-region status calls are at
+800238ac/80023e64/80029af8; stealth calls at 80020ac4/800216c0/8002311c;
+item-initiation calls at 80023ddc/800247f0/80024e2c. The status routine binds
+DamageDeathMusicPath at 80012228, DeathMusicTracks at 80076df0 (the existing
+trial mission-music table) and ShowActorHealth at 800453cc. These bindings do not
+claim new ownership of the path/table or the health-display implementation.
+
+Read-only predecessor context was checked in ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`: src/main.exe/MOTION.C::ActNORMAL
+and ActSQUAT, src/trial.exe/MOTION.C::ActNORMAL, and the HUMAN.C/ACTION.C actor/
+motion declarations. T1's gesture, fidget, turning and crouch/backflip behavior
+differs; its debug symbols establish no T2 original names or equivalence.
+The existing main-controller provenance above remains applicable. PC fixture
+context was rechecked read-only at `c3bbf1f12635002f6675aaee298b5d48813cbf2e` in
+../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/standing-oracle.py
+and crouch-oracle.py. Existing local check_actor_standing.py,
+check_actor_crouch.py, check_actor_item_start.py and check_actor_damage.py supply
+the regression conventions; no private outputs or port architecture are imported.
+The README workflow context in ../tenchu-decomp-glitch-research at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` and ../tenchu-viewer at
+`677cdc1f37710eec17b0479e7714dc3be09f2003` was consulted read-only; neither
+provides new T2 controller code or runtime evidence for this increment.
+
+Trial's status death path omits the campaign streaming guard. Its stealth test
+excludes only kind families 00/10/60 before testing signed health and weapon flags;
+E0/F0 remain eligible. Item entry retains concealment/fresh-press gates and moving
+overlays for 4/5, but the stationary switch accepts only 0/4/5/12. Other successful
+consumptions refund the active item's byte and return, including item 20 without
+the campaign rejection sound. Normal and ready omit campaign hidden triggers and
+map-six/eight random footsteps. Ready retains kind-two action-701 cancellation
+but omits the kind-zero sequence-94 restriction. Crouch lacks the corpse-loot
+branch and steep-slope stop, retaining its forward terrain probe and current-node
+water check. The trial ready recovery label is placed after the carrying gate;
+recovery still executes on the guard-release and carrying fallthrough paths.
+
+The ordinary pinned compiler profile produces all six exact bodies and their
+three tables. Existing main code remains exact, with no artificial locals, frame
+padding, fixed registers or instruction edits. The increment adds six functions,
+six executable C units, 7,192 text bytes and 284 read-only bytes, with no draft
+promotion or change to handwritten/data-only ownership.
+
+tools/check_trial_actor_controls.py independently links all 240 trial C units and
+the existing assembly unit. Its 7,793 cases comprise 2,048 stealth, 2,225 status,
+928 item, fourteen command, 840 turning, 534 standing priority/early-return,
+439 contact/footstep, 144 ready-state and 621 crouch-state cases. It executes real
+RNG, command consumption, velocity math, recovery, item consumption and action
+wrappers. Scalar expectations include signed-short overflow, zero/negative status
+returns, half-turn truncation, full-width backward turns, input priority, exact
+temporary ledge context/restoration, unsupported-item refunds, motion failure,
+water-edge inequality and root-position/rotation writes. Whole owned buffers,
+ordered boundary arguments, RNG seeds/calls, guards and returning ABI are compared.
+
+Three sequences carry 195 actual state-dispatch ticks through the retail table
+and independently compiled controllers, with actual pad history, state selection,
+recovery and velocity updates. Each concludes with actual item initiation,
+consumption and action-state change. Motion selection/timing, posed roots and
+collision-free positions are supplied; terrain/ledge, attack/jump/carry requests,
+sound/rumble/XA and other presentation remain explicit boundaries. These checks
+do not establish ordinary play, rendering, physical terrain or complete actor
+simulation. The existing trial actor suite also passes all 892 cases.
+
+Main regressions pass 1,175 standing, 2,435 status, 1,283 crouch, 312 carry,
+441 wall-entry, 140 vector/pickup, 3,072 consumption/refund, 1,764 item-entry,
+2,048 stealth and 408 damage cases. Required check-all passes all thirteen images;
+test passes 34 tool tests and 259-file Python lint/format. Probe/disassembly/build
+outputs are ignored under .build/trial-actor-controls-20261125; no game assets,
+binaries, captured RAM or generated output enter the commit.

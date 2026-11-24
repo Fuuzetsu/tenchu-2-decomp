@@ -99,10 +99,16 @@
 8001fe68	404	SetActorWeaponContacts	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001fffc	276	SwapCurrentActorWeapons	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80020110	104	RumbleActor	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80020178	916	UpdateCurrentActorStatus	Exact shared C; trial player poison-death XA path omits campaign streaming guard; signed health, RNG, kind remaps and ordered calls verified
+8002050c	108	IsActorStealthVulnerable	Exact shared C; trial permits E0/F0 families while retaining health and drawn-weapon exclusions; all 256 kind bytes verified
 80020578	364	StartCurrentActorCarry	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022044	372	ControlCurrentActorFalling	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022828	448	TryEnterCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022e9c	556	StartCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8002368c	532	StartCurrentActorItem	Exact shared C; trial accepts only items 0/4/5/12, refunds others without item-20 rejection sound; real consumption/action wrappers verified
+800238a0	1464	ControlCurrentActorNormal	Exact shared C and 20-byte jump table; trial omits campaign map-eight secret and random footsteps; signed turns, ledge restoration, commands and priority verified
+80023e58	2648	ControlCurrentActorReady	Exact shared C and 132-byte jump table; trial omits secret loot, map footsteps and kind-zero sequence restriction; guard/dash/carry/recovery verified
+800248b0	1524	ControlCurrentActorCrouch	Exact shared C and 132-byte jump table; trial omits corpse looting and steep-slope stop, retaining forward terrain/water gating and root commits
 80024ea4	3264	ControlCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80025b64	1252	UpdateCurrentActorLedge	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80027c0c	1592	ControlCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
