@@ -17,55 +17,66 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_physics import MAP, TERRAIN as TERRAIN_STATE, load_map
-from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
+from check_actor_physics import MAP, load_map
+from check_actor_setup import read
+from check_blade_control import ExpectedFlight, FlightMachine, prepare as flight_state
+from check_blade_control import MAIN_SYMBOLS as FLIGHT_SYMBOLS
 from check_caltrops import ROTATION as ACTOR_ROTATION
 from check_effect_pool import patch, run, word
-from check_geometry import COS, ROOT, SIN, short
+from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_grapple_launch import GrappleMath
-from check_item_mine import ExpectedMine, MineMachine, prepare as mine_state
-from check_item_pool import ACTOR, IDENTITY, MARKERS, POOL, TERRAIN, WORLD_RESULT
-from check_map_models import owned
+from check_item_motion import CURRENT as TERRAIN_NODE, NODE
+from check_item_pool import ACTOR, POOL
 from check_pickup_control import (
-    ACTION,
     ACTOR_B,
-    ACTOR_MOTION,
-    CAMERA,
-    CURRENT,
-    NOTIFICATIONS,
-    NOTIFY,
-    REFRESH,
-    ROTATION,
-    SELECT,
     ExpectedPickup,
 )
 from check_sprite_spawns import half
+from check_trial_surfaces import extend_region
 from check_water_effects import peek
 from disc import File, name_hash, volume_files
 
 PLACE, CONTROL, CODE = 0x80055528, 0x8005577C, 0x801A0000
 MODELS, COLORS = 0x800C6978, 0x800C69F8
+MAIN_SYMBOLS = {
+    **FLIGHT_SYMBOLS,
+    "PlaceActorColoredRice": PLACE,
+    "ControlColoredRice": CONTROL,
+    "ItemModels": MODELS,
+    "ColoredRiceModels": COLORS,
+    "TerrainCurrentNode": TERRAIN_NODE,
+}
 
 
-class RiceMachine(MineMachine):
-    def __init__(self, image, code=None):
-        super().__init__(image)
+class RiceMachine(FlightMachine):
+    def __init__(
+        self, image, code=None, *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, symbols=symbols, gp=gp, sources=sources)
+        self.height, self.material = 1000, 0
         if code is not None:
             put(self, CODE, code)
-            for entry in (PLACE, CONTROL):
-                target = CODE + entry - PLACE
+            for entry in (
+                symbols["PlaceActorColoredRice"],
+                symbols["ControlColoredRice"],
+            ):
+                target = CODE + entry - symbols["PlaceActorColoredRice"]
                 self.routes[entry] = target
                 self.canonical[target] = entry
-        for entry in (
-            PLACE,
-            CONTROL,
-            REFRESH,
-            SELECT,
-            ACTION,
-            NOTIFY,
-            *self.routes.values(),
-        ):
+        entries = set(self.routes.values())
+        entries.update(
+            self.redirects.get(symbols[name], symbols[name])
+            for name in (
+                "PlaceActorColoredRice",
+                "ControlColoredRice",
+                "RefreshActorItemSelection",
+                "SelectActorItem",
+                "ChangeCurrentActorAction",
+                "NotifyItemPickup",
+            )
+        )
+        for entry in entries:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
@@ -75,17 +86,33 @@ class RiceMachine(MineMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in (PLACE, CONTROL) or (entry == TERRAIN and self.real_motion):
+        symbols = self.symbols
+        if entry in (
+            symbols["PlaceActorColoredRice"],
+            symbols["ControlColoredRice"],
+        ) or (entry == symbols["GetTerrainHeight"] and self.real_motion):
             return
-        if entry not in (REFRESH, SELECT, ACTION, NOTIFY):
+        if entry not in (
+            symbols["GetTerrainHeight"],
+            symbols["RefreshActorItemSelection"],
+            symbols["SelectActorItem"],
+            symbols["ChangeCurrentActorAction"],
+            symbols["NotifyItemPickup"],
+        ):
             return super().boundary(cpu, address, size, data)
-        a, b = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))
-        event = {
-            REFRESH: ("refresh", a),
-            SELECT: ("select", a, short(b)),
-            ACTION: ("action", short(a), short(b)),
-            NOTIFY: ("notify", short(a)),
-        }[entry]
+        args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
+        a, b = args[:2]
+        if entry == symbols["GetTerrainHeight"]:
+            event = ("terrain", *map(signed, args))
+            put(self, symbols["TerrainCurrentNode"], struct.pack("<I", NODE))
+            put(self, NODE + 12, struct.pack("<H", self.material & 65535))
+        else:
+            event = {
+                symbols["RefreshActorItemSelection"]: ("refresh", a),
+                symbols["SelectActorItem"]: ("select", a, short(b)),
+                symbols["ChangeCurrentActorAction"]: ("action", short(a), short(b)),
+                symbols["NotifyItemPickup"]: ("notify", short(a)),
+            }[entry]
         index = self.indices[event[0]]
         self.events.append(event)
         self.indices[event[0]] += 1
@@ -93,17 +120,44 @@ class RiceMachine(MineMachine):
             (event[0], index), self.mutations.get(event[0], ())
         ):
             put(self, target, contents)
-        if entry in (SELECT, ACTION):
-            cpu.reg_write(mips.UC_MIPS_REG_V0, 0)
+        if entry in (
+            symbols["GetTerrainHeight"],
+            symbols["SelectActorItem"],
+            symbols["ChangeCurrentActorAction"],
+        ):
+            cpu.reg_write(
+                mips.UC_MIPS_REG_V0,
+                self.height & 0xFFFFFFFF if entry == symbols["GetTerrainHeight"] else 0,
+            )
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-class ExpectedRice(ExpectedMine):
+class ExpectedRice(ExpectedFlight):
     notify = ExpectedPickup.notify
     refresh = ExpectedPickup.refresh
 
+    def __init__(self, state, math, changes=None, symbols=MAIN_SYMBOLS):
+        super().__init__(state, math, changes, symbols)
+
+    def terrain(self, slot, offset):
+        xyz = list(struct.unpack("<3i", peek(self.state, slot + 40, 12)))
+        xyz[1] = signed(xyz[1] + offset)
+        word(self.state, self.symbols["TerrainCurrentNode"], NODE)
+        half(self.state, NODE + 12, self.material)
+        self.emit("terrain", *xyz, 2)
+        return self.height
+
+    def wet(self):
+        return (
+            self.read(self.read(self.symbols["TerrainCurrentNode"], "<I") + 12, "<H")
+            & 0x200
+        )
+
     def place(self):
-        if all(self.read(MARKERS + i * 4, "<I") for i in range(5)):
+        if all(
+            self.read(self.symbols["ItemMarkerPositions"] + i * 4, "<I")
+            for i in range(5)
+        ):
             return 0
         slot = self.allocate()
         half(self.state, slot, 12)
@@ -113,7 +167,7 @@ class ExpectedRice(ExpectedMine):
         self.emit("world", self.read(ACTOR + 96, "<I") + 1060, 0)
         patch(
             self.state,
-            WORLD_RESULT,
+            self.symbols["ModelWorldPoint"],
             struct.pack(
                 "<4i", *self.attachments[min(index, len(self.attachments) - 1)]
             ),
@@ -121,12 +175,16 @@ class ExpectedRice(ExpectedMine):
         yaw = self.read(self.read(ACTOR + 48, "<I") + 2, "<h")
         self.emit("move", slot + 104, 1, 0, yaw)
         self.emit("sin", yaw)
-        x = -self.math.call(SIN, yaw)
+        x = -self.math.call(self.symbols["rsin"], yaw)
         self.emit("cos", yaw)
-        z = -self.math.call(COS, yaw)
+        z = -self.math.call(self.symbols["rcos"], yaw)
         patch(self.state, slot + 104, struct.pack("<3i", x, 0, z))
-        patch(self.state, slot + 20, peek(self.state, IDENTITY, 32))
-        patch(self.state, slot + 40, peek(self.state, WORLD_RESULT, 16))
+        patch(
+            self.state, slot + 20, peek(self.state, self.symbols["IdentityMatrix"], 32)
+        )
+        patch(
+            self.state, slot + 40, peek(self.state, self.symbols["ModelWorldPoint"], 16)
+        )
         word(self.state, slot + 128, ACTOR)
         for axis in (0, 2):
             at = slot + 40 + axis * 4
@@ -146,64 +204,79 @@ class ExpectedRice(ExpectedMine):
         word(self.state, slot + 140, height)
         word(self.state, slot + 44, height)
         for i in range(5):
-            if not self.read(MARKERS + 4 * i, "<I"):
+            if not self.read(self.symbols["ItemMarkerPositions"] + 4 * i, "<I"):
                 word(self.state, slot + 136, i)
-                word(self.state, MARKERS + 4 * i, slot + 40)
+                word(self.state, self.symbols["ItemMarkerPositions"] + 4 * i, slot + 40)
                 break
         half(self.state, slot + 102, -1)
         index = self.collision(slot + 16, 1)
         patch(
-            self.state, COLLISIONS + 48 * index + 28, struct.pack("<3h", 200, 400, 200)
+            self.state,
+            self.symbols["ActorCollisions"] + 48 * index + 28,
+            struct.pack("<3h", 200, 400, 200),
         )
-        half(self.state, COLLISIONS + 48 * index + 26, 0x120C)
+        half(self.state, self.symbols["ActorCollisions"] + 48 * index + 26, 0x120C)
         return slot + 8
 
-    def control_rice(self):
-        height = self.terrain(POOL, -300)
+    def control_rice(self, slot=POOL):
+        height = self.terrain(slot, -300)
         if height != -2147483648:
-            word(self.state, POOL + 140, height)
-            word(self.state, POOL + 44, height)
+            word(self.state, slot + 140, height)
+            word(self.state, slot + 44, height)
             if self.wet():
-                self.collision(POOL + 16, 0)
-                self.remove(POOL)
+                self.collision(slot + 16, 0)
+                self.remove(slot)
         word(
             self.state,
-            MODELS + 12 * 4,
-            self.read(COLORS + self.read(POOL + 136) * 4, "<I"),
+            self.symbols["ItemModels"] + 12 * 4,
+            self.read(
+                self.symbols["ColoredRiceModels"] + self.read(slot + 136) * 4, "<I"
+            ),
         )
-        self.emit("draw", peek(self.state, POOL, 148))
-        own = COLLISIONS + self.read(POOL + 102, "<h") * 48
+        self.emit("draw", peek(self.state, slot, 148))
+        own = self.symbols["ActorCollisions"] + self.read(slot + 102, "<h") * 48
         if not self.read(own + 16):
             return
-        self.query(True)
-        while (index := self.query()) >= 0:
-            contact = COLLISIONS + index * 48
+        self.query(True, part=slot + 16)
+        while (index := self.query(part=slot + 16)) >= 0:
+            contact = self.symbols["ActorCollisions"] + index * 48
             if not self.read(contact + 26, "<H") & 0x2000:
                 continue
             actor = self.read(contact + 36, "<I")
-            word(self.state, CURRENT, actor)
+            word(self.state, self.symbols["CurrentActor"], actor)
             if (
-                actor != self.read(POOL + 128, "<I")
+                actor != self.read(slot + 128, "<I")
                 or self.read(actor + 5, "<B") >= 6
                 or self.read(actor + 120, "<h") == 0x513
             ):
                 continue
-            word(self.state, MARKERS + self.read(POOL + 136) * 4, 0)
+            word(
+                self.state,
+                self.symbols["ItemMarkerPositions"] + self.read(slot + 136) * 4,
+                0,
+            )
             if self.read(actor) & 0xF00 or self.read(actor + 5, "<B") in (10, 11):
                 continue
-            word(self.state, ROTATION, self.read(actor + 48, "<I"))
-            word(self.state, ACTOR_MOTION, actor + 120)
-            if self.read(CAMERA) not in (17, 19) and not self.read(actor) & 0x7000:
+            word(
+                self.state,
+                self.symbols["CurrentActorRotation"],
+                self.read(actor + 48, "<I"),
+            )
+            word(self.state, self.symbols["CurrentActorMotion"], actor + 120)
+            if (
+                self.read(self.symbols["CameraMode"]) not in (17, 19)
+                and not self.read(actor) & 0x7000
+            ):
                 self.emit("action", 0x800, 1)
-            actor = self.read(CURRENT, "<I")
-            item = self.read(POOL, "<h")
+            actor = self.read(self.symbols["CurrentActor"], "<I")
+            item = self.read(slot, "<h")
             at = actor + 0x150 + item
             patch(self.state, at, bytes([(self.read(at, "<B") + 1) & 255]))
-            self.notify(self.read(POOL, "<h"))
-            self.refresh(self.read(CURRENT, "<I"))
-            self.sound(7)
-            self.collision(POOL + 16, 0)
-            self.remove(POOL)
+            self.notify(self.read(slot, "<h"))
+            self.refresh(self.read(self.symbols["CurrentActor"], "<I"))
+            self.emit("sound", slot + 40, 7, peek(self.state, slot + 40, 16))
+            self.collision(slot + 16, 0)
+            self.remove(slot)
 
 
 def prepare(
@@ -218,23 +291,40 @@ def prepare(
     action=0,
     camera=0,
     amount=4,
-    **settings,
+    height=1000,
+    material=0,
+    ticks=0,
+    yaw=1234,
+    changes=None,
+    contacts=(),
+    position=(111, -222, 333),
+    symbols=MAIN_SYMBOLS,
 ):
-    prior = mine_state((), math, place=place, amount=amount, **settings)
-    state = prior.state
-    state.update(
-        owned(
-            (),
-            (
-                (ACTOR_B - 8, 376),
-                (CURRENT - 8, 40),
-                (CAMERA - 8, 20),
-                (MODELS - 8, 208),
-            ),
-        )
+    prior = flight_state(
+        (), math, contacts=contacts, position=position, symbols=symbols
     )
-    expected = ExpectedRice(state, math, settings.get("changes"))
-    expected.height, expected.material = prior.height, prior.material
+    state = prior.state
+    for address, size in (
+        (NODE - 8, 32),
+        (ACTOR_ROTATION - 8, 24),
+        (ACTOR_B - 8, 376),
+        (symbols["CurrentActor"] - 8, 40),
+        (symbols["CameraMode"] - 8, 20),
+        (symbols["ItemModels"] - 8, 208),
+        (symbols["ColoredRiceModels"] - 8, 40),
+        (symbols["ItemNotifications"] - 8, 48),
+    ):
+        extend_region((), state, address, size)
+    expected = ExpectedRice(state, math, changes, symbols)
+    expected.height, expected.material = height, material
+    if place:
+        expected.reset()
+        half(state, symbols["ActorCollisionCount"], 0)
+    else:
+        word(state, POOL + 8, ticks)
+    half(state, ACTOR_ROTATION + 2, yaw)
+    expected.events.clear()
+    expected.indices.clear()
     for actor in (ACTOR, ACTOR_B):
         word(state, actor, actor_flags)
         patch(state, actor + 4, bytes([1, actor_state]))
@@ -242,25 +332,29 @@ def prepare(
         patch(state, actor + 26, bytes([12]))
         patch(state, actor + 0x150, bytes([amount]) * 21)
         word(state, actor + 48, ACTOR_ROTATION)
-    word(state, CAMERA, camera)
-    word(state, CURRENT, ACTOR_B)
-    patch(state, NOTIFICATIONS, struct.pack("<8h", 3, 50, 4, 40, 5, 30, 6, 20))
+    word(state, symbols["CameraMode"], camera)
+    word(state, symbols["CurrentActor"], ACTOR_B)
+    patch(
+        state,
+        symbols["ItemNotifications"],
+        struct.pack("<8h", 3, 50, 4, 40, 5, 30, 6, 20),
+    )
     if markers is None:
         markers = [ACTOR if i < color else 0 for i in range(6)]
-    patch(state, MARKERS, struct.pack("<6I", *markers))
+    patch(state, symbols["ItemMarkerPositions"], struct.pack("<6I", *markers))
     if not place:
         half(state, POOL, 12)
         half(state, POOL + 2, 8)
         word(state, POOL + 136, color)
-        word(state, MARKERS + color * 4, POOL + 40)
-        half(state, COLLISIONS + 48 + 26, 0x120C)
+        word(state, symbols["ItemMarkerPositions"] + color * 4, POOL + 40)
+        half(state, symbols["ActorCollisions"] + 48 + 26, 0x120C)
     for machine in machines:
         for address, contents in state.items():
             put(machine, address, bytes(contents))
         machine.height, machine.material = expected.height, expected.material
         machine.attachments, machine.mutations = (
             expected.attachments,
-            settings.get("changes") or {},
+            changes or {},
         )
         machine.real_motion = False
         machine.indices.clear()
@@ -268,12 +362,13 @@ def prepare(
 
 
 def step(machines, expected, entry):
+    symbols = expected.symbols
     expected.events.clear()
     expected.indices.clear()
     for machine in machines:
         machine.indices.clear()
         machine.height, machine.material = expected.height, expected.material
-    if entry == PLACE:
+    if entry == symbols["PlaceActorColoredRice"]:
         result, args = expected.place(), (ACTOR,)
     else:
         expected.control_rice()
@@ -281,7 +376,7 @@ def step(machines, expected, entry):
     run(machines, expected.state, entry, args, result, expected.events)
 
 
-def checks(machines, math):
+def checks(machines, math, symbols=MAIN_SYMBOLS):
     count = [0, 0]
     for color, height, material, yaw, amount in itertools.product(
         range(6),
@@ -293,6 +388,7 @@ def checks(machines, math):
         expected = prepare(
             machines,
             math,
+            symbols=symbols,
             place=True,
             color=color,
             height=height,
@@ -300,7 +396,7 @@ def checks(machines, math):
             yaw=yaw,
             amount=amount,
         )
-        step(machines, expected, PLACE)
+        step(machines, expected, symbols["PlaceActorColoredRice"])
         count[0] += 1
     for owner, flags, state, camera, amount in itertools.product(
         (ACTOR, ACTOR_B),
@@ -312,13 +408,14 @@ def checks(machines, math):
         expected = prepare(
             machines,
             math,
+            symbols=symbols,
             actor_flags=flags,
             actor_state=state,
             camera=camera,
             amount=amount,
             contacts=((0, 0x2000, owner),),
         )
-        step(machines, expected, CONTROL)
+        step(machines, expected, symbols["ControlColoredRice"])
         count[1] += 1
     for color, height, material, action in itertools.product(
         range(6), (-2147483648, -1234, 1234), (0, 0x200), (0, 0x513)
@@ -326,64 +423,79 @@ def checks(machines, math):
         expected = prepare(
             machines,
             math,
+            symbols=symbols,
             color=color,
             height=height,
             material=material,
             action=action,
             contacts=((0, 0x4000, ACTOR), (2, 0x2000, ACTOR)),
         )
-        step(machines, expected, CONTROL)
+        step(machines, expected, symbols["ControlColoredRice"])
         count[1] += 1
     for entry, key, changes in (
         (
-            PLACE,
+            symbols["PlaceActorColoredRice"],
             "move",
             [
-                (MARKERS, bytes(24)),
-                (WORLD_RESULT, struct.pack("<4i", 700, -800, 900, -1000)),
+                (symbols["ItemMarkerPositions"], bytes(24)),
+                (symbols["ModelWorldPoint"], struct.pack("<4i", 700, -800, 900, -1000)),
             ],
         ),
-        (PLACE, "terrain", [(MARKERS, struct.pack("<6I", *([ACTOR] * 6)))]),
-        (PLACE, "terrain", [(ACTOR + 0x15C, bytes([255]))]),
         (
-            CONTROL,
-            "action",
-            [(CURRENT, struct.pack("<I", ACTOR_B)), (POOL, struct.pack("<h", 6))],
+            symbols["PlaceActorColoredRice"],
+            "terrain",
+            [(symbols["ItemMarkerPositions"], struct.pack("<6I", *([ACTOR] * 6)))],
         ),
-        (CONTROL, "notify", [(CURRENT, struct.pack("<I", ACTOR_B))]),
-        (CONTROL, "draw", [(POOL + 136, struct.pack("<i", 4))]),
+        (symbols["PlaceActorColoredRice"], "terrain", [(ACTOR + 0x15C, bytes([255]))]),
+        (
+            symbols["ControlColoredRice"],
+            "action",
+            [
+                (symbols["CurrentActor"], struct.pack("<I", ACTOR_B)),
+                (POOL, struct.pack("<h", 6)),
+            ],
+        ),
+        (
+            symbols["ControlColoredRice"],
+            "notify",
+            [(symbols["CurrentActor"], struct.pack("<I", ACTOR_B))],
+        ),
+        (symbols["ControlColoredRice"], "draw", [(POOL + 136, struct.pack("<i", 4))]),
     ):
         expected = prepare(
             machines,
             math,
-            place=entry == PLACE,
+            symbols=symbols,
+            place=entry == symbols["PlaceActorColoredRice"],
             changes={key: changes},
             contacts=((0, 0x2000, ACTOR),),
         )
         step(machines, expected, entry)
-        count[int(entry == CONTROL)] += 1
+        count[int(entry == symbols["ControlColoredRice"])] += 1
     return count
 
 
-def lifecycle(machines, math):
-    expected = prepare(machines, math, place=True, color=0)
+def lifecycle(machines, math, symbols=MAIN_SYMBOLS):
+    expected = prepare(machines, math, symbols=symbols, place=True, color=0)
     for _ in range(6):
-        step(machines, expected, PLACE)
-    own = COLLISIONS + expected.read(POOL + 102, "<h") * 48
+        step(machines, expected, symbols["PlaceActorColoredRice"])
+    own = symbols["ActorCollisions"] + expected.read(POOL + 102, "<h") * 48
     word(expected.state, own + 16, 1, machines)
     patch(expected.state, own + 40, struct.pack("<Q", 1 << 6), machines)
-    half(expected.state, COLLISIONS + 6 * 48 + 26, 0x2000, machines)
-    word(expected.state, COLLISIONS + 6 * 48 + 36, ACTOR, machines)
+    half(expected.state, symbols["ActorCollisions"] + 6 * 48 + 26, 0x2000, machines)
+    word(expected.state, symbols["ActorCollisions"] + 6 * 48 + 36, ACTOR, machines)
     word(expected.state, ACTOR, 0x100, machines)
-    step(machines, expected, CONTROL)
-    step(machines, expected, PLACE)
+    step(machines, expected, symbols["ControlColoredRice"])
+    step(machines, expected, symbols["PlaceActorColoredRice"])
     word(expected.state, ACTOR, 0, machines)
-    step(machines, expected, CONTROL)
-    step(machines, expected, PLACE)
-    expected = prepare(machines, math, place=True, material=0x200, amount=255)
-    step(machines, expected, PLACE)
+    step(machines, expected, symbols["ControlColoredRice"])
+    step(machines, expected, symbols["PlaceActorColoredRice"])
+    expected = prepare(
+        machines, math, symbols=symbols, place=True, material=0x200, amount=255
+    )
+    step(machines, expected, symbols["PlaceActorColoredRice"])
     expected.material = 0
-    step(machines, expected, PLACE)
+    step(machines, expected, symbols["PlaceActorColoredRice"])
     return 12
 
 
@@ -398,23 +510,29 @@ def marker_state(machine, color, valid=True):
     }
 
 
-def replay(machines, math, directory, volume):
+def replay(machines, math, directory, volume, symbols=MAIN_SYMBOLS):
     files = volume_files(File(volume))
     map_id, map_bytes, count = None, None, 0
     with (directory / "jp-marker-oracle.jsonl").open() as records:
         for number, line in enumerate(records):
             row = json.loads(line)
             expected = prepare(
-                machines, math, place=True, color=row["color"], yaw=row["yaw"], amount=2
+                machines,
+                math,
+                symbols=symbols,
+                place=True,
+                color=row["color"],
+                yaw=row["yaw"],
+                amount=2,
             )
             state = expected.state
             patch(state, POOL, bytes(148), machines)
-            patch(state, COLLISIONS + 48, bytes(48), machines)
-            half(state, COLLISION_COUNT, 1, machines)
-            word(state, TERRAIN_STATE, MAP, machines)
-            patch(state, TERRAIN_STATE + 4, bytes(28), machines)
+            patch(state, symbols["ActorCollisions"] + 48, bytes(48), machines)
+            half(state, symbols["ActorCollisionCount"], 1, machines)
+            word(state, symbols["CurrentTerrain"], MAP, machines)
+            patch(state, symbols["CurrentTerrain"] + 4, bytes(28), machines)
             # The collision count shares the high half of the terrain flags word.
-            half(state, COLLISION_COUNT, 1, machines)
+            half(state, symbols["ActorCollisionCount"], 1, machines)
             if map_id != row["map"]:
                 map_id = row["map"]
                 resource = files[
@@ -427,12 +545,16 @@ def replay(machines, math, directory, volume):
                     raise ValueError("marker map overlaps owned items")
                 load_map(machines, files, map_id)
                 map_bytes = get(machines[0], MAP, resource.size)
-            for entry in (PLACE, CONTROL) if row["valid"] else (PLACE,):
+            for entry in (
+                (symbols["PlaceActorColoredRice"], symbols["ControlColoredRice"])
+                if row["valid"]
+                else (symbols["PlaceActorColoredRice"],)
+            ):
                 snapshots, calls = None, None
                 for machine in machines:
                     machine.real_motion = True
                     machine.attachments = (tuple(row["origin"]) + (0,),)
-                    if entry == CONTROL:
+                    if entry == symbols["ControlColoredRice"]:
                         before = row["before"]
                         put(
                             machine,
@@ -442,18 +564,19 @@ def replay(machines, math, directory, volume):
                                 *(before["position"][axis] for axis in ("x", "y", "z")),
                             ),
                         )
-                        put(machine, COLLISIONS + 48 + 16, bytes(4))
+                        put(machine, symbols["ActorCollisions"] + 48 + 16, bytes(4))
                     machine.events.clear()
                     machine.indices.clear()
                     result = machine.checked_call(
-                        entry, ACTOR if entry == PLACE else POOL
+                        entry,
+                        ACTOR if entry == symbols["PlaceActorColoredRice"] else POOL,
                     )
                     cues = [
                         ["sound", list(struct.unpack("<3i", event[3][:12])), event[2]]
                         for event in machine.events
                         if event[0] == "sound"
                     ]
-                    if entry == PLACE:
+                    if entry == symbols["PlaceActorColoredRice"]:
                         valid = result != 0
                         actual = marker_state(machine, row["color"], valid)
                         if (
@@ -462,9 +585,15 @@ def replay(machines, math, directory, volume):
                             or (read(machine, ACTOR + 0x15C, "<B")[0] == 3)
                             != row["refunded"]
                             or cues != row["cues"]
-                            or read(machine, COLLISIONS + 48 + 26, "<H")[0]
+                            or read(
+                                machine, symbols["ActorCollisions"] + 48 + 26, "<H"
+                            )[0]
                             != row["flags"]
-                            or list(read(machine, COLLISIONS + 48 + 28, "<3h"))
+                            or list(
+                                read(
+                                    machine, symbols["ActorCollisions"] + 48 + 28, "<3h"
+                                )
+                            )
                             != row["size"]
                         ):
                             raise ValueError(
@@ -474,7 +603,11 @@ def replay(machines, math, directory, volume):
                         actual = marker_state(machine, row["color"])
                         alive = ("remove", POOL) not in machine.events
                         marked = (
-                            read(machine, MARKERS + row["color"] * 4, "<I")[0]
+                            read(
+                                machine,
+                                symbols["ItemMarkerPositions"] + row["color"] * 4,
+                                "<I",
+                            )[0]
                             == POOL + 40
                         )
                         if (

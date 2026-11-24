@@ -10771,3 +10771,64 @@ bodies / 99,444 text bytes / 182 C units, plus one separate assembly body and
 seven drafts in its 271-entry partial census. Global exact C is 836 image-local
 bodies / 420,408 text bytes / 620 units. Full source/SDK/data recovery, complete
 inventories and ordinary-play validation remain unfinished.
+
+
+## Trial colored-rice reservations and collection (2026-11-24)
+
+This increment reuses src/game.exe/item_colored_rice.c and
+tools/check_colored_rice.py from this repository at `7864d8a`. Original analysis
+provenance remains the colored-rice section above: private
+jp-controllers/c/80055528.c, jp-items/8005577c.c, marker-oracle.py and
+crates/tenchu-core/src/tenchu2/items/marker.rs in ../tenchu-shinobi-gaisen-pc at
+`e365f77e930781c51f749a3562a01f98195d7203`. The existing replay input is
+private/tenchu2-campaign-20261108/jp-marker-oracle.jsonl in that read-only sibling,
+whose current revision is `c3bbf1f12635002f6675aaee298b5d48813cbf2e`. No new T1
+code or names are imported; function identities remain descriptive and verified
+against T2 instructions/callers/data, not debug symbols.
+
+| Trial identity | Address | Exact text bytes |
+| --- | --- | ---: |
+| PlaceActorColoredRice | 8003d360 | 596 |
+| ControlColoredRice | 8003d5b4 | 624 |
+
+Hash-verified complete retail bodies match the shared C under the unchanged trial
+compiler profile. Direct main/trial comparisons differ in sixteen placement and
+31 controller words, all relocated calls, globals or internal jumps. Trial calls
+placement at 800294d4; ItemHandlers[8] at 800795bc points to control. The six-entry
+marker storage is 80079564, ItemModels 800ba660 and ColoredRiceModels 800ba6f0.
+The trial color table is distinct from the model array's later entries, unlike
+the main-image alias. Full image comparisons establish exact source ownership
+for the contiguous 1,220-byte span.
+
+The shared fixture resolves image symbols/GP, uses merged guarded target regions
+and accepts complete independent source packs. Its terrain observer is separated
+from the main-only mine fixture; expected placement/control and legacy main and
+poisoned-rice users remain supported. The controller oracle accepts a slot so
+multiple real list entries execute through UpdateItems. The new trial checker
+links all 184 executable and 38 AI-module exact units independently. It passes
+291 placement cases, 555 controls, twelve carried steps, and twenty further
+placement/dispatch/reset operations: 878 in total.
+
+The carried sequence fills all five colors, checks the failed sixth allocation,
+releases a blocked owner's color without collection, places a replacement and
+then collects the older item. The older item's release clears the replacement's
+reservation. Subsequent water removal continues drawing and leaves five stale
+reservations, preventing placement until reset. Ten placement attempts, eight
+actual dispatcher ticks and two resets check these quirks with full owned state,
+guards, callbacks and returning ABI. Actual ownership, collision iteration,
+notification queue, selection refresh and SDK movement/trigonometry execute.
+Owned terrain/attachment outcomes, final drawing, actor action/selection and
+audio stay supplied. No rendered-marker or ordinary-play claim is made.
+
+All 1,200 existing JP marker instruction records pass through both main and trial
+placement and valid-marker updates with actual terrain. The verified ignored
+VOLUME.DAT described above provides resources, whose bytes remain unchanged;
+record outputs, full guarded state and callback order agree. Records/assets and
+generated analysis remain outside version control. Main colored-rice (858) and
+poisoned-rice (866, including two SDK traps) cases/steps pass, alongside trial
+caltrops (230), pickups (1,164), blades (488) and projectiles/grapples (3,379).
+All thirteen images are exact; 34 tool tests and 223-file Python checks pass.
+Trial now has 265 exact C bodies / 100,664 text bytes / 183 C units, and 273
+reviewed bodies including one assembly and seven drafts. Global exact C is 838
+image-local bodies / 421,628 text bytes / 621 units. Full SDK/data/source recovery,
+complete inventories and ordinary-play validation remain open.

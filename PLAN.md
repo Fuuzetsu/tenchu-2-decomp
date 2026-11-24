@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 263 matching engine functions / 99,444 text bytes in
-182 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 265 matching engine functions / 100,664 text bytes in
+183 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -138,8 +138,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 271 reviewed entries remain a
-partial census: 263 matching C, one assembly body and seven complete drafts.
+executed draft with 30 differing words. Trial's 273 reviewed entries remain a
+partial census: 265 matching C, one assembly body and seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -175,7 +175,7 @@ checked. The trial final material gate uses 0x300; the main uses 0xf00. Both kee
 0xf00 for the missing-height retry. The 940-byte main targeting draft now matches,
 and the trial body reuses the same exact shared source with its own mask. Posed
 attachment points and final sprite submissions remain supplied. The trial
-projectile suite totals 3,379 cases/operations with all 183 independent source units.
+projectile suite totals 3,379 cases/operations with all 184 independent source units.
 Another 456 item resource/dispatch cases and carried operations check eighteen
 TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
 eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
@@ -202,7 +202,7 @@ already-written floor/handler and VECTOR padding. Placement compares the full
 32-bit item argument before narrowing the stored item/flags. Live callbacks and
 carrier/table mutations, unsigned inventory wrapping, collision ownership,
 notifications, reset/recycling and returning ABI are checked. The complete
-183-unit executable set and 38-unit AI module execute independently together.
+184-unit executable set and 38-unit AI module execute independently together.
 Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
@@ -211,7 +211,7 @@ These are owned instruction/state fixtures, not ordinary-play evidence.
 Trial shuriken/kunai controllers reuse the complete main drafts and add 488 owned
 cases/operations: 462 cases, twelve carried steps and fourteen actual dispatcher
 ticks. Collision iteration, trail rings, pool removal and AI-module alert publication
-execute with all 221 exact executable/module units independently linked. Shuriken
+execute with all 222 exact executable/module units independently linked. Shuriken
 landing hands ownership to pickup handler 24; kunai landing removes the item and
 two subsequent dispatcher ticks remain empty. The existing 1,600 main-game JP CPU
 records also pass through trial with actual scaled motion and terrain resources.
@@ -227,10 +227,22 @@ including two SDK traps and six carried sequences with twelve four-item scatters
 and 51 actual dispatcher ticks. Settled items skip motion, clear their actor
 owners and remain drawable until contact removes them; all four returned slots
 are reused. Real pool/collision ownership, RNG and SDK math execute with the full
-221-unit executable/module source pack. Another 1,000 existing JP instruction
+222-unit executable/module source pack. Another 1,000 existing JP instruction
 records pass four-item construction, RNG and control replay with actual terrain
 and movement. Posed attachments, final drawing/effects and audio remain supplied.
 These checks do not establish ordinary play.
+
+Trial colored-rice placement/control share both complete exact main C bodies.
+Another 878 cases/operations cover reservation scans, terrain refunds, color-model
+selection and owner collection. A carried sequence includes ten placement attempts,
+eight actual dispatcher ticks and two resets. It preserves color release without
+collection under status effects, replacement reservation loss when the older item
+is collected, and water removal that keeps drawing and leaves stale reservations.
+All 222 executable/module units link independently; real ownership, collision
+iteration, notification/refresh and SDK math execute. Another 1,200 existing JP
+instruction records pass placement and valid-marker updates with actual terrain.
+Posed attachments, final drawing, actor action/selection and sound are supplied.
+These checks do not establish ordinary play or rendered markers.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -10848,3 +10860,55 @@ unchanged. Twenty-one prior shared candidates remain unowned. Next are colored
 rice and remaining projectile/camera engines, main matching gaps, special-item
 integration, full SDK/data/indirect-call and image inventories, and ordinary-play
 validation. The complete multi-image goal remains active.
+
+
+## Trial colored-rice reservations and collection (2026-11-24)
+
+Caltrop recovery was committed as `7864d8a` (Codex). PlaceActorColoredRice at
+8003d360 / 596 bytes and ControlColoredRice at 8003d5b4 / 624 bytes now reuse
+src/game.exe/item_colored_rice.c unchanged. Both complete bodies match the normal
+trial compiler profile. The actor call at 800294d4 and retail handler entry 8
+establish their use. Sixteen placement and 31 controller word differences from
+main are fully accounted for by relocated calls/globals/internal jumps.
+Trial ColoredRiceModels at 800ba6f0 is distinct from ItemModels at 800ba660;
+the main-image table alias is not carried into the trial fixture.
+
+The shared checker now uses image bindings/GP and independent source packs,
+prepares merged guarded target regions and supplies its own terrain boundary
+instead of inheriting main-only mine addresses. Its scalar controller accepts
+an item slot for actual multi-item dispatch. Existing main and poisoned-rice
+fixture interfaces remain supported. Placement keeps both five-color scans,
+callback-time changes, facing offset, wrapped refunds, and unowned collision
+creation. Control retains draw-after-water-removal, color-model selection,
+owner/status/action gates and inventory/notification/refresh order.
+
+The trial suite passes 291 placement cases, 555 control cases and twelve carried
+steps, plus a twenty-operation sequence with ten placement attempts, eight real
+dispatcher ticks and two resets: 878 cases/operations. Five reservations prevent
+a sixth allocation. A status-blocked owner releases a color while its item stays
+live; placing another item reuses that color, and collecting the older item then
+clears the replacement's reservation. Water removes the remaining items but keeps
+drawing and leaves all five reservations stale, preventing further placement
+until reset. Reset permits placement again; final empty dispatch is verified.
+Full owned state/guards, callback order and returning ABI agree across retail,
+rebuilt and independently linked source. Real pool/collision ownership, iterator,
+notifications, selection refresh and SDK trig/movement execute. Owned terrain and
+attachment replies, final drawing, actor action/selection and sound are supplied.
+
+All 1,200 existing main-game JP marker instruction records pass through both
+main and trial, checking placement and valid-marker updates with actual terrain,
+complete guarded state, callback order and unchanged resources. These are reused
+CPU records, not ordinary-play captures or rendered-marker evidence. Main
+colored-rice and poisoned-rice regressions pass. Trial caltrops (230), pickups
+(1,164), blades (488) and projectiles/grapples (3,379) pass with the expanded
+source packs: 184 exact executable units, or 222 with the AI module. All thirteen
+image comparisons, 34 tool tests and 223-file Python lint/format checks pass.
+
+Trial reaches 265 exact C functions / 100,664 text bytes / 183 C units, with one
+separate assembly body and seven drafts in its 273-entry partial inventory.
+Global exact C is 838 image-local bodies / 421,628 text bytes / 621 C units.
+Main remains 479 exact C bodies and 35 drafts; assembly/data coverage is unchanged.
+Twenty prior shared candidates remain unowned. Next are the remaining trial
+projectile/trap and camera engines, main matching gaps, special-item integration,
+full SDK/data/indirect-call and image inventories, and ordinary-play validation.
+The complete multi-image goal remains active.
