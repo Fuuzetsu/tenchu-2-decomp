@@ -15730,3 +15730,103 @@ and .build/fixtures; no sibling repositories are modified.
 
 Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
 test passes all 34 repository tests and 270-file Python lint/format.
+
+## Effect handler and particle-burst data ownership (2026-11-25)
+
+Primary evidence is the verified Japanese GAME.EXE and TRIAL.EXE. The complete
+540-byte block is now two readable C data sources compiled for each image:
+
+| Object | GAME address / size | TRIAL address / size |
+| --- | --- | --- |
+| EffectDrawFunctions | 80083734 / 60 | 80079328 / 60 |
+| PointBurstWeights | 80083770 / 192 | 80079364 / 192 |
+| PointBurstShifts | 80083830 / 48 | 80079424 / 48 |
+| RectangleBurstWeights | 80083860 / 192 | 80079454 / 192 |
+| RectangleBurstShifts | 80083920 / 48 | 80079514 / 48 |
+
+MapSettings at GAME 80083950 and IdentityMatrix at TRIAL 80079544 independently
+bound the block's end. InitPointBurst (8003cbc4 / 80030ec4) and
+InitRectangleBurst (8003d190 / 80031490) each iterate twelve rows of four signed
+word coefficients, then use a word shift count for each initial position.
+InitDirectedPointBurst (8003cd78 / 80031078) forms four short controls and calls
+the point initializer. Their reviewed source/field accesses establish sizes and
+roles. Both table pairs are byte-identical in both images, but remain separate
+mutable objects. The eighth zero-based weight row is {2, 4, 6, 4}, retained as-is.
+The shared 480-byte initializer SHA-256 is
+`a90b3a1079f5a87d046936d4e56e4fa92a5d2ddfa78d83dbc0b90e34fcebfba8`.
+
+DrawEffects at GAME 8003b134 and TRIAL 8002f444 indexes the table using the live
+effect handler word while traversing the effect list on the scratchpad stack.
+All fifteen entries name already reviewed C bodies:
+
+| Index | Function | GAME | TRIAL |
+| --- | --- | --- | --- |
+| 0 | DrawWeaponTrail | 8003c90c | 80030c0c |
+| 1 | DrawPointEffect | 8003ce44 | 80031144 |
+| 2 | DrawRectangleEffect | 8003d344 | 80031644 |
+| 3 | DrawLineTrail | 8003fafc | 800333a8 |
+| 4 | DrawTextureAnimationEffect | 8003c1e8 | 800304e8 |
+| 5 | InitTextureScrollEffect | 8003c320 | 80030620 |
+| 6 | DrawTextureScrollEffect | 8003c418 | 80030718 |
+| 7 | DrawSpriteEffect | 8003d708 | 80031a08 |
+| 8 | DrawProjectedQuadEffect | 8003fcec | 80033598 |
+| 9 | DrawBloodEffect | 80040150 | 800339fc |
+| 10 | DrawBloodPool | 800414f0 | 80034d9c |
+| 11 | DrawFragmentEffect | 80045b30 | 80038420 |
+| 12 | DrawQuadEffect | 80043dc0 | 80037478 |
+| 13 | DrawWaterRipple | 80044828 | 80037708 |
+| 14 | DrawEmptyEffect | 8003c108 | 80030408 |
+
+Seven missing standalone main linker bindings are added from this table and the
+existing reviewed function inventory; their compiled definitions were already
+owned. The table SHA-256 is
+`3a0d624319ab0a6382537d7e8aaaf3eef013131be0193bd1ff5e9a6a67c057b2`
+for main and `191fc2402d227cfd7b07b2afa87d5cecdb2a97fb5e6fb355fbb9c548138b9af4`
+for trial. These are named function references and arithmetic control tables,
+not textures, models or extracted asset blobs.
+
+Read-only comparison context at rechecked sibling revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/EFFECT.C::DrawEffect. T1 walks fixed slots containing direct
+  callback pointers; it does not establish T2's fifteen indexed handlers.
+  ITEM.C::ReqItemMakibishi was also inspected during the unsuccessful main
+  caltrop/matching review; no T1 body or symbol is imported by this change.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-assets/src/tenchu2/effects.rs::Rules::load and
+  crates/tenchu-core/src/tenchu2/effects/points.rs::Points::burst. Existing point
+  weights/shifts and wrapped scalar initialization provide context; the separate
+  rectangle storage and both images' handler pointers are verified from T2.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's BizHawk ordinary-play workflow; no new capture is made.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone/live-RAM distinction; no viewer output is used as runtime proof.
+
+tools/check_effect_data.py independently compiles source data/consumers, verifies
+the full initializer, relocates the block and rejects original reads in both RAM
+aliases. Every image passes 192 weighted and 120 directed cases, including
+authored signed/extreme coefficients, low-five-bit shifts, input aliases and
+untouched halfword pads. Twenty routing cases cover all fifteen supplied
+handlers, both list orders and callback changes to a later handler/table/link.
+Full owned buffers, guards, call order and returning ABI are checked.
+
+A separate 32-frame mixed-particle sequence per image executes actual pool,
+constructors, weighted/directed initialization, scratchpad dispatch, point/
+rectangle integration, transform setup and removal. Its four constructions,
+36 handler updates and natural expiry/reuse produce 272 supplied tile calls.
+Projection, matrix composition, final tiles and the campaign map-effect callback
+remain supplied. Other effect handlers are bounded in the routing test; their
+individual prior fixtures remain separate. This is CPU/source-data evidence,
+not rendered pixels or ordinary play.
+
+Regressions retain main's 64 construction/reset, 240 selection/clear, nine
+removal-list, 378 ambient and 336 dispatch cases; trial's 2,786 effect cases/
+operations (including 810 texture ticks and 46 traps); and trial's 2,725 particle/
+trail/packet cases/operations (including 112 trail ticks / 462 packets).
+Required check-all passes all thirteen images; test passes 34 repository tests
+and 271-file Python lint/format. New ownership is four data units / 1,080 bytes,
+bringing data-only totals to 47 / 45,951. Exact C text remains 957 / 509,048 /
+719; function inventories, drafts, handwritten and ordinary-play coverage are
+unchanged. Failed main object-range probes remain ignored in
+.build/main-engine-matching-20261125, and effect images/code/logs stay in
+.build/effect-data-20261125 and .build/fixtures. No sibling repository is modified.

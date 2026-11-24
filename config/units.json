@@ -4202,6 +4202,22 @@
         "start": "0x74478",
         "size": 48
       }
+    },
+    {
+      "source": "src/game.exe/effect_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71f34",
+        "size": 60
+      }
+    },
+    {
+      "source": "src/game.exe/particle_burst_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71f70",
+        "size": 480
+      }
     }
   ],
   "game/event.bin": [
@@ -7629,6 +7645,22 @@
       "data": {
         "start": "0x655f0",
         "size": 160
+      }
+    },
+    {
+      "source": "src/game.exe/effect_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x67b28",
+        "size": 60
+      }
+    },
+    {
+      "source": "src/game.exe/particle_burst_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x67b64",
+        "size": 480
       }
     }
   ],

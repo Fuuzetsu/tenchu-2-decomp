@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **481 recovered
 C functions / 276,296 text bytes**, plus 2,198 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 18,031 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 18,571 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -102,7 +102,7 @@ callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE now contains **364 matching engine functions / 176,280 text bytes in
-261 units**, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
+261 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -769,8 +769,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **957 functions / 509,048 text bytes in 719 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-43 additional data units own **44,871 initialized bytes**. Nineteen GAME
-units account for 18,758 bytes in actor, terrain, stealth, AI and item tables,
+47 additional data units own **45,951 initialized bytes**. Twenty-one GAME
+units account for 19,298 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -779,11 +779,22 @@ Hermite spline rows, plus standard/stealth camera poses, mode selectors and
 character-specific camera origins, plus 24 map-render and 24 texture-animation rows,
 nine story-region overrides and eight visibility windows, plus two mutable model
 color banks and their lazy-initialization sentinel, plus nineteen music cues,
-35 introduction/training narration cues, their terminators and 24 ambient intervals.
-Two trial data units own the same model-color initializer and music catalog,
-totaling 2,208 bytes. Twenty-two units own the game data module's actor,
-motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
+35 introduction/training narration cues, their terminators and 24 ambient intervals,
+plus all fifteen effect handlers and both weighted particle-burst tables.
+Four trial data units own its model-color initializer, music catalog, effect
+handlers and burst tables, totaling 2,748 bytes. Twenty-two units own the game
+data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
+The actor/AI/item tables' 64 handler references and fifteen effect references per
+main/trial image use named functions.
 Data units do not increase function counts or text coverage.
+Each image passes 192 weighted and 120 directed burst cases with independently
+linked C data and consumers; original table reads are rejected. Twenty routing
+cases cover all fifteen supplied handlers, changed table entries and live list
+links. Another 32 actual dispatcher frames execute four particle constructions,
+36 point/rectangle updates and natural removal/reuse, with 272 supplied tiles.
+Pool, initializer, integration, transform and removal source execute; projection,
+matrix composition, final tiles and the campaign map-effect callback remain
+supplied. This adds no rendered-pixel or ordinary-play evidence.
 Relocated audio tables pass 510 selections / 2,160 carried calls / 912 XA updates,
 880 ambient edge cases and 7,680 carried ticks / 109 supplied key-ons. Seven full
 introduction sequences add 4,064 supplied frames with the narration table moved.
@@ -927,6 +938,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_effects.py     # trial pool/list quirks, scratchpad dispatch and carried texture packets
 ./dev.sh python3 tools/check_trial_screen.py      # trial resource/template ownership, screen blends and initialized packet chains
 ./dev.sh python3 tools/check_trial_particles.py   # trial particles, primitive packets and carried weapon trails
+./dev.sh python3 tools/check_effect_data.py       # relocated effect handlers/bursts and actual particle lifetimes in both images
 ./dev.sh python3 tools/check_trial_sprites.py     # trial sprite motion, constructors, RNG and retained empty smoke callback
 ./dev.sh python3 tools/check_trial_weather.py     # trial rain/snow/thunder and carried weather dispatch
 ./dev.sh python3 tools/check_trial_surfaces.py    # trial blood, impact particles, water and carried surface dispatch

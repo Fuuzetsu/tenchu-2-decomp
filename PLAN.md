@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 481 C functions / 276,296 text bytes in 361 units,
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 18,031
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 18,571
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 33 complete C drafts remain nonmatching. All 520 currently
@@ -86,7 +86,7 @@ three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 364 matching engine functions / 176,280 text bytes in
-261 units, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
+261 units, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -436,8 +436,8 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 957 function bodies / 509,048 text bytes in 719 units, counting
 shared functions separately in each compiled image.
-43 separate data units now own 44,871 initialized bytes: nineteen main
-units / 18,758 bytes across actor, terrain, stealth, AI and item tables, including
+47 separate data units now own 45,951 initialized bytes: twenty-one main
+units / 19,298 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
@@ -446,10 +446,19 @@ all 33 spline basis rows, standard/stealth camera poses, mode selectors and orig
 24 map-render and 24 animation rows, nine story overrides and eight visibility windows,
 plus both mutable model color banks and their lazy-initialization sentinel,
 nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
-intervals. Two trial data units own the same color initializer and music catalog,
-totaling 2,208 bytes. Twenty-two game data-module units /
+intervals, plus fifteen named effect handlers and both particle-burst tables.
+Four trial data units own its color initializer, music catalog, effect handlers
+and burst tables, totaling 2,748 bytes. Twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+Each image's relocated effect/burst data passes 192 weighted, 120 directed and
+twenty routing cases. All fifteen routes have supplied handlers in the isolated
+dispatch check. A separate 32-frame sequence executes actual pool/constructors,
+burst initialization, point/rectangle updates, transforms and natural removal/
+reuse: four constructions, 36 updates and 272 supplied tiles per image. Original
+data reads are rejected, including its physical RAM alias. Projection, matrix
+composition, final tiles and the campaign map-effect callback remain supplied;
+this is CPU/source evidence, not ordinary play or rendered pixels.
 Relocated audio tables pass 510 selections / 2,160 carried calls / 912 XA updates,
 880 ambient edge cases, 7,680 retained ticks / 109 supplied key-ons and seven full
 introduction sequences / 4,064 supplied frames. Original table reads are rejected.
@@ -14399,3 +14408,64 @@ test passes 34 repository tests and Python lint/format across 270 files.
 Continue the main game/engine matching gaps, data/SDK and indirect-call audits,
 remaining trial boundaries and all other images, followed by ordinary-play
 integration through the existing BizHawk workflow. The full goal remains active.
+
+## Effect dispatch and particle-burst source data (2026-11-25)
+
+Starting from `1906eec`, two shared data sources recover the complete 540-byte
+effect block in each main/trial image. EffectDrawFunctions has fifteen named
+function pointers at GAME 80083734 and TRIAL 80079328. The following 480 bytes
+hold separate point and rectangle weights/shifts: twelve four-word weight rows
+and twelve shift words for each kind. The point and rectangle initializers are
+identical, but retain distinct storage and symbols. Row eight remains
+{2, 4, 6, 4}; no symmetry adjustment is made. Main's following MapSettings and
+trial's following IdentityMatrix establish the end boundaries independently.
+
+All thirty image-local table pointers resolve to existing reviewed bodies;
+seven previously implicit main bindings are now explicit for standalone linking.
+No new function entry or SDK identity is guessed. The build verifies every
+initializer byte and all thirteen images remain exact. Header size 15 documents
+the established table extent without adding index checks.
+
+tools/check_effect_data.py independently compiles the data and its dispatcher/
+burst consumers, moves the entire block and rejects reads at both aliases of
+its original address. Each image passes 192 weighted cases, 120 directed cases
+and twenty routing cases against retail/rebuilt/source. Authored coefficients,
+shift counts, signed/narrowed arithmetic, overlapping inputs and untouched pads
+retain the existing scalar oracle. Routing checks all fifteen bounded handlers,
+forward/reverse lists and callbacks changing a later handler, a later table
+entry or the next link. Full owned state, guards, ordered calls and returning
+ABI agree. The routing callbacks are supplied; that check alone does not execute
+all fifteen effect implementations.
+
+A separate retained 32-frame sequence per image executes actual pool allocation,
+point/rectangle constructors, weighted/directed initialization, scratchpad
+dispatch, motion, transforms and removal. Two waves of mixed particles make four
+constructions, 36 actual handler updates and 272 supplied tile submissions per
+image. Both waves retire naturally, freed slots are reused and the pool cursor
+returns to its base. Projection, matrix composition, final tiles and the campaign
+map-effect callback remain supplied. This does not establish rendered pixels,
+ordinary play or the remaining full-scene integration.
+
+Main effect regressions retain 64 construction/reset, 240 selection/clear,
+nine removal-list, 378 ambient and 336 mutable-list/stack cases. Trial retains
+2,786 effect cases/operations, including 810 carried texture ticks and 46 traps,
+and 2,725 particle/trail/packet cases/operations. The latter includes 112 carried
+trail frames and 462 actual packet submissions, with its documented projection/
+device boundaries supplied. Required check-all passes all thirteen images;
+test passes 34 repository tests and 271-file Python lint/format.
+
+Four additional data units / 1,080 bytes raise initialized-data ownership to
+47 units / 45,951 bytes: 21 main units / 19,298 bytes, 22 game data-module units /
+23,905 bytes and four trial units / 2,748 bytes. Main C data is 18,571 bytes;
+its read-only/small-data ownership is unchanged. Exact C text remains 957
+image-local bodies / 509,048 bytes / 719 units, including main's 481 exact bodies
+and 33 complete drafts. Handwritten, inventory and ordinary-play coverage are
+unchanged.
+
+Fresh main RegisterMapObjectCollision signed-range, widened-constant and natural
+inline-predicate probes still emit 560 bytes against 564; switches emit 556. They
+do not explain the missing halfword mask and do not replace the scalar draft.
+Probes remain ignored in .build/main-engine-matching-20261125; effect outputs are
+in .build/effect-data-20261125 and .build/fixtures. Continue the main game/engine
+matching gaps and remaining source data, then every other executable/module and
+the full boundary/SDK/indirect-call and ordinary-play audits. The goal is active.

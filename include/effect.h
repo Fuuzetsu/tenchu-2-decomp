@@ -130,7 +130,7 @@ extern Effect **EffectFreeCursor;
 extern short WeatherEnabled;
 extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);
-extern void (*EffectDrawFunctions[])(Effect *);
+extern void (*EffectDrawFunctions[15])(Effect *);
 
 void ResetEffectSystem(short map);
 void InitEffects(short map);
