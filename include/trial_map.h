@@ -70,6 +70,7 @@ extern TrialMapPlacement TrialMapPlacements[20];
 extern ModelHeader TrialTerrainHeaderTemplate;
 extern TrialTerrainBounds TrialTerrainChunkBounds;
 extern TrialTerrainCorners TrialTerrainCornerX, TrialTerrainCornerZ;
+extern short TrialTerrainScreenLimits[][2];
 extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
@@ -103,6 +104,7 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row);
 void BuildTrialTerrainModels(void);
 void DrawTrialTerrain(void);
 void UpdateTrialTerrainVisibility(void);
+short IsTrialTerrainOnScreen(short x, short y, short z);
 extern short TrialTerrainMergeFaces;
 
 short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,

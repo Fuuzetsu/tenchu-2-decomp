@@ -531,11 +531,13 @@ def edge_checks(machines, component, s):
     return counts
 
 
-def lifecycle_checks(machines, component, s):
+def lifecycle_checks(
+    machines, component, s, *, oracle_type=Expected, setup=initial_state
+):
     counts = Counter()
     for seed in (0, 3):
-        state = initial_state(s)
-        oracle = Expected(machines, component, s, state)
+        state = setup(s)
+        oracle = oracle_type(machines, component, s, state)
         word(state, lighting.SEED, seed)
         for i in range(4):
             patch(

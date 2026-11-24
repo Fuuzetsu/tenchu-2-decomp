@@ -6717,11 +6717,35 @@
       ]
     },
     {
+      "source": "src/trial.exe/terrain_screen.c",
+      "start": "0x3f4ac",
+      "size": 3700,
+      "functions": [
+        "IsTrialTerrainOnScreen"
+      ],
+      "gp_externs": [
+        "MapScreenLimitX",
+        "MapScreenLimitY"
+      ]
+    },
+    {
       "start": "0x40320",
       "size": 208,
       "source": "src/game.exe/map_distance.c",
       "functions": [
         "GetMapVectorLength"
+      ]
+    },
+    {
+      "source": "src/trial.exe/terrain_visibility.c",
+      "start": "0x403f0",
+      "size": 592,
+      "functions": [
+        "UpdateTrialTerrainVisibility"
+      ],
+      "gp_externs": [
+        "MapScreenLimitX",
+        "MapScreenLimitY"
       ]
     }
   ],

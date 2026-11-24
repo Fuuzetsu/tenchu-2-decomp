@@ -12501,3 +12501,136 @@ functions / 442,408 text bytes / 657 units globally and 310 C / 121,444 text byt
 capture or generated output is committed. Visibility/screen testing, collision
 construction, remaining matching gaps, other images and full audits/runtime
 verification remain work under the active full-decompilation goal.
+
+
+## Trial terrain visibility and screen sampling (2026-11-24)
+
+This increment starts from local revision `4dc42d1` and the hash-checked Japanese
+TRIAL.EXE recorded in config/images.json. Retail instruction comparison proves
+both recovered bodies exactly under the existing pinned compiler/translator:
+
+| Body | Retail span | Source | Evidence |
+| --- | --- | --- | --- |
+| IsTrialTerrainOnScreen | 80050cac..80051b20 / 3,700 | src/trial.exe/terrain_screen.c | Caller 80051dd8; twelve calls to SDK projection helper 80063470 |
+| UpdateTrialTerrainVisibility | 80051bf0..80051e40 / 592 | src/trial.exe/terrain_visibility.c | DrawTrialTerrain caller 8004f324; length call 80051d58 and screen call 80051dd8 |
+
+A direct-call and aligned-pointer scan of the full trial executable and its
+mapmake/datamng/menulay overlays finds only the stated screen/visibility callers,
+with no aligned stored entry pointers. This is supporting identity evidence,
+not a complete indirect-call audit. The screen body retains its 40-byte frame;
+visibility retains its 88-byte frame and the reviewed inline GTE matrix loads.
+
+The closest source candidates are this repository's src/game.exe/map_screen.c,
+map_visibility.c and map_distance.c at `4dc42d1`. The main screen routine supplied
+the projection macros and sample-shape hypothesis; trial instructions establish
+the fixed vertical extents and component assignment order independently. The
+visibility loop is a trial-specific sixteen-slot traversal with different
+thresholds. Names reflect verified T2 callers/data, not unavailable debug symbols.
+
+Sibling references were consulted read-only at these unchanged revisions:
+
+- ../tenchu-decomp at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`:
+  src/trial.exe/DrawTrialTerrainChunks.c and PreviewTrialTerrain.c. T1 projects
+  chunk centers, sorts retained chunks by depth and selects alternate TMD
+  decoders. It is a conceptual renderer reference, not the T2 algorithm or ABI.
+- ../tenchu-shinobi-gaisen-pc at `c3bbf1f12635002f6675aaee298b5d48813cbf2e`:
+  docs/tenchu2-sandbox.md explicitly leaves TRIAL/editor-built stages unported.
+- ../tenchu-decomp-glitch-research at
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`: reference/ghidra_types.h has no
+  matching trial visibility type or symbol identity.
+- ../tenchu-viewer at `677cdc1f37710eec17b0479e7714dc3be09f2003`:
+  PROVENANCE.md describes Gaisen metadata and runtime-owned assets; it does not
+  establish T2 visibility behavior.
+
+New bindings are MapScreenLimitX/Y at 800842f0/800842f2, the halfword-pair
+TrialTerrainScreenLimits table at 8007a2a0, and ProjectThreeVerticesGte at
+80063470. The observed six pairs are (284,227), (280,224), (274,219), (266,213),
+(256,204), (240,192). The current visibility thresholds select only rows four
+and five; wider table ownership and SDK source recovery remain separate work.
+No table data span is promoted to C ownership in this increment. Existing
+CameraReferenceView at 80089d80, MapViewRotation at 800ca750 and generated-model
+slots at 800c00a0 are independently confirmed by the body accesses.
+
+Visibility clears every model header signature before any testing, independent
+of TrialTerrainChunkCount. It loads zero translation and the map-view rotation
+through the existing SDK inline macros, then caches the wrapped signed limit
+(ModelDepthLimit << 4) + 15000. All sixteen model slots are revisited in row order.
+Each slot reloads the camera and root translation, uses signed wrapped differences
+and abs behavior, and calls the existing exact map length copy only after all
+three component tests pass. The square-root rescaling and wrapped arithmetic
+remain unchanged.
+
+A retained distance below 25000 selects limits 480/384; above 32767 selects
+213/170. Otherwise ((distance >> 12) & 7) - 2 indexes the halfword pairs. Deltas
+are narrowed to signed shorts for screen testing. The returned short is sign
+extended into a header signature, reloading that header from the cached model
+after the predicate. Depth limit is cached, camera and table reads are live,
+and duplicate slots/signatures do not suppress later tests.
+
+Screen sampling writes 36 SVECTOR positions into scratchpad 1f800000: the center,
+eight inner corners at +/-4000, and nine points on each outer Z plane at zero,
+-8000 and +8000. Outer X/Y extents are +/-8000. Coordinates wrap to signed short;
+all source pad words remain untouched. The predicate snapshots the global limits
+to scratch halfwords 1f80012c/1f80012e and retains fixed extent words 4000/8000 at
+1f800130/1f800132. All positions are initialized before the first projection.
+Twelve SDK RTPT groups transport vertices through real COP2 loads and store their
+XY triples at 1f800120. The first point within both inclusive absolute limits
+returns one; exhaustion returns zero. Depth and GTE flags are not tested. Global
+limits stay cached, while the scratch copies and later sample inputs remain live.
+
+The new tools/check_trial_terrain_visibility.py reuses the mesh/resource/lighting
+oracles and the existing tools/check_model_vertices.py projection transport.
+Sample construction has an independent Cartesian-product oracle inherited from
+tools/check_map_screen.py. Visibility has a separate scalar state/order oracle;
+only the already checked SDK SquareRoot0 supplies its component result. The new
+bodies never supply their own expected answers. Original, rebuilt and independently
+linked C execute actual visibility, screen CPU logic and matrix/COP2 transport.
+The fixture supplies RTPT results, rather than claiming a complete GTE arithmetic
+or rendered-output check. Dedicated callback-only cases separately check signed
+short predicate returns; full mesh lifetimes use the actual predicate.
+
+The screen checks pass 124 cases: all 36 early-exit locations, full rejection,
+inclusive and negative limits, extreme input narrowing, zero/negative/arbitrary
+depth replies, randomized triples and live global/scratch/sample mutations.
+The 150 visibility cases exercise each axis around component/distance cutoffs,
+short and signed-int boundaries, three depth limits, negative/wrapped depth,
+count-independent traversal and live depth/camera/table/slot/header changes.
+A matrix mutation checks which control words were already loaded versus reloaded.
+Full scratchpad, guarded view/table/model/header state, GTE control writes,
+projection input bytes, ordered callbacks and returning ABI are compared.
+
+Four complete theme load/build/draw/free lifetimes also pass with actual chunk
+construction and visibility. The mesh lifecycle now accepts explicit state and
+oracle factories, retaining its existing defaults. The new run links 229 units:
+222 exact executable units (including one assembly body) and seven drafts. It
+executes 64 chunks, 4,096 face-preparation calls, 6,144 face shaders, 92 model
+constructions/releases, 154 visibility updates, 1,837 screen entries and 12,504
+projection triples. The complete 256-KiB heap and 1,024-byte scratchpad, metadata,
+cache/view/model records and transport observations agree in all three builds.
+Final model/object submission, device transport and RTPT arithmetic are supplied;
+rendered output and ordinary play remain unproven.
+
+Required check-all passes all thirteen exact images; test passes 34 tool tests
+and 237-file Python lint/format checks. This adds 4,292 exact C bytes / two units:
+885 image-local C functions / 446,700 text bytes / 659 units globally, and trial
+312 exact C / 125,736 text bytes / 221 units. Trial's 574 read-only and 108 assembly
+bytes are unchanged. The partial reviewed TSV is 340 entries: 312 exact C, one
+assembly and 27 drafts. No generated output, game binary, asset or capture is
+committed.
+
+Follow-up boundary review also corrects earlier planning language: 80050c68 is a
+JAL to InitTrialMapObjects within the 80050b94..80050cac coordinator, not a function
+entry. The preceding count and node-emission bodies start at 80050398 and 8005046c.
+The coordinator allocates/clears sixteen-byte records, emits sixteen chunks,
+initializes objects, then calls the still-unreviewed 8002e430 dependency. Those
+three collision builders are next; this correction does not add recovered source
+or function coverage for them.
+
+For that follow-up, ../tenchu-decomp/src/trial.exe/BuildTrialCollisionMap.c was
+also read at the same `78c1d9725eb5bd7da87b974ab87a3395f36619d8` revision. Its
+level-indexed collision format is a candidate conceptual reference, not a T2
+layout proof. Initial T2 dependency inspection identifies 8002e430..8002e680 /
+592: it clears a 272-byte map at 800b87a0, installs CurrentTerrain, sets origins
+-3200/-3200, dimensions 4x4 and cell size 1600, then partitions the ordered node
+stream through helper 8002e0c0. Full recovery and independent cases for both
+remain next work; these observations are not added to the reviewed TSV yet.

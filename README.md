@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **310 matching engine functions / 121,444 text bytes in
-219 units**, plus 574 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **312 matching engine functions / 125,736 text bytes in
+221 units**, plus 574 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 338 reviewed entries (310 C, one assembly body and twenty-seven drafts) remain a
+Trial's 340 reviewed entries (312 C, one assembly body and twenty-seven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -473,6 +473,15 @@ field is now correctly typed as TrialTerrainHeaderTemplate. Exact C coverage is
 unchanged; file/GPU transport, visibility and final submission remain supplied,
 and these synthetic meshes do not establish rendered output or ordinary play.
 
+Terrain visibility and screen sampling add two exact C functions / 4,292 bytes.
+The visibility companion passes 124 screen cases, 150 culling cases and four
+complete generated-map lifetimes with 229 independently linked units. It executes
+actual visibility and all 36-point screen samples, including GTE matrix writes
+and COP2 input/output transport. Its full run checks 64 generated chunks, 1,837
+screen entries and 12,504 projection triples. RTPT results, file/GPU transport and
+final object/model submissions remain supplied; rendered output and ordinary play
+remain open.
+
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -511,7 +520,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **883 functions / 442,408 text bytes in 657 units**.
+Total exact C coverage is **885 functions / 446,700 text bytes in 659 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -668,6 +677,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_terrain_lighting.py # trial height/corner/face lighting, RNG and actual cache construction during theme loads
 ./dev.sh python3 tools/check_trial_terrain_faces.py # trial face culling/merging and carried theme/build/draw/free lifetimes; chunk geometry supplied
 ./dev.sh python3 tools/check_trial_terrain_mesh.py # actual trial chunk generation, vertex sharing, face remapping and complete model allocation/free lifetimes
+./dev.sh python3 tools/check_trial_terrain_visibility.py # actual chunk culling/screen samples in generated-map lifetimes; RTPT results supplied
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges
