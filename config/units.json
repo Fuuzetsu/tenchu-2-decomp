@@ -6660,6 +6660,19 @@
       ]
     },
     {
+      "start": "0x3a74c",
+      "size": 480,
+      "source": "src/trial.exe/mission_actors.c",
+      "functions": [
+        "FreeTrialActorPatrols",
+        "CountTrialRemainingEnemies",
+        "StopTrialActorThinking"
+      ],
+      "gp_externs": [
+        "TrialRemainingEnemies"
+      ]
+    },
+    {
       "start": "0x3a92c",
       "size": 996,
       "source": "src/game.exe/mission_loading.c",

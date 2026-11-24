@@ -326,6 +326,10 @@
 80049280	1420	DrawDynamicMapObjects	Complete behavior-checked trial C draft; loop/model-table registers differ; no cell gate, trial flame variants and actual remnant/flame lifetimes verified
 8004980c	248	DrawMapObjects	Exact trial variant; unfiltered flame body contacts, ordered drawing then actual contacts/actions, removal and previous-slot retention
 80049904	60	FreeMapObjects	Exact trial cleanup; free static/dynamic/action arrays in order, preserve stored pointers and separate static model-table ownership
+80049940	7720	RunTrialMission	Complete C draft; 7692 bytes versus retail 7720, matching 136-byte frame; setup, seven objectives, pause/reset, time penalties, escort stages, failure/retry, fade and cleanup checked from entry; dependencies supplied except actor helpers and SDK arithmetic
+8004bf4c	124	FreeTrialActorPatrols	Exact trial C; caller 8004b6ac; non-player patrol-pointer frees in actor order with live ActorCount reload after each callback
+8004bfc8	244	CountTrialRemainingEnemies	Exact trial C; callers 80049f90/8004a37c; signed-short force, divisible-by-ten skip, objective-specific kind exclusion and positive-health enemy count
+8004c0bc	112	StopTrialActorThinking	Exact trial C; callers 8004a218/8004a278; first player input handler, then flag 16 and first handler of every counted actor; other thinking slots preserved
 8004c12c	996	ShowMissionLoading	Exact shared main C; executable and menulay callers, original KUJI path, trial cache/page and allocator/SDK bindings verified
 8004c66c	1396	LoadTrialMapTheme	Complete trial C draft compiles to 1384 bytes; callers 80045594 and mapmake 800cc9fc, metadata copies, textures, source models, layout retention and ordered terrain-cell requests verified
 8004cbe0	240	FreeTrialMap	Exact trial C; caller 8004b6c0, live model counts, separate archives, guarded workspace/scratch and actual generated-chunk cleanup verified

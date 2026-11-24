@@ -12299,3 +12299,75 @@ versus retail's 1,832/32; further matching work remains, as does the 12-byte chu
 gap. Extend generated-terrain ray/probe evidence, recover remaining images/modules,
 and continue SDK/data/indirect ownership audits and ordinary-play verification.
 The full multi-image goal remains active.
+
+
+## Complete trial mission-loop draft and exact actor lifecycle (2026-11-24)
+
+Starting from `b08ca93`, the entire RunTrialMission boundary at
+80049940..8004b768 / 7,720 bytes now has readable C in
+nonmatching/trial.exe/mission.c. The draft emits 7,692 bytes with the original
+136-byte frame; its seven-entry, 28-byte dispatch table remains nonmatching.
+It is a complete body rather than a setup-only split, and adds no exact C bytes.
+Both direct callers at 80045570/8004559c were inspected. The latter branches on
+the returned short; the former reloads the menu overlay after the mission.
+
+The source covers resource loading, terrain/model/collision setup calls, the
+theme-three texture scroll, player inventory, controls and camera initialization;
+all seven objective branches; the escort introduction/approach/alignment/arrival
+states; pause, held reset and manual quit; the priority-ordered time penalties
+and bonuses; death/timeout/stealth/objective failure; success narration;
+failure retry/back prompts; both fade stages; and final cleanup. It preserves
+signed-short counters, live pointers, call order, RNG order, the missing death
+gate on objective zero, and the distinction between quit and automatic terrain
+effect suspension. The setup actor builder at 8004b768 is still an unrecovered
+dependency; descriptive bindings for its interface do not recover its body.
+
+Three helpers at 8004bf4c..8004c12c are exact readable C in
+src/trial.exe/mission_actors.c, adding 480 text bytes. FreeTrialActorPatrols
+skips the player and null patrol pointers, retains stored pointers, and reloads
+ActorCount after each free. CountTrialRemainingEnemies deliberately skips
+GameTick multiples of ten unless forced. It excludes actor-kind groups 10/60,
+kind ed for objective zero, and nonpositive health. StopTrialActorThinking sets
+the player's first handler, then clears flag 16 and replaces only the first
+thinking handler on each counted actor. Other callback slots remain intact.
+
+The reviewed mission-header prefix now reaches 20c: the caller at 8004554c..56c
+establishes the one-based optional character at 208, and loop/HUD arithmetic
+establishes the signed time limit in seconds at 20a. Full record ownership and
+serialization remain open. The mission loop's three gp-relative timer/count/mode
+fields and the existing escort field are named from their actual accesses.
+
+check_trial_mission.py passes 330 owned helper cases, 94 complete mission-loop
+scenarios over 26,356 frames, and 154 additional boundary/handoff/lifecycle cases.
+Those 154 include 26 more complete returns, three executable-reset handoffs and
+125 bounded entry-to-next-input checks. All seven objectives, the three mission
+modes, five map themes including narration exclusions, pause/resume/quit, both
+reset paths, signed height buckets, strict distance/angle gates, death-animation
+waits, delayed state-nine scenes, overflow/clamping, one-event-per-frame priority,
+retry button equality and live player/actor/rotation pointer replacements pass.
+Returning saved registers/SP/GP, callback arguments/order, full owned records,
+actor/vector guards and actual SDK RNG state agree across original, rebuilt and
+independently linked C. Supplied calls clobber caller-saved registers.
+
+The two independent units contain the full draft and the three exact helpers.
+SDK formatting, clearing, direction math and RNG, plus those helpers, execute.
+Resource acquisition, simulation, HUD, rendering/presentation, device work and
+heap free remain supplied boundaries. The fixture has no claim of actual
+resource lifetimes through the full loop, rendered pixels or ordinary play.
+Earlier construction, visibility, trap and allocator fixtures retain their
+separate, narrower evidence.
+
+Required check-all passes all thirteen exact images. Test passes 34 tool tests
+and 240-file Python lint/format checks. Exact C totals are now 893 image-local
+functions / 450,428 text bytes / 665 units. Trial has 320 exact C / 129,464 text
+bytes / 227 units, with unchanged 638 read-only bytes and 108 assembly bytes.
+Its partial inventory has 350 entries: 320 exact C, one assembly and 29 complete
+drafts. GAME remains 479 exact C and 35 drafts.
+
+Next close the mission draft's instruction/table differences and recover the
+complete actor-placement builder at 8004b768..8004bf4c. Connect actual resource,
+mesh, visibility, object, collision and actor lifetimes through the mission entry
+rather than supplying their calls. The node-emitter and 12-byte terrain-chunk
+matching gaps remain. Continue generated-terrain ray evidence, other images and
+modules, SDK/data/indirect ownership audits and ordinary-play verification.
+The full multi-image goal stays active.

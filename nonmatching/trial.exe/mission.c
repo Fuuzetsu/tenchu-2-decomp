@@ -1,0 +1,562 @@
+#include "trial_mission.h"
+#include "mission.h"
+#include "audio.h"
+#include "executable.h"
+#include "item.h"
+#include "memory.h"
+#include "model_draw.h"
+#include "save_state.h"
+#include "screen_effect.h"
+#include "texture_effect.h"
+#include "trial_item.h"
+
+void *memset(void *destination, int value, unsigned int size);
+int sprintf(char *destination, const char *format, ...);
+int abs(int value);
+int rand(void);
+
+/* The result starts at one and becomes zero on success or leaving the retry
+ * prompt. Resource acquisition and teardown belong to this same function. */
+short RunTrialMission(void)
+{
+    short previous_events[4];
+    PadButtonMap *saved_mapping;
+    int buttons = 0, previous_buttons, pressed;
+    short paused = 0, result = 1, show_hud = 1, quit = 0;
+    short reset_ticks = 0, alarm = 0;
+    short countdown = 200, fade = 0;
+    int phase = 0, dying = 0, i;
+    Actor *actor;
+    TextureScrollEffect *scroll;
+    void *pause_image, *quit_image;
+
+    ModelDepthLimit = 1125;
+    TrialEscortState = 0;
+    CurrentMap = TrialMissionHeaderData.map;
+    CurrentCharacter = SaveState->selected_character;
+    LoadModule(TrialMissionDataModulePath);
+    InitTerrain(-1);
+    LoadMissionSound(-1, -1);
+    LoadXaArchive(TrialMissionMusicPath, TrialMissionMusicTracks);
+    ShowMissionLoading(0);
+    LoadMissionSound(SaveState->selected_character, TrialMissionHeaderData.map);
+    ShowMissionLoading(1);
+    BuildTrialTerrainModels();
+    ShowMissionLoading(2);
+    sprintf(TrialMissionPackPath, TrialMissionPackFormat, TrialMissionPackDirectory,
+            TrialMissionPackPrefixes[SaveState->selected_character],
+            TrialMissionHeaderData.map);
+    LoadFilePack(TrialMissionPackPath);
+    ShowMissionLoading(3);
+    LoadTimBundle(LoadFile(MissionWeaponArchivePath));
+    InitMissionEquipment();
+    ShowMissionLoading(4);
+    InitEffects(TrialMissionHeaderData.map);
+    InitMissionItems();
+    InitTrialMissionHud();
+    ShowMissionLoading(5);
+    InitMapEffects(TrialMissionHeaderData.map);
+    LoadMotion(SaveState->selected_character, TrialMissionHeaderData.map);
+    ShowMissionLoading(6);
+    BuildTrialCollisionMap();
+    ShowMissionLoading(7);
+    LoadMissionActors(SaveState->selected_character, 0);
+    SetupTrialMissionActors();
+    if (CurrentMap == 3) {
+        scroll = CreateTextureScrollEffect();
+        scroll->rectangle.x = scroll->rectangle.y = 0;
+        scroll->rectangle.w = 16;
+        scroll->rectangle.h = 64;
+        scroll->target_x = 560;
+        scroll->target_y = 192;
+        scroll->buffer_x = 768;
+        scroll->buffer_y = 0;
+        scroll->step_x = 0;
+        scroll->step_y = -6;
+        scroll->unknown14 = 0;
+        scroll->interval = 0;
+        scroll->unknown15 = 0;
+    }
+    ShowMissionLoading(8);
+    PlayerActor->inventory[0] = 1;
+    PlayerActor->inventory[4] = 5;
+    PlayerActor->inventory[12] = 5;
+    PlayerActor->inventory[5] = 5;
+    pause_image = LoadFile(TrialPauseImagePath);
+    quit_image = LoadFile(TrialQuitImagePath);
+    ShowMissionLoading(-1);
+    GameTick = TrialElapsedTicks = 0;
+    InitCamera(PlayerActor);
+    RefreshActorItemSelection(PlayerActor);
+    UpdateActorActivation();
+    memset(previous_events, 0, sizeof(previous_events));
+    memset(TrialMissionStats, 0, sizeof(*TrialMissionStats));
+    SaveState->equipment_flags |= 0x80;
+    TerrainEffectsDisabled = 0;
+    switch (SaveState->control_type) {
+    case 0: PadButtonMapping = GamePadButtonMapping; break;
+    case 1: PadButtonMapping = GamePadButtonMapping1; break;
+    case 2: PadButtonMapping = GamePadButtonMapping2; break;
+    case 3: PadButtonMapping = GamePadButtonMapping3; break;
+    }
+    ResetPadActuators();
+    for (;;) {
+        previous_buttons = buttons;
+        buttons = ReadPadPorts();
+        pressed = (previous_buttons ^ buttons) & buttons;
+        if (phase && !TerrainEffectsDisabled && !quit)
+            TerrainEffectsDisabled = 1;
+        UpdateCamera();
+        UpdateAndDrawActors();
+        DrawTrialTerrain();
+        UpdateItems();
+        DrawEffects();
+        if (show_hud)
+            DrawTrialMissionHud();
+        else {
+            DrawTrialTimeNotice();
+            DrawTrialMissionTimer();
+        }
+        if (!phase) {
+            if ((pressed & 8) &&
+                ((TrialMissionFlags & 15) != 4 || TrialEscortState != 0)) {
+                paused = 1;
+                saved_mapping = PadButtonMapping;
+                PadButtonMapping = GamePadButtonMapping;
+                PlayActorSound(0, 0);
+                StopXaTrack();
+            }
+            if (paused) {
+                DrawTrialPauseImage(pause_image, 160, 102);
+                DrawTrialPauseImage(quit_image, 158, 156);
+                buttons = -1;
+                do {
+                    VSync(2);
+                    previous_buttons = buttons;
+                    buttons = ReadPadPorts();
+                    pressed = (previous_buttons ^ buttons) & buttons;
+                    if (buttons == 9) {
+                        if (++reset_ticks >= 60) {
+                            StopXaTrack();
+                            LaunchExecutable(MenuExecutablePath, 0);
+                        }
+                    } else
+                        reset_ticks = 0;
+                    if ((pressed & 8) || pressed == 0x4000) {
+                        if (pressed == 0x4000) {
+                            quit = 1;
+                            PlaySoundEffect(4, 127);
+                            paused = 0;
+                        } else {
+                            PlayActorSound(0, 1);
+                            PlayXaTrack(TrialThemeMusic[CurrentMap]);
+                            paused = 0;
+                        }
+                    }
+                } while (paused);
+                PadButtonMapping = saved_mapping;
+            }
+        }
+        PresentFrame(2);
+        if (buttons == 9) {
+            if (++reset_ticks >= 60) {
+                StopXaTrack();
+                LaunchExecutable(MenuExecutablePath, 0);
+            }
+        } else
+            reset_ticks = 0;
+        UpdateActorActivation();
+        ComputeActorCollisions();
+        if (!phase) {
+            CountTrialRemainingEnemies(0);
+            /* Only the first changed counter is consumed on each frame. */
+            if (previous_events[1] < TrialMissionStats->innocents) {
+                GameTick += 900;
+                previous_events[1] = TrialMissionStats->innocents;
+                ShowTrialTimeNotice(3);
+            } else if (previous_events[2] < TrialMissionStats->combat_kills) {
+                GameTick -= 150;
+                previous_events[2] = TrialMissionStats->combat_kills;
+                ShowTrialTimeNotice(1);
+            } else if (previous_events[3] < TrialMissionStats->stealth_kills) {
+                GameTick -= 450;
+                previous_events[3] = TrialMissionStats->stealth_kills;
+                ShowTrialTimeNotice(0);
+            } else if (previous_events[0] < TrialMissionStats->detections) {
+                if (TrialMissionFlags & 16) {
+                    actor = PlayerSpotter;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                    phase = 2;
+                    countdown = 180;
+                    fade = 0;
+                    actor->rotation->vy += GetDirection(
+                        PlayerActor->position->vx - actor->position->vx,
+                        PlayerActor->position->vz - actor->position->vz,
+                        actor->rotation->vy);
+                    alarm = 1;
+                    InitCamera(actor);
+                    ResetTrialFailurePrompt(128);
+                    PlaySoundEffect(106, 127);
+                    continue;
+                }
+                GameTick += 300;
+                previous_events[0] = TrialMissionStats->detections;
+                ShowTrialTimeNotice(2);
+            }
+            if (GameTick < 0) {
+                GameTick = 0;
+                TrialElapsedTicks = 0;
+            } else if (!dying)
+                TrialElapsedTicks = GameTick;
+            if (PlayerActor->health == 0) {
+                if (dying)
+                    StopTrialActorThinking();
+                if (PlayerActor->motion.loop == -32768) {
+                    phase = 2;
+                    StopXaTrack();
+                    fade = 0;
+                    countdown = 100;
+                }
+                dying = 1;
+            } else if (GameTick > 108000 ||
+                       (TrialMissionHeaderData.time_limit_seconds != 0 &&
+                        GameTick >= TrialMissionHeaderData.time_limit_seconds * 30)) {
+                if (PlayerActor->motion.loop != 0 ||
+                    TrialMissionHeaderData.time_limit_seconds != 0) {
+                    phase = 2;
+                    StopTrialActorThinking();
+                    fade = 0;
+                    countdown = 130;
+                }
+            }
+            if (quit && ((TrialMissionFlags & 15) != 4 || TrialEscortState != 0)) {
+                PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                for (i = 0; i < ActorCount; i++)
+                    Actors[i]->flags &= ~16;
+                if (TrialElapsedTicks > 1)
+                    TrialElapsedTicks--;
+                phase = 2;
+                fade = 0;
+                countdown = 100;
+            }
+            if (phase) {
+                CountTrialRemainingEnemies(1);
+                continue;
+            }
+            if ((PlayerActor->flags & 0x1000) && PlayerActor->state != 4)
+                continue;
+            switch (TrialMissionFlags & 15) {
+            case 0:
+                if (PlayerActor->terrain.height == -(short)PlayerActor->height ||
+                    PlayerActor->state == 10)
+                    break;
+                actor = Actors[1];
+                if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
+                    abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
+                    actor->position->vy / 1000 == PlayerActor->position->vy / 1000) {
+                    phase = 1;
+                    countdown = 200;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                    PlayerActor->rotation->vy += GetDirection(
+                        actor->position->vx - PlayerActor->position->vx,
+                        actor->position->vz - PlayerActor->position->vz,
+                        PlayerActor->rotation->vy);
+                    actor->rotation->vy += GetDirection(
+                        PlayerActor->position->vx - actor->position->vx,
+                        PlayerActor->position->vz - actor->position->vz,
+                        actor->rotation->vy);
+                    InitCamera(actor);
+                    CameraMode = 22;
+                    StopXaTrack();
+                    LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                    PlayXaTrack(SaveState->selected_character + 39);
+                }
+                break;
+            case 1:
+                actor = Actors[1];
+                if (!dying && (actor->state == 11 || actor->health == 0)) {
+                    phase = 1;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    countdown = 290;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                }
+                break;
+            case 2:
+                if (TrialRemainingEnemies == 0 && !dying) {
+                    phase = 1;
+                    countdown = 260;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                }
+                break;
+            case 3:
+                actor = Actors[1];
+                if (actor->position->vy > 9000 || actor->health == 0) {
+                    if (!dying) {
+                        PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                        for (i = 1; i < ActorCount; i++)
+                            Actors[i]->flags &= ~16;
+                        InitCamera(actor);
+                    }
+                    if (actor->motion.loop == -32768) {
+                        phase = 2;
+                        StopXaTrack();
+                        fade = 0;
+                        countdown = 100;
+                    }
+                    dying = 1;
+                } else if (abs(actor->position->vx - Actors[2]->position->vx) < 1800 &&
+                           abs(actor->position->vz - Actors[2]->position->vz) < 1800 &&
+                           actor->position->vy / 1000 == Actors[2]->position->vy / 1000 &&
+                           actor->position->vy <= 0 && !dying) {
+                    phase = 1;
+                    countdown = 200;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    actor->thinking.functions[0] = IgnoreActorInput;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                    Actors[2]->rotation->vy += GetDirection(
+                        actor->position->vx - Actors[2]->position->vx,
+                        actor->position->vz - Actors[2]->position->vz,
+                        Actors[2]->rotation->vy);
+                    actor->rotation->vy += GetDirection(
+                        Actors[2]->position->vx - actor->position->vx,
+                        Actors[2]->position->vz - actor->position->vz,
+                        actor->rotation->vy);
+                    CameraMode = 22;
+                    CameraActor = Actors[2];
+                    StopXaTrack();
+                    LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                    PlayXaTrack(96);
+                }
+                break;
+            case 4:
+                actor = Actors[1];
+                if (TrialEscortState > 0 &&
+                    (actor->position->vy > 9000 || actor->health == 0)) {
+                    if (!dying) {
+                        PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                        for (i = 1; i < ActorCount; i++)
+                            Actors[i]->flags &= ~16;
+                        InitCamera(actor);
+                    }
+                    if (actor->motion.loop == -32768) {
+                        phase = 2;
+                        StopXaTrack();
+                        fade = 0;
+                        countdown = 75;
+                    }
+                    dying = 1;
+                }
+                if (TrialEscortState == 0) {
+                    if (countdown == 200) {
+                        PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                        for (i = 3; i < ActorCount; i++)
+                            Actors[i]->flags &= ~16;
+                        InitCamera(Actors[2]);
+                        CameraMode = 22;
+                        StopXaTrack();
+                        LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                        PlayXaTrack(101);
+                    }
+                    if (--countdown == 0) {
+                        InitCamera(PlayerActor);
+                        PlayerActor->thinking.functions[0] = ReadCurrentActorPad1;
+                        for (i = 3; i < ActorCount; i++)
+                            Actors[i]->flags |= 16;
+                        LoadXaArchive(TrialMissionMusicPath, TrialMissionMusicTracks);
+                        TrialEscortState = 1;
+                    }
+                    GameTick = TrialElapsedTicks = 0;
+                    Actors[2]->flags &= ~8;
+                } else if (TrialEscortState == 1) {
+                    if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
+                        abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
+                        actor->position->vy / 1000 == PlayerActor->position->vy / 1000 &&
+                        !dying) {
+                        TrialEscortState = 2;
+                        actor->thinking.functions[0] = actor->thinking.patrol.wait == 0 ?
+                            IgnoreActorInput : ThinkActorPatrol;
+                    }
+                } else if (TrialEscortState == 2) {
+                    if (abs(actor->thinking.target_angle) < 301 && GameTick % 60 == 0)
+                        TrialEscortState = 3;
+                } else if (abs(actor->position->vx - Actors[2]->position->vx) < 1800 &&
+                           abs(actor->position->vz - Actors[2]->position->vz) < 1800 &&
+                           actor->position->vy / 1000 == Actors[2]->position->vy / 1000 &&
+                           actor->position->vy <= 0 && !dying) {
+                    phase = 1;
+                    countdown = 230;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    actor->thinking.functions[0] = IgnoreActorInput;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                    Actors[2]->rotation->vy += GetDirection(
+                        actor->position->vx - Actors[2]->position->vx,
+                        actor->position->vz - Actors[2]->position->vz,
+                        Actors[2]->rotation->vy);
+                    actor->rotation->vy += GetDirection(
+                        Actors[2]->position->vx - actor->position->vx,
+                        Actors[2]->position->vz - actor->position->vz,
+                        actor->rotation->vy);
+                    InitCamera(Actors[2]);
+                    CameraMode = 22;
+                    StopXaTrack();
+                    LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                    PlayXaTrack(102);
+                }
+                break;
+            case 5:
+                actor = Actors[1];
+                if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
+                    abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
+                    actor->position->vy / 1000 == PlayerActor->position->vy / 1000 &&
+                    !dying && TrialItemCarriers[0] == PlayerActor) {
+                    phase = 1;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    countdown = 335;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                    PlayerActor->rotation->vy += GetDirection(
+                        actor->position->vx - PlayerActor->position->vx,
+                        actor->position->vz - PlayerActor->position->vz,
+                        PlayerActor->rotation->vy);
+                    actor->rotation->vy += GetDirection(
+                        PlayerActor->position->vx - actor->position->vx,
+                        PlayerActor->position->vz - actor->position->vz,
+                        actor->rotation->vy);
+                    InitCamera(actor);
+                    CameraMode = 22;
+                    StopXaTrack();
+                    LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                    PlayXaTrack(SaveState->selected_character + 107);
+                }
+                break;
+            case 6:
+                if (TrialItemCarriers[1] == PlayerActor &&
+                    TrialItemCarriers[2] == TrialItemCarriers[1] &&
+                    TrialItemCarriers[3] == TrialItemCarriers[2] && !dying) {
+                    phase = 1;
+                    countdown = 230;
+                    CameraMode = 22;
+                    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+                    for (i = 1; i < ActorCount; i++)
+                        Actors[i]->flags &= ~16;
+                }
+                break;
+            }
+            if (!phase && !dying && (GameTick & 3) == 0 && XaPlaybackState == -1)
+                PlayXaTrack(TrialThemeMusic[CurrentMap]);
+        } else if (phase == 1) {
+            if (PlayerActor->state == 9)
+                continue;
+            switch (TrialMissionFlags & 15) {
+            case 1:
+                if (countdown == 170) {
+                    StopXaTrack();
+                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
+                        LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                        PlayXaTrack(86);
+                    }
+                }
+                break;
+            case 2:
+                if (countdown == 170) {
+                    StopXaTrack();
+                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
+                        LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                        PlayXaTrack(91);
+                    }
+                }
+                break;
+            case 6:
+                if (countdown == 170) {
+                    StopXaTrack();
+                    LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
+                    PlayXaTrack(SaveState->selected_character + 114);
+                }
+                break;
+            }
+            if (--countdown <= 0) {
+                PadButtonMapping = GamePadButtonMapping;
+                phase = 3;
+                fade = 0;
+            }
+            result = 0;
+        } else if (phase == 2) {
+            if (PlayerActor->state == 9)
+                continue;
+            if ((GameTick % 50 == 0 || (GameTick % 30 == 0 && rand() % 3 == 0)) &&
+                countdown > 4 && alarm) {
+                SoundEffectNote -= rand() % 4;
+                PlaySoundEffect(106, 127);
+                SoundEffectNote = 36;
+            } else if (countdown == 130 && TrialMissionHeaderData.time_limit_seconds != 0 &&
+                       TrialElapsedTicks >= TrialMissionHeaderData.time_limit_seconds * 30)
+                PlayXaTrack(7);
+            PadButtonMapping = GamePadButtonMapping;
+            show_hud = 0;
+            if (TrialMissionMode == 1) {
+                if (--countdown <= 0) {
+                    fade += 2;
+                    countdown = 0;
+                    if (fade >= 48)
+                        fade = 48;
+                    DrawPatternedScreenBlend(fade, 0, 2, 1);
+                    if (fade == 48)
+                        DrawTrialFailurePrompt();
+                    if (pressed == 0x2000) {
+                        phase = 3;
+                        fade = 48;
+                        PlaySoundEffect(2, 127);
+                    } else if (pressed == 8) {
+                        phase = 3;
+                        fade = 48;
+                        result = 0;
+                        TrialMissionStats->outcome = 255;
+                        PlaySoundEffect(3, 127);
+                    }
+                }
+                if (countdown == 1) {
+                    StopXaTrack();
+                    PlayXaTrack(4);
+                }
+            } else if (--countdown <= 0) {
+                phase = 3;
+                fade = 0;
+            }
+        } else if (phase == 3) {
+            fade += 8;
+            if (fade >= 255) {
+                fade = 255;
+                phase = 4;
+            }
+            DrawPatternedScreenBlend(fade, 0, 2, 1);
+            if (phase == 4)
+                break;
+        }
+    }
+    PresentFrame(0);
+    PresentFrame(0);
+    TrialMissionStats->time_tenths = TrialElapsedTicks;
+    StopXaTrack();
+    SetPadVibration(0, 0, 0, 0);
+    InitTerrain(-1);
+    ClearMapEffects(TrialMissionHeaderData.map);
+    LoadMissionSound(-1, -1);
+    FreeTrialActorPatrols();
+    CreateActor(-1, 0);
+    FreeTrialMap();
+    ResetEffectSystem(TrialMissionHeaderData.map);
+    FreeMissionItems();
+    LoadFilePack(0);
+    LastAllocation = 0;
+    if (TrialMissionMode == 0 || (TrialMissionMode == 1 && !result))
+        LoadMissionSound(0, 0);
+    PadButtonMapping = GamePadButtonMapping;
+    return result;
+}

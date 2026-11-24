@@ -18,6 +18,8 @@ typedef struct TrialMissionHeader {
     unsigned char unknown000[0x204];
     short map;
     unsigned short flags;
+    short character_option; /* Zero retains the selection; otherwise one-based. */
+    short time_limit_seconds;
 } TrialMissionHeader;
 
 extern TrialMissionHeader TrialMissionHeaderData;

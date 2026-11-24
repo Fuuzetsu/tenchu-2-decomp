@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **317 matching engine functions / 128,984 text bytes in
-226 units**, plus 638 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **320 matching engine functions / 129,464 text bytes in
+227 units**, plus 638 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 346 reviewed entries (317 C, one assembly body and twenty-eight drafts) remain a
+Trial's 350 reviewed entries (320 C, one assembly body and twenty-nine drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -501,6 +501,21 @@ published maps through 360 actual height queries, probes, trigger activation,
 trap construction and cleanup. The checker links 227 independent executable
 units; sound is supplied. These owned CPU fixtures do not establish ordinary play.
 
+The complete 7,720-byte trial mission loop now has a readable C draft, including
+resource setup, all seven objectives, escort stages, pause/reset, time bonuses and
+penalties, failure/retry, fades and cleanup. It compiles to 7,692 bytes with the
+original 136-byte frame; its 28-byte dispatch table also remains nonmatching.
+Three actor-lifecycle helpers add 480 exact text bytes: patrol cleanup, remaining
+enemy counting and thinking suspension. Enemy counting retains the original
+divisible-by-ten skip, and the mission consumes only one changed event counter
+per frame. The checker runs the complete loop from entry and executes those
+helpers plus SDK formatting, clearing, direction arithmetic and RNG. Resource,
+simulation, HUD, presentation and device calls remain supplied boundaries;
+this does not establish resource ownership through the loop or ordinary play.
+It passes 330 actor-helper cases, 94 complete mission scenarios over 26,356
+frames, and 154 further threshold, handoff and lifecycle cases. The latter
+include 26 additional complete returns and three executable-reset handoffs.
+
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -539,7 +554,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **890 functions / 449,948 text bytes in 664 units**.
+Total exact C coverage is **893 functions / 450,428 text bytes in 665 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -699,6 +714,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_terrain_visibility.py # actual chunk culling/screen samples in generated-map lifetimes; RTPT results supplied
 ./dev.sh python3 tools/check_trial_collision_build.py # actual terrain-node generation, object placement, cell publication, height queries and cleanup
 ./dev.sh python3 tools/check_trial_terrain_effect.py # trial surface activation, real trap construction/cooldowns and published-map probe handoffs
+./dev.sh python3 tools/check_trial_mission.py # complete trial mission-loop draft, objective/pause/failure/cleanup paths and exact actor-lifecycle helpers
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

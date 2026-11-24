@@ -12891,3 +12891,116 @@ Required check-all passes all thirteen exact images; test passes 34 tool tests a
 inventory is 346 entries: 317 C, one assembly and 28 drafts. The node emitter and
 other drafts, full mission integration, remaining images, ownership audits and
 ordinary play remain open. No binaries/assets or generated outputs are committed.
+
+## Trial mission/play loop and actor lifecycle
+
+Baseline is local commit `b08ca93`. The primary evidence is the hash-verified
+SLPS-03040 TRIAL.EXE in config/images.json, its complete 80049940..8004b768
+instruction span and seven-entry dispatch table at 80012cf4..80012d10. The two
+direct calls are at 80045570 and 8004559c. A scan of this executable and all three
+trial overlays finds no other direct calls or aligned stored entry pointers;
+this does not close the indirect-call/data-ownership audit. The next prologue at
+8004b768 is the distinct actor-placement builder, not a cleanup branch.
+
+Read-only comparison used
+`../tenchu-decomp/src/trial.exe/RunTrialMission.c` and
+`../tenchu-decomp/src/trial.exe/mission_hud.h` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`. They explain candidate objective and
+timer concepts, but T2's setup, phase encoding, statistics, escort sequence,
+pause/retry flow, thresholds and cleanup differ substantially. No T1 body,
+layout or constant is accepted as proof. The new source is reconstructed from
+T2 instructions, the established local actor/motion/terrain/item types and
+verified T2 callers/data. Local src/game.exe/mission.c, tools/check_mission.py,
+tools/check_actor_thinking.py, tools/check_trial_engine.py and
+tools/check_trial_camera.py supply the existing mission-checking patterns,
+returning ABI check, target bindings and input verification. No sibling is edited.
+
+nonmatching/trial.exe/mission.c recovers the entire 7,720-byte function with its
+136-byte frame. The draft currently emits 7,692 bytes; its 28-byte dispatch table
+also differs. Neither section increases matching coverage. Init/set/free extern
+names identify reviewed call interfaces; unrecovered dependencies, especially
+SetupTrialMissionActors at 8004b768, remain raw coverage. LoadMotion, actor
+activation, HUD, pause-image drawing and executable launching are supplied
+boundaries here, not newly claimed complete source bodies.
+
+The header prefix at 800bab18 now includes map at 204, objective flags at 206,
+character option at 208 and time limit at 20a. Caller 8004554c..8004556c uses
+zero for the retained character selection and otherwise subtracts one before
+storing selected_character. The mission and timer code multiply the signed
+20a value by thirty. The rest of the editor record, its extent and serialized
+ownership remain unresolved. TrialElapsedTicks at 80083e60, remaining-enemy
+count at 80083e64 and mission mode at 80083e66 are separate from the known escort
+state at 80083e68. Mode one presents retry/back options; other values count down
+to return. The fixed mission statistics record is 800107e0..800107f0.
+
+Initialization preserves the original loading-step sequence, music/data-module
+paths, per-character resource format and independent model/collision builder
+calls. Map three initializes a texture-scroll payload while retaining its final
+byte. The loop processes at most one of four changed event counters per frame,
+in strict priority order: innocents add 900 ticks, combat kills subtract 150,
+stealth kills subtract 450, and detections add 300 unless stealth failure is
+required. Negative or wrapped-negative time clamps to zero. Dying can freeze the
+published elapsed time while the frame clock continues.
+
+Objective zero reaches actor one within strict 1800-unit X/Z bounds and equal
+signed Y/1000 buckets; its separate terrain/state gates and absent dying check
+are preserved. Objective one observes actor one's death state or zero health;
+two observes the retained enemy count. Three observes actor one arriving at
+actor two or losing that actor. Four has the 200-tick introduction, player
+approach, patrol/angle readiness and final escorted arrival. Five additionally
+requires item carrier zero to be the player; six requires carriers one through
+three. All actor pointers and rotations retain reloads across direction/camera
+calls. Success and failure scene countdowns both stop in player state nine.
+
+Pause retains the previous mapping, waits through VSync/pad polls and restores
+it. Both paused and active paths keep the signed-short sixty-tick held-reset
+counter and the menu executable handoff. Manual quit differs from automatic
+terrain-trigger suspension. Failure preserves modulo/RNG evaluation order even
+when no alarm sound is emitted, the temporary sound-note adjustment, exact
+retry/back button equality and saved outcome 255. Fade steps and cleanup order,
+time publication, allocation-pointer reset and conditional menu sound reload
+are retained.
+
+src/trial.exe/mission_actors.c matches the contiguous 480-byte helper block:
+
+- FreeTrialActorPatrols, 8004bf4c..8004bfc8 / 124, frame 32. Caller 8004b6ac.
+  It frees nonnull patrol points from actor index one onward, retains pointers
+  and reloads the live count after each call. It does not free the actor records.
+- CountTrialRemainingEnemies, 8004bfc8..8004c0bc / 244, no frame. Callers
+  80049f90/8004a37c. A zero signed-short force value skips exact multiples of ten;
+  other ticks scan actor indices one onward, excluding kind groups 10/60, kind
+  ed for objective zero, and nonpositive health. The counter is a signed short.
+- StopTrialActorThinking, 8004c0bc..8004c12c / 112, no frame. Callers
+  8004a218/8004a278. It assigns IgnoreActorInput to the player's first handler,
+  then clears flag 16 and assigns that same slot on each counted actor. Other
+  handlers and flags remain intact.
+
+The complete executable/three-overlay scan finds no additional direct callers
+or aligned stored entry pointers for these helpers. The independent source
+fixture links both the draft and the exact helper unit at separate addresses,
+including the relocated seven-way dispatch table. Original, rebuilt and source
+execution agree in 330 helper cases and 94 complete mission scenarios / 26,356
+frames. Another 154 cases include 125 bounded entry-to-input checks, 26 more
+complete returns and three menu-executable handoffs. These cover all seven
+objectives, five themes, all three tested mission modes, controls, signed health,
+short force/counts, strict spatial and angle limits, time/animation gates,
+priority-ordered statistics, overflow, lost objectives, delayed scene completion,
+pause/reset and live player/rotation/actor-table replacements at callbacks.
+
+The checker executes the three real actor helpers and SDK sprintf, memset,
+direction math and RNG, with state/call ordering, owned records, guards and
+returning SP/GP/saved registers compared. Caller-saved registers are clobbered
+at supplied boundaries. The RNG seed at 800cbe38 is explicitly owned and its
+advance is checked independently against the LCG. Acquisition/free, actor and
+world simulation, HUD, rendering/presentation and devices remain supplied.
+This establishes loop control-flow behavior under those inputs, not actual
+mission resource lifetimes, ordinary play, pixels or full source recovery.
+
+Required check-all passes all thirteen images. Test passes 34 tool tests and
+240-file Python lint/format checks. Exact C totals become 893 functions /
+450,428 text bytes / 665 units; trial is 320 functions / 129,464 bytes / 227 units,
+plus unchanged 638 read-only and 108 assembly bytes. Its partial census is 350
+entries: 320 C, one assembly and 29 complete drafts. Matching the loop, recovering
+the placement builder, carrying real resource/actor lifetimes through entry,
+remaining images/modules, ownership audits and ordinary-play evidence stay open.
+Only authored source, tests, symbols, inventory and documentation are committed.
