@@ -11082,3 +11082,119 @@ boundaries including one assembly body and seven drafts. Global exact C is
 859 image-local bodies / 431,196 text bytes / 635 units. Trial's other camera
 bodies, complete inventories, SDK/data recovery and ordinary-play validation
 remain open.
+
+
+## Trial camera endpoints and complete dispatcher candidate (2026-11-24)
+
+This increment reuses nonmatching/game.exe/camera_endpoints.c,
+camera_placement.c, camera_first_person.c and camera_update.c, plus the owned
+camera/GTE and replay machinery from this repository at `1782d77`. The dispatcher
+is now shared through src/shared/camera_update.inc and separate main/trial
+wrappers. The main compiled candidate retains exactly its previous 21 differing
+words. Trial-specific behavior comes from the user's hash-verified TRIAL.EXE,
+including its complete caller/control-flow and data-address evidence.
+
+The prior main camera sections above record the PC camera sources, private
+jp-controllers C exports and recorder provenance. T1
+../tenchu-decomp/src/main.exe/CAMERA.C::{MakeCameraPosition,CameraType1,
+CameraDirection} at `78c1d9725eb5bd7da87b974ab87a3395f36619d8` was consulted
+read-only again. Its different demo frame annotations and camera workspaces do
+not explain the T2 sixteen-byte gaps and are not treated as T2 debug evidence.
+The PC camera geometry source at read-only revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e` supplies context already documented
+above; no safe-indexing, snapshot or optional camera policy is substituted for
+trial's observed reads and branches.
+
+| Trial identity | Original text | Remaining candidate differences |
+| --- | ---: | --- |
+| TransformCameraEndpoints, 80041348 | 1,308 bytes | 33 stack instructions |
+| SolveCameraPlacement, 80041d8c | 748 bytes | Eight frame/save instructions |
+| MakeFirstPersonCameraDifference, 80042124 | 1,500 bytes | 71 stack instructions |
+| UpdateCamera, 800428e0 | 3,460 bytes | Fourteen frame/save and seven reflection-register instructions |
+
+All four candidates reproduce their original text lengths. Each frame is sixteen
+bytes shorter; no dummy variables, padding or register pins are added to repair
+it. Complete main/trial endpoint/placement/first-person comparisons have 45/27/46
+relocated words respectively, and trial C reproduces every non-stack word.
+
+Trial endpoint callers are 80041da8/8004278c/80042818, placement callers are
+800428b0/80042e98/80042f8c/80042fb8/80042ff4/80043540, first-person is called at
+80042a24, and UpdateCamera at 80043700/80049d08. Aligned scans find no stored
+entry pointer or calls in the three trial modules; the full indirect audit remains
+open. Transform setup uses SDK SetRotMatrix/SetTransMatrix at 800627a0/800627d0.
+The origin table is 80079fa4; eye histories are 800ba728/800ba738/800ba748.
+Held action is the signed short at 80083e24, aim pitch/yaw are 800842b4/800842b6,
+and orbit/hold/last-mode/death-style/held-yaw are 800842a0/a4/a8/ac/ae. These are
+verified actual operands, not inferred by applying one main-to-trial offset.
+CameraPoses/CameraIdleModes/CameraReadyModes are 80079610/80079b90/80079ba4.
+The 1,408 pose bytes, 896 stealth-pose bytes, 336 origin bytes and 32 smoothing
+bytes match their main counterparts exactly and remain original data.
+
+Trial reverse mode branches directly to view application at 8004354c; six local
+words at entry SP minus 0x70 are read without initialization. Freeze mode's entry
+path clears actor target +92, sets snap and temporary mode 15, calls unpreferred
+stealth selection, copies the view and restores mode 22. Death mode chooses a
+fixed pose by the unsigned actor-kind range 0x10..0x11 instead of campaign roll/
+zoom/orbit. Other controller policy is shared. Two local SVECTOR literals compile
+exactly to sixteen bytes at 80083e28, but remain unowned with the nonmatching body.
+The common main pose workspace stays in the shared implementation; no new
+artificial storage is introduced for the trial frame.
+
+The target-aware replay retains identical initial stack bytes and subsequent
+writes across records, including vector padding. check_trial_camera_drafts.py
+has 368 owned cases: 72 actor-kind/death cases, 288 freeze/entry/snap/target/action/
+material cases and eight reverse cases using two explicit stack seeds. Original,
+rebuilt and independently linked exact helpers agree. The new dispatcher C
+passes the 360 initialized cases; the strict reverse comparison fails with
+changed view coordinates, exposing the unresolved frame extent rather than
+hiding it. Supplied placement/selection outputs and terrain/color/view boundaries
+isolate this policy; these owned cases are not complete camera or play evidence.
+
+All 5,520 main-camera inputs in private/tenchu2-campaign-20261108/
+jp-camera-oracle.jsonl, from the PC sibling at current read-only revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`, execute through trial with actual
+terrain/SDK math and all 198 exact executable units independently linked.
+The adapter explicitly disables main recorded-output expectations for trial and
+compares full original/rebuilt/independent trial state instead. Counts are
+343 pitch, 4,284 push, 1,756 smooth, 1,536 difference, 2,956 clip, 274 selections,
+3,230 endpoints, 1,810 placements, 2,782 first-person and 5,520 updates. The endpoint
+and first-person drafts also pass together. Full guards, ordered callbacks,
+returning ABI and map immutability agree. The verified ignored VOLUME.DAT described
+above supplies the MCD resources. World roots, underwater presentation and final
+view submission retain recorder boundaries. These are reused main CPU inputs,
+not trial captures, rendered output or ordinary-play proof.
+
+All 5,520 original main camera outputs and 2,000 SDK view matrices also pass after
+the replay generalization. Trial's partial reviewed census increases to 298:
+286 exact C, one assembly body and eleven complete drafts. Exact global coverage
+stays 859 image-local C bodies / 431,196 text bytes / 635 units. No new text,
+initialized data or SDK implementation is claimed as exact source ownership.
+
+The reviewed camera/math span 80040668..80043718 is contiguous: fifteen entries,
+12,464 original text bytes, no gaps or overlaps. Eleven exact C bodies own 5,448
+bytes; the four complete drafts account for the remaining 7,016. This is a local
+subsystem boundary audit, not completion of the trial executable or its data/SDK.
+
+The strict --draft placement --draft update --separate-drafts run exits with
+failure after all 5,520 records. Its ignored .build/trial-camera-draft-mismatches.json
+identifies 2,205 placement failures and 148 dispatcher failures in disjoint rows.
+All changed memory is the fourth VECTOR word at 800b878c; corresponding ray
+payloads differ, while camera fields and callback/entry counts agree. The original
+and rebuilt/independent exact-helper machines have no failures. Placement's first
+difference is record 11; the dispatcher's is record zero. Sixty-five saved inputs
+reach reverse mode but retain equal difference words; separately seeded owned
+cases reveal the frame's coordinate effect. Unwritten state is neither zeroed nor
+masked. The diagnostic remains a failing command and adds no exact coverage.
+
+Required check-all passes all thirteen image comparisons; test passes 34 tool
+tests and 227-file Python lint/format checks. The standalone owned policy checker
+also passes without private records; its reported candidate coverage explicitly
+excludes reverse-stack equivalence. Assets, RAM, generated outputs and private
+records remain ignored and uncommitted.
+
+The reverse mismatch is also reproducible without private input records:
+`./dev.sh python3 tools/check_trial_camera_drafts.py --draft update` runs the
+owned policy cases against the draft and fails on the first seeded reverse case.
+The default command passes the original/independent-helper reverse cases and
+only claims the draft's initialized death/freeze subset; it does not silently
+turn that reverse comparison into a pass.

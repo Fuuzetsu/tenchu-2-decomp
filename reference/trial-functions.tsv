@@ -290,7 +290,11 @@
 80040da0	260	VectorCosineS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040ea4	512	SmoothCameraVector	Exact shared main C; full-width length then short delta, wrapped speed/history arithmetic, division traps and carried state verified
 800410a4	676	MakeCameraDifference	Exact shared main C and placement caller 80041f30; trial GP/state, live mode/action changes and temporary smoothing restoration verified
+80041348	1308	TransformCameraEndpoints	Complete shared main C draft; verified trial calls, scratchpad and origin table; 33 stack instructions differ because frame is 16 bytes shorter
 80041864	1320	ClipCameraRay	Exact shared main C; placement/stealth callers, trial sequence/terrain globals, ceiling loops, ray fractions and aliases verified
+80041d8c	748	SolveCameraPlacement	Complete shared main C draft; trial mode/terrain/history bindings and placement callers verified; eight frame/save words differ and retained stack data remains unresolved
 80042078	172	RotateVectorS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80042124	1500	MakeFirstPersonCameraDifference	Complete shared main C draft; trial input, aiming, terrain and SDK bindings verified; 71 stack-offset instructions differ, no non-stack differences
 80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
+800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; 14 frame/save and seven reflection-register instructions differ; raw reverse mode reads unwritten local words
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified

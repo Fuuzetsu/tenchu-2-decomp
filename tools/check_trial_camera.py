@@ -94,9 +94,11 @@ def carried_smoothing(machines, math, symbols):
 
 
 class IntegrationMachine(terrain.CameraMachine):
-    def __init__(self, image, *, symbols, sources=()):
-        super().__init__(image, symbols=symbols, sources=sources)
-        for name in ENTRY_NAMES[2:]:
+    def __init__(
+        self, image, *, symbols, sources=(), gp=0x8008E464, watched=ENTRY_NAMES[2:]
+    ):
+        super().__init__(image, symbols=symbols, sources=sources, gp=gp)
+        for name in watched:
             original = symbols[name]
             entry = self.routes.get(original, original)
             self.cpu.hook_add(

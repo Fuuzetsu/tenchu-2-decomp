@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 294 reviewed entries remain a
-partial census: 286 matching C, one assembly body and seven complete drafts.
+executed draft with 30 differing words. Trial's 298 reviewed entries remain a
+partial census: 286 matching C, one assembly body and eleven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -282,8 +282,29 @@ color restoration execute. Terrain/placement replies and initialization's update
 callback are supplied in owned cases. All 5,520 existing main-game JP camera
 records pass with the shared helpers linked together, actual terrain and SDK math;
 all 2,000 SDK view-matrix records also pass. These are main regression records,
-not trial captures or ordinary-play proof. Trial endpoint, placement, first-person
-and dispatcher recovery remains separate from these seven exact helpers.
+not trial captures or ordinary-play proof. The other four trial camera
+bodies remain outside these seven exact helpers.
+
+All fifteen entries in the 12,464-byte trial camera/math block now have reviewed
+source: eleven exact C bodies and four complete nonmatching drafts.
+The remaining trial camera bodies now have complete reviewed C drafts: endpoint
+construction, placement, first-person view and the 3,460-byte dispatcher variant.
+The trial dispatcher omits the campaign death zoom/orbit, chooses death poses by
+actor kind, and selects a fixed stealth view on entering freeze mode. Reverse
+mode retains unwritten local difference words. Another 368 owned cases cover
+those three variants; the draft passes the 360 initialized death/freeze cases.
+All 5,520 reused main-camera inputs pass original/rebuilt/independent trial
+execution with actual terrain and all 198 exact executable units. Endpoint and
+first-person drafts also pass together. Their 33/71 stack-offset differences,
+placement's eight frame/save differences, and the dispatcher's fourteen frame/
+save plus seven reflection-register differences remain outside exact coverage.
+These input replays compare trial builds with each other, not with main-game
+expected outputs; no new trial capture or ordinary-play evidence is claimed.
+Separate strict replay diagnostics fail for placement in 2,205 records and the
+dispatcher in 148. Every corpus difference is the fourth terrain-ray VECTOR word
+at 800b878c and its callback payload; camera state and entry/callback counts agree.
+The seeded reverse diagnostic additionally exposes coordinate differences from
+the shorter dispatcher frame. No comparison is suppressed or counted as a pass.
 
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
@@ -11167,3 +11188,87 @@ is 3,460 bytes versus main's 3,916, so sharing its main draft requires a separat
 variant review. Next are those camera boundaries, map-object/mission engines,
 remaining main matching gaps, full SDK/data/indirect-call and image inventories,
 and ordinary-play validation. The complete multi-image goal remains active.
+
+
+## Trial camera endpoints, placement and dispatcher variants (2026-11-24)
+
+The seven shared exact camera helpers were committed as `1782d77` (Codex).
+The remaining four trial camera boundaries now have complete reviewed C:
+TransformCameraEndpoints 80041348/1308, SolveCameraPlacement 80041d8c/748,
+MakeFirstPersonCameraDifference 80042124/1500, and UpdateCamera 800428e0/3460.
+They remain nonmatching; no text/data bytes are added to exact coverage.
+
+The first three reuse their complete main-game drafts unchanged. Direct retail
+comparisons have 45, 27 and 46 relocated words respectively. Trial compilation
+reproduces every non-stack instruction: 33 endpoint, eight placement and 71
+first-person stack instructions differ because each draft frame is sixteen bytes
+shorter. Trial's caller chain, original terrain/SDK targets, scratchpad addresses,
+stealth-origin table and three eye-history arrays are verified independently.
+
+The complete dispatcher uses src/shared/camera_update.inc with separate main/
+trial wrappers. Main behavior and its entire compiled candidate remain unchanged.
+Trial differs in three early modes:
+
+- Reverse mode 21 reaches view application without initializing the local
+  difference vector. This reads retained stack words; no zero initialization is
+  introduced. The frame mismatch can change actual camera coordinates here.
+- Freeze mode 22 selects a view only on entry. It restores colors, sets snap,
+  clears the camera actor's target, temporarily enters stealth mode, requests an
+  unpreferred view, restores mode 22, submits it and publishes the last mode.
+  Later frozen updates use zero differences and retain final terrain/color work.
+- Death mode 16 uses pose 14's first variant for actor kinds 0x10/0x11 and pose 16
+  with the drawn-weapon variant for other kinds. It omits campaign death zoom,
+  orbit and roll growth; surrounding death-state setup remains present.
+
+The trial candidate compiles to all 3,460 text bytes and its two SVECTOR literals
+match sixteen small-data bytes at 80083e28. The literals remain outside owned
+data coverage while the body is nonmatching. Its differences are exactly the
+same fourteen frame/save operations and seven reflection-register choices as
+the 3,916-byte main draft. Shared pose/stealth-origin/smoothing table contents are
+identical across the two images; trial changes come from its code paths.
+
+The camera replay adapter now maps the held action, eye history, terrain trace
+storage and complete camera state through target bindings. It rejects treating
+main recorded outputs as trial expectations. The new check_trial_camera_drafts.py
+runs 368 owned variant cases with original/rebuilt/all exact source helpers:
+72 death cases, 288 freeze cases and eight seeded reverse-stack cases. The trial
+C dispatcher also passes the 360 initialized death/freeze cases. Its strict
+reverse diagnostic exposes different coordinates from the shorter frame; that
+path is explicitly unresolved and is not counted as a candidate pass.
+
+All 5,520 existing main-camera input records pass original/rebuilt/independent
+trial execution with all 198 exact executable units, actual MCD terrain and SDK
+math. Trial exercises pitch 343, wall push 4,284, smoothing 1,756, difference
+1,536, clipping 2,956, selection 274, endpoint construction 3,230, placement 1,810,
+first-person view 2,782 and dispatcher 5,520 times. The endpoint and first-person
+drafts also pass together, with retained stack writes, complete guarded state,
+ordered callbacks, returning ABI and immutable terrain checks. World roots,
+underwater presentation and final view submission retain supplied recorder
+boundaries. These are reused main inputs, not trial play recordings.
+
+The original main regression still passes all 5,520 recorded camera outputs and
+2,000 SDK view matrices after adapting the shared replay code. Trial's partial
+inventory reaches 298 reviewed boundaries: 286 exact C, one assembly and eleven
+complete drafts. Global exact C remains 859 image-local bodies / 431,196 bytes /
+635 units. Main retains 479 exact C bodies and 35 drafts. Remaining frame/layout
+matches, map/mission engines, full inventories/SDK/data recovery and ordinary-play
+validation remain open; the complete multi-image goal stays active.
+
+Separate placement/update diagnostics cover all 5,520 records and exit with a
+strict failure report: placement differs in 2,205 records and the dispatcher in
+148, with no record overlap. Every difference is the fourth VECTOR word at
+800b878c and the corresponding ray-callback payload. Camera fields and all call/
+entry counts agree in that corpus; a strict owned reverse diagnostic exposes the
+additional coordinate mismatch from its unwritten local words. Sixty-five of
+the recorded inputs reach trial reverse mode, but their retained contents happen
+to agree, so those records do not replace the seeded edge cases. No padding
+comparison is removed and no stack reset is inserted between private records.
+
+The camera/math block 80040668..80043718 now has fifteen contiguous reviewed
+entries / 12,464 bytes with no gaps or overlaps: eleven exact C bodies / 5,448
+bytes and four drafts / 7,016 bytes. This does not close the trial image census.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+227-file Python lint/format checks. No generated reports, RAM, assets or records
+are committed. Next identified engine spans include map-object action lookup
+(80043c58), collision removal (80047b38), screen culling (800481dc) and mission
+loading (8004c12c), alongside the remaining matching/layout and whole-image audits.

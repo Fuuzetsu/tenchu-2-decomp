@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 294 reviewed entries (286 C, one assembly body and seven drafts) remain a
+Trial's 298 reviewed entries (286 C, one assembly body and eleven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -311,8 +311,29 @@ color restoration execute. Terrain/placement replies and initialization's update
 callback are supplied in owned cases. All 5,520 existing main-game JP camera
 records pass with the shared helpers linked together, actual terrain and SDK math;
 all 2,000 SDK view-matrix records also pass. These are main regression records,
-not trial captures or ordinary-play proof. Trial endpoint, placement, first-person
-and dispatcher recovery remains separate from these seven exact helpers.
+not trial captures or ordinary-play proof. The other four trial camera
+bodies remain outside these seven exact helpers.
+
+All fifteen entries in the 12,464-byte trial camera/math block now have reviewed
+source: eleven exact C bodies and four complete nonmatching drafts.
+The remaining trial camera bodies now have complete reviewed C drafts: endpoint
+construction, placement, first-person view and the 3,460-byte dispatcher variant.
+The trial dispatcher omits the campaign death zoom/orbit, chooses death poses by
+actor kind, and selects a fixed stealth view on entering freeze mode. Reverse
+mode retains unwritten local difference words. Another 368 owned cases cover
+those three variants; the draft passes the 360 initialized death/freeze cases.
+All 5,520 reused main-camera inputs pass original/rebuilt/independent trial
+execution with actual terrain and all 198 exact executable units. Endpoint and
+first-person drafts also pass together. Their 33/71 stack-offset differences,
+placement's eight frame/save differences, and the dispatcher's fourteen frame/
+save plus seven reflection-register differences remain outside exact coverage.
+These input replays compare trial builds with each other, not with main-game
+expected outputs; no new trial capture or ordinary-play evidence is claimed.
+Separate strict replay diagnostics fail for placement in 2,205 records and the
+dispatcher in 148. Every corpus difference is the fourth terrain-ray VECTOR word
+at 800b878c and its callback payload; camera state and entry/callback counts agree.
+The seeded reverse diagnostic additionally exposes coordinate differences from
+the shorter dispatcher frame. No comparison is suppressed or counted as a pass.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three

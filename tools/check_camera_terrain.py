@@ -119,6 +119,8 @@ MAIN_SYMBOLS = {
     "CameraReferenceView": REFERENCE,
     "CurrentSequence": SEQUENCE,
     "CurrentCharacter": SEQUENCE + 2,
+    "CameraHeldAction": HELD_ACTION,
+    "CameraEyeXHistory": HISTORY,
     "RandomSeed": SEED,
     "rand": 0x8007FA40,
     "GetVectorLength": LENGTH,
@@ -660,22 +662,26 @@ def checks(machines, math, symbols=MAIN_SYMBOLS):
     return len(pitches), len(walls)
 
 
-def camera_state(machine):
+def camera_state(machine, symbols=MAIN_SYMBOLS):
+    camera = symbols["CameraMode"]
     return dict(
-        eye=list(read(machine, REFERENCE, "<3i")),
-        look=list(read(machine, REFERENCE + 12, "<3i")),
-        roll=read(machine, REFERENCE + 24, "<i")[0],
-        mode=read(machine, CAMERA_STATE + 16, "<h")[0],
-        previous=read(machine, CAMERA_STATE + 8, "<h")[0],
-        direction=list(read(machine, CAMERA_STATE + 20, "<2h")),
-        snap=read(machine, CAMERA_STATE + 24, "<h")[0] != 0,
+        eye=list(read(machine, symbols["CameraReferenceView"], "<3i")),
+        look=list(read(machine, symbols["CameraReferenceView"] + 12, "<3i")),
+        roll=read(machine, symbols["CameraReferenceView"] + 24, "<i")[0],
+        mode=read(machine, camera, "<h")[0],
+        previous=read(machine, camera - 8, "<h")[0],
+        direction=list(read(machine, camera + 4, "<2h")),
+        snap=read(machine, symbols["CameraSnap"], "<h")[0] != 0,
         underwater=machine.underwater,
-        counter=read(machine, CAMERA_STATE + 4, "<i")[0],
-        orbit=read(machine, CAMERA_STATE, "<i")[0],
-        death_style=read(machine, CAMERA_STATE + 12, "<h")[0],
-        held_yaw=read(machine, CAMERA_STATE + 14, "<h")[0],
-        held_action=read(machine, HELD_ACTION, "<h")[0],
-        history=[list(read(machine, HISTORY + i * 16, "<3i")) for i in range(3)],
+        counter=read(machine, camera - 12, "<i")[0],
+        orbit=read(machine, camera - 16, "<i")[0],
+        death_style=read(machine, camera - 4, "<h")[0],
+        held_yaw=read(machine, camera - 2, "<h")[0],
+        held_action=read(machine, symbols["CameraHeldAction"], "<h")[0],
+        history=[
+            list(read(machine, symbols["CameraEyeXHistory"] + i * 16, "<3i"))
+            for i in range(3)
+        ],
         smoothing=[
             dict(
                 zip(
@@ -684,12 +690,15 @@ def camera_state(machine):
                     strict=True,
                 )
             )
-            for at in (SMOOTHING, SMOOTHING + 16)
+            for at in (
+                symbols["CameraLookSmoothing"],
+                symbols["CameraEyeSmoothing"],
+            )
         ],
     )
 
 
-def replay_inputs(row, original):
+def replay_inputs(row, original, symbols=MAIN_SYMBOLS):
     state = owned(
         (),
         (
@@ -697,15 +706,15 @@ def replay_inputs(row, original):
             (POSITION - 8, 0x150),
             (MODEL - 8, 0x310),
             (WORLD_POINT - 8, 0x120),
-            (TERRAIN - 8, 48),
-            (0x800C3000, 64),
-            (CAMERA_STATE - 8, 48),
-            (REFERENCE - 8, 48),
-            (HISTORY - 8, 64),
-            (SEQUENCE - 4, 16),
-            (HELD_ACTION - 4, 12),
-            (SEED - 8, 20),
-            (SMOOTHING - 8, 48),
+            (symbols["CurrentTerrain"] - 8, 48),
+            (symbols["TerrainTraversalPosition"] - 24, 64),
+            ((symbols["CameraMode"] - 16) - 8, 48),
+            (symbols["CameraReferenceView"] - 8, 48),
+            (symbols["CameraEyeXHistory"] - 8, 64),
+            (symbols["CurrentSequence"] - 4, 16),
+            (symbols["CameraHeldAction"] - 4, 12),
+            (symbols["RandomSeed"] - 8, 20),
+            (symbols["CameraLookSmoothing"] - 8, 48),
         ),
     )
     spans = sorted((at, at + len(contents)) for at, contents in state.items())
@@ -726,7 +735,7 @@ def replay_inputs(row, original):
         word(state, actor + 44, pos)
         word(state, actor + 48, rot)
         word(state, actor + 96, model)
-    word(state, CAMERA, ACTOR)
+    word(state, symbols["CameraActor"], ACTOR)
     word(state, ACTOR, row["flags"])
     patch(state, ACTOR + 4, bytes([row["kind"]]))
     half(state, ACTOR + 8, row["health"])
@@ -739,19 +748,19 @@ def replay_inputs(row, original):
     patch(state, OTHER_ROTATION, struct.pack("<3h", *row["target_rotation"]))
     for at, key in ((WORLD_POINT, "root"), (WORLD_POINT + 256, "target_root")):
         patch(state, at, struct.pack("<4i", *row[key], 0))
-    half(state, SEQUENCE, row["sequence"])
-    half(state, SEQUENCE + 2, row["hero"])
-    word(state, SEED, row["seed"])
-    patch(state, TERRAIN, struct.pack("<7I", MAP, 0, 0, 0, 0, 0, 0))
+    half(state, symbols["CurrentSequence"], row["sequence"])
+    half(state, symbols["CurrentSequence"] + 2, row["hero"])
+    word(state, symbols["RandomSeed"], row["seed"])
+    patch(state, symbols["CurrentTerrain"], struct.pack("<7I", MAP, 0, 0, 0, 0, 0, 0))
     before = row["before"]
     patch(
         state,
-        REFERENCE,
+        symbols["CameraReferenceView"],
         struct.pack("<7iI", *before["eye"], *before["look"], before["roll"], 0),
     )
     patch(
         state,
-        CAMERA_STATE,
+        (symbols["CameraMode"] - 16),
         struct.pack(
             "<2i4hi2hh2xI",
             before["orbit"],
@@ -766,11 +775,13 @@ def replay_inputs(row, original):
             ACTOR,
         ),
     )
-    half(state, HELD_ACTION, before["held_action"])
+    half(state, symbols["CameraHeldAction"], before["held_action"])
     for i, values in enumerate(before["history"]):
-        patch(state, HISTORY + i * 16, struct.pack("<4i", *values, 0))
+        patch(
+            state, symbols["CameraEyeXHistory"] + i * 16, struct.pack("<4i", *values, 0)
+        )
     for i, values in enumerate(before["smoothing"]):
-        at = SMOOTHING + i * 16
+        at = symbols["CameraLookSmoothing"] + i * 16
         patch(state, at, original[at - 0x80011800 : at - 0x80011800 + 16])
         patch(
             state,
@@ -796,7 +807,18 @@ class CameraReplayMismatch(ValueError):
         )
 
 
-def replay(machines, directory, volume, original, diagnose=False):
+def replay(
+    machines,
+    directory,
+    volume,
+    original,
+    diagnose=False,
+    *,
+    symbols=MAIN_SYMBOLS,
+    compare_recorded=True,
+):
+    if compare_recorded and symbols["UpdateCamera"] != MAIN_SYMBOLS["UpdateCamera"]:
+        raise ValueError("saved camera outputs belong to the main executable")
     files = volume_files(File(volume))
     previous, count, exercised = None, 0, Counter()
     failures = []
@@ -814,7 +836,7 @@ def replay(machines, directory, volume, original, diagnose=False):
             if MAP + resource.size >= CODE:
                 raise ValueError("camera terrain overlaps linked source")
             map_bytes = get(machines[0], MAP, resource.size)
-        state = replay_inputs(row, original)
+        state = replay_inputs(row, original, symbols)
         snapshots = []
         record_failures = []
         for index, machine in enumerate(machines):
@@ -828,16 +850,16 @@ def replay(machines, directory, volume, original, diagnose=False):
             machine.entries.clear()
             machine.control[:], machine.gte[:] = [0] * 32, [0] * 32
             machine.underwater = row["before"]["underwater"]
-            machine.checked_call(UPDATE)
-            actual = camera_state(machine)
+            machine.checked_call(symbols["UpdateCamera"])
+            actual = camera_state(machine, symbols)
             actual.update(
-                seed=read(machine, SEED, "<I")[0],
-                current=ids[read(machine, CURRENT, "<I")[0]],
-                last=ids[read(machine, TERRAIN + 8, "<I")[0]],
-                material=read(machine, TERRAIN + 16, "<H")[0],
-                index=read(machine, TERRAIN + 24, "<H")[0],
+                seed=read(machine, symbols["RandomSeed"], "<I")[0],
+                current=ids[read(machine, symbols["TerrainCurrentNode"], "<I")[0]],
+                last=ids[read(machine, symbols["CurrentTerrain"] + 8, "<I")[0]],
+                material=read(machine, symbols["CurrentTerrain"] + 16, "<H")[0],
+                index=read(machine, symbols["CurrentTerrain"] + 24, "<H")[0],
             )
-            if actual != row["expected"]:
+            if compare_recorded and actual != row["expected"]:
                 difference = {
                     key: (actual[key], value)
                     for key, value in row["expected"].items()
@@ -904,7 +926,10 @@ def replay(machines, directory, volume, original, diagnose=False):
         failures.extend(failure for failure in record_failures if len(failure) > 3)
         exercised.update(machines[0].entries)
         count += 1
-    if count != 5520 or not all(exercised[entry] for entry in (PITCH, PUSH)):
+    if count != 5520 or not all(
+        exercised[entry]
+        for entry in (symbols["GetActorTerrainPitch"], symbols["PushCameraFromWalls"])
+    ):
         raise ValueError(
             "camera replay did not cover all saved records and both recovered helpers"
         )

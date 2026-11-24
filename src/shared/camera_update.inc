@@ -1,0 +1,376 @@
+#include "camera.h"
+#include "actor_control.h"
+
+void UpdateCamera(void)
+{
+    CameraPose pose;
+    GsRVIEW2 difference;
+    VECTOR origin;
+    SVECTOR rotation;
+    SVECTOR left = { 750, 0, -750, 0 };
+    SVECTOR right = { -750, 0, -750, 0 };
+    VECTOR *hit;
+    int selection;
+    int drawn, front_left, front_right, back_left, back_right;
+    int underwater, action, pose_index;
+    short held_yaw;
+
+    selection = 0;
+    drawn = (int)(CameraActor->flags & 0x40) >> 6;
+    if ((CameraActor->pad.buttons & 0x400) &&
+        CameraMode != CAMERA_ITEM_AIM && CameraMode != CAMERA_WAIT_RECOVERY &&
+        CameraMode != CAMERA_DAMAGE && CameraMode != CAMERA_DEATH &&
+        CameraMode != CAMERA_FREEZE && CameraSnap == 0 &&
+        (CameraActor->motion.action & 0xff00) != 0xa00)
+        CameraMode = CAMERA_LOOK;
+
+    if (CameraMode == CAMERA_LOOK || CameraMode == CAMERA_ITEM_AIM) {
+        if (CameraLastMode == CAMERA_PEEK_RIGHT)
+            CameraAimYaw = -1024;
+        else if (CameraLastMode == CAMERA_PEEK_LEFT)
+            CameraAimYaw = 1024;
+        else if (CameraMode == CAMERA_LOOK && CameraLastMode != CAMERA_LOOK)
+            CameraAimYaw = 0;
+        MakeFirstPersonCameraDifference(&difference);
+        if (CameraActor->motion.action == 0x702)
+            CameraMode = CAMERA_FALL;
+        else if ((CameraActor->motion.action & 0xff00) == 0xa00)
+            CameraMode = CAMERA_DAMAGE;
+        else if ((CameraActor->motion.action & 0xff00) == 0xb00) {
+            CameraMode = CAMERA_DEATH;
+            CameraDeathStyle = 0;
+            CameraHoldTicks = 0;
+        } else if (!(CameraActor->pad.buttons & 0x400) && CameraMode == CAMERA_LOOK)
+            CameraMode = CAMERA_NORMAL;
+        goto apply;
+    } else if (CameraMode == CAMERA_REVERSE) {
+        /* Trial reaches apply with the existing, unwritten local words. */
+#if !TRIAL_CAMERA
+        rotation.vx = CameraActor->rotation->vx;
+        rotation.vy = CameraActor->rotation->vy + 2048;
+        rotation.vz = CameraActor->rotation->vz;
+        CameraSnap = 1;
+        CameraMode = CAMERA_HOLD;
+        CameraHeldAction = -1;
+        CameraHoldTicks = 35;
+        SolveCameraPlacement(&rotation, CameraPoses[2][drawn].points, &difference);
+#endif
+        goto apply;
+    } else if (CameraMode == CAMERA_FREEZE) {
+#if TRIAL_CAMERA
+        /* Trial picks a fixed view only on entry and drops the actor target. */
+        if (CameraLastMode != CAMERA_FREEZE) {
+            SetModelColorEffect(0);
+            CameraSnap = 1;
+            CameraMode = CAMERA_STEALTH;
+            CameraActor->target = 0;
+            SelectStealthCamera(&difference, 0);
+            CameraReferenceView.vrx = difference.vrx;
+            CameraReferenceView.vry = difference.vry;
+            CameraReferenceView.vrz = difference.vrz;
+            CameraReferenceView.vpx = difference.vpx;
+            CameraReferenceView.vpy = difference.vpy;
+            CameraReferenceView.vpz = difference.vpz;
+            CameraMode = CAMERA_FREEZE;
+            GsSetRefView2(&CameraReferenceView);
+            CameraLastMode = CameraMode;
+            return;
+        }
+        goto stationary;
+#else
+        difference.vpx = difference.vpy = difference.vpz =
+            difference.vrx = difference.vry = difference.vrz = 0;
+        SetModelColorEffect(0);
+        goto apply;
+#endif
+    } else if (CameraMode == CAMERA_WAIT_RECOVERY) {
+        difference.vpx = difference.vpy = difference.vpz =
+            difference.vrx = difference.vry = difference.vrz = 0;
+        if (CameraActor->health > 0 &&
+            (CameraActor->motion.action == 0x702 || CameraActor->motion.action >= 0xa21))
+            CameraMode = CAMERA_NORMAL;
+        goto apply;
+    } else if (CameraMode == CAMERA_DEATH) {
+#if TRIAL_CAMERA
+        /* Trial omits campaign death zoom/orbit and uses the actor-kind pose. */
+        if (CameraActor->kind - 0x10U >= 2)
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[16][drawn].points,
+                &difference);
+        else
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[14][0].points,
+                &difference);
+#else
+        if (CameraDeathStyle == 0) {
+            if (CameraActor->health < 1 && CameraActor->motion.count == 0) {
+                CameraReferenceView.rz += 4096;
+                CameraHoldTicks++;
+                pose = CameraPoses[7][drawn];
+                pose.points[3].vy += (unsigned short)CameraHoldTicks * 8;
+                pose.points[3].vz -= (unsigned short)CameraHoldTicks * 8;
+                SolveCameraPlacement(CameraActor->rotation, pose.points, &difference);
+            } else
+                SolveCameraPlacement(CameraActor->rotation, CameraPoses[7][drawn].points,
+                    &difference);
+        } else {
+            if (CameraActor->health < 1 && CameraActor->motion.count == 0) {
+                rotation.vx = CameraActor->rotation->vx;
+                CameraOrbitAngle += 8;
+                rotation.vy = CameraActor->rotation->vy + CameraOrbitAngle;
+                rotation.vz = CameraActor->rotation->vz;
+                SolveCameraPlacement(&rotation, CameraPoses[16][drawn].points, &difference);
+            } else
+                SolveCameraPlacement(CameraActor->rotation, CameraPoses[16][drawn].points,
+                    &difference);
+        }
+#endif
+        goto apply;
+    } else if (CameraMode == CAMERA_HOLD) {
+        if (CameraHeldAction != CameraActor->motion.action) {
+            if (CameraHeldAction == 0x607 && CameraHeldYaw == CameraActor->rotation->vy) {
+                CameraMode = CAMERA_NORMAL;
+                CameraHoldTicks = 0;
+            }
+            CameraHeldAction = -1;
+            if ((CameraActor->motion.action & 0xff00) == 0x900) {
+                CameraHeldAction = CameraActor->motion.action;
+                CameraHoldTicks = 1;
+            } else if (CameraActor->motion.action != 0 &&
+                CameraActor->motion.action != 0x100 && CameraActor->motion.action != 0x110 &&
+                CameraActor->motion.action != 0x702 && CameraActor->motion.action != 0x703 &&
+                CameraActor->motion.action != 0x605 && CameraActor->motion.action != 0x80d &&
+                CameraActor->motion.action != 0x200)
+                CameraHoldTicks = 0;
+            if (CameraActor->motion.action != 0x702)
+                CameraHoldTicks--;
+            if (CameraHoldTicks < 0 || CameraActor->motion.action == 0x607 ||
+                CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x913) {
+                if (CameraMode == CAMERA_NORMAL)
+                    return;
+                CameraMode = CAMERA_NORMAL;
+                rotation.vx = CameraActor->position->vx - CameraReferenceView.vpx +
+                    CameraActor->position->vx - CameraReferenceView.vrx;
+                rotation.vy = CameraReferenceView.vpy - CameraReferenceView.vry;
+                rotation.vz = CameraActor->position->vz - CameraReferenceView.vpz +
+                    CameraActor->position->vz - CameraReferenceView.vrz;
+                CameraHeldAction = -1;
+                setVector(&origin, CameraReferenceView.vrx, CameraReferenceView.vry,
+                    CameraReferenceView.vrz);
+                hit = TraverseTerrainRay(&origin, &rotation, 0);
+                if (hit) {
+                    setVector((VECTOR *)&CameraReferenceView, hit->vx, hit->vy, hit->vz);
+                } else {
+                    setVector((VECTOR *)&CameraReferenceView,
+                        CameraActor->position->vx - CameraReferenceView.vpx + CameraActor->position->vx,
+                        CameraReferenceView.vpy,
+                        CameraActor->position->vz - CameraReferenceView.vpz + CameraActor->position->vz);
+                }
+                GsSetRefView2(&CameraReferenceView);
+                return;
+            }
+        }
+        rotation.vx = CameraActor->rotation->vx;
+        held_yaw = CameraActor->rotation->vy;
+        rotation.vy = held_yaw + 2048;
+        rotation.vz = CameraActor->rotation->vz;
+        if (CameraActor->motion.action == 0x913 || CameraActor->motion.action == 0x607 ||
+            CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x532)
+            rotation.vy = held_yaw;
+        SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
+        goto apply;
+    }
+
+    if ((CameraActor->motion.action & 0xfff0) == 0x920) {
+        if (CameraMode != CAMERA_STEALTH) {
+            CameraMode = CAMERA_STEALTH;
+            CameraSnap = 1;
+            SelectStealthCamera(&difference, 1);
+            CameraReferenceView.vrx = difference.vrx;
+            CameraReferenceView.vry = difference.vry;
+            CameraReferenceView.vrz = difference.vrz;
+            CameraReferenceView.vpx = difference.vpx;
+            CameraReferenceView.vpy = difference.vpy;
+            CameraReferenceView.vpz = difference.vpz;
+            GsSetRefView2(&CameraReferenceView);
+            CameraLastMode = CameraMode;
+            return;
+        }
+#if TRIAL_CAMERA
+stationary:
+#endif
+        difference.vpx = difference.vpy = difference.vpz = 0;
+        difference.vrx = difference.vry = difference.vrz = 0;
+        goto apply;
+    }
+    if ((CameraActor->motion.action & 0xff00) == 0x500) {
+        CameraAimPitch = CameraAimYaw = 0;
+        if (CameraActor->motion.action == 0x536) {
+            pose_index = 15;
+            CameraMode = CAMERA_SWIM;
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[pose_index][0].points, &difference);
+        } else if (CameraActor->motion.action < 0x502) {
+            CameraMode = CAMERA_NORMAL;
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[0][drawn].points, &difference);
+        } else {
+            CameraMode = CAMERA_SWIM;
+            selection = CameraActor->motion.action >= 0x521;
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[CameraMode][selection].points,
+                &difference);
+            CameraSnap = 0;
+            if (CameraActor->motion.action == 0x532) {
+                CameraMode = CAMERA_HOLD;
+                CameraHoldTicks = 1;
+                CameraHeldAction = CameraActor->motion.action;
+            }
+        }
+        goto apply;
+    }
+
+    CameraAimPitch = CameraAimYaw = 0;
+    action = CameraActor->motion.action;
+    switch (action & 0xff00) {
+    case 0:
+        CameraOrbitAngle = 0;
+        CameraMode = CameraIdleModes[CameraActor->motion.action & 15];
+        break;
+    case 0x100:
+        if (CameraLastMode == CAMERA_STEALTH)
+            CameraSnap = 1;
+        CameraMode = CameraReadyModes[CameraActor->motion.action & 31];
+        break;
+    case 0x200:
+        CameraMode = CAMERA_CROUCH;
+        if (CameraActor->motion.action == 0x220) {
+            CameraMode = CAMERA_HOLD;
+            CameraHeldAction = CameraActor->motion.action;
+            if (drawn)
+                CameraHoldTicks = 3;
+            else
+                CameraHoldTicks = 0;
+        }
+        break;
+    case 0x400:
+        CameraMode = CAMERA_HANG;
+        break;
+    case 0x600:
+        if (action == 0x602)
+            CameraMode = CAMERA_CLIMB;
+        else
+            CameraMode = CAMERA_NORMAL;
+        if (CameraActor->motion.action == 0x607) {
+            CameraMode = CAMERA_HOLD;
+            CameraHeldAction = CameraActor->motion.action;
+            CameraHeldYaw = CameraActor->rotation->vy;
+            CameraHoldTicks = 18;
+        }
+        break;
+    case 0x700:
+        if (action == 0x702 && CameraActor->motion.count < -9)
+            CameraMode = CAMERA_FALL;
+        else
+            CameraMode = CAMERA_NORMAL;
+        break;
+    case 0x900:
+        CameraMode = CAMERA_NORMAL;
+        if (CameraActor->motion.action == 0x913) {
+            CameraMode = CAMERA_HOLD;
+            CameraHoldTicks = 3;
+            CameraHeldAction = CameraActor->motion.action;
+        }
+        break;
+    case 0xb00:
+        GetTerrainHeight(CameraActor->position->vx, CameraActor->position->vy - 500,
+            CameraActor->position->vz, TERRAIN_HEIGHT_UNCACHED);
+        if (TerrainCurrentNode &&
+            TerrainCurrentNode->x1 * 10 < CameraActor->position->vx - 2000 &&
+            TerrainCurrentNode->x2 * 10 > CameraActor->position->vx + 2000 &&
+            TerrainCurrentNode->z1 * 10 < CameraActor->position->vz - 2000 &&
+            TerrainCurrentNode->z2 * 10 > CameraActor->position->vz + 2000)
+            CameraDeathStyle = 1;
+        else
+            CameraDeathStyle = 0;
+        CameraMode = CAMERA_DEATH;
+        CameraReferenceView.rz = 0;
+        CameraOrbitAngle = 0;
+        CameraHoldTicks = 0;
+        break;
+    case 0xa00:
+        if (CameraActor->health < 1) {
+            CameraMode = CAMERA_DEATH;
+            CameraOrbitAngle = 0;
+            CameraHoldTicks = 0;
+            CameraDeathStyle = 0;
+        } else if (action >= 0xa21)
+            CameraMode = CAMERA_DAMAGE;
+        else
+            CameraMode = CAMERA_NORMAL;
+        break;
+    case 0x300:
+        RotateVectorS(&left, CameraActor->rotation->vx, CameraActor->rotation->vy, 0);
+        RotateVectorS(&right, CameraActor->rotation->vx, CameraActor->rotation->vy, 0);
+        front_left = GetTerrainHeight(CameraActor->position->vx + left.vx,
+            CameraActor->position->vy - 500, CameraActor->position->vz + left.vz,
+            TERRAIN_HEIGHT_UNCACHED);
+        front_right = GetTerrainHeight(CameraActor->position->vx + right.vx,
+            CameraActor->position->vy - 500, CameraActor->position->vz + right.vz,
+            TERRAIN_HEIGHT_UNCACHED);
+        back_left = GetTerrainHeight(CameraActor->position->vx - left.vx,
+            CameraActor->position->vy - 500, CameraActor->position->vz - left.vz,
+            TERRAIN_HEIGHT_UNCACHED);
+        back_right = GetTerrainHeight(CameraActor->position->vx - right.vx,
+            CameraActor->position->vy - 500, CameraActor->position->vz - right.vz,
+            TERRAIN_HEIGHT_UNCACHED);
+        if (front_left == TERRAIN_MISSING)
+            selection |= 1;
+        if (front_right == TERRAIN_MISSING)
+            selection |= 2;
+        if (back_right == TERRAIN_MISSING)
+            selection |= 4;
+        if (back_left == TERRAIN_MISSING)
+            selection |= 8;
+        if ((selection & 15) == 4)
+            CameraMode = CAMERA_PEEK_RIGHT;
+        else if ((selection & 15) == 8)
+            CameraMode = CAMERA_PEEK_LEFT;
+        else {
+            if ((selection & 3) == 1)
+                CameraMode = CAMERA_WALL_RIGHT;
+            else if ((selection & 3) == 2)
+                CameraMode = CAMERA_WALL_LEFT;
+            else
+                CameraMode = CAMERA_NORMAL;
+        }
+        break;
+    case 0x800:
+    default:
+        CameraMode = CAMERA_NORMAL;
+        break;
+    }
+    SolveCameraPlacement(CameraActor->rotation, CameraPoses[CameraMode & 31][drawn].points,
+        &difference);
+    CameraSnap = 0;
+
+apply:
+    CameraReferenceView.vrx += difference.vrx;
+    CameraReferenceView.vry += difference.vry;
+    CameraReferenceView.vrz += difference.vrz;
+    CameraReferenceView.vpx += difference.vpx;
+    CameraReferenceView.vpy += difference.vpy;
+    CameraReferenceView.vpz += difference.vpz;
+    GsSetRefView2(&CameraReferenceView);
+    CameraLastMode = CameraMode;
+    GetTerrainHeight(CameraReferenceView.vpx, CameraReferenceView.vpy, CameraReferenceView.vpz,
+        TERRAIN_HEIGHT_UNCACHED);
+    if ((TerrainMaterial & 0xf00) == 0x300) {
+        underwater = CameraActor->motion.action;
+        if ((underwater & 0xff00) == 0x500) {
+            if (underwater >= 0x530 || underwater == 0x510 ||
+                underwater == 0x512 || underwater > 0x512)
+                underwater = 1;
+            else
+                underwater = 0;
+        } else
+            underwater = 0;
+    } else
+        underwater = 0;
+    SetModelColorEffect(underwater);
+}
