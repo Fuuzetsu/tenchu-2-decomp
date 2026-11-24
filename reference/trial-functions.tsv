@@ -344,6 +344,16 @@
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
 80043d00	1284	GetTerrainEffect	Exact trial variant plus 64-byte dispatch table; four actor-controller callers, kind-16/17 death-camera exclusion, yaw-directed arrows, surface gates and actual trap cooldown/retrigger verified
+80044204	956	InitTrialMissionHud	Complete 952-byte C draft; one redundant halfword mask missing; caller 80049a90, eleven-entry archive relocation/template setup, retained padding and timer/health ownership checked
+800445c0	44	ResetTrialFailurePrompt	Exact trial C; caller 8004a130, intro color reset, 180-frame prompt and notice cancellation verified
+800445ec	460	DrawTrialFailurePrompt	Exact trial C; caller 8004b560, actual mission timer, 32/64-frame fades, cached atlas rows and live prompt width/position reads verified
+800447b8	140	ShowTrialTimeNotice	Exact trial C; caller 8004a16c, positive-time-limit atlas bank, short event shift, 128-frame reset and sound call verified
+80044844	496	DrawTrialClock	Complete 492-byte C draft; matching 72-byte frame with address rematerialization/register gap; caller 80044ab4, signed 30-Hz glyph arithmetic, leading-zero skip, live height/position and cached UV restoration checked
+80044a34	196	DrawTrialMissionTimer	Exact trial C; three mission/HUD callers, retained elapsed ticks, live post-label limit/cache reload, upper-only untimed clamp and objective/notice draws verified
+80044af8	136	DrawTrialTimeNotice	Exact trial C; callers 80044ae0/80049d54, decrement-before-draw, narrowed early scale, late fade and retained intermediate color/scale verified
+80044b80	1732	DrawTrialMissionHud	Exact trial C; mission caller 80049d44, signed health widths/traps, poison/breath/radar pulse, goal-2 enemy grouping and five independent expiry slots verified
+80045244	392	DrawHudNumber	Exact shared main C include; item/HUD callers, signed division including INT_MIN, wrapped coordinates/atlas row, packed color/padding writes and shadow offsets verified
+800453cc	136	ShowActorHealth	Exact trial C; four actor-controller callers, five-slot first-free ownership, duplicate/null/full behavior and unconditional 300-frame lifetime verified
 800455f8	292	FindTrialTrapTarget	Complete trial C draft; seven T2/T3 allocation words differ; caller 800476d4, strict distance ties, used-target reuse and signed-short selection verified
 8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
 80045808	680	ApplyTrialObjectFootprint	Exact trial C; callers 80047274/80047508, 4-by-4 masks, -600 height cutoff, strict rectangles and inherited T3 on unsupported kinds verified

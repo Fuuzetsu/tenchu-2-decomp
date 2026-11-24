@@ -179,32 +179,44 @@ def init_check(machines):
     run(machines, state, INIT)
 
 
-def number_check(machines, value, x, y, base, priority, mutations=None):
+def number_check(
+    machines,
+    value,
+    x,
+    y,
+    base,
+    priority,
+    mutations=None,
+    *,
+    state=None,
+    digit=DIGIT,
+    entry=NUMBER,
+):
     mutations = mutations or {}
     arguments = (value, x, y, priority)
-    state = setup()
-    patch(state, DIGIT + 14, bytes((base,)))
+    state = setup() if state is None else state
+    patch(state, digit + 14, bytes((base,)))
     seed(machines, state, mutations)
     events = []
 
     def draw():
         index = len(events)
-        events.append(("sprite", DIGIT, short(priority), bytes(peek(state, DIGIT, 36))))
+        events.append(("sprite", digit, short(priority), bytes(peek(state, digit, 36))))
         for at, data in mutations.get(("sprite", index), ()):
             patch(state, at, data)
 
     def shadow():
-        word(state, DIGIT + 20, 0)
+        word(state, digit + 20, 0)
         for offset in (4, 6):
-            half(state, DIGIT + offset, number(state, DIGIT + offset, "<h") + 1)
+            half(state, digit + offset, number(state, digit + offset, "<h") + 1)
         draw()
 
-    half(state, DIGIT + 4, x)
-    half(state, DIGIT + 6, y)
+    half(state, digit + 4, x)
+    half(state, digit + 6, y)
     value = signed(value)
     count = 0
     if value == 0:
-        word(state, DIGIT + 20, 0x80808080)
+        word(state, digit + 20, 0x80808080)
         draw()
         shadow()
         count = 1
@@ -212,17 +224,17 @@ def number_check(machines, value, x, y, base, priority, mutations=None):
         value = signed(-value) if value < 0 else value
         while value:
             quotient = divide(value, 10)
-            digit = value - quotient * 10
-            patch(state, DIGIT + 14, bytes(((base + digit * 4) & 255,)))
-            word(state, DIGIT + 20, 0x80808080)
+            glyph = value - quotient * 10
+            patch(state, digit + 14, bytes(((base + glyph * 4) & 255,)))
+            word(state, digit + 20, 0x80808080)
             draw()
             shadow()
-            half(state, DIGIT + 4, number(state, DIGIT + 4, "<h") - 6)
-            half(state, DIGIT + 6, number(state, DIGIT + 6, "<h") - 1)
+            half(state, digit + 4, number(state, digit + 4, "<h") - 6)
+            half(state, digit + 6, number(state, digit + 6, "<h") - 1)
             value = quotient
             count += 1
-    patch(state, DIGIT + 14, bytes((base,)))
-    run(machines, state, NUMBER, arguments, result=count, events=events)
+    patch(state, digit + 14, bytes((base,)))
+    run(machines, state, entry, arguments, result=count, events=events)
 
 
 def number_checks(machines):

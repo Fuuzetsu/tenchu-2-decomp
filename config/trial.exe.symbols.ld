@@ -937,3 +937,30 @@ PROVIDE(ControlCurrentActorHurt = 0x8002ad28);
 
 /* Physics death path at 8001d6e4; distinct from the damage-controller string. */
 PROVIDE(DeathMusicPath = 0x8001220c);
+
+/* Trial mission HUD: verified entry calls and retained sprite/timer loads. */
+PROVIDE(DrawHudNumber = 0x80045244);
+PROVIDE(DrawTrialClock = 0x80044844);
+PROVIDE(DrawItemHud = 0x80039940);
+PROVIDE(HudDigit = 0x800ba8a8);
+PROVIDE(HudTrackedActors = 0x800ba8d0);
+PROVIDE(HudQuad = 0x800ba8e8);
+PROVIDE(HudBreathQuad = 0x800ba9f0);
+PROVIDE(HudHealthTimers = 0x800baaf0);
+PROVIDE(HudPulse = 0x80083e3c);
+PROVIDE(TrialClockSprite = 0x800ba9a0);
+PROVIDE(TrialEnemyCountSprites = 0x800baa80);
+PROVIDE(TrialObjectiveSprite = 0x800baa08);
+PROVIDE(TrialTimeNoticeTemplate = 0x800ba880);
+PROVIDE(TrialTimeNoticeSprite = 0x800ba830);
+PROVIDE(TrialTimeLimitSprite = 0x800ba858);
+PROVIDE(TrialPromptLabelSprite = 0x800ba9c8);
+PROVIDE(TrialPromptActionSprite = 0x800ba900);
+PROVIDE(TrialPromptSprite = 0x800ba928);
+PROVIDE(TrialFailureIntroSprite = 0x800ba808);
+PROVIDE(TrialFailureChoiceSprite = 0x800baac8);
+PROVIDE(TrialTimeNoticeTicks = 0x80083e40);
+PROVIDE(TrialFailurePromptTicks = 0x80083e44);
+PROVIDE(TrialDisplayedTicks = 0x80083e48);
+PROVIDE(TrialHudArchivePath = 0x80012b58);
+PROVIDE(ActorRadarValue = 0x800d9954);

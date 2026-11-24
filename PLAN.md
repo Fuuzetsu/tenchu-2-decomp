@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 353 matching engine functions / 171,108 text bytes in
-252 units, plus 1,614 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 361 matching engine functions / 174,344 text bytes in
+258 units, plus 1,614 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -147,8 +147,13 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 387 reviewed entries remain a
-partial census: 353 matching C, one assembly body and 33 complete drafts.
+executed draft with 30 differing words. Trial's 402 reviewed entries remain a
+partial census: 361 matching C, six assembly bodies and 35 complete drafts.
+Eight HUD bodies now match, with complete initializer/clock drafts each four
+bytes shorter than retail. Another 947 owned cases and two division traps pass
+retail/rebuilt/independent C, plus 493 carried calls through 484 HUD/failure frames.
+Pointer relocation, sprite-template arithmetic and all ten HUD bodies execute;
+file/TIM replies, item-strip drawing, final submission and sound remain supplied.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -413,7 +418,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 946 function bodies / 503,876 text bytes in 710 units, counting
+Total exact C is 954 function bodies / 507,112 text bytes in 716 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -14084,3 +14089,64 @@ or register pinning is introduced to close these gaps.
 Continue main attack/physics and the other documented C gaps, then remaining
 trial/other-image game/engine recovery, the full boundary/data/SDK audit and
 ordinary-play integration. The complete multi-image goal remains active.
+
+## Trial mission HUD and carried presentation state (2026-11-25)
+
+Starting from `5ac147d`, the ten complete boundaries at 80044204..80045454 now
+have readable source. Eight bodies / 3,236 bytes match in six C units: reset/draw
+failure prompts, start/draw time notices, mission timer, full mission HUD, numeric
+glyphs and health-slot registration. DrawHudNumber shares its unchanged 392-byte
+implementation with GAME through src/shared/hud_number.inc. Trial health requests
+always install a 300-tick lifetime; unlike main, kind-family 0xe0 is not indefinite.
+Null/duplicate/full requests retain their original behavior, including no refresh.
+
+The complete 956-byte initializer draft emits 952 bytes. The notice atlas height
+division lacks retail's redundant halfword mask; the remaining code agrees after
+accounting for the shifted copy-loop branch. Its three final timer stores now
+follow retail order explicitly. The complete 496-byte clock draft emits 492 with
+the original 72-byte frame. It reuses the sprite address where retail rematerializes
+it, with corresponding saved-register/scheduling differences. Neither draft is
+counted as exact C; no dummy locals, pinned registers or compiler-only padding
+were introduced. Further scalar division and pointer-loop probes remain ignored.
+
+Trial-specific recovery retains eleven resource loads from the trial/menu/tif.arc
+bundle, full sprite-copy padding, atlas-height division, health-frame positions,
+and initialized/retained quad fields. Timer drawing preserves cached elapsed ticks,
+post-label reloads, the positive-limit countdown and upper-only untimed clamp.
+The seven clock glyph slots preserve signed division/remainders, first-zero
+suppression, wrapped atlas/positions, live height reads and cached UV restoration.
+Notices retain their scale between zoom and fade phases. Failure prompts keep
+their 180-tick lifetime, 32/64 thresholds, live widths and cached atlas rows.
+The main draw keeps poison/breath arithmetic, pulse overflow, five independent
+health timers and goal-2 enemy groups/remainders with the tick-selected sprite.
+
+tools/check_trial_hud.py passes 19 initialization/reset, 323 clock/timer/prompt,
+132 numeric, 352 ownership and 121 drawing cases, plus two division traps.
+Retail, rebuilt and independently linked C/drafts check full guarded state,
+ordered submissions and returning ABI. Twelve authored eleven-entry archives
+execute real pointer relocation and sprite-template/SDK texture-page arithmetic.
+A carried 493-call sequence runs 484 HUD/failure frames, exercises all ten HUD
+bodies and retains state through 128-tick notices, five 300-tick health slots and
+180-tick failure fades. File/TIM replies, item-strip drawing, final sprite/quad
+submission and sound remain supplied. This adds no rendered-pixel or ordinary-play
+evidence. The older mission-loop fixture still supplies its HUD boundaries.
+
+Main HUD regression retains initialization, 480 numbers, 352 ownership, 67 drawing
+cases and two traps, plus all 4,260 saved JP updates / 43,063 numeric draws / 322
+health requests. Trial mission retains 330 helper, 94 full-loop / 26,356-frame and
+154 boundary cases. Required check-all passes all thirteen exact images; test
+passes 34 repository tests and 266-file Python lint/format. Logs and probes remain
+ignored in .build/trial-hud-20261125.
+
+Exact C rises to 954 image-local functions / 507,112 text bytes / 716 units.
+Trial is 361 / 174,344 / 258, plus 1,614 read-only bytes and 35 complete drafts.
+Its partial census has 402 entries: 361 C, 35 drafts and six handwritten bodies.
+Main remains 481 / 276,296 / 361 with 33 complete drafts. Handwritten/data-only
+ownership and ordinary-play coverage are unchanged.
+
+Fresh main corpse probes (conditional turn, conditional steering and their
+combination) retain 760 bytes and 22 register differences; a conditional steering
+mask grows to 772. These are saved in .build/actor-corpse-flow-20261125 and do not
+change the draft. Next: the documented main game/engine matching gaps, trial HUD
+drafts and real item-strip handoff, remaining trial/other-image boundaries and
+data/SDK ownership, followed by broader ordinary-play evidence. The goal is active.

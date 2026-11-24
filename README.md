@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **353 matching engine functions / 171,108 text bytes in
-252 units**, plus 1,614 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **361 matching engine functions / 174,344 text bytes in
+258 units**, plus 1,614 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -131,8 +131,17 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 392 reviewed boundaries: 353 matching C, 33 complete
+Trial's partial census now has 402 reviewed boundaries: 361 matching C, 35 complete
 nonmatching drafts and six handwritten functions.
+Eight HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
+registration, mission timers, notices and failure prompts. The complete HUD
+initializer and clock renderer remain drafts, each four bytes shorter than retail.
+Another 947 owned cases and two division traps pass retail/rebuilt/independent C;
+493 carried calls span 484 HUD/failure frames through notice, health-bar and fade
+expiry. Actual pointer relocation, sprite-template arithmetic and all ten HUD
+bodies execute. File/TIM replies, item-strip drawing, final sprite/quad submission
+and sound remain supplied. Shared numeric source also retains all 4,260 saved
+main-image HUD updates. These checks add no ordinary-play or rendered-pixel evidence.
 The trial checkers pass 1,905 engine cases
 and 892 actor transition/contact cases, including independently relocated C and
 switch tables.
@@ -201,8 +210,8 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 387 reviewed entries (353 C, one assembly body and 33 drafts) remain a
-partial census. These checks do not establish trial captures or ordinary play.
+Trial's reviewed entries remain a partial census. These checks do not establish
+trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item
 initiation now share exact source with the main image. Trial retains its own
 item/stealth rules and omits campaign secrets, corpse looting and the steep-slope
@@ -740,7 +749,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **946 functions / 503,876 text bytes in 710 units**.
+Total exact C coverage is **954 functions / 507,112 text bytes in 716 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 37 additional data units own **40,119 initialized bytes**. Fifteen GAME
@@ -977,6 +986,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_collision_build.py # actual terrain-node generation, object placement, cell publication, height queries and cleanup
 ./dev.sh python3 tools/check_trial_terrain_effect.py # trial surface activation, real trap construction/cooldowns and published-map probe handoffs
 ./dev.sh python3 tools/check_trial_mission.py # complete trial mission-loop draft, objective/pause/failure/cleanup paths and exact actor-lifecycle helpers
+./dev.sh python3 tools/check_trial_hud.py # health, clock, notices, prompts and carried HUD/resource lifetimes
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
 ./dev.sh python3 tools/check_trial_actor_setup.py # real trial actor/model/motion construction, texture relocation, player initialization and mission arena reset
 ./dev.sh python3 tools/check_trial_mission_resources.py # theme/CAB/mesh/collision/visibility/actor lifetimes through mission cleanup and arena reset

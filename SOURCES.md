@@ -15356,3 +15356,87 @@ ordinary-play coverage are unchanged. Probes, linked images and logs stay ignore
 under .build/trial-handwritten-20261125 and .build/match.
 Required check-all passes all thirteen images; test passes 34 tool tests and
 265-file Python lint/format.
+
+## Trial mission HUD, resource setup and retained prompt state (2026-11-25)
+
+Primary evidence is JP TRIAL.EXE, SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`,
+with GAME.EXE's already reviewed HUD as a comparison. The complete trial section
+80044204..80045454 contains these ten boundaries:
+
+| Entry | Address | Retail bytes | Result |
+| --- | --- | ---: | --- |
+| InitTrialMissionHud | 80044204 | 956 | Complete 952-byte C draft |
+| ResetTrialFailurePrompt | 800445c0 | 44 | Exact C |
+| DrawTrialFailurePrompt | 800445ec | 460 | Exact C |
+| ShowTrialTimeNotice | 800447b8 | 140 | Exact C |
+| DrawTrialClock | 80044844 | 496 | Complete 492-byte C draft |
+| DrawTrialMissionTimer | 80044a34 | 196 | Exact C |
+| DrawTrialTimeNotice | 80044af8 | 136 | Exact C |
+| DrawTrialMissionHud | 80044b80 | 1732 | Exact C |
+| DrawHudNumber | 80045244 | 392 | Exact shared main/trial C |
+| ShowActorHealth | 800453cc | 136 | Exact trial C |
+
+Mission callers at 80049a90, 80049d44, 8004a130 and 8004a16c establish
+initialization, ordinary HUD, failure reset and notice entry. The failure-screen
+caller is 8004b560. Timer calls are 80044618/80044ed8/80049d5c; the clock is called
+at 80044ab4, and notices at 80044ae0/80049d54. Four actor callers at 8002035c,
+80021d80, 800286d4 and 80029640 establish health requests. Five number callers
+include the actual trial item strip at 80039a34. DrawItemHud itself is 80039940,
+called by the main HUD; its nonempty body remains outside this new source/checker.
+
+Trial retained sprite references establish the bindings in trial.exe.symbols.ld,
+including the shared HudDigit/SmallDigitSprite at 800ba8a8, five tracked actors
+at 800ba8d0 and their timers at 800baaf0. GP slots 80083e3c..80083e48 hold pulse,
+notice, failure and displayed ticks. The archive path at 80012b58 is
+`o:\cdimage\trial\menu\tif.arc`; its eleven entry indices and destinations come
+from the initializer. Sprite names describe observed use, not decoded artwork.
+ActorRadarValue at 800d9954 agrees with the independently recovered trial data
+module. T1 symbol names were not treated as T2 symbol evidence.
+
+Read-only sibling context, with revisions rechecked:
+
+- ../tenchu-decomp, `78c1d9725eb5bd7da87b974ab87a3395f36619d8`:
+  src/main.exe/INFOVIEW.C::ReqLifeBar and PutNumber. T1's slot/layout/refresh
+  policy differs; the new trial implementation is based on verified T2 code.
+- ../tenchu-shinobi-gaisen-pc, `c3bbf1f12635002f6675aaee298b5d48813cbf2e`:
+  crates/tenchu-core/src/tenchu2/hud.rs for existing campaign HUD context;
+  private/tenchu2-campaign-20261108/jp-hud-oracle.jsonl is reused read-only by
+  the main regression. Neither authored Rust safeguards nor private records
+  are imported as source or committed.
+- ../tenchu-decomp-glitch-research, `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`:
+  README.md's existing BizHawk ordinary-play workflow remains the validation
+  route; no new capture is claimed here.
+- ../tenchu-viewer, `677cdc1f37710eec17b0479e7714dc3be09f2003`:
+  README.md distinguishes standalone reconstruction from live RAM inspection;
+  neither substitutes for trial gameplay evidence.
+
+Shared local DrawHudNumber moves unchanged from src/game.exe/hud.c at `5ac147d`
+into src/shared/hud_number.inc. Trial keeps its unconditional 300-frame health
+lifetime and separate HUD/resource/timer/prompt code. Signed health division,
+width narrowing, poisoning, pulse overflow, decimal INT_MIN behavior, 30-Hz clock
+arithmetic, atlas wrapping, goal-2 enemy grouping, callback-visible reloads and
+partial sprite/quad initialization are preserved. The initializer's single
+missing halfword mask and the clock's address rematerialization/register gap
+remain explicit nonmatching boundaries.
+
+tools/check_trial_hud.py executes original, rebuilt and independent source/drafts:
+19 initialization/reset, 323 timer/clock/prompt, 132 numeric, 352 ownership and
+121 drawing cases, plus two zero-maximum-health traps. It uses twelve authored
+eleven-entry archives with real RelocatePointerBundle, InitEffectSprite and SDK
+texture-page arithmetic. Another 493 carried calls / 484 frames exercise all ten
+HUD bodies through notice expiry, all five health-slot expiries and failure fades.
+Full guards, ordered calls and returning stack/GP/saved registers are checked.
+File/TIM replies, the item strip, final sprite/quad draws and sound are supplied.
+The older mission fixture retains its supplied HUD boundary; these CPU fixtures
+do not establish pixels, device behavior or ordinary play.
+
+Main regression retains 480 numeric, 352 ownership and 67 drawing cases, two
+traps, initialization and all 4,260 saved JP updates. Trial mission retains
+330 helper, 94 full-loop / 26,356-frame and 154 boundary cases. Required check-all
+passes all thirteen images, and test passes 34 tests plus 266-file Python checks.
+Eight new exact C bodies / 3,236 bytes / six units bring global exact C to
+954 / 507,112 / 716. Trial is 361 / 174,344 / 258 with 35 complete drafts;
+its partial census is 402 reviewed entries. Assembly, initialized-data ownership
+and ordinary-play coverage are unchanged. Generated outputs remain ignored in
+.build/trial-hud-20261125 and .build/match.

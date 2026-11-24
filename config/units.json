@@ -7217,6 +7217,72 @@
       }
     },
     {
+      "start": "0x32dc0",
+      "size": 504,
+      "source": "src/trial.exe/hud_failure.c",
+      "functions": [
+        "ResetTrialFailurePrompt",
+        "DrawTrialFailurePrompt"
+      ],
+      "gp_externs": [
+        "TrialTimeNoticeTicks",
+        "TrialFailurePromptTicks"
+      ]
+    },
+    {
+      "start": "0x32fb8",
+      "size": 140,
+      "source": "src/trial.exe/hud_notice_start.c",
+      "functions": [
+        "ShowTrialTimeNotice"
+      ],
+      "gp_externs": [
+        "TrialTimeNoticeTicks"
+      ]
+    },
+    {
+      "start": "0x33234",
+      "size": 196,
+      "source": "src/trial.exe/hud_timer.c",
+      "functions": [
+        "DrawTrialMissionTimer"
+      ],
+      "gp_externs": [
+        "TrialDisplayedTicks"
+      ]
+    },
+    {
+      "start": "0x332f8",
+      "size": 136,
+      "source": "src/trial.exe/hud_notice_draw.c",
+      "functions": [
+        "DrawTrialTimeNotice"
+      ],
+      "gp_externs": [
+        "TrialTimeNoticeTicks"
+      ]
+    },
+    {
+      "start": "0x33380",
+      "size": 1732,
+      "source": "src/trial.exe/hud_draw.c",
+      "functions": [
+        "DrawTrialMissionHud"
+      ],
+      "gp_externs": [
+        "HudPulse"
+      ]
+    },
+    {
+      "start": "0x33a44",
+      "size": 528,
+      "source": "src/trial.exe/hud_numbers.c",
+      "functions": [
+        "DrawHudNumber",
+        "ShowActorHealth"
+      ]
+    },
+    {
       "start": "0x33f1c",
       "size": 236,
       "source": "src/trial.exe/map_action_surface.c",
