@@ -28,7 +28,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     PreviousMapFlameCollision = -1;
     for (row = 0; row < model_count; row++)
         TrialMapObjectModels[row]->header->signature =
-            (TrialObjectDefinitions[row].height >> 1) * 100;
+            (TrialObjectDefinitions[row].heights.bytes.height >> 1) * 100;
 
     MapDynamicObjectCount = 0;
     MapStaticObjectCount = 0;
@@ -135,7 +135,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         SetObjectPart(object);
                         ApplyTrialObjectFootprint(nodes, count, row, column, model);
                         height = MapDynamicObjects[dynamic_index].position.vy -
-                                 TrialObjectDefinitions[model].height * 100;
+                                 TrialObjectDefinitions[model].heights.bytes.height * 100;
                         if (MapDynamicObjects[dynamic_index].cell == 0x30)
                             ShadeTrialObjectTerrain(row, column, height,
                                 MapDynamicObjects[dynamic_index].yaw | 0x8000);
@@ -149,7 +149,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         else {
                             group = TrialObjectDefinitions[model].flags & 15;
                             object->kind = group == 1 ? 15 : group == 2 ? 11 : 13;
-                            object->cell = TrialObjectDefinitions[model].height * 100;
+                            object->cell = TrialObjectDefinitions[model].heights.bytes.height * 100;
                         }
                         object->model = model;
                         object->position.vx = -(16 - column) * 2000 + 1000;
@@ -168,7 +168,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         if (variant == 0x40)
                             ShadeTrialObjectTerrain(row, column,
                                 MapStaticObjects[static_index].position.vy -
-                                TrialObjectDefinitions[model].height * 100, 0);
+                                TrialObjectDefinitions[model].heights.bytes.height * 100, 0);
                         static_index++;
                     }
                 }

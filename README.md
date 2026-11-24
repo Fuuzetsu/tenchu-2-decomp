@@ -621,12 +621,13 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-The map-building module, `trial/mapmake.bin`, adds **fifteen matching C functions /
-4,476 text bytes**: map packing, actor-kind/free-placement lookup, terrain-variant application
+The map-building module, `trial/mapmake.bin`, adds **sixteen matching C functions /
+6,920 text bytes**: map packing, actor-kind/free-placement lookup, terrain-variant application
 and cycling, cursor coordinates, two vector rotations, packed patrol traversal,
 patrol validation, camera updates/controls, cursor movement, input remapping and
-tool dispatch. Its inventory has 42 provisional entries, nineteen reviewed. Checks compare original,
-rebuilt and independently linked C across eight full maps, 4,683 actor-kind cases,
+tool dispatch and complete terrain editing. Its inventory has 42 provisional entries,
+twenty reviewed. Checks compare original, rebuilt and independently linked C
+across eight full maps, 4,683 actor-kind cases,
 1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
 edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,
 uninitialized results and write ordering remain intact; the editor loop, resources,
@@ -656,9 +657,15 @@ occupied-cell/height gates and object compatibility. All 5,845 scalar/state case
 pass without supplied callees. Another 64 carried paint calls execute the original
 terrain-editing caller with the independent predicate and variant application:
 37 accepted edits, 27 rejections and 164 ordered events agree, including retained
-map/brush state. Only sound is supplied in those calls. The caller remains raw,
-and these checks do not establish complete terrain editing or ordinary play.
-Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
+map/brush state. Only sound is supplied in those calls. The complete terrain
+controller now matches all 2,444 bytes and passes another 3,732 state cases,
+sixteen signed/narrowed palette cases, five sound-callback mutations and 136
+carried edit/pack calls / 218 events. Real placement, variant cycling/application
+and packing execute with only sound supplied. The controller retains separate
+object/terrain layers, stale brush action during cycling, unchecked palette
+indices and signed repeat wrapping. These are CPU/source checks; rendered maps
+and ordinary editor play remain unverified.
+Total exact C coverage is **922 functions / 462,952 text bytes in 689 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 32 additional data units own **35,607 initialized bytes**. Ten GAME
@@ -862,6 +869,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_editor_navigation.py # exact patrol validation, terrain-step draft, input remapping and camera rotation/publication
 ./dev.sh python3 tools/check_trial_editor_camera.py # complete camera/cursor controls, live callbacks and carried movement/repeat sequences
 ./dev.sh python3 tools/check_trial_terrain_placement.py # complete placement draft, compatibility masks and carried actual paint-caller checks
+./dev.sh python3 tools/check_trial_terrain_edit.py # complete exact terrain editor, live sound mutations and carried edits/packing
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

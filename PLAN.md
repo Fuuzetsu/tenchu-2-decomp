@@ -330,16 +330,17 @@ another 1,439 cover route/waiting/initialization and carried route state. The
 combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
-matching coverage. The map-building module now has fifteen exact C functions /
-4,476 text bytes in fifteen units, covering packing, actor-kind/free-placement lookup, terrain
+matching coverage. The map-building module now has sixteen exact C functions /
+6,920 text bytes in sixteen units, covering packing, actor-kind/free-placement lookup, terrain
 variants, cursor coordinates, axis rotations, packed patrol traversal, validation,
-camera updates/controls, cursor movement, input remapping and tool dispatch.
+camera updates/controls, cursor movement, input remapping, tool dispatch and
+complete terrain editing.
 The 1,124-byte terrain-step predicate remains a complete nonmatching draft;
 actor editing and placement-kind lookup add complete 1,932/64-byte drafts against
 1,956/72 retail bytes. The complete terrain-placement predicate adds a 1,112-byte
 draft against 1,120 retail bytes. Its 42-entry inventory is provisional, with
-nineteen reviewed bodies; terrain/patrol editing and resource/rendering paths
-remain raw. The trial menu-layout module
+twenty reviewed bodies; patrol editing and resource/rendering paths remain raw.
+The trial menu-layout module
 still has no recovered C. The new editor checker passes eight full-map cases,
 4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
 plus 48 carried edit/pack calls, including independently linked C and real SDK
@@ -354,11 +355,15 @@ events, including unique-kind relocation, mission-dependent deletion, rotation,
 palette repeat, patrol entry and live mode/input changes. Terrain/patrol editing,
 sound and SDK view publication remain supplied; the other helpers execute.
 Terrain placement adds 5,845 cases without supplied callees and 64 carried calls
-through the still-raw paint caller. With only sound supplied, 37 accepted edits,
+through the actual paint caller. With only sound supplied, 37 accepted edits,
 27 rejections and 164 ordered events agree using the independent predicate and
-variant application. This does not establish the remaining terrain-editor source
-or ordinary editor play. The module now has fifteen exact C bodies and four drafts.
-Total exact C is 921 function bodies / 460,508 text bytes in 688 units, counting
+variant application. The complete terrain controller now matches all 2,444 bytes.
+Another 3,732 state cases, sixteen signed/narrowed palette cases, five live sound
+mutations and 136 carried edit/pack calls / 218 events execute actual placement,
+variant cycling/application and packing with only sound supplied. Rendered maps
+and ordinary editor play remain unverified. The module has sixteen exact C bodies
+and four drafts.
+Total exact C is 922 function bodies / 462,952 text bytes in 689 units, counting
 shared functions separately in each compiled image.
 32 separate data units now own 35,607 initialized bytes: ten main
 units / 11,702 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13235,3 +13240,52 @@ GAME owns 10,975 data bytes plus 739 small-data bytes. Data-only ownership is
 Assembly and ordinary-play coverage are unchanged. Continue the remaining main
 game/engine matches and data ownership, other images/modules, complete SDK/
 boundary audits and ordinary-play integration. The full goal remains active.
+
+
+## Complete matching terrain editor (2026-11-25)
+
+Starting from `f33d0ff`, EditTrialTerrain at 800d163c..800d1fc8 now has complete
+readable C matching all 2,444 retail bytes. This recovers terrain/object rotation,
+variant cycling, palette selection/repeat, placement and removal. The original
+paint path selects its variant group from the model just copied into the cell;
+using that destination value preserves the original loads and instruction order
+without register pins, padding or compiler exceptions.
+
+The controller retains exact button chords and priority, signed-short palette
+and repeat wrapping, full signed category versus narrowed tile selection, and
+separate terrain/object layers. Cycling leaves brush action unchanged; repeated
+painting omits the model-identity check. Object edits retain both terrain-change
+and repeated-paint flags. Ground erase sounds before clearing the cell, and the
+final repeat update reloads held input/counter state after sound. The shared
+object definition now exposes its proven halfword palette copy and low-byte
+collision height through an unchanged four-byte union layout. Three editor
+globals are named using their renderer/initializer consumers; preview byte nine
+remains semantically unresolved.
+
+The independent-source checker executes all sixteen exact module units plus
+the placement-predicate draft. Only sound is supplied. All 3,732 state cases,
+sixteen signed/narrowed palette cases and five live sound mutations pass against
+retail and rebuilt code, with full owned state, guards, ordered calls and ABI
+checked. A 128-edit sequence carries state through eight real pack calls:
+136 calls / 218 events agree. Actual placement, variant cycling/application and
+packing execute; these are authored CPU/source checks, not rendered-map or
+ordinary editor play evidence.
+
+Placement regressions retain 5,845 cases and 64 carried calls / 164 events;
+editor helpers retain eight maps, 4,683 actor-kind, 1,568 terrain, 96 cursor,
+384 rotation, 416 patrol cases and 48 carried edit/pack calls. Collision
+regressions check the shared field with 241 independent units: 128 node,
+72 cell, eight publication cases, six map builds/cleanups and 384 queries.
+All thirteen images pass check-all; test passes 34 tool tests and 253-file
+Python lint/format. The module census reviews twenty of 42 provisional entries
+with no gaps or conflicting extents; 54 external/internal call targets still
+need classification.
+
+The module now owns sixteen exact C bodies / 6,920 text bytes and four complete
+nonmatching drafts. Global exact C is 922 image-local functions / 462,952 text
+bytes / 689 units. GAME remains 480 matching C functions / 273,884 text bytes
+and 34 complete drafts. Data-only ownership remains 32 units / 35,607 initialized
+bytes. Assembly and ordinary-play evidence are unchanged. Continue main game/
+engine matching and source-data ownership, then remaining editor/patrol/resource
+and other executable/module recovery. Full boundary/SDK audits and ordinary-
+play integration remain open; the multi-image goal is active.

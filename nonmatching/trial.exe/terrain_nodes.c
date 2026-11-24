@@ -81,7 +81,7 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                     (TrialObjectDefinitions[cell->object].flags & 15)) {
                     kind = TrialObjectDefinitions[cell->object].flags & 15;
                     height = (cell->heights >> 8) * 100 +
-                        TrialObjectDefinitions[cell->object].height * 10;
+                        TrialObjectDefinitions[cell->object].heights.bytes.height * 10;
                     if (height <= 600) {
                         node->dy = 0;
                         node->y = -height;
@@ -132,7 +132,7 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                     (TrialObjectDefinitions[cell->object].flags & 15)) {
                     kind = TrialObjectDefinitions[cell->object].flags & 15;
                     height = (cell->heights >> 8) * 100 +
-                        TrialObjectDefinitions[cell->object].height * 10;
+                        TrialObjectDefinitions[cell->object].heights.bytes.height * 10;
                     if (height <= 600) {
                         node->dy = 0;
                         node->y = -height;

@@ -7,6 +7,7 @@
 800ce234	296	ValidateTrialPatrols	JP callers 800cd48c/800cd664/800cd6b0/800d1618; skips slot zero and command zero, truncates at first rejected move, reloads route count; exact C
 800ce35c	1124	CanTrialPatrolStep	JP calls 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04; destination obstacles and directed ramp/height links, no bounds guard; complete behavior-checked C draft, not matching coverage
 800d1500	316	ControlTrialEditorTools	JP caller 800cdde8 supplies current working cell; camera then selected tool/cursor, live exit and mode-switch/validation gates; exact C
+800d163c	2444	EditTrialTerrain	JP caller 800d154c; terrain/object rotation, variant and palette changes, placement/removal and held-input repeat; exact C
 800d1fc8	1956	EditTrialActors	JP caller 800d1564; placement/relocation, mission-aware deletion, facing, palette repeat and patrol-entry transitions; complete behavior-checked 1932-byte C draft, stack/control/register differences remain
 800d2de0	1120	CanPlaceTrialTerrain	JP caller 800d1cb4; exact-edge neighbor selection, six placement categories, occupied-cell/height/action and object gates; complete behavior-checked 1112-byte C draft, branch/register differences remain
 800d3240	1024	MoveTrialEditorCursor	JP caller 800d1590; cached cardinal directions, live repeat/mode/sound state, edge stops, half-cell eye/target motion and actual view update; exact C

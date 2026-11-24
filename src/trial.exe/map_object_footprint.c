@@ -49,7 +49,7 @@ void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int colum
         ground->division = ~mask;
         ground->material |= 0x4000;
     }
-    height -= TrialObjectDefinitions[model].height * 10;
+    height -= TrialObjectDefinitions[model].heights.bytes.height * 10;
     if (height < -600)
         return;
     for (i = 0; i < count; i++) {

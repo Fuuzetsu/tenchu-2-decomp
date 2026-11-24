@@ -14184,3 +14184,78 @@ records / 19,944 steps and 600 carried-state/time exits, alongside 399 routing,
 thirteen images remain exact; 34 tool tests and 252-file Python lint/format pass.
 This adds one data unit / 4,210 bytes and no function/text, assembly or ordinary-
 play coverage. Binary payloads, fixture wrappers and compiler outputs stay ignored.
+
+
+## Complete terrain-editing controller (2026-11-25)
+
+Starting from local `f33d0ff`, `src/trial/mapmake.bin/terrain_edit.c` recovers
+EditTrialTerrain at 800d163c..800d1fc8, called by ControlTrialEditorTools at
+800d154c. The authoritative JP module retains SHA-256
+`6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`.
+The complete body matches all 2,444 bytes with the existing pinned -G0 profile;
+no register pins, padding, instruction patches or compiler exceptions are used.
+The paint path applies the model just written into the destination cell, as
+established by the retained byte value in the original instructions. Reading
+the brush model again would produce a different aliasing/reload sequence.
+
+Read-only `../tenchu-decomp`, revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/trial.exe/EditTrialTerrain.c`, provides the separate terrain/ornament-layer
+concept and input context. T1 owns an entire modal rendering/input loop with
+two-byte cells; T2 splits rendering, camera, cursor and tool controllers and
+uses twelve-byte working cells. No T1 implementation, structure identity or
+matching function identity is asserted. The name describes the proven T2 role.
+
+T2 checks establish three newly named globals. The palette renderer at
+800cf5e4 uses the selected group minus the short at 800d4064 to position the
+five-icon strip; this is TrialEditorTerrainColumn. The terrain renderer at
+800ce7c0 tests 800d41bc, calls UpdateTrialTerrainLighting at 800ce844 and then
+clears the flag; this is TrialEditorTerrainChanged. Initialization at
+800cd16c..800cd188 establishes the preview cell at 800d41d0 with model 255 and
+byte nine zero. Palette changes clear that same byte; its deeper meaning remains
+unresolved rather than being given an invented semantic field name.
+
+Palette selection copies a halfword from offset two of TrialObjectDefinition.
+The existing collision/object consumers read the low byte as height. A union
+now expresses both observed access widths without changing the four-byte
+record layout; the unknown high byte remains unknown. The footprint function,
+terrain-node draft and object-initialization draft retain their byte accesses.
+
+The recovered controller preserves exact pressed-button comparisons, modifier
+priority, forward-before-back palette repeat, signed-short index/counter wrap
+and the even-GameTick gate. Full signed group selection chooses the category,
+while the narrowed brush model chooses the tile. Terrain and object rotations
+update the brush only when their respective identities match. Successful variant
+cycling copies variant, tile and heights but leaves brush action unchanged;
+repeated painting omits the brush-model identity guard. Object placement/removal
+retains terrain-change and repeated-paint flags. Terrain painting applies the
+selected variant, conditionally removes incompatible objects, then copies all
+twelve cell bytes into the brush. Ground erase sounds before resetting the
+cell, while object erase updates the count/layer before sound. Final held-input
+and repeat-counter reads remain live after sound callbacks.
+
+`tools/check_trial_terrain_edit.py` executes the original image, exact rebuild
+and sixteen independently linked matching module units plus the complete
+placement-predicate draft. Actual placement, variant cycling/application and
+packing execute; only sound is supplied. Scalar expectations cover complete
+owned state, guarded maps/tables, ordered calls and returning ABI. Cases include
+modifier/input priority, both rotations, occupied cells, object-count boundaries,
+all eight synthetic groups, height/action/compatibility gates, exact
+brush aliasing, signed palette indices and callback mutation. A 128-step edit
+sequence carries map, brush, count and repeat state through eight real pack
+calls. These are authored CPU/source checks, not rendered-map or ordinary editor
+play evidence. Generated analysis, disassembly, fixtures and binaries stay ignored.
+
+All 3,732 controller cases, sixteen signed/narrowed palette cases, five live
+sound mutations and 136 carried edit/pack calls / 218 events pass retail,
+rebuilt and independent C. Placement regressions retain 5,845 cases and 64
+carried paint calls / 164 events; editor helper regressions retain eight maps,
+4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation, 416 patrol cases and
+48 carried edit/pack calls. The shared-field collision regression executes
+241 independent units: 128 node, 72 cell and eight publication cases, followed
+by six complete map builds/cleanups and 384 collision queries. Required
+check-all passes all thirteen images; test passes 34 tool tests and 253-file
+Python lint/format. The module inventory has twenty reviewed of 42 provisional
+entries, no gaps or conflicting extents, and 54 unresolved external/internal
+call targets. Coverage adds one exact body / 2,444 bytes / one unit; data,
+handwritten assembly and ordinary-play coverage are unchanged.

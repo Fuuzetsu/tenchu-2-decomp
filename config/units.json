@@ -7490,6 +7490,14 @@
       ]
     },
     {
+      "start": "0x5374",
+      "size": 2444,
+      "source": "src/trial/mapmake.bin/terrain_edit.c",
+      "functions": [
+        "EditTrialTerrain"
+      ]
+    },
+    {
       "start": "0x6f78",
       "size": 1024,
       "source": "src/trial/mapmake.bin/cursor_move.c",

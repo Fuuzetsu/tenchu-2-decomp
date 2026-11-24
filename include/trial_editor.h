@@ -45,6 +45,9 @@ extern short TrialEditorCursorMoved, TrialEditorRepeatTicks, TrialEditorMode;
 extern short TrialEditorTerrainView, TrialEditorCellEdited;
 extern TrialMapCell TrialEditorTerrainBrush; /* Retained paint/selection template. */
 extern short TrialEditorTerrainGroupIndex;
+extern short TrialEditorTerrainColumn; /* Selected column in the five-icon strip. */
+extern short TrialEditorTerrainChanged; /* Requests lighting at the current cursor. */
+extern TrialMapCell TrialEditorTerrainPreview;
 extern short TrialEditorPitchStep, TrialEditorYawStep, TrialEditorTiltYawStep;
 extern short TrialEditorZoomStep, TrialEditorZoom;
 extern short TrialEditorTargetZoom, TrialEditorTargetPitch, TrialEditorTargetYaw;

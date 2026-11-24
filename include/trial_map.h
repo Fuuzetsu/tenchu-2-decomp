@@ -49,7 +49,12 @@ typedef struct TrialMapPlacement {
 
 typedef struct TrialObjectDefinition {
     short flags;
-    unsigned char height, unknown3;
+    union {
+        unsigned short packed; /* Editor brush copies both bytes together. */
+        struct {
+            unsigned char height, unknown3;
+        } bytes;
+    } heights;
 } TrialObjectDefinition;
 
 typedef struct TrialTrapTarget {
