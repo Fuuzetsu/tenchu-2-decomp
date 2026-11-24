@@ -258,6 +258,7 @@
 80039604	300	SpawnAmbientWaterRipple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039730	260	SpawnAmbientImpact	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039834	268	DrawWorldLine	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80039940	724	DrawItemHud	Exact shared main traversal plus trial carrier icons; live player/kind reloads, first-slot overlap and notification gating verified
 80039c14	92	CountActorItems	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039c70	260	FindActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039d74	456	SelectActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

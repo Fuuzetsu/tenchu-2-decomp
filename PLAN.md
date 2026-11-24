@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 361 matching engine functions / 174,344 text bytes in
-258 units, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+TRIAL.EXE now adds 362 matching engine functions / 175,068 text bytes in
+259 units, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -148,13 +148,20 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 402 reviewed entries remain a
-partial census: 361 matching C, six assembly bodies and 35 complete drafts.
+executed draft with 30 differing words. Trial's 403 reviewed entries remain a
+partial census: 362 matching C, six assembly bodies and 35 complete drafts.
 Eight HUD bodies now match, with complete initializer/clock drafts each four
 bytes shorter than retail. Another 947 owned cases and two division traps pass
 retail/rebuilt/independent C, plus 493 carried calls through 484 HUD/failure frames.
 Pointer relocation, sprite-template arithmetic and all ten HUD bodies execute;
-file/TIM replies, item-strip drawing, final submission and sound remain supplied.
+file/TIM replies, item-strip drawing, final submission and sound remain supplied
+in that isolated checker. The 724-byte trial item strip now matches through shared
+campaign source plus live carrier-slot drawing. Another 431 scalar cases preserve
+selection/notification gates, first-slot overlap and callback-visible reloads.
+Another 391 carried calls / 320 full-HUD frames execute actual search/selection,
+notifications and 2,155 numeric calls with 15,192 supplied sprite submissions.
+The full-HUD check supplies file/TIM replies, final submission and sound; it does
+not add pixels or ordinary-play evidence.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -419,7 +426,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 954 function bodies / 507,112 text bytes in 716 units, counting
+Total exact C is 955 function bodies / 507,836 text bytes in 717 units, counting
 shared functions separately in each compiled image.
 39 separate data units now own 44,215 initialized bytes: sixteen main
 units / 18,262 bytes across actor, terrain, stealth, AI and item tables, including
@@ -14215,3 +14222,46 @@ shrinks to 556 with other changes. No source replaces the existing draft. The
 probes are ignored in .build/main-object-range-20261125. Continue the documented
 main game/engine matches and remaining code/data/SDK ownership, with full
 ordinary-play integration still required. The complete multi-image goal is active.
+
+## Trial item strip, carrier icons and full HUD handoff (2026-11-25)
+
+Starting from `669b85f`, DrawItemHud at 80039940..80039c14 now matches all 724
+bytes. The main image's already exact 444-byte body moves unchanged into
+src/shared/item_hud.inc. The trial variant retains its four carrier slots after
+pickup-notification drawing. Slot zero does not advance X: the next owned slot
+can overlap it at -40. Later owned slots advance X by 24. Each slot reloads the
+live player and signed item-kind entry; these are not cached or bounds-checked.
+The selected/start high-bit gates suppress the complete strip, including carrier
+icons and notification aging. The table's ordinary IDs remain 1, 7, 8 and 9.
+
+tools/check_trial_item_hud.py adds 431 scalar strip/carrier cases on retail,
+rebuilt and independently linked C. They cover selected and row boundaries,
+empty/sparse/full inventory, all sixteen carrier masks, authored signed/duplicate
+kind entries and callback changes to inventory, selection, player, notice queue
+and later carrier slots. Guarded state, ordered calls and returning ABI agree.
+Numeric drawing is supplied for these isolated cases.
+
+A separate retained-state sequence executes 391 actual calls across 320 full-HUD
+frames. Real initialization/relocation, item selection/search, pickup queue,
+health ownership, timers, clock and numeric source execute, including the two
+already documented HUD drafts. Five pickup requests overflow the four-slot
+queue; later requests, selection and carrier changes continue across frames.
+Five disabled-selection frames freeze notices. The tracked health slot expires
+at frame 299, and the time notice expires normally. The sequence executes 2,155
+numeric calls and supplies 15,192 final sprite submissions. File/TIM replies,
+final sprite/quad submission and sound remain supplied; this is CPU/source
+integration evidence, not ordinary play or rendered pixels.
+
+Regressions retain 168 campaign notification and 365 strip cases, plus all 4,260
+saved JP updates / 4,040 notice updates / 730 pickup requests. The existing trial
+HUD suite retains 947 owned cases, two division traps and 493 carried calls /
+484 frames with its separate bounded strip. Required check-all passes all
+thirteen images; test passes 34 repository tests and 268-file Python lint/format.
+Probes, images and logs remain ignored under .build/trial-item-hud-20261125.
+
+Exact C rises to 955 image-local functions / 507,836 text bytes / 717 units.
+Trial is 362 / 175,068 / 259, with 35 complete drafts and six handwritten bodies
+among 403 partially inventoried boundaries. Main remains 481 / 276,296 / 361,
+with 33 complete drafts. Initialized-data, assembly and ordinary-play coverage
+are unchanged. Continue main game/engine matching gaps and data/SDK ownership,
+remaining trial boundaries and the other images. The full goal remains active.

@@ -71,8 +71,13 @@ def sources(symbols):
         u
         for u in units
         if u["source"].startswith("src/trial.exe/hud_")
-        or "InitEffectSprite" in u.get("functions", ())
-        or "RelocatePointerBundle" in u.get("functions", ())
+        or {
+            "InitEffectSprite",
+            "RelocatePointerBundle",
+            "DrawItemHud",
+            "FindActorItem",
+            "DrawPickupNotifications",
+        }.intersection(u.get("functions", ()))
     ]
     selected += [
         dict(
@@ -116,6 +121,7 @@ class HudMachine(ThinkingMachine):
         self.symbols = symbols
         self.events, self.mutations = [], {}
         self.entries, self.indices = Counter(), Counter()
+        self.bounded_items, self.bounded_numbers = True, False
         self.routes = {}
         for address, payload, entries in code:
             self.load_source(address, payload)
@@ -144,6 +150,11 @@ class HudMachine(ThinkingMachine):
                     "vfree",
                     "RelocatePointerBundle",
                     "InitEffectSprite",
+                    "FindActorItem",
+                    "SelectActorItem",
+                    "CountActorItems",
+                    "DrawPickupNotifications",
+                    "NotifyItemPickup",
                 )
             }
         )
@@ -171,6 +182,22 @@ class HudMachine(ThinkingMachine):
         self.entries[address] += 1
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3)]
         result = 0
+        if name == "DrawHudNumber" and self.bounded_numbers:
+            self.emit(
+                (
+                    "number",
+                    signed(args[0]),
+                    short(args[1]),
+                    short(args[2]),
+                    signed(cpu.reg_read(mips.UC_MIPS_REG_A3)),
+                )
+            )
+            cpu.reg_write(mips.UC_MIPS_REG_V0, 0)
+            cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+            return
+        if name == "CountActorItems":
+            self.emit(("count", *args))
+            return
         if name in ENTRIES:
             return
         if name == "DrawSprite":
@@ -187,6 +214,28 @@ class HudMachine(ThinkingMachine):
             )
         elif name == "DrawItemHud":
             self.emit(("items",))
+            if not self.bounded_items:
+                return
+        elif name == "FindActorItem":
+            self.emit(
+                (
+                    "find",
+                    args[0],
+                    args[1] & 255,
+                    signed(args[2]),
+                    signed(cpu.reg_read(mips.UC_MIPS_REG_A3)),
+                )
+            )
+            return
+        elif name == "SelectActorItem":
+            self.emit(("select", args[0], signed(args[1])))
+            return
+        elif name == "DrawPickupNotifications":
+            self.emit(("notifications",))
+            return
+        elif name == "NotifyItemPickup":
+            self.emit(("pickup", signed(args[0])))
+            return
         elif name == "PlaySoundEffect":
             self.emit(("sound", *map(signed, args[:2])))
         elif name == "LoadFile":

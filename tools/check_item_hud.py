@@ -22,7 +22,6 @@ from check_graphics import put
 from check_hud import (
     ACTORS,
     CODE,
-    ICONS,
     ITEMS,
     NOTICES,
     NUMBER,
@@ -172,39 +171,57 @@ class ExpectedItemHud(ExpectedSelection):
 
     def items(self):
         self.emit("items")
-        actor = self.read(PLAYER, "<I")
+        player = self.symbols["PlayerActor"]
+        row = self.symbols["ItemSelectionRow"]
+        icons = self.symbols["ItemIcons"]
+        selection = icons + 21 * 36
+        actor = self.read(player, "<I")
         selected = self.read(actor + 26, "<B")
         if selected & 128:
             return
-        first = self.find(actor, selected, self.read(ROW, "<h"), 1)
+        first = self.find(actor, selected, self.read(row, "<h"), 1)
         if first & 128:
             return
-        selected = self.read(self.read(PLAYER, "<I") + 26, "<B")
+        selected = self.read(self.read(player, "<I") + 26, "<B")
         displayed, x = 0, 128
         for step in range(21):
             item = (first + step) % 21
-            amount = self.read(self.read(PLAYER, "<I") + 0x150 + item, "<B")
+            amount = self.read(self.read(player, "<I") + 0x150 + item, "<B")
             if not amount:
                 continue
             if item:
                 self.emit("number", amount, x + 8, 94, 1)
-            icon = ICONS + item * 36
+            icon = icons + item * 36
             half(self.state, icon + 4, x)
             half(self.state, icon + 6, 86)
             self.sprite(icon)
             if item == selected and self.read(
-                self.read(PLAYER, "<I") + 0x150 + selected, "<B"
+                self.read(player, "<I") + 0x150 + selected, "<B"
             ):
-                half(self.state, SELECTION + 4, x)
-                half(self.state, SELECTION + 6, 86)
-                word(self.state, SELECTION + 32, self.read(SELECTION + 32) - 0x4000)
-                self.sprite(SELECTION)
-                half(self.state, ROW, displayed)
+                half(self.state, selection + 4, x)
+                half(self.state, selection + 6, 86)
+                word(self.state, selection + 32, self.read(selection + 32) - 0x4000)
+                self.sprite(selection)
+                half(self.state, row, displayed)
             displayed += 1
             x -= 24
             if displayed == 5:
                 break
         self.notifications()
+        if "TrialItemCarriers" in self.symbols:
+            x = -40
+            for index in range(4):
+                if self.read(
+                    self.symbols["TrialItemCarriers"] + index * 4, "<I"
+                ) != self.read(player, "<I"):
+                    continue
+                # The signed kind is reloaded for each write and submission.
+                entry = self.symbols["TrialCarrierItemKinds"] + index * 2
+                half(self.state, icons + self.read(entry, "<h") * 36 + 4, x)
+                half(self.state, icons + self.read(entry, "<h") * 36 + 6, 88)
+                self.sprite(icons + self.read(entry, "<h") * 36)
+                if index:
+                    x += 24
 
 
 def notification_check(machines, notices, changes=None, symbols=MAIN_SYMBOLS):

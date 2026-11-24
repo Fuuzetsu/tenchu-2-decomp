@@ -6728,6 +6728,17 @@
       ]
     },
     {
+      "start": "0x28140",
+      "size": 724,
+      "source": "src/trial.exe/item_hud.c",
+      "functions": [
+        "DrawItemHud"
+      ],
+      "gp_externs": [
+        "ItemSelectionRow"
+      ]
+    },
+    {
       "start": "0x28414",
       "size": 808,
       "source": "src/game.exe/item_selection.c",

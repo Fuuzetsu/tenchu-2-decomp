@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **361 matching engine functions / 174,344 text bytes in
-258 units**, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+TRIAL.EXE now contains **362 matching engine functions / 175,068 text bytes in
+259 units**, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -132,7 +132,7 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 402 reviewed boundaries: 361 matching C, 35 complete
+Trial's partial census now has 403 reviewed boundaries: 362 matching C, 35 complete
 nonmatching drafts and six handwritten functions.
 Eight HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
 registration, mission timers, notices and failure prompts. The complete HUD
@@ -142,7 +142,15 @@ Another 947 owned cases and two division traps pass retail/rebuilt/independent C
 expiry. Actual pointer relocation, sprite-template arithmetic and all ten HUD
 bodies execute. File/TIM replies, item-strip drawing, final sprite/quad submission
 and sound remain supplied. Shared numeric source also retains all 4,260 saved
-main-image HUD updates. These checks add no ordinary-play or rendered-pixel evidence.
+main-image HUD updates. The full 724-byte trial item strip now also matches,
+sharing campaign traversal and adding four live carrier slots. Another 431 scalar
+cases preserve the first carrier's overlapping X position, signed icon indices,
+callback reloads and disabled-selection gating. Another 391 carried calls across
+320 full-HUD frames execute actual item search/selection, notifications and
+2,155 numeric calls, with 15,192 final sprite submissions supplied. File/TIM
+replies, final submission and sound remain supplied; the older isolated HUD
+fixture retains its bounded item strip. These checks add no ordinary-play or
+rendered-pixel evidence.
 The trial checkers pass 1,905 engine cases
 and 892 actor transition/contact cases, including independently relocated C and
 switch tables.
@@ -750,7 +758,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **954 functions / 507,112 text bytes in 716 units**.
+Total exact C coverage is **955 functions / 507,836 text bytes in 717 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 39 additional data units own **44,215 initialized bytes**. Sixteen GAME

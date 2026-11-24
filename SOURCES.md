@@ -15509,3 +15509,63 @@ data-only ownership is 39 units / 44,215 bytes. Exact C remains 954 functions /
 Generated images, linked code and logs remain ignored under
 .build/model-color-data-20261125. New collision range probes remain ignored under
 .build/main-object-range-20261125 and do not change its nonmatching source.
+
+## Trial item HUD and carried mission-HUD integration (2026-11-25)
+
+Primary evidence is JP TRIAL.EXE, SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`,
+80039940..80039c14 (724 bytes), plus GAME.EXE's already exact 800515b0 / 444-byte
+DrawItemHud. The local main implementation at `669b85f` moves unchanged into
+src/shared/item_hud.inc; trial adds the carrier-icon suffix. Both compile to
+their complete retail instruction sequences under the ordinary pinned profile.
+
+Trial calls FindActorItem at 80039998, DrawHudNumber at 80039a34 and
+DrawPickupNotifications at 80039ac4. ItemIcons is 800ba138, ItemSelectionRow is
+80083e20, PlayerActor is 80083e58 and ItemNotifications is 800ba718. The carrier
+suffix reads four actor pointers at 800ba6e0 and signed kind IDs 1/7/8/9 at
+80079594, agreeing with the already reviewed pickup/drop consumers. These
+existing verified bindings need no new guessed T1 symbols. Slot zero leaves X
+unchanged; later owned slots advance it. Player and kind loads stay live, and
+both high-bit selection gates also suppress carrier draws and notice aging.
+
+Sibling context was consulted read-only at these rechecked revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/INFOVIEW.C::PutItemList, DrawItemCursor, DrawItemIcon and
+  PutNumberInline. T1's dimensions, traversal and cursor policy differ; its
+  symbols are comparison context, not evidence for trial semantics.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-core/src/tenchu2/hud.rs for existing campaign HUD context.
+  private/tenchu2-campaign-20261108/jp-hud-oracle.jsonl is reused by the main
+  regression read-only. No private data or authored Rust safeguards are imported.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's BizHawk capture/replay workflow; no new ordinary-play capture.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone and live-RAM distinction; no viewer output is runtime proof here.
+
+tools/check_trial_item_hud.py passes 431 scalar cases against retail, rebuilt and
+independent C, supplying numeric drawing. Cases include row/selection bounds,
+all sixteen carrier masks, guarded authored negative/large/duplicate icon IDs
+and callbacks changing live inputs. These authored indices establish the unchecked
+machine behavior, not ordinary gameplay validity. Another 391 carried calls /
+320 frames execute the actual item strip inside the full mission HUD, along with
+search/selection, notifications, initialization, health, clock and timers.
+The sequence includes player/carrier changes, queue overflow, five disabled
+selection frames that freeze notices and natural health/time-notice expiry.
+All 2,155 numeric calls execute source; 15,192 final sprite submissions, final
+quads, file/TIM replies and sound are supplied. Full guarded state, ordered calls
+and ABI agree. The two existing initializer/clock drafts still remain drafts.
+These are CPU/source checks, not pixels, device behavior or ordinary play.
+
+The shared scalar checker now obtains item/player/selection bindings from each
+image's symbols. Campaign regression retains 168 notification and 365 strip
+cases, plus all 4,260 saved updates / 4,040 notice updates / 730 pickup requests.
+Trial's older isolated HUD suite retains 947 owned cases, two traps and 493 calls /
+484 frames; it still supplies the strip. Required check-all passes all thirteen
+images; test passes 34 tests and 268-file Python lint/format. Generated code,
+disassembly, linked images and logs stay ignored in .build/trial-item-hud-20261125.
+
+One exact C body / 724 bytes / one unit raises global coverage to 955 functions /
+507,836 text bytes / 717 units. Trial is 362 / 175,068 / 259 with 35 drafts and
+six handwritten bodies among 403 reviewed boundaries in its partial census.
+Data ownership, handwritten coverage and ordinary-play evidence are unchanged.
