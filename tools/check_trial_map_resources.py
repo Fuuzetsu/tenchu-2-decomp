@@ -505,9 +505,9 @@ class Expected:
                 word(state, s[models] + i * 4, model)
                 i += 1
         if not short(keep):
-            self.clear(s["TrialMapSettings"], 32)
-            half(state, s["TrialMapSettings"] + 6, 1)
-            half(state, s["TrialMapSettings"] + 22, -1)
+            self.clear(s["TrialTerrainHeaderTemplate"], 32)
+            half(state, s["TrialTerrainHeaderTemplate"] + 6, 1)
+            half(state, s["TrialTerrainHeaderTemplate"] + 22, -1)
             half(state, s["TrialLayoutObjectCount"], 0)
         workspace = self.leaf("valloc", 0x330C)
         word(state, s["TrialTerrainWorkspace"], workspace)
@@ -556,6 +556,7 @@ def resources(
     texture_count=2,
     relocated=False,
     unaligned=False,
+    terrain_models=None,
 ):
     s, state = oracle.s, oracle.state
     number = short(theme) + 1
@@ -625,7 +626,11 @@ def resources(
         ("TrialTerrainModelFormat", terrain_count),
         ("TrialObjectModelFormat", object_count),
     ):
-        items = [model_bytes((-i, i * 10)) for i in range(max(0, count))]
+        items = (
+            terrain_models
+            if name == "TrialTerrainModelFormat" and terrain_models is not None
+            else [model_bytes((-i, i * 10)) for i in range(max(0, count))]
+        )
         data, _ = bundle(items, 0)
         at = oracle.leaf("valloc", len(data))
         data, _ = bundle(items, at, relocated)

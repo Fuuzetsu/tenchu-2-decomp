@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 337 reviewed entries remain a
-partial census: 310 matching C, one assembly body and twenty-six complete drafts.
+executed draft with 30 differing words. Trial's 338 reviewed entries remain a
+partial census: 310 matching C, one assembly body and twenty-seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -11984,3 +11984,81 @@ reviewed recovered function. Continue with collision construction around
 recover the terrain-trigger variant and other images/modules, audit full
 inventories/SDK/data/indirect ownership and obtain ordinary-play evidence. The
 complete multi-image goal stays active.
+
+
+## Trial chunk geometry and complete owned map-model lifetimes (2026-11-24)
+
+The face/build/draw increment was committed as `601618c` (Codex). Complete C now
+recovers BuildTrialTerrainChunk at 8004df98..8004f150 / 4,536, called at 8004f21c.
+It emits 4,524 bytes with a 1,672-byte frame versus retail's 1,680. The separate
+first-tile classification path and flat 64-entry temporary array are retained.
+Instruction/register/frame differences remain; this is a verified draft, not an
+exact match, and no padding, barriers or pinned registers are introduced.
+
+Each of 64 tiles allocates twelve-byte vertex records sized from the source
+header's signed-short total count. Only the first part is traversed, using its
+signed 32-bit count. Rotation chooses X/Z corners from the original sign tests,
+then applies local two-thousand-unit offsets with short wrapping. Source Y and
+pad values are copied. Left and then above neighbors are searched in order. An
+above match can replace the left link while both earlier vertices remain marked
+for retention. A copied shared vertex's source pad is not cleared: pad value 2
+can cause an extra packed vertex even when the record already has a shared link.
+
+The first tile seeds retention independently. Other unshared vertices retain
+boundaries and slope-specific intermediate heights; omitted vertices keep flag 1.
+Retained records receive packed indices before copying through the fixed
+scratchpad vertex at 1f800000. Vertex capacities/counts round to multiples of three
+using signed-short arithmetic. Faces copy through a 44-record local array, execute
+actual preparation, and copy through scratchpad 1f800008. All-zero offsets remove
+a face; exactly -1 in the fourth offset selects three-vertex remapping. Shared
+indices are followed once. An unshared omitted vertex still maps through its pad
+value 1; no validity repair is added. All temporaries are freed before resizing,
+compaction, header initialization and actual model creation.
+
+The provisional TrialMapSettings field at 800c0080 is now the typed
+TrialTerrainHeaderTemplate. The loader's former indices 3/11 initialize its
+part_count and first-part parent. It still emits 1,384 bytes for the 1,396-byte
+retail body. Bounds at 80012e14 and the X/Z corner tables at 80083e94/80083e9c are
+bound with reviewed scalar types; their raw data ownership is unchanged. Bounds
+are captured once per chunk; corner tables are copied per vertex. The resource
+fixture accepts optional owned terrain-model files without changing its defaults.
+
+check_trial_terrain_mesh.py passes twelve standalone chunk/free cases and four
+complete theme/build/draw/free lifetimes, in retail, rebuilt and 227 independent
+units. It executes actual chunk generation in the existing full-map coordinator,
+replacing the earlier supplied model stand-ins. Cases cover uniform/mixed/empty
+models, all rotations, source pad retention, intermediate heights, short origins,
+negative face and first-part counts with sufficient owned capacity, all 44 local
+face slots, two-byte-aligned source data, zero-sign and wrapped corner coordinates,
+and live changes to corner/bound/header/action/merge data. A separate scalar chunk
+oracle uses previously verified heap/model/TIM components for leaf results.
+
+Four carried map lifetimes use synthetic source-model archives through actual
+pack lookup, relocation, model creation, decoding, both lighting passes, vertex
+sharing, face preparation/remapping, compaction, root transforms and cleanup.
+They perform 76 actual chunks including standalone cases, 4,864 preparation calls,
+9,600 face-shader calls, 76 resizes/compactions and 104 model creations/releases.
+All generated models, guarded metadata/cache state, the complete 256-KiB heap,
+all 1,024 scratchpad bytes, callback order and returning ABI agree. Frame-local
+face addresses are normalized while their input bytes and mesh outputs are
+checked; generated code or captured assets are not fixture inputs. Visibility,
+final object/model submission and file/GPU transport remain supplied. This proves
+owned CPU mesh construction, not rendered output or ordinary play.
+
+The original resource checker retains all 218 cases/operations with 223 units
+after the typed-header and optional-model-input changes. Required check-all
+passes all thirteen exact images; test passes 34 tool tests and 236-file Python
+lint/format checks. Exact coverage stays 883 image-local C functions / 442,408 text
+bytes / 657 units. Trial remains 310 exact C / 121,444 text bytes / 219 units,
+plus unchanged 574 read-only and 108 assembly bytes. Its partial inventory grows
+to 338 reviewed entries: 310 exact C, one assembly and 27 complete drafts. Main
+remains 479 exact C and 35 drafts. Full trial census and ordinary play stay open.
+
+Next recover UpdateTrialTerrainVisibility at 80051bf0..80051e40 / 592 and its
+screen-test dependency at 80050cac..80051b20. This can replace the remaining
+visibility boundary in the actual mesh lifetime, retaining GTE/projection limits.
+Continue collision-map construction at 80050398..80050cac and object initialization
+at 80050c68 to connect generated terrain to the existing placement checks. Close
+the new 12-byte chunk gap and earlier matching gaps, recover remaining main/module
+and other-image code, complete inventories/SDK/data/indirect ownership audits and
+obtain ordinary-play evidence. The complete multi-image goal remains active.

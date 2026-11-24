@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 337 reviewed entries (310 C, one assembly body and twenty-six drafts) remain a
+Trial's 338 reviewed entries (310 C, one assembly body and twenty-seven drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -431,7 +431,7 @@ Trial theme resource recovery adds four exact functions / 676 bytes: both cleanu
 paths, terrain-variant lookup and generated-chunk release. The theme loader and
 packed-map decoder have complete C drafts, alongside the shared pack-loader draft.
 The resource checker passes 110 lookup cases, nineteen complete map decodes,
-28 loads, 44 cleanups and seventeen chunk-release cases with 221 independently
+28 loads, 44 cleanups and seventeen chunk-release cases with 223 independently
 linked units. It carries repeated loads through actual pack lookup, texture
 parsing, model creation and release. Signed counts, metadata alignment, input
 aliases, duplicate placements, live callback changes and retained archive pointers
@@ -448,7 +448,8 @@ shades and sequential aliased reads. Edge cases preserve retail reads through
 null neighbors into owned low RAM. Another 2,220 helper cases pass, including a
 division trap with a deliberately malformed brightness table. Four carried theme
 load/free lifetimes execute actual cache lighting and 32 face-shading calls, using
-223 independent units. The mesh builders, GPU output and ordinary play remain open.
+223 independent units. Chunk construction is checked below; GPU output and
+ordinary play remain open.
 
 The terrain build coordinator and draw wrapper add two exact functions / 700 bytes.
 Face preparation has a complete 3,696-byte C draft for the 3,872-byte original:
@@ -460,6 +461,17 @@ loading, both lighting passes, transforms, RNG, face preparation and cleanup in
 face-shader calls. Chunk geometry, visibility, file/GPU transport and final
 object/model drawing remain supplied boundaries. These checks do not establish
 generated meshes, rendered output or ordinary play.
+
+The mesh companion now executes the actual chunk builder. Its complete C draft
+emits 4,524 bytes for the 4,536-byte original, preserving per-cell allocations,
+left/above vertex sharing, slope/boundary retention, face preparation and index
+remapping, resizing, compaction and model construction. Twelve owned chunk cases
+and four full theme/build/draw/free lifetimes pass with 227 independently linked
+units: 76 actual chunks and 9,600 face-shader calls. Checks compare the complete
+heap, scratchpad, generated models, call order and ABI. The former TrialMapSettings
+field is now correctly typed as TrialTerrainHeaderTemplate. Exact C coverage is
+unchanged; file/GPU transport, visibility and final submission remain supplied,
+and these synthetic meshes do not establish rendered output or ordinary play.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -655,6 +667,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_map_resources.py # trial theme loading, packed-map decoding and both resource cleanup paths
 ./dev.sh python3 tools/check_trial_terrain_lighting.py # trial height/corner/face lighting, RNG and actual cache construction during theme loads
 ./dev.sh python3 tools/check_trial_terrain_faces.py # trial face culling/merging and carried theme/build/draw/free lifetimes; chunk geometry supplied
+./dev.sh python3 tools/check_trial_terrain_mesh.py # actual trial chunk generation, vertex sharing, face remapping and complete model allocation/free lifetimes
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

@@ -12364,3 +12364,140 @@ bytes / 657 units. No game data, capture, disassembly or generated build output
 is committed. The remaining chunk builder and visibility source, collision
 construction, matching gaps, other images/modules and whole-game audits/runtime
 evidence remain work under the active complete-decompilation goal.
+
+
+## Trial terrain chunk construction and header identity (2026-11-24)
+
+BuildTrialTerrainChunk is recovered from hash-checked Japanese TRIAL.EXE at
+8004df98..8004f150 / 4,536. Direct caller 8004f21c is the now-exact full-map
+coordinator. The prior whole-image reference scan found no other direct caller
+or aligned stored pointer in trial or its three overlays; indirect reachability
+is still an open audit. The complete C draft emits 4,524 bytes with a 1,672-byte
+frame; retail uses 1,680. The twelve-byte size gap is not a count of differing
+instructions: register allocation, spill offsets and scheduling also differ.
+The body remains outside exact C coverage. No compiler-only padding or barriers
+are introduced.
+
+Read-only sibling sources and verified revisions:
+
+- `../tenchu-decomp`, `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  `src/trial.exe/BuildTrialTerrainModel.c` and `terrain_geometry.h`. T1 allocates
+  separate vertex/primitive arrays, uses a different face format and adds
+  ornaments. Its construction and compaction are conceptual context; no T1 body,
+  type identity or table is asserted to be an instruction match for this T2 body.
+- `../tenchu-shinobi-gaisen-pc`,
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  `docs/tenchu2-sandbox.md`: the campaign importer excludes trial/editor stages.
+- `../tenchu-decomp-glitch-research`,
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  `reference/ghidra_types.h`: TrialTerrain/TerrainVertex search supplies no T2
+  type or symbol evidence.
+- `../tenchu-viewer`, `677cdc1f37710eec17b0479e7714dc3be09f2003`,
+  `PROVENANCE.md`: its Gaisen metadata is not a T2 identity authority.
+
+Existing project `src/shared/memory.inc`, `src/game.exe/model_create.c`,
+`model_coordinates.c`, `include/model.h`, `include/geometry.h` and the trial
+resource/face/lighting sources provide verified component context. No sibling
+repository is changed. All new geometry is scalar C derived from T2 accesses.
+
+The temporary vertex layout is twelve bytes: an eight-byte SVECTOR followed by
+a pointer to another temporary record. The pad halfword starts with the source
+value, becomes a keep/drop flag on unshared records, then becomes the packed
+index on emitted records. Allocations use the header's signed-short vertex count;
+iteration uses the first part's signed 32-bit count, preserving their distinction.
+The source model is selected by the cell's terrain byte, not terrain_model or
+terrain_variant. Its root transform is not used to generate these vertices.
+
+The scratch vertex at 1f800000 retains source Y/pad. X/Z sign tests select one of
+four corners; zero X is nonnegative and zero Z is nonpositive. The cell rotation
+is added and masked to two bits. Short corner values are then offset by
+x*2000-7000 and 7000-z*2000. The tables are copied separately for every vertex.
+The first pass performs 64 allocations and zero-fills them in row-major order.
+A separate allocation reserves header, rounded total vertices and total faces.
+
+New or corrected data bindings remain raw-owned:
+
+| Binding | Address / extent | Evidence |
+| --- | --- | --- |
+| TrialTerrainChunkBounds | 80012e14 / 16 | Four cached signed words: min/max X, min/max Z |
+| TrialTerrainCornerX | 80083e94 / 8 | Four signed X halfwords copied per vertex |
+| TrialTerrainCornerZ | 80083e9c / 8 | Four signed Z halfwords copied per vertex |
+| TrialTerrainHeaderTemplate | 800c0080 / 32 | Complete one-part ModelHeader copied at 8004f0c0..8004f0fc |
+
+The first three tables contain (-8000,8000,-8000,8000),
+(-1000,1000,1000,-1000) and (1000,1000,-1000,-1000), respectively. Fixtures supply
+these explicit scalar values and exercise alternate/wrapped values; no extracted
+binary table is committed. The last binding replaces provisional TrialMapSettings.
+Loader writes at template offsets 6 and 22 are part_count=1 and parent=-1. Its
+C source now uses those named fields; the size remains 1,384 bytes. Header counts,
+face offset, first-part count and vertex offset are replaced after compaction;
+other template fields remain live and are then consumed by CreateModelInstance.
+
+Sharing searches left then above, comparing the packed X/Y word and signed Z.
+The first match in each neighbor wins. Above still runs after a left match and
+can replace the current link. A neighbor without a link is marked keep=2;
+otherwise its existing link is copied without a recursive walk. Retention flags
+on earlier candidates are not undone. A shared current record keeps its copied
+pad; source pad 2 therefore can produce an extra output vertex. The first tile
+has an explicit seed path; the remaining unshared records apply intermediate
+Y/height, outer-boundary and action-2/action-4 slope rules. Removed records retain
+flag 1, which is still used if a later surviving face references them directly.
+
+Retained records are numbered and copied through the scratch vertex; capacities
+and final counts round to multiples of three with signed-short remainders. The
+rounded spare vertex slots retain their allocation's zero fill. Face preparation
+sets TrialTerrainMergeFaces=1 once per chunk, copies each tile into a 44-face local
+array and calls PrepareTrialTerrainFaces at 8004ed30 with mode zero. This flag
+can be changed by later callbacks and is not reset per tile. Prepared faces copy
+to scratchpad 1f800008. All-zero offsets skip output; exactly -1 as the fourth
+offset selects a triangle, unlike the broader negative test used by some render
+paths. Each offset is arithmetically shifted by three to select a temporary
+record, then its own or linked pad becomes the new byte offset. No repair or new
+index clamp is added.
+
+All 64 temporary allocations are freed before vrealloc at 8004f09c and vmemoryGC
+at 8004f0a4. The compacted allocation receives the live 32-byte template and
+relative data offsets before CreateModelInstance at 8004f118. Actual allocator,
+compaction, relocation and constructor instructions execute in the new checker.
+The old resource fixture only gains optional owned terrain-model input and a
+header-binding rename; its default 218 cases/operations still pass with 223
+independent units and unchanged callback totals.
+
+`tools/check_trial_terrain_mesh.py` runs retail, rebuilt and 227 independently
+linked units (220 exact executable units including one assembly body, plus seven
+drafts). Twelve standalone chunk/free cases cover uniform/mixed/empty inputs,
+all rotations, copied pad 2 and 73, intermediate heights, short-wrapped and negative
+origins, negative face/first-part counts with sufficient owned capacity, maximum
+44-face local input, two-byte-aligned vertices/faces, zero-sign source corners,
+short coordinate overflow, and live corner/bounds/action/merge/header changes.
+Bounds are checked as a cached snapshot; the header is checked after compaction.
+The full generated data, scratchpad and heap agree with a separate scalar oracle.
+
+Four carried lifetimes load synthetic terrain-model archives, decode or retain
+the layout, build all sixteen chunks with actual lighting and geometry, run the
+draw wrapper and free everything through FreeTrialMap. The previous chunk-result
+stand-in is removed in this companion. Each generated allocation/instance is
+carried into its real cleanup. Per-build observations are 76 chunk entries,
+4,864 preparation calls, 9,600 face-shader calls, 5,048 allocations, 76 resizes,
+76 compactions, 104 model creations/releases and 376 transforms. Both lighting
+passes account for 8,192 entries, 70,688 height queries, 360,448 clamps and 69,737
+RNG calls including drawing. Ordered callbacks, returning ABI, guarded input/cache
+and model records, the full 256-KiB heap and all 1,024 scratchpad bytes agree.
+
+The scalar chunk oracle uses only previously verified heap/model/TIM leaf
+components; the new body never supplies its own expected result. Frame-local
+face addresses are normalized, but complete face bytes are observed at the
+prepare/shade entries and resulting mesh/heap output is compared. Actual frame
+layout and untouched local-stack contents remain part of the matching gap.
+Visibility, final object/model drawing and file/GPU transport remain supplied.
+This is owned CPU mesh evidence, not rendered output, ordinary play, a complete
+source audit or proof about all malformed inputs.
+
+Required check-all passes thirteen exact images. Test passes 34 tool tests and
+236-file Python lint/format checks. Exact counts remain 883 image-local C
+functions / 442,408 text bytes / 657 units globally and 310 C / 121,444 text bytes /
+219 units in trial. The partial reviewed trial inventory is now 338 entries:
+310 exact C, one assembly and 27 complete drafts. No game asset, binary, RAM
+capture or generated output is committed. Visibility/screen testing, collision
+construction, remaining matching gaps, other images and full audits/runtime
+verification remain work under the active full-decompilation goal.

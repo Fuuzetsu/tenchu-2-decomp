@@ -64,9 +64,9 @@ void LoadTrialMapTheme(short theme, short keep_layout)
             (ModelHeader *)TrialObjectModelArchive->entries[i]);
 
     if (!keep_layout) {
-        memset(TrialMapSettings, 0, sizeof(TrialMapSettings));
-        TrialMapSettings[3] = 1;
-        TrialMapSettings[11] = -1;
+        memset(&TrialTerrainHeaderTemplate, 0, sizeof(TrialTerrainHeaderTemplate));
+        TrialTerrainHeaderTemplate.part_count = 1;
+        TrialTerrainHeaderTemplate.parts[0].parent = -1;
         TrialLayoutObjectCount = 0;
     }
     TrialTerrainWorkspace = valloc(33 * 33 * 12);

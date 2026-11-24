@@ -33,6 +33,14 @@ typedef struct TrialTerrainLightSamples {
     unsigned char unknownb;
 } TrialTerrainLightSamples;
 
+typedef struct TrialTerrainBounds {
+    int min_x, max_x, min_z, max_z;
+} TrialTerrainBounds;
+
+typedef struct TrialTerrainCorners {
+    short value[4];
+} TrialTerrainCorners;
+
 typedef struct TrialMapPlacement {
     unsigned char kind, column, row; /* Kind 255 marks an unused placement. */
     unsigned char unknown3[161];
@@ -59,7 +67,9 @@ extern TrialTerrainGroup TrialTerrainGroups[];
 extern TrialTerrainDefinition TrialTerrainDefinitions[];
 extern TrialPackedCell TrialPackedMap[32 * 32];
 extern TrialMapPlacement TrialMapPlacements[20];
-extern short TrialMapSettings[16];
+extern ModelHeader TrialTerrainHeaderTemplate;
+extern TrialTerrainBounds TrialTerrainChunkBounds;
+extern TrialTerrainCorners TrialTerrainCornerX, TrialTerrainCornerZ;
 extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
