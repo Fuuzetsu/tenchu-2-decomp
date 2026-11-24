@@ -109,7 +109,7 @@
 8002de28	320	NextModelCollision	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002df68	344	FindNearbyCollision	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002e0c0	880	InitTrialTerrainCell	Exact trial C; caller 8002e604, clamped extrema seeds, 64-pointer fifty-unit grouping, in-place exchanges, short height steps and quartile starts verified
-8002e430	592	PublishTrialCollisionMap	Complete behavior-checked C draft with three differing words and matching 56-byte frame; caller 80050c74, fixed sixteen-cell map, ordered node-prefix partition and live map pointer verified
+8002e430	592	PublishTrialCollisionMap	Exact trial C; caller 80050c74, fixed sixteen-cell map, ordered node-prefix partition, live map pointer and published-map probe/trigger handoff verified
 8002e680	88	GetModelWorldPoint	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002e6d8	104	GetModelScreenPoint	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002e740	400	GetModelDimensions	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -303,6 +303,7 @@
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
+80043d00	1284	GetTerrainEffect	Exact trial variant plus 64-byte dispatch table; four actor-controller callers, kind-16/17 death-camera exclusion, yaw-directed arrows, surface gates and actual trap cooldown/retrigger verified
 800455f8	292	FindTrialTrapTarget	Complete trial C draft; seven T2/T3 allocation words differ; caller 800476d4, strict distance ties, used-target reuse and signed-short selection verified
 8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
 80045808	680	ApplyTrialObjectFootprint	Exact trial C; callers 80047274/80047508, 4-by-4 masks, -600 height cutoff, strict rectangles and inherited T3 on unsupported kinds verified

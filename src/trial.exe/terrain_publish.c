@@ -5,7 +5,7 @@ void *memset(void *destination, int value, unsigned int size);
 void PublishTrialCollisionMap(TerrainNode *nodes, int count)
 {
     short x, z, half_width = 32, half_depth = 32;
-    int used;
+    int used, column_offset = 32;
 
     /* TerrainMap has one declared cell; this fixed map contains sixteen. */
     memset(&TrialCollisionMap, 0, sizeof(TerrainMap) + 15 * sizeof(TerrainCell));
@@ -25,7 +25,7 @@ void PublishTrialCollisionMap(TerrainNode *nodes, int count)
                 ;
             InitTrialTerrainCell(nodes,
                 &CurrentTerrain->cells[((z + half_depth) / 16 - 1) *
-                    CurrentTerrain->columns + (x + 32) / 16], used);
+                    CurrentTerrain->columns + (x + column_offset) / 16], used);
             nodes += used;
             count -= used;
         }

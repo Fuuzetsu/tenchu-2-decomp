@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 315 matching engine functions / 127,108 text bytes in
-224 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 317 matching engine functions / 128,984 text bytes in
+226 units, plus 638 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 345 reviewed entries remain a
-partial census: 315 matching C, one assembly body and twenty-nine complete drafts.
+executed draft with 30 differing words. Trial's 346 reviewed entries remain a
+partial census: 317 matching C, one assembly body and twenty-eight complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 888 function bodies / 448,072 text bytes in 662 units, counting
+Total exact C is 890 function bodies / 449,948 text bytes in 664 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -12217,3 +12217,85 @@ probe/ray evidence on generated terrain, recover the terrain-trigger variant
 at 80043d00, close earlier drafts (including the 12-byte chunk gap), and continue
 remaining images/modules and SDK/data/indirect ownership audits. The complete
 multi-image goal stays active.
+
+
+## Exact trial collision publication and terrain activation (2026-11-24)
+
+The prior collision construction increment was committed as `4f6d4d7` (Codex).
+PublishTrialCollisionMap now matches all 592 bytes at 8002e430..8002e680 and moves
+from nonmatching to src. A separate integer column offset expresses the fixed
+map-index bias while the short half-width/depth values govern traversal. This
+closes the three instruction differences without changing ordered-prefix
+partitioning, live CurrentTerrain reloads, cell ordering or count behavior.
+The independent collision fixture now obtains publication from the exact source
+manifest, rather than compiling a second draft copy.
+
+The collision regression passes with 234 independently linked units: 128 paired
+capacity/emission cases, 72 cell cases, eight publications and six actual map
+build/free lifetimes with 384 height queries. Its previous callback totals and
+complete owned heap/object/map comparisons are unchanged.
+
+GetTerrainEffect at 80043d00..80044204 is newly recovered as exact readable C:
+1,284 text bytes, its 48-byte frame, and the 64-byte dispatch table at
+80012b18..80012b58 all match. Direct calls at 8001d65c, 8002257c, 80023cb0 and
+80024668 connect it to existing actor controllers. A full trial/three-overlay
+scan finds no further direct callers or aligned stored entry pointers; a full
+indirect ownership audit remains open. TerrainEffectsDisabled is the short at
+80083e38. Other actor, camera, action-array, trap and trigonometry bindings were
+already established.
+
+The trial variant preserves the shared material/index/health/actor/floor gates,
+including signed counts, wrapped sloped-height ranges and the action kind returned
+for unhandled cases. Kind 19 changes the death camera only for a dead focused actor
+outside kinds 16/17. It has no campaign alternate-layout write. Kinds 6/7 preserve
+active-state bits and attacker ownership. Arrow traps use the action's orientation
+rather than actor-relative aim and initialize the direction's fourth word to one.
+Spear and smoke branches retain that stack word; their arithmetic, live action
+pointer reloads and cooldown semantics remain unchanged. The source does not add
+activation for campaign door/rolling-object cases absent from the trial table.
+
+check_trial_terrain_effect.py links all 227 independent executable units (226 C
+and one assembly) and compares original, rebuilt and independent execution with
+separate scalar state/callback expectations. It passes 868 boundary cases across
+all switch cases, short gates/counts, health/focus/visibility/kind combinations,
+flat/sloped height boundaries, overflow, full-width angles, signed object targets
+and changes to live action/object/actor pointers at trig/sound/constructor calls.
+
+Twenty-four trap lifetimes execute 48 real arrow/spear/smoke constructors, 4,824
+actual action-update ticks and 48 collision/item releases. Repeated activation
+is rejected both immediately and one tick before expiry; the first expired tick
+permits the next launch. The existing item-pool, collision, SDK normalization and
+bounded GTE cross-product fixtures are reused. Stack words are explicit fixture
+inputs for constructors that leave them uninitialized.
+
+Another 72 cases publish sixteen owned flat nodes, pass their actual map to
+ProbeTerrain (360 height queries), activate a trap and release the resulting
+item/collision. All four orientations and widths 0/450/9000 are covered, including
+queries across cell boundaries. Full owned records/guards, last/current node and
+material caches, probe results and returning ABI agree. The scratchpad beyond the
+probe's 256-byte stack reservation stays intact. These handoffs start with owned
+nodes; the separate construction fixture covers node emission/object placement.
+Sound remains supplied; rendered output and ordinary play are not established.
+
+The setup caller has now been bounded at 80049940..8004b768 / 7,720 bytes with a
+136-byte frame. It encompasses mission initialization, the play loop, pause/exit
+and cleanup, not just collision setup. BuildTrialTerrainModels at call 80049a00,
+BuildTrialCollisionMap at 80049ac4 and DrawTrialTerrain at 80049d18 belong to that
+same function. This is an inspected next-work boundary, not reviewed C coverage.
+Recover its full control flow and dependencies before claiming that lifecycle.
+
+Required check-all passes thirteen exact images. Test passes 34 tool tests and
+239-file Python lint/format checks. Exact C is now 890 image-local functions /
+449,948 text bytes / 664 units globally. Trial has 317 exact C / 128,984 text bytes /
+226 units, 638 read-only bytes, and unchanged 108 assembly bytes. Its partial TSV
+has 346 entries: 317 exact C, one assembly and 28 complete drafts. Main remains
+479 exact C and 35 drafts. Full inventories, other modules and play evidence
+remain open.
+
+Next recover the complete trial mission/play-loop boundary and connect resource,
+mesh, visibility, object and collision lifetimes through its actual calls.
+BuildTrialTerrainNodes remains the existing 1,792-byte draft with a 40-byte frame
+versus retail's 1,832/32; further matching work remains, as does the 12-byte chunk
+gap. Extend generated-terrain ray/probe evidence, recover remaining images/modules,
+and continue SDK/data/indirect ownership audits and ordinary-play verification.
+The full multi-image goal remains active.

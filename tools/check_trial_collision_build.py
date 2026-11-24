@@ -597,7 +597,6 @@ def main():
     at = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     for stem, name, gp in (
         ("terrain_nodes", "BuildTrialTerrainNodes", ()),
-        ("terrain_publish", "PublishTrialCollisionMap", ("CurrentTerrain",)),
         ("map_trap_target", "FindTrialTrapTarget", ()),
         ("map_trap_covered", "IsTrialTrapCovered", ()),
         ("map_object_init", "InitTrialMapObjects", loading.GP),

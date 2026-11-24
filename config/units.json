@@ -5276,6 +5276,17 @@
       ]
     },
     {
+      "source": "src/trial.exe/terrain_publish.c",
+      "start": "0x1cc30",
+      "size": 592,
+      "functions": [
+        "PublishTrialCollisionMap"
+      ],
+      "gp_externs": [
+        "CurrentTerrain"
+      ]
+    },
+    {
       "start": "0x1ce80",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -6520,6 +6531,21 @@
       "functions": [
         "FindMapObjectAction"
       ]
+    },
+    {
+      "start": "0x32500",
+      "size": 1284,
+      "source": "src/trial.exe/terrain_effect.c",
+      "functions": [
+        "GetTerrainEffect"
+      ],
+      "gp_externs": [
+        "TerrainEffectsDisabled"
+      ],
+      "rodata": {
+        "start": "0x1318",
+        "size": 64
+      }
     },
     {
       "start": "0x33f1c",

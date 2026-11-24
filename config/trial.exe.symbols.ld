@@ -814,3 +814,5 @@ PROVIDE(BuildTrialCollisionMap = 0x80050b94);
 PROVIDE(PublishTrialCollisionMap = 0x8002e430);
 PROVIDE(InitTrialTerrainCell = 0x8002e0c0);
 PROVIDE(TrialCollisionMap = 0x800b87a0);
+PROVIDE(GetTerrainEffect = 0x80043d00);
+PROVIDE(TerrainEffectsDisabled = 0x80083e38);
