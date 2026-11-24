@@ -3660,6 +3660,14 @@
       ]
     },
     {
+      "start": "0x4a6d0",
+      "size": 940,
+      "source": "src/game.exe/grapple_aim_trace.c",
+      "functions": [
+        "TraceGrappleAim"
+      ]
+    },
+    {
       "start": "0x4aa7c",
       "size": 136,
       "source": "src/game.exe/arrow_variants.c",
@@ -6251,6 +6259,14 @@
         "ControlThrownPickup",
         "ControlItemPickup",
         "ControlFallingPickup"
+      ]
+    },
+    {
+      "start": "0x2d4b0",
+      "size": 940,
+      "source": "src/trial.exe/grapple_aim_trace.c",
+      "functions": [
+        "TraceGrappleAim"
       ]
     },
     {

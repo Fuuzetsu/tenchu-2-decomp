@@ -4,6 +4,7 @@
 Real item/effect pools, collision ownership, terrain cells, normalization,
 trigonometry, square roots and clamps execute. World attachments, projection,
 final model/line drawing, impact effects and sound are supplied boundaries.
+Carried aiming runs both traces through the real dispatcher and terrain cells.
 The grapple controller runs as a separate complete nonmatching C draft; these
 owned instruction checks do not establish ordinary play or rendered pixels.
 """
@@ -15,6 +16,7 @@ from build import compile_fixture
 import check_blade_launch as blades
 from check_geometry import ROOT
 import check_grapple_control as grapple
+import check_grapple_aim_trace as grapple_aim
 import check_grapple_launch as launch
 import check_item_aim_trace as aim
 from check_trial_engine import bindings, independent_sources
@@ -51,6 +53,30 @@ def main():
     )
     counts["real-cell aim"] = aim.map_checks(machines, symbols)
     print(f"Trial item aiming: {counts}", flush=True)
+    machines = [
+        grapple_aim.GrappleMachine(image, symbols=symbols, gp=gp, sources=code)
+        for image, code in images
+    ]
+    counts["supplied grapple aim"] = grapple_aim.supplied_checks(
+        machines,
+        grapple_aim.GrappleMachine(original, symbols=symbols, gp=gp),
+        symbols,
+        material_mask=0x300,
+    )
+    counts["real-cell grapple aim"] = grapple_aim.map_checks(machines, symbols)
+    machines = [
+        grapple_aim.TargetingMachine(
+            image, symbols=symbols, gp=gp, sources=code, campaign=False
+        )
+        for image, code in images
+    ]
+    counts["carried targeting"] = grapple_aim.dispatch_checks(
+        machines,
+        symbols,
+        campaign=False,
+        material_mask=0x300,
+    )
+    print(f"Trial grapple targeting: {counts}", flush=True)
     math = launch.GrappleMath(original, symbols=symbols, gp=gp)
     machines = [
         launch.GrappleMachine(image, symbols=symbols, gp=gp, sources=code)

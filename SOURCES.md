@@ -4408,13 +4408,14 @@ This does not claim ordinary-play capture/replay or rendered output.
 
 ## Grapple targeting draft (2026-11-16)
 
-`nonmatching/game.exe/grapple_aim_trace.c` reconstructs TraceGrappleAim at
+The initial `nonmatching/game.exe/grapple_aim_trace.c` draft reconstructed TraceGrappleAim at
 `8005bed0`/940. The private JP `jp-controllers/c/8005bed0.c` export at PC revision
 `e365f77e930781c51f749a3562a01f98195d7203` seeded review; retail instructions and
 its recovered UpdateItems caller establish the algorithm, pointer roles and
 shared result GrappleAimTracePosition at `800c62f0`. No T1 body was imported.
-The normal compiler profile emits 944 bytes with unresolved loop hoisting and
-register/scheduling differences, so this draft replaces no retail text span.
+That draft emitted 944 bytes with unresolved loop hoisting and register/scheduling
+differences. It was promoted to exact shared source on 2026-11-24; the matching
+resolution and trial-specific material gate are recorded below.
 
 `tools/check_grapple_aim_trace.py` reuses the existing item-aim normalization/GTE,
 terrain-cell, owned-state and ABI fixtures. Independently expected state checks
@@ -10570,3 +10571,51 @@ resources/update, AI, routes, perception, combat, actor-update and input. The ne
 pickup suite additionally runs all 218 executable/module units together. Full
 source/SDK/data recovery, remaining images and ordinary-play validation remain
 unfinished.
+
+
+## Exact main/trial grapple targeting (2026-11-24)
+
+The implementation starts from this repository's reviewed main draft and
+check_grapple_aim_trace.py at `2d858b5`. Its original private JP analysis provenance
+is recorded in the earlier grapple-targeting section. Direct review of the user's
+verified GAME.EXE/TRIAL.EXE and their exact UpdateItems callers establishes both
+identities, the shared algorithm and the single non-relocation difference.
+UpdateItems calls the routine at 80052e4c in main and 8003b008 in trial.
+No new sibling source or T1 body is imported.
+
+| Function | Image | Address | Exact text bytes |
+| --- | --- | --- | ---: |
+| TraceGrappleAim | GAME.EXE | 8005bed0 | 940 |
+| TraceGrappleAim | TRIAL.EXE | 8003ecb0 | 940 |
+
+src/shared/grapple_aim_trace.inc is included by separate src/game.exe and
+src/trial.exe wrappers. The final material rejection instruction at offset +2dc
+uses 0xf00 in main and 0x300 in trial; the earlier missing-height retry still
+uses 0xf00 in both. The trial scratch VECTOR is 800b9fa8. The shared source keeps
+the observed trace-step backedge and material-history assignment after position
+advancement. The unchanged compiler/assembler profile now matches both complete
+bodies, replacing the old 944-byte main draft without compiler scaffolding.
+
+The existing owned terrain/normalization fixture is parameterized for image
+symbols, GP, final material mask and independently linked source. It checks each
+image against 477 scalar-oracle supplied-height cases and 640 real-cell cases,
+including all sixteen material classes, retry classification, transition/slope
+rules, strict height bounds, aliases/mutations, count narrowing and SDK traps.
+The extended item-dispatch fixture executes both actual traces and height queries
+for 960 carried ticks per image. Two-node ledges establish an exact accepted
+anchor and rejected attachment-height/behind-actor cases; camera transitions and
+item selection verify reticle feedback, preserved state and aim tick behavior.
+Full owned bytes/guards, query order, callbacks, square-root inputs and returning
+ABI are compared. Main independently links both traces, UpdateItems and height;
+trial uses all 181 executable source units. Posed world attachments and final
+sprite submission remain supplied. No ordinary-play or rendered-pixel claim is
+made, and no assets, captured state or generated output enter version control.
+
+Both 2,077-case/operation targeting sets pass. The complete trial projectile
+checker totals 3,379, with its grapple controller still a separate nonmatching
+draft. Main item-aim and update/held regressions pass, as do trial resources/update
+(456), pickups (1,164 with all 219 executable/module units) and engine (1,905).
+All thirteen exact-image comparisons, 34 tool tests and 220-file Python lint/
+format checks pass. Main has 478 exact C bodies and 36 drafts; trial has 261 exact
+C bodies; global exact C is 833 image-local bodies / 417,496 text bytes / 617 units.
+Full SDK/data ownership, remaining images and ordinary-play validation are open.

@@ -260,6 +260,7 @@
 8003e604	276	ControlThrownPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 8003e718	1204	ControlItemPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 8003ebcc	228	ControlFallingPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
+8003ecb0	940	TraceGrappleAim	Verified main counterpart/caller and exact shared C; trial final material mask 0x300 and scratch result 800b9fa8 retained
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

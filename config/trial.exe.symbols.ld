@@ -621,6 +621,7 @@ PROVIDE(HealingSprite = 0x800b9f28);
 PROVIDE(WeaponSparkSprite = 0x800b9f50);
 PROVIDE(ItemImage = 0x800b9f78);
 PROVIDE(ItemAimTracePosition = 0x800b9f98);
+PROVIDE(GrappleAimTracePosition = 0x800b9fa8);
 PROVIDE(ItemList = 0x800b9fb8);
 PROVIDE(ItemFreeSlots = 0x800ba058);
 PROVIDE(GrapplePosition = 0x800ba0d8);

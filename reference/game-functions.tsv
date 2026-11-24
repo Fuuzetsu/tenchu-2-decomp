@@ -468,7 +468,7 @@
 8005b98c	276	ControlThrownPickup	Descriptive name; JP motion outcome, landed ownership and object-contact stopping; exact C
 8005baa0	844	ControlItemPickup	Descriptive name; JP terrain settling, actor/stock eligibility, inventory and grenade contact explosion; exact C
 8005bdec	228	ControlFallingPickup	Descriptive name; JP contact stopping and 180-unit floor approach; exact C
-8005bed0	940	TraceGrappleAim	Reviewed full JP body/callers and nonmatching/game.exe/grapple_aim_trace.c; complete behavior-checked C draft, not matching coverage
+8005bed0	940	TraceGrappleAim	Verified full JP body/callers and exact shared C; retail retry branch, material history and campaign rejection mask retained
 8005c27c	68	SpawnPoisonArrow	Descriptive name; JP complete arrow launch followed by signed collider lookup and replacement flags 0x505a; exact C
 8005c2c0	68	SpawnNonWeaponArrow	Descriptive name; JP complete arrow launch followed by replacement flags 0x1056 without the weapon bit; exact C
 8005c304	852	SpawnArrow	Descriptive name; JP ownerless arrow/fire sentinel, mutable distance, normalized basis and exact C
