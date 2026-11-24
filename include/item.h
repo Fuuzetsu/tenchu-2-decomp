@@ -30,7 +30,9 @@ typedef struct ItemSlot {
 } ItemSlot;
 
 typedef struct MapExplorationLayer {
+    /* X/Z anchors and a strict lower Y bound, in world coordinates / 10. */
     short x, y, z;
+    /* Map-pixel origin: low byte X, high byte Y. */
     unsigned short origin;
 } MapExplorationLayer;
 
@@ -56,6 +58,7 @@ extern ModelInstance *HeldItemModel;
 extern void (*ItemHandlers[])(ItemSlot *slot);
 extern int ItemAimTicks;
 extern MapExplorationLayer *MapExplorationLayers[];
+extern MapExplorationLayer MapExplorationLayerData[31];
 extern short MapExplorationScales[];
 extern unsigned char *MapExplorationBits;
 extern int MissionMapRevealed;

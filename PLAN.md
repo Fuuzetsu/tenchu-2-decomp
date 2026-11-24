@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,141
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,597
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -351,12 +351,13 @@ Actor editing and tool dispatch add 3,600 cases plus 64 carried calls / 228
 events, including unique-kind relocation, mission-dependent deletion, rotation,
 palette repeat, patrol entry and live mode/input changes. Terrain/patrol editing,
 sound and SDK view publication remain supplied; the other helpers execute.
-Total exact C is 920 function bodies / 460,296 text bytes in 687 units, counting
+Total exact C is 921 function bodies / 460,508 text bytes in 688 units, counting
 shared functions separately in each compiled image.
-Twenty-eight separate data units now own 30,773 initialized bytes: six main
-units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
+Thirty separate data units now own 31,229 initialized bytes: eight main
+units / 7,324 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
-strings and six loot destination indices; twenty-two game data-module units /
+strings, six loot destination indices and the mission-map marker/color/scale/layer/
+reveal-input data; twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
@@ -13027,3 +13028,56 @@ targets and 329 data-pointer targets remain audit work. Next continue the main
 results, mission preparation, actor and engine matches, then the remaining
 images/modules, data/boundary audits and ordinary-play integration. The complete
 multi-image goal remains active.
+
+
+## Mission-map and exploration data ownership (2026-11-25)
+
+Starting from `830b49e`, two new GAME data units recover 456 initialized bytes.
+The 440-byte span at 80083d44..80083efc contains the six marker pointers, six
+colors, 24 signed scales, 31 eight-byte layer records and 24 layer pointers.
+The separate 16-byte span at 80084018 owns the seven reveal-command masks and
+its -1 entry. All bytes and pointers match ordinary C initializers under the
+unchanged pinned compiler profile. Function/text counts are unchanged.
+
+Map coordinates divide world components by ten, subtract signed X/Z anchors,
+multiply by the map's signed scale, then arithmetic-shift by sixteen before
+applying the packed pixel origin. A layer's Y is a strict lower bound: equality
+advances to the following record. Map four owns six layers; map twenty-two owns
+three. All other maps have one. Map seven retains zero scale. Identical records
+for maps zero/seventeen and two/three remain separate, preserving pointer identity
+and contiguous traversal. The common -32760 floor is an ordinary comparison
+value, not a terminating marker; neither renderer nor updater bounds its search.
+The reveal routine likewise keeps indexing after the -1 command entry.
+
+The new checker independently links the real UpdateItems body with relocated
+C tables, verifies every relocated pointer and owns the complete table plus
+neighboring guards. All 636 cases across 24 maps, 31 layers, signed coordinate
+wrap, clamping, yaw and strict/truncating height boundaries pass original,
+rebuilt and independently linked source. Another 72 carried updates cross the
+six/three-layer maps in both directions while preserving earlier explored cells.
+The existing scalar oracle now accepts an explicit fixture layer limit; its
+four-layer default and all previous callers retain their prior behavior. The
+new fixture permits all 31 records without changing the game's unbounded search.
+Empty item lists, disabled held models and disabled aiming isolate exploration;
+actual updater/movement/SDK arithmetic runs. These are authored CPU fixtures,
+not ordinary-input routes, displayed maps or whole-mission verification.
+
+Renderer regressions retain 165 map/layer/marker, 55 arithmetic/alias, 274 reveal/
+tick, six live callback and three bounded unterminated-search cases, plus 22
+carried reveal-command calls. Item regressions retain 542 update and eighteen
+held-model lifecycle cases. All thirteen images pass check-all; test passes
+34 tool tests and 249-file Python lint/format checks. GAME owns 6,597 data bytes
+plus the unchanged 739 small-data bytes; data-only units across images now own
+31,229 initialized bytes in thirty units. Exact text remains 921 image-local
+functions / 460,508 bytes / 688 units, including 480 GAME functions / 34 drafts.
+Assembly and ordinary-play coverage are unchanged.
+
+Additional ordinary source forms did not resolve attack initiation's eight
+register differences or mission preparation's five epilogue differences.
+Assigning the event inside its effect test and splitting previous-map/character
+symbols do not close those gaps. Regrouping mission-map screen-origin arithmetic
+reduced differing words from 123 to 111 while retaining 2,084 bytes, but did not
+match; the committed renderer draft is unchanged. Keep those analyses in ignored
+.build/main-engine-next-20261125. Continue main game/engine matches and remaining
+source data, then the other images/modules, full audits and ordinary-play work.
+The complete goal remains active.

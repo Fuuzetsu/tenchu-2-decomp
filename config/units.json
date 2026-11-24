@@ -4086,6 +4086,22 @@
         "start": "0x7cfe0",
         "size": 6
       }
+    },
+    {
+      "source": "src/game.exe/mission_map_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x72544",
+        "size": 440
+      }
+    },
+    {
+      "source": "src/game.exe/mission_map_command.c",
+      "functions": [],
+      "data": {
+        "start": "0x72818",
+        "size": 16
+      }
     }
   ],
   "game/event.bin": [

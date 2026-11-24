@@ -1006,6 +1006,7 @@ PROVIDE(ControlNoopItem = 0x80053534);
 PROVIDE(SetActorHealthToMaximum = 0x8005a208);
 PROVIDE(ItemAimTicks = 0x8008ebb0);
 PROVIDE(MapExplorationLayers = 0x80083e9c);
+PROVIDE(MapExplorationLayerData = 0x80083da4);
 PROVIDE(MapExplorationScales = 0x80083d74);
 PROVIDE(MapExplorationBits = 0x8008e988);
 PROVIDE(ItemAimPosition = 0x800c6968);

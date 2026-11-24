@@ -280,8 +280,10 @@ class ExpectedUpdate:
         grapple_hit,
         symbols=MAIN_SYMBOLS,
         campaign=True,
+        layer_limit=4,
     ):
         self.symbols, self.campaign = symbols, campaign
+        self.layer_limit = layer_limit
         self.state, self.math, self.changes = state, math, changes
         self.trace_hit, self.grapple_hit = trace_hit, grapple_hit
         self.events, self.roots = [], []
@@ -498,7 +500,7 @@ class ExpectedUpdate:
         layer = 0
         while division10(position[1]) <= self.read(layers + layer * 8 + 2, "<h"):
             layer += 1
-            if layer > 3:
+            if layer >= self.layer_limit:
                 raise ValueError("fixture omitted an exploration height sentinel")
         packed = self.read(layers + layer * 8 + 6, "<H")
         base_x, base_z = packed & 255, packed >> 8

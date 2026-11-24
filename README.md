@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 6,141 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 6,597 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -653,10 +653,11 @@ These are instruction/state fixtures, not ordinary editor/play evidence.
 Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME
-units account for 6,868 bytes in actor, terrain, stealth, AI and item tables,
+Thirty additional data units own **31,229 initialized bytes**. Eight GAME
+units account for 7,324 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
-destination indices. The other twenty-two units own the game data module's
+destination indices, plus mission-map markers, colors, scales, layers and reveal
+input. The other twenty-two units own the game data module's
 actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references
 use named functions. Data units do not increase function counts or text coverage.
 The weapon sources add 6,298 bytes, preserving attachment slots, trail endpoints,
@@ -665,6 +666,11 @@ All 58 weapon groups pass 174 equip/refresh/sheathe steps against original,
 rebuilt and independently relocated C data. Repeated body parts retain their
 contact slot and receive the last applicable record's center/radius. These
 instruction checks use synthetic actors/models and do not establish ordinary play.
+The map data adds 456 exact bytes, with all 24 maps and 31 height layers retained,
+including duplicate records, zero scale and unchecked traversal beyond the final
+height threshold. Another 636 exploration cases and 72 carried updates pass with
+independently relocated C tables and the actual item updater. Existing renderer
+checks retain their packet, reveal-input and unterminated-search coverage.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -867,6 +873,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release
 ./dev.sh python3 tools/check_item_resources.py # mission item textures/models, archive lifetime, reveal state and pool teardown
 ./dev.sh python3 tools/check_mission_map.py # nonmatching map overlay, reveal command, packet chains and coordinate limits
+./dev.sh python3 tools/check_mission_map_data.py # all 24 maps/31 layers with relocated C data and carried exploration
 ./dev.sh python3 tools/check_item_motion.py # item landing/wall/water arithmetic, both rotation orders and aliased model copies
 ./dev.sh python3 tools/check_pickup_control.py # pickup collection, ownership, settling and selection-refresh boundaries
 ./dev.sh python3 tools/check_item_selection.py # inventory search, cursor/highlights and complete refresh

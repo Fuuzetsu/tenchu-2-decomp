@@ -13944,3 +13944,80 @@ All thirteen rebuilt image comparisons and 34 tool tests pass, as do Python lint
 and format checks for 248 files. The increment adds one matching C function /
 212 text bytes / one GAME unit; it adds no data or handwritten assembly coverage.
 Assets, private exports, compiler variants and generated listings remain ignored.
+
+
+## Main mission-map tables and exploration consumers
+
+Starting from local `830b49e`, the pinned JP GAME.EXE, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+supplies two source data units. src/game.exe/mission_map_data.c owns
+80083d44..80083efc / 440 bytes: ItemMarkerPositions at 80083d44 (24),
+ItemMarkerColors at 80083d5c (24), MapExplorationScales at 80083d74 (48),
+MapExplorationLayerData at 80083da4 (248) and MapExplorationLayers at 80083e9c
+(96). src/game.exe/mission_map_command.c owns MissionMapRevealCommand at
+80084018..80084028 / 16 bytes. Both full data sections match independently;
+the ordinary whole-image link also preserves every surrounding raw byte.
+
+The reviewed DrawMissionMap body at 80058ae0 / 2,084 bytes and exact UpdateItems
+at 800529f4 corroborate both consumers' signed coordinate division, signed short
+scales/anchors, arithmetic shifts and strict Y threshold comparison. The layer
+record layout is three signed shorts and an unsigned packed origin. MAP_ORIGIN
+exposes its low-byte X/high-byte Y pixel coordinates in each initializer. The
+24 table pointers partition 31 consecutive records: map four spans six, map
+twenty-two spans three, and every other map spans one. The pointer values,
+record extents and both callers agree; no T1 layout is inferred from similar names.
+
+The source preserves separate duplicate records for maps 0/17 and 2/3, the zero
+scale for map seven, and all terminal -32760 values. The last height is not a
+sentinel: equality or a lower quotient advances beyond the map's normal records.
+Keeping a contiguous data array preserves those subsequent reads. Marker slots
+zero through four serve colored rice; slot five is republished from the player
+by the draw routine. src/game.exe/item_colored_rice.c, item_pool.c and
+resurrection.c corroborate the mutable marker pointers, while rendering reads
+the red/blue/yellow/purple/gray/player-green colors. All unused color bytes and
+initial null pointers are retained.
+
+The reveal-command source preserves seven masks followed by -1. The renderer
+tests a bitwise intersection with newly pressed input and does not stop indexing
+at that last entry. Existing tests exercise progress eight and the neighboring
+raw word too; the new unit claims only the proven sixteen-byte command extent.
+The remaining following data is neither folded into this array nor reinterpreted.
+
+The JP image and already reviewed local consumers are the primary evidence.
+Previously recorded read-only revisions remain unchanged: T1 78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+PC c3bbf1f12635002f6675aaee298b5d48813cbf2e, glitch-research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. T1 src/main.exe/ITEM.C was consulted
+for item/map context; no sibling implementation, map geometry, palette or capture
+was transferred in this increment.
+
+tools/check_mission_map_data.py reuses the complete item updater, guarded memory,
+saved-register/stack/GP checking, scalar exploration oracle and actual movement/
+SDK arithmetic. A temporary source translation unit includes mission_map_data.c
+and item_update.c; the linker places its C tables at 801a8000 and resolves all
+24 internal layer pointers there. The checker verifies the whole independently
+compiled data payload against the original fields with expected pointer relocation.
+It supplies those actual C bytes to the independent source execution, while the
+original/rebuilt machines retain original addresses. Complete guarded state,
+ordered movement calls and resulting 45-byte explored grids agree across all
+636 cases: 496 cover every layer with four coordinate offsets/four yaws, and
+140 cover both sides/equality of the seven internal height thresholds, including
+truncation near negative values. The scalar fixture's configurable layer budget
+allows the six-floor map while retaining its earlier four-layer default; it does
+not alter the recovered updater or impose a retail termination policy.
+
+Carried exploration adds 72 real updater calls across maps four/twenty-two in
+both layer orders and all four cardinal yaws. Each call retains the previous
+bitmap, verifies that no explored bit is lost and compares all owned memory and
+events with independently linked C. Item lists are empty, held models absent
+and aiming disabled. This establishes exploration arithmetic/data fidelity, not
+item dispatch integration, rendered-map output or ordinary play.
+
+Existing renderer tests pass 165 map/layer/marker, 55 arithmetic/alias, 274
+reveal/tick, six callback and three deliberately bounded unterminated-search
+cases, plus 22 carried command steps. Existing item tests pass 542 complete
+updates and eighteen held-model sequences. All thirteen rebuilt images, 34 tool
+tests and 249-file Python lint/format checks pass. The increment adds two C data
+units / 456 initialized bytes, no recovered functions or text, and no assembly
+or ordinary-play coverage. Generated source wrappers, binary payloads, compiler
+experiments and disassembly remain ignored.
