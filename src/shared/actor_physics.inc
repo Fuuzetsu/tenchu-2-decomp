@@ -84,7 +84,7 @@ death:
 #endif
            )
         {
-            LoadXaArchive(DeathMusicPath, DeathMusicTracks);
+            LoadXaArchive(DeathMusicPath, MissionMusicTracks);
             PlayXaTrack(CurrentActor->kind * 2 + 15);
         }
         else

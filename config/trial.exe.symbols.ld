@@ -840,6 +840,7 @@ PROVIDE(TrialMissionPackPath = 0x800bcb90);
 PROVIDE(TrialMissionDataModulePath = 0x80012bcc);
 PROVIDE(TrialMissionMusicPath = 0x80012bf0);
 PROVIDE(TrialMissionMusicTracks = 0x80076df0);
+PROVIDE(MissionMusicTracks = 0x80076df0);
 PROVIDE(TrialMissionPackFormat = 0x80012c0c);
 PROVIDE(TrialMissionPackDirectory = 0x80012c20);
 PROVIDE(MissionWeaponArchivePath = 0x80012c38);

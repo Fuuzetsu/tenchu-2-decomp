@@ -202,8 +202,9 @@ class IntroductionMachine(ThinkingMachine, IntroductionBoundaries):
 
 
 class ExpectedIntroduction(IntroductionBoundaries):
-    def __init__(self, memory):
+    def __init__(self, memory, table=TRACKS):
         self.memory = memory
+        self.table = table
 
     def read_memory(self, at, size):
         return peek(self.memory, at, size)
@@ -255,9 +256,9 @@ class ExpectedIntroduction(IntroductionBoundaries):
         if result:
             return result
         index = 0
-        while n(TRACKS + index * 8, "<h") not in (0, track):
+        while n(self.table + index * 8, "<h") not in (0, track):
             index += 1
-        if not n(TRACKS + index * 8, "<h"):
+        if not n(self.table + index * 8, "<h"):
             return 1
         for fmt, kind, stem in (
             (BACK_FORMAT, "background", b"intro\\nback"),
@@ -276,7 +277,7 @@ class ExpectedIntroduction(IntroductionBoundaries):
         word(m, sprite, n(sprite, "<I") | 0x50000000)
         e("memset", 0, 32)
         patch(m, COLUMNS, bytes(32))
-        e("archive", AUDIO, TRACKS)
+        e("archive", AUDIO, self.table)
         e("track", short(track))
         while n(XA, "<h") != 4:
             e("vsync", 0)
@@ -341,6 +342,8 @@ def check_case(
     templates=None,
     saved_row=None,
     want=None,
+    table=TRACKS,
+    table_data=None,
 ):
     options = dict(
         presses=presses,
@@ -358,7 +361,7 @@ def check_case(
             (XA - 8, 20),
             (TICK - 8, 20),
             (0x80010000 - 8, 0x838),
-            (TRACKS - 8, TRACK_BYTES + 16),
+            (table - 8, TRACK_BYTES + 16),
             (FILE - 8, 80),
             (BACKGROUND - 8, 52),
             (COLUMNS, 32),
@@ -366,7 +369,11 @@ def check_case(
         ),
     )
     patch(
-        expected, TRACKS, image[TRACKS - 0x80011800 : TRACKS - 0x80011800 + TRACK_BYTES]
+        expected,
+        table,
+        table_data
+        if table_data is not None
+        else image[TRACKS - 0x80011800 : TRACKS - 0x80011800 + TRACK_BYTES],
     )
     half(expected, RESOURCE, resource)
     half(expected, XA, 0)
@@ -379,7 +386,7 @@ def check_case(
         for at, data in expected.items():
             put(machine, at, bytes(data))
         machine.configure(options, templates)
-    model = ExpectedIntroduction(expected)
+    model = ExpectedIntroduction(expected, table)
     model.configure(options, templates)
     saved = {reg: 0x12340000 + i * 17 for i, reg in enumerate(SAVED)}
     saved.update(overrides or {})

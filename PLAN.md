@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 481 C functions / 276,296 text bytes in 361 units,
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 17,535
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 18,031
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 33 complete C drafts remain nonmatching. All 520 currently
@@ -86,7 +86,7 @@ three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 362 matching engine functions / 175,068 text bytes in
-259 units, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+259 units, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -428,18 +428,26 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 955 function bodies / 507,836 text bytes in 717 units, counting
 shared functions separately in each compiled image.
-39 separate data units now own 44,215 initialized bytes: sixteen main
-units / 18,262 bytes across actor, terrain, stealth, AI and item tables, including
+43 separate data units now own 44,871 initialized bytes: nineteen main
+units / 18,758 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
 sequence/start tables, three actor command tables, four button mappings and
 all 33 spline basis rows, standard/stealth camera poses, mode selectors and origins,
 24 map-render and 24 animation rows, nine story overrides and eight visibility windows,
-plus both mutable model color banks and their lazy-initialization sentinel;
-one trial data unit owns the same 2,048-byte initializer. Twenty-two game data-module units /
+plus both mutable model color banks and their lazy-initialization sentinel,
+nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
+intervals. Two trial data units own the same color initializer and music catalog,
+totaling 2,208 bytes. Twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+Relocated audio tables pass 510 selections / 2,160 carried calls / 912 XA updates,
+880 ambient edge cases, 7,680 retained ticks / 109 supplied key-ons and seven full
+introduction sequences / 4,064 supplied frames. Original table reads are rejected.
+XA logic, CD-position arithmetic, RNG and sound arbitration execute; CD/SPU
+replies and introduction resource/input/presentation boundaries remain supplied.
+This adds no audible playback or ordinary-play evidence.
 Both images' relocated color banks pass 53 existing model/color cases, plus
 seventeen carried lifecycle calls through 105 actual bank-selection/face-packet
 draws per image. Original table reads are rejected. Actual allocation, coordinates,
@@ -14265,3 +14273,66 @@ among 403 partially inventoried boundaries. Main remains 481 / 276,296 / 361,
 with 33 complete drafts. Initialized-data, assembly and ordinary-play coverage
 are unchanged. Continue main game/engine matching gaps and data/SDK ownership,
 remaining trial boundaries and the other images. The full goal remains active.
+
+## Music, narration and ambience data with actual consumers (2026-11-25)
+
+Starting from `a055b0e`, three readable data sources recover four image-local
+units / 656 initialized bytes. MissionMusicTracks owns nineteen eight-byte cues
+and their zero terminator at GAME 80081244 and TRIAL 80076df0 (160 bytes each).
+IntroductionTracks owns 35 cues and a terminator at GAME 800812e4 (288 bytes),
+including the nonconsecutive ID 117. AmbientSoundIntervals owns 24 signed map
+intervals at GAME 80085c78 (48 bytes). The music table is shared unchanged by
+both images. Its first three cues repeat; the remaining sixteen do not request
+callback repetition. Packed-BCD start/end times and every channel are retained.
+
+Mission and actor/death callers now use the same typed MissionMusicTracks name,
+replacing byte-array aliases that referred to the identical address. The original
+alias bindings remain available to older evidence/fixtures. This introduces no
+algorithm change. Introduction lookup stops on a zero ID, whereas XA lookup
+stops on a zero end time. Ambient zero disables sound, negative intervals use
+random timing, and positive intervals use retained game ticks.
+
+tools/check_audio_tables.py checks retail, rebuilt and independent C with tables
+relocated and original reads rejected. Main passes 438 selections / 1,716 carried
+calls / 672 actual XA updates; trial passes 72 / 444 / 240. Every cue and all gaps
+through ID 118, negative IDs, a narrowed full-word ID and three authored archive
+positions exercise lookup, channel filtering, BCD sector ranges, seek/read/start,
+end handling, repetition and cleanup. Complete tables/guards, XA state and
+returning ABI agree. CD/SPU replies and callback registration are supplied.
+These are control-flow updates with authored drive status, not streamed audio.
+
+The relocated ambient table and independently linked ambient/sound consumers
+retain 880 edge cases and carry all 24 actual map settings through 320 ticks
+each: 7,680 ticks / 109 supplied key-ons. Actual RNG, cooldown, pitch and voice
+restoration execute. Seven full introduction sequences add 4,064 supplied frames
+with relocated narration data and its real lookup. Introduction resources,
+input, XA readiness/completion and final presentation remain supplied; actual
+XA data consumption is checked by the separate catalog sequence. None of these
+checks establish audible output or ordinary play.
+
+Initialized-data-only ownership is now 43 units / 44,871 bytes: nineteen main
+units / 18,758 bytes, twenty-two game data-module units / 23,905 bytes and two
+trial units / 2,208 bytes. Main's C data section is 18,031 bytes; its existing
+small-data/read-only sections are unchanged. Exact C remains 955 image-local
+functions / 507,836 text bytes / 717 units. Draft, handwritten and ordinary-play
+coverage are unchanged. Trial narration/theme tables, remaining initialized/BSS
+ownership and the SDK/full-boundary audits remain open.
+
+Main chase probes using VECTOR and a two-field position record both emit 428
+bytes against 412 retail bytes. The model-color loader with two local CVECTORs
+emits 348 against 308. These natural aggregate forms do not explain the frames;
+the reviewed scalar drafts remain unchanged, with no padding or register pins.
+Probes are ignored under .build/main-engine-structures-20261125; audio outputs
+are ignored under .build/audio-tables-20261125. Continue the main game/engine
+matching gaps and source ownership, the remaining images and ordinary-play
+integration. The complete multi-image goal remains active.
+
+Audio-data regressions retain 528 rumble, 120 voice-bank, 620 playback, 92 spatial
+and 880 ambient cases, plus all 8,000 saved JP audio calls (2,672 direct,
+2,653 positional and 2,675 ambient). Introduction retains all 49 saved traces /
+36,516 drawing snapshots, 141 title/early-exit cases, 49 narration transitions
+and five callback-mutation cases. Trial mission retains 330 helpers, 94 complete
+cases / 26,356 frames and 154 boundary cases after the typed table-name change.
+Required check-all passes all thirteen images; test passes 34 repository tests
+and 269-file Python lint/format. These regressions retain their documented
+supplied boundaries and add no ordinary-play coverage.

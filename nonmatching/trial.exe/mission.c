@@ -37,7 +37,7 @@ short RunTrialMission(void)
     LoadModule(TrialMissionDataModulePath);
     InitTerrain(-1);
     LoadMissionSound(-1, -1);
-    LoadXaArchive(TrialMissionMusicPath, TrialMissionMusicTracks);
+    LoadXaArchive(TrialMissionMusicPath, MissionMusicTracks);
     ShowMissionLoading(0);
     LoadMissionSound(SaveState->selected_character, TrialMissionHeaderData.map);
     ShowMissionLoading(1);
@@ -368,7 +368,7 @@ short RunTrialMission(void)
                         PlayerActor->thinking.functions[0] = ReadCurrentActorPad1;
                         for (i = 3; i < ActorCount; i++)
                             Actors[i]->flags |= 16;
-                        LoadXaArchive(TrialMissionMusicPath, TrialMissionMusicTracks);
+                        LoadXaArchive(TrialMissionMusicPath, MissionMusicTracks);
                         TrialEscortState = 1;
                     }
                     GameTick = TrialElapsedTicks = 0;

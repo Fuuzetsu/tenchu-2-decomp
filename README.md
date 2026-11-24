@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **481 recovered
 C functions / 276,296 text bytes**, plus 2,198 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 17,535 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 18,031 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -102,7 +102,7 @@ callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE now contains **362 matching engine functions / 175,068 text bytes in
-259 units**, plus 1,614 read-only switch/initializer bytes and 2,048 initialized
+259 units**, plus 1,614 read-only switch/initializer bytes and 2,208 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -761,8 +761,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **955 functions / 507,836 text bytes in 717 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-39 additional data units own **44,215 initialized bytes**. Sixteen GAME
-units account for 18,262 bytes in actor, terrain, stealth, AI and item tables,
+43 additional data units own **44,871 initialized bytes**. Nineteen GAME
+units account for 18,758 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -770,10 +770,18 @@ tables, three actor command tables, four physical-button mappings and all 33
 Hermite spline rows, plus standard/stealth camera poses, mode selectors and
 character-specific camera origins, plus 24 map-render and 24 texture-animation rows,
 nine story-region overrides and eight visibility windows, plus two mutable model
-color banks and their lazy-initialization sentinel. One trial data unit owns the
-same 2,048-byte initializer. Twenty-two units own the game data module's actor,
+color banks and their lazy-initialization sentinel, plus nineteen music cues,
+35 introduction/training narration cues, their terminators and 24 ambient intervals.
+Two trial data units own the same model-color initializer and music catalog,
+totaling 2,208 bytes. Twenty-two units own the game data module's actor,
 motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+Relocated audio tables pass 510 selections / 2,160 carried calls / 912 XA updates,
+880 ambient edge cases and 7,680 carried ticks / 109 supplied key-ons. Seven full
+introduction sequences add 4,064 supplied frames with the narration table moved.
+Original table reads are rejected; actual XA state, CD-position arithmetic, RNG
+and sound arbitration execute. Device replies and introduction resources/input/
+presentation remain supplied, so this adds no audible or ordinary-play evidence.
 The color banks and actual consumers pass 53 existing model/color cases per image
 with the source tables relocated and the original locations poisoned. Each image
 also carries seventeen load/color/release calls through 105 actual draw-dispatch
@@ -1006,6 +1014,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_terrain_effect.py # trial surface activation, real trap construction/cooldowns and published-map probe handoffs
 ./dev.sh python3 tools/check_trial_mission.py # complete trial mission-loop draft, objective/pause/failure/cleanup paths and exact actor-lifecycle helpers
 ./dev.sh python3 tools/check_trial_hud.py # health, clock, notices, prompts and carried HUD/resource lifetimes
+./dev.sh python3 tools/check_trial_item_hud.py # carrier icons and actual item/numeric handoff through the full HUD
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
 ./dev.sh python3 tools/check_trial_actor_setup.py # real trial actor/model/motion construction, texture relocation, player initialization and mission arena reset
 ./dev.sh python3 tools/check_trial_mission_resources.py # theme/CAB/mesh/collision/visibility/actor lifetimes through mission cleanup and arena reset
@@ -1112,6 +1121,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_map_cells.py         # full streaming updater, file retries/cache cycle and XA handoff
 ./dev.sh python3 tools/check_map_streaming.py     # streaming audio fades, XA controls and callback order
 ./dev.sh python3 tools/check_xa.py                # complete XA archive/track/playback lifecycle and CD/SPU boundaries
+./dev.sh python3 tools/check_audio_tables.py      # relocated music/narration/ambient data and actual consumers
 ./dev.sh python3 tools/check_audio_bank.py        # mission bank ownership, sample transfer, volume/reverb and audio lifecycle
 ./dev.sh python3 tools/check_map_loading.py       # complete matching mission initializer, backgrounds and resident-cell loading
 ./dev.sh python3 tools/check_map_story.py         # complete story initializer draft, EVT bounds and resource overrides

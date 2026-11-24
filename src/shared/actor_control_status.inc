@@ -37,7 +37,7 @@ short UpdateCurrentActorStatus(void)
 #endif
             )
             {
-                LoadXaArchive(DamageDeathMusicPath, DeathMusicTracks);
+                LoadXaArchive(DamageDeathMusicPath, MissionMusicTracks);
                 PlayXaTrack(CurrentActor->kind * 2 + 14);
             }
             else

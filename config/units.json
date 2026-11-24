@@ -4181,6 +4181,27 @@
         "start": "0x6fd44",
         "size": 2048
       }
+    },
+    {
+      "source": "src/game.exe/music_tracks.c",
+      "data": {
+        "start": "0x6fa44",
+        "size": 160
+      }
+    },
+    {
+      "source": "src/game.exe/introduction_tracks.c",
+      "data": {
+        "start": "0x6fae4",
+        "size": 288
+      }
+    },
+    {
+      "source": "src/game.exe/audio_ambient_data.c",
+      "data": {
+        "start": "0x74478",
+        "size": 48
+      }
     }
   ],
   "game/event.bin": [
@@ -7580,6 +7601,13 @@
       "data": {
         "start": "0x65a70",
         "size": 2048
+      }
+    },
+    {
+      "source": "src/game.exe/music_tracks.c",
+      "data": {
+        "start": "0x655f0",
+        "size": 160
       }
     }
   ],

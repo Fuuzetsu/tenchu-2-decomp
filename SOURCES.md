@@ -15569,3 +15569,88 @@ One exact C body / 724 bytes / one unit raises global coverage to 955 functions 
 507,836 text bytes / 717 units. Trial is 362 / 175,068 / 259 with 35 drafts and
 six handwritten bodies among 403 reviewed boundaries in its partial census.
 Data ownership, handwritten coverage and ordinary-play evidence are unchanged.
+
+## Shared music catalog, introduction narration and ambient intervals (2026-11-25)
+
+Primary evidence is the verified JP GAME.EXE and TRIAL.EXE. New data-only C owns:
+
+| Source object | GAME address / size | TRIAL address / size | Extent evidence |
+| --- | --- | --- | --- |
+| MissionMusicTracks | 80081244 / 160 | 80076df0 / 160 | Nineteen XaTrack records and one zero terminator |
+| IntroductionTracks | 800812e4 / 288 | Not imported | IDs 1..34 and 117, followed by one zero terminator |
+| AmbientSoundIntervals | 80085c78 / 48 | Not imported | Twenty-four signed map intervals; next words are distinct scratchpad pointers |
+
+The shared music initializer SHA-256 is
+`9763154bfaa3a3d47af8049a39915bc54138b8ace25d909ea4251ef0d351d6c4`.
+Narration is `a9ded468e1b6182203d66e448285bc98661a6dc27f49fcad01f1bc932c380947`;
+ambient intervals are `5b66036562178ea0f56883e8529fc13f9cc34158dd169a854a43c305fd01f912`.
+These are logical control records, not encoded audio or extracted assets.
+
+PlayXaTrack at GAME 80016c68 and TRIAL 80017218 establishes the eight-byte record:
+signed ID, byte repeat/channel, and two packed-BCD MM:SS halfwords. It stops on
+end_bcd == 0, publishes the selected pointer, filters its channel and derives
+double-speed sector ranges using actual CdPosToInt. UpdateXaPlayback at 80016df8 /
+800173a8 uses the retained repeat byte at the end boundary. Only the first three
+music records request callback repetition; no automatic looping policy from a
+native player is imported. Source music, death/status/damage/physics and trial
+mission callers now share the typed MissionMusicTracks name at the same binding.
+The old DeathMusicTracks/TrialMissionMusicTracks symbols remain as evidence aliases.
+
+RunIntroduction at 80062b90 independently scans the narration IDs, stopping at
+ID zero, then passes the table to LoadXaArchive. The game data module's training
+controller also passes this table. UpdateAmbientSound at 80066008 reads a signed
+map-indexed halfword: zero skips the routine, negatives select random scheduling,
+and positives compare GameTick against the retained base tick. The 24-map extent
+agrees with the reviewed map definitions and adjacent data boundary.
+
+Read-only sibling context at the previously rechecked revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/main.exe/AUDIO.C for T1 sound setup and key-on context. Its demo symbols
+  and T1 sound policy are not T2 table evidence; no new T1 source is copied.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  crates/tenchu-assets/src/tenchu2/audio.rs, music.rs and tutorial.rs for existing
+  24-map intervals, cue format and narration use. The native music player chooses
+  looping independently; the new C preserves the actual table bytes instead.
+  Existing private/tenchu2-campaign-20261108/jp-audio-oracle.jsonl and
+  jp-intro-oracle.jsonl are read-only regression inputs and remain uncommitted.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's existing BizHawk capture/replay workflow. No new capture is claimed.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone/live distinction. No viewer or audible-output evidence is imported.
+
+tools/check_audio_tables.py independently compiles the C initializers and
+consumers, relocates each table, poisons its original bytes and rejects original
+table reads in both RAM aliases. The whole C payload must equal retail before
+execution. Every cue, missing IDs through 118, signed/narrowed IDs and three
+authored file positions pass: main has 438 selections / 1,716 carried calls /
+672 XA updates, and trial has 72 / 444 / 240. Real archive, track, stop/volume and
+update C plus SDK position arithmetic execute. Drive/SPU replies and callback
+registration remain supplied. Guarded tables/state, ordered device calls and
+returning ABI are checked; this is not streamed or audible playback.
+
+Main ambient source and PlaySoundEffect execute with relocated interval data
+through 880 edge cases and 7,680 carried ticks / 109 supplied key-ons. Every actual
+map interval runs for 320 retained ticks; RNG, cooldown, pitch and voice restoration
+agree with retail. Seven complete introduction sequences / 4,064 supplied frames
+also execute their actual table lookup using relocated data. Resource acquisition,
+input, XA readiness/completion and final presentation remain supplied in that
+introduction fixture. The independent XA catalog checks do not close the whole
+introduction/audio/device integration boundary or establish ordinary play.
+
+Four data units / 656 bytes raise initialized-data ownership to 43 units / 44,871
+bytes: main 19 / 18,758; game data module 22 / 23,905; trial 2 / 2,208. Exact C
+remains 955 / 507,836 / 717, with unchanged draft, handwritten and ordinary-play
+coverage. Generated wrappers, linked code, images and logs remain ignored under
+.build/audio-tables-20261125 and .build/fixtures. Chase-vector and color-aggregate
+probes under .build/main-engine-structures-20261125 remain nonmatching and do not
+replace either scalar draft.
+
+Regressions pass all 8,000 saved JP audio calls and 49 introduction traces /
+36,516 drawing snapshots. Existing authored audio cases retain 528 rumble,
+120 voice-bank, 620 playback, 92 positional and 880 ambient cases; introduction
+retains 141 title/early-exit, 49 narration and five callback-mutation cases.
+Trial mission retains 330 helpers, 94 full cases / 26,356 frames and 154 boundary
+cases. Required check-all passes all thirteen images, and test passes 34
+repository tests plus 269-file Python lint/format. Their supplied boundaries and
+ordinary-play limitations remain unchanged.

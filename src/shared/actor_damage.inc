@@ -506,7 +506,7 @@ void ControlCurrentActorDamage(void)
 #endif
        )
     {
-        LoadXaArchive(DamageDeathMusicPath, DeathMusicTracks);
+        LoadXaArchive(DamageDeathMusicPath, MissionMusicTracks);
         PlayXaTrack(CurrentActor->kind * 2 + 14);
     }
 #if !TRIAL_ACTOR_CONTROLS

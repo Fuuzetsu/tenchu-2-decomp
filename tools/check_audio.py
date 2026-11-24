@@ -61,8 +61,9 @@ MAIN_PLAY_SYMBOLS = {
 
 
 class AudioMachine(Machine):
-    def __init__(self, image, code=None):
+    def __init__(self, image, code=None, *, intervals=INTERVALS):
         super().__init__(image)
+        self.intervals = intervals
         self.code = code
         if code:
             put(self, CODE, code)
@@ -537,7 +538,7 @@ def check_ambient(machines):
             write(machine, TICK, "<i", tick)
             write(machine, SEED, "<I", seed)
             write(machine, MAP_ID, "<h", map_id)
-            interval_at = INTERVALS + map_id * 2
+            interval_at = machine.intervals + map_id * 2
             write(machine, interval_at, "<h", interval)
             untouched = [
                 (at, get(machine, at, size))

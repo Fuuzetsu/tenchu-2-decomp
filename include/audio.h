@@ -33,7 +33,7 @@ enum XaState {
 };
 
 extern char DeathMusicPath[];
-extern unsigned char DeathMusicTracks[];
+extern XaTrack MissionMusicTracks[20];
 extern short SoundEffectLevel, SoundEffectBank, SoundEffectNote, NextSoundVoice;
 extern int SoundProgramTicks[16];
 extern short XaPlaybackState;
@@ -41,7 +41,7 @@ extern XaTrack *XaPlayingTrack, *XaTrackTable;
 extern CdlLOC XaArchivePosition, XaReadPosition;
 extern int XaStartSector, XaEndSector, XaPlaybackOffset;
 extern int XaReadResetWord;
-extern short AmbientSoundIntervals[], AmbientBaseVoice, AmbientVariantVoice;
+extern short AmbientSoundIntervals[24], AmbientBaseVoice, AmbientVariantVoice;
 extern int AmbientBaseTick;
 extern VabHdr *SoundBankData;
 extern unsigned char SoundBankPrefixes[];

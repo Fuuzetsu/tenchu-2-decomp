@@ -1,6 +1,7 @@
 #ifndef TENCHU2_TRIAL_MISSION_H
 #define TENCHU2_TRIAL_MISSION_H
 
+#include "audio.h"
 #include "trial_ai.h"
 #include "trial_map.h"
 
@@ -11,7 +12,7 @@ extern int TrialElapsedTicks;
 extern short TrialRemainingEnemies, TrialMissionMode;
 extern short TrialThemeMusic[];
 extern char TrialMissionDataModulePath[], TrialMissionMusicPath[];
-extern char TrialMissionMusicTracks[], TrialNarrationPath[], TrialNarrationTracks[];
+extern char TrialNarrationPath[], TrialNarrationTracks[];
 extern char TrialMissionPackFormat[], TrialMissionPackDirectory[];
 extern char TrialMissionPackPath[];
 extern unsigned char TrialMissionPackPrefixes[];

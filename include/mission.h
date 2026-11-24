@@ -2,6 +2,7 @@
 #define TENCHU2_MISSION_H
 
 #include "actor_control.h"
+#include "audio.h"
 #include "sequence.h"
 
 extern Actor *MissionTargets[3];
@@ -11,7 +12,7 @@ extern char MissionFailureImageFormat[];
 extern char MissionLoadingImagePath[];
 extern unsigned long *MissionLoadingImage;
 extern unsigned char MissionPackPrefixes[];
-extern char MissionMusicPath[], MissionMusicTracks[];
+extern char MissionMusicPath[];
 extern char TatsumaruLateModel[], TatsumaruMapTwelveModel[];
 extern char RikimaruArmoredModel[], AyameArmoredModel[];
 extern char TatsumaruArmoredMapTwelveModel[], TatsumaruArmoredModel[];
