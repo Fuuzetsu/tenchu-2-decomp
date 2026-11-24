@@ -105,6 +105,7 @@
 80022044	372	ControlCurrentActorFalling	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022828	448	TryEnterCurrentActorWall	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80022e9c	556	StartCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800230c8	1476	StartCurrentActorAttack	Reviewed shared complete C draft; trial rejects E0/F0 stealth targets at entry and omits kind-two style remapping; eight lookup-register differences, not exact coverage
 8002368c	532	StartCurrentActorItem	Exact shared C; trial accepts only items 0/4/5/12, refunds others without item-20 rejection sound; real consumption/action wrappers verified
 800238a0	1464	ControlCurrentActorNormal	Exact shared C and 20-byte jump table; trial omits campaign map-eight secret and random footsteps; signed turns, ledge restoration, commands and priority verified
 80023e58	2648	ControlCurrentActorReady	Exact shared C and 132-byte jump table; trial omits secret loot, map footsteps and kind-zero sequence restriction; guard/dash/carry/recovery verified
@@ -115,6 +116,8 @@
 80027c0c	1592	ControlCurrentActorJump	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80028244	2532	ControlCurrentActorTransitions	Exact shared C and 64-byte table; trial kind 0x11 falling damage, module weapon timing, recovery, spit ownership and disabled floor call verified
 80028c28	3036	ControlCurrentActorItem	Exact shared C and 40-byte table; trial omits unsupported action bodies but retains aim/cancel, grapple, caltrop/rice and disabled medicine/mine calls
+80029804	5412	ControlCurrentActorAttack	Reviewed shared complete C draft and 92-byte table; trial omits map-specific fire arrows; compiler emits 5404 bytes with 96-byte versus 88-byte retail frame, not exact coverage
+8002ad28	2408	ControlCurrentActorHurt	Reviewed shared complete C draft and exact 152-byte table; trial drops carriers on initial knockback and retains airborne blood on map twelve; two independent shifts reversed, not exact coverage
 8002b690	3780	ControlCurrentActorDeath	Exact shared C and 92-byte tables; trial omits campaign blood paths and drops trial carriers on ordinary/stealth completion; actual item-pool/dispatcher handoff verified
 8002c554	8	AlignCurrentActorToFloor	Verified empty retail trial entry, called by falling/death; exact C, unchanged owned state and returning ABI
 8002c55c	324	RecordActorDefeat	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

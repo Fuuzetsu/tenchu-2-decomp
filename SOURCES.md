@@ -14930,3 +14930,110 @@ and 420 read-only bytes are added; data-only, handwritten and ordinary-play tota
 are unchanged. Generated probes, listings and build output remain ignored under
 .build/trial-actor-states-20261125. No assets, game binaries or captured RAM enter
 the commit.
+
+## Shared trial attack entry, attack playback and hurt drafts (2026-11-25)
+
+At local `dbfd0ce`, nonmatching/game.exe/actor_attack_start.c, actor_attack.c and
+actor_hurt.c provide complete main-image candidates. Reviewed trial instructions,
+callers, data and independently executed source establish the trial variants.
+They now live in src/shared/actor_attack_start.inc, actor_attack.inc and
+actor_hurt.inc, with per-image nonmatching wrappers. Names remain descriptive
+recoveries; no T2 debug symbols are asserted.
+
+| Function | Trial span | Retail text | Read-only table | Remaining match difference |
+| --- | --- | ---: | --- | --- |
+| StartCurrentActorAttack | 800230c8..8002368c | 1476 | — | Eight A0/V1 words in event lookup |
+| ControlCurrentActorAttack | 80029804..8002ad28 | 5412 | 80012630 / 92 | 5404-byte C; frame/register/layout differences |
+| ControlCurrentActorHurt | 8002ad28..8002b690 | 2408 | 80012690 / 152 | Two independent shifts reversed |
+
+The actor table at 8007922c points to attack/hurt in slots nine/ten. Both extents
+end immediately before already reviewed neighboring functions. The existing
+StartCurrentActorAttack binding at 800230c8 is corroborated by normal/ready and
+other control callers. Full source recovery adds three reviewed boundaries /
+9,296 retail text bytes, with no exact-C or read-only-data coverage increase.
+
+Hurt's first-frame knockback path calls GetMoveSpeed at 8002b074 followed by
+DropActorTrialItems at 8002b084. The carrier helper and retained item constructor
+are already verified C. The later airborne blood branch begins directly with the
+motion-frame load at 8002b184, without main's map-twelve guard. The difficulty-one
+landing alert at 8002b284 calls 800ce000, matching AlertActorDamage's existing
+trial/datamng module binding and 76-byte source. No behavior is inferred from
+matching names alone.
+
+The starter's 80023130..80023148 instructions reject target families E0/F0 and
+70 before the shared status/action gates. Trial lacks main's entire kind-two style
+adjustment block. Table address formation at 80023334..80023358 identifies
+StealthEventTables at 800d897c, the 21-pointer trial/datamng table immediately
+before WeaponMotionFrames at 800d89d0. All pointers lie in the hash-checked module;
+the first script pointers of its three rows are 800d876c, 800d886c and 800d8894.
+The seven paired action rows at 8007926c are (926,b16), (924,b14), (925,b15),
+(920,b10), (921,b11), (922,b12),
+(923,b13). The 800233e4..80023410 copy identifies the separate 16-byte
+StealthAttackOrigin at 800b8760; 80023420..80023444 identifies StoryDamage at
+80083e54. These are bindings, not recovered initialized-data units.
+
+Trial attack's arrow release at 80029f38..80029f64 calls voice, posed hand point
+and SpawnArrow directly. Main's campaign map/kind/fire-arrow RNG branch is absent.
+The remaining attack behavior follows the reviewed main candidate, with trial
+callee/data addresses and GP 80083a44. Compiled main sizes remain 1596/5584/2412,
+compared with retail 1596/5592/2412. Trial emits 1476/5404/2408 versus retail
+1476/5412/2408. Main and trial retain the same eight-word starter lookup allocation,
+attack range folding/constant hoisting/96-versus-88-byte frame, and hurt's two
+swapped independent shifts. Trial hurt's table is exact; attack's table still
+contains nonmatching internal code addresses. No padding, fixed registers,
+assembly replacement or alternative compiler flags are introduced.
+
+Read-only T1 context remains ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, src/main.exe/MOTION.C::ActATTACK and
+ActDAMAGE. Its recoil and attack patterns are useful comparisons, but its action
+layout, equipment and knockback/death behavior differ. The existing main-draft
+provenance above remains applicable. The PC reference is read-only at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`; the saved
+private/tenchu2-campaign-20261108/hurt-oracle.py and local main checkers document
+the prior boundaries and edge conventions. No PC state architecture or generated
+exports are imported. ../tenchu-decomp-glitch-research README.md at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` retains the ordinary BizHawk workflow;
+../tenchu-viewer README.md at `677cdc1f37710eec17b0479e7714dc3be09f2003` distinguishes
+static equipment/clip previews from live combat/collision observations. Neither
+provides new T2 source or ordinary-play evidence for this increment.
+
+tools/check_trial_actor_combat.py runs the retail image, exact rebuilt image, and
+all 247 independently linked trial C units plus one assembly unit and the three
+drafts in a separate source arena. The 5,308 owned cases comprise 1152 normal
+entry, 920 stealth entry, 1671 hurt, 417 knockback, 461 combo/steering/loop,
+190 projectile/grip, 32 collision/trail, 33 entry/callback and 432 paired-stealth
+playback cases. Complete returns, owned actor/model/clip/position/statistics/auxiliary
+and collision buffers, ordered boundary calls, RNG and returning ABI are compared.
+Owned buffers carry guard bytes. Transient stack VECTOR arguments compare their
+consumed components, including the arrow pad, rather than different frame addresses.
+
+Specific checks cover all 256 target kinds, retained E0/F0 rejection at the caller,
+kind-two map-twelve styles, exact angular thresholds, all three event-table rows,
+zero-effect skipping and detection/score arithmetic. Hurt covers unclamped recoil,
+signed wait and timer wrap, first-frame drops, map-twelve blood RNG and landing
+thresholds. Attack checks direction/combo priority, arrow/gun/kunai and grip frames,
+actual collision iteration and disabled flags, wrapped midpoint arithmetic,
+unchecked fifth-slot trail writes, byte-wrapped table indices, narrowed status
+replies and entry-cached weapons across callbacks. Stealth abort/completion tests
+execute real root commitment using the supplied posed point; they do not bypass
+an internal combat or completion phase.
+
+The carried sequence executes 64 actual actor dispatch ticks and 64 actual item
+dispatch ticks. Four real pool allocations occur once on first-frame knockback;
+landing/downed/death continue, carriers remain cleared, pickups reach handler 24,
+and 256 supplied DrawItem calls agree. Actual action wrappers, recovery, RNG,
+SDK arithmetic, collision iteration/registration, carrier clearing, item pool,
+constructor and pickup motion run. Motion selection/advancement, terrain and
+posed coordinates, equipment, effect/projectile construction and presentation
+remain supplied boundaries. This is CPU/source integration evidence, not ordinary
+play, physical navigation or rendering. The existing trial AI combat checker is
+unchanged.
+
+Main regressions pass 3215 hurt, 1309 attack, eighteen distance, 3072 normal entry
+and 655 paired-stealth-start cases, preserving those checkers' documented supplied
+and internal sequence boundaries. Required check-all passes all thirteen images;
+test passes 34 tool tests and 261-file Python lint/format. Probe listings and
+compiler output remain ignored under .build/trial-combat-20261125. No game assets,
+binaries, captured RAM or generated
+outputs enter the commit. Exact-C, data-only, handwritten and ordinary-play totals
+are unchanged; trial's partial census grows to 382 entries, including 33 drafts.

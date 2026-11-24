@@ -147,8 +147,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 379 reviewed entries remain a
-partial census: 348 matching C, one assembly body and 30 complete drafts.
+executed draft with 30 differing words. Trial's 382 reviewed entries remain a
+partial census: 348 matching C, one assembly body and 33 complete drafts.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -160,6 +160,15 @@ cases and 320 carried actor-dispatch ticks. Two death sequences also execute
 472 supplied draws. Trial's rear-bank/escape quirks, kind 0x11 falling damage and
 death drop behavior are retained; terrain, poses, motion selection/timing,
 equipment and presentation remain supplied. Ordinary-play coverage is unchanged.
+All twelve trial actor-state handlers now have readable source. Attack entry,
+attack playback and hurt are three new complete nonmatching drafts / 9,296 retail
+text bytes, sharing the corresponding main candidates. Hurt retains two reordered
+shifts, entry eight register differences, and attack its frame/allocation mismatch.
+Another 5,308 owned cases execute their full returns with retail/rebuilt/independent
+C. A carried hurt/death sequence adds 64 actor and 64 item-dispatch ticks, four
+actual drops through landing and 256 supplied draws. These remain CPU/source
+checks with supplied motion/poses, equipment, projectile/effect and presentation
+boundaries. Exact-C, data-only and ordinary-play coverage are unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -13734,3 +13743,73 @@ alongside the documented main physics/attack/compiler-layout gaps. Continue the
 full trial/other-image boundary census, remaining source data and SDK/indirect-call
 audits, executable/module recovery and ordinary-play integration. The multi-image
 goal remains active.
+
+## Complete trial combat-controller drafts (2026-11-25)
+
+Starting from `dbfd0ce`, StartCurrentActorAttack at 800230c8 / 1,476 bytes,
+ControlCurrentActorAttack at 80029804 / 5,412 bytes and ControlCurrentActorHurt
+at 8002ad28 / 2,408 bytes now have complete readable drafts. All twelve entries
+in the trial actor-state table now have reviewed source, with ten exact and
+attack/hurt still nonmatching. The three new entries add 9,296 retail text bytes
+to source review, not to matching coverage. The partial trial census is now
+382 entries: 348 matching C, 33 complete drafts and one handwritten function.
+
+The corresponding main and trial drafts share src/shared/actor_attack_start.inc,
+actor_attack.inc and actor_hurt.inc through explicit TRIAL_ACTOR_CONTROLS wrappers.
+Main's compiled results are unchanged. Trial's starter rejects target kinds E0/F0
+at its own entry gate despite their eligibility in the separate trial stealth
+helper. It omits main's kind-two/map-twelve style remapping and restrictions,
+retaining normal style selection, detection decrement, event-prefix skip, target
+pose/health handoff and score arithmetic. Its 21-pointer module event table and
+seven action pairs have verified bindings; this does not add data ownership.
+
+Trial attack omits map/kind/random fire-arrow selection, always using the ordinary
+arrow call at those release frames. Hurt drops matching carrier slots after the
+first-frame knockback velocity call and before subsequent landing logic. Its
+periodic airborne blood path still runs on map twelve. Other recoil, wait, sleep,
+water, death handoff, combo, steering, clash and trail quirks remain shared.
+
+The matching boundaries are explicit: hurt has the exact 2,408-byte size and
+152-byte table, but independent shifts at 8002b42c/8002b430 are reversed. Attack
+entry has the exact 1,476-byte size with eight A0/V1 allocation differences around
+the stealth table lookup. Attack compiles to 5,404 versus 5,412 bytes and retains
+main's 96-byte versus 88-byte frame, hoisted collision-disable constant/spilled
+entry weapon pointer and folded initial range check. No compiler-only padding,
+forced registers, instruction replacement or exceptional profile is used. All
+three remain in nonmatching; the image build continues using their raw spans.
+
+tools/check_trial_actor_combat.py independently links all 247 exact trial C units,
+the existing assembly unit and the three complete combat drafts. Its 5,308 owned
+cases cover normal/stealth entry, all 256 target kinds, three character event rows,
+style thresholds, signed recoil/wait/loop arithmetic, knockback drops and blood,
+combo priority, steering, projectile/grip frames, actual collision iteration,
+wrapped clash midpoints, trail masks and the unchecked fifth trail slot. Additional
+entry/callback cases preserve byte-wrapped attack-table indices, signed-short
+status replies, the weapon pointer cached before presentation callbacks and
+trail-stop exceptions. Paired-stealth playback executes through actual return;
+real root commitment is checked against the supplied posed point after an abort.
+Full owned buffers, ordered supplied calls, RNG, guards and returning ABI agree.
+Local VECTOR boundary arguments compare the consumed values across the original
+and draft's different stack frames, including the arrow's consumed pad field.
+
+A carried sequence executes 64 actual actor-state and 64 item-dispatch ticks:
+knockback drops four items once, proceeds through landing/downed/death, and the
+items reach their landed handlers. Full pool/list/cursor and collision state,
+carrier clearing and 256 supplied draws agree. Motion selection/advancement,
+terrain and poses, equipment, effects/projectiles and final presentation remain
+supplied. This is CPU integration evidence, not ordinary-play or physical
+navigation/rendering proof. The existing trial AI combat checker is unchanged.
+
+Main regressions pass 3,215 hurt, 1,309 attack and eighteen distance cases, plus
+3,072 ordinary attack-entry and 655 complete paired-stealth-start cases. Their
+existing documented supplied/internal sequence boundaries remain in place.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+261-file Python lint/format. Exact C remains
+940 image-local functions / 488,564 text bytes / 704 units, including main
+480 / 273,884 / 360 and trial 348 / 158,208 / 247. Main's 34 complete drafts,
+data-only and handwritten totals, and ordinary-play coverage are unchanged.
+
+Continue main physics/attack and other compiler-layout gaps, with the trial
+combat bodies exposing the same compiler boundaries for comparison. Complete the
+remaining trial/other-image census, remaining executable/module and data/SDK/
+indirect-call recovery, and ordinary-play integration. The full goal remains active.

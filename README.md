@@ -192,7 +192,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 379 reviewed entries (348 C, one assembly body and thirty drafts) remain a
+Trial's 382 reviewed entries (348 C, one assembly body and 33 drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item
 initiation now share exact source with the main image. Trial retains its own
@@ -211,6 +211,17 @@ independent C. Two death sequences also run 128 actual item-dispatch ticks,
 creating eight pickups through the real pool and carrying them through landing,
 with 472 supplied draws. Terrain, poses, motion selection/timing, equipment and
 presentation remain supplied boundaries; ordinary-play coverage is unchanged.
+All twelve trial actor-state handlers now have readable source. Attack entry,
+attack playback and hurt add three complete nonmatching drafts covering 9,296
+retail text bytes. They share the main drafts, preserving trial's E0/F0 stealth
+entry restriction, unchanged kind-two stealth styles, ordinary arrows on every
+map, knockback item drops and airborne blood on map twelve. Hurt retains two
+reordered shifts, attack entry eight register differences, and attack playback
+its frame/register-allocation mismatch; none adds exact-C coverage. Another
+5,308 cases pass retail/rebuilt/independent C drafts through full returns.
+A 64-tick hurt/death sequence also runs 64 actual item ticks, four real drops
+through landing and 256 supplied draws. Motion selection, posed roots, equipment,
+projectile/effect creation and presentation remain supplied boundaries.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -857,6 +868,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
 ./dev.sh python3 tools/check_trial_actor_controls.py # trial standing/crouching, status, stealth, item entry and carried state dispatch
 ./dev.sh python3 tools/check_trial_actor_states.py # trial swim/fall/item/death, disabled helpers and death-to-pickup dispatch
+./dev.sh python3 tools/check_trial_actor_combat.py # trial attack-entry/attack/hurt drafts, clashes and knockback-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
 ./dev.sh python3 tools/check_trial_input.py        # complete trial input draft, copied-actor sight and carried inputs
