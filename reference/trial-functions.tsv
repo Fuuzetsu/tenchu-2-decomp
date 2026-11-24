@@ -330,4 +330,7 @@
 8004cd90	132	FindTrialTerrainVariant	Exact trial C; decoder caller 8004cee4, signed model/entry counts, first matching tile, aliased outputs and default zero pair verified
 8004ce14	612	DecodeTrialMap	Complete trial C draft compiles to 596 bytes; caller 8004cb74, two-byte packed cells, 12-byte expanded cells, twenty 164-byte placements, terrain replacement and aliases verified
 8004f40c	112	FreeTrialTerrainModels	Exact trial C; caller 8004ccb4, live chunk count and model pointer reload after header free, ordered model release and count reset verified
+8004f47c	48	GetTrialTerrainLightHeights	Exact trial C; nine lighting caller sites, high/low-byte height conversion and sequential aliased output writes verified
+8004f4ac	2236	UpdateTrialTerrainLighting	Complete trial C draft emits 2176 bytes with matching 184-byte frame; theme/mesh/mapmake callers, corner masks, raw low-RAM neighbors, RNG, clamping and carried resource integration verified
+8004fd68	1584	ShadeTrialTerrainFace	Complete trial C draft emits 1548 bytes with matching 40-byte frame; caller 8004da84, face/page metadata, slope/bank channel selection, three-vertex retention and live aliases verified
 80051b20	208	GetMapVectorLength	Exact shared main C; map visibility caller 80051d58 distinguishes separate copy from camera length at 80040cd0

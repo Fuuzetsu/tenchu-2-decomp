@@ -28,6 +28,11 @@ typedef struct TrialTerrainDefinition {
     unsigned short heights;
 } TrialTerrainDefinition;
 
+typedef struct TrialTerrainLightSamples {
+    unsigned char shade[11];
+    unsigned char unknownb;
+} TrialTerrainLightSamples;
+
 typedef struct TrialMapPlacement {
     unsigned char kind, column, row; /* Kind 255 marks an unused placement. */
     unsigned char unknown3[161];
@@ -58,7 +63,12 @@ extern short TrialMapSettings[16];
 extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
-extern void *TrialTerrainWorkspace, *TrialTerrainBuildScratch;
+extern TrialTerrainLightSamples *TrialTerrainWorkspace;
+extern void *TrialTerrainBuildScratch;
+extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
+extern unsigned char TrialTerrainLightBase[11];
+extern short TrialTerrainSlopeShadeCorners[2][4][3];
+extern short TrialTerrainShadeCorners[][4], TrialTerrainShadeLevels[2][8];
 extern char TrialMapResourcePath[];
 extern const char TrialMapPackFormat[], TrialMapPackDirectory[];
 extern const char TrialMapListFormat[], TrialMapStageDirectory[];
@@ -73,7 +83,10 @@ void FreeTrialTerrainModels(void);
 void FindTrialTerrainVariant(short terrain, unsigned char *model,
                              unsigned char *variant);
 void DecodeTrialMap(const TrialPackedCell *packed);
-void UpdateTrialTerrainCell(short column, short row, int mode);
+void GetTrialTerrainLightHeights(TrialMapCell *cell, short heights[2]);
+void UpdateTrialTerrainLighting(short column, short row, short variation);
+void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
+                          TrialTerrainLightSamples *samples);
 
 short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
                          int count, int switches);

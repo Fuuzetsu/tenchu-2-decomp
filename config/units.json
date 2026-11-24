@@ -6690,6 +6690,14 @@
       ]
     },
     {
+      "start": "0x3dc7c",
+      "size": 48,
+      "source": "src/trial.exe/terrain_light_heights.c",
+      "functions": [
+        "GetTrialTerrainLightHeights"
+      ]
+    },
+    {
       "start": "0x40320",
       "size": 208,
       "source": "src/game.exe/map_distance.c",

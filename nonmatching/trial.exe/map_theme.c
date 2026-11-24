@@ -75,5 +75,5 @@ void LoadTrialMapTheme(short theme, short keep_layout)
         DecodeTrialMap(TrialPackedMap);
     for (row = 0; row < 32; row++)
         for (column = 0; column < 32; column++)
-            UpdateTrialTerrainCell(column, row, 0);
+            UpdateTrialTerrainLighting(column, row, 0);
 }

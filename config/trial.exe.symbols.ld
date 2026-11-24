@@ -1,3 +1,12 @@
+/* Terrain light-height and face-shade references; see SOURCES.md. */
+PROVIDE(GetTrialTerrainLightHeights = 0x8004f47c);
+PROVIDE(ShadeTrialTerrainFace = 0x8004fd68);
+PROVIDE(TrialTerrainLightHeights = 0x8007a1ac);
+PROVIDE(TrialTerrainLightMaskOffsets = 0x8007a1c4);
+PROVIDE(TrialTerrainLightBase = 0x8007a1e4);
+PROVIDE(TrialTerrainSlopeShadeCorners = 0x8007a1f0);
+PROVIDE(TrialTerrainShadeCorners = 0x8007a220);
+PROVIDE(TrialTerrainShadeLevels = 0x8007a280);
 /* JP TRIAL.EXE: verified shared engine references; see SOURCES.md. */
 /* Trial theme resources and expanded map; verified retail calls and accesses. */
 PROVIDE(TrialMapPackFormat = 0x80012d10);
@@ -17,7 +26,7 @@ PROVIDE(FreeTrialMapTheme = 0x8004ccd0);
 PROVIDE(FindTrialTerrainVariant = 0x8004cd90);
 PROVIDE(DecodeTrialMap = 0x8004ce14);
 PROVIDE(FreeTrialTerrainModels = 0x8004f40c);
-PROVIDE(UpdateTrialTerrainCell = 0x8004f4ac);
+PROVIDE(UpdateTrialTerrainLighting = 0x8004f4ac);
 PROVIDE(TrialTerrainWorkspace = 0x80083e74);
 PROVIDE(TrialTerrainBuildScratch = 0x80083e78);
 PROVIDE(TrialLayoutObjectCount = 0x80083e7c);

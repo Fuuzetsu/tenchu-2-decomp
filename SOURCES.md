@@ -12121,3 +12121,133 @@ reachability and ordinary-play verification remain open.
 The TSV's reviewed spans/source ownership are checked directly; the generic
 inventory command does not yet support a TRIAL.EXE region. Its rejected target
 does not supply a complete automated census or change the partial denominator.
+
+## Trial terrain light heights, corner cache and face shading (2026-11-24)
+
+Primary evidence is the same pinned Japanese TRIAL.EXE (SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`,
+file base 80011800, GP 80083a44), instructions 8004f47c..80050398 and their
+callers. The previous resource milestone is `a810110`. Its provisional
+UpdateTrialTerrainCell at 8004f4ac is renamed UpdateTrialTerrainLighting after
+tracing its outputs into the face shader at 8004fd68 and mesh caller 8004da84.
+It constructs a lighting cache, not vertices or collision surfaces. The third
+argument is narrowed to short; theme loading passes zero, while the 8004f194
+caller passes one to enable brightness variation.
+
+Read-only reference revisions are unchanged:
+
+- `../tenchu-decomp` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`:
+  `src/trial.exe/BuildTrialTerrainModel.c` (corner lighting before face creation),
+  `GetTrialTerrainHeight.c`, and `terrain_geometry.h` were consulted. T1 uses
+  different terrain kinds, height handling, corner flags and RNG rules. No T1
+  implementation or symbol identity is assumed to match T2.
+- `../tenchu-shinobi-gaisen-pc` at
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  `docs/tenchu2-sandbox.md`: trial/editor terrain remains outside that importer.
+- `../tenchu-decomp-glitch-research` at
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  `reference/ghidra_types.h`: the TrialTerrain/Shade/Lighting search supplied no
+  corresponding T2 structure identity.
+- `../tenchu-viewer` at `677cdc1f37710eec17b0479e7714dc3be09f2003`,
+  `PROVENANCE.md`: Gaisen-derived metadata is not T2 lighting evidence.
+
+GetTrialTerrainLightHeights at 8004f47c / 48 compiles exactly. The nine direct
+calls are 8004f550, 8004f56c, 8004f588, 8004f5a8, 8004f5f4, 8004f610, 8004f62c,
+8004f674 and 8004f6b8. Its sequential halfword stores preserve alias effects:
+publish the high byte, load the live low byte, publish high+6, then low and 6-low.
+Both final values fit signed shorts, but intermediate writes can affect the
+source when outputs overlap cell fields.
+
+UpdateTrialTerrainLighting at 8004f4ac / 2,236 has direct calls at 8004cb94 and
+8004f194, plus mapmake calls at 800cd62c and 800ce844. Its complete C draft emits
+2,176 bytes with the same 184-byte frame; cached level reads and the combined
+bank-selection expression produce different instruction scheduling/length.
+ShadeTrialTerrainFace at 8004fd68 / 1,584 is called at 8004da84 with a 28-byte
+face stride and the cell's lighting-cache base. Its complete draft emits 1,548
+bytes with the same 40-byte frame; metadata extraction/register scheduling still
+differs. Neither draft contributes to exact C coverage. Whole-image scans of
+trial and all three overlays found no aligned stored pointers to these entries
+and no other direct calls. Indirect reachability is still open.
+
+New data bindings retain raw image ownership:
+
+| Binding | Address | Reviewed layout |
+| --- | --- | --- |
+| TrialTerrainLightHeights | 8007a1ac | Eleven signed halfword levels |
+| TrialTerrainLightMaskOffsets | 8007a1c4 | Sixteen signed mask corrections |
+| TrialTerrainLightBase | 8007a1e4 | Eleven brightness bytes |
+| TrialTerrainSlopeShadeCorners | 8007a1f0 | Two sets of four three-corner rows |
+| TrialTerrainShadeCorners | 8007a220 | Twelve four-corner halfword rows |
+| TrialTerrainShadeLevels | 8007a280 | Two eight-entry halfword channel maps |
+
+TrialTerrainWorkspace remains GP+430, now typed as twelve-byte records containing
+eleven shade samples and an unresolved trailing byte. Construction allocates
+33*33 records. The lighting body writes four records per cell and leaves their
+trailing bytes untouched. The fixture supplies explicit owned table values and
+checks adjacent bytes; no extracted binary tables or assets are committed.
+
+The center is sampled first, then left/upper-left/lower-left, right/upper-right/
+lower-right, upper and lower neighbors when the original 0/31 edge tests allow
+them. Coordinates are narrowed to short. Per-corner height pairs are cached,
+while action/rotation fields remain live. Sample indices 0..5 use high-byte+6
+heights; indices 6..10 use 6-low-byte heights. Above/equal masks retain slope bit 2
+and rotation-specific corner rules. Two nonzero masks contribute -32; isolated
+mask 1/8 contributes +48, while 2/4 contributes -32. The sixteen-entry correction
+and level base complete the clamped shade value.
+
+Variation runs only for mask 15 or empty-above/full-equal cases. One rand call
+tests modulo six, then a second draw reduces brightness by 16 plus its remainder
+modulo base>>2. The real RNG at 80071d80 updates 800cbe38. The original brightness
+table has nonzero divisors; a deliberately malformed zero entry verifies the
+unchanged MIPS division trap and pre-trap RNG state. Missing edge neighbors keep
+null pointers and zero height pairs. When the zero level compares equal, action
+and rotation reads go through address zero. Owned low-RAM fixtures preserve the
+original behavior; no claim is made about ordinary reachability under other
+tables or portable C behavior under a different compiler.
+
+Face metadata uses bank bit 15, height bits 12..14 and kind bits 9..11 of the
+texture-page halfword. Kind 4/5 uses rotated corner rows, with the first rotation
+unmasked and the later indices wrapped. Slope offsets affect the last two shades.
+Other kinds use bank-specific corner/channel rules; certain first-bank slopes
+write three shades and retain the fourth. Channel indices can go below zero into
+adjacent table storage. Writes affect only the first byte of each shade pair.
+Sample/table aliases are read sequentially, and fields outside those bytes remain
+unchanged. Names are descriptive T2 identities, not recovered debug symbols.
+
+`tools/check_trial_terrain_lighting.py` has scalar oracles for all three new
+routines and runs retail, rebuilt and 223 independent units (218 exact executable
+units including one assembly body, plus five drafts). All 2,220 helper cases
+pass: 35 height aliases/conversions, 2,144 face cases, forty lighting neighborhoods
+and one division trap. Cases span all eight kinds/heights and both banks, matching
+and mismatching slope heights, normal and unmasked rotations, retained triangle
+bytes, cache/channel-table aliases, low-RAM edge fields, live query/global
+changes, short transport, RNG and clamping. Trap cases check pre-trap state and
+ordered callbacks; normal cases also verify returning ABI.
+
+Four carried theme load/free lifetimes execute the real lighting cache for all
+1,024 cells, then consume those samples in 32 face-shading calls. They retain
+actual formatting, pack lookup/management, relocation, model/TIM processing,
+decoding and cleanup. Previously verified heap/model/TIM components support the
+resource oracle; none of the new routines serve as their own oracle. Compared
+state includes guarded metadata, cache records, models and the complete 256-KiB
+owned heap. Per-build totals are 35,620 height calls, 2,176 face calls, 4,137
+lighting entries, 181,984 clamps and 248 RNG draws. File acquisition/VSync
+registration and GPU transport remain supplied. Mesh creation, rendered output,
+actual device behavior and ordinary play are not established.
+
+The original resource checker still passes all 218 cases/operations with 221
+independent units after its optional callback/supplied-boundary extension.
+Required check-all passes thirteen exact images; test passes 34 tool tests and
+234-file Python lint/format checks. Exact C is now 881 image-local functions /
+441,708 text bytes / 655 units. Trial is 308 C functions / 120,744 text bytes /
+217 C units; its read-only/assembly spans are unchanged. The partial reviewed TSV
+has 334 entries (308 exact C, one assembly, 25 drafts). Main remains 479 exact C
+and 35 drafts. No sibling repository, asset, binary, RAM capture or generated
+output is modified or committed.
+
+Next are candidate mesh spans 8004d078..8004df98, 8004df98..8004f150,
+8004f150..8004f30c and 8004f30c..8004f40c, followed by collision construction
+around 80050398..80050cac. These return-delimited research boundaries still need
+full review. Complete geometry/resource/placement integration, matching gaps,
+all other images, full inventories/SDK/data/indirect audits and ordinary play
+remain required for the active multi-image goal.

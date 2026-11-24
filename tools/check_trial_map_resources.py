@@ -46,7 +46,7 @@ NAMES = {
     "FindTrialTerrainVariant": "variant",
     "DecodeTrialMap": "decode",
     "FreeTrialTerrainModels": "chunks",
-    "UpdateTrialTerrainCell": "cell",
+    "UpdateTrialTerrainLighting": "cell",
     "LoadFilePack": "pack",
     "LoadFile": "file",
     "FindDiscFile": "find",
@@ -107,8 +107,11 @@ def payload(name, args, read):
 
 
 class ResourceMachine(ThinkingMachine):
-    def __init__(self, image, s, gp, sources=()):
+    event_payload = staticmethod(payload)
+
+    def __init__(self, image, s, gp, sources=(), *, names=NAMES, supplied=SUPPLIED):
         super().__init__(image, gp=gp, sqrt_address=s["SquareRoot0"])
+        self.supplied = supplied
         self.symbols, self.events, self.files = s, [], {}
         self.mutations, self.occurrences, self.totals = {}, Counter(), Counter()
         self.routes = {}
@@ -119,7 +122,7 @@ class ResourceMachine(ThinkingMachine):
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.redirect, at, begin=entry, end=entry
             )
-        for name, event in NAMES.items():
+        for name, event in names.items():
             at = self.routes.get(s[name], s[name])
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, event, begin=at, end=at
@@ -138,14 +141,14 @@ class ResourceMachine(ThinkingMachine):
 
     def boundary(self, cpu, address, size, name):
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4))
-        event = payload(name, args, lambda at, size: get(self, at, size))
+        event = self.event_payload(name, args, lambda at, size: get(self, at, size))
         self.events.append(event)
         key = (name, self.occurrences[name])
         self.occurrences[name] += 1
         self.totals[name] += 1
         for at, contents in self.mutations.get(key, ()):
             put(self, at, contents)
-        if name in SUPPLIED:
+        if name in self.supplied:
             result = 0
             if name in ("find", "read"):
                 pointer, length = self.files[event[1]]
@@ -203,6 +206,8 @@ def initial_state(s):
 
 
 class Expected:
+    event_payload = staticmethod(payload)
+
     def __init__(self, machines, component, s, state):
         self.machines, self.component, self.s, self.state = (
             machines,
@@ -218,7 +223,7 @@ class Expected:
 
     def emit(self, name, *args):
         self.events.append(
-            payload(name, args, lambda at, size: peek(self.state, at, size))
+            self.event_payload(name, args, lambda at, size: peek(self.state, at, size))
         )
         key = (name, self.occurrences[name])
         self.occurrences[name] += 1
