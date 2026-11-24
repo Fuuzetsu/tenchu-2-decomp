@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 14,507 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 15,487 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -676,16 +676,25 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **923 functions / 464,604 text bytes in 690 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-36 additional data units own **39,139 initialized bytes**. Fourteen GAME
-units account for 15,234 bytes in actor, terrain, stealth, AI and item tables,
+37 additional data units own **40,119 initialized bytes**. Fifteen GAME
+units account for 16,214 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
 tables, three actor command tables, four physical-button mappings and all 33
 Hermite spline rows, plus standard/stealth camera poses, mode selectors and
-character-specific camera origins. The other twenty-two units own the game data module's
+character-specific camera origins, plus 24 map-render and 24 texture-animation rows,
+nine story-region overrides and eight visibility windows. The other twenty-two units own the game data module's
 actor, motion, cast, stealth, weapon-timing and loot definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
+The 980-byte map-engine table block has named rendering flags and palette-animation
+fields. Actual resource selection, mission/story loading, drawing, visibility,
+streaming and animation consumers pass 2,226 authored-data cases plus 1,664 carried
+texture/palette updates. Independent C rejects reads from the original table span
+and checks all relocated data and guards. File acquisition, allocation in loader
+cases, final drawing/projection and device calls remain supplied; loader animation
+setup is checked separately through the real effect pool. These are CPU checks,
+not rendered-map or ordinary-play evidence.
 The camera tables retain all 44 standard poses, 37 mode selectors, 28 stealth
 poses and 21 origins, including vector pads and the idle selector's reads into
 the following ready table. Relocated data and actual consumers pass 976 endpoint
@@ -871,6 +880,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_fragment_effects.py # fragments, initializer draft, matrix motion, packets and complete lifetime
 ./dev.sh python3 tools/check_map_resources.py     # map texture selection, archive upload and cleanup
 ./dev.sh python3 tools/check_map_models.py        # map cache allocation/compaction, model rebasing, release and animations
+./dev.sh python3 tools/check_map_data.py          # authored render/animation/override/window tables and independent actual consumers
 ./dev.sh python3 tools/check_map_object_loading.py # complete object loader, file variants, records and real resource lifecycle
 ./dev.sh python3 tools/check_map_objects.py       # object registration/removal, flame contacts, dispatch and resource cleanup
 ./dev.sh python3 tools/check_map_object_contacts.py # breakables, doors, contact actions and action lookup

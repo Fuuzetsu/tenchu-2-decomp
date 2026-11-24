@@ -20,7 +20,7 @@ void LoadMapTextures(short map)
         strcat(MapResourcePath, MapTextureArchive);
         LoadTimBundle(LoadFile(MapResourcePath));
     }
-    if (MapSettings[map].flags & 2) {
+    if (MapSettings[map].flags & MAP_SKY) {
         strrchr(MapResourcePath, '\\')[1] = 0;
         if (CurrentSequence == 16 || CurrentSequence == 17 ||
             CurrentSequence == 186 || CurrentSequence == 117 || CurrentSequence == 26)

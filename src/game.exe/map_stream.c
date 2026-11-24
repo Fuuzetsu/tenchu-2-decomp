@@ -58,7 +58,7 @@ void UpdateMapStreaming(short reset)
         z = MapCellsZ - 3;
     center_x = (MapOriginX + (MapCacheCenterX << 4) + 8) * 1000;
     center_z = (MapOriginZ + (MapCacheCenterZ << 4) + 8) * 1000;
-    if (!(MapSettings[ResidentMap].flags & 1) &&
+    if (!(MapSettings[ResidentMap].flags & MAP_KEEP_CELLS) &&
         (abs(PlayerActor->position->vx - center_x) >= 16000 ||
          abs(PlayerActor->position->vz - center_z) >= 16000 ||
          (ResidentMap == 4 && MapCachedViewMinY != MapViewMinY))) {

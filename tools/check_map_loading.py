@@ -280,6 +280,7 @@ def prepare_loading(
     map_id=0,
     resident=False,
     flags=0,
+    distance=22000,
     sequence=0,
     kind=0,
     position=(8000, -8000, 8000),
@@ -337,7 +338,7 @@ def prepare_loading(
     word(expected, STATS_POINTER, STATS)
     word(expected, CELLS_POINTER, CELLS)
     patch(expected, STATS, bytes((mission_kind,)))
-    word(expected, SETTINGS + map_index * 20, 22000)
+    word(expected, SETTINGS + map_index * 20, distance)
     word(expected, SETTINGS + map_index * 20 + 4, flags)
     half(expected, SEQUENCES + sequence * 16, kind)
     half(expected, ANIMATION_TABLE + map_index * 8, -1)
@@ -390,6 +391,7 @@ def loading_case(
     map_id=0,
     resident=False,
     flags=0,
+    distance=22000,
     sequence=0,
     kind=0,
     position=(8000, -8000, 8000),
@@ -408,6 +410,7 @@ def loading_case(
         map_id=map_id,
         resident=resident,
         flags=flags,
+        distance=distance,
         sequence=sequence,
         kind=kind,
         position=position,
@@ -583,7 +586,9 @@ def loading_case(
     if final_distance is not None:
         word(expected, SETTINGS + map_index * 20, final_distance)
     word(
-        expected, DEPTH, (final_distance if final_distance is not None else 22000) >> 4
+        expected,
+        DEPTH,
+        (final_distance if final_distance is not None else distance) >> 4,
     )
     run(machines, expected, LOAD, (map_id,), events=events)
 

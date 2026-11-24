@@ -70,7 +70,7 @@ void LoadStoryMap(short map)
         SetModelColors(0, 0);
         SetModelColors(1, 0);
     }
-    if (MapSettings[map].flags & 4) {
+    if (MapSettings[map].flags & MAP_BACKDROP) {
         strrchr(MapResourcePath, '\\')[1] = 0;
         strcat(MapResourcePath, MapBackdropFile);
         MapBackdrop = CreateModelInstance(LoadFile(MapResourcePath));
@@ -78,7 +78,7 @@ void LoadStoryMap(short map)
         MapBackdrop->root.coord.coord.t[1] = 0;
         MapBackdrop->root.coord.coord.t[2] = 0;
     }
-    if (MapSettings[map].flags & 2) {
+    if (MapSettings[map].flags & MAP_SKY) {
         if (CurrentSequence == 16 || CurrentSequence == 17 ||
             CurrentSequence == 186 || CurrentSequence == 117 || CurrentSequence == 26) {
             strrchr(MapResourcePath, '\\')[1] = 0;

@@ -14582,3 +14582,110 @@ function / 1,652 text bytes and no data, assembly or ordinary-play coverage.
 Required check-all passes all thirteen images; test passes 34 tool tests and
 257-file Python lint/format. No binary, asset, RAM capture or generated output is
 added to source control.
+
+
+## Main map settings, animations, story overrides and view windows (2026-11-25)
+
+Starting from `cd7a120`, `src/game.exe/map_data.c` owns 980 initialized bytes at
+80083950..80083d24 in the hash-verified JP GAME.EXE. The consecutive arrays are:
+
+- MapSettings at 80083950: 24 twenty-byte records / 480 bytes;
+- MapTextureAnimations at 80083b30: 24 eight-byte records / 192 bytes;
+- StoryMapOverrides at 80083bf0: nine twenty-byte records / 180 bytes;
+- MapViewWindows at 80083ca4: eight sixteen-byte records / 128 bytes.
+
+The following IdentityMatrix remains outside this unit. The source owns no
+alignment padding, binary blob or unrelated data. Initializer values come from
+the pinned JP image, not generated runtime samples or a sibling's approximations.
+
+The reviewed T2 LoadMapTextures (80047fbc), LoadMissionMap (800482f4), LoadStoryMap
+(80048e5c), DrawMap (8004c764), UpdateMapVisibility (8004b53c), UpdateMapStreaming
+(8004be14) and InitMapTextureAnimations (8004814c) establish the fields and uses.
+Settings contain signed full-word draw distance, unsigned flags and two signed
+halfword RGB triples. Flag 0x1 retains loaded cells and permits the all-loaded latch;
+flags 0x2/0x4 enable sky/backdrop resources; flag 0x8 rotates the first sky model on even
+ticks. The named flag constants replace those same numeric tests without changing
+instructions. The first color row applies at camera pitch >=224, the second below;
+the color-effect branch's existing narrowing/blue limit is unchanged.
+
+MapTextureAnimation names the target palette Y and three source palette rows.
+Its eight-byte layout replaces the anonymous four-short representation without
+changing ABI or the matching caller. A target of -1 disables both effects; other
+values remain unchecked. The original frame order 0,2,1,0,1,2,0,1 and intervals
+3,1,2,4,3,1,2,1 remain in the consumer. All 24 rows, including eleven disabled
+entries and duplicate palette definitions, are explicit.
+
+The story override loop scans exactly nine records for CurrentResource, changing
+the header's X/Z bounds for target 1 or the second region's X/Z bounds for target 2.
+Y fields remain untouched. The directional windows are inclusive signed cell
+offsets, selected by ((yaw+0x700)&0xfff)>>9. Their four equal pairs and the original
+edge clamps are preserved. No authored row is discarded as redundant and no
+index/resource validation is added to the engine.
+
+Read-only comparison source is `../tenchu-shinobi-gaisen-pc` at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/edition.rs`,
+`crates/tenchu-assets/src/tenchu2/level.rs` and
+`crates/tenchu-assets/src/tenchu2/level/background.rs`.
+These corroborate the JP table base, 24-map count,
+twenty-byte settings stride, distance/flags and sky/backdrop/rotation roles.
+The parser's bounds/distance validation and higher-level renderer behavior are
+not imported. T1 `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, `src/main.exe/WORLD.C`, provides
+stage-loading comparison context only; its stage configuration and model archive
+layout do not establish a T2 table identity. No T1 implementation is copied.
+
+`tools/check_map_data.py` independently links the table with each actual consumer
+in the existing source arena. Every compiled data payload must equal all 980
+retail bytes. Source execution rejects CPU reads from the retail table addresses;
+a deliberately executed load verifies the rejection hook for every source machine.
+No failed comparison is masked or rewritten. The existing fixtures retain their
+original table locations as expected-state storage, while independent consumers
+can only read the separately linked C data. All relocated bytes and both guards
+are checked after every returning call. Memory-read observations verify that all
+65 authored rows are consumed by independently linked code.
+
+The checker reuses the existing scalar expectations, owned buffers, ABI checks,
+resource/heap/model fixtures, SDK trig/length/rotation code and bounded GTE model.
+Existing draw cases accept an optional complete settings payload; loading cases
+accept a distance with their unchanged 22000 default. Their previous synthetic
+cases and live-callback behavior remain available and pass unchanged.
+
+All 360 resource cases cover 24 maps, resident selections, normal/alternate sky
+archives and complete TIM upload/free boundaries. All 960 drawing cases cover
+both color rows, pitch threshold neighbors, even/odd sky updates, layout modes,
+color effects, model rejection and flags. Another 384 visibility cases exercise
+all eight windows, cardinal/diagonal/sector-edge views, campaign/story focus and
+map-four vertical boundaries. Actual nearby marking and distance/trigonometry
+execute; the final projection predicate is supplied.
+The threshold samples are checked through the actual SDK approximations: vertical
+deltas -3570/-3580 with horizontal delta 10000 produce pitches 223/224; view
+directions (6600,16000)/(6626,16000) and (-6626,16000)/(-6650,16000) cross sectors
+3/4 and 3/2. Merely adjacent floating-point angles are not assumed to cross a
+quantized SDK boundary.
+
+All 144 mission-loading and 210 story-loading cases exercise authored background
+flags, map-specific rotations, resident reuse, layout/cache resets, region
+selection, all nine overrides and their adjacent resource values. The special
+depth additions are preserved. File contents/acquisition, loader allocation and
+object initialization remain supplied. These loader cases also supply animation
+setup so it is verified separately from the resource/cache expectation.
+
+Another 144 streaming cases cover authored retention flags, camera displacement,
+pending cells and the all-loaded early return. All 24 rows run the actual animation
+initializer; the thirteen enabled pairs use real pool allocation and carry through 1,664
+actual texture/palette update calls and SDK move-packet generation. Full payload,
+phase/counter, packet and owned-state expectations agree. Final GPU submissions,
+model drawing, view publication and device boundaries retain the existing hooks.
+These are source/CPU checks, not physical-disc, rendered-map or ordinary-play
+evidence. The complete drawing/story-loading drafts remain outside exact C.
+
+Regressions pass 120 model setup/rebase, two reset, 144 release, 109 cache and
+96 animation cases plus 100 ticks; 444 resource, 30 mission-load, 80 story-load,
+352 draw/four cleanup and 213 culling cases; and 171 streaming cases, fourteen
+file-lifecycle ticks and three XA handoffs. The increment adds one data unit /
+980 bytes, with no increase to matching text/function, assembly or ordinary-play
+coverage. Generated wrappers, compiler output, disassembly, images and fixture
+outputs remain ignored.
+Required check-all passes all thirteen images; test passes 34 tool tests and
+258-file Python lint/format. No binary, asset or generated output enters Git.

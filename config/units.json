@@ -4150,6 +4150,13 @@
         "start": "0x72828",
         "size": 2788
       }
+    },
+    {
+      "source": "src/game.exe/map_data.c",
+      "data": {
+        "start": "0x72150",
+        "size": 980
+      }
     }
   ],
   "game/event.bin": [

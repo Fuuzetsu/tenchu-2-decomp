@@ -39,7 +39,7 @@ void LoadMissionMap(short map)
         SetModelColors(0, 0);
         SetModelColors(1, 0);
     }
-    if (MapSettings[map].flags & 4) {
+    if (MapSettings[map].flags & MAP_BACKDROP) {
         strrchr(MapResourcePath, '\\')[1] = 0;
         strcat(MapResourcePath, MapBackdropFile);
         MapBackdrop = CreateModelInstance(LoadFile(MapResourcePath));
@@ -47,7 +47,7 @@ void LoadMissionMap(short map)
         MapBackdrop->root.coord.coord.t[1] = 0;
         MapBackdrop->root.coord.coord.t[2] = 0;
     }
-    if (MapSettings[map].flags & 2) {
+    if (MapSettings[map].flags & MAP_SKY) {
         strrchr(MapResourcePath, '\\')[1] = 0;
         strcat(MapResourcePath, MapBackgroundFile);
         MapBackground = CreateModelInstance(LoadFile(MapResourcePath));

@@ -21,6 +21,18 @@ typedef struct MapRenderSettings {
     short background_colors[2][3];
 } MapRenderSettings;
 
+enum MapRenderFlags {
+    MAP_KEEP_CELLS = 1,
+    MAP_SKY = 2,
+    MAP_BACKDROP = 4,
+    MAP_ROTATING_SKY = 8
+};
+
+typedef struct MapTextureAnimation {
+    short target_palette_y;
+    short palette_frames_y[3];
+} MapTextureAnimation;
+
 typedef struct MapLayoutHeader {
     short origin_x, origin_y, origin_z;
     short cells_x, cells_y, cells_z;
@@ -70,7 +82,7 @@ extern short *MapCellSlots;
 extern short MapModelPageOwners[MAP_MODEL_PAGES];
 extern short ResidentMap;
 extern short MapOriginX, MapOriginY, MapOriginZ;
-extern short MapTextureAnimations[][4];
+extern MapTextureAnimation MapTextureAnimations[];
 
 void InitMapModel(ModelInstance *model, ModelHeader *header);
 void RebaseMapModel(ModelInstance *model, ModelHeader *header, void *previous);

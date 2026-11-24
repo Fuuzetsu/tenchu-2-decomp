@@ -14,7 +14,7 @@ void DrawMap(void)
     int value, blue, green;
     signed char background_blue;
 
-    if (MapSettings[ResidentMap].flags & 2) {
+    if (MapSettings[ResidentMap].flags & MAP_SKY) {
         background_view.vpx = background_view.vpy = background_view.vpz = 0;
         background_view.super = 0;
         background_view.vrx = CameraReferenceView.vrx - CameraReferenceView.vpx;
@@ -26,7 +26,7 @@ void DrawMap(void)
         ModelDrawMode = 4;
         ModelDepthLimit = 2047;
         DrawModelInstance(MapSecondBackground);
-        if ((MapSettings[ResidentMap].flags & 8) && !(GameTick & 1)) {
+        if ((MapSettings[ResidentMap].flags & MAP_ROTATING_SKY) && !(GameTick & 1)) {
             MapBackground->root.coord.flg = 0;
             MapBackground->parts[0].rotation.vy++;
             UpdateModelPart(&MapBackground->parts[0]);
@@ -35,14 +35,14 @@ void DrawMap(void)
         ModelDepthLimit = depth;
     }
     GsSetRefView2(&CameraReferenceView);
-    if (MapSettings[ResidentMap].flags & 4) {
+    if (MapSettings[ResidentMap].flags & MAP_BACKDROP) {
         ModelDrawMode = 5;
         DrawModelInstance(MapBackdrop);
     }
     if (MapAlternateLayout &&
         (ResidentMap == 5 || ResidentMap == 6 || CurrentSequence == 126))
         ModelDrawMode = 0x8003;
-    else if (MapSettings[ResidentMap].flags & 2)
+    else if (MapSettings[ResidentMap].flags & MAP_SKY)
         ModelDrawMode = 0x8002;
     else
         ModelDrawMode = 0x8003;
@@ -60,7 +60,7 @@ void DrawMap(void)
                 MapModelSlots[i].model.header->signature = 0;
         }
     }
-    if ((short)vertical == MapPresentCells && (MapSettings[ResidentMap].flags & 1))
+    if ((short)vertical == MapPresentCells && (MapSettings[ResidentMap].flags & MAP_KEEP_CELLS))
         MapAllCellsLoaded = 1;
     if (ResidentMap != 0 && ResidentMap != 2 && ResidentMap != 9 &&
         ResidentMap != 14 && ResidentMap != 16 && ResidentMap != 18) {

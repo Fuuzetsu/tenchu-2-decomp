@@ -117,6 +117,7 @@ def story_case(
     sequence=0,
     resource=0,
     flags=0,
+    distance=22000,
     fog=0,
     dimensions=(6, 3, 6),
     origin=(0, 0, 0),
@@ -134,6 +135,7 @@ def story_case(
         resident=resident,
         sequence=sequence,
         flags=flags,
+        distance=distance,
         fog=fog,
         dimensions=dimensions,
         origin=origin,
@@ -353,7 +355,7 @@ def story_case(
     events += [("pack", None), ("objects", map_index)]
     if final_distance is not None:
         word(expected, SETTINGS + map_index * 20, final_distance)
-    depth = (final_distance if final_distance is not None else 22000) >> 4
+    depth = (final_distance if final_distance is not None else distance) >> 4
     if final_resource is not None:
         resource = final_resource
         half(expected, RESOURCE, resource)

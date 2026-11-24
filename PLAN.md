@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 14,507
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 15,487
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -371,16 +371,23 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 923 function bodies / 464,604 text bytes in 690 units, counting
 shared functions separately in each compiled image.
-36 separate data units now own 39,139 initialized bytes: fourteen main
-units / 15,234 bytes across actor, terrain, stealth, AI and item tables, including
+37 separate data units now own 40,119 initialized bytes: fifteen main
+units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
 sequence/start tables, three actor command tables, four button mappings and
-all 33 spline basis rows, standard/stealth camera poses, mode selectors and origins;
+all 33 spline basis rows, standard/stealth camera poses, mode selectors and origins,
+24 map-render and 24 animation rows, nine story overrides and eight visibility windows;
 twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+The map-engine data and actual consumers pass 2,226 authored-data cases and 1,664
+carried texture/palette updates. Independently linked C rejects reads from the
+original table span and preserves all relocated data/guards. File acquisition,
+loader allocation/animation setup, final drawing/projection and device boundaries
+are supplied; animation setup separately executes the actual effect pool. These
+are CPU/source checks, not ordinary-play or rendered-map evidence.
 Camera data and actual consumers pass 976 endpoint cases, 1,024 dispatch cases,
 288 carried updates and 568 stealth searches with the retail table locations
 poisoned in independent-source runs. All 44 standard poses, 37 selectors,
@@ -13493,3 +13500,57 @@ Continue main game/engine matching and source data ownership, followed by the
 remaining editor loop/resource/rendering paths and other executables/modules.
 Main SDK/indirect-call and all-image boundary audits, TRIAL data-fixture support
 and ordinary-play integration remain open. The complete multi-image goal is active.
+
+
+## Main map-engine data and independent consumers (2026-11-25)
+
+Starting from `cd7a120`, map_data.c owns all 980 initialized bytes at
+80083950..80083d24: 24 rendering settings, 24 paired texture/palette-animation
+rows, nine story-region overrides and eight directional visibility windows.
+The existing consumers establish the record widths and meanings; the PC sibling
+corroborates the JP stage-table base and sky/backdrop flags. No T2 debug symbols
+or unverified T1 identity is claimed.
+
+Named flags describe cell retention, sky/backdrop loading and sky rotation.
+MapTextureAnimation replaces the unnamed four-halfword rows with a target CLUT
+row and three source CLUT rows, preserving the eight-byte layout and all matching
+instructions. The source retains duplicate/zero rows, disabled -1 targets, exact
+colors/distances, story resource/target selectors and paired equal view windows.
+There are no new bounds checks or changes to animation order/timing, map-four
+streaming underflow, color narrowing or story-bound arithmetic.
+
+The new checker independently compiles the data with each of seven actual
+consumers. Source machines reject every CPU read from the retail table span;
+an intentional original-table load verifies that guard before the cases run.
+The entire relocated payload and its guards are checked after every returning
+call, alongside the existing owned-memory, ordered-call and ABI expectations.
+All 65 authored rows receive independent-source reads.
+
+All 360 texture-resource, 960 drawing, 384 view-window, 144 mission-loading,
+210 story-loading/override, 144 streaming and 24 animation-row cases pass original,
+rebuilt and independent C. The thirteen enabled animation rows also pass 1,664
+carried texture/palette updates with actual pool allocation and SDK move packets.
+File acquisition, loader allocation/object initialization and animation setup,
+final drawing/projection/view publication and device calls are supplied boundaries.
+Animation setup is exercised separately. These 2,226 cases and 1,664 updates do
+not establish physical disc transport, rendered maps or ordinary play.
+
+Existing regressions retain 120 model setup/rebase, two storage reset, 144 release,
+109 cache and 96 animation cases plus 100 animation ticks; 444 resource-selection,
+30 mission-loading, 80 story-loading, 352 drawing/four cleanup and 213 culling
+cases also pass. Streaming retains 171 cases, fourteen actual file lifecycle ticks
+and three XA handoffs. The two complete rendering/story-loading drafts still
+compile to 1,736/4,792 bytes against retail's 1,744/4,868 and remain nonmatching.
+
+Required check-all passes all thirteen images; test passes 34 tool tests and
+258-file Python lint/format. No binary, asset or generated fixture output is committed.
+
+GAME initialized data is now 15,487 bytes, alongside unchanged 739 small-data
+bytes. Data-only ownership is 37 units / 40,119 initialized bytes across images,
+including fifteen GAME units / 16,214 bytes. Exact text remains 923 image-local
+functions / 464,604 bytes / 690 units, including 480 GAME functions and 34 complete
+main drafts. Handwritten assembly and ordinary-play coverage are unchanged.
+
+Continue main game/engine matching and remaining source data, the SDK/indirect-call
+and all-image boundary audits, other executable/module recovery and ordinary-play
+integration. The full multi-image goal remains active.

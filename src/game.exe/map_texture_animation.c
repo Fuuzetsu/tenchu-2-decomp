@@ -5,7 +5,7 @@ void InitMapTextureAnimations(short map)
 {
     TextureAnimationEffect *texture, *palette;
 
-    if (MapTextureAnimations[map][0] != -1) {
+    if (MapTextureAnimations[map].target_palette_y != -1) {
         texture = CreateTextureAnimationEffect();
         texture->height = 32;
         texture->width = 8;
@@ -33,18 +33,18 @@ void InitMapTextureAnimations(short map)
         palette->width = 16;
         palette->count = 8;
         palette->target_x = 944;
-        palette->target_y = MapTextureAnimations[map][0];
+        palette->target_y = MapTextureAnimations[map].target_palette_y;
         palette->source_x[0] = palette->source_x[1] = palette->source_x[2] =
         palette->source_x[3] = palette->source_x[4] = palette->source_x[5] =
         palette->source_x[6] = palette->source_x[7] = 944;
-        palette->source_y[0] = MapTextureAnimations[map][1];
-        palette->source_y[1] = MapTextureAnimations[map][3];
-        palette->source_y[2] = MapTextureAnimations[map][2];
-        palette->source_y[3] = MapTextureAnimations[map][1];
-        palette->source_y[4] = MapTextureAnimations[map][2];
-        palette->source_y[5] = MapTextureAnimations[map][3];
-        palette->source_y[6] = MapTextureAnimations[map][1];
-        palette->source_y[7] = MapTextureAnimations[map][2];
+        palette->source_y[0] = MapTextureAnimations[map].palette_frames_y[0];
+        palette->source_y[1] = MapTextureAnimations[map].palette_frames_y[2];
+        palette->source_y[2] = MapTextureAnimations[map].palette_frames_y[1];
+        palette->source_y[3] = MapTextureAnimations[map].palette_frames_y[0];
+        palette->source_y[4] = MapTextureAnimations[map].palette_frames_y[1];
+        palette->source_y[5] = MapTextureAnimations[map].palette_frames_y[2];
+        palette->source_y[6] = MapTextureAnimations[map].palette_frames_y[0];
+        palette->source_y[7] = MapTextureAnimations[map].palette_frames_y[1];
         texture->interval[0] = palette->interval[0] = 3;
         texture->interval[1] = palette->interval[1] = 1;
         texture->interval[2] = palette->interval[2] = 2;

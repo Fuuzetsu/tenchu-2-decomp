@@ -174,6 +174,7 @@ def draw_case(
     rotation=0,
     replies=None,
     mutations=None,
+    settings=None,
 ):
     resident, alternate, sequence = map(short, (resident, alternate, sequence))
     replies, mutations = replies or {}, mutations or {}
@@ -195,14 +196,17 @@ def draw_case(
             *((model - 8, 196) for model in BACKGROUNDS),
         ),
     )
-    for index in range(-1, 25):
-        patch(
-            expected,
-            SETTINGS + index * 20,
-            struct.pack(
-                "<iI6h", 12345 + index * 100, flags, *(short(c) for c in colors)
-            ),
-        )
+    if settings is None:
+        for index in range(-1, 25):
+            patch(
+                expected,
+                SETTINGS + index * 20,
+                struct.pack(
+                    "<iI6h", 12345 + index * 100, flags, *(short(c) for c in colors)
+                ),
+            )
+    else:
+        patch(expected, SETTINGS, settings)
     half(expected, RESIDENT, resident)
     half(expected, ALTERNATE, alternate)
     half(expected, SEQUENCE, sequence)
