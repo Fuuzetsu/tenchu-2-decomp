@@ -85,8 +85,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 351 matching engine functions / 166,360 text bytes in
-250 units, plus 1,462 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 352 matching engine functions / 168,700 text bytes in
+251 units, plus 1,462 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -147,8 +147,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 385 reviewed entries remain a
-partial census: 351 matching C, one assembly body and 33 complete drafts.
+executed draft with 30 differing words. Trial's 387 reviewed entries remain a
+partial census: 352 matching C, one assembly body and 34 complete drafts.
 Normal/ready/crouch control, status, stealth and item initiation add another
 7,793 cases and 195 carried state-dispatch ticks against retail/rebuilt/independent
 C. Command recognition, RNG, velocity, recovery, consumption and action wrappers
@@ -177,6 +177,17 @@ through 64 actor and 64 item ticks, four actual drops and 256 supplied draws;
 eighteen carried ledge/trap checks execute real activation before eligibility.
 Terrain samples, poses, motion selection/timing and presentation remain supplied.
 Data-only, handwritten and ordinary-play coverage are unchanged.
+Trial activation now matches all 2,340 bytes through shared main/trial source,
+preserving corpse-driven quotas, kind-0x10 exemptions, 6,000-unit retirement and
+small-population resume rules. Another 1,512 cases cover policy, boundaries and
+nine actual collision-body lifecycle steps. Trial physics is a complete shared
+4,504-byte draft with 44 instruction differences, including the same frame
+mismatch as main. Another 1,161 cases cover terrain recovery, water/hazards,
+low player probes and ordered contacts. Three carried sequences execute 161
+physics calls with actual terrain queries, plus 64 actor and 64 item ticks,
+four real drops and 256 supplied draws. Contact generation, poses, motion
+selection/timing, equipment and presentation remain supplied. No ordinary-play
+coverage is added.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -399,7 +410,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 943 function bodies / 496,716 text bytes in 707 units, counting
+Total exact C is 944 function bodies / 499,056 text bytes in 708 units, counting
 shared functions separately in each compiled image.
 37 separate data units now own 40,119 initialized bytes: fifteen main
 units / 16,214 bytes across actor, terrain, stealth, AI and item tables, including
@@ -13878,8 +13889,82 @@ Trial is 351 / 166,360 / 250 with 1,462 read-only bytes. Its partial census cont
 remains 480 exact C plus 34 complete drafts; data-only and handwritten totals are
 unchanged.
 
-Continue the main physics/attack and other documented matching gaps. Trial's
-UpdateCurrentActorPhysics at 8001d4dc..8001ef98 remains raw (6,844 bytes versus the
-4,416-byte main candidate) and is the next connected engine investigation. Finish
+Continue the main physics/attack and other documented matching gaps. The initial
+trial listing at 8001d4dc..8001ef98 was 6,844 bytes but contains two functions:
+physics at 8001d4dc..8001e674 (4,504) and activation at 8001e674..8001ef98 (2,340),
+as established in the next increment. The former merged-boundary assumption did
+not contribute to coverage. Finish
 the trial/other-image census, remaining executable/module and data/SDK/indirect-call
 recovery, then ordinary-play integration. The complete multi-image goal remains active.
+
+## Trial physics and exact actor activation (2026-11-25)
+
+Starting from `90b6ca0`, trial UpdateCurrentActorPhysics has a complete readable
+4,504-byte draft and UpdateActorActivation matches all 2,340 bytes. Both share
+main-image source through src/shared/actor_physics.inc and actor_activation.inc.
+Main activation remains exact at 2,092 bytes. Main physics remains a 4,416-byte
+draft with 44 differing words; trial physics has the same 44-word pattern.
+Thirty-two differences are stack references (80-byte compiled versus 104-byte
+retail frame), with twelve remaining scheduling/register differences. No unused
+storage, fixed-register variables or compiler-only scaffolding was introduced.
+
+The earlier 6,844-byte trial listing merged two functions. Physics returns at
+8001e66c/8001e670; activation begins its own 368-byte frame at 8001e674 and ends
+before SetActorCollision at 8001ef98. The partial reference census now separates
+these boundaries. This corrects an investigation note, not previously counted
+exact coverage.
+
+Trial physics removes the campaign fatal-fall special, drops held trial items
+after hazard death, omits the death-music streaming guard and uses 16-unit missing
+floor recovery and 64-unit stationary wall nudges. A short terrain effect of 19
+suppresses blocked-wall sliding even when health/height prevents death. Player
+actions 0, 0x100 and 0x200..0x204 add a low probe with Y minus 490 and a narrowed
+width plus thirty. Water depths, signed widths, ordered weapon/body/prop contacts,
+knockback RNG and the retained result controlling later prop pushes are preserved.
+
+Trial activation selects a corpse-priority quota when more than half of active
+actors are dead, unless the camera actor is attacking. Fewer than five active
+actors select four heading-based resume slots. Retirement exempts kind family
+0x10 and uses distance greater than 6,000. At fewer than twelve total actors,
+all suspended actors in the view band may resume; otherwise its retained active
+count limits them to ActiveActorLimit plus one. Retiring actors does not decrement
+that captured count. The original partition swaps, home copies, visibility and
+signed-health rules remain intact.
+
+tools/check_trial_physics.py passes 1,161 cases: 282 recovery/low-probe,
+416 water/effect/falling and 463 ordered-contact cases. Three carried sequences
+execute 96 real-terrain falling/submerged ticks and 65 physics calls through a
+lethal hit, 64 actor-state ticks and 64 item ticks. Four actual drops reach their
+landed handlers, with 256 supplied draws. The authored eight-frame clip duration
+agrees with the supplied motion timeline; physics and hurt compute the launch,
+arc and landing themselves. Terrain height/probe, collision iteration, RNG,
+direction/velocity, damage, hurt/death and item allocation/dispatch execute.
+Contact generation, poses, motion selection/timing, equipment and presentation
+remain supplied. These are CPU integration checks, not ordinary-play evidence.
+
+tools/check_trial_activation.py passes 1,512 cases: 108 budget/cadence, 1,088 trial
+policy, 286 ranges/headings, 21 home/live-callback and nine actual body-collision
+lifecycle steps. All 256 kinds, 36-entry partitions, corpse policy, population
+thresholds and stale counts are covered. Exact gate tests supply distance/heading
+returns; the other groups execute retail math, including its approximate square
+root (a 6,001-unit axis displacement yields 5,992). Real body collision allocation,
+removal and reactivation preserve owner pointers, dimensions and corpse height.
+Action, weapon and pose boundaries remain supplied.
+
+Both checkers compare retail, rebuilt and all 251 independently linked trial C
+units plus the handwritten compactor; physics also links its draft and hurt.
+They compare full guarded owned memory, globals, ordered boundary calls and
+returning ABI. Main regressions retain 331 physics and 457 activation cases plus
+nine actual collision-body steps. Required check-all passes all thirteen images;
+test passes 34 tool tests and 264-file Python lint/format.
+
+Exact C is now 944 image-local functions / 499,056 text bytes / 708 units. Trial
+is 352 / 168,700 / 251 with 1,462 read-only bytes. Its partial census has 387
+entries: 352 exact C, 34 complete drafts and one handwritten function. Main
+remains 480 exact C plus 34 drafts. Data-only, handwritten and ordinary-play
+coverage are unchanged; probes, images and generated listings remain ignored.
+
+Continue main physics/attack and the other documented matching gaps using both
+image variants as evidence, then the remaining trial/other-image census and
+game/engine bodies. Finish remaining executable/module, data, SDK and indirect-call
+recovery and ordinary-play integration. The complete multi-image goal stays active.

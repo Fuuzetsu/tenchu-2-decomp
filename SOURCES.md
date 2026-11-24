@@ -15129,3 +15129,96 @@ units and 120 read-only bytes. Global exact C is 943 / 496,716 / 707; trial is
 Main's 34 drafts, trial's 33 drafts, initialized-data-only ownership and handwritten
 coverage remain separate. All generated probes/listings remain ignored under
 .build/trial-damage-20261125 and .build/match; no assets or binary outputs are committed.
+
+## Trial physics boundary and actor activation variants (2026-11-25)
+
+The original trial image remains hash-pinned in config/images.json. The prior
+ignored listing .build/trial-damage-20261125/physics.s covered two functions:
+UpdateCurrentActorPhysics at 8001d4dc..8001e674 (4,504 bytes) and
+UpdateActorActivation at 8001e674..8001ef98 (2,340). The physics return at
+8001e66c and its stack-restoring delay slot at 8001e670 precede activation's
+separate 368-byte frame. SetActorCollision starts at 8001ef98. The merged span
+was an investigation assumption, never a matching-coverage unit. The reviewed
+trial TSV now records both bodies separately.
+
+Candidates were nonmatching/game.exe/actor_physics.c and
+src/game.exe/actor_activation.c at this repository's `90b6ca0`. They now share
+src/shared/actor_physics.inc and actor_activation.inc through explicit main/trial
+wrappers. Existing verified trial calls, globals and GP bindings are reused.
+DeathMusicPath at 8001220c is verified from the physics death path at 8001d6e4;
+it is distinct from DamageDeathMusicPath at 80012228. This binds original string
+data without claiming additional C data ownership.
+
+Trial physics removes main's action-0x702 fatal-fall special and directly handles
+material category 0x400. It narrows the terrain-effect return to a short, drops
+trial carriers after hazard death and lacks the campaign streaming guard on
+player XA death music. That retained effect result also suppresses wall sliding
+at 19 when health or clearance prevents death. Missing-floor recovery uses
+escape-vector components times sixteen, while stationary wall nudges use sixty-four;
+main uses sixty-four and 256 respectively. The additional player low probe is
+restricted to actions 0, 0x100 and 0x200..0x204, with Y minus 490 and short width
+plus thirty. It clears horizontal velocity without setting the usual blocked flag.
+All water/gravity/step and ordered weapon/body/prop branches are retained.
+
+With the pinned ordinary profile and eight verified current-actor/water GP
+imports, main emits 4,416 bytes and trial 4,504. Both retain 44 differing words:
+32 stack/frame references and twelve scheduling/register differences around
+wall turning, iterator narrowing and prop-top calculation. The draft frame is
+80 bytes versus retail's 104. This is complete readable, behavior-checked source,
+not exact-C coverage; no dummy storage or forced registers were added.
+
+Activation matches all 2,340 trial bytes with ActiveActorLimit and ActorCount
+as GP imports, while main's 2,092 bytes remain exact. The trial body reads
+CameraActor->state before selecting its corpse-majority or low-active-count
+policy. Its kind-family 0x10 retirement exemption, 6,000-unit threshold and
+ActorCount-below-twelve resume exception are instruction-verified. Larger
+populations use the captured active count and increment it only on eligible
+view-band resumes; retirement does not replenish it. The stable camera eye copy,
+live heading/callback reads, unstable corpse/living partition and full home copies
+remain the main algorithm's verified semantics.
+
+Read-only context: ../tenchu-decomp at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+src/main.exe/HUMAN.C::DefaultActionHumanoid and
+src/main.exe/WORLD.C::ActivateHumans; ../tenchu-shinobi-gaisen-pc at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+crates/tenchu-core/src/tenchu2/physics.rs and world/activation.rs. Their names and
+related behavior are context only; T2 trial's own instructions establish its
+boundaries, constants and policies. PC options and world architecture are not
+imported. The existing main-T2 physics/activation provenance above continues to
+apply. ../tenchu-decomp-glitch-research README.md at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` retains the ordinary BizHawk workflow
+as the runtime evidence path.
+../tenchu-viewer README.md at `677cdc1f37710eec17b0479e7714dc3be09f2003`
+distinguishes static preview from live observations. No sibling is modified.
+
+tools/check_trial_physics.py reuses the reviewed trial actor/damage/terrain/item
+fixtures, independently linking all 251 exact C units, the assembly compactor
+and the physics/hurt drafts. It passes 1,161 cases (282 recovery/low probe,
+416 water/hazards/falling and 463 ordered contacts), including signed narrowing,
+effect suppression independent of death, missing floors and collision order.
+Three carried sequences execute 161 physics calls with actual height/probe code;
+the lethal-hit sequence includes 64 actor and 64 item ticks, four real drops and
+256 supplied draws through landed pickup handlers. Its authored eight-frame clip
+duration matches the supplied timeline used by hurt's half-duration launch arc.
+Contact generation, poses, motion selection/timing, equipment and presentation
+remain supplied. Full guarded memory, globals, ordered calls, RNG and returning
+ABI agree across retail, rebuilt and independent source.
+
+tools/check_trial_activation.py reuses the main fixture's authored actor rows,
+with trial-local symbols and boundary hooks. It passes 1,512 cases: 108 budget/
+cadence, 1,088 trial policy, 286 ranges/headings, 21 home/live callbacks and nine
+actual collision-body lifecycle steps. Exact threshold tests supply distance/
+heading returns; other groups execute original math (the approximate square
+root maps an axis displacement of 6,001 to distance 5,992). Real collision
+allocation/removal/reactivation retains owner pointers, flags and living/corpse
+dimensions. Action selection, equipment and pose calls remain supplied.
+
+Main regressions retain 331 physics cases, 457 activation cases and nine actual
+body lifecycle steps. Required check-all passes all thirteen images; test passes
+34 tool tests and 264-file Python lint/format. This increment adds one exact
+image-local C function / 2,340 text bytes and one complete nonmatching trial draft.
+Global exact C is 944 / 499,056 / 708 units; trial is 352 / 168,700 / 251 with
+387 reviewed entries in its partial census. Data-only, handwritten and ordinary-
+play coverage are unchanged. Probes, compiled outputs and logs remain ignored
+under .build/trial-physics-20261125 and .build/match.

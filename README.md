@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **351 matching engine functions / 166,360 text bytes in
-250 units**, plus 1,462 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **352 matching engine functions / 168,700 text bytes in
+251 units**, plus 1,462 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -192,7 +192,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 385 reviewed entries (351 C, one assembly body and 33 drafts) remain a
+Trial's 387 reviewed entries (352 C, one assembly body and 34 drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item
 initiation now share exact source with the main image. Trial retains its own
@@ -234,6 +234,17 @@ hit carried through 64 actor and 64 item ticks, four real drops and 256 supplied
 draws. Revival items are consumed despite the disabled dry-land resurrection.
 Terrain samples, poses, motion selection/timing and presentation remain supplied;
 these are CPU integration checks, not ordinary-play evidence.
+Trial actor activation now matches all 2,340 bytes, sharing main's exact source
+with trial corpse-priority quotas, kind-0x10 exemptions, 6,000-unit retirement and
+small-population resume rules. Another 1,512 cases pass retail/rebuilt/independent
+C, including nine actual body-collision allocation/retirement/reactivation steps.
+The complete trial physics draft covers 4,504 retail bytes and passes 1,161 cases
+for terrain recovery, water, hazards, low player probes and ordered contacts.
+It retains 44 instruction differences, principally the same frame mismatch as
+the main draft. Carried sequences execute 161 physics calls with real terrain
+queries, including lethal damage through 64 actor and 64 item ticks, four real
+drops and 256 supplied draws. Contact generation, poses, motion selection/timing,
+equipment and presentation remain supplied; ordinary-play coverage is unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -714,7 +725,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **943 functions / 496,716 text bytes in 707 units**.
+Total exact C coverage is **944 functions / 499,056 text bytes in 708 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 37 additional data units own **40,119 initialized bytes**. Fifteen GAME
@@ -882,6 +893,8 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_actor_states.py # trial swim/fall/item/death, disabled helpers and death-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_actor_combat.py # trial attack-entry/attack/hurt drafts, clashes and knockback-to-pickup dispatch
 ./dev.sh python3 tools/check_trial_damage_ledge.py # exact damage/ledge entry, revival quirks, actual traps and lethal-hit-to-pickup dispatch
+./dev.sh python3 tools/check_trial_physics.py # complete physics draft, real terrain queries and carried damage/death/item integration
+./dev.sh python3 tools/check_trial_activation.py # exact corpse/population policy and actual collision-body lifetimes
 ./dev.sh python3 tools/check_trial_actor_update.py # trial water/visibility rules, callback ordering and module handoff
 ./dev.sh python3 tools/check_trial_ai.py           # trial overlay AI, original RNG, carried state and independent C
 ./dev.sh python3 tools/check_trial_input.py        # complete trial input draft, copied-actor sight and carried inputs

@@ -932,3 +932,6 @@ PROVIDE(ResurrectActor = 0x80040648);
 PROVIDE(TerrainLedgeTransitions = 0x8007925c);
 PROVIDE(ControlCurrentActorAttack = 0x80029804);
 PROVIDE(ControlCurrentActorHurt = 0x8002ad28);
+
+/* Physics death path at 8001d6e4; distinct from the damage-controller string. */
+PROVIDE(DeathMusicPath = 0x8001220c);
