@@ -4,8 +4,9 @@
 Owned archives/models run through real parsing, allocation and reset code. Files,
 GPU upload/sync, world points, aim queries and final drawing are supplied. Carried
 grapples additionally run the actual dispatcher and controller to removal. The
-initializer and grapple controller are separate complete C drafts, outside exact
-coverage. These instruction/state fixtures do not establish ordinary play.
+initializer remains a separate complete C draft, outside exact coverage. The
+grapple controller belongs to the complete exact source set. These instruction/
+state fixtures do not establish ordinary play.
 """
 
 import hashlib
@@ -82,16 +83,8 @@ def main():
         machines, math, symbols, campaign=False
     )
     print(f"Trial item dispatcher: {counts}", flush=True)
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/grapple_control.c",
-        grapple.DRAFT,
-        ("ActiveGrapple", "GrapplePointCount", "GrappleTicks"),
-        target="trial.exe",
-    )
     machines = [
-        grapple.TravelMachine(
-            image, symbols=symbols, gp=gp, sources=code, draft=draft if code else None
-        )
+        grapple.TravelMachine(image, symbols=symbols, gp=gp, sources=code)
         for image, code in images
     ]
     counts["dispatched grapple lifetimes"] = grapple.lifecycle(

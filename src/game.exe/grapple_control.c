@@ -12,18 +12,18 @@ void ControlGrapple(ItemSlot *slot)
     VECTOR direction;
     ScreenPoint hand;
     ItemObject *object = &slot->object;
-    int i;
+    int count;
 
     if (object->ticks == 0) {
         if (object->state == 0) {
             memset(&zero, 0, sizeof(zero));
             SetEffectTransform(GetModelWorldPoint(&PlayerActor->model->parts[11].coord, 0), 0);
             RotTransPers(&zero, (long *)&hand, 0, 0);
-            for (i = 0; i < GrapplePointCount - 1; i++) {
-                direction.vx = hand.x + (GrapplePoints[GrapplePointCount - 1].x - hand.x) * i / GrapplePointCount;
-                direction.vy = hand.y + (GrapplePoints[GrapplePointCount - 1].y - hand.y) * i / GrapplePointCount;
-                GrapplePoints[i].x = (GrapplePoints[i].x * 3 + direction.vx) >> 2;
-                GrapplePoints[i].y = (GrapplePoints[i].y * 3 + direction.vy) >> 2;
+            for (count = 0; count < GrapplePointCount - 1; count++) {
+                direction.vx = hand.x + (GrapplePoints[GrapplePointCount - 1].x - hand.x) * count / GrapplePointCount;
+                direction.vy = hand.y + (GrapplePoints[GrapplePointCount - 1].y - hand.y) * count / GrapplePointCount;
+                GrapplePoints[count].x = (GrapplePoints[count].x * 3 + direction.vx) >> 2;
+                GrapplePoints[count].y = (GrapplePoints[count].y * 3 + direction.vy) >> 2;
             }
             UpdateGrappleTrail(0);
             if (GrappleTicks-- <= 0) {
@@ -42,10 +42,11 @@ void ControlGrapple(ItemSlot *slot)
                 ItemAimPosition.vy - object->part.coord.coord.t[1],
                 ItemAimPosition.vz - object->part.coord.coord.t[2]);
             VectorNormal(&direction, &direction);
+            count = GrappleTicks;
             setVector(&object->velocity,
-                (object->velocity.vx * GrappleTicks + direction.vx) >> 4,
-                (object->velocity.vy * GrappleTicks + direction.vy) >> 4,
-                (object->velocity.vz * GrappleTicks + direction.vz) >> 4);
+                (object->velocity.vx * count + direction.vx) >> 4,
+                (object->velocity.vy * count + direction.vy) >> 4,
+                (object->velocity.vz * count + direction.vz) >> 4);
             VectorNormal(&object->velocity, &object->velocity);
             GrappleTicks--;
             object->part.coord.coord.t[0] += (object->velocity.vx * object->state) >> 12;

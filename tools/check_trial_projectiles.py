@@ -5,14 +5,13 @@ Real item/effect pools, collision ownership, terrain cells, normalization,
 trigonometry, square roots and clamps execute. World attachments, projection,
 final model/line drawing, impact effects and sound are supplied boundaries.
 Carried aiming runs both traces through the real dispatcher and terrain cells.
-The grapple controller runs as a separate complete nonmatching C draft; these
-owned instruction checks do not establish ordinary play or rendered pixels.
+The grapple controller runs with the complete exact source set. These owned
+instruction checks do not establish ordinary play or rendered pixels.
 """
 
 import hashlib
 import json
 
-from build import compile_fixture
 import check_blade_launch as blades
 from check_geometry import ROOT
 import check_grapple_control as grapple
@@ -100,21 +99,12 @@ def main():
         f"{counts['carried blade ownership']} carried launches pass",
         flush=True,
     )
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/grapple_control.c",
-        grapple.DRAFT,
-        ("ActiveGrapple", "GrapplePointCount", "GrappleTicks"),
-        target="trial.exe",
-    )
-    if len(draft) != 1284:
-        raise ValueError("independent trial grapple draft extent changed")
     machines = [
         grapple.TravelMachine(
             image,
             symbols=symbols,
             gp=gp,
             sources=code,
-            draft=draft if code else None,
         )
         for image, code in images
     ]
@@ -128,7 +118,7 @@ def main():
     )
     print(
         f"Trial projectiles: {sum(counts.values())} original/rebuilt/independent "
-        f"cases/steps pass (including the grapple controller draft): {counts}"
+        f"cases/steps pass: {counts}"
     )
 
 

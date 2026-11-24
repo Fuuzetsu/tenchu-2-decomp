@@ -4487,13 +4487,13 @@ rope or ordinary-play behavior. No asset, capture or generated analysis is added
 
 ## Grapple travel and rope geometry (2026-11-16)
 
-`nonmatching/game.exe/grapple_control.c` reconstructs ControlGrapple at
+The initial `nonmatching/game.exe/grapple_control.c` draft reconstructed ControlGrapple at
 `80054810`/1284. The private JP `jp-items/80054810.c` export at PC revision
 `e365f77e930781c51f749a3562a01f98195d7203` supplied the analysis seed; retail
 instructions and the recovered launcher/dispatcher establish state fields,
-ordered arithmetic, callback reloads and removal behavior. Equal compiled size
-does not imply matching: two temporary-allocation regions still differ, and this
-draft replaces no retail text span.
+ordered arithmetic, callback reloads and removal behavior. Two temporary-allocation
+regions initially differed despite equal compiled size. The exact shared source
+promotion on 2026-11-24 is recorded below; the body is now in src/game.exe.
 
 `src/game.exe/grapple_rope.c` directly recovers DrawGrappleRope `80054d14`/404
 and UpdateGrappleTrail `80054ea8`/476 from retail instructions. T1 SDK headers at
@@ -10619,3 +10619,38 @@ All thirteen exact-image comparisons, 34 tool tests and 220-file Python lint/
 format checks pass. Main has 478 exact C bodies and 36 drafts; trial has 261 exact
 C bodies; global exact C is 833 image-local bodies / 417,496 text bytes / 617 units.
 Full SDK/data ownership, remaining images and ordinary-play validation are open.
+
+
+## Exact shared grapple controller (2026-11-24)
+
+src/game.exe/grapple_control.c promotes this repository's reviewed
+nonmatching/game.exe/grapple_control.c at `f452380`; original JP analysis
+provenance is recorded in the earlier grapple travel section. Verified retail
+bodies, exact launch/dispatch callers and item-handler entry 6 establish
+ControlGrapple at main 80054810 and trial 8003c648. Both complete bodies are
+1,284 bytes and differ only in relocated calls/globals. No new T1 code is imported.
+
+The scalar flight branch now reads GrappleTicks once into the ordinary integer
+counter used by the alternative rope-smoothing branch. The cached value is the
+weight for all three velocity components before normalization and the later
+countdown decrement. This produces the retail temporary allocation/scheduling
+in both previously differing regions. Compiler flags, types, state transitions,
+arithmetic and callback order stay unchanged. The same source is registered for
+both image spans; the previous draft file and fixture-only draft redirect are
+removed. Exact ownership follows the full byte comparisons, not behavior tests.
+
+The existing main instruction fixture passes 327 controller cases (one SDK trap),
+147 rope cases and 215 launch/anchor/pull/remove steps. The trial projectile suite
+passes 3,379 cases/operations using all 182 independently linked executable units.
+Its item resource/update suite passes 456 operations, including 227 carried grapple
+dispatch steps; pickups pass 1,164 with all 220 executable/module units together.
+Full owned state/guards, event order, normalization inputs and returning ABI are
+checked against retail, rebuilt and independent C. World attachments, projection,
+final drawing, impact particles and sound remain supplied. No ordinary-play or
+rendered-pixel claim is made, and no assets/captures/generated outputs are committed.
+
+All thirteen images remain exact; 34 tool tests and 220-file Python lint/format
+checks pass. Main has 479 exact C bodies and 35 drafts; trial has 262 exact C bodies
+and four drafts. Global exact C is 835 image-local bodies / 420,064 text bytes /
+619 units. SDK/data recovery, remaining images and ordinary-play validation remain
+unfinished.

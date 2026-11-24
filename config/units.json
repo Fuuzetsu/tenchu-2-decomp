@@ -3357,6 +3357,19 @@
       ]
     },
     {
+      "start": "0x43010",
+      "size": 1284,
+      "source": "src/game.exe/grapple_control.c",
+      "functions": [
+        "ControlGrapple"
+      ],
+      "gp_externs": [
+        "ActiveGrapple",
+        "GrapplePointCount",
+        "GrappleTicks"
+      ]
+    },
+    {
       "start": "0x43514",
       "size": 880,
       "source": "src/game.exe/grapple_rope.c",
@@ -6195,6 +6208,19 @@
         "GrapplePointCount",
         "GrappleTicks",
         "ItemAimTicks"
+      ]
+    },
+    {
+      "start": "0x2ae48",
+      "size": 1284,
+      "source": "src/game.exe/grapple_control.c",
+      "functions": [
+        "ControlGrapple"
+      ],
+      "gp_externs": [
+        "ActiveGrapple",
+        "GrapplePointCount",
+        "GrappleTicks"
       ]
     },
     {

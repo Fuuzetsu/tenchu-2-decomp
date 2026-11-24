@@ -247,7 +247,7 @@
 8003c5f8	36	GetGrappleStatus	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003c61c	32	ReleaseGrapple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003c63c	12	GetGrapplePosition	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8003c648	1284	ControlGrapple	Complete shared GAME.EXE C draft; identical non-relocation instructions and verified trial calls/data; 22 differing words, pending exact register allocation/scheduling
+8003c648	1284	ControlGrapple	Verified complete JP body, item handler and shared exact C; cached flight blend count, smoothing, pull and removal preserved
 8003cb4c	404	DrawGrappleRope	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003cce0	476	UpdateGrappleTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003d824	812	UpdateItemMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

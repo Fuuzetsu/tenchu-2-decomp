@@ -30,8 +30,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **478 recovered
-C functions / 272,388 text bytes**, plus 2,046 bytes of C-generated read-only data
+All thirteen images rebuild exactly. GAME.EXE currently contains **479 recovered
+C functions / 273,672 text bytes**, plus 2,046 bytes of C-generated read-only data
 and twelve bytes of small data. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -41,7 +41,7 @@ predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
 (including the face renderer's 56-byte dispatch table);
-another 36 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 35 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 `game/event.bin` adds **34 matching C functions / 18,572 text bytes** and
@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **261 matching engine functions / 97,816 text bytes in
-180 units**, plus 398 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **262 matching engine functions / 99,100 text bytes in
+181 units**, plus 398 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -167,7 +167,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 267 reviewed entries (261 C, one assembly body and five drafts) remain a
+Trial's 267 reviewed entries (262 C, one assembly body and four drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -188,13 +188,14 @@ and final model/sprite submissions remain supplied. Other trial projectile/
 control bodies and the full item/mission integration remain open.
 Another 1,302 projectile/grapple cases and carried steps check item aiming,
 shuriken/kunai construction, grapple launch/state helpers, rope/trail drawing and
-the complete grapple controller draft. They include 120 real-terrain-cell traces,
+the complete exact grapple controller. They include 120 real-terrain-cell traces,
 33 consecutive blade launches and 215 grapple lifetime steps. Actual item/effect
 pools, collision ownership, terrain queries and SDK normalization/trigonometry/
 square-root/clamp code execute. World attachments, projection, final drawing,
 impact effects and sound remain supplied. The 1,284-byte grapple controller
-reuses the main draft and has the same 22 differing words; it is outside exact
-coverage. Main/trial retail bodies differ only in relocated calls/globals.
+now shares exact C between main and trial, retaining the cached flight blend
+count and the anchored smoothing loop. The retail bodies differ only in relocated
+calls/globals. Both complete 1,284-byte bodies match the unchanged compiler profile.
 Another 2,077 grapple-targeting cases/operations cover 477 supplied-height cases,
 640 real-terrain-cell cases and 960 carried dispatcher ticks. Both targeting
 routines and the height query execute; complete guarded state, query order,
@@ -203,7 +204,7 @@ checked. The trial final material gate uses 0x300; the main uses 0xf00. Both kee
 0xf00 for the missing-height retry. The 940-byte main targeting draft now matches,
 and the trial body reuses the same exact shared source with its own mask. Posed
 attachment points and final sprite submissions remain supplied. The trial
-projectile suite totals 3,379 cases/operations with all 181 independent source units.
+projectile suite totals 3,379 cases/operations with all 182 independent source units.
 Another 456 item resource/dispatch cases and carried operations check eighteen
 TIM palettes, twelve full resource lifetimes, 181 dispatcher/aiming cases,
 eighteen held-model lifetimes and 227 actual-dispatch grapple steps. Real archive
@@ -230,7 +231,7 @@ already-written floor/handler and VECTOR padding. Placement compares the full
 32-bit item argument before narrowing the stored item/flags. Live callbacks and
 carrier/table mutations, unsigned inventory wrapping, collision ownership,
 notifications, reset/recycling and returning ABI are checked. The complete
-181-unit executable set and 38-unit AI module execute independently together.
+182-unit executable set and 38-unit AI module execute independently together.
 Actual pool, collision iteration, RNG, movement helpers, refresh/notifications and
 module alert publication run. Terrain, posed world points, flight-motion results,
 drawing, actor action/selection, sound and explosions remain supplied boundaries.
@@ -274,7 +275,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **833 functions / 417,496 text bytes in 617 units**.
+Total exact C coverage is **835 functions / 420,064 text bytes in 619 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -358,7 +359,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_scene_effects.py # trial quads, fragments, sparks, ambient emitters and carried dispatch
 ./dev.sh python3 tools/check_trial_geometry.py    # trial line/projected geometry, story/screen sprites and carried dispatch
 ./dev.sh python3 tools/check_trial_items.py       # trial inventory, notifications, pools, motion, drawing and carried selection
-./dev.sh python3 tools/check_trial_projectiles.py # trial aiming, blade/grapple launch, ropes and complete grapple draft/lifetimes
+./dev.sh python3 tools/check_trial_projectiles.py # trial aiming, blade/grapple launch, exact ropes/controller and lifetimes
 ./dev.sh python3 tools/check_trial_item_update.py # trial resource draft, exact dispatch/teardown and dispatched grapple lifetimes
 ./dev.sh python3 tools/check_trial_pickups.py # trial construction, carriers, dropping and executable/module dispatch sequences
 ./dev.sh python3 tools/check_trial_actors.py      # trial actor actions, recovery, jump, wall/ledge and body collisions
@@ -457,7 +458,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_item_aim_trace.py # aiming terrain traversal, node skips, normalization and traps
 ./dev.sh python3 tools/check_grapple_aim_trace.py # exact grapple targeting, material gates, real terrain and carried aiming dispatch
 ./dev.sh python3 tools/check_grapple_launch.py # grapple launch, original steering/basis arithmetic and state helpers
-./dev.sh python3 tools/check_grapple_control.py # travel draft, exact rope helpers and complete launch-to-removal sequences
+./dev.sh python3 tools/check_grapple_control.py # exact travel/rope helpers and complete launch-to-removal sequences
 ./dev.sh python3 tools/check_blade_launch.py # shuriken/kunai basis, collision/trail allocation and pool recycling
 ./dev.sh python3 tools/check_blade_control.py # complete shuriken/kunai drafts, impacts, trail lifetime and pickup handoff
 ./dev.sh python3 tools/check_blade_control.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT

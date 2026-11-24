@@ -59,7 +59,6 @@ CONTROL, ROPE, TRAIL = 0x80054810, 0x80054D14, 0x80054EA8
 TRANSFORM, IMPACT, POINTS, PULL = 0x8003D588, 0x80041AE4, 0x800C6768, 0x800C6A10
 CODE, ROPE_CODE, LAUNCH_CODE = 0x801A0000, 0x801B0000, 0x801C0000
 
-DRAFT = 0x810F0000
 MAIN_SYMBOLS = {
     **GRAPPLE_SYMBOLS,
     "ControlGrapple": CONTROL,
@@ -100,7 +99,6 @@ class TravelMachine(GrappleMachine):
         symbols=MAIN_SYMBOLS,
         gp=0x8008E464,
         sources=(),
-        draft=None,
     ):
         super().__init__(image, symbols=symbols, gp=gp, sources=sources)
         self.projections = (((-150, 91), 1600), ((120, -77), 3200))
@@ -119,14 +117,6 @@ class TravelMachine(GrappleMachine):
                 self.boundary,
                 begin=ROPE_CODE + 404,
                 end=ROPE_CODE + 404,
-            )
-        if draft is not None:
-            self.load_source(DRAFT, draft)
-            self.redirects[symbols["ControlGrapple"]] = DRAFT
-            self.canonical[DRAFT] = symbols["ControlGrapple"]
-            entry = symbols["ControlGrapple"]
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, self.redirect, begin=entry, end=entry
             )
         for entry in (
             self.symbols["ControlGrapple"],
@@ -697,7 +687,7 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run exact GAME.EXE build before grapple control checks")
     control = compile_fixture(
-        ROOT / "nonmatching/game.exe/grapple_control.c",
+        ROOT / "src/game.exe/grapple_control.c",
         CODE,
         ("ActiveGrapple", "GrapplePointCount", "GrappleTicks"),
     )
@@ -720,7 +710,7 @@ def main():
     math = GrappleMath(original)
     cases, trapped = control_cases(machines, math)
     print(
-        f"Grapple control draft: {cases} cases ({trapped} normalization traps) pass retail/rebuilt/independent C",
+        f"Grapple control: {cases} cases ({trapped} normalization traps) pass retail/rebuilt/independent C",
         flush=True,
     )
     print(
