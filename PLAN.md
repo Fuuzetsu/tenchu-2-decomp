@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 265 matching engine functions / 100,664 text bytes in
-183 units, plus 398 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 270 matching engine functions / 102,716 text bytes in
+187 units, plus 398 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -138,8 +138,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 273 reviewed entries remain a
-partial census: 265 matching C, one assembly body and seven complete drafts.
+executed draft with 30 differing words. Trial's 278 reviewed entries remain a
+partial census: 270 matching C, one assembly body and seven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -244,6 +244,19 @@ instruction records pass placement and valid-marker updates with actual terrain.
 Posed attachments, final drawing, actor action/selection and sound are supplied.
 These checks do not establish ordinary play or rendered markers.
 
+Trial arrow construction, poison/nonweapon variants, flight and embedding add
+five exact C bodies. The shared constructor preserves the trial's omission of
+both main-game fire-arrow sentinel tests. Another 1,259 cases/operations check
+launches, mutable distance/RNG, contact ordering, cached-bone attachment, clamp
+overflow, expiry and recycling, including eight SDK traps. Three carried arrows
+run through 502 actual dispatcher ticks, retaining drawing after final removal.
+All 226 exact executable/module units link independently. Actual pool/collision
+ownership, iteration, SDK transpose/composition and bounded GTE math execute;
+owned motion results, final drawing/impact/audio remain supplied. Another 1,013
+existing JP instruction records pass with real terrain and movement, checking
+the recorded collision-disable boundary separately from the actual helper.
+These are reused main-game records, not trial play captures.
+
 Two reviewed color drafts remain nonmatching:
 the trial effect has four address/constant setup reorderings; color-table initialization
 compiles to 292 versus 308 original bytes. Another 1,103 cases check the trial update
@@ -262,7 +275,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 835 function bodies / 420,064 text bytes in 619 units, counting
+Total exact C is 843 function bodies / 423,680 text bytes in 625 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -334,7 +347,7 @@ epilogue scheduling instructions remain different. The complete mission loop
 carry-exit records. Ambient sound, the actor update/draw traversal and complete
 actor activation now match and pass their saved records. Frame presentation and
 buffer switching and graphics initialization also match; continue mission actor
-loading and remaining mission/engine bodies. The other ten images have no C recovery yet.
+loading and remaining mission/engine bodies. Seven images have no C recovery yet.
 The complete AI dispatcher and navigation helpers now match. The complete attack
 starter has a verified nonmatching draft; its remaining event-table register
 allocation difference is recorded at the end of this plan. Historical recovery notes follow.
@@ -10910,5 +10923,72 @@ Global exact C is 838 image-local bodies / 421,628 text bytes / 621 C units.
 Main remains 479 exact C bodies and 35 drafts; assembly/data coverage is unchanged.
 Twenty prior shared candidates remain unowned. Next are the remaining trial
 projectile/trap and camera engines, main matching gaps, special-item integration,
+full SDK/data/indirect-call and image inventories, and ordinary-play validation.
+The complete multi-image goal remains active.
+
+## Trial arrow variants, embedding and dispatcher lifetimes (2026-11-24)
+
+Colored-rice recovery was committed as `43aade1` (Codex). Trial now owns the
+contiguous 2,052-byte arrow span at 8003f05c..8003f860: SpawnPoisonArrow and
+SpawnNonWeaponArrow (68 bytes each), SpawnArrow (808), ControlArrow (1,020) and
+ControlEmbeddedArrow (88). Four C units reuse the main variants/controller/
+embedded bodies and a shared constructor with a real image-specific branch.
+Both main and trial compile exactly under their unchanged compiler profiles.
+
+Trial construction omits both comparisons against the minimum signed distance
+value used to select main-game fire arrows. Trial always initially selects item
+22, handler 16 and collision flags 0x5056; negative-distance compensation, mutable
+distance/RNG, square-root/division and unowned collision geometry remain shared.
+Main retains separate pre-registration and post-collision sentinel reads, so live
+changes between them remain visible. The two flag-replacement wrappers still
+read the returned object's current collision index. Actor/trap calls at 80029f60
+and 8004405c, wrapper calls at 8003f064/8003f0a8 and handler slots 16/17 establish
+the trial relationships. No direct caller or stored pointer to either variant
+wrapper was found in the trial executable/three overlays; this does not prove
+them unreachable, and the full indirect-call inventory remains open.
+
+The two wrapper bodies differ from main in four relocated words, the controller
+in 31 and the embedded callback in two. Trial TransposeMatrix at 80062930 is
+identical across its 64-byte body. GsMulCoord2 at 80065340 matches all 752 bytes
+apart from two relocated internal calls at +0x1c/+0x28, to +0x80/+0x1e0. These
+SDK anchors are observed/executed by the bounded math fixture, not claimed as
+new recovered source.
+
+The generalized arrow checker now uses image bindings/GP and complete relocated
+source packs instead of inheriting main-only fire/explosive addresses. It retains
+the independent scalar launch/control/lifetime oracle, owned guarded regions,
+mutation points, SDK fault state and returning ABI checks. The trial suite links
+188 exact executable units (187 C plus one assembly) and 38 AI-module C units.
+It passes 42 launches, 111 controls and nine embedded updates with eight SDK
+traps; 532 carried/recycling steps and sixty variant cases; and three further
+carried launches with 502 actual UpdateItems ticks. These 1,259 cases/operations
+cover ground embedding, body attachment and stopped-flight handoff, followed by
+natural postincrement expiry, draw after removal and empty dispatch. Distinct
+stale stack values do not escape the overwritten composition translation.
+Pool/collision ownership, iteration, SDK normalization/transpose/composition,
+clamping and RNG execute. Owned motion outcomes, final drawing/impact/audio
+remain supplied boundaries.
+
+All 1,013 existing main-game JP arrow records pass through both images with real
+terrain and scaled motion. Launch state/RNG, recorded control state/cues/collider,
+complete guarded state/events and unchanged terrain agree. The recorded disable
+boundary retains the old collision index; a separate pass uses the actual helper
+and compares original/rebuilt/independent behavior. The records contain no fire
+sentinel inputs; owned cases explicitly check that main/trial difference. These
+are reused instruction records, not trial ordinary-play captures.
+
+Main arrow regression passes 754 cases/steps and the same 1,013 records. Main
+spear regression, which imports arrow preparation/variant helpers, passes 326
+cases/steps (three SDK traps), all 300 saved records and 120 terrain lifetime
+steps. Its nine previously documented capture-boundary cue differences remain
+reported. All thirteen image comparisons, 34 tool tests and 224-file Python
+lint/format checks pass.
+
+Trial reaches 270 exact C functions / 102,716 text bytes / 187 C units, with one
+separate assembly body and seven drafts in its 278-entry partial inventory.
+Global exact C is 843 image-local bodies / 423,680 text bytes / 625 C units.
+Main remains 479 exact C bodies and 35 drafts; assembly/data coverage is unchanged.
+Seventeen prior shared candidates remain unowned. Next are trial spear traps,
+status clouds, gun projectiles and camera engines, remaining main matching gaps,
 full SDK/data/indirect-call and image inventories, and ordinary-play validation.
 The complete multi-image goal remains active.

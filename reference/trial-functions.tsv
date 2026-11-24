@@ -267,6 +267,11 @@
 8003e718	1204	ControlItemPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 8003ebcc	228	ControlFallingPickup	Verified retail trial pickup/carry/drop and handler semantics; exact target C and actual calls/globals
 8003ecb0	940	TraceGrappleAim	Verified main counterpart/caller and exact shared C; trial final material mask 0x300 and scratch result 800b9fa8 retained
+8003f05c	68	SpawnPoisonArrow	Verified main counterpart, trial SpawnArrow call and flags 0x505a; complete exact shared C and live returned-collider cases
+8003f0a0	68	SpawnNonWeaponArrow	Verified main counterpart, trial SpawnArrow call and flags 0x1056; complete exact shared C and live returned-collider cases
+8003f0e4	808	SpawnArrow	Verified actor/trap callers and exact shared constructor variant; trial omits both main fire-sentinel tests, retaining ordinary item/handler/flags
+8003f40c	1020	ControlArrow	Verified main counterpart, trial SDK/global bindings and ItemHandlers[16]; exact shared C, bone embedding and real dispatcher lifetimes
+8003f808	88	ControlEmbeddedArrow	Verified main counterpart and ItemHandlers[17]; exact shared C, postincrement expiry and draw after removal through real dispatch
 800403a0	76	PlayActorVoiceRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800403ec	340	PlayActorSoundRelativeTo	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

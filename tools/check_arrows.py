@@ -19,52 +19,74 @@ import unicorn
 from unicorn import mips_const as mips
 
 from build import compile_fixture
-from check_actor_physics import MAP, TERRAIN as TERRAIN_STATE, load_map
-from check_actor_setup import COLLISIONS, COLLISION_COUNT, read
-from check_actor_thinking import SEED
-from check_blade_control import PARTS
+from check_actor_idle import next_random
+from check_actor_physics import MAP, load_map
+from check_actor_setup import read
+from check_blade_control import PARTS, ExpectedFlight, prepare as flight_state
+from check_caltrops import CaltropMachine
+from check_caltrops import MAIN_SYMBOLS as FLIGHT_SYMBOLS
 from check_effect_pool import patch, run, verify, word
 from check_explosives import CODE, recorded_cues, step as explosive_step
 from check_fire_arrows import (
     ExpectedFireArrow,
-    FireArrowMachine,
     arrow_state as fire_arrow_state,
-    prepare as fire_arrow_state_inputs,
 )
 from check_fragment_effects import multiply
-from check_geometry import ROOT, short, signed
+from check_geometry import ROOT, SQRT, short, signed
 from check_graphics import get, put
 from check_grapple_launch import GrappleMath
-from check_item_pool import ACTOR, POOL, POSITION, WORLD_RESULT
+from check_item_pool import ACTOR, POOL, POSITION
 from check_models import IDENTITY_MATRIX
 from check_pickup_control import ACTOR_B
 from check_sprite_effects import divide
 from check_sprite_spawns import half
+from check_trial_surfaces import extend_region
 from check_water_effects import peek
 from disc import File, name_hash, volume_files
 
 LAUNCH, CONTROL, EMBEDDED = 0x8005C304, 0x8005C658, 0x8005CA54
 TRANSPOSE, COMPOSE, CLAMP = 0x80070450, 0x80072F90, 0x8002F604
 VARIANTS = ((0x8005C27C, 0x505A), (0x8005C2C0, 0x1056))
+MAIN_SYMBOLS = {
+    **FLIGHT_SYMBOLS,
+    "SpawnArrow": LAUNCH,
+    "ControlArrow": CONTROL,
+    "ControlEmbeddedArrow": EMBEDDED,
+    "SpawnPoisonArrow": VARIANTS[0][0],
+    "SpawnNonWeaponArrow": VARIANTS[1][0],
+    "TransposeMatrix": TRANSPOSE,
+    "GsMulCoord2": COMPOSE,
+    "ClampInt": CLAMP,
+    "SquareRoot0": SQRT,
+}
 
 
-class ArrowMachine(FireArrowMachine):
-    def __init__(self, image, codes=()):
-        super().__init__(image, codes)
-        for entry in (
-            LAUNCH,
-            CONTROL,
-            EMBEDDED,
-            TRANSPOSE,
-            COMPOSE,
-            CLAMP,
-            *(entry for entry, _ in VARIANTS),
+class ArrowMachine(CaltropMachine):
+    def __init__(
+        self, image, codes=(), *, symbols=MAIN_SYMBOLS, gp=0x8008E464, sources=()
+    ):
+        super().__init__(image, codes, symbols=symbols, gp=gp, sources=sources)
+        self.capture_removal = False
+        for name in (
+            "SpawnArrow",
+            "ControlArrow",
+            "ControlEmbeddedArrow",
+            "TransposeMatrix",
+            "GsMulCoord2",
+            "ClampInt",
+            "SquareRoot0",
+            "SpawnPoisonArrow",
+            "SpawnNonWeaponArrow",
         ):
+            entry = self.redirects.get(symbols[name], symbols[name])
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=entry, end=entry
             )
         self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.cop2, begin=0x80073010, end=0x80073278
+            unicorn.UC_HOOK_CODE,
+            self.cop2,
+            begin=symbols["GsMulCoord2"] + 0x80,
+            end=symbols["GsMulCoord2"] + 0x2E8,
         )
 
     def cop2(self, cpu, address, size, data):
@@ -91,17 +113,49 @@ class ArrowMachine(FireArrowMachine):
             cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
             return
         entry = self.canonical.get(address, address)
-        if entry in (LAUNCH, CONTROL, EMBEDDED, *(entry for entry, _ in VARIANTS)):
+        symbols = self.symbols
+        if entry in (
+            symbols["SpawnArrow"],
+            symbols["ControlArrow"],
+            symbols["ControlEmbeddedArrow"],
+            symbols["SpawnPoisonArrow"],
+            symbols["SpawnNonWeaponArrow"],
+        ):
             return
-        if entry not in (TRANSPOSE, COMPOSE, CLAMP):
+        if (
+            entry == symbols["SetModelPartCollision"]
+            and self.capture_removal
+            and cpu.reg_read(mips.UC_MIPS_REG_A1) == 0
+        ):
+            part = cpu.reg_read(mips.UC_MIPS_REG_A0)
+            index = read(self, part + 86, "<h")[0]
+            self.events.append(("collision", part, 0))
+            self.indices["collision"] += 1
+            own = symbols["ActorCollisions"] + index * 48
+            put(
+                self, own + 26, struct.pack("<H", read(self, own + 26, "<H")[0] | 0x400)
+            )
+            # The existing CPU recorder keeps the disabled collision index.
+            # Use its boundary only for the captured comparison, then run the real helper.
+            cpu.reg_write(mips.UC_MIPS_REG_V0, index)
+            cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
+            return
+        if entry not in (
+            symbols["TransposeMatrix"],
+            symbols["GsMulCoord2"],
+            symbols["ClampInt"],
+            symbols["SquareRoot0"],
+        ):
             return super().boundary(cpu, address, size, data)
         a, b, c = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
-        if entry == TRANSPOSE:
+        if entry == symbols["TransposeMatrix"]:
             event = ("transpose", a, get(self, a, 18))
-        elif entry == COMPOSE:
+        elif entry == symbols["GsMulCoord2"]:
             # TransposeMatrix leaves stack translation uninitialized. The
             # caller overwrites all composed translations before using them.
             event = ("compose", get(self, a, 18), b, get(self, b, 32))
+        elif entry == symbols["SquareRoot0"]:
+            event = ("sqrt", signed(a))
         else:
             event = ("clamp", signed(a), signed(b), signed(c))
         index = self.indices[event[0]]
@@ -113,10 +167,23 @@ class ArrowMachine(FireArrowMachine):
             put(self, target, contents)
 
 
-class ExpectedArrow(ExpectedFireArrow):
+class ExpectedArrow(ExpectedFlight):
+    basis = ExpectedFireArrow.basis
+
+    def random(self):
+        self.emit("random", self.read(self.symbols["RandomSeed"], "<I"))
+        seed, value = next_random(self.read(self.symbols["RandomSeed"], "<I"))
+        word(self.state, self.symbols["RandomSeed"], seed)
+        return value
+
+    def sqrt(self, value):
+        value = signed(value)
+        self.emit("sqrt", value)
+        return self.math.call(self.symbols["SquareRoot0"], value)
+
     def launch(self):
         slot = self.allocate()
-        fire = self.read(self.source + 12) == -2147483648
+        fire = self.fire_variant and self.read(self.source + 12) == -2147483648
         half(self.state, slot, 9 if fire else 22)
         half(self.state, slot + 2, 7 if fire else 16)
         self.register(slot)
@@ -153,19 +220,21 @@ class ExpectedArrow(ExpectedFireArrow):
             slot, backward, struct.unpack("<3i", peek(self.state, slot + 104, 12))
         )
         half(self.state, slot + 102, -1)
-        own = COLLISIONS + self.collision(slot + 16, 1) * 48
+        own = self.symbols["ActorCollisions"] + self.collision(slot + 16, 1) * 48
         patch(self.state, own + 28, struct.pack("<3h", 400, 200, 400))
         word(self.state, own + 36, 0)
         half(
             self.state,
             own + 26,
-            0x5049 if self.read(self.source + 12) == -2147483648 else 0x5056,
+            0x5049
+            if self.fire_variant and self.read(self.source + 12) == -2147483648
+            else 0x5056,
         )
         return slot + 8
 
     def embed(self, index, along, backward):
         self.sound(50)
-        parent = self.read(COLLISIONS + index * 48, "<I")
+        parent = self.read(self.symbols["ActorCollisions"] + index * 48, "<I")
         word(self.state, POOL + 88, parent)
         self.emit("transpose", parent + 36, peek(self.state, parent + 36, 18))
         matrix = struct.unpack("<9h", peek(self.state, parent + 36, 18))
@@ -194,7 +263,7 @@ class ExpectedArrow(ExpectedFireArrow):
         )
         word(self.state, POOL + 44, height)
         word(self.state, POOL + 48, -200)
-        own = COLLISIONS + self.read(POOL + 102, "<h") * 48
+        own = self.symbols["ActorCollisions"] + self.read(POOL + 102, "<h") * 48
         half(self.state, own + 26, self.read(own + 26, "<H") & 0xBFFF)
         self.collision(POOL + 16, 0)
         half(self.state, POOL + 2, 17)
@@ -209,7 +278,7 @@ class ExpectedArrow(ExpectedFireArrow):
             return
         if result or not self.read(POOL + 136):
             self.sound(48)
-            own = COLLISIONS + self.read(POOL + 102, "<h") * 48
+            own = self.symbols["ActorCollisions"] + self.read(POOL + 102, "<h") * 48
             half(self.state, own + 26, self.read(own + 26, "<H") & 0xBFBF)
             self.collision(POOL + 16, 0)
             half(self.state, POOL + 2, 17)
@@ -230,11 +299,13 @@ class ExpectedArrow(ExpectedFireArrow):
                 half(self.state, POOL + 20 + (row * 3 + column) * 2, value)
         word(self.state, POOL + 16, 0)
         self.emit("draw", peek(self.state, POOL, 148))
-        own = COLLISIONS + self.read(POOL + 102, "<h") * 48
+        own = self.symbols["ActorCollisions"] + self.read(POOL + 102, "<h") * 48
         if self.read(own + 16):
             self.query(True)
             while (index := self.query()) >= 0:
-                flags = self.read(COLLISIONS + index * 48 + 26, "<H")
+                flags = self.read(
+                    self.symbols["ActorCollisions"] + index * 48 + 26, "<H"
+                )
                 if flags & 0x2000:
                     self.embed(index, along, backward)
                 elif flags & 0x4000:
@@ -262,18 +333,63 @@ def prepare(
     machines,
     math,
     *,
-    origin=WORLD_RESULT,
+    origin=None,
     source=POSITION,
     launch=False,
     parent_rotation=None,
     parent_y=111,
-    **settings,
+    direction=(1200, -2400, 3600),
+    distance=5000,
+    seed=0,
+    ticks=0,
+    speed=300,
+    wet=False,
+    result=0,
+    velocity=(123, -57, -234),
+    contacts=(),
+    position=(111, -222, 333),
+    height=1000,
+    material=0,
+    changes=None,
+    symbols=MAIN_SYMBOLS,
+    fire_variant=True,
 ):
-    prior = fire_arrow_state_inputs((), math, source=source, launch=launch, **settings)
+    origin = symbols["ModelWorldPoint"] if origin is None else origin
+    prior = flight_state(
+        (),
+        math,
+        speed=speed,
+        gravity=4,
+        result=result,
+        contacts=contacts,
+        velocity=velocity,
+        position=position,
+        symbols=symbols,
+    )
     state = prior.state
-    expected = ExpectedArrow(state, math, settings.get("changes"))
-    expected.height, expected.material = prior.height, prior.material
-    expected.source, expected.origin = source, origin
+    extend_region((), state, symbols["ModelWorldPoint"] - 8, 32)
+    expected = ExpectedArrow(state, math, changes, symbols)
+    expected.height, expected.material = height, material
+    expected.source, expected.origin, expected.fire_variant = (
+        source,
+        origin,
+        fire_variant,
+    )
+    word(state, symbols["RandomSeed"], seed)
+    if launch:
+        expected.reset()
+        half(state, symbols["ActorCollisionCount"], 0)
+        patch(state, source, struct.pack("<4i", *direction, distance))
+    else:
+        word(state, POOL + 8, ticks)
+        word(state, POOL + 12, int(wet))
+        patch(
+            state,
+            symbols["ActorCollisions"] + 48 + 28,
+            struct.pack("<3h", 400, 200, 400),
+        )
+    expected.events.clear()
+    expected.indices.clear()
     patch(state, origin, struct.pack("<4i", 111, -222, 333, -444))
     for index in range(64):
         part = PARTS + index * 88
@@ -286,21 +402,24 @@ def prepare(
         half(state, POOL + 2, 16)
         word(state, POOL + 88, 0)
         word(state, POOL + 128, 0)
-        half(state, COLLISIONS + 48 + 26, 0x5056)
-        word(state, COLLISIONS + 48 + 36, 0)
+        half(state, symbols["ActorCollisions"] + 48 + 26, 0x5056)
+        word(state, symbols["ActorCollisions"] + 48 + 36, 0)
     for machine in machines:
         for address, contents in state.items():
             put(machine, address, bytes(contents))
         machine.height, machine.material = expected.height, expected.material
         machine.terrain_replies = ((expected.height, expected.material),)
-        machine.mutations = settings.get("changes") or {}
+        machine.mutations = changes or {}
         machine.real_motion = machine.capture_removal = False
+        machine.motion_result = result
+        machine.normal_address = None
         machine.indices.clear()
     return expected
 
 
 def step(machines, expected, entry, result=0):
-    if entry == EMBEDDED:
+    symbols = expected.symbols
+    if entry == symbols["ControlEmbeddedArrow"]:
         expected.events.clear()
         expected.indices.clear()
         expected.embedded()
@@ -313,7 +432,7 @@ def step(machines, expected, entry, result=0):
         expected,
         entry,
         result,
-        launch_entry=LAUNCH,
+        launch_entry=symbols["SpawnArrow"],
         launch_args=(expected.origin, expected.source),
     )
 
@@ -330,7 +449,7 @@ def observe_variant_return(cpu, address, size, machine):
 def install_variant_checks(machines, variants):
     for machine in machines:
         for entry, _ in variants:
-            at = machine.routes.get(entry, entry) + 16
+            at = machine.redirects.get(entry, machine.routes.get(entry, entry)) + 16
             machine.cpu.hook_add(
                 unicorn.UC_HOOK_CODE,
                 observe_variant_return,
@@ -341,6 +460,7 @@ def install_variant_checks(machines, variants):
 
 
 def variant_step(machines, expected, entry, flags):
+    symbols = expected.symbols
     expected.events.clear()
     expected.indices.clear()
     for machine in machines:
@@ -350,7 +470,7 @@ def variant_step(machines, expected, entry, flags):
     try:
         result = expected.launch()
         expected.emit("variant_return", result)
-        own = COLLISIONS + expected.read(result + 94, "<h") * 48
+        own = symbols["ActorCollisions"] + expected.read(result + 94, "<h") * 48
         half(expected.state, own + 26, flags)
     except unicorn.UcError as fault:
         if fault.errno != unicorn.UC_ERR_EXCEPTION:
@@ -377,7 +497,7 @@ def variant_step(machines, expected, entry, flags):
     return False
 
 
-def variant_cases(machines, math, prepare_variant, variants):
+def variant_cases(machines, math, prepare_variant, variants, symbols=MAIN_SYMBOLS):
     cases = [
         dict(direction=direction, distance=distance)
         for direction, distance in itertools.product(
@@ -393,9 +513,9 @@ def variant_cases(machines, math, prepare_variant, variants):
     cases += [
         dict(source=source, origin=origin)
         for source, origin in (
-            (WORLD_RESULT, WORLD_RESULT),
-            (POOL + 40, WORLD_RESULT),
-            (POOL + 104, WORLD_RESULT),
+            (symbols["ModelWorldPoint"], symbols["ModelWorldPoint"]),
+            (POOL + 40, symbols["ModelWorldPoint"]),
+            (POOL + 104, symbols["ModelWorldPoint"]),
             (POSITION, POSITION),
             (POSITION, POOL + 40),
             (POSITION, POOL + 104),
@@ -406,7 +526,10 @@ def variant_cases(machines, math, prepare_variant, variants):
             changes={
                 ("variant_return", 0): [
                     (POOL + 102, struct.pack("<h", index)),
-                    (COLLISIONS + index * 48 + 26, struct.pack("<H", 0xFFFF)),
+                    (
+                        symbols["ActorCollisions"] + index * 48 + 26,
+                        struct.pack("<H", 0xFFFF),
+                    ),
                 ]
             }
         )
@@ -420,27 +543,41 @@ def variant_cases(machines, math, prepare_variant, variants):
     return len(cases) * len(variants), traps
 
 
-def checks(machines, math):
+def checks(machines, math, symbols=MAIN_SYMBOLS, *, fire_variant=True):
     counts, traps = [0, 0, 0], 0
     for distance, direction in itertools.product(
         (-2147483648, -1, 0, 2048, 2049, 5000, 134217728, 2147483647),
         ((0, 0, 0), (0, 4096, 0), (1200, -2400, 3600), (-32768, 0, -32768)),
     ):
         expected = prepare(
-            machines, math, launch=True, distance=distance, direction=direction
+            machines,
+            math,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            launch=True,
+            distance=distance,
+            direction=direction,
         )
-        traps += step(machines, expected, LAUNCH)
+        traps += step(machines, expected, symbols["SpawnArrow"])
         counts[0] += 1
     for source, origin in (
-        (WORLD_RESULT, WORLD_RESULT),
-        (POOL + 40, WORLD_RESULT),
-        (POOL + 104, WORLD_RESULT),
+        (symbols["ModelWorldPoint"], symbols["ModelWorldPoint"]),
+        (POOL + 40, symbols["ModelWorldPoint"]),
+        (POOL + 104, symbols["ModelWorldPoint"]),
         (POSITION, POSITION),
         (POSITION, POOL + 40),
         (POSITION, POOL + 104),
     ):
-        expected = prepare(machines, math, launch=True, source=source, origin=origin)
-        traps += step(machines, expected, LAUNCH)
+        expected = prepare(
+            machines,
+            math,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            launch=True,
+            source=source,
+            origin=origin,
+        )
+        traps += step(machines, expected, symbols["SpawnArrow"])
         counts[0] += 1
     for result, speed, wet, velocity in itertools.product(
         (-1, 0, 1),
@@ -449,9 +586,16 @@ def checks(machines, math):
         ((0, 0, 0), (0, -400, 0), (123, -57, -234)),
     ):
         expected = prepare(
-            machines, math, result=result, speed=speed, wet=wet, velocity=velocity
+            machines,
+            math,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            result=result,
+            speed=speed,
+            wet=wet,
+            velocity=velocity,
         )
-        traps += step(machines, expected, CONTROL, result)
+        traps += step(machines, expected, symbols["ControlArrow"], result)
         counts[1] += 1
     for flags, index in itertools.product(
         (
@@ -471,9 +615,13 @@ def checks(machines, math):
         (0, 2),
     ):
         expected = prepare(
-            machines, math, contacts=((index, flags, ACTOR), (3, 0x2000, ACTOR_B))
+            machines,
+            math,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            contacts=((index, flags, ACTOR), (3, 0x2000, ACTOR_B)),
         )
-        traps += step(machines, expected, CONTROL)
+        traps += step(machines, expected, symbols["ControlArrow"])
         counts[1] += 1
     for rotation, parent_y in itertools.product(
         (
@@ -486,6 +634,8 @@ def checks(machines, math):
         expected = prepare(
             machines,
             math,
+            symbols=symbols,
+            fire_variant=fire_variant,
             parent_rotation=rotation,
             parent_y=parent_y,
             contacts=((2, 0x2000, ACTOR_B),),
@@ -494,23 +644,41 @@ def checks(machines, math):
         # translation result of TransposeMatrix/GsMulCoord2.
         for i, machine in enumerate(machines):
             put(machine, 0x801FE000, bytes([0x31 + i * 29]) * 0x1000)
-        traps += step(machines, expected, CONTROL)
+        traps += step(machines, expected, symbols["ControlArrow"])
         counts[1] += 1
     for age in (-2147483648, -1, 0, 149, 150, 151, 152, 2147483647):
-        expected = prepare(machines, math, ticks=age)
+        expected = prepare(
+            machines, math, symbols=symbols, fire_variant=fire_variant, ticks=age
+        )
         half(expected.state, POOL + 2, 17, machines)
-        step(machines, expected, EMBEDDED)
+        step(machines, expected, symbols["ControlEmbeddedArrow"])
         counts[2] += 1
     for entry, key, changes in (
-        (LAUNCH, "register", [(POSITION + 12, struct.pack("<i", -2147483648))]),
-        (LAUNCH, "random", [(POSITION + 12, struct.pack("<i", 2049))]),
-        (LAUNCH, "sqrt", [(POSITION + 12, struct.pack("<i", 0x7FFFFFFF))]),
-        (LAUNCH, "collision", [(POSITION + 12, struct.pack("<i", -2147483648))]),
-        (CONTROL, "motion", [(POOL + 136, bytes(4))]),
-        (CONTROL, "draw", [(POOL + 44, struct.pack("<i", 1000))]),
-        (CONTROL, "sound", [(COLLISIONS + 2 * 48, struct.pack("<I", PARTS + 3 * 88))]),
         (
-            CONTROL,
+            symbols["SpawnArrow"],
+            "register",
+            [(POSITION + 12, struct.pack("<i", -2147483648))],
+        ),
+        (symbols["SpawnArrow"], "random", [(POSITION + 12, struct.pack("<i", 2049))]),
+        (
+            symbols["SpawnArrow"],
+            "sqrt",
+            [(POSITION + 12, struct.pack("<i", 0x7FFFFFFF))],
+        ),
+        (
+            symbols["SpawnArrow"],
+            "collision",
+            [(POSITION + 12, struct.pack("<i", -2147483648))],
+        ),
+        (symbols["ControlArrow"], "motion", [(POOL + 136, bytes(4))]),
+        (symbols["ControlArrow"], "draw", [(POOL + 44, struct.pack("<i", 1000))]),
+        (
+            symbols["ControlArrow"],
+            "sound",
+            [(symbols["ActorCollisions"] + 2 * 48, struct.pack("<I", PARTS + 3 * 88))],
+        ),
+        (
+            symbols["ControlArrow"],
             "transpose",
             [
                 (
@@ -519,60 +687,90 @@ def checks(machines, math):
                 )
             ],
         ),
-        (CONTROL, "compose", [(POOL + 88, struct.pack("<I", PARTS + 3 * 88))]),
-        (CONTROL, "clamp", [(POOL + 122, struct.pack("<h", -1))]),
-        (EMBEDDED, "remove", [(POOL + 16, struct.pack("<I", 0x7FFFFFFF))]),
+        (
+            symbols["ControlArrow"],
+            "compose",
+            [(POOL + 88, struct.pack("<I", PARTS + 3 * 88))],
+        ),
+        (symbols["ControlArrow"], "clamp", [(POOL + 122, struct.pack("<h", -1))]),
+        (
+            symbols["ControlEmbeddedArrow"],
+            "remove",
+            [(POOL + 16, struct.pack("<I", 0x7FFFFFFF))],
+        ),
     ):
         expected = prepare(
             machines,
             math,
-            launch=entry == LAUNCH,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            launch=entry == symbols["SpawnArrow"],
             ticks=151,
             contacts=((2, 0x2000, ACTOR_B),),
             changes={key: changes},
         )
         traps += step(machines, expected, entry)
-        counts[(LAUNCH, CONTROL, EMBEDDED).index(entry)] += 1
+        counts[
+            (
+                symbols["SpawnArrow"],
+                symbols["ControlArrow"],
+                symbols["ControlEmbeddedArrow"],
+            ).index(entry)
+        ] += 1
     return counts, traps
 
 
-def lifecycle(machines, math):
+def lifecycle(machines, math, symbols=MAIN_SYMBOLS, *, fire_variant=True):
     count = 0
     for ending in ("ground", "body", "stopped"):
-        expected = prepare(machines, math, launch=True, distance=5000)
-        step(machines, expected, LAUNCH)
+        expected = prepare(
+            machines,
+            math,
+            symbols=symbols,
+            fire_variant=fire_variant,
+            launch=True,
+            distance=5000,
+        )
+        step(machines, expected, symbols["SpawnArrow"])
         count += 1
         for _ in range(12):
-            step(machines, expected, CONTROL)
+            step(machines, expected, symbols["ControlArrow"])
             count += 1
         if ending == "ground":
-            step(machines, expected, CONTROL, 1)
+            step(machines, expected, symbols["ControlArrow"], 1)
         else:
-            own = COLLISIONS + expected.read(POOL + 102, "<h") * 48
-            word(expected.state, COLLISIONS + 2 * 48, PARTS + 2 * 88, machines)
+            own = symbols["ActorCollisions"] + expected.read(POOL + 102, "<h") * 48
+            word(
+                expected.state,
+                symbols["ActorCollisions"] + 2 * 48,
+                PARTS + 2 * 88,
+                machines,
+            )
             half(
                 expected.state,
-                COLLISIONS + 2 * 48 + 26,
+                symbols["ActorCollisions"] + 2 * 48 + 26,
                 0x2000 if ending == "body" else 0x1000,
                 machines,
             )
             word(expected.state, own + 16, 1, machines)
             patch(expected.state, own + 40, struct.pack("<Q", 1 << 2), machines)
-            step(machines, expected, CONTROL)
+            step(machines, expected, symbols["ControlArrow"])
             if ending == "stopped":
-                step(machines, expected, CONTROL)
+                step(machines, expected, symbols["ControlArrow"])
                 count += 1
         count += 1
         if expected.read(POOL + 2, "<h") != 17:
             raise ValueError("arrow failed to enter embedded phase")
         for _ in range(152):
-            step(machines, expected, EMBEDDED)
+            step(machines, expected, symbols["ControlEmbeddedArrow"])
             count += 1
         if [event[0] for event in expected.events] != ["remove", "draw"]:
             raise ValueError("embedded arrow changed final removal/draw ordering")
-    expected = prepare(machines, math, launch=True)
+    expected = prepare(
+        machines, math, symbols=symbols, fire_variant=fire_variant, launch=True
+    )
     for _ in range(33):
-        step(machines, expected, LAUNCH)
+        step(machines, expected, symbols["SpawnArrow"])
         count += 1
     return count
 
@@ -595,7 +793,9 @@ def arrow_state(machine):
     return state
 
 
-def replay(machines, math, directory, volume):
+def replay(
+    machines, math, directory, volume, symbols=MAIN_SYMBOLS, *, fire_variant=True
+):
     files = volume_files(File(volume))
     map_id, map_bytes, counts = None, None, Counter()
     with (directory / "jp-ranged-oracle.jsonl").open() as records:
@@ -606,6 +806,8 @@ def replay(machines, math, directory, volume):
             expected = prepare(
                 machines,
                 math,
+                symbols=symbols,
+                fire_variant=fire_variant,
                 launch=True,
                 direction=row["direction"],
                 distance=row["distance"],
@@ -613,11 +815,16 @@ def replay(machines, math, directory, volume):
             )
             state = expected.state
             patch(state, POOL, bytes(148), machines)
-            patch(state, COLLISIONS + 48, bytes(48), machines)
-            patch(state, WORLD_RESULT, struct.pack("<4i", *row["origin"], 0), machines)
-            word(state, TERRAIN_STATE, MAP, machines)
-            patch(state, TERRAIN_STATE + 4, bytes(28), machines)
-            half(state, COLLISION_COUNT, 1, machines)
+            patch(state, symbols["ActorCollisions"] + 48, bytes(48), machines)
+            patch(
+                state,
+                symbols["ModelWorldPoint"],
+                struct.pack("<4i", *row["origin"], 0),
+                machines,
+            )
+            word(state, symbols["CurrentTerrain"], MAP, machines)
+            patch(state, symbols["CurrentTerrain"] + 4, bytes(28), machines)
+            half(state, symbols["ActorCollisionCount"], 1, machines)
             if map_id != row["map"]:
                 map_id = row["map"]
                 resource = files[
@@ -637,14 +844,18 @@ def replay(machines, math, directory, volume):
                 for machine in machines:
                     machine.real_motion = True
                     machine.capture_removal = stage == "captured"
-                    entry = LAUNCH
+                    entry = symbols["SpawnArrow"]
                     if not launching:
                         for address, contents in launched.items():
                             put(machine, address, contents)
                         before = row["before"]
                         phase, flight = before["phase"], before["flight"]
                         embedded = isinstance(phase, dict) and "Embedded" in phase
-                        entry = EMBEDDED if embedded else CONTROL
+                        entry = (
+                            symbols["ControlEmbeddedArrow"]
+                            if embedded
+                            else symbols["ControlArrow"]
+                        )
                         put(
                             machine, POOL + 2, struct.pack("<h", 17 if embedded else 16)
                         )
@@ -666,7 +877,7 @@ def replay(machines, math, directory, volume):
                             POOL + 136,
                             struct.pack("<2i", flight["speed"], flight["floor"]),
                         )
-                        own = COLLISIONS + 48
+                        own = symbols["ActorCollisions"] + 48
                         if embedded:
                             put(
                                 machine,
@@ -677,7 +888,10 @@ def replay(machines, math, directory, volume):
                                 ),
                             )
                         other = row["other_index"]
-                        contact, part = COLLISIONS + other * 48, PARTS + other * 88
+                        contact, part = (
+                            symbols["ActorCollisions"] + other * 48,
+                            PARTS + other * 88,
+                        )
                         put(machine, contact, struct.pack("<I", part))
                         put(
                             machine, contact + 26, struct.pack("<H", row["other_flags"])
@@ -712,7 +926,12 @@ def replay(machines, math, directory, volume):
                     machine.events.clear()
                     machine.indices.clear()
                     machine.checked_call(
-                        entry, *((WORLD_RESULT, POSITION) if launching else (POOL,))
+                        entry,
+                        *(
+                            (symbols["ModelWorldPoint"], POSITION)
+                            if launching
+                            else (POOL,)
+                        ),
                     )
                     actual, cues = arrow_state(machine), recorded_cues(machine.events)
                     if stage != "actual" and (
@@ -722,14 +941,28 @@ def replay(machines, math, directory, volume):
                         raise ValueError(
                             f"saved JP arrow record {number} differs: {actual=}, {cues=}"
                         )
-                    if launching and read(machine, SEED, "<I")[0] != row["launch_seed"]:
+                    if (
+                        launching
+                        and read(machine, symbols["RandomSeed"], "<I")[0]
+                        != row["launch_seed"]
+                    ):
                         raise ValueError(f"arrow record {number} changed launch RNG")
                     if stage == "captured":
                         collision = (
                             ("remove", POOL) not in machine.events,
-                            read(machine, COLLISIONS + 48 + 26, "<H")[0],
-                            list(read(machine, COLLISIONS + 48 + 28, "<3h")),
-                            0 if read(machine, COLLISIONS + 48 + 36, "<I")[0] else None,
+                            read(machine, symbols["ActorCollisions"] + 48 + 26, "<H")[
+                                0
+                            ],
+                            list(
+                                read(
+                                    machine, symbols["ActorCollisions"] + 48 + 28, "<3h"
+                                )
+                            ),
+                            0
+                            if read(
+                                machine, symbols["ActorCollisions"] + 48 + 36, "<I"
+                            )[0]
+                            else None,
                         )
                         if collision != (
                             row["alive"],

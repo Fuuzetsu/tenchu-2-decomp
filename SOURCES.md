@@ -10832,3 +10832,80 @@ Trial now has 265 exact C bodies / 100,664 text bytes / 183 C units, and 273
 reviewed bodies including one assembly and seven drafts. Global exact C is 838
 image-local bodies / 421,628 text bytes / 621 units. Full SDK/data/source recovery,
 complete inventories and ordinary-play validation remain open.
+
+
+## Trial arrow construction, variants and embedding (2026-11-24)
+
+This increment reuses src/game.exe/arrow_launch.c, arrow_variants.c,
+arrow_control.c, arrow_embedded.c and tools/check_arrows.py from this repository
+at `43aade1`. The constructor now lives in src/shared/arrow_launch.inc with main
+and trial wrappers selecting the verified fire-arrow difference. Original
+analysis provenance remains the ordinary-arrow and projectile-variant sections:
+private jp-controllers/c/8005c304.c, 8005c658.c, 8005ca54.c, the item exports,
+ranged-oracle.py and crates/tenchu-core/src/tenchu2/items/arrow.rs in the PC sibling
+at `63c82b53e5b250de947b6e508a29a3a32eecbe29`. No new T1 code/names are imported;
+the earlier read-only T1 src/main.exe/ITEM.C comparison remains documented above.
+The wrappers' earlier PC arrow context used `63a49603febffd9fe612a92c665e41f587393258`;
+their primary evidence is the retail T2 calls/flag stores, not a PC implementation.
+Names remain descriptive T2 identities, not debug symbols.
+
+| Trial identity | Address | Exact text bytes |
+| --- | --- | ---: |
+| SpawnPoisonArrow | 8003f05c | 68 |
+| SpawnNonWeaponArrow | 8003f0a0 | 68 |
+| SpawnArrow | 8003f0e4 | 808 |
+| ControlArrow | 8003f40c | 1,020 |
+| ControlEmbeddedArrow | 8003f808 | 88 |
+
+All five complete bodies match the hash-verified original under the unchanged
+trial compiler profile. Main SpawnArrow remains exact at 852 bytes. Trial omits
+both fire-sentinel comparisons while retaining negative-distance compensation,
+RNG, basis arithmetic and ordinary item/handler/collision flags. The main still
+reads the sentinel separately before registration and after collision creation.
+The trial variants/controller/embedded bodies differ from main in four, 31 and
+two words respectively, all relocated calls/globals/internal jumps. Actor/trap
+calls at 80029f60/8004405c, wrapper calls at 8003f064/8003f0a8 and retail handler
+slots 16/17 verify the relationships. The variant wrappers' own callers remain
+unresolved: no direct calls or stored pointers were found in the trial executable
+or three trial overlays. Their complete behavior is checked independently.
+
+Trial TransposeMatrix at 80062930 is identical to main 80070450 across 64 bytes.
+GsMulCoord2 at 80065340 corresponds to main 80072f90 across 752 bytes, with only
+two relocated internal calls at offsets 0x1c/0x28, targeting offsets 0x80/0x1e0.
+The bounded GTE rotation observer follows the relocated helper span. These SDK
+bindings do not add source coverage. Different seeded stale stack translations
+are deliberately left in place; the controller overwrites the composed
+translation before it can escape into owned item state.
+
+tools/check_arrows.py now accepts image bindings/GP and independently relocated
+source packs through the generic flight/caltrop machinery. The separate scalar
+oracle preserves mutable inputs, signed overflow/clamp order, contact priority,
+cached-bone attachment, postincrement age and final draw after removal. The new
+tools/check_trial_arrows.py links all 188 exact executable units and 38 module
+units independently, verifies retail handler entries and runs 1,259 owned
+cases/operations: 42 launches, 111 controls, nine embedded callbacks, 532
+lifetime/recycling steps, sixty flag variants, three further carried launches
+and 502 actual dispatcher ticks. Eight SDK normalization traps retain matching
+fault state/callback history. Actual ownership, collision iteration, RNG, SDK
+normalization/transpose/composition and bounded GTE arithmetic execute. Owned
+motion replies and final drawing/impact/audio remain supplied.
+
+The existing private/tenchu2-campaign-20261108/jp-ranged-oracle.jsonl in
+../tenchu-shinobi-gaisen-pc (read-only current revision
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`) supplies 1,013 Arrow records. All pass
+through main and trial with actual terrain/motion and the verified ignored
+VOLUME.DAT described in the trial blade section. No record uses the fire sentinel;
+owned edge cases check that difference. Recorded disable keeps the collision
+index; replay separately executes the actual helper and compares complete
+original/rebuilt/independent state/events. Terrain bytes remain unchanged.
+These reused main-game CPU records are not trial captures or ordinary-play proof.
+
+Main arrow checks pass 754 cases/steps plus the records. The dependent main spear
+fixture passes 326 cases/steps, all 300 records and 120 terrain lifetime steps;
+its nine documented capture-boundary cue differences remain visible. Required
+check-all passes all thirteen images; test passes 34 tool tests and 224-file
+Python lint/format checks. No generated output, game data, records or RAM are
+committed. Trial now has 270 exact C bodies / 102,716 text bytes / 187 C units,
+plus one assembly and seven drafts in a 278-entry partial census. Global exact
+C is 843 image-local bodies / 423,680 text bytes / 625 units. Full source/SDK/data
+recovery, remaining inventories and ordinary-play validation remain open.

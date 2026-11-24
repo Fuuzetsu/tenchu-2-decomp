@@ -6313,6 +6313,39 @@
       ]
     },
     {
+      "start": "0x2d85c",
+      "size": 136,
+      "source": "src/game.exe/arrow_variants.c",
+      "functions": [
+        "SpawnPoisonArrow",
+        "SpawnNonWeaponArrow"
+      ]
+    },
+    {
+      "start": "0x2d8e4",
+      "size": 808,
+      "source": "src/trial.exe/arrow_launch.c",
+      "functions": [
+        "SpawnArrow"
+      ]
+    },
+    {
+      "start": "0x2dc0c",
+      "size": 1020,
+      "source": "src/game.exe/arrow_control.c",
+      "functions": [
+        "ControlArrow"
+      ]
+    },
+    {
+      "start": "0x2e008",
+      "size": 88,
+      "source": "src/game.exe/arrow_embedded.c",
+      "functions": [
+        "ControlEmbeddedArrow"
+      ]
+    },
+    {
       "start": "0x2eba0",
       "size": 416,
       "source": "src/game.exe/actor_audio_relative.c",
