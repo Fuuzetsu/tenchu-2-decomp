@@ -13645,3 +13645,74 @@ without entries. This is not a completed census. This increment adds eight
 exact C functions / 1,460 bytes / eight units; source data, handwritten assembly
 and ordinary-play coverage are unchanged. Generated analysis and all game bytes
 remain in ignored directories.
+
+
+## Editor patrol validation and camera/input orientation
+
+This increment begins from `3bbc1cd` and uses the same hash-verified JP mapmake
+image recorded above. Three bodies now match under the existing -G0 profile:
+ValidateTrialPatrols 800ce234..800ce35c, UpdateTrialEditorView 800d3a44..800d3b20,
+and RemapTrialEditorInput 800d3b20..800d3b64. The complete CanTrialPatrolStep
+800ce35c..800ce7c0 remains a 1,124-byte nonmatching draft. New sources are in
+src/trial/mapmake.bin and nonmatching/trial/mapmake.bin; the reference TSV records
+all four complete boundaries and their T2 callers.
+
+The validation callers are 800cd48c, 800cd664, 800cd6b0 and 800d1618. Its actual
+predicate call is 800ce2b4; interactive patrol editing calls the same predicate
+at 800d2b88/800d2bfc/800d2c80/800d2d04. The latter caller checks each map edge
+before calling; validation does not. Both return polarity and arguments differ
+from the T1 IsTrialPatrolStepBlocked lead. Read-only T1 revision
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, src/trial.exe/IsTrialPatrolStepBlocked.c
+and mission_editor.h, supplied terrain/route context only. No T1 body is copied.
+The previously recorded PC, glitch-research and viewer provenance remains context;
+this increment introduces no further imports or captures from those repositories.
+
+The predicate reads the two TrialMapCell height high bytes, destination action
+bits 0x800/0x4c8 and class 0x5000, then the destination object's low flags/class
+0x9000 before checking ramp bits two/four and rotations. It does not reject
+occupied placement slots itself. Equal-height ramp-to-flat travel accepts every
+direction; several ramp-to-ramp paths require matching or opposite orientations.
+The column/row/direction arguments narrow to signed short, while neighboring
+indices are computed after promotion. Counts, positions, object indices and
+rotations remain unchecked; no symmetrical-path or range correction is added.
+
+Validation consumes TrialMapPlacements slots 1..19 and commands 1..route_count-1,
+retaining live count loads and all route bytes after a truncated count. Decoding
+movement inside the non-wait branch matches the original register/scheduling
+choices. The camera body reads eye 800bcc10, target 800bcc20 and pitch/yaw at
+80084308, rotates eye-minus-target about X then Y, reloads the target and writes
+CameraReferenceView at 80089d80 before GsSetRefView2 at 80066360. The six coordinate
+stores leave the other view fields untouched. The enclosing camera controller
+at 800d3640 updates orientation 80083e8c modulo four alongside quarter-turn yaw
+changes, supporting the new descriptive global names. Camera callers include
+800d2590/800d289c/800d299c/800d39b0.
+
+Input-loop calls 800cd3a0/800cd418 establish the input remapper. Its data at
+800d4070 consists of four fifteen-halfword rows, with 1/2/4/8 cardinal values
+permuted by view orientation. It retains bits 0xff0f and replaces bits four
+through seven from the shifted table value. The unchecked nibble can equal
+fifteen and read the next row or following data. Table bytes are still raw
+coverage; no padded sixteen-entry replacement is introduced.
+
+New tools/check_trial_editor_navigation.py reuses the guarded trial machine and
+separate source arena. All eleven exact units and the full predicate draft run
+independently together. Scalar acceptance rules cover 7,737 cases: every pair
+of ramp masks/cardinal orientations over seven relative heights, destination
+obstacles and object flags, invalid rotations/directions and adjacent storage
+at map edges. Ninety-six validation passes execute 34,195 actual predicate
+calls, comparing their order, coordinates, full placements/route storage and
+ABI, with counts 0/1/2/10/160/255 and a second pass over retained results.
+The 640 remapping cases include all sixteen direction nibbles, signed/out-of-range
+orientations and argument narrowing. Eighty camera cases cover fixed-point
+wrapping and signed angle limits through real rotation/trigonometry instructions;
+the full 32-byte SDK view payload is checked, with publication supplied. All
+module bytes remain unchanged. These tests establish no GPU output, interactive
+editor loop or ordinary-play evidence.
+
+The three exact functions add 584 text bytes / three units. The predicate remains
+outside matching coverage despite its behavior checks and equal compiled length.
+All thirteen exact images, 34 tool tests and 246-file Python lint/format checks
+pass, as do the earlier editor-helper regressions. Inventory has twelve reviewed
+of 42 provisional entries, no gaps/conflicts, 54 external call targets and no
+data-pointer targets without entries. Source data, assembly and ordinary-play
+coverage remain unchanged.

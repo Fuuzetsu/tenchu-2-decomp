@@ -2,6 +2,10 @@
 # Reviewed boundaries; other automatic splits remain provisional.
 800cc3bc	96	PackTrialMap	JP callers 800cd4a8/800cd66c/800cd6b8/800cd6fc; packs 1024 working cells without field masks; exact C
 800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C
+800ce234	296	ValidateTrialPatrols	JP callers 800cd48c/800cd664/800cd6b0/800d1618; skips slot zero and command zero, truncates at first rejected move, reloads route count; exact C
+800ce35c	1124	CanTrialPatrolStep	JP calls 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04; destination obstacles and directed ramp/height links, no bounds guard; complete behavior-checked C draft, not matching coverage
+800d3a44	220	UpdateTrialEditorView	JP camera/editor calls including 800d2590/800d289c/800d299c/800d39b0; eye-target offset, actual X then Y rotations, live target reads and SDK view publication; exact C
+800d3b20	68	RemapTrialEditorInput	JP input-loop callers 800cd3a0/800cd418; signed orientation, fifteen-word row stride and unchecked four-bit index; exact C
 800d3b64	76	ApplyTrialTerrainVariant	JP callers 800d1d80/800d1f54/800d3d38; byte terrain selection then live definition height/action copies; exact C
 800d3bb0	420	CycleTrialTerrainVariant	JP callers 800d17b0/800d1824/800d1c2c; reversible variant wrap and placement/height gate; exact C
 800d3d54	84	GetTrialEditorCursorPosition	Complete JP leaf; no direct call/aligned pointer found in TRIAL.EXE or this overlay; signed cell coordinates to world X/Z, retains Y/pad; exact C

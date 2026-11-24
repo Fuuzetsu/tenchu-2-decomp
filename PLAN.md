@@ -330,16 +330,20 @@ another 1,439 cover route/waiting/initialization and carried route state. The
 combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
-matching coverage. The map-building module now has eight exact C functions /
-1,460 text bytes in eight units, covering packing, actor-kind lookup, terrain
-variants, cursor coordinates, axis rotations and packed patrol traversal.
-Its 42-entry inventory is provisional, with eight reviewed bodies; the editor
+matching coverage. The map-building module now has eleven exact C functions /
+2,044 text bytes in eleven units, covering packing, actor-kind lookup, terrain
+variants, cursor coordinates, axis rotations, packed patrol traversal, validation,
+camera updates and input remapping. The 1,124-byte terrain-step predicate remains
+a complete nonmatching draft. Its 42-entry inventory is provisional, with twelve
+reviewed bodies; the editor
 controllers and resource/rendering paths remain raw. The trial menu-layout module
 still has no recovered C. The new editor checker passes eight full-map cases,
 4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
 plus 48 carried edit/pack calls, including independently linked C and real SDK
-sine/cosine. These are instruction/state checks, not ordinary-play evidence.
-Total exact C is 913 function bodies / 457,280 text bytes in 680 units, counting
+sine/cosine. Navigation adds 7,737 step cases, 96 validation passes / 34,195 actual
+predicate calls, 640 remapping cases and 80 camera updates with SDK view
+publication supplied. These are instruction/state checks, not ordinary-play evidence.
+Total exact C is 916 function bodies / 457,864 text bytes in 683 units, counting
 shared functions separately in each compiled image.
 Twenty-eight separate data units now own 30,773 initialized bytes: six main
 units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
@@ -12814,3 +12818,51 @@ comparison variants did not close the corpse/fragment, event-command or caption
 gaps; their committed drafts remain unchanged. Continue main game/engine matching
 and editor camera/placement/patrol controllers, then remaining images, complete
 boundary/data audits and ordinary-play evidence. The full goal remains active.
+
+
+## Editor patrol validation, view and input rotation (2026-11-25)
+
+Starting from `3bbc1cd`, three more complete mapmake functions match 584 bytes:
+ValidateTrialPatrols at 800ce234 / 296, UpdateTrialEditorView at 800d3a44 / 220,
+and RemapTrialEditorInput at 800d3b20 / 68. Direction decoding inside the moving
+command branch reproduces validation's original scheduling. Camera updates run
+the real X-then-Y vector rotations and publish the six view coordinates while
+retaining roll/parent words. Input remapping retains a signed orientation index,
+fifteen halfwords per row and all four direction bits as its unchecked column.
+Index fifteen reads the following row's first word, including beyond row three.
+
+CanTrialPatrolStep at 800ce35c..800ce7c0 has a complete 1,124-byte C draft.
+Short height locals and unequal-height grouping recover the initial addressing
+and comparison shape, but return sharing, branch targets and register differences
+remain. It is excluded from exact C. The predicate checks destination obstacle
+flags/classes and object definitions, then directed one/two-level ramp links.
+A ramp can leave for equal-height flat ground in any direction; reverse links
+are not universally symmetric. Invalid directions other than 0/1/2 select the
+left neighbor, while orientation comparisons retain the original argument.
+The leaf has no grid-bound check. Interactive callers check edges; validation
+can traverse adjacent storage from malformed routes.
+
+Validation skips placement zero and route command zero, ignores unused kind-255
+records and wait commands, and truncates route_count at the first rejected move.
+It reloads that byte throughout iteration and neither clamps to the 160-byte
+route field nor clears trailing commands. The checker compares full guarded
+state and every actual predicate-call coordinate, including count 255 crossing
+into later records, repeated passes after truncation and the independent C draft.
+
+All 7,737 terrain-step cases, 96 validation passes / 34,195 predicate calls,
+640 input-remapping cases and 80 camera updates pass original/rebuilt/independent
+C. Rotations and SDK sine/cosine execute; only final SDK view publication is
+supplied. The new navigation tests leave the module image unchanged and establish
+no rendering or ordinary-play result. Existing helper regressions retain all
+packing, kind, variant, cursor, rotation, traversal and 48 carried-edit cases.
+
+Required check-all passes all thirteen exact images; test passes 34 tool tests
+and 246-file Python lint/format checks. Inventory retains zero extent conflicts
+or gaps, 54 external call targets and no data-pointer targets without entries.
+Coverage is 916 image-local exact C functions / 457,864 text bytes / 683 units. The mapmake
+module has eleven exact C bodies / 2,044 bytes and one complete draft; its census
+has 42 provisional entries / twelve reviewed. GAME remains 479 exact C / 35
+drafts. Data and assembly coverage are unchanged. Next close the predicate's
+control-flow match, recover editor camera movement and placement/patrol controllers,
+and continue the remaining main game/engine drafts, images and integration work.
+The full multi-image goal remains active.

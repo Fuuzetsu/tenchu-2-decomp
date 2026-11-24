@@ -7423,6 +7423,30 @@
       ]
     },
     {
+      "start": "0x1f6c",
+      "size": 296,
+      "source": "src/trial/mapmake.bin/patrol_validate.c",
+      "functions": [
+        "ValidateTrialPatrols"
+      ]
+    },
+    {
+      "start": "0x777c",
+      "size": 220,
+      "source": "src/trial/mapmake.bin/camera_view.c",
+      "functions": [
+        "UpdateTrialEditorView"
+      ]
+    },
+    {
+      "start": "0x7858",
+      "size": 68,
+      "source": "src/trial/mapmake.bin/input_remap.c",
+      "functions": [
+        "RemapTrialEditorInput"
+      ]
+    },
+    {
       "start": "0x789c",
       "size": 76,
       "source": "src/trial/mapmake.bin/terrain_variant_apply.c",
