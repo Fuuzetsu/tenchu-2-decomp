@@ -57,10 +57,10 @@ def initialize(machine, blocks, active=True, *, symbols=MAIN_SYMBOLS):
     return addresses
 
 
-def chain(machine, symbols=MAIN_SYMBOLS):
+def chain(machine, symbols=MAIN_SYMBOLS, *, limit=64):
     result, address = [], symbols["MemoryBase"]
     while address:
-        if len(result) >= 64:
+        if len(result) >= limit:
             raise ValueError("allocator chain did not terminate")
         next_block, words = read(machine, address, 2)
         result.append((address, words))

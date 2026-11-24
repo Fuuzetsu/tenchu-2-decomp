@@ -12510,3 +12510,60 @@ and full-loop matching gaps. Connect actual terrain/resource, mesh, visibility,
 object and collision lifetimes through mission entry; continue the node-emitter
 and 12-byte chunk differences, remaining images/modules, ownership audits and
 ordinary-play verification. The full multi-image goal remains active.
+
+
+## Trial mission resource lifetimes (2026-11-24)
+
+Starting from `b2ec81c`, the new check_trial_mission_resources.py carries the
+existing theme-loading, decoding, lighting, chunk/face building, collision-node
+and object-placement sources into the complete RunTrialMission draft. Four
+complete executions / 822 frames cover success and failure for themes zero and
+three. Each begins with actual LoadTrialMapTheme, then builds all sixteen meshes
+and publishes 1,025 collision nodes, creates the player and three NPCs, executes
+actual terrain visibility/screen sampling each frame and reaches cleanup. The
+fixture compares original, rebuilt and 61 independently linked source units,
+including complete drafts without promoting them to exact coverage.
+
+Synthetic theme CABs supply metadata and TIM bundles; real file-pack lookup and
+relocation run. Mission CABs supply weapons and motion, plus actor MDL/TIM bundles
+in theme three. Theme zero acquires actor resources separately. The disc trace
+checks that packed entries never fall back to disc. Existing model, terrain and
+actor fixture generators supply these authored resources; no game assets are
+added. RTPT responses use the existing projection transport fixture while the
+real sampling predicates, matrix writes, distance checks and chunk selection run.
+CPU state, callback order/arguments, GTE control/input transport, uploads and ABI
+agree. Final model/object drawing and world simulation remain supplied.
+
+Entry ownership assertions distinguish 42 live theme/mesh/collision allocations
+from the three live object arrays. Cleanup frees the former and deliberately
+retains the latter, alongside the known actor/model retention. The collision-map
+publication pointer and its cell pointers also remain stored after their node
+allocation is freed. Each following valloc restores the retail arena capacity
+and reuses its start. No destructor or dangling-pointer repair was invented.
+The shared heap-walk helper accepts a larger explicit traversal limit because
+the combined live mission exceeds its previous 64-block fixture limit; existing
+callers retain that default.
+
+The mission calls at 80049aa4 and 8004b698 identify InitMapEffects and
+ClearMapEffects, respectively. Their bodies at 8002f42c and 8002f43c are each
+eight-byte empty functions and now match readable C. The intervening empty body
+at 8002f434 remains unnamed/unowned: no direct call or stored pointer was found
+in trial.exe or its three overlays. This is not evidence for adopting a T1 name.
+
+Required check-all passes all thirteen byte-exact images; test passes 34 tool
+tests and 243-file Python formatting/lint. The shared allocator's 32 instruction
+cases pass. The actor companion retains its 432 constructor, 85 model/texture,
+six reset, twenty live-boundary and 27 motion cases, plus fourteen complete
+missions / 3,167 frames after the shared fixture refactor.
+Exact C totals are 904 image-local functions / 455,212 text bytes /
+671 units; trial has 331 C / 134,248 text bytes / 233 units. Read-only and assembly
+totals are unchanged. Trial's partial inventory has 363 entries: 331 exact C,
+one assembly and 31 complete drafts. GAME remains 479 exact C and 35 drafts.
+
+The model-loader experiments leave its nine register differences unchanged;
+the initializer, placement, mission loop, node emitter and chunk matching gaps
+remain open. Continue substantive game/engine recovery, including live world
+simulation, object actions/rendering, effects/items and module loading around
+these missions; finish remaining images/modules and ordinary-play verification.
+The synthetic resource lifetimes establish neither pixels nor ordinary play,
+and the full multi-image goal remains active.

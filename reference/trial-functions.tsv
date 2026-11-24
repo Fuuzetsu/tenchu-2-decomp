@@ -130,6 +130,8 @@
 8002ebe8	64	GetVectorDifference	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002ed18	1780	InitEffects	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f40c	32	ResetEffectSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8002f42c	8	InitMapEffects	Verified TRIAL mission-entry caller and complete empty body; trial omits campaign weather setup; exact target C
+8002f43c	8	ClearMapEffects	Verified TRIAL mission-cleanup caller and complete empty body; trial retains map/weather state; exact target C
 8002f444	288	DrawEffects	Verified TRIAL instructions/caller/table: shared dispatcher omits campaign UpdateMapEffects call; exact target rebuild
 8002f564	88	ResetEffects	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f5bc	152	AllocateEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

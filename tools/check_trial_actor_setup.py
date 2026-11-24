@@ -352,7 +352,7 @@ def execute(machines, state, entry, *args, callback=None, pads=(), prompt=0):
     return records[0]
 
 
-def sources(symbols):
+def sources(symbols, extra_functions=()):
     wanted = {
         "CreateActor",
         "LoadMotion",
@@ -376,7 +376,7 @@ def sources(symbols):
         "SetActorWeapon",
         "LoadTimImage",
         "RelocatePointerBundle",
-    }
+    } | set(extra_functions)
     units = json.loads((ROOT / "config/units.json").read_text())
     specs = json.loads((ROOT / "config/images.json").read_text())
     result, address = [], SOURCE_ARENA
@@ -841,38 +841,44 @@ def motion_cases(machines):
     return cases
 
 
+def mission_state(machine, objective):
+    s = machine.symbols
+    state = initial_state(machine, 0, True, 0)
+    half(state, s["TrialMissionHeaderData"] + 0x206, objective)
+    patch(
+        state,
+        s["ActorDefinitions"],
+        struct.pack("<2hII4hI", 0, 31, NAMES, REGISTRY, 7, 60, 17, -222, 0),
+    )
+    kinds = (0x10 if objective in (3, 4) else 3, 0x11, 0x60)
+    for i, kind in enumerate(kinds, 1):
+        patch(
+            state,
+            s["ActorDefinitions"] + i * 24,
+            struct.pack(
+                "<2hII4hI",
+                kind,
+                31,
+                NAMES + (16 if i & 1 else 0),
+                REGISTRY,
+                7,
+                60,
+                17,
+                -222,
+                0,
+            ),
+        )
+        placement(
+            state, s, i, kind, 17, 13, (0, 1, 2, 3, 0) if i == 1 else (0xA4, 0xD8)
+        )
+    placement(state, s, 4, 0x90, 17, 13)
+    return state, kinds
+
+
 def mission_cases(machines):
     s, cases, frames = machines[0].symbols, 0, 0
     for objective, failure in itertools.product(range(7), (False, True)):
-        state = initial_state(machines[0], 0, True, 0)
-        half(state, s["TrialMissionHeaderData"] + 0x206, objective)
-        patch(
-            state,
-            s["ActorDefinitions"],
-            struct.pack("<2hII4hI", 0, 31, NAMES, REGISTRY, 7, 60, 17, -222, 0),
-        )
-        kinds = (0x10 if objective in (3, 4) else 3, 0x11, 0x60)
-        for i, kind in enumerate(kinds, 1):
-            patch(
-                state,
-                s["ActorDefinitions"] + i * 24,
-                struct.pack(
-                    "<2hII4hI",
-                    kind,
-                    31,
-                    NAMES + (16 if i & 1 else 0),
-                    REGISTRY,
-                    7,
-                    60,
-                    17,
-                    -222,
-                    0,
-                ),
-            )
-            placement(
-                state, s, i, kind, 17, 13, (0, 1, 2, 3, 0) if i == 1 else (0xA4, 0xD8)
-            )
-        placement(state, s, 4, 0x90, 17, 13)
+        state, kinds = mission_state(machines[0], objective)
 
         def simulate(machine, name, index):
             if name != "ComputeActorCollisions":

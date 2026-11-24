@@ -5420,6 +5420,22 @@
       ]
     },
     {
+      "start": "0x1dc2c",
+      "size": 8,
+      "source": "src/trial.exe/map_effect_init.c",
+      "functions": [
+        "InitMapEffects"
+      ]
+    },
+    {
+      "start": "0x1dc3c",
+      "size": 8,
+      "source": "src/trial.exe/map_effect_clear.c",
+      "functions": [
+        "ClearMapEffects"
+      ]
+    },
+    {
       "start": "0x1dc44",
       "size": 288,
       "source": "src/trial.exe/effect_dispatch.c",

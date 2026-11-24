@@ -13221,3 +13221,83 @@ bytes to 902 functions / 455,196 text bytes / 669 units. Trial is 329 functions 
 134,232 text bytes / 231 units, plus unchanged 638 read-only and 108 assembly
 bytes; its partial census is 361 entries with 31 complete drafts. Only authored
 source, checks, symbols, inventory and documentation are committed.
+
+
+## Trial mission theme, mesh and collision ownership
+
+This increment begins from local revision `b2ec81c`. It reuses the reviewed
+sources and authored fixtures in `tools/check_trial_actor_setup.py`,
+`tools/check_trial_map_resources.py`, `tools/check_trial_terrain_mesh.py`,
+`tools/check_trial_collision_build.py`, `tools/check_trial_terrain_visibility.py`
+and `tools/check_model_vertices.py`. Their original game/engine and sibling
+provenance is recorded in the preceding sections. No additional code or
+knowledge is imported from sibling repositories in this increment.
+
+Verified JP trial.exe bytes identify InitMapEffects at 8002f42c..8002f434 and
+ClearMapEffects at 8002f43c..8002f444. Both consist of jr ra / nop. The complete
+RunTrialMission caller supplies the map at 80049aa4 during setup and at 8004b698
+during cleanup. The matching main-game implementations at
+`src/game.exe/map_effect_init.c` and `map_effect_clear.c` were inspected to
+identify the trial omission of weather setup/clearing, not copied as T2 proof.
+A word-aligned direct-jal and pointer scan of the verified trial.exe,
+trial/datamng.bin, trial/menulay.bin and trial/mapmake.bin images finds only those
+two call sites. The intervening empty entry at 8002f434 has no such references
+in this set and keeps its unresolved identity. Two independent eight-byte C
+units own only the caller-supported bodies.
+
+`tools/check_trial_mission_resources.py` composes real theme/CAB/file wrappers,
+map decoding and lighting, generated terrain meshes, object placement and
+collision publication with the recovered actor/motion/mission pipeline. It uses
+the existing synthetic archive/model/image/motion generators. Theme CABs exercise
+actual metadata and TIM lookup; mission CABs hold weapon textures and motion.
+Theme three additionally packs both actor MDL/TIM pairs, while theme zero loads
+those files individually. Supplied disc replies fill the actual read buffer and
+DiscFile.size. Packed assets must not appear in the disc-acquisition trace.
+
+Four full theme-to-mission lifetimes / 822 frames execute sixty-four generated
+chunks, sixteen actor constructions and four real mission cleanup/arena-reset
+sequences. Each published map retains all 1,025 allocated nodes across sixteen
+cells. One static object, one dynamic object and two action records exercise
+real placement allocations. At mission entry, 42 allocations are checked live:
+six source models, sixteen chunk models, sixteen generated headers, two model
+archives, the lighting workspace and the collision-node buffer. All are checked
+freed at the ResetEffectSystem boundary. The three object arrays remain live;
+the original map cleanup does not call FreeMapObjects, and both trial map-effect
+hooks are empty. Actor records and model state retain their prior ownership
+rules. The published CurrentTerrain/cell pointers remain stored even after the
+node buffer is released. A following actual valloc restores the retail
+0x483fe-word arena and reuses its first allocation.
+
+DrawTrialTerrain, UpdateTrialTerrainVisibility and IsTrialTerrainOnScreen also
+execute through the complete loop. The existing projected_triangles helper
+supplies only RTPT results; actual COP2 transport, view-matrix loading, distance
+selection, screen tests and terrain submission decisions run. Original,
+byte-exact rebuilt and 61 independently linked source units agree on owned
+memory, callback sequence/arguments, texture uploads, file/equipment events,
+projection inputs, GTE control registers, returns and ABI. Existing stack-frame
+differences are normalized only for reviewed stack-vector/path/RECT arguments,
+temporary face-array contents, local height-output addresses and stack-clearing
+destinations. Final owned state still compares all generated mesh/node contents.
+
+The independently linked pack includes the existing complete nonmatching model,
+player initializer, placement, mission, theme/decoder/file-pack, mesh/lighting,
+node, footprint and object-placement drafts. These checks do not promote any
+of them to exact C coverage. Shared actor mission-state construction and source
+selection are reused without changing their prior fixture behavior. Heap-chain
+traversal now permits an explicit larger bound for these combined lifetimes;
+the existing default remains 64 blocks.
+
+Disc acquisition, GPU transport, projection results, module-loading replies,
+terminal equipment, pickups, world simulation, final object/model drawing,
+effects/items, HUD, sound and device/presentation calls remain supplied as
+documented by the fixture. These are synthetic CPU ownership/visibility checks,
+not ordinary play, real disc timing, pixel verification or complete resource
+ownership for the remaining boundaries. The required thirteen-image check-all,
+34 tool tests, 243-file Python checks and 32 allocator instruction cases pass.
+The actor companion's prior 432/85/6/20/27 case counts and fourteen complete
+missions / 3,167 frames also pass after extracting shared mission state/source
+selection. No previous evidence count is increased by this refactor.
+Only the two empty map-effect functions add exact coverage: sixteen bytes,
+bringing totals to 904 functions / 455,212 bytes / 671 units. Trial is now
+331 exact C / 134,248 bytes / 233 units, with unchanged 638 read-only bytes,
+108 assembly bytes and 31 complete drafts.
