@@ -13716,3 +13716,80 @@ pass, as do the earlier editor-helper regressions. Inventory has twelve reviewed
 of 42 provisional entries, no gaps/conflicts, 54 external call targets and no
 data-pointer targets without entries. Source data, assembly and ordinary-play
 coverage remain unchanged.
+
+
+## Complete mapmake camera and cursor controls
+
+Starting from local `bf3c43d`, the recorded JP mapmake image supplies
+MoveTrialEditorCursor 800d3240..800d3640 / 1,024 bytes and
+ControlTrialEditorCamera 800d3640..800d3a44 / 1,028 bytes. Both match under the
+unchanged -G0 module profile. The tool dispatcher calls them at 800d1590 and
+800d1518 respectively; it supplies one to the camera's only_when_moving argument.
+The cursor path is skipped while the camera modifier is held or the tool-state
+flag at 800d41be is nonzero. Those surrounding dispatcher bodies remain
+unrecovered; their calls establish these boundaries and parameter interpretation.
+
+The input loop at 800cd374..800cd3cc and its second path beginning 800cd3ec
+establish raw current/pressed words at 800d41b0/b2, remapped held/current/pressed
+words at 800d41b4/b6/b8 and the cursor-moved result at 800d41ba. Held means the
+intersection of previous and current remapped input, not a copy of current input.
+The repeat counter is 800d4058; tool mode 800d405c selects terrain/actors/patrols
+in the dispatcher. Terrain-view mode 800d405e is also passed to
+PrepareTrialTerrainFaces at 800cea6c and read by drawing at 800cebd8/800cf044.
+The cell-edit latch at 800d4060 is set by terrain editing at 800d1e48 and cleared
+on movement. The names follow these consumers; no T2 debug identity is claimed.
+
+Camera state consists of pitch/yaw/coupled-yaw steps at 800842f4/f6/f8 and
+zoom step/current/target, pitch target and yaw target at
+80084318/1a/1c/1e/20. Initialization at 800cc820..800cc888 confirms the existing
+SVECTOR rotation layout, pitch 1000, zero Y/Z and cleared steps/targets. The
+camera retains full-word chord comparisons, signed remainder for terrain-view
+cycling, existing clamp calls at 8002ec28, modulo-4096 rotations and short zoom
+wrapping. Reset multiplies the signed direction by 1024 before subtracting;
+this scalar form matches the original single load. The alternative shift form
+used a redundant load and compiled eight bytes short. No variant is imported as
+an instruction patch or per-function compiler exception.
+
+Read-only T1 revision `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+src/trial.exe/EditTrialTerrain.c, DrawTrialEditorTerrain.c and mission_editor.h,
+was checked for camera/input context. T1 uses a different editor/view arrangement;
+no body or layout was transferred. The earlier PC, glitch-research and viewer
+provenance remains applicable background, with no new code import or capture.
+
+src/trial/mapmake.bin/camera_control.c and cursor_move.c own the complete bodies.
+Readable names describe the state roles and direction enum; comments retain the
+coupled-yaw gate omission, equality-only stopping and patrol-mode repeat behavior.
+Cursor and camera stores remain byte-exact despite grouping related movement
+assignments in C. Invalid coordinates pass unless equal to the tested edge,
+extra pressed bits fail equality tests, repeated-input counters wrap, and the
+camera advances before testing stop conditions after view publication.
+
+New tools/check_trial_editor_camera.py compares original, exact rebuilt and all
+thirteen independently linked C units. Owned memory includes the complete module,
+so only scalar-expected changes to module state are permitted, alongside guarded
+main-image globals and view records. All 407 camera and 2,736 cursor cases pass,
+covering chord rejection, signed extrema, clamp limits, step gating, repeat
+thresholds/parity, mode two, diagonal inputs, edge equality and arithmetic wrap.
+Four supplied sound/view mutations test live reloads, including changed input,
+mode, moved state and completion targets. Actual ClampInt, both rotations and
+SDK sine/cosine execute; sound and GsSetRefView2 remain supplied boundaries.
+
+Carried sequences pass 385 calls / 313 ordered clamp, sound and full-view events:
+quarter turns, full pitch/zoom travel and limits, yaw reset, held-repeat input,
+map-edge stops, patrol-mode transitions and release. A separately seeded pitch
+of 110 decremented toward 100 retains its -75 step over 64 calls; equality-only
+completion does not snap after overshooting. The test checks the original ongoing
+motion without asserting a general termination bound. This is not an ordinary
+editor capture, rendered-view proof or completion of the interactive loop.
+
+The increment adds two matching C functions / 2,052 text bytes / two units.
+The module's final 3,576-byte text interval is now entirely owned by exact C.
+The complete terrain-step draft stays outside matching coverage; source data,
+handwritten assembly and ordinary-play coverage remain unchanged.
+
+All thirteen image comparisons, 34 tool tests and 247-file Python formatting/
+lint checks pass. The navigation regression retains 7,737 step cases, 96
+validation passes / 34,195 calls, 640 remappings and 80 view updates. The
+provisional module inventory has fourteen reviewed of 42 entries, no gaps or
+extent conflicts, 54 external call targets and no data-pointer targets without
+entries. The remaining 28 proposed bodies still need review.

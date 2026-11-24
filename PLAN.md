@@ -330,20 +330,23 @@ another 1,439 cover route/waiting/initialization and carried route state. The
 combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
-matching coverage. The map-building module now has eleven exact C functions /
-2,044 text bytes in eleven units, covering packing, actor-kind lookup, terrain
+matching coverage. The map-building module now has thirteen exact C functions /
+4,096 text bytes in thirteen units, covering packing, actor-kind lookup, terrain
 variants, cursor coordinates, axis rotations, packed patrol traversal, validation,
-camera updates and input remapping. The 1,124-byte terrain-step predicate remains
-a complete nonmatching draft. Its 42-entry inventory is provisional, with twelve
-reviewed bodies; the editor
+camera updates/controls, cursor movement and input remapping. The 1,124-byte
+terrain-step predicate remains a complete nonmatching draft. Its 42-entry
+inventory is provisional, with fourteen reviewed bodies; the tool-editing
 controllers and resource/rendering paths remain raw. The trial menu-layout module
 still has no recovered C. The new editor checker passes eight full-map cases,
 4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
 plus 48 carried edit/pack calls, including independently linked C and real SDK
 sine/cosine. Navigation adds 7,737 step cases, 96 validation passes / 34,195 actual
 predicate calls, 640 remapping cases and 80 camera updates with SDK view
-publication supplied. These are instruction/state checks, not ordinary-play evidence.
-Total exact C is 916 function bodies / 457,864 text bytes in 683 units, counting
+publication supplied. Camera/cursor controls add 407/2,736 cases, four live-callback
+mutations and 385 carried calls / 313 clamp, sound and view events. Actual clamp,
+rotations and trigonometry execute; sound and final SDK view publication remain
+supplied. These are instruction/state checks, not ordinary-play evidence.
+Total exact C is 918 function bodies / 459,916 text bytes in 685 units, counting
 shared functions separately in each compiled image.
 Twenty-eight separate data units now own 30,773 initialized bytes: six main
 units / 6,868 bytes across actor, terrain, stealth, AI and item tables, including
@@ -12866,3 +12869,54 @@ drafts. Data and assembly coverage are unchanged. Next close the predicate's
 control-flow match, recover editor camera movement and placement/patrol controllers,
 and continue the remaining main game/engine drafts, images and integration work.
 The full multi-image goal remains active.
+
+
+## Complete editor camera and cursor controllers (2026-11-25)
+
+Starting from `bf3c43d`, MoveTrialEditorCursor at 800d3240 / 1,024 bytes and
+ControlTrialEditorCamera at 800d3640 / 1,028 now match. This completes C ownership
+of the module's final ten functions, 800d3240..800d4038 / 3,576 text bytes. The
+camera's reset uses signed direction times 1,024, recovering the original load
+and register choices. Grouping cursor/eye/target movement before the edit-latch
+and moved-state assignments reproduces all original stores and scheduling. No
+compiler profile, storage layout, padding or assembly workaround changes.
+
+Camera input requires exact chords after the mode-cycle path. New motion starts
+only when yaw, pitch and zoom steps are zero; the coupled yaw step is excluded.
+Quarter-turn yaw advances by 64, pitch by 75 with opposite 40-unit yaw coupling,
+and zoom by 500. Reset yaw uses 128-unit steps. Pitch targets clamp to 100..1000,
+zoom to 0..7500, while the accumulated short values wrap. View direction changes
+at command acceptance. Completion tests run after actual view update and require
+exact equality; no overshoot or nearest-target correction is introduced. A
+nonzero only_when_moving argument suppresses view publication when the three
+main steps are zero, even if coupled yaw changed the rotation.
+
+Cursor movement caches current/held cardinal direction words, uses exact pressed
+input or the >=11/even-tick repeat gate, and compares coordinates only with the
+single relevant edge, 0 or 31. Out-of-range coordinates are not clamped. Every
+move adjusts eye and target by 1,000 world units, clears the cell-edit latch,
+sets moved state and optionally plays sound. Diagonal words do not move. Patrol
+mode suppresses repeat-counter increments, but a retained counter >=11 can still
+repeat. The live held word controls final counter reset; callbacks can alter
+mode, input and moved state before those later reads.
+
+The new checker owns the entire module plus guarded main-image state and executes
+all thirteen C units independently. It passes 407 camera cases, 2,736 cursor
+cases and four sound/view mutation cases. Real clamp, rotations and SDK sine/
+cosine run; sound and final SDK view publication are supplied. Carried sequences
+add 385 calls / 313 clamp, sound and view events through natural quarter-turn,
+pitch, zoom, reset, repeat, edge and release transitions. A 64-call malformed
+pitch sequence retains the original ongoing step instead of snapping.
+These are instruction/state fixtures, not ordinary-input editor/play evidence.
+
+Required check-all passes all thirteen exact images; test passes 34 tool tests
+and 247-file Python lint/format checks. Navigation retains all 7,737 step cases,
+96 validation passes / 34,195 calls, 640 remappings and 80 view updates. Inventory
+retains no gaps/conflicts, 54 external call targets and no data-pointer targets
+without entries. Exact C is now 918 image-local functions / 459,916 text bytes /
+685 units. Mapmake has thirteen exact bodies / 4,096 bytes and the 1,124-byte
+predicate draft; fourteen of 42 provisional entries are reviewed. Main GAME
+remains 479 exact C / 35 drafts. Data and assembly coverage are unchanged.
+Continue the editor tool dispatcher and complete terrain, actor-placement and
+patrol-editing controllers, the remaining main game/engine matches, all other
+images/modules and ordinary-play verification. The full goal remains active.

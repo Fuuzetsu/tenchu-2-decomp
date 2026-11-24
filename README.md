@@ -616,11 +616,11 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-The map-building module, `trial/mapmake.bin`, adds **eleven matching C functions /
-2,044 text bytes**: map packing, actor-kind lookup, terrain-variant application
+The map-building module, `trial/mapmake.bin`, adds **thirteen matching C functions /
+4,096 text bytes**: map packing, actor-kind lookup, terrain-variant application
 and cycling, cursor coordinates, two vector rotations, packed patrol traversal,
-patrol validation, camera updates and input remapping.
-Its inventory has 42 provisional entries, twelve reviewed. Checks compare original,
+patrol validation, camera updates/controls, cursor movement and input remapping.
+Its inventory has 42 provisional entries, fourteen reviewed. Checks compare original,
 rebuilt and independently linked C across eight full maps, 4,683 actor-kind cases,
 1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
 edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,
@@ -632,7 +632,12 @@ branch-sharing/register differences. It runs independently with exact validation
 preserve ramp directions, obstacles, unchecked counts and first-invalid-step
 truncation. Another 640 remapping and 80 camera cases execute real rotations and
 SDK trigonometry; final SDK view publication is supplied.
-Total exact C coverage is **916 functions / 457,864 text bytes in 683 units**.
+The complete camera and cursor controllers add 407/2,736 cases, four callback
+mutations and 385 carried calls / 313 clamp, sound and view events. These retain
+exact button chords, repeat timing, half-cell camera movement, signed wrapping
+and equality-only motion stops. Actual clamp/rotation/trigonometry run; sound
+and final SDK view publication remain supplied.
+Total exact C coverage is **918 functions / 459,916 text bytes in 685 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Twenty-eight additional data units own **30,773 initialized bytes**. Six GAME
@@ -810,6 +815,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_mission_resources.py # theme/CAB/mesh/collision/visibility/actor lifetimes through mission cleanup and arena reset
 ./dev.sh python3 tools/check_trial_editor.py # map packing, variants, cursor/rotation/patrol helpers and carried edits
 ./dev.sh python3 tools/check_trial_editor_navigation.py # exact patrol validation, terrain-step draft, input remapping and camera rotation/publication
+./dev.sh python3 tools/check_trial_editor_camera.py # complete camera/cursor controls, live callbacks and carried movement/repeat sequences
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

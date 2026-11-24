@@ -7431,6 +7431,22 @@
       ]
     },
     {
+      "start": "0x6f78",
+      "size": 1024,
+      "source": "src/trial/mapmake.bin/cursor_move.c",
+      "functions": [
+        "MoveTrialEditorCursor"
+      ]
+    },
+    {
+      "start": "0x7378",
+      "size": 1028,
+      "source": "src/trial/mapmake.bin/camera_control.c",
+      "functions": [
+        "ControlTrialEditorCamera"
+      ]
+    },
+    {
       "start": "0x777c",
       "size": 220,
       "source": "src/trial/mapmake.bin/camera_view.c",

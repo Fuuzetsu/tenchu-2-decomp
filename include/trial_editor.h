@@ -4,12 +4,25 @@
 #include "trial_map.h"
 #include "trial_ai.h"
 
+enum TrialEditorMode {
+    TRIAL_EDITOR_TERRAIN,
+    TRIAL_EDITOR_ACTORS,
+    TRIAL_EDITOR_PATROLS
+};
+
 extern unsigned char *TrialEditorActorKinds[]; /* Per-map, 255-terminated lists. */
 extern short TrialEditorCursor[2]; /* Column and row in the 32x32 map. */
 extern VECTOR TrialEditorEye, TrialEditorTarget;
 extern SVECTOR TrialEditorRotation;
 extern short TrialEditorViewDirection;
 extern unsigned short TrialEditorDirectionMap[][15];
+extern unsigned short TrialEditorRawInput, TrialEditorRawPressedInput;
+extern unsigned short TrialEditorInput, TrialEditorHeldInput, TrialEditorPressedInput;
+extern short TrialEditorCursorMoved, TrialEditorRepeatTicks, TrialEditorMode;
+extern short TrialEditorTerrainView, TrialEditorCellEdited;
+extern short TrialEditorPitchStep, TrialEditorYawStep, TrialEditorTiltYawStep;
+extern short TrialEditorZoomStep, TrialEditorZoom;
+extern short TrialEditorTargetZoom, TrialEditorTargetPitch, TrialEditorTargetYaw;
 
 void PackTrialMap(void);
 unsigned char FindTrialEditorActorKind(unsigned char kind);
@@ -24,5 +37,7 @@ short CanTrialPatrolStep(short direction, short column, short row);
 void ValidateTrialPatrols(void);
 void UpdateTrialEditorView(void);
 unsigned short RemapTrialEditorInput(unsigned short input);
+void ControlTrialEditorCamera(short only_when_moving);
+void MoveTrialEditorCursor(void);
 
 #endif
