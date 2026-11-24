@@ -15910,3 +15910,112 @@ and 271-file Python lint/format. Regression retains main file/hash/pack/poll/bun
 cleanup checks, 1,310 trial I/O cases, 330 trial mission helpers, 94 complete
 mission cases / 26,356 frames and 154 boundary/live-handoff cases. Their existing
 transport, resource, input and presentation boundaries remain supplied.
+
+## Trial mission-data reset and objective placements (2026-11-25)
+
+Primary evidence is the hash-verified JP TRIAL.EXE block at
+80051e40..80052300, the seven-entry jump table at 80012e28, and its executable
+and overlay callers. The names below describe reviewed T2 behavior; no debug
+symbols are available.
+
+| Entry | Address | Retail bytes | Source status |
+| --- | --- | --- | --- |
+| ResetTrialMissionData | 80051e40 | 164 | Exact C under the ordinary pinned profile |
+| ResetTrialMissionPlacements | 80051ee4 | 1,052 | Complete, independently executed 992-byte C draft |
+
+ResetTrialMissionData is called at trial 8004547c and menulay 800cdf68. It calls
+the actual memset at 80071d50 for 0x2000 bytes starting at 800bab18, writes -1
+to +264/+254/+244 in that descending order, sets every packed cell's object byte
+to 63, sets the short at +274 to 3, then requests a full placement reset. A named
+empty-record value and two-dimensional map indexing reproduce the original
+instruction order without register constraints, inline instructions or frame
+padding. The record meanings and +274 field meaning remain unresolved.
+
+TrialEditorMission now describes that entire reset extent. Its header through
++20b, three sixteen-byte records at +240, packed map at +280 and placements at
++1280 retain the existing verified offsets; unassigned intervals and the final
++1f50..+2000 bytes remain explicit unknown data. This is retained-layout evidence,
+not new initialized-data ownership or a completed memory-card format audit.
+The separate header initializer at 80055534 independently corroborates the three
+sentinel offsets and +274 default within an 0x80-byte header tail at +200.
+
+ResetTrialMissionPlacements has direct calls at 80051ecc, 800528c0, 80052950,
+800529d8 and mapmake 800cc4ec. The last passes zero and consumes the returned
+reserved-slot count while building the actor palette. The settings calls pass
+one; the complete settings controller remains unrecovered. The argument's low
+sixteen bits control reset, including 0x10000 meaning false and 0x10001 meaning true.
+
+Full reset first sets only the placement byte of all 1,024 twelve-byte working
+cells to 255. It then clears all twenty 160-byte routes: kind=255 and route_count=1
+precede each SDK clear, while row=0 and column=0 follow it. The player slot becomes
+kind 0 at column 4/row 2 with one command, 0x88. Other working-cell bytes survive.
+This routine does not populate cell-to-placement tags; DecodeTrialMap does that.
+
+The low objective nibble selects seven table destinations, independently read
+from the original jump table. Objective 0 reserves kind 0xed; objectives 1/2 use
+per-map actor-list entry 9; objectives 3/4/5 use entries 1,2 / 0,3 / 0,5; objective
+6 uses entries 6,7,8. The table is 8007b06c, with a signed map index from mission
++204. Kinds are read live between placement writes. Objective 2 uniquely leaves
+its kind unchanged without full reset. Full reset places required actors on row
+7 at columns 4, 3/6 or 2/4/6, preserving one 0x88 route command per actor. The return
+is the objective-slot count plus the player, even without a reset or valid nibble.
+
+The complete placement draft remains outside exact coverage: 992 versus 1,052
+text bytes, a 56-byte frame versus 152, additional register/constant scheduling
+differences, and a relocated 28-byte switch table. Retail reserves 96 bytes below
+its saved registers that this body does not access. No unexplained local array,
+padding, generated instructions or partial byte patch is introduced to force it.
+The mission and actor-kind symbols now belong to trial.exe's bindings and are
+inherited by mapmake's binding script.
+
+Read-only comparison context at rechecked revisions:
+
+- ../tenchu-decomp `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  src/trial.exe/EDITORUTIL.C::InitNewTrialMission/FillTrialMissionMap,
+  SetupTrialObjectivePlacements.c and mission.h. T1 has a different record size,
+  ten placements, patrol layout, objective set and starting coordinates. Those
+  candidates support the broad role only; no T1 body or field layout is copied.
+- ../tenchu-shinobi-gaisen-pc `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  docs/tenchu2-sandbox.md, still lists TRIAL/editor stages as unported. Its campaign
+  importer provides no implementation evidence for this reset.
+- ../tenchu-decomp-glitch-research `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  README.md's existing BizHawk ordinary-play/capture workflow; no new capture.
+- ../tenchu-viewer `677cdc1f37710eec17b0479e7714dc3be09f2003`, README.md's
+  standalone/live-RAM and floating-point preview distinctions; no runtime proof
+  or source layout is imported from a preview.
+
+check_trial_mission_data.py independently links both complete bodies and the
+map decoder, terrain-variant search and actor-setup consumers. Retail, rebuilt
+and source lanes pass 320 scalar cases, 168 aliased-list cases and 96 live-clear
+cases. They cover all sixteen objective nibbles, signed/unchecked map indices,
+short reset narrowing, dirty mission/grid bytes, kind-list aliases with placement
+records, and changes to map/objective, current placement fields and earlier grid
+bytes during actual SDK route clearing. Complete owned buffers, guards, ordered
+clear inputs and returning ABI agree; memset is executed, not stubbed.
+
+Forty-two additional retained sequences carry a full reset through settings,
+objective initialization, actual DecodeTrialMap and SetupTrialMissionActors.
+All seven objectives, three authored map/actor themes and both motion-success/
+fallback paths execute. The decoder expands 43,008 cells per lane, including
+terrain support replacement; actual coordinate/direction arithmetic, AI policy
+assignment and the trial inventory no-op consume the generated placements.
+The machines retain their memory between these phases. Model construction,
+motion/equipment, pickups and pad replies remain supplied. These CPU fixtures
+add no ordinary-play, rendered-scene or memory-card transfer evidence.
+
+Global exact C becomes 960 image-local functions / 509,536 text bytes / 722 units.
+Trial becomes 367 / 176,768 / 264 with 38 complete drafts and six handwritten
+bodies among 411 reviewed entries in its still-partial census. Main remains
+481 exact functions / 33 drafts. Initialized data, assembly and ordinary-play
+coverage are unchanged. Generated comparisons, probes, disassembly and logs stay
+ignored under .build/trial-mission-data-20261125, .build/trial-engine-tail-20261125,
+.build/match and .build/fixtures; no sibling repository is modified.
+
+Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
+test passes 34 repository tests and 272-file Python lint/format. Placement
+regression retains 789 scalar patrol cases, 1,024 placements, 36 live-boundary
+cases, four patrol lifetimes / 320 AI ticks and fourteen complete mission returns
+/ 3,167 frames. Actor-editor regression retains 3,600 cases and 64 carried calls
+/ 228 events. Map-resource regression retains 218 cases/operations, including
+real decoding, resource ownership and cleanup, with its earlier supplied file,
+device and terrain-lighting boundaries unchanged.

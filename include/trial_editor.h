@@ -10,14 +10,25 @@ enum TrialEditorMode {
     TRIAL_EDITOR_PATROLS
 };
 
-/* Reviewed map and placement regions of the retained mission record. The two
- * intervening regions have not yet been assigned source-level fields. */
+/* The reset routines initialize the second word of each retained record to -1.
+ * The meanings of these records and the header field at 0x274 remain open. */
+typedef struct TrialEditorMissionRecord {
+    int unknown00, unknown04, unknown08, unknown0c;
+} TrialEditorMissionRecord;
+
+/* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
+ * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
     TrialMissionHeader header;
-    unsigned char unknown020c[0x74];
-    TrialPackedCell packed_map[1024];
+    unsigned char unknown020c[0x34];
+    TrialEditorMissionRecord records[3];
+    unsigned char unknown0270[4];
+    short unknown0274;
+    unsigned char unknown0276[10];
+    TrialPackedCell packed_map[32][32];
     unsigned char unknown0a80[0x800];
     TrialMapPlacement placements[20];
+    unsigned char unknown1f50[0xb0];
 } TrialEditorMission;
 
 typedef struct TrialEditorActorChoice {
@@ -53,6 +64,8 @@ extern short TrialEditorZoomStep, TrialEditorZoom;
 extern short TrialEditorTargetZoom, TrialEditorTargetPitch, TrialEditorTargetYaw;
 
 void PackTrialMap(void);
+void ResetTrialMissionData(void);
+int ResetTrialMissionPlacements(short reset);
 unsigned char FindTrialEditorActorKind(unsigned char kind);
 void ApplyTrialTerrainVariant(TrialMapCell *cell, TrialTerrainGroup *group);
 int CycleTrialTerrainVariant(TrialMapCell *cell, short reverse);

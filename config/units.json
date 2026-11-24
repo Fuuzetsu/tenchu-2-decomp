@@ -7681,6 +7681,14 @@
       "functions": [
         "SystemOut"
       ]
+    },
+    {
+      "start": "0x40640",
+      "size": 164,
+      "source": "src/trial.exe/mission_data_reset.c",
+      "functions": [
+        "ResetTrialMissionData"
+      ]
     }
   ],
   "trial/datamng.bin": [

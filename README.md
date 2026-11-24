@@ -101,8 +101,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **366 matching engine functions / 176,604 text bytes in
-263 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
+TRIAL.EXE now contains **367 matching engine functions / 176,768 text bytes in
+264 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -132,8 +132,17 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 409 reviewed boundaries: 366 matching C, 37 complete
+Trial's partial census now has 411 reviewed boundaries: 367 matching C, 38 complete
 nonmatching drafts and six handwritten functions.
+The 164-byte new-mission reset matches, including its full 8 KiB clear, three
+record sentinels and 1,024 empty map objects. The adjacent objective-placement
+initializer has a complete 992-byte C draft against 1,052 retail bytes; its
+152-byte frame remains unexplained. Another 584 scalar, alias and clearing-order
+cases preserve all seven objective selections and the objective-2 kind-refresh
+exception. Forty-two retained sequences execute reset, objective selection,
+actual map decoding and actor setup with real AI assignment. Model construction,
+motion/equipment, pickups and pad replies remain supplied; no ordinary-play
+coverage is added.
 Executable handoff and fatal-error handling now share exact GAME C. The adjacent
 save initializer and diagnostic menu reuse complete nonmatching drafts. Both
 images pass ten launch cases, three retained cleanup registrations through two
@@ -775,7 +784,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **959 functions / 509,372 text bytes in 721 units**.
+Total exact C coverage is **960 functions / 509,536 text bytes in 722 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 47 additional data units own **45,951 initialized bytes**. Twenty-one GAME
@@ -1047,6 +1056,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_hud.py # health, clock, notices, prompts and carried HUD/resource lifetimes
 ./dev.sh python3 tools/check_trial_item_hud.py # carrier icons and actual item/numeric handoff through the full HUD
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
+./dev.sh python3 tools/check_trial_mission_data.py # mission reset, objective placements and retained map-decoding/actor-setup handoff
 ./dev.sh python3 tools/check_trial_actor_setup.py # real trial actor/model/motion construction, texture relocation, player initialization and mission arena reset
 ./dev.sh python3 tools/check_trial_mission_resources.py # theme/CAB/mesh/collision/visibility/actor lifetimes through mission cleanup and arena reset
 ./dev.sh python3 tools/check_trial_editor.py # map packing, variants, cursor/rotation/patrol helpers and carried edits
