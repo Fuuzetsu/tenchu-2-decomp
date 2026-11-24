@@ -298,6 +298,7 @@
 80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
 800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; 14 frame/save and seven reflection-register instructions differ; raw reverse mode reads unwritten local words
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
+80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
 80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
 80047b88	1620	UpdateMapObjectContacts	Exact trial variant and 48-byte switch table; eight handled kinds, fixed fragment cube, static model table, absent map-cell gate and preserved object-index explosion exclusion

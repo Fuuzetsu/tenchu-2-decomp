@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 294 matching engine functions / 113,888 text bytes in
-204 units, plus 510 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 295 matching engine functions / 115,232 text bytes in
+205 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 306 reviewed entries remain a
-partial census: 294 matching C, one assembly body and eleven complete drafts.
+executed draft with 30 differing words. Trial's 307 reviewed entries remain a
+partial census: 295 matching C, one assembly body and eleven complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 867 function bodies / 434,852 text bytes in 642 units, counting
+Total exact C is 868 function bodies / 436,196 text bytes in 643 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11409,3 +11409,65 @@ new frame dispatcher, followed by object loading/static/dynamic drawing and map
 storage/visibility/streaming. The larger mission/editor paths, remaining main
 matches, full image/SDK/data/indirect audits and ordinary-play validation remain
 open. The full multi-image goal stays active.
+
+
+## Trial object actions and contact-to-action frames (2026-11-24)
+
+The contact/frame/cleanup increment was committed as `a474bc1` (Codex).
+UpdateMapObjectActions at 80043718..80043c58 now has complete readable exact C:
+1,344 text bytes and its 64-byte switch table at 80012ad8. The separate trial
+source retains verified main logic for kinds 5/6/7/10..15, removes the campaign
+moving/paired-door and rolling branches, and uses trial's static model table.
+Its only direct caller in the executable is DrawMapObjects at 800498e0; no direct
+call or aligned pointer was found in the three trial overlays. The descriptive
+identity follows those callers and original instructions, not T2 debug symbols.
+
+The body retains both real local-vector initializations, the 88-byte frame and
+all full-vector/padding accesses. Kind 5 expires after low timer 60, kinds 10..13
+after 150 and 14/15 after 300. Kinds 6/7 clear their active bit while incrementing;
+without external reactivation they stop advancing. Both collapse paths cache the
+signed target and reload current array/model pointers across callbacks. Kind 6
+creates fragments at state 31 before its destruction sound and terrain probe;
+kind 7 probes/moves first and creates fragments at 41 after that sound. Terrain
+height return values are ignored; the current-node pointer controls the edits.
+Material stores use the low byte of the current action count. These behaviors
+and the untouched fourth extent word are preserved.
+
+check_trial_map_contacts.py now executes actual actions in every frame case,
+using all 206 exact executable units and 38 AI-module units independently.
+Its original 599 contacts, 129 dispatcher cases, 96 carried contact frames and
+ten repeated-cleanup scenarios still pass with the tighter integration. Another
+428 action cases cover active/inactive/ignored kinds, timer edges and wrap,
+signed counts/targets, rows through index 256, null/alternate terrain nodes,
+ignored height returns, wrapped position/node arithmetic and live pointer,
+state, target, count, model, bounds and local-vector changes.
+
+Another 1,442 carried steps cover six timer lifetimes, stalled and explicitly
+reactivated collapse sequences, and 130 actual contact/action frames. A persistent
+kind-5 body contact triggers at frames 0, 61 and 122, after expiry permits the next
+contact. Collapse reactivation remains an explicit owned input; static/dynamic
+drawing is still supplied. Contact-triggered state 8032 now reaches the real
+collapse/deactivation code in the same frame. The contact and action stack locals
+overlap; their complete 40-byte union is retained and checked across frames,
+without resetting the stack or excluding padding.
+
+Per build there are 954 contact updates, 2,095 action updates, 2,510 collision
+queries, 184 removals, 42 lookups, 76 AI alerts, 189 fragment requests, 22 explosions,
+28 burns, 209 terrain replies and sixty frees. All 355 dispatched frames execute
+contact/action code in the original order. Complete owned state/guards, ordered
+callbacks and returning ABI agree between original, rebuilt and independent C.
+Terrain replies, drawing, effect construction, sound and rumble remain supplied;
+these are CPU fixtures, not ordinary-play recordings or rendered validation.
+
+The unchanged main action regression passes 626 cases. Required check-all passes
+all thirteen images; test passes 34 tool tests and 229-file Python lint/format
+checks. Trial reaches 295 exact C functions / 115,232 text bytes in 205 C units,
+plus 574 read-only bytes and one separate 108-byte assembly body. Its partial
+inventory has 307 reviewed entries: 295 C, one assembly and eleven drafts.
+Global exact C reaches 868 image-local functions / 436,196 text bytes in 643 C
+units. Main remains 479 exact C functions with 35 drafts.
+
+Next are trial object loading, collision registration, static/dynamic drawing
+and map storage/visibility/streaming, alongside the remaining main matches,
+complete inventories/SDK/data/indirect audits, mission/editor modules and ordinary
+play. No generated outputs or game assets are committed. The full goal stays active.

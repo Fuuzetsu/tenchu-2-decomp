@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check trial object contacts, frame dispatch and array cleanup.
+"""Check trial object contacts, actions, frame dispatch and array cleanup.
 
 Uses the established owned-memory, collision, ABI and heap fixtures. Collision
-iteration/removal, action lookup, AI alert publication and allocator free execute
-with independent executable/module C. Drawing, object-action updates, rumble,
-sound, burn and fragment/explosion construction remain observed boundaries.
-This is carried CPU state evidence, not complete object animation or ordinary play.
+iteration/removal, action lookup/update, AI alerts and allocator free execute
+with independent executable/module C. Drawing, terrain replies, rumble, sound,
+burn and fragment/explosion construction remain observed boundaries. This is
+carried CPU state evidence, not rendered object animation or ordinary play.
 """
 
 from collections import Counter
@@ -28,6 +28,7 @@ from check_map_object_contacts import (
     ACTION_DATA,
     ACTORS,
     EFFECT,
+    NODE,
     OBJECTS,
     OTHER_OBJECTS,
     POSITIONS,
@@ -40,6 +41,7 @@ from check_water_effects import peek
 
 MODULE = "trial/datamng.bin"
 CAPACITY = 8
+OTHER_ACTIONS = 0x80180008
 NAMES = {
     "UpdateMapObjectContacts": "contacts",
     "NextModelCollision": "query",
@@ -54,6 +56,7 @@ NAMES = {
     "DrawStaticMapObjects": "static",
     "DrawDynamicMapObjects": "dynamic",
     "UpdateMapObjectActions": "actions",
+    "GetTerrainHeight": "terrain",
     "vfree": "free",
 }
 SUPPLIED = {
@@ -64,7 +67,7 @@ SUPPLIED = {
     "burn",
     "static",
     "dynamic",
-    "actions",
+    "terrain",
 }
 
 
@@ -77,6 +80,9 @@ class ContactMachine(ThinkingMachine):
             Counter(),
             Counter(),
         )
+        self.symbols = symbols
+        self.in_actions = False
+        self.terrain_nodes, self.terrain_heights, self.probes = (NODE,), (750,), 0
         self.routes = {}
         for address, contents, entries in sources:
             self.load_source(address, contents)
@@ -92,7 +98,7 @@ class ContactMachine(ThinkingMachine):
         for entry in self.names:
             at = self.routes.get(entry, entry)
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=at, end=at)
-        for name in ("rand", "GetTerrainHeight", "DropHeldActorItem"):
+        for name in ("rand", "DropHeldActorItem"):
             if name in symbols:
                 at = self.routes.get(symbols[name], symbols[name])
                 self.cpu.hook_add(
@@ -109,7 +115,12 @@ class ContactMachine(ThinkingMachine):
         name = self.names[self.canonical.get(address, address)]
         args = [cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(4)]
         if name in ("contacts", "actions"):
+            self.in_actions = name == "actions"
             event = (name,)
+        elif name == "terrain":
+            if not self.in_actions:
+                raise ValueError("trial object contact unexpectedly called terrain")
+            event = (name, *map(signed, args[:3]), short(args[3]))
         elif name in ("query", "remove", "find"):
             event = (
                 name,
@@ -148,8 +159,19 @@ class ContactMachine(ThinkingMachine):
             put(self, target, contents)
         if name == "fragments":
             put(self, EFFECT, bytes(4))
+        result = EFFECT if name == "fragments" else 12345
+        if name == "terrain":
+            put(
+                self,
+                self.symbols["TerrainCurrentNode"],
+                struct.pack(
+                    "<I", self.terrain_nodes[self.probes % len(self.terrain_nodes)]
+                ),
+            )
+            result = self.terrain_heights[self.probes % len(self.terrain_heights)]
+            self.probes += 1
         if name in SUPPLIED:
-            cpu.reg_write(mips.UC_MIPS_REG_V0, EFFECT if name == "fragments" else 12345)
+            cpu.reg_write(mips.UC_MIPS_REG_V0, result & 0xFFFFFFFF)
             cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
@@ -182,28 +204,48 @@ class Scene:
         flame=-1,
         actor_kind=0,
         actor_flags=0,
+        actions_only=False,
+        capacity=CAPACITY,
+        terrain_nodes=(NODE,),
+        terrain_heights=(750,),
     ):
         self.symbols, self.machines, self.dispatch = symbols, machines, dispatch
+        self.actions_only = actions_only
+        self.terrain_nodes, self.terrain_heights, self.probes = (
+            terrain_nodes,
+            terrain_heights,
+            0,
+        )
         self.events, self.mutations, self.occurrences = [], {}, Counter()
         self.velocity = 0x801FF000 - (40 if dispatch else 0) - 96 + 24
+        self.action_velocity = self.velocity + 8
+        # The consecutive contact/action calls reuse overlapping stack locals.
+        stack = (
+            (self.action_velocity, 32)
+            if actions_only
+            else (self.velocity, 40 if dispatch else 32)
+        )
         s = symbols
         self.collisions = s["ActorCollisions"]
         self.state = owned(
             (),
             (
-                (OBJECTS - 8, CAPACITY * 120 + 16),
-                (OTHER_OBJECTS - 8, CAPACITY * 120 + 16),
-                (ACTION_DATA - 8, CAPACITY * 112 + 16),
+                (OBJECTS - 128, capacity * 120 + 136),
+                (OTHER_OBJECTS - 128, capacity * 120 + 136),
+                (ACTION_DATA - 8, capacity * 112 + 16),
+                (OTHER_ACTIONS - 8, capacity * 112 + 16),
                 (ACTORS - 8, 736),
                 (POSITIONS - 8, 80),
                 (EFFECT - 8, 40),
-                (self.velocity, 32),
+                stack,
+                (NODE - 8, 80),
                 (s["MapDynamicObjectCount"] - 8, 48),
                 (s["PlayerActor"] - 8, 24),
-                (s["ActorCollisionCount"] - 8, 20),
+                (s["CurrentTerrain"] - 8, 48),
                 (s["ModelCollisionCursor"] - 8, 36),
                 (self.collisions - 64 * 48 - 8, 128 * 48 + 16),
                 (s["MapObjectFragmentBounds"] - 8, 136),
+                (s["MapActionFragmentBounds"] - 8, 48),
                 (s["TrialMapObjectModels"] - 8, 48),
                 (s["ActorAlertTimer"] - 8, 76),
                 (s["ActorNoticePosition"] - 8, 32),
@@ -222,9 +264,13 @@ class Scene:
         self.half(s["GameDifficulty"], difficulty)
         patch(self.state, s["ActorAlertDurations"], struct.pack("<3h", 300, 700, 1200))
         self.word(s["RandomSeed"], 0x12345678)
+        self.word(s["TerrainCurrentNode"], NODE + 32)
+        self.half(NODE, 32767)
+        self.half(NODE + 32, -32768)
         self.half(s["MapFlameContact"] + 86, flame)
         for i in range(CAPACITY):
             self.word(s["TrialMapObjectModels"] + i * 4, 0x80178008 + i * 256)
+        for i in range(-1, capacity):
             for base in (OBJECTS, OTHER_OBJECTS):
                 obj = base + i * 120
                 self.half(obj + 86, slot)
@@ -237,19 +283,28 @@ class Scene:
                     struct.pack("<4i", 12345, -23456, 34567 + i, 0x12345678),
                 )
                 self.half(obj + 104, action)
+                self.word(obj + 108, ACTORS)
                 self.half(obj + 112, model if i == object_index else -1)
                 self.half(obj + 116, kind if i == object_index else 3)
                 self.half(obj + 118, cell)
-            patch(
-                self.state,
-                ACTION_DATA + i * 112 + 104,
-                struct.pack("<3h", -9, -7, short(action_state)),
-            )
+        for base in (ACTION_DATA, OTHER_ACTIONS):
+            for i in range(capacity):
+                patch(
+                    self.state,
+                    base + i * 112 + 104,
+                    struct.pack("<3h", -9, -7, short(action_state)),
+                )
         if action_match:
             patch(
                 self.state,
                 ACTION_DATA + 2 * 112 + 104,
                 struct.pack("<2h", short(kind), object_index),
+            )
+        if kind == 5 and 0 <= action < capacity:
+            patch(
+                self.state,
+                ACTION_DATA + action * 112 + 104,
+                struct.pack("<2h", 5, object_index),
             )
         for i in range(2):
             self.word(ACTORS + i * 360, actor_flags)
@@ -338,6 +393,11 @@ class Scene:
             ]
         for machine in machines:
             machine.mutations = self.mutations
+            machine.terrain_nodes, machine.terrain_heights = (
+                terrain_nodes,
+                terrain_heights,
+            )
+            machine.probes = 0
             for at, data in self.state.items():
                 put(machine, at, bytes(data))
 
@@ -553,6 +613,96 @@ class Scene:
                         self.alert(self.obj(index) + 88)
             index += 1
 
+    def action(self, index):
+        return self.value(self.symbols["MapObjectActions"], "<I") + index * 112
+
+    def terrain(self, target):
+        x, y, z, _ = self.vector(self.obj(target) + 88)
+        self.emit(("terrain", x, signed(y - 500), z, 2))
+        self.word(
+            self.symbols["TerrainCurrentNode"],
+            self.terrain_nodes[self.probes % len(self.terrain_nodes)],
+        )
+        self.probes += 1
+
+    def collapse_area(self, target):
+        area = self.symbols["MapActionFragmentBounds"]
+        patch(self.state, area, peek(self.state, self.obj(target) + 24, 16))
+        patch(self.state, area + 16, struct.pack("<3i", 2000, 100, 2000))
+        for offset, delta in ((0, -1000), (8, -1000), (4, 1000)):
+            self.word(area + offset, self.value(area + offset, "<i") + delta)
+
+    def collapse_fragments(self, target):
+        s = self.symbols
+        model = self.value(
+            s["TrialMapObjectModels"] + self.value(self.obj(target) + 112) * 4, "<I"
+        )
+        self.emit(
+            (
+                "fragments",
+                model,
+                self.vector(s["MapActionFragmentBounds"], 8),
+                self.vector(self.action_velocity + 16),
+                10,
+                15,
+            )
+        )
+        self.word(EFFECT, 0)
+
+    def actions(self):
+        s = self.symbols
+        self.emit(("actions",))
+        patch(
+            self.state,
+            self.action_velocity,
+            struct.pack("<8i", 0, -512, 0, 0, 0, -128, 0, 0),
+        )
+        index = 0
+        while index < self.value(s["MapObjectActionCount"]):
+            row = self.action(index)
+            kind, age = self.value(row + 104), self.value(row + 108)
+            if age & 0x8000:
+                if kind in (5, 10, 11, 12, 13, 14, 15):
+                    age = short(age + 1)
+                    limit = 60 if kind == 5 else 150 if kind < 14 else 300
+                    self.half(row + 108, 0 if age & 0x7FFF > limit else age)
+                elif kind in (6, 7):
+                    self.half(row + 108, (age + 1) & 0x7FFF)
+                    target = self.value(row + 106)
+                    self.emit(
+                        ("rumble", self.value(self.obj(target) + 108, "<I"), 2, 1)
+                    )
+                    if kind == 7:
+                        self.terrain(target)
+                        node = self.value(s["TerrainCurrentNode"], "<I")
+                        if node:
+                            self.half(node, self.value(node) + 2)
+                        position = self.obj(target) + 92
+                        self.word(position, self.value(position, "<i") + 20)
+                    self.sound(self.obj(target) + 88, 0x3C)
+                    limit = 30 if kind == 6 else 40
+                    if self.value(self.action(index) + 108) > limit:
+                        if self.value(self.action(index) + 108) == limit + 1:
+                            self.collapse_area(target)
+                            if kind == 7:
+                                self.sound(self.obj(target) + 88, 0x38)
+                            self.collapse_fragments(target)
+                        if kind == 6:
+                            self.sound(self.obj(target) + 88, 0x38)
+                            self.terrain(target)
+                        node = self.value(s["TerrainCurrentNode"], "<I")
+                        if node:
+                            if kind == 7:
+                                self.half(node, 0)
+                            self.half(node + 14, 0)
+                            self.half(
+                                node + 12,
+                                (self.value(s["MapObjectActionCount"]) & 255) | 0x4400,
+                            )
+                        self.half(self.action(index) + 108, 0)
+                        self.destroy(target)
+            index += 1
+
     def draw(self, distance):
         s = self.symbols
         flame = s["MapFlameContact"]
@@ -569,7 +719,7 @@ class Scene:
         self.emit(("static", signed(distance)))
         self.emit(("dynamic", signed(distance)))
         self.contacts()
-        self.emit(("actions",))
+        self.actions()
 
     def step(self, distance=12345):
         self.events.clear()
@@ -579,10 +729,16 @@ class Scene:
             machine.occurrences.clear()
         if self.dispatch:
             self.draw(distance)
+        elif self.actions_only:
+            self.actions()
         else:
             self.contacts()
         entry = self.symbols[
-            "DrawMapObjects" if self.dispatch else "UpdateMapObjectContacts"
+            "DrawMapObjects"
+            if self.dispatch
+            else "UpdateMapObjectActions"
+            if self.actions_only
+            else "UpdateMapObjectContacts"
         ]
         for machine in self.machines:
             machine.checked_call(entry, *([distance] if self.dispatch else []))
@@ -595,6 +751,8 @@ class Scene:
                     if a != b
                 )
                 raise ValueError(f"trial object contact event differs: {mismatch}")
+            if machine.probes != self.probes:
+                raise ValueError("trial object terrain call count differs")
         verify(self.machines, self.state)
 
 
@@ -769,6 +927,228 @@ def carried(machines, symbols):
     return ticks
 
 
+def action_case(
+    machines,
+    symbols,
+    *,
+    kind=6,
+    phase=0x801E,
+    target=0,
+    row_index=0,
+    count=None,
+    nodes=(NODE,),
+    heights=(750,),
+    node_y=32767,
+    position=(100, -200, 300, 4444),
+    change=None,
+    ticks=1,
+    reactivate=False,
+):
+    count = row_index + 1 if count is None else count
+    capacity = max(CAPACITY, row_index + 1, count, 260 if change == "fragments" else 0)
+    scene = Scene(
+        machines,
+        symbols,
+        actions_only=True,
+        capacity=capacity,
+        kind=kind,
+        action_state=0,
+        action_count=count,
+        action_match=False,
+        terrain_nodes=nodes,
+        terrain_heights=heights,
+        translation=(-0x80000000, 0x7FFFFFFF, -999, 0x12345678),
+    )
+    for base in (ACTION_DATA, OTHER_ACTIONS):
+        patch(
+            scene.state,
+            base + row_index * 112 + 104,
+            struct.pack("<3h", short(kind), short(target), short(phase)),
+        )
+    for base in (OBJECTS, OTHER_OBJECTS):
+        obj = base + target * 120
+        patch(scene.state, obj + 88, struct.pack("<4i", *map(signed, position)))
+        scene.half(obj + 112, 1)
+        scene.half(obj + 116, kind)
+    scene.half(NODE, node_y)
+    scene.word(OTHER_OBJECTS + target * 120 + 92, 12345678)
+    row, other_row = (base + row_index * 112 for base in (ACTION_DATA, OTHER_ACTIONS))
+    if change in ("list", "sound_list"):
+        event = "rumble" if change == "list" else "sound"
+        scene.mutations[(event, 0)] = [
+            (symbols["MapDynamicObjects"], struct.pack("<I", OTHER_OBJECTS)),
+            (symbols["MapObjectActions"], struct.pack("<I", OTHER_ACTIONS)),
+            (other_row + 108, struct.pack("<h", 31 if kind == 6 else 41)),
+        ]
+    elif change in ("phase", "disable", "negative"):
+        value = (
+            (31 if kind == 6 else 41)
+            if change == "phase"
+            else 0
+            if change == "disable"
+            else -1
+        )
+        scene.mutations[("sound", 0)] = [(row + 108, struct.pack("<h", value))]
+    elif change == "target":
+        scene.mutations[("rumble", 0)] = [(row + 106, struct.pack("<h", target + 1))]
+    elif change == "terrain":
+        scene.mutations[("terrain", 0)] = [
+            (symbols["MapDynamicObjects"], struct.pack("<I", OTHER_OBJECTS)),
+            (OTHER_OBJECTS + target * 120 + 92, struct.pack("<i", 1000)),
+        ]
+    elif change == "fragments":
+        scene.mutations[("fragments", 0)] = [
+            (symbols["TerrainCurrentNode"], struct.pack("<I", NODE + 32)),
+            (symbols["MapObjectActionCount"], struct.pack("<h", 257)),
+        ]
+    elif change == "node":
+        scene.mutations[("sound", 0)] = [
+            (symbols["TerrainCurrentNode"], struct.pack("<I", NODE + 32)),
+        ]
+    elif change == "shrink":
+        scene.mutations[("terrain", 0)] = [(symbols["MapObjectActionCount"], bytes(2))]
+    elif change == "grow":
+        scene.half(ACTION_DATA + (row_index + 2) * 112 + 104, 5)
+        scene.half(ACTION_DATA + (row_index + 2) * 112 + 108, 0x803C)
+        scene.mutations[("rumble", 0)] = [
+            (symbols["MapObjectActionCount"], struct.pack("<h", row_index + 3)),
+        ]
+    elif change == "model":
+        scene.mutations[("sound", 0)] = [
+            (OBJECTS + target * 120 + 112, struct.pack("<h", 2)),
+            (symbols["TrialMapObjectModels"] + 8, struct.pack("<I", 0x80178888)),
+        ]
+    elif change == "vectors":
+        scene.mutations[("rumble", 0)] = [
+            (scene.action_velocity + 16, struct.pack("<4i", 17, -128, -23, 0x76543210)),
+        ]
+    elif change == "bounds":
+        scene.mutations[("sound", 1)] = [
+            (symbols["MapActionFragmentBounds"] + 28, struct.pack("<i", 0x12345678)),
+        ]
+    for machine in machines:
+        for at, data in scene.state.items():
+            put(machine, at, bytes(data))
+    for tick in range(ticks):
+        if reactivate and tick and scene.value(scene.obj(target) + 112) >= 0:
+            at = scene.action(row_index) + 108
+            half(scene.state, at, scene.value(at, "<H") | 0x8000, machines)
+        scene.step()
+    return ticks
+
+
+def action_checks(machines, symbols):
+    cases = [
+        dict(kind=kind, phase=phase)
+        for kind, phase in itertools.product(
+            (-32768, -1, *range(24), 32767),
+            (0, 0x7FFF, 0x8000, 0x801E, 0x8028, 0x8032, 0x8096, 0x812C, 0xFFFF),
+        )
+    ]
+    cases += [
+        dict(kind=kind, phase=0x8000 | age)
+        for kind, limit in (
+            (5, 60),
+            (6, 30),
+            (7, 40),
+            (10, 150),
+            (11, 150),
+            (12, 150),
+            (13, 150),
+            (14, 300),
+            (15, 300),
+        )
+        for age in (limit - 1, limit, limit + 1, limit + 2)
+    ]
+    cases += [
+        dict(kind=kind, phase=phase, nodes=nodes, heights=(height,), node_y=y)
+        for kind, phase in ((6, 0x801E), (7, 0x8000), (7, 0x8028), (7, 0x8032))
+        for nodes, height, y in itertools.product(
+            ((0,), (NODE,), (NODE + 32,)),
+            (-0x80000000, 0x7FFFFFFF),
+            (-32768, -1, 32766, 32767),
+        )
+    ]
+    cases += [
+        dict(kind=kind, phase=phase, position=position, target=target)
+        for kind, phase in ((6, 0x801E), (7, 0x8028))
+        for position, target in itertools.product(
+            (
+                (-0x80000000, 0x7FFFFFFF, 0, -1),
+                (0x7FFFFFFF, -0x80000000, -999, 0x76543210),
+            ),
+            (-1, 0, 7),
+        )
+    ]
+    cases += [dict(count=count) for count in (-32768, -1, 0, 1, 7, 255, 256, 257)]
+    cases += [dict(row_index=row, target=7) for row in (1, 4, 7, 255, 256)]
+    cases += [
+        dict(kind=kind, phase=phase, change=change)
+        for kind, phase in ((6, 0x801E), (7, 0x8028))
+        for change in (
+            "list",
+            "sound_list",
+            "phase",
+            "disable",
+            "negative",
+            "target",
+            "terrain",
+            "fragments",
+            "node",
+            "shrink",
+            "grow",
+            "model",
+            "vectors",
+            "bounds",
+        )
+    ]
+    for options in cases:
+        try:
+            action_case(machines, symbols, **options)
+        except Exception as error:
+            raise ValueError(f"trial object action case failed: {options}") from error
+    return len(cases)
+
+
+def carried_actions(machines, symbols):
+    ticks = 0
+    for kind, limit in (
+        (10, 150),
+        (11, 150),
+        (12, 150),
+        (13, 150),
+        (14, 300),
+        (15, 300),
+    ):
+        ticks += action_case(
+            machines, symbols, kind=kind, phase=0x8000, ticks=limit + 4
+        )
+    for kind, limit in ((6, 30), (7, 40)):
+        ticks += action_case(machines, symbols, kind=kind, phase=0x8000, ticks=5)
+        ticks += action_case(
+            machines,
+            symbols,
+            kind=kind,
+            phase=0x8000,
+            ticks=limit + 4,
+            reactivate=True,
+            nodes=(NODE, 0, NODE + 32),
+        )
+    # A persistent body contact retriggers the kind-5 action only after expiry.
+    scene = Scene(
+        machines, symbols, dispatch=True, kind=5, action_state=0, flags=(0x2000,)
+    )
+    activations = []
+    for tick in range(130):
+        scene.step()
+        if any(event[0] == "rumble" for event in scene.events):
+            activations.append(tick)
+        ticks += 1
+    if activations != [0, 61, 122]:
+        raise ValueError(f"trial object contact/action expiry differs: {activations}")
+    return ticks
+
+
 class CleanupState(ExpectedBackground):
     def __init__(self, symbols, addresses, blocks, end):
         base = symbols["MemoryBase"]
@@ -876,11 +1256,14 @@ def main():
     print(f"Trial contacts: {contacts} owned cases pass", flush=True)
     dispatch = dispatch_checks(machines, symbols)
     ticks = carried(machines, symbols)
+    actions = action_checks(machines, symbols)
+    print(f"Trial actions: {actions} owned cases pass", flush=True)
+    action_ticks = carried_actions(machines, symbols)
     cleanup = cleanup_checks(machines, symbols)
     if any(machine.totals != machines[0].totals for machine in machines[1:]):
         raise ValueError("trial object boundary totals differ")
     print(
-        f"Trial objects: {dispatch} dispatch, {ticks} carried ticks and {cleanup} repeated cleanup cases pass with {len(sources)} independent executable/module units; calls={dict(machines[0].totals)}",
+        f"Trial objects: {dispatch} dispatch, {ticks} carried contact frames, {action_ticks} carried action/frame ticks and {cleanup} repeated cleanup cases pass with {len(sources)} independent executable/module units; calls={dict(machines[0].totals)}",
         flush=True,
     )
 

@@ -11419,3 +11419,104 @@ separate 108-byte assembly body. Its partial inventory has 306 reviewed entries:
 drafts. Trial's action controller at 80043718..80043c58, larger drawing/loading/map
 routines, remaining main matches, full inventories/SDK/data and ordinary-play
 validation remain open. Assets, RAM and generated analysis are uncommitted.
+
+
+## Trial object action controller (2026-11-24)
+
+src/trial.exe/map_object_actions.c recovers UpdateMapObjectActions at
+80043718..80043c58: 1,344 exact text bytes, with the sixteen-entry switch table
+at 80012ad8 / 64 bytes. The pinned executable profile matches all instructions,
+including the 88-byte frame, without GP overrides, register pins, barriers,
+compiler-only storage, assembly substitutions or optimization changes.
+
+The starting implementation is this repository's src/game.exe/map_object_actions.c
+at `a474bc1`, whose main counterpart is 8005d78c / 2,436 bytes. Its earlier
+provenance remains recorded above. The read-only PC seed
+private/tenchu2-campaign-20261108/jp-controllers/c/8005d78c.c was consulted at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e. Its partial local-vector inference is
+not used in place of the trial's actual sixteen-byte memset/copy instructions.
+T1's object/construction context in src/main.exe/WORLD.C remains a reference at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; no T1 action body or debug identity is
+imported. Other read-only references remain tenchu-decomp-glitch-research
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and tenchu-viewer
+677cdc1f37710eec17b0479e7714dc3be09f2003. T2 names remain descriptive.
+
+Trial's switch spans kinds 4..19. Its destinations are 800437ec for kind 5,
+80043818 for 6, 800439a4 for 7, 80043b90 for 10/11, 80043bbc for 12/13 and
+80043be8 for 14/15. The other seven entries join iteration at 80043c1c.
+Out-of-range kinds also skip. Campaign kinds 0/1/2/9 have no action behavior in
+this body. The retained timer and collapse paths were checked against every
+original instruction; sharing the main implementation was only a starting point.
+
+Both full VECTORs at frame +24/+40 are initialized, with Y velocities -512/-128.
+Only the second is passed by remaining trial actions. Its unused predecessor is
+retained because the original instructions initialize it, not to manufacture a
+matching frame. The fragment area is two VECTORs at 800ba758, immediately after
+the camera history and before the HUD icons. The first copies all four object
+translation words; its XYZ offsets are -1000/+1000/-1000. Extent XYZ are
+2000/100/2000 and the fourth word is unwritten. Fragment models come directly
+from TrialMapObjectModels at 800bcc50, with speed ten / gravity fifteen. This
+adds only a linker binding, not ownership of initialized table/BSS bytes.
+
+Active actions require bit 8000. Timers retain that bit as they advance and
+expire above low values 60, 150 or 300; collapse kinds clear it each update.
+Kind 6 fragments only at state 31, then plays sound 38 and probes terrain at
+position Y-500. Kind 7 probes first, adds two to a signed node height when present,
+adds twenty to object Y and plays sound 3c; at state 41 sound 38 precedes fragments.
+Both read the current node again for final division/material edits, using the
+low byte of the live action count OR 4400. Kind 7 also clears node height.
+Terrain's return value is ignored. Callback-induced pointer/state changes and
+wrapped arithmetic retain the retail read/write order; the signed target is
+cached before rumble even if its action row later changes.
+
+The sole direct trial executable call is 800498e0 inside DrawMapObjects, after
+UpdateMapObjectContacts at 800498d8. No direct call or aligned stored pointer to
+80043718 was found in trial/datamng.bin, trial/mapmake.bin or trial/menulay.bin.
+This is not a complete indirect-call audit. The existing contact handler's 8032
+state now executes collapse/deactivation in that same actual frame in the fixture.
+
+check_trial_map_contacts.py extends the existing owned-state oracle with trial's
+retained action policy. Action updates are no longer supplied. It independently
+links all 206 exact executable units (205 C and one assembly) and 38 AI-module C
+units, including relocated action/contact switch tables. All 599 contact cases,
+129 dispatcher cases, 96 carried contact frames and ten repeated-cleanup cases
+continue to pass. Unexpected terrain calls from contact handling still fail;
+only the action stage can consume supplied terrain replies. RNG/item-drop calls
+remain forbidden throughout.
+
+Another 428 cases exercise all handled/ignored kinds, inactive/high-bit states,
+thresholds/wrap, signed negative counts and targets, count/row indices through
+257/256, null and alternate terrain nodes, ignored missing/extreme height returns,
+wrapped node/position arithmetic, and fourteen callback-mutation modes. The
+mutations expose cached target indices, reloaded array/action pointers, changed
+phase/model/count/node, live fragment bounds and full local-vector reads. Guards
+include both object/action lists, terrain nodes and globals, model pointers,
+effects, collisions, actors, AI alerts, RNG and all locally initialized words.
+
+The 1,442 additional carried steps comprise 1,224 timer updates, ten unreactivated
+collapse updates, 78 explicitly reactivated collapse steps and 130 real frame
+updates. A persistent kind-5 contact rearms only at frames 0, 61 and 122. Collapse
+reactivation is an owned input and stops after destruction; it is not evidence
+for the still-supplied drawing stage. The contact/action local-vector windows
+overlap by 24 bytes during frame dispatch. Their complete 40-byte union is
+checked without resetting retained stack bytes between frames or omitting pads.
+The original/rebuilt/independent executions agree in complete guarded state,
+ordered boundary payloads and returning SP/GP/saved registers.
+
+Per build the combined suite observes 954 contacts, 2,095 actions, 2,510 collision
+queries, 184 removals, 42 lookups, 76 AI alerts, 189 fragment requests, 22 explosions,
+28 burns, 209 terrain replies and sixty frees. Static/dynamic drawing each run
+355 times. Collision iteration/removal, lookup/action updates, alert publication
+and heap free execute; terrain replies, drawing, rumble, sound, burn, fragment
+and explosion construction remain supplied. These are CPU fixtures, not visible
+output, new trial recordings or ordinary-play proof.
+
+The unchanged main action regression passes 626 cases. Required check-all passes
+all thirteen image comparisons; test passes 34 tool tests and 229-file Python
+lint/format checks. Trial reaches 295 exact C functions / 115,232 text bytes in
+205 C units, plus 574 read-only bytes and the separate 108-byte assembly body.
+Its partial inventory has 307 reviewed entries: 295 exact C, one assembly and
+eleven drafts. Global exact C reaches 868 image-local bodies / 436,196 text bytes
+in 643 C units; main remains 479 exact C bodies with 35 drafts. Larger trial
+object/map/loading/drawing paths, main matching gaps, full inventories/SDK/data/
+indirect audits, editor modules and ordinary-play validation remain open.
