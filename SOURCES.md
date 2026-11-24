@@ -14126,3 +14126,61 @@ The same review rechecked `../tenchu-decomp` read-only at
 for the main corpse-reaction register gap. Their related chase calculations do
 not establish T2 local types or allocation. No T1 implementation is imported for
 this predicate and no corpse-reaction source change is incorporated.
+
+
+## Campaign sequence and mission-start ownership (2026-11-25)
+
+`src/game.exe/campaign_data.c` recovers the JP GAME.EXE span
+80084b2c..80085b9e as 259 SequenceRecord entries and 33 signed mission starts.
+Image identity remains
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`.
+The pinned compiler emits exactly 4,210 data bytes; the following two bytes are
+not claimed. RunCampaign at 80062310 establishes the sixteen-byte stride,
+unsigned phase/resource/success loads, signed sequence narrowing and three
+eleven-halfword start rows. RunMission at 80064a34 establishes the low-nibble
+objective and signed four-halfword parameters. Existing preparation and item
+initialization provide independent consumers of the starts and sequence data.
+
+Read-only `../tenchu-shinobi-gaisen-pc` at
+`c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+`crates/tenchu-assets/src/tenchu2/campaign.rs`, corroborates the table extent,
+mission starts and objective interpretations. Its parser bounds and optional
+links are not imported into retail C. The new enum names and parameter comments
+are verified against the actual campaign dispatch and mission condition bodies:
+cell-space reach regions with strict vertical tolerance, unseen failure,
+strictly-below-half health, three-kind defeat targets and kill totals. No T1
+sequence implementation or type identity is claimed.
+
+The table retains all explicit links and signed fields, including nonsequential
+insertions through rows 252/255/256/257, shared ending rows 253/254, the zero row
+258 and Tatsumaru's four -1 starts. Record zero is a valid initial entry, while
+zero links follow the original phase/failure handling. No link normalization,
+extra bounds check or invented sentinel traversal changes those rules.
+
+`tools/check_campaign_data.py` independently links the C table with its real
+campaign and mission consumers. The original table bytes are poisoned in source
+runs; the complete relocated payload and both original/relocated guards are
+checked. The existing scalar campaign oracle now accepts explicit table/start
+addresses and a fixture iteration limit, retaining all prior defaults. All
+6,216 transition cases and 232 complete routing checks pass original, rebuilt
+and relocated source: 9,832 phases and 20,420 ordered events. Phase routines,
+pack loading and executable handoff are supplied, so these are routing checks,
+not played campaigns or completed executable integration.
+
+All 56 gameplay records also run through actual mission control in 112 pending/
+completed cases, with 77,639 ordered events. The fixture independently requires
+the expected objective/outcome bytes and target pointers, including all three
+targets for row 147. Pending cases stop before the second frame's condition
+evaluation; successful cases execute the countdown and cleanup. Full owned
+state agrees, including immutable tables. Resource, actor and presentation
+boundaries use the existing mission fixture; SDK formatting, clearing, TIM
+parsing and direction arithmetic execute. No ordinary-play evidence is added.
+
+Existing private JP records under
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108` remain read-only.
+Regressions pass all 483 campaign routes, 240 population records, 1,800 objective
+records / 19,944 steps and 600 carried-state/time exits, alongside 399 routing,
+37 event-wrapper, 346 lifecycle/pause/reset and 1,200 music/radar cases. All
+thirteen images remain exact; 34 tool tests and 252-file Python lint/format pass.
+This adds one data unit / 4,210 bytes and no function/text, assembly or ordinary-
+play coverage. Binary payloads, fixture wrappers and compiler outputs stay ignored.

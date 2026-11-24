@@ -49,7 +49,7 @@ hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 480 C functions / 273,884 text bytes in 360 units,
-plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 6,765
+plus 2,046 bytes of C-generated read-only data, 739 small-data bytes and 10,975
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 34 complete C drafts remain nonmatching. All 520 currently
@@ -360,14 +360,20 @@ variant application. This does not establish the remaining terrain-editor source
 or ordinary editor play. The module now has fifteen exact C bodies and four drafts.
 Total exact C is 921 function bodies / 460,508 text bytes in 688 units, counting
 shared functions separately in each compiled image.
-31 separate data units now own 31,397 initialized bytes: nine main
-units / 7,492 bytes across actor, terrain, stealth, AI and item tables, including
+32 separate data units now own 35,607 initialized bytes: ten main
+units / 11,702 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
-reveal-input data and the mission item unlock placements/selections;
+reveal-input data, mission item unlock placements/selections and campaign
+sequence/start tables;
 twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
+The campaign tables own all 259 records and 33 signed starts. Relocated data
+passes 6,216 transition cases, 232 complete routing checks / 9,832 carried phases
+and 112 objective checks covering all 56 gameplay records. Real routing and
+mission-objective code execute with the documented phase/resource/actor/display
+boundaries supplied. These checks do not establish ordinary campaign play.
 All thirteen images remain byte-exact. Death control at `8002c394..8002d354` and its corpse blood-pool
 wrapper now match and pass the existing JP instruction records. The nearby
 water-effect dispatcher and terrain/collision initialization loader also match.
@@ -13176,3 +13182,56 @@ the main game/engine matches and remaining source/data ownership; the editor's
 enclosing terrain and patrol controllers remain raw alongside its rendering and
 resource paths. Complete image/boundary audits and ordinary-play evidence remain
 required. The multi-image goal is active.
+
+
+## Campaign sequence data and mission objectives (2026-11-25)
+
+Starting from `a7f2932`, campaign_data.c owns 4,210 exact initialized bytes at
+80084b2c..80085b9e: 259 sixteen-byte sequence records followed by three rows of
+eleven signed mission starts. The following two alignment bytes remain raw.
+Named phase/objective constants and parameter comments document reach regions,
+unseen conditions, weakened/defeated actor kinds and kill requirements without
+changing existing function bodies. The final zero record is preserved without
+inventing a terminating scan. Tatsumaru's four -1 starts retain their signed
+values. Initial entry zero remains executable even though zero links have the
+phase/failure exit meaning.
+
+Progression retains every explicit link, including 71->256->72, 146->252->147,
+130->255->131 and 156->257->157, plus the shared terminal movies. Array order is
+not substituted for these links. Existing retry/preparation scans remain their
+separate linear searches. All 56 gameplay records retain their exact objective
+parameters and 28 nonzero failure links remain in the complete table.
+
+The new checker links the real campaign and mission routines with relocated C
+tables, overwriting the original table location during independent runs. Full
+tables and guards are checked, including unused rows. All 6,216 transition cases
+cover every record, each character, success/skip/retry/reset replies and both
+save modes. Another 232 complete routing checks run from all 29 valid mission
+starts with skip, one failure/retry and save combinations: 9,832 carried phases
+and 20,420 ordered events agree. These execute routing with phase handlers,
+pack acquisition and executable handoff supplied; they are not played missions.
+
+Another 112 mission checks execute both pending and completed conditions for
+every gameplay record. Objective/outcome publication and all selected targets
+are independently checked, including record 147's three actors; complete owned
+memory and 77,639 ordered events agree. Real mission control, SDK formatting,
+clearing, TIM parsing and direction arithmetic execute, while resource/actor/
+presentation boundaries remain supplied. Pending probes stop before the second
+condition evaluation; successful probes run through countdown and cleanup.
+This establishes CPU/source-data fidelity, not ordinary campaign play.
+
+Campaign regressions retain 399 transitions, 37 module-wrapper cases and all
+483 saved routes. Mission regressions retain 346 lifecycle/pause/reset cases,
+1,200 music/radar cases, 240 population records, 1,800 objective records across
+19,944 condition/countdown steps and 600 carried-state/time exits. All thirteen
+images pass check-all; test passes 34 tool tests and 252-file Python lint/format.
+The shared campaign oracle accepts relocated table addresses and a longer
+fixture sequence budget; its existing addresses and 64-step default are unchanged.
+
+GAME owns 10,975 data bytes plus 739 small-data bytes. Data-only ownership is
+32 units / 35,607 initialized bytes across images, including ten GAME units /
+11,702 bytes. Exact text remains 921 image-local functions / 460,508 bytes /
+688 units, including 480 GAME functions and 34 complete nonmatching drafts.
+Assembly and ordinary-play coverage are unchanged. Continue the remaining main
+game/engine matches and data ownership, other images/modules, complete SDK/
+boundary audits and ordinary-play integration. The full goal remains active.

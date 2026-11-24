@@ -4110,6 +4110,14 @@
         "start": "0x72770",
         "size": 168
       }
+    },
+    {
+      "source": "src/game.exe/campaign_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x7332c",
+        "size": 4210
+      }
     }
   ],
   "game/event.bin": [

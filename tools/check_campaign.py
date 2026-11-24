@@ -139,8 +139,10 @@ class CampaignMachine(ThinkingMachine, Boundaries):
 
 
 class ExpectedCampaign(Boundaries):
-    def __init__(self, state):
+    def __init__(self, state, *, table=TABLE, starts=STARTS, sequence_limit=64):
         self.state = state
+        self.table, self.starts = table, starts
+        self.sequence_limit = sequence_limit
 
     def read(self, at, fmt="<h"):
         return number(self.state, at, fmt)
@@ -149,20 +151,20 @@ class ExpectedCampaign(Boundaries):
         patch(self.state, at, data)
 
     def kind(self, sequence):
-        return self.read(TABLE + short(sequence) * 16, "<H") & 0xF0
+        return self.read(self.table + short(sequence) * 16, "<H") & 0xF0
 
     def mission(self, sequence):
-        row = STARTS + self.read(CHARACTER) * 22
+        row = self.starts + self.read(CHARACTER) * 22
         return next((i for i in range(11) if self.read(row + i * 2) == sequence), None)
 
     def run(self):
         following = self.read(CURRENT)
         for at in (PREVIOUS_CHARACTER, PREVIOUS_MAP):
             half(self.state, at, -1)
-        for _ in range(64):
+        for _ in range(self.sequence_limit):
             result = 0
             half(self.state, CURRENT, following)
-            record = TABLE + following * 16
+            record = self.table + following * 16
             following = self.read(record + 4)
             resource = self.read(record + 2)
             half(self.state, MAP, resource)
@@ -184,13 +186,13 @@ class ExpectedCampaign(Boundaries):
                     for _ in range(512):
                         if self.kind(following) not in (0x10, 0x20):
                             break
-                        following = self.read(TABLE + following * 16 + 4)
+                        following = self.read(self.table + following * 16 + 4)
                     else:
                         raise ValueError("cyclic supplied story links")
                 if result != -3:
                     result = short(self.boundary("failure")) if not following else 1
             elif kind == 0x30 and result < 0 and result != -3:
-                following = self.read(TABLE + self.read(CURRENT) * 16 + 6)
+                following = self.read(self.table + self.read(CURRENT) * 16 + 6)
                 result = short(self.boundary("failure")) if not following else 1
             if result <= 0:
                 if result == -3:
@@ -217,7 +219,7 @@ class ExpectedCampaign(Boundaries):
                     for at in (PREVIOUS_CHARACTER, PREVIOUS_MAP, RESIDENT):
                         half(self.state, at, -1)
                     following = self.read(
-                        STARTS
+                        self.starts
                         + self.read(CHARACTER) * 22
                         + self.read(MISSION, "<B") * 2
                     )

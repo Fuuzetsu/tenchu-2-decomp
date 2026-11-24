@@ -32,7 +32,7 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **480 recovered
 C functions / 273,884 text bytes**, plus 2,046 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 6,765 initialized data bytes. The effect dispatcher includes 48 reviewed
+and 739 bytes of small data, alongside 10,975 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -661,11 +661,12 @@ and these checks do not establish complete terrain editing or ordinary play.
 Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-31 additional data units own **31,397 initialized bytes**. Nine GAME
-units account for 7,492 bytes in actor, terrain, stealth, AI and item tables,
+32 additional data units own **35,607 initialized bytes**. Ten GAME
+units account for 11,702 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
-input and mission item unlock placements/selections. The other twenty-two units
+input, mission item unlock placements/selections and campaign sequence/start
+tables. The other twenty-two units
 own the game data module's actor, motion, cast, stealth, weapon-timing and loot
 definitions. The earlier tables' 64 handler references use named functions.
 Data units do not increase function counts or text coverage.
@@ -687,6 +688,15 @@ independently relocated tables and the original table location overwritten.
 Actual item/collision ownership, contact iteration, stock/inventory updates,
 notification and refresh execute; terrain, drawing, actions, selection and sound
 remain supplied. These checks do not establish ordinary play or displayed items.
+Campaign data adds 4,210 exact bytes for all 259 sequence records and 33 signed
+mission-start entries. Named phase/objective kinds retain explicit success/failure
+links, appended records, the final zero record and four unused -1 start entries.
+All 6,216 transition cases and 232 complete routing checks pass with relocated C
+tables: 9,832 carried phases and 20,420 ordered events. Another 112 checks exercise
+all 56 gameplay records' pending/completed objective conditions and target
+selection through the actual mission routine. Routing handlers and mission
+resource/actor/display calls remain supplied; this is CPU evidence, not ordinary
+campaign play.
 The remaining spans are preserved from the disc.
 This is an initial recovery, not game completion. `config/images.json` records
 identities; `config/units.json` records source spans replacing raw coverage. Units default
@@ -871,6 +881,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_item_hud.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_campaign.py # sequence routing, retries, save handoff and event-module wrapper
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_campaign_data.py # all 259 sequence rows, complete routing and every gameplay objective with relocated C tables
 ./dev.sh python3 tools/check_game_entry.py # complete main draft, saved selection, resume scans, campaign and menu handoff
 ./dev.sh python3 tools/check_movie_sequence.py # frame/input gates, overlay calls and graphics/map storage restoration
 ./dev.sh python3 tools/check_movie_stream.py # full game movie streaming control, retries, slice/buffer arithmetic and cleanup
