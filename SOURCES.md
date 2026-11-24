@@ -13100,3 +13100,124 @@ Required check-all passes all thirteen images; test passes 34 tool tests and
 Raw preserved spans, readable drafts, byte-matching C and play evidence remain
 separate. Only authored source, checks, symbols, inventory and documentation are
 committed; generated code/disassembly and proprietary inputs remain ignored.
+
+
+## Trial actor creation, lazy model loading and motion ownership
+
+Baseline: local `3c5bce9`. `src/game.exe/actor_create.c`, `actor_resources.c`,
+`motion_setup.c`, `model_create.c`, `model_dimensions.c`, `actor_collision.c`,
+`model_coordinates.c` and the existing constructor/model/file fixtures supplied
+reviewed T2 algorithms and record layouts. Read-only T1
+`../tenchu-decomp/src/main.exe/HUMAN.C::CreateHumanoid` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` was checked for conceptual context;
+its archive-based constructor and limits are not T2 implementation evidence.
+The new sources derive from the JP trial instructions and callers, with no new
+PC/viewer/research import and no sibling modifications.
+
+The following complete source boundaries match with the pinned normal flags:
+
+| Entry | Address | Bytes | Frame |
+| --- | --- | ---: | ---: |
+| LoadMotion | 8001aae8 | 260 | 288 |
+| LoadTrialMenuMotion | 8001abec | 236 | 24 |
+| SetupMotionRegist | 8001acd8 | 220 | 0 |
+| SetupMotionManager | 8001adb4 | 272 | 32 |
+| UpdateMotion | 8001aec4 | 748 | 40 |
+| OverlayMotion | 8001b1b0 | 460 | 496 |
+| CreateActor | 8001bc4c | 2036 | 128 |
+
+The trial motion unit includes a separate menu loader between LoadMotion and
+SetupMotionRegist. Its callers in trial/menulay.bin are 800cc65c/800ccb90; that
+module also calls registration at 800cc668 and manager setup at
+800cc70c/800ccb68. The mission calls LoadMotion at 80049ab4. The constructor
+calls manager setup at 8001c348. UpdateMotion has thirteen executable callers
+and five menulay callers; OverlayMotion is called at 8001f8f8. Constructor calls
+are mission reset 8004b6b8, placement 8004b9e0 and datamng player setup 800cc56c.
+LoadTrialActorModel is called only at 8001be60. The executable and all three
+trial overlays were scanned; no aligned stored entry pointers were found for
+these eight bodies, and mapmake supplies no additional direct callers.
+
+The complete model-loader draft at 8001c448..8001c7c8 emits the original 896 bytes
+and 128-byte frame. Nine instructions differ only by s2/s3 allocation in the
+final model-load/use/return segment. It remains outside the exact manifest.
+The original classification keeps texture coordinates fixed for signed kinds
+0..2, 80..82 and f8/f9; f6 is not exempt. A nonnegative TrialActorTextureSlot
+loads `%s%s.arc` from `o:\cdimage\game\actor\`, relocates its bundle, performs
+actual TIM loading, and for nonexempt kinds copies pixels/CLUTs to the selected
+slot relative to slot zero. The slot is reloaded after upload callbacks. The
+bundle is freed before loading `%s%s.mdl` from the same directory.
+
+A temporary model establishes MDL relocation and is then freed. Nonexempt kinds
+still read its retained header pointer, get the page from the live slot, relocate
+palette coordinates using the signed/narrowed arithmetic, preserve texture-page
+bits through `page & ~31` before ORing GetTPage's result, and toggle each vertex V
+by 128 for odd slots. The slot
+then decrements. Negative slots skip TIM acquisition but retain the later table
+lookup and decrement. Fixtures own the preceding table row for the minus-one
+case; they do not add a production range guard or claim all malformed behavior.
+
+New bindings are established by those loads/stores: ActorDefinitions at 800d8a30
+(24-byte records), WeaponDefinitions at 80077b88 (36 bytes), MapActorKinds at
+800d94d0, ActiveActorLimit at 80083db4, the descending TrialActorTextureSlot at
+80083db8, and six eight-byte ActorTexturePlacements at 8007910c. Main's similarly
+placed unknown global is not renamed speculatively. Model/weapon/actor path
+bindings occupy 800121c4/800121d0/800121e8/800121f4. MotionLibrary and
+CommonMotionRegistry are gp globals 80083ad4/80083ad8; prefixes are 80083adc,
+common registrations 800d44d4, and path strings 80012130/80012140/8001215c.
+The last is `o:\cdimage\menu\image\demo.mot`. These are retained-data bindings,
+not newly owned initialized source data or a complete definition-table census.
+
+The constructor keeps the main table/model/weapon/motion/collision structure,
+but loads a missing model and propagates it to definitions with equal names.
+Kind 68 no longer mutates definition health. Kinds 11/ed force dimension Y to
+1000/1800, then share the player-shape X/Z value 100 and active limit six.
+The resulting common height addition remains 200. The original fixed/special
+collision branches, signed dimension clamp and divisions remain. Voice lookup
+uses the original signed kind; the stored byte value sixteen becomes eight.
+The origin is copied before allocation, but home.pad and rotation reload the
+caller's pad at separate later points. Readiness still uses kind two or kind
+zero with CurrentSequence greater than 93. Registry insertion reloads ActorCount.
+
+CreateActor(-1, position) reads the vector before testing the reset branch,
+including the mission's null argument through mapped low RAM. It clears count,
+TrackedActor and weapon model caches, restores slot five and returns null.
+It does not free or erase actors/models or clear the actor pointer table.
+Mission cleanup frees patrols separately and then zeroes LastAllocation; the
+next valloc reinitializes the arena to the actual 0x483fe-word free capacity.
+Fixtures verify that transition instead of inventing destructor calls.
+
+check_trial_actor_setup.py passes 432 constructor cases, 85 scalar loader cases,
+six retained-heap resets, twenty live input/definition/count/slot changes and
+27 motion load/release/overlay transitions. Owned synthetic MDL/TIM/motion data
+exercise real heap/model construction, coordinate initialization, AI assignment,
+motion selection, collision registration and file/bundle relocation. Constructor
+scalars, complete records, heap/asset guards, cache aliases, weapon parents,
+texture uploads/face fields, ABI and callback order agree across original,
+rebuilt and independently linked C. Overlay inputs have distinct key pointers,
+so masked restoration and the unchanged final-bone bug are observable.
+
+Fourteen complete RunTrialMission cases / 3,167 frames execute the existing
+LoadMissionActors draft and all four actual constructors (56 creations), followed
+by actual placement and patrol cleanup. All seven objectives have success and
+failure cases. Three patrol buffers per mission are released while actors remain
+allocated, then fourteen actual valloc calls verify arena reclamation. The player
+initializer's existing stack difference is normalized only for the contents of
+its vector and downstream path/RECT arguments; printf traces include only the
+arguments selected by each known format. Other addresses, state and ordering
+remain compared. The existing initializer remains nonmatching and is not counted
+again as newly recovered C.
+
+FindDiscFile/PollFileRead replies, GPU transport/synchronization and terminal
+equipment are supplied. LoadFile/LoadDiscFile/BeginFileRead and real allocation
+execute; modeled disc replies do not establish device timing. The mission keeps
+its supplied terrain resources, world simulation, pickups, HUD and presentation.
+These owned instruction checks establish neither ordinary play nor pixels or
+complete resource ownership. The earlier placement and mission checks continue
+to pass after allowing the placement machine to execute constructor/motion calls.
+
+Required check-all passes all thirteen images. Test passes 34 tool tests and
+242-file Python lint/format checks. Exact C increases by seven functions / 4,232
+bytes to 902 functions / 455,196 text bytes / 669 units. Trial is 329 functions /
+134,232 text bytes / 231 units, plus unchanged 638 read-only and 108 assembly
+bytes; its partial census is 361 entries with 31 complete drafts. Only authored
+source, checks, symbols, inventory and documentation are committed.

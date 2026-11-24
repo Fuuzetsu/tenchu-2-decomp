@@ -4889,6 +4889,23 @@
       ]
     },
     {
+      "start": "0x92e8",
+      "size": 2196,
+      "source": "src/trial.exe/motion_setup.c",
+      "functions": [
+        "LoadMotion",
+        "LoadTrialMenuMotion",
+        "SetupMotionRegist",
+        "SetupMotionManager",
+        "UpdateMotion",
+        "OverlayMotion"
+      ],
+      "gp_externs": [
+        "MotionLibrary",
+        "CommonMotionRegistry"
+      ]
+    },
+    {
       "start": "0x9b7c",
       "size": 2256,
       "source": "src/game.exe/motion.c",
@@ -4899,6 +4916,20 @@
         "ActiveMotion",
         "UpdateSplineControl",
         "GetSpline"
+      ]
+    },
+    {
+      "start": "0xa44c",
+      "size": 2036,
+      "source": "src/trial.exe/actor_create.c",
+      "functions": [
+        "CreateActor"
+      ],
+      "gp_externs": [
+        "ActorCount",
+        "ActiveActorLimit",
+        "TrialActorTextureSlot",
+        "TrackedActor"
       ]
     },
     {

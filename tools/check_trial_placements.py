@@ -121,6 +121,8 @@ class PlacementMachine(MissionMachine):
                 payload(name, args, lambda at, size: get(self, at, size))
             )
         super().observe(cpu, address, size, data)
+        if name in self.execute:
+            return
         s = self.symbols
         if name == "CreateActor":
             if short(args[0]) < 0:

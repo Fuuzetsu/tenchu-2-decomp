@@ -1,0 +1,143 @@
+#include "trial_actor.h"
+#include "file.h"
+#include "memory.h"
+#include "model_draw.h"
+
+void *memset(void *target, int value, unsigned int bytes);
+int sprintf(char *destination, const char *format, ...);
+int strcmp(const char *first, const char *second);
+
+Actor *CreateActor(short kind, VECTOR *position)
+{
+    Actor *actor;
+    ActorDefinition *definition;
+    WeaponDefinition *weapon;
+    SVECTOR *size;
+    short *cast;
+    short index, collision;
+    VECTOR origin = *position;
+    char path[64];
+
+    if (kind == -1)
+    {
+        ActorCount = 0;
+        TrialActorTextureSlot = 5;
+        TrackedActor = 0;
+        for (index = 0; WeaponDefinitions[index].kind != -1;)
+            WeaponDefinitions[index++].model = 0;
+        return 0;
+    }
+    for (definition = ActorDefinitions; definition->kind != kind; definition++)
+        ;
+    actor = valloc(sizeof(Actor));
+    memset(actor, 0, sizeof(Actor));
+    origin.vy -= 10;
+    actor->kind = definition->kind;
+    actor->turn = definition->turn;
+    actor->sight_range = ((unsigned short)ModelDepthLimit - definition->sight_penalty * 125) * 16;
+    actor->skill = definition->skill;
+    actor->health = actor->max_health = definition->health;
+    actor->breath = 100;
+    actor->previous = origin;
+    actor->home = actor->previous;
+    actor->destination = actor->home;
+    actor->home.pad = position->pad;
+    if (definition->model == 0)
+    {
+        definition->model = LoadTrialActorModel(definition->kind, definition->model_name);
+        for (index = 0; ActorDefinitions[index].kind != -1; index++)
+            if (strcmp(definition->model_name, ActorDefinitions[index].model_name) == 0)
+                ActorDefinitions[index].model = definition->model;
+    }
+    actor->model = CreateModelInstance(definition->model);
+    actor->position = (VECTOR *)actor->model->root.coord.coord.t;
+    actor->rotation = &actor->model->root.rotation;
+    *actor->position = origin;
+    actor->rotation->vy = position->pad;
+    size = GetModelDimensions(actor->model);
+    switch (actor->kind)
+    {
+    case 0x79:
+    case 0x7a:
+        actor->width = 200;
+        actor->height = 1000;
+        break;
+    case 0x71:
+    case 0x75:
+    case 0xe5:
+        actor->width = actor->height = actor->kind == 0x71
+            ? (size->vx + size->vz) * 2 : size->vy;
+        collision = SetModelPartCollision(&actor->model->parts[1], 1);
+        ActorCollisions[collision].owner = actor;
+        ActorCollisions[collision].offset.flags = 0x2000;
+        setVector(&ActorCollisions[collision].size,
+                  (short)actor->width / 2, (short)actor->height / 2,
+                  (short)actor->width / 2);
+        if (actor->kind == 0x71)
+        {
+            setVector(&ActorCollisions[collision].offset, 0, -500, 0);
+        }
+        else
+        {
+            setVector(&ActorCollisions[collision].offset, 0, 0, -1000);
+        }
+        break;
+    case 0x11:
+    case 0xed:
+        size->vy = actor->kind == 0x11 ? 1000 : 1800;
+        /* fall through */
+    case 0:
+    case 1:
+    case 2:
+    case 0xf6:
+    case 0xf8:
+    case 0xf9:
+        ActiveActorLimit = 6;
+        size->vx = size->vz = 100;
+        /* fall through */
+    default:
+        actor->width = (size->vx + size->vz) * 2;
+        actor->height = size->vy + 200;
+        if ((short)actor->width >= 450)
+            actor->width = 450;
+        break;
+    }
+    for (weapon = WeaponDefinitions; weapon->kind != definition->weapon; weapon++)
+        ;
+    actor->weapon = weapon;
+    do
+    {
+        if (weapon->model_name)
+        {
+            sprintf(path, ModelFileFormat, WeaponDirectory, weapon->model_name);
+            if (weapon->model == 0)
+                weapon->model = LoadFile(path);
+            actor->weapons[weapon->slot] = CreateModelInstance(weapon->model);
+            InitModelPart(&actor->model->parts[weapon->part].coord,
+                          &actor->weapons[weapon->slot]->root);
+        }
+        weapon++;
+    } while (weapon->kind == definition->weapon);
+    cast = MapActorKinds[CurrentMap][CurrentCharacter];
+    for (index = 0; cast[index] != -1; index++)
+        if (cast[index] == kind)
+            break;
+    actor->voice_bank = cast[index] != -1 ? index + 5 : 4;
+    if (actor->voice_bank == 16)
+        actor->voice_bank = 8;
+    SetupActorThinking(&actor->thinking, 1);
+    SetupMotionManager(&actor->motion, definition->motions, actor->model);
+    UpdateMotion(&actor->motion, 0);
+    SetActorCollision(actor, 1);
+    if ((actor->kind & 0xf0) == 0 && actor->kind < 3)
+        FindNearbyCollision(actor->model->parts[1].rotation.pad, actor->position);
+    if (actor->kind == 2 || (actor->kind == 0 && CurrentSequence > 93))
+    {
+        UpdateMotion(&actor->motion, 0x100);
+        actor->state = 1;
+        actor->flags |= 2;
+        SetActorWeapon(actor, 0);
+    }
+    Actors[ActorCount++] = actor;
+    return actor;
+}

@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **322 matching engine functions / 130,000 text bytes in
-229 units**, plus 638 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **329 matching engine functions / 134,232 text bytes in
+231 units**, plus 638 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 353 reviewed entries (322 C, one assembly body and thirty drafts) remain a
+Trial's 361 reviewed entries (329 C, one assembly body and thirty-one drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -531,6 +531,22 @@ motion/equipment changes and pickup creation remain supplied, as do the earlier
 mission resource/device/rendering boundaries. This is owned instruction evidence,
 not ordinary play or complete actor/resource recovery.
 
+The complete actor constructor and six motion setup routines add 4,232 exact
+text bytes. Trial creation loads missing models, propagates matching-name caches,
+adjusts the trial-specific body sizes and remaps voice bank sixteen to eight.
+The model/texture loader is a complete 896-byte draft with the original frame;
+nine register differences remain. Its companion checks 432 constructions,
+85 texture/model cases, six reset cases, twenty live-boundary cases and 27 motion
+transitions. Fourteen complete mission runs / 3,167 frames now execute the existing
+player-initializer draft, all four real constructors, model loading, motion setup,
+AI assignment, collision registration, placement and patrol cleanup. Each then
+executes the next allocation to verify arena reclamation. Actor reset deliberately
+retains actor/model allocations and registry pointers while clearing count/caches;
+mission exit resets the allocation marker, and the next allocation reinitializes
+the arena. Disc replies, GPU transport, terminal equipment, world simulation,
+terrain resources, HUD and presentation remain supplied. These are instruction
+fixtures and do not establish rendered output or ordinary play.
+
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
@@ -569,7 +585,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **895 functions / 450,964 text bytes in 667 units**.
+Total exact C coverage is **902 functions / 455,196 text bytes in 669 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -731,6 +747,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_terrain_effect.py # trial surface activation, real trap construction/cooldowns and published-map probe handoffs
 ./dev.sh python3 tools/check_trial_mission.py # complete trial mission-loop draft, objective/pause/failure/cleanup paths and exact actor-lifecycle helpers
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
+./dev.sh python3 tools/check_trial_actor_setup.py # real trial actor/model/motion construction, texture relocation, player initialization and mission arena reset
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

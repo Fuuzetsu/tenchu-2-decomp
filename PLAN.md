@@ -12437,3 +12437,76 @@ matching gap, the loop's instruction/table differences, the node emitter and the
 resource, mesh, visibility, object and collision lifetimes through mission entry;
 continue remaining images/modules, ownership audits and ordinary-play evidence.
 The full multi-image goal remains active.
+
+
+## Exact trial actor construction and motion setup (2026-11-24)
+
+Starting from `3c5bce9`, the entire trial CreateActor boundary at
+8001bc4c..8001c440 / 2,036 bytes matches readable C with its 128-byte frame.
+Comparison with the reviewed main constructor identifies trial-specific lazy
+model loading, matching-name cache propagation, dimensions for kinds 11/ed,
+100-unit player-shape radii, omitted kind-68 health mutation and voice bank
+16-to-8 remapping. The input vector is copied before allocation, while home.pad
+and rotation later reload the caller's pad independently. The final registry
+insertion reloads the signed actor count after all callbacks.
+
+The constructor's motion dependencies are now a complete exact 2,196-byte unit:
+LoadMotion, LoadTrialMenuMotion, SetupMotionRegist, SetupMotionManager,
+UpdateMotion and OverlayMotion. Five reuse the verified main algorithms with
+trial bindings. The interleaved menu loader frees the prior library, clears it
+for negative short mode, otherwise loads/relocates demo.mot. It deliberately
+leaves common registration state alone. The existing final-bone overlay behavior,
+null-entry registration access, narrowing and release rules are preserved.
+
+LoadTrialActorModel at 8001c448..8001c7c8 / 896 bytes now has a complete draft.
+Its size and 128-byte frame match; nine instructions still swap s2/s3 in the
+model-load/return segment. It loads TIM bundles before model data, preserves
+fixed-texture actor kinds, uses the live descending texture slot, relocates
+uploads and face palette/page/UV fields, and retains the original read through
+an already freed temporary model. A negative slot skips the archive but does
+not guard the later placement-table access. No cleanup or bounds fix was added.
+
+check_trial_actor_setup.py passes 432 constructor cases, 85 model/texture cases,
+six reset lifetimes, twenty live-boundary cases and 27 motion transitions.
+Original, rebuilt and independently linked C agree on owned state, guards,
+callback arguments/order, uploads, resource names, returned values and ABI.
+Scalar checks cover wrapped input vectors, dimensions, cache aliases, voice
+banks, weapon attachments, motion state, texture arithmetic and retained fields.
+Distinct overlay keys verify the final-bone retention bug. Disc find/read and
+GPU replies are supplied; file wrappers and real allocation/relocation/free,
+model coordinates, SDK TIM/string/page operations, motion, AI assignment and
+collision registration execute. Terminal equipment is supplied after the real
+current-actor wrapper.
+
+Fourteen complete mission runs / 3,167 frames execute the prior player-initializer
+draft and all four actual constructors from mission entry, plus placement,
+model/texture acquisition, motion setup, AI assignment, collision registration,
+patrol creation and patrol cleanup. The initializer remains a 312-byte draft
+with frame 40 versus 232; stack-vector, path and RECT arguments are compared by
+contents, and unused printf arguments are excluded according to the known
+format. Other argument values and complete owned memory remain compared.
+World simulation, terrain/resource setup, HUD, devices/presentation and pickups
+remain supplied. This does not establish pixels, ordinary play or full mission
+resource ownership.
+
+The reset path does not destroy actors/models: it sets ActorCount to zero,
+restores texture slot five, clears TrackedActor and weapon header caches, and
+retains actor records, pointers and heap blocks. The mission separately frees
+patrol buffers and sets LastAllocation to zero. Each new mission case then
+executes valloc to verify that the next allocation restores the retail arena
+capacity and reuses its start. This corrects the earlier proposed destructor
+boundary; it is not permission to add explicit actor/model frees.
+
+Required check-all passes thirteen byte-exact images; test passes 34 tool tests
+and 242-file Python lint/format checks. The placement and mission-loop companions
+also retain their prior passing counts. Exact C totals are now 902 image-local
+functions / 455,196 text bytes / 669 units. Trial has 329 C / 134,232 text bytes /
+231 units, unchanged 638 read-only bytes and 108 assembly bytes. Its partial TSV
+has 361 entries: 329 C, one assembly and 31 complete drafts. GAME remains
+479 exact C and 35 drafts.
+
+Next close the model-loader register differences and the initializer, placement
+and full-loop matching gaps. Connect actual terrain/resource, mesh, visibility,
+object and collision lifetimes through mission entry; continue the node-emitter
+and 12-byte chunk differences, remaining images/modules, ownership audits and
+ordinary-play verification. The full multi-image goal remains active.
