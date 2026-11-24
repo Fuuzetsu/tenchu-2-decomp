@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 308 matching engine functions / 120,744 text bytes in
-217 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 310 matching engine functions / 121,444 text bytes in
+219 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 334 reviewed entries remain a
-partial census: 308 matching C, one assembly body and twenty-five complete drafts.
+executed draft with 30 differing words. Trial's 337 reviewed entries remain a
+partial census: 310 matching C, one assembly body and twenty-six complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 881 function bodies / 441,708 text bytes in 655 units, counting
+Total exact C is 883 function bodies / 442,408 text bytes in 657 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11906,3 +11906,81 @@ construction path around 80050398..80050cac and the 80050c68 object initializer.
 The matching gaps, trial terrain-effect variant, remaining main/module drafts,
 other images, complete inventories/SDK/data/indirect audits and ordinary-play
 verification remain required. The full multi-image goal stays active.
+
+
+## Trial terrain face preparation and build/draw orchestration (2026-11-24)
+
+Lighting/resource-cache recovery was committed as `3f476ed` (Codex). Full review
+of 8004d078..8004df98 identifies face preparation rather than vertex creation.
+Its only direct trial caller is the chunk builder at 8004ed30; mapmake also calls
+it at 800cea6c. Complete readable C now recovers this 3,872-byte body as
+PrepareTrialTerrainFaces. It emits 3,696 bytes with a 104-byte frame versus retail's
+136; unused local flag stores, register allocation and scheduling remain matching
+work. No padding, barriers or register pins are added, and the draft contributes
+no exact C bytes.
+
+The routine caches four neighbor-side height limits before shading every face.
+Slope adjustments depend on cardinal direction and cancel for certain equal,
+parallel slopes. Both height banks, zero-height cases and map-edge rules remain.
+It then applies mode-dependent face removal, water-like top-face UV changes,
+hidden-side culling and optional band merging. Merges can copy into faces three
+or four records earlier, or consume a face four records later. They retain the
+original texture/shade edits, triangle markers and zero-offset removal. No new
+bounds checks are introduced. The merge flag is the halfword at GP+446.
+
+BuildTrialTerrainModels at 8004f150 / 444 and DrawTrialTerrain at 8004f30c / 256
+match exactly. The builder updates all 1,024 lighting cells with variation enabled,
+resets the chunk count, requests sixteen eight-by-eight chunks and translates each
+root before updating its transform and incrementing the live short count. The
+draw wrapper updates visibility, submits map objects, selects mode 3 and visits
+all sixteen model slots, independent of the chunk count. Nonzero header signatures
+control submission; a -1 draw result does not clear the signature. Eight actual
+RNG calls then update color entries 248..255, reloading the current color-table
+pointer after every draw.
+
+check_trial_terrain_faces.py passes 687 standalone cases: 108 complete face
+batches, 512 focused merges, 48 equal-neighbor slope cases, fifteen short/count
+cases and four cache/cell/callback aliases. It checks both banks, all side kinds
+and height bands, all rotations, corners, signed modes/counts, cached limits and
+live action/rotation/merge/tick changes. All guarded state, ordered callbacks and
+returning ABI agree in retail, rebuilt and independently linked C.
+
+Four carried theme/build/draw/free lifetimes execute actual pack lookup,
+relocation, TIM/model construction, decoding, both lighting passes, face shading,
+transforms, RNG and cleanup. Eight integrated batches consume the generated cache
+in 1,024 face-shader calls. Callback cases change the live chunk count across
+short overflow, alias a later draw slot, retain rejected signatures and change the
+color table/RNG seed between writes. Supplied chunk-builder results are explicitly
+owned model stand-ins; actual chunk geometry, visibility, file/GPU transport and
+final object/model submissions remain supplied. No generated-mesh, rendered-output
+or ordinary-play claim follows from these CPU checks.
+
+The fixture links 226 units independently: 220 exact executable units including
+one assembly body, plus six drafts. Per-build totals include 695 preparation
+calls, 21,526 face-shader calls, 8,192 lighting entries, 70,688 height queries,
+360,448 clamps, 45,845 RNG draws, 64 supplied chunks and 196 actual transform
+updates. Scalar oracles cover the new routines; previously verified heap/model/
+TIM components support resource ownership. Required check-all passes all thirteen
+exact images; test passes 34 tool tests and 235-file Python lint/format checks.
+
+Trial now has 310 exact C functions / 121,444 text bytes / 219 C units; its 574
+read-only and 108 assembly bytes are unchanged. The partial reviewed TSV has
+337 entries: 310 exact C, one assembly and 26 drafts. Global exact C is 883
+image-local bodies / 442,408 text bytes / 657 units. Main remains 479 exact C
+and 35 drafts. The generic trial census is still unconfigured and no complete
+function denominator is claimed. Ordinary-play evidence is unchanged.
+
+Next recover BuildTrialTerrainChunk at 8004df98..8004f150 / 4,536. Its reviewed
+calls allocate per-cell twelve-byte vertex records, copy/rotate source-model
+vertices, identify shared vertices, prepare faces, remap offsets, resize/compact
+the final allocation and create a model instance. The body still needs complete
+C and an independent scalar oracle. Its fixed scratchpad vertex/face temporaries,
+64 temporary allocations, signed counts and 32-byte settings/header copy require
+careful ownership and alias checks. UpdateTrialTerrainVisibility at
+80051bf0..80051e40 / 592 is also bound but has no recovered source yet; it clears
+signatures then uses distance and screen tests. Neither binding is counted as a
+reviewed recovered function. Continue with collision construction around
+80050398..80050cac and object initialization at 80050c68. Close the matching gaps,
+recover the terrain-trigger variant and other images/modules, audit full
+inventories/SDK/data/indirect ownership and obtain ordinary-play evidence. The
+complete multi-image goal stays active.

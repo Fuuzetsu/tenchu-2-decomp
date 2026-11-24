@@ -6679,6 +6679,25 @@
       ]
     },
     {
+      "start": "0x3d950",
+      "size": 444,
+      "source": "src/trial.exe/terrain_build.c",
+      "functions": [
+        "BuildTrialTerrainModels"
+      ],
+      "gp_externs": [
+        "TrialTerrainChunkCount"
+      ]
+    },
+    {
+      "start": "0x3db0c",
+      "size": 256,
+      "source": "src/trial.exe/terrain_draw.c",
+      "functions": [
+        "DrawTrialTerrain"
+      ]
+    },
+    {
       "start": "0x3dc0c",
       "size": 112,
       "source": "src/trial.exe/terrain_models_free.c",

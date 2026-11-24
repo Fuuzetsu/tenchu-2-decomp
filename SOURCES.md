@@ -12251,3 +12251,116 @@ around 80050398..80050cac. These return-delimited research boundaries still need
 full review. Complete geometry/resource/placement integration, matching gaps,
 all other images, full inventories/SDK/data/indirect audits and ordinary play
 remain required for the active multi-image goal.
+
+
+## Trial terrain faces and build/draw wrappers (2026-11-24)
+
+The sole implementation authority is hash-checked Japanese TRIAL.EXE and its
+hash-checked mapmake overlay. No T2 debug symbols are known. New names describe
+reviewed T2 behavior. Read-only references, with no sibling modifications:
+
+- `../tenchu-decomp` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+  `src/trial.exe/BuildTrialTerrainModel.c` and `terrain_geometry.h`: conceptual
+  terrain/face construction, but different vertex rings, TMD face formats and
+  allocation/ornament construction. No T1 body or table is imported as a T2 match.
+- `../tenchu-shinobi-gaisen-pc` at
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`,
+  `docs/tenchu2-sandbox.md`: its campaign importer excludes trial/editor stages.
+- `../tenchu-decomp-glitch-research` at
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+  `reference/ghidra_types.h`: the TrialTerrain/TerrainFaces search provides no
+  corresponding T2 identity or structure declaration.
+- `../tenchu-viewer` at `677cdc1f37710eec17b0479e7714dc3be09f2003`,
+  `PROVENANCE.md`: its metadata comes from Gaisen, not this T2 image.
+
+Existing project sources `nonmatching/game.exe/map_draw.c`,
+`src/game.exe/map_visibility.c`, `model_coordinates.c`, `map_model_init.c`,
+`include/model.h`, `include/model_draw.h` and the trial resource/lighting fixtures
+supply previously verified model, field, heap and callback context. Exact byte
+comparison proves the two new wrappers; the face draft is checked independently
+against original instructions and a separate scalar oracle.
+
+| Function | Retail span | Source status | Direct callers |
+| --- | --- | --- | --- |
+| PrepareTrialTerrainFaces | 8004d078 / 3,872 | Complete draft, emits 3,696 | trial 8004ed30; mapmake 800cea6c |
+| BuildTrialTerrainModels | 8004f150 / 444 | Exact C | trial 80049a00 |
+| DrawTrialTerrain | 8004f30c / 256 | Exact C | trial 80049d18 |
+
+A whole-image aligned-word scan of trial and its three overlays finds no stored
+pointers to those entries, BuildTrialTerrainChunk or UpdateTrialTerrainVisibility.
+Direct calls to the latter two are 8004f21c and 8004f324. This is direct-reference
+evidence, not a completed indirect-call audit. BuildTrialTerrainChunk at 8004df98
+and UpdateTrialTerrainVisibility at 80051bf0 are bound for callers and fixtures
+but remain unrecovered and outside the reviewed-source census.
+
+Face preparation takes a 28-byte face array and signed-short column, row, count
+and mode. Its original 136-byte frame includes otherwise unread per-bank nonzero
+flag stores at stack+20..2f (hex); the current scalar draft uses a 104-byte frame.
+These stores and the instruction/register differences remain unresolved matching
+work. No compiler-only local padding or source barriers are added.
+
+North/south/west/east neighbor processing caches two height limits per side. The
+upper band uses high-byte heights with slope adjustments, the lower band uses
+low-byte heights. Neighbor sides are active if both adjusted upper heights or
+both lower heights are nonzero. Equal action/height/rotation slopes cancel their
+adjustment only for the original direction-specific parity. Out-of-map tests are
+the original exact 0/31 comparisons. The cache base is captured once before the
+face-shader loop; neighbor limits are also retained when callbacks later change
+the grid. Face culling and merging still read live cell fields and flags.
+
+The draw mode becomes 6 for nonzero mode without action mask 4f8, otherwise 0
+for bit 8 or 3. All faces are shaded before any preparation pass. Top kind 4,
+level zero and exact action 8/128 change their U coordinates by alternating
++63/-63 when tick bit 5 is set. Mode zero clears page bits 5/6; other modes remove
+selected upper-bank faces by zeroing all four offsets. Covered side faces and
+lower-bank faces at the corresponding map boundary are removed.
+
+TrialTerrainMergeFaces is the live signed halfword at 80083e8a / GP+446; its data
+ownership remains raw. It enables original odd-band merges. Upper-bank slope
+cases address previous faces three or four records back and preserve asymmetric
+shade/UV/offset writes. Other upper-band cases extend the face four records back.
+Lower-bank cases read four records ahead, extend the current face and clear the
+future one. These are unconstrained pointer-relative writes; no artificial array
+bounds or triangle conversion is introduced. Fixtures own the preceding/following
+records and compare them as output, including cell/cache overlaps.
+
+The exact build wrapper performs 1,024 variation-enabled lighting calls then
+sixteen chunk requests in row-major order. Root X/Z translations use
+(column*8-12)*2000 and (12-row*8)*2000; existing root components are retained and
+UpdateModelPart executes. Chunk count resets after lighting and increments as a
+live halfword after each transform. The exact draw wrapper supplies the current
+depth limit shifted left four to DrawMapObjects after visibility, sets mode 3,
+walks sixteen live slots and ignores draw return values. It then performs eight
+real RNG calls and writes a0c000 | (rand()%64+192) to entries 248..255 of the live
+CurrentModelColors pointer.
+
+`tools/check_trial_terrain_faces.py` passes 687 standalone cases and four carried
+load/build/draw/free lifetimes in retail, rebuilt and 226 independent units
+(220 exact units including one assembly body, plus six drafts). Standalone cases
+are 108 full batches, 512 focused merges, 48 slope-neighbor cases, fifteen short
+transport cases and four alias/live-state cases. The integrated lifetimes retain
+resource setup and actual decoding/lighting, then consume that cache in eight
+128-face batches. Callback mutations exercise short count overflow, cached versus
+live fields, a duplicated later draw slot, retained rejected signatures and
+color-table/seed replacement during RNG. State checks include guarded metadata,
+faces and cache records, models, the full owned 256-KiB heap, callback order and
+returning ABI. No new routine serves as its own oracle.
+
+Per-build totals are 695 preparation calls, 21,526 face-shader calls, 8,192 lighting
+entries, 70,688 height queries, 360,448 clamps, 45,845 RNG calls, 64 chunk requests,
+196 model transform updates, 42 model submissions, 108 model releases and four
+complete cleanups. Model instances supplied by the unrecovered chunk boundary
+are owned stand-ins made with the previously verified constructor. Actual chunk
+vertex/face generation, visibility, final object/model drawing and file/GPU
+transport remain supplied boundaries. These checks do not prove generated meshes,
+rendered output, device behavior, source completion or ordinary play.
+
+Required check-all passes thirteen exact images; test passes 34 tool tests and
+235-file Python lint/format checks. Trial exact C is 310 functions / 121,444 text
+bytes / 219 units, plus unchanged 574 read-only and 108 assembly bytes. Its
+reviewed-source inventory is still partial at 337 entries (310 exact C, one
+assembly and 26 drafts). Global exact C is 883 image-local bodies / 442,408 text
+bytes / 657 units. No game data, capture, disassembly or generated build output
+is committed. The remaining chunk builder and visibility source, collision
+construction, matching gaps, other images/modules and whole-game audits/runtime
+evidence remain work under the active complete-decompilation goal.

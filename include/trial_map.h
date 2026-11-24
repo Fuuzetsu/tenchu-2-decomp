@@ -87,6 +87,13 @@ void GetTrialTerrainLightHeights(TrialMapCell *cell, short heights[2]);
 void UpdateTrialTerrainLighting(short column, short row, short variation);
 void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
                           TrialTerrainLightSamples *samples);
+void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
+                             short count, short mode);
+ModelInstance *BuildTrialTerrainChunk(short column, short row);
+void BuildTrialTerrainModels(void);
+void DrawTrialTerrain(void);
+void UpdateTrialTerrainVisibility(void);
+extern short TrialTerrainMergeFaces;
 
 short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
                          int count, int switches);
