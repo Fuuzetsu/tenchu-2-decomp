@@ -11,6 +11,7 @@
 80015528	128	LoadFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155a8	60	FileExists	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155e4	380	FindPackedFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80015760	240	LoadFilePack	Complete shared main C draft; eight frame/save words differ (32-byte versus 112-byte frame); four executable callers, actual packed lookup and map resource ownership verified
 80015850	52	LoadModule	Verified shared file-read C; target relocations, module destination and full image match
 80015884	80	LoadDiscFile	Verified shared file-read C; target relocations, module destination and full image match
 800158d4	196	BeginFileRead	Verified shared file-read C; target relocations, module destination and full image match
@@ -323,4 +324,10 @@
 8004980c	248	DrawMapObjects	Exact trial variant; unfiltered flame body contacts, ordered drawing then actual contacts/actions, removal and previous-slot retention
 80049904	60	FreeMapObjects	Exact trial cleanup; free static/dynamic/action arrays in order, preserve stored pointers and separate static model-table ownership
 8004c12c	996	ShowMissionLoading	Exact shared main C; executable and menulay callers, original KUJI path, trial cache/page and allocator/SDK bindings verified
+8004c66c	1396	LoadTrialMapTheme	Complete trial C draft compiles to 1384 bytes; callers 80045594 and mapmake 800cc9fc, metadata copies, textures, source models, layout retention and ordered terrain-cell requests verified
+8004cbe0	240	FreeTrialMap	Exact trial C; caller 8004b6c0, live model counts, separate archives, guarded workspace/scratch and actual generated-chunk cleanup verified
+8004ccd0	192	FreeTrialMapTheme	Exact trial C; mapmake caller 800cda64, shared source-model ownership and unconditional workspace free, retained scratch/chunks verified
+8004cd90	132	FindTrialTerrainVariant	Exact trial C; decoder caller 8004cee4, signed model/entry counts, first matching tile, aliased outputs and default zero pair verified
+8004ce14	612	DecodeTrialMap	Complete trial C draft compiles to 596 bytes; caller 8004cb74, two-byte packed cells, 12-byte expanded cells, twenty 164-byte placements, terrain replacement and aliases verified
+8004f40c	112	FreeTrialTerrainModels	Exact trial C; caller 8004ccb4, live chunk count and model pointer reload after header free, ordered model release and count reset verified
 80051b20	208	GetMapVectorLength	Exact shared main C; map visibility caller 80051d58 distinguishes separate copy from camera length at 80040cd0

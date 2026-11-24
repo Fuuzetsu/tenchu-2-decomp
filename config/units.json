@@ -6637,6 +6637,59 @@
       ]
     },
     {
+      "start": "0x3b3e0",
+      "size": 240,
+      "source": "src/trial.exe/map_free.c",
+      "functions": [
+        "FreeTrialMap"
+      ],
+      "gp_externs": [
+        "TrialTerrainModelCount",
+        "MapObjectModelCount",
+        "TrialTerrainModelArchive",
+        "TrialObjectModelArchive",
+        "TrialTerrainWorkspace",
+        "TrialTerrainBuildScratch"
+      ]
+    },
+    {
+      "start": "0x3b4d0",
+      "size": 192,
+      "source": "src/trial.exe/map_theme_free.c",
+      "functions": [
+        "FreeTrialMapTheme"
+      ],
+      "gp_externs": [
+        "TrialTerrainModelCount",
+        "MapObjectModelCount",
+        "TrialTerrainModelArchive",
+        "TrialObjectModelArchive",
+        "TrialTerrainWorkspace"
+      ]
+    },
+    {
+      "start": "0x3b590",
+      "size": 132,
+      "source": "src/trial.exe/terrain_variant.c",
+      "functions": [
+        "FindTrialTerrainVariant"
+      ],
+      "gp_externs": [
+        "TrialTerrainModelCount"
+      ]
+    },
+    {
+      "start": "0x3dc0c",
+      "size": 112,
+      "source": "src/trial.exe/terrain_models_free.c",
+      "functions": [
+        "FreeTrialTerrainModels"
+      ],
+      "gp_externs": [
+        "TrialTerrainChunkCount"
+      ]
+    },
+    {
       "start": "0x40320",
       "size": 208,
       "source": "src/game.exe/map_distance.c",

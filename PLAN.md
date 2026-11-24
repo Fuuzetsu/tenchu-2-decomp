@@ -78,8 +78,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 303 matching engine functions / 120,020 text bytes in
-212 units, plus 574 read-only switch/initializer bytes. It reuses the existing
+TRIAL.EXE now adds 307 matching engine functions / 120,696 text bytes in
+216 units, plus 574 read-only switch/initializer bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
 arena constants. The allocator algorithm is shared without source duplication. Its terrain probe
@@ -140,8 +140,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 324 reviewed entries remain a
-partial census: 303 matching C, one assembly body and twenty complete drafts.
+executed draft with 30 differing words. Trial's 331 reviewed entries remain a
+partial census: 307 matching C, one assembly body and twenty-three complete drafts.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
 and restoration. A carried line trail and projected quad execute 66 dispatcher
@@ -324,7 +324,7 @@ combat checker passes 4,661 controller/chooser/carried-dispatch cases. The new
 perception checker passes 1,404 cases across sight, corpse discovery/reaction,
 chase, victory and empty entries. Those five complete drafts remain outside
 matching coverage; the other two trial modules remain raw coverage.
-Total exact C is 876 function bodies / 440,984 text bytes in 650 units, counting
+Total exact C is 880 function bodies / 441,660 text bytes in 654 units, counting
 shared functions separately in each compiled image.
 Three separate data units now own 564 initialized bytes across fourteen actor,
 terrain, stealth, AI and item tables, including 64 named handler references.
@@ -11749,7 +11749,91 @@ unchanged 574 read-only bytes and separate 108 assembly bytes. Its partial inven
 has 324 reviewed entries: 303 exact C, one assembly and twenty drafts. Global exact
 C is 876 image-local bodies / 440,984 text bytes / 650 units; main is unchanged.
 
-Next recover the object/model resource path at 80043d00..80045454 and the broader
-trial map builder around the initializer's 80050c68 caller. Remaining matching
+The estimated resource span was 80043d00..80045454; the subsequent milestone
+corrects that address. The broader trial map builder around the initializer's
+80050c68 caller also remains to recover. Remaining matching
 gaps, map/editor logic, complete inventories/SDK/data/indirect audits and ordinary
 play remain open; the full multi-image goal is active.
+
+## Trial theme resources and packed-map decoding (2026-11-24)
+
+The preceding terrain milestone was committed as `7b76d25` (Codex). Investigation
+corrects the earlier resource-path estimate: 80043d00..80044204 is the trial
+terrain-effect dispatcher, followed by HUD code through 80045454. The actual
+theme loader starts at 8004c66c. The terrain-effect variant remains useful engine
+work: its death-camera exclusions and arrow direction differ from the campaign.
+Those differences are research notes, not recovered C coverage.
+
+Four new functions match exactly, adding 676 text bytes: FreeTrialMap at 8004cbe0
+/ 240, FreeTrialMapTheme at 8004ccd0 / 192, FindTrialTerrainVariant at 8004cd90 /
+132 and FreeTrialTerrainModels at 8004f40c / 112. Two additional complete trial C
+drafts recover LoadTrialMapTheme at 8004c66c / 1,396 and DecodeTrialMap at 8004ce14
+/ 612; they emit 1,384 and 596 bytes respectively. The loader retains the retail
+56-byte frame; the decoder has a 40-byte frame versus 48. The existing shared
+main pack-loader draft is now verified in trial at 80015760 / 240: only eight
+frame/save instructions differ, with a 32-byte frame versus 112. These three
+drafts stay outside exact C coverage. No fake padding or compiler barriers are
+introduced.
+
+The resource loader copies theme groups and definitions, loads two texture
+archives from a temporary file pack, unloads that pack, then separately owns
+terrain-source and object-model archives. It creates model instances, initializes
+or retains layout/settings, allocates a 33-by-33 twelve-byte workspace, and
+requests terrain construction for all 1,024 cells in row order. Source model
+tables and the sixteen generated map chunks have separate lifetimes. Full cleanup
+also releases build scratch and generated chunks; the mapmake theme-only path
+leaves those intact. Archive globals remain stored after release. A zero object
+model count skips its archive release; negative counts still release that archive.
+Loops reload live counts, and chunk cleanup reloads its model pointer after
+freeing the header.
+
+The packed map contains two-byte cells, expanded into the already recovered
+twelve-byte working grid. This corrects earlier wording that compared the expanded
+T2 grid directly with T1's packed cells. The decoder names terrain variant/model
+and placement bytes, copies definition heights/actions, and removes objects at
+active placements. Twenty 164-byte placement records supply kind/column/row; other
+fields remain unresolved. Duplicate placements overwrite the cell index but each
+counts as active. High terrain, action group 5000 and missing 0431 material bits
+trigger the original default-tile replacement without resetting rotations. The
+lookup searches the model count even though loading copies the separate group
+count; no corrective bounds or count checks are added.
+
+check_trial_map_resources.py passes 218 owned cases/operations in retail, rebuilt
+and 220 independently linked units: 110 variant queries, nineteen complete map
+decodes, 28 loads, 44 cleanup calls and seventeen chunk-release calls. Twenty-four
+loads form twelve repeated two-cycle lifetimes. Checks compare guarded metadata,
+the full 256-KiB heap, exact callback order/payloads and returning ABI. Cases cover
+all action/height combinations, packed-input aliasing, duplicate/out-of-grid
+placements, first-match ordering, signed and oversized group-entry counts,
+two-byte-aligned metadata, layout retention, short theme/flag transport, already
+relocated model archives, null workspace, count changes during callbacks and model
+pointer replacement during chunk release. Zero-count archive leaks and retained
+pointers are compared as original behavior.
+
+New routines have scalar state/order oracles, using previously verified heap,
+model and TIM components for their leaf results. Actual pack loading/lookup,
+string formatting, bundle relocation, model construction, texture parsing,
+decoding and cleanup execute. File acquisition/VSync registration, GPU uploads/
+sync and UpdateTrialTerrainCell at 8004f4ac remain supplied. Synthetic files are
+owned inputs, not captured assets. This does not establish actual disc transport,
+complete terrain construction, rendered output or ordinary play.
+
+The terrain regression retains all 3,313 helper cases and 36 integrated placement/
+terrain lifetimes, now with 223 independent units. Required check-all passes all
+thirteen exact images; test passes 34 tool tests and 233-file Python lint/format
+checks. Trial now has 307 exact C functions / 120,696 text bytes / 216 C units,
+with unchanged 574 read-only and 108 assembly bytes. Its partial inventory has
+331 reviewed entries: 307 exact C, one assembly and 23 complete drafts. Global
+exact C is 880 image-local bodies / 441,660 text bytes / 654 units. Main remains
+479 exact C and 35 drafts; ordinary-play evidence is unchanged.
+The reviewed TSV's spans and source ownership are checked directly. The generic
+inventory command has no TRIAL.EXE region configured yet, so no complete automated
+trial census or denominator is claimed.
+
+Next recover terrain-cell construction at 8004f4ac and its height helper at
+8004f47c / 48, then the generated terrain builder starting at 8004d078 and the
+broader 80050c68 map/object initialization path. Close the new matching gaps and
+connect actual resources to generated surfaces and object placement. The trial
+terrain-trigger variant at 80043d00 is another game/engine target. Remaining
+main/module drafts, other images, full inventories/SDK/data/indirect audits and
+ordinary play remain required; the full multi-image goal stays active.

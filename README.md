@@ -79,8 +79,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **303 matching engine functions / 120,020 text bytes in
-212 units**, plus 574 read-only switch/initializer bytes. These cover file/module
+TRIAL.EXE now contains **307 matching engine functions / 120,696 text bytes in
+216 units**, plus 574 read-only switch/initializer bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -169,7 +169,7 @@ multiplication and packet routines execute. Terrain replies, camera composition,
 projection and final quad/sprite submissions remain supplied. The complete shared
 fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
 instruction words. It is independently executed, separate from exact coverage.
-Trial's 324 reviewed entries (303 C, one assembly body and twenty drafts) remain a
+Trial's 331 reviewed entries (307 C, one assembly body and twenty-three drafts) remain a
 partial census. These checks do not establish trial captures or ordinary play.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
 shadows, world-line narrowing/culling and story/screen sprite projection, scaling
@@ -405,7 +405,8 @@ increasing exact C coverage.
 Trial map loading now has complete readable source for object placement, trap
 selection/coverage and terrain action tagging. The 236-byte tagging helper matches;
 the other three bodies remain nonmatching drafts. The 32-by-32 grid uses 12-byte
-cells, distinct from the campaign layout and T1 trial format. Placement retains
+working cells, distinct from the campaign layout. Trial's packed cells are two
+bytes; the working cells hold additional decoded state. Placement retains
 allocation order, trap reuse and tie rules, narrowed trap heights and the original
 disagreement between counting and filling object actions at the 125-entry cap.
 Tests preserve the resulting writes beyond the counted dynamic allocation.
@@ -420,11 +421,23 @@ another 1,600 bytes; the footprint query, adjacency adjustment and vertex shadin
 have complete nonmatching drafts. These preserve 4-by-4 collision masks, edge
 extension, rectangle trimming, height rules, skipped surface pairs, signed vertex
 offsets and distance-based model shade bytes. Another 3,313 helper cases and 36
-carried load/free lifetimes pass with 219 independently linked units, including
+carried load/free lifetimes pass with 223 independently linked units, including
 inherited register values, aliasing, arithmetic wrap and live metadata changes.
-All six terrain helpers execute in the integrated layouts. Resource loading and
-initial surface construction for this path, rendered output, ordinary play and
-the three matching gaps remain open.
+All six terrain helpers execute in the integrated layouts. Complete resource-to-
+surface construction, rendered output, ordinary play and the three matching gaps
+remain open.
+
+Trial theme resource recovery adds four exact functions / 676 bytes: both cleanup
+paths, terrain-variant lookup and generated-chunk release. The theme loader and
+packed-map decoder have complete C drafts, alongside the shared pack-loader draft.
+The resource checker passes 110 lookup cases, nineteen complete map decodes,
+28 loads, 44 cleanups and seventeen chunk-release cases with 220 independently
+linked units. It carries repeated loads through actual pack lookup, texture
+parsing, model creation and release. Signed counts, metadata alignment, input
+aliases, duplicate placements, live callback changes and retained archive pointers
+are preserved. File acquisition, GPU transport and terrain-cell construction remain
+supplied; the new functions have scalar oracles using the existing verified heap,
+model and TIM components. These are CPU checks, not ordinary-play evidence.
 
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
@@ -464,7 +477,7 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-Total exact C coverage is **876 functions / 440,984 text bytes in 650 units**.
+Total exact C coverage is **880 functions / 441,660 text bytes in 654 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 Three additional data units own **564 initialized bytes** in fourteen actor,
@@ -617,6 +630,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_map_rendering.py # trial drawing, registration, visibility, flame and remnant lifetimes
 ./dev.sh python3 tools/check_trial_map_loading.py # trial grid placement, trap selection, action tags and load/free cycles
 ./dev.sh python3 tools/check_trial_map_terrain.py # trial footprint masks, terrain shading and complete placement-helper integration
+./dev.sh python3 tools/check_trial_map_resources.py # trial theme loading, packed-map decoding and both resource cleanup paths
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

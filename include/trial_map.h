@@ -3,14 +3,35 @@
 
 #include "map_object.h"
 #include "terrain.h"
+#include "file.h"
 
 /* The trial/editor grid is distinct from the campaign's file-layout rows. */
 typedef struct TrialMapCell {
     unsigned char terrain, terrain_rotation, object, object_rotation;
     unsigned short heights; /* The high byte is the placed object's height. */
     short action;
-    unsigned short unknown8, unknowna;
+    unsigned char terrain_variant, unknown9, terrain_model, placement;
 } TrialMapCell;
+
+/* Two on-disc bytes expand into the twelve-byte working cell above. */
+typedef struct TrialPackedCell {
+    unsigned char terrain, object; /* Six-bit index, then two-bit rotation. */
+} TrialPackedCell;
+
+typedef struct TrialTerrainGroup {
+    short unknown0, count;
+    short tiles[8];
+} TrialTerrainGroup;
+
+typedef struct TrialTerrainDefinition {
+    short action;
+    unsigned short heights;
+} TrialTerrainDefinition;
+
+typedef struct TrialMapPlacement {
+    unsigned char kind, column, row; /* Kind 255 marks an unused placement. */
+    unsigned char unknown3[161];
+} TrialMapPlacement;
 
 typedef struct TrialObjectDefinition {
     short flags;
@@ -28,6 +49,31 @@ extern short TrialTrapProbeOffsets[][2], TrialTrapActionOffsets[][2];
 extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];
 extern short TrialRectangularFootprints[];
 extern ModelInstance *TrialTerrainModels[16];
+extern ModelInstance *TrialTerrainSourceModels[];
+extern TrialTerrainGroup TrialTerrainGroups[];
+extern TrialTerrainDefinition TrialTerrainDefinitions[];
+extern TrialPackedCell TrialPackedMap[32 * 32];
+extern TrialMapPlacement TrialMapPlacements[20];
+extern short TrialMapSettings[16];
+extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
+extern short TrialLayoutObjectCount, TrialPlacementCount;
+extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
+extern void *TrialTerrainWorkspace, *TrialTerrainBuildScratch;
+extern char TrialMapResourcePath[];
+extern const char TrialMapPackFormat[], TrialMapPackDirectory[];
+extern const char TrialMapListFormat[], TrialMapStageDirectory[];
+extern const char TrialTerrainDefinitionFormat[], TrialObjectDefinitionFormat[];
+extern const char TrialTerrainTextureFormat[], TrialObjectTextureFormat[];
+extern const char TrialTerrainModelFormat[], TrialObjectModelFormat[];
+
+void LoadTrialMapTheme(short theme, short keep_layout);
+void FreeTrialMap(void);
+void FreeTrialMapTheme(void);
+void FreeTrialTerrainModels(void);
+void FindTrialTerrainVariant(short terrain, unsigned char *model,
+                             unsigned char *variant);
+void DecodeTrialMap(const TrialPackedCell *packed);
+void UpdateTrialTerrainCell(short column, short row, int mode);
 
 short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
                          int count, int switches);
