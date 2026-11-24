@@ -43,6 +43,8 @@ extern unsigned short TrialEditorRawInput, TrialEditorRawPressedInput;
 extern unsigned short TrialEditorInput, TrialEditorHeldInput, TrialEditorPressedInput;
 extern short TrialEditorCursorMoved, TrialEditorRepeatTicks, TrialEditorMode;
 extern short TrialEditorTerrainView, TrialEditorCellEdited;
+extern TrialMapCell TrialEditorTerrainBrush; /* Retained paint/selection template. */
+extern short TrialEditorTerrainGroupIndex;
 extern short TrialEditorPitchStep, TrialEditorYawStep, TrialEditorTiltYawStep;
 extern short TrialEditorZoomStep, TrialEditorZoom;
 extern short TrialEditorTargetZoom, TrialEditorTargetPitch, TrialEditorTargetYaw;
@@ -67,6 +69,7 @@ short FindTrialPlacementKind(unsigned char kind);
 int ControlTrialEditorTools(TrialMapCell *cell);
 void EditTrialActors(TrialMapCell *cell);
 void EditTrialTerrain(TrialMapCell *cell);
+short CanPlaceTrialTerrain(short column, short row, short kind);
 void EditTrialPatrol(TrialMapCell *cell);
 
 #endif

@@ -19,8 +19,8 @@ typedef struct TrialPackedCell {
 } TrialPackedCell;
 
 typedef struct TrialTerrainGroup {
-    short unknown0, count;
-    short tiles[8];
+    short kind, count; /* Editor placement category and variant count. */
+    short tiles[8]; /* Terrain variants; kind 64 uses tiles[0] as an object index. */
 } TrialTerrainGroup;
 
 typedef struct TrialTerrainDefinition {

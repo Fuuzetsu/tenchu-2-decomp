@@ -625,7 +625,7 @@ The map-building module, `trial/mapmake.bin`, adds **fifteen matching C function
 4,476 text bytes**: map packing, actor-kind/free-placement lookup, terrain-variant application
 and cycling, cursor coordinates, two vector rotations, packed patrol traversal,
 patrol validation, camera updates/controls, cursor movement, input remapping and
-tool dispatch. Its inventory has 42 provisional entries, eighteen reviewed. Checks compare original,
+tool dispatch. Its inventory has 42 provisional entries, nineteen reviewed. Checks compare original,
 rebuilt and independently linked C across eight full maps, 4,683 actor-kind cases,
 1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
 edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,
@@ -650,6 +650,14 @@ Camera/cursor, route traversal/validation and their helpers execute; terrain and
 patrol editing, sound and SDK view publication remain supplied. The drafts retain
 the same-cell relocation bug, full-pool early return and live callback reloads.
 These are instruction/state fixtures, not ordinary editor/play evidence.
+The terrain-placement predicate adds a complete 1,112-byte draft against 1,120
+retail bytes. It retains exact-edge neighbor selection, six placement categories,
+occupied-cell/height gates and object compatibility. All 5,845 scalar/state cases
+pass without supplied callees. Another 64 carried paint calls execute the original
+terrain-editing caller with the independent predicate and variant application:
+37 accepted edits, 27 rejections and 164 ordered events agree, including retained
+map/brush state. Only sound is supplied in those calls. The caller remains raw,
+and these checks do not establish complete terrain editing or ordinary play.
 Total exact C coverage is **921 functions / 460,508 text bytes in 688 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
@@ -843,6 +851,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_editor.py # map packing, variants, cursor/rotation/patrol helpers and carried edits
 ./dev.sh python3 tools/check_trial_editor_navigation.py # exact patrol validation, terrain-step draft, input remapping and camera rotation/publication
 ./dev.sh python3 tools/check_trial_editor_camera.py # complete camera/cursor controls, live callbacks and carried movement/repeat sequences
+./dev.sh python3 tools/check_trial_terrain_placement.py # complete placement draft, compatibility masks and carried actual paint-caller checks
 ./dev.sh python3 tools/check_terrain_effect.py # surface gates, door/rock activation and actual trap launches/cooldowns
 ./dev.sh python3 tools/check_terrain_effect.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_camera_terrain.py # slope pitch, cardinal/diagonal wall pushes and callback edges

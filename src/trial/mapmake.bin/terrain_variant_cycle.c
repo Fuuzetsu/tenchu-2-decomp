@@ -6,7 +6,7 @@ int CycleTrialTerrainVariant(TrialMapCell *cell, short reverse)
     unsigned char variant;
 
     if (!reverse) {
-        if (group->unknown0 != 1) {
+        if (group->kind != 1) {
             variant = cell->terrain_variant + 1 < group->count ?
                 cell->terrain_variant + 1 : 0;
             if ((short)(TrialTerrainDefinitions[group->tiles[variant]].heights >> 8) >= 6)
@@ -17,7 +17,7 @@ int CycleTrialTerrainVariant(TrialMapCell *cell, short reverse)
             cell->terrain_variant = cell->terrain_variant ?
                 cell->terrain_variant - 1 : group->count - 1;
     } else {
-        if (group->unknown0 != 1) {
+        if (group->kind != 1) {
             variant = cell->terrain_variant ? cell->terrain_variant - 1 :
                 group->count - 1;
             if ((short)(TrialTerrainDefinitions[group->tiles[variant]].heights >> 8) >= 6)

@@ -17,6 +17,7 @@ PROVIDE(FindTrialPlacementKind = 0x800ce1ec);
 PROVIDE(ControlTrialEditorTools = 0x800d1500);
 PROVIDE(EditTrialActors = 0x800d1fc8);
 PROVIDE(EditTrialTerrain = 0x800d163c);
+PROVIDE(CanPlaceTrialTerrain = 0x800d2de0);
 PROVIDE(EditTrialPatrol = 0x800d276c);
 
 PROVIDE(TrialEditorActorKinds = 0x8007b06c);
@@ -36,6 +37,8 @@ PROVIDE(TrialEditorRepeatTicks = 0x800d4058);
 PROVIDE(TrialEditorMode = 0x800d405c);
 PROVIDE(TrialEditorTerrainView = 0x800d405e);
 PROVIDE(TrialEditorCellEdited = 0x800d4060);
+PROVIDE(TrialEditorTerrainGroupIndex = 0x800d4062);
+PROVIDE(TrialEditorTerrainBrush = 0x800d41e0);
 PROVIDE(TrialEditorPitchStep = 0x800842f4);
 PROVIDE(TrialEditorYawStep = 0x800842f6);
 PROVIDE(TrialEditorTiltYawStep = 0x800842f8);

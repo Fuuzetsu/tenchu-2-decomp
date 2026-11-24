@@ -336,8 +336,10 @@ variants, cursor coordinates, axis rotations, packed patrol traversal, validatio
 camera updates/controls, cursor movement, input remapping and tool dispatch.
 The 1,124-byte terrain-step predicate remains a complete nonmatching draft;
 actor editing and placement-kind lookup add complete 1,932/64-byte drafts against
-1,956/72 retail bytes. Its 42-entry inventory is provisional, with eighteen
-reviewed bodies; terrain/patrol editing and resource/rendering paths remain raw. The trial menu-layout module
+1,956/72 retail bytes. The complete terrain-placement predicate adds a 1,112-byte
+draft against 1,120 retail bytes. Its 42-entry inventory is provisional, with
+nineteen reviewed bodies; terrain/patrol editing and resource/rendering paths
+remain raw. The trial menu-layout module
 still has no recovered C. The new editor checker passes eight full-map cases,
 4,683 actor-kind, 1,568 terrain, 96 cursor, 384 rotation and 416 patrol cases,
 plus 48 carried edit/pack calls, including independently linked C and real SDK
@@ -351,6 +353,11 @@ Actor editing and tool dispatch add 3,600 cases plus 64 carried calls / 228
 events, including unique-kind relocation, mission-dependent deletion, rotation,
 palette repeat, patrol entry and live mode/input changes. Terrain/patrol editing,
 sound and SDK view publication remain supplied; the other helpers execute.
+Terrain placement adds 5,845 cases without supplied callees and 64 carried calls
+through the still-raw paint caller. With only sound supplied, 37 accepted edits,
+27 rejections and 164 ordered events agree using the independent predicate and
+variant application. This does not establish the remaining terrain-editor source
+or ordinary editor play. The module now has fifteen exact C bodies and four drafts.
 Total exact C is 921 function bodies / 460,508 text bytes in 688 units, counting
 shared functions separately in each compiled image.
 31 separate data units now own 31,397 initialized bytes: nine main
@@ -13128,3 +13135,44 @@ The equipment selector still differs only in its highlight immediate. Continue
 main game/engine matching and remaining source data, then other executable/module
 recovery, complete boundary/SDK audits and ordinary-play integration. The full
 goal remains active.
+
+
+## Editor terrain-placement rules and carried painting (2026-11-25)
+
+Starting from `eccf09a`, CanPlaceTrialTerrain at 800d2de0..800d3240 now has a
+complete readable C draft. It compiles to 1,112 of the retail 1,120 bytes and
+remains outside exact coverage. Four genuine neighbor pointers occupy its local
+array. Boundary checks suppress neighbors only at exactly zero or 31; unchecked
+coordinates and signed group/object indices are preserved. The six explicit
+placement categories retain their separate occupancy, neighbor-mask, height and
+object rules. Special object flags bypass the ordinary occupancy/height gate;
+default placement accepts an empty cell before testing the retained brush.
+The newly established group field is named kind in both draft and exact source.
+
+All 5,845 scalar/state cases pass retail, rebuilt and independently linked C,
+without supplied leaf callees. Cases isolate each direction and action bit,
+source versus destination heights, exact and malformed edges, short argument
+narrowing and signed table indices. Complete owned maps, brush, definition/group
+records and neighboring guards remain unchanged. Another 64 carried calls run
+the actual raw EditTrialTerrain painting branch with independently linked
+placement and variant-application bodies: 37 accepted edits, 27 rejections and
+164 ordered events agree, with only sound supplied. Previous cell changes feed
+later calls. This checks integration with that retail branch; it does not recover
+the full terrain editor or establish ordinary editor play.
+
+The existing editor regression passes eight maps, 4,683 actor-kind, 1,568 terrain,
+96 cursor, 384 rotation, 416 patrol cases and 48 carried edit/pack calls. All
+thirteen images pass check-all; test passes 34 tool tests and 251-file Python
+lint/format. The module inventory has nineteen reviewed bodies out of 42
+provisional entries, with no overlaps or gaps: fifteen exact functions and four
+complete drafts. Exact text remains 921 image-local functions / 460,508 bytes /
+688 units, including 480 GAME functions and 34 main drafts. Data, assembly and
+ordinary-play coverage are unchanged.
+
+Fresh corpse-reaction initializer/phase-cache forms do not remove its 22
+register differences; no speculative source change is incorporated. Natural
+terrain-predicate loop, mask and return forms also remain nonmatching. Continue
+the main game/engine matches and remaining source/data ownership; the editor's
+enclosing terrain and patrol controllers remain raw alongside its rendering and
+resource paths. Complete image/boundary audits and ordinary-play evidence remain
+required. The multi-image goal is active.

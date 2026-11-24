@@ -14078,3 +14078,51 @@ differences. T1's two trail endpoints and separate projection path provide no
 evidence for a third T2 vertex or eight bytes of unused local storage. Fresh
 scope/inline-helper experiments remain ignored and no speculative source change
 is incorporated.
+
+
+## Editor terrain-placement predicate (2026-11-25)
+
+`nonmatching/trial/mapmake.bin/terrain_place.c` recovers the complete JP
+trial/mapmake.bin body at 800d2de0..800d3240 from retail instructions. Module
+identity remains `6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`.
+Its actual EditTrialTerrain call at 800d1cb4 supplies the signed cursor column,
+row and selected group's first halfword. These calls and the predicate establish
+the TrialTerrainGroup.kind field, the retained brush at 800d41e0 and the signed
+group selection at 800d4062. Kind 64 reads tiles[0] as an object-definition index;
+the other variant consumers use it as a terrain-definition index. Existing exact
+variant cycling now uses the established kind name without changing bytes.
+
+The predicate creates four adjacent-cell pointers, with north/west/east/south
+traversal after exact-edge suppression. Categories 1/4/8/32 select neighbor masks
+0x98 or 0x460 with distinct brush/occupancy gates; category 64 retains special
+0x1000/0x2000 object flags and the separate current-cell 0x4ce/height gate.
+Category 16 checks the placement byte. The default path checks an empty cell
+before brush height/action compatibility. No coordinate/index bounds or new
+object validation are introduced. The complete source compiles to 1,112 bytes
+against 1,120 retail bytes, with remaining branch/register choices; it is not
+installed in the matching build.
+
+`tools/check_trial_terrain_placement.py` independently links the draft and exact
+variant application. All 5,845 leaf cases agree with retail and rebuilt code,
+including guarded state, returning ABI, individual neighbor bits, occupied
+cells, independent brush/cell heights, edge suppression, short narrowing and
+unchecked signed indices. The separate paint sequence executes the still-raw
+EditTrialTerrain caller for 64 carried calls, observing 37 accepted edits,
+27 rejections and 164 ordered gate/application/sound events. Only sound is
+supplied. The caller uses retail differential evidence; its enclosing behavior
+has not been claimed as independently recovered C. These authored CPU checks do
+not establish rendered terrain, ordinary editor input or complete editor logic.
+
+Existing editor regressions pass all eight maps, 4,683 actor-kind, 1,568 terrain,
+96 cursor, 384 rotation, 416 patrol and 48 carried edit/pack cases. All thirteen
+images remain exact; 34 tool tests and 251-file Python lint/format pass. The
+module census now reviews nineteen of 42 provisional entries without overlaps
+or gaps, while exact C/data/assembly and ordinary-play totals are unchanged.
+Generated disassembly, m2c analysis and compiler experiments remain ignored.
+
+The same review rechecked `../tenchu-decomp` read-only at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`,
+`src/main.exe/THINK.C::think_alarm_reaction_`, `Think4contact` and `Think4chase`,
+for the main corpse-reaction register gap. Their related chase calculations do
+not establish T2 local types or allocation. No T1 implementation is imported for
+this predicate and no corpse-reaction source change is incorporated.
