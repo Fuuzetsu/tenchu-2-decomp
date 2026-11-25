@@ -18,6 +18,13 @@
     "text_size": 160,
     "evidence": "Complete single-function T1/T2 instruction comparison: only internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. See SOURCES.md."
   },
+  "src/sdk/gs_tim.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_122.OBJ",
+    "functions": ["GsGetTimInfo"],
+    "text_size": 228,
+    "evidence": "T1 docs/toolchain.md records complete GS_122 extraction with one public member and natural matching source. Full T1/GAME/TRIAL bodies differ only at one internal jump. Pinned 2.7.2 reproduces all 228 bytes, including live overlapping field accesses; twelve following alignment bytes are excluded. See SOURCES.md."
+  },
   "src/sdk/gs_projection.c": {
     "compiler": "cc1-272",
     "original_object": "PsyQ LIBGS GS_106.OBJ",

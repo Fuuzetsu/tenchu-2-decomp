@@ -31,8 +31,8 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **495 recovered
-C functions / 277,740 text bytes**: 481 game-region functions and fourteen SDK
+All thirteen images rebuild exactly. GAME.EXE currently contains **496 recovered
+C functions / 277,968 text bytes**: 481 game-region functions and fifteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 739 bytes of
 small data, alongside 39,055 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -118,6 +118,13 @@ remain drafts. Their new checker relocates SDK state and passes 318 control case
 game initialization, presentation, table compaction and recovered view source.
 Display setup/offset application, GPU calls, VSync, fonts and low-level table fill
 remain supplied boundaries; these checks add no ordinary-play evidence.
+The complete TIM parser adds another 228 exact C bytes per image, preserving
+unchecked block lengths, overlapping descriptors and retained palette fields.
+Each image passes 4,760 parser cases (including fourteen partial-publication faults)
+and 89 image/sprite/bundle/loading/item consumer cases with independent source.
+The trial pause checks also link the recovered parser through 267 scalar/eight
+live cases and six complete mission sessions / 920 frames. GPU and acquisition
+boundaries remain supplied; no ordinary-play coverage is added.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -183,8 +190,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **398 matching C functions / 180,100 text bytes in
-286 units**: 384 game/engine functions and fourteen SDK functions, plus
+TRIAL.EXE now contains **399 matching C functions / 180,328 text bytes in
+287 units**: 384 game/engine functions and fifteen SDK functions, plus
 1,798 read-only switch/initializer bytes and 23,232 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
@@ -217,7 +224,7 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 454 reviewed boundaries: 398 matching C, 39 complete
+Trial's partial census now has 455 reviewed boundaries: 399 matching C, 39 complete
 game/engine drafts, eight unowned SDK drafts and nine reviewed assembly functions
 (six handwritten game bodies and three SDK bodies with scalar C companions).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
@@ -895,7 +902,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **1,005 functions / 514,312 text bytes in 756 units**.
+Total exact C coverage is **1,007 functions / 514,768 text bytes in 758 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 55 additional data units own **87,551 initialized bytes**. Twenty-four GAME
@@ -1038,6 +1045,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_hierarchy.py     # world/screen caches, shared-state aliases and carried model transforms
 ./dev.sh python3 tools/check_sdk_view.py          # complete camera source, axis/scale aliases and carried model views
 ./dev.sh python3 tools/check_sdk_graphics.py      # SDK state, projection/order/work controls and complete graphics lifetimes
+./dev.sh python3 tools/check_sdk_tim.py           # full TIM parser, overlapping descriptors, malformed lengths and image consumers
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation

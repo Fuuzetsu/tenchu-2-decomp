@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Execute trial pause pixels and their complete mission-loop callers.
 
-Actual TIM parsing and independently linked game C execute. GPU upload/sync,
+Independently linked TIM parser and game C execute. GPU upload/sync,
 file acquisition and the mission fixture's other boundaries remain supplied;
 these checks do not establish rendered output or ordinary play.
 """
@@ -253,9 +253,13 @@ def main():
     )
     if len(pause) != 348:
         raise ValueError("complete pause source extent changed")
+    tim = compile_fixture(ROOT / "src/sdk/gs_tim.c", CODE + 0x10000, target="trial.exe")
+    if len(tim) != 228:
+        raise ValueError("complete TIM parser source extent changed")
     sources = (
         *mission.independent_sources(),
         (CODE, pause, (("DrawTrialPauseImage", 0),)),
+        (CODE + 0x10000, tim, (("GsGetTimInfo", 0),)),
     )
     machines = [PauseMachine(image, symbols) for image in (original, rebuilt)]
     machines.append(PauseMachine(rebuilt, symbols, sources))

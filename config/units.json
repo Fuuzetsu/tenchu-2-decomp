@@ -4371,6 +4371,14 @@
       "functions": [
         "GsGetWorkBase"
       ]
+    },
+    {
+      "source": "src/sdk/gs_tim.c",
+      "start": "0x625d0",
+      "size": 228,
+      "functions": [
+        "GsGetTimInfo"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8121,6 +8129,14 @@
       "size": 16,
       "functions": [
         "GsGetWorkBase"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_tim.c",
+      "start": "0x54980",
+      "size": 228,
+      "functions": [
+        "GsGetTimInfo"
       ]
     }
   ],

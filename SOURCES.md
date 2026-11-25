@@ -17370,3 +17370,108 @@ raw spans, reviewed assembly and ordinary-play evidence remain separate. Data
 coverage is unchanged. Generated comparisons, caller metadata, source fixtures
 and logs stay ignored under .build/sdk-graphics-20261125, .build/match and
 .build/fixtures. No binary, asset, captured RAM or generated disassembly is committed.
+
+## Complete SDK TIM parser and image consumers (2026-11-25)
+
+The primary GAME/TRIAL images retain their verified hashes. T1 main was checked
+again against 0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+The complete GsGetTimInfo body is 228 bytes at GAME 80073dd0, TRIAL 80066180 and
+T1 80065d34. Both T2/T1 comparisons differ only at word offset 156, whose absolute
+jump targets the common return at function offset 220. All other words are
+identical. Twelve following zero bytes are alignment in all three images and
+remain excluded from C function coverage.
+
+T1's docs/toolchain.md and tools/permute.py establish the complete GS_122.OBJ
+archive member: one public GsGetTimInfo function, with natural C exact under
+pinned GCC 2.7.2. The new fixed-path profile owns all 228 function bytes and uses
+no exceptional options. src/sdk/gs_tim.c adapts src/main.exe/GsGetTimInfo.c and
+the signed-position/unsigned-size wire types from src/main.exe/tim.h. The existing
+28-byte GsIMAGE layout is retained. These are verified SDK names and types, not
+recovered T2 debug symbols.
+
+The input points to the mode word, not the file ID. The parser copies the complete
+mode word before testing cached bit three. With a CLUT it reads the next word as
+an unchecked byte length, rounds that length down to a multiple of four through
+the word-pointer conversion, and obtains the following pixel-block address with
+wrapped arithmetic. Without a CLUT it skips the unused pixel-block length word;
+the twelve palette descriptor bytes are not cleared. It neither validates a TIM
+signature nor rejects modes, dimensions or block lengths.
+
+Rectangle fields are loaded and stored one halfword at a time. Input/descriptor
+overlap can therefore change later fields and even the CLUT length: a descriptor
+four bytes after the input overwrites that length with the already sampled mode.
+Both CLUT and pixel heights are read before the associated pointer publication,
+then stored afterward. This ordering is observable when the pointer destination
+overlaps the source height. No eager rectangle copy, bounds check or new zeroing
+replaces the original behavior.
+
+GAME's confirmed calls are LoadTimImage at 8001761c, PrepareItemImage at 80051f80,
+ShowMissionLoading at 8006280c, RunMission at 800636a4/80063728, PrepareMissionArea
+at 8006490c and RunResults at 80065424. Corresponding TRIAL consumers use its own
+bindings, GP and allocator layout. The provisional disassembly had folded this
+entry into the 308-byte exception-region proposal beginning at 80073d8c. The
+reviewed parser boundary now clips that preceding candidate to 68 bytes; its
+original extent remains a conflict, not a newly verified exception function.
+SDK inventory grows from 449 to 450 provisional entries and from 25 to 26 reviewed.
+Calls without an entry decrease from 36 to 35. Fifteen SDK extent conflicts,
+fifteen gaps and 329 unresolved data-pointer targets remain.
+
+check_sdk_tim.py independently links the parser plus seven complete consumers:
+LoadTimImage, LoadTimBundle, PrepareItemImage, CreateSprite, DrawSprite, FreeSprite
+and ShowLoadingScreen. Entry counters require all eight independent functions to
+execute. The parser has no globals or tables to borrow from the original image;
+its input and output addresses are authored fixture storage. Consumer globals
+retain their normal bindings. Actual allocation, palette processing and SDK
+texture-page arithmetic execute; GPU, device, presentation and acquisition calls
+remain the existing supplied boundaries.
+
+Each image passes 4,760 full parser cases: twenty complete mode words, fourteen
+lengths and seventeen descriptor placements. The lengths include low-bit
+truncation, zero, small header sizes and wrapped negative offsets. Placements
+include output at input minus twelve bytes, exposing CLUT pointer publication over
+the cached source height, and output at the input, exposing pixel publication
+over its dimensions. An independent mutable-byte model checks complete 4,096-byte
+buffers, guards, retained fields and sequential access effects. Returning cases
+also check saved registers, SP and GP. Fourteen cases fault after the same partial
+descriptor stores; the original/rebuilt/independent lanes agree on the Unicorn
+fault kind and complete buffer contents. These fixture read faults do not claim
+to emulate the console's exception handlers.
+
+The initial expected-memory helper incorrectly applied the host byte accessor's
+permissive RAM wrapping to KSEG2 CPU addresses. A malformed overlapping descriptor
+exposed that error. The expected model now retains the fixture's unmapped KSEG2
+outcome; no original instruction, source guard or emulator fault was suppressed.
+The final cases include both cached-height overlap placements and still pass.
+
+Each image additionally passes 48 image/palette, fifteen sprite, six bundle, two
+loading-screen and eighteen item-image cases through independent parser/consumer
+source. check_trial_pause_image.py now includes the complete parser in its source
+lane alongside the pause renderer and mission code. All 267 scalar cases, eight
+live mutations and six complete resume/quit/held-reset sessions / 920 frames pass.
+The existing trial graphics regression also passes all 1,631 cases after picking
+up the new parser source automatically. Authored images, supplied GPU/file replies
+and instruction fixtures do not establish rendered pixels or ordinary play.
+
+Read-only references were rechecked at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/GsGetTimInfo.c and tim.h supply adapted C/types; docs/toolchain.md,
+  tools/permute.py, config/symbols.main.exe.txt and disks/tenchu/main.exe establish
+  complete-object compiler evidence, candidate naming and full instruction proof.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-assets/src/texture.rs upload_tim and tenchu2/texture.rs upload
+  corroborate TIM layout, palette blending and pixel-before-palette upload order.
+  Their file/mode/size validation is not imported into the original SDK parser.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/mesh.rs upload_tim supplies word-addressed texture/CLUT context. Its signature,
+  VRAM and truncation checks are viewer behavior, not evidence of SDK validation.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains ordinary desktop BizHawk capture/replay separately from TAS
+  work. This increment does not add ordinary-play evidence.
+
+All thirteen images pass check-all; test passes 37 tests and 285-file Python
+lint/format. Matching C increases by two image-local functions / 456 text bytes;
+draft, reviewed assembly and data coverage are unchanged. Generated comparisons,
+source fixtures, inventory and logs remain ignored under .build/sdk-tim-20261125,
+.build/match and .build/fixtures. No game binary, asset, captured RAM or generated
+disassembly is committed.

@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 495 C functions / 277,740 text bytes in 373 units
-(481 game-region functions and fourteen SDK functions),
+GAME.EXE recovery is 496 C functions / 277,968 text bytes in 374 units
+(481 game-region functions and fifteen SDK functions),
 plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is still 449 provisional entries, now twenty-five reviewed: fourteen matching C, eight
+is now 450 provisional entries, with twenty-six reviewed: fifteen matching C, eight
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -115,6 +115,13 @@ checker passes 318 control, 392 initializer and 128 carried frame cases per imag
 executing complete game initialization/presentation, ordering compaction and view
 source with relocated SDK state. Device/display-offset/table-fill boundaries
 remain supplied; ordinary-play evidence is unchanged.
+The complete 228-byte TIM parser now matches in both images under its verified
+GS_122 object profile. It separates a real function previously folded into a
+provisional exception-handler span. Each image passes 4,760 parser/overlap/length
+cases, including fourteen partial-publication faults, and 89 complete image
+consumer cases. The trial pause/mission suite now independently links the parser
+through 267 scalar/eight live cases and six mission sessions / 920 frames.
+Hardware/acquisition boundaries remain supplied; ordinary-play coverage is unchanged.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -153,8 +160,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 398 matching C functions / 180,100 text bytes in
-286 units (384 game/engine and fourteen SDK functions), plus 1,798 read-only
+TRIAL.EXE now adds 399 matching C functions / 180,328 text bytes in
+287 units (384 game/engine and fifteen SDK functions), plus 1,798 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -217,8 +224,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 454 reviewed entries remain a
-partial census: 398 matching C, nine reviewed assembly bodies, 39 game/engine
+executed draft with 30 differing words. Trial's 455 reviewed entries remain a
+partial census: 399 matching C, nine reviewed assembly bodies, 39 game/engine
 drafts and eight complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
@@ -536,7 +543,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 1,005 function bodies / 514,312 text bytes in 756 units, counting
+Total exact C is 1,007 function bodies / 514,768 text bytes in 758 units, counting
 shared functions separately in each compiled image.
 55 separate data units now own 87,551 initialized bytes: twenty-four main
 units / 39,782 bytes across actor, terrain, stealth, AI and item tables, including
@@ -15366,3 +15373,46 @@ All thirteen images pass check-all; test passes 37 tests and 284-file Python
 lint/format. The new graphics suite passes both images, and the final existing
 regressions pass 1,631 trial graphics cases plus the main 20 default/six callback/
 ten initialized-frame cases after the fixture routing correction.
+
+## Complete SDK TIM source and image consumers (2026-11-25)
+
+Starting from 562a700, GsGetTimInfo now has exact readable C at GAME 80073dd0 and
+TRIAL 80066180, 228 bytes each. Complete T1/GAME/TRIAL bodies differ only at one
+verified common-return jump. Twelve following zero bytes remain alignment. T1's
+complete GS_122 object audit establishes the pinned GCC 2.7.2 profile; no special
+flags, artificial locals or instruction patches are used.
+
+The input begins at the mode word, after the TIM file ID. The routine retains the
+whole mode word and optional palette metadata, discards the low two bits of the
+unchecked CLUT block length, and publishes pointers without validation. Halfword
+loads/stores remain sequential; the final height is sampled before its associated
+pointer store. No-CLUT calls retain the twelve palette bytes. Source preserves
+input/output overlap and partial publication before malformed-pointer faults.
+
+check_sdk_tim.py links the complete parser and seven game image consumers in
+each image. All eight source entries execute. Each image passes 4,760 parser
+cases across twenty modes, fourteen lengths and seventeen output placements,
+including fourteen matching fixture read faults with identical preceding stores.
+Another 48 image/palette, fifteen sprite, six bundle, two loading-screen and
+eighteen item-image cases execute actual parser/consumer source. The existing trial
+pause suite now includes independent parser C: 267 scalar and eight live cases,
+plus six complete pause/quit/reset sessions / 920 frames, pass. Hardware/file
+boundaries remain supplied; these authored fixtures add no ordinary-play evidence.
+
+Coverage reaches 1,007 image-local C functions / 514,768 text bytes / 758 units.
+Main is 496 / 277,968 / 374 (481 game and fifteen SDK); trial is 399 / 180,328 / 287
+(384 game/engine and fifteen SDK). Game/engine drafts, eight SDK drafts per image,
+reviewed assembly and data ownership are unchanged. Main's SDK census becomes
+450 provisional / 26 reviewed. The earlier 308-byte exception-region proposal at
+80073d8c is clipped to 68 bytes and remains an unresolved extent; recovering the
+parser does not establish that prefix's boundaries. Fifteen SDK extent conflicts
+and fifteen gaps remain. Calls without entries decrease from 36 to 35; 329 data
+pointer targets remain open. Trial's partial reviewed census becomes 455.
+
+Continue remaining main engine matches, source/data/indirect-boundary recovery,
+other executables/modules and the established ordinary-play capture/replay work.
+The complete goal stays active. Primary evidence and verification are recorded in
+SOURCES.md; generated outputs stay ignored under .build/sdk-tim-20261125.
+All thirteen images pass check-all, and test passes 37 tests plus 285-file Python
+lint/format. The final parser suite includes both cached-height overlap placements;
+the existing trial graphics regression retains all 1,631 passes.
