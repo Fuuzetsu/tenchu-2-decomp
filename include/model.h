@@ -74,6 +74,5 @@ void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
 void GsGetLw(GsCOORDINATE2 *coordinate, MATRIX *matrix);
 void GsMulCoord2(MATRIX *parent, MATRIX *local);
 void GsSetLsMatrix(MATRIX *matrix);
-MATRIX *RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);
 
 #endif

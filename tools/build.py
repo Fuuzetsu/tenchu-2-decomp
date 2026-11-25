@@ -104,7 +104,7 @@ def compile_c(source, work, gp_externs=(), *, small_data_limit=8):
 
 
 def compile_assembly(source, work):
-    """Assemble reviewed handwritten source without compiler transformations."""
+    """Assemble reviewed assembly source without compiler transformations."""
     work.parent.mkdir(parents=True, exist_ok=True)
     obj = work.with_suffix(".o")
     run([PREFIX + "as", *ASFLAGS, "-o", obj, source])

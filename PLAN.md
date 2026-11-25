@@ -53,9 +53,9 @@ GAME.EXE recovery is 484 C functions / 276,660 text bytes in 363 units
 plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
-408-byte reviewed SDK RotMatrixX body brings assembly ownership to 8,572 bytes /
-seven units, counted separately from C. Another 33 complete game C drafts remain
-nonmatching. All 520 currently
+three reviewed SDK rotation bodies add 1,712 bytes, bringing assembly ownership
+to 9,876 bytes / nine units, counted separately from C. Another 33 complete game
+C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
 quarter-sine table match in GAME and TRIAL. Their two original text groups use
@@ -74,6 +74,16 @@ images. Four execution lanes pass 81,920 rotation / 264 table-overlap cases and
 480 complete fragment drawing cases / 124 carried lifetime ticks. SDK original
 object/compiler classification remains open; it is not counted as matching C or
 one of the six established handwritten game bodies.
+The complete YXZ/ZYX constructors add two exact 652-byte assembly bodies per
+image, with independently checked scalar C companions (496 and 484 bytes).
+Full T1 FGO_02 YXZ comparison verifies the shared body; T2 callers establish ZYX.
+Their 148,992 constructor / 2,688 overlap cases preserve signed-short angles,
+word-wrapped products and the third table sample after three coefficient stores.
+Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
+over 256 carried model frames through actual allocator, coordinate and source
+constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
+is still 449 provisional entries, now seven reviewed: three matching C, one
+unowned C draft and three assembly bodies with scalar companions.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -176,10 +186,10 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 434 reviewed entries remain a
-partial census: 387 matching C, seven reviewed assembly bodies, 39 game/engine
+executed draft with 30 differing words. Trial's 436 reviewed entries remain a
+partial census: 387 matching C, nine reviewed assembly bodies, 39 game/engine
 drafts and one complete unowned SDK draft. Six assembly bodies are the established
-handwritten game functions; the SDK rotation body also has a scalar C companion.
+handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
@@ -15056,3 +15066,59 @@ classification, trial/editor and other executable/module recovery, data/indirect
 boundary audits and existing ordinary-play capture/replay. RotMatrixYXZ/ZYX still
 use original text; their shared packed table is now owned by C. The complete
 multi-image goal remains active.
+
+## SDK Euler constructors and model lifetimes (2026-11-25)
+
+Starting from cd8218e, the complete YXZ and ZYX SDK constructors have readable
+scalar C companions and 652-byte exact reviewed assembly sources in both GAME
+and TRIAL. Each original pair differs only in three internal jumps and six
+packed-table HI/LO pairs. The complete T1 FGO_02 YXZ body also normalizes exactly;
+T2 coordinate/camera/vector callers establish its use. No T1 ZYX identity or T2
+debug-symbol provenance is assumed. Each following four-byte alignment remains
+outside its function. Original compiler classification remains unresolved.
+
+The C companions emit 496/484 bytes versus 652 each using the normal profile.
+They preserve signed-short angle reduction, widened signed sine/cosine halves,
+wrapped word products and separate fixed-point shifts, with full-word mixed
+intermediates before final halfword stores. The Z angle is cached before output,
+but its table pair is sampled after the first three stores. This permits output
+to change that later lookup; caching all three table pairs would be incorrect.
+Translation/padding and the returned pointer remain intact. No register pins,
+artificial storage, compiler exceptions or instruction replacements are added.
+
+check_sdk_euler.py passes 148,992 scalar constructor cases and 2,688 input/table/
+output-overlap cases across both conventions, images and retail/authored tables.
+Original, rebuilt, independently linked assembly and scalar C all execute. The
+independent packed table moves and original-address reads are rejected. Exact
+read samples/preceding store counts, all nine writes, guards, return pointer and
+ABI agree. Halfword C loads are compared by actual sampled bytes, without
+claiming instruction identity with packed assembly loads.
+
+Both images pass eighteen coordinate and sixteen creation/release cases, plus
+four carried model lifetimes with 256 frames / 1,024 updates per image. Complete
+matching model wrappers/construction/release are linked beside the constructors;
+actual allocation, memset, SDK coordinate initialization, parent links and cleanup
+execute. Whole model/heap/header state, guards and allocation chains agree. The
+Unicorn write observer also fails on the original coordinate initializer's delay
+store; model integration removes that observer and uses complete state comparisons.
+Scalar constructor checks keep write observation. No instruction is patched.
+These are CPU/source cases; real motion assets, rendered output and ordinary-play
+capture/replay remain outside this increment.
+
+Exact C coverage stays 983 image-local functions / 512,152 text bytes / 736 units.
+Main's 481 matching game functions, three matching SDK functions and 33 game drafts
+are unchanged. Each main/trial image now has 9,876 reviewed assembly text-section
+bytes / nine units: six established handwritten game bodies and three SDK bodies
+with scalar companions. Trial's partial census becomes 436 reviewed entries.
+Main's SDK census remains 449 provisional / seven reviewed; the two new extent
+conflicts/gaps are four-byte alignment after the constructors. It now reports
+five SDK extent conflicts, five total gaps, 36 unresolved call targets and 329
+unresolved data-pointer targets. Data coverage is unchanged.
+
+All thirteen images pass check-all; test passes 36 repository tests and 280-file
+Python lint/format. SOURCES.md records complete comparisons, caller addresses,
+source classification, original read/store order and fixture limitations. Generated
+evidence remains ignored under .build/sdk-euler-20261125 and .build/fixtures.
+Continue main engine matching, remaining SDK/matrix and data ownership, full trial/
+editor and other executable/module recovery, indirect-boundary review and the
+existing ordinary-play workflow. The complete multi-image goal remains active.

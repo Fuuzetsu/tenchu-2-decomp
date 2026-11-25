@@ -16692,3 +16692,115 @@ Read-only references, rechecked at unchanged revisions:
 Generated listings, comparison metadata, compiler probes, fixtures and logs remain
 ignored under .build/sdk-rotation-20261125 and .build/fixtures. No disc, executable,
 SDK object, extracted resource, captured RAM or generated disassembly is committed.
+
+## SDK Euler constructors and model coordinate lifetimes (2026-11-25)
+
+Primary evidence is the hash-verified JP GAME.EXE/TRIAL.EXE pair. The complete
+RotMatrixYXZ bodies occupy GAME 80070490..8007071c and TRIAL 80062970..80062bfc;
+RotMatrixZYX occupies GAME 80070720..800709ac and TRIAL 80062c00..80062e8c.
+Each is 652 bytes, ending after JR RA and its delay slot. The four zero bytes
+following each body are excluded alignment, not another instruction/function.
+For each constructor, all GAME/TRIAL words agree after exactly fifteen verified
+relocations: three internal jumps and six packed-table HI/LO pairs.
+
+The complete T1 RotMatrixYXZ body at 80078ab4..80078d40 also normalizes exactly.
+Its nine differing words are three internal jumps and six table LO halves; its
+HI halves already equal GAME's. The T1 symbol file names the entry and FGO_02_OBJ
+interior labels. Those interior labels do not establish shorter function extents.
+This validates the shared YXZ body/name without inventing T2 debug symbols.
+No T1 RotMatrixZYX symbol/body transfer is claimed. The existing packed table
+source and its previously recorded complete T1/T2 identity are unchanged.
+
+Aligned JAL scans across all thirteen images found these calls to the two T2
+entry pairs (unloaded module addresses are not assumed):
+
+- YXZ: GAME 80017fe4 in UpdateModelPart; 8005f5cc/8005f7cc/8005f824/8005f934 in
+  TransformCameraEndpoints; 800602b8 in RotateVectorS. TRIAL has the corresponding
+  calls at 80018598, 800413dc/800415dc/80041634/80041744 and 800420c8. The game
+  event module also calls GAME YXZ at 800d2dbc in its camera source.
+- ZYX: GAME 80018014 and TRIAL 800185c8, both in UpdateModelPartZYX. Their complete
+  already matching wrappers pass the inline ModelPart rotation/output fields,
+  then clear the coordinate dirty flag. No other direct callers were found;
+  this scan does not settle indirect calls or all executable boundaries.
+
+src/sdk/gte_rotate_yxz.s and gte_rotate_zyx.s record the reviewed SDK instruction
+forms with named phase labels, register meanings, coefficient formulas and live
+lookup order. Both match exactly in both images. Original compiler/author
+classification remains unresolved; they are reviewed assembly rather than claims
+of matching C or newly proved handwritten game routines. Their companions under
+nonmatching/sdk emit 496 and 484 bytes respectively under the unchanged normal
+compiler, against 652 each. No forced registers, padding, inline assembly,
+compiler flag exceptions or instruction substitutions are added to the scalar C.
+The ZYX declaration moves into the common geometry header alongside YXZ.
+
+Each signed-short angle is widened before its magnitude is reduced to twelve
+bits. Packed sine/cosine halves are signed; negative angles negate the widened
+sine, so authored -32768 can become +32768. All products wrap to a word before
+arithmetic >>12; intermediate mixed products remain full words. Final stores
+narrow to halfwords. The two terms of each sum are shifted separately; applying a
+single shift to their combined product would change quantization. Matrix padding
+and translation remain unchanged, and both routines return the matrix pointer.
+
+X and Y are sampled first. The Z angle itself is loaded before any output, but
+its table pair is read only after three stores: YXZ m12/m02/m22, ZYX m20/m21/m22.
+Outputs can therefore change the later Z table value. The C companions retain
+that live read instead of caching all trigonometry up front. Both conventions
+preserve their original coefficient/store order and signed-shift arithmetic.
+
+check_sdk_euler.py links all seven complete constructor/model functions and the
+packed table into independent arenas, once with SDK assembly and once with the
+scalar companions. Model initialization/update wrappers, construction and release
+come from their existing matching C units. Complete source-table bytes, entry
+locations, section ownership and relocations are checked. The original table
+extent is poisoned and both cached/physical reads are rejected; adjacent original
+SDK storage is retained. Entry observations prove every source body executes.
+
+Each constructor/image/table combination passes 18,624 scalar cases: all phases
+under four signed-short bases, permuted phases for all axes, 1,728 edge triples
+and 512 deterministic full-short triples. Retail and authored signed tables run
+in all four lanes (original, rebuilt, relocated assembly and scalar C), totaling
+148,992 cases. Another 336 overlaps per combination, 2,688 total, cover the angle
+record overlapping output, output overlapping the table/boundaries and simultaneous
+angle/table/output overlap. The independent arithmetic model applies the first
+three stores before sampling Z. Actual read bytes and earlier-store counts agree;
+this preserves GCC's two-halfword sampling while comparing it to packed assembly
+loads. All nine output halfword writes, retained bytes, entire table/guards,
+input/work storage, return pointer, stack, GP and saved registers agree.
+
+Each image additionally passes the existing eighteen coordinate and sixteen
+creation/release cases in all four lanes. Four three-part model lifetimes carry
+256 frames / 1,024 root/part updates per image through both rotation conventions.
+Allocation, memset, SDK coordinate initialization, both source constructors,
+parent/child links, header relocation and cleanup execute without matrix replies.
+Whole model records, guarded 16,392-byte heap contents, allocation chains and
+header guards agree. These checks do not render, execute real motion assets or
+establish ordinary-play behavior; the SDK coordinate initializer and allocator
+remain their actual image instructions where not part of the relocated pack.
+
+A Unicorn memory-write observer causes an exception in the untouched original
+GsInitCoordinate2 around its branch at GAME 80072f44 / delay-slot store 80072f48
+(return continuation 80017fb0). Removing only that observer makes original and
+both source lanes pass all coordinate cases. Scalar constructor checks retain
+write observation; model integration removes those hooks and checks complete
+owned state/guards instead. No original instruction is skipped or patched.
+
+Read-only references, at unchanged revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt, include/psxsdk/libgte.h, src/main.exe/3DCTRL.C,
+  src/main.exe/model.h and disks/tenchu/main.exe establish the T1 FGO_02 body,
+  ABI and coordinate context. No SDK archive, binary or generated listing is
+  copied into the repository.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/math.rs rotate_yxz corroborates the separately shifted
+  wrapped-product formula. Its rotate_xyz is a different convention and is not
+  substituted for T2 ZYX. T2 instruction/store evidence governs alias semantics.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the ordinary-play BizHawk workflow, distinct from these cases.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/motion.rs uses floating-point Y/X/Z display transforms; it is context only,
+  not evidence for fixed-point rounding or live overlapping storage.
+
+Generated comparisons, listings, source packs and verification logs remain ignored
+under .build/sdk-euler-20261125, .build/match and .build/fixtures. No game binary,
+asset, captured RAM or generated disassembly is committed.

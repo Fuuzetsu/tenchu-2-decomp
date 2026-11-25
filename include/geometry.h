@@ -32,6 +32,7 @@ long VectorNormalS(VECTOR *input, SVECTOR *output);
 long VectorNormalSS(SVECTOR *input, SVECTOR *output);
 VECTOR *Square0(VECTOR *input, VECTOR *output);
 MATRIX *RotMatrixYXZ(SVECTOR *rotation, MATRIX *matrix);
+MATRIX *RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);
 void SetRotMatrix(MATRIX *matrix);
 void SetTransMatrix(MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);

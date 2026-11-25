@@ -4268,6 +4268,24 @@
         "start": "0x777d8",
         "size": 16384
       }
+    },
+    {
+      "source": "src/sdk/gte_rotate_yxz.s",
+      "kind": "asm",
+      "start": "0x5ec90",
+      "size": 652,
+      "functions": [
+        "RotMatrixYXZ"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rotate_zyx.s",
+      "kind": "asm",
+      "start": "0x5ef20",
+      "size": 652,
+      "functions": [
+        "RotMatrixZYX"
+      ]
     }
   ],
   "game/event.bin": [
@@ -7916,6 +7934,24 @@
         "start": "0x6cd84",
         "size": 16384
       }
+    },
+    {
+      "source": "src/sdk/gte_rotate_yxz.s",
+      "kind": "asm",
+      "start": "0x51170",
+      "size": 652,
+      "functions": [
+        "RotMatrixYXZ"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rotate_zyx.s",
+      "kind": "asm",
+      "start": "0x51400",
+      "size": 652,
+      "functions": [
+        "RotMatrixZYX"
+      ]
     }
   ],
   "trial/datamng.bin": [

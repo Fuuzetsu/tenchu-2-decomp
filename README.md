@@ -42,8 +42,8 @@ bytes within its C unit; the map-cell screen
 predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
-(including the face renderer's 56-byte dispatch table). The 408-byte `RotMatrixX`
-SDK assembly body brings reviewed assembly to 8,572 bytes / seven units;
+(including the face renderer's 56-byte dispatch table). Three reviewed SDK
+rotation bodies add 1,712 bytes, bringing assembly to 9,876 bytes / nine units;
 another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
@@ -74,6 +74,16 @@ existing bounded GTE model remain explicit fixture boundaries. The scalar body
 emits 352 bytes against 408, so it adds no matching C function. Original SDK
 object/compiler provenance remains open; reviewed assembly is reported separately
 from the six established handwritten game functions and matching C.
+The complete `RotMatrixYXZ` and `RotMatrixZYX` constructors also have exact
+652-byte SDK assembly bodies and readable scalar C companions in both images.
+The complete T1 YXZ body agrees after verified relocations; T2 callers establish
+the ZYX convention independently. The scalar companions emit 496 and 484 bytes,
+respectively, and remain nonmatching. Another 148,992 constructor and 2,688 overlap
+cases check signed angles, wrapped products and live table reads after the first
+three output stores. Each image passes 18 coordinate and 16 creation/release cases,
+plus 1,024 updates over 256 carried model frames, executing actual allocation,
+coordinate initialization, source constructors and cleanup. This adds no
+ordinary-play evidence; original SDK compiler classification remains open.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -165,17 +175,17 @@ Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
 instruction bytes; its effect dispatcher includes another 48. Six reviewed
 handwritten functions / 8,164 text-section bytes are exact: ordering-table
 compaction, three vertex projectors, face packets and spline evaluation, including
-the face renderer's 56-byte dispatch table. The separate 408-byte SDK rotation
-body brings reviewed assembly to 8,572 bytes / seven units, all excluded from
+the face renderer's 56-byte dispatch table. Three separate SDK rotation bodies
+bring reviewed assembly to 9,876 bytes / nine units, all excluded from
 matching C coverage.
 The shared main/trial rendering checker passes 792 cases and a depth-overflow trap
 per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 434 reviewed boundaries: 387 matching C, 39 complete
-game/engine drafts, one unowned SDK draft and seven reviewed assembly functions
-(six handwritten game bodies and one SDK body with a scalar C companion).
+Trial's partial census now has 436 reviewed boundaries: 387 matching C, 39 complete
+game/engine drafts, one unowned SDK draft and nine reviewed assembly functions
+(six handwritten game bodies and three SDK bodies with scalar C companions).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
 zero-width reads, cached pixel/palette pointers and live dimensions/page changes.
@@ -989,6 +999,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_trig.py          # exact SDK math and movement with relocated quarter tables
 ./dev.sh python3 tools/check_sdk_atan.py          # complete angle draft/table, direction/distance aliases and patrol AI
 ./dev.sh python3 tools/check_sdk_rotation.py      # exact SDK assembly, scalar C, packed trig and full fragment callers
+./dev.sh python3 tools/check_sdk_euler.py         # YXZ/ZYX assembly/scalar C, live table aliases and complete model lifetimes
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation
