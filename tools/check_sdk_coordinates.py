@@ -242,7 +242,8 @@ def publication_cases(machines):
     return count
 
 
-def composition_cases(machines):
+def composition_cases(machines, *, function="GsMulCoord2"):
+    multiply = "MulMatrix" if function == "GsMulCoord3" else "MulMatrix2"
     count = 0
     for first, second, delta, change in itertools.product(
         range(5), range(5), (None, -28, -16, -4, 0, 4, 16, 28, 32), (False, True)
@@ -259,21 +260,22 @@ def composition_cases(machines):
             machine.gte_data[:] = [0] * 32
             machine.mutate = (
                 (
-                    "MulMatrix2",
+                    multiply,
                     parent + 20,
                     struct.pack("<3i", 0x7FFFFFFF, -1, -2147483648),
                 )
                 if change
                 else None
             )
-            machine.call("GsMulCoord2", parent, local)
+            machine.call(function, parent, local)
             if [event[0] for event in machine.events] != [
                 "ApplyMatrixLV",
-                "MulMatrix2",
+                multiply,
             ]:
                 raise ValueError("matrix composition call order differs")
             after = get(machine, WORK, len(initial))
-            allowed = set(range(local - WORK, local - WORK + 32))
+            output = parent if function == "GsMulCoord3" else local
+            allowed = set(range(output - WORK, output - WORK + 32))
             if change:
                 allowed.update(range(116, 128))
             if any(

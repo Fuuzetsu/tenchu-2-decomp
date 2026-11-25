@@ -4302,6 +4302,14 @@
       "functions": [
         "GsMulCoord2"
       ]
+    },
+    {
+      "source": "src/sdk/gs_mul_coordinate3.c",
+      "start": "0x63010",
+      "size": 128,
+      "functions": [
+        "GsMulCoord3"
+      ]
     }
   ],
   "game/event.bin": [
@@ -7983,6 +7991,14 @@
       "size": 128,
       "functions": [
         "GsMulCoord2"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_mul_coordinate3.c",
+      "start": "0x553c0",
+      "size": 128,
+      "functions": [
+        "GsMulCoord3"
       ]
     }
   ],

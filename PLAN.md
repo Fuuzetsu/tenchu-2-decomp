@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 486 C functions / 276,832 text bytes in 365 units
-(481 game-region functions and five SDK functions),
+GAME.EXE recovery is 487 C functions / 276,960 text bytes in 366 units
+(481 game-region functions and six SDK functions),
 plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is still 449 provisional entries, now ten reviewed: five matching C, two
+is still 449 provisional entries, now thirteen reviewed: six matching C, four
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -92,6 +92,13 @@ the original matrix-object attribution remains unresolved. Each image passes
 model coordinate/construction/lifetime checks with the draft initializer and
 identity storage independently relocated. Actual SDK math instructions execute
 with bounded COP2 arithmetic; ordinary-play evidence remains unchanged.
+GsMulCoord3 adds another 128 exact C bytes per image. Complete GsGetLw/GsGetLs
+drafts preserve the hierarchy's current/dirty/stale cache rules, unchecked stack,
+live stack/epoch reloads and separate world-to-screen composition. They emit
+656/668 bytes against 696/712; full T1/GAME/TRIAL bodies agree after relocations.
+The hierarchy checker relocates shared SDK state and checks matrix/state aliases,
+carried cache changes and complete model construction/update/release lifetimes.
+These are bounded CPU/GTE checks; matching text and ordinary-play claims remain separate.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -130,8 +137,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 389 matching C functions / 179,192 text bytes in
-278 units (384 game/engine and five SDK functions), plus 1,658 read-only
+TRIAL.EXE now adds 390 matching C functions / 179,320 text bytes in
+279 units (384 game/engine and six SDK functions), plus 1,658 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -194,9 +201,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 439 reviewed entries remain a
-partial census: 389 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and two complete unowned SDK drafts. Six assembly bodies are the established
+executed draft with 30 differing words. Trial's 442 reviewed entries remain a
+partial census: 390 matching C, nine reviewed assembly bodies, 39 game/engine
+drafts and four complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -15186,3 +15193,55 @@ Python lint/format. Generated evidence stays ignored under .build/sdk-coordinate
 and .build/model-color-20261125. Continue remaining main engine matches, SDK
 object/source and data ownership, all other executables/modules, indirect-boundary
 audits and ordinary-play capture/replay. The complete multi-image goal remains active.
+
+## SDK world/screen hierarchy and parent composition (2026-11-25)
+
+Starting from dedd851, GsMulCoord3 matches all 128 bytes in GAME and TRIAL under
+the normal compiler. Full T1/T2 comparison verifies both callee relocations;
+MulMatrix is byte-identical across all three images and remains unowned source.
+The new C preserves temporary translated coordinates, parent-side rotation output,
+wrapped addition, live translation reloads and overlapping inputs.
+
+Complete GsGetLw/GsGetLs drafts recover the current/dirty/old cache rules, unchecked
+parent stack, highest changed ancestor, live stack/epoch reloads and final view
+composition. Their full original bodies compare with T1 after verified relocations.
+The eight alignment bytes following each body are excluded. PSDCNT, DSTACK and
+GsWSMATRIX names have verified bindings; these are runtime state, not owned data.
+The view matrix aliases the existing MapViewRotation symbol.
+
+The first natural drafts failed a shared-stamp/cache alias: the compiler sampled
+the frame stamp too early. Volatile root-cache publication and stamp access now
+preserve the observed ordering. That nonoverlapping cache copy lowers to actual
+SDK memcpy; the other output/cache copies stay inline. The final 656/668-byte
+bodies remain drafts against 696/712. Natural spelling and older-compiler probes
+remain nonmatching; no profile or register/storage scaffold was added.
+
+The hierarchy checker passes, per image, 450 parent compositions, 5,040 cache
+cases, eighty cached-output overlaps, eighty stamp/cache overlaps and twenty-six
+deep/live cases. It independently links thirteen complete functions and relocates
+SDK state, rejecting original-state access. Whole buffers, guards, retained fields,
+math order, modeled COP2 registers and returning ABI agree. Four complete model
+lifetimes add 256 frames / 1,024 updates / 2,560 hierarchy queries per image through
+actual allocation, constructors, updates, world/screen matrices and release.
+These bounded CPU/GTE checks do not establish projection, pixels or ordinary play.
+
+Exact C increases to 989 image-local functions / 512,752 text bytes / 742 units.
+Main is 487 / 276,960 / 366 (481 game and six SDK); trial is 390 / 179,320 / 279
+(384 game/engine and six SDK). Main's 33 and trial's 39 game/engine drafts remain;
+each image now has four additional unowned SDK C drafts. Reviewed assembly and
+data coverage are unchanged. Main's SDK census is 449 provisional / thirteen
+reviewed: six matching C, four drafts and three assembly bodies with scalar
+companions. It reports eight SDK extent conflicts and eight total gaps, including
+the newly excluded alignment; 36 calls and 329 pointer targets remain without
+entries. Trial's partial census becomes 442 reviewed entries.
+
+Continue remaining main engine matches, SDK compiler/source/data ownership,
+other executables/modules, indirect-boundary review and the established ordinary-
+play capture/replay workflow. The complete multi-image goal remains active.
+
+All thirteen images pass check-all. Test passes 36 repository tests and 282-file
+Python formatting/lint. The final hierarchy suite and the existing coordinate
+suite both pass in GAME/TRIAL after the shared fixture extensions; default
+coordinate initialization/publication/composition and model lifetimes remain
+unchanged. Full comparisons, caller review and checks are recorded in SOURCES.md;
+generated evidence remains ignored under .build/sdk-hierarchy-20261125.

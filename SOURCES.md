@@ -16929,3 +16929,156 @@ Read-only references rechecked at their unchanged revisions:
 Generated listings, compiler probes, linked fixtures and logs remain ignored under
 .build/sdk-coordinate-20261125, .build/model-color-20261125 and .build/fixtures.
 No disc, asset, binary, captured RAM or generated disassembly is committed.
+
+## SDK coordinate hierarchy and parent composition (2026-11-25)
+
+Primary inputs remain the hash-verified Japanese GAME/TRIAL images. T1 main is
+checked against 0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+Complete comparisons, not prefixes or signatures, establish these shared bodies:
+
+| Routine | GAME | TRIAL | T1 main | Source status |
+| --- | --- | --- | --- | --- |
+| GsGetLw | 80074550 / 696 | 80066900 / 696 | 80066574 / 696 | Complete C draft, 656 bytes |
+| GsMulCoord3 | 80074810 / 128 | 80066bc0 / 128 | 80065300 / 128 | Exact normal-compiler C |
+| GsGetLs | 80074890 / 712 | 80066c40 / 712 | 80066834 / 712 | Complete C draft, 668 bytes |
+| MulMatrix | 80070150 / 268 | 800624c0 / 268 | 800780d4 / 268 | Existing binding, original math instructions execute; source remains unowned |
+
+GsGetLw has thirteen GAME/TRIAL differing words and twenty GAME/T1 differences;
+GsGetLs has fifteen and twenty-three. Every difference is a verified internal
+jump, callee or global HI/LO relocation. The eight alignment bytes after each
+hierarchy body are excluded. GsMulCoord3 has only its two callee relocations
+(offsets 28/40); MulMatrix is byte-identical in all three images. The existing
+ApplyMatrixLV comparison and ABI remain applicable.
+
+The shared globals bind as follows; they are runtime/BSS state, not new owned
+C data. The stack declaration intentionally leaves its allocation extent open.
+The checker exercises up to thirty-two authored slots; this is not a completed
+T2 BSS/object-boundary audit.
+
+| Name | GAME | TRIAL | T1 main |
+| --- | --- | --- | --- |
+| PSDCNT | 800cee68 | 800ca6c0 | 800c6400 |
+| DSTACK | 800cef58 | 800ca7b0 | 800c6408 |
+| GsWSMATRIX | 800ceef8 | 800ca750 | 800c6520 |
+
+GsWSMATRIX is the already established MapViewRotation storage. It precedes
+GsIDMATRIX by exactly 32 bytes in both T2 images; identity initialization is live
+neighbor state, not a disposable fixture guard. Names are verified T1 SDK
+transfers, not recovered T2 debug symbols.
+
+GAME direct callers establish the gameplay uses: GsGetLw at 8002eb50 is inside
+ComputeActorCollisions and at 8002f06c inside GetModelWorldPoint. GsGetLs is called
+by ProjectModelPoint (80018040), DrawModelInstance (80018500/8001855c),
+GetModelScreenPoint (8002f0c4), SetEffectTransform (8003d5e4),
+SetRotatedEffectTransform (8003d690) and DrawModelFragments (80046360).
+The corresponding TRIAL calls are 8002dbb4/8002e690 and
+800185f4/80018ab4/80018b10/8002e6e8/800318e4/80031990/80038c50.
+Another SDK caller appears at GAME 80074278 / TRIAL 80066628 and remains outside
+this source increment. Each hierarchy routine calls the complete GsMulCoord3;
+GsGetLs finally invokes the already matching GsMulCoord2 with the live view matrix.
+
+src/sdk/gs_mul_coordinate3.c adapts the T1 natural C. It transforms the local
+translation into a temporary VECTOR, multiplies rotation into the parent, then
+reloads each parent translation and adds the corresponding temporary word with
+wrapping arithmetic. MulMatrix retains its actual signed IR saturation and final
+word store through matrix padding. Parent/local overlap and mutations between
+math calls remain observable. Both image bodies match under the unchanged normal
+compiler; no per-function profile, artificial storage or instruction patch is used.
+
+The two nonmatching/sdk/gs_get_l*.c drafts recover the full traversal. Each visited
+coordinate enters DSTACK. A current non-root stamp stops traversal and supplies
+its cache. Zero stamps remember the highest changed ancestor; old nonzero stamps
+alone do not force recomposition. At a root, zero/current stamps refresh its cache
+from the local matrix. With an old root stamp, either the original leaf cache is
+reused or descent resumes above the highest changed coordinate. The value 100 is
+a no-change sentinel, not a checked capacity. Null is the root parent; the
+initializer's separate WORLD value is not special-cased by these routines. No
+cycle detection, parent validation or stack bounds check is invented.
+
+Descent calls GsMulCoord3, reloads the stored stack pointer for the cache copy,
+then reloads it again and samples PSDCNT for the stamp store. GsGetLs caches world
+matrices first and composes only the final output with GsWSMATRIX. Output/cache/
+local-matrix overlap and camera/output overlap are retained. Four-word sampled
+copy groups in the ordinary output/cache paths remain visible to alias checks.
+
+An initial natural struct-assignment draft emitted 696/708 bytes. Its normal
+compiler cached/hoisted the frame stamp across the root matrix copy, which failed
+when PSDCNT occupied one of the copied cache words. Merely making the stamp
+volatile still allowed that read to move before the nonvolatile copy. The final
+source therefore makes that root cache publication volatile too, samples the
+stamp after publication but before output, and stores the sampled value afterward.
+These qualifiers express the observed shared-state alias ordering; they are not
+used to claim a match. The compiler lowers that one nonoverlapping 32-byte cache
+copy to the actual SDK memcpy call. Other matrix copies remain scalar inline
+copies. Original memcpy instructions execute in the independent lane; no reply is
+supplied. The final 656/668-byte drafts remain outside matching coverage.
+
+Natural loop, explicit-parent, nested-branch, counter-type and memcpy spellings did
+not reproduce the original bodies. Pinned older-compiler probes also remain
+nonmatching. No compiler profile was added, and the prior matrix-object provenance
+caveat remains unresolved. Source readability, matching and original object
+attribution are reported separately.
+
+check_sdk_hierarchy.py executes original, rebuilt and independently linked complete
+source. Its pack contains thirteen functions: the previous ten constructor/model/
+coordinate bodies, both hierarchy drafts and matching GsMulCoord3. The packed trig
+table, identity, PSDCNT, DSTACK and view matrix relocate. Original shared-state
+reads are rejected; poison preservation rejects original-address writes without a
+memory-write hook. Existing identity read rejection is retained. The packed table
+moves with the existing pack, but this checker does not claim to poison or reject
+its old extent. Entry counters prove all thirteen source bodies execute.
+
+Per image, 450 parent compositions retain all prior separate/overlapping matrix
+patterns and live translation changes. Another 5,040 cache cases cross chains of
+one to four nodes, zero/current/old stamps, epochs zero/17/ffffffff, both paths and
+seven output placements (separate, root/leaf local/cache, camera and stamp). Eighty
+partial cached-output overlaps cover both paths and five matrix patterns. Eighty
+more cases place the shared stamp inside each root-cache word and check its value
+after publication, complete coordinate/output buffers and untouched surrounding
+state. Twenty-four deeper chains exercise up to thirty-two slots. Two live cases
+change the epoch and retarget a stack slot during actual multiplication; the
+subsequent cache/stamp writes follow the reloaded pointer. Complete graph/output/
+state buffers, guards, math-call order, modeled GTE state and returning ABI agree.
+
+Four allocated three-part models per image carry 256 frames / 1,024 updates and
+2,560 world/screen queries, including repeated cached queries and frame-stamp wrap.
+Actual allocation, identity initialization, both source Euler constructors,
+updates, hierarchy composition, matrix publication and release execute. Complete
+model/heap/header state and allocation chains agree. There is no memory-write
+observer because of the previously documented Unicorn delay-store problem;
+no original instruction is altered or skipped to work around it.
+
+The matrix COP2 boundary is the previous bounded model, extended to execute the
+byte-identical MulMatrix instruction body with the same supported commands. GTE
+flags/timing, projection, pixels, retail motion assets and ordinary-play replay
+are not established. This increment adds no ordinary-play coverage.
+
+Read-only references remain at the recorded revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/GsMulCoord3.c supplies the adapted C; config/symbols.main.exe.txt,
+  include/psxsdk/libgs.h and disks/tenchu/main.exe establish names, ABI and complete
+  normalized comparisons. research/GsInitCoordinate2.draft-notes.c retains the
+  matrix-object/compiler caveat. No external SDK archive or object is imported.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/math.rs Matrix::apply_large/compose corroborates fixed-point
+  composition. Its value-based ownership does not establish T2's live alias order;
+  no Rust code is imported.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains ordinary desktop BizHawk play separately from TAS/search work.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/motion.rs retains floating-point display-coordinate context only; it is not
+  a fixed-point or ordinary-play oracle.
+
+Generated comparisons, caller metadata, probes, source fixtures and check logs stay
+ignored under .build/sdk-hierarchy-20261125, .build/match and .build/fixtures. No
+binary, asset, captured RAM or generated disassembly is committed.
+
+Final verification: ./dev.sh ./Build check-all passes all thirteen images;
+./dev.sh ./Build test passes 36 tests and 282-file Python lint/format. The final
+hierarchy run includes complete 32-node dirty/stale traversals and compares all
+32 output bytes when output aliases the four-byte stamp and its neighbors.
+The existing check_sdk_coordinates.py also passes both images after the shared
+composition/lifetime helper extensions, retaining all initializer/publication/
+composition and model creation/lifetime cases. No unrelated scalar Euler changes
+were made or claimed.

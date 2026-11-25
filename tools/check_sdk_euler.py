@@ -356,7 +356,7 @@ def alias_cases(traces, order, table):
     return count
 
 
-def model_lifetime(machines, symbols, *, initialize_identity=True):
+def model_lifetime(machines, symbols, *, initialize_identity=True, frame_observer=None):
     header = bytearray(64)
     struct.pack_into("<IhhHHI", header, 0, 0x99000000, 0, 3, 0, 0, 64)
     for index in range(3):
@@ -403,6 +403,8 @@ def model_lifetime(machines, symbols, *, initialize_identity=True):
                         at,
                     )
                 calls += 1
+            if frame_observer:
+                frame_observer(machines, model, cycle, frame)
             same(
                 [get(machine, model, 356) for machine in machines],
                 ("carried model", cycle, frame),

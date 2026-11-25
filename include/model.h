@@ -72,8 +72,14 @@ extern SVECTOR ModelScreenPoint;
 
 void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
 extern MATRIX GsIDMATRIX;
+extern MATRIX GsWSMATRIX;
+/* Coordinate/output records may alias this shared stamp. Preserve its reads. */
+extern volatile unsigned long PSDCNT;
+extern GsCOORDINATE2 *DSTACK[];
 void GsGetLw(GsCOORDINATE2 *coordinate, MATRIX *matrix);
+void GsGetLs(GsCOORDINATE2 *coordinate, MATRIX *matrix);
 void GsMulCoord2(MATRIX *parent, MATRIX *local);
+void GsMulCoord3(MATRIX *parent, MATRIX *local);
 void GsSetLsMatrix(MATRIX *matrix);
 
 #endif
