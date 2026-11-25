@@ -16346,3 +16346,56 @@ Data-only coverage becomes 51 units / 50,683 bytes. The event image owns its
 first two pure-data units / 632 bytes alongside unchanged 35 matching functions
 and four complete drafts. No sibling repository, ordinary-play result, boundary
 census or handwritten-assembly count changes.
+## Trial pause-image source and complete mission callers (2026-11-25)
+
+Starting from 3947dee, `src/trial.exe/pause_image.c` recovers the complete
+DrawTrialPauseImage body at 8004c510..8004c66c (348 bytes, file offset 3ad10).
+The verified original span has SHA-256
+`5be65550d58dbaa209b613a1c482fd843241e9a541732221c9f195476cfd3b18`.
+The existing trial symbol binding and mission callers at 80049de8 / 80049df8
+establish its role and three-argument ABI. Both call sites ignore its result.
+The complete C text matches with the normal pinned GCC 2.8.1 profile, including
+the 96-byte frame; no padding, assembly substitute or profile override is used.
+
+The source uses the existing RECT/GsIMAGE declarations in `include/graphics.h`
+and signed DrawingPage binding at 80084204. Actual GsGetTimInfo at 80066180
+receives the TIM pointer plus four; LoadImage and DrawSync are at 8005ebc8 and
+8005e91c. The helper always extracts four-bit palette indices, skips color zero
+and uploads every other 16-bit value, including 8000. Pixel/palette pointers are
+cached after parsing, while image dimensions and DrawingPage remain live.
+Zero width does not guard the first pixel of each positive-height row. Coordinates
+are computed with full-width centers, then narrowed into signed RECT fields.
+
+`tools/check_trial_pause_image.py` independently links the complete helper and
+the existing mission/helper source pack. Retail/rebuilt/source agree on 267
+scalar cases, eight live mutation cases and six complete pause/resume/quit/reset
+mission sessions / 920 presented frames. Live descriptor pointer replacements
+point outside mapped RAM, detecting any unwanted reload; dimension/page and
+source pixel/palette changes remain observable. Owned images, mission state,
+ordered single-pixel rectangles/colors, guards and returning ABI are compared.
+TIM parsing executes; upload/sync, file acquisition and other established mission
+boundaries stay supplied. The original mission suite retains all 330 helper,
+94 complete / 26,356-frame and 154 boundary cases. These checks are not ordinary
+play, rendered pixels or disc/device evidence.
+
+Local source context includes GAME's already recovered inline pause expansion
+in `src/game.exe/mission.c` and the trial caller draft. Read-only sibling review:
+
+- `../tenchu-decomp` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`:
+  `src/main.exe/THINK.C` supplied the existing chase comparison context;
+  `src/trial.exe/RunTrialMission.c` has a different mission/pause flow. Neither
+  establishes a transferred T2 function identity or supplies this new body.
+- `../tenchu-shinobi-gaisen-pc` at
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`:
+  `crates/tenchu-pc/src/tenchu2/tests/source_mission.rs` records the distinction
+  between main mission objective oracles and complete gameplay. No Rust code
+  or capture is imported for this trial renderer.
+- `../tenchu-decomp-glitch-research` at
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` and `../tenchu-viewer` at
+  `677cdc1f37710eec17b0479e7714dc3be09f2003`: their README play/capture and
+  live-inspection workflow context remains applicable; no ordinary-play result
+  is added here and no sibling files were changed.
+
+Ignored `.build/trial-engine-gaps-20261125` holds the verified-input disassembly
+and passing build, test, pause and mission logs. Event-object source probes under
+`.build/event-object-lifetimes-20261125` remain nonmatching and untracked.

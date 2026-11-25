@@ -7805,6 +7805,14 @@
         "start": "0x176c",
         "size": 28
       }
+    },
+    {
+      "start": "0x3ad10",
+      "size": 348,
+      "source": "src/trial.exe/pause_image.c",
+      "functions": [
+        "DrawTrialPauseImage"
+      ]
     }
   ],
   "trial/datamng.bin": [

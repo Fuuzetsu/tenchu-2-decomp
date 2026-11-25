@@ -99,8 +99,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 375 matching C functions / 177,484 text bytes in
-271 units (372 game/engine and three SDK math functions), plus 1,642 read-only
+TRIAL.EXE now adds 376 matching C functions / 177,832 text bytes in
+272 units (373 game/engine and three SDK math functions), plus 1,642 read-only
 switch/initializer bytes and 4,798 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -163,8 +163,12 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 420 reviewed entries remain a
-partial census: 375 matching C, six assembly bodies and 39 complete drafts.
+executed draft with 30 differing words. Trial's 421 reviewed entries remain a
+partial census: 376 matching C, six assembly bodies and 39 complete drafts.
+The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
+six complete mission sessions / 920 frames execute it with actual TIM parsing.
+GPU upload/sync and other mission boundaries remain supplied. This adds no
+ordinary-play evidence.
 Five menu helpers match 352 text bytes and a 28-byte page table. The complete
 dispatcher draft emits 2,208 bytes against 2,204 retail bytes, retaining its
 120-byte frame. It passes 462 complete CPU sessions / 29,556 supplied page calls /
@@ -14824,3 +14828,46 @@ Generated compiler comparisons, fixture binaries and logs remain ignored under
 event scene integration and the remaining executable/module source and data
 ownership, followed by the full SDK/indirect-call and ordinary-play audits.
 The complete multi-image goal remains active.
+
+## Trial pause-image rendering and mission callers (2026-11-25)
+
+Starting from 3947dee, DrawTrialPauseImage at 8004c510..8004c66c now matches
+all 348 bytes in readable C, with the original 96-byte frame and normal compiler
+flags. RunTrialMission calls it at 80049de8 and 80049df8 for the pause and quit
+images. GAME's recovered mission loop contains the corresponding inline pixel
+expansion; the trial helper retains its full-width caller-supplied centers.
+
+The new checker executes retail, rebuilt and separately linked complete source.
+Its 267 scalar cases cover all four TIM mode bits with palette-bearing inputs,
+zero dimensions, unsigned-width boundaries, zero/bit-15-only/opaque colors,
+full-width coordinate wrapping and signed framebuffer pages. A zero width with
+positive height still reads and potentially uploads one pixel per row. Eight
+live cases mutate dimensions, the framebuffer page, source pixels and palette;
+the two cached data pointers deliberately ignore later descriptor replacements.
+Actual SDK TIM parsing runs; final pixel upload and synchronization are supplied.
+
+Six full mission sessions execute the real helper twice each across resume,
+quit and held reset on both framebuffer pages, retaining 920 presented frames.
+Their two authored TIM buffers, complete existing mission state, upload order,
+coordinates, colors, guards and returning ABI agree. Resource acquisition,
+simulation, other drawing and device calls retain the mission fixture's supplied
+boundaries. This is CPU/source integration, not rendered or ordinary-play evidence.
+The unchanged mission regression passes 330 helpers, 94 complete sessions /
+26,356 frames and 154 boundary/live-handoff cases after its existing independent
+source construction was factored into a reusable function.
+
+All thirteen images pass check-all; test passes 36 repository tests and 276-file
+Python lint/format. Global exact C becomes 972 image-local functions / 510,964
+text bytes / 732 units. Trial becomes 376 / 177,832 / 272, with 421 reviewed
+partial-census entries. Main's 484 matches and 33 drafts, trial's 39 drafts,
+data ownership, handwritten assembly and ordinary-play coverage are unchanged.
+
+The main unresolved-reference review reconfirmed the existing classification;
+it did not identify new game functions. Seven ordinary event-object lifetime,
+scope and type rewrites retain its seven register differences; a separate loop
+index makes eighteen differences. No such probe replaces tracked source. The
+remaining trial effect/item gaps include unreferenced empty bodies whose names
+and ownership remain unresolved, and the 420-byte mission/editor outer dispatcher
+is still raw. Next continue main matching, trial mission/editor handoffs and the
+remaining executable/module and SDK/indirect-call audits. Probe/disassembly,
+fixture and verification outputs remain ignored under .build. The goal is active.

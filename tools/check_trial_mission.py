@@ -818,10 +818,8 @@ def edge_cases(machines):
     return cases
 
 
-def main():
-    specs = json.loads((ROOT / "config/images.json").read_text())
-    original, rebuilt = verified_images("trial.exe", specs)
-    symbols = bindings()
+def independent_sources():
+    """Link complete mission/helper bodies for this and downstream fixtures."""
     helpers = compile_fixture(
         ROOT / "src/trial.exe/mission_actors.c",
         HELPERS,
@@ -837,7 +835,7 @@ def main():
     )
     if len(helpers) != 480:
         raise ValueError("trial actor helper extent changed")
-    sources = (
+    return (
         (
             HELPERS,
             helpers,
@@ -849,6 +847,13 @@ def main():
         ),
         (CODE, mission, (("RunTrialMission", 0),)),
     )
+
+
+def main():
+    specs = json.loads((ROOT / "config/images.json").read_text())
+    original, rebuilt = verified_images("trial.exe", specs)
+    symbols = bindings()
+    sources = independent_sources()
     machines = [MissionMachine(image, symbols) for image in (original, rebuilt)]
     machines.append(MissionMachine(rebuilt, symbols, sources))
     helpers_count = helper_cases(machines)
