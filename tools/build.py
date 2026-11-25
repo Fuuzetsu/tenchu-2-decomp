@@ -216,6 +216,11 @@ def owned_spans(units, spec):
             source_kind(unit) != "c"
             or unit.get("size") != profile["text_size"]
             or unit.get("functions") != profile["functions"]
+            or any(
+                unit.get(section, {}).get("size", 0) != profile[section + "_size"]
+                for section in ("rodata", "sdata", "data")
+                if section + "_size" in profile
+            )
         ):
             raise ValueError("compiler profile must own the complete original object")
         if unit["source"] in sources:

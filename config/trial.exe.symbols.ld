@@ -509,6 +509,13 @@ PROVIDE(GsGetWorkBase = 0x80066350);
 /* Shared by DrawModelFaces and the SDK work-pointer accessors. */
 PROVIDE(SdkWorkBase = 0x800ca848);
 PROVIDE(GsSetRefView2 = 0x80066360);
+PROVIDE(GsScaleReferenceView = 0x80066730);
+PROVIDE(GsMaxViewCoordinate = 0x8006681c);
+PROVIDE(GsViewCoordinateBits = 0x800668e4);
+PROVIDE(Gssub_make_matrix = 0x80066270);
+PROVIDE(gte_rotate_z_matrix = 0x80065db0);
+PROVIDE(GsIDMATRIX2 = 0x800ca790);
+PROVIDE(GsWSMATRIX_ORG = 0x800ca730);
 PROVIDE(GsGetLw = 0x80066900);
 PROVIDE(GsMulCoord3 = 0x80066bc0);
 PROVIDE(PSDCNT = 0x800ca6c0);

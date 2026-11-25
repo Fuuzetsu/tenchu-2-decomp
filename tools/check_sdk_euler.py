@@ -39,7 +39,14 @@ ENTRIES = (
 
 
 def source_pack(
-    target, table, scalar, *, extra_entries=(), extra_units=(), extra_symbols=None
+    target,
+    table,
+    scalar,
+    *,
+    extra_entries=(),
+    extra_units=(),
+    extra_symbols=None,
+    rodata_bytes=0,
 ):
     wanted = set(ENTRIES) | set(extra_entries)
     units = json.loads((ROOT / "config/units.json").read_text())[target]
@@ -57,6 +64,7 @@ def source_pack(
         / (
             ("euler_c" if scalar else "euler_asm")
             + ("_coordinates" if extra_entries else "")
+            + ("_view" if rodata_bytes else "")
         )
     )
     objects, entries = [], set()
@@ -83,16 +91,33 @@ def source_pack(
         )
         + "\n".join(f'INPUT("{obj}")' for obj in objects)
         + f"\nSECTIONS {{ .text {CODE:#x} : SUBALIGN(4) {{ *(.text) }}\n"
+        + ".rodata : SUBALIGN(4) { *(.rodata) }\n"
         + f".data {TABLE:#x} : SUBALIGN(4) {{ *(.data) }}\n"
-        + ".unexpected : { *(.rodata .sdata .sbss .bss COMMON) }\n"
+        + ".unexpected : { *(.sdata .sbss .bss COMMON) }\n"
         + ".rel.dyn : { *(.rel.dyn) }\n"
         + "/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) } }\n"
         + f'ASSERT(SIZEOF(.data) == {TABLE_BYTES}, "wrong packed trig extent")\n'
+        + f'ASSERT(SIZEOF(.rodata) == {rodata_bytes}, "wrong source rodata extent")\n'
+        + f'ASSERT(ADDR(.rodata) + SIZEOF(.rodata) <= {TABLE}, "source overlaps trig")\n'
         + 'ASSERT(SIZEOF(.unexpected) == 0, "unowned source section")\n'
         + 'ASSERT(SIZEOF(.rel.dyn) == 0, "unresolved source relocations")\n'
     )
     run([PREFIX + "ld", "-EL", "--orphan-handling=error", "-T", script, "-o", elf])
-    run([PREFIX + "objcopy", "-O", "binary", "-j", ".text", "-j", ".data", elf, binary])
+    run(
+        [
+            PREFIX + "objcopy",
+            "-O",
+            "binary",
+            "-j",
+            ".text",
+            "-j",
+            ".rodata",
+            "-j",
+            ".data",
+            elf,
+            binary,
+        ]
+    )
     names = {
         name: int(at, 16) & 0xFFFFFFFF
         for at, _, name in (

@@ -4310,6 +4310,35 @@
       "functions": [
         "GsMulCoord3"
       ]
+    },
+    {
+      "source": "src/sdk/gs_view_twist.c",
+      "start": "0x62200",
+      "size": 180,
+      "functions": [
+        "gte_rotate_z_matrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_axis_matrix.c",
+      "start": "0x626c0",
+      "size": 200,
+      "rodata": {
+        "start": "0x242c",
+        "size": 140
+      },
+      "functions": [
+        "Gssub_make_matrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_view_magnitude.c",
+      "start": "0x62c6c",
+      "size": 228,
+      "functions": [
+        "GsMaxViewCoordinate",
+        "GsViewCoordinateBits"
+      ]
     }
   ],
   "game/event.bin": [
@@ -7999,6 +8028,35 @@
       "size": 128,
       "functions": [
         "GsMulCoord3"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_view_twist.c",
+      "start": "0x545b0",
+      "size": 180,
+      "functions": [
+        "gte_rotate_z_matrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_axis_matrix.c",
+      "start": "0x54a70",
+      "size": 200,
+      "rodata": {
+        "start": "0x2800",
+        "size": 140
+      },
+      "functions": [
+        "Gssub_make_matrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_view_magnitude.c",
+      "start": "0x5501c",
+      "size": 228,
+      "functions": [
+        "GsMaxViewCoordinate",
+        "GsViewCoordinateBits"
       ]
     }
   ],

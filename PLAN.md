@@ -48,9 +48,9 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 487 C functions / 276,960 text bytes in 366 units
-(481 game-region functions and six SDK functions),
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 39,055
+GAME.EXE recovery is 491 C functions / 277,568 text bytes in 369 units
+(481 game-region functions and ten SDK functions),
+plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
 three reviewed SDK rotation bodies add 1,712 bytes, bringing assembly ownership
@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is still 449 provisional entries, now thirteen reviewed: six matching C, four
+is still 449 provisional entries, now nineteen reviewed: ten matching C, six
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -99,6 +99,14 @@ live stack/epoch reloads and separate world-to-screen composition. They emit
 The hierarchy checker relocates shared SDK state and checks matrix/state aliases,
 carried cache changes and complete model construction/update/release lifetimes.
 These are bounded CPU/GTE checks; matching text and ordinary-play claims remain separate.
+Four camera SDK helpers add 608 exact C bytes and a 140-byte axis switch table per
+image. GsSetRefView2 and its coordinate-scaling helper have complete 984/236-byte
+drafts against 976/236; the latter has one differing jump. Complete normalized
+T1/GAME/TRIAL comparison establishes all six bodies. The axis helper and its
+whole switch table use a justified complete GS_123 object profile; other new source
+retains the normal compiler. Independent source passes 2,217 scale, 1,714 axis,
+890 twist and 260 view cases per image, plus 256 carried camera/model frames with
+actual math instructions and relocated SDK state. No ordinary-play coverage is added.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -137,8 +145,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 390 matching C functions / 179,320 text bytes in
-279 units (384 game/engine and six SDK functions), plus 1,658 read-only
+TRIAL.EXE now adds 394 matching C functions / 179,928 text bytes in
+282 units (384 game/engine and ten SDK functions), plus 1,798 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -201,9 +209,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 442 reviewed entries remain a
-partial census: 390 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and four complete unowned SDK drafts. Six assembly bodies are the established
+executed draft with 30 differing words. Trial's 448 reviewed entries remain a
+partial census: 394 matching C, nine reviewed assembly bodies, 39 game/engine
+drafts and six complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -520,10 +528,10 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 959 function bodies / 509,372 text bytes in 721 units, counting
+Total exact C is 997 function bodies / 513,968 text bytes in 748 units, counting
 shared functions separately in each compiled image.
-47 separate data units now own 45,951 initialized bytes: twenty-one main
-units / 19,298 bytes across actor, terrain, stealth, AI and item tables, including
+55 separate data units now own 87,551 initialized bytes: twenty-four main
+units / 39,782 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
@@ -532,9 +540,11 @@ all 33 spline basis rows, standard/stealth camera poses, mode selectors and orig
 24 map-render and 24 animation rows, nine story overrides and eight visibility windows,
 plus both mutable model color banks and their lazy-initialization sentinel,
 nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
-intervals, plus fifteen named effect handlers and both particle-burst tables.
-Four trial data units own its color initializer, music catalog, effect handlers
-and burst tables, totaling 2,748 bytes. Twenty-two game data-module units /
+intervals, plus fifteen named effect handlers, both particle-burst tables and the
+SDK quarter-sine, arctangent and packed rotation tables.
+Seven trial data units own its color initializer, music catalog, effect handlers,
+burst tables and three SDK math tables, totaling 23,232 bytes. Two event units
+own 632 bytes of texture layout and event/map selection data. Twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
 Each image's relocated effect/burst data passes 192 weighted, 120 directed and
@@ -15245,3 +15255,52 @@ suite both pass in GAME/TRIAL after the shared fixture extensions; default
 coordinate initialization/publication/composition and model lifetimes remain
 unchanged. Full comparisons, caller review and checks are recorded in SOURCES.md;
 generated evidence remains ignored under .build/sdk-hierarchy-20261125.
+
+## SDK camera matrices and complete reference-view source (2026-11-25)
+
+Starting from 2d45ea6, four SDK helpers per image now match: the 180-byte Z twist,
+200-byte axis matrix constructor with its 140-byte switch table, 200-byte maximum
+coordinate magnitude and 28-byte positive bit count. Full T1/GAME/TRIAL bodies
+agree after verified relocations. The complete GS_123 object uses pinned GCC
+2.7.2 with an explicit signed-char axis; all other new source uses the default
+compiler. The build now enforces the profiled object's full rodata extent too.
+Twelve twist and eight axis alignment bytes remain outside function coverage.
+
+GsSetRefView2 has a complete 984-byte draft against 976 original bytes. It retains
+wrapped coordinate arithmetic, the zero-distance early return after twisting the
+live matrix, original view reloads after orientation, actual parent hierarchy/
+inverse composition and the final saved matrix. Its natural frame is 160 bytes
+against 192; no artificial local storage fills that gap. The 236-byte scaling
+draft has one differing common-store jump. Sequential XYZ loads/stores preserve
+partial overlap and leave roll/parent untouched. Signed abs retains the pinned
+INT_MIN wrap. These two drafts do not increase matching coverage.
+
+check_sdk_view.py links nineteen complete source functions independently and
+relocates the view matrices, identities, hierarchy state and axis switch table.
+Old state/table reads are rejected and poison preservation checks writes. Each
+image passes 2,217 scale, 1,714 axis, 890 twist and 260 reference-view cases,
+including 44 view/state aliases. Four three-part model lifetimes add 256 frames /
+1,024 animation updates through actual hierarchy, parented view construction and
+matrix publication. Trig, square root, transpose and matrix instructions execute;
+bounded COP2 arithmetic does not establish flags, timing, pixels or ordinary play.
+
+Exact C reaches 997 image-local functions / 513,968 text bytes / 748 units. Main
+is 491 / 277,568 / 369 (481 game and ten SDK); trial is 394 / 179,928 / 282
+(384 game/engine and ten SDK). Main's 33 and trial's 39 game/engine drafts remain;
+each image has six additional SDK drafts. Main SDK census is 449 provisional /
+nineteen reviewed: ten matching C, six drafts and three assembly bodies with scalar
+companions. Ten SDK extent conflicts and ten total gaps retain boundary/alignment
+audit work; 36 call targets and 329 data-pointer targets remain without entries.
+Trial's partial census reaches 448 reviewed boundaries. Reviewed assembly and
+55 data-only units / 87,551 initialized bytes are unchanged; new switch rodata is
+counted separately. The current-work data totals above also correct stale totals
+from before the already committed SDK tables and event data.
+
+All thirteen images pass check-all; test passes 37 tests and 283-file Python
+lint/format. The full new view suite and existing hierarchy regression pass both
+images. Next continue main game/engine matching, connect these view routines to
+larger camera consumers, resolve SDK object/data boundaries and recover the other
+executables/modules. Existing ordinary-play capture/replay work remains distinct;
+the complete multi-image goal stays active. Evidence and exact remaining compiler
+differences are recorded in SOURCES.md; generated outputs stay ignored under
+.build/sdk-view-20261125.

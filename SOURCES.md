@@ -17082,3 +17082,145 @@ The existing check_sdk_coordinates.py also passes both images after the shared
 composition/lifetime helper extensions, retaining all initializer/publication/
 composition and model creation/lifetime cases. No unrelated scalar Euler changes
 were made or claimed.
+
+## SDK camera matrices and reference-view source (2026-11-25)
+
+Primary inputs are the hash-verified Japanese GAME/TRIAL images and T1 main at
+SHA-256 0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+All six complete bodies were compared, including their internal branches and
+data references. Addresses below are hexadecimal; extents are decimal bytes.
+
+| Routine | GAME | TRIAL | T1 main | Source status |
+| --- | --- | --- | --- | --- |
+| gte_rotate_z_matrix | 80073a00 / 180 | 80065db0 / 180 | 800664b4 / 180 | Exact normal-compiler C |
+| Gssub_make_matrix | 80073ec0 / 200 | 80066270 / 200 | 80065e24 / 200 | Exact complete GS_123 object, pinned 2.7.2 |
+| GsSetRefView2 | 80073fb0 / 976 | 80066360 / 976 | 80065f14 / 976 | Complete C draft, 984 bytes |
+| GsScaleReferenceView | 80074380 / 236 | 80066730 / 236 | 800662e4 / 236 | Complete C draft, one differing jump |
+| GsMaxViewCoordinate | 8007446c / 200 | 8006681c / 200 | 800663d0 / 200 | Exact normal-compiler C |
+| GsViewCoordinateBits | 80074534 / 28 | 800668e4 / 28 | 80066498 / 28 | Exact normal-compiler C |
+
+The last three names describe internal GS_131 helpers; they are not debug-symbol
+names. The entire four-function GS_131 block is 1,440 bytes. GsSetRefView2 differs
+in sixteen GAME/TRIAL and nineteen GAME/T1 words, all verified calls or global
+HI/LO relocations. Scale differs only in two calls and one internal jump. Maximum
+and bit count are byte-identical in all three images. Twist differs only in its
+three calls. Axis differs in four GAME/TRIAL and five GAME/T1 words: identity
+address, switch-table address and internal jumps.
+
+The axis table occupies 140 bytes at GAME 80013c2c, TRIAL 80014000 and T1 80015074.
+All 35 entries agree as offsets from the body: 124/148/172, twenty-nine 192 entries,
+then 124/148/172. Eight following axis text bytes and twelve following twist text
+bytes are zero alignment in all three images and excluded from function extents.
+
+T1 docs/toolchain.md records complete original-object audits for GS_119.OBJ and
+GS_123.OBJ. GS_119 has one public function and three call relocations; ordinary
+row-major C matches under the default compiler. GS_123 has one public function,
+private switch labels and the full 35-entry table. Its stock signed-char ABI and
+GCC 2.7.2 reproduce all 200 text and 140 table bytes. The T2 profile owns this whole
+object, with explicit signed char in C instead of a new per-object char flag.
+tools/build.py now checks declared rodata/sdata/data sizes when a complete-object
+profile specifies them. Regression coverage rejects a missing or partial axis
+table and a table misdeclared as data. No isolated GS_131 helper receives a
+compiler exception; the two exact helpers retain the normal compiler.
+
+src/sdk/gs_view_twist.c adapts the T1 implementation: rcos then rsin evaluate
+angle / 360 even for angle zero. This states the observed integer conversion into
+the 4,096-step trig functions, not a separately inferred physical angle unit.
+Nonzero input builds a row-major local Z rotation with zero translation and
+uninitialized padding, then calls actual MulMatrix. Zero leaves the input matrix
+unchanged; nonzero retains its translation and the callee's final full-word store.
+src/sdk/gs_axis_matrix.c copies the whole live identity in 3/3/2-word sampled groups,
+then changes four halfwords for X/Y/Z or lowercase. Signed-byte switch arithmetic,
+low-byte axis aliases, identity/output overlap, padding and translation remain.
+
+src/sdk/gs_view_magnitude.c uses the pinned abs builtin expansion on six signed
+XYZ coordinates. INT_MIN wraps to a negative result: signed comparisons can ignore
+it, and six INT_MIN inputs return INT_MIN. The helper counts bits only while its
+signed argument is positive. The scaling draft shifts each coordinate right by
+max(bits - 15, 0), reading/storing fields in order, and leaves roll/parent intact.
+Its sole differing word is the jump at GAME 80074408: retail targets 80074454,
+the final store; source targets 80074450, its preceding nop. Natural early-return,
+common-last-field and unsigned-bit-count spellings did not remove that difference.
+
+The complete reference-view draft first copies GsIDMATRIX2 into GsWSMATRIX and
+applies wrapped negative roll. Scaling precedes wrapped squared-distance sums and
+actual SquareRoot0. Zero distance returns one after that live-matrix update but
+leaves the saved view untouched. Nonzero distance forms pitch and, when horizontal
+distance is nonzero, yaw through signed quotients narrowed to shorts. Scaled X/Z
+reload after intervening callees. Original view XYZ reload after orientation too:
+the view may overlap matrices those callees just wrote. Actual ApplyMatrixLV
+computes translation. A parent invokes GsGetLw, TransposeMatrix, ApplyMatrixLV and
+GsMulCoord2, then copies the composed matrix back. The final backup copy and zero
+status occur only on success. No extra parent validation or overflow guard is added.
+
+The draft emits 984 bytes with a 160-byte frame against retail's 976/192. No dummy
+matrix or stack padding fills the unexplained frame gap. Its initial identity
+copy uses 2/2/2/2-word groups instead of 3/3/2; those two fixed globals are disjoint.
+Input aliases and live reloads are checked independently. A prior shorter draft
+cached scaled X/Z across callees and was replaced; it is not the committed source.
+
+| Shared runtime name | GAME | TRIAL | T1 main |
+| --- | --- | --- | --- |
+| GsIDMATRIX2 | 800cef38 | 800ca790 | 800c6540 |
+| GsWSMATRIX_ORG | 800ceed8 | 800ca730 | 800c64e0 |
+
+GsIDMATRIX2 transfers the T1 symbol. GsWSMATRIX_ORG is a role-based binding to the
+SDK header's saved view matrix name; the T1 symbol listing does not name that
+address. In both T2 images backup, live view, identity, second identity and DSTACK
+are adjacent at 32-byte intervals. PSDCNT is 112 bytes before the backup. These
+bindings describe runtime/BSS state and add no initialized-data ownership claim.
+
+check_sdk_view.py executes original, rebuilt and independent complete source.
+The nineteen-function pack extends the existing thirteen model/constructor/
+hierarchy functions with these six bodies. Its axis jump table and all shared SDK
+state relocate; old table/state reads are rejected and poison preservation checks
+writes. Shared source_pack now admits exactly 140 owned rodata bytes for this pack;
+the default zero-rodata hierarchy pack still passes. Packed trig storage also
+moves, without a new old-trig-extent poison claim. The leading-zero transfer hook
+shares the existing matrix GTE data bank, so actual SquareRoot0 instructions run.
+Trig, transpose and matrix callees execute actual instructions too, not supplied
+math replies. Entry counters verify all nineteen source functions execute.
+
+Per image, 2,217 scale cases include 183 signed bit counts and 226 six-coordinate
+patterns at nine overlap placements. Expected results independently model signed
+INT_MIN wrap, sequential loads/stores and retained tail fields. The 1,714 axis
+cases cover every byte axis plus short extrema, mutated identities and nine
+overlap layouts with an independently modeled copy/store sequence. Another 890
+twists cross 178 signed angles and five matrix patterns, including quotient
+boundaries, zero behavior and retained translation. The 260 complete views include
+216 ordinary/parented cases and 44 shared-state aliases, covering zero/vertical/
+cardinal/oblique directions, large wrapped coordinates and saved-matrix retention.
+Complete work/state buffers, guards, modeled GTE banks and returning ABI agree.
+
+Four three-part model lifetimes per image carry 256 frames / 1,024 updates. Camera
+parents rotate among root/parts while animation, frame-epoch wrap, view construction,
+world/screen queries and matrix publication execute. Complete model/heap/header
+state and allocation chains agree through creation and release. Stack contents
+persist between carried frames. No memory-write hook or instruction patch is used.
+The existing bounded matrix COP2 arithmetic remains the execution boundary;
+flags/timing, projection, rendered pixels, retail assets and ordinary-play replay
+are not established. The separate ordinary-play workflow is unchanged.
+
+Read-only references and revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/gte_rotate_z_matrix.c and Gssub_make_matrix.c supply adapted C;
+  docs/toolchain.md and tools/permute.py supply complete-object compiler evidence;
+  config/symbols.main.exe.txt, include/psxsdk/libgs.h and disks/tenchu/main.exe
+  establish candidate names/types, GS_131 layout and normalized instruction proof.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/tenchu2/camera.rs update_view and camera.rs view_matrix
+  corroborate view construction. The PC helper rejects INT_MIN via checked_abs
+  and owns value copies; neither that guard nor its lack of live aliases is imported.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains ordinary desktop BizHawk capture/replay separately from TAS work.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/motion.rs supplies floating-point display context, not fixed-point proof.
+
+Final check-all passes all thirteen images. Test passes 37 tests and 283-file Python
+lint/format. Full view and existing hierarchy suites pass both images. Matching
+C increases by eight image-local functions / 1,216 text bytes / 280 rodata bytes;
+the four new image-local drafts, assembly ownership and ordinary-play evidence
+remain separate. Generated comparisons, probes, fixtures and logs stay ignored
+under .build/sdk-view-20261125, .build/match and .build/fixtures. No game binary,
+asset, captured RAM or generated disassembly is committed.

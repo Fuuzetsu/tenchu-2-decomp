@@ -22,8 +22,8 @@ Source provenance is recorded in [SOURCES.md](SOURCES.md).
 The importer also accepts a CUE, raw BIN, ISO or extracted disc directory.
 Inputs go under ignored `discs/jp/`; output images, ELF files and linker maps
 go under ignored `.build/`. Each build verifies the input revision, compiles
-declared C units with GCC 2.8.1 and maspsx (GCC 2.7.2 for the two verified PsyQ
-trigonometry text groups in `config/compiler_profiles.json`), assembles reviewed
+declared C units with GCC 2.8.1 and maspsx (GCC 2.7.2 for verified complete PsyQ
+objects in `config/compiler_profiles.json`), assembles reviewed
 assembly source directly, preserves remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
@@ -31,9 +31,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **487 recovered
-C functions / 276,960 text bytes**: 481 game-region functions and six SDK
-functions. It also has 2,198 bytes of C-generated read-only data and 739 bytes of
+All thirteen images rebuild exactly. GAME.EXE currently contains **491 recovered
+C functions / 277,568 text bytes**: 481 game-region functions and ten SDK
+functions. It also has 2,338 bytes of C-generated read-only data and 739 bytes of
 small data, alongside 39,055 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -102,6 +102,15 @@ source through 5,040 cache cases, 160 overlap cases and 256 carried model frames
 per image, including actual creation, animation updates, world/screen queries
 and release. Shared SDK state moves; old-address reads and writes are rejected.
 GTE flags, projection, pixels and ordinary play remain outside these checks.
+Four camera SDK helpers add 608 matching C bytes and a 140-byte axis switch table
+per image. Complete reference-view and coordinate-scaling drafts preserve wrapped
+magnitudes, ordered overlapping copies, live view reloads and parent transforms;
+they emit 984/236 bytes against 976/236, with one differing jump in the scale helper.
+The axis object has a verified complete-object GCC 2.7.2 profile; the other new
+source uses the normal compiler. Per image, independently linked source passes
+2,217 scale, 1,714 axis, 890 twist and 260 complete view cases, plus 256 carried
+camera/model frames. Actual SDK math instructions execute with the existing
+bounded COP2 model; ordinary-play evidence remains unchanged.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -167,9 +176,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **390 matching C functions / 179,320 text bytes in
-279 units**: 384 game/engine functions and six SDK functions, plus
-1,658 read-only switch/initializer bytes and 23,232 initialized
+TRIAL.EXE now contains **394 matching C functions / 179,928 text bytes in
+282 units**: 384 game/engine functions and ten SDK functions, plus
+1,798 read-only switch/initializer bytes and 23,232 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -201,8 +210,8 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 442 reviewed boundaries: 390 matching C, 39 complete
-game/engine drafts, four unowned SDK drafts and nine reviewed assembly functions
+Trial's partial census now has 448 reviewed boundaries: 394 matching C, 39 complete
+game/engine drafts, six unowned SDK drafts and nine reviewed assembly functions
 (six handwritten game bodies and three SDK bodies with scalar C companions).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
@@ -879,7 +888,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **989 functions / 512,752 text bytes in 742 units**.
+Total exact C coverage is **997 functions / 513,968 text bytes in 748 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 55 additional data units own **87,551 initialized bytes**. Twenty-four GAME
@@ -1020,6 +1029,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_euler.py         # YXZ/ZYX assembly/scalar C, live table aliases and complete model lifetimes
 ./dev.sh python3 tools/check_sdk_coordinates.py   # coordinate draft, exact matrix C, identity aliases and live composition
 ./dev.sh python3 tools/check_sdk_hierarchy.py     # world/screen caches, shared-state aliases and carried model transforms
+./dev.sh python3 tools/check_sdk_view.py          # complete camera source, axis/scale aliases and carried model views
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation

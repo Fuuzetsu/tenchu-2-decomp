@@ -2,15 +2,30 @@
   "src/sdk/gte_sine.c": {
     "compiler": "cc1-272",
     "original_object": "PsyQ LIBGTE GEO_00.OBJ",
-    "functions": ["rsin", "sin_1"],
+    "functions": [
+      "rsin",
+      "sin_1"
+    ],
     "text_size": 204,
     "evidence": "Complete two-function T1/T2 instruction comparison: only verified calls, internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. Four following alignment bytes are excluded. See SOURCES.md."
   },
   "src/sdk/gte_cosine.c": {
     "compiler": "cc1-272",
     "original_object": "PsyQ LIBGTE GEO_01.OBJ",
-    "functions": ["rcos"],
+    "functions": [
+      "rcos"
+    ],
     "text_size": 160,
     "evidence": "Complete single-function T1/T2 instruction comparison: only internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. See SOURCES.md."
+  },
+  "src/sdk/gs_axis_matrix.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_123.OBJ",
+    "functions": [
+      "Gssub_make_matrix"
+    ],
+    "text_size": 200,
+    "rodata_size": 140,
+    "evidence": "Complete one-function object plus 35-entry switch table. T1 docs/toolchain.md records the original object audit and signed-char ABI; full T1/GAME/TRIAL normalized text/table comparison verifies the transfer. Explicit signed char retains that ABI under the game defaults. Pinned 2.7.2 emits all 200 text and 140 rodata bytes exactly; eight following text alignment bytes are excluded. See SOURCES.md."
   }
 }

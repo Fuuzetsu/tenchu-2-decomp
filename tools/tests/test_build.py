@@ -18,6 +18,7 @@ class CompilerProfileTest(unittest.TestCase):
             for source, compiler in (
                 ("src/sdk/gte_sine.c", "cc1-272"),
                 (ROOT / "src/sdk/gte_cosine.c", "cc1-272"),
+                ("src/sdk/gs_axis_matrix.c", "cc1-272"),
                 ("src/game.exe/move_speed.c", "cc1-281"),
                 (Path(directory) / "gte_sine.c", "cc1-281"),
             ):
@@ -52,6 +53,30 @@ class CompilerProfileTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "complete original object"),
             ):
                 owned_spans([changed], spec)
+
+    def test_original_object_profile_requires_its_switch_table(self):
+        spec = {"header_size": 2048, "size": 8192}
+        text = {
+            "source": "src/sdk/gs_axis_matrix.c",
+            "start": "0x1000",
+            "size": 200,
+            "functions": ["Gssub_make_matrix"],
+        }
+        complete = dict(text, rodata={"start": "0x800", "size": 140})
+        self.assertEqual(
+            owned_spans([complete], spec),
+            [(0, ".rodata", 2048, 140), (0, ".text", 4096, 200)],
+        )
+        for incomplete in (
+            text,
+            dict(text, rodata={"start": "0x800", "size": 136}),
+            dict(text, data={"start": "0x800", "size": 140}),
+        ):
+            with (
+                self.subTest(unit=incomplete),
+                self.assertRaisesRegex(ValueError, "complete original object"),
+            ):
+                owned_spans([incomplete], spec)
 
     def test_compiler_and_translator_share_image_small_data_limit(self):
         def fake_run(args, **kwargs):
