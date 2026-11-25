@@ -48,13 +48,20 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 481 C functions / 276,296 text bytes in 361 units,
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 18,571
+GAME.EXE recovery is 484 C functions / 276,660 text bytes in 363 units
+(481 game-region functions and three SDK math functions),
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 20,621
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 33 complete C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
-indirect-call audit remains open. The event module adds 35 matching C functions / 19,180 text bytes in
+indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
+quarter-sine table match in GAME and TRIAL. Their two original text groups use
+pinned GCC 2.7.2, with complete normalized T1/T2 comparison and independent C
+execution; game source remains on GCC 2.8.1. The 213,060 scalar and 10,080 movement/
+alias cases across both images reject original-table reads from the relocated
+source lane. These SDK additions do not reduce the game-region draft count or
+add ordinary-play evidence. The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
@@ -85,8 +92,9 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 367 matching engine functions / 176,768 text bytes in
-264 units, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
+TRIAL.EXE now adds 370 matching C functions / 177,132 text bytes in
+266 units (367 game/engine and three SDK math functions), plus 1,614 read-only
+switch/initializer bytes and 4,798 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -148,8 +156,8 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 411 reviewed entries remain a
-partial census: 367 matching C, six assembly bodies and 38 complete drafts.
+executed draft with 30 differing words. Trial's 414 reviewed entries remain a
+partial census: 370 matching C, six assembly bodies and 38 complete drafts.
 The new-mission data reset matches all 164 bytes. Its objective-placement
 initializer is a complete verified draft, with 584 scalar/alias/live-clear cases
 and 42 retained reset/map-decoding/actor-setup sequences. Record semantics,
@@ -14607,3 +14615,69 @@ comparisons, disassembly and logs remain ignored in .build/trial-mission-data-20
 repository is modified. Continue the main game/engine matching gaps and data/type
 evidence, remaining executable/module boundaries, SDK/indirect-call audits and
 the existing BizHawk ordinary-play workflow. The full goal remains active.
+
+## Shared SDK trigonometry and movement consumers (2026-11-25)
+
+Starting from 3f362db, the complete rsin (60 bytes), sin_1 (144) and rcos (160)
+bodies now match in GAME.EXE and TRIAL.EXE. Their quarter-sine table owns 1,025
+signed shorts / 2,050 initialized bytes per image, excluding following padding.
+Full normalized comparisons with the exact T1 rebuild verify every instruction;
+only helper calls, internal absolute jumps and quarter-table relocations differ.
+T1's original GEO_00/GEO_01 labels support the text-group attribution, not a claim
+of recovered T2 debug symbols. SOURCES.md records all addresses and provenance.
+
+Readable scalar C preserves sign-before-mask reduction, inclusive quadrant
+endpoints, signed halfword loads and INT_MIN negation wrap. Complete text groups
+use pinned GCC 2.7.2; ordinary game code remains on GCC 2.8.1. Natural common-return
+C is exact with 2.7.2 while 2.8.1 differs. The compiler choice is tied to fixed
+source paths and the complete recorded function list/extent, with regression
+tests rejecting partial or assembly ownership. No instruction patches, forced
+registers, frame padding or per-function flag overrides are introduced.
+
+check_sdk_trig.py compiles each original group separately and links it with the
+actual GetMoveSpeed/GetMoveVector C consumers under their usual 2.8.1 profile.
+All five bodies execute in an independent arena with the C quarter table moved;
+the original table is poisoned and reads from it are rejected. Retail, rebuilt
+and independently linked source agree on 53,265 scalar and 2,520 movement/alias
+cases per table per image. Both the retail values and an authored signed table
+with nonzero endpoints and signed extrema run, totaling 213,060 scalar and 10,080
+movement/alias cases. All phases, six full-width signed angle ranges, helper
+guard reads, fixed-point overflow/narrowing and overlapping outputs are covered.
+Returns, exact table indices, guards, non-stack writes and returning ABI agree.
+Math and movement callees execute without supplied substitutes. The checker
+avoids a Unicorn write-hook fault on delay-slot stack stores; returning stack
+and saved registers are checked separately. These are CPU/source arithmetic
+checks, not ordinary-play, terrain or rendered-scene evidence.
+
+Exact C becomes 966 image-local functions / 510,264 text bytes / 726 units.
+Main is 484 / 276,660 / 363, including 481 game functions plus three SDK bodies.
+Its 33 drafts and six handwritten functions still complete the same 520-entry
+reviewed game-region census. Trial is 370 / 177,132 / 266, including 367 game/
+engine functions plus three SDK bodies; 38 drafts and six handwritten functions
+bring its partial reviewed census to 414. The main SDK inventory remains
+449 provisional entries, now with three reviewed. Its helper's former 148-byte
+automatic extent includes four verified zero alignment bytes after the actual
+144-byte function; the report retains this discrepancy and gap. The existing
+game-region extent conflict and 36 call / 329 pointer targets without entries
+remain audit work.
+
+Data-only coverage becomes 49 units / 50,051 bytes: 22 main units / 21,348 bytes,
+22 game data-module units / 23,905 bytes and five trial units / 4,798 bytes.
+Main initialized .data is 20,621 bytes; its other section counts are unchanged.
+Handwritten assembly, humanisation of the remaining drafts and ordinary-play
+coverage are unchanged.
+
+Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
+test passes 36 repository tests and 273-file Python lint/format. Geometry retains
+2,752 wrapped-clamp cases, two sets of 345 lengths, 304 cosine, 336 movement,
+345 direction and 924 distance/direction cases. AI helpers retain 392 movement,
+216 range, 63 alert, 208 command and 51 chase cases. Trial engine retains all
+1,905 cases with its existing supplied boundaries. Generated compiler probes,
+comparisons, inventories and logs stay ignored in .build/sdk-trig-20261125 and
+.build/fixtures. No sibling repository is modified.
+
+Continue the main game/engine matching gaps and source data/type evidence, then
+the remaining executable/module boundaries and SDK/indirect-call audit. The
+shared math source now supports those consumers without relying on raw SDK
+instructions. Broader ordinary-play evidence must use the existing BizHawk
+capture/replay workflow. The full multi-image goal remains active.

@@ -35,6 +35,19 @@
         tar xzf "$src" cc1
         install -m755 cc1 "$out/bin/cc1-281"
       '';
+      # Complete PsyQ GEO_00/GEO_01 objects use the older compiler. Game code
+      # remains on 2.8.1; config/compiler_profiles.json records the attribution.
+      cc1-272 = pkgs.runCommandLocal "cc1-272" {
+        src = pkgs.fetchurl {
+          url = "https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz";
+          sha256 = "500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571";
+        };
+        dontFixup = true;
+      } ''
+        mkdir -p "$out/bin"
+        tar xzf "$src" cc1
+        install -m755 cc1 "$out/bin/cc1-272"
+      '';
       maspsxSrc = pkgs.applyPatches {
         name = "maspsx-patched";
         src = inputs.maspsx;
@@ -60,7 +73,7 @@
     in {
       devShells.default = pkgs.pkgsCross.mipsel-linux-gnu.mkShell {
         nativeBuildInputs = [
-          cc1 maspsx m2c cpp python pkgs.splat pkgs.spimdisasm
+          cc1 cc1-272 maspsx m2c cpp python pkgs.splat pkgs.spimdisasm
           pkgs.ripgrep pkgs.git tooling.ruff
         ];
         LANG = "C.UTF-8";

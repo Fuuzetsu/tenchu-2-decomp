@@ -520,3 +520,7 @@
 80066008	572	UpdateAmbientSound	Descriptive name; JP interval/RNG cadence, alternating voices and map-specific pitch/variants; exact C
 80066244	360	main	Reviewed full JP body/callers and nonmatching/game.exe/main.c; complete behavior-checked C draft, not matching coverage
 800663ac	100	ClearGameVram	Descriptive name; JP display mask, synchronized 960 by 512 black VRAM clear and display restore; exact C
+# Reviewed SDK entries below are separate from the 520-entry game-region census.
+8006fb50	60	rsin	Exact complete GEO_00 C with sin_1 under pinned GCC 2.7.2; T1 comparison differs only at verified calls/internal jump; signed phase reduction and original callers reviewed
+8006fb8c	144	sin_1	Exact GEO_00 quadrant helper; complete T1 instruction comparison and T2 quarter-table accesses; four following alignment bytes excluded from function coverage
+8006fc20	160	rcos	Exact complete GEO_01 C under pinned GCC 2.7.2; T1 comparison differs only at internal jumps/table addresses; full signed argument and quarter-wave folding reviewed

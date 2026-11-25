@@ -50,6 +50,22 @@ CPPFLAGS = [
 ]
 
 
+def original_object_profile(source):
+    """Select only a recorded complete original object, never a function flag."""
+    path = Path(source)
+    if not path.is_absolute():
+        path = ROOT / path
+    try:
+        relative = str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return None
+    profiles = json.loads((ROOT / "config/compiler_profiles.json").read_text())
+    profile = profiles.get(relative)
+    if profile and profile["compiler"] not in ("cc1-281", "cc1-272"):
+        raise ValueError("unsupported original-object compiler")
+    return profile
+
+
 def run(args, **kwargs):
     return subprocess.run([str(a) for a in args], check=True, **kwargs)
 
@@ -59,6 +75,8 @@ def compile_c(source, work, gp_externs=(), *, small_data_limit=8):
         raise ValueError("unsupported image small-data limit")
     if small_data_limit == 0 and gp_externs:
         raise ValueError("GP externs conflict with an image's zero small-data limit")
+    profile = original_object_profile(source)
+    compiler = profile["compiler"] if profile else "cc1-281"
     work.parent.mkdir(parents=True, exist_ok=True)
     preprocessed = work.with_suffix(".i")
     compiler_asm = work.with_suffix(".cc1.s")
@@ -67,7 +85,7 @@ def compile_c(source, work, gp_externs=(), *, small_data_limit=8):
     run(["cpp", *CPPFLAGS, source, "-o", preprocessed])
     with preprocessed.open("rb") as stdin, compiler_asm.open("wb") as stdout:
         flags = [f"-G{small_data_limit}" if flag == "-G8" else flag for flag in CCFLAGS]
-        run(["cc1-281", *flags], stdin=stdin, stdout=stdout)
+        run([compiler, *flags], stdin=stdin, stdout=stdout)
     with compiler_asm.open("rb") as stdin, assembly.open("wb") as stdout:
         options = [option for name in gp_externs for option in ("--gp-extern", name)]
         run(
@@ -193,6 +211,13 @@ def owned_spans(units, spec):
     sources = set()
     for index, unit in enumerate(units):
         source_kind(unit)
+        profile = original_object_profile(unit["source"])
+        if profile and (
+            source_kind(unit) != "c"
+            or unit.get("size") != profile["text_size"]
+            or unit.get("functions") != profile["functions"]
+        ):
+            raise ValueError("compiler profile must own the complete original object")
         if unit["source"] in sources:
             raise ValueError("duplicate source unit")
         sources.add(unit["source"])

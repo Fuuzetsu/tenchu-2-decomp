@@ -4218,6 +4218,31 @@
         "start": "0x71f70",
         "size": 480
       }
+    },
+    {
+      "start": "0x5e350",
+      "size": 204,
+      "source": "src/sdk/gte_sine.c",
+      "functions": [
+        "rsin",
+        "sin_1"
+      ]
+    },
+    {
+      "start": "0x5e420",
+      "size": 160,
+      "source": "src/sdk/gte_cosine.c",
+      "functions": [
+        "rcos"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_sine_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x76998",
+        "size": 2050
+      }
     }
   ],
   "game/event.bin": [
@@ -7689,6 +7714,31 @@
       "functions": [
         "ResetTrialMissionData"
       ]
+    },
+    {
+      "start": "0x506c0",
+      "size": 204,
+      "source": "src/sdk/gte_sine.c",
+      "functions": [
+        "rsin",
+        "sin_1"
+      ]
+    },
+    {
+      "start": "0x50790",
+      "size": 160,
+      "source": "src/sdk/gte_cosine.c",
+      "functions": [
+        "rcos"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_sine_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x6bf44",
+        "size": 2050
+      }
     }
   ],
   "trial/datamng.bin": [

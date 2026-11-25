@@ -22,7 +22,8 @@ Source provenance is recorded in [SOURCES.md](SOURCES.md).
 The importer also accepts a CUE, raw BIN, ISO or extracted disc directory.
 Inputs go under ignored `discs/jp/`; output images, ELF files and linker maps
 go under ignored `.build/`. Each build verifies the input revision, compiles
-declared C units with GCC 2.8.1 and maspsx, assembles reviewed handwritten
+declared C units with GCC 2.8.1 and maspsx (GCC 2.7.2 for the two verified PsyQ
+trigonometry text groups in `config/compiler_profiles.json`), assembles reviewed handwritten
 source directly, preserves remaining spans from
 the user's image, links them at retail addresses, and checks every output byte.
 Source units must occupy their declared spans; unowned data/BSS fails the link.
@@ -30,9 +31,10 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **481 recovered
-C functions / 276,296 text bytes**, plus 2,198 bytes of C-generated read-only data
-and 739 bytes of small data, alongside 18,571 initialized data bytes. The effect dispatcher includes 48 reviewed
+All thirteen images rebuild exactly. GAME.EXE currently contains **484 recovered
+C functions / 276,660 text bytes**: 481 game-region functions and three SDK math
+functions. It also has 2,198 bytes of C-generated read-only data and 739 bytes of
+small data, alongside 20,621 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -44,6 +46,13 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
+The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
+table now match in GAME and TRIAL. Full T1/T2 instruction comparisons establish
+the shared routines; the older compiler is selected only for their complete
+original text groups. Across both images, 213,060 scalar and 10,080 movement/alias
+cases pass with retail, rebuilt and independently linked C. The C lane relocates
+the table and rejects reads from its original address. These arithmetic checks
+add no ordinary-play evidence and do not reduce the 33 game-region drafts.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -101,8 +110,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **367 matching engine functions / 176,768 text bytes in
-264 units**, plus 1,614 read-only switch/initializer bytes and 2,748 initialized
+TRIAL.EXE now contains **370 matching C functions / 177,132 text bytes in
+266 units**: 367 game/engine functions and three SDK math functions, plus
+1,614 read-only switch/initializer bytes and 4,798 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -132,7 +142,7 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 411 reviewed boundaries: 367 matching C, 38 complete
+Trial's partial census now has 414 reviewed boundaries: 370 matching C, 38 complete
 nonmatching drafts and six handwritten functions.
 The 164-byte new-mission reset matches, including its full 8 KiB clear, three
 record sentinels and 1,024 empty map objects. The adjacent objective-placement
@@ -784,11 +794,11 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **960 functions / 509,536 text bytes in 722 units**.
+Total exact C coverage is **966 functions / 510,264 text bytes in 726 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-47 additional data units own **45,951 initialized bytes**. Twenty-one GAME
-units account for 19,298 bytes in actor, terrain, stealth, AI and item tables,
+49 additional data units own **50,051 initialized bytes**. Twenty-two GAME
+units account for 21,348 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -798,9 +808,10 @@ character-specific camera origins, plus 24 map-render and 24 texture-animation r
 nine story-region overrides and eight visibility windows, plus two mutable model
 color banks and their lazy-initialization sentinel, plus nineteen music cues,
 35 introduction/training narration cues, their terminators and 24 ambient intervals,
-plus all fifteen effect handlers and both weighted particle-burst tables.
-Four trial data units own its model-color initializer, music catalog, effect
-handlers and burst tables, totaling 2,748 bytes. Twenty-two units own the game
+plus all fifteen effect handlers, both weighted particle-burst tables and the
+SDK quarter-sine table.
+Five trial data units own its model-color initializer, music catalog, effect
+handlers, burst tables and quarter-sine table, totaling 4,798 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
 The actor/AI/item tables' 64 handler references and fifteen effect references per
 main/trial image use named functions.
@@ -917,6 +928,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
   --include-sdk --output .build/t1-shapes.json      # weaker proposals; inspect ambiguities
 ./dev.sh python3 tools/t1_similar.py ../tenchu-decomp # broader, non-identifying sequence search
 ./dev.sh python3 tools/check_geometry.py          # geometry edges and the wrapped-clamp draft
+./dev.sh python3 tools/check_sdk_trig.py          # exact SDK math and movement with relocated quarter tables
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation

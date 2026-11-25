@@ -1,0 +1,16 @@
+{
+  "src/sdk/gte_sine.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGTE GEO_00.OBJ",
+    "functions": ["rsin", "sin_1"],
+    "text_size": 204,
+    "evidence": "Complete two-function T1/T2 instruction comparison: only verified calls, internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. Four following alignment bytes are excluded. See SOURCES.md."
+  },
+  "src/sdk/gte_cosine.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGTE GEO_01.OBJ",
+    "functions": ["rcos"],
+    "text_size": 160,
+    "evidence": "Complete single-function T1/T2 instruction comparison: only internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. See SOURCES.md."
+  }
+}

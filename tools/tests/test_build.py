@@ -5,10 +5,54 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import compile_c, owned_spans, source_coverage
+from build import ROOT, compile_c, owned_spans, source_coverage
 
 
 class CompilerProfileTest(unittest.TestCase):
+    def test_original_object_profile_applies_to_fixed_source_paths_only(self):
+        def fake_run(args, **kwargs):
+            if args[0] == "cpp":
+                Path(args[-1]).write_text("")
+
+        with tempfile.TemporaryDirectory() as directory:
+            for source, compiler in (
+                ("src/sdk/gte_sine.c", "cc1-272"),
+                (ROOT / "src/sdk/gte_cosine.c", "cc1-272"),
+                ("src/game.exe/move_speed.c", "cc1-281"),
+                (Path(directory) / "gte_sine.c", "cc1-281"),
+            ):
+                with (
+                    self.subTest(source=source),
+                    patch("build.run", side_effect=fake_run) as run,
+                ):
+                    compile_c(source, Path(directory) / "fixture")
+                    compilers = [
+                        call.args[0][0]
+                        for call in run.call_args_list
+                        if call.args[0][0].startswith("cc1-")
+                    ]
+                    self.assertEqual(compilers, [compiler])
+
+    def test_original_object_profile_rejects_partial_or_assembly_ownership(self):
+        spec = {"header_size": 2048, "size": 8192}
+        unit = {
+            "source": "src/sdk/gte_sine.c",
+            "start": "0x1000",
+            "size": 204,
+            "functions": ["rsin", "sin_1"],
+        }
+        self.assertEqual(owned_spans([unit], spec), [(0, ".text", 0x1000, 204)])
+        for changed in (
+            dict(unit, functions=["rsin"]),
+            dict(unit, size=60),
+            dict(unit, kind="asm"),
+        ):
+            with (
+                self.subTest(unit=changed),
+                self.assertRaisesRegex(ValueError, "complete original object"),
+            ):
+                owned_spans([changed], spec)
+
     def test_compiler_and_translator_share_image_small_data_limit(self):
         def fake_run(args, **kwargs):
             if args[0] == "cpp":

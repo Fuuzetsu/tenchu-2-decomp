@@ -16019,3 +16019,116 @@ cases, four patrol lifetimes / 320 AI ticks and fourteen complete mission return
 / 228 events. Map-resource regression retains 218 cases/operations, including
 real decoding, resource ownership and cleanup, with its earlier supplied file,
 device and terrain-lighting boundaries unchanged.
+
+## Complete SDK sine/cosine groups and their movement consumers (2026-11-25)
+
+Primary evidence is the hash-verified Japanese GAME.EXE and TRIAL.EXE. The three
+complete bodies normalize exactly against each other and T1's original/exact
+rebuilt main.exe. Normalization only replaces verified helper-call destinations,
+internal absolute jumps and quarter-table HI/LO address pairs; every other word
+must agree. Internal targets remain in their owning function. Table relocations
+use offsets 0, -4096, -2048 or -6144 from the same quarter-wave base.
+
+| Entry/data | T1 main | T2 GAME | T2 TRIAL | Owned bytes per image |
+| --- | --- | --- | --- | --- |
+| rsin | 800777a4 | 8006fb50 | 80061ec0 | 60 |
+| sin_1 | 800777e0 | 8006fb8c | 80061efc | 144 |
+| rcos | 80077874 | 8006fc20 | 80061f90 | 160 |
+| SdkSineTable | 80090078 | 80088198 | 8007d744 | 2,050 |
+
+T1-to-GAME differences are three words in rsin, eight in sin_1 and nine in rcos,
+all accounted for by those relocations. The four zero bytes after each sin_1
+are alignment, outside its 144-byte body and the 204-byte rsin/sin_1 text group.
+The automated main inventory's 148-byte helper proposal is retained as an extent
+conflict; it is not a fourth recovered function. The two bytes following each
+quarter table are also excluded. The 1,025 signed-short entries agree across
+all three images and with round(4096 * sin(i * pi / 2048)) for i=0..1024. Their
+SHA-256 is bab3b71ba7f79dfb2b5cebb71f8382a79606a958d72031bc11b88066c36033bd.
+src/sdk/gte_sine_table.c records scalar values with that formula and retains the
+original writable storage; no raw executable or asset is committed.
+
+rsin preserves the sign of the full 32-bit argument before reducing its magnitude
+to twelve bits. sin_1 preserves inclusive 1024/2048/3072 quadrant boundaries;
+rcos folds the magnitude separately. Signed halfword loads, zero/endpoints and
+unchecked helper indices follow the actual instructions. Unsigned subtraction
+expresses the INT_MIN negation wrap without introducing signed C overflow.
+Existing GetMoveSpeed and GetMoveVector callers independently establish the
+public signatures and their distinct halfword versus full-word result handling.
+
+The natural C definitions in src/sdk/gte_sine.c and gte_cosine.c use ordinary
+locals, conditionals and common returns. Pinned GCC 2.7.2 emits the exact 204-byte
+two-function sine group and 160-byte cosine group. With unchanged flags, GCC
+2.8.1 emits 200 sine bytes and a different 160-byte cosine body. T1 symbol/source
+labels attribute the complete text groups to PsyQ LIBGTE GEO_00.OBJ and GEO_01.OBJ.
+This is an instruction-backed attribution, not a new T2 symbol file or a direct
+SDK archive comparison. No proprietary SDK archive is fetched or imported.
+
+config/compiler_profiles.json selects 2.7.2 only for those two exact source paths.
+The build requires each profiled unit to own its complete recorded text extent
+and function list. Other game C retains 2.8.1, and both use the existing flags and
+maspsx path. Compiler-profile tests cover relative/absolute paths, unrelated and
+outside-repository files, and rejection of partial or assembly ownership. No
+per-function options, register constraints, instruction replacements or dummy
+stack storage are used.
+
+Read-only reference paths and rechecked revisions:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt supplies the rsin/sin_1/rcos and GEO_00/GEO_01
+  labels; include/psxsdk/libgte.h supplies public ABI context. The existing
+  .shake/gen/main.exe/asm/SDK_TEXT_58164.s and disks/tenchu/main.exe are inspected
+  against .shake/build/tenchu/main.exe, with original/rebuilt whole-file identity
+  verified. docs/toolchain.md, docs/psyq-object-lane.md, docs/relocatable-build.md
+  and the related SDK-lane tools explain the original-object/compiler distinction.
+  flake.nix's cc1-272 derivation is reused, with release 0.17 and SHA-256
+  500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571. The compiler
+  tarball is the pinned open-source tool, not a game/SDK binary. No generated
+  assembly or SDK-object material is copied into tracked source.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-assets/src/tenchu2/math.rs identifies the 1,025-short quarter wave
+  and period expansion. Primary T2 code determines the exact signed argument,
+  endpoint and load semantics; no Rust implementation is imported.
+- ../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md's existing BizHawk ordinary-play workflow remains the runtime path.
+- ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  README.md distinguishes the standalone viewer from its optional live-RAM
+  connection. No visual preview is treated as runtime or arithmetic proof.
+
+check_sdk_trig.py independently compiles/links both SDK groups with the existing
+GetMoveSpeed/GetMoveVector sources and the source quarter table. SDK units use
+2.7.2, movement consumers use 2.8.1. All five entry points move into a separate
+arena and the table moves to 81008000. Original table bytes are poisoned; reads
+from their physical or cached alias are rejected. Source bytes and section
+extents are checked before authored values are installed.
+
+Each image and each of two tables passes 53,265 scalar cases: every twelve-bit
+phase for both public entries at six full-width signed bases, plus helper
+arguments -8..4104. The second table uses an authored signed pattern, including
+-32768, 32767, -1, zero and nonzero endpoints, so accidental quadrant/sign
+simplifications cannot pass solely because of the retail sine values. Exact
+lookup indices, return values, table/guard retention, non-stack writes and
+returning ABI agree across retail, rebuilt and independent C.
+
+Another 2,520 cases per image/table execute actual movement consumers over signed
+and wrapping inputs. Normal outputs and aliases before/at/inside/after the table
+retain the two reads before output writes. Independent scalar expectations cover
+the halfword narrowing in GetMoveSpeed, arithmetic shifts, 32-bit multiply/add
+wrap, preserved Y/padding fields and GetMoveVector's explicit zero Y. Full owned
+buffers, guards and writes agree. Across both tables/images these are 213,060
+scalar and 10,080 movement/alias cases, not counts of repeated machine lanes.
+No math, movement or device substitute is needed. Unicorn's global write hook
+faults after observing the retail delay-slot stack store; the checker therefore
+observes non-stack RAM writes and separately checks returning SP/GP/saved
+registers. It does not skip or replace any game instruction. These CPU fixtures
+establish arithmetic/source equivalence, not terrain, rendering or ordinary play.
+
+Required check-all passes all thirteen images; test passes 36 repository tests
+and 273-file Python lint/format. Geometry, AI-helper and all 1,905 trial-engine
+regressions pass with their existing boundaries. Exact C becomes 966 image-local
+functions / 510,264 text bytes / 726 units, including three new SDK functions in
+each image; main's 481 matching game functions / 33 drafts / six handwritten
+bodies remain unchanged. Pure-data coverage becomes 49 units / 50,051 bytes.
+The SDK/full-image census, remaining drafts and ordinary-play work remain open.
+Generated comparison metadata, compiler probes, inventories and logs remain
+ignored in .build/sdk-trig-20261125 and .build/fixtures. Sibling repositories are
+unchanged.
