@@ -38,19 +38,26 @@ ENTRIES = (
 )
 
 
-def source_pack(target, table, scalar):
+def source_pack(
+    target, table, scalar, *, extra_entries=(), extra_units=(), extra_symbols=None
+):
+    wanted = set(ENTRIES) | set(extra_entries)
     units = json.loads((ROOT / "config/units.json").read_text())[target]
     selected = [
         unit
         for unit in units
-        if set(ENTRIES).intersection(unit.get("functions", ()))
+        if wanted.intersection(unit.get("functions", ()))
         or unit["source"] == "src/sdk/gte_rotation_table.c"
     ]
+    selected.extend(extra_units)
     work = (
         ROOT
         / ".build/fixtures"
         / target.replace(".", "_")
-        / ("euler_c" if scalar else "euler_asm")
+        / (
+            ("euler_c" if scalar else "euler_asm")
+            + ("_coordinates" if extra_entries else "")
+        )
     )
     objects, entries = [], set()
     for index, unit in enumerate(selected):
@@ -63,13 +70,17 @@ def source_pack(target, table, scalar):
             else compile_c(source, work / str(index), unit.get("gp_externs", ()))
         )
         entries.update(unit.get("functions", ()))
-    if entries != set(ENTRIES):
+    if entries != wanted:
         raise ValueError("incomplete constructor/model source pack")
     spec = json.loads((ROOT / "config/images.json").read_text())[target]
     script, elf, binary = (work / f"pack.{suffix}" for suffix in ("ld", "elf", "bin"))
     script.write_text(
         f"_gp = {spec['gp']};\n"
         f'INCLUDE "config/{target}.symbols.ld"\n'
+        + "".join(
+            f"{name} = {address:#x};\n"
+            for name, address in (extra_symbols or {}).items()
+        )
         + "\n".join(f'INPUT("{obj}")' for obj in objects)
         + f"\nSECTIONS {{ .text {CODE:#x} : SUBALIGN(4) {{ *(.text) }}\n"
         + f".data {TABLE:#x} : SUBALIGN(4) {{ *(.data) }}\n"
@@ -345,7 +356,7 @@ def alias_cases(traces, order, table):
     return count
 
 
-def model_lifetime(machines, symbols):
+def model_lifetime(machines, symbols, *, initialize_identity=True):
     header = bytearray(64)
     struct.pack_into("<IhhHHI", header, 0, 0x99000000, 0, 3, 0, 0, 64)
     for index in range(3):
@@ -366,7 +377,8 @@ def model_lifetime(machines, symbols):
         )
         memory.initialize(machine, [(4096, False)], symbols=symbols)
         put(machine, models.HEADER - 8, b"\x69" * 8 + header + b"\x96" * 8)
-        put(machine, symbols["SDKIdentityMatrix"], models.IDENTITY_MATRIX)
+        if initialize_identity:
+            put(machine, symbols["SDKIdentityMatrix"], models.IDENTITY_MATRIX)
         models.set_colors(machine, symbols=symbols)
     calls = 0
     for cycle in range(4):

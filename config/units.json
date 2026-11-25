@@ -4286,6 +4286,22 @@
       "functions": [
         "RotMatrixZYX"
       ]
+    },
+    {
+      "source": "src/sdk/gs_set_matrix.c",
+      "start": "0x61760",
+      "size": 44,
+      "functions": [
+        "GsSetLsMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_mul_coordinate.c",
+      "start": "0x61790",
+      "size": 128,
+      "functions": [
+        "GsMulCoord2"
+      ]
     }
   ],
   "game/event.bin": [
@@ -7951,6 +7967,22 @@
       "size": 652,
       "functions": [
         "RotMatrixZYX"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_set_matrix.c",
+      "start": "0x53b10",
+      "size": 44,
+      "functions": [
+        "GsSetLsMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_mul_coordinate.c",
+      "start": "0x53b40",
+      "size": 128,
+      "functions": [
+        "GsMulCoord2"
       ]
     }
   ],

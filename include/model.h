@@ -71,6 +71,7 @@ extern VECTOR ModelWorldPoint;
 extern SVECTOR ModelScreenPoint;
 
 void GsInitCoordinate2(GsCOORDINATE2 *parent, GsCOORDINATE2 *coordinate);
+extern MATRIX GsIDMATRIX;
 void GsGetLw(GsCOORDINATE2 *coordinate, MATRIX *matrix);
 void GsMulCoord2(MATRIX *parent, MATRIX *local);
 void GsSetLsMatrix(MATRIX *matrix);

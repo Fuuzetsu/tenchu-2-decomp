@@ -36,6 +36,7 @@ MATRIX *RotMatrixZYX(SVECTOR *rotation, MATRIX *matrix);
 void SetRotMatrix(MATRIX *matrix);
 void SetTransMatrix(MATRIX *matrix);
 SVECTOR *ApplyMatrixSV(MATRIX *matrix, SVECTOR *input, SVECTOR *output);
+VECTOR *ApplyMatrixLV(MATRIX *matrix, VECTOR *input, VECTOR *output);
 void RotTrans(SVECTOR *input, VECTOR *output, long *flags);
 long RotTransPers3(SVECTOR *a, SVECTOR *b, SVECTOR *c,
                    long *xy0, long *xy1, long *xy2, long *perspective, long *flags);
@@ -48,6 +49,7 @@ void PopMatrix();
 void OuterProduct12(VECTOR *a, VECTOR *b, VECTOR *result);
 MATRIX *RotMatrixX(long angle, MATRIX *matrix);
 MATRIX *MulMatrix(MATRIX *matrix, MATRIX *right);
+MATRIX *MulMatrix2(MATRIX *parent, MATRIX *local);
 MATRIX *TransposeMatrix(MATRIX *matrix, MATRIX *transpose);
 extern MATRIX IdentityMatrix;
 

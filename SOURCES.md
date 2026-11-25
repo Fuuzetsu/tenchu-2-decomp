@@ -16804,3 +16804,128 @@ Read-only references, at unchanged revisions:
 Generated comparisons, listings, source packs and verification logs remain ignored
 under .build/sdk-euler-20261125, .build/match and .build/fixtures. No game binary,
 asset, captured RAM or generated disassembly is committed.
+
+## SDK coordinate initialization, publication and composition (2026-11-25)
+
+Primary input is the hash-verified JP GAME/TRIAL pair. Complete normalized T1/T2
+comparisons are recorded locally under .build/sdk-coordinate-20261125. T1 main
+is also checked against SHA-256
+0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+The new source ownership and draft extents are:
+
+| Routine | GAME | TRIAL | T1 main | Source status |
+| --- | --- | --- | --- | --- |
+| GsInitCoordinate2 | 80072ef0 / 112 | 800652a0 / 112 | 80065064 / 112 | Complete default-compiler C draft, 108 bytes |
+| GsSetLsMatrix | 80072f60 / 44 | 80065310 / 44 | 80065100 / 44 | Exact normal-profile C |
+| GsMulCoord2 | 80072f90 / 128 | 80065340 / 128 | 80065280 / 128 | Exact normal-profile C |
+
+GsInitCoordinate2 differs only at its identity HI/LO words (offsets 4/8):
+GsIDMATRIX is GAME 800cef18, TRIAL 800ca770 and T1 800c6500. GAME/TRIAL share the
+HI word, so only their LO differs. This transfers a verified name/data binding,
+not T2 debug-symbol provenance or ownership of the SDK's BSS initializer.
+GsSetLsMatrix differs only at its two verified calls (offsets 12/20); four
+following alignment bytes are excluded. GsMulCoord2 differs only at its two
+verified calls (offsets 28/40); its whole 128-byte body is owned.
+
+The four called math bodies also compare completely across T1/GAME/TRIAL:
+SetRotMatrix (48), SetTransMatrix (32), ApplyMatrixLV (352) and MulMatrix2 (268)
+have identical instruction bytes. The new LV/MulMatrix2 names bind GAME
+80073010/80073170 and TRIAL 800653c0/80065520. They remain raw source coverage;
+name/body comparison and executing their original instructions do not claim
+recovered C or handwritten source for them.
+
+src/sdk/gs_set_matrix.c is the complete rotation-then-translation publication
+wrapper. src/sdk/gs_mul_coordinate.c first transforms the local translation into
+a temporary VECTOR, then multiplies the local rotation in place. It reloads each
+parent translation word after the math calls and after earlier output stores;
+that matters when parent/local records overlap. Unsigned-word addition preserves
+original wrapping. MulMatrix2's final word store includes the matrix padding;
+the complete-buffer checks retain that write too. Both bodies match on the
+unchanged normal compiler in both images; no profile, flags, inline assembly or
+artificial storage is introduced.
+
+nonmatching/sdk/gs_coordinate.c copies the entire 32-byte GsIDMATRIX, including
+its padding and translation, stores the parent, clears only the dirty flag and
+links the stored parent back to the child. Parent zero and WORLD (one) skip that
+last store; other values remain unchecked. Work matrix, parameter and child fields
+are retained unless the specified copy/parent/flag/child writes alias them.
+The compiler emits the original three-word / three-word / two-word copy order,
+which is independently checked for partial source/output overlap.
+
+The natural draft emits 108 bytes with pinned 2.8.1. A pinned 2.7.2 probe matches
+all 112 bytes, but this is deliberately not promoted as a one-function profile.
+T1 research/GsInitCoordinate2.draft-notes.c documents separate historical MATRIX2
+members and the later combined ten-function MATRIX object with mixed compiler
+shapes. Its whole-object result cannot be replaced by this one exact function.
+T2's precise linked object granularity remains unresolved; config/compiler_profiles.json
+is unchanged. A future profile needs complete original-object evidence. This
+increment owns the initializer's readable semantics and validation, not matching
+text or a resolved SDK compiler attribution.
+
+check_sdk_coordinates.py independently links the two matching wrappers, initializer
+draft and all seven complete Euler/model sources from the previous increment.
+The packed trig table relocates with that pack; GsIDMATRIX gets a separate runtime
+fixture address, and original identity reads are rejected in cached/physical
+views. The initialized matrix is authored fixture state, not a recovered data
+unit. Entry observations verify all ten independent function bodies execute.
+
+Per image, 162 initialization cases combine three identity patterns, separate or
+partially overlapping output records, zero/WORLD/ordinary parents and parents
+aliasing the coordinate or its fields. The expected copy applies three sampled
+words, then three, then two before the parent/flag/link writes. All eight sampled
+identity words, entire guarded source/work regions, retained fields and returning
+ABI agree on original, rebuilt and independently compiled C. No memory-write
+observer is installed: the known Unicorn coordinate delay-slot issue is avoided
+by full state/guard comparisons, without modifying an instruction.
+
+Ten publication cases per image execute actual SetRotMatrix and SetTransMatrix,
+including controlled translation changes between the calls. They check all eight
+written control registers, retained registers, input/guards and call order.
+Another 450 compositions combine five parent/child matrix patterns, signed-word
+translation extremes, nine separate/overlapping layouts and live parent-translation
+changes before matrix multiplication. Ordered callee inputs, complete output/
+parent buffers, guards and modeled COP2 state agree across all three lanes.
+
+The bounded COP2 model extends the existing matrix-fixture approach for the exact
+commands used here: signed matrix control words; signed IR inputs; MVMVA from IR
+with/without >>12; MVMVA from V0 with >>12; low-word MAC reads and signed IR
+saturation. CPU vector splitting, multiplication scheduling, parent reloads and
+translation addition execute as original instructions. Three halfword products
+fit the 44-bit MAC range. This is not a model of GTE flags, hardware timing,
+projection, raster output or ordinary play.
+
+Each image also passes the eighteen existing coordinate cases, sixteen model
+creation/release cases and four lifetimes / 256 frames / 1,024 model updates,
+now including the independently compiled initializer with relocated identity
+state. Actual allocator/memset and source model/Euler code execute. The previous
+148,992 Euler / 2,688 overlap suite and its full model lifetimes pass again after
+the source-pack helper gained explicit extra entries/symbol bindings.
+
+The same increment reviewed the main color-loader mismatch. Natural branch-local
+pointers and whole-bank structure assignment emit 300/304 bytes, a packed local
+color emits 376, and the current draft stays 292 against 308. None explains the
+retail 32-byte frame. A conflicting signed-size memcpy prototype changes calling
+behavior and is rejected. The existing draft and global compiler profile remain
+unchanged; these ignored probes do not increase source or matching coverage.
+
+Read-only references rechecked at their unchanged revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/GsSetLsMatrix.c and GsMulCoord2.c supply the adapted natural wrappers;
+  research/GsInitCoordinate2.draft-notes.c supplies the stored-parent interpretation
+  and whole-object compiler caveat. config/symbols.main.exe.txt,
+  include/psxsdk/libgs.h, include/psxsdk/libgte.h and disks/tenchu/main.exe establish
+  names, ABI and complete body comparisons. No SDK archive or object is imported.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/math.rs Matrix::apply_large/compose corroborates signed
+  high/low splitting, rotation saturation and wrapped translations. T2's live
+  instruction/data order governs overlapping records; no Rust code is imported.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the ordinary-play BizHawk workflow, separate from these checks.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/motion.rs supplies display-coordinate context only; floating-point viewer
+  transforms are not used as fixed-point or ordinary-play evidence.
+
+Generated listings, compiler probes, linked fixtures and logs remain ignored under
+.build/sdk-coordinate-20261125, .build/model-color-20261125 and .build/fixtures.
+No disc, asset, binary, captured RAM or generated disassembly is committed.

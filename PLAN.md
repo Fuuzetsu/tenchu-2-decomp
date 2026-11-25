@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 484 C functions / 276,660 text bytes in 363 units
-(481 game-region functions and three SDK math functions),
+GAME.EXE recovery is 486 C functions / 276,832 text bytes in 365 units
+(481 game-region functions and five SDK functions),
 plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
@@ -82,8 +82,16 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is still 449 provisional entries, now seven reviewed: three matching C, one
-unowned C draft and three assembly bodies with scalar companions.
+is still 449 provisional entries, now ten reviewed: five matching C, two
+unowned C drafts and three assembly bodies with scalar companions.
+GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
+compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
+bytes; an exact older-compiler probe is retained outside matching coverage while
+the original matrix-object attribution remains unresolved. Each image passes
+162 initializer overlap / ten publication / 450 composition cases, plus complete
+model coordinate/construction/lifetime checks with the draft initializer and
+identity storage independently relocated. Actual SDK math instructions execute
+with bounded COP2 arithmetic; ordinary-play evidence remains unchanged.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -122,8 +130,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 387 matching C functions / 179,020 text bytes in
-276 units (384 game/engine and three SDK math functions), plus 1,658 read-only
+TRIAL.EXE now adds 389 matching C functions / 179,192 text bytes in
+278 units (384 game/engine and five SDK functions), plus 1,658 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -186,9 +194,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 436 reviewed entries remain a
-partial census: 387 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and one complete unowned SDK draft. Six assembly bodies are the established
+executed draft with 30 differing words. Trial's 439 reviewed entries remain a
+partial census: 389 matching C, nine reviewed assembly bodies, 39 game/engine
+drafts and two complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -15122,3 +15130,59 @@ evidence remains ignored under .build/sdk-euler-20261125 and .build/fixtures.
 Continue main engine matching, remaining SDK/matrix and data ownership, full trial/
 editor and other executable/module recovery, indirect-boundary review and the
 existing ordinary-play workflow. The complete multi-image goal remains active.
+
+## SDK coordinate C and model composition (2026-11-25)
+
+Starting from 38d0f77, GsSetLsMatrix (44 bytes) and GsMulCoord2 (128 bytes) now
+match in GAME and TRIAL under the normal compiler. Full T1/GAME/TRIAL comparisons
+show only verified callee relocations. The four actual math callees also compare
+byte-for-byte, establishing the ApplyMatrixLV/MulMatrix2 names and ABI without
+claiming their source recovered. The publication wrapper preserves separate
+rotation/translation calls; composition keeps a temporary transformed translation
+and reloads parent components after math and earlier stores, preserving aliases
+and word wrapping. Four following publication alignment bytes are excluded.
+
+GsInitCoordinate2 has a complete 108-byte C draft against its 112-byte original.
+All T1/GAME/TRIAL differences are the GsIDMATRIX binding. The matrix copy retains
+padding and translation, stores the parent, clears the dirty flag and follows the
+stored parent for child linkage. Zero and WORLD are retained sentinels. The exact
+older-compiler probe is not promoted: T1 research documents mixed historical
+shapes in a later combined matrix object, while T2's exact object granularity is
+unresolved. No one-function compiler profile or matching scaffold is introduced.
+
+check_sdk_coordinates.py passes, per image, 162 initializer overlap cases, ten
+matrix publications and 450 compositions on original, rebuilt and independent
+source. The source pack includes both matching wrappers, the initializer draft
+and seven complete existing Euler/model bodies. Identity storage relocates and
+original-address reads are rejected. Copy samples, full buffers/guards, retained
+fields, parent links, ordered callee inputs and returning ABI agree. Actual math
+instructions execute with bounded signed matrix/IR/MAC COP2 operations; flags,
+timing, projection and ordinary play are outside this fixture.
+
+Both images also pass eighteen coordinate and sixteen creation/release cases,
+plus four lifetimes / 256 frames / 1,024 updates through the new initializer
+source. The existing Euler suite retains its 148,992 scalar / 2,688 overlap cases
+and model lifetimes after the shared source-pack extension. Known Unicorn
+coordinate delay-slot write-hook failure is handled by full state comparisons;
+no original instruction is patched or skipped for that failure.
+
+Exact C increases to 987 image-local functions / 512,496 text bytes / 740 units.
+Main is 486 / 276,832 / 365 (481 game and five SDK), trial 389 / 179,192 / 278
+(384 game/engine and five SDK). Main's 33 game drafts and trial's 39 remain, with
+two additional unowned SDK drafts per image. Reviewed assembly and data counts
+are unchanged. Main's SDK census is 449 provisional / ten reviewed: five matching
+C, two drafts and three assembly bodies with scalar companions. It now has six
+SDK extent conflicts and six total gaps, including publication's four alignment
+bytes; 36 call and 329 data-pointer targets remain without entries. Trial's partial
+census becomes 439 reviewed entries.
+
+Color-loader source probes leave its existing 292-byte draft unchanged against
+308; branch-local pointers, structure backup assignment and an actual packed
+color local do not explain its 32-byte frame. These findings are recorded in
+SOURCES.md to avoid repeating the same variants. No dummy storage is added.
+
+All thirteen images pass check-all; test passes 36 repository tests and 281-file
+Python lint/format. Generated evidence stays ignored under .build/sdk-coordinate-20261125
+and .build/model-color-20261125. Continue remaining main engine matches, SDK
+object/source and data ownership, all other executables/modules, indirect-boundary
+audits and ordinary-play capture/replay. The complete multi-image goal remains active.
