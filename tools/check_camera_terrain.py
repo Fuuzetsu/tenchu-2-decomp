@@ -202,6 +202,14 @@ class CameraMachine(ThinkingMachine):
             unicorn.UC_HOOK_CODE, self.redirect, begin=original, end=original
         )
 
+    def source_math_hook(self, cpu, address, size, data):
+        # This older recorder owns a separate control/data pair and a broader
+        # bounded COP2 model. Relocated matrices must use that same live bank.
+        if data[0] == "matrix":
+            self.cop2(cpu, address, size, None)
+        else:
+            super().source_math_hook(cpu, address, size, data)
+
     def redirect(self, cpu, address, size, data):
         cpu.reg_write(mips.UC_MIPS_REG_PC, self.routes[address])
 

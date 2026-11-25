@@ -5,6 +5,7 @@ SDK matrix construction, save/restore and transformation execute directly. View
 submission is a recorded boundary; these are not rendering or ordinary-play tests.
 """
 
+from collections import Counter
 import hashlib
 import itertools
 import json
@@ -21,6 +22,7 @@ from check_geometry import ROOT, short, signed
 from check_graphics import get, put
 from check_map_models import owned
 from check_sprite_spawns import half
+from check_sdk_stack import source_pack
 from check_story_motion import (
     CLIP,
     CODE,
@@ -52,16 +54,21 @@ STACK = 0x801FF000 - 112
 
 
 class StoryCameraMachine(StoryMotionMachine):
-    def __init__(self, image, module, replacements=()):
+    def __init__(self, image, module, replacements=(), sdk_sources=()):
         super().__init__(image, module, replacements)
         self.cpu.mem_map(0x1F800000, 0x1000)
         self.control, self.gte = self.gte_control, self.gte_data
         self.sdk_calls = []
+        self.sdk_routes, self.sdk_original, self.sdk_entries = {}, {}, Counter()
+        for at, code, entries in sdk_sources:
+            # Keep the recorder's existing bounded COP2 bank/model for both
+            # lanes. The standalone stack suite separately relocates its data.
+            self.load_source(at, code)
+            for entry, offset in entries:
+                self.sdk_routes[entry] = at + offset
+                self.sdk_original[at + offset] = entry
         self.trig = list(struct.iter_unpack("<2h", get(self, TRIG, 4096 * 4)))
         self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.boundary, begin=UPDATE, end=UPDATE)
-        self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.sdk_cop2, begin=0x8006FCC0, end=0x80074550
-        )
         for entry in (
             MATRIX,
             PUSH,
@@ -72,12 +79,34 @@ class StoryCameraMachine(StoryMotionMachine):
             VIEW,
         ):
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.sdk, begin=entry, end=entry)
+            if entry in self.sdk_routes:
+                at = self.sdk_routes[entry]
+                self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.sdk, begin=at, end=at)
+        self.cpu.hook_add(
+            unicorn.UC_HOOK_CODE, self.sdk_cop2, begin=0x8006FCC0, end=0x80074550
+        )
+        for at, code, entries in sdk_sources:
+            if entries:
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE,
+                    self.sdk_cop2,
+                    begin=at,
+                    end=at + len(code) - 4,
+                )
 
     sqrt_hook = CameraMachine.sqrt_hook
     put_data = CameraMachine.put_data
-    sdk_cop2 = CameraMachine.cop2
+
+    def sdk_cop2(self, cpu, address, size, data):
+        if address not in self.sdk_routes:
+            CameraMachine.cop2(self, cpu, address, size, data)
 
     def sdk(self, cpu, address, size, data):
+        if address in self.sdk_routes:
+            cpu.reg_write(mips.UC_MIPS_REG_PC, self.sdk_routes[address])
+            return
+        address = self.sdk_original.get(address, address)
+        self.sdk_entries[address] += 1
         args = tuple(cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(3))
         if address == MATRIX:
             event = (address, args[:2], get(self, args[0], 8))
@@ -293,7 +322,11 @@ def check():
     machines = [
         StoryCameraMachine(*originals),
         StoryCameraMachine(*rebuilt),
-        StoryCameraMachine(*originals, replacements),
+        StoryCameraMachine(
+            *originals,
+            replacements,
+            source_pack("game.exe", originals[0], relocate_data=False)[0],
+        ),
     ]
     count = 0
     for flags, duration, depth in itertools.product(
@@ -311,8 +344,13 @@ def check():
         (0, 1, -1, -32768, 32767, 0x10000),
     ):
         count += camera_case(machines, (7,), elapsed=elapsed, paused=paused)
+    if not all(
+        machines[0].sdk_entries[entry]
+        for entry in (MATRIX, PUSH, POP, SET_ROTATION, SET_TRANSLATION, TRANSFORM)
+    ) or any(m.sdk_entries != machines[0].sdk_entries for m in machines[1:]):
+        raise ValueError("story camera SDK source was not exercised equally")
     print(
-        f"Story camera: {count} carried/owned steps pass retail/rebuilt/independent C; running gates, short frame, root overrun retention, rotation clamp, real SDK matrix calls and bounded GTE, matrix stack/low-memory writes, full guarded state and ABI; view submission is a boundary"
+        f"Story camera: {count} carried/owned steps pass retail/rebuilt/independent event C and six SDK bodies; running gates, short frame, root overrun retention, rotation clamp, bounded GTE, matrix stack/low-memory writes, full guarded state and ABI; view submission is a boundary"
     )
 
 

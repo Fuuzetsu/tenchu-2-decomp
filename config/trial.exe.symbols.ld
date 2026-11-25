@@ -1144,3 +1144,6 @@ PROVIDE(InvSquareRoot = 0x800620c0);
 PROVIDE(SdkNormalizeComponents = 0x800621c0);
 PROVIDE(SdkSquareRootTable = 0x8007df54);
 PROVIDE(SdkInvSquareRootTable = 0x8007e0e8);
+PROVIDE(SdkMatrixStackState = 0x8007e280);
+PROVIDE(SdkMatrixErrors = 0x8007e504);
+PROVIDE(SdkMatrixSavedReturn = 0x8007e274);

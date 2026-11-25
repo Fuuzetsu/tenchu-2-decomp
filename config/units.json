@@ -4528,6 +4528,49 @@
       "functions": [
         "SetTransMatrix"
       ]
+    },
+    {
+      "source": "src/sdk/gte_push_matrix.s",
+      "kind": "asm",
+      "start": "0x5e800",
+      "size": 164,
+      "functions": [
+        "PushMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_pop_matrix.s",
+      "kind": "asm",
+      "start": "0x5e8a4",
+      "size": 164,
+      "functions": [
+        "PopMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rot_trans.s",
+      "kind": "asm",
+      "start": "0x5eba0",
+      "size": 40,
+      "functions": [
+        "RotTrans"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_matrix_stack_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x774d4",
+        "size": 734
+      }
+    },
+    {
+      "source": "src/sdk/gte_matrix_return.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x774c8",
+        "size": 4
+      }
     }
   ],
   "game/event.bin": [
@@ -8420,6 +8463,49 @@
       "functions": [
         "SetTransMatrix"
       ]
+    },
+    {
+      "source": "src/sdk/gte_push_matrix.s",
+      "kind": "asm",
+      "start": "0x50b70",
+      "size": 164,
+      "functions": [
+        "PushMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_pop_matrix.s",
+      "kind": "asm",
+      "start": "0x50c14",
+      "size": 164,
+      "functions": [
+        "PopMatrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rot_trans.s",
+      "kind": "asm",
+      "start": "0x51080",
+      "size": 40,
+      "functions": [
+        "RotTrans"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_matrix_stack_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x6ca80",
+        "size": 734
+      }
+    },
+    {
+      "source": "src/sdk/gte_matrix_return.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x6ca74",
+        "size": 4
+      }
     }
   ],
   "trial/datamng.bin": [

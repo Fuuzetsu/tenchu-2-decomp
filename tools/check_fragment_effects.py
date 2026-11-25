@@ -145,6 +145,15 @@ class FragmentMachine(WaterMachine):
     def zero_faces(self, cpu, address, size, data):
         raise ZeroFaces()
 
+    def source_math_hook(self, cpu, address, size, data):
+        # Preserve this recorder's raw control-word convention on both lanes.
+        # The shared numerical model narrows RT33; this older fixture retains
+        # its upper bits and compares the full saved/restored control bank.
+        if data[0] == "matrix":
+            self.cop2(cpu, address, size, None)
+        else:
+            super().source_math_hook(cpu, address, size, data)
+
     def call(self, address, *arguments):
         # These routines have a fifth o32 argument; preserve its stack slot.
         for index, value in enumerate(arguments[4:]):

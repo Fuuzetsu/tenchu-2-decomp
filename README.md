@@ -33,8 +33,8 @@ data lengths exclude the following original padding.
 
 All thirteen images rebuild exactly. GAME.EXE currently contains **499 recovered
 C functions / 278,448 text bytes**: 481 game-region functions and eighteen SDK
-functions. It also has 2,338 bytes of C-generated read-only data and 739 bytes of
-small data, alongside 40,039 initialized data bytes. The effect dispatcher includes 48 reviewed
+functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
+small data, alongside 40,773 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -42,9 +42,9 @@ bytes within its C unit; the map-cell screen
 predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
-(including the face renderer's 56-byte dispatch table). Sixteen reviewed SDK entries
-cover rotation, roots, normalization and matrix operations, adding 3,432 bytes and
-bringing assembly to 11,596 bytes / nineteen units;
+(including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
+cover rotation, roots, normalization, matrices and stack/transform operations, adding
+3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
 another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
@@ -151,7 +151,7 @@ image with SDK state relocated, including 36 zero-width initialization traps and
 unchecked neighboring-buffer aliases. Actual geometry-offset/far-color transfers
 and ordering insertion execute. GPU publication, geometry hardware initialization,
 synchronization and low-level table filling remain supplied; ordinary-play evidence
-is unchanged. Main SDK review now covers 56 of 452 provisional entries.
+is unchanged. Main SDK review now covers 60 of 452 provisional entries.
 Complete square-root, inverse-root and vector normalization now have 580 exact
 reviewed SDK assembly bytes per image, with separately checked scalar companions.
 Two 192-entry tables add 768 exact C data bytes per image. Signed neighbor reads,
@@ -173,6 +173,18 @@ keeps narrowed high parts and word wrapping. Four execution lanes pass 450 produ
 model hierarchy and background suites also execute independently linked matrix
 source through their complete game lifetimes. Matching C, data and ordinary-play
 coverage are unchanged; GTE flags and timing remain outside the bounded model.
+Complete PushMatrix, PopMatrix and RotTrans now add 368 exact reviewed hardware
+assembly bytes per image. Their cursor/slots, diagnostic strings and shared return
+slot add 738 exact C data bytes. The transpose helper has a complete 68-byte draft
+against 64 original bytes, preserving interleaved loads/stores and partial aliases.
+Each image passes 208 stack/fault, four live-order, 211 transform/flag and 85
+transpose cases, plus 42 nested calls and 35 camera register-bank regressions.
+The story camera independently links six SDK bodies through 816 carried steps;
+reference-view checks now link transpose and matrix dependencies through 260 view
+cases and 256 carried camera/model frames per image. Null flag stores, unchecked
+stack offsets, shared diagnostic returns and retained fields remain intact.
+Matching C and ordinary-play coverage are unchanged; FLAG computation and hardware
+timing remain outside the bounded numerical model.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -256,8 +268,8 @@ raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE now contains **402 matching C functions / 180,808 text bytes in
 290 units**: 384 game/engine functions and eighteen SDK functions, plus
-1,798 read-only switch/initializer bytes and 24,000 initialized
-data bytes. These cover file/module
+1,798 read-only switch/initializer bytes, 24,734 initialized
+data bytes and four small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -280,19 +292,19 @@ Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
 instruction bytes; its effect dispatcher includes another 48. Six reviewed
 handwritten functions / 8,164 text-section bytes are exact: ordering-table
 compaction, three vertex projectors, face packets and spline evaluation, including
-the face renderer's 56-byte dispatch table. Sixteen SDK entries for rotation,
-roots, normalization and matrix operations bring reviewed assembly to 11,596
-bytes / nineteen units, all excluded from
+the face renderer's 56-byte dispatch table. Nineteen SDK entries for rotation,
+roots, normalization, matrices and stack/transform operations bring reviewed assembly
+to 11,964 bytes / twenty-two units, all excluded from
 matching C coverage.
 The shared main/trial rendering checker passes 792 cases and a depth-overflow trap
 per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 485 reviewed entries: 402 matching C, 39 complete
-game/engine drafts, twenty-two unowned SDK drafts and twenty-two reviewed assembly
+Trial's partial census now has 489 reviewed entries: 402 matching C, 39 complete
+game/engine drafts, twenty-three unowned SDK drafts and twenty-five reviewed assembly
 entries (six handwritten game bodies, fourteen SDK entries with scalar companions
-and two hardware matrix publishers).
+and five hardware matrix/stack/transform routines).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
 zero-width reads, cached pixel/palette pointers and live dimensions/page changes.
@@ -971,8 +983,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **1,013 functions / 515,728 text bytes in 764 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-61 additional data units own **89,303 initialized bytes**. Twenty-eight GAME
-units account for 40,766 bytes in actor, terrain, stealth, AI and item tables,
+65 additional data units own **90,779 initialized bytes**. Thirty GAME
+units account for 41,504 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -984,10 +996,10 @@ color banks and their lazy-initialization sentinel, plus nineteen music cues,
 35 introduction/training narration cues, their terminators and 24 ambient intervals,
 plus all fifteen effect handlers, both weighted particle-burst tables and the
 SDK quarter-sine, arctangent, packed rotation, square-root and reciprocal-root
-tables, plus the thirteen movie
-lengths, seven rank rewards, 36 map/title pairs and both complete pause commands.
-Nine trial data units own its model-color initializer, music catalog, effect
-handlers, burst tables and five SDK math tables, totaling 24,000 bytes. Twenty-two units own the game
+tables, matrix stack/error storage and shared diagnostic return slot, plus the thirteen
+movie lengths, seven rank rewards, 36 map/title pairs and both complete pause commands.
+Eleven trial data units own its model-color initializer, music catalog, effect
+handlers, burst tables, five SDK math tables and matrix stack storage, totaling 24,738 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
 Two event units own 632 bytes of texture layout and event/map selection data.
 The actor/AI/item tables' 64 handler references and fifteen effect references per
@@ -1110,6 +1122,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_rotation.py      # exact SDK assembly, scalar C, packed trig and full fragment callers
 ./dev.sh python3 tools/check_sdk_euler.py         # YXZ/ZYX assembly/scalar C, live table aliases and complete model lifetimes
 ./dev.sh python3 tools/check_sdk_matrix.py        # exact matrix assembly, scalar companions, saturation, aliases and game consumers
+./dev.sh python3 tools/check_sdk_stack.py         # stack faults/order, transforms, transpose aliases and camera register banks
 ./dev.sh python3 tools/check_sdk_coordinates.py   # coordinate draft, exact matrix C, identity aliases and live composition
 ./dev.sh python3 tools/check_sdk_hierarchy.py     # world/screen caches, shared-state aliases and carried model transforms
 ./dev.sh python3 tools/check_sdk_view.py          # complete camera source, axis/scale aliases and carried model views

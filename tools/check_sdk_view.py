@@ -386,6 +386,7 @@ def main():
     )
     args = parser.parse_args()
     specs = json.loads((ROOT / "config/images.json").read_text())
+    dependencies = (*hierarchy.MATRIX_ENTRIES, "TransposeMatrix")
     for target in ("game.exe", "trial.exe"):
         original, rebuilt = verified_images(target, specs)
         symbols = dict(models.MAIN_SYMBOLS) | bindings(target)
@@ -397,7 +398,7 @@ def main():
             target,
             original[offset : offset + euler.TABLE_BYTES],
             False,
-            extra_entries=ENTRIES,
+            extra_entries=(*ENTRIES, *dependencies),
             extra_units=tuple(
                 {"source": f"nonmatching/sdk/{file}.c", "functions": [name]}
                 for file, name in (
@@ -406,6 +407,7 @@ def main():
                     ("gs_get_ls", "GsGetLs"),
                     ("gs_view_scale", "GsScaleReferenceView"),
                     ("gs_reference_view", "GsSetRefView2"),
+                    ("gte_transpose", "TransposeMatrix"),
                 )
             ),
             extra_symbols=STATE,
@@ -439,7 +441,7 @@ def main():
             )
         if args.part == "all" and any(
             not machines[2].entries[symbols[name]]
-            for name in (*euler.ENTRIES, *ENTRIES)
+            for name in (*euler.ENTRIES, *ENTRIES, *dependencies)
         ):
             raise ValueError("complete independent view/model source was not executed")
     return 0
