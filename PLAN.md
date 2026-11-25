@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 496 C functions / 277,968 text bytes in 374 units
-(481 game-region functions and fifteen SDK functions),
+GAME.EXE recovery is 497 C functions / 278,256 text bytes in 375 units
+(481 game-region functions and sixteen SDK functions),
 plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,271
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is now 450 provisional entries, with twenty-eight reviewed: fifteen matching C, ten
+is now 450 provisional entries, with thirty-three reviewed: sixteen matching C, fourteen
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -128,6 +128,13 @@ remain intact. Relocated source/state passes 560 packet links, 528 sprites, 168
 overlaps, twenty live changes, forty complete sprite/HUD calls and 128 carried
 HUD frames per image. Math/projection replies remain supplied. Matching text and
 ordinary-play coverage are unchanged.
+Complete GsSortBg and its three internal packet helpers now have shared C drafts;
+their scalar matrix-scaling callee matches 288 bytes per image. Each image passes
+2,064 CPU cases and 144 carried game background frames, with source SDK state and
+sine data relocated. Actual game creation/drawing/freeing, allocation, recovered
+trigonometry and bounded matrix COP2 operations execute. Zero-width edge tiles,
+signed scrolling, flipped UV differences and live aliases remain intact. The
+four renderer drafts do not add matching text; ordinary-play evidence is unchanged.
 The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
 140 exact initialized C bytes. Their relocated consumers pass 646 preparation
 regressions/entry records, 777 title selections/live changes, 47 movie cases and
@@ -179,8 +186,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 399 matching C functions / 180,328 text bytes in
-287 units (384 game/engine and fifteen SDK functions), plus 1,798 read-only
+TRIAL.EXE now adds 400 matching C functions / 180,616 text bytes in
+288 units (384 game/engine and sixteen SDK functions), plus 1,798 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -243,9 +250,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 457 reviewed entries remain a
-partial census: 399 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and ten complete unowned SDK drafts. Six assembly bodies are the established
+executed draft with 30 differing words. Trial's 462 reviewed entries remain a
+partial census: 400 matching C, nine reviewed assembly bodies, 39 game/engine
+drafts and fourteen complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -562,7 +569,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 1,007 function bodies / 514,768 text bytes in 758 units, counting
+Total exact C is 1,009 function bodies / 515,344 text bytes in 760 units, counting
 shared functions separately in each compiled image.
 57 separate data units now own 87,767 initialized bytes: twenty-six main
 units / 39,998 bytes across actor, terrain, stealth, AI and item tables, including
@@ -15604,3 +15611,76 @@ packet renderer and remaining graphics/math callees, then the other game/editor
 executables and modules. SDK compiler/object boundaries and ordinary-play
 capture/replay remain open. Provenance is recorded in SOURCES.md; generated
 evidence stays under .build/sdk-sprite-20261125. The complete goal remains active.
+
+## Complete background renderer and matching column scaling (2026-11-25)
+
+Starting from 2f7439d, the complete 2,120-byte GsSortBg and three internal packet
+bodies now have readable C drafts shared by GAME/TRIAL. Original instructions,
+including branches split into synthetic calls by the private analysis export,
+establish the complete loop and helper boundaries. GAME/TRIAL normalize exactly
+at fourteen, three, eight and four relocated words respectively. Eight bytes
+after GsSortBg and four after the axis-aligned helper are excluded alignment.
+T1's GsSortFixBg16 is a different candidate; no unverified T1 implementation or
+symbol equivalence is imported for these bodies.
+
+The scalar gte_scale_matrix callee matches all 288 bytes in both images under
+the normal pinned compiler. It narrows three scale arguments to signed shorts,
+skips unity columns, computes each column's three products before storing the
+shifted/narrowed coefficients and returns whether any scale was non-unity.
+Matrix padding and translation remain untouched. Giving each column its own
+ordinary local product variables closes the register-allocation difference from
+the first complete draft; no compiler profile or artificial local is introduced.
+
+Renderer drafts emit 2,088/64/708/620 bytes against 2,120/64/708/616 originals.
+The dispatcher differs in return-delay stack scheduling. The transformed helper
+has a natural 104-byte frame against 136; the axis-aligned helper also retains
+frame/register differences. These are complete source drafts, not matching units.
+Their original object/compiler boundaries remain unresolved.
+
+GsSortBg retains hidden/empty-map exits, zero-byte cell dimensions meaning 256,
+signed scroll reduction, unsigned-short cropped dimensions, missing-cell markers,
+row wrapping and the extra zero-width right-edge tile. Zero and negative display
+sizes still enter the first row/cell. Transformed and axis-aligned paths retain
+different flipped UV endpoints: transformed coordinates wrap to bytes, while the
+axis-aligned path clamps to 0..255. Matrix corners execute in order 0,1,3,2 and
+reload only the changed input axis. Packet/input overlaps retain sequential color,
+coordinate, page and CLUT reads/stores. Background ordering adds the offset,
+clamps a negative signed word sum and reloads the work pointer at publication.
+
+check_sdk_background.py independently links the complete drafts, exact scaling,
+recovered rotation/trigonometry, sine data, allocator and game background unit.
+Seven state/data allocations relocate; the ordering pointer and allocator marker
+remain within GP reach. Original storage is poisoned, old CPU reads fail and old
+contents must remain unchanged. All exercised entries have equal nonzero counts
+across retail, rebuilt and independently linked C; unused allocator entries are
+also compared but are not claimed as exercised. Complete 64-KiB working/heap
+buffers, state, ordered matrix inputs and returned-call ABI are compared.
+
+Each image passes 1,000 scale cases against an independent arithmetic model,
+300 tile cases against an independent packet model, 336 tile/matrix overlaps,
+212 complete-renderer overlaps, 202 complete background cases and fourteen live
+mutations. Three creation/drawing/freeing lifetimes carry 144 frames through
+actual allocation and per-frame scroll/transform changes. A fixture-only table
+link failure was fixed by putting the sole initialized-data object last: later
+empty sections had added alignment beyond its exact 2,050-byte allocation.
+No code/data bytes or expected behavior were changed to satisfy the fixture.
+
+Actual MulMatrix and ApplyMatrix instructions execute with the existing bounded
+COP2 arithmetic plus explicit LWC2 handling. GTE flags/timing, GPU submission,
+rendered pixels and ordinary play remain outside this evidence. No capture/replay
+claim is added.
+
+All thirteen images pass check-all; test passes 37 tests and 289-file Python
+lint/format. Exact C becomes 1,009 image-local functions / 515,344 text bytes /
+760 units. GAME has 497 / 278,256 / 375; TRIAL has 400 / 180,616 / 288. Main's
+33 and trial's 39 game drafts remain; each image now has fourteen SDK drafts.
+Main SDK review reaches 33 of 450 provisional entries: sixteen matching C,
+fourteen drafts and three assembly bodies with scalar companions. Nineteen SDK
+extent conflicts and nineteen gaps include the two newly excluded alignment
+spans. The 35 unresolved call targets and 329 data-pointer targets remain.
+Trial's partial reviewed census becomes 462. Data and assembly totals are unchanged.
+
+Continue the main engine's remaining matching gaps, graphics/math callees and
+original SDK object attribution, then remaining game/editor executables/modules.
+The full goal remains active. SOURCES.md records provenance; generated comparisons,
+probes, inventories and logs remain under .build/sdk-background-20261125.

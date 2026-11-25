@@ -17817,3 +17817,133 @@ data, assembly and ordinary-play totals are unchanged. Generated comparisons,
 probes, fixtures, inventory and logs remain ignored under .build/sdk-sprite-20261125,
 .build/match and .build/fixtures. No binary, asset, captured RAM or generated
 disassembly is committed.
+
+## Complete background packets and scalar column scaling (2026-11-25)
+
+The original hash-checked GAME.EXE and TRIAL.EXE are the primary evidence. The
+following complete bodies were compared, with all non-identical instruction
+words accounted for by explicit internal jumps, call targets or shared globals:
+
+| Body | GAME | TRIAL | Bytes | Relocated words |
+| --- | --- | --- | ---: | ---: |
+| GsSortBg | 80070db0 | 800634a0 | 2120 | 14 |
+| GsBuildBackgroundPacket | 80071600 | 80063cf0 | 64 | 3 |
+| GsTransformBackgroundTile | 80071640 | 80063d30 | 708 | 8 |
+| GsWriteBackgroundTile | 80071904 | 80063ff4 | 616 | 4 |
+| ApplyMatrix | 80071b70 | 80064260 | 80 | 0 |
+| gte_scale_matrix | 80073ac0 | 80065e70 | 288 | 0 |
+
+The three packet-helper names are descriptive, derived from their complete T2
+callers and data layout. The matrix-vector callee's instructions load all nine
+coefficients, multiply one signed-short vector with no translation, store three
+MAC results and return the output pointer. Its ApplyMatrix binding describes
+that verified ABI; it remains raw assembly coverage. No new T2 debug symbols or
+source recovery of this GTE body is claimed. The four recovered renderer bodies
+remain C drafts; only column scaling enters the matching manifest. Eight bytes
+after GsSortBg and four after GsWriteBackgroundTile are alignment, not code.
+The generated comparison script verifies those zeros and exact normalized whole
+bodies, retaining image/body hashes and explicit relocation reasons.
+
+Read-only siblings were consulted at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt and include/psxsdk/libgs.h supply candidate GsBG,
+  GsMAP and GsCELL layouts. T1 names GsSortFixBg16, not this T2 GsSortBg body;
+  its implementation is not assumed equivalent. The T1 main.exe hash remains
+  0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558. Exact raw searches
+  find neither this ApplyMatrix body nor this scalar column-scaling body.
+  include/psxsdk/libgte.h is type/API context, not proof of T2 symbol identity.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  private/tenchu2-campaign-20261108/jp-game-module/c/80070db0.c and 80073ac0.c
+  are initial analysis seeds. Ghidra's synthetic internal background calls were
+  replaced by the complete original control flow, including skipped cells,
+  zero-width edge tiles and final table linking. No generated decompiler output
+  is copied into the repository.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md distinguishes normal desktop BizHawk play from separate TAS/search
+  sessions. The authored packet fixtures do not supply ordinary-play evidence.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  BIZHAWK.md documents the T1 live inspector and read-only connection. No viewer
+  state is used as a T2 gameplay or rendering claim. No sibling is modified.
+
+include/sdk_background.h expresses the verified 28-byte internal tile descriptor.
+The packet helpers receive the primitive payload after its DMA tag. C uses the
+existing POLY_FT4 layout to access fields while retaining untouched tag/padding
+bytes. The complete background unit in src/game.exe/background.c provides the
+real creation, DrawBackground wrapper and release callers in both images.
+
+The renderer preserves signed modulo with negative-scroll adjustment, zero cell
+width/height as 256, missing index 0xffff, halfword crop narrowing, first-cell
+versus later-cell flipped U offsets and live map pointers. Horizontal advancement
+occurs after the loop test; a zero-width right-edge cell can therefore emit a
+packet even when the visible width ends exactly at the previous tile. Zero or
+negative display extents still process the initial cell/row. Vertical iteration
+retains its different stopping rule. The ordering index adds, rather than
+subtracts, the descriptor offset, clamps negative signed sums and reloads the
+shared work pointer before linking. No new bounds checks are added.
+
+The transformed helper calculates UV edges without clamping, writes their low
+bytes and visits matrix corners 0,1,3,2, retaining the unchanged axis between
+calls. The axis-aligned helper uses outer rectangle UV edges, including origin
+minus one under flips, then clamps to 0..255. Both preserve interleaved field
+reads/stores under output/input overlap. Scaling multiplies columns by signed
+halfword arguments, skips unity columns and computes all three products before
+stores; fixed-point shifts and halfword narrowing preserve original arithmetic.
+Its return indicates any non-unity scale, even if all coefficients remain zero.
+
+Normal GCC 2.8.1 initially reproduced the 288-byte scaling extent with register
+reuse differences. Block-local product temporaries yield exact original code in
+both images. This is ordinary readable C scope, not register pinning or a
+compiler override. Draft sizes are 2088/64/708/620 against 2120/64/708/616. The
+64-byte dispatcher differs at return-delay scheduling; the transformed helper's
+104-byte frame differs from the original 136. Other register/frame/scheduling
+mismatches remain unresolved. No padding local or per-function profile is added.
+
+check_sdk_background.py reuses the existing pinned compilation/link workflow,
+TrialMachine ABI checks and CoordinateMachine bounded matrix COP2 model. It adds
+LWC2 loading for the actual ApplyMatrix body; neither matrix body is replaced
+with a supplied output. Recovered gte_rotate_z_matrix, rsin/sin_1/rcos and their
+sine table execute, as do complete game background and allocator C units.
+SdkWorkBase, GsORGOFSX/Y, GsIDMATRIX, CurrentOrderingTable, LastAllocation and
+SdkSineTable relocate to independent allocations. GP-relative pointers retain
+their signed reach; source instructions and CPU data addressing are unchanged.
+Original state is poisoned, reads are rejected and old contents remain checked.
+The initialized table object is linked last to avoid padding from subsequent
+empty sections; its exact 2050 bytes must equal the verified input.
+
+Per-image checks cover:
+
+- 1,000 independent scale-model cases, including all-unity, signed extremes,
+  negative/zero scales, full-word arguments narrowed to shorts and untouched
+  translation/padding.
+- 300 independent packet-model cases with both paths, five flag patterns, six
+  dimension/UV shapes and five coefficient matrices.
+- 336 tile/matrix overlap cases across 21 payload placements, four flip patterns
+  and both paths; another 212 complete-renderer overlaps include the background,
+  map, cells, index data, ordering tags and preceding table storage.
+- 202 complete background cases, including 120 reproducibly seeded cases,
+  cover hidden/empty exits, signed and wrapped
+  scrolling, missing cells, zero-byte cell dimensions, signed display extents,
+  scales and full-word rotations.
+- Fourteen live changes alter background fields, cells, map indices, origin,
+  work pointer, table or matrix during actual matrix execution.
+- Three allocation/drawing/freeing lifetimes carry 144 frames with per-frame
+  scrolling and mid-lifetime transformation changes through complete game callers.
+
+All three lanes compare full 64-KiB working and heap buffers, seven shared state/
+data allocations, ordered matrix inputs and returned-call ABI. Matrix coefficients
+and modeled MAC/IR results are also compared; GTE flags, timing and unused vector
+padding are outside the numerical model. Exercised source entries must have
+nonzero equal counts; untouched allocator functions remain outside the exercised
+claim. Total standalone CPU cases are 2064 per image, plus 144 carried frames.
+These checks establish packet/CPU behavior, not GPU submission, pixels or play.
+
+All thirteen images pass check-all. Test passes 37 tests and 289-file Python
+lint/format. Main SDK review reaches 33 of 450 provisional entries; nineteen
+extent conflicts and nineteen gaps include newly excluded alignment. The 35
+unresolved call targets and 329 data-pointer targets are unchanged. Trial's
+partial census reaches 462. Exact C reaches 1009 image-local functions / 515344
+bytes / 760 units. Assembly and data ownership are unchanged; four new SDK drafts
+per image remain nonmatching. Generated artifacts stay ignored under
+.build/sdk-background-20261125, .build/match and .build/fixtures. No game content,
+captured RAM or generated disassembly is committed.

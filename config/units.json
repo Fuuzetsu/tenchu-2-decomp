@@ -4395,6 +4395,14 @@
         "start": "0x7442c",
         "size": 76
       }
+    },
+    {
+      "source": "src/sdk/gte_scale_matrix.c",
+      "start": "0x622c0",
+      "size": 288,
+      "functions": [
+        "gte_scale_matrix"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8153,6 +8161,14 @@
       "size": 228,
       "functions": [
         "GsGetTimInfo"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_scale_matrix.c",
+      "start": "0x54670",
+      "size": 288,
+      "functions": [
+        "gte_scale_matrix"
       ]
     }
   ],

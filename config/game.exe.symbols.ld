@@ -1343,3 +1343,10 @@ PROVIDE(RotMatrix = 0x800724b0);
 PROVIDE(ScaleMatrix = 0x80072360);
 PROVIDE(TransMatrix = 0x80072330);
 PROVIDE(GetGeomScreen = 0x800724a0);
+
+/* Complete background packet bodies and scalar matrix scaling. */
+PROVIDE(GsBuildBackgroundPacket = 0x80071600);
+PROVIDE(GsTransformBackgroundTile = 0x80071640);
+PROVIDE(GsWriteBackgroundTile = 0x80071904);
+PROVIDE(ApplyMatrix = 0x80071b70);
+PROVIDE(gte_scale_matrix = 0x80073ac0);
