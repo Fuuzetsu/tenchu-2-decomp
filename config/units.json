@@ -7813,6 +7813,59 @@
       "functions": [
         "DrawTrialPauseImage"
       ]
+    },
+    {
+      "start": "0x33c54",
+      "size": 420,
+      "source": "src/trial.exe/session.c",
+      "functions": [
+        "RunTrialSession"
+      ]
+    },
+    {
+      "start": "0x4139c",
+      "size": 636,
+      "source": "src/trial.exe/menu_resources.c",
+      "functions": [
+        "LoadTrialMenu",
+        "InitTrialMenuResources",
+        "RestoreTrialMenuResources",
+        "FreeTrialMenu",
+        "FreeTrialMenuResources",
+        "TrialSessionStartHook",
+        "TrialSessionEndHook",
+        "LoadTrialMenuImages"
+      ],
+      "gp_externs": [
+        "TrialMenuFontArchive",
+        "TrialMenuFontRanges",
+        "TrialMenuPageBackground"
+      ],
+      "rodata": {
+        "start": "0x16a8",
+        "size": 16
+      }
+    },
+    {
+      "start": "0x463dc",
+      "size": 48,
+      "source": "src/trial.exe/menu_font_select.c",
+      "functions": [
+        "SelectTrialMenuFontTable"
+      ],
+      "gp_externs": [
+        "TrialMenuFontArchive",
+        "TrialMenuFontGlyphCount",
+        "TrialMenuFontRanges"
+      ]
+    },
+    {
+      "start": "0x47518",
+      "size": 84,
+      "source": "src/trial.exe/menu_font_regions.c",
+      "functions": [
+        "SetTrialMenuFontRegions"
+      ]
     }
   ],
   "trial/datamng.bin": [

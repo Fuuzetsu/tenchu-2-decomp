@@ -99,8 +99,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 376 matching C functions / 177,832 text bytes in
-272 units (373 game/engine and three SDK math functions), plus 1,642 read-only
+TRIAL.EXE now adds 387 matching C functions / 179,020 text bytes in
+276 units (384 game/engine and three SDK math functions), plus 1,658 read-only
 switch/initializer bytes and 4,798 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -163,12 +163,17 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 421 reviewed entries remain a
-partial census: 376 matching C, six assembly bodies and 39 complete drafts.
+executed draft with 30 differing words. Trial's 432 reviewed entries remain a
+partial census: 387 matching C, six assembly bodies and 39 complete drafts.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
 ordinary-play evidence.
+The complete mission/editor session and eight resource helpers, plus two font
+helpers, match 1,188 text bytes and sixteen initializer bytes. Their 164 complete
+scenarios, seven live handoffs, 45 resource/font cases and six actual mission
+sessions / 1,962 presentation calls pass; menu/editor, acquisition and image/preview boundaries
+remain supplied.
 Five menu helpers match 352 text bytes and a 28-byte page table. The complete
 dispatcher draft emits 2,208 bytes against 2,204 retail bytes, retaining its
 120-byte frame. It passes 462 complete CPU sessions / 29,556 supplied page calls /
@@ -14871,3 +14876,56 @@ and ownership remain unresolved, and the 420-byte mission/editor outer dispatche
 is still raw. Next continue main matching, trial mission/editor handoffs and the
 remaining executable/module and SDK/indirect-call audits. Probe/disassembly,
 fixture and verification outputs remain ignored under .build. The goal is active.
+
+## Trial session dispatcher and menu-resource lifetimes (2026-11-25)
+
+Starting from 87bc5c0, the complete RunTrialSession dispatcher and eight resource
+helpers now match 1,056 text bytes. Two font helpers add another 132 bytes; the
+loader's two-RECT local initializer owns sixteen read-only bytes. All eleven
+functions use normal pinned GCC 2.8.1 flags and match their complete original
+boundaries. The dispatcher preserves a short state variable and full-width menu
+reply, while editor and mission replies narrow to signed short. Editor playtests
+always restore the mapmake overlay and menu resources, regardless of mission
+result. Selected missions repeat on nonzero results, then update records and
+return through menu mode three on zero. Character overrides read the live signed
+option after resource release and retain its original byte truncation.
+
+Menu loading reinitializes graphics, presents, loads menulay, reports the original
+progress steps, initializes images/fonts, sets the two font regions and starts
+previews. Editor restoration omits the progress calls. Font acquisition is cached;
+release clears its archive/range pointers only when the archive was nonnull and
+retains the glyph count. Image/preview cleanup order and both called empty session
+hooks are preserved. Font selection keeps unchecked wrapped indexing and relative
+32-bit address arithmetic. Its first word is cached before potentially aliasing
+pointer stores. The region copy retains the original twelve-byte copy followed
+by a fresh final-word read, including overlapping and unaligned inputs.
+
+check_trial_session.py separately links the new source units and relocates the
+initializer, rejecting reads of the original constant. Retail, rebuilt and source
+agree on 25 font selection/alias/copy cases, twenty cache/resource cases, 164
+complete dispatcher scenarios and seven live character/map handoffs. Six further
+sessions call the actual complete mission draft and actor helpers, retaining
+1,962 presentation calls across selected play and editor playtesting. Menu/editor
+responses, mission reset, resource acquisition, preview/image construction and
+other existing mission/device boundaries remain supplied. These checks do not
+prove actual overlay transport, rendered output, ordinary play or complete source
+recovery of the supplied helpers.
+
+The existing menu regression retains 53 helper cases and 462 sessions / 29,556
+page calls / 30,306 supplied presentations. All thirteen check-all images pass;
+test passes 36 repository tests and 277-file Python lint/format. Global matching
+C becomes 983 image-local functions / 512,152 text bytes / 736 units. Trial is
+387 / 179,020 / 276, with 1,658 read-only bytes and 432 partial reviewed entries.
+Its 39 drafts, main's 484 exact bodies / 33 drafts, data-only ownership,
+handwritten assembly and ordinary-play coverage are unchanged.
+
+The startup caller at 80059748 establishes the dispatcher entry. Trial startup
+at 800595f8 branches to game initialization at 8005967c, which ends at 80059770;
+this game code follows the executable entry address, so that address must not
+be treated as the end of game code in the future full inventory. The next font
+range consumer at 80057b78 remains raw, as do image/preview/card work and the
+map editor's complete controller. SOURCES.md records caller, type and reference
+provenance. Generated disassembly, compiler probes, fixtures and logs remain
+ignored under .build/trial-session-20261125 and .build/fixtures. Continue main
+matching gaps, trial startup/editor integration and the remaining image, data,
+SDK/indirect-call and ordinary-play work. The complete goal remains active.

@@ -16399,3 +16399,91 @@ in `src/game.exe/mission.c` and the trial caller draft. Read-only sibling review
 Ignored `.build/trial-engine-gaps-20261125` holds the verified-input disassembly
 and passing build, test, pause and mission logs. Event-object source probes under
 `.build/event-object-lifetimes-20261125` remain nonmatching and untracked.
+
+## Trial session, resource handoffs and font helpers (2026-11-25)
+
+Starting from 87bc5c0, the verified Japanese TRIAL.EXE supplies these complete C
+boundaries. No game binary, generated disassembly or decompiler output is committed.
+
+| Function | Address | Text bytes | Source |
+| --- | --- | ---: | --- |
+| RunTrialSession | 80045454 | 420 | src/trial.exe/session.c |
+| LoadTrialMenu | 80052b9c | 200 | src/trial.exe/menu_resources.c |
+| InitTrialMenuResources | 80052c64 | 132 | same resource unit |
+| RestoreTrialMenuResources | 80052ce8 | 116 | same resource unit |
+| FreeTrialMenu | 80052d5c | 40 | same resource unit |
+| FreeTrialMenuResources | 80052d84 | 88 | same resource unit |
+| TrialSessionStartHook | 80052ddc | 8 | same resource unit |
+| TrialSessionEndHook | 80052de4 | 8 | same resource unit |
+| LoadTrialMenuImages | 80052dec | 44 | same resource unit |
+| SelectTrialMenuFontTable | 80057bdc | 48 | src/trial.exe/menu_font_select.c |
+| SetTrialMenuFontRegions | 80058d18 | 84 | src/trial.exe/menu_font_regions.c |
+
+The loader's sixteen read-only bytes at 80012ea8 encode RECTs (960,0,64,256) and
+(896,256,64,256). The original stack reserves 40 bytes; its literal is copied
+before graphics/resource calls. The session caller at 80059748 belongs to the
+initialization body beginning at 8005967c, reached by the startup jump at 8005966c.
+Thus game code extends beyond the PS-X entry at 800595f8; the partial trial census
+has not closed the game/SDK boundary. All eleven bodies and the initializer match
+under unchanged normal compiler flags, without padding, register directives or
+instruction replacement.
+
+Session calls at 80045474 / 80045534 / 800455b8 establish the three menu reloads;
+80045518 calls the map editor and 80045570 / 8004559c call RunTrialMission.
+Menu results compare full-width -1 and zero; editor results narrow before the
+-1 comparison and selected-mission results narrow before the zero comparison.
+The editor playtest ignores its mission result. Map and character fields at
+TrialMissionHeaderData +204 / +208 remain live across resource callbacks. A
+nonzero signed character option writes its low byte minus one to saved selection.
+The return-to-menu mode is assigned after reloading menu resources, matching the
+original schedule and keeping the source naturally structured.
+
+The font archive and cached range/count fields reside at 80083f50 / 80083f48 /
+80083f4c. The selector reads a byte offset from the archive, adds its base with
+32-bit address arithmetic, caches the selected table's first word and publishes
+the following range records. The raw consumer at 80057b78 confirms four-byte
+records: byte-swapped unsigned starting code followed by unsigned glyph count.
+Name-entry reads at 80054e94 and 80055250 establish the cached total count
+used to bound glyph selection and drawing. The selector does not validate indices, offsets or counts. The setter copies two
+RECTs into 8007a984, retaining the compiler's twelve-then-four-byte copy ordering.
+Menu font/image paths at 80012edc / 80012f00 identify fonttbl.arc and tmenu.arc;
+80012eb8 / 80012b78 identify menulay.bin and mapmake.bin. Called preview, text,
+image-archive and button-hint names describe observed roles; their complete
+bodies remain separate recovery work and are not counted by this increment.
+
+`tools/check_trial_session.py` independently links all new C units and the
+existing complete mission/helper pack. The local initializer moves to the source
+arena; reads at either original address alias are rejected. Twenty-five font
+cases include negative/wrapped indices, cached fields aliasing the selected word,
+and overlapping/unaligned region copies. Twenty resource cases cover warm/cold
+fonts, callback-time cache changes, retained counts, progress order and late
+pending-effect writes. Another 164 complete dispatcher sessions and seven live
+map/character cases preserve narrowing, retries, repeated playtests and cleanup.
+Six full mission handoffs execute 1,962 presentation calls with actual mission
+source and actor helpers. Owned buffers, guards, full boundary traces, retained
+handoff state and returning ABI agree across retail/rebuilt/independent source.
+Menu/editor responses, reset, acquisition, previews/images, final presentation and
+other existing mission boundaries remain supplied; no ordinary-play, rendered
+pixels or actual overlay transport is claimed. The unchanged menu suite passes
+its 53 helper cases and 462 complete sessions / 29,556 page calls / 30,306 supplied
+presentations. Required all-image, repository-test and Python checks pass.
+
+Read-only reference review retains these revisions:
+
+- `../tenchu-decomp` at `78c1d9725eb5bd7da87b974ab87a3395f36619d8`:
+  `src/trial.exe/RunMissionEditor.c` and `src/trial.exe/main.c` establish T1
+  editor/menu ownership context. Their dispatch and startup differ from T2;
+  no original T1 identity, implementation or symbol is transferred as proof.
+- `../tenchu-shinobi-gaisen-pc` at
+  `c3bbf1f12635002f6675aaee298b5d48813cbf2e`:
+  `crates/tenchu-pc/src/trial/menu.rs` supplies desktop editor/playtest context,
+  not the T2 overlay protocol. No Rust code or captured state is imported.
+- `../tenchu-decomp-glitch-research` at
+  `05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511` and `../tenchu-viewer` at
+  `677cdc1f37710eec17b0479e7714dc3be09f2003`: the previously reviewed README
+  play/capture and live-inspection workflows remain the ordinary-play route.
+  No sibling repository was modified and no ordinary-play result is added.
+
+Generated evidence remains ignored in `.build/trial-session-20261125` and
+`.build/fixtures`. Main game/engine matching gaps and full-image/SDK/indirect-call
+work remain open; the new trial entries do not close those inventories.

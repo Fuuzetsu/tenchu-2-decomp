@@ -361,6 +361,7 @@
 80044b80	1732	DrawTrialMissionHud	Exact trial C; mission caller 80049d44, signed health widths/traps, poison/breath/radar pulse, goal-2 enemy grouping and five independent expiry slots verified
 80045244	392	DrawHudNumber	Exact shared main C include; item/HUD callers, signed division including INT_MIN, wrapped coordinates/atlas row, packed color/padding writes and shadow offsets verified
 800453cc	136	ShowActorHealth	Exact trial C; four actor-controller callers, five-slot first-free ownership, duplicate/null/full behavior and unconditional 300-frame lifetime verified
+80045454	420	RunTrialSession	Exact trial C; startup caller 80059748, full-width menu versus narrowed editor/mission replies, repeated playtests/retries, live map/character overrides and resource handoffs verified
 800455f8	292	FindTrialTrapTarget	Complete trial C draft; seven T2/T3 allocation words differ; caller 800476d4, strict distance ties, used-target reuse and signed-short selection verified
 8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
 80045808	680	ApplyTrialObjectFootprint	Exact trial C; callers 80047274/80047508, 4-by-4 masks, -600 height cutoff, strict rectangles and inherited T3 on unsupported kinds verified
@@ -413,11 +414,21 @@
 80051e40	164	ResetTrialMissionData	Exact trial C; startup 8004547c and menulay 800cdf68 callers; 8KiB clear, descending record sentinels, empty packed objects, header default and actual placement reset verified
 80051ee4	1052	ResetTrialMissionPlacements	Complete behavior-checked 992-byte C draft; reset/settings/mapmake callers, short reset argument, live route clears, seven objective selections and map-to-actor handoff; original 152-byte frame versus 56-byte draft remains unresolved
 80052300	2204	RunTrialMenu	Complete behavior-checked C draft emits 2208 bytes with the original 120-byte frame; startup/mapmake callers, ten-page dispatch, retained input, settings/launch paths, live callbacks and actual placement resets verified
+80052b9c	200	LoadTrialMenu	Exact trial C and 16-byte local region initializer; session callers, graphics/module/progress order and retained font cache verified
+80052c64	132	InitTrialMenuResources	Exact trial C; loader caller 80052c24, progress steps, font-cache miss, text/button setup, retained background and pending-effect flag verified
+80052ce8	116	RestoreTrialMenuResources	Exact trial C; session caller 80045580, progress-free editor restoration and live font cache verified
+80052d5c	40	FreeTrialMenu	Exact trial C; session callers, preview release before resident menu-resource cleanup verified
+80052d84	88	FreeTrialMenuResources	Exact trial C; session/wrapper callers, live conditional archive release, retained glyph count, image teardown and fade order verified
+80052ddc	8	TrialSessionStartHook	Exact deliberately empty C; session caller 80045484 and unchanged state/ABI verified
+80052de4	8	TrialSessionEndHook	Exact deliberately empty C; session caller 800455c8 and unchanged state/ABI verified
+80052dec	44	LoadTrialMenuImages	Exact trial C; initialization/restoration callers, tmenu archive acquisition and direct image-setup handoff verified
 80052e18	128	InitTrialMenuPage	Exact trial C and seven-entry 28-byte switch table; dispatcher callers 800524cc/80052b18, retained flags and background cache verified
 80057b44	52	FillTrialMenuSpaces	Exact trial C; menu/name callers including menulay 800ce30c, signed length and whole 8140 character writes including odd-length overrun verified
+80057bdc	48	SelectTrialMenuFontTable	Exact trial C; resource/name-entry callers, unchecked wrapped index/relative-address addition, pre-store aliased count and four-byte range records verified
 800587ec	96	GetTrialMenuSprite	Exact trial C; executable/menulay callers, unchecked full-width image/cache index, 28-byte image stride and retained sprite pointer verified
 800589bc	68	GetTrialMenuBackground	Exact trial C; page/initialization callers, single retained background cache and unchecked image indexing verified
 80058c8c	8	TrialMenuEntryHook	Exact empty trial C; dispatcher entry/exit and mapmake 800cdbc4 callers; original jr-ra/nop deliberately leaves state unchanged
+80058d18	84	SetTrialMenuFontRegions	Exact trial C; loader caller 80052c2c, two-RECT copy including unaligned/overlapping twelve-then-four-byte ordering verified
 # Reviewed SDK entries; the trial game/SDK boundary census remains incomplete.
 80061ec0	60	rsin	Exact shared GEO_00 C with sin_1 under pinned GCC 2.7.2; verified trial helper call and complete body, public signed phase reduction
 80061efc	144	sin_1	Exact shared GEO_00 helper; trial quarter table 8007d744 and every normalized instruction verified; four following alignment bytes excluded

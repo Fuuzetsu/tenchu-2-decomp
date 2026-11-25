@@ -118,9 +118,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **376 matching C functions / 177,832 text bytes in
-272 units**: 373 game/engine functions and three SDK math functions, plus
-1,642 read-only switch/initializer bytes and 4,798 initialized
+TRIAL.EXE now contains **387 matching C functions / 179,020 text bytes in
+276 units**: 384 game/engine functions and three SDK math functions, plus
+1,658 read-only switch/initializer bytes and 4,798 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -150,7 +150,7 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 421 reviewed boundaries: 376 matching C, 39 complete
+Trial's partial census now has 432 reviewed boundaries: 387 matching C, 39 complete
 nonmatching drafts and six handwritten functions.
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
@@ -158,6 +158,12 @@ zero-width reads, cached pixel/palette pointers and live dimensions/page changes
 Six complete mission sessions execute both pause images across resume, quit and
 held reset, carrying 920 presented frames. Actual TIM parsing executes; GPU
 upload/sync and other mission boundaries remain supplied.
+The complete mission/editor session dispatcher, eight resource helpers and two
+font helpers now match another 1,188 text bytes and a 16-byte initializer. Tests
+cover 164 complete scenarios, seven live handoffs, 25 font/alias/copy cases and
+20 cache lifetimes. Six additional sessions execute the actual mission loop
+through 1,962 presentation calls. Menu/editor replies, resource acquisition and
+preview/image construction remain supplied; ordinary-play evidence is unchanged.
 The 164-byte new-mission reset matches, including its full 8 KiB clear, three
 record sentinels and 1,024 empty map objects. The adjacent objective-placement
 initializer has a complete 992-byte C draft against 1,052 retail bytes; its
@@ -821,7 +827,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **972 functions / 510,964 text bytes in 732 units**.
+Total exact C coverage is **983 functions / 512,152 text bytes in 736 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
 51 additional data units own **50,683 initialized bytes**. Twenty-two GAME
@@ -1095,6 +1101,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_terrain_effect.py # trial surface activation, real trap construction/cooldowns and published-map probe handoffs
 ./dev.sh python3 tools/check_trial_mission.py # complete trial mission-loop draft, objective/pause/failure/cleanup paths and exact actor-lifecycle helpers
 ./dev.sh python3 tools/check_trial_pause_image.py # actual pause pixels/TIM parsing and complete mission pause/resume/quit/reset callers
+./dev.sh python3 tools/check_trial_session.py # complete menu/editor/playtest/session resource lifetimes, font helpers and actual mission handoffs
 ./dev.sh python3 tools/check_trial_hud.py # health, clock, notices, prompts and carried HUD/resource lifetimes
 ./dev.sh python3 tools/check_trial_item_hud.py # carrier icons and actual item/numeric handoff through the full HUD
 ./dev.sh python3 tools/check_trial_placements.py # placement draft, exact packed patrols, actual AI/heap lifetimes and complete mission handoffs
