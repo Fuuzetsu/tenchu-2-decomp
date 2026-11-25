@@ -19,6 +19,10 @@ class CompilerProfileTest(unittest.TestCase):
                 ("src/sdk/gte_sine.c", "cc1-272"),
                 (ROOT / "src/sdk/gte_cosine.c", "cc1-272"),
                 ("src/sdk/gs_axis_matrix.c", "cc1-272"),
+                ("src/sdk/gs_projection.c", "cc1-272"),
+                ("src/sdk/gs_draw_ordering.c", "cc1-272"),
+                ("src/sdk/gs_clear_ordering.c", "cc1-272"),
+                ("src/sdk/gs_get_work.c", "cc1-281"),
                 ("src/game.exe/move_speed.c", "cc1-281"),
                 (Path(directory) / "gte_sine.c", "cc1-281"),
             ):

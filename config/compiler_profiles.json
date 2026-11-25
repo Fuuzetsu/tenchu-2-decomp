@@ -18,6 +18,27 @@
     "text_size": 160,
     "evidence": "Complete single-function T1/T2 instruction comparison: only internal jumps and quarter-table addresses differ. Natural C is exact with GCC 2.7.2; default 2.8.1 differs. See SOURCES.md."
   },
+  "src/sdk/gs_projection.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_106.OBJ",
+    "functions": ["GsSetProjection"],
+    "text_size": 32,
+    "evidence": "T1 docs/toolchain.md records a complete original-object extraction with one public member. Full T1/GAME/TRIAL comparison differs only at the SetGeomScreen call; its full callee body is byte-identical. Natural C reproduces all 32 bytes under pinned 2.7.2. See SOURCES.md."
+  },
+  "src/sdk/gs_draw_ordering.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_111.OBJ",
+    "functions": ["GsDrawOt"],
+    "text_size": 36,
+    "evidence": "T1 docs/toolchain.md records a complete original-object extraction with one public member. Full T1/GAME/TRIAL comparison differs only at DrawOTag. Natural C reproduces all 36 bytes under pinned 2.7.2; twelve following alignment bytes are excluded. See SOURCES.md."
+  },
+  "src/sdk/gs_clear_ordering.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_113.OBJ",
+    "functions": ["GsClearOt"],
+    "text_size": 88,
+    "evidence": "T1 docs/toolchain.md records a complete original-object extraction with one public member. Full T1/GAME/TRIAL comparison differs only at ClearOTagR. Natural C reproduces all 88 bytes under pinned 2.7.2, including both live length loads; eight following alignment bytes are excluded. See SOURCES.md."
+  },
   "src/sdk/gs_axis_matrix.c": {
     "compiler": "cc1-272",
     "original_object": "PsyQ LIBGS GS_123.OBJ",

@@ -17224,3 +17224,149 @@ the four new image-local drafts, assembly ownership and ordinary-play evidence
 remain separate. Generated comparisons, probes, fixtures and logs stay ignored
 under .build/sdk-view-20261125, .build/match and .build/fixtures. No game binary,
 asset, captured RAM or generated disassembly is committed.
+
+## SDK graphics controls and presentation consumers (2026-11-25)
+
+The hash-verified Japanese GAME/TRIAL images remain primary. T1 main was rechecked
+against 0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558. Complete
+bodies, rather than prefixes, establish these transfers; addresses are hexadecimal
+and sizes are decimal bytes. These are SDK name transfers, not T2 debug symbols.
+
+| Routine | GAME | TRIAL | T1 main | Source status |
+| --- | --- | --- | --- | --- |
+| GsInit3D | 80073320 / 116 | 800656d0 / 116 | 800654d4 / 116 | Complete 116-byte normal-compiler draft |
+| GsSetProjection | 800733a0 / 32 | 80065750 / 32 | 800655c4 / 32 | Exact complete GS_106 object, pinned 2.7.2 |
+| GsDrawOt | 80073970 / 36 | 80065d20 / 36 | 80065c54 / 36 | Exact complete GS_111 object, pinned 2.7.2 |
+| GsClearOt | 800739a0 / 88 | 80065d50 / 88 | 80065c84 / 88 | Exact complete GS_113 object, pinned 2.7.2 |
+| GsSetWorkBase | 80073f90 / 12 | 80066340 / 12 | 80065ef4 / 12 | Complete 16-byte normal-compiler draft |
+| GsGetWorkBase | 80073fa0 / 16 | 80066350 / 16 | 80065f04 / 16 | Exact normal-compiler C |
+
+GsInit3D differs in seven GAME/TRIAL and thirteen GAME/T1 words, all verified
+global HI/LO references or the draw-buffer-offset call. Each of the three wrapper
+objects differs only at its callee. Both work-pointer accessors differ only in
+the shared pointer's address: one GAME/TRIAL and two GAME/T1 words. Twelve bytes
+after GsInit3D and GsDrawOt, eight after GsClearOt and four after GsSetWorkBase are
+zero alignment in all three images and excluded from the function extents.
+
+T1 docs/toolchain.md and tools/permute.py record complete GS_106/111/113 archive
+extractions, each with one public member, and the exact natural sources under
+pinned GCC 2.7.2. Their full normalized T2 bodies establish the same three object
+profiles here, with no exceptional flags. GsGetWorkBase uses the normal compiler;
+T1's complete GS_125 object audit also establishes its extent and default profile.
+No compiler profile is inferred for the two drafts. The fixed-path compiler test
+now covers all three new profiles and the normal-compiler getter.
+
+src/sdk/gs_projection.c forwards the unchanged word to SetGeomScreen. That
+callee's complete twelve-byte body is byte-identical at GAME 800733c0, TRIAL
+80065770 and T1 800786f4: CTC2 into control register 26 followed by return. It
+remains unowned assembly, not another recovered C function. src/sdk/gs_draw_ordering.c
+loads the descriptor's current tag and calls DrawOTag. src/sdk/gs_clear_ordering.c
+stores the two narrowed unsigned-short arguments, computes the final bucket and
+calls ClearOTagR with the live base and another length load. The pinned MIPS shifts
+use the low five count bits and wrap word arithmetic. Invalid counts/pointers are
+not checked by these routines; fixture boundary calls do not imply that arbitrary
+table lengths are safe for the actual device library.
+
+nonmatching/sdk/gs_init_3d.c divides both signed dimensions by two, truncating
+toward zero, and narrows the results into the two screen-position shorts. It
+calls GsSetDrawBuffOffset, then sets near clip to ten, lighting mode to zero and
+the otherwise unnamed word to 0x3fff. Callee changes to the dimensions/position
+remain visible, while changes to those three final words are overwritten. Its
+116-byte output and 24-byte frame agree in extent but 27 instruction words differ.
+The draft does not invent an argument for the offset helper to force an address
+register choice. nonmatching/sdk/gs_set_work.c is the ordinary pointer assignment;
+the normal compiler emits its store before the return, giving sixteen bytes
+instead of the original twelve-byte body with a return-delay store. Both remain
+outside matching coverage. The getter always reloads the shared word.
+
+| Runtime binding | GAME | TRIAL | T1 main |
+| --- | --- | --- | --- |
+| SdkScreenPosition | 800cede0 | 800ca638 | 800c6378 (POSITION) |
+| HWD0 | 800cee70 | 800ca6c8 | 800c6488 |
+| VWD0 | 800cee74 | 800ca6cc | 800c648c |
+| SdkDepthLimit | 800cee78 | 800ca6d0 | 800c6490 (unnamed) |
+| GsLIGHT_MODE | 800cee7c | 800ca6d4 | 800c6494 |
+| GsCLIP3near | 800cee80 | 800ca6d8 | 800c6498 |
+| SdkWorkBase | 800ceff0 | 800ca848 | 800c6578 (GsOUT_PACKET_P) |
+
+SdkScreenPosition and SdkDepthLimit are descriptive local names. The latter's
+broader use remains open; its initialization value alone is not proof of a far
+clipping rule. These are runtime/BSS bindings, not owned initialized data. The
+existing SdkWorkBase binding is shared with the face renderer and packet emitters.
+GsSetDrawBuffOffset binds at 80072c90/80065040 (T1 80064e24), DrawOTag at
+8006cbb0/8005ef10 and ClearOTagR at 8006caa8/8005ee08. The latter routines remain
+explicit execution boundaries here, with their actual descriptor inputs observed.
+
+GAME InitGraphicsSystem calls initialization/projection at 800171a4/800171ac,
+work setup at 80017214 and table reset at 8001723c. PresentFrame and
+SwitchDrawingBuffer call the getter at 80017298/800174d4, submission at
+80017434/8001757c, work setup at 80017470/800175b0 and reset at 800174a0/800175e0.
+The inventory also records model/effect/particle and mission callers. The checker
+uses each image's own bindings and independently linked complete game consumers.
+
+check_sdk_graphics.py extends the existing nineteen-function view/model pack with
+these six routines and four engine bodies: InitGraphicsSystem, PresentFrame,
+SwitchDrawingBuffer and the separately reviewed assembly ordering-table compactor.
+The pack contains 29 bodies; entry counters specifically require all six new SDK
+entries and all four engine consumers to execute. It does not claim that this
+graphics suite exercises every model/hierarchy member of the shared pack.
+SDK identities, view matrices, hierarchy state, screen state and packet pointer
+relocate together with their original adjacency retained. The original state is
+poisoned: reads are rejected and unchanged poison checks writes. Complete work
+and 1,024-byte SDK-state buffers, guards, GTE banks and returning ABI are compared.
+
+Per image, 318 control cases combine 78 full-word projection/pointer patterns and
+240 ordering descriptors. The latter cross twelve lengths, five pointer patterns
+and four short-argument pairs, independently checking descriptor bytes, wrapped
+last-tag arithmetic and call arguments. Work pointers include live direct changes
+between calls. SetGeomScreen's actual instruction executes through the bounded
+transfer hook, which records the raw CTC2 input; this is not a hardware readback
+claim for the 16-bit H register. Another 392 initializer cases cross fourteen
+signed width/height values with and without offset-callback mutations. Expected
+halving, narrowing, retained fields and post-callback stores are modeled separately.
+
+Two carried graphics lifetimes per image run 64 frames each, executing complete
+initialization and reinitialization, both presentation functions, actual ordering
+compaction, matching table controls and the recovered view pipeline. They cover
+packet overflow, negative intervals, on-time/late frames, changing camera poses,
+page alternation and work-pointer publication. Full presentation state, ordering
+buffers, complete SDK state and ordered supplied calls agree. Graph/display setup,
+draw-offset application, GPU submission, VSync, fonts and low-level table fill
+remain supplied; original video-mode/memset and bounded view math execute. These
+authored frames do not establish retail assets, rendered pixels or ordinary play.
+
+The pre-existing trial graphics suite initially failed when independently linked
+GsSetProjection bypassed its original-address-only initialization observer and
+reached an unmodeled COP2 instruction. check_graphics_init.py now installs those
+boundary observers at relocated entries and resolves their canonical identities,
+without redirecting other presentation boundaries a second time. Its supplied
+projection boundary is preserved; the new suite separately executes that transfer.
+All 1,631 existing trial graphics cases and the main 20 default/six callback/ten
+initialized-frame checks pass after this fixture routing fix.
+
+Read-only references retain these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/GsSetProjection.c, GsDrawOt.c, GsClearOt.c and GsGetWorkBase.c
+  supply adapted natural C. docs/toolchain.md, tools/permute.py,
+  config/symbols.main.exe.txt, include/psxsdk/libgs.h, libgpu.h, libgte.h and
+  disks/tenchu/main.exe establish complete-object evidence, candidate types/names
+  and normalized instructions. No SDK archive or binary is imported.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/tenchu2/world/frame.rs separates the recorded display
+  boundary from subsequent tick advancement. It supplies context, not a replacement
+  for the original presentation instruction/clock checks; no Rust is imported.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the ordinary desktop BizHawk capture/replay workflow separately
+  from TAS/search. No ordinary-play evidence is added by this increment.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/renderer.rs uses floating-point WebGL transforms and texture sampling; it
+  supplies display context, not fixed-point/GTE/DMA proof.
+
+All thirteen images pass check-all. Test passes 37 repository tests and 284-file
+Python lint/format; the new graphics suite passes both images. Matching C adds
+eight image-local functions / 344 text bytes. Four image-local drafts, retained
+raw spans, reviewed assembly and ordinary-play evidence remain separate. Data
+coverage is unchanged. Generated comparisons, caller metadata, source fixtures
+and logs stay ignored under .build/sdk-graphics-20261125, .build/match and
+.build/fixtures. No binary, asset, captured RAM or generated disassembly is committed.

@@ -130,7 +130,7 @@ class InitMachine(PresentationMachine):
         }
         for address in {
             symbols["InitGraphicsSystem"],
-            *self.init_boundaries,
+            *(self.routes.get(entry, entry) for entry in self.init_boundaries),
         } - self.hooked:
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, begin=address, end=address
@@ -140,10 +140,12 @@ class InitMachine(PresentationMachine):
         symbols = self.symbols
         if address in self.routes or address in self.mode_points:
             return super().boundary(cpu, address, size, data)
-        if address == symbols["InitGraphicsSystem"]:
+        original = self.canonical.get(address, address)
+        if original == symbols["InitGraphicsSystem"]:
             return
-        if address not in self.init_boundaries:
+        if original not in self.init_boundaries:
             return super().boundary(cpu, address, size, data)
+        address = original
         name, count = self.init_boundaries[address]
         stack = cpu.reg_read(mips.UC_MIPS_REG_SP)
         args = tuple(

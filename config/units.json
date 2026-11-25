@@ -4339,6 +4339,38 @@
         "GsMaxViewCoordinate",
         "GsViewCoordinateBits"
       ]
+    },
+    {
+      "source": "src/sdk/gs_projection.c",
+      "start": "0x61ba0",
+      "size": 32,
+      "functions": [
+        "GsSetProjection"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_draw_ordering.c",
+      "start": "0x62170",
+      "size": 36,
+      "functions": [
+        "GsDrawOt"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_clear_ordering.c",
+      "start": "0x621a0",
+      "size": 88,
+      "functions": [
+        "GsClearOt"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_get_work.c",
+      "start": "0x627a0",
+      "size": 16,
+      "functions": [
+        "GsGetWorkBase"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8057,6 +8089,38 @@
       "functions": [
         "GsMaxViewCoordinate",
         "GsViewCoordinateBits"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_projection.c",
+      "start": "0x53f50",
+      "size": 32,
+      "functions": [
+        "GsSetProjection"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_draw_ordering.c",
+      "start": "0x54520",
+      "size": 36,
+      "functions": [
+        "GsDrawOt"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_clear_ordering.c",
+      "start": "0x54550",
+      "size": 88,
+      "functions": [
+        "GsClearOt"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_get_work.c",
+      "start": "0x54b50",
+      "size": 16,
+      "functions": [
+        "GsGetWorkBase"
       ]
     }
   ],
