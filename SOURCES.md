@@ -16487,3 +16487,104 @@ Read-only reference review retains these revisions:
 Generated evidence remains ignored in `.build/trial-session-20261125` and
 `.build/fixtures`. Main game/engine matching gaps and full-image/SDK/indirect-call
 work remain open; the new trial entries do not close those inventories.
+
+## Complete SDK angle draft, quantized ratio table and patrol callers (2026-11-25)
+
+Primary evidence is the hash-verified Japanese GAME.EXE and TRIAL.EXE. The complete
+ratan2 body has 372 bytes at GAME 80070b50..80070cc4 and TRIAL
+80063240..800633b4. Twelve following zero bytes are alignment, excluded from its
+boundary. T1 main.exe has the same complete body at 8007be94..8007c008. All three
+original/rebuilt image pairs were checked for whole-file identity. Normalization
+changes only three internal absolute jumps at offsets 120/192/256 and the two
+ratio-table HI/LO pairs at 180/188 and 316/324. Every other word agrees. GAME has
+five raw differing words from T1; TRIAL has seven. This is complete instruction
+comparison, not merely a function-name or similarity-score transfer.
+
+The 1,025 signed-short ratio entries occupy GAME 8008cfd8..8008d7da, TRIAL
+80082584..80082d86 and T1 80094ec8..800956ca. All three table byte sequences have
+SHA-256 b95a5540f30e1f0f40975157595d078bb07d3242d2c856a1c679e533e2f26233.
+src/sdk/gte_atan_table.c owns exactly 2,050 bytes per T2 image, excluding the two
+following alignment bytes. Entries encode a ratio scaled by 1024 and angles in
+4096 units per turn. Keep the original quantization: 189 of the entries differ
+from rounding atan(index / 1024) * 2048 / pi to the nearest integer. The writable
+short array retains the actual load ABI rather than substituting a host formula.
+
+nonmatching/sdk/gte_atan.c recovers both full-word signs before magnitude changes.
+Unsigned subtraction and shifting express the original word wrap; comparisons,
+right shifts and divisions remain signed. The numerator's 0x7fe00000 mask chooses
+between shifting the numerator left by ten and shifting the denominator right.
+Equal magnitudes use the complemented branch. The 0/0 pair returns zero without
+a table access, even when the table's first authored test value is nonzero.
+INT_MIN wraps rather than being rejected. Its pair with zero, in either argument
+order, reaches the original divide-by-zero break; the paired INT_MIN inputs and
+nonzero counterparts continue through the original arithmetic. Signed table loads
+precede quadrant/sign correction, so authored negative entries can produce
+full-word results outside the ordinary short-angle range.
+
+The default pinned GCC 2.8.1 produces 380 bytes against retail's 372. Differences
+include early/common-return scheduling, table-address register selection and
+expanded division scheduling. An unchanged-flags 2.7.2 probe also differs; normal
+common-return forms do not resolve the residual. No compiler profile, assembler
+flag, instruction substitution, register constraint or padding is introduced.
+The draft owns no original text and adds no matching function count. The separate
+SDK reference rows now record four reviewed main SDK functions, of which three
+match; the automated 449-entry SDK census remains provisional. Main's 520 reviewed
+game entries, 33 game drafts, unresolved calls/pointers and extent conflicts are
+unchanged.
+
+GetDirection and GetHorizontalDistanceAndDirection establish full-word angle
+results followed by caller-specific short narrowing, the one-step angle fold,
+wrapped coordinate differences, saturation and store ordering. The independently
+linked main patrol-input and patrol-program bodies exercise those angle decisions
+with real RNG, waypoint/turn/forced-input state and SDK square-root instructions.
+The existing bounded GTE leading-zero model remains in use; action changes retain
+the established patrol fixture's supplied replies. No math or angle reply is
+supplied. Both images execute the complete angle/direction/distance sources.
+
+check_sdk_atan.py separately compiles each source unit using its existing flags,
+links code and the ratio table into a separate arena, verifies the source table
+bytes, poisons the old table and rejects reads through either its cached or
+physical address. Each image passes 17,713 angle cases, 558 direction cases and
+768 distance/output-alias cases with both the retail table and an authored signed
+table. Thus totals are 70,852 / 2,232 / 3,072, counting scenarios rather than the
+three execution lanes. All 1,025 ratios are exercised in both orientations/signs
+at small and large scales; fixed-width extremes, mask boundaries and deterministic
+full-word samples include the two exceptional input pairs per table/image. Exact
+lookup indices/values, returns, output bytes, guards and returning ABI agree.
+Distance outputs alias each input and the first/last table entries or its guard;
+the angle samples its table/input data before publishing the output.
+
+The existing main patrol suite additionally passes 1,187 route cases and 24
+wrapper cases with retail, rebuilt and complete independently linked patrol/
+direction/angle source and the relocated C table. Its existing whole-state
+comparison now checks every supplied machine lane, preserving the two-lane default.
+All four source entries are observed executing. Unicorn's memory-write observer
+faults after a delay-slot store in unmodified retail as well as rebuilt/source
+patrol: 80032428 stores the wait counter, followed by the jump at 80032350. This
+suite therefore uses the existing full actor/thinking/route/global/guard snapshots
+instead of that observer. No instruction is skipped or replaced. Scalar and
+simple direction/distance checks retain non-stack write observation and ABI checks.
+These are CPU/source fixtures, not navigation physics, GTE rendering or ordinary
+play. Existing BizHawk capture/replay is still required for runtime evidence.
+
+Read-only reference paths and revisions:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt and config/symbols.trial.exe.txt identify ratan2 and
+  RATAN_OBJ labels; include/psxsdk/libgte.h supplies the public long(long,long)
+  ABI. disks/tenchu/main.exe and .shake/build/tenchu/main.exe provide the complete
+  normalized instruction/table comparison. No SDK archive or binary is imported.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/math.rs and crates/tenchu-assets/src/tenchu2/math.rs
+  corroborate ratio-table use and angle/scaling units. The PC implementation's
+  checked_abs rejection of INT_MIN is not transferred into the PS1 source.
+- ../tenchu-decomp-glitch-research at
+  05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511: README.md documents the ordinary-play
+  BizHawk route and separates it from TAS/search workflows.
+- ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  README.md documents the standalone Gaisen viewer and optional live connection;
+  no viewer image is used as T2 arithmetic or runtime evidence.
+
+Generated listings, compiler probes, comparison metadata, fixtures and logs remain
+ignored under .build/sdk-engine-20261125 and .build/fixtures. No extracted data,
+disc/SDK binary, RAM capture or generated disassembly is committed.

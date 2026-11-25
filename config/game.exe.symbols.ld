@@ -9,6 +9,7 @@ PROVIDE(SquareRoot0 = 0x8006fcc0);
 PROVIDE(ApplyMatrixSV = 0x80070260);
 PROVIDE(RotMatrixYXZ = 0x80070490);
 PROVIDE(ratan2 = 0x80070b50);
+PROVIDE(SdkAtanTable = 0x8008cfd8);
 PROVIDE(memset = 0x8007fa10);
 PROVIDE(CleanupCallbackCount = 0x8008e468);
 PROVIDE(CleanupCallbacks = 0x8008ec50);

@@ -4243,6 +4243,14 @@
         "start": "0x76998",
         "size": 2050
       }
+    },
+    {
+      "source": "src/sdk/gte_atan_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x7b7d8",
+        "size": 2050
+      }
     }
   ],
   "game/event.bin": [
@@ -7866,6 +7874,14 @@
       "functions": [
         "SetTrialMenuFontRegions"
       ]
+    },
+    {
+      "source": "src/sdk/gte_atan_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x70d84",
+        "size": 2050
+      }
     }
   ],
   "trial/datamng.bin": [

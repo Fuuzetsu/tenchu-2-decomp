@@ -145,7 +145,7 @@ def owned(machines, expected, **changes):
                 machine.sqrt_inputs[:],
             )
         )
-    if states[0] != states[1]:
+    if any(state != states[0] for state in states[1:]):
         raise ValueError("original/rebuilt patrol context or saved state differs")
 
 
@@ -315,7 +315,7 @@ def check_wrapper(machines):
                     "patrol wrapper distance, forced gate or action order differs"
                 )
             states.append(snapshot(machine))
-        if states[0] != states[1]:
+        if any(state != states[0] for state in states[1:]):
             raise ValueError("original/rebuilt patrol wrapper state differs")
         count += 1
     return count

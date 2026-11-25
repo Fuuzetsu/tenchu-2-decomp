@@ -50,7 +50,7 @@ now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 484 C functions / 276,660 text bytes in 363 units
 (481 game-region functions and three SDK math functions),
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 20,621
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 22,671
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
 separately. Another 33 complete C drafts remain nonmatching. All 520 currently
@@ -61,7 +61,12 @@ pinned GCC 2.7.2, with complete normalized T1/T2 comparison and independent C
 execution; game source remains on GCC 2.8.1. The 213,060 scalar and 10,080 movement/
 alias cases across both images reject original-table reads from the relocated
 source lane. These SDK additions do not reduce the game-region draft count or
-add ordinary-play evidence. The event module adds 35 matching C functions / 19,180 text bytes in
+add ordinary-play evidence. The complete ratan2 SDK routine now has a separate
+380-byte draft against its 372-byte original; its 1,025-entry ratio table matches
+in both GAME and TRIAL. Another 70,852 angle, 2,232 direction, 3,072 distance/alias
+and 1,211 main patrol cases pass with independently linked source and relocated
+data. This adds one reviewed SDK draft per image, not matching text coverage.
+The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
 control reset, drawn/skipped presentation, facial animation, image/palette helpers
@@ -101,7 +106,7 @@ game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 387 matching C functions / 179,020 text bytes in
 276 units (384 game/engine and three SDK math functions), plus 1,658 read-only
-switch/initializer bytes and 4,798 initialized
+switch/initializer bytes and 6,848 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -163,8 +168,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 432 reviewed entries remain a
-partial census: 387 matching C, six assembly bodies and 39 complete drafts.
+executed draft with 30 differing words. Trial's 433 reviewed entries remain a
+partial census: 387 matching C, six assembly bodies, 39 game/engine drafts and
+one complete SDK draft.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
@@ -14929,3 +14935,58 @@ provenance. Generated disassembly, compiler probes, fixtures and logs remain
 ignored under .build/trial-session-20261125 and .build/fixtures. Continue main
 matching gaps, trial startup/editor integration and the remaining image, data,
 SDK/indirect-call and ordinary-play work. The complete goal remains active.
+
+## SDK angle source, quantized tables and main patrol consumers (2026-11-25)
+
+Starting from 66784b0, the complete ratan2 routine now has a shared readable SDK
+C draft for GAME and TRIAL. All 372 original bytes normalize exactly with T1's
+RATAN body after three internal jumps and two table HI/LO pairs are accounted for.
+The following twelve alignment bytes are excluded. The default compiler produces
+380 bytes; an ordinary older-compiler probe also differs. No profile, padding,
+register constraint or instruction patch is added, and no original text is replaced.
+
+The ratio table now has exact C ownership in both images: 1,025 signed shorts /
+2,050 bytes each. All entries equal T1's table, including 189 values that differ
+from a naïve rounded atan formula. The source retains signed loads, wrapped
+INT_MIN magnitude conversion, the numerator-mask scaling choice and signed
+quotient. Zero/zero bypasses the table. Zero paired with INT_MIN in either order
+retains the original division trap; other extreme inputs remain unchecked.
+
+check_sdk_atan.py executes retail, rebuilt and separately linked complete C with
+the source table relocated and original cached/physical table reads rejected.
+Both retail and authored signed tables pass 70,852 angle, 2,232 direction and
+3,072 distance/output-alias scenarios across the two images. Lookup indices/values,
+returning ABI, output ordering, retained buffers and guards agree. Both exceptional
+pairs are included for each image/table. Actual SDK square-root instructions use
+the existing bounded GTE leading-zero model; no angle reply is supplied.
+
+The main patrol-input/program bodies are linked alongside the draft and direction
+consumers. Existing 1,187 route and 24 wrapper cases pass all three lanes, including
+whole actor/thinking/route/global state and the relocated ratio table. The shared
+patrol snapshot comparison now checks every machine, preserving its old two-lane
+behavior. Source entry observation confirms actual execution. The known Unicorn
+memory-write hook issue also occurs on the original wait-counter delay-slot store;
+patrol therefore uses full state/guard comparisons instead of that hook. Action
+changes remain supplied. This does not add navigation physics or ordinary-play
+capture/replay evidence.
+
+Exact C text remains 983 image-local functions / 512,152 bytes / 736 units. Main
+remains 484 matching C and 33 game drafts, plus one newly reviewed SDK draft.
+Its SDK census remains 449 provisional entries, now four reviewed / three exact.
+Trial's partial census becomes 433: 387 matching C, 39 game/engine drafts, one
+SDK draft and six handwritten functions. Pure-data coverage becomes 53 units /
+54,783 bytes: main has 23 such units / 23,398 bytes and trial six / 6,848. Main's
+initialized .data total is 22,671; its read-only/small-data coverage is unchanged.
+
+All thirteen images pass check-all; test passes 36 repository tests and 278-file
+Python lint/format. The existing geometry suite also retains 2,752 clamp cases,
+345 length cases at each of two entries, 304 cosine, 336 movement, 345 direction
+and 924 distance/direction cases. SOURCES.md records addresses, full comparison,
+caller semantics, reference revisions and fixture limits. Probe/disassembly and
+verification output remain ignored under .build/sdk-engine-20261125.
+
+The file-pack loader review reconfirmed its eight stack-frame differences and
+32-versus-112-byte frame; no unsupported storage is added. Continue main engine
+matching, remaining SDK/data and indirect-call ownership, trial/editor and all
+other executable/module recovery, then existing ordinary-play validation. The
+complete multi-image goal remains active.

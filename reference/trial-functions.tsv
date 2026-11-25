@@ -433,3 +433,4 @@
 80061ec0	60	rsin	Exact shared GEO_00 C with sin_1 under pinned GCC 2.7.2; verified trial helper call and complete body, public signed phase reduction
 80061efc	144	sin_1	Exact shared GEO_00 helper; trial quarter table 8007d744 and every normalized instruction verified; four following alignment bytes excluded
 80061f90	160	rcos	Exact shared GEO_01 C under pinned GCC 2.7.2; verified trial quarter-table addresses, all branches, signed wrapping and original callers
+80063240	372	ratan2	Complete shared RATAN C draft; T1/GAME/TRIAL normalize exactly apart from three internal jumps and two table HI/LO pairs; 380-byte C remains nonmatching, ratio-table source and caller arithmetic independently verified; twelve following alignment bytes excluded

@@ -34,7 +34,7 @@ data lengths exclude the following original padding.
 All thirteen images rebuild exactly. GAME.EXE currently contains **484 recovered
 C functions / 276,660 text bytes**: 481 game-region functions and three SDK math
 functions. It also has 2,198 bytes of C-generated read-only data and 739 bytes of
-small data, alongside 20,621 initialized data bytes. The effect dispatcher includes 48 reviewed
+small data, alongside 22,671 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -53,6 +53,15 @@ original text groups. Across both images, 213,060 scalar and 10,080 movement/ali
 cases pass with retail, rebuilt and independently linked C. The C lane relocates
 the table and rejects reads from its original address. These arithmetic checks
 add no ordinary-play evidence and do not reduce the 33 game-region drafts.
+The complete `ratan2` angle routine now has a separate readable SDK draft in both
+images. Its 380-byte output remains nonmatching against the 372-byte original.
+The 1,025-entry ratio table matches exactly in both images, including 189 entries
+that differ from a naïve rounded arctangent formula. With relocated C code/data,
+70,852 angle cases, 2,232 direction cases, 3,072 distance/output-alias cases and
+1,211 main patrol cases pass. The two zero/INT_MIN input pairs retain their divide
+traps; other full-word wrapping and signed table values remain intact. These are
+CPU/source checks, with the existing bounded GTE model and supplied patrol action
+changes, not ordinary-play evidence or additional matching functions.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -120,7 +129,7 @@ raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE now contains **387 matching C functions / 179,020 text bytes in
 276 units**: 384 game/engine functions and three SDK math functions, plus
-1,658 read-only switch/initializer bytes and 4,798 initialized
+1,658 read-only switch/initializer bytes and 6,848 initialized
 data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -150,8 +159,8 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 432 reviewed boundaries: 387 matching C, 39 complete
-nonmatching drafts and six handwritten functions.
+Trial's partial census now has 433 reviewed boundaries: 387 matching C, 39 complete
+game/engine drafts, one SDK draft and six handwritten functions.
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
 zero-width reads, cached pixel/palette pointers and live dimensions/page changes.
@@ -830,8 +839,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **983 functions / 512,152 text bytes in 736 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-51 additional data units own **50,683 initialized bytes**. Twenty-two GAME
-units account for 21,348 bytes in actor, terrain, stealth, AI and item tables,
+53 additional data units own **54,783 initialized bytes**. Twenty-three GAME
+units account for 23,398 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -842,9 +851,9 @@ nine story-region overrides and eight visibility windows, plus two mutable model
 color banks and their lazy-initialization sentinel, plus nineteen music cues,
 35 introduction/training narration cues, their terminators and 24 ambient intervals,
 plus all fifteen effect handlers, both weighted particle-burst tables and the
-SDK quarter-sine table.
-Five trial data units own its model-color initializer, music catalog, effect
-handlers, burst tables and quarter-sine table, totaling 4,798 bytes. Twenty-two units own the game
+SDK quarter-sine and arctangent tables.
+Six trial data units own its model-color initializer, music catalog, effect
+handlers, burst tables, quarter-sine and arctangent tables, totaling 6,848 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
 Two event units own 632 bytes of texture layout and event/map selection data.
 The actor/AI/item tables' 64 handler references and fifteen effect references per
@@ -963,6 +972,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/t1_similar.py ../tenchu-decomp # broader, non-identifying sequence search
 ./dev.sh python3 tools/check_geometry.py          # geometry edges and the wrapped-clamp draft
 ./dev.sh python3 tools/check_sdk_trig.py          # exact SDK math and movement with relocated quarter tables
+./dev.sh python3 tools/check_sdk_atan.py          # complete angle draft/table, direction/distance aliases and patrol AI
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation
