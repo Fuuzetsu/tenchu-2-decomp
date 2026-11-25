@@ -16588,3 +16588,107 @@ Read-only reference paths and revisions:
 Generated listings, compiler probes, comparison metadata, fixtures and logs remain
 ignored under .build/sdk-engine-20261125 and .build/fixtures. No extracted data,
 disc/SDK binary, RAM capture or generated disassembly is committed.
+
+## SDK X rotation, packed trigonometry and fragment lifetimes (2026-11-25)
+
+Primary evidence is hash-verified JP GAME.EXE and TRIAL.EXE. RotMatrixX occupies
+GAME 800709b0..80070b48 and TRIAL 80062e90..80063028: 408 complete bytes in each.
+The eight following zero bytes are alignment. The bodies differ at exactly five
+words: one internal absolute jump at offset 60 and two packed-table HI/LO pairs
+at 32/40 and 72/80. After those verified relocations, every instruction agrees.
+The existing fragment renderer calls them at GAME 80046564 and TRIAL 80038e54.
+An aligned JAL scan of all thirteen images found no other direct callers.
+
+src/sdk/gte_rotate_x.s records the complete instruction sequence with named
+phase/rotation labels, the matrix-row meanings of the registers and comments on
+word wrapping and multiplication scheduling. It matches both bodies exactly,
+including the otherwise redundant negative-magnitude branch and delay-slot mask.
+This is reviewed SDK assembly, distinct from the six previously established
+handwritten game routines. The original SDK object's author/compiler provenance
+remains unresolved; exact assembly ownership is not a claim of matching C or
+complete SDK recovery. Build output now says "reviewed asm" for this category.
+
+nonmatching/sdk/gte_rotate_x.c provides a complete readable scalar companion.
+It emits 352 bytes under the normal compiler against the original 408. It is
+independently executed, not used to replace the original text, and not counted
+as another reviewed function or matching C body. No compiler profile, register
+constraint, dummy storage, inline assembly or instruction substitution is added
+to that C. The assembly source preserves the original register/scheduling form.
+
+Both paths preserve the full-word angle sign before reducing magnitude to twelve
+bits, including INT_MIN wrapping to phase zero. Each table word contains signed
+sine in its low halfword and signed cosine in its high halfword. The negative
+path negates the widened sine; it does not truncate that negation to a halfword.
+All six old Y/Z coefficients are loaded before the first output store. Products
+and their sum/difference wrap to 32 bits before arithmetic right shift by twelve
+and final halfword storage. Row zero, padding, translation and surrounding guards
+are retained. The returned pointer is the original matrix. Scalar C's compiler
+splits the conceptual packed load into two signed-halfword loads; both precede
+all output stores. The fixture records that distinction and compares their
+sampled word plus every later operand read rather than claiming instruction
+identity for the C companion.
+
+src/sdk/gte_rotation_table.c owns 4,096 words / 16,384 bytes in each image:
+GAME 80088fd8..8008cfd8 and TRIAL 8007e584..80082584. These are immediately before
+the already recovered arctangent table. The same complete packed table exists at
+T1 main 80090ec8..80094ec8. All three have SHA-256
+b40c47b014ca8650c539760fd4c519cabce6f091628566ca0dd22318bb2c5b7a.
+Every pair also equals the corresponding phase and phase+1024 values expanded
+from each image's verified 1,025-short quarter wave. The C source therefore
+records 1,024 first-quadrant pairs and their four quarter-turn placements, using
+ordinary constant designated initializers and signed-halfword packing. It uses
+no runtime table generation or host floating-point approximation. The array
+remains writable, like the original storage.
+
+check_sdk_rotation.py independently links the assembly or scalar C with the
+complete fragment renderer/callback sources, the packed table and the renderer's
+32-byte identity initializer. Table and initializer move into a separate arena;
+the original owned ranges are poisoned and cached/physical reads are rejected.
+Adjacent original SDK storage is retained. Compiled section lengths and complete
+initializer/table bytes are checked before executing authored inputs.
+
+Each image/table pair passes 20,480 rotations across all 4,096 phases at five
+full-word bases, with identity/zero/asymmetric/extreme matrices, and 66 matrix/table
+alias cases. Both the retail and authored signed tables execute on retail,
+rebuilt, independently linked assembly and scalar C: totals are 81,920 rotation
+and 264 alias scenarios, not multiplied by execution lanes. Table samples, operand
+loads, six output halfwords, return pointer, preserved ABI and complete owned
+buffers/guards agree. Aliases include two-byte-aligned matrices and records
+crossing either table boundary into authored guard storage. They retain the
+packed table sample before output and all six cached coefficients.
+
+The existing fragment fixture adds 240 drawing cases and 62 carried lifetime
+ticks per image on all four lanes. Actual fragment callback/render C, allocator,
+packet accessors, X rotation and SDK matrix multiply execute. The local identity
+matrix is initialized once per renderer call, then accumulates each fragment's
+spin; it is deliberately not reset inside the fragment loop. Source entry
+observation confirms the callback, renderer and rotation really execute. Complete
+heap, effect, fragment, packet/ordering-list and guard state and callback order
+agree through cleanup. Matrix multiply and normalization retain the existing
+bounded GTE model; camera composition/projection are supplied. These checks do
+not establish rendered pixels, hardware timing or ordinary-play behavior.
+
+Read-only references, rechecked at unchanged revisions:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt, include/psxsdk/libgte.h and the existing MATRIX
+  declarations supply SDK context. src/main.exe/TransMatrix.c explicitly parks
+  its probable assembly-origin classification; that is not proof of T2 origin.
+  src/main.exe/EFFECT.C's vector-rotation helpers use RotMatrixYXZ/ApplyMatrix;
+  they are not substituted for this in-place X rotation. The complete packed
+  table comparison uses disks/tenchu/main.exe. No T1 RotMatrixX name/body transfer
+  is claimed: neither that symbol nor the T2 routine's 32-byte prefix was found.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-core/src/math.rs documents wrapped products and distinct XYZ/YXZ
+  composition. T2 instructions and fragment callers establish this routine's
+  order, caching and in-place rows; no Rust body is imported.
+- ../tenchu-decomp-glitch-research at
+  05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511: README.md retains the ordinary-play
+  BizHawk workflow, separate from these arithmetic fixtures.
+- ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  src/motion.rs composes floating-point Y/X/Z transforms for display. It is not
+  used as fixed-point or alias evidence for T2.
+
+Generated listings, comparison metadata, compiler probes, fixtures and logs remain
+ignored under .build/sdk-rotation-20261125 and .build/fixtures. No disc, executable,
+SDK object, extracted resource, captured RAM or generated disassembly is committed.

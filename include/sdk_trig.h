@@ -7,6 +7,9 @@
 extern short SdkSineTable[1025];
 extern short SdkAtanTable[1025];
 
+/* Rotation helpers read sine in the low halfword and cosine in the high one. */
+extern unsigned int SdkRotationTrig[4096];
+
 /* GEO_00's helper expects the already reduced 0..4095 angle from rsin. */
 int sin_1(int angle);
 

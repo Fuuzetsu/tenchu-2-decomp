@@ -524,4 +524,5 @@
 8006fb50	60	rsin	Exact complete GEO_00 C with sin_1 under pinned GCC 2.7.2; T1 comparison differs only at verified calls/internal jump; signed phase reduction and original callers reviewed
 8006fb8c	144	sin_1	Exact GEO_00 quadrant helper; complete T1 instruction comparison and T2 quarter-table accesses; four following alignment bytes excluded from function coverage
 8006fc20	160	rcos	Exact complete GEO_01 C under pinned GCC 2.7.2; T1 comparison differs only at internal jumps/table addresses; full signed argument and quarter-wave folding reviewed
+800709b0	408	RotMatrixX	Reviewed SDK assembly matches complete body; T2 GAME/TRIAL differ only in one internal jump and two packed-table HI/LO pairs; readable scalar C companion and fragment callers independently checked; original object/compiler classification remains open; eight following alignment bytes excluded
 80070b50	372	ratan2	Complete shared RATAN C draft; T1/GAME/TRIAL normalize exactly apart from three internal jumps and two table HI/LO pairs; 380-byte C remains nonmatching, ratio-table source and caller arithmetic independently verified; twelve following alignment bytes excluded

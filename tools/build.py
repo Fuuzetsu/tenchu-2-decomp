@@ -364,7 +364,7 @@ def build(target, spec):
         )
     coverage = source_coverage(units)
     summary = f"{target:22} exact {len(data):7} bytes"
-    for kind, label in (("c", "C"), ("asm", "handwritten asm")):
+    for kind, label in (("c", "C"), ("asm", "reviewed asm")):
         if kind == "c" or coverage[f"{kind}_units"] or coverage[f"{kind}_data_units"]:
             summary += (
                 f"; {label} text {coverage[f'{kind}_text_bytes']:6} bytes"

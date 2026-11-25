@@ -815,6 +815,7 @@ PROVIDE(PopMatrix = 0x800700a4);
 PROVIDE(OuterProduct12 = 0x80070d00);
 PROVIDE(MulMatrix = 0x80070150);
 PROVIDE(RotMatrixX = 0x800709b0);
+PROVIDE(SdkRotationTrig = 0x80088fd8);
 PROVIDE(RotTransPers4 = 0x800703d0);
 PROVIDE(CreateFragmentEffect = 0x80045a84);
 PROVIDE(MapObjectFragmentBounds = 0x800c6118);

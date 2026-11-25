@@ -50,10 +50,12 @@ now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 484 C functions / 276,660 text bytes in 363 units
 (481 game-region functions and three SDK math functions),
-plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 22,671
+plus 2,198 bytes of C-generated read-only data, 739 small-data bytes and 39,055
 initialized data bytes. Six reviewed handwritten functions
-add 8,164 assembly text-section bytes (including a 56-byte dispatch table), counted
-separately. Another 33 complete C drafts remain nonmatching. All 520 currently
+add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
+408-byte reviewed SDK RotMatrixX body brings assembly ownership to 8,572 bytes /
+seven units, counted separately from C. Another 33 complete game C drafts remain
+nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
 quarter-sine table match in GAME and TRIAL. Their two original text groups use
@@ -66,6 +68,12 @@ add ordinary-play evidence. The complete ratan2 SDK routine now has a separate
 in both GAME and TRIAL. Another 70,852 angle, 2,232 direction, 3,072 distance/alias
 and 1,211 main patrol cases pass with independently linked source and relocated
 data. This adds one reviewed SDK draft per image, not matching text coverage.
+RotMatrixX also has a separately checked scalar C companion (352 versus 408
+bytes); its reviewed assembly and packed 4,096-word rotation table match in both
+images. Four execution lanes pass 81,920 rotation / 264 table-overlap cases and
+480 complete fragment drawing cases / 124 carried lifetime ticks. SDK original
+object/compiler classification remains open; it is not counted as matching C or
+one of the six established handwritten game bodies.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -106,7 +114,7 @@ game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 387 matching C functions / 179,020 text bytes in
 276 units (384 game/engine and three SDK math functions), plus 1,658 read-only
-switch/initializer bytes and 6,848 initialized
+switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -168,9 +176,10 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 433 reviewed entries remain a
-partial census: 387 matching C, six assembly bodies, 39 game/engine drafts and
-one complete SDK draft.
+executed draft with 30 differing words. Trial's 434 reviewed entries remain a
+partial census: 387 matching C, seven reviewed assembly bodies, 39 game/engine
+drafts and one complete unowned SDK draft. Six assembly bodies are the established
+handwritten game functions; the SDK rotation body also has a scalar C companion.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
@@ -14990,3 +14999,60 @@ The file-pack loader review reconfirmed its eight stack-frame differences and
 matching, remaining SDK/data and indirect-call ownership, trial/editor and all
 other executable/module recovery, then existing ordinary-play validation. The
 complete multi-image goal remains active.
+
+## SDK X rotation and complete fragment consumers (2026-11-25)
+
+Starting from 13f1c6a, RotMatrixX now has 408 exact reviewed SDK assembly bytes in
+GAME and TRIAL, plus an independently checked 352-byte readable scalar C companion.
+The complete original bodies differ only at one internal jump and two packed-table
+HI/LO pairs. Eight following alignment bytes are excluded. Original SDK object/
+compiler classification remains open; this is separate from matching C and the
+six established handwritten game bodies. Build reports now use the broader
+"reviewed asm" label. No compiler profile or artificial matching scaffold is added.
+
+The packed rotation table now has exact C ownership: 4,096 words / 16,384 bytes
+per image. The same full table exists in T1, and every sine/cosine pair agrees with
+the already verified quarter wave. Readable first-quadrant pairs generate all four
+quarter-turn placements as static C initializers. Original writable storage,
+full-word angle sign/magnitude wrapping and signed sine/cosine halves are retained.
+The routine caches all six old Y/Z coefficients, wraps products/sums before their
+arithmetic shift and narrows only the output coefficients. Row zero, translation
+and padding remain untouched.
+
+check_sdk_rotation.py passes 81,920 rotation and 264 matrix/table-alias scenarios
+across both images and retail/authored signed tables. Four lanes execute retail,
+rebuilt, independently linked assembly and scalar C. The independent table and
+fragment identity initializer are relocated; reads of original constants are
+rejected. Exact table/operand samples, output bytes, guards and returning ABI
+agree. The scalar compiler's two halfword loads are recorded as such and compared
+with the assembly's packed word; no instruction identity is claimed for C.
+
+Both images also pass 240 existing fragment drawing cases and a 62-tick complete
+lifetime in all four lanes. Callback/render source executes with actual allocation,
+packet writing, X rotation and SDK matrix multiplication, retaining the shared
+rotation accumulated between fragments. Source entry observation and full owned
+state/guard comparison cover cleanup. The existing bounded GTE model and supplied
+camera composition/projection remain explicit; ordinary-play evidence is unchanged.
+
+Matching C text stays 983 image-local functions / 512,152 bytes / 736 units. Each
+main/trial image now owns 8,572 assembly text-section bytes in seven units: six
+handwritten game bodies and the reviewed SDK rotation body. Main's game census and
+33 drafts are unchanged. Its SDK census remains 449 provisional / five reviewed:
+three exact C, one unowned C draft and one assembly body with a scalar companion.
+The new extent conflict/gap is the reviewed eight-byte alignment after rotation,
+not a newly discovered function. Call/pointer boundaries remain open. Trial's
+partial census becomes 434: 387 exact C, 39 game/engine drafts, one unowned SDK
+draft and seven assembly bodies; its scalar rotation companion is not counted twice.
+
+Pure-data coverage becomes 55 units / 87,551 bytes. Main has 24 data-only units /
+39,782 bytes and 39,055 initialized .data bytes; trial has seven / 23,232 bytes.
+All thirteen images pass check-all; test passes 36 tests and 279-file Python
+lint/format. SOURCES.md records extents, normalization, table identity, callers,
+reference revisions, source classification and fixture limitations. Generated
+artifacts and logs stay ignored under .build/sdk-rotation-20261125.
+
+Continue remaining main engine matches, full matrix/geometry source and SDK
+classification, trial/editor and other executable/module recovery, data/indirect
+boundary audits and existing ordinary-play capture/replay. RotMatrixYXZ/ZYX still
+use original text; their shared packed table is now owned by C. The complete
+multi-image goal remains active.

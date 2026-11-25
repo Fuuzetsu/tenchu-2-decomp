@@ -4251,6 +4251,23 @@
         "start": "0x7b7d8",
         "size": 2050
       }
+    },
+    {
+      "source": "src/sdk/gte_rotate_x.s",
+      "kind": "asm",
+      "start": "0x5f1b0",
+      "size": 408,
+      "functions": [
+        "RotMatrixX"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rotation_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x777d8",
+        "size": 16384
+      }
     }
   ],
   "game/event.bin": [
@@ -7881,6 +7898,23 @@
       "data": {
         "start": "0x70d84",
         "size": 2050
+      }
+    },
+    {
+      "source": "src/sdk/gte_rotate_x.s",
+      "kind": "asm",
+      "start": "0x51690",
+      "size": 408,
+      "functions": [
+        "RotMatrixX"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_rotation_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x6cd84",
+        "size": 16384
       }
     }
   ],
