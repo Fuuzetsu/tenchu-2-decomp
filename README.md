@@ -34,7 +34,7 @@ data lengths exclude the following original padding.
 All thirteen images rebuild exactly. GAME.EXE currently contains **496 recovered
 C functions / 277,968 text bytes**: 481 game-region functions and fifteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 739 bytes of
-small data, alongside 39,055 initialized data bytes. The effect dispatcher includes 48 reviewed
+small data, alongside 39,195 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -130,6 +130,14 @@ reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
 polls. Its 600 saved score/reward cases, 28 complete framebuffer/resource/input
 cases and 22 number-rendering cases pass; device calls remain supplied boundaries.
+The adjacent movie lengths, rank rewards and chapter-title mappings now have
+140 bytes of exact C data. Complete consumers with relocated tables pass 646
+preparation regressions/entry records, 777 title selections/live changes,
+47 movie cases and 608 complete results calls / 145,920 framebuffer rows.
+The last group includes all 600 existing score/reward inputs and eight live
+reward-table reorderings. Original table reads are rejected in the source lane;
+these checks add source-data evidence without changing the matching draft counts
+or ordinary-play coverage.
 `game/event.bin` adds **35 matching C functions / 19,180 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
@@ -905,8 +913,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **1,007 functions / 514,768 text bytes in 758 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-55 additional data units own **87,551 initialized bytes**. Twenty-four GAME
-units account for 39,782 bytes in actor, terrain, stealth, AI and item tables,
+56 additional data units own **87,691 initialized bytes**. Twenty-five GAME
+units account for 39,922 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -917,7 +925,8 @@ nine story-region overrides and eight visibility windows, plus two mutable model
 color banks and their lazy-initialization sentinel, plus nineteen music cues,
 35 introduction/training narration cues, their terminators and 24 ambient intervals,
 plus all fifteen effect handlers, both weighted particle-burst tables and the
-SDK quarter-sine, arctangent and packed rotation tables.
+SDK quarter-sine, arctangent and packed rotation tables, plus the thirteen movie
+lengths, seven rank rewards and 36 map/title pairs.
 Seven trial data units own its model-color initializer, music catalog, effect
 handlers, burst tables and three SDK math tables, totaling 23,232 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
@@ -1219,6 +1228,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_campaign.py # sequence routing, retries, save handoff and event-module wrapper
 ./dev.sh python3 tools/check_campaign.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_campaign_data.py # all 259 sequence rows, complete routing and every gameplay objective with relocated C tables
+./dev.sh python3 tools/check_campaign_screen_data.py --private /path/to/existing/tenchu2-campaign-20261108 # relocated title/movie/reward tables through complete consumers
 ./dev.sh python3 tools/check_game_entry.py # complete main draft, saved selection, resume scans, campaign and menu handoff
 ./dev.sh python3 tools/check_movie_sequence.py # frame/input gates, overlay calls and graphics/map storage restoration
 ./dev.sh python3 tools/check_movie_stream.py # full game movie streaming control, retries, slice/buffer arithmetic and cleanup

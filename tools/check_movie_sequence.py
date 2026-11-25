@@ -215,6 +215,7 @@ def check_case(
     changes=None,
     module_result=0,
     want=1,
+    frame_counts=None,
 ):
     expected = owned(
         (),
@@ -228,9 +229,12 @@ def check_case(
             (RESIDENT - 8, 20),
         ),
     )
-    for index in range(13):
-        word(expected, COUNTS + index * 4, count)
-    word(expected, COUNTS + resource * 4, count)
+    if frame_counts is None:
+        for index in range(13):
+            word(expected, COUNTS + index * 4, count)
+        word(expected, COUNTS + resource * 4, count)
+    else:
+        patch(expected, COUNTS, frame_counts)
     half(expected, RESOURCE, resource)
     for machine in machines:
         for at, data in expected.items():

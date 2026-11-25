@@ -50,7 +50,7 @@ now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 496 C functions / 277,968 text bytes in 374 units
 (481 game-region functions and fifteen SDK functions),
-plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,055
+plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,195
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
 three reviewed SDK rotation bodies add 1,712 bytes, bringing assembly ownership
@@ -122,6 +122,13 @@ cases, including fourteen partial-publication faults, and 89 complete image
 consumer cases. The trial pause/mission suite now independently links the parser
 through 267 scalar/eight live cases and six mission sessions / 920 frames.
 Hardware/acquisition boundaries remain supplied; ordinary-play coverage is unchanged.
+The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
+140 exact initialized C bytes. Their relocated consumers pass 646 preparation
+regressions/entry records, 777 title selections/live changes, 47 movie cases and
+608 complete results calls / 145,920 framebuffer rows. All 600 saved scoring
+inputs now execute the full results routine in this suite; eight further calls
+reorder the reward table during drawing. These remain authored CPU checks;
+preparation/results matching gaps and ordinary-play evidence are unchanged.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -545,8 +552,8 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 1,007 function bodies / 514,768 text bytes in 758 units, counting
 shared functions separately in each compiled image.
-55 separate data units now own 87,551 initialized bytes: twenty-four main
-units / 39,782 bytes across actor, terrain, stealth, AI and item tables, including
+56 separate data units now own 87,691 initialized bytes: twenty-five main
+units / 39,922 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
@@ -556,7 +563,8 @@ all 33 spline basis rows, standard/stealth camera poses, mode selectors and orig
 plus both mutable model color banks and their lazy-initialization sentinel,
 nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
 intervals, plus fifteen named effect handlers, both particle-burst tables and the
-SDK quarter-sine, arctangent and packed rotation tables.
+SDK quarter-sine, arctangent and packed rotation tables, plus the thirteen movie
+lengths, seven rank rewards and 36 map/title pairs.
 Seven trial data units own its color initializer, music catalog, effect handlers,
 burst tables and three SDK math tables, totaling 23,232 bytes. Two event units
 own 632 bytes of texture layout and event/map selection data. Twenty-two game data-module units /
@@ -15416,3 +15424,51 @@ SOURCES.md; generated outputs stay ignored under .build/sdk-tim-20261125.
 All thirteen images pass check-all, and test passes 37 tests plus 285-file Python
 lint/format. The final parser suite includes both cached-height overlap placements;
 the existing trial graphics regression retains all 1,631 passes.
+
+## Campaign screen data and complete reward consumers (2026-11-25)
+
+Starting from 3d39a1d, campaign_screen_data.c owns the 140-byte main-image span
+at 80085ba0: thirteen signed movie-frame counts, seven two-byte rank/item pairs,
+two natural internal alignment bytes and three rows of twelve map/title pairs.
+The normal pinned GCC 2.8.1 emits the complete span exactly. Existing bindings
+and consumer bodies are unchanged; no new function or matching draft is claimed.
+
+The movie consumer keeps its three-frame tail cutoff, three zero entries and
+unchecked signed resource index. Results use the seven item IDs both to restrict
+random/guaranteed rewards and to unlock stock at Grand Master totals
+2/4/6/10/15/20/25. Preparation scans all twelve byte pairs and stops at the first
+match; Tatsumaru's five 255/255 pairs are searchable values, not a terminator.
+
+check_campaign_screen_data.py links complete preparation, movie and results C
+with independent table addresses and verifies every emitted data byte. Original
+table storage is poisoned during source execution, and CPU reads are rejected.
+Ordered read addresses/widths/values, whole tables/guards, callback changes and
+the existing owned game state agree across retail/rebuilt/source lanes. Fixture
+inputs and callback writes move explicitly; no CPU address mapping or source
+instruction is changed to supply table contents.
+
+The suite passes 646 existing preparation cases/entry records and 777 complete
+title-selection/live-change cases, covering all 36 map slots. All thirteen movie
+counts execute among 47 retail-length, malformed-index/length and callback cases.
+All 600 existing JP score/reward inputs now pass the complete results function,
+including all 240 framebuffer rows, resource setup, number drawing, rewards,
+saved records, RNG, pad exit and cleanup. Eight more calls reverse the reward
+rows during drawing; all seven rows execute. Total results coverage is 608 calls
+/ 145,920 framebuffer rows per lane. The saved inputs contain final ranks
+0/4/5/6; they do not supply cases for every rank. Device/file/allocation and
+movie-decoding boundaries remain supplied. No ordinary-play evidence is added.
+
+The initial movie fixture omitted map_model_storage.c's existing GP externs,
+so its fixed entry offset skipped the clear. Reusing the manifest's complete
+compiler bindings restores the expected memset and state trace; no retail
+instruction or callback expectation was relaxed. Existing regressions pass
+229 movie cases and 600 result-phase / 28 complete result / 22 glyph cases.
+All thirteen images pass check-all. Test passes 37 tests and 286-file Python
+lint/format. Generated evidence remains under .build/campaign-screen-20261125.
+
+Data-only ownership becomes 56 units / 87,691 bytes, including 25 GAME units /
+39,922 bytes. Main .data is 39,195 bytes; its 739 small-data bytes are unchanged.
+Exact text stays 1,007 image-local functions / 514,768 bytes / 758 units. The 33
+main game drafts, other image/boundary work, SDK recovery and ordinary-play
+capture/replay remain open. Continue those game/engine matches and source/data
+ownership through all remaining modules; the complete goal stays active.

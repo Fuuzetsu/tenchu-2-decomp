@@ -17475,3 +17475,106 @@ draft, reviewed assembly and data coverage are unchanged. Generated comparisons,
 source fixtures, inventory and logs remain ignored under .build/sdk-tim-20261125,
 .build/match and .build/fixtures. No game binary, asset, captured RAM or generated
 disassembly is committed.
+
+## Campaign screen tables and complete consumers (2026-11-25)
+
+The hash-verified JP GAME.EXE is the primary source. The complete 140-byte span
+80085ba0..80085c2c has SHA-256
+8e0c2d1f22754b90877ca382d9fff86f4aadf69e8fa18bda6fc1713198c42cdf.
+campaign_screen_data.c expresses three adjacent tables using their existing
+consumer types; the normal pinned GCC 2.8.1 reproduces every byte. No compiler
+profile, padding declaration, packed blob or instruction change is introduced.
+
+| Binding | Address / file offset | Extent | Consumer evidence |
+| --- | --- | --- | --- |
+| GameMovieFrameCounts | 80085ba0 / 743a0 | 13 signed words / 52 bytes | RunMovieSequence 8006320c indexes with signed CurrentResource and reloads the limit after callbacks |
+| MissionRankRewards | 80085bd4 / 743d4 | 7 byte pairs / 14 bytes | RunResults 8006343c searches item IDs for both reward paths and Grand Master totals for stock unlocks |
+| MissionTitles | 80085be4 / 743e4 | 3 x 12 byte pairs / 72 bytes | PrepareMissionArea 800646bc scans twelve unsigned map bytes and uses the first matching image byte |
+
+The two bytes between rewards and titles are natural compiler alignment within
+this combined source unit. The two preceding bytes after MissionSequenceStarts
+and the following PauseHealingCommand at 80085c2c are excluded. No claim about the original
+translation-unit boundary follows from grouping these adjacent allocations.
+All three symbols were already bound; the complete matching image now owns their
+initialized contents through source.
+
+Frame counts retain zero slots 0/3/11 and the consumer's three-frame tail cutoff.
+Negative/out-of-range resources remain unchecked; no PC loader bounds are added.
+Reward totals are 2/4/6/10/15/20/25 for item IDs 18/13/9/16/19/17/20. The same item
+set restricts random rewards below rank four and changes guaranteed amounts at
+higher ranks. Threshold matching is exact and first-match; stock changes from
+255 to one only when locked. The title rows preserve their original order and
+shared image selections. Tatsumaru's five 255/255 pairs remain readable entries:
+map 255 selects the first, while negative signed CurrentMap does not match it.
+
+check_campaign_screen_data.py compiles complete RunMovieSequence, RunResults and
+PrepareMissionArea with all three C tables at independent addresses. It also
+links complete map-storage and result-number source for the existing consumers.
+The emitted data bytes and all three symbol offsets are checked before execution.
+The whole-function preparation/results drafts retain their matching gaps; this
+increment neither patches them nor adds them to exact text coverage.
+
+Existing fixture inputs/guards and explicitly supplied callback writes move to
+the source data allocation. Original storage is poisoned during execution and
+CPU reads rejected through physical/cached addresses; the movie fixture includes
+unchecked neighboring reads. Full source tables and guards are checked after the
+call, alongside the unchanged poison. Only then are verified values copied back
+for the existing host-side state comparisons. The emulator's memory mapping and
+source instructions are not rewritten to make table references succeed. Exact
+ordered read offsets, widths and values also agree across the three execution
+lanes. The first title match, live table changes, RNG sequence and saved-register/
+stack/GP contracts remain checked.
+
+All 310 preparation fixtures and 336 saved JP campaign-entry records pass. Another
+774 title cases cover three characters and every byte map plus -1/32767; three
+callback changes overwrite the first title row before selection. All 36 map
+slots execute. The 47 movie cases cover all thirteen retail counts, 32 authored
+unchecked index/length edges and two live resource/count changes. The movie
+module's actual decoding and device behavior remain supplied boundaries.
+
+The 600 saved jp-results-oracle.jsonl inputs previously checked as isolated
+score/reward phases also pass complete results calls in this suite. The existing
+full-call fixture authors sequence/start rows to select each saved record and
+supplies all 240 framebuffer rows, TIM files, resource allocation, pad and device
+replies. Actual grayscale conversion, TIM parsing/preparation, formatting, number
+drawing, rewards, RNG, record/save updates and cleanup control execute. Eight
+additional calls reverse all seven unique reward rows during the first sprite
+draw, preserving expected rewards while forcing later reads to observe the
+changed table. All seven rows execute; 608 calls / 145,920 framebuffer rows pass
+per lane. Saved final ranks are 0/4/5/6, not every possible rank. These are authored
+CPU/source-data fixtures, not rendered output, disc transport or ordinary play.
+
+The first independent movie probe omitted map_model_storage.c's manifest GP
+externs. Its existing fixed entry offset then skipped memset. Using the same
+complete-unit bindings as the established movie fixture restores the actual
+clear and trace without suppressing an instruction or expectation. The existing
+movie regression passes 165 limit, 52 input/recovery and twelve live-state cases.
+The results regression retains 600 phase, 28 complete-call and 22 glyph cases.
+
+Read-only context was rechecked at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/mission_score_screen.c supplies T1 score-presentation context.
+  Its digit/rank implementation and layout differ; no T1 body or table is imported.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-assets/src/tenchu2/campaign.rs independently reads the fourteen
+  reward bytes; frontend.rs reads the thirteen movie words. The bounds checks in
+  those host loaders are not imported. crates/tenchu-core/src/tenchu2/progress.rs
+  supplies reward context. docs/tenchu2-native.md distinguishes bounded native
+  play from controlled campaign fixtures. Its existing external private/
+  tenchu2-campaign-20261108/jp-results-oracle.jsonl and
+  jp-campaign-entry-oracle.jsonl supply the 600/336 saved records.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  README.md separates the standalone T1 inspector from optional live RAM.
+  No viewer result is used to infer T2 campaign table values or runtime fidelity.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the existing ordinary desktop BizHawk versus TAS workflow.
+  No new play capture is claimed or sibling file changed.
+
+All thirteen images pass check-all; test passes 37 tests and 286-file Python
+lint/format. Pure-data ownership adds one unit / 140 bytes, becoming 56 / 87,691
+across images and 25 / 39,922 in GAME. Main .data becomes 39,195 bytes. Exact text,
+draft, reviewed assembly, provisional function census and ordinary-play coverage
+are unchanged. Data hashes, linked fixtures and logs stay ignored under
+.build/campaign-screen-20261125, .build/match and .build/fixtures. No binary,
+asset, capture or generated compiler/disassembly output is committed.

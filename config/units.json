@@ -4379,6 +4379,14 @@
       "functions": [
         "GsGetTimInfo"
       ]
+    },
+    {
+      "source": "src/game.exe/campaign_screen_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x743a0",
+        "size": 140
+      }
     }
   ],
   "game/event.bin": [

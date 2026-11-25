@@ -366,7 +366,9 @@ class ResultsMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-def check_full_case(machines, row, mode, page, choice, frame, inputs=None, prior=None):
+def check_full_case(
+    machines, row, mode, page, choice, frame, inputs=None, prior=None, draw_changes=None
+):
     expected, slot = prepare(machines, row)
     memory = owned(
         (),
@@ -426,7 +428,7 @@ def check_full_case(machines, row, mode, page, choice, frame, inputs=None, prior
         for address, data in expected.items():
             put(machine, address, bytes(data))
         machine.events, machine.rows = [], []
-        machine.draw_changes = {}
+        machine.draw_changes = draw_changes or {}
         machine.file_index = machine.sprite_index = machine.frame_row = 0
         machine.frame, machine.inputs = (
             frame,
