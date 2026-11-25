@@ -4519,6 +4519,20 @@
       "functions": [
         "LookupStoryMap"
       ]
+    },
+    {
+      "source": "src/game/event.bin/story_texture_data.c",
+      "data": {
+        "start": "0x6920",
+        "size": 64
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_map_data.c",
+      "data": {
+        "start": "0x6f98",
+        "size": 568
+      }
     }
   ],
   "game/datamng.bin": [

@@ -560,7 +560,7 @@ def case(machines, state, entry, args, files, directories, changes=None):
                     ) from error
 
 
-def check():
+def check(machines=None):
     specs = json.loads((ROOT / "config/images.json").read_text())
     original, rebuilt = [], []
     for target in ("game.exe", "game/event.bin"):
@@ -585,12 +585,14 @@ def check():
             ),
         )
         for i, (entry, source) in enumerate(SOURCES)
+        if machines is None
     ]
-    machines = [
-        ResourceMachine(*original),
-        ResourceMachine(*rebuilt),
-        ResourceMachine(*original, replacements),
-    ]
+    if machines is None:
+        machines = [
+            ResourceMachine(*original),
+            ResourceMachine(*rebuilt),
+            ResourceMachine(*original, replacements),
+        ]
     directories = {
         "event": string(machines[0], 0x800D1000),
         "character": string(machines[0], 0x800D1120),

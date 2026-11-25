@@ -16247,3 +16247,102 @@ sequences with the existing supplied boundaries. Matching C totals become 971
 image-local functions / 510,616 text bytes / 731 units. Trial has 375 exact C,
 39 complete drafts and six handwritten bodies among 420 partial reviewed entries.
 Main matching coverage and ordinary-play evidence are unchanged.
+
+## Event texture layouts and map-selection registry (2026-11-25)
+
+Primary evidence is the hash-verified Japanese game/event.bin at load 800d0610,
+with the already reviewed consumers and caller instructions. No T2 debug symbols
+or new T1 function identity is claimed. These numeric tables are source control
+data; texture pixels, models, archives and generated binary output are not copied
+into tracked files.
+
+| Source | Address / module offset | Bytes | Layout |
+| --- | --- | --- | --- |
+| story_texture_data.c | 800d6f30 / 6920 | 64 | Six four-short character regions, then four two-short sprite origins |
+| story_map_data.c | 800d75a8 / 6f98 | 568 | 142 interleaved signed-short resource/map pairs |
+
+The texture layout SHA-256 is
+3f3dd3bb8561869cc0bc9bb1bd4423520a3db216694ae1080b6b49329c5f5217;
+the map registry SHA-256 is
+b916860a76424bb6fc37e050221427a77eeaeabeac41021284a4bccedf5957d3.
+StoryTextureData owns one struct allocation. StoryTextureRegions binds to its
+first byte and StorySpriteOrigins to offset 48. The six character rows pair
+X=448/512/576 with Y=256/384, CLUT X=384/400/416 and CLUT Y=384/424. Sprite
+origins retain (0,0), (32,0), (0,128), (32,128). Following picture-state storage
+at 800d6f70 is excluded. The map allocation ends at the separate face descriptor
+at 800d77e0; it has no sentinel and no duplicate resource identities in retail.
+Rows retain lexical resource order (10,100,... rather than numeric order) and
+cover 23 map identities, excluding map seven.
+
+LoadStoryCharacter and UploadStoryTextureArchive establish the four-halfword
+texture row and signed origin differences. LoadStoryObject/LoadStorySprite use
+the adjacent two-halfword origins. SetStoryClothingTexture, called at 800d27b4,
+uses slot six for identities <=10: it reads the first two sprite rows through
+the character-region view. The ordinary C source and independent relocated
+layout preserve that overlap. Object mode zero can preincrement sprite slot
+three to four, reading following state; no clamp or extra owned row is added.
+DecodeStoryFaceImage, called at 800d57d8, uses the first two character halfwords
+for any nonnegative full-width slot. LookupStoryMap is called by scene setup at
+800d11c4. It sign-narrows its argument, scans pairs without a bound and returns
+the first matching row's signed map field. No terminating record or numeric
+sorting is introduced.
+
+check_story_resource_data.py independently compiles the nine resource entries
+already exercised by check_story_resources.py, plus LookupStoryMap and
+DecodeStoryFaceImage. Separate original source units retain the ordinary G0
+overlay profile. Both data units are linked with them; exact initializer bytes,
+sizes and moved symbols are checked before authored state is installed. Original
+table reads/writes are rejected at cached and physical aliases throughout each
+call. The fixture's before/after state mapping includes sixteen neighboring bytes
+on either side, preserving explicit unchecked-neighbor cases without counting
+those neighbors as recovered C data. Callback writes are translated to the same
+logical field. Internal source-to-source calls are observed at their relocated
+entry exactly once; no original callee address is required for those observations.
+
+The existing 719 resource cases and twelve carried calls pass, including actual
+allocation, model relocation/free, palette parsing, formatting and sprite setup.
+The new 1,140 map cases use original and authored signed-map rows, input narrowing,
+first-match duplicates and an appended fixture row proving the lack of an extent
+check. The 150 additional retail-layout cases cover every character/sprite slot,
+all TIM pixel modes, clothing fallback/lookup and one through six nested texture
+groups. Another 1,408 decoder cases preserve signed/unaligned block-length
+arithmetic, retained descriptor fields, input/output aliasing, all character
+origins, the two sprite-region views and a following-state view. Ordered table
+read addresses, widths and values, full owned buffers/guards and returning ABI
+agree in retail/rebuilt/independent C. File acquisition and GPU upload/sync remain
+supplied; these checks establish no rendered-scene or ordinary-play evidence.
+
+Read-only references and rechecked revisions:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/THINK.C::ChasetoTarget and its original-local notes were consulted
+  for the main chase gap; its behavior differs, so no implementation is imported.
+  include/psxsdk/libgs.h corroborates the existing GsIMAGE/GsSPRITE layouts used
+  by the resource consumers. T1 provides no evidence for these T2 table values.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  crates/tenchu-assets/src/tenchu2/story/resources.rs identifies the 142 map pairs
+  at module offset 6f98 and face origin at 6920; story/faces.rs supplies texture
+  patch context. Its bounds validation and separate VRAM handling are not copied
+  into the original game's unchecked runtime algorithms.
+- ../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the existing BizHawk ordinary-play/capture workflow.
+- ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  README.md distinguishes asset inspection from optional live RAM evidence.
+
+Ignored compiler probes compare untouched main drafts with both already pinned
+compilers and unchanged flags/bindings. GCC 2.8.1/2.7.2 text sizes respectively:
+chase 412/416 (retail 412), attack entry 1596/1628 (1596), color loader 292/296
+(308), preparation 888/904 (888), clamp 40/40 (36), fragments 1720/1736 (1720).
+The older compiler resolves none; the game compiler profile is unchanged.
+Separate/direct archive and model-asset locals retain the object's seven register
+differences and character's 928-byte draft against 940 retail bytes. No such
+probe is retained in tracked C. Logs and comparisons remain in ignored
+.build/main-compiler-20261125 and .build/story-resource-scope-20261125.
+
+Required check-all passes all thirteen images. Test passes 36 repository tests
+and 275-file Python lint/format; the original resource checker also passes.
+Global text/function coverage is unchanged at 971 / 510,616 / 731 units.
+Data-only coverage becomes 51 units / 50,683 bytes. The event image owns its
+first two pure-data units / 632 bytes alongside unchanged 35 matching functions
+and four complete drafts. No sibling repository, ordinary-play result, boundary
+census or handwritten-assembly count changes.

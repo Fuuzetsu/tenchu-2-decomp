@@ -68,6 +68,13 @@ control reset, drawn/skipped presentation, facial animation, image/palette helpe
 and actor flames, caption preparation and glyph conversion/placement/upload,
 sprite/portrait loading, clothing texture assignment and nested archive upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
+Two event data units own 632 initialized bytes: the adjacent character/sprite
+texture layouts and all 142 event/map pairs. Eleven independently linked complete
+consumers pass the existing 719 resource cases/twelve-call sequence, 1,140 map
+lookups, 150 retail-layout resource cases and 1,408 face-decoder/alias cases with
+the C tables relocated and original-table access rejected. Clothing-slot overlap,
+first-match lookup, unchecked neighbors and live mutations remain intact; file
+acquisition and GPU upload/sync stay supplied, with no ordinary-play claim.
 All 39 identified event boundaries now have reviewed C bodies; 35 match.
 Command dispatch, caption drawing and object loading
 are verified drafts with six, 29 and seven differing instructions,
@@ -14761,3 +14768,59 @@ probes, fixtures and logs remain ignored under .build/trial-menu-20261125,
 game/engine draft matching and type/data evidence, the remaining trial/menu
 boundaries and the full-image SDK/indirect-call audit. Ordinary-play verification
 still follows the existing BizHawk capture/replay workflow. The goal remains active.
+
+## Event resource layouts and map-selection data (2026-11-25)
+
+Starting from 333630c, two event data units replace another 632 raw initialized
+bytes with readable C. story_texture_data.c owns six character texture regions
+and four sprite origins as one 64-byte allocation. Existing linker views retain
+their offsets; clothing slot six intentionally reads the first two sprite origins
+as a character region. story_map_data.c owns all 142 resource/map pairs / 568
+bytes in their original lexical resource order, without adding a sentinel.
+The existing source consumers and their matching status remain unchanged.
+
+check_story_resource_data.py compiles eleven complete consumer bodies separately
+with the normal overlay flags, then links them and both C data units into an
+independent arena. The original cached/physical table ranges are poisoned during
+execution; reads and writes there are rejected. The fixture transfers authored
+input and neighboring state into the relocated arena before a call and maps its
+resulting state back only after the call for existing full-buffer comparisons.
+Live callback mutations target the corresponding relocated field. Ordered reads,
+including values and widths, agree across retail, rebuilt and independent C.
+This fixture mapping is not a game-side table copy or a replacement algorithm.
+
+The existing 719 resource cases and twelve-call retained sequence pass with
+relocated data. An additional 1,140 map cases cover every original record, four
+full-width spellings of each signed-short argument, authored signed map values,
+an earlier duplicate and an explicit following-row match beyond the 142 entries.
+Another 150 resource cases use the exact retail layout across all six character
+and four sprite slots, nested archive uploads and clothing fallback. Another
+1,408 face-decoder cases cover retail/authored origins, signed block arithmetic,
+descriptor aliases/retention and slots extending into sprite/neighbor storage.
+Real formatting, bundle/TIM parsing, model/allocator code and sprite setup execute;
+file acquisition and GPU upload/sync remain supplied. No rendered scenes,
+ordinary-play or disc-transport evidence is added.
+
+Before this recovery, six untouched main drafts were compared under the pinned
+2.8.1 and 2.7.2 compilers. The older compiler resolves none: chase grows 412 to
+416, attack entry 1,596 to 1,628, color loader 292 to 296, preparation 888 to 904,
+clamp stays 40 against 36, and fragments grow 1,720 to 1,736. The existing game
+compiler profile remains unchanged. Separating archive/model resource locals also
+leaves the event object's seven register differences and character's 928/940-byte
+gap unchanged. None of those probes replaces a tracked draft.
+
+All thirteen images pass check-all; test passes 36 repository tests and 275-file
+Python lint/format. The original resource checker also retains all its cases and
+the carried sequence after its optional prebuilt-machine entry was added.
+Global C text remains 971 functions / 510,616 bytes / 731 units. Data-only coverage
+becomes 51 units / 50,683 bytes, including the event module's new two units / 632
+bytes. Main's 33, event's four and trial's 39 complete drafts remain nonmatching;
+handwritten assembly, inventories and ordinary-play coverage are unchanged.
+
+SOURCES.md records data extents, hashes, callers and read-only sibling revisions.
+Generated compiler comparisons, fixture binaries and logs remain ignored under
+.build/main-compiler-20261125, .build/story-resource-scope-20261125 and
+.build/fixtures/story_resource_data. Continue main game/engine matching gaps,
+event scene integration and the remaining executable/module source and data
+ownership, followed by the full SDK/indirect-call and ordinary-play audits.
+The complete multi-image goal remains active.

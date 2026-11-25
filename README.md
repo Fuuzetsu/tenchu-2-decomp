@@ -77,6 +77,14 @@ differs in seven register instructions, while the 940-byte character body
 currently compiles to 928 bytes. The 608-byte texture archive uploader matches;
 resource checks retain 719 cases and a twelve-call carried sequence with actual
 bundle, TIM, model and allocator code. File acquisition and GPU calls are supplied.
+Two event data units now own **632 bytes**: six character texture regions with
+four adjacent sprite origins, and all 142 event/map pairs in their original
+order. Clothing slot six deliberately overlaps the sprite origins. Independently
+relocated C data and eleven complete consumers pass the existing resource suite,
+1,140 map lookups, 150 retail-layout resource cases and 1,408 face-decoder/alias
+cases. Exact table reads/values, guards and returning ABI agree; original table
+access is rejected. First-match lookup, unchecked following-row/slot reads and
+live table changes remain intact. These checks add no ordinary-play evidence.
 The game data module adds **six matching C functions / 5,236 text bytes** and
 40 bytes of C-generated switch tables:
 mission attack-table initialization, equipment-description texture generation and
@@ -810,7 +818,7 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **971 functions / 510,616 text bytes in 731 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-49 additional data units own **50,051 initialized bytes**. Twenty-two GAME
+51 additional data units own **50,683 initialized bytes**. Twenty-two GAME
 units account for 21,348 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
@@ -826,6 +834,7 @@ SDK quarter-sine table.
 Five trial data units own its model-color initializer, music catalog, effect
 handlers, burst tables and quarter-sine table, totaling 4,798 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
+Two event units own 632 bytes of texture layout and event/map selection data.
 The actor/AI/item tables' 64 handler references and fifteen effect references per
 main/trial image use named functions.
 Data units do not increase function counts or text coverage.
@@ -1027,6 +1036,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_story_faces.py       # facial cycles/uploads, TIM/palette edges and real-pool actor flames
 ./dev.sh python3 tools/check_story_captions.py    # caption packing, glyph conversion/placement/uploads and drawing draft packets
 ./dev.sh python3 tools/check_story_resources.py   # texture archives, character/object drafts, sprites, clothing and portraits with real allocation/model/TIM code
+./dev.sh python3 tools/check_story_resource_data.py # relocated event texture/map C data, complete consumers, live changes and unchecked table reads
 ./dev.sh python3 tools/check_story_commands.py --volume /path/to/TENCHU2/VOLUME.DAT \
   --private /path/to/existing/tenchu2-campaign-20261108 # existing JP overlay/facial records with independently linked facial C
 ./dev.sh python3 tools/check_story_motion.py --volume /path/to/TENCHU2/VOLUME.DAT \

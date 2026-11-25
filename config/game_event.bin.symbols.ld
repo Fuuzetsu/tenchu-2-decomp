@@ -89,6 +89,7 @@ PROVIDE(StoryCaptionPage = 0x800d6f7c);
 PROVIDE(DrawStoryCaption = 0x800d6a00);
 PROVIDE(StoryFaceImage = 0x800d77e0);
 PROVIDE(StoryTextureRegions = 0x800d6f30);
+PROVIDE(StoryTextureData = 0x800d6f30);
 PROVIDE(DecodeStoryFaceImage = 0x800d56b0);
 PROVIDE(StoryPaletteImage = 0x800d7800);
 PROVIDE(PrepareStoryPaletteImage = 0x800d67e8);

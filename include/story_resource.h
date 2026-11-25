@@ -17,6 +17,13 @@ typedef struct StoryTextureRegion {
     short x, y, clut_x, clut_y;
 } StoryTextureRegion;
 
+/* Clothing slot six reads the first two sprite origins as a texture region.
+ * Keep both views in one allocation, including their original adjacency. */
+typedef struct StoryTextureLayout {
+    StoryTextureRegion characters[6];
+    short sprites[4][2];
+} StoryTextureLayout;
+
 typedef struct StoryTextureArchive {
     int count;
     int remap[1]; /* Followed by a count and relative bundle pointers. */
@@ -29,6 +36,7 @@ extern char StoryMusicPath[], StoryHudPath[];
 extern char StoryCharacterDirectory[], StorySpriteFormat[], StoryPortraitFormat[];
 extern StoryTextureRegion StoryTextureRegions[];
 extern short StorySpriteOrigins[4][2];
+extern StoryTextureLayout StoryTextureData;
 extern GsSPRITE StorySprites[4];
 extern short StoryMapTable[]; /* Interleaved event and map identities. */
 extern unsigned char StoryCaptionPalette[32];
