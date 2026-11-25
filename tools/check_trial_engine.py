@@ -67,7 +67,7 @@ class TrialMachine(MotionMachine):
         }
         self.redirects = {}
         for address, code, entries in sources or ():
-            self.load_source(address, code)
+            self.load_source(address, code, entries)
             for original, offset in entries:
                 self.redirects[original] = address + offset
                 if original == symbols["EvaluateSpline"]:

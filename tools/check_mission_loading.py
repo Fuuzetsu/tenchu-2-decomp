@@ -80,7 +80,7 @@ class LoadingMachine(ThinkingMachine):
             put(self, CODE, code)
             put(self, MEMORY_C, memory)
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {target: entry for entry, target in routes.items()}
         for entry, target in routes.items():

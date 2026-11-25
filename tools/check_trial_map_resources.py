@@ -116,7 +116,7 @@ class ResourceMachine(ThinkingMachine):
         self.mutations, self.occurrences, self.totals = {}, Counter(), Counter()
         self.routes = {}
         for at, code, entries in sources:
-            self.load_source(at, code)
+            self.load_source(at, code, entries)
             self.routes.update((entry, at + offset) for entry, offset in entries)
         for entry, at in self.routes.items():
             self.cpu.hook_add(

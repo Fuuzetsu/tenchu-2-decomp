@@ -1373,3 +1373,7 @@ PROVIDE(SdkDisplayOffsetY = 0x800ceddc);
 PROVIDE(SdkClearTiles = 0x800cedb0);
 PROVIDE(SdkInitialLightMatrix = 0x800cee88);
 PROVIDE(SdkInitialColorMatrix = 0x800ceea8);
+PROVIDE(InvSquareRoot = 0x8006fd50);
+PROVIDE(SdkNormalizeComponents = 0x8006fe50);
+PROVIDE(SdkSquareRootTable = 0x800889a8);
+PROVIDE(SdkInvSquareRootTable = 0x80088b3c);

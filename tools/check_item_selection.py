@@ -56,7 +56,7 @@ class SelectionMachine(ThinkingMachine):
         for address, contents in code:
             put(self, address, contents)
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.redirects = self.routes
         self.canonical = {target: entry for entry, target in self.routes.items()}

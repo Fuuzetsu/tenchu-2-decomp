@@ -122,7 +122,7 @@ class RotationTrace:
         self.table = TABLE if sources else symbols["SdkRotationTrig"]
         self.routes, self.entries = {}, Counter()
         for base, payload, routes in sources:
-            machine.load_source(base, payload)
+            machine.load_source(base, payload, routes)
             for old, offset in routes:
                 self.routes[old] = base + offset
         for old, new in self.routes.items():

@@ -43,7 +43,7 @@ class MapMachine(ThinkingMachine):
         self.screen_mutation = None
         self.routes = {}
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {target: entry for entry, target in self.routes.items()}
         for entry, target in self.routes.items():

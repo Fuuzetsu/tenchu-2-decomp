@@ -4419,6 +4419,52 @@
       "functions": [
         "gte_init"
       ]
+    },
+    {
+      "source": "src/sdk/gte_square_root.s",
+      "kind": "asm",
+      "start": "0x5e4c0",
+      "size": 132,
+      "functions": [
+        "SquareRoot0"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_inverse_root.s",
+      "kind": "asm",
+      "start": "0x5e550",
+      "size": 140,
+      "functions": [
+        "InvSquareRoot"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_normalize.s",
+      "kind": "asm",
+      "start": "0x5e5dc",
+      "size": 308,
+      "functions": [
+        "VectorNormalS",
+        "VectorNormal",
+        "VectorNormalSS",
+        "SdkNormalizeComponents"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_square_root_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x771a8",
+        "size": 384
+      }
+    },
+    {
+      "source": "src/sdk/gte_inverse_root_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x7733c",
+        "size": 384
+      }
     }
   ],
   "game/event.bin": [
@@ -8202,6 +8248,52 @@
       "functions": [
         "gte_init"
       ]
+    },
+    {
+      "source": "src/sdk/gte_square_root.s",
+      "kind": "asm",
+      "start": "0x50830",
+      "size": 132,
+      "functions": [
+        "SquareRoot0"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_inverse_root.s",
+      "kind": "asm",
+      "start": "0x508c0",
+      "size": 140,
+      "functions": [
+        "InvSquareRoot"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_normalize.s",
+      "kind": "asm",
+      "start": "0x5094c",
+      "size": 308,
+      "functions": [
+        "VectorNormalS",
+        "VectorNormal",
+        "VectorNormalSS",
+        "SdkNormalizeComponents"
+      ]
+    },
+    {
+      "source": "src/sdk/gte_square_root_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x6c754",
+        "size": 384
+      }
+    },
+    {
+      "source": "src/sdk/gte_inverse_root_table.c",
+      "functions": [],
+      "data": {
+        "start": "0x6c8e8",
+        "size": 384
+      }
     }
   ],
   "trial/datamng.bin": [

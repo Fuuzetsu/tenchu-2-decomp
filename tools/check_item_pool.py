@@ -89,7 +89,7 @@ class ItemMachine(ThinkingMachine):
             put(self, address, data)
         self.redirects = dict(routes)
         for address, data, entries in sources:
-            self.load_source(address, data)
+            self.load_source(address, data, entries)
             self.redirects.update(
                 (entry, address + offset) for entry, offset in entries
             )

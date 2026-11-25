@@ -1140,3 +1140,7 @@ PROVIDE(SdkClearTiles = 0x800ca608);
 PROVIDE(SdkInitialLightMatrix = 0x800ca6e0);
 PROVIDE(SdkInitialColorMatrix = 0x800ca700);
 PROVIDE(GsInitGraph2 = 0x80064c80);
+PROVIDE(InvSquareRoot = 0x800620c0);
+PROVIDE(SdkNormalizeComponents = 0x800621c0);
+PROVIDE(SdkSquareRootTable = 0x8007df54);
+PROVIDE(SdkInvSquareRootTable = 0x8007e0e8);

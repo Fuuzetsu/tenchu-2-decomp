@@ -61,7 +61,7 @@ class AimMachine(ThinkingMachine):
             put(self, CODE, code)
             self.redirects[symbols["TraceItemAim"]] = CODE
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             self.redirects.update(
                 (entry, address + offset) for entry, offset in entries
             )

@@ -149,7 +149,7 @@ class PresentationMachine(ThinkingMachine):
         for address, data in self.code.values():
             self.load_source(address, data)
         for address, data, entries in sources:
-            self.load_source(address, data)
+            self.load_source(address, data, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {address: entry for entry, address in self.routes.items()}
         self.boundaries = {symbols[name]: row for name, row in BOUNDARY_NAMES.items()}

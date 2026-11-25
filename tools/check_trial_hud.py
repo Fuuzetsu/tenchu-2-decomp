@@ -124,7 +124,7 @@ class HudMachine(ThinkingMachine):
         self.bounded_items, self.bounded_numbers = True, False
         self.routes = {}
         for address, payload, entries in code:
-            self.load_source(address, payload)
+            self.load_source(address, payload, entries)
             self.routes.update(
                 (original, address + offset) for original, offset in entries
             )

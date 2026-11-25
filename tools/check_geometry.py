@@ -30,6 +30,16 @@ ATAN = 0x80070B50
 RETURN = 0x80010000
 SOURCE_ARENA = 0x81000000
 SOURCE_CAPACITY = 0x100000
+# Complete, reviewed GAME/TRIAL SDK bodies. Public vector entries contain only
+# CPU instructions; their shared helper owns the SQR/GPF transfers.
+SDK_MATH_BODIES = {
+    0x8006FCC0: ("root", 132),
+    0x8006FD50: ("inverse", 140),
+    0x8006FE50: ("normal", 192),
+    0x80062030: ("root", 132),
+    0x800620C0: ("inverse", 140),
+    0x800621C0: ("normal", 192),
+}
 
 
 def memory_address(address):
@@ -316,6 +326,7 @@ class Machine:
         self.cpu.mem_map(0, 0x200000)
         self.cpu.mem_write(0x12000, image[2048:])
         self.source_mapped = False
+        self.math_sources = {}
         self.gte = [0] * 32
         self.sqrt_inputs = []
         self.cpu.hook_add(
@@ -325,7 +336,7 @@ class Machine:
             end=sqrt_address + 0x7C,
         )
 
-    def load_source(self, address, code):
+    def load_source(self, address, code, entries=()):
         physical = address & 0x1FFFFFFF
         source = SOURCE_ARENA & 0x1FFFFFFF
         if source <= physical < source + SOURCE_CAPACITY:
@@ -337,8 +348,72 @@ class Machine:
         elif not 0 <= physical <= 0x200000 - len(code):
             raise ValueError("independent source is outside fixture code/RAM storage")
         self.cpu.mem_write(physical, code)
+        # Explicit original-entry metadata identifies relocated SDK math. This
+        # does not inspect arbitrary source bytes or replace a function result.
+        for original, offset in entries:
+            if original not in SDK_MATH_BODIES:
+                continue
+            kind, size = SDK_MATH_BODIES[original]
+            if not 0 <= offset <= len(code) - size:
+                raise ValueError("relocated SDK math body exceeds its source span")
+            entry = address + offset
+            if original in self.math_sources:
+                if self.math_sources[original] != entry:
+                    raise ValueError("SDK math source entry was loaded twice")
+                continue
+            self.math_sources[original] = entry
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE,
+                self.source_math_hook,
+                (kind, entry, original),
+                begin=entry,
+                end=entry + size - 4,
+            )
+
+    def source_math_hook(self, cpu, address, size, data):
+        kind, entry, original = data
+        if kind != "normal":
+            if kind == "root" and address == entry:
+                self.sqrt_inputs.append(cpu.reg_read(mips.UC_MIPS_REG_A0))
+            Machine.sqrt_hook(self, cpu, address, size, None)
+            return
+        # Existing aiming/projectile fixtures record the last normalization
+        # instruction before an actual CPU overflow. Keep that observation in
+        # retail coordinates without changing the executed instruction or PC.
+        self.normal_address = original + address - entry
+        instruction = struct.unpack("<I", cpu.mem_read(memory_address(address), 4))[0]
+        if instruction >> 26 != 0x12:
+            return
+        rs, rt, rd = ((instruction >> shift) & 31 for shift in (21, 16, 11))
+        if rs == 4:
+            value = cpu.reg_read(mips.UC_MIPS_REG_0 + rt)
+            if rd == 30:
+                self.gte[31] = (
+                    32
+                    - (value if value < 0x80000000 else value ^ 0xFFFFFFFF).bit_length()
+                )
+            elif rd in (8, 9, 10, 11):
+                self.gte[rd] = short(value)
+            else:
+                raise ValueError("unexpected relocated normalization transfer")
+        elif rs == 0:
+            cpu.reg_write(mips.UC_MIPS_REG_0 + rt, self.gte[rd] & 0xFFFFFFFF)
+        elif instruction in (0x4AA00428, 0x4B90003D):
+            # Preserve HeightMachine.normal's existing bounded MAC model.
+            for index in range(3):
+                self.gte[25 + index] = signed(
+                    self.gte[9 + index] ** 2
+                    if instruction == 0x4AA00428
+                    else self.gte[8] * self.gte[9 + index]
+                )
+        else:
+            raise ValueError("unsupported relocated normalization COP2 operation")
+        cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
 
     def sqrt_hook(self, cpu, address, size, data):
+        if address in self.math_sources:
+            # The explicit source redirect will enter its own arithmetic hook.
+            return
         if address == self.sqrt_address:
             self.sqrt_inputs.append(cpu.reg_read(mips.UC_MIPS_REG_A0))
         instruction = struct.unpack("<I", cpu.mem_read(memory_address(address), 4))[0]

@@ -99,7 +99,7 @@ class LoadingMachine(ThinkingMachine):
         )
         self.routes = {}
         for address, code, entries in sources:
-            self.load_source(address, code)
+            self.load_source(address, code, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {at: entry for entry, at in self.routes.items()}
         for entry, at in self.routes.items():

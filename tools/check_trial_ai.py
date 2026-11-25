@@ -58,7 +58,7 @@ class AIMachine(TrialMachine):
     def __init__(self, image, module, symbols, gp, sources=None):
         super().__init__(image, symbols, gp)
         for address, code, entries in sources or ():
-            self.load_source(address, code)
+            self.load_source(address, code, entries)
             self.redirects.update(
                 (original, address + offset) for original, offset in entries
             )

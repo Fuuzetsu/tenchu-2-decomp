@@ -18056,3 +18056,121 @@ partial reviewed census becomes 472. Data and assembly coverage are unchanged.
 Comparisons, probes, fixtures, inventory and logs remain ignored under
 .build/sdk-display-20261125, .build/match and .build/fixtures. No game content,
 captured RAM or generated disassembly is committed.
+
+## SDK root tables, normalization entries and terrain consumers (2026-11-25)
+
+Primary evidence is the hash-checked JP GAME.EXE and TRIAL.EXE, beginning from
+local 59b65c0. Complete bodies also compare against read-only T1 main.exe,
+SHA-256 0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+File/address bases come from each PS-X header (T2 80011800, T1 80010800).
+
+| Complete span | GAME | TRIAL | T1 | Bytes | Relocated words TRIAL / T1 |
+| --- | --- | --- | --- | ---: | ---: |
+| SquareRoot0 | 8006fcc0 | 80062030 | 800779a4 | 132 | 2 / 1 |
+| InvSquareRoot | 8006fd50 | 800620c0 | 80077a34 | 140 | 2 / 1 |
+| Vector entries and shared arithmetic | 8006fddc | 8006214c | 80077ac0 | 308 | 4 / 3 |
+
+Only the square/reciprocal table HI/LO operands and two calls to the internal
+normalizer differ. All other words, including return delays, compare literally.
+SquareRoot0 excludes twelve following zero alignment bytes. The 308-byte group
+contains VectorNormalS at +0, VectorNormal at +20, VectorNormalSS at +68 and the
+helper at +116. The first public entry jumps to +80, sharing the short-store tail
+with VectorNormalSS. Reference spans record entry fragments without duplicating
+that tail or claiming that twenty bytes alone implement VectorNormalS.
+
+Sibling sources were consulted read-only at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt supplies the SquareRoot0, InvSquareRoot and three
+  VectorNormal names and MSC01/MSC02 object context. include/psxsdk/libgte.h
+  corroborates the available public declarations. Full original bodies and T2
+  callers establish the transfer; there are no T2 debug symbols. No alternative
+  compiler profile is inferred from the object labels.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  private/tenchu2-campaign-20261108/math-oracle.py records the earlier signed LZCS
+  model and full-word root input conventions. It is read only; no new run of that
+  script or new private-record replay is claimed. The local check_geometry and
+  check_terrain_height numerical models provide the fixture implementation base.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511,
+  README.md, and ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003,
+  BIZHAWK.md, retain the ordinary desktop capture/replay distinction. No new
+  ordinary-play capture or hardware validation was made in this increment.
+
+The root table is GAME 800889a8 / TRIAL 8007df54 / T1 80090898; the reciprocal
+table is GAME 80088b3c / TRIAL 8007e0e8 / T1 80090a2c. Each contains 192 signed
+halfwords for normalized inputs 64..255. All three images have identical values.
+Exact integer construction, independently checked against the images, gives:
+
+- Square root: isqrt(n << 18), SHA-256
+  45ca1b7b619b33961c03c82243b8baf59fc50c49b4d7eefc94b76edbd417a5c8.
+- Reciprocal root: isqrt((1 << 30) // n), SHA-256
+  98417c6f4c8ee55f2586ead71b0c67586f64ba0b3018fd8ee69e5861ac8c07ca.
+
+The mutable C initializers own only 384 bytes each. T2's fourteen zero bytes
+between its sine/root tables and twenty between root/reciprocal remain padding.
+The source fixture links the three tables at their original relative offsets:
+0, 2064 and 2468, spanning 2852 bytes, with separate 32-byte guards. This layout
+matters: negative signed root inputs read before the nominal table, and zero
+normalization reads reciprocal index -64. Original signed loads and adjacent
+values remain intact, rather than substituting a mathematical square root or
+normalizing zero through a new branch.
+
+The assembly names register roles, shared tails and arithmetic phases while
+retaining explicit COP2 transfers/latency, AT use and trapping operations. The
+helper takes and returns components in T0..T2, returns length squared in V0 and
+preserves A3 as the caller's saved return address. Its three public wrappers
+capture all inputs before storing output, retain padding and narrow the GTE inputs
+to signed low halfwords even when the public input uses words. These instruction
+and register-ABI properties justify separate SDK assembly ownership; they are not
+counted as recovered matching C or additional handwritten game functions.
+
+Arithmetic companions express leading-sign-bit reduction, even exponents,
+unchecked signed samples, ordered stores and low-halfword products in scalar C.
+The normalizer explicitly retains the two real trapping ADD instructions in a
+small inline arithmetic helper; these are required CPU semantics, not compiler
+padding or register constraints. SquareRoot0/InvSquareRoot emit 148/152 bytes;
+each public normalizer emits 292. No scalar companion reproduces the retained
+GTE register side effects, so they remain separate from the exact assembly build.
+
+tools/check_sdk_normalize.py executes retail, rebuilt, independent assembly and
+scalar companions with code and tables relocated. The original table region and
+guards are poisoned; old reads/writes fail. Complete owned buffers, retained
+padding, signed sample addresses/load widths, ordered height queries and returning
+ABI compare. Table/output and input/output overlaps include stores beyond the last
+reciprocal entry into the checked guard. Live table-read callbacks change input
+components after their required capture. The first three lanes also compare the
+bounded GTE state. The numerical model retains the existing LZCS/SQR/GPF MAC
+behavior; IR saturation, flags, RGB FIFO, hardware timing and scalar GTE effects
+are explicitly outside its claims.
+
+Per image, 14,014 root/inverse input pairs, 3,723 normalizations, 207 overlaps and
+fifteen live changes pass. The normalizations include 336 overflow cases stopped
+at the exact trapping ADD; both ordered operands and preceding output state are
+checked. Seven complete game consumers independently link: GetVectorLength,
+GetMapVectorLength, GetTerrainHeight, TraceTerrainRay, TraverseTerrainRay,
+TraceItemAim and TraceGrappleAim. Their 1,714 cases execute real height queries,
+including zero/negative/positive step counts, water/material and slope branches.
+Another 96 carried aiming calls retain the cached terrain state and include a
+mid-sequence material mutation. No height or normalization result is supplied.
+
+The common fixture source loader now accepts the existing original-entry metadata.
+Twenty-six loader loops forward it, enabling bounded COP2 execution at relocated
+root/inverse/helper addresses without inspecting arbitrary code bytes or supplying
+function results. It skips the obsolete original root observation, records the
+relocated call once, and canonicalizes only the recorded normalization fault
+location without changing executed addresses or instructions for that comparison.
+This preserves the existing
+projectile overflow checks, which still raise real Unicorn CPU exceptions.
+The trial engine regression passes 1,905 cases, and projectiles pass 3,379 cases/
+carried steps, including their documented supplied boundaries and SDK traps.
+
+All thirteen images rebuild exactly. Test passes 37 tests and 291-file Python
+lint/format. Exact C text remains 1013 image-local bodies /
+515728 bytes / 764 units. Reviewed assembly becomes 10456 bytes / twelve units /
+fifteen entries per main/trial image. Data-only ownership is 61 units / 89303 bytes.
+Main SDK review becomes 49 of 452 provisional entries, with 26 extent conflicts,
+25 gaps, 33 call and 329 data-pointer targets unresolved. Trial's partial reviewed
+census is 478. Ordinary-play evidence is unchanged. Generated comparisons, compiler
+probes, inventory, fixtures and logs remain ignored under
+.build/sdk-normalize-20261125, .build/match and .build/fixtures. No game binary,
+asset, captured RAM or generated disassembly is committed.

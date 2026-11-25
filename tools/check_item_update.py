@@ -124,7 +124,7 @@ class UpdateMachine(ThinkingMachine):
                 }
             )
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             self.redirects.update(
                 (entry, address + offset) for entry, offset in entries
             )

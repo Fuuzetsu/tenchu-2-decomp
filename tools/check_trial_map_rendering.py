@@ -81,7 +81,7 @@ class RenderingMachine(ThinkingMachine):
         self.projection = (16, (137, -211))
         self.routes = {}
         for at, code, entries in sources:
-            self.load_source(at, code)
+            self.load_source(at, code, entries)
             self.routes.update((entry, at + offset) for entry, offset in entries)
         self.canonical = {at: entry for entry, at in self.routes.items()}
         for entry, at in self.routes.items():

@@ -158,7 +158,7 @@ class CameraMachine(ThinkingMachine):
         self.heights, self.hits, self.underwater = None, None, False
         self.real_view = False
         for at, data, entries in sources:
-            self.load_source(at, data)
+            self.load_source(at, data, entries)
             for entry, offset in entries:
                 self.route(entry, at + offset)
         if code:

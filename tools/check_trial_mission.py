@@ -128,7 +128,7 @@ class MissionMachine(ThinkingMachine):
         super().__init__(image, gp=0x80083A44, sqrt_address=symbols["SquareRoot0"])
         self.symbols, self.routes, self.names = symbols, {}, {}
         for at, code, entries in sources:
-            self.load_source(at, code)
+            self.load_source(at, code, entries)
             for name, offset in entries:
                 original, destination = symbols[name], at + offset
                 self.routes[original] = destination

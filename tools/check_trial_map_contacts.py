@@ -85,7 +85,7 @@ class ContactMachine(ThinkingMachine):
         self.terrain_nodes, self.terrain_heights, self.probes = (NODE,), (750,), 0
         self.routes = {}
         for address, contents, entries in sources:
-            self.load_source(address, contents)
+            self.load_source(address, contents, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {
             destination: entry for entry, destination in self.routes.items()

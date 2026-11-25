@@ -50,11 +50,12 @@ now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 499 C functions / 278,448 text bytes in 377 units
 (481 game-region functions and eighteen SDK functions),
-plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,271
+plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 40,039
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
-three reviewed SDK rotation bodies add 1,712 bytes, bringing assembly ownership
-to 9,876 bytes / nine units, counted separately from C. Another 33 complete game
+nine reviewed SDK entries cover rotation, roots and normalization, adding 2,292
+bytes and bringing assembly ownership to 10,456 bytes / twelve units, counted
+separately from C. Another 33 complete game
 C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
@@ -82,8 +83,8 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is now 450 provisional entries, with forty-three reviewed: eighteen matching C, twenty-two
-unowned C drafts and three assembly bodies with scalar companions.
+is now 452 provisional entries, with forty-nine reviewed: eighteen matching C,
+twenty-two unowned C drafts and nine assembly entries with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
 bytes; an exact older-compiler probe is retained outside matching coverage while
@@ -144,7 +145,18 @@ image with SDK state relocated, including 36 zero-width initialization traps and
 unchecked neighboring-buffer aliases. Actual geometry-offset/far-color transfers
 and ordering insertion execute. GPU publication, geometry hardware initialization,
 synchronization and low-level table filling remain supplied; ordinary-play evidence
-is unchanged. Main SDK review reaches 43 of 450 provisional entries.
+is unchanged. Main SDK review now covers 49 of 452 provisional entries.
+Complete square-root, inverse-root and vector normalization now have 580 exact
+reviewed SDK assembly bytes per image, with separately checked scalar companions.
+Two 192-entry tables add 768 exact C data bytes per image. Signed neighbor reads,
+zero-vector lookup, low-halfword inputs, overlapping outputs and trapping square
+sums are retained. Four execution lanes pass 14,014 root/inverse pairs, 3,723
+normalizations including 336 traps, 207 overlaps and fifteen live changes per image.
+Actual height queries and complete terrain/item/grapple traces pass 1,714 consumer
+cases and 96 carried aiming calls. GTE flags/timing and scalar companions' GTE
+register side effects remain outside the bounded numerical model; exact assembly
+preserves the original instructions. Matching C text and ordinary-play evidence
+are unchanged.
 The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
 140 exact initialized C bytes. Their relocated consumers pass 646 preparation
 regressions/entry records, 777 title selections/live changes, 47 movie cases and
@@ -198,7 +210,7 @@ game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
 TRIAL.EXE now adds 402 matching C functions / 180,808 text bytes in
 290 units (384 game/engine and eighteen SDK functions), plus 1,798 read-only
-switch/initializer bytes and 23,232 initialized
+switch/initializer bytes and 24,000 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
 separate actor-update variant with trial water/distance rules and allocator
@@ -260,10 +272,10 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 472 reviewed entries remain a
-partial census: 402 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and twenty-two complete unowned SDK drafts. Six assembly bodies are the established
-handwritten game functions; three SDK rotation bodies also have scalar C companions.
+executed draft with 30 differing words. Trial's 478 reviewed entries remain a
+partial census: 402 matching C, fifteen reviewed assembly entries, 39 game/engine
+drafts and twenty-two complete unowned SDK drafts. Six assembly entries are the
+established handwritten game functions; nine SDK entries have scalar companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
@@ -581,8 +593,8 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 1,013 function bodies / 515,728 text bytes in 764 units, counting
 shared functions separately in each compiled image.
-57 separate data units now own 87,767 initialized bytes: twenty-six main
-units / 39,998 bytes across actor, terrain, stealth, AI and item tables, including
+61 separate data units now own 89,303 initialized bytes: twenty-eight main
+units / 40,766 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
@@ -592,10 +604,11 @@ all 33 spline basis rows, standard/stealth camera poses, mode selectors and orig
 plus both mutable model color banks and their lazy-initialization sentinel,
 nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
 intervals, plus fifteen named effect handlers, both particle-burst tables and the
-SDK quarter-sine, arctangent and packed rotation tables, plus the thirteen movie
+SDK quarter-sine, arctangent, packed rotation, square-root and reciprocal-root
+tables, plus the thirteen movie
 lengths, seven rank rewards, 36 map/title pairs and both complete pause commands.
-Seven trial data units own its color initializer, music catalog, effect handlers,
-burst tables and three SDK math tables, totaling 23,232 bytes. Two event units
+Nine trial data units own its color initializer, music catalog, effect handlers,
+burst tables and five SDK math tables, totaling 24,000 bytes. Two event units
 own 632 bytes of texture layout and event/map selection data. Twenty-two game data-module units /
 23,905 bytes own actor, motion, cast, stealth, weapon-timing and loot definitions.
 These are counted separately from text units/functions.
@@ -15752,3 +15765,75 @@ Next continue main engine matching gaps and SDK source/object/data ownership,
 then remaining game/editor executables and modules. Complete-boundary and ordinary-
 play audits remain open. Comparisons, probes, inventories and logs stay ignored
 under .build/sdk-display-20261125, .build/match and .build/fixtures.
+
+## SDK roots, vector normalization and real aiming consumers (2026-11-25)
+
+Starting from 59b65c0, complete SquareRoot0 (132), InvSquareRoot (140) and the
+three-entry vector normalization group plus register-ABI helper (308) have readable
+reviewed assembly and separately checked scalar companions. All 580 instruction
+bytes per image match. Full T1/GAME/TRIAL comparisons differ only at explicit
+table addresses and helper calls. Manual COP2 transfers, AT use, scheduled delays
+and the helper's T0..T2/V0/A3 ABI justify retaining SDK assembly independently of
+matching C. No compiler profile or game-function exception is added.
+
+VectorNormalS's twenty-byte entry branches into VectorNormalSS's shared short-
+output tail; the complete group owns that tail once. VectorNormal and
+VectorNormalSS are distinct public callable entries previously inside the same
+provisional 116-byte span. SdkNormalizeComponents names the 192-byte internal
+register-ABI helper descriptively. Six reviewed SDK entries are added per image,
+with the shared-tail distinction explicit in the reference table.
+
+Two mutable 192-halfword tables now match 768 C data bytes per image. Integer
+construction reproduces every value: floor(sqrt(n * 2^18)) and
+floor(sqrt(floor(2^30 / n))), n=64..255. Fourteen zero bytes after the existing
+sine table and twenty after the root table remain unowned padding. Independent
+source retains their relative layout, since negative root inputs read neighboring
+storage and zero normalization samples reciprocal index -64. Root -1 returns
+zero; inverse -1 leaves outputs untouched and returns -1. The reciprocal sample
+precedes exponent then mantissa stores, preserving overlapping outputs/tables.
+
+Vector normalization samples signed low halfwords even from word VECTOR inputs,
+returns the squared input length, and reads all components before any output.
+The two ordered square additions retain their actual trapping ADD instructions
+in the scalar companion; oversized sums are not wrapped or clamped. Scalar sizes
+are 148/152 bytes for the roots and 292 for each public normalizer. These remain
+arithmetic companions, not matching C or a replacement for GTE register effects.
+
+check_sdk_normalize.py runs retail, rebuilt, independently linked assembly and
+scalar companions. Source code, all three contiguous math tables and their guards
+relocate; original-table reads/writes are rejected. Every image passes 14,014
+root/inverse pairs with independent integer expectations, 3,723 normalizations
+including 336 ordered ADD traps, 207 overlaps and fifteen live changes at table
+reads. Full buffers, padding, signed sample addresses, ordered queries and returning
+ABI agree. Bounded GTE register state agrees across the three assembly lanes.
+The scalar lane does not claim GTE side effects; IR saturation, flags, RGB FIFO
+and timing remain outside the inherited LZCS/SQR/GPF numerical model.
+
+Seven complete game consumers also relocate. Actual GetTerrainHeight, terrain
+ray/traversal, item/grapple aiming and both length routines pass 1,714 cases per
+image. Another 96 carried aiming calls retain the real terrain cursor across
+calls and a mid-sequence material change. No terrain or normalization return is
+supplied in this suite. This adds no ordinary-play or rendered evidence.
+
+Existing source loaders now forward their original-entry metadata to the shared
+fixture loader, which installs the same bounded COP2 model on complete relocated
+SDK bodies. It records square-root arguments once and reports normalization fault
+locations in original coordinates. No function result is supplied. Existing
+trial engine checks pass 1,905 cases; trial projectiles pass 3,379 cases/steps,
+including their actual CPU overflow exceptions and carried aiming/ownership.
+
+All thirteen images pass check-all; test passes 37 tests and 291-file Python
+lint/format. Matching C remains 1,013 image-local functions /
+515,728 text bytes / 764 units. Each main/trial image has 10,456 reviewed assembly
+bytes / twelve units / fifteen entries, including six handwritten game bodies.
+Data-only ownership reaches 61 units / 89,303 bytes: main 28 / 40,766 and trial
+nine / 24,000. Main .data is 40,039 bytes; other section counts are unchanged.
+Main SDK census is 452 provisional / 49 reviewed (18 exact C, 22 drafts, nine
+assembly entries with companions), with 26 extent conflicts, 25 total gaps,
+33 unresolved call targets and 329 data-pointer targets. The game census and its
+SystemOut extent conflict remain unchanged. Trial's partial reviewed census is 478.
+
+Continue remaining main engine matches, source data/SDK ownership and the other
+executables/modules, keeping ordinary BizHawk capture/replay separate from these
+authored cases. The full goal remains active. Generated comparisons, compiler
+probes, inventory and logs stay ignored under .build/sdk-normalize-20261125.

@@ -78,7 +78,7 @@ class BackgroundMachine(ThinkingMachine):
         self.symbols = symbols
         self.routes = dict(routes)
         for address, data, entries in sources:
-            self.load_source(address, data)
+            self.load_source(address, data, entries)
             self.routes.update((entry, address + offset) for entry, offset in entries)
         self.canonical = {target: entry for entry, target in self.routes.items()}
         self.events, self.counts, self.changes = [], {}, {}
