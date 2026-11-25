@@ -29,7 +29,7 @@ int main(void)
     } while (i < 10);
     CurrentSequence = MissionSequenceStarts[
         CurrentCharacter = SaveState->selected_character][SaveState->selected_mission];
-    if (SaveState->unknown08 & 0x10) {
+    if (SaveState->game_flags & GAME_FLAG_SKIP_TO_GAMEPLAY) {
         while ((SequenceRecords[CurrentSequence].kind & 0xf0) != 0x30)
             CurrentSequence++;
     }

@@ -34,7 +34,7 @@ short RunMission(void)
     short *pixels, *palette;
     int carried_flags;
 
-    SaveState->unknown08 &= 0x7f;
+    SaveState->game_flags &= ~GAME_FLAG_POWER_ATTACK;
     MissionStats->outcome = 0;
     PrepareMissionArea();
     ShowMissionLoading(0);
@@ -178,8 +178,8 @@ short RunMission(void)
         }
     }
     ResetPadActuators();
-    if ((SaveState->unknown08 & 4) && ReadPadPorts() == 0x4f40)
-        SaveState->unknown08 |= 0x40;
+    if ((SaveState->game_flags & GAME_FLAG_ALL_GRAND_MASTERS) && ReadPadPorts() == 0x4f40)
+        SaveState->game_flags |= GAME_FLAG_SHOW_DAMAGE;
     VSync(0);
     switch (SaveState->control_type) {
     case 0:
@@ -274,7 +274,7 @@ short RunMission(void)
                     for (i = 29; i > 0; i--)
                         pause_history[i] = pause_history[i - 1];
                     pause_history[0] = buttons;
-                    if (!(SaveState->unknown08 & 0x80)) {
+                    if (!(SaveState->game_flags & GAME_FLAG_POWER_ATTACK)) {
                         for (i = 0; i < 11; i++) {
                             if (PauseHealingCommand[i] != pause_history[i])
                                 break;
@@ -293,7 +293,7 @@ short RunMission(void)
                     if (i == 26) {
                         previous_buttons = 0;
                         buttons = 8;
-                        SaveState->unknown08 |= 0x80;
+                        SaveState->game_flags |= GAME_FLAG_POWER_ATTACK;
                     }
                 }
                 if (!(previous_buttons & 9) && buttons && (buttons & 8)) {
@@ -303,7 +303,7 @@ short RunMission(void)
                 }
             }
         }
-        if (SaveState->unknown08 & 0x40)
+        if (SaveState->game_flags & GAME_FLAG_SHOW_DAMAGE)
             DrawHudNumber(StoryDamage, 150, -100, 2);
         PresentFrame(2);
         UpdateActorActivation();
@@ -443,6 +443,6 @@ cleanup:
     LastAllocation = 0;
     PadButtonMapping = GamePadButtonMapping;
     StopXaTrack();
-    SaveState->unknown08 &= ~0x40;
+    SaveState->game_flags &= ~GAME_FLAG_SHOW_DAMAGE;
     return outcome;
 }

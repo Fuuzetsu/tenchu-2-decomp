@@ -41,7 +41,7 @@ short SelectMissionEquipment(void)
     }
 
     remaining = 12;
-    if (SaveState->unknown08 & 4)
+    if (SaveState->game_flags & GAME_FLAG_ALL_GRAND_MASTERS)
         remaining = 24;
     images = RelocatePointerBundle(LoadFile(EquipmentImageArchivePath));
     background = CreateBackground(LoadTimImage((unsigned long *)images->entries[0]));

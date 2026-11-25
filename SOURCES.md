@@ -17578,3 +17578,111 @@ draft, reviewed assembly, provisional function census and ordinary-play coverage
 are unchanged. Data hashes, linked fixtures and logs stay ignored under
 .build/campaign-screen-20261125, .build/match and .build/fixtures. No binary,
 asset, capture or generated compiler/disassembly output is committed.
+
+## Main pause commands and shared save flags (2026-11-25)
+
+The hash-verified JP GAME.EXE is the primary source. The complete 76-byte span
+80085c2c..80085c78 has SHA-256
+2f42162594189675c972724a210f2c59f61a8be2b7fe743c53203afa17b3a1eb.
+pause_command_data.c uses the existing signed-halfword declarations and normal
+pinned GCC 2.8.1, with no special flags, padding objects or instruction edits.
+
+| Binding | Address / file offset | Extent | SHA-256 |
+| --- | --- | --- | --- |
+| PauseHealingCommand | 80085c2c / 7442c | 11 halfwords / 22 bytes | 3fba5bd7461c54821f55fee3c67e20f06ed3525239c77c07a8de673016e1d7ad |
+| PausePowerCommand | 80085c44 / 74444 | 26 halfwords / 52 bytes | 2dc521685aaedb27710f82f700c252caaca7a977212974393100d0104231569a |
+
+The two bytes between arrays are natural internal alignment. The following
+AmbientSoundIntervals at 80085c78 belongs to its existing separate C unit. This
+grouping does not assert an original translation-unit boundary.
+
+The complete matching RunMission at 80064a34 / 5,588 bytes establishes both
+bindings and comparison order. Its 320-byte frame holds 32 history halfwords at
+sp+a0; only thirty are shifted. At 80065568 the pad result is narrowed to signed
+short, with -1 normalized to zero in the pause loop. Nonzero health and changed
+input permit a shift; negative health therefore also permits commands. The
+healing base is loaded at 800655e4/e8 and compared using eleven signed LH reads;
+the power base at 8006564c/650 supplies 26 signed comparisons. History and the
+initial previous-input value remain uninitialized, and the last two history
+slots remain untouched. Healing increments a byte penalty and restores maximum
+health; the power flag suppresses that branch. Both commands resume, but the
+power comparison still follows a successful healing comparison.
+
+check_pause_command_data.py compiles the whole mission, its switch table and
+both command arrays at independent addresses. It verifies all 76 emitted data
+bytes before execution. Complete GsGetTimInfo source is independently linked at
+801b0000 under its established complete-object profile. Its entry counter must
+equal every redirected retail TIM call. Source command data resides at 801a9000;
+the original span remains poisoned throughout CPU execution, and physical/cached
+original reads are rejected. Fixture data/guards and explicit callback writes
+move to the new allocation. The CPU receives neither an address-remapping hook
+nor restored original table contents. Only a host-side copy normalizes the data
+for owned-state comparisons after execution. Ordered table read offsets, widths
+and values, guards and returned-call ABI agree across retail/rebuilt/source lanes.
+
+All 37 command halfwords execute. The 346 existing lifecycle cases pass alongside
+162 complete command sessions / 15,498 frames, six live-table sessions / 510 frames
+and three carried sessions / 263 frames. These exercise all heroes, three caller
+stack fills, held samples, disconnected input, every corrupted/omitted sample,
+partial histories from old stack contents, signed health and detection wraparound.
+Live callbacks change a command before its first or final poll and can make both
+commands match one poll. Repeated pause routes carry health/flags/history and
+apply authored damage between pauses. An initially expected rejection for an
+omitted final release was corrected: the fixture's later manual-exit release
+completes that command in every execution lane. Actor/resource/pad/device calls
+remain supplied; this is CPU/source evidence, not ordinary play.
+
+The shared save byte at 80010008 now has the descriptive field game_flags. Named
+bits are supported by these T2 consumers, not by hypothetical debug symbols:
+
+- Bit 02: RunResults sets it after both first heroes' final records are cleared.
+  In hash-verified MENU.EXE (SHA-256
+  11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8), the candidate
+  selection body at 8010ff30 loads this byte at 80110584/588 and 801105ec/5f0.
+  ANDI 2 and the following branches skip character index two in either direction
+  while locked, establishing GAME_FLAG_TATSUMARU_UNLOCKED. This is consumer
+  inspection, not recovered MENU code or a completed boundary audit.
+- Bit 04: results set it at exactly 29 Grand Master records; equipment capacity
+  then becomes 24 instead of twelve. It also gates the mission's damage-display
+  command. GAME_FLAG_ALL_GRAND_MASTERS describes these progression consumers.
+- Bit 10: main scans forward to the first phase with high nibble 30, supporting
+  GAME_FLAG_SKIP_TO_GAMEPLAY. Campaign retains the original save-handoff masks;
+  bit 08's remaining meaning is unresolved and stays unnamed.
+- Bit 40: RunMission draws StoryDamage while set and clears it on cleanup,
+  establishing GAME_FLAG_SHOW_DAMAGE.
+- Bit 80: the pause command and map-23 ledge condition set it. The damage body
+  requires the attacker to be PlayerActor with health above five, subtracts five
+  health, assigns 1,000 damage, disables that guard path and increments detections.
+  GAME_FLAG_POWER_ATTACK names this effect; mission entry clears it and its pause
+  consumer disables healing. Types, byte stores and operation order are unchanged.
+
+Read-only references were consulted at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/main.exe/STAGE.C supplies T1 mission/debug-input context. No T1 body, command
+  data or symbol is imported as evidence of T2 equivalence.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  docs/tenchu2-native.md and crates/tenchu-core/src/tenchu2/progress.rs supply
+  control/progression context. External private/tenchu2-campaign-20261108/
+  jp-game-module/c/80064a34.c seeds mission/history inspection; jp-menu-code/c/
+  8010ff30.c and menu-selection-oracle.py identify the third-character gate.
+  Original T2 instructions establish the names and preserved behavior. Existing
+  saved mission/campaign/result records supply regression inputs.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  BIZHAWK.md distinguishes its T1 live connection from ordinary read-only
+  inspection. No viewer result supplies T2 command values or play evidence.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the ordinary desktop BizHawk and separate TAS workflows.
+  No play capture or sibling modification is made in this increment.
+
+All thirteen images pass check-all; test passes 37 tests plus 287-file Python
+lint/format. Existing mission checks pass 346 lifecycle, 1,200 music/radar, 240
+population, 1,800 objective / 19,944 step and 600 carried-exit cases. Campaign
+retains 399 transitions, 37 wrappers and 483 saved routes; damage retains 2,048
+eligibility and 408 damage cases. After flag naming, the complete entry checker
+passes 497 cases, and results retain 600 score/record/reward, 28 complete-call
+and 22 glyph cases. Matching text, drafts, reviewed assembly and
+ordinary-play coverage are unchanged. Data ownership adds one unit / 76 bytes.
+Hashes, instruction windows, linked fixtures and logs remain ignored under
+.build/pause-commands-20261125, .build/match and .build/fixtures. No game binary,
+asset, captured RAM or generated compiler/disassembly output is committed.

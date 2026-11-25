@@ -305,7 +305,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor != PlayerActor && (rand() & 3) == 0)
             value = 0;
 #if !TRIAL_ACTOR_CONTROLS
-        if (attacker == PlayerActor && attacker->health > 5 && (SaveState->unknown08 & 0x80))
+        if (attacker == PlayerActor && attacker->health > 5 && (SaveState->game_flags & GAME_FLAG_POWER_ATTACK))
         {
             value = 0;
             attacker->health -= 5;

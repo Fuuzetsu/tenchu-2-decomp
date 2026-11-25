@@ -4387,6 +4387,14 @@
         "start": "0x743a0",
         "size": 140
       }
+    },
+    {
+      "source": "src/game.exe/pause_command_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x7442c",
+        "size": 76
+      }
     }
   ],
   "game/event.bin": [

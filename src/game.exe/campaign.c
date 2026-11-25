@@ -85,11 +85,11 @@ int RunCampaign(void)
                         goto next_sequence;
                 }
                 if (result == -2)
-                    SaveState->unknown08 |= 8;
+                    SaveState->game_flags |= 8;
                 else {
-                    SaveState->unknown08 &= 0xe7;
+                    SaveState->game_flags &= 0xe7;
                     if (result == -1)
-                        SaveState->unknown08 |= 0x10;
+                        SaveState->game_flags |= GAME_FLAG_SKIP_TO_GAMEPLAY;
                 }
                 LaunchExecutable(SaveExecutablePath, 0);
             } else if (result == -2)

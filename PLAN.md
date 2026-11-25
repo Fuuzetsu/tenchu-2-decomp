@@ -50,7 +50,7 @@ now verified; menu/open movie module addresses still need review.
 
 GAME.EXE recovery is 496 C functions / 277,968 text bytes in 374 units
 (481 game-region functions and fifteen SDK functions),
-plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,195
+plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,271
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
 three reviewed SDK rotation bodies add 1,712 bytes, bringing assembly ownership
@@ -129,6 +129,12 @@ regressions/entry records, 777 title selections/live changes, 47 movie cases and
 inputs now execute the full results routine in this suite; eight further calls
 reorder the reward table during drawing. These remain authored CPU checks;
 preparation/results matching gaps and ordinary-play evidence are unchanged.
+The main pause commands add 76 exact initialized C bytes. Their complete mission
+consumer and TIM parser execute with independently linked source and relocated
+tables through 346 existing lifecycle cases and 171 complete authored sessions /
+16,271 frames. Shared save flags now have consumer-backed descriptive names;
+the save-handoff bit whose remaining consumers are unresolved stays unnamed.
+Text/draft counts and ordinary-play evidence are unchanged.
 The event module adds 35 matching C functions / 19,180 text bytes in
 33 units, plus 48 switch-table bytes, for loading/setup, playback/cleanup,
 map selection, motion, camera updates, actor dispatch, interpolation, retained
@@ -552,8 +558,8 @@ positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
 Total exact C is 1,007 function bodies / 514,768 text bytes in 758 units, counting
 shared functions separately in each compiled image.
-56 separate data units now own 87,691 initialized bytes: twenty-five main
-units / 39,922 bytes across actor, terrain, stealth, AI and item tables, including
+57 separate data units now own 87,767 initialized bytes: twenty-six main
+units / 39,998 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
 reveal-input data, mission item unlock placements/selections and campaign
@@ -564,7 +570,7 @@ plus both mutable model color banks and their lazy-initialization sentinel,
 nineteen music cues, 35 introduction/training cues, terminators and 24 ambient
 intervals, plus fifteen named effect handlers, both particle-burst tables and the
 SDK quarter-sine, arctangent and packed rotation tables, plus the thirteen movie
-lengths, seven rank rewards and 36 map/title pairs.
+lengths, seven rank rewards, 36 map/title pairs and both complete pause commands.
 Seven trial data units own its color initializer, music catalog, effect handlers,
 burst tables and three SDK math tables, totaling 23,232 bytes. Two event units
 own 632 bytes of texture layout and event/map selection data. Twenty-two game data-module units /
@@ -15472,3 +15478,60 @@ Exact text stays 1,007 image-local functions / 514,768 bytes / 758 units. The 33
 main game drafts, other image/boundary work, SDK recovery and ordinary-play
 capture/replay remain open. Continue those game/engine matches and source/data
 ownership through all remaining modules; the complete goal stays active.
+
+## Main pause commands and shared save flags (2026-11-25)
+
+Starting from 3f69833, pause_command_data.c owns the 76-byte main-image span
+80085c2c..80085c78: eleven healing halfwords, two natural alignment bytes and
+26 power halfwords. The normal pinned compiler reproduces the whole span. The
+complete RunMission body already matched; this increment adds data ownership and
+consumer evidence without claiming another function or closing a draft.
+
+The history compares full signed halfwords, newest first, and includes releases.
+Only changed inputs with nonzero player health shift its thirty active entries;
+the two remaining slots and initial caller-stack history are not initialized.
+Disconnected input -1 becomes zero while paused. Healing restores maximum health
+and increments the byte detection count, including wraparound; the power flag
+disables healing. The power comparison still runs after a successful heal.
+Successful commands resume immediately. No history clearing, mask comparison or
+new input validation is introduced.
+
+check_pause_command_data.py independently links complete mission/TIM source and
+both C tables. Source data moves to 801a9000; original storage remains poisoned
+and CPU reads are rejected. All 37 command halfwords execute, with matching
+ordered read offsets/widths/values, guards, owned state and returned-call ABI.
+Only the host-side comparison copy normalizes the relocated data. The actual
+parser entry is counted for every redirected TIM call; source instructions and
+emulator address mapping are unchanged.
+
+The suite retains 346 lifecycle cases and adds 162 complete command sessions /
+15,498 frames, six live-table sessions / 510 frames and three carried sessions /
+263 frames. Cases cover all heroes, held repeats, every sample corruption and
+omission, seeded caller history, signed health, detection wraparound, disabled
+healing and repeated pauses with damage between them. Live tables can make both
+commands match one poll. The omitted final release is correctly completed by
+the manual-exit release; an initial fixture expectation was corrected after all
+three execution lanes agreed. Actor/resource/device boundaries remain supplied;
+these authored sessions do not establish ordinary play.
+
+GameSaveState.game_flags replaces unknown08. Verified descriptive bits cover
+Tatsumaru unlock, all Grand Masters, skipping to gameplay, damage display and the
+power attack. The damage consumer requires player health above five, subtracts
+five, assigns 1,000 damage and increments detections. Original MENU instructions
+independently verify the third-character gate for bit two; this inspection does
+not claim recovered MENU source. Bit eight and other unresolved flags remain
+unnamed. Existing instruction differences in C drafts are unchanged.
+
+All thirteen images pass check-all; test passes 37 tests and 287-file Python
+lint/format. The full mission regression retains 346 lifecycle, 1,200 music/radar,
+240 population, 1,800 objective / 19,944 step and 600 carried-exit cases. Campaign
+checks pass 399 transitions, 37 wrappers and 483 saved routes; actor damage retains
+2,048 eligibility and 408 damage cases. Provenance and further checks are recorded
+in SOURCES.md; generated evidence stays under .build/pause-commands-20261125.
+
+Pure-data ownership becomes 57 units / 87,767 bytes, including 26 GAME units /
+39,998 bytes. Main .data becomes 39,271 bytes; small data stays 739. Exact text
+remains 1,007 image-local C functions / 514,768 bytes / 758 units. Main's 33
+game drafts, remaining SDK/data/indirect boundaries, other images and ordinary
+capture/replay remain open. Continue main game/engine matches and source ownership
+through every remaining executable/module; the complete goal stays active.

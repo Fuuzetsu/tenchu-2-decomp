@@ -138,7 +138,7 @@ short ControlCurrentActorLedge(void)
         CurrentActorPosition->vz / 1000 == -112)
     {
         StoryState = 1;
-        SaveState->unknown08 |= 0x80;
+        SaveState->game_flags |= GAME_FLAG_POWER_ATTACK;
         PlayActorSound(0, 1);
     }
     return 1;

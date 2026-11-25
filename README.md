@@ -34,7 +34,7 @@ data lengths exclude the following original padding.
 All thirteen images rebuild exactly. GAME.EXE currently contains **496 recovered
 C functions / 277,968 text bytes**: 481 game-region functions and fifteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 739 bytes of
-small data, alongside 39,195 initialized data bytes. The effect dispatcher includes 48 reviewed
+small data, alongside 39,271 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -138,6 +138,14 @@ The last group includes all 600 existing score/reward inputs and eight live
 reward-table reorderings. Original table reads are rejected in the source lane;
 these checks add source-data evidence without changing the matching draft counts
 or ordinary-play coverage.
+The main mission's healing and power commands now own another 76 exact C data
+bytes. The complete mission and TIM parser execute with relocated command data
+through 346 existing lifecycle cases and 171 complete authored sessions / 16,271
+frames. These preserve signed input comparisons, uninitialized history, live
+table changes, detection-byte wraparound and repeated pauses. Named save flags
+now describe character unlock, all-Grand-Master progression, gameplay handoff,
+damage display and the power attack's five-health cost / 1,000 damage. No new
+matching function or ordinary-play evidence is claimed by this data/naming work.
 `game/event.bin` adds **35 matching C functions / 19,180 text bytes** and
 48 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
@@ -913,8 +921,8 @@ positions/yaw; they do not establish navigation physics or ordinary editor/play 
 Total exact C coverage is **1,007 functions / 514,768 text bytes in 758 units**.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
-56 additional data units own **87,691 initialized bytes**. Twenty-five GAME
-units account for 39,922 bytes in actor, terrain, stealth, AI and item tables,
+57 additional data units own **87,767 initialized bytes**. Twenty-six GAME
+units account for 39,998 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal
 input, mission item unlock placements/selections, campaign sequence/start
@@ -926,7 +934,7 @@ color banks and their lazy-initialization sentinel, plus nineteen music cues,
 35 introduction/training narration cues, their terminators and 24 ambient intervals,
 plus all fifteen effect handlers, both weighted particle-burst tables and the
 SDK quarter-sine, arctangent and packed rotation tables, plus the thirteen movie
-lengths, seven rank rewards and 36 map/title pairs.
+lengths, seven rank rewards, 36 map/title pairs and both complete pause commands.
 Seven trial data units own its model-color initializer, music catalog, effect
 handlers, burst tables and three SDK math tables, totaling 23,232 bytes. Twenty-two units own the game
 data module's actor, motion, cast, stealth, weapon-timing and loot definitions.
@@ -1243,6 +1251,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
   --private /path/to/existing/tenchu2-campaign-20261108 # results draft, scoring/rewards, grayscale rows and input exits
 ./dev.sh python3 tools/check_mission.py # complete mission lifecycle, pause commands, objectives, music and carried state
 ./dev.sh python3 tools/check_mission.py --private /path/to/existing/tenchu2-campaign-20261108
+./dev.sh python3 tools/check_pause_command_data.py # relocated healing/power tables, complete mission/TIM source and carried pause sessions
 ./dev.sh python3 tools/check_actor_activation.py # packet budget, actor partitions, home resets and collision reactivation
 ./dev.sh python3 tools/check_actor_activation.py --private /path/to/existing/tenchu2-campaign-20261108
 ./dev.sh python3 tools/check_item_pool.py # item ownership, oldest-slot reuse and complete pickup creation/release

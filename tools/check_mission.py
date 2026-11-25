@@ -131,6 +131,9 @@ class MissionMachine(ThinkingMachine):
     def read(self, address, fmt="<I"):
         return struct.unpack(fmt, get(self, address, struct.calcsize(fmt)))[0]
 
+    def owned_memory(self, state):
+        return {at: get(self, at, len(data)) for at, data in state.items()}
+
     def configure(
         self, state, results=None, changes=None, stops=(), callback=None, stack_byte=0
     ):
@@ -252,7 +255,7 @@ def case(machines, state, runner=execute, **options):
     for machine in machines:
         machine.configure(state, **options)
         outcomes.append(runner(machine))
-        memories.append({at: get(machine, at, len(data)) for at, data in state.items()})
+        memories.append(machine.owned_memory(state))
         events.append(machine.events)
     for i in range(1, len(machines)):
         if outcomes[i] != outcomes[0]:

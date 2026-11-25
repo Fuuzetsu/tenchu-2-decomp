@@ -209,12 +209,12 @@ short RunResults(short mode)
                 SaveState->stock[j][item] = 1;
         }
     } else if (count == 29)
-        SaveState->unknown08 |= 4;
+        SaveState->game_flags |= GAME_FLAG_ALL_GRAND_MASTERS;
     if (CurrentCharacter != 2 && SaveState->records[0][10].time_tenths != 0 &&
         SaveState->records[0][10].time_tenths != MISSION_RECORD_UNCLEARED &&
         SaveState->records[1][10].time_tenths != 0 &&
         SaveState->records[1][10].time_tenths != MISSION_RECORD_UNCLEARED)
-        SaveState->unknown08 |= 2;
+        SaveState->game_flags |= GAME_FLAG_TATSUMARU_UNLOCKED;
 
     /* Retail leaves the prior input uninitialized before the first poll.
        That first test uses the full word; each new pad value is signed short. */

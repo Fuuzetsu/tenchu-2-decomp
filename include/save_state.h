@@ -1,6 +1,16 @@
 #ifndef TENCHU2_SAVE_STATE_H
 #define TENCHU2_SAVE_STATE_H
 
+/* Shared progression, executable-handoff and mission state. Other bits remain
+ * unnamed until their consumers in the remaining executables are reviewed. */
+enum GameSaveFlags {
+    GAME_FLAG_TATSUMARU_UNLOCKED = 0x02,
+    GAME_FLAG_ALL_GRAND_MASTERS = 0x04,
+    GAME_FLAG_SKIP_TO_GAMEPLAY = 0x10,
+    GAME_FLAG_SHOW_DAMAGE = 0x40,
+    GAME_FLAG_POWER_ATTACK = 0x80
+};
+
 typedef struct MissionRecord {
     unsigned char rank;
     unsigned char stealth_kills;
@@ -16,7 +26,7 @@ typedef struct SavedRecordSlot {
 typedef struct GameSaveState {
     unsigned int signature;
     unsigned int random_seed;
-    unsigned char unknown08;
+    unsigned char game_flags;
     unsigned char difficulty_option;
     unsigned char mono_sound;
     unsigned char music_volume;
