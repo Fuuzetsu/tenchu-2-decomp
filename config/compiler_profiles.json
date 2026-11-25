@@ -55,5 +55,12 @@
     "text_size": 200,
     "rodata_size": 140,
     "evidence": "Complete one-function object plus 35-entry switch table. T1 docs/toolchain.md records the original object audit and signed-char ABI; full T1/GAME/TRIAL normalized text/table comparison verifies the transfer. Explicit signed char retains that ABI under the game defaults. Pinned 2.7.2 emits all 200 text and 140 rodata bytes exactly; eight following text alignment bytes are excluded. See SOURCES.md."
+  },
+  "src/sdk/gs_geometry_init.c": {
+    "compiler": "cc1-272",
+    "original_object": "PsyQ LIBGS GS_121.OBJ",
+    "functions": ["gte_init"],
+    "text_size": 76,
+    "evidence": "T1 docs/toolchain.md verifies the complete original-object extraction with one public member. Complete T1/GAME/TRIAL bodies normalize exactly at three calls and two origin globals. Natural initialization C uses no exceptional flags; four following alignment bytes excluded. See SOURCES.md."
   }
 }

@@ -4403,6 +4403,22 @@
       "functions": [
         "gte_scale_matrix"
       ]
+    },
+    {
+      "source": "src/sdk/gs_init_graph.c",
+      "start": "0x60f40",
+      "size": 116,
+      "functions": [
+        "GsInitGraph"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_geometry_init.c",
+      "start": "0x623e0",
+      "size": 76,
+      "functions": [
+        "gte_init"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8169,6 +8185,22 @@
       "size": 288,
       "functions": [
         "gte_scale_matrix"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_init_graph.c",
+      "start": "0x532f0",
+      "size": 116,
+      "functions": [
+        "GsInitGraph"
+      ]
+    },
+    {
+      "source": "src/sdk/gs_geometry_init.c",
+      "start": "0x54790",
+      "size": 76,
+      "functions": [
+        "gte_init"
       ]
     }
   ],

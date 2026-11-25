@@ -17947,3 +17947,112 @@ bytes / 760 units. Assembly and data ownership are unchanged; four new SDK draft
 per image remain nonmatching. Generated artifacts stay ignored under
 .build/sdk-background-20261125, .build/match and .build/fixtures. No game content,
 captured RAM or generated disassembly is committed.
+
+## Complete display setup, clear packets and presentation (2026-11-25)
+
+Primary evidence is the hash-checked JP GAME.EXE and TRIAL.EXE. Ten complete
+bodies also normalize exactly against T1 main.exe; every changed instruction is
+accounted for by a verified call target, internal jump or named global span.
+The comparison verifies full return sequences and excludes following alignment.
+Header-derived file/address bases are 80011800 for T2 and 80010800 for T1.
+The T1 image SHA-256 is
+0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+
+| Body | GAME | TRIAL | T1 | Bytes | Changed words TRIAL / T1 |
+| --- | --- | --- | --- | ---: | ---: |
+| GsInitGraph | 80072740 | 80064af0 | 800648c4 | 116 | 6 / 7 |
+| GsConfigureDisplay | 800727b4 | 80064b64 | 80064938 | 284 | 7 / 10 |
+| GsInitGraph2 | 800728d0 | 80064c80 | 80064a54 | 104 | 4 / 7 |
+| GsResetGraphState | 80072938 | 80064ce8 | 80064abc | 544 | 16 / 32 |
+| GsSortClear | 80072b58 | 80064f08 | 80064cdc | 312 | 22 / 42 |
+| GsSetDrawBuffOffset | 80072c90 | 80065040 | 80064e24 | 264 | 17 / 31 |
+| GsSetDrawBuffClip | 80072dc0 | 80065170 | 80064f34 | 120 | 6 / 11 |
+| GsSwapDispBuff | 80072e40 | 800651f0 | 80064fb4 | 164 | 13 / 22 |
+| GsDefDispBuff | 80073280 | 80065630 | 80065434 | 152 | 10 / 17 |
+| gte_init | 80073be0 | 80065f90 | 80065ce4 | 76 | 5 / 7 |
+
+GsConfigureDisplay and GsResetGraphState are descriptive internal names. Complete
+comparison, T2 callers and shared data establish these identities; no T2 debug
+symbols are claimed. Offset, clip, swap, buffer-definition and geometry-init bodies
+exclude 8/8/12/8/4 following alignment bytes respectively. In particular, the
+buffer-definition extent includes the NOP in its return delay slot, totaling 152.
+
+Read-only sibling references:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt, include/psxsdk/libgs.h and libgpu.h provide candidate
+  identities and public layouts. src/main.exe/gte_init.c supplies the natural
+  initialization source, verified against all three complete bodies. Its
+  docs/toolchain.md records extraction of the complete original GS_121.OBJ with
+  one public member, and docs/psyq-object-lane.md gives the object-audit context.
+  That evidence justifies this complete object's pinned cc1-272 profile, matching
+  all 76 bytes. GsInitGraph matches 116 bytes with the normal compiler. No other
+  compiler profile is assigned: the T1 GS_001 group includes a GetActiveBuff body
+  absent from the corresponding T2 sequence, so adjacency is insufficient.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  private/tenchu2-campaign-20261108/jp-game-module/c/80072938.c corroborates the
+  shared dimension publication and division sequence. Original instructions,
+  rather than the decompiler's trap abstraction, define the recovered behavior.
+- ../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511,
+  README.md, and ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003,
+  BIZHAWK.md, retain the ordinary desktop BizHawk capture/replay context. No new
+  ordinary-play capture or replay was made for this increment.
+
+include/sdk_display.h records the 20-byte DISPENV layout and verified SDK storage.
+The paired display origins/offsets, clear tiles and initial light/color matrices
+have descriptive names. Their addresses follow the complete original accesses;
+declarations and source relocation do not add initialized-data ownership.
+The configuration helper preserves the draw clip/color/packet fields and display
+padding except for the conditional PAL flag. Graph reset keeps matrix padding,
+partial publication before its zero-width BREAK 7, signed aspect division, tile
+tag high bytes, clear commands and epoch one. Explicit volatile accesses to the
+shared dimensions prevent the compiler from moving division ahead of their stores;
+the first authored zero-width check exposed that difference in an earlier draft.
+Buffer swaps preserve one epoch load and two stores, skipping zero before page
+toggle, clip and offset calls. GPU offsets use the current display page while GTE
+offsets use the opposite page and retain computed arguments across the call.
+Clear packets retain low-byte colors, short narrowing, signed wrapped RGB24 width
+conversion, unchecked indices and the late page reload passed to AddPrim.
+
+The eight normal-compiler drafts emit 276/104/572/288/260/144/176/164 bytes against
+284/104/544/312/264/120/164/152. They remain outside matching coverage; unresolved
+address selection, registers, frames and scheduling are recorded without padding,
+register directives or arbitrary function compiler settings.
+
+tools/check_sdk_display.py extends the existing graphics/view/coordinate fixtures
+and links the complete source alongside actual InitGraphicsSystem, PresentFrame,
+SwitchDrawingBuffer and CompactOrderingTable bodies. Shared graphics SDK state relocates
+to an owned 1024-byte region around 801c0000; real 24-bit DMA links therefore remain
+inside PSX RAM. Original state and the 140-byte axis switch table are poisoned,
+old-address reads rejected, and contents checked for writes. Full owned working,
+SDK and game graphics buffers, retained fields, ordered device events, bounded GTE
+registers and returning ABI are compared across retail, rebuilt and source lanes.
+Host comparison canonicalizes only observed AddPrim tag words and the fixture's
+typed OT tag pointer. Source CPU instructions and data addresses are not rewritten.
+
+Per image, the suite checks 72 controls, 240 clear packets, 80 neighboring-index
+aliases, 180 initialization cases including 36 zero-width traps, and 42 live
+changes. Alias page eleven writes PSDIDX through a tile width store, exercising
+the later index reload. The trap hook requires the unique explicit BREAK 7 in
+the complete graph reset body, and compares both stored dimensions and all prior
+state/events. Two carried lifetimes run 96 frames each through the complete game
+presentation callers, with reinitialization, packet-limit/timing branches and a
+mid-lifetime GPU-to-GTE offset change. All twenty required new and existing entry
+counts are nonzero and equal across the three lanes.
+
+Actual AddPrim and GetVideoMode bodies execute, as do SetGeomOffset and SetFarColor
+control-register transfers under the existing bounded COP2 model. InitGeom remains
+a supplied device boundary with authored control-register initialization; its CP0,
+SDK-version and hardware setup are not recovered here. GPU environment publication,
+display masks, synchronization, fonts and low-level table fill also remain supplied.
+These are authored CPU checks, not rendered-pixel, timing or ordinary-play evidence.
+
+All thirteen images pass check-all. Test passes 37 tests and 290-file Python
+lint/format; the integrated display suite passes both images. Exact C becomes
+1013 image-local bodies / 515728 text bytes / 764 units. Main SDK review becomes
+43 of 450 provisional entries, with 24 extent conflicts and 24 gaps including
+excluded alignment; 35 call and 329 data-pointer targets remain unresolved. Trial's
+partial reviewed census becomes 472. Data and assembly coverage are unchanged.
+Comparisons, probes, fixtures, inventory and logs remain ignored under
+.build/sdk-display-20261125, .build/match and .build/fixtures. No game content,
+captured RAM or generated disassembly is committed.

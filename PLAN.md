@@ -48,8 +48,8 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 497 C functions / 278,256 text bytes in 375 units
-(481 game-region functions and sixteen SDK functions),
+GAME.EXE recovery is 499 C functions / 278,448 text bytes in 377 units
+(481 game-region functions and eighteen SDK functions),
 plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 39,271
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is now 450 provisional entries, with thirty-three reviewed: sixteen matching C, fourteen
+is now 450 provisional entries, with forty-three reviewed: eighteen matching C, twenty-two
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -135,6 +135,16 @@ sine data relocated. Actual game creation/drawing/freeing, allocation, recovered
 trigonometry and bounded matrix COP2 operations execute. Zero-width edge tiles,
 signed scrolling, flipped UV differences and live aliases remain intact. The
 four renderer drafts do not add matching text; ordinary-play evidence is unchanged.
+Complete display initialization, buffer definition/swapping, clipping, offsets and
+clear-packet construction now have shared GAME/TRIAL source. GsInitGraph and
+gte_init add 192 exact C bytes per image; eight complete SDK drafts remain
+nonmatching. Full T1/GAME/TRIAL bodies agree after verified relocations. The
+checker passes 614 standalone cases and 192 carried game presentation frames per
+image with SDK state relocated, including 36 zero-width initialization traps and
+unchecked neighboring-buffer aliases. Actual geometry-offset/far-color transfers
+and ordering insertion execute. GPU publication, geometry hardware initialization,
+synchronization and low-level table filling remain supplied; ordinary-play evidence
+is unchanged. Main SDK review reaches 43 of 450 provisional entries.
 The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
 140 exact initialized C bytes. Their relocated consumers pass 646 preparation
 regressions/entry records, 777 title selections/live changes, 47 movie cases and
@@ -186,8 +196,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 400 matching C functions / 180,616 text bytes in
-288 units (384 game/engine and sixteen SDK functions), plus 1,798 read-only
+TRIAL.EXE now adds 402 matching C functions / 180,808 text bytes in
+290 units (384 game/engine and eighteen SDK functions), plus 1,798 read-only
 switch/initializer bytes and 23,232 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -250,9 +260,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 462 reviewed entries remain a
-partial census: 400 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and fourteen complete unowned SDK drafts. Six assembly bodies are the established
+executed draft with 30 differing words. Trial's 472 reviewed entries remain a
+partial census: 402 matching C, nine reviewed assembly bodies, 39 game/engine
+drafts and twenty-two complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -569,7 +579,7 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 1,009 function bodies / 515,344 text bytes in 760 units, counting
+Total exact C is 1,013 function bodies / 515,728 text bytes in 764 units, counting
 shared functions separately in each compiled image.
 57 separate data units now own 87,767 initialized bytes: twenty-six main
 units / 39,998 bytes across actor, terrain, stealth, AI and item tables, including
@@ -15684,3 +15694,61 @@ Continue the main engine's remaining matching gaps, graphics/math callees and
 original SDK object attribution, then remaining game/editor executables/modules.
 The full goal remains active. SOURCES.md records provenance; generated comparisons,
 probes, inventories and logs remain under .build/sdk-background-20261125.
+
+## Complete SDK display setup and game presentation (2026-11-25)
+
+Starting from ee4268d, GsInitGraph and gte_init match 116 and 76 bytes per image.
+The first uses the normal compiler; the second is the complete, independently
+attributed GS_121 object under pinned GCC 2.7.2. Eight other complete SDK bodies
+have readable shared drafts: display configuration, partial initialization, shared
+graph state reset, clear packets, buffer offsets/clips, swapping and definition.
+Full GAME/TRIAL/T1 comparisons account for every differing instruction with
+explicit call, internal-jump or global relocations. The original buffer-definition
+body includes its return delay slot and is 152 bytes; following alignment is
+excluded. No other original-object/compiler attribution is inferred from adjacency.
+
+Draft sizes are 276/104/572/288/260/144/176/164 against original
+284/104/544/312/264/120/164/152 respectively. Register allocation, global-address
+selection, frames and scheduling remain unresolved; no filler, register pinning
+or exceptional flags are used. The graph reset explicitly publishes and reloads
+the dimensions before division. An initial draft allowed the compiler to move
+division before publication; the zero-width checks caught that difference. Width
+zero still reaches the original explicit BREAK 7 with both dimensions stored.
+Display configuration retains unowned fields and only sets its PAL padding flag
+for video mode one. GPU offsets use the current buffer while geometry offsets use
+the opposite buffer. Swapping preserves the display/mask/epoch/page/clip/offset
+order and skips epoch zero. Clear packets retain signed word-wrapped RGB24 width
+conversion and repeated index loads, including unchecked aliases into SDK state.
+
+check_sdk_display.py links the complete new source and previously recovered SDK
+coordinate/view/graphics and game initialization/presentation bodies. Retail,
+rebuilt and independent source pass 72 display controls, 240 clear packets,
+80 neighboring-index aliases, 180 initialization cases (36 partial-publication
+traps) and 42 live changes per image. Two carried lifetimes exercise 96 frames each
+through PresentFrame and SwitchDrawingBuffer, including reinitialization, packet
+capacity, timing branches and a mid-lifetime GPU-to-GTE offset change. All twenty
+required new/existing entries have equal nonzero execution counts across lanes.
+
+The source lane relocates the shared SDK region into valid PSX RAM so actual
+24-bit AddPrim links retain physical meaning. Original SDK state and axis data
+are poisoned and checked against reads/writes. Full owned buffers, retained fields,
+ordered device commands, bounded GTE registers and returning ABI are compared;
+only known pointer fields are normalized for host comparison. Actual GetVideoMode,
+AddPrim, SetGeomOffset and SetFarColor instructions execute. InitGeom, GPU
+environment/mask publication, synchronization, fonts and table fill remain supplied
+boundaries. These authored CPU checks add no ordinary-play or rendered-pixel evidence.
+
+All thirteen images pass check-all. Test passes 37 tests and 290-file Python
+lint/format, and the integrated display suite passes both images. Exact C reaches
+1,013 image-local functions / 515,728 text bytes / 764 units. GAME has
+499 / 278,448 / 377; TRIAL has 402 / 180,808 / 290. Main's 33 and trial's 39 game
+drafts remain; each image now has 22 unowned SDK drafts. Main SDK review reaches
+43 of 450 provisional entries: eighteen matching C, 22 drafts and three assembly
+bodies with scalar companions. Its 24 extent conflicts and 24 total gaps include
+excluded alignment; 35 call targets and 329 data-pointer targets remain unresolved.
+Trial's partial reviewed census reaches 472. Data and assembly totals are unchanged.
+
+Next continue main engine matching gaps and SDK source/object/data ownership,
+then remaining game/editor executables and modules. Complete-boundary and ordinary-
+play audits remain open. Comparisons, probes, inventories and logs stay ignored
+under .build/sdk-display-20261125, .build/match and .build/fixtures.
