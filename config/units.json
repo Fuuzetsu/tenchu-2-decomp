@@ -4465,6 +4465,69 @@
         "start": "0x7733c",
         "size": 384
       }
+    },
+    {
+      "start": "0x5e950",
+      "size": 268,
+      "source": "src/sdk/gte_multiply.s",
+      "kind": "asm",
+      "functions": [
+        "MulMatrix"
+      ]
+    },
+    {
+      "start": "0x61970",
+      "size": 268,
+      "source": "src/sdk/gte_multiply_right.s",
+      "kind": "asm",
+      "functions": [
+        "MulMatrix2"
+      ]
+    },
+    {
+      "start": "0x5ea60",
+      "size": 92,
+      "source": "src/sdk/gte_apply_short.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrixSV"
+      ]
+    },
+    {
+      "start": "0x61810",
+      "size": 352,
+      "source": "src/sdk/gte_apply_long.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrixLV"
+      ]
+    },
+    {
+      "start": "0x60370",
+      "size": 80,
+      "source": "src/sdk/gte_apply.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrix"
+      ]
+    },
+    {
+      "start": "0x5eac0",
+      "size": 48,
+      "source": "src/sdk/gte_set_rotation.s",
+      "kind": "asm",
+      "functions": [
+        "SetRotMatrix"
+      ]
+    },
+    {
+      "start": "0x5eaf0",
+      "size": 32,
+      "source": "src/sdk/gte_set_translation.s",
+      "kind": "asm",
+      "functions": [
+        "SetTransMatrix"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8294,6 +8357,69 @@
         "start": "0x6c8e8",
         "size": 384
       }
+    },
+    {
+      "start": "0x50cc0",
+      "size": 268,
+      "source": "src/sdk/gte_multiply.s",
+      "kind": "asm",
+      "functions": [
+        "MulMatrix"
+      ]
+    },
+    {
+      "start": "0x53d20",
+      "size": 268,
+      "source": "src/sdk/gte_multiply_right.s",
+      "kind": "asm",
+      "functions": [
+        "MulMatrix2"
+      ]
+    },
+    {
+      "start": "0x50dd0",
+      "size": 92,
+      "source": "src/sdk/gte_apply_short.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrixSV"
+      ]
+    },
+    {
+      "start": "0x53bc0",
+      "size": 352,
+      "source": "src/sdk/gte_apply_long.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrixLV"
+      ]
+    },
+    {
+      "start": "0x52a60",
+      "size": 80,
+      "source": "src/sdk/gte_apply.s",
+      "kind": "asm",
+      "functions": [
+        "ApplyMatrix"
+      ]
+    },
+    {
+      "start": "0x50fa0",
+      "size": 48,
+      "source": "src/sdk/gte_set_rotation.s",
+      "kind": "asm",
+      "functions": [
+        "SetRotMatrix"
+      ]
+    },
+    {
+      "start": "0x50fd0",
+      "size": 32,
+      "source": "src/sdk/gte_set_translation.s",
+      "kind": "asm",
+      "functions": [
+        "SetTransMatrix"
+      ]
     }
   ],
   "trial/datamng.bin": [

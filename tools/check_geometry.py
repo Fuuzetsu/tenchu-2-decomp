@@ -16,6 +16,8 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
+from gte_matrix import BODIES as SDK_MATRIX_BODIES, matrix_cop2
+
 ROOT = Path(__file__).resolve().parent.parent
 LENGTH = 0x8005EEC0
 MAP_LENGTH = 0x8004B46C
@@ -328,6 +330,8 @@ class Machine:
         self.source_mapped = False
         self.math_sources = {}
         self.gte = [0] * 32
+        self.gte_data = self.gte
+        self.gte_control = [0] * 32
         self.sqrt_inputs = []
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE,
@@ -351,9 +355,12 @@ class Machine:
         # Explicit original-entry metadata identifies relocated SDK math. This
         # does not inspect arbitrary source bytes or replace a function result.
         for original, offset in entries:
-            if original not in SDK_MATH_BODIES:
+            if original in SDK_MATRIX_BODIES:
+                kind, size = "matrix", SDK_MATRIX_BODIES[original]
+            elif original in SDK_MATH_BODIES:
+                kind, size = SDK_MATH_BODIES[original]
+            else:
                 continue
-            kind, size = SDK_MATH_BODIES[original]
             if not 0 <= offset <= len(code) - size:
                 raise ValueError("relocated SDK math body exceeds its source span")
             entry = address + offset
@@ -372,6 +379,9 @@ class Machine:
 
     def source_math_hook(self, cpu, address, size, data):
         kind, entry, original = data
+        if kind == "matrix":
+            matrix_cop2(self, cpu, address, size, None)
+            return
         if kind != "normal":
             if kind == "root" and address == entry:
                 self.sqrt_inputs.append(cpu.reg_read(mips.UC_MIPS_REG_A0))

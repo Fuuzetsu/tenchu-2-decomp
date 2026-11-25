@@ -2,7 +2,7 @@
 """Check complete background packets, scrolling and game allocation lifetimes.
 
 Retail, rebuilt and independent C execute with relocated SDK state and sine
-data. Original MulMatrix/ApplyMatrix instructions use the existing bounded COP2
+data. Recovered MulMatrix/ApplyMatrix instructions use the bounded COP2
 matrix model. Flags, timing, rendered pixels and ordinary play are not covered.
 """
 
@@ -16,7 +16,7 @@ import subprocess
 import unicorn
 from unicorn import mips_const as mips
 
-from build import PREFIX, compile_c, run
+from build import PREFIX, compile_assembly, compile_c, run
 from check_geometry import ROOT, SOURCE_ARENA, memory_address, short
 from check_graphics import get, put
 from check_models import IDENTITY_MATRIX
@@ -52,6 +52,8 @@ DRAFTS = {
     "GsWriteBackgroundTile": "gs_background_tile.c",
 }
 RECOVERED = (
+    "MulMatrix",
+    "ApplyMatrix",
     "gte_scale_matrix",
     "gte_rotate_z_matrix",
     "rsin",
@@ -98,7 +100,9 @@ def source_pack(target, symbols, spec, sine):
     objects, entries = [], set()
     for index, unit in enumerate(selected):
         objects.append(
-            compile_c(
+            compile_assembly(ROOT / unit["source"], work / str(index))
+            if unit.get("kind") == "asm"
+            else compile_c(
                 ROOT / unit["source"], work / str(index), unit.get("gp_externs", ())
             )
         )
@@ -160,10 +164,14 @@ class BackgroundMachine(TrialMachine):
             at = self.redirects.get(symbols[name], symbols[name])
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.enter, name, begin=at, end=at)
         for name, extent in (("ApplyMatrix", 80), ("MulMatrix", 268)):
-            at = symbols[name]
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, self.cop2_matrix, begin=at, end=at + extent - 4
-            )
+            at = self.redirects.get(symbols[name], symbols[name])
+            if symbols[name] not in self.math_sources:
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE,
+                    self.cop2_matrix,
+                    begin=at,
+                    end=at + extent - 4,
+                )
             self.cpu.hook_add(
                 unicorn.UC_HOOK_CODE, self.boundary, name, begin=at, end=at
             )
@@ -181,14 +189,7 @@ class BackgroundMachine(TrialMachine):
             raise ValueError(f"background source read original state at {address:#x}")
 
     def cop2_matrix(self, cpu, address, size, data):
-        instruction = struct.unpack("<I", get(self, address, 4))[0]
-        if instruction >> 26 == 0x32:
-            rs, rt = (instruction >> 21) & 31, (instruction >> 16) & 31
-            at = cpu.reg_read(mips.UC_MIPS_REG_0 + rs) + short(instruction)
-            self.gte_data[rt] = struct.unpack("<I", get(self, at, 4))[0]
-            cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
-        else:
-            CoordinateMachine.matrix_cop2(self, cpu, address, size, data)
+        CoordinateMachine.matrix_cop2(self, cpu, address, size, data)
 
     def boundary(self, cpu, address, size, name):
         a, b = (cpu.reg_read(mips.UC_MIPS_REG_A0 + i) for i in range(2))

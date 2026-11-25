@@ -42,9 +42,9 @@ bytes within its C unit; the map-cell screen
 predicate contains 144 reviewed inline GTE screen-store bytes. The object screen
 predicate contains 68 reviewed SDK inline matrix-load/screen-store bytes.
 Six reviewed handwritten functions / 8,164 text-section bytes are tracked separately
-(including the face renderer's 56-byte dispatch table). Nine reviewed SDK entries
-cover rotation, roots and normalization, adding 2,292 bytes and bringing assembly
-to 10,456 bytes / twelve units;
+(including the face renderer's 56-byte dispatch table). Sixteen reviewed SDK entries
+cover rotation, roots, normalization and matrix operations, adding 3,432 bytes and
+bringing assembly to 11,596 bytes / nineteen units;
 another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
@@ -151,7 +151,7 @@ image with SDK state relocated, including 36 zero-width initialization traps and
 unchecked neighboring-buffer aliases. Actual geometry-offset/far-color transfers
 and ordering insertion execute. GPU publication, geometry hardware initialization,
 synchronization and low-level table filling remain supplied; ordinary-play evidence
-is unchanged. Main SDK review now covers 49 of 452 provisional entries.
+is unchanged. Main SDK review now covers 56 of 452 provisional entries.
 Complete square-root, inverse-root and vector normalization now have 580 exact
 reviewed SDK assembly bytes per image, with separately checked scalar companions.
 Two 192-entry tables add 768 exact C data bytes per image. Signed neighbor reads,
@@ -163,6 +163,16 @@ cases and 96 carried aiming calls. GTE flags/timing and scalar companions' GTE
 register side effects remain outside the bounded numerical model; exact assembly
 preserves the original instructions. Matching C text and ordinary-play evidence
 are unchanged.
+Seven complete matrix operations now add 1,140 exact reviewed SDK assembly bytes
+per image. Five have independently checked scalar arithmetic companions; the two
+hardware publication routines retain their COP2 transfers. Multiplication keeps
+saturated coefficients and sign-filled matrix padding; long-vector application
+keeps narrowed high parts and word wrapping. Four execution lanes pass 450 products,
+13,056 vector applications, 1,560 aliases, 25 live changes, thirty publications,
+450 complete coordinate calls and 256 carried vector rotations per image. The
+model hierarchy and background suites also execute independently linked matrix
+source through their complete game lifetimes. Matching C, data and ordinary-play
+coverage are unchanged; GTE flags and timing remain outside the bounded model.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -270,17 +280,19 @@ Its probe and actor-frame routines each contain 24 reviewed scratchpad-stack
 instruction bytes; its effect dispatcher includes another 48. Six reviewed
 handwritten functions / 8,164 text-section bytes are exact: ordering-table
 compaction, three vertex projectors, face packets and spline evaluation, including
-the face renderer's 56-byte dispatch table. Nine SDK entries for rotation, roots and normalization
-bring reviewed assembly to 10,456 bytes / twelve units, all excluded from
+the face renderer's 56-byte dispatch table. Sixteen SDK entries for rotation,
+roots, normalization and matrix operations bring reviewed assembly to 11,596
+bytes / nineteen units, all excluded from
 matching C coverage.
 The shared main/trial rendering checker passes 792 cases and a depth-overflow trap
 per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 478 reviewed entries: 402 matching C, 39 complete
-game/engine drafts, twenty-two unowned SDK drafts and fifteen reviewed assembly entries
-(six handwritten game bodies and nine SDK entries with scalar companions).
+Trial's partial census now has 485 reviewed entries: 402 matching C, 39 complete
+game/engine drafts, twenty-two unowned SDK drafts and twenty-two reviewed assembly
+entries (six handwritten game bodies, fourteen SDK entries with scalar companions
+and two hardware matrix publishers).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
 zero-width reads, cached pixel/palette pointers and live dimensions/page changes.
@@ -1097,6 +1109,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_atan.py          # complete angle draft/table, direction/distance aliases and patrol AI
 ./dev.sh python3 tools/check_sdk_rotation.py      # exact SDK assembly, scalar C, packed trig and full fragment callers
 ./dev.sh python3 tools/check_sdk_euler.py         # YXZ/ZYX assembly/scalar C, live table aliases and complete model lifetimes
+./dev.sh python3 tools/check_sdk_matrix.py        # exact matrix assembly, scalar companions, saturation, aliases and game consumers
 ./dev.sh python3 tools/check_sdk_coordinates.py   # coordinate draft, exact matrix C, identity aliases and live composition
 ./dev.sh python3 tools/check_sdk_hierarchy.py     # world/screen caches, shared-state aliases and carried model transforms
 ./dev.sh python3 tools/check_sdk_view.py          # complete camera source, axis/scale aliases and carried model views

@@ -28,6 +28,7 @@ STATE = {
     "GsWSMATRIX": (SOURCE_ARENA + 0xF600, 32),
 }
 ENTRIES = (*coordinates.EXTRA_ENTRIES, "GsMulCoord3", "GsGetLw", "GsGetLs")
+MATRIX_ENTRIES = (*coordinates.CALLEES, "MulMatrix")
 
 
 class HierarchyMachine(coordinates.CoordinateMachine):
@@ -38,10 +39,11 @@ class HierarchyMachine(coordinates.CoordinateMachine):
             for name, (address, _) in STATE.items()
         }
         self.live_change = False
-        at = symbols["MulMatrix"]
-        self.cpu.hook_add(
-            unicorn.UC_HOOK_CODE, self.matrix_cop2, begin=at, end=at + 264
-        )
+        at = self.redirects.get(symbols["MulMatrix"], symbols["MulMatrix"])
+        if symbols["MulMatrix"] not in self.math_sources:
+            self.cpu.hook_add(
+                unicorn.UC_HOOK_CODE, self.matrix_cop2, begin=at, end=at + 264
+            )
         self.cpu.hook_add(
             unicorn.UC_HOOK_CODE, self.callee, "MulMatrix", begin=at, end=at
         )
@@ -302,7 +304,7 @@ def main():
             target,
             original[offset : offset + euler.TABLE_BYTES],
             False,
-            extra_entries=ENTRIES,
+            extra_entries=(*ENTRIES, *MATRIX_ENTRIES),
             extra_units=tuple(
                 {"source": f"nonmatching/sdk/{file}.c", "functions": [name]}
                 for file, name in (
@@ -332,7 +334,7 @@ def main():
         )
         if any(
             not machines[2].entries[symbols[name]]
-            for name in (*euler.ENTRIES, *ENTRIES)
+            for name in (*euler.ENTRIES, *ENTRIES, *MATRIX_ENTRIES)
         ):
             raise ValueError("independent hierarchy/model source was not executed")
         print(

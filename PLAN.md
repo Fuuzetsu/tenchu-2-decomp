@@ -53,8 +53,8 @@ GAME.EXE recovery is 499 C functions / 278,448 text bytes in 377 units
 plus 2,338 bytes of C-generated read-only data, 739 small-data bytes and 40,039
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
-nine reviewed SDK entries cover rotation, roots and normalization, adding 2,292
-bytes and bringing assembly ownership to 10,456 bytes / twelve units, counted
+sixteen reviewed SDK entries cover rotation, roots, normalization and matrices,
+adding 3,432 bytes and bringing assembly ownership to 11,596 bytes / nineteen units, counted
 separately from C. Another 33 complete game
 C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
@@ -83,8 +83,9 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is now 452 provisional entries, with forty-nine reviewed: eighteen matching C,
-twenty-two unowned C drafts and nine assembly entries with scalar companions.
+is now 452 provisional entries, with fifty-six reviewed: eighteen matching C,
+twenty-two unowned C drafts and sixteen assembly entries (fourteen arithmetic
+companions and two hardware matrix publishers).
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
 bytes; an exact older-compiler probe is retained outside matching coverage while
@@ -145,7 +146,7 @@ image with SDK state relocated, including 36 zero-width initialization traps and
 unchecked neighboring-buffer aliases. Actual geometry-offset/far-color transfers
 and ordering insertion execute. GPU publication, geometry hardware initialization,
 synchronization and low-level table filling remain supplied; ordinary-play evidence
-is unchanged. Main SDK review now covers 49 of 452 provisional entries.
+is unchanged. Main SDK review now covers 56 of 452 provisional entries.
 Complete square-root, inverse-root and vector normalization now have 580 exact
 reviewed SDK assembly bytes per image, with separately checked scalar companions.
 Two 192-entry tables add 768 exact C data bytes per image. Signed neighbor reads,
@@ -157,6 +158,15 @@ cases and 96 carried aiming calls. GTE flags/timing and scalar companions' GTE
 register side effects remain outside the bounded numerical model; exact assembly
 preserves the original instructions. Matching C text and ordinary-play evidence
 are unchanged.
+Seven complete matrix operations add 1,140 exact reviewed SDK assembly bytes per
+image. Five independently checked scalar companions preserve numerical results;
+the two hardware publishers retain their COP2 transfers. Four lanes pass 450
+products, 13,056 applications, 1,560 aliases, 25 live changes, thirty publications,
+450 coordinate consumers and 256 carried vector rotations per image. Full model
+hierarchy and background lifetimes now link the recovered matrix bodies too.
+Sign-filled padding, saturation and narrowed long-vector high parts remain intact.
+Matching C, data and ordinary-play counts are unchanged; GTE flags/timing and the
+scalar companions' hardware register effects remain outside the bounded model.
 The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
 140 exact initialized C bytes. Their relocated consumers pass 646 preparation
 regressions/entry records, 777 title selections/live changes, 47 movie cases and
@@ -272,10 +282,11 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 478 reviewed entries remain a
-partial census: 402 matching C, fifteen reviewed assembly entries, 39 game/engine
+executed draft with 30 differing words. Trial's 485 reviewed entries remain a
+partial census: 402 matching C, twenty-two reviewed assembly entries, 39 game/engine
 drafts and twenty-two complete unowned SDK drafts. Six assembly entries are the
-established handwritten game functions; nine SDK entries have scalar companions.
+established handwritten game functions; fourteen SDK entries have scalar companions
+and two publish hardware matrix registers.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
 GPU upload/sync and other mission boundaries remain supplied. This adds no
@@ -15837,3 +15848,71 @@ Continue remaining main engine matches, source data/SDK ownership and the other
 executables/modules, keeping ordinary BizHawk capture/replay separate from these
 authored cases. The full goal remains active. Generated comparisons, compiler
 probes, inventory and logs stay ignored under .build/sdk-normalize-20261125.
+
+## Complete matrix math and independently linked game consumers (2026-11-25)
+
+Starting from 8e128e5, seven complete SDK bodies now own 1,140 reviewed assembly
+bytes in each main/trial image: MulMatrix/MulMatrix2 (268 each), ApplyMatrixSV
+(92), ApplyMatrixLV (352), ApplyMatrix (80), SetRotMatrix (48) and SetTransMatrix
+(32). Every instruction matches GAME/TRIAL literally. Six named T1 bodies are
+also byte-identical; no identical complete T1 ApplyMatrix body was found, so its
+identity rests on T2 instructions and callers. Four alignment bytes after each
+multiply and the short-vector routine remain outside source ownership.
+
+Five scalar companions describe the numerical operations without claiming GTE
+register side effects. Signed-halfword products use a wide sum before shifting;
+matrix and short-vector outputs saturate, while the word-vector variant reads
+unsaturated MAC values. MulMatrix changes its left input and MulMatrix2 its right.
+Both consume inputs before output and retain the original 0,12,4,8,16 packed store
+order. The final sign-extended word overwrites matrix padding as well as RT33;
+translation is retained. Long-vector input splits at fifteen bits, narrows both
+parts through IR registers, and combines high MACs times eight with low MACs
+shifted by twelve. INT_MIN and high-part wrap remain intact. Scalar output stores
+are volatile to preserve their observable order; no compiler profile is added.
+
+The two publication bodies are hardware operations, retained as explicit COP2
+assembly. They snapshot rotation or translation words before publishing controls.
+The existing matrix fixture model is shared with explicit relocated-body metadata,
+including LWC2/SWC2 and signed VZ0 transfer behavior. Actual CPU instructions and
+COP2 commands execute; the hook supplies only bounded arithmetic, not function
+returns. Flags, timing and other GTE operations remain outside this model.
+
+check_sdk_matrix.py runs retail, rebuilt, independent assembly and scalar lanes.
+All twelve SDK/consumer entries execute equally. Each image passes 450 products,
+13,056 vector applications, 1,560 aliases, 25 late input changes and thirty
+publication cases, with independent arithmetic expectations, exact working
+buffers, output-store order and returning ABI. Another 450 complete coordinate
+calls and 256 carried RotateVectorS calls execute real consumers and YXZ source;
+the packed rotation table relocates and original-table access is rejected.
+
+The first observation method exposed the existing Unicorn delay-slot memory-hook
+bug: a return-delay store left a stale branch for the following invocation.
+The final observer hooks CPU store instructions before execution and leaves
+Unicorn to execute their writes. It does not patch code, change the PC or relax
+state/ABI comparisons. An initial scalar draft reordered short output stores;
+explicit volatile outputs and the store-order assertions now retain retail order.
+
+The complete hierarchy suite now independently links all five matrix dependencies
+through 450 compositions, 5,040 cache cases, eighty cached overlaps, eighty stamp
+overlaps and twenty-six deep/live cases per image. Real allocation, model creation,
+updates, hierarchy queries and release carry 1,024 updates / 2,560 queries over
+256 frames. The background suite independently links MulMatrix and ApplyMatrix
+through 2,064 cases and 144 carried game frames per image. The existing trial
+engine regression retains all 1,905 cases. These authored cases add no pixels or
+ordinary-play evidence.
+
+All thirteen images pass check-all; test passes 37 tests and 293-file Python
+lint/format. Matching C remains 1,013 image-local functions / 515,728 bytes /
+764 units; data ownership is unchanged. Each main/trial image now has 11,596
+reviewed assembly bytes / nineteen units / twenty-two entries, including six
+established handwritten game bodies and sixteen SDK entries. Main SDK review
+reaches 56 of 452 provisional entries: eighteen matching C, twenty-two unowned
+drafts, fourteen assembly entries with scalar companions and two hardware matrix
+publishers. Its 29 conflicting extents and 28 total gaps include the newly excluded
+alignment; 33 unresolved call targets and 329 data-pointer targets remain. Main's
+520 game boundaries / 33 drafts are unchanged; trial's partial census reaches 485.
+
+Continue remaining main engine matching gaps, SDK/data and indirect-call ownership,
+then the other executables/modules and ordinary BizHawk capture/replay. The full
+goal remains active. SOURCES.md records provenance; comparison metadata, compiler
+probes, inventories and logs stay ignored under .build/sdk-matrix-20261125.

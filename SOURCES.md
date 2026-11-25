@@ -18174,3 +18174,135 @@ census is 478. Ordinary-play evidence is unchanged. Generated comparisons, compi
 probes, inventory, fixtures and logs remain ignored under
 .build/sdk-normalize-20261125, .build/match and .build/fixtures. No game binary,
 asset, captured RAM or generated disassembly is committed.
+
+## Matrix SDK source and complete engine consumers (2026-11-25)
+
+Starting from 8e128e5, complete GAME and TRIAL bodies were compared literally,
+including return delay slots. Their seven pairs are byte-identical; no address
+normalization is needed. Six have identical complete named T1 bodies too:
+
+| Body | GAME | TRIAL | T1 | Bytes |
+| --- | --- | --- | --- | ---: |
+| MulMatrix | 80070150 | 800624c0 | 800780d4 | 268 |
+| MulMatrix2 | 80073170 | 80065520 | 800781e4 | 268 |
+| ApplyMatrixSV | 80070260 | 800625d0 | 800782f4 | 92 |
+| ApplyMatrixLV | 80073010 | 800653c0 | 80077df4 | 352 |
+| ApplyMatrix | 80071b70 | 80064260 | no identical body found | 80 |
+| SetRotMatrix | 800702c0 | 800627a0 | 800784c4 | 48 |
+| SetTransMatrix | 800702f0 | 800627d0 | 80078554 | 32 |
+
+Input hashes are the manifest's GAME and TRIAL hashes and T1
+0690a5c14ff3e975ebcb3de26e196a4dbb6afc992677d0de2cbcf86af9993558.
+The T1 PS-X header establishes its address base. The complete T1 payload search
+finds exactly one occurrence of each six named bodies, agreeing with its symbol
+map; it finds none for ApplyMatrix. That routine's T2 callers and full operations
+establish its short input and word output, without importing a T1 equivalence.
+The four bytes after each multiply and ApplyMatrixSV are zero in all three images
+and remain excluded alignment. ApplyMatrix ends at the next actual function.
+
+Sibling sources were read-only at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt supplies candidate public names and MTX object
+  context. Complete instruction comparisons establish the six transfers, while
+  the already recovered T2 RotateVectorS, GsMulCoord2/3, GsSetLsMatrix and
+  GsTransformBackgroundTile establish actual T2 use. src/main.exe/TransMatrix.c
+  and config/handwritten-asm.txt were consulted for classification limits; the
+  unrelated parked TransMatrix implementation and T1 owner decisions are not
+  applied to T2. No compiler or original-object profile is added.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  private/tenchu2-campaign-20261108/math-oracle.py retains the earlier numerical
+  instruction-fixture convention. It does not implement these matrix operations;
+  no new replay of its saved records or run of that script is claimed. The local
+  check_sdk_coordinates model is the matrix arithmetic implementation base.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511,
+  README.md, and ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003,
+  BIZHAWK.md, retain the ordinary desktop BizHawk/capture distinction. No hardware
+  validation or ordinary-play capture is added by these authored fixtures.
+
+The SDK bodies explicitly load rotation controls, perform COP2 MVMVA operations,
+move saturated IR or unsaturated MAC results, and preserve scheduled load/return
+delays. Reviewed assembly preserves that interface and state. Shared assembly
+macros describe the rotation snapshot and three-column multiplication, retaining
+all instructions and the output-register difference. SetRotMatrix and
+SetTransMatrix are solely hardware publishers; no fake scalar replacement is
+provided for their register effects. All seven remain separate from matching C.
+
+The final scalar sources emit 380/380 bytes for the two products, 564 for
+ApplyMatrixSV, 612 for ApplyMatrixLV and 524 for ApplyMatrix under the normal
+pinned compiler. These are checked arithmetic companions, not matching C units;
+the complete original instruction extents above remain owned by reviewed assembly.
+
+The five arithmetic companions under nonmatching/sdk use readable scalar products,
+wide sums, saturation and explicit unsigned wrapping. Every signed-short product
+fits a word, but the sum of three can exceed signed 32-bit range; widening occurs
+before addition and shifting. ApplyMatrixSV preserves output padding, ApplyMatrix
+stores unsaturated words, and neither adds translation. MulMatrix writes its left
+matrix, MulMatrix2 its right. Both preserve translation but overwrite the padding
+halfword with the sign extension of their last saturated result. Packed output
+stores retain offsets 0,12,4,8,16. All relevant input data is consumed before
+output, retaining aliases. Scalar application stores explicitly retain X/Y/Z order.
+
+ApplyMatrixLV keeps the original signed magnitude split into high and low fifteen-
+bit pieces, then narrows each to signed short through the IR interface. Its high
+MAC low words are multiplied by eight with word wrapping and added to the low
+MAC results shifted by twelve. This is not replaced by an unrestricted 32-bit
+matrix multiply: large components wrap at the high-part narrowing, and INT_MIN's
+high part narrows to zero. GTE flags/timing and scalar companions' GTE register
+side effects are not covered by numerical agreement.
+
+tools/gte_matrix.py shares the existing bounded rotation-only MVMVA arithmetic
+with complete relocated-body metadata in check_geometry.Machine.load_source.
+LWC2 and SWC2 access the actual fixture buffers; VZ0/IR transfers and RT33 narrow
+to signed halfwords. Integer instructions, branches and output stores execute
+normally. Shared hierarchy/background observers follow the actual relocated
+entries, so live input changes still happen at the real call boundary. No matrix
+function result is supplied and no original body is substituted for source.
+
+check_sdk_matrix.py independently links all seven SDK entries, complete YXZ,
+RotateVectorS, GsMulCoord2/3 and GsSetLsMatrix. Four lanes compare retail, rebuilt,
+relocated assembly and scalar arithmetic companions (with real assembly for
+hardware publication). The packed rotation table comes from its existing C
+source, relocates, and must remain unchanged; original storage is poisoned and
+checked against reads/writes. Every one of twelve entry counters is nonzero and
+equal across lanes. Full 512-byte working buffers, retained fields, pointer
+returns and saved-register/SP/GP ABI are checked. GTE numerical register banks
+are compared across the three assembly lanes only.
+
+Each image passes 450 products, 13,056 applications, 1,560 matrix/vector/output
+aliases, 25 changes after input capture and thirty publication cases. Independent
+integer formulas check saturation, wide sums, high-part narrowing, wrapping and
+padding. CPU and SWC2 store observations check exact output order. Publication
+cases distinguish snapshots within each publisher from the later translation
+reload by GsSetLsMatrix. Another 450 complete coordinate calls and 256 carried
+RotateVectorS calls execute the actual source consumers without supplied math.
+
+The initial unbounded memory-write callback exposed the known Unicorn delayed-
+store hook defect: a short-output store in JR's delay slot left pending branch
+state, so the following invocation executed only its first instruction. The final
+observer attaches to CPU store instruction addresses before execution, records
+operands, and lets Unicorn perform every write. This fixes observation without
+changing executed code, PC or expected state. The initial scalar short-vector
+source also emitted Z/X/Y stores; volatile output pointers preserve the original
+X/Y/Z order, checked explicitly in the final four-lane suite.
+
+Existing hierarchy checks now link SetRotMatrix, SetTransMatrix, ApplyMatrixLV,
+MulMatrix2 and MulMatrix. Per image, 450 compositions, 5,040 cache cases, eighty
+cached-output overlaps, eighty stamp overlaps and twenty-six deep/live cases
+pass, followed by 1,024 model updates and 2,560 hierarchy queries over 256 carried
+frames through actual allocation, construction and release. Background checks
+now link MulMatrix and ApplyMatrix through 2,064 cases and 144 carried game frames
+per image, preserving their state/table poisoning and equal entry counters.
+The existing trial engine suite passes all 1,905 cases. These are numerical and
+source-integration checks, not projection, rendered output or ordinary play.
+
+All thirteen images pass check-all. Test passes 37 tests and 293-file Python
+lint/format. Exact C remains 1013 image-local functions / 515728 bytes / 764 units;
+data ownership is unchanged. Reviewed assembly becomes 11596 bytes / nineteen
+units / twenty-two entries per main/trial image. Main SDK review reaches 56 of
+452 provisional entries, with 29 extent conflicts and 28 total gaps; 33 call and
+329 data-pointer targets remain unresolved. Main's 520 game boundaries and its
+33 complete drafts remain; trial's partial reviewed census becomes 485.
+Generated comparisons, source sizes, inventories, fixtures and logs stay ignored
+under .build/sdk-matrix-20261125, .build/match and .build/fixtures. No binary,
+asset, captured RAM or generated disassembly is committed; siblings are unchanged.

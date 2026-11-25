@@ -14,13 +14,14 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from check_geometry import ROOT, SOURCE_ARENA, memory_address, short
+from check_geometry import ROOT, SOURCE_ARENA, memory_address
 from check_graphics import get, put
 import check_models as models
 import check_sdk_euler as euler
 from check_sdk_trig import bindings
 from check_trial_camera import verified_images
 from check_trial_engine import TrialMachine, same
+from gte_matrix import matrix_cop2
 
 IDENTITY, WORK = SOURCE_ARENA + 0xF000, 0x80180000
 EXTRA_ENTRIES = ("GsInitCoordinate2", "GsSetLsMatrix", "GsMulCoord2")
@@ -51,10 +52,11 @@ class CoordinateMachine(TrialMachine):
             ("ApplyMatrixLV", 352),
             ("MulMatrix2", 268),
         ):
-            at = symbols[name]
-            self.cpu.hook_add(
-                unicorn.UC_HOOK_CODE, self.matrix_cop2, begin=at, end=at + size - 4
-            )
+            at = self.redirects.get(symbols[name], symbols[name])
+            if symbols[name] not in self.math_sources:
+                self.cpu.hook_add(
+                    unicorn.UC_HOOK_CODE, self.matrix_cop2, begin=at, end=at + size - 4
+                )
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.callee, name, begin=at, end=at)
         self.cpu.hook_add(unicorn.UC_HOOK_MEM_READ, self.read_identity)
         self.identity_reads = []
@@ -77,52 +79,7 @@ class CoordinateMachine(TrialMachine):
         self.events.append((name, args[0], get(self, args[0], 32)))
 
     def matrix_cop2(self, cpu, address, size, data):
-        instruction = struct.unpack("<I", get(self, address, 4))[0]
-        op = instruction >> 26
-        rs, rt, rd = ((instruction >> shift) & 31 for shift in (21, 16, 11))
-        if op == 0x3A:
-            at = cpu.reg_read(mips.UC_MIPS_REG_0 + rs) + short(instruction)
-            put(self, at, struct.pack("<I", self.gte_data[rt] & 0xFFFFFFFF))
-        elif op != 0x12:
-            return
-        elif rs == 6:
-            value = cpu.reg_read(mips.UC_MIPS_REG_0 + rt)
-            self.gte_control[rd] = short(value) if rd == 4 else value
-        elif rs == 4:
-            value = cpu.reg_read(mips.UC_MIPS_REG_0 + rt)
-            self.gte_data[rd] = short(value) if rd in (9, 10, 11) else value
-        elif rs == 0:
-            cpu.reg_write(mips.UC_MIPS_REG_0 + rt, self.gte_data[rd] & 0xFFFFFFFF)
-        elif instruction in (0x4A41E012, 0x4A49E012, 0x4A486012):
-            rotation = [
-                short(value >> shift)
-                for value in self.gte_control[:5]
-                for shift in (0, 16)
-            ][:9]
-            vector = (
-                [
-                    short(self.gte_data[0]),
-                    short(self.gte_data[0] >> 16),
-                    short(self.gte_data[1]),
-                ]
-                if instruction == 0x4A486012
-                else [short(self.gte_data[index]) for index in (9, 10, 11)]
-            )
-            shift = 0 if instruction == 0x4A41E012 else 12
-            for row in range(3):
-                # Three signed-halfword products fit the GTE's 44-bit MAC.
-                value = (
-                    sum(
-                        rotation[row * 3 + column] * vector[column]
-                        for column in range(3)
-                    )
-                    >> shift
-                )
-                self.gte_data[25 + row] = value & 0xFFFFFFFF
-                self.gte_data[9 + row] = max(-32768, min(32767, value))
-        else:
-            raise ValueError(f"unmodeled matrix COP2 instruction {instruction:#x}")
-        cpu.reg_write(mips.UC_MIPS_REG_PC, address + 4)
+        matrix_cop2(self, cpu, address, size, data)
 
     def call(self, address, *args, **kwargs):
         self.events, self.identity_reads = [], []
