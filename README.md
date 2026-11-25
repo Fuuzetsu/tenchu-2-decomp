@@ -125,6 +125,13 @@ and 89 image/sprite/bundle/loading/item consumer cases with independent source.
 The trial pause checks also link the recovered parser through 267 scalar/eight
 live cases and six complete mission sessions / 920 frames. GPU and acquisition
 boundaries remain supplied; no ordinary-play coverage is added.
+The complete SDK sprite renderer and ordering-table insertion helper now have
+readable shared GAME/TRIAL drafts. They emit 1,284/152 bytes against 1,272/152;
+register/scheduling differences remain outside matching coverage. Each image
+passes 560 packet-link, 528 sprite, 168 overlapping-buffer and twenty live-mutation
+cases, plus forty complete sprite/HUD consumers and 128 carried HUD frames.
+SDK state relocates and original reads are rejected. Matrix/projection replies
+remain supplied; packets are checked without claiming rendered output or play.
 The results-number renderer now matches all 212 bytes, including live sprite/text
 reloads and its empty-string path. The full results-screen draft retains the
 uninitialized first-input word and the signed-short narrowing of subsequent
@@ -240,8 +247,8 @@ per image on retail, rebuilt and independently relocated source. Its 98 carried
 projection/face pairs retain actual output buffers, packet cursors and ordering
 links in RAM and scratchpad. H/RTPT results and bounded face/spline GTE operations
 remain supplied; rendered pixels and ordinary-play coverage are unchanged.
-Trial's partial census now has 455 reviewed boundaries: 399 matching C, 39 complete
-game/engine drafts, eight unowned SDK drafts and nine reviewed assembly functions
+Trial's partial census now has 457 reviewed boundaries: 399 matching C, 39 complete
+game/engine drafts, ten unowned SDK drafts and nine reviewed assembly functions
 (six handwritten game bodies and three SDK bodies with scalar C companions).
 The 348-byte pause-image renderer now matches. Its 267 scalar and eight live
 cases preserve four-bit decoding, transparent zero, signed coordinate wrapping,
@@ -1063,6 +1070,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_sdk_view.py          # complete camera source, axis/scale aliases and carried model views
 ./dev.sh python3 tools/check_sdk_graphics.py      # SDK state, projection/order/work controls and complete graphics lifetimes
 ./dev.sh python3 tools/check_sdk_tim.py           # full TIM parser, overlapping descriptors, malformed lengths and image consumers
+./dev.sh python3 tools/check_sdk_sprite.py        # complete sprite/link drafts, overlapping packets, relocated SDK state and HUD consumers
 ./dev.sh python3 tools/check_memory.py            # allocator transitions and payload preservation
 ./dev.sh python3 tools/check_files.py             # hashes, pack lookup, read setup and cleanup
 ./dev.sh python3 tools/check_file_pack_load.py    # complete pack-loader draft, ownership, reserve gate and relocation

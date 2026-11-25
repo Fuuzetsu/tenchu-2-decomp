@@ -82,7 +82,7 @@ word-wrapped products and the third table sample after three coefficient stores.
 Each image passes 18 coordinate / 16 creation-release cases and 1,024 updates
 over 256 carried model frames through actual allocator, coordinate and source
 constructor code. Ordinary-play evidence remains unchanged. Main's SDK census
-is now 450 provisional entries, with twenty-six reviewed: fifteen matching C, eight
+is now 450 provisional entries, with twenty-eight reviewed: fifteen matching C, ten
 unowned C drafts and three assembly bodies with scalar companions.
 GsSetLsMatrix and GsMulCoord2 add 172 exact C bytes per image under the normal
 compiler. GsInitCoordinate2 has a complete 108-byte draft against 112 original
@@ -122,6 +122,12 @@ cases, including fourteen partial-publication faults, and 89 complete image
 consumer cases. The trial pause/mission suite now independently links the parser
 through 267 scalar/eight live cases and six mission sessions / 920 frames.
 Hardware/acquisition boundaries remain supplied; ordinary-play coverage is unchanged.
+Complete SDK sprite sorting and packet linking now have shared readable drafts
+for both images. They emit 1,284/152 bytes against 1,272/152; the original frames
+remain intact. Relocated source/state passes 560 packet links, 528 sprites, 168
+overlaps, twenty live changes, forty complete sprite/HUD calls and 128 carried
+HUD frames per image. Math/projection replies remain supplied. Matching text and
+ordinary-play coverage are unchanged.
 The thirteen movie lengths, seven rank rewards and 36 map/title pairs now have
 140 exact initialized C bytes. Their relocated consumers pass 646 preparation
 regressions/entry records, 777 title selections/live changes, 47 movie cases and
@@ -237,9 +243,9 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 455 reviewed entries remain a
+executed draft with 30 differing words. Trial's 457 reviewed entries remain a
 partial census: 399 matching C, nine reviewed assembly bodies, 39 game/engine
-drafts and eight complete unowned SDK drafts. Six assembly bodies are the established
+drafts and ten complete unowned SDK drafts. Six assembly bodies are the established
 handwritten game functions; three SDK rotation bodies also have scalar C companions.
 The 348-byte pause-image renderer now matches; 267 scalar/eight live cases and
 six complete mission sessions / 920 frames execute it with actual TIM parsing.
@@ -15535,3 +15541,66 @@ remains 1,007 image-local C functions / 514,768 bytes / 758 units. Main's 33
 game drafts, remaining SDK/data/indirect boundaries, other images and ordinary
 capture/replay remain open. Continue main game/engine matches and source ownership
 through every remaining executable/module; the complete goal stays active.
+
+## Complete SDK sprite packets and HUD consumers (2026-11-25)
+
+Starting from 2c845e9, GsSortSprite and its ordering-table helper GsLinkPacket
+have complete readable C drafts shared by GAME/TRIAL. Main's only direct sprite
+caller is the already recovered DrawSprite wrapper at 80017944. The 1,272-byte
+sprite body normalizes exactly against T1 and TRIAL after 22 and seventeen
+verified relocated words. The 152-byte helper has two relocated words in each
+comparison. Eight following alignment bytes per body are excluded. T1's symbol
+names and SDK types are corroborated by whole bodies and T2 callers/data; no T2
+debug symbols or newly recovered T1 C body is assumed.
+
+Normal pinned C emits 1,284 sprite bytes and 152 helper bytes, with the original
+176/40-byte frames. Registers and scheduling remain nonmatching. Grouping packet
+length arithmetic and expressing byte-pointer advancement do not close the helper
+gap; neither probe replaces the readable draft. No compiler profile, register
+pin, padding local or instruction replacement is introduced.
+
+Sprite sorting preserves hidden/empty exits, forced rectangle selection, packed
+scale tests, signed angle division, identity copying, matrix/publication order,
+four signed-short corners and flipped UV endpoints using low dimension bytes.
+Both packet forms retain their interleaved reads and stores under overlap. The
+link helper subtracts the ordering offset with word wrap, warns for negative
+signed results and still indexes the table. It reloads the table origin after
+the diagnostic callback, copies the full old tag, sets byte length, publishes
+the packet pointer and clears the table tag's high byte separately.
+
+check_sdk_sprite.py links both complete SDK drafts plus the complete sprite and
+HUD source units. Six shared state allocations relocate, including the game
+ordering pointer within GP's signed reach; old reads are rejected and old stores
+remain poisoned. Every checked source entry must execute as often as its retail
+counterpart. Packet/source buffers, shared state, ordered boundary arguments and
+returning ABI are compared across retail/rebuilt/independent C.
+
+Each image passes 560 packet cases, 528 sprite cases, 168 buffer-overlap cases,
+twenty live changes and forty complete sprite/HUD consumers. Another 128 carried
+HUD frames retain digit state while renewing packet/table allocations. Negative
+offsets, full-word arguments, byte-length wrap, hidden/zero dimensions, all single
+attribute bits, flips, signed extremes and late field changes are included.
+Integer TransMatrix instructions execute normally; matrix rotation/scaling, GTE
+publication/projection and diagnostics remain supplied. These authored packet
+checks do not establish rendered output or ordinary play.
+
+The initial fixture linked the relocated ordering pointer beyond GP reach; placing
+that allocation within reach fixes the link without changing source instructions.
+The entry-count assertion also caught nm's sign-extended source addresses: masking
+metadata to 32 bits fixes hook placement and retains the equality requirement.
+No behavior expectation was relaxed.
+
+All thirteen images pass check-all; test passes 37 tests and 288-file Python
+lint/format. The final sprite suite passes both images with equal entry counts.
+Main SDK coverage is now 28 reviewed of 450 provisional entries: fifteen matching
+C, ten unowned C drafts and three assembly bodies with scalar companions. Its
+seventeen SDK extent conflicts and seventeen total gaps include excluded alignment;
+35 unresolved call targets and 329 data-pointer targets remain. Trial's partial reviewed census is
+457. Exact C remains 1,007 image-local functions / 514,768 bytes / 758 units;
+main's 33 and trial's 39 game drafts, data and assembly totals are unchanged.
+
+Next continue the main engine matching gaps and recover the adjoining background
+packet renderer and remaining graphics/math callees, then the other game/editor
+executables and modules. SDK compiler/object boundaries and ordinary-play
+capture/replay remain open. Provenance is recorded in SOURCES.md; generated
+evidence stays under .build/sdk-sprite-20261125. The complete goal remains active.

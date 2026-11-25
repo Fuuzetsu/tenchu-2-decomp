@@ -17686,3 +17686,134 @@ ordinary-play coverage are unchanged. Data ownership adds one unit / 76 bytes.
 Hashes, instruction windows, linked fixtures and logs remain ignored under
 .build/pause-commands-20261125, .build/match and .build/fixtures. No game binary,
 asset, captured RAM or generated compiler/disassembly output is committed.
+
+## Complete SDK sprite sorting and ordering links (2026-11-25)
+
+Hash-verified JP GAME.EXE/TRIAL.EXE instructions establish both complete bodies.
+The full 1,272-byte sprite function agrees with T1 after 22 explicitly checked
+relocated words and with TRIAL after seventeen. The 152-byte ordering helper has
+two relocated words in either comparison. Each comparison verifies the original
+opcode/register bits, exact symbol destination and internal jump destination;
+no broad address mask or partial instruction signature establishes equivalence.
+Eight zero alignment bytes after each body are checked and excluded from coverage.
+
+| Body | GAME | TRIAL | T1 main | Original bytes |
+| --- | --- | --- | --- | --- |
+| GsSortSprite | 80071e30 | 800642b0 | 800643c4 | 1,272 |
+| GsLinkPacket (descriptive name; T1 _make_packet) | 80071d90 | 80064a50 | 80064154 | 152 |
+
+The source-image hashes and individual function hashes are retained in ignored
+.build/sdk-sprite-20261125/verified-comparison.json. Main's reviewed inventory
+shows DrawSprite's call at 80017954 and no outside branch into the sprite body.
+The packet helper is called at 80071d64 and 800722f4, with no outside branch into
+its interior. The trial helper is not at a constant delta from the preceding
+main helper; its sprite call identifies 80064a50. An initial offset assumption
+was rejected by the full instruction comparison before any binding was accepted.
+
+The complete source is authored from those instructions, with the prior private
+Ghidra export used as a seed. That export splits internal sprite paths into
+synthetic calls and cannot establish a complete body on its own. Existing T1
+SDK layouts and symbols identify candidate types/names; normalized whole bodies
+and T2 data loads/callers verify their use. GsLinkPacket is a descriptive internal
+name. New bindings also record GsORGOFSX/Y, the warning text, printf and the four
+existing geometry callees; these dependencies are not claimed as recovered C.
+
+Sprite sorting samples attribute once, rejects its high bit or zero dimensions,
+and selects a compact rectangle when bit 27 is set or unity scale/zero rotation
+has no flips. The compact form uses the two signed origin offsets, sprite center,
+full halfword dimensions, packed CLUT/page bits and five payload words. The other
+path copies the full identity matrix or calls RotMatrix with signed rotate/360,
+conditionally scales it, samples screen distance and publishes translation and
+rotation before projecting four corners. It retains short corner wrapping and
+low-byte dimensions for flipped/unflipped UV endpoints. Nine payload words are
+written with the original interleaved color, coordinates, CLUT and page reads.
+The cached packet pointer survives callbacks; final publication uses the helper's
+returned pointer. The literal masks and sequential word writes preserve the
+original GPU format and overlapping sprite/packet buffers.
+
+The helper narrows priority to sixteen bits, subtracts ot->offset with 32-bit
+wrap and warns when the signed result is negative. The warning does not stop or
+clamp table indexing. The original message is identical in all three images.
+The table origin is loaded after printf, while the computed index is retained.
+The old complete tag is copied before byte length is stored, followed by the new
+table pointer and a separate zero high byte. The return advances by one header
+word plus the low length byte. This sequence matters when the packet and table
+entry overlap, including when both addresses are identical.
+
+Under the normal pinned compiler, sprite source emits 1,284 bytes against 1,272,
+with its original 176-byte frame; the helper emits 152 bytes with its original
+40-byte frame but different register allocation/scheduling. The byte-pointer and
+grouped-length probes remain nonmatching and ignored. Original object/compiler
+classification remains unresolved; no per-function compiler exception, assembly
+replacement, padding or artificial register local is adopted. These are two
+additional C drafts per image, not additional matching text or assembly coverage.
+
+check_sdk_sprite.py independently compiles/links both drafts and the complete
+existing game sprite/HUD units. SdkWorkBase, GsORGOFSX/Y, GsIDMATRIX,
+CurrentOrderingTable and HudDigit move to separate fixture storage. The ordering
+pointer remains within the existing GP's signed sixteen-bit reach. Original
+allocations are poisoned; source CPU reads and changed old contents fail. All
+four checked entry counters (the two SDK bodies, DrawSprite and DrawHudNumber)
+must be nonzero and equal across retail/rebuilt/source lanes. Full 64-KiB owned
+buffers, all six state allocations, ordered boundary arguments and returning
+saved registers/SP/GP are checked. There is no CPU data-address remapping or
+instruction rewriting to make source reads succeed.
+
+Each image passes:
+
+- 560 packet links: seven priority/offset pairs, eight length words, five buffer
+  placements and optional diagnostic mutation. An independent byte model checks
+  tag publication order, warning conditions, cached index and live origin.
+- 528 sprite calls: 36 attribute patterns across twelve shapes and 96 seeded
+  full-word patterns. These include every single attribute bit, hidden/empty
+  paths, signed extrema, non-unity scales, rotation and byte-dimension wrapping.
+- 168 overlap calls across 21 packet placements relative to the sprite, four
+  attribute patterns and two rotations, retaining full surrounding buffers.
+- Twenty live callback cases mutate the sprite, work pointer, identity or origin
+  during rotation, scaling, screen-distance read, translation publication or
+  projection. Attribute and work-pointer caching remain observable.
+- Forty complete game consumers: 24 DrawSprite calls and sixteen HUD-number
+  calls, including zero, negative/INT_MIN values and transformed digits. Another
+  128 carried HUD frames retain digit state and regenerate packet/table chains.
+
+TransMatrix's full integer instructions execute. Rotation/scaling replies, GTE
+matrix publication/projection and diagnostic output remain supplied boundaries.
+Projection returns authored coordinates and flags; the checks do not establish
+GTE numerical fidelity, GPU submission, rendered pixels, frame timing or play.
+
+Two fixture errors were caught and fixed without relaxing checks. The first
+link placed the game's GP-relative ordering pointer outside its signed reach;
+only its fixture allocation moved. Later, nm's sign-extended source addresses
+prevented entry hooks from recording visits despite execution. Masking symbol
+metadata to 32 bits, as in the existing SDK fixtures, restores those hooks; the
+final complete suite requires equal entry counts.
+
+Read-only context was rechecked at these revisions:
+
+- ../tenchu-decomp, 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  config/symbols.main.exe.txt, include/psxsdk/libgs.h, include/psxsdk/libgte.h and
+  disks/tenchu/main.exe establish candidate SDK names/layouts and complete
+  instruction comparisons.
+  docs/toolchain.md distinguishes complete-object profiles from isolated compiler
+  probes. No T1 GsSortSprite C implementation was found or imported.
+- ../tenchu-shinobi-gaisen-pc, c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  external private/tenchu2-campaign-20261108/jp-game-module/c/80071e30.c seeds
+  inspection, with its synthetic internal calls resolved against original code.
+  crates/tenchu-core/src/hud/map/tests.rs uses a supplied sprite recorder for T1
+  map consumers; that boundary is context, not evidence for T2 packet construction.
+- ../tenchu-viewer, 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  BIZHAWK.md keeps the T1 live inspector separate from authored state and
+  documents the ordinary read-only connection. No viewer result is play evidence.
+- ../tenchu-decomp-glitch-research, 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains ordinary desktop BizHawk play and separate TAS workflows.
+  No ordinary-play capture or sibling modification is made in this increment.
+
+All thirteen images pass check-all; test passes 37 tests and 288-file Python
+lint/format. The final sprite suite passes both images. Main SDK census becomes
+28 reviewed / 450 provisional, with seventeen extent conflicts and seventeen
+gaps including excluded alignment; 35 calls and 329 data-pointer targets remain
+unresolved. Trial's partial reviewed census becomes 457. Exact C, game drafts,
+data, assembly and ordinary-play totals are unchanged. Generated comparisons,
+probes, fixtures, inventory and logs remain ignored under .build/sdk-sprite-20261125,
+.build/match and .build/fixtures. No binary, asset, captured RAM or generated
+disassembly is committed.
