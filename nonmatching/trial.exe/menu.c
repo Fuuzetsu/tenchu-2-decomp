@@ -1,0 +1,212 @@
+#include "trial_menu.h"
+#include "trial_mission.h"
+#include "pad.h"
+#include "memory.h"
+
+int abs(int value);
+int sprintf(char *destination, const char *format, ...);
+char *strcpy(char *destination, const char *source);
+char *strncpy(char *destination, const char *source, unsigned int count);
+extern char DeathMusicTracks[];
+
+/* This complete menu dispatcher also commits settings and launches missions.
+ * Page bodies, presentation and card/device work have their own boundaries. */
+int RunTrialMenu(int entry_mode)
+{
+    char path[64];
+    unsigned long *image;
+    int result, fade, objective_changed;
+
+    TrialMenuPressedInput = 0;
+    TrialMenuPreviousInput = 0;
+    TrialMenuInput = 0;
+    TrialMenuEntryMode = entry_mode;
+    objective_changed = 0;
+    if (entry_mode == 3) {
+        if (MissionStats->outcome == 255)
+            TrialMenuEntryMode = 8;
+        else if (TrialMenuRecordIndex >= 0) {
+            LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+            PlayXaTrack(3);
+            TrialMenuEntryMode = 9;
+            FillTrialMenuSpaces(TrialMenuName, 64);
+            strncpy(TrialMenuName, TrialMenuInitialName, 8);
+            TrialMenuNameSprite = *GetTrialMenuSprite(23);
+            TrialMenuNameSprite.y = -88;
+            TrialMenuNameSprite.x = 0;
+            TrialMenuNameLength = 8;
+            TrialMenuNameSprite.attribute |= 0x40000000;
+        }
+    } else if (entry_mode == 0) {
+        LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+        PlayXaTrack(2);
+    }
+    TrialMenuEntryHook(1);
+    TrialMenuInitializePage = 1;
+    fade = -248;
+    if (TrialMenuEntryMode != 16) {
+        TrialMenuPage = TrialMenuEntryMode;
+        TrialMenuPageResult = 0;
+        TrialMenuNextPage = 0;
+        TrialMenuPreviousPage = 0;
+    }
+    InitTrialMenuPage(TrialMenuPage);
+    for (;;) {
+        TrialMenuPreviousInput = TrialMenuInput;
+        TrialMenuInput = ReadPadPorts();
+        if ((short)TrialMenuInput == -1) {
+            TrialMenuPressedInput = 0;
+            TrialMenuInput = 0;
+            TrialMenuPreviousInput = 0;
+        } else if (TrialMenuInput & 1) {
+            if ((TrialMenuInput & 8) && !(TrialMenuStatus[0] & 14) &&
+                !(TrialMenuStatus[1] & 14) && TrialMenuExitHeldTicks++ >= 61)
+                goto cancel;
+            TrialMenuInput &= ~8;
+        } else if (TrialMenuPreviousInput == TrialMenuInput) {
+            TrialMenuExitHeldTicks = 0;
+            TrialMenuRepeatTicks++;
+        } else {
+            TrialMenuRepeatTicks = 0;
+            TrialMenuExitHeldTicks = 0;
+        }
+        if (fade)
+            TrialMenuInput = 0;
+        if (TrialMenuRepeatTicks >= 9) {
+            TrialMenuRepeatTicks = 0;
+            TrialMenuPressedInput = TrialMenuInput & (~TrialMenuPreviousInput | 0xcf0);
+        } else {
+            TrialMenuPressedInput = TrialMenuInput & ~TrialMenuPreviousInput;
+        }
+        switch (TrialMenuPage) {
+        case 0: TrialMenuPageResult = UpdateTrialMenuPage0(); break;
+        case 1: TrialMenuPageResult = UpdateTrialMenuPage1(); break;
+        case 4: TrialMenuPageResult = UpdateTrialMenuPage4(); break;
+        case 2:
+            if (TrialMenuNextPage != 13)
+                TrialMenuPageResult = UpdateTrialMenuPage2(0);
+            else
+                TrialMenuPageResult = UpdateTrialMenuPage2(1);
+            break;
+        case 3: TrialMenuPageResult = UpdateTrialMenuPage3(); break;
+        case 5: TrialMenuPageResult = UpdateTrialMenuPage5(); break;
+        case 6: TrialMenuPageResult = UpdateTrialMenuPage6(); break;
+        case 7: TrialMenuPageResult = UpdateTrialMenuPage7(0); break;
+        case 8: TrialMenuPageResult = UpdateTrialMenuPage8(); break;
+        case 9: TrialMenuPageResult = UpdateTrialMenuPage9(); break;
+        }
+        if (!fade) {
+            if (TrialMenuPageResult == 16)
+                TrialMenuPageResult = TrialMenuPreviousPage;
+            TrialMenuNextPage = TrialMenuPageResult;
+            if (TrialMenuPage != TrialMenuPageResult) {
+                TrialMenuSwitchPending = 1;
+                TrialMenuTransitionStarted = 1;
+                fade = 7;
+            }
+        } else {
+            if (TrialMenuNextPage != 13 || TrialMenuPage != 2)
+                DrawTrialMenuFade(abs(fade));
+            fade += 8;
+            if (fade >= 256 || (TrialMenuNextPage == 13 && TrialMenuPage == 2 && fade >= 32)) {
+                if (TrialMenuStatus[0] & 0x200)
+                    TrialMenuStatus[0] = (TrialMenuStatus[0] & ~0x200) | 0x100;
+                if (TrialMenuStatus[1] & 0x200)
+                    TrialMenuStatus[1] = (TrialMenuStatus[1] & ~0x200) | 0x100;
+                if (fade >= 256)
+                    DrawTrialMenuFade(0);
+                TrialMenuSwitchPending = 0;
+                TrialMenuPreviousPage = TrialMenuPage;
+                TrialMenuPage = TrialMenuNextPage;
+                fade = -248;
+                if (TrialMenuPage == 10)
+                    goto cancel;
+                if (TrialMenuPage == 11) {
+                    if ((TrialMissionSettingsData.flags & 15) != (TrialMenuWorkingSettings.flags & 15))
+                        objective_changed = 1;
+                    TrialMissionSettingsData = TrialMenuWorkingSettings;
+                    TrialMissionSettingsData.records[0].unknown04 = -1;
+                    TrialMissionSettingsData.records[1].unknown04 = -1;
+                    TrialMissionSettingsData.records[2].unknown04 = -1;
+                    if (objective_changed || TrialMissionSettingsData.unknown74 < 3)
+                        ResetTrialMissionPlacements(1);
+                    TrialMenuSettingsChanged = 1;
+                    if (TrialMenuSelectedPath)
+                        strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
+                    StopXaTrack();
+                    result = 1;
+                    break;
+                }
+                if (TrialMenuPage == 12) {
+                    TrialMenuWorkingSettings = TrialMissionSettingsData;
+                    if (objective_changed || TrialMissionSettingsData.unknown74 < 3)
+                        ResetTrialMissionPlacements(1);
+                    TrialMenuSettingsChanged = 1;
+                    if (TrialMenuSelectedPath)
+                        strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
+                    goto accepted;
+                }
+                if (TrialMenuPage == 13) {
+                    if (TrialMenuSelectedSettings)
+                        TrialMissionSettingsData = *TrialMenuSelectedSettings;
+                    if (TrialMissionSettingsData.unknown74 < 3)
+                        ResetTrialMissionPlacements(1);
+                    if (TrialMenuSelectedPath)
+                        strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
+                    TrialMissionMode = 1;
+                    goto accepted;
+                }
+                if (TrialMenuPage == 14) {
+                    TrialMissionMode = 1;
+                    goto accepted;
+                }
+                if (TrialMenuPage == 15) {
+                    result = 0;
+                    break;
+                }
+                if (TrialMenuPage == 2) {
+                    StopXaTrack();
+                    sprintf(path, TrialMenuBackgroundFormat, TrialMenuImageDirectory,
+                            TrialMenuSelectedSettings->map + 1);
+                    image = LoadFile(path);
+                    LoadTimImage(image);
+                    vfree(image);
+                    LoadTrialMenuPreview(TrialMenuSelectedSettings);
+                }
+                if (TrialMenuPreviousPage == 2) {
+                    StopXaTrack();
+                    image = LoadFile(TrialMenuDefaultBackgroundPath);
+                    LoadTimImage(image);
+                    vfree(image);
+                    LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+                    PlayXaTrack(2);
+                } else if (TrialMenuPreviousPage == 8) {
+                    StopXaTrack();
+                    if (TrialMenuPage != 13) {
+                        if (TrialMenuRestoreStatus)
+                            TrialMenuStatus[0] = 0x100;
+                        LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+                        PlayXaTrack(2);
+                    }
+                }
+                InitTrialMenuPage(TrialMenuPage);
+            }
+        }
+        PresentFrame(0);
+    }
+    goto finish;
+cancel:
+    StopXaTrack();
+    result = -1;
+    goto finish;
+accepted:
+    StopXaTrack();
+    result = 0;
+finish:
+    if (TrialMenuPage != 13 || TrialMenuPreviousPage != 2) {
+        PresentFrame(0);
+        PresentFrame(0);
+    }
+    TrialMenuEntryHook(0);
+    return result;
+}

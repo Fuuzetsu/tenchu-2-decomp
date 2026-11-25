@@ -92,8 +92,8 @@ The game movie module adds eleven matching C functions / 1,876 text bytes in
 three units, plus eight read-only initializer bytes. All eleven identified
 game-specific streaming functions are reviewed and exact; MDEC/VLC SDK code,
 module data ownership and actual device/playback validation remain open.
-TRIAL.EXE now adds 370 matching C functions / 177,132 text bytes in
-266 units (367 game/engine and three SDK math functions), plus 1,614 read-only
+TRIAL.EXE now adds 375 matching C functions / 177,484 text bytes in
+271 units (372 game/engine and three SDK math functions), plus 1,642 read-only
 switch/initializer bytes and 4,798 initialized
 data bytes. It reuses the existing
 main-image C sources with verified trial calls, globals and GP, alongside a
@@ -156,8 +156,15 @@ sparks, including 90 actual dispatcher ticks / 2,647 fragment packets / 48 suppl
 quad submissions and natural cleanup. Real pool/heap, RNG and SDK matrix math
 execute; camera composition, projection, terrain and final quad/sprite submission
 remain supplied. The shared 1,720-byte fragment initializer is a separately
-executed draft with 30 differing words. Trial's 414 reviewed entries remain a
-partial census: 370 matching C, six assembly bodies and 38 complete drafts.
+executed draft with 30 differing words. Trial's 420 reviewed entries remain a
+partial census: 375 matching C, six assembly bodies and 39 complete drafts.
+Five menu helpers match 352 text bytes and a 28-byte page table. The complete
+dispatcher draft emits 2,208 bytes against 2,204 retail bytes, retaining its
+120-byte frame. It passes 462 complete CPU sessions / 29,556 supplied page calls /
+30,306 supplied presentations, plus 53 helper cases and 21 actual placement resets
+within those sessions. All three source switch tables relocate independently;
+original-table reads are rejected. Page bodies, acquisition/allocation, drawing
+and devices remain supplied, with no ordinary-play or card-transfer claim.
 The new-mission data reset matches all 164 bytes. Its objective-placement
 initializer is a complete verified draft, with 584 scalar/alias/live-clear cases
 and 42 retained reset/map-decoding/actor-setup sequences. Record semantics,
@@ -14681,3 +14688,76 @@ the remaining executable/module boundaries and SDK/indirect-call audit. The
 shared math source now supports those consumers without relying on raw SDK
 instructions. Broader ordinary-play evidence must use the existing BizHawk
 capture/replay workflow. The full multi-image goal remains active.
+
+## Trial menu dispatcher, settings handoff and retained resources (2026-11-25)
+
+Starting from 961d558, five complete trial helpers match 352 text bytes:
+FillTrialMenuSpaces (52), GetTrialMenuSprite (96), GetTrialMenuBackground (68),
+TrialMenuEntryHook (8) and InitTrialMenuPage (128). The page initializer also owns
+its exact seven-entry / 28-byte switch table. Spaces retain whole 0x8140 writes
+for odd positive lengths; resource indices remain unchecked, the background is
+cached independently of later indices, and the hook remains deliberately empty.
+
+RunTrialMenu at 80052300 is recovered as a complete readable C draft in
+nonmatching/trial.exe/menu.c. It emits 2,208 bytes against 2,204 original bytes
+with the original 120-byte frame. This is a size difference, not a claim of only
+one differing instruction: control layout, address bases and register allocation
+also differ. All ten page identities, input/fade loops and terminal branches are
+present. Seven page handlers live in menulay.bin; three live in TRIAL.EXE.
+The module loader and actual call destinations establish that ownership despite
+mapmake.bin sharing the same overlay address. Page bodies remain unrecovered.
+
+The dispatcher preserves the 128-byte retained settings copy, objective-nibble
+comparison, ascending record invalidation, placement-reset condition, selected
+path copy, mission-mode publication and music/presentation order. Entry 16 keeps
+the previous page state. An already-retained terminal page does not return until
+a transition occurs. Signed input-repeat/held-exit counters, invalid-pad handling,
+blocked exit chords, status-bit promotion, the shorter 2-to-13 fade and the
+two-final-presentations exception retain retail behavior. The settings field at
+offset 0x74 and record meanings remain unnamed where evidence is incomplete.
+
+check_trial_menu.py runs retail, rebuilt and independently linked complete C.
+The dispatcher, placement reset and all five helpers move to a separate arena;
+all three switch tables relocate, with their original cached/physical reads
+rejected. The combined source table section has 100 bytes: 40 dispatcher, 28
+placement, four compiler alignment bytes and 28 initializer. Alignment is not
+source-data coverage. Returning SP, GP and saved registers, owned buffers,
+callback order and observed input state agree.
+
+The 53 helper cases cover signed/odd lengths, cache retention, full-width indices
+and page flags. Another 462 complete sessions execute 29,556 supplied page calls
+and 30,306 supplied presentations. These include all ten initial pages and six
+terminal choices, outcome/name variants, all seven old/new objectives, signed
+reset gates, input narrowing/wrapping, retained pages, five transition chains,
+live callback mutations and overlapping selected settings. Twenty-one sessions
+execute the actual placement initializer and memset, checking player defaults
+and all 1,024 cleared working-cell tags. Actual string formatting/copying executes.
+Page handlers, file replies, allocation, image upload, final presentation/fade and
+audio/device calls remain supplied. These are CPU/source checks, not ordinary
+menu play, memory-card transfer or complete editor integration.
+
+Main game matching probes preceded this work. Natural two-/three-coordinate chase
+locals still emit 428 versus 412 bytes. Compiling the attack start, color update
+and chase draft together with their preceding exact functions leaves their
+existing register/length/frame gaps unchanged. The preceding bodies remain exact.
+No forced registers, synthetic locals, compiler patches or altered main source
+were retained. These negative results are recorded to avoid repeating them.
+
+Global matching C becomes 971 image-local functions / 510,616 text bytes / 731
+units. Trial becomes 375 / 177,484 / 271, plus 1,642 read-only bytes, 4,798
+initialized data bytes, 39 complete drafts and six handwritten bodies. Its 420
+reviewed entries remain a partial census. Main stays at 484 exact C functions,
+including 481 game-region bodies, plus 33 drafts and six handwritten bodies.
+Pure data, handwritten assembly and ordinary-play coverage are unchanged.
+
+Required ./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build
+test passes 36 repository tests and 274-file Python lint/format. The placement
+regression retains 320 scalar/objective, 168 alias and 96 live-clear cases plus
+42 complete reset/map-decoding/actor-setup sequences with its existing supplied
+boundaries. SOURCES.md records addresses, caller evidence and read-only reference
+revisions. Generated disassembly, m2c output, compiler
+probes, fixtures and logs remain ignored under .build/trial-menu-20261125,
+.build/main-types-20261125 and existing fixture directories. Continue main
+game/engine draft matching and type/data evidence, the remaining trial/menu
+boundaries and the full-image SDK/indirect-call audit. Ordinary-play verification
+still follows the existing BizHawk capture/replay workflow. The goal remains active.

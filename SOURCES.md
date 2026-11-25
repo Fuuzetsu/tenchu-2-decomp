@@ -16132,3 +16132,118 @@ The SDK/full-image census, remaining drafts and ordinary-play work remain open.
 Generated comparison metadata, compiler probes, inventories and logs remain
 ignored in .build/sdk-trig-20261125 and .build/fixtures. Sibling repositories are
 unchanged.
+
+## Trial menu dispatcher and settings/resource handoff (2026-11-25)
+
+Primary evidence is the hash-verified Japanese TRIAL.EXE and trial/menulay.bin,
+with trial/mapmake.bin inspected for editor callers. All retain their identities
+in config/images.json. There are no T2 debug symbols. The new names describe
+verified calls/state; numeric page names deliberately retain unresolved UI roles.
+
+| Entry | Address | Retail bytes | Recovery |
+| --- | --- | --- | --- |
+| RunTrialMenu | 80052300 | 2,204 | Complete 2,208-byte C draft, original 120-byte frame |
+| InitTrialMenuPage | 80052e18 | 128 | Exact C and 28-byte table at 80012f6c |
+| FillTrialMenuSpaces | 80057b44 | 52 | Exact C |
+| GetTrialMenuSprite | 800587ec | 96 | Exact C |
+| GetTrialMenuBackground | 800589bc | 68 | Exact C |
+| TrialMenuEntryHook | 80058c8c | 8 | Exact empty C body |
+
+RunTrialMenu has a main startup caller at 800454d8, passing retained S1, and
+mapmake callers at 800cd4b0 (entry 5), 800cd6c0 and 800cd718 (entry 7). The latter
+compare its full return with -1. The dispatcher calls InitTrialMenuPage at
+800524cc and 80052b18. Its ten-entry switch table occupies 80012f44..80012f6b.
+The function returns before the independent next prologue at 80052b9c.
+
+Page IDs 0/1/2/3/4/8/9 call menulay entries 800ccbb4, 800cce18, 800cefc0,
+800cf66c, 800cdbf0, 800d2ab8 and 800cf9cc. Page IDs 5/6/7 call resident entries
+80053e58, 80054a18 and 80052e98. Page 2 takes whether the next page is 13;
+page 7 receives zero. Their entry instructions retain incoming A0 in S7 and S4,
+respectively. The other page calls have no established input argument; the
+decompiler's stale-A0 guesses are not copied into prototypes. The menu loader's
+80052c0c LoadModule call uses the verified menulay path at 80012eb8; its callbacks
+must not be identified from mapmake instructions at the shared 800cc2c8 load slot.
+LoadTrialMenuPreview calls menulay 800d3bc0 with the selected settings pointer.
+The complete page bodies, card work and overlay lifecycle remain recovery work.
+
+FillTrialMenuSpaces is called from 800523ac, 80054048, 800540b4, 8005411c and
+menulay 800ce30c. It writes 0x81/0x40 pairs while a signed byte count is positive;
+odd positive counts include an extra byte and no terminator is written. Sprite
+cache callers include 800523d0, the three resident name-field initializers and
+22 menulay call sites. Images have the verified 28-byte GsIMAGE stride, cached
+sprites the ordinary pointer stride. Both caches return their stored pointer
+after the constructor call. The background has one cache regardless of index;
+its callers include 80052cc4/80052d38 and both page-initializer branches at
+80052e48/80052e5c. No index validation is added. The empty hook's dispatcher
+entry/exit callers are 80052488/80052b60; mapmake also calls it at 800cdbc4.
+
+The 128-byte TrialMenuMissionSettings view aliases TrialEditorMissionData+0x200
+at 800bad18. The existing mission/header layouts and reset source are unchanged.
+The menu copies all 128 bytes, invalidates record words at +0x44/+0x54/+0x64 in
+ascending order, and checks the low objective nibble and signed field +0x74.
+The record meanings and +0x74 field remain unknown. Working settings are at
+800c1628; selected settings/path pointers are at 80083f04/80083f0c. The retained
+path is at 800c0200. The name buffer has 64 bytes at 800c15e8, copied initial
+name eight bytes at 80083ef4, and the 36-byte GsSPRITE at 800c15c0 retains its
+other fields when X/Y/attribute are changed. These are bindings, not new owned
+initialized assets or recovered full BSS allocation boundaries.
+
+check_trial_menu.py independently compiles the full dispatcher, existing placement
+reset draft and five exact helpers. All seven entries move, along with the
+40/28/28-byte jump tables. Eight-byte compiler alignment contributes four bytes
+between the latter tables in the combined fixture only. Original table reads at
+80012e28 and 80012f44..80012f87 are poisoned and rejected through cached and
+physical aliases. Retail/rebuilt/source lanes agree on complete owned buffers,
+ordered calls, observed input state and returning ABI. The dispatcher remains
+outside exact coverage; its extra four text bytes do not describe the total
+instruction difference.
+
+The 53 helper cases cover odd/negative lengths, unchecked negative/full-width
+indices, cached/uncached resources and retained initializer flags. The 462 complete
+sessions cover initial/terminal pages, outcome/name/cache variants, all seven
+old/new objectives, the signed +0x74 gate, invalid/narrowed pads, counter wrapping,
+blocked exit chords, status promotion, retained entry 16, five transition chains,
+four live callback changes and five selected-pointer aliases/null choices.
+The retained terminal page 10 case supplies a later result change: retail does
+not return merely because it starts on a terminal page. Twenty-one sessions run
+the real objective reset and memset, checking its player record and 1,024 empty
+cell tags. Counts are 29,556 page calls and 30,306 supplied presentations per lane,
+not sums of repeated machine lanes. sprintf/strcpy/strncpy also execute. Page
+bodies, file/allocation replies, final presentation/fade, upload and audio/device
+calls remain supplied; no ordinary-play or memory-card claim follows.
+
+Read-only references and rechecked revisions:
+
+- ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+  src/trial.exe/ConfigureTrialMission.c establishes the earlier game's broad
+  settings/objective-reset roles. Its layout/control flow differs and no body is
+  imported. src/main.exe/THINK.C and src/main.exe/3DCTRL.C were consulted for
+  remaining main chase/color candidates, without new matching evidence.
+  docs/toolchain.md supplies original-object/compiler context; no game compiler
+  patch or profile change is made in this increment.
+- ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+  docs/tenchu2-sandbox.md distinguishes scenery/soundtrack selection from native
+  mission behavior. Its editor-music listing is contextual, not proof of these
+  menu page identities or XA selection. No Rust code is imported.
+- ../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+  README.md retains the existing BizHawk ordinary-play/capture workflow.
+- ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003:
+  README.md distinguishes standalone inspection from optional live RAM. No
+  viewer preview is used as runtime evidence.
+
+Natural main chase pair/three-coordinate probes still emit 428 versus 412 bytes.
+Grouping each main attack-start, color-update and chase draft with its preceding
+exact function also leaves its existing eight-register-word, length and frame
+gaps unchanged, respectively. The preceding bodies remain exact. These ignored
+probes provide no new source coverage and are not repeated compiler scaffolding
+in tracked C. Generated m2c/disassembly, linker/compiler probes and all logs stay
+under ignored .build/trial-menu-20261125, .build/main-types-20261125, .build/match
+and .build/fixtures. No sibling repository is modified.
+
+All thirteen images pass the required check-all. Build test passes 36 repository
+tests and 274-file Python lint/format. check_trial_mission_data.py retains its
+584 scalar/alias/live-clear cases and 42 actual reset/map-decoding/actor-setup
+sequences with the existing supplied boundaries. Matching C totals become 971
+image-local functions / 510,616 text bytes / 731 units. Trial has 375 exact C,
+39 complete drafts and six handwritten bodies among 420 partial reviewed entries.
+Main matching coverage and ordinary-play evidence are unchanged.

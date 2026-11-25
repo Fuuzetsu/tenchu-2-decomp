@@ -7739,6 +7739,58 @@
         "start": "0x6bf44",
         "size": 2050
       }
+    },
+    {
+      "start": "0x46344",
+      "size": 52,
+      "source": "src/trial.exe/menu_spaces.c",
+      "functions": [
+        "FillTrialMenuSpaces"
+      ]
+    },
+    {
+      "start": "0x46fec",
+      "size": 96,
+      "source": "src/trial.exe/menu_sprite.c",
+      "functions": [
+        "GetTrialMenuSprite"
+      ]
+    },
+    {
+      "start": "0x471bc",
+      "size": 68,
+      "source": "src/trial.exe/menu_background.c",
+      "functions": [
+        "GetTrialMenuBackground"
+      ],
+      "gp_externs": [
+        "TrialMenuBackground"
+      ]
+    },
+    {
+      "start": "0x4748c",
+      "size": 8,
+      "source": "src/trial.exe/menu_entry_hook.c",
+      "functions": [
+        "TrialMenuEntryHook"
+      ]
+    },
+    {
+      "start": "0x41618",
+      "size": 128,
+      "source": "src/trial.exe/menu_page_init.c",
+      "functions": [
+        "InitTrialMenuPage"
+      ],
+      "gp_externs": [
+        "TrialMenuPageBackground",
+        "TrialMenuInitializePage",
+        "TrialMenuRefreshPage"
+      ],
+      "rodata": {
+        "start": "0x176c",
+        "size": 28
+      }
     }
   ],
   "trial/datamng.bin": [

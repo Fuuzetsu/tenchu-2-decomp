@@ -411,6 +411,12 @@
 80051bf0	592	UpdateTrialTerrainVisibility	Exact trial C; caller 8004f324, sixteen cleared/tested headers, GTE matrix loads, wrapped distance limit, live view/table data and signed-short signature handoff verified
 80051e40	164	ResetTrialMissionData	Exact trial C; startup 8004547c and menulay 800cdf68 callers; 8KiB clear, descending record sentinels, empty packed objects, header default and actual placement reset verified
 80051ee4	1052	ResetTrialMissionPlacements	Complete behavior-checked 992-byte C draft; reset/settings/mapmake callers, short reset argument, live route clears, seven objective selections and map-to-actor handoff; original 152-byte frame versus 56-byte draft remains unresolved
+80052300	2204	RunTrialMenu	Complete behavior-checked C draft emits 2208 bytes with the original 120-byte frame; startup/mapmake callers, ten-page dispatch, retained input, settings/launch paths, live callbacks and actual placement resets verified
+80052e18	128	InitTrialMenuPage	Exact trial C and seven-entry 28-byte switch table; dispatcher callers 800524cc/80052b18, retained flags and background cache verified
+80057b44	52	FillTrialMenuSpaces	Exact trial C; menu/name callers including menulay 800ce30c, signed length and whole 8140 character writes including odd-length overrun verified
+800587ec	96	GetTrialMenuSprite	Exact trial C; executable/menulay callers, unchecked full-width image/cache index, 28-byte image stride and retained sprite pointer verified
+800589bc	68	GetTrialMenuBackground	Exact trial C; page/initialization callers, single retained background cache and unchecked image indexing verified
+80058c8c	8	TrialMenuEntryHook	Exact empty trial C; dispatcher entry/exit and mapmake 800cdbc4 callers; original jr-ra/nop deliberately leaves state unchanged
 # Reviewed SDK entries; the trial game/SDK boundary census remains incomplete.
 80061ec0	60	rsin	Exact shared GEO_00 C with sin_1 under pinned GCC 2.7.2; verified trial helper call and complete body, public signed phase reduction
 80061efc	144	sin_1	Exact shared GEO_00 helper; trial quarter table 8007d744 and every normalized instruction verified; four following alignment bytes excluded
