@@ -8844,6 +8844,49 @@
       "gp_externs": [
         "TrialMenuFontRanges"
       ]
+    },
+    {
+      "start": "0x44958",
+      "size": 780,
+      "source": "src/trial.exe/menu_text_draw.c",
+      "functions": [
+        "DrawTrialMenuTextSpan",
+        "DrawCenteredTrialMenuText",
+        "DrawTrialMenuTime",
+        "DrawTrialMenuNumber",
+        "ExpandTrialMenuAscii"
+      ]
+    },
+    {
+      "start": "0x44c64",
+      "size": 1148,
+      "source": "src/trial.exe/menu_card_notices.c",
+      "functions": [
+        "DrawTrialCardChecking",
+        "DrawTrialCardReading",
+        "DrawTrialCardWriting",
+        "DrawTrialCardReadFailure",
+        "DrawTrialCardWriteFailure",
+        "DrawTrialCardWriteComplete",
+        "DrawTrialCardFull",
+        "DrawTrialCardActivity"
+      ],
+      "gp_externs": [
+        "TrialMenuCardActivityTicks",
+        "TrialMenuCardPreviousVBlank"
+      ]
+    },
+    {
+      "source": "src/trial.exe/menu_number_formats.c",
+      "functions": [],
+      "data": {
+        "start": "0x1720",
+        "size": 13
+      },
+      "sdata": {
+        "start": "0x72778",
+        "size": 12
+      }
     }
   ],
   "trial/datamng.bin": [

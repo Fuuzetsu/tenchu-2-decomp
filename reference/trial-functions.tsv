@@ -520,3 +520,17 @@
 800579c0	148	TrimTrialMenuSpaces	Exact C; zero-fills the bounded suffix then removes trailing two-byte 81 40 spaces; callers 80054d24 and 800574d8
 80057a54	144	GetTrialMenuTextEnd	Exact C; bounded scan, two-byte reverse walk accepting 81 or zero followed by 40, reserves a final cell; caller 80054a7c
 80057b78	100	GetTrialMenuFontCode	Exact C; counted font ranges, byte-swapped base code plus glyph offset and original 16-bit wrapping; callers 80054bb8 and 80055274
+# Game-authored trial text and card-status presentation.
+80056158	120	DrawTrialMenuTextSpan	Exact C; 64-byte buffer, signed-short copy length, explicit terminator and narrowed DrawMenuText result
+800561d0	164	DrawCenteredTrialMenuText	Exact C; 128-byte buffer, 126-byte default limit and terminator after the centering prefix, distinct from MENU/SAVE
+80056274	296	DrawTrialMenuTime	Exact C; seconds or 30 Hz ticks, original signed minute/second/tenth divisions and short coordinate/result narrowing
+8005639c	100	DrawTrialMenuNumber	Exact C; eight-byte buffer and width-four decimal format, with original unchecked formatting
+80056400	100	ExpandTrialMenuAscii	Exact C; unsigned-byte lookup in full-width character table, high/low output bytes and shared buffer terminator
+80056464	200	DrawTrialCardChecking	Exact C; two formatted Japanese checking lines, port+1 digit name, keep-inserted warning and scaled panel
+8005652c	144	DrawTrialCardReading	Exact C; negative port omits keep-inserted warning, original line positions and panel writes
+800565bc	120	DrawTrialCardWriting	Exact C; writing and keep-inserted messages with original panel writes
+80056634	104	DrawTrialCardReadFailure	Exact C; Japanese read-failure message, button prompt and panel
+8005669c	104	DrawTrialCardWriteFailure	Exact C; Japanese write-failure message, button prompt and panel
+80056704	104	DrawTrialCardWriteComplete	Exact C; Japanese write-complete message, button prompt and panel
+8005676c	136	DrawTrialCardFull	Exact C; two catalog lines for insufficient capacity, including existing empty second string, prompt and panel
+800567f4	236	DrawTrialCardActivity	Exact C; VBlank delta accumulator, four sliced sprites and one red highlight selected by signed ticks shifted three

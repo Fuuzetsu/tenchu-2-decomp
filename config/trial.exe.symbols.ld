@@ -1226,3 +1226,29 @@ PROVIDE(ResetTrialMenuSettings = 0x80055534);
 PROVIDE(TrimTrialMenuSpaces = 0x800579c0);
 PROVIDE(GetTrialMenuTextEnd = 0x80057a54);
 PROVIDE(GetTrialMenuFontCode = 0x80057b78);
+
+/* Trial text presentation and numeric format strings. */
+PROVIDE(DrawTrialMenuTextSpan = 0x80056158);
+PROVIDE(DrawCenteredTrialMenuText = 0x800561d0);
+PROVIDE(DrawTrialMenuTime = 0x80056274);
+PROVIDE(DrawTrialMenuNumber = 0x8005639c);
+PROVIDE(ExpandTrialMenuAscii = 0x80056400);
+PROVIDE(TrialMenuSecondsFormat = 0x80083f78);
+PROVIDE(TrialMenuNumberFormat = 0x80083f80);
+PROVIDE(TrialMenuTicksFormat = 0x80012f20);
+PROVIDE(TrialMenuFullWidthCodes = 0x8007a2f0);
+PROVIDE(TrialMenuWideTextBuffer = 0x800c01e0);
+
+/* Game-authored card dialog presentation. */
+PROVIDE(DrawTrialCardChecking = 0x80056464);
+PROVIDE(DrawTrialCardReading = 0x8005652c);
+PROVIDE(DrawTrialCardWriting = 0x800565bc);
+PROVIDE(DrawTrialCardReadFailure = 0x80056634);
+PROVIDE(DrawTrialCardWriteFailure = 0x8005669c);
+PROVIDE(DrawTrialCardWriteComplete = 0x80056704);
+PROVIDE(DrawTrialCardFull = 0x8005676c);
+PROVIDE(DrawTrialCardActivity = 0x800567f4);
+PROVIDE(TrialMenuCardMessages = 0x8007a80c);
+PROVIDE(TrialMenuDigitNames = 0x8007a2b8);
+PROVIDE(TrialMenuCardActivityTicks = 0x80083f20);
+PROVIDE(TrialMenuCardPreviousVBlank = 0x80083f84);

@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 410 |
+| TRIAL.EXE | 423 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,271 |
+| Total, counting shared functions once per image | 1,284 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -160,9 +160,11 @@ button-image paths now have matching source ownership in MENU/SAVE/TRIAL.
 Settings reset, two-byte name trimming/cursor positioning and font-code lookup
 also match. Mission-record insertion is a complete draft; its sixteen-byte
 records now have verified time, effort, character, stealth-kill and name fields.
+Its text-span, centered, time/number and full-width renderers match, as do seven
+card-status notices and their VBlank-driven activity indicator.
 
-The total of 1,307 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,271
+The total of 1,320 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,284
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17604,6 +17606,36 @@ not a complete TRIAL function denominator or source-ownership claim.
 Compile/disassembly evidence is .build/trial-record-text-20261127/; the provisional
 scan is .build/trial-boundaries-20261127/. Continue TRIAL menu helpers/pages and
 main/trial matching gaps. The full goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial text rendering and card-status presentation (2026-11-27)
+
+Starting from 0badff0, thirteen functions add 1,928 exact text bytes in two TRIAL
+units. Five handle bounded text spans, centering, seconds/ticks, decimal numbers
+and full-width conversion. TRIAL's centered renderer uses a 126-byte default
+and places its terminator after the centering prefix; the MENU/SAVE truncation
+behavior remains separate. Three readable format strings add thirteen data and
+twelve small-data bytes in one source unit.
+
+Seven card-status notices now have readable implementations and message-index
+names grounded in the original Japanese strings. The shared panel operation
+preserves its X/Y and horizontal-scale writes. The activity indicator accumulates
+VBlank differences, draws four sliced sprites and advances the red highlight
+every eight ticks. Its live tick reads and original first-frame initialization
+are retained. These are Tenchu UI functions; no SDK implementation is recovered.
+
+TRIAL reaches 423 game C plus eighteen retained SDK functions (441 functions /
+191,024 text bytes / 315 units), with 37 complete game drafts and six handwritten
+game functions. Data becomes 24,976 bytes in fifteen data-only units, with sixteen
+sdata bytes. Overall matching C is 1,284 game plus 36 SDK functions, 595,076 text
+bytes in 969 units; rodata stays 6,616, sdata becomes 862 and data 95,404 bytes in
+108 data-only units. Whole-image/source ownership remains incomplete.
+
+Ignored static comparison/build evidence is .build/trial-text-draw-20261127/.
+Continue the remaining TRIAL page/card controllers and main/trial matching gaps.
+The full goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.

@@ -20170,3 +20170,45 @@ text/data and relocation records before/after layout and field naming. Exact
 builds cover the already matching consumers. Ignored evidence is
 .build/trial-record-text-20261127/; a separate provisional static function scan
 is .build/trial-boundaries-20261127/. No game runtime checks run.
+
+## Trial text rendering and card-status presentation (2026-11-27)
+
+The hash-verified JP TRIAL.EXE establishes the complete contiguous text group
+80056158..80056464 (780 bytes / five functions) and card-notice group
+80056464..800568e0 (1,148 bytes / eight functions). All compile and link exactly
+from readable C under the pinned toolchain. No sibling or SDK implementation is
+imported. The existing shared DrawMenuText, sprite slicer, prompt and DrawSprite
+implementations remain the called boundaries.
+
+DrawTrialMenuTextSpan copies a signed-short byte count to a 64-byte local buffer
+and terminates at that count. DrawCenteredTrialMenuText prefixes '_', uses 126
+for a negative limit and terminates at limit+1. MENU/SAVE instead use 127 and
+terminate at limit; the trial implementation preserves its distinct behavior.
+Both retain unchecked caller limits and narrowed short rendering results.
+DrawTrialMenuTime formats either seconds as minutes/seconds or raw 30 Hz ticks
+as minutes/seconds/tenths, preserving the signed division order. Its formats are
+%d:%02d at 80083f78/8 and %2d:%02d.%1d at 80012f20/13. DrawTrialMenuNumber uses
+%4d at 80083f80/4 and an eight-byte buffer. These 25 string bytes now have exact C
+ownership. ExpandTrialMenuAscii reads unsigned input bytes through the halfword
+table at 8007a2f0 and emits high/low bytes into the shared 800c01e0 buffer; the
+space/digit/Latin entries establish the full-width mapping. No invalid-code or
+capacity checks are added.
+
+The card catalog at 8007a80c supplies verified Japanese identities for checking,
+reading, writing, completion, failure and insufficient space. Index 33 says to
+keep the card inserted; index 11 is the existing empty continuation line. Checking
+uses the digit-name table at 8007a2b8, indexing port+1 for each formatted line.
+Reading omits the keep-inserted warning when its port argument is negative.
+Each notice obtains sprite 13, writes X=0, Y=-25 and scalex=0x1500, then draws it
+with priority one. A readable inline helper expresses that shared operation;
+it creates no additional function or matching-count credit. The original notice
+return value is zero, including the error/completion displays.
+
+DrawTrialCardActivity uses the VSync(-1) interface, not a recovered SDK body. Its
+80083f20 tick accumulator is reset by the card controller at 80057214; the prior
+VBlank is 80083f84. Nonzero ticks accumulate elapsed VBlanks, while the first
+call initializes ticks to one. Each of four iterations reloads the accumulator,
+selects sprite 3's second vertical quarter, places it at X=i*16-24/Y=9 and tints
+one sprite red using (ticks>>3)&3. The other components remain 128; highlighted
+green/blue become 64. Complete linked comparisons preserve all stores and calls.
+Ignored evidence is .build/trial-text-draw-20261127/. No game runtime checks run.

@@ -46,6 +46,24 @@ extern unsigned char *TrialMenuFontArchive;
 extern TrialMenuFontRange *TrialMenuFontRanges;
 extern int TrialMenuFontGlyphCount;
 extern RECT TrialMenuFontRegions[2];
+extern char TrialMenuSecondsFormat[], TrialMenuTicksFormat[], TrialMenuNumberFormat[];
+extern unsigned short TrialMenuFullWidthCodes[];
+extern char TrialMenuWideTextBuffer[];
+
+enum TrialMenuCardMessage {
+    TRIAL_CARD_MESSAGE_FULL = 10,
+    TRIAL_CARD_MESSAGE_FULL_DETAIL = 11,
+    TRIAL_CARD_MESSAGE_READING = 12,
+    TRIAL_CARD_MESSAGE_WRITING = 13,
+    TRIAL_CARD_MESSAGE_WRITE_COMPLETE = 15,
+    TRIAL_CARD_MESSAGE_READ_FAILED = 19,
+    TRIAL_CARD_MESSAGE_WRITE_FAILED = 20,
+    TRIAL_CARD_MESSAGE_CHECKING = 22,
+    TRIAL_CARD_MESSAGE_CHECKING_DETAIL = 23,
+    TRIAL_CARD_MESSAGE_KEEP_INSERTED = 33
+};
+extern char *TrialMenuCardMessages[], *TrialMenuDigitNames[];
+extern int TrialMenuCardActivityTicks, TrialMenuCardPreviousVBlank;
 
 void RunTrialSession(void);
 void LoadTrialMenu(void);
@@ -89,6 +107,19 @@ void ResetTrialMenuSettings(TrialMenuMissionSettings *settings);
 void TrimTrialMenuSpaces(char *text, int capacity);
 int GetTrialMenuTextEnd(char *text, int capacity);
 unsigned short GetTrialMenuFontCode(int index);
+int DrawTrialMenuTextSpan(char *text, short x, short y, short bytes);
+int DrawCenteredTrialMenuText(char *text, short x, short y, short limit);
+int DrawTrialMenuTime(int time, short x, short y, short ticks);
+int DrawTrialMenuNumber(int number, short x, short y);
+char *ExpandTrialMenuAscii(char *text);
+int DrawTrialCardChecking(int port);
+int DrawTrialCardReading(int port);
+int DrawTrialCardWriting(void);
+int DrawTrialCardReadFailure(void);
+int DrawTrialCardWriteFailure(void);
+int DrawTrialCardWriteComplete(void);
+int DrawTrialCardFull(void);
+void DrawTrialCardActivity(void);
 void SetTrialMenuTextMode(short mode);
 void UpdateTrialMenuButtonHints(short first, short second, short third);
 short SetTrialMenuImageArchive(void *data);
