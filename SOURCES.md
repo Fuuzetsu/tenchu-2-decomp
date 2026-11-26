@@ -18640,3 +18640,58 @@ checks now execute all four image-local copies and independently linked C,
 using each image's own load address, GP and preserved memset. Existing
 main/trial system checks also pass. No SDK implementation, generated output,
 game content, ordinary-play capture or sibling edits are included.
+
+## Standalone options and choice controls (2026-11-26)
+
+At base c98c997, complete JP MENU.EXE instruction review establishes:
+- 8010b1b4..8010b8c0: RunOptionsMenu, all seven child calls and the 72-byte frame.
+- 8010c308..8010c4dc and 8010c4dc..8010c6b0: difficulty and sound-mode choices.
+- 8010ae1c..8010b0a4: DrawMenuButtonPrompts and both cached sprite lifetimes.
+- 80130824..80130914, 801309d4..80130a24, 80130a24..80130a6a: complete writable
+  options, difficulty and sound-mode image records. The two following alignment
+  bytes after the sound-mode records remain unowned.
+- 8010062c..80100648: the parent controller's generated seven-entry switch table;
+  its exact probe is not counted as owned read-only data while text is unmatched.
+
+The hash-checked input remains the MENU.EXE identity recorded above. SaveState
+bytes 80010009/8001000a and existing game/audio consumers establish difficulty
+and mono-sound names. The shared signed-word input/selection/fade variables are
+80139580..80139590; options font buffers are 80139474/80139478. Cache pointers
+80139464/80139468, signed-short prompt Y at 80139472 and literal caller arguments
+establish the prompt interface. New symbol bindings follow complete original
+loads, stores and calls, not decompiler variable guesses. The rand entry at
+8012a164 is a preserved library boundary; no RNG source is recovered here.
+
+Read-only PC research at c3bbf1f12635002f6675aaee298b5d48813cbf2e supplied seeds:
+private/tenchu2-campaign-20261108/jp-menu-code/functions.tsv and
+c/{8010b1b4,8010c308,8010c4dc,8010ae1c,8010b8c0,8010bb40,8010c6b0,
+8010ccd0,8010cf58,8010d170}.c. The remaining six helper/child bodies informed
+names and field consumers only; unimplemented child bodies remain boundaries.
+The generated parent's huge stack-array annotation is spurious: the actual
+fourteen-byte memset and indexed halfword accesses establish seven glow counters.
+The apparent post-poll store of XA state 4 is also absent from the instructions;
+source only waits for that state. The new C was reconstructed and compared
+against the complete original bodies, not committed as generated output.
+
+Read-only T1 src/menu.exe/OPTIONS.C and options.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provide context for option choices,
+input edges and saved state. T1 uses different handler/slide flow and inverts
+its stereo selection before applying audio immediately; those behaviors are not
+transferred into T2. T2's own bodies and consumers prove the new names and code.
+PC docs/tenchu2-reuse.md still treats the original option submenus as separate
+boundaries, so no completed PC implementation or runtime claim is assumed.
+
+The new checker reuses this repository's bounded MIPS runner and menu memory/ABI
+helpers. It independently compiles all recovered controllers and required game
+image helpers, relocates all three source layouts and rejects original accesses.
+Its authored input sessions, supplied callback mutations, corrupt-byte neighbor
+rows and RNG replies are instruction fixtures. All save bytes and guards,
+ordered events and owned layout/cache/sprite buffers are compared across three
+lanes. Existing title regression cases still pass after limiting that checker
+to its explicit owned units.
+
+The ordinary capture references were consulted read-only again:
+../tenchu-decomp-glitch-research/README.md at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and ../tenchu-viewer/BIZHAWK.md at
+677cdc1f37710eec17b0479e7714dc3be09f2003. This increment adds no ordinary-play
+capture, rendered-image evidence, game assets, generated outputs or sibling edits.

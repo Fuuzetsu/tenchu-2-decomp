@@ -83,7 +83,12 @@ BOUNDARIES = {
 
 def source_pack(symbols):
     units = json.loads((ROOT / "config/units.json").read_text())["menu.exe"]
-    selected = [u for u in units if u["source"].startswith("src/menu.exe/")]
+    selected = [
+        u
+        for u in units
+        if set(u["functions"]) & set(OWNED)
+        or u["source"] == "src/menu.exe/title_layout.c"
+    ]
     wrapper = ROOT / ".build/fixtures/menu_title_source.c"
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(

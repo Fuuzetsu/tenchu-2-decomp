@@ -83,3 +83,9 @@
 8010f87c	448	main	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
 8010fa3c	1268	RunTitleMenu	Complete readable C draft; original-size body with register-allocation differences, excluded from matching count
 8011123c	376	DrawTitleFade	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+
+# Options flow and prompt cache.
+8010ae1c	648	DrawMenuButtonPrompts	Complete readable cache/preload/drawing C draft; 640 bytes, allocation differences excluded from matching coverage
+8010b1b4	1804	RunOptionsMenu	Complete readable 1804-byte options controller draft; 27 register/scheduling words differ; generated switch table matches; excluded from matching coverage
+8010c308	468	RunDifficultyMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name
+8010c4dc	468	RunSoundModeMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name

@@ -9503,6 +9503,34 @@
       ]
     },
     {
+      "start": "0xcb08",
+      "size": 468,
+      "source": "src/menu.exe/difficulty.c",
+      "functions": [
+        "RunDifficultyMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade"
+      ]
+    },
+    {
+      "start": "0xccdc",
+      "size": 468,
+      "source": "src/menu.exe/sound_mode.c",
+      "functions": [
+        "RunSoundModeMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade"
+      ]
+    },
+    {
       "start": "0xfad4",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -9601,6 +9629,30 @@
       "functions": [],
       "data": {
         "start": "0x3160c",
+        "size": 70
+      }
+    },
+    {
+      "source": "src/menu.exe/options_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x31024",
+        "size": 240
+      }
+    },
+    {
+      "source": "src/menu.exe/difficulty_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x311d4",
+        "size": 80
+      }
+    },
+    {
+      "source": "src/menu.exe/sound_mode_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x31224",
         "size": 70
       }
     }

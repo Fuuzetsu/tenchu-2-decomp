@@ -24,7 +24,7 @@ code and the standalone executables/modules. SDK implementations may remain
 opaque. Removing prior SDK additions is permitted, without rewriting history;
 retain the verified integrations for now to avoid disrupting game checks.
 
-Current matching game-code counts, including the shared save initializer, are:
+Current matching game-code counts, including the options screen increment, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
@@ -35,11 +35,11 @@ Current matching game-code counts, including the shared save initializer, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 80 |
+| MENU.EXE | 82 |
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,135 |
+| Total, counting shared functions once per image | 1,137 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -48,8 +48,9 @@ complete game source/data ownership or humanisation. TRIAL has 38 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
-and dispatch loop, image/cache/font helpers and fades match; its complete title
-controller is a nonmatching draft. Further screen/control flows and complete
+and dispatch loop, image/cache/font helpers, fades, difficulty and sound-mode
+screens match. Complete title, parent options and button-prompt controllers
+remain nonmatching drafts. Further screen/control flows and complete
 game-code inventories remain outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
@@ -58,8 +59,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions or ordinary-play evidence.
 
-The total of 1,171 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,135
+The total of 1,173 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,137
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images. Recent
 bounded CPU/GTE fixtures add no ordinary-play evidence.
@@ -16290,3 +16291,60 @@ Project totals are 1,135 matching game functions plus 36 existing SDK functions
 Comparison/probe/build/system logs remain ignored in .build/save-state-match-20261126/.
 Continue remaining gameplay/engine matching, standalone menu/save/boot control,
 complete game boundaries/data ownership and ordinary BizHawk play evidence.
+
+## Standalone options controller and choice screens (2026-11-26)
+
+Starting at c98c997, RunDifficultyMenu (8010c308 / 468) and RunSoundModeMenu
+(8010c4dc / 468) match completely. Both preserve release-before-press input,
+nonwrapping boundary tests, immediate confirmation stores, cancellation without
+a save change, and the exact fade/clear sequence. The initial saved byte is not
+validated: the original unchecked layout lookup and final byte truncation remain.
+Three writable MenuImageLayout arrays add 390 matching bytes: 24 options records,
+eight difficulty records and seven sound-mode records, including their sentinels.
+
+RunOptionsMenu (8010b1b4 / 1,804) now has a complete readable draft of the original
+size, with 27 differing register/scheduling words. Its generated 28-byte switch
+table matches, but remains outside source ownership until the controller matches.
+The controller retains all seven routes, asymmetric column changes, fourteen
+bytes of persistent glow counters, per-highlight RNG calls, ordered sprite
+mutation/submission, audio-start polling, font/archive lifetime and restoration
+of the retained choice after a child modifies shared control state. The difficulty
+and sound-mode children execute independently recovered C; the five other child
+screens remain preserved boundaries awaiting recovery.
+
+DrawMenuButtonPrompts (8010ae1c / 648) has a complete 640-byte draft. It retains
+separate cache lifetimes, release (-1), preload without drawing (other negative
+first arguments), signed-short sentinels, centered one/two/three-prompt layout,
+packed button/label frames, and live width/vertical-position reloads. Its frame
+now agrees; count/register allocation and scheduling still differ. No register
+pins, dummy storage, modified compiler profile or new SDK implementation is used.
+
+check_menu_options.py passes retail, rebuilt and independently linked C through
+69 prompt/cache cases, 54 complete choice sessions / 3,700 presentations and
+17 complete parent-options sessions / 2,526 presentations. Cases include holds,
+release, opposing/mixed inputs, both column boundaries, all seven child routes,
+actual difficulty/sound child returns, corrupt saved bytes, aliased caches,
+zero/maximum widths and live callback changes. All 390 layout bytes relocate;
+original layout reads/writes and original neighboring-row reads are rejected.
+Corrupt-byte checks supply the neighboring rows rather than claim their contents
+as source-owned data. Whole guarded save state, layout/sprite/cache buffers,
+ordered boundary events and returning ABI agree. Input, RNG replies, allocation,
+font/audio transport, draw submission and five child screens remain supplied.
+
+The existing title checker now selects its explicitly owned units instead of
+including every future menu unit. Its 368 helper, twelve startup and 78 title
+sessions / 82,703 presentations still pass. These are bounded CPU fixtures, not
+rendered frames, physical devices or ordinary BizHawk play. All thirteen images
+pass ./dev.sh ./Build check-all; ./dev.sh ./Build test passes 37 tests and Python
+lint/format for 297 files.
+
+MENU now owns 82 matching functions / 19,384 C text bytes / 57 text units,
+92 read-only bytes and 460 initialized bytes in four data units, plus three
+complete nonmatching drafts. Project totals are 1,137 matching game functions
+and 36 existing SDK functions (1,173 / 552,764 C text bytes / 870 text units).
+Initialized-data ownership is 69 data-only units / 91,239 bytes, including
+735 small-data bytes. Main's 32 and
+trial's 38 game matching gaps remain. Next continue those gameplay/engine gaps,
+options records/volume/control/vibration/save screens, mission selection and the
+remaining standalone/module boundaries. Logs and probes are ignored under
+.build/menu-options-20261126/. The goal remains active and incomplete.

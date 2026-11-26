@@ -28,7 +28,19 @@ enum TitleMovieOptions {
 
 enum MenuButtons {
     MENU_BUTTON_START = 8,
-    MENU_BUTTON_CONFIRM = 0x2000
+    MENU_BUTTON_CONFIRM = 0x2000,
+    MENU_BUTTON_CANCEL = 0x4000
+};
+
+enum MenuOption {
+    MENU_OPTION_RECORDS,
+    MENU_OPTION_DIFFICULTY,
+    MENU_OPTION_SOUND_MODE,
+    MENU_OPTION_VOLUME,
+    MENU_OPTION_CONTROLS,
+    MENU_OPTION_VIBRATION,
+    MENU_OPTION_SAVE,
+    MENU_OPTION_COUNT
 };
 
 extern char MenuMovieModulePath[], TrialExecutablePath[];
@@ -40,6 +52,14 @@ extern GsSPRITE *MenuSprites[48];
 extern GsBG *MenuBackground;
 extern GsSPRITE MenuHorizontalSlice, MenuVerticalSlice;
 extern RECT MenuFontRegions[2];
+extern int MenuPreviousInput, MenuInput, MenuSelection, MenuFade;
+extern char OptionsImageArchivePath[], OptionsFontPath[], OptionsLargeFontPath[];
+extern char MenuMusicPath[], MenuButtonImagePath[], MenuButtonLabelImagePath[];
+extern void *OptionsFontData, *OptionsLargeFontData;
+extern MenuImageLayout OptionsImageLayout[24];
+extern MenuImageLayout DifficultyImageLayout[8], SoundModeImageLayout[7];
+extern GsSPRITE *MenuButtonSprite, *MenuButtonLabelSprite;
+extern short MenuButtonPromptY;
 
 short SetMenuImageArchive(void *data);
 void DrawMenuImageLayout(MenuImageLayout *layout);
@@ -56,6 +76,14 @@ void LoadMenuSound(short mode, short unused);
 short RunTitleMenu(void);
 void RunMissionMenu(void);
 void RunOptionsMenu(void);
+void RunRecordsMenu(void);
+void RunDifficultyMenu(void);
+void RunSoundModeMenu(void);
+void RunVolumeMenu(void);
+void RunControlTypeMenu(void);
+void RunVibrationMenu(void);
+void RunSaveOptionsMenu(void);
+void DrawMenuButtonPrompts(short first, short second, short third);
 void DrawTitleFade(int fade);
 
 void OpenMenuMovie(char *path, int rgb24);
