@@ -8,7 +8,7 @@ int rand(void);
 #define SWAP_WEAPON_AT(hold, release, first, spare) \
     if ((i = CurrentActorMotion->count == (hold)) || \
         CurrentActorMotion->count == (release)) \
-        SwapCurrentActorWeapons(first, spare, i + 1)
+        SwapCurrentActorWeapons(first, spare, i + WEAPON_SWAP_RESTORE)
 
 void ControlCurrentActorAttack(void)
 {
@@ -38,7 +38,7 @@ void ControlCurrentActorAttack(void)
             else
                 RecoverCurrentActor();
             if (CurrentActor->kind == 2)
-                SwapCurrentActorWeapons(0, 3, 1);
+                SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
             CurrentActor->target = 0;
             *CurrentActorPosition = StealthAttackOrigin;
         }
@@ -328,7 +328,7 @@ void ControlCurrentActorAttack(void)
         else if (CurrentActorMotion->loop > 0)
             CurrentActorMotion->loop = -1;
         else if (CurrentActorMotion->count == 1 && CurrentActorMotion->motion->id == 0x4c2)
-            SwapCurrentActorWeapons(0, 3, 2);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
         break;
     case 0x12:
         if (CurrentActorMotion->count == 1)
@@ -348,7 +348,7 @@ void ControlCurrentActorAttack(void)
             }
         }
         else if (CurrentActorMotion->motion->id == 0x4c3 && CurrentActorMotion->count == 18)
-            SwapCurrentActorWeapons(0, 3, 1);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
         break;
     case 0x13:
         if (CurrentActorMotion->loop > 0)
@@ -373,7 +373,7 @@ void ControlCurrentActorAttack(void)
         return;
     if (CurrentActorMotion->action != CurrentAction)
     {
-        SetActorWeaponContacts(CurrentActor, 1);
+        SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
         i = CurrentActorMotion->action;
         if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) != -1)
         {
@@ -382,7 +382,7 @@ void ControlCurrentActorAttack(void)
                 CurrentActorRotation->vy += CurrentActor->model->parts[0].rotation.vy -
                     CurrentActorMotion->motion->rotation[0]->y;
             CurrentActor->model->parts[0].rotation.vy = CurrentActorMotion->motion->rotation[0]->y;
-            SetActorWeaponContacts(CurrentActor, 1);
+            SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
         }
         return;
     }
@@ -390,7 +390,7 @@ void ControlCurrentActorAttack(void)
         return;
     if (CurrentActorMotion->count == attack->contact_start)
     {
-        SetActorWeaponContacts(CurrentActor, 0);
+        SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_ENABLE);
         RumbleActor(CurrentActor, 1, 2);
         if (CurrentAction != 0x912)
         {
@@ -401,7 +401,7 @@ void ControlCurrentActorAttack(void)
         }
     }
     else if (CurrentActorMotion->count == attack->contact_end && CurrentActorMotion->action != 0x911)
-        SetActorWeaponContacts(CurrentActor, 2);
+        SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_DISABLE);
     if (CurrentActorMotion->count > attack->contact_start && CurrentActorMotion->count < attack->contact_end)
     {
         model = CurrentActor->model;

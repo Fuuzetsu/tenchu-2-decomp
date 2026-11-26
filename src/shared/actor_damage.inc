@@ -46,25 +46,25 @@ void ControlCurrentActorDamage(void)
     }
     CurrentActorMotion->mask = -1;
     CurrentActorRotation->vx = CurrentActorRotation->vz = 0;
-    if (CurrentActor->flags & 0x200000)
+    if (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE)
     {
         switch (CurrentActor->kind)
         {
         case 2:
-            SwapCurrentActorWeapons(0, 3, 1);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
             break;
         case 0xed:
-            SwapCurrentActorWeapons(0, 3, 1);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
             break;
         case 0xf5:
-            SwapCurrentActorWeapons(0, 3, 1);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
             break;
         case 0xf1:
-            SwapCurrentActorWeapons(1, 4, 1);
+            SwapCurrentActorWeapons(1, 4, WEAPON_SWAP_RESTORE);
             break;
         }
     }
-    SetActorWeaponContacts(CurrentActor, 1);
+    SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
 
     if (ActorCollisions[CurrentActor->hit_collision].offset.flags & COLLISION_OBJECT)
     {

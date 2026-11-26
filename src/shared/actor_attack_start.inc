@@ -21,7 +21,7 @@ void StartCurrentActorAttack(void)
         target->motion.action != 0xa13 && !CurrentActor->terrain.blocked)
     {
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
-            EquipCurrentActorWeapon(0);
+            EquipCurrentActorWeapon(WEAPON_DRAW);
         direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
             CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
         if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == 0x702) &&
@@ -81,7 +81,7 @@ void StartCurrentActorAttack(void)
         StealthAttackOrigin = *CurrentActorPosition;
         StoryDamage += (health + 100) * 10;
         CurrentAction = StealthActions[style][0];
-        SetActorWeapon(target, 3);
+        SetActorWeapon(target, WEAPON_REMOVE_CONTACTS);
         SetActorCollision(target, 0);
         motion_action = StealthActions[style][1];
         for (index = 0; CurrentActorMotion->registry[index].action != motion_action; index++)

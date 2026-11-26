@@ -12,7 +12,7 @@ Actor *CreatePlacedActor(int index, short thinking)
         UpdateMotion(&actor->motion, 0x100);
         actor->state = ACTOR_STATE_READY;
         actor->flags |= ACTOR_AWARENESS_COMBAT;
-        SetActorWeapon(actor, 0);
+        SetActorWeapon(actor, WEAPON_DRAW);
     } else
         UpdateMotion(&actor->motion, 0);
     actor->position->vx = placement->x;

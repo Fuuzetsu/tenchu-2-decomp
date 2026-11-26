@@ -67,7 +67,7 @@ void SetupTrialMissionActors(void)
             UpdateMotion(&actor->motion, 0x100);
             actor->state = ACTOR_STATE_READY;
             actor->flags |= ACTOR_AWARENESS_COMBAT;
-            SetActorWeapon(actor, 0);
+            SetActorWeapon(actor, WEAPON_DRAW);
         } else
             UpdateMotion(&actor->motion, 0);
         if (placement->route_count >= 2 || actor->kind == 0x11) {

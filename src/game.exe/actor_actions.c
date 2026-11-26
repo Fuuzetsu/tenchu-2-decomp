@@ -5,7 +5,7 @@ short ChangeCurrentActorAction(short action, short speed_mode)
     if (CurrentActorMotion->action != action)
     {
         if (CurrentActor->state == ACTOR_STATE_ATTACK && CurrentActorMotion->loop < 1)
-            SetActorWeaponContacts(CurrentActor, 1);
+            SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
         if (UpdateMotion(CurrentActorMotion, action) < 0)
         {
             if (action != 0x110)

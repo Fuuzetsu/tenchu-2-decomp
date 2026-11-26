@@ -118,7 +118,7 @@ short RunMission(void)
         if ((SaveState->equipment_flags & 1) || SaveState->difficulty_option == 0) {
             PlayerActor->state = ACTOR_STATE_READY;
             UpdateMotion(&PlayerActor->motion, 0x100);
-            SetActorWeapon(PlayerActor, 0);
+            SetActorWeapon(PlayerActor, WEAPON_DRAW);
         }
     }
     memcpy(PlayerActor->inventory, SaveState->carried_inventory, 21);

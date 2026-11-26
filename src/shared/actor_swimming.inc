@@ -169,7 +169,7 @@ void ControlCurrentActorSwimming(void)
         {
             SpawnCurrentActorSplash(1);
             if ((CurrentInput & PAD_ATTACK) && CurrentActor->kind != 2)
-                EquipCurrentActorWeapon(0);
+                EquipCurrentActorWeapon(WEAPON_DRAW);
         }
         else if (CurrentActorRotation->vx)
             CurrentActorRotation->vx /= 2;
@@ -319,7 +319,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->loop > 0)
         {
             if (CurrentActor->kind != 2)
-                EquipCurrentActorWeapon(1);
+                EquipCurrentActorWeapon(WEAPON_SHEATHE);
             *CurrentActorPosition = *GetModelWorldPoint(&CurrentActor->model->parts[0].coord, 0);
             CurrentActor->height = (GetModelDimensions(CurrentActor->model)->vy + 200) / 2;
             CurrentActorRotation->vx = 0;
@@ -332,8 +332,8 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->count == 1)
         {
             SpawnCurrentActorSplash(1);
-            if (CurrentActor->kind == 2 && (CurrentActor->flags & 0x200000))
-                SwapCurrentActorWeapons(0, 3, 1);
+            if (CurrentActor->kind == 2 && (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE))
+                SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
         }
         else if (CurrentActorMotion->loop > 0)
         {

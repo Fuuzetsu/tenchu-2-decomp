@@ -20079,3 +20079,47 @@ Evidence comes from the hash-verified local images, their complete instruction
 comparisons and existing T2 source/callers. No new sibling implementation or SDK
 source is imported. Ignored comparisons and build logs are under
 .build/trial-menu-engine-20261127/. No game runtime checks run.
+
+## Weapon operation names and conditional swap flag (2026-11-27)
+
+The existing exact T2 equipment bodies establish the named modes in actor.h:
+EquipCurrentActorWeapon at GAME 8001f768/684 and TRIAL 8001fbbc/684,
+SetActorWeaponContacts at 8001fa14/404 and 8001fe68/404, and
+SwapCurrentActorWeapons at 8001fba8/276 and 8001fffc/276. The context-preserving
+SetActorWeapon wrappers remain 8001f728/64 and 8001fb7c/64.
+
+Draw (0) and sheathe (1) guard the previous draw bit, toggle it and exchange model
+pairs before adding/removing collision records. Modes 2/3 only add/remove those
+records; actor suspension/reactivation in 8001e318/8001e674 independently verifies
+that distinction. Existing out-of-range mode behavior is unchanged. Contact
+mode 0 enables the attack's part-mask contacts. Both nonzero modes disable all
+weapon contacts, but only mode 1 deactivates the four trails and clears their
+actor slots; mode 2 leaves them running. The attack controller's separate contact
+and trail frame windows verify this distinction. The draw-bit guard remains.
+
+ACTOR_WEAPON_SWAP_ACTIVE (200000) is set by conditional apply (mode 2) and cleared
+by conditional restore (mode 1). Each refuses an already-satisfied state and calls
+its original voice before publishing the flag, then exchanges the signed-index
+model pointers. Mode zero remains an unconditional swap without that flag or
+voice. The named bit is therefore not interchangeable with ACTOR_WEAPON_DRAWN.
+Attack frames, stealth hold/release events, damage recovery and the Tatsumaru
+water transition independently corroborate the apply/restore consumers. The
+attack macro retains boolean + WEAPON_SWAP_RESTORE, preserving its original
+short-circuit evaluation and coincident-frame choice.
+
+Names propagate to main/trial creation, activation, placement, mission/training,
+attack, damage, death, hurt, transition and swimming callers. Exact builds verify
+the matching consumers. Five complete nonmatching translation units (main/trial
+attack start and attack control, plus trial mission placements) retain identical
+text/data sections and relocation records after naming. No new function match
+or runtime evidence is claimed.
+
+Separate attack-start source-form probes retain its eight lookup-register
+mismatches; explicit statistics locals, inline penalty/selection helpers and
+unsigned array indices do not fix them. Flat indices and a switch make output
+worse. No such probe is committed. T1 src/main.exe/MOTION.C::AttackControl at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted read-only for context; its
+stealth flow differs and does not prove a T2 register-allocation solution. The
+weapon names themselves come from T2's already recovered code and callers.
+Ignored evidence is .build/weapon-modes-20261127/ and .build/attack-table-20261127/.
+No game runtime checks run, and no sibling implementation or SDK source is added.

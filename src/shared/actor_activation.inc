@@ -116,7 +116,7 @@ void UpdateActorActivation(void)
                 actor->thinking.patrol.index = 0;
             }
             actor->flags |= ACTOR_SUSPENDED;
-            SetActorWeapon(actor, 3);
+            SetActorWeapon(actor, WEAPON_REMOVE_CONTACTS);
             SetActorCollision(actor, 0);
         }
     }
@@ -159,7 +159,7 @@ void UpdateActorActivation(void)
         if (group) {
             actor->flags &= ~ACTOR_SUSPENDED;
             if (actor->health > 0)
-                SetActorWeapon(actor, 2);
+                SetActorWeapon(actor, WEAPON_ADD_CONTACTS);
             SetActorCollision(actor, 1);
             PlayMotion(&actor->motion, 0);
         }

@@ -6,11 +6,11 @@ void EquipCurrentActorWeapon(short mode)
     ModelInstance *model;
     short index, slot;
 
-    if ((unsigned short)mode < 2)
+    if ((unsigned short)mode < WEAPON_ADD_CONTACTS)
     {
-        if (mode == 0 && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
+        if (mode == WEAPON_DRAW && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             return;
-        if (mode == 1 && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
+        if (mode == WEAPON_SHEATHE && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             return;
         CurrentActor->flags ^= ACTOR_WEAPON_DRAWN;
         switch (weapon->kind & 0xf00)
@@ -18,15 +18,15 @@ void EquipCurrentActorWeapon(short mode)
         case 0:
             break;
         case 0x200:
-            SwapCurrentActorWeapons(1, 4, 0);
+            SwapCurrentActorWeapons(1, 4, WEAPON_SWAP_UNCONDITIONAL);
             /* Two-weapon groups also exchange the first pair. */
         case 0x100:
-            SwapCurrentActorWeapons(0, 3, 0);
+            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_UNCONDITIONAL);
             break;
         }
     }
     model = CurrentActor->model;
-    if (mode == 0 || mode == 2)
+    if (mode == WEAPON_DRAW || mode == WEAPON_ADD_CONTACTS)
     {
         do
         {
@@ -62,7 +62,7 @@ void SetActorWeaponContacts(Actor *actor, short mode)
 
     if (actor->flags & ACTOR_WEAPON_DRAWN)
     {
-        if (mode == 1)
+        if (mode == WEAPON_CONTACTS_STOP_TRAILS)
         {
             for (index = 0; index < 4; index++)
                 if (actor->weapon_trails[index])
@@ -71,7 +71,7 @@ void SetActorWeaponContacts(Actor *actor, short mode)
                     actor->weapon_trails[index] = 0;
                 }
         }
-        mode = mode == 0 ? COLLISION_WEAPON :
+        mode = mode == WEAPON_CONTACTS_ENABLE ? COLLISION_WEAPON :
             (mask = 0xffffffff, COLLISION_WEAPON | COLLISION_DISABLED);
         for (index = 0; index < model->header->part_count; index++)
         {
@@ -90,17 +90,17 @@ void SwapCurrentActorWeapons(short first, short second, short mode)
 
     switch (mode)
     {
-    case 1:
-        if (!(CurrentActor->flags & 0x200000))
+    case WEAPON_SWAP_RESTORE:
+        if (!(CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE))
             return;
         PlayActorVoice(CurrentActor, 1);
-        CurrentActor->flags &= ~0x200000;
+        CurrentActor->flags &= ~ACTOR_WEAPON_SWAP_ACTIVE;
         break;
-    case 2:
-        if (CurrentActor->flags & 0x200000)
+    case WEAPON_SWAP_APPLY:
+        if (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE)
             return;
         PlayActorVoice(CurrentActor, 0);
-        CurrentActor->flags |= 0x200000;
+        CurrentActor->flags |= ACTOR_WEAPON_SWAP_ACTIVE;
         break;
     }
     weapon = CurrentActor->weapons[first];

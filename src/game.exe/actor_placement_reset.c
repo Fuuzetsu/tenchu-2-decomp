@@ -29,14 +29,14 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     memset(&actor->pad, 0, sizeof(actor->pad));
     memset(&actor->thinking, 0, sizeof(actor->thinking));
     actor->thinking.id = index;
-    SetActorWeapon(actor, 1);
+    SetActorWeapon(actor, WEAPON_SHEATHE);
     actor->flags = 0;
     actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
     if (UpdateMotion(&actor->motion, 0x700) < 0) {
         UpdateMotion(&actor->motion, 0x100);
         actor->state = ACTOR_STATE_READY;
         actor->flags |= ACTOR_AWARENESS_COMBAT;
-        SetActorWeapon(actor, 0);
+        SetActorWeapon(actor, WEAPON_DRAW);
     } else
         UpdateMotion(&actor->motion, 0);
     SetActorCollision(actor, 0);

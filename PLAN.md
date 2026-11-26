@@ -143,6 +143,11 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
+Weapon draw/sheath, collision add/remove, trail stopping and conditional swaps
+now have named modes throughout main/trial callers. The conditional swap flag
+is distinct from draw state; contact-window closure retains trails until their
+own end frame. This humanisation preserves compiled code and adds no matches.
+
 Main-game mission, actor, item, map and campaign paths now have readable C data
 ownership: 89 named strings in eight source units. The four terrain paths also
 match TRIAL. This recovers 2,269 initialized data bytes, while other resource
@@ -17543,3 +17548,26 @@ tests and Python lint/format for 297 files. No game runtime checks run. Evidence
 is .build/trial-menu-engine-20261127/. Continue the main/trial matching gaps,
 remaining trial menu/page code and readable game data. The full goal remains
 active and incomplete.
+
+## Weapon modes and conditional swap state (2026-11-27)
+
+Starting from 237620f, weapon operations have explicit names throughout main/trial
+actor construction, activation, placement, combat, stealth, hurt/death, swimming,
+training and mission setup. Draw/sheath modes remain separate from collision-only
+add/remove modes. Contact enabling retains the current attack's part mask;
+stopping trails and disabling contacts without stopping trails remain distinct.
+ACTOR_WEAPON_SWAP_ACTIVE names the conditional attack/stealth swap bit, which is
+independent of ordinary draw/sheath swaps. Apply/restore keep their original
+prior-state guards, voice calls, flag writes and signed pair indices. The timed
+attack macro still derives apply versus restore from its original boolean-plus-one
+expression. No arithmetic, ABI, layout, field width or operation order changes.
+
+The five touched complete drafts have identical compiled code/data and relocation
+entries before/after naming. The attack-start scope/helper and index probes still
+leave eight A0/V1 words different, or worsen code generation; no probe is retained.
+Matching counts stay 1,267 game C plus 36 retained SDK functions, with 29 main and
+36 trial drafts. Required check-all passes all thirteen exact images; test passes
+37 build-tool tests and Python lint/format for 297 files. No game runtime checks
+run. Evidence is .build/weapon-modes-20261127/ and .build/attack-table-20261127/.
+Remaining main/trial matches, trial pages and game-data ownership stay open;
+the full goal remains active and incomplete.

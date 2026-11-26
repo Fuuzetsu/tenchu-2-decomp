@@ -63,7 +63,7 @@ static inline void UpdateDownedActor(void)
     {
         if (actor == PlayerActor)
             HideHeldActorItem();
-        EquipCurrentActorWeapon(3);
+        EquipCurrentActorWeapon(WEAPON_REMOVE_CONTACTS);
         AlignCurrentActorToFloor();
         CurrentActor->state = ACTOR_STATE_DEATH;
         CurrentActorMotion->loop = 1;

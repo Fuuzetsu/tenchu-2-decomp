@@ -23,7 +23,7 @@ void ControlCurrentActorTransitions(void)
                 value = WeaponMotionFrames[value].frame;
             if (CurrentActorMotion->count == value)
             {
-                EquipCurrentActorWeapon(0);
+                EquipCurrentActorWeapon(WEAPON_DRAW);
                 if (CurrentActor->weapon->model_name)
                     PlayActorVoice(CurrentActor, 0);
             }
@@ -46,7 +46,7 @@ void ControlCurrentActorTransitions(void)
                 value = WeaponMotionFrames[value].frame;
             if (CurrentActorMotion->count == value)
             {
-                EquipCurrentActorWeapon(1);
+                EquipCurrentActorWeapon(WEAPON_SHEATHE);
                 if (CurrentActor->weapon->model_name)
                     PlayActorVoice(CurrentActor, 1);
             }

@@ -64,7 +64,31 @@ enum ActorFlags {
     ACTOR_SOLID_CONTACT = 0x40000,
     ACTOR_ATTACK_CONTACT = 0x80000,
     ACTOR_VISIBLE = 0x100000,
+    /* Conditional attack/stealth swaps; ordinary draw/sheath swaps ignore it. */
+    ACTOR_WEAPON_SWAP_ACTIVE = 0x200000,
     ACTOR_PLAYER_CONTACT = 0x400000
+};
+
+enum ActorWeaponMode {
+    WEAPON_DRAW = 0,
+    WEAPON_SHEATHE,
+    /* These change collision records without changing draw state or models. */
+    WEAPON_ADD_CONTACTS,
+    WEAPON_REMOVE_CONTACTS
+};
+
+enum ActorWeaponContactMode {
+    /* Applied only while drawn. Enable uses the current attack's part mask. */
+    WEAPON_CONTACTS_ENABLE = 0,
+    /* Both nonzero modes disable every weapon contact; only this ends trails. */
+    WEAPON_CONTACTS_STOP_TRAILS,
+    WEAPON_CONTACTS_DISABLE
+};
+
+enum ActorWeaponSwapMode {
+    WEAPON_SWAP_UNCONDITIONAL = 0,
+    WEAPON_SWAP_RESTORE,
+    WEAPON_SWAP_APPLY
 };
 
 typedef struct AttackDefinition {

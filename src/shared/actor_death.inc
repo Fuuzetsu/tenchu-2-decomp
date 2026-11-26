@@ -229,13 +229,13 @@ void ControlCurrentActorDeath(void)
                 case STEALTH_HOLD_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
-                    SwapCurrentActorWeapons(0, 3, 2);
+                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
                     CurrentActor = saved;
                     break;
                 case STEALTH_RELEASE_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
-                    SwapCurrentActorWeapons(0, 3, 1);
+                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
                     CurrentActor = saved;
                     break;
                 case STEALTH_FREEZE_ROOT:
@@ -287,7 +287,7 @@ void ControlCurrentActorDeath(void)
         {
             if (CurrentActor == PlayerActor)
                 HideHeldActorItem();
-            EquipCurrentActorWeapon(3);
+            EquipCurrentActorWeapon(WEAPON_REMOVE_CONTACTS);
         }
         else if (CurrentActorMotion->loop > 0)
         {
@@ -301,7 +301,7 @@ void ControlCurrentActorDeath(void)
             (&ActorCollisions[model->parts[0].rotation.pad].size)->vx =
                 (&ActorCollisions[model->parts[0].rotation.pad].size)->vz =
                 CurrentActor->width = (short)CurrentActor->width / 2;
-            SetActorWeaponContacts(CurrentActor, 1);
+            SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
             UpdateActorVelocity(-1);
             AlignCurrentActorToFloor();
             DamageFocusActor = 0;

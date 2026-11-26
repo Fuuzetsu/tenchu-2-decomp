@@ -27,7 +27,7 @@ void ImportActorLayout(char *layout)
     actor->velocity.vz = 0;
     actor->health = actor->max_health;
     memset(&PlayerActor->pad, 0, sizeof(PlayerActor->pad));
-    SetActorWeapon(PlayerActor, 1);
+    SetActorWeapon(PlayerActor, WEAPON_SHEATHE);
     UpdateMotion(&PlayerActor->motion, 0);
     InitCamera(PlayerActor);
     for (i = 0; i < 40; i++) {
