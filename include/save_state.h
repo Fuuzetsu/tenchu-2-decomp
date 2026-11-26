@@ -52,7 +52,7 @@ typedef struct GameSaveState {
     unsigned char detections;
     unsigned char unknown7e9[55];
     int idle_timeout_seconds;
-    unsigned int unknown824;
+    unsigned int checksum;
 } GameSaveState;
 
 #define SaveState ((GameSaveState *)0x80010000)
@@ -60,5 +60,6 @@ typedef struct GameSaveState {
 #define MISSION_RECORD_UNCLEARED 59999
 
 void InitSaveState(void);
+unsigned int CalculateSaveChecksum(const GameSaveState *save);
 
 #endif

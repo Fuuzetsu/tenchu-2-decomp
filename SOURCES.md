@@ -18911,3 +18911,44 @@ units also retain identical text, initialized/read-only/small data and relocatio
 records against 3dfa3be. Required tool tests/lint pass; logs are ignored under
 .build/engine-pass-20261127/. No game runtime checks were added or run, and this
 humanisation does not claim additional matching functions.
+
+## Shared save helpers and menu load dialog (2026-11-27)
+
+Primary evidence is the hash-verified Japanese MENU.EXE, SAVE.EXE and
+trial/menulay.bin. MENU DrawCenteredMenuText at 8010d4dc / 164 and SAVE at
+80193f1c differ only in three call targets and one internal jump. Their respective
+DrawMenuText callees at 8010a818 and 80191de4 agree across all 324 bytes after
+three internal jumps and two glyph-call relocations. The leading underscore
+selects centering; the wrapper's original terminator overwrites the last copied
+character at the requested buffer index and its result narrows to signed short.
+The string library remains opaque; only required call bindings are added.
+
+CalculateSaveChecksum is byte-identical at MENU 8010f290, SAVE 8019561c and
+trial/menulay 800d3b7c, all 68 bytes. MENU callers are 8010d8e8, 8010db68 and
+8010ef48. SAVE 80194248 and trial/menulay 800d157c pass 80010000 and store the
+result at 80010824. This establishes GameSaveState.checksum at offset 0x824.
+The algorithm includes only the first 24 bytes and 16 bytes at 0x7e0, plus 128;
+no broader checksum or validation policy is inferred. The trial module uses its
+already verified 800cc2c8 load address. src/shared/save_checksum.c compiles to
+the complete original body in all three images.
+
+Read-only analysis seeds are ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/{8010d4dc,8010f290,8010d580,
+80109638,80109b5c,8010da98,8010a818}.c. Original instructions verify parameter
+narrowing, caller/field bindings, directory stride, transfer order, copy extents
+and status-message branches. No sibling repository was modified.
+
+nonmatching/menu.exe/card_load.c recovers the complete 1,304-byte controller.
+The 104-byte frame and 96-byte table agree, but nine instruction words at its
+three one-line status messages still differ in argument setup. It is not counted
+as matching C or data ownership. Its named states and fields derive from the
+original menu service and load/save callers. The 40-byte directory records and
+per-port count array are corroborated by 80109b5c and its MemCardGetDirentry call.
+MenuSaveFileName owns exactly 13 original read-only bytes at 8010060c; its three
+following padding bytes remain unowned.
+
+Required exact comparisons for all thirteen images and build-tool tests/lint
+pass. Original listings, probes and logs remain ignored under
+.build/menu-card-20261127/. No game runtime checks were added or run. The remaining
+dialog, service, font and module bodies remain part of the active game-code goal.

@@ -143,3 +143,7 @@ PROVIDE(CameraReferenceView = 0x801be318);
 PROVIDE(OrderingTags = 0x801be378);
 PROVIDE(DrawPackets = 0x801c23b8);
 PROVIDE(PadPorts = 0x801eaf90);
+PROVIDE(CalculateSaveChecksum = 0x8019561c);
+PROVIDE(DrawCenteredMenuText = 0x80193f1c);
+PROVIDE(DrawMenuText = 0x80191de4);
+PROVIDE(strncpy = 0x801ac7d0);

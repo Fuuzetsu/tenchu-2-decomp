@@ -1,0 +1,3 @@
+# address	size	name	identity evidence
+# Partial game-code inventory; one shared helper does not complete the module.
+800d3b7c	68	CalculateSaveChecksum	Complete body is byte-identical to MENU/SAVE; caller 800d157c passes 80010000 and stores result at 80010824; exact shared C at verified module load 800cc2c8

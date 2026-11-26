@@ -57,6 +57,7 @@ enum MenuSaveOptionsMode {
 
 enum MenuCardRequest {
     MENU_CARD_OP_EXIST = 1,
+    MENU_CARD_OP_READ = 3,
     MENU_CARD_CHECK_PENDING = 1
 };
 
@@ -96,6 +97,8 @@ GsBG *GetMenuBackground(int index);
 void ClearMenuScreen(int fade);
 void SelectMenuFont(short font);
 void SetMenuFontMode(short mode);
+int DrawMenuText(char *text, short x, short y);
+int DrawCenteredMenuText(char *text, short x, short y, short limit);
 int UpdateMenuCardLoad(void);
 int UpdateMenuCardSave(void);
 void SetMenuFontRegions(RECT *regions);

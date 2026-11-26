@@ -9660,6 +9660,22 @@
       ]
     },
     {
+      "start": "0xdcdc",
+      "size": 164,
+      "source": "src/menu.exe/centered_text.c",
+      "functions": [
+        "DrawCenteredMenuText"
+      ]
+    },
+    {
+      "start": "0xfa90",
+      "size": 68,
+      "source": "src/shared/save_checksum.c",
+      "functions": [
+        "CalculateSaveChecksum"
+      ]
+    },
+    {
       "start": "0xfad4",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -9831,6 +9847,14 @@
       "data": {
         "start": "0x31454",
         "size": 90
+      }
+    },
+    {
+      "source": "src/menu.exe/save_filename.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xe0c",
+        "size": 13
       }
     }
   ],
@@ -10121,6 +10145,22 @@
       "gp_externs": [
         "SoundBankData"
       ]
+    },
+    {
+      "start": "0x671c",
+      "size": 164,
+      "source": "src/menu.exe/centered_text.c",
+      "functions": [
+        "DrawCenteredMenuText"
+      ]
+    },
+    {
+      "start": "0x7e1c",
+      "size": 68,
+      "source": "src/shared/save_checksum.c",
+      "functions": [
+        "CalculateSaveChecksum"
+      ]
     }
   ],
   "slps_030.40": [
@@ -10400,6 +10440,16 @@
       ],
       "gp_externs": [
         "CurrentOrderingTable"
+      ]
+    }
+  ],
+  "trial/menulay.bin": [
+    {
+      "start": "0x78b4",
+      "size": 68,
+      "source": "src/shared/save_checksum.c",
+      "functions": [
+        "CalculateSaveChecksum"
       ]
     }
   ]

@@ -32,7 +32,7 @@ is complete. Required build-tool tests/lint and exact byte comparisons remain.
 This supersedes all historical runtime, fixture and ordinary-play work queues
 below; old results are retained as history, not outstanding requirements.
 
-Current matching game-code counts, including trial static-object drawing, are:
+Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
@@ -43,11 +43,12 @@ Current matching game-code counts, including trial static-object drawing, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 89 |
-| SAVE.EXE | 36 |
+| MENU.EXE | 91 |
+| SAVE.EXE | 38 |
 | SLPS_030.40 | 40 |
-| trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,147 |
+| trial/menulay.bin | 1 |
+| menu/movie.bin, open/movie.bin | 0 |
+| Total, counting shared functions once per image | 1,152 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -58,9 +59,11 @@ The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
-options controller and button prompts. The title controller remains a complete
-nonmatching draft. Further screen/control flows, memory-card dialogs and complete
-game-code inventories remain outstanding.
+options controller and button prompts. Its title and save-load controllers are
+complete nonmatching drafts. Centered text matches in MENU/SAVE, and the custom
+save checksum matches in MENU/SAVE and the trial menu-layout module. Further
+screen/control flows, card dialogs and complete game-code inventories remain
+outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -73,8 +76,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,183 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,147
+The total of 1,188 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,152
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16596,3 +16599,44 @@ draft remains preferable. Attack-entry table forms still do not match. Caltrop
 slot-based state access restores the speed reload but changes pointer registers
 and the store's base, so it is not adopted. Continue matching and humanising
 game/engine code and recovering remaining standalone/module boundaries.
+
+## Shared save checksum, centered text and load-dialog recovery (2026-11-27)
+
+Starting from f6c1001, DrawCenteredMenuText matches all 164 bytes in MENU at
+8010d4dc and SAVE at 80193f1c. It retains the underscore centering prefix,
+unchecked signed limit, buffer-index terminator and signed-short return. Only
+three calls and one internal jump relocate between the two original bodies;
+their underlying 324-byte text-drawing bodies also agree after verified jump/
+call relocations. Font rendering itself remains preserved original code.
+
+CalculateSaveChecksum matches all 68 bytes in MENU at 8010f290, SAVE at
+8019561c and trial/menulay.bin at 800d3b7c. These original bodies are byte-identical.
+It sums six words at offset zero and four at 0x7e0, starting from 128 and wrapping
+at 32 bits. Callers establish the stored checksum at save-state offset 0x824;
+that formerly unnamed field now has its verified role. This is the first matching
+C body in the trial menu-layout module, not completion of that module.
+
+UpdateMenuCardLoad at 8010d580 / 1,304 has a complete readable draft. Its 104-byte
+frame, 96-byte switch table, directory loop, request setup, checksum/copy/free
+sequence and input acknowledgment agree. Nine words still differ: three status
+draws place the zero X argument after their message-pointer load rather than
+before it. It remains outside matching ownership, including its switch table.
+The named state machine preserves the 61-tick check delay, port-zero request,
+8,192-byte allocation, 512-byte file header, complete 2,088-byte state copy and
+missing-card recheck flag. The card service and save-dialog bodies remain open.
+
+The 13-byte BISLPS-03040 filename now has exact source ownership; following
+padding remains preserved. Directory entries retain their observed 40-byte stride
+and two per-port counts. No SDK bodies, runtime checks, artificial storage,
+volatile workarounds, register pins or exceptional compiler settings are added.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. MENU now has 91 matching game functions
+/ 25,704 text bytes / 66 text units and 133 read-only bytes, with title and load
+dialogs as two complete drafts. SAVE has 38 / 8,120 text bytes / 25 units, and
+trial/menulay has one / 68 bytes / one unit. Global totals are 1,152 matching game
+functions plus 36 SDK functions (1,188 / 561,512 C text bytes / 885 text units).
+Read-only ownership adds 13 bytes; existing initialized/small-data bytes and
+main/trial draft counts are unchanged. Logs are ignored in
+.build/menu-card-20261127/. Continue game/engine matching, the remaining load
+argument ordering, save/card/font flows and full standalone/module boundaries.

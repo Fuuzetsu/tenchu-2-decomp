@@ -1,5 +1,7 @@
 # address\tsize\tname\tidentity evidence
 # Partial shared game-engine inventory; no SDK completion denominator.
+80193f1c	164	DrawCenteredMenuText	Complete body matches MENU after only three external calls and one internal jump relocate; font callee also agrees across all 324 bytes after jump/call relocations; exact shared C
+8019561c	68	CalculateSaveChecksum	Complete body is byte-identical to MENU and trial menu-layout; caller 80194248 passes 80010000 and stores result at 80010824; exact shared C
 8018faec	64	InitFileSystem	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8018fb2c	128	LoadFile	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8018fbac	60	FileExists	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
