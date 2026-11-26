@@ -95,7 +95,7 @@ MAIN_SYMBOLS = {
     "CurrentDrawPackets": BUFFER,
     "GameTick": TICK,
     "BackgroundRed": COLORS,
-    "PresentationUnknownFlag": FLAG,
+    "MenuGlyphCursor": FLAG,
     "FileReadRemainingSectors": PENDING,
     "OrderingTables": TABLES,
     "DrawPackets": PAGES,
@@ -110,7 +110,7 @@ FIELD_NAMES = {
     "current": ("CurrentOrderingTable", "<I"),
     "buffer": ("CurrentDrawPackets", "<I"),
     "tick": ("GameTick", "<i"),
-    "flag": ("PresentationUnknownFlag", "<h"),
+    "flag": ("MenuGlyphCursor", "<h"),
     "pending": ("FileReadRemainingSectors", "<i"),
     "work": ("SDKWorkBase", "<I"),
     "colors": ("BackgroundRed", "<3B"),
@@ -273,7 +273,7 @@ def setup(
             (symbols["DrawPackets"] + page * 0x14000 + used) & 0xFFFFFFFF,
         )
         write(machine, symbols["GameTick"], "<i", tick)
-        write(machine, symbols["PresentationUnknownFlag"], "<h", -3)
+        write(machine, symbols["MenuGlyphCursor"], "<h", -3)
         write(machine, symbols["BackgroundRed"], "<3B", 17, 53, 239)
         write(machine, symbols["FileReadRemainingSectors"], "<i", pending)
         if integration:
@@ -658,7 +658,7 @@ def main():
                 CODE,
                 (
                     *COMMON_GP,
-                    "PresentationUnknownFlag",
+                    "MenuGlyphCursor",
                     "FrameLateness",
                     "LateFramePhase",
                 ),

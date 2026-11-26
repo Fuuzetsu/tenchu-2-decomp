@@ -395,7 +395,7 @@ def main():
                 CODE,
                 (
                     *COMMON_GP,
-                    "PresentationUnknownFlag",
+                    "MenuGlyphCursor",
                     "FrameLateness",
                     "LateFramePhase",
                 ),

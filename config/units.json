@@ -368,7 +368,7 @@
         "PresentFrame"
       ],
       "gp_externs": [
-        "PresentationUnknownFlag",
+        "MenuGlyphCursor",
         "FrameLateness",
         "LateFramePhase",
         "DrawingPage",
@@ -5519,7 +5519,7 @@
         "PresentFrame"
       ],
       "gp_externs": [
-        "PresentationUnknownFlag",
+        "MenuGlyphCursor",
         "FrameLateness",
         "LateFramePhase",
         "DrawingPage",
@@ -8679,6 +8679,14 @@
         "start": "0x68914",
         "size": 80
       }
+    },
+    {
+      "start": "0x479c0",
+      "size": 432,
+      "source": "src/menu.exe/font_allocate.c",
+      "functions": [
+        "AllocateMenuGlyph"
+      ]
     }
   ],
   "trial/datamng.bin": [
@@ -9448,7 +9456,7 @@
         "PresentFrame"
       ],
       "gp_externs": [
-        "PresentationUnknownFlag",
+        "MenuGlyphCursor",
         "FrameLateness",
         "LateFramePhase",
         "DrawingPage",
@@ -10069,6 +10077,14 @@
       "functions": [
         "InitMenuCardFileHeader"
       ]
+    },
+    {
+      "start": "0xb46c",
+      "size": 432,
+      "source": "src/menu.exe/font_allocate.c",
+      "functions": [
+        "AllocateMenuGlyph"
+      ]
     }
   ],
   "save.exe": [
@@ -10173,7 +10189,7 @@
         "PresentFrame"
       ],
       "gp_externs": [
-        "PresentationUnknownFlag",
+        "MenuGlyphCursor",
         "FrameLateness",
         "LateFramePhase",
         "DrawingPage",
@@ -10449,6 +10465,14 @@
       "source": "src/menu.exe/card_header.c",
       "functions": [
         "InitMenuCardFileHeader"
+      ]
+    },
+    {
+      "start": "0x4a38",
+      "size": 432,
+      "source": "src/menu.exe/font_allocate.c",
+      "functions": [
+        "AllocateMenuGlyph"
       ]
     }
   ],

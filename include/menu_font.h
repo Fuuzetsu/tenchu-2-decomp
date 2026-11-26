@@ -10,9 +10,11 @@ typedef struct MenuExtendedGlyph {
 
 extern MenuExtendedGlyph MenuExtendedGlyphs[];
 extern unsigned long MenuGlyphPixels[32];
+extern unsigned char MenuAsciiGlyphs[];
 
 unsigned char *FindMenuExtendedGlyph(unsigned short code);
 unsigned long *ExpandMenuGlyph(unsigned char *bits, int narrow);
+int AllocateMenuGlyph(unsigned short *x, unsigned short *y, int narrow);
 void InitMenuFontRegions(void);
 
 #endif

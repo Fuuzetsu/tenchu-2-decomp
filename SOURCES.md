@@ -19241,3 +19241,47 @@ draft image bodies retain identical sections and relocations under their origina
 compiler/GP settings. The thirteen complete image comparisons and required
 build-tool tests/lint pass. No game runtime checks were added or run; matching
 coverage is unchanged and sibling repositories remain read-only.
+
+## Shared menu glyph allocation and rendering (2026-11-27)
+
+Primary evidence is the hash-verified JP images in config/images.json. The
+AllocateMenuGlyph bodies are MENU 8010ac6c..8010ae1c, SAVE 80192238..801923e8
+and TRIAL 800591c0..80059370, each 432 bytes. Shared scalar C matches each
+complete body, including signed division/remainder, halfword cursor stores,
+wide-glyph alignment and the page-edge retry. The original first column formula
+uses modulo width/2 with a two-word step; the retry uses width/4 and four words.
+Both row calculations use width/4 and sixteen-pixel steps. This asymmetry remains.
+
+The cursor addresses are GAME 8008e4de, MENU 80139396, SAVE 801b98de and
+TRIAL 80083abe. Allocation and the exact shared PresentFrame reset establish the
+descriptive MenuGlyphCursor identity. Its declaration, GP bindings and historical
+tool symbol references are renamed; the historical tools are not executed.
+
+The complete DrawMenuGlyph draft covers MENU 8010a95c..8010abe4,
+SAVE 80191f28..801921b0 and TRIAL 80058eb0..80059138. Each non-menu original
+differs from MENU in seventeen relocated call/address/internal-jump words;
+complete listings account for them. The C draft emits 648 bytes in every image
+with eight remaining S4/S5 register-allocation differences. No matching coverage
+is assigned. The verified caller packs the first Shift-JIS byte low; the renderer
+swaps it back, selects BIOS glyphs below 0x989f or the game's extended table,
+expands monochrome data, allocates VRAM, uploads after DrawSync, and emits a
+40-byte textured quad at ordering-table index one.
+
+ASCII bitmap references are MENU 801301f4, SAVE 801b1494 and TRIAL 8007a994;
+no font asset bytes are committed. Krom2RawAdd2 remains opaque. Its interface
+was checked read-only in ../tenchu-decomp/include/psxsdk/libapi.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Analysis seeds were inspected read-only
+in ../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-menu-code/c/
+8010ac6c.c, 8010a95c.c and 8010a62c.c at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e. The allocator seed's partially typed
+array offsets are corrected from original instructions to an eight-byte RECT
+stride. No T1 function identity or implementation is imported as proof.
+
+Font selection is bounded at MENU 8010a62c, SAVE 80191bf8 and TRIAL 80058b80,
+268 bytes each, with ten relocated words per shared copy. Its local palette copy
+and 144-byte frame are reviewed, but the excess frame storage is unresolved;
+no dummy locals are added. Rejected debug-menu row/control-flow probes leave its
+tracked draft unchanged. Ignored evidence is .build/menu-glyphs-20261127/ and
+.build/debug-menu-20261127/. All thirteen images and required build-tool tests,
+lint and format pass; no runtime checks are added or run. Sibling repositories
+remain read-only.

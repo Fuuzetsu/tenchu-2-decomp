@@ -45,24 +45,26 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,186 matching game C functions across eleven images**, counting shared
+There are **1,189 matching game C functions across eleven images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 399 matching game
-functions and 34 complete nonmatching game drafts. MENU.EXE has 101 matching game
+currently identified game-region boundaries. TRIAL.EXE has 400 matching game
+functions and 35 complete nonmatching game drafts. MENU.EXE has 102 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens and the complete card-load dialog. Its title controller
-remains a complete nonmatching draft. SAVE.EXE has 48 matching functions and the
+remains a complete nonmatching draft. SAVE.EXE has 49 matching functions and the
 boot executable 40; their specific screen/control flows remain unrecovered. The trial menu-layout
 module has its first matching C function: the save checksum shared with MENU and
 SAVE. Menu/open movie modules still have no matching C text. Boundary audits, game data ownership and
 humanisation remain incomplete; preserved library implementations do not count
 as missing game source. MENU, SAVE and TRIAL now share exact readable text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization. Their
-glyph rendering and VRAM allocation bodies still remain unrecovered. Card service
-initialization, shutdown, synchronization, directory enumeration and save-header
+432-byte glyph allocator now also matches, and its per-frame cursor is named
+in the shared presentation routine. The complete glyph-rendering draft emits
+the original 648 bytes but still differs in eight register-allocation words.
+Card service initialization, shutdown, synchronization, directory enumeration and save-header
 construction also match in all three images; the shared polling controller is a
 complete nonmatching draft. Trial footprint neighbor and rectangle tables now
 match as C data. The footprint-extension controller remains a draft despite

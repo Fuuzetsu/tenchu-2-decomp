@@ -504,3 +504,5 @@
 80058170	48	SyncMenuMemoryCard	Exact shared C; forwards sync mode and publishes command/result through the original global words
 800581a0	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count
 80058294	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
+800591c0	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
+80058eb0	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained

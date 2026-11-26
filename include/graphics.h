@@ -259,7 +259,8 @@ extern GsOT OrderingTables[2];
 extern GsOT_TAG OrderingTags[];
 extern unsigned char *CurrentDrawPackets;
 extern int DrawPacketBytes;
-extern short PresentationUnknownFlag;
+/* Font allocation cursor, reset by PresentFrame before changing drawing pages. */
+extern short MenuGlyphCursor;
 extern int FrameLateness, LateFramePhase;
 extern char LoadingImagePath[];
 

@@ -14,7 +14,7 @@ short PresentFrame(short interval)
 {
     int elapsed, mode;
 
-    PresentationUnknownFlag = 0;
+    MenuGlyphCursor = 0;
     DrawPacketBytes = GsGetWorkBase() - DrawPackets[0] - DrawingPage * 0x14000;
     if (DrawPacketBytes >= 0x14000) {
         ResetGraph(1);

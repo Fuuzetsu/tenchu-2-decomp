@@ -37,23 +37,23 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 399 |
+| TRIAL.EXE | 400 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 101 |
-| SAVE.EXE | 48 |
+| MENU.EXE | 102 |
+| SAVE.EXE | 49 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,186 |
+| Total, counting shared functions once per image | 1,189 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 34 game/engine
+complete game source/data ownership or humanisation. TRIAL has 35 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -68,8 +68,11 @@ nonmatching draft, with two intermediate flag stores still combined. Centered
 text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
-MENU/SAVE/TRIAL; SAVE also shares the existing region setter. Further
-screen/control flows, card dialogs and complete game-code inventories remain
+MENU/SAVE/TRIAL, as does the 432-byte glyph allocator. Its per-frame cursor is
+now named in the shared presentation routine. The glyph renderer has a complete
+648-byte draft, with eight register-allocation differences in each image. SAVE
+also shares the existing region setter. Further screen/control flows, card
+dialogs and complete game-code inventories remain
 outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
@@ -89,8 +92,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,222 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,186
+The total of 1,225 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,189
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16920,3 +16923,44 @@ unadopted; the tracked 292-byte draft remains unchanged.
 Ignored evidence is .build/ai-awareness-20261127/ and .build/model-colors-20261127/.
 Continue remaining engine matches and readable source/data recovery in the other
 executables/modules. The complete matching and humanisation goal remains active.
+
+## Shared menu glyph allocation and renderer draft (2026-11-27)
+
+Starting from b541927, AllocateMenuGlyph matches all 432 bytes in MENU at
+8010ac6c, SAVE at 80192238 and TRIAL at 800591c0. Readable shared C retains
+signed cursor wrapping, alignment of wide glyphs, texture-page padding and the
+original differing initial/fallback column divisors. No arithmetic is simplified.
+The verified two-RECT array uses an eight-byte stride; the old decompiler seed's
+partially typed indexing is not adopted.
+
+The cursor's allocation uses establish MenuGlyphCursor as the formerly unnamed
+presentation halfword. PresentFrame resets it in GAME/TRIAL/MENU/SAVE with
+unchanged instructions. Historical presentation tools receive the symbol rename
+only; they are not run. ASCII bitmap references and opaque BIOS glyph lookup
+bindings are recorded without adding font asset bytes or SDK implementation.
+
+DrawMenuGlyph now has one complete shared draft in nonmatching/menu.exe. All
+three versions emit 648 bytes and differ only in eight S4/S5 allocation words.
+The draft retains narrow-code rejection, byte-swapped Shift-JIS selection,
+8/16-pixel width, live font tint, VRAM allocation, 4-bit upload, ordering-table
+insertion and packet advancement. It earns no matching credit. Width type and
+packet construction recover the original shift scheduling and operand order;
+branch scopes, pointer types, encoding locals and inline lookup helpers leave
+register differences. Font selection is also identified at MENU 8010a62c,
+SAVE 80191bf8 and TRIAL 80058b80 (268 bytes each); its 144-byte frame remains
+unexplained and no artificial padding is introduced.
+
+Totals are 1,189 matching game functions plus 36 retained SDK functions
+(1,225 / 572,756 C text bytes / 919 text units). MENU has 102 / 29,132 / 76,
+SAVE 49 / 10,328 / 35, and TRIAL 400 game plus eighteen SDK functions
+(418 / 186,564 / 305). GAME remains 485 game matches and 29 drafts. TRIAL has
+35 complete game drafts; MENU has three and SAVE two. Data ownership is unchanged.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks are added or run.
+
+Ignored evidence is .build/menu-glyphs-20261127/. Shared debug-menu row/bound
+and inline-helper probes under .build/debug-menu-20261127/ remain nonmatching;
+the 1,008-byte row-sum variant changes register/control flow against 1,012 bytes.
+Those probes leave the existing draft unchanged. Continue the main/trial engine
+gaps, remaining standalone controllers, and game code/data humanisation and
+boundaries. The complete goal remains active and incomplete.
