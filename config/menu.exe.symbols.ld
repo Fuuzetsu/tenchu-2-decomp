@@ -471,3 +471,12 @@ PROVIDE(StartupCardMissingRetries = 0x801394c0);
 PROVIDE(StartupCardChecked = 0x801394c4);
 PROVIDE(StartupCardBuffer = 0x801394c8);
 PROVIDE(MemCardFormat = 0x8012db88);
+
+/* Save-options write dialog and opaque file creation entry. */
+PROVIDE(MenuCardSaveState = 0x801394a8);
+PROVIDE(MenuCardSaveTicks = 0x801394ac);
+PROVIDE(MenuCardSaveChoice = 0x801394b0);
+PROVIDE(MenuCardSaveBuffer = 0x801394b4);
+PROVIDE(MenuSaveTitle = 0x8010061c);
+PROVIDE(MemCardCreateFile = 0x8012da8c);
+PROVIDE(MenuCardChoices = 0x801301b0);

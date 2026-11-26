@@ -59,9 +59,12 @@ also match; six shared handwritten renderer/spline functions are counted separat
 Its records-number renderer, stage-name loader and screen layout/stage-order
 tables also match. MENU and SAVE share all five matching Tenchu heap routines.
 The title, records and separate narrated prologue controllers remain complete
-nonmatching drafts. MENU's startup memory-card controller and both switch tables also match.
+nonmatching drafts. MENU's startup memory-card controller and both switch tables
+also match.
 Its bounded game-text census has 139 entries: 120 matching C, six handwritten
-functions, ten complete drafts and three bodies still needing complete C recovery. Its music/narration catalogs and prologue paths also match.
+functions, eleven complete drafts and two bodies still needing complete C recovery.
+Its music/narration catalogs and prologue paths also match. The full save dialog
+has a readable draft; its memory-card title and yes/no labels and pointer table match.
 SAVE.EXE has 54 matching C functions and boot has 49. Boot startup, screen
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten

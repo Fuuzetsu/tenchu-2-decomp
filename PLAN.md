@@ -90,9 +90,10 @@ The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
 MENU's bounded game-text census now has 139 entries: 120 matching C, six
-handwritten functions, ten complete drafts and three bodies without complete C
-recovery. The separate narrated prologue has a complete draft. The startup card controller and both switch tables match. Font selection,
-card saving and mission selection still need complete C.
+handwritten functions, eleven complete drafts and two bodies without complete C
+recovery. The separate narrated prologue has a complete draft. The startup card
+controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match. Font selection and
+mission selection still need complete C.
 Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
@@ -17314,3 +17315,31 @@ tests and Python lint/format for 297 files. No game runtime checks run. Evidence
 is .build/menu-startup-card-20261127/. Continue remaining main/trial matching gaps,
 menu saving/mission selection, other standalone code and complete data ownership;
 the full goal remains active.
+
+## Menu saving draft and matching card text data (2026-11-27)
+
+Starting from d4f6198, UpdateMenuCardSave has complete readable C for missing/full
+cards, creation, overwrite, write completion, formatting and acknowledgement.
+Its original 104-byte frame matches; text remains 4048 versus 4096 bytes. All
+choice displays now retain the original individual RGB writes and live pointer
+loads. Remaining differences are the two payload-copy register allocations,
+write-submission port reloads/indexing and merged post-format flag stores. Local
+pointer/struct/publication-order probes remain nonmatching and are not retained.
+No compiler-only padding, register constraints or volatile qualifiers are added.
+
+The memory-card browser title adds fifteen matching rodata bytes. The yes/no
+table adds eight initialized data bytes, and its labels add thirteen small-data
+bytes including inter-string alignment. MENU now owns 428 C rodata bytes, 1881
+initialized data bytes, nineteen data-only source units, and fifteen small-data
+bytes.
+Matching text/function counts are unchanged: 1243 game C plus 36 SDK functions,
+586864 C text bytes and 943 text units. Total C rodata is 4738 bytes. MENU's
+bounded census is 120 matching C, six handwritten functions, eleven complete
+drafts and two bodies without complete C: font selection and mission selection.
+Main/trial draft counts remain 29/35; source/data ownership is still incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Evidence
+is .build/menu-save-card-20261127/. Continue remaining main/trial matches,
+standalone controllers, data ownership and humanisation; the full goal remains
+active and incomplete.

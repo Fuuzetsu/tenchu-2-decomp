@@ -19752,3 +19752,41 @@ completion guard and error-result translation. Read-only T1 reference
 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies the candidate API declaration;
 no SDK implementation is recovered or counted. Ignored evidence is
 .build/menu-startup-card-20261127/. No game runtime checks run.
+
+## Menu save dialog and choice/title data (2026-11-27)
+
+UpdateMenuCardSave at MENU 8010da98..8010ea98 now has complete readable C, recovered
+from the original body, both 22/24-entry switch tables at 801006ac/80100704, and
+the save-options caller at 8010d47c. A pinned m2c output was a control-flow aid;
+its inferred pointer arithmetic and memcpy expansions were checked against the
+instructions and replaced with the existing typed interfaces. The ignored raw
+output is not source coverage. The current draft is 4048 bytes against 4096,
+with the original 104-byte frame. Its three choice displays retain individual
+RGB assignments and live sprite-pointer reads. Choices form a separate array
+following the 48-message table, rather than message entries 48/49.
+
+The controller retains checksum mutation before confirmation, the exact fifteen-
+block full test, default-no/nonzero-no choice semantics, separate create and
+overwrite wait paths, original allocation/header/payload order, uninitialized
+allocation tail, failure acknowledgements and formatting delays. SDK creation
+at 8012da8c remains opaque: the missing-file branch passes channel zero, the
+reviewed game filename and one block, then builds and writes the new header/data
+only on zero success. The candidate MemCardCreateFile API declaration comes from
+read-only ../tenchu-decomp/src/main.exe/memcard.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; no library implementation is recovered.
+
+The remaining instruction differences are localized to the two payload-copy
+register allocations, live port reload/indexing during write submission, and the
+two flag stores after successful formatting. The compiler combines the final
+CHECK_AGAIN/ACCEPT_PENDING stores. No register pinning, volatile additions, dummy
+state or padding is used. Local transfer/payload pointer forms, struct assignment
+and publication-order probes stay nonmatching and are not retained.
+
+MenuSaveTitle (8010061c, 15 rodata bytes) now owns the Shift-JIS full-width title
+Ｔｅｎｃｈｕ２. The yes/no pointer table (801301b0, eight data bytes) and labels
+いいえ/はい (80139450, thirteen small-data bytes including inter-string alignment)
+also match. ../tenchu-decomp/src/menu.exe/{MEMCARD.C,cardmenu.h} at the same
+revision was inspected read-only for naming/storage conventions; T1 card states
+and product identifiers are not transplanted. All values and encodings come from
+the T2 instructions and referenced data. Ignored evidence is
+.build/menu-save-card-20261127/. No game runtime checks run.

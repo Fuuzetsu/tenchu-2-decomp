@@ -10310,6 +10310,26 @@
         "start": "0x1a3c",
         "size": 133
       }
+    },
+    {
+      "source": "src/menu.exe/card_save_title.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xe1c",
+        "size": 15
+      }
+    },
+    {
+      "source": "src/menu.exe/card_choices.c",
+      "functions": [],
+      "data": {
+        "start": "0x309b0",
+        "size": 8
+      },
+      "sdata": {
+        "start": "0x39c50",
+        "size": 13
+      }
     }
   ],
   "save.exe": [

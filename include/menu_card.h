@@ -53,6 +53,29 @@ enum MenuCardLoadPhase {
     MENU_CARD_LOAD_NO_SAVE = 23
 };
 
+enum MenuCardSavePhase {
+    MENU_CARD_SAVE_INIT = 0,
+    MENU_CARD_SAVE_CHECK = 2,
+    MENU_CARD_SAVE_CREATE_FRAME1 = 6,
+    MENU_CARD_SAVE_CREATE_FRAME2 = 7,
+    MENU_CARD_SAVE_CREATE = 8,
+    MENU_CARD_SAVE_OVERWRITE = 9,
+    MENU_CARD_SAVE_WRITE = 10,
+    MENU_CARD_SAVE_DONE = 11,
+    MENU_CARD_SAVE_FAILED = 12,
+    MENU_CARD_SAVE_UNFORMATTED = 13,
+    MENU_CARD_SAVE_FORMAT_FRAME1 = 14,
+    MENU_CARD_SAVE_FORMAT_FRAME2 = 15,
+    MENU_CARD_SAVE_FORMAT_FRAME3 = 16,
+    MENU_CARD_SAVE_FORMAT = 17,
+    MENU_CARD_SAVE_FORMAT_FAILED = 18,
+    MENU_CARD_SAVE_FORMAT_DONE = 19,
+    MENU_CARD_SAVE_CONFIRM_OVERWRITE = 20,
+    MENU_CARD_SAVE_FULL = 21,
+    MENU_CARD_SAVE_MISSING = 22,
+    MENU_CARD_SAVE_CONFIRM_CREATE = 23
+};
+
 /* Startup keeps its own state/buffer. The format states are retained even
  * though no transition in this controller enters FORMAT_FRAME1. */
 enum StartupCardPhase {
@@ -78,15 +101,23 @@ enum MenuCardMessage {
     MENU_CARD_MESSAGE_MISSING_DETAIL = 4,
     MENU_CARD_MESSAGE_UNFORMATTED = 6,
     MENU_CARD_MESSAGE_UNFORMATTED_DETAIL = 7,
+    MENU_CARD_MESSAGE_FORMAT_PROMPT = 8,
     MENU_CARD_MESSAGE_NO_SAVE = 9,
+    MENU_CARD_MESSAGE_FULL = 10,
+    MENU_CARD_MESSAGE_FULL_DETAIL = 11,
     MENU_CARD_MESSAGE_READING = 12,
+    MENU_CARD_MESSAGE_WRITING = 13,
     MENU_CARD_MESSAGE_LOAD_DONE = 14,
+    MENU_CARD_MESSAGE_SAVE_DONE = 15,
     MENU_CARD_MESSAGE_FORMATTING = 16,
     MENU_CARD_MESSAGE_FORMAT_DONE = 17,
     MENU_CARD_MESSAGE_FORMAT_FAILED = 18,
     MENU_CARD_MESSAGE_LOAD_FAILED = 19,
+    MENU_CARD_MESSAGE_SAVE_FAILED = 20,
+    MENU_CARD_MESSAGE_OVERWRITE = 21,
     MENU_CARD_MESSAGE_CHECKING = 22,
     MENU_CARD_MESSAGE_KEEP_INSERTED = 32,
+    MENU_CARD_MESSAGE_CREATE = 40,
     MENU_CARD_MESSAGE_INSERT_TO_SAVE = 44,
     MENU_CARD_MESSAGE_INSERT_TO_SAVE_DETAIL = 45
 };
@@ -97,7 +128,12 @@ enum MenuSaveFileLayout {
     MENU_SAVE_ICON_THREE_FRAMES = 0x13
 };
 
-extern char *MenuCardMessages[];
+enum MenuCardChoice {
+    MENU_CARD_YES = 0,
+    MENU_CARD_NO = 1
+};
+
+extern char *MenuCardMessages[48], *MenuCardChoices[];
 extern const char MenuSaveFileName[13];
 extern char MenuCardFileName[], MenuCardPortLabel[];
 extern MenuCardDirectoryEntry MenuCardDirectory[2][15];
@@ -106,6 +142,9 @@ extern int MenuCardTransferBytes, MenuCardTransferOffset;
 extern void *MenuCardTransferBuffer;
 extern int MenuCardLoadState, MenuCardLoadTicks;
 extern char *MenuCardLoadBuffer;
+extern int MenuCardSaveState, MenuCardSaveTicks, MenuCardSaveChoice;
+extern char *MenuCardSaveBuffer;
+extern const char MenuSaveTitle[];
 extern int StartupCardState, StartupCardTicks, StartupCardMissingRetries;
 extern int StartupCardChecked;
 extern char *StartupCardBuffer;
@@ -133,6 +172,7 @@ void MemCardEnd(void);
 int MemCardSync(int mode, int *command, int *result);
 int MemCardExist(int channel);
 int MemCardFormat(int channel);
+int MemCardCreateFile(int channel, const char *name, int blocks);
 int MemCardAccept(int channel);
 int MemCardReadFile(int channel, char *name, void *data, int offset, int size);
 int MemCardWriteFile(int channel, char *name, void *data, int offset, int size);
