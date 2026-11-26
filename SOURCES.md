@@ -19435,3 +19435,28 @@ body comparisons, draft compiler results, inventory and build logs are under
 .build/boot-engine-20261127/. All thirteen image comparisons and required
 build-tool tests/lint/format pass. No game runtime checks run. Siblings remain
 read-only, and SDK implementations remain outside this increment.
+
+## Menu sound lifecycle and resource ownership (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE. Initialization/shutdown at
+801047fc/108 and 80104868/52 differ from boot's complete original bodies only
+in fourteen relocated words. The effect player at 80104ab8/280 has five relocated
+words and reuses src/slps_030.40/audio_play.c. Sound note/voice globals are
+80139388/8013938a; bank and level are 80139508/8013950a. All call and data bindings
+agree with the final exact C output.
+
+LoadMenuSound at 80104984/308 is separately recovered from original instructions.
+The signed mode gates loading after existing-bank release and mono/stereo setup.
+It loads the path at 801000a4, opens the bank, reports failure via the string at
+801000c4, transfers the body, resizes to 512*program_count+0xa20, compacts the
+allocation, waits sixty VSyncs and restores volumes. The second argument is
+unused in the original. No asset data or library implementation is imported.
+
+Analysis seeds were consulted read-only under
+../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-menu-code/c/:
+801047fc.c, 80104984.c, 80104ab8.c, 80104bd0.c and 80104c9c.c, at revision
+c3bbf1f12635002f6675aaee298b5d48813cbf2e. Existing matching XA code already covers
+the last two entries; their seed SDK labels are not imported as identity proof.
+Ignored full-body comparisons and build logs are .build/menu-audio-20261127/.
+All thirteen exact builds and required build-tool tests/lint/format pass. No
+runtime checks run; sibling repositories remain read-only.

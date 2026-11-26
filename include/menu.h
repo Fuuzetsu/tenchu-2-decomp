@@ -111,6 +111,7 @@ int UpdateMenuCardSave(void);
 void SetMenuFontRegions(RECT *regions);
 void InitMenuMemoryCard(void);
 int PollStartupMemoryCard(void);
+extern char MenuSoundBankPath[];
 void LoadMenuSound(short mode, short unused);
 short RunTitleMenu(void);
 void RunMissionMenu(void);

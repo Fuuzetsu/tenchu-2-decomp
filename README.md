@@ -45,15 +45,16 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,220 matching game C functions across thirteen images**, counting shared
+There are **1,224 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 400 matching game
-functions and 35 complete nonmatching game drafts. MENU.EXE has 102 matching game
+functions and 35 complete nonmatching game drafts. MENU.EXE has 106 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
-save-options screens and the complete card-load dialog. Its title controller
+save-options screens, the complete card-load dialog, and audio lifecycle/bank
+loading and sound-effect playback. Its title controller
 remains a complete nonmatching draft. SAVE.EXE has 49 matching functions and the
 boot executable 49. Boot startup, screen clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten

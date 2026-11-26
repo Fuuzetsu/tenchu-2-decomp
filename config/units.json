@@ -10085,6 +10085,41 @@
       "functions": [
         "AllocateMenuGlyph"
       ]
+    },
+    {
+      "start": "0x4ffc",
+      "size": 160,
+      "source": "src/menu.exe/audio_init.c",
+      "functions": [
+        "InitAudioSystem",
+        "ShutdownAudioSystem"
+      ]
+    },
+    {
+      "start": "0x5184",
+      "size": 308,
+      "source": "src/menu.exe/audio_bank.c",
+      "functions": [
+        "LoadMenuSound"
+      ],
+      "gp_externs": [
+        "SoundBankData",
+        "SoundEffectBank"
+      ]
+    },
+    {
+      "start": "0x52b8",
+      "size": 280,
+      "source": "src/slps_030.40/audio_play.c",
+      "functions": [
+        "PlaySoundEffect"
+      ],
+      "gp_externs": [
+        "SoundEffectNote",
+        "NextSoundVoice",
+        "SoundEffectBank",
+        "SoundEffectLevel"
+      ]
     }
   ],
   "save.exe": [

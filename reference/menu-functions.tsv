@@ -113,3 +113,9 @@
 80109c50	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
 8010ac6c	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
 8010a95c	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
+
+# Menu sound lifecycle and bank ownership.
+801047fc	108	InitAudioSystem	Exact C; matches boot lifecycle after fourteen relocations across initialization/shutdown, with the menu bank-loading entry
+80104868	52	ShutdownAudioSystem	Exact C; releases the menu sound bank then ends/quits the sound system
+80104984	308	LoadMenuSound	Exact C; mute order, existing-bank release, saved mono setting, signed unload mode, fixed menu bank, metadata resize/compaction and sixty-VSync delay retained
+80104ab8	280	PlaySoundEffect	Exact shared boot C; five relocated words, same modulo-twenty voice rotation, signed narrowed program and sine attenuation

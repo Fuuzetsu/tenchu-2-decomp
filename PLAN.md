@@ -43,13 +43,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 102 |
+| MENU.EXE | 106 |
 | SAVE.EXE | 49 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,220 |
+| Total, counting shared functions once per image | 1,224 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -104,8 +104,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,256 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,220
+The total of 1,260 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,224
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17102,3 +17102,21 @@ The final local-name change also retains the exact 280-byte effect-player body.
 No runtime checks are added or run. Ignored evidence is .build/boot-engine-20261127/.
 Continue remaining main/trial matches, menu/save controllers and humanisation;
 the full game-code goal remains active.
+
+## Matching menu audio lifecycle and bank loader (2026-11-27)
+
+Starting from d38bfa2, MENU initialization/shutdown, bank loading and sound-effect
+playback add four matching game C functions / 748 bytes / three units. Its audio
+lifecycle matches boot after fourteen relocated words, and its effect player
+reuses boot C after five relocations. The menu loader retains master/reverb/effect
+mute order, existing-bank release, the saved mono setting, signed negative unload
+mode, fixed menu VAB, metadata resizing followed by compaction, sixty-VSync delay
+and final volume restoration. Library implementations remain opaque.
+
+MENU now has 106 matching functions / 29,880 text bytes / 79 units. Overall totals
+are 1,224 matching game functions plus 36 retained SDK functions (1,260 / 578,912
+C text bytes / 936 units); data ownership and draft counts are unchanged.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No runtime checks run. Ignored evidence
+is .build/menu-audio-20261127/. Continue main/trial matching gaps, remaining
+standalone source and humanisation; the full goal remains active.
