@@ -44,12 +44,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
 | MENU.EXE | 120 |
-| SAVE.EXE | 54 |
+| SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,243 |
+| Total, counting shared functions once per image | 1,261 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -97,6 +97,15 @@ Font selection and mission selection still need complete C.
 Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
+SAVE's startup, executable handoff, 960-column screen clear and original empty
+ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
+lifecycle/bank/playback reuse exact existing source. The bounded save region
+has 80 entries: 72 matching C, one handwritten spline, five shared complete
+drafts and two bodies without complete C (font selection and the 5,288-byte
+save-screen controller). The controller boundary remains provisional; full data
+ownership and whole-image review are still outstanding. The saved return-menu
+flag now has a name shared by its GAME setter and SAVE consumer.
+
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
 verified from T2 setters and consumers. Cached AI flags, live actor flags and
@@ -135,8 +144,8 @@ ownership: 89 named strings in eight source units. The four terrain paths also
 match TRIAL. This recovers 2,269 initialized data bytes, while other resource
 strings, globals and complete source/data ownership remain outstanding.
 
-The total of 1,279 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,243
+The total of 1,297 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,261
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17391,3 +17400,35 @@ Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run. Ignored
 evidence is .build/game-resource-paths-20261127/. Remaining main/trial matches,
 source/data boundaries and standalone recovery remain open; the goal is active.
+
+## Standalone save engine and startup matches (2026-11-27)
+
+Starting from c001455, SAVE gains eighteen matching game C functions: thirteen
+shared image/cache/sprite/prompt/audio functions and five recovered startup,
+executable, clearing, error and empty-compactor entries. Its 300-byte executable
+handoff preserves the extra nonzero read-status retry. Startup's sixteen-byte
+font initializer, sixty-frame delay and flag-controlled MENU/GAME destination
+also match. The return-menu flag is now named at its GAME setter and SAVE
+consumer. The shared 204-byte handwritten spline is added separately.
+
+SAVE now has 72 matching C functions / 15,596 text bytes / 52 text units and
+44 C rodata bytes, plus one handwritten function. Its provisional bounded census
+has 80 entries: 72 matching C, one handwritten, five complete shared drafts,
+font selection and the 5,288-byte save controller without complete C. There are
+no uncovered intervals or missing in-region direct-call entries. The sole extent
+conflict is the corrected SystemOut/ClampInt split. Complete data ownership and
+whole-image boundaries remain unfinished; the save controller is still a
+candidate extent. The shared file/disc/font comparisons and remaining draft
+sizes are recorded in SOURCES.md and reference/save-functions.tsv.
+
+Overall matching counts are 1,261 game C plus 36 retained SDK functions (1,297 /
+590,616 text bytes / 959 units), with 4,754 C rodata bytes. Initialized/small-data
+coverage remains 94,274/762 bytes. Main/trial drafts remain 29/35. Additional
+corpse-AI helper/scope probes stay nonmatching and are not retained; ignored
+results are under .build/corpse-phase-scope-20261127/.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Ignored
+save evidence is .build/save-boundaries-20261127/. Continue remaining main/trial
+matches, the menu mission selector and standalone save controller, followed by
+complete readable game source/data ownership. The full goal remains active.

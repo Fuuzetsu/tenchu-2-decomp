@@ -22,6 +22,7 @@ void CdFlush(void);
 void ShowLoadingScreen(void);
 extern char SaveExecutablePath[];
 extern char MenuExecutablePath[];
+extern char GameExecutablePath[];
 void LaunchExecutable(char *name, VSyncHandler callback);
 
 #endif

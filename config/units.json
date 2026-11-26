@@ -10806,6 +10806,177 @@
       "gp_externs": [
         "LastAllocation"
       ]
+    },
+    {
+      "start": "0x3dc4",
+      "size": 324,
+      "source": "src/menu.exe/image_archive.c",
+      "functions": [
+        "SetMenuImageArchive"
+      ],
+      "gp_externs": [
+        "MenuBackground"
+      ]
+    },
+    {
+      "start": "0x3f08",
+      "size": 348,
+      "source": "src/menu.exe/image_layout.c",
+      "functions": [
+        "DrawMenuImageLayout"
+      ]
+    },
+    {
+      "start": "0x4064",
+      "size": 96,
+      "source": "src/menu.exe/sprite.c",
+      "functions": [
+        "GetMenuSprite"
+      ]
+    },
+    {
+      "start": "0x40c4",
+      "size": 368,
+      "source": "src/menu.exe/sprite_slice.c",
+      "functions": [
+        "SliceMenuSpriteHorizontal",
+        "SliceMenuSpriteVertical"
+      ]
+    },
+    {
+      "start": "0x4234",
+      "size": 68,
+      "source": "src/menu.exe/background.c",
+      "functions": [
+        "GetMenuBackground"
+      ],
+      "gp_externs": [
+        "MenuBackground"
+      ]
+    },
+    {
+      "start": "0x4278",
+      "size": 384,
+      "source": "src/menu.exe/clear_screen.c",
+      "functions": [
+        "ClearMenuScreen"
+      ]
+    },
+    {
+      "start": "0x4504",
+      "size": 8,
+      "source": "src/menu.exe/font_mode.c",
+      "functions": [
+        "SetMenuFontMode"
+      ]
+    },
+    {
+      "start": "0x4be8",
+      "size": 648,
+      "source": "src/menu.exe/button_prompts.c",
+      "functions": [
+        "DrawMenuButtonPrompts"
+      ],
+      "gp_externs": [
+        "MenuButtonSprite",
+        "MenuButtonLabelSprite",
+        "MenuButtonPromptY"
+      ]
+    },
+    {
+      "start": "0x6340",
+      "size": 160,
+      "source": "src/menu.exe/audio_init.c",
+      "functions": [
+        "InitAudioSystem",
+        "ShutdownAudioSystem"
+      ]
+    },
+    {
+      "start": "0x64c8",
+      "size": 308,
+      "source": "src/menu.exe/audio_bank.c",
+      "functions": [
+        "LoadMenuSound"
+      ],
+      "gp_externs": [
+        "SoundBankData",
+        "SoundEffectBank"
+      ]
+    },
+    {
+      "start": "0x65fc",
+      "size": 280,
+      "source": "src/slps_030.40/audio_play.c",
+      "functions": [
+        "PlaySoundEffect"
+      ],
+      "gp_externs": [
+        "SoundEffectNote",
+        "NextSoundVoice",
+        "SoundEffectBank",
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x3120",
+      "size": 204,
+      "source": "src/game.exe/spline_evaluate.s",
+      "functions": [
+        "EvaluateSpline"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0x2fc0",
+      "size": 300,
+      "source": "src/save.exe/executable.c",
+      "functions": [
+        "LaunchExecutable"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x30ec",
+      "size": 16,
+      "source": "src/save.exe/system_error.c",
+      "functions": [
+        "SystemOut"
+      ]
+    },
+    {
+      "start": "0x6714",
+      "size": 8,
+      "source": "src/save.exe/ordering_compact.c",
+      "functions": [
+        "CompactOrderingTable"
+      ]
+    },
+    {
+      "start": "0x67c0",
+      "size": 92,
+      "source": "src/save.exe/clear_screen.c",
+      "functions": [
+        "ClearSaveScreen"
+      ]
+    },
+    {
+      "start": "0x681c",
+      "size": 344,
+      "source": "src/save.exe/main.c",
+      "functions": [
+        "main"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput"
+      ],
+      "rodata": {
+        "start": "0xcb8",
+        "size": 16
+      }
     }
   ],
   "slps_030.40": [

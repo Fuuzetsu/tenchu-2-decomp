@@ -58,5 +58,11 @@
     "text_end": "0x801113b4",
     "sdk_start": "0x801113b4",
     "evidence": "Contiguous Tenchu allocator, shared engine and menu-controller region, ending before the preserved SDK Exec entry. Exact C/assembly spans and complete drafts anchor the boundaries; remaining splits, data ownership and reachability still require review."
+  },
+  "save.exe": {
+    "text_start": "0x8018f500",
+    "text_end": "0x80195660",
+    "sdk_start": "0x80195660",
+    "evidence": "Shared Tenchu allocator begins the bounded save engine/controller region; the matching checksum ends at 80195660, followed by the preserved Exec stub and SDK. Shared source anchors are reviewed; remaining function splits, data ownership and reachability require review."
   }
 }

@@ -19855,3 +19855,55 @@ code or guessed T1 path is imported: these values come directly from the verifie
 Japanese T2 images and their already-reviewed consumers. All thirteen images
 rebuild exactly. Ignored boundary/value evidence is under
 .build/game-resource-paths-20261127/; no game runtime checks run.
+
+## Standalone SAVE presentation, audio and handoff (2026-11-27)
+
+SAVE's bounded game region is 8018f500..80195660: the reviewed allocator begins
+it, and the exact checksum ends immediately before the preserved Exec stub.
+Thirteen newly matching shared C functions reuse the MENU image/cache/layout,
+sprite slicing, background, screen clear, font-mode no-op, button prompts and
+audio lifecycle/bank/playback implementations. Full original-body comparisons
+retain register fields and non-address instructions; only bound globals, calls
+and internal jump addresses differ. The audio sine/voice and other SDK callees
+remain opaque. The 204-byte handwritten spline is byte-identical to GAME and
+counted separately; SAVE's ordering compactor is instead an original empty
+8-byte entry, now represented by C.
+
+Five new SAVE-specific C functions match at their original boundaries:
+LaunchExecutable (801907c0/300), SystemOut (801908ec/16), CompactOrderingTable
+(80193f14/8), ClearSaveScreen (80193fc0/92) and main (8019401c/344). The executable
+handoff retains cleanup callback order, speed setup, repeated header loading on
+null or any nonzero CdReadSync result, callback shutdown and stack setup.
+SystemOut discards the message and exits zero; its following ClampInt is a
+separate 36-byte function, correcting the automatic 52-byte combined extent.
+ClearSaveScreen disables display, clears exactly 960 by 512 VRAM pixels, waits
+for drawing, then enables display.
+
+main retains the original file/graphics/card/pad/audio initialization order,
+font and prompt preload, signed input publication, per-frame save-controller
+call, sixty-frame completion delay and executable choice. Its two local font
+rectangles produce the exact sixteen rodata bytes at 8018e4b8. The pointers at
+8018e4c8/8018e4dc name MENU.EXE/GAME.EXE. Together with RunCampaign's result -2
+setter, that consumer establishes GAME_FLAG_RETURN_TO_MENU (08); GAME's combined
+08/10 clear retains the same byte mask. UpdateSaveScreen at 80194174 remains a
+5,288-byte candidate body without complete C; naming its reviewed caller does
+not count it as recovered source.
+
+The file-pack and disc-lookup original bodies differ from GAME in twelve and
+94 reference words respectively; their existing complete drafts are reusable
+with the verified SAVE bindings but still do not match. File-pack output has
+the known 32-versus-112-byte frame; disc lookup emits 1384 versus 1380 bytes with
+the five scalar small-data bindings. ClampInt's original body is byte-identical
+and remains a 40-versus-36-byte draft. Font selection differs from MENU in ten
+reference words and retains its unresolved 144-byte frame. Existing card-poll
+and glyph drafts stay nonmatching; no new compiler scaffolding is introduced.
+
+The bounded census has 80 entries, 79 reviewed extents and one candidate save
+controller, with no uncovered intervals or direct calls lacking an in-region
+entry. Six pointer targets belong to the already-owned pad switch table; four
+to the card-poll draft and 25 to the save controller. A further pointer-looking
+word lies within an extended glyph's bitmap and does not establish a code
+reference. This census does not complete data ownership or the whole-image
+audit. New source/bindings derive from local verified T2 images and existing T2
+source; no sibling implementation or SDK body is imported. Ignored comparisons,
+listings and census are under .build/save-boundaries-20261127/.

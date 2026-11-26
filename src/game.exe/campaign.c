@@ -85,9 +85,10 @@ int RunCampaign(void)
                         goto next_sequence;
                 }
                 if (result == -2)
-                    SaveState->game_flags |= 8;
+                    SaveState->game_flags |= GAME_FLAG_RETURN_TO_MENU;
                 else {
-                    SaveState->game_flags &= 0xe7;
+                    SaveState->game_flags &=
+                        0xff & ~(GAME_FLAG_RETURN_TO_MENU | GAME_FLAG_SKIP_TO_GAMEPLAY);
                     if (result == -1)
                         SaveState->game_flags |= GAME_FLAG_SKIP_TO_GAMEPLAY;
                 }

@@ -62,3 +62,30 @@
 8018f82c	192	vfree	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 8018f8ec	104	vsize	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 8018f954	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+
+# Save presentation, audio and executable lifecycle.
+801915c4	324	SetMenuImageArchive	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80191708	348	DrawMenuImageLayout	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80191864	96	GetMenuSprite	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+801918c4	184	SliceMenuSpriteHorizontal	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+8019197c	184	SliceMenuSpriteVertical	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80191a34	68	GetMenuBackground	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80191a78	384	ClearMenuScreen	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80191d04	8	SetMenuFontMode	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+801923e8	648	DrawMenuButtonPrompts	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80193b40	108	InitAudioSystem	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80193bac	52	ShutdownAudioSystem	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80193cc8	308	LoadMenuSound	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80193dfc	280	PlaySoundEffect	Complete MENU/SAVE body comparison isolates relocated addresses and jumps; exact shared C with SAVE bindings
+80190920	204	EvaluateSpline	All 204 bytes identical to reviewed GAME handwritten spline evaluator; counted separately from C
+801907c0	300	LaunchExecutable	Complete original body and caller review; exact pinned C; no loading-screen call, retries on null header or any nonzero CdReadSync result
+801908ec	16	SystemOut	Complete original body and caller review; exact pinned C; ignores message, exits with status zero; following ClampInt is a separate body
+80193f14	8	CompactOrderingTable	Complete original body and caller review; exact pinned C; original empty entry remains called by presentation
+80193fc0	92	ClearSaveScreen	Complete original body and caller review; exact pinned C; display disable/clear/sync/enable with 960-by-512 rectangle
+8019401c	344	main	Complete original body and caller review; exact pinned C and sixteen-byte local font-region initializer; sixty-frame completion delay and saved return-menu flag retained
+
+# Reviewed shared drafts and remaining font body; no matching C credit.
+8018fd64	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c; original frame 112 versus 32 in draft; relocation-only body comparison
+801901c8	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c; 94 changed original relocation words; correct small-data bindings emit 1384 bytes versus 1380
+801908fc	36	ClampInt	Original body byte-identical to GAME; shared nonmatching/game.exe/clamp_int.c remains nonmatching
+80191bf8	268	SelectMenuFont	Complete MENU/SAVE original-body comparison; same 144-byte frame and palette/region setup; no complete matching C draft

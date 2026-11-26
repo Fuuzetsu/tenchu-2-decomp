@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,243 matching game C functions across thirteen images**, counting shared
+There are **1,261 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -65,7 +65,11 @@ Its bounded game-text census has 139 entries: 120 matching C, six handwritten
 functions, eleven complete drafts and two bodies still needing complete C recovery.
 Its music/narration catalogs and prologue paths also match. The full save dialog
 has a readable draft; its memory-card title and yes/no labels and pointer table match.
-SAVE.EXE has 54 matching C functions and boot has 49. Boot startup, screen
+SAVE.EXE has 72 matching C functions / 15,596 text bytes. Its startup, executable
+handoff, screen clearing, shared image/prompt helpers and audio now match. The
+bounded save region has 80 entries: 72 matching C, one handwritten spline,
+five complete shared drafts, font selection and the still-unrecovered 5,288-byte
+save-screen controller. Boot has 49 matching C functions. Boot startup, screen
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten
 spline evaluator is counted separately. Boot's bounded game-text census has four
@@ -359,9 +363,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **402 matching C functions / 180,808 text bytes in
-290 units**: 384 game/engine functions and eighteen SDK functions, plus
-1,798 read-only switch/initializer bytes, 24,734 initialized
+TRIAL.EXE now contains **418 matching C functions / 186,564 text bytes in
+305 units**: 400 game/engine functions and eighteen SDK functions, plus
+1,798 read-only switch/initializer bytes, 24,894 initialized
 data bytes and four small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
