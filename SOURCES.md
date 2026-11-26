@@ -19205,3 +19205,39 @@ and unadopted under .build/actor-corpse-20261127/ and
 moved source path; it was not executed. All thirteen exact image comparisons and
 required build-tool tests/lint pass. No game runtime checks were added or run,
 and sibling repositories remain unchanged.
+
+## Main/trial AI awareness and callback roles (2026-11-27)
+
+Primary evidence is the hash-verified JP instruction bodies in config/images.json:
+main SetupActorThinking at 8002fb20, UpdateCurrentActorInput at 8002fce4,
+ThinkActorWait at 800383fc and ThinkActorPursue at 80038844; their trial data-module
+counterparts are 800cc674, 800cc76c, 800d3774 and 800d3c3c. The low-two-bit switch
+directly selects callbacks zero through three. Recognition promotes to combat,
+partial detection to suspicion, loss during combat to search, and expiration
+returns to idle. Waiting/pursuit transitions and corpse observers independently
+use those same values. These are descriptive names, not recovered debug symbols.
+
+SetupActorThinking returns bit 0x10 for packed four-program modes. Input dispatch
+tests that bit before the perception/awareness machine; without it, slot zero
+provides direct input and slot one gates the call. ResetAllPlacedActors and trial
+mission placement clear the same bit. This establishes ACTOR_AI_ENABLED without
+equating every non-player actor with an enabled AI controller.
+
+ActorAwareness constants preserve signed integer literal types and array size.
+Mask operations, OR-based transitions, signed-halfword flag narrowing and cached
+versus live actor reads are unchanged. The flag bits are distinct from Actor.state
+and ActorThinking.phase. Bit 0x80 retains its raw value because corpse notification,
+combat input and search use it in several roles. The naming does not alter those
+relationships or introduce a single misleading corpse-only identity.
+
+Read-only T1 context was inspected in ../tenchu-decomp/src/main.exe/think.h and
+src/trial.exe/THINK.C at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. No implementation
+or T1 symbol identity is adopted. The existing model-colour provenance also remains:
+new branch-scope/inline-helper probes under .build/model-colors-20261127/ are
+nonmatching, do not explain the stack frame, and leave the tracked draft unchanged.
+
+Ignored compiler/byte evidence is .build/ai-awareness-20261127/. Eight affected
+draft image bodies retain identical sections and relocations under their original
+compiler/GP settings. The thirteen complete image comparisons and required
+build-tool tests/lint pass. No game runtime checks were added or run; matching
+coverage is unchanged and sibling repositories remain read-only.

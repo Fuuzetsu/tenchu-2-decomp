@@ -40,7 +40,8 @@ extern ActorThinking *CurrentActorThinking;
 extern short ActorAlertTimer, ActorVisibility;
 extern int ActorFacingAngle;
 /* Snapshot of Actor.flags used and eventually published by input dispatch.
- * Keep it separate from live actor flags, including the original early exits. */
+ * Its low bits use ActorAwareness. Keep it separate from live actor flags,
+ * including the original early exits. */
 extern unsigned int ActorThinkingFlags;
 extern VECTOR ActorNoticePosition;
 extern short ActorAlertDurations[3];

@@ -57,7 +57,8 @@ int NoticeCurrentActorCorpse(void)
     SetActorAlert(3);
     PlayActorVoice(observer, 7);
     CurrentActor->flags |= 0x80;
-    observer->flags = (observer->flags & ~3) | 0x81;
+    observer->flags = (observer->flags & ~ACTOR_AWARENESS_MASK) |
+                      ACTOR_AWARENESS_SUSPICIOUS | 0x80;
     observer->thinking.chase_offset = *CurrentActor->position;
     thinking = &observer->thinking;
     observer->thinking.input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;

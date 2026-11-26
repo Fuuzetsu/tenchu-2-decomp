@@ -25,16 +25,28 @@ enum ActorState {
     ACTOR_STATE_DEATH
 };
 
+/* Low two Actor.flags bits select a callback when AI is enabled.
+ * ActorThinking.phase is a separate, callback-local state. */
+enum ActorAwareness {
+    ACTOR_AWARENESS_IDLE = 0,
+    ACTOR_AWARENESS_SUSPICIOUS = 1,
+    ACTOR_AWARENESS_COMBAT = 2,
+    ACTOR_AWARENESS_SEARCH = 3,
+    ACTOR_AWARENESS_COUNT = 4,
+    ACTOR_AWARENESS_MASK = 3
+};
+
 enum ActorStatusFlag {
     ACTOR_POISONED = 0x100,
     ACTOR_BURNING = 0x200,
     ACTOR_CONFUSED = 0x400
 };
 
-/* Actor.flags: equipment, terrain/contact results and visibility. Input logic
+/* Actor.flags: AI, equipment, terrain/contact results and visibility. Input logic
  * caches the same bits in ActorThinkingFlags; collision-record flags have a
  * separate meaning. Physics refreshes the contact bits each tick. */
 enum ActorFlags {
+    ACTOR_AI_ENABLED = 0x10,
     ACTOR_WEAPON_DRAWN = 0x40,
     ACTOR_AIRBORNE = 0x1000,
     ACTOR_IN_WATER = 0x2000,
@@ -98,7 +110,9 @@ typedef struct ActorThinking {
     VECTOR *bait;
     VECTOR chase_offset;
     ActorPatrol patrol;
-    ActorThinkingFunction functions[4];
+    /* Awareness-indexed for AI; without ACTOR_AI_ENABLED, slot zero supplies
+     * direct input and slot one gates whether that input is called. */
+    ActorThinkingFunction functions[ACTOR_AWARENESS_COUNT];
 } ActorThinking;
 
 typedef struct ActorLootDefinition {

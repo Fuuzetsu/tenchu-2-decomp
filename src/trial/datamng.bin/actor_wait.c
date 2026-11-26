@@ -12,7 +12,7 @@ short ThinkActorWait(void)
     {
         CurrentActorThinking->pause_ticks = 0;
         if (ActorVisibility == 1)
-            ActorThinkingFlags = (short)(flags | 2);
+            ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_COMBAT);
         if (CurrentActorThinking->input_ticks)
         {
             input = CurrentActor->pad.buttons;
@@ -58,7 +58,7 @@ short ThinkActorWait(void)
     }
     else
     {
-        if (CurrentActorThinking->functions[3] == ThinkActorWait)
+        if (CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH] == ThinkActorWait)
         {
             input = GetActorMovementInput(0, 0) & 0xa0;
             if (CurrentActorThinking->pause_ticks++ < 250)
@@ -90,13 +90,13 @@ short ThinkActorWait(void)
                 CurrentActor->target = Actors[1];
             break;
         case 1:
-            ActorThinkingFlags = (short)(flags | 2);
+            ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_COMBAT);
             break;
         case 2:
         {
             ActorThinking *thinking;
 
-            ActorThinkingFlags = (short)(flags | 1);
+            ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_SUSPICIOUS);
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =

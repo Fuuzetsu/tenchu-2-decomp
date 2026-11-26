@@ -90,7 +90,7 @@ void ControlCurrentActorReady(void)
             CurrentActor->terrain.height = height;
         }
         if (!CurrentActorMotion->count && CurrentActor != PlayerActor &&
-            !(CurrentActor->flags & 3))
+            !(CurrentActor->flags & ACTOR_AWARENESS_MASK))
         {
             CurrentAction = 0x701;
             CurrentActionSpeed = 1;

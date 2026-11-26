@@ -126,10 +126,10 @@ void ControlPoisonedRice(ItemSlot *slot)
             if (result != TERRAIN_MISSING && !(TerrainCurrentNode->material & 0x200)) {
                 target = FindRiceTarget(object->owner, (VECTOR *)object->part.coord.coord.t);
                 object->target.actor = target;
-                if (target && target->state != ACTOR_STATE_DEATH && !(target->flags & 3))
+                if (target && target->state != ACTOR_STATE_DEATH && !(target->flags & ACTOR_AWARENESS_MASK))
                     SetActorBait(target, (VECTOR *)object->part.coord.coord.t);
             }
-        } else if (target->state == ACTOR_STATE_DEATH || (target->flags & 3)) {
+        } else if (target->state == ACTOR_STATE_DEATH || (target->flags & ACTOR_AWARENESS_MASK)) {
             RestoreActorIdleThinking(target);
             object->target.actor = 0;
         }
@@ -146,7 +146,7 @@ void ControlPoisonedRice(ItemSlot *slot)
                 CurrentActor = ActorCollisions[collision].owner;
                 if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
                     CurrentActor->motion.action != 0x513 &&
-                    (!(CurrentActor->flags & 3) || CurrentActor == object->owner)) {
+                    (!(CurrentActor->flags & ACTOR_AWARENESS_MASK) || CurrentActor == object->owner)) {
                     CurrentActorRotation = CurrentActor->rotation;
                     CurrentActorMotion = &CurrentActor->motion;
                     if (!(CurrentActor->flags & ACTOR_AIRBORNE) &&

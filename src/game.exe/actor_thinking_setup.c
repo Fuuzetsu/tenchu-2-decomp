@@ -12,7 +12,7 @@ short SetupActorThinking(ActorThinking *thinking, short code)
         thinking->functions[0] = ActorThinkingRegistrations[(short)mode].function;
     else
     {
-        for (slot = 0; slot < 4; slot++)
+        for (slot = 0; slot < ACTOR_AWARENESS_COUNT; slot++)
         {
             for (index = 0; ((short)mode & (0xf << (slot * 4))) !=
                             ActorThinkingRegistrations[index].code; index++)
@@ -31,13 +31,13 @@ short SetupActorThinking(ActorThinking *thinking, short code)
         case 18:
         case 19:
             if (GameDifficulty == 3 && (mode & 0xf) == 3 && (rand() & 1))
-                thinking->functions[0] = ThinkActorSleep;
+                thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorSleep;
             if (GameDifficulty == 1 && (mode & 0xf) == 6)
-                thinking->functions[0] = ThinkActorLookAround;
+                thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorLookAround;
             break;
         }
     }
     if (mode >= 3)
-        flags = 0x10;
+        flags = ACTOR_AI_ENABLED;
     return flags;
 }

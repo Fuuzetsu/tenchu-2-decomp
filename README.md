@@ -79,6 +79,12 @@ and item/projectile responses also use named body, weapon, object, disabled and
 non-solid flags. Non-solid contacts remain available to pickup handling while
 physics and projectile impacts skip them.
 
+AI awareness now has named idle, suspicious, combat and search states across
+main/trial dispatch, pursuit, placement and combat/item consumers. The AI-enable
+flag and callback-slot layout are documented separately from each callback's
+internal phase and the actor's animation state. These names preserve the original
+instructions and add no matching-function credit.
+
 Main-game map-object collision registration now matches all 564 bytes. Its
 separate non-solid branches retain the original halfword range test. Within the
 currently bounded main game region, the instruction inventory finds no uncovered

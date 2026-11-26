@@ -35,7 +35,7 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     if (UpdateMotion(&actor->motion, 0x700) < 0) {
         UpdateMotion(&actor->motion, 0x100);
         actor->state = ACTOR_STATE_READY;
-        actor->flags |= 2;
+        actor->flags |= ACTOR_AWARENESS_COMBAT;
         SetActorWeapon(actor, 0);
     } else
         UpdateMotion(&actor->motion, 0);

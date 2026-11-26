@@ -12,7 +12,7 @@ short ThinkActorPursue(void)
 
     if (ActorVisibility == 1)
     {
-        ActorThinkingFlags = (ActorThinkingFlags & ~3) | 2;
+        ActorThinkingFlags = (ActorThinkingFlags & ~ACTOR_AWARENESS_MASK) | ACTOR_AWARENESS_COMBAT;
         return 0;
     }
     if (ActorAlertTimer == 1)

@@ -23,7 +23,7 @@ short ThinkActorVictory(void)
         }
         else if (CurrentActorThinking->phase == 1)
         {
-            if ((int)(CurrentActor->flags & 3) > 1)
+            if ((int)(CurrentActor->flags & ACTOR_AWARENESS_MASK) > ACTOR_AWARENESS_SUSPICIOUS)
                 ChangeCurrentActorAction(0x70d, 1);
             CurrentActorThinking->phase = 2;
         }

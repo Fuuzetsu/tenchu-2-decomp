@@ -19,7 +19,7 @@ short UpdateCurrentActorInput(void)
 
     CurrentActorThinking = &CurrentActor->thinking;
     ActorThinkingFlags = CurrentActor->flags;
-    flags = ActorThinkingFlags & ~0x83;
+    flags = ActorThinkingFlags & ~(ACTOR_AWARENESS_MASK | 0x80);
     if (CurrentActor == PlayerActor)
     {
         ActorPreviousRadarValue = ActorRadarValue;
@@ -39,8 +39,8 @@ short UpdateCurrentActorInput(void)
 
     if (CurrentActor->state != ACTOR_STATE_DEATH && CurrentActor->health < 0)
     {
-        if (ActorThinkingFlags & 0x10)
-            input = CurrentActorThinking->functions[0]();
+        if (ActorThinkingFlags & ACTOR_AI_ENABLED)
+            input = CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE]();
         else
             input = 0;
         UpdatePadHistory(&CurrentActor->pad, input);
@@ -112,7 +112,7 @@ short UpdateCurrentActorInput(void)
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
-    if (!(ActorThinkingFlags & 0x10))
+    if (!(ActorThinkingFlags & ACTOR_AI_ENABLED))
     {
         if (CurrentActor == PlayerActor && ActorAlertTimer)
         {
@@ -123,7 +123,7 @@ short UpdateCurrentActorInput(void)
             }
         }
         input = 0;
-        if (!CurrentActor->thinking.functions[1])
+        if (!CurrentActor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS])
         {
             SampleActorSurroundings(1000);
             input = CurrentActorThinking->functions[0]();
@@ -208,7 +208,7 @@ short UpdateCurrentActorInput(void)
         {
             if (ActorAlertTimer == 1)
                 ActorVisibility = -1;
-            else if (!(ActorThinkingFlags & 3))
+            else if (!(ActorThinkingFlags & ACTOR_AWARENESS_MASK))
                 ActorVisibility = 2;
             else if (ActorVisibility == 2)
                 ActorVisibility = 1;
@@ -218,18 +218,18 @@ short UpdateCurrentActorInput(void)
     if (ActorVisibility)
         CurrentActorThinking->visibility = ActorVisibility;
 
-    switch ((int)(ActorThinkingFlags & 3))
+    switch ((int)(ActorThinkingFlags & ACTOR_AWARENESS_MASK))
     {
-    case 0:
+    case ACTOR_AWARENESS_IDLE:
         if (player_distance < ActorNearestDistance)
             ActorNearestDistance = player_distance;
-        input = CurrentActorThinking->functions[0]();
+        input = CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE]();
         if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))
         {
             if (CurrentActor->motion.action != 0x70c && ChangeCurrentActorAction(0x709, 1) == -1)
                 PlayActorVoice(CurrentActor, 8);
-            ActorThinkingFlags = flags | 2;
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             {
@@ -267,7 +267,7 @@ short UpdateCurrentActorInput(void)
             }
             else
                 ChangeCurrentActorAction(0x708, 1);
-            ActorThinkingFlags = flags | 1;
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_SUSPICIOUS;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
@@ -277,7 +277,7 @@ short UpdateCurrentActorInput(void)
         else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
             ChangeCurrentActorAction(0x701, 1);
         break;
-    case 1:
+    case ACTOR_AWARENESS_SUSPICIOUS:
         if (ActorAlertTimer || (ActorThinkingFlags & 0x80))
         {
             if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
@@ -292,11 +292,11 @@ short UpdateCurrentActorInput(void)
             if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor) &&
                 player_distance < ActorSightRanges[0].notice)
                 ActorNearestDistance = -player_distance;
-            input = CurrentActorThinking->functions[1]();
+            input = CurrentActorThinking->functions[ACTOR_AWARENESS_SUSPICIOUS]();
         }
         if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_ATTACK_CONTACT) && ActorVisibility > 0))
         {
-            ActorThinkingFlags = flags | 2;
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             if (!(ActorThinkingFlags & ACTOR_WEAPON_DRAWN))
                 ChangeCurrentActorAction(0x700, 1);
             {
@@ -333,7 +333,7 @@ short UpdateCurrentActorInput(void)
             CurrentActorThinking->idle_wait = 0;
         }
         break;
-    case 2:
+    case ACTOR_AWARENESS_COMBAT:
         if (!LOCAL_ALERT_ACTOR(CurrentActor))
         {
             if (CurrentActor->target == PlayerActor)
@@ -349,7 +349,7 @@ short UpdateCurrentActorInput(void)
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
         }
-        input = CurrentActorThinking->functions[2]();
+        input = CurrentActorThinking->functions[ACTOR_AWARENESS_COMBAT]();
         SetActorAlert(3);
         if (input & 0x8000)
         {
@@ -361,7 +361,7 @@ short UpdateCurrentActorInput(void)
         }
         if (ActorVisibility == -2)
         {
-            ActorThinkingFlags = flags | 0x83;
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_SEARCH | 0x80;
             CurrentActorThinking->chase_offset = *CurrentActor->target->position;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -396,13 +396,13 @@ short UpdateCurrentActorInput(void)
                 input = 0x4000;
         }
         break;
-    case 3:
+    case ACTOR_AWARENESS_SEARCH:
         if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
             ActorNearestDistance = -32768;
-        input = CurrentActorThinking->functions[3]();
+        input = CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH]();
         if (ActorVisibility == 1 || (ActorThinkingFlags & ACTOR_PLAYER_CONTACT))
-            ActorThinkingFlags = flags | 2;
-        if ((ActorThinkingFlags & 3) == 2)
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
+        if ((ActorThinkingFlags & ACTOR_AWARENESS_MASK) == ACTOR_AWARENESS_COMBAT)
         {
             if (!LOCAL_ALERT_ACTOR(CurrentActor))
                 SetActorAlert(3);

@@ -66,7 +66,7 @@ void SetupTrialMissionActors(void)
         if (group != 1 && UpdateMotion(&actor->motion, 0x700) < 0) {
             UpdateMotion(&actor->motion, 0x100);
             actor->state = ACTOR_STATE_READY;
-            actor->flags |= 2;
+            actor->flags |= ACTOR_AWARENESS_COMBAT;
             SetActorWeapon(actor, 0);
         } else
             UpdateMotion(&actor->motion, 0);
@@ -88,12 +88,12 @@ void SetupTrialMissionActors(void)
             if (actor->kind == 0x10) {
                 actor->health = actor->max_health = 50;
                 actor->thinking.functions[0] = IgnoreActorInput;
-                actor->flags &= ~16;
-                actor->thinking.functions[1] = 0;
+                actor->flags &= ~ACTOR_AI_ENABLED;
+                actor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS] = 0;
             }
         } else if (actor->kind == 0x11) {
-            actor->flags &= ~16;
-            actor->thinking.functions[1] = 0;
+            actor->flags &= ~ACTOR_AI_ENABLED;
+            actor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS] = 0;
         }
         actor->thinking.patrol.wait = 0;
         actor->thinking.patrol.index = 0;

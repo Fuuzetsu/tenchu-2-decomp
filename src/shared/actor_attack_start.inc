@@ -68,7 +68,8 @@ void StartCurrentActorAttack(void)
             MissionStats->detections && (CurrentActor->flags & 2))
             MissionStats->detections -= 1;
         CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
-        if (!CurrentStealthEvent->effect && (target->flags & 3) == 2)
+        if (!CurrentStealthEvent->effect &&
+            (target->flags & ACTOR_AWARENESS_MASK) == ACTOR_AWARENESS_COMBAT)
             CurrentStealthEvent += 1;
         CurrentActor->target = target;
         target->rotation->vy = CurrentActorRotation->vy;

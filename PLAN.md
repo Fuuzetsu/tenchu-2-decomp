@@ -78,6 +78,12 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
+AI awareness now names the low-two-bit idle, suspicious, combat and search states
+and their callback slots, plus the separate AI-enable flag. These identities
+propagate through main/trial dispatch, wait/pursuit, creation/placement, corpse
+notice and combat/item consumers without changing their instructions. Callback
+internal phases and actor animation states remain distinct.
+
 Collision flags now name non-solid object contacts and propagate the verified
 body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
@@ -16883,3 +16889,34 @@ run. Ignored evidence is under .build/object-collision-20261127/,
 .build/trial-input-20261127/. Continue the remaining main/trial engine matches,
 standalone/module recovery and code/data humanisation; the overall goal remains
 active and incomplete.
+
+## Main/trial AI-awareness humanisation (2026-11-27)
+
+Starting from 23d6f8f, ActorAwareness names the low two Actor.flags bits as idle,
+suspicious, combat and search, with their shared four-slot callback layout. The
+original dispatch and transition code establishes these descriptive identities.
+ACTOR_AI_ENABLED names bit 0x10 returned by SetupActorThinking for four-program
+AI modes and cleared by placement reset and special trial mission actors.
+
+The names cover the main/trial dispatcher, wait/pursuit controllers, creation and
+placement, corpse notification, movement, victory, stealth selection, ready
+control and poisoned-rice eligibility. ActorThinking.phase remains a separate
+callback-local state, Actor.state still selects animation/control handlers, and
+ActorThinkingFlags remains a cached copy with its original publication timing.
+OR-based awareness updates and existing signed-short narrowing are retained.
+The shared bit 0x80 is not assigned an over-specific new meaning.
+
+All eight affected draft image bodies retain identical text, read-only/data
+sections and relocation records under their existing G8/G0 and GP settings. This
+does not turn them into matches. Required check-all passes all thirteen exact
+images; test passes 37 build-tool tests and Python lint/format for 297 files.
+No game runtime checks were added or run. Function, text and data totals remain
+those of 23d6f8f: 1,186 game matches, 36 retained SDK functions, 571,460 C text
+bytes and 916 text units; GAME has 485 matching game functions and 29 drafts.
+
+Model-colour probes using branch-local indices and inline bank helpers emit 296
+bytes against 308 and still do not recover the original 32-byte frame. They remain
+unadopted; the tracked 292-byte draft remains unchanged.
+Ignored evidence is .build/ai-awareness-20261127/ and .build/model-colors-20261127/.
+Continue remaining engine matches and readable source/data recovery in the other
+executables/modules. The complete matching and humanisation goal remains active.
