@@ -1083,6 +1083,15 @@ PROVIDE(TrialMenuFontArchive = 0x80083f50);
 PROVIDE(TrialMenuFontRanges = 0x80083f48);
 PROVIDE(TrialMenuFontGlyphCount = 0x80083f4c);
 PROVIDE(TrialMenuFontRegions = 0x8007a984);
+PROVIDE(DrawMenuText = 0x80058d6c);
+PROVIDE(DrawMenuGlyph = 0x80058eb0);
+PROVIDE(FindMenuExtendedGlyph = 0x80058c94);
+PROVIDE(InitMenuFontRegions = 0x80058cdc);
+PROVIDE(ExpandMenuGlyph = 0x80059138);
+PROVIDE(MenuExtendedGlyphs = 0x8007af5c);
+PROVIDE(MenuGlyphPixels = 0x800c1be8);
+/* Shared font driver; the trial resource loader already names this array. */
+PROVIDE(MenuFontRegions = TrialMenuFontRegions);
 PROVIDE(InitTrialMenuPreviews = 0x800cc550);
 PROVIDE(FreeTrialMenuPreviews = 0x800ccafc);
 PROVIDE(RunTrialMapEditor = 0x800cd290);

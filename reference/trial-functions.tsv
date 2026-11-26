@@ -490,3 +490,9 @@
 80062414	164	PopMatrix	Complete normalized T1/GAME/TRIAL body; exact hardware assembly publishes decremented cursor before slot reads; no upper/alignment check; shared diagnostic RA and pair capture retained; eight following zero bytes excluded
 80062880	40	RotTrans	Complete T1/GAME/TRIAL byte identity; exact COP2 rotation/translation and MAC stores followed by unconditional FLAG store in return delay slot, including address zero in story camera; eight following zero bytes excluded
 80062930	64	TransposeMatrix	Complete T1/GAME/TRIAL byte identity and reference-view caller; complete 68-byte C draft preserves mixed-width interleaved reads/stores, partial aliases, padding and translation; allocation/return scheduling remain nonmatching
+
+# Shared menu font driver.
+80058c94	72	FindMenuExtendedGlyph	Exact shared C; unsigned 16-bit code search through 32-byte records, terminating bitmap used for unknown codes
+80058cdc	60	InitMenuFontRegions	Exact shared C; VRAM rectangles (960,0,64,128) and (960,128,64,128)
+80058d6c	324	DrawMenuText	Exact shared C; underscore centering, signed-short width query, 8/16-pixel advances, high-bit two-byte decoding and 12-pixel baseline offset
+80059138	136	ExpandMenuGlyph	Exact shared C; expands 15/30 monochrome bytes into 4-bit indices, clears two trailing words, returns fixed scratch buffer

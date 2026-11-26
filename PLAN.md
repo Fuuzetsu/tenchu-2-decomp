@@ -37,18 +37,18 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 482 |
-| TRIAL.EXE | 388 |
+| TRIAL.EXE | 392 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 91 |
-| SAVE.EXE | 38 |
+| MENU.EXE | 95 |
+| SAVE.EXE | 43 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,152 |
+| Total, counting shared functions once per image | 1,165 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -61,7 +61,9 @@ and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its title and save-load controllers are
 complete nonmatching drafts. Centered text matches in MENU/SAVE, and the custom
-save checksum matches in MENU/SAVE and the trial menu-layout module. Further
+save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
+extended-glyph lookup, bitmap expansion and font-region initialization match in
+MENU/SAVE/TRIAL; SAVE also shares the existing region setter. Further
 screen/control flows, card dialogs and complete game-code inventories remain
 outstanding.
 
@@ -76,8 +78,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,188 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,152
+The total of 1,201 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,165
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16640,3 +16642,32 @@ Read-only ownership adds 13 bytes; existing initialized/small-data bytes and
 main/trial draft counts are unchanged. Logs are ignored in
 .build/menu-card-20261127/. Continue game/engine matching, the remaining load
 argument ordering, save/card/font flows and full standalone/module boundaries.
+
+## Shared menu and trial text driver (2026-11-27)
+
+Starting from 13a7ff0, four readable font functions now match in MENU, SAVE and
+TRIAL: DrawMenuText (324 bytes), FindMenuExtendedGlyph (72), InitMenuFontRegions
+(60) and ExpandMenuGlyph (136). SAVE also adopts MENU's existing 84-byte region
+setter. This adds thirteen matching game functions and 1,860 text bytes.
+
+Text drawing retains underscore centering, the -32768 width-query sentinel,
+signed-short coordinates/result, high-bit two-byte decoding, 8/16-pixel advances
+and the 12-pixel baseline offset. The glyph lookup retains its terminating-record
+fallback. Expansion converts 15/30 bitmap bytes to 4-bit indices and clears the
+two words following the expanded data. Font tables and scratch storage remain
+external original data; no assets or SDK implementations are added.
+
+Required check-all passes all thirteen exact images. Test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks were added or
+run. MENU now has 95 matching game functions / 26,296 C text bytes / 70 units;
+SAVE has 43 / 8,796 / 30; TRIAL has 392 game functions plus eighteen SDK functions
+(410 / 183,844 / 298). Global totals are 1,165 game functions plus 36 retained SDK
+functions (1,201 / 563,372 C text bytes / 898 units). Data ownership and draft
+counts are unchanged.
+
+Ignored comparisons and probes are in .build/card-flow-20261127/. Declaring the
+card-message table's observed 61-entry boundary does not resolve the load dialog's
+nine words. Glyph-rendering probes are also nonmatching and remain ignored;
+neither is counted as recovered source. Continue the main/trial engine gaps,
+remaining card/font/control flows and complete game-code/data boundary audits.
+The complete matching and humanisation goal remains active and incomplete.

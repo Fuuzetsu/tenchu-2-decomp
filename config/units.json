@@ -8105,6 +8105,38 @@
       ]
     },
     {
+      "start": "0x47494",
+      "size": 72,
+      "source": "src/menu.exe/font_lookup.c",
+      "functions": [
+        "FindMenuExtendedGlyph"
+      ]
+    },
+    {
+      "start": "0x474dc",
+      "size": 60,
+      "source": "src/menu.exe/font_region_init.c",
+      "functions": [
+        "InitMenuFontRegions"
+      ]
+    },
+    {
+      "start": "0x4756c",
+      "size": 324,
+      "source": "src/menu.exe/font_text.c",
+      "functions": [
+        "DrawMenuText"
+      ]
+    },
+    {
+      "start": "0x47938",
+      "size": 136,
+      "source": "src/menu.exe/font_expand.c",
+      "functions": [
+        "ExpandMenuGlyph"
+      ]
+    },
+    {
       "start": "0x506c0",
       "size": 204,
       "source": "src/sdk/gte_sine.c",
@@ -9534,11 +9566,43 @@
       ]
     },
     {
+      "start": "0xaf40",
+      "size": 72,
+      "source": "src/menu.exe/font_lookup.c",
+      "functions": [
+        "FindMenuExtendedGlyph"
+      ]
+    },
+    {
+      "start": "0xaf88",
+      "size": 60,
+      "source": "src/menu.exe/font_region_init.c",
+      "functions": [
+        "InitMenuFontRegions"
+      ]
+    },
+    {
       "start": "0xafc4",
       "size": 84,
       "source": "src/menu.exe/font_regions.c",
       "functions": [
         "SetMenuFontRegions"
+      ]
+    },
+    {
+      "start": "0xb018",
+      "size": 324,
+      "source": "src/menu.exe/font_text.c",
+      "functions": [
+        "DrawMenuText"
+      ]
+    },
+    {
+      "start": "0xb3e4",
+      "size": 136,
+      "source": "src/menu.exe/font_expand.c",
+      "functions": [
+        "ExpandMenuGlyph"
       ]
     },
     {
@@ -10037,6 +10101,46 @@
       ],
       "gp_externs": [
         "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x450c",
+      "size": 72,
+      "source": "src/menu.exe/font_lookup.c",
+      "functions": [
+        "FindMenuExtendedGlyph"
+      ]
+    },
+    {
+      "start": "0x4554",
+      "size": 60,
+      "source": "src/menu.exe/font_region_init.c",
+      "functions": [
+        "InitMenuFontRegions"
+      ]
+    },
+    {
+      "start": "0x4590",
+      "size": 84,
+      "source": "src/menu.exe/font_regions.c",
+      "functions": [
+        "SetMenuFontRegions"
+      ]
+    },
+    {
+      "start": "0x45e4",
+      "size": 324,
+      "source": "src/menu.exe/font_text.c",
+      "functions": [
+        "DrawMenuText"
+      ]
+    },
+    {
+      "start": "0x49b0",
+      "size": 136,
+      "source": "src/menu.exe/font_expand.c",
+      "functions": [
+        "ExpandMenuGlyph"
       ]
     },
     {

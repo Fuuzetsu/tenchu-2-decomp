@@ -38,3 +38,10 @@
 80193be0	56	SetMasterVolume	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80193c18	80	SetSoundEffectVolume	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80193c68	96	SetSoundReverb	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
+
+# Shared menu font driver.
+80191d0c	72	FindMenuExtendedGlyph	Exact shared C; unsigned 16-bit code search through 32-byte records, terminating bitmap used for unknown codes
+80191d54	60	InitMenuFontRegions	Exact shared C; VRAM rectangles (960,0,64,128) and (960,128,64,128)
+80191de4	324	DrawMenuText	Exact shared C; underscore centering, signed-short width query, 8/16-pixel advances, high-bit two-byte decoding and 12-pixel baseline offset
+801921b0	136	ExpandMenuGlyph	Exact shared C; expands 15/30 monochrome bytes into 4-bit indices, clears two trailing words, returns fixed scratch buffer
+80191d90	84	SetMenuFontRegions	Exact shared MENU C; complete two-RECT copy and original unaligned copy sequence

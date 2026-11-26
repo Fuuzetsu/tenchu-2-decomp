@@ -18952,3 +18952,41 @@ Required exact comparisons for all thirteen images and build-tool tests/lint
 pass. Original listings, probes and logs remain ignored under
 .build/menu-card-20261127/. No game runtime checks were added or run. The remaining
 dialog, service, font and module bodies remain part of the active game-code goal.
+
+## Shared menu/trial font helpers (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE, SAVE.EXE and TRIAL.EXE input
+listed in config/images.json. Complete fixed-address byte comparisons establish
+these shared implementations, including all frames, branches, delay slots and
+target-specific address bindings:
+
+| Function | Bytes | MENU | SAVE | TRIAL |
+| --- | ---: | --- | --- | --- |
+| DrawMenuText | 324 | 8010a818 | 80191de4 | 80058d6c |
+| FindMenuExtendedGlyph | 72 | 8010a740 | 80191d0c | 80058c94 |
+| InitMenuFontRegions | 60 | 8010a788 | 80191d54 | 80058cdc |
+| ExpandMenuGlyph | 136 | 8010abe4 | 801921b0 | 80059138 |
+| SetMenuFontRegions | 84 | existing 8010a7c4 | 80191d90 | existing trial-specific name 80058d18 |
+
+The text bodies differ only at three internal jumps and two glyph calls. Their
+glyph callees establish the packed low-byte-first code, monochrome bitmap input
+and returned expansion buffer. Original loads/stores establish the 32-byte
+extended records and 32-word scratch buffer. The glyph renderer's full source
+and allocation body remain unrecovered; BIOS and PsyQ calls remain opaque.
+TRIAL's shared MenuFontRegions symbol aliases the previously established
+TrialMenuFontRegions at 8007a984; its existing setter is not counted again.
+
+Read-only analysis seeds are ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/{8010a818,8010a740,8010abe4}.c.
+Adjacent {8010a95c,8010ac6c,8010a62c}.c were consulted for the interfaces and
+remaining renderer work; their full bodies were not adopted. T1 font-call context
+was inspected read-only in ../tenchu-decomp/src/trial.exe/{TELOP.C,
+InitTrialTextEntry.c,UploadTrialGlyph.c} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No T1 implementation or debug identity
+is assumed for this T2 font driver. Sibling repositories were unchanged.
+
+All thirteen image comparisons and required build-tool tests/lint pass. No game
+runtime checks were added or run. Logs and rejected source forms remain ignored
+under .build/card-flow-20261127/ and .build/match/. This adds thirteen matching
+game functions, with no SDK recovery or additional data ownership.

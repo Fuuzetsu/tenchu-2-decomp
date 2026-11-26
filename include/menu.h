@@ -32,6 +32,10 @@ enum MenuButtons {
     MENU_BUTTON_CANCEL = 0x4000
 };
 
+enum MenuTextMode {
+    MENU_TEXT_MEASURE = -32768
+};
+
 enum MenuOption {
     MENU_OPTION_RECORDS,
     MENU_OPTION_DIFFICULTY,
@@ -98,6 +102,7 @@ void ClearMenuScreen(int fade);
 void SelectMenuFont(short font);
 void SetMenuFontMode(short mode);
 int DrawMenuText(char *text, short x, short y);
+int DrawMenuGlyph(unsigned short code, short x, short y, int narrow);
 int DrawCenteredMenuText(char *text, short x, short y, short limit);
 int UpdateMenuCardLoad(void);
 int UpdateMenuCardSave(void);
