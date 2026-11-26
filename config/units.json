@@ -10226,6 +10226,45 @@
         "start": "0x31000",
         "size": 36
       }
+    },
+    {
+      "start": "0xb8a4",
+      "size": 272,
+      "source": "src/menu.exe/stage_names.c",
+      "functions": [
+        "LoadMenuStageNames"
+      ],
+      "gp_externs": [
+        "MenuStageCount",
+        "MenuStageText"
+      ]
+    },
+    {
+      "source": "src/menu.exe/stage_name_data.c",
+      "functions": [],
+      "data": {
+        "start": "0xd5c",
+        "size": 34
+      },
+      "sdata": {
+        "start": "0x39c7c",
+        "size": 2
+      }
+    },
+    {
+      "start": "0x2a04",
+      "size": 1516,
+      "source": "src/menu.exe/memory.c",
+      "functions": [
+        "valloc",
+        "vrealloc",
+        "vfree",
+        "vsize",
+        "vmemoryGC"
+      ],
+      "gp_externs": [
+        "LastAllocation"
+      ]
     }
   ],
   "save.exe": [
@@ -10614,6 +10653,21 @@
       "source": "src/menu.exe/font_allocate.c",
       "functions": [
         "AllocateMenuGlyph"
+      ]
+    },
+    {
+      "start": "0x1d00",
+      "size": 1516,
+      "source": "src/menu.exe/memory.c",
+      "functions": [
+        "valloc",
+        "vrealloc",
+        "vfree",
+        "vsize",
+        "vmemoryGC"
+      ],
+      "gp_externs": [
+        "LastAllocation"
       ]
     }
   ],

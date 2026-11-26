@@ -43,13 +43,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 113 |
-| SAVE.EXE | 49 |
+| MENU.EXE | 119 |
+| SAVE.EXE | 54 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,231 |
+| Total, counting shared functions once per image | 1,242 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -86,6 +86,9 @@ outstanding. MENU also has matching model cleanup and motion loading/management,
 plus the six shared handwritten renderer/spline functions. Its shared model-colour
 and clamp drafts remain nonmatching. The records-number renderer and its screen
 layout/stage-order data match; the records controller is a complete draft.
+The menu stage-name loader and its path/delimiter data match, with reachability
+still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
+with their own verified heap base and capacity.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -111,8 +114,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,267 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,231
+The total of 1,278 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,242
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17205,3 +17208,29 @@ functions plus 36 retained SDK functions, 29 main drafts and 35 trial drafts.
 Ignored evidence is .build/actor-status-20261127/. Continue unresolved main/trial
 matching gaps and standalone controllers/source ownership; the full goal remains
 active and incomplete.
+
+## Matching standalone heaps and menu stage-name parsing (2026-11-27)
+
+Starting from 7844c31, MENU and SAVE each add the five shared Tenchu heap routines
+as 1,516 matching C bytes. Both use the verified 80012000 base and 3a7fe-word
+initial payload. Full original-body comparisons isolate 37 changed words per
+image to heap constants, private symbols and internal/library calls. No SDK body
+is added; memcpy remains opaque. Allocation, coalescing and compaction behavior
+are unchanged.
+
+MENU also adds LoadMenuStageNames, 272 matching C bytes, and 34/2 bytes of path /
+delimiter data. The parser preserves its unchecked final-byte removal, ID state,
+name pointers and sentinel. No direct JAL or stored entry pointer was found;
+reachability remains unresolved. The fragment and records-controller probes are
+still nonmatching and leave their tracked drafts unchanged.
+
+MENU now has 119 matching C functions / 34,276 text bytes / 84 text units, 1,292
+initialized data bytes in fourteen data-only units and two small-data bytes.
+SAVE has 54 matching C functions / 11,844 text bytes / 36 units. Overall totals
+are 1,242 matching game C functions plus 36 retained SDK functions (1,278 /
+584,824 C text bytes / 942 text units). Handwritten assembly and draft counts
+are unchanged. Required check-all passes all thirteen exact images; test passes
+37 build-tool tests plus Python lint/format for 297 files. No runtime checks run.
+Ignored evidence is .build/frontend-memory-20261127/ and
+.build/menu-font-buffers-20261127/. Continue main/trial matching gaps, standalone
+controllers and complete source/data boundary ownership; the full goal is active.

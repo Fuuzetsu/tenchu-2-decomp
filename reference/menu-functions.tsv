@@ -139,3 +139,11 @@
 # Records screen, atlas renderer and data.
 8010b8c0	640	DrawRecordNumbers	Exact C; atlas allocation/free toggle, original null-text fallthrough read, 16-by-16 quad geometry, repeated UV loads and seven-pixel advance retained
 8010bb40	1992	RunRecordsMenu	Complete C draft in nonmatching/menu.exe/records.c; 1984 compiled bytes and 168-byte frame versus 1992/160; its eight-byte zero-time literal matches but earns no integrated C/data credit
+8010b0a4	272	LoadMenuStageNames	Exact C; text-line tokenization, hash-prefixed stage IDs, unchecked final-byte removal and pointer/ID arrays; no direct call or stored entry pointer found
+
+# Shared Tenchu heap; 80012000 base and 3a7fe-word initial payload.
+80102204	284	valloc	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+80102320	528	vrealloc	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+80102530	192	vfree	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+801025f0	104	vsize	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+80102658	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls

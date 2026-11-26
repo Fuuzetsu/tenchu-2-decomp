@@ -19587,3 +19587,59 @@ nonmatching drafts retain identical compiled code, data and relocation entries
 before/after naming (only object-container file-name lengths differ). Build-tool
 test passes 37 tests and Python lint/format for 297 files. No game runtime checks
 are added or run. Ignored evidence is .build/actor-status-20261127/.
+
+## Standalone Tenchu heap and menu stage-name loader (2026-11-27)
+
+Starting from 7844c31, MENU and SAVE reuse all five bodies in
+src/shared/memory.inc through src/menu.exe/memory.c. Complete 1,516-byte original
+comparisons against GAME identify 37 changed words per image: twelve heap-base /
+capacity words, three out-of-memory message/call words, and 22 internal jumps or
+allocator/memcpy calls. The remaining instructions, register use and stack layout
+agree. Each image's compiled source now matches all 1,516 bytes exactly.
+
+Both standalone copies use MEMORY_BASE 80012000 and an initial payload capacity
+of 3a7fe words, ending the initial block at 800fc000. The block-chain behavior,
+size rounding, signed capacity comparisons, five-word split threshold, coalescing
+and existing memcpy-based compaction order are unchanged. This is the custom
+Tenchu allocator already recovered in GAME/TRIAL/boot, not new Sony library code.
+
+| Function | MENU | SAVE | Bytes |
+| --- | --- | --- | ---: |
+| valloc | 80102204 | 8018f500 | 284 |
+| vrealloc | 80102320 | 8018f61c | 528 |
+| vfree | 80102530 | 8018f82c | 192 |
+| vsize | 801025f0 | 8018f8ec | 104 |
+| vmemoryGC | 80102658 | 8018f954 | 408 |
+
+LastAllocation is GP+0 in both images (80139320 / 801b98a0). OutOfMemoryMessage
+is 80100000 / 8018e000. The verified calls bind opaque memcpy at 8012a0f4 /
+801ac4f0; no library implementation is recovered or counted in this increment.
+
+LoadMenuStageNames at 8010b0a4..8010b1b4 now matches 272 bytes. The file path at
+8010055c names TITLE_E.TXT in the menu image directory. MenuStageText at 80139594
+owns the loaded buffer; MenuStageNames at 8016e428 stores pointers into that
+buffer and MenuStageIds at 8016e828 stores the current parsed ID. The short count
+is 80139590. The source retains newline tokenization, unconditional last-byte
+removal, '#' ID lines cleared in place, the uninitialized ID before the first
+such line, unchecked array writes and the final -1 ID sentinel. It does not copy
+or free individual name strings. Original calls identify opaque strlen, strtok
+and atoi at 8012a314, 8012a444 and 8012b8e4 respectively.
+
+The 34-byte path and two-byte newline delimiter at 8013947c match as C data/sdata
+in a separate source unit. Adjacent alignment bytes remain outside ownership.
+A whole-image direct-JAL and stored-address scan found no call or entry pointer
+to this loader. Its presence and the records controller's array accesses do not
+establish that it executes; reachability remains unresolved. No text asset is
+committed and no asset-dependent execution is used as evidence.
+
+The additional fragment basis/helper/indexed-pool source probes remain
+nonmatching (1,728/1,696/1,720 compiled bytes against 1,720). Records-controller
+score-local, font-local and cached-record-row probes also remain nonmatching;
+the committed complete draft is unchanged. Ignored evidence is
+.build/fragment-basis-20261127/ and .build/menu-records-20261127/probe_more.py.
+No new matching or humanisation credit is assigned to these probes.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks are added or
+run. Exact comparison logs and original-body differences are ignored under
+.build/frontend-memory-20261127/ and .build/menu-font-buffers-20261127/.

@@ -55,3 +55,10 @@
 80192d90	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
 80192238	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
 80191f28	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
+
+# Shared Tenchu heap; 80012000 base and 3a7fe-word initial payload.
+8018f500	284	valloc	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+8018f61c	528	vrealloc	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+8018f82c	192	vfree	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+8018f8ec	104	vsize	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+8018f954	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
