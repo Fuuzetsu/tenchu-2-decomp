@@ -7700,6 +7700,14 @@
       ]
     },
     {
+      "start": "0x33044",
+      "size": 496,
+      "source": "src/trial.exe/hud_clock.c",
+      "functions": [
+        "DrawTrialClock"
+      ]
+    },
+    {
       "start": "0x33234",
       "size": 196,
       "source": "src/trial.exe/hud_timer.c",

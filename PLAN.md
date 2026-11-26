@@ -24,12 +24,12 @@ code and the standalone executables/modules. SDK implementations may remain
 opaque. Removing prior SDK additions is permitted, without rewriting history;
 retain the verified integrations for now to avoid disrupting game checks.
 
-Current matching game-code counts, including the options screen increment, are:
+Current matching game-code counts, including the trial clock increment, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 482 |
-| TRIAL.EXE | 385 |
+| TRIAL.EXE | 386 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -39,12 +39,12 @@ Current matching game-code counts, including the options screen increment, are:
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,137 |
+| Total, counting shared functions once per image | 1,138 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 38 game/engine
+complete game source/data ownership or humanisation. TRIAL has 37 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -59,8 +59,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions or ordinary-play evidence.
 
-The total of 1,173 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,137
+The total of 1,174 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,138
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images. Recent
 bounded CPU/GTE fixtures add no ordinary-play evidence.
@@ -16348,3 +16348,53 @@ trial's 38 game matching gaps remain. Next continue those gameplay/engine gaps,
 options records/volume/control/vibration/save screens, mission selection and the
 remaining standalone/module boundaries. Logs and probes are ignored under
 .build/menu-options-20261126/. The goal remains active and incomplete.
+
+## Trial clock match and time-notice humanisation (2026-11-26)
+
+Starting from 2282c90, DrawTrialClock at 80044844 now matches all 496 bytes,
+including its 72-byte frame and return delay slot. An explicit if/else for the
+leading-zero choice reproduces the original loop registers and address setup;
+the older 492-byte draft moves into src/trial.exe/hud_clock.c. The source retains
+signed tick arithmetic, seven atlas slots, first-zero suppression, live sprite
+height/position reads, 12-unit advances and cached UV restoration. No compiler
+profile changes, padding, forced registers or additional SDK recovery are used.
+
+A named 30-tick second and four time-notice events now explain the mission's
+clock adjustments: innocent kills +30 seconds, combat kills -5, stealth kills
+-15 and detection +10. The existing counter priority and detection-failure route
+remain unchanged. RunTrialMission's 7,692-byte draft text, 28-byte switch table
+and all relocations are identical before/after this humanisation; the draft still
+has its original matching gap against 7,720 bytes. Timer divisors and the untimed
+hour cap express their units. Comments clarify countdown atlas selection,
+post-label reloads, retained notice scale and the failure prompt's two fades.
+
+check_trial_hud.py now takes the clock from the matching manifest. Retail,
+rebuilt and independently linked C pass 19 initialization cases, 323 clock/timer/
+prompt cases, 132 numeric cases, 352 health-slot cases and 121 drawing cases,
+plus two division traps. The carried HUD lifetime passes 493 calls / 484 frames.
+The item-HUD regression passes 431 scalar cases and 391 carried calls / 320 frames,
+including 2,155 actual numeric calls and 15,192 supplied sprite submissions.
+The mission regression passes 330 actor-helper cases, 94 complete sessions /
+26,356 frames and 154 boundary/live-handoff cases. Resource, device, presentation,
+selected simulation and final rendering boundaries remain supplied as documented
+by each fixture. These checks add no ordinary BizHawk play or rendered-pixel proof.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes 37 tests and Python lint/format for 297 files.
+TRIAL now has 386 matching game functions plus eighteen existing SDK functions
+(404 / 181,620 C text bytes / 292 text units), with 37 game drafts remaining.
+Project totals are 1,138 matching game functions plus 36 existing SDK functions
+(1,174 / 553,260 C text bytes / 871 text units). Data ownership, reviewed assembly
+and main's 482 game matches / 32 complete game drafts are unchanged.
+
+Further natural control/type/pointer probes did not close PrepareMissionArea's
+five epilogue words, trial RegisterMapObjectCollision's six address-setup words,
+DrawStaticMapObjects' eight argument-setup words or FindTrialTrapTarget's seven
+register words. Those drafts remain unchanged. Probe sources, before/after object
+comparisons and check logs are ignored under .build/game-trial-gaps-20261126/;
+SOURCES.md records the original and read-only sibling evidence.
+
+Continue the remaining main/trial game and engine matches, humanisation, standalone
+options/mission-selection/save/boot control flows, full game-boundary/data audits
+and ordinary capture/replay verification. SDK internals remain outside the recovery
+queue. The whole game/module goal remains active and incomplete.

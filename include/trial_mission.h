@@ -8,6 +8,18 @@
 /* The trial loop accesses this retained statistics record directly. */
 #define TrialMissionStats ((MissionStatistics *)0x800107e0)
 
+enum {
+    TRIAL_TICKS_PER_SECOND = 30
+};
+
+/* Numeric values select the four time-adjustment notice atlas rows. */
+enum TrialTimeNoticeKind {
+    TRIAL_NOTICE_STEALTH_KILL = 0,
+    TRIAL_NOTICE_COMBAT_KILL = 1,
+    TRIAL_NOTICE_DETECTED = 2,
+    TRIAL_NOTICE_INNOCENT_KILLED = 3
+};
+
 extern int TrialElapsedTicks;
 extern short TrialRemainingEnemies, TrialMissionMode;
 extern short TrialThemeMusic[];

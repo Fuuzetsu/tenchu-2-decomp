@@ -1,5 +1,4 @@
 #include "trial_hud.h"
-#include "audio.h"
 
 void DrawTrialMissionTimer(void)
 {
@@ -8,11 +7,12 @@ void DrawTrialMissionTimer(void)
     TrialDisplayedTicks = ticks;
     if (TrialMissionHeaderData.time_limit_seconds > 0) {
         DrawSprite(&TrialTimeLimitSprite, 1);
-        ticks = TrialMissionHeaderData.time_limit_seconds * 30 - TrialDisplayedTicks;
+        /* Both values are reread after submitting the label. */
+        ticks = TrialMissionHeaderData.time_limit_seconds * TRIAL_TICKS_PER_SECOND - TrialDisplayedTicks;
         if (ticks < 0)
             ticks = 0;
-    } else if (ticks > 107999)
-        ticks = 107999;
+    } else if (ticks > TRIAL_TICKS_PER_SECOND * 60 * 60 - 1)
+        ticks = TRIAL_TICKS_PER_SECOND * 60 * 60 - 1;
     DrawTrialClock(-36, -100, ticks);
     if (TrialMissionFlags & 16)
         DrawSprite(&TrialObjectiveSprite, 1);

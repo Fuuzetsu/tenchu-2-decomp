@@ -355,7 +355,7 @@
 800445c0	44	ResetTrialFailurePrompt	Exact trial C; caller 8004a130, intro color reset, 180-frame prompt and notice cancellation verified
 800445ec	460	DrawTrialFailurePrompt	Exact trial C; caller 8004b560, actual mission timer, 32/64-frame fades, cached atlas rows and live prompt width/position reads verified
 800447b8	140	ShowTrialTimeNotice	Exact trial C; caller 8004a16c, positive-time-limit atlas bank, short event shift, 128-frame reset and sound call verified
-80044844	496	DrawTrialClock	Complete 492-byte C draft; matching 72-byte frame with address rematerialization/register gap; caller 80044ab4, signed 30-Hz glyph arithmetic, leading-zero skip, live height/position and cached UV restoration checked
+80044844	496	DrawTrialClock	Exact C; caller 80044ab4, signed 30-Hz glyph arithmetic, leading-zero branch, live height/position and cached UV restoration verified
 80044a34	196	DrawTrialMissionTimer	Exact trial C; three mission/HUD callers, retained elapsed ticks, live post-label limit/cache reload, upper-only untimed clamp and objective/notice draws verified
 80044af8	136	DrawTrialTimeNotice	Exact trial C; callers 80044ae0/80049d54, decrement-before-draw, narrowed early scale, late fade and retained intermediate color/scale verified
 80044b80	1732	DrawTrialMissionHud	Exact trial C; mission caller 80049d44, signed health widths/traps, poison/breath/radar pulse, goal-2 enemy grouping and five independent expiry slots verified

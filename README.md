@@ -38,11 +38,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,137 matching game C functions across ten images**, counting shared
+There are **1,138 matching game C functions across ten images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 482 matching game C functions, 32 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. MENU.EXE has 82 matching game
+currently identified game-region boundaries. TRIAL.EXE has 386 matching game
+functions and 37 complete nonmatching game drafts. MENU.EXE has 82 matching game
 functions, including startup/dispatch, image/fade helpers, difficulty and
 sound-mode screens. Its title, parent options and button-prompt controllers
 have complete nonmatching drafts. SAVE.EXE has 36 shared engine
@@ -378,9 +379,12 @@ image, including title-cache aliases and live mutations. Independent C, guarded
 state and returning ABI are checked; fatal paths stop at exit with its original
 frame intact. Loading, arbitrary callbacks, CD/Exec, font, pad, presentation and
 exit are supplied; actual executable transfer and ordinary play remain unverified.
-Eight HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
-registration, mission timers, notices and failure prompts. The complete HUD
-initializer and clock renderer remain drafts, each four bytes shorter than retail.
+Nine HUD bodies now match: health/awareness drawing, numeric glyphs, health-slot
+registration, the clock, mission timers, notices and failure prompts. The complete
+HUD initializer remains a draft four bytes shorter than retail. The clock now
+matches all 496 bytes with an explicit leading-zero branch. Named time-notice
+events and 30-Hz units clarify the mission bonuses/penalties without changing
+the mission draft's compiled instructions, table or relocations.
 Another 947 owned cases and two division traps pass retail/rebuilt/independent C;
 493 carried calls span 484 HUD/failure frames through notice, health-bar and fade
 expiry. Actual pointer relocation, sprite-template arithmetic and all ten HUD

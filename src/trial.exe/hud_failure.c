@@ -14,6 +14,8 @@ void DrawTrialFailurePrompt(void)
     int x;
 
     DrawTrialMissionTimer();
+    /* Count down through the introduction, its 32-tick fade-out, then the
+     * choice's 32-tick fade-in. Decrement before selecting the phase. */
     if (TrialFailurePromptTicks > 0) {
         TrialFailurePromptTicks--;
         if (TrialFailurePromptTicks < 32) {

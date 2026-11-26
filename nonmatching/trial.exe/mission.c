@@ -171,17 +171,17 @@ short RunTrialMission(void)
             CountTrialRemainingEnemies(0);
             /* Only the first changed counter is consumed on each frame. */
             if (previous_events[1] < TrialMissionStats->innocents) {
-                GameTick += 900;
+                GameTick += 30 * TRIAL_TICKS_PER_SECOND;
                 previous_events[1] = TrialMissionStats->innocents;
-                ShowTrialTimeNotice(3);
+                ShowTrialTimeNotice(TRIAL_NOTICE_INNOCENT_KILLED);
             } else if (previous_events[2] < TrialMissionStats->combat_kills) {
-                GameTick -= 150;
+                GameTick -= 5 * TRIAL_TICKS_PER_SECOND;
                 previous_events[2] = TrialMissionStats->combat_kills;
-                ShowTrialTimeNotice(1);
+                ShowTrialTimeNotice(TRIAL_NOTICE_COMBAT_KILL);
             } else if (previous_events[3] < TrialMissionStats->stealth_kills) {
-                GameTick -= 450;
+                GameTick -= 15 * TRIAL_TICKS_PER_SECOND;
                 previous_events[3] = TrialMissionStats->stealth_kills;
-                ShowTrialTimeNotice(0);
+                ShowTrialTimeNotice(TRIAL_NOTICE_STEALTH_KILL);
             } else if (previous_events[0] < TrialMissionStats->detections) {
                 if (TrialMissionFlags & 16) {
                     actor = PlayerSpotter;
@@ -201,9 +201,9 @@ short RunTrialMission(void)
                     PlaySoundEffect(106, 127);
                     continue;
                 }
-                GameTick += 300;
+                GameTick += 10 * TRIAL_TICKS_PER_SECOND;
                 previous_events[0] = TrialMissionStats->detections;
-                ShowTrialTimeNotice(2);
+                ShowTrialTimeNotice(TRIAL_NOTICE_DETECTED);
             }
             if (GameTick < 0) {
                 GameTick = 0;

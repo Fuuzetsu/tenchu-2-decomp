@@ -87,12 +87,6 @@ def sources(symbols):
             functions=["InitTrialMissionHud"],
             gp_externs=list(TIMERS),
         ),
-        dict(
-            source="nonmatching/trial.exe/hud_clock.c",
-            start="0x33044",
-            size=492,
-            functions=["DrawTrialClock"],
-        ),
     ]
     result, at = [], SOURCE_ARENA
     for unit in selected:

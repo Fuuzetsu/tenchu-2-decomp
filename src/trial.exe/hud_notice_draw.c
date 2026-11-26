@@ -1,6 +1,6 @@
 #include "trial_hud.h"
-#include "audio.h"
 
+/* Only the opening zoom writes scale; the later color fade retains it. */
 void DrawTrialTimeNotice(void)
 {
     if (TrialTimeNoticeTicks > 0) {

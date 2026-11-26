@@ -18695,3 +18695,57 @@ The ordinary capture references were consulted read-only again:
 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and ../tenchu-viewer/BIZHAWK.md at
 677cdc1f37710eec17b0479e7714dc3be09f2003. This increment adds no ordinary-play
 capture, rendered-image evidence, game assets, generated outputs or sibling edits.
+
+## Trial clock matching and time-notice meaning (2026-11-26)
+
+Starting from 2282c90, src/trial.exe/hud_clock.c now matches the complete
+DrawTrialClock body at 80044844 / 496 bytes. The previous draft emitted 492.
+Writing the leading-zero choice as an explicit if/else gives the original
+address rematerialization, loop register allocation, instruction scheduling and
+72-byte frame. The whole body, including its return delay slot, agrees under
+the unchanged GCC 2.8.1/maspsx profile. No padding, pinned registers, volatile
+accesses, extra helper calls or compiler exceptions were added.
+
+The primary evidence remains the original TRIAL instructions and the direct
+DrawTrialMissionTimer call at 80044ab4. The seven stack slots contain two minute
+digits, atlas row 10, two second digits, atlas row 11 and a tenth-second digit.
+The calculation retains signed division/remainders, suppression of only the first
+zero, 12-unit position advances, live sprite height/position reads and restoration
+of the cached U/V bytes. Sprite storage and atlas content retain their previous
+ownership; the new source contribution is only this 496-byte body.
+
+include/trial_mission.h now names the 30-tick second and four notice kinds. The
+mission loop's original counter branches establish their meaning: innocent kills
+add 900 ticks, combat kills subtract 150, stealth kills subtract 450 and detection
+adds 300. This priority is distinct from atlas row order (stealth 0, combat 1,
+detection 2, innocent 3). The existing first-changed-counter rule and detection
+failure branch are unchanged. Nonmatching RunTrialMission still emits 7,692
+bytes against 7,720; its complete text, 28-byte switch table, empty data sections
+and all relocations agree before/after the naming changes. These changes do not
+promote the mission draft to matching coverage. Clock/timer divisors now express
+their units, and comments explain retained notice scale, countdown atlas selection,
+post-label reloads and the two failure-prompt fades.
+
+T1 src/trial.exe/DrawTrialMissionTimer.c, RESULTDRAW.C::DrawTrialTime,
+SCORE.C and src/ending.exe/RESULTS.C::DrawEndingTime were consulted read-only at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Their display algorithms differ and no
+body or debug-symbol identity is imported. Existing T2 seed/fixture provenance
+is recorded in the earlier HUD and mission entries. Other read-only references
+remain ../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511,
+and ../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003. No sibling
+repository was changed.
+
+The HUD fixture now selects the clock from the exact-unit manifest and no longer
+adds the older draft. Required check-all passes all thirteen complete images;
+test passes 37 tests and Python lint/format for 297 files. Detailed runtime
+regression results are recorded in the accompanying PLAN entry. These remain
+bounded CPU fixtures; ordinary BizHawk play evidence is unchanged.
+
+Additional probes were not adopted: PrepareMissionArea still differs at five
+final store/restore positions, trial RegisterMapObjectCollision at six address
+setup words, DrawStaticMapObjects at eight projection-argument words and
+FindTrialTrapTarget at seven register choices. Return/field forms, scalar
+projection temporaries/types, pointer forms and natural loop/control variants did
+not close those gaps. Probe sources, exact/mismatch listings, object comparisons
+and check logs stay ignored in .build/game-trial-gaps-20261126/.
