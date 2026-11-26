@@ -8972,6 +8972,28 @@
         "start": "0x72788",
         "size": 14
       }
+    },
+    {
+      "start": "0x43218",
+      "size": 2844,
+      "source": "src/trial.exe/menu_name_entry.c",
+      "functions": [
+        "UpdateTrialNameEntry"
+      ],
+      "gp_externs": [
+        "TrialMenuInitializePage",
+        "TrialMenuNameLength",
+        "TrialMenuFontRanges",
+        "TrialMenuFontGlyphCount",
+        "TrialMenuKeyboardFirst",
+        "TrialMenuKeyboardSelection",
+        "TrialMenuKeyboardCategory",
+        "TrialMenuKanjiIndexSelection",
+        "TrialMenuTextCursor",
+        "TrialMenuNameAccepted",
+        "TrialMenuPressedInput",
+        "TrialMenuPageBackground"
+      ]
     }
   ],
   "trial/datamng.bin": [

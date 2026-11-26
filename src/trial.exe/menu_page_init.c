@@ -11,7 +11,7 @@ void InitTrialMenuPage(int page)
     case 4:
         TrialMenuPageBackground = GetTrialMenuBackground(16);
         break;
-    case 6:
+    case TRIAL_MENU_NAME_ENTRY:
         TrialMenuInitializePage = 1;
         break;
     case 2:

@@ -1057,7 +1057,7 @@ PROVIDE(UpdateTrialMenuPage2 = 0x800cefc0);
 PROVIDE(UpdateTrialMenuPage3 = 0x800cf66c);
 PROVIDE(UpdateTrialMenuPage4 = 0x800cdbf0);
 PROVIDE(UpdateTrialMenuPage5 = 0x80053e58);
-PROVIDE(UpdateTrialMenuPage6 = 0x80054a18);
+PROVIDE(UpdateTrialNameEntry = 0x80054a18);
 PROVIDE(UpdateTrialMenuPage7 = 0x80052e98);
 PROVIDE(UpdateTrialMenuPage8 = 0x800d2ab8);
 PROVIDE(UpdateTrialMenuPage9 = 0x800cf9cc);
@@ -1288,3 +1288,11 @@ PROVIDE(UpdateTrialMissionCache = 0x80057650);
 PROVIDE(TrialMenuMissionLists = 0x8007a2e0);
 PROVIDE(TrialMenuMissionCounts = 0x80083efc);
 PROVIDE(TrialMenuCardFileNames = 0x800c0240);
+
+/* Name-entry page cursor and category state. */
+PROVIDE(TrialMenuKeyboardFirst = 0x80083f6a);
+PROVIDE(TrialMenuKeyboardSelection = 0x80083f6c);
+PROVIDE(TrialMenuKeyboardCategory = 0x80083f6e);
+PROVIDE(TrialMenuKanjiIndexSelection = 0x80083f70);
+PROVIDE(TrialMenuTextCursor = 0x80083f72);
+PROVIDE(TrialMenuNameAccepted = 0x80083ef0);

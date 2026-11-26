@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 431 |
+| TRIAL.EXE | 432 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,292 |
+| Total, counting shared functions once per image | 1,293 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -170,9 +170,12 @@ Mission filename generation, title preparation, card-title copying and the sampl
 mission checksum now match. Their title/author/password fields have verified
 widths; the password gate and stored checksum are identified in the menu module.
 Cache removal/publication has a complete draft with scheduling differences.
+The complete name-entry controller now matches, including category/range selection,
+five-row keyboard navigation, two-byte editing and all cursor/panel rendering.
+Category names are confirmed from the original T2 font archive.
 
-The total of 1,328 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,292
+The total of 1,329 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,293
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17747,6 +17750,36 @@ data-only units. Main's 29 drafts and complete source/data ownership remain open
 Ignored static evidence is .build/trial-file-metadata-20261127/. Continue the
 main/trial matching gaps, remaining trial page/card controllers and the module
 code/data audit. The full goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Matching trial name-entry screen (2026-11-27)
+
+Starting from 67e9a26, the complete 2,844-byte name-entry controller matches in
+one unit. Its page-six dispatch identity, accepted return-to-previous-page result,
+keyboard selection, viewport, category, kanji-index selection and byte cursor now
+have names. The existing T2 font archive confirms hiragana, katakana, Latin,
+kanji-index and symbol categories; T1's different ordering and implementation
+are reference context only.
+
+The readable implementation retains the full 64-byte deletion shift, separate
+post-incremented character-byte stores, cursor clamps, column/row wrapping,
+kanji range entry/return, category switching, input precedence, sound calls and
+complete display path. Its two table formats are explicit: ordinary glyph codes
+and kanji ranges share the existing pointer. No SDK work or game runtime checks
+are added.
+
+TRIAL reaches 432 game C plus eighteen retained SDK functions (450 functions /
+195,732 text bytes / 322 units), with 40 complete game drafts and six handwritten
+game functions. Overall matching C is 1,293 game plus 36 SDK functions, 599,784
+text bytes in 976 units. Data, rodata and sdata totals are unchanged. Main's 29
+drafts, the remaining trial page/card controllers and whole-image source/data
+audits remain unfinished. The full goal stays active.
+
+Ignored static evidence is .build/trial-name-entry-20261127/; font data was read
+from the user's existing volume and remains uncommitted. Continue the remaining
+main/trial matching gaps, mission-settings/file pages and menu module recovery.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.

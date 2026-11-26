@@ -20366,3 +20366,54 @@ scheduling. Struct/memcpy, member/byte-pointer and local-scope variants were
 compared statically; no padding or forced registers are used, and the draft
 receives no matching credit. Ignored evidence is
 .build/trial-file-metadata-20261127/. No game runtime checks run.
+
+## Trial name-entry controller (2026-11-27)
+
+UpdateTrialNameEntry is the complete 80054a18..80055534 boundary in JP TRIAL.EXE.
+All 2,844 bytes match readable C, without padding, register pinning, assembly or
+function-specific flags. The page dispatcher and initialization now name its
+page-six identity; result 16 means return to the previous page. The five short
+keyboard globals at 80083f6a..80083f72 are first visible index, selected index,
+category, saved kanji-index selection and edited-text byte cursor. Acceptance
+sets the short at 80083ef0. These addresses remain separate live fields.
+
+The keyboard contains five rows per column and at most 65 displayed glyphs;
+columns advance eighteen pixels to the left. Input precedence is cancel,
+confirm, Start, right, left, up, down, R1, L1, R2, L2. Cancel deletes the previous
+two-byte character by shifting through byte 63 of the full workspace and filling
+its last cell with a full-width space, regardless of the shorter edited-field
+capacity. In a kanji range, cancel instead restores the index page. Confirm
+stores the two code bytes separately with post-incremented cursor writes, then
+clamps the cursor to capacity minus two. It overwrites the existing cell rather
+than shifting a suffix. Selecting a nonempty kanji index opens its range; one
+character selection returns to that saved index. Empty ranges restore the index
+page immediately. Start trims the text, marks acceptance and returns page 16.
+
+R1 fills an empty cell with a two-byte space before advancing; L1 clamps at zero.
+The shoulder category changes preserve the relative selection and clamp against
+the newly selected table. Short narrowing, partial last-column behavior and the
+post-input live direction/movement sound check remain unchanged. Rendering keeps
+the background, heading, layout cursor and five category tints, separate raw-code
+and kanji-range glyph loops, typed field-width text, red cursor underscore,
+black underscores across all cells, colour restoration and both prompt
+variants. The two layout flags are cleared after drawing, in the original order.
+
+For category identification, tools/disc.py reads fonttbl.arc from the existing
+hash-verified JP volume e7101bc7aedf9369981626fcd4c08c709a66350329da9cea55ced3002e45c770.
+The 1,476-byte archive has SHA-256
+359cef4582221565af2588503faf7d7d534815aee01407a8303f25a96cd0b9ef. Its first five
+tables start at 0x100/0x1b0/0x260/0x2fc/0x360, with 85/85/75/46/59 entries:
+hiragana, katakana, full-width Latin, the kanji reading index and symbols.
+The ordinary pages contain individual two-byte codes; the selected kanji pages
+use the already recovered range representation. TrialMenuFontCodes makes the
+raw-code view explicit without changing the shared pointer or its accesses.
+No font data or other asset is committed.
+
+Read-only comparison with ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 uses
+src/trial.exe/UpdateTrialTextEntry.c and text_entry.h. T1's cursor structures,
+BIOS-glyph workflow, category order and deletion logic differ. They are naming
+and design context only; no implementation is copied. The actual T2 category
+order and all new code come from the T2 archive/instructions. The raw m2c output
+stays ignored and is not source ownership. Static evidence is
+.build/trial-name-entry-20261127/. No game runtime checks run.

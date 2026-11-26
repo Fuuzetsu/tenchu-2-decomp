@@ -93,13 +93,13 @@ int RunTrialMenu(int entry_mode)
             break;
         case 3: TrialMenuPageResult = UpdateTrialMenuPage3(); break;
         case 5: TrialMenuPageResult = UpdateTrialMenuPage5(); break;
-        case 6: TrialMenuPageResult = UpdateTrialMenuPage6(); break;
+        case TRIAL_MENU_NAME_ENTRY: TrialMenuPageResult = UpdateTrialNameEntry(); break;
         case 7: TrialMenuPageResult = UpdateTrialMenuPage7(0); break;
         case 8: TrialMenuPageResult = UpdateTrialMenuPage8(); break;
         case 9: TrialMenuPageResult = UpdateTrialMenuPage9(); break;
         }
         if (!fade) {
-            if (TrialMenuPageResult == 16)
+            if (TrialMenuPageResult == TRIAL_MENU_RETURN_PREVIOUS)
                 TrialMenuPageResult = TrialMenuPreviousPage;
             TrialMenuNextPage = TrialMenuPageResult;
             if (TrialMenuPage != TrialMenuPageResult) {

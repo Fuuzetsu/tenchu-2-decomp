@@ -52,12 +52,14 @@ extern char TrialMenuMusicPath[], TrialMenuBackgroundFormat[];
 extern char TrialMenuImageDirectory[], TrialMenuDefaultBackgroundPath[];
 extern char TrialMenuModulePath[], TrialMapEditorModulePath[];
 extern char TrialMenuFontArchivePath[], TrialMenuImageArchivePath[];
-/* The font index expands each byte-swapped starting code into count glyphs. */
+/* Normal keyboard pages contain individual two-byte codes. Kanji pages use
+ * ranges, expanding each byte-swapped starting code into count glyphs. */
 typedef struct TrialMenuFontRange {
     unsigned short code, count;
 } TrialMenuFontRange;
 extern unsigned char *TrialMenuFontArchive;
 extern TrialMenuFontRange *TrialMenuFontRanges;
+#define TrialMenuFontCodes ((unsigned short *)TrialMenuFontRanges)
 extern int TrialMenuFontGlyphCount;
 extern RECT TrialMenuFontRegions[2];
 extern char TrialMenuSecondsFormat[], TrialMenuTicksFormat[], TrialMenuNumberFormat[];
@@ -106,6 +108,22 @@ enum TrialMenuFormatPhase {
     TRIAL_FORMAT_UNFORMATTED_NOTICE = 7
 };
 extern short TrialMenuFormatPhase;
+enum TrialMenuKeyboardCategory {
+    TRIAL_KEYBOARD_HIRAGANA = 0,
+    TRIAL_KEYBOARD_KATAKANA = 1,
+    TRIAL_KEYBOARD_LATIN = 2,
+    TRIAL_KEYBOARD_KANJI_INDEX = 3,
+    TRIAL_KEYBOARD_SYMBOLS = 4,
+    TRIAL_KEYBOARD_KANJI = 5,
+    TRIAL_KEYBOARD_CATEGORY_COUNT = 5
+};
+enum TrialMenuPageId {
+    TRIAL_MENU_NAME_ENTRY = 6,
+    TRIAL_MENU_RETURN_PREVIOUS = 16
+};
+extern short TrialMenuKeyboardFirst, TrialMenuKeyboardSelection;
+extern short TrialMenuKeyboardCategory, TrialMenuKanjiIndexSelection;
+extern short TrialMenuTextCursor, TrialMenuNameAccepted;
 extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];
@@ -145,7 +163,7 @@ int UpdateTrialMenuPage2(int starting_mission);
 int UpdateTrialMenuPage3(void);
 int UpdateTrialMenuPage4(void);
 int UpdateTrialMenuPage5(void);
-int UpdateTrialMenuPage6(void);
+int UpdateTrialNameEntry(void);
 int UpdateTrialMenuPage7(int mode);
 int UpdateTrialMenuPage8(void);
 int UpdateTrialMenuPage9(void);
