@@ -32,8 +32,8 @@ extern short TrialMenuRepeatTicks, TrialMenuExitHeldTicks;
 extern unsigned short TrialMenuInput, TrialMenuPreviousInput, TrialMenuPressedInput;
 /* These are the card service flags consumed by the menu transition code. */
 extern unsigned int MenuCardFlags[2];
-extern GsIMAGE TrialMenuImages[];
-extern GsSPRITE *TrialMenuSprites[];
+extern GsIMAGE TrialMenuImages[68];
+extern GsSPRITE *TrialMenuSprites[68];
 extern GsBG *TrialMenuBackground, *TrialMenuPageBackground;
 extern char TrialMenuMusicPath[], TrialMenuBackgroundFormat[];
 extern char TrialMenuImageDirectory[], TrialMenuDefaultBackgroundPath[];
@@ -88,6 +88,6 @@ short RunTrialMapEditor(void);
 void UpdateTrialMissionRecord(void);
 void SetTrialMenuTextMode(short mode);
 void UpdateTrialMenuButtonHints(short first, short second, short third);
-void SetTrialMenuImageArchive(void *data);
+short SetTrialMenuImageArchive(void *data);
 
 #endif

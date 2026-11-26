@@ -7,7 +7,7 @@ short SetMenuImageArchive(void *data)
     int i;
 
     if (!data) {
-        for (i = 0; i < 48; i++) {
+        for (i = 0; i < MENU_IMAGE_COUNT; i++) {
             if (MenuSprites[i]) {
                 FreeSprite(MenuSprites[i]);
                 MenuSprites[i] = 0;

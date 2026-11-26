@@ -507,3 +507,10 @@
 800591c0	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
 80058eb0	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
 80058b80	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
+# Shared presentation helpers: complete MENU/TRIAL instruction comparisons.
+8005854c	324	SetTrialMenuImageArchive	Exact shared C with 68 cache entries rather than MENU's 48; signed-short relocated archive count, live bounds, sprite/background cleanup and freeing order retained
+80058690	348	DrawMenuImageLayout	Exact shared C; eight changed original words are relocated calls/jumps; ten-byte image records, flip bits, sprite slicing and background priority retained
+8005884c	184	SliceMenuSpriteHorizontal	Exact shared C; complete 40-byte sprite copy, signed-short divisor/frame, unsigned width narrowing and byte U wrapping
+80058904	184	SliceMenuSpriteVertical	Exact shared C; complete 40-byte sprite copy, signed-short divisor/frame, unsigned height narrowing and byte V wrapping
+80058a00	384	ClearMenuScreen	Exact shared C; DrawTrialMenuFade is the existing caller alias; zero presents twice, -32768 clears VRAM, other shades draw the centered translucent quad
+80059370	648	DrawMenuButtonPrompts	Exact shared C; UpdateTrialMenuButtonHints is the existing caller alias; unload/preload, short prompt count, live atlas reads and packed button/label nibbles retained

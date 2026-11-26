@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 400 |
+| TRIAL.EXE | 406 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,261 |
+| Total, counting shared functions once per image | 1,267 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -148,8 +148,13 @@ ownership: 89 named strings in eight source units. The four terrain paths also
 match TRIAL. This recovers 2,269 initialized data bytes, while other resource
 strings, globals and complete source/data ownership remain outstanding.
 
-The total of 1,297 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,261
+TRIAL also shares the exact image-archive controller, image-layout renderer,
+horizontal/vertical sprite slicers, centered screen fade and button prompts.
+Its image cache retains 68 slots rather than the standalone menus' 48. The
+button-image paths now have matching source ownership in MENU/SAVE/TRIAL.
+
+The total of 1,303 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,267
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17514,3 +17519,27 @@ data ownership. The goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial menu presentation engine matches (2026-11-27)
+
+Starting from b3a4be8, six shared presentation functions add 2,072 matching text
+bytes in five TRIAL units: archive loading/cleanup, layout drawing, both sprite
+slicers, centered fade and button prompts. Complete original comparisons verify
+every relocation and the archive's larger 68-image cache. The shared menu source
+retains the standalone capacity of 48. The archive's return type is corrected
+to signed short; all existing callers still compile exactly. Three matching
+data units add 207 bytes for the button/select TIM paths in MENU/SAVE/TRIAL.
+
+TRIAL now has 406 matching game C functions plus eighteen retained SDK functions
+(424 / 188,636 text bytes / 310 units), 36 complete game drafts and six handwritten
+game functions. Its initialized data is 24,963 bytes in fourteen data-only units.
+MENU and SAVE data become 2,660/269 bytes in 25/six data-only units. Overall
+coverage is 1,267 game C plus 36 SDK functions, 592,688 text bytes in 964 units,
+6,616 rodata bytes, 850 sdata bytes and 95,391 data bytes in 107 data-only units.
+Main's 29 complete drafts and all whole-image/source-ownership limitations remain.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Evidence
+is .build/trial-menu-engine-20261127/. Continue the main/trial matching gaps,
+remaining trial menu/page code and readable game data. The full goal remains
+active and incomplete.

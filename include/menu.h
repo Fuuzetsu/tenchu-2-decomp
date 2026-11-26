@@ -3,6 +3,11 @@
 
 #include "graphics.h"
 
+/* The standalone menus cache 48 images; the editor's menu uses 68. */
+#ifndef MENU_IMAGE_COUNT
+#define MENU_IMAGE_COUNT 48
+#endif
+
 /* MENU.EXE's ten-byte image records. The terminating flag can also hide the
  * remaining records while the title draws its selectable entries separately. */
 typedef struct MenuImageLayout {
@@ -77,8 +82,8 @@ extern char MenuMovieModulePath[], TrialExecutablePath[];
 extern char TitleImageArchivePath[], OpeningMoviePath[], TitleMoviePath[];
 extern short TitleMovieFlags;
 extern MenuImageLayout TitleImageLayout[7];
-extern GsIMAGE MenuImages[48];
-extern GsSPRITE *MenuSprites[48];
+extern GsIMAGE MenuImages[MENU_IMAGE_COUNT];
+extern GsSPRITE *MenuSprites[MENU_IMAGE_COUNT];
 extern GsBG *MenuBackground;
 extern GsSPRITE MenuHorizontalSlice, MenuVerticalSlice;
 extern RECT MenuFontRegions[2];

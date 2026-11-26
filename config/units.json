@@ -8759,6 +8759,63 @@
         "start": "0xfa0",
         "size": 80
       }
+    },
+    {
+      "start": "0x46d4c",
+      "size": 324,
+      "source": "src/trial.exe/menu_image_archive.c",
+      "functions": [
+        "SetTrialMenuImageArchive"
+      ],
+      "gp_externs": [
+        "TrialMenuBackground"
+      ]
+    },
+    {
+      "start": "0x46e90",
+      "size": 348,
+      "source": "src/menu.exe/image_layout.c",
+      "functions": [
+        "DrawMenuImageLayout"
+      ]
+    },
+    {
+      "start": "0x4704c",
+      "size": 368,
+      "source": "src/menu.exe/sprite_slice.c",
+      "functions": [
+        "SliceMenuSpriteHorizontal",
+        "SliceMenuSpriteVertical"
+      ]
+    },
+    {
+      "start": "0x47200",
+      "size": 384,
+      "source": "src/menu.exe/clear_screen.c",
+      "functions": [
+        "ClearMenuScreen"
+      ]
+    },
+    {
+      "start": "0x47b70",
+      "size": 648,
+      "source": "src/menu.exe/button_prompts.c",
+      "functions": [
+        "DrawMenuButtonPrompts"
+      ],
+      "gp_externs": [
+        "MenuButtonSprite",
+        "MenuButtonLabelSprite",
+        "MenuButtonPromptY"
+      ]
+    },
+    {
+      "source": "src/menu.exe/button_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1bec",
+        "size": 69
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -10454,6 +10511,14 @@
         "start": "0x3174c",
         "size": 88
       }
+    },
+    {
+      "source": "src/menu.exe/button_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xd14",
+        "size": 69
+      }
     }
   ],
   "save.exe": [
@@ -11080,6 +11145,14 @@
       "sdata": {
         "start": "0x2c13c",
         "size": 25
+      }
+    },
+    {
+      "source": "src/menu.exe/button_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x858",
+        "size": 69
       }
     }
   ],

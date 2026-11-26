@@ -1204,3 +1204,19 @@ PROVIDE(MenuFontSprite = 0x800840f0);
 PROVIDE(MenuFontDefaultSprite = 0x800c1c68);
 PROVIDE(MenuSelectedFont = 0x800840f4);
 PROVIDE(SelectMenuFont = 0x80058b80);
+
+/* Shared menu presentation; existing trial names remain caller aliases. */
+PROVIDE(DrawMenuImageLayout = 0x80058690);
+PROVIDE(GetMenuSprite = GetTrialMenuSprite);
+PROVIDE(GetMenuBackground = GetTrialMenuBackground);
+PROVIDE(SliceMenuSpriteHorizontal = 0x8005884c);
+PROVIDE(SliceMenuSpriteVertical = 0x80058904);
+PROVIDE(MenuHorizontalSlice = 0x800c1b88);
+PROVIDE(MenuVerticalSlice = 0x800c1bb8);
+PROVIDE(ClearMenuScreen = DrawTrialMenuFade);
+PROVIDE(DrawMenuButtonPrompts = UpdateTrialMenuButtonHints);
+PROVIDE(MenuButtonSprite = 0x800840e8);
+PROVIDE(MenuButtonLabelSprite = 0x800840ec);
+PROVIDE(MenuButtonPromptY = 0x800840f6);
+PROVIDE(MenuButtonImagePath = 0x800133ec);
+PROVIDE(MenuButtonLabelImagePath = 0x80013410);

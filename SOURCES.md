@@ -20034,3 +20034,48 @@ docs/compiler-facts.md at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulte
 T1's TIM-based initializer does not establish this routine's unused stack space.
 No sibling code is imported or changed. Ignored compile/disassembly evidence is
 .build/font-selection-20261127/. No game runtime checks run.
+
+## Trial shared menu presentation engine (2026-11-27)
+
+Complete original MENU/TRIAL comparisons establish six more shared functions.
+The table lists changed original words before linking; all are relocated
+addresses, except the archive's verified 48-to-68 cache-capacity constant.
+
+| Function | MENU address | TRIAL address | Bytes | Changed words |
+| --- | --- | --- | ---: | ---: |
+| SetMenuImageArchive / SetTrialMenuImageArchive | 80109ff8 | 8005854c | 324 | 13 |
+| DrawMenuImageLayout | 8010a13c | 80058690 | 348 | 8 |
+| SliceMenuSpriteHorizontal | 8010a2f8 | 8005884c | 184 | 4 |
+| SliceMenuSpriteVertical | 8010a3b0 | 80058904 | 184 | 4 |
+| ClearMenuScreen / DrawTrialMenuFade | 8010a4ac | 80058a00 | 384 | 10 |
+| DrawMenuButtonPrompts / UpdateTrialMenuButtonHints | 8010ae1c | 80059370 | 648 | 41 |
+
+All six compile and link exactly from the existing readable menu implementations.
+The archive wrapper selects the actual 68-entry trial cache and existing trial
+global names; the standalone copies retain 48. Its return declaration is now
+signed short, matching the original final narrowing. The loop still reloads the
+bundle count, frees the relocated archive after image setup and independently
+clears cached sprites/background on a null argument. TRIAL's image/cache bases
+are 800c1c90/800c2400, consistent with 68 28-byte image records. No bounds checks
+or cleanup behavior are changed.
+
+Layout rendering retains ten-byte records, sprite/background flags, ordered flip
+updates, horizontal-before-vertical slicing and live position/priority reads.
+The two slicers copy all forty sprite bytes, including padding, to their separate
+800c1b88/800c1bb8 globals; short division and byte UV wrapping remain unchanged.
+Fade zero presents twice; -32768 clears 1024-by-512 VRAM; other values draw the
+centered translucent quad. This is the shared ClearMenuScreen implementation,
+not MENU's separate uncentered title fade. Existing trial caller names are linker
+aliases for the recovered shared entry points.
+
+The prompt controller's cache words are 800840e8/800840ec and its Y halfword is
+800840f6. Its -1 teardown, other-negative preload, short count, packed nibbles,
+live atlas widths and label advance all retain the exact instruction sequence.
+The button/select TIM paths now have readable data ownership through
+src/menu.exe/button_paths.c: 69 bytes each at MENU 80100514, SAVE 8018e058 and
+TRIAL 800133ec, including the original three-byte inter-string alignment.
+
+Evidence comes from the hash-verified local images, their complete instruction
+comparisons and existing T2 source/callers. No new sibling implementation or SDK
+source is imported. Ignored comparisons and build logs are under
+.build/trial-menu-engine-20261127/. No game runtime checks run.

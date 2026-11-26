@@ -45,11 +45,11 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,261 matching game C functions across thirteen images**, counting shared
+There are **1,267 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 400 matching game
+currently identified game-region boundaries. TRIAL.EXE has 406 matching game
 functions and 36 complete nonmatching game drafts. MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
@@ -95,6 +95,9 @@ construction also match in all three images; the shared polling controller is a
 complete nonmatching draft. Trial footprint neighbor and rectangle tables now
 match as C data. The footprint-extension controller remains a draft despite
 matching the original body length and stack-frame size.
+TRIAL's image archive, image-layout renderer, both sprite slicers, centered fade
+and button prompts now match shared menu source. Its archive retains the larger
+68-image cache. The button-image paths also match in MENU/SAVE/TRIAL.
 
 Actor control, combat, physics, AI and item code now use named states derived
 from T2's main/trial handler tables, plus verified equipment, terrain/contact
@@ -369,9 +372,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **418 matching C functions / 186,564 text bytes in
-305 units**: 400 game/engine functions and eighteen SDK functions, plus
-1,798 read-only switch/initializer bytes, 24,894 initialized
+TRIAL.EXE now contains **424 matching C functions / 188,636 text bytes in
+310 units**: 406 game/engine functions and eighteen SDK functions, plus
+1,798 read-only switch/initializer bytes, 24,963 initialized
 data bytes and four small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
