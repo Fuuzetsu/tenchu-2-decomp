@@ -88,7 +88,9 @@ from T2's main/trial handler tables, plus verified equipment, terrain/contact
 and visibility flags, plus suspension, sleeping-bomb status and the state-dependent
 alert marker. The byte-sized state field, action-to-state arithmetic,
 unchecked dispatch and cached AI flag publication remain unchanged. This
-readability work adds no matching coverage. The shared saved-state initializer
+readability work adds no matching coverage. Logical pad actions now connect the
+four input presets, AI and actor handlers, including the context-dependent
+guard/dodge/carry button; short casts and input history retain their original form. The shared saved-state initializer
 now matches all 316 bytes in GAME, TRIAL, MENU and boot, preserving the defaults
 and descending clear order across their common state layout. Collision setup
 and item/projectile responses also use named body, weapon, object, disabled and

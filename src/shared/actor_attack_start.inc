@@ -121,11 +121,11 @@ normal:
         CurrentAction = 0x910;
     else if (CurrentAction == 0x112)
         CurrentAction = 0x913;
-    else if (CurrentInput & 0x10)
-        CurrentAction = CurrentInput & 0x40 ? 0x915 : 0x900;
-    else if (CurrentInput & 0x20)
+    else if (CurrentInput & PAD_UP)
+        CurrentAction = CurrentInput & PAD_DOWN ? 0x915 : 0x900;
+    else if (CurrentInput & PAD_RIGHT)
         CurrentAction = 0x907;
-    else if (CurrentInput & 0x80)
+    else if (CurrentInput & PAD_LEFT)
         CurrentAction = 0x90a;
     else
         CurrentAction = 0x900;

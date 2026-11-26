@@ -366,7 +366,7 @@ short UpdateCurrentActorInput(void)
         }
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_COMBAT]();
         SetActorAlert(3);
-        if (input & 0x8000)
+        if (input & PAD_ATTACK)
         {
             ActorThinkingFlags |= ACTOR_ALERT_MARKER;
             if (PlayerActor->motion.action == 0xa25 ||
@@ -408,7 +408,7 @@ short UpdateCurrentActorInput(void)
                      CurrentActorThinking->floor_heights[ACTOR_LEFT] < 2000)
                 input = GetActorCommandInput(0x114);
             else
-                input = 0x4000;
+                input = PAD_JUMP;
         }
         break;
     case ACTOR_AWARENESS_SEARCH:
@@ -464,9 +464,9 @@ short UpdateCurrentActorInput(void)
     {
         if (!CurrentActorThinking->forced_input)
             CurrentActorThinking->forced_input = ((PAD_UP << 16) | 15);
-        input |= ((CurrentActor->pad.buttons ^ 0x4000) & 0x4000) | PAD_UP;
+        input |= ((CurrentActor->pad.buttons ^ PAD_JUMP) & PAD_JUMP) | PAD_UP;
         if (CurrentActor->flags & ACTOR_AIRBORNE)
-            input &= 0xbfff;
+            input &= (0xffff & ~(PAD_JUMP));
     }
     else if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) &&
              CurrentActor->terrain.floor == TERRAIN_MISSING &&
@@ -478,24 +478,24 @@ short UpdateCurrentActorInput(void)
         }
     }
     if (CurrentActor->flags & ACTOR_IN_WATER)
-        input &= 0xbfff;
+        input &= (0xffff & ~(PAD_JUMP));
     else
     {
         if ((input & PAD_UP) && abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING)
-            input &= 0xbfef;
+            input &= (0xffff & ~(PAD_JUMP | PAD_UP));
         if ((input & PAD_DOWN) && abs(CurrentActorThinking->floor_heights[ACTOR_BEHIND]) > 5000 &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING)
-            input &= 0xbfbf;
+            input &= (0xffff & ~(PAD_JUMP | PAD_DOWN));
         if ((input & PAD_UP) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x300) ||
                               ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x400) && !ActorAlertTimer)))
-            input &= 0xbfef;
+            input &= (0xffff & ~(PAD_JUMP | PAD_UP));
         if ((input & PAD_DOWN) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x300) ||
                               ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x400) && !ActorAlertTimer)))
-            input &= 0xbfbf;
+            input &= (0xffff & ~(PAD_JUMP | PAD_DOWN));
     }
     if (PlayerActor->health <= 0)
-        input &= 0x7fff;
+        input &= (0xffff & ~PAD_ATTACK);
     if (CurrentActor->health <= 0 && CurrentActor->state == ACTOR_STATE_DEATH)
         ActorNearestDistance = previous_distance;
     ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);

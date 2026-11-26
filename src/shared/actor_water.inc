@@ -57,13 +57,13 @@ recover:
         switch (CurrentAction)
         {
         case 0x534:
-            if (!(CurrentInput & 0x800))
+            if (!(CurrentInput & PAD_CROUCH))
             {
                 CurrentAction = 0x513;
                 break;
             }
         case 0x533:
-            if (CurrentInput & 0x800)
+            if (CurrentInput & PAD_CROUCH)
             {
                 CurrentAction = 0x536;
                 CurrentActorRotation->vx = 0;

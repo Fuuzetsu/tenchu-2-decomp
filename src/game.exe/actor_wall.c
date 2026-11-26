@@ -74,26 +74,26 @@ void ControlCurrentActorWall(void)
         }
         if (CurrentActorMotion->loop == -1)
         {
-            if (CurrentInput & 0xf0)
+            if (CurrentInput & PAD_DIRECTIONS)
             {
-                if (CurrentInput & 0x2000)
+                if (CurrentInput & PAD_SPECIAL)
                 {
-                    if (CurrentInput & 0x10)
+                    if (CurrentInput & PAD_UP)
                     {
                         CurrentAction = 0x210;
                         CurrentActionSpeed = 1;
                     }
-                    else if (CurrentInput & 0x40)
+                    else if (CurrentInput & PAD_DOWN)
                     {
                         CurrentAction = 0x211;
                         CurrentActionSpeed = 1;
                     }
-                    else if (CurrentInput & 0x20)
+                    else if (CurrentInput & PAD_RIGHT)
                     {
                         CurrentAction = 0x212;
                         CurrentActionSpeed = 1;
                     }
-                    else if (CurrentInput & 0x80)
+                    else if (CurrentInput & PAD_LEFT)
                     {
                         CurrentAction = 0x213;
                         CurrentActionSpeed = 1;
@@ -119,7 +119,7 @@ void ControlCurrentActorWall(void)
                     UpdateModelPart(&model->parts[0]);
                 }
             }
-            else if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000))
+            else if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM))
             {
                 angle = (model->parts[0].rotation.vy >> 10) & 3;
                 action = 0;
@@ -188,7 +188,7 @@ void ControlCurrentActorWall(void)
         }
         if (CurrentActorMotion->count >= 0)
         {
-            if (CurrentInput & 0xf0)
+            if (CurrentInput & PAD_DIRECTIONS)
             {
                 angle = (model->parts[0].rotation.vy >> 10) & 3;
                 for (direction_index = 0;
@@ -203,13 +203,13 @@ void ControlCurrentActorWall(void)
                     {
                         UpdateMotion(CurrentActorMotion, CurrentAction = next);
                     }
-                    if (CurrentInput & 0x10)
+                    if (CurrentInput & PAD_UP)
                         GetMoveSpeed(CurrentActorVelocity, 30, 0, CurrentActorRotation->vy);
-                    else if (CurrentInput & 0x40)
+                    else if (CurrentInput & PAD_DOWN)
                         GetMoveSpeed(CurrentActorVelocity, -30, 0, CurrentActorRotation->vy);
-                    else if (CurrentInput & 0x80)
+                    else if (CurrentInput & PAD_LEFT)
                         GetMoveSpeed(CurrentActorVelocity, 0, 30, CurrentActorRotation->vy);
-                    else if (CurrentInput & 0x20)
+                    else if (CurrentInput & PAD_RIGHT)
                         GetMoveSpeed(CurrentActorVelocity, 0, -30, CurrentActorRotation->vy);
                     yaw = model->parts[0].rotation.vy + CurrentActorRotation->vy;
                     yaw &= 0xfff;
@@ -278,14 +278,14 @@ void ControlCurrentActorWall(void)
         return;
     }
 
-    if (!(CurrentInput & 0x800))
+    if (!(CurrentInput & PAD_CROUCH))
     {
         action = CurrentActorMotion->action;
         UpdateActorVelocity(-1);
         RecoverCurrentActor();
         CurrentActorMotion->mask = -1;
         CurrentActorMotion->count = -5;
-        if (!(CurrentInput & 0x10))
+        if (!(CurrentInput & PAD_UP))
             return;
         angle = CameraMode;
         if (action == 0x301 && angle == CAMERA_PEEK_RIGHT)
@@ -328,7 +328,7 @@ void ControlCurrentActorWall(void)
             released_model->parts[0].coord.coord.t[0] = 0;
         }
     }
-    else if ((CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000) &&
+    else if ((CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK) &&
         !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
     {
         CurrentAction = 0x700;

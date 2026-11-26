@@ -19701,3 +19701,27 @@ run. The full image/code comparisons, boundary report and source probes are
 ignored under .build/menu-boundaries-20261127/, .build/menu-prologue-20261127/ and
 .build/menu-font-buffers-20261127/. Function count and C text coverage are unchanged;
 MENU gains 581 initialized data bytes in three data-only units.
+
+## Normalized actor input actions (2026-11-27)
+
+The eight high game-input bits in include/pad.h are established from T2 consumers,
+not inferred from physical button labels. ReadPadPorts maps physical packet bits
+through four GamePadButtonMapping presets before the player and AI share the
+actor handlers. Normal/ready controls dispatch attack (8000), jump (4000), item
+use (1000) and crouch (800). Dispatch and SelectActorItem establish next/previous
+item (100/200); UpdateCamera establishes the held look button (400).
+
+The 2000 button is intentionally named PAD_SPECIAL: normal/ready handlers use it
+for guard/dodge, crouching uses it for rolls and starting a body carry, and the
+carry path holds the action while it remains pressed. It is not one universal
+animation state. Command tables, AI input synthesis and main/trial consumers use
+these names while retaining the original sixteen-bit masks, short casts, packed
+history word, rising-edge tests and input precedence. Physical mapping masks,
+actor status bits and terrain materials remain separate values.
+
+Read-only reference: ../tenchu-decomp/include/psxsdk/libetc.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 describes T1 controls, but its raw pad-bit
+layout differs from T2 and was not copied. The evidence for T2 names is the local
+matching code cited above. Seven affected complete nonmatching drafts also
+retain identical compiled code/data and relocation entries. Ignored compile
+comparisons are in .build/input-actions-20261127/; no game runtime checks run.

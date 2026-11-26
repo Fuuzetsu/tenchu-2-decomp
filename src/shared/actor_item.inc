@@ -17,7 +17,7 @@ void ControlCurrentActorItem(void)
     switch ((short)(CurrentActorMotion->action - 0x800))
     {
     case 2:
-        if (!(CurrentInput & 0x1000))
+        if (!(CurrentInput & PAD_USE_ITEM))
         {
             CurrentAction = 0x803;
             CurrentActionSpeed = 1;
@@ -264,7 +264,7 @@ void ControlCurrentActorItem(void)
                 else if (CurrentActorMotion->loop > 0)
                     HideHeldActorItem();
             }
-            if (CurrentActorMotion->count == 14 && (CurrentInput & 0x1000))
+            if (CurrentActorMotion->count == 14 && (CurrentInput & PAD_USE_ITEM))
             {
                 if (!CurrentActorMotion->loop)
                 {
@@ -280,7 +280,7 @@ void ControlCurrentActorItem(void)
             }
             else if (CurrentActorMotion->loop && CurrentActorMotion->count == 15)
             {
-                if (!(CurrentInput & 0x1000))
+                if (!(CurrentInput & PAD_USE_ITEM))
                     CurrentActorMotion->loop = 0;
             }
             else if (CurrentActorMotion->count == 16)
@@ -305,7 +305,7 @@ void ControlCurrentActorItem(void)
     case 12:
         if (CurrentActor->active_item == 9)
         {
-            if (CurrentActorMotion->count == 17 && (CurrentInput & 0x1000))
+            if (CurrentActorMotion->count == 17 && (CurrentInput & PAD_USE_ITEM))
             {
                 if (!CurrentActorMotion->loop)
                 {
@@ -321,7 +321,7 @@ void ControlCurrentActorItem(void)
             }
             else if (CurrentActorMotion->loop && CurrentActorMotion->count == 18)
             {
-                if (!(CurrentInput & 0x1000))
+                if (!(CurrentInput & PAD_USE_ITEM))
                     CurrentActorMotion->loop = 0;
             }
             else if (CurrentActorMotion->count == 19)
@@ -373,7 +373,7 @@ void ControlCurrentActorItem(void)
     case 0x802:
     case 0x80b:
     case 0x80c:
-        if (CurrentActorMotion->loop == -1 && (CurrentInput & 0x8000))
+        if (CurrentActorMotion->loop == -1 && (CurrentInput & PAD_ATTACK))
         {
             CurrentActor->inventory[CurrentActor->active_item]++;
             PlayActorSound(CurrentActorPosition, 6);

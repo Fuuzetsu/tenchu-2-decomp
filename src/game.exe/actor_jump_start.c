@@ -17,22 +17,22 @@ void StartCurrentActorJump(void)
         CurrentAction = 0x606;
         forward = 150;
     }
-    else if (CurrentInput & 0x10)
+    else if (CurrentInput & PAD_UP)
     {
         CurrentAction = 0x601;
         forward = 100;
     }
-    else if (CurrentInput & 0x40)
+    else if (CurrentInput & PAD_DOWN)
     {
         CurrentAction = 0x602;
         forward = -100;
     }
-    else if (CurrentInput & 0x20)
+    else if (CurrentInput & PAD_RIGHT)
     {
         CurrentAction = 0x603;
         side = -100;
     }
-    else if (CurrentInput & 0x80)
+    else if (CurrentInput & PAD_LEFT)
     {
         CurrentAction = 0x604;
         side = 100;

@@ -24,7 +24,7 @@ short ThinkActorWatch(void)
         if (CurrentActor->inventory[item] && !(rand() % (GameDifficulty + 1)))
         {
             input = GetActorItemInput(item);
-            if (input == 0x1000)
+            if (input == PAD_USE_ITEM)
                 CurrentActorThinking->phase = 1;
         }
     }

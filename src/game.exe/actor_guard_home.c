@@ -39,7 +39,7 @@ short ThinkActorGuardHome(void)
             if (CurrentActorThinking->target_distance < 5000)
             {
                 if (ActorFacingAngle < 100)
-                    input |= 0x8000;
+                    input |= PAD_ATTACK;
                 CurrentActorThinking->behavior = 1;
             }
         }
@@ -55,7 +55,7 @@ short ThinkActorGuardHome(void)
                 CurrentActorThinking->behavior = 1;
             if (!CurrentActor->motion.count && CurrentActorThinking->target_distance < 3000 &&
                 ActorFacingAngle < 1000)
-                input |= 0x8000;
+                input |= PAD_ATTACK;
         }
     }
     else
@@ -68,7 +68,7 @@ short ThinkActorGuardHome(void)
                 CurrentActorThinking->behavior = 0;
         }
     }
-    if (CurrentActor->pad.buttons & 0x8000)
-        input &= 0x7fff;
+    if (CurrentActor->pad.buttons & PAD_ATTACK)
+        input &= (0xffff & ~PAD_ATTACK);
     return input;
 }

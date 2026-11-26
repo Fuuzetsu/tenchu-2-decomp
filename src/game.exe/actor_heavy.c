@@ -12,7 +12,7 @@ short ThinkActorHeavy(void)
         return 0;
     if (CurrentActor->state == ACTOR_STATE_JUMP)
     {
-        int jump_input = (short)0x8000;
+        int jump_input = (short)PAD_ATTACK;
         if (CurrentActorThinking->target_distance >= 3000)
             jump_input = 0;
         return jump_input;
@@ -39,7 +39,7 @@ short ThinkActorHeavy(void)
         if (CurrentActorThinking->target_distance > 8000 && ActorFacingAngle < 100 &&
             !CurrentActorMotion->count && !(rand() % 5))
         {
-            input = 0x4010;
+            input = (PAD_JUMP | PAD_UP);
             CurrentActorThinking->decision_code = 202;
         }
         CurrentActorThinking->input_ticks = 0;
@@ -54,7 +54,7 @@ short ThinkActorHeavy(void)
         decision_frame = CurrentActor->motion.count % 10;
         if (decision_frame)
         {
-            input = CurrentActor->pad.buttons & 0x6fff;
+            input = CurrentActor->pad.buttons & (0xffff & ~(PAD_ATTACK | PAD_USE_ITEM));
             if (CurrentActorThinking->target_distance < 3000)
             {
                 if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
@@ -68,10 +68,10 @@ short ThinkActorHeavy(void)
                     if ((GameDifficulty == 0 && abs(CurrentActorThinking->player_angle) > 512) ||
                         !(rand() & 3))
                     {
-                        input = 0x8000;
+                        input = PAD_ATTACK;
                         CurrentActorThinking->decision_code = 10;
                         if (!(rand() & 3))
-                            input = 0x8050;
+                            input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
                     }
                 }
             }
@@ -103,10 +103,10 @@ short ThinkActorHeavy(void)
                      (GameDifficulty < 2 && abs(CurrentActorThinking->player_angle) > 512)) &&
                     (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                 {
-                    input = 0x8000;
+                    input = PAD_ATTACK;
                     CurrentActorThinking->decision_code = 10;
                     if (!(rand() & 3))
-                        input = 0x8050;
+                        input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
                 }
                 else
                 {
@@ -137,9 +137,9 @@ short ThinkActorHeavy(void)
                 {
                     CurrentActorThinking->decision_code = 10;
                     if (!(rand() & 3))
-                        input = 0x8050;
+                        input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
                     else
-                        input |= 0x8000;
+                        input |= PAD_ATTACK;
                 }
             }
             else if (abs(CurrentActorThinking->player_angle) < 512)
@@ -151,7 +151,7 @@ short ThinkActorHeavy(void)
         {
             if (!(rand() & 15) && ActorFacingAngle < 500)
                 input = ChooseActorCombatItem(1);
-            if (input & 0x1000)
+            if (input & PAD_USE_ITEM)
                 return input;
             if (ActorFacingAngle < 512)
             {
@@ -161,9 +161,9 @@ short ThinkActorHeavy(void)
                     input = ChooseActorCombatItem(3);
                     if (!input || CurrentActor->target->state == ACTOR_STATE_HURT)
                     {
-                        input = 0x8000;
+                        input = PAD_ATTACK;
                         if (CurrentActor->kind == 0xe1 && (rand() & 1))
-                            input = 0x8050;
+                            input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
                     }
                 }
                 else if (rand() & 3)

@@ -33,24 +33,24 @@ short ThinkActorConfusion(void)
     {
         if (!CurrentActorThinking->pause_ticks)
         {
-            input = 0x8020;
+            input = (PAD_ATTACK | PAD_RIGHT);
             if (category == 4)
-                input = 0x8000;
+                input = PAD_ATTACK;
         }
         else if (CurrentActorThinking->pause_ticks == 1)
         {
-            input = 0x60;
+            input = (PAD_RIGHT | PAD_DOWN);
             CurrentActorThinking->input_ticks = 30;
         }
         else
         {
-            input = 0x8080;
+            input = (PAD_ATTACK | PAD_LEFT);
             if (category == 4)
-                input = 0x8000;
+                input = PAD_ATTACK;
         }
         CurrentActorThinking->phase = 1;
     }
-    if (CurrentActor->pad.buttons & 0x8000)
-        input &= 0x7fff;
+    if (CurrentActor->pad.buttons & PAD_ATTACK)
+        input &= (0xffff & ~PAD_ATTACK);
     return input;
 }

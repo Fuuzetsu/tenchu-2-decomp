@@ -64,17 +64,17 @@ void ControlCurrentActorCrouch(void)
                 CurrentActionSpeed = 1;
                 return;
             }
-            if (CurrentInput & 0x20)
+            if (CurrentInput & PAD_RIGHT)
             {
                 CurrentAction = 0x203;
                 CurrentActionSpeed = 1;
             }
-            else if (CurrentInput & 0x80)
+            else if (CurrentInput & PAD_LEFT)
             {
                 CurrentAction = 0x204;
                 CurrentActionSpeed = 1;
             }
-            else if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+            else if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
             {
                 CurrentAction = 0x220;
                 CurrentActionSpeed = 1;
@@ -82,46 +82,46 @@ void ControlCurrentActorCrouch(void)
         }
         break;
     case 1:
-        if (!(CurrentInput & 0x10))
+        if (!(CurrentInput & PAD_UP))
         {
             CurrentAction = 0x200;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0xa0)
+        else if (CurrentInput & PAD_HORIZONTAL)
         {
             SVECTOR *rotation = CurrentActorRotation;
             int turn = CurrentActor->turn / 2;
             int yaw = rotation->vy;
 
-            rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
+            rotation->vy = yaw + turn * (CurrentInput & PAD_RIGHT ? 1 : -1);
             UpdateActorVelocity(1);
         }
         break;
     case 2:
-        if (!(CurrentInput & 0x40))
+        if (!(CurrentInput & PAD_DOWN))
         {
             CurrentAction = 0x200;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0xa0)
+        else if (CurrentInput & PAD_HORIZONTAL)
         {
             SVECTOR *rotation = CurrentActorRotation;
             int turn = CurrentActor->turn / 2;
             int yaw = rotation->vy;
 
-            rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
+            rotation->vy = yaw + turn * (CurrentInput & PAD_RIGHT ? 1 : -1);
             UpdateActorVelocity(1);
         }
         break;
     case 3:
-        if (!(CurrentInput & 0x20))
+        if (!(CurrentInput & PAD_RIGHT))
         {
             CurrentAction = 0x200;
             CurrentActionSpeed = 1;
         }
         break;
     case 4:
-        if (!(CurrentInput & 0x80))
+        if (!(CurrentInput & PAD_LEFT))
         {
             CurrentAction = 0x200;
             CurrentActionSpeed = 1;
@@ -164,7 +164,7 @@ void ControlCurrentActorCrouch(void)
 #endif
         if (CurrentActorMotion->loop > 0)
         {
-            if ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && ((short)CurrentInput & 0x8000))
+            if ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && ((short)CurrentInput & PAD_ATTACK))
                 StartCurrentActorAttack();
             else
             {
@@ -193,37 +193,37 @@ void ControlCurrentActorCrouch(void)
         ((unsigned short)TerrainCurrentNode->material & 0xf00))
         value = CurrentActorPosition->vy + (short)CurrentActor->width + 1;
     if (CurrentActorPosition->vy + (short)CurrentActor->width < value &&
-        !(CurrentInput & 0x2000))
+        !(CurrentInput & PAD_SPECIAL))
     {
         UpdateActorVelocity(-1);
-        CurrentInput &= ~0x50;
+        CurrentInput &= ~(PAD_UP | PAD_DOWN);
     }
-    if (!(CurrentInput & 0x800))
+    if (!(CurrentInput & PAD_CROUCH))
         RecoverCurrentActor();
-    else if ((CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000))
+    else if ((CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK))
         StartCurrentActorAttack();
-    else if (CurrentInput & 0x2000)
+    else if (CurrentInput & PAD_SPECIAL)
     {
-        if (~CurrentActor->pad.previous & 0x2000)
+        if (~CurrentActor->pad.previous & PAD_SPECIAL)
             StartCurrentActorCarry();
-        else if (CurrentInput & 0xf0)
+        else if (CurrentInput & PAD_DIRECTIONS)
         {
-            if (CurrentInput & 0x10)
+            if (CurrentInput & PAD_UP)
             {
                 CurrentAction = 0x210;
                 CurrentActionSpeed = 1;
             }
-            else if (CurrentInput & 0x40)
+            else if (CurrentInput & PAD_DOWN)
             {
                 CurrentAction = 0x211;
                 CurrentActionSpeed = 1;
             }
-            else if (CurrentInput & 0x20)
+            else if (CurrentInput & PAD_RIGHT)
             {
                 CurrentAction = 0x212;
                 CurrentActionSpeed = 1;
             }
-            else if (CurrentInput & 0x80)
+            else if (CurrentInput & PAD_LEFT)
             {
                 CurrentAction = 0x213;
                 CurrentActionSpeed = 1;
@@ -237,14 +237,14 @@ void ControlCurrentActorCrouch(void)
     wall:
         if (TryEnterCurrentActorWall())
             return;
-        if (CurrentInput & 0x1000)
+        if (CurrentInput & PAD_USE_ITEM)
             StartCurrentActorItem();
-        else if (CurrentInput & 0x10)
+        else if (CurrentInput & PAD_UP)
         {
             CurrentAction = 0x201;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x40)
+        else if (CurrentInput & PAD_DOWN)
         {
             CurrentAction = 0x202;
             CurrentActionSpeed = 1;

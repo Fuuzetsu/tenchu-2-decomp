@@ -64,9 +64,9 @@ int DispatchCurrentActorState(void)
         if (ConcealmentMode == 3)
             CurrentInput = 0;
         if (CameraMode == 20 || CameraMode == 6)
-            CurrentInput &= ~0xf0;
-        if ((((CurrentInput & 0x100) && (~CurrentActor->pad.previous & 0x100)) ||
-             ((CurrentInput & 0x200) && (~CurrentActor->pad.previous & 0x200))) &&
+            CurrentInput &= ~PAD_DIRECTIONS;
+        if ((((CurrentInput & PAD_NEXT_ITEM) && (~CurrentActor->pad.previous & PAD_NEXT_ITEM)) ||
+             ((CurrentInput & PAD_PREVIOUS_ITEM) && (~CurrentActor->pad.previous & PAD_PREVIOUS_ITEM))) &&
             CurrentActor->state != ACTOR_STATE_DEATH && CurrentActor->state != ACTOR_STATE_HURT &&
             CurrentActor->state != ACTOR_STATE_ITEM && CurrentActorMotion->action != 0x514)
         {

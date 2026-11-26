@@ -25,7 +25,7 @@ TerrainProbe *TryEnterCurrentActorWall(void)
         CurrentActorPosition->vy - (short)CurrentActor->height,
         CurrentActorPosition->vz - move.vz, TERRAIN_HEIGHT_BASE) != TERRAIN_MISSING)
         return 0;
-    if (CurrentActor->state != ACTOR_STATE_WALL && (CurrentInput & 0x800))
+    if (CurrentActor->state != ACTOR_STATE_WALL && (CurrentInput & PAD_CROUCH))
     {
         CurrentAction = 0x300;
         CurrentActionSpeed = 1;

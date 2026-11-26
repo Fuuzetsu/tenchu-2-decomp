@@ -44,9 +44,9 @@ void ControlCurrentActorSwimming(void)
         if (CurrentWaterDepth < 1 || (CurrentAction == 0x500 && !(CurrentInput & PAD_UP)) ||
             (CurrentAction == 0x501 && !(CurrentInput & PAD_DOWN)))
             RecoverCurrentActor();
-        else if ((CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000))
+        else if ((CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK))
             StartCurrentActorAttack();
-        else if (CurrentInput & 0x4000)
+        else if (CurrentInput & PAD_JUMP)
             StartCurrentActorJump();
         else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
             TurnSwimmer(CurrentActor->turn);
@@ -87,7 +87,7 @@ void ControlCurrentActorSwimming(void)
             CurrentAction = 0x520;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & 0x4000) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
         {
             CurrentAction = 0x521;
             CurrentActionSpeed = 1;
@@ -109,17 +109,17 @@ void ControlCurrentActorSwimming(void)
         break;
     }
     case 0x12:
-        if ((CurrentInput & 0x800) && CurrentWaterBottom - CurrentWaterSurface >= 1000)
+        if ((CurrentInput & PAD_CROUCH) && CurrentWaterBottom - CurrentWaterSurface >= 1000)
         {
             CurrentAction = 0x536;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & 0x4000) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
         {
             CurrentAction = 0x521;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000) &&
+        else if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM) &&
             CurrentActor == CameraActor && CurrentActor->selected == 0)
         {
             CurrentAction = 0x514;
@@ -163,7 +163,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->count == 1)
         {
             SpawnCurrentActorSplash(1);
-            if ((CurrentInput & 0x8000) && CurrentActor->kind != 2)
+            if ((CurrentInput & PAD_ATTACK) && CurrentActor->kind != 2)
                 EquipCurrentActorWeapon(0);
         }
         else if (CurrentActorRotation->vx)
@@ -190,12 +190,12 @@ void ControlCurrentActorSwimming(void)
         }
         else if (CurrentActorMotion->loop > 0)
             CurrentActorMotion->loop = -1;
-        else if (!(CurrentInput & 0x1000))
+        else if (!(CurrentInput & PAD_USE_ITEM))
         {
             CurrentAction = 0x515;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x8000)
+        else if (CurrentInput & PAD_ATTACK)
         {
             PlayActorSound(CurrentActorPosition, 6);
             CurrentAction = 0x512;
@@ -357,18 +357,18 @@ void ControlCurrentActorSwimming(void)
         }
         break;
     case 0x30:
-        if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+        if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
         {
             CurrentAction = 0x533;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000) &&
+        else if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM) &&
             CurrentActor->inventory[3] && CurrentActor->selected == 3)
         {
             CurrentAction = 0x537;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0xf0)
+        else if (CurrentInput & PAD_DIRECTIONS)
         {
             CurrentAction = 0x531;
             CurrentActionSpeed = 1;
@@ -377,12 +377,12 @@ void ControlCurrentActorSwimming(void)
             SpawnCurrentActorSplash(5);
         break;
     case 0x31:
-        if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+        if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
         {
             CurrentAction = 0x533;
             CurrentActionSpeed = 1;
         }
-        else if (!(CurrentInput & 0xf0))
+        else if (!(CurrentInput & PAD_DIRECTIONS))
         {
             CurrentAction = 0x530;
             CurrentActionSpeed = 1;
@@ -468,12 +468,12 @@ void ControlCurrentActorSwimming(void)
         }
         if (CurrentActorMotion->count == 1 && (rand() & 1))
             SpawnCurrentActorSplash(5);
-        if ((CurrentInput & 0x4800) == 0x4800)
+        if ((CurrentInput & (PAD_JUMP | PAD_CROUCH)) == (PAD_JUMP | PAD_CROUCH))
         {
             CurrentAction = 0x532;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x40f0)
+        else if (CurrentInput & (PAD_JUMP | PAD_DIRECTIONS))
         {
             value = CurrentActor->turn;
             if (CurrentInput & PAD_RIGHT)
@@ -498,7 +498,7 @@ void ControlCurrentActorSwimming(void)
         }
         break;
     case 0x36:
-        if (!(CurrentInput & 0x800))
+        if (!(CurrentInput & PAD_CROUCH))
         {
             CurrentAction = 0x512;
             CurrentActionSpeed = 1;

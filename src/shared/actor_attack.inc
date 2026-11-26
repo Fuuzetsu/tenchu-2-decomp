@@ -74,7 +74,7 @@ void ControlCurrentActorAttack(void)
     }
     attack = &AttackDefinitions[CurrentActor->attack_index];
     combo = abs(CurrentActorMotion->count - attack->combo_frame) < 4 &&
-        (CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000);
+        (CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK);
     if (CurrentActor->target && CurrentAction != 0x916 &&
         CurrentActorMotion->count >= 0 && CurrentActorMotion->count < attack->steering)
     {

@@ -7,7 +7,7 @@ void UpdateCurrentActorLedge(void)
     int step;
 
     CurrentActorVelocity->vy = 0;
-    if (CurrentInput & 0xa0)
+    if (CurrentInput & PAD_HORIZONTAL)
     {
         GetMoveSpeed(&offset, 0, (short)CurrentActor->width, CurrentActorRotation->vy);
         floors[0] = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
@@ -19,9 +19,9 @@ void UpdateCurrentActorLedge(void)
                                      CurrentActorPosition->vz - offset.vz,
                                      TERRAIN_HEIGHT_SURFACE);
         if (floors[0] <= CurrentActorPosition->vy || floors[0] == TERRAIN_MISSING)
-            CurrentInput &= ~0x80;
+            CurrentInput &= ~PAD_LEFT;
         if (floors[1] <= CurrentActorPosition->vy || floors[1] == TERRAIN_MISSING)
-            CurrentInput &= ~0x20;
+            CurrentInput &= ~PAD_RIGHT;
     }
     switch (CurrentActorMotion->action)
     {
@@ -48,9 +48,9 @@ void UpdateCurrentActorLedge(void)
         {
             LedgeCheckResult = ControlCurrentActorLedge();
             if (!LedgeCheckResult)
-                CurrentInput |= 0x40;
+                CurrentInput |= PAD_DOWN;
         }
-        if (CurrentInput & 0x40)
+        if (CurrentInput & PAD_DOWN)
         {
             int base_y = CurrentActorPosition->vy;
             step = base_y + 300;
@@ -64,17 +64,17 @@ void UpdateCurrentActorLedge(void)
             CurrentAction = 0x702;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x10)
+        else if (CurrentInput & PAD_UP)
         {
             CurrentAction = 0x410;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x20)
+        else if (CurrentInput & PAD_RIGHT)
         {
             CurrentAction = 0x402;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0x80)
+        else if (CurrentInput & PAD_LEFT)
         {
             CurrentAction = 0x403;
             CurrentActionSpeed = 1;
@@ -86,7 +86,7 @@ void UpdateCurrentActorLedge(void)
             CurrentAction = 0x702;
             CurrentActionSpeed = 1;
         }
-        if (!(CurrentInput & 0x20))
+        if (!(CurrentInput & PAD_RIGHT))
         {
             CurrentAction = 0x401;
             CurrentActionSpeed = 1;
@@ -100,7 +100,7 @@ void UpdateCurrentActorLedge(void)
             CurrentAction = 0x702;
             CurrentActionSpeed = 1;
         }
-        if (!(CurrentInput & 0x80))
+        if (!(CurrentInput & PAD_LEFT))
         {
             CurrentAction = 0x401;
             CurrentActionSpeed = 1;

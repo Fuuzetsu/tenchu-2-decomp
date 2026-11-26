@@ -10,7 +10,7 @@ short ThinkActorDog(void)
         return 0;
     }
     if (CurrentActorThinking->target_distance < 2000 && ActorFacingAngle < 200)
-        return 0x8000;
+        return PAD_ATTACK;
     CurrentActorThinking->phase++;
     input = GetActorMovementInput(0, 0);
     if (CurrentActorThinking->phase < 30)
@@ -20,7 +20,7 @@ short ThinkActorDog(void)
         PlayActorVoice(CurrentActor, 7);
     else if (CurrentActorThinking->phase < 90)
         input &= PAD_HORIZONTAL;
-    if (CurrentActor->pad.buttons & 0x8000)
-        input &= 0x7fff;
+    if (CurrentActor->pad.buttons & PAD_ATTACK)
+        input &= (0xffff & ~PAD_ATTACK);
     return input;
 }

@@ -110,6 +110,10 @@ internal phases and actor animation states remain distinct.
 AI steering, patrol and combat programs also use the shared pad-direction names.
 The forced-input word documents its button/countdown halves without changing
 its original decrement, narrowing or random turn/forward transitions.
+Logical game input names now connect the four control presets to AI and actor
+handlers: attack, jump, item use/cycling, crouch, camera look and the state-dependent
+special button. Direction combinations, sixteen-bit masks and packed command
+history remain explicit.
 Actor activation, targeting, damage and AI now also name suspension, sleeping-bomb
 status and the state-dependent alert marker. The marker's corpse, suspicion,
 combat and search uses remain distinct; the wait routine retains its short flag
@@ -17271,3 +17275,20 @@ checks are added or run. Evidence is .build/menu-boundaries-20261127/ and
 .build/menu-prologue-20261127/. Continue remaining main/trial matches and these
 standalone source gaps; readable matching game source/data is the completion
 criterion and the full goal remains active.
+
+## Logical controller-action humanisation (2026-11-27)
+
+Starting from 91062e3, eight verified normalized input names connect the four
+control presets, AI synthesis, actor commands/handlers and camera look. The
+special button retains its state-dependent guard/dodge/carry meaning. Direction
+combinations, input edge tests, sixteen-bit masks, signed-short conversions and
+the packed double-tap history stay explicit and compile unchanged. Physical
+packet masks and unrelated actor/terrain flags are not renamed as game inputs.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. Seven affected complete drafts retain
+identical code/data and relocation entries, including the final trial input-mask
+edits. No game runtime checks run. Counts are unchanged: 1242 matching game C
+functions plus 36 SDK functions, 29 main drafts and 35 trial drafts. Evidence is
+.build/input-actions-20261127/. Continue remaining main/trial matches and standalone
+source recovery; the goal remains active and incomplete.

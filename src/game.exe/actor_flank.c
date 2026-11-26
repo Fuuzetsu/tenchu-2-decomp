@@ -44,7 +44,7 @@ short ThinkActorFlank(void)
     else
     {
         input = ActorCombatPrograms[CurrentActor->weapon->kind >> 12]();
-        if (!(input & 0x8000))
+        if (!(input & PAD_ATTACK))
         {
             if (CurrentActor->state != ACTOR_STATE_ATTACK)
                 CurrentActorThinking->input_ticks += CurrentActorThinking->input_ticks != 255;
@@ -52,7 +52,7 @@ short ThinkActorFlank(void)
         else
             CurrentActorThinking->input_ticks = 0;
     }
-    if (CurrentActor->pad.buttons & 0x8000)
-        input &= 0x7fff;
+    if (CurrentActor->pad.buttons & PAD_ATTACK)
+        input &= (0xffff & ~PAD_ATTACK);
     return input;
 }

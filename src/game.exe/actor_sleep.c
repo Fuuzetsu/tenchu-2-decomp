@@ -32,7 +32,7 @@ short ThinkActorSleep(void)
         if (ActorAlertTimer || (CurrentActor->flags & ACTOR_SOLID_CONTACT))
         {
             CurrentActor->destination = *CurrentActor->position;
-            input = 0x2000;
+            input = PAD_SPECIAL;
         }
         else
         {

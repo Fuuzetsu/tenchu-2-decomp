@@ -15,7 +15,7 @@ void RecoverCurrentActor(void)
         CurrentAction = 0xb00;
         CurrentActionSpeed = 1;
     }
-    else if ((CurrentInput & 0x800) &&
+    else if ((CurrentInput & PAD_CROUCH) &&
              (short)CurrentActor->height >= CurrentActor->terrain.height)
     {
         CurrentAction = 0x200;

@@ -7,7 +7,7 @@ void StartCurrentActorItem(void)
 
     if (ConcealmentMode && CurrentActor->selected)
     {
-        if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000))
+        if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM))
             PlayActorSound(0, 6);
         return;
     }
@@ -25,7 +25,7 @@ void StartCurrentActorItem(void)
             return;
         }
     }
-    if ((CurrentInput & 0x1000) && (~CurrentActor->pad.previous & 0x1000) &&
+    if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM) &&
         ConsumeActorItem(CurrentActor) == 0)
     {
         switch (CurrentActor->active_item)

@@ -30,7 +30,7 @@ short ThinkActorRanged(void)
             }
             else if (!(rand() % 10) && ActorFacingAngle < 200)
             {
-                input = 0x8000;
+                input = PAD_ATTACK;
                 CurrentActorThinking->decision_code = 2;
             }
             CurrentActorThinking->phase = 0;
@@ -71,7 +71,7 @@ short ThinkActorRanged(void)
                 else if (rand() & 3)
                     goto aim;
             }
-            input = 0x8000;
+            input = PAD_ATTACK;
             CurrentActorThinking->decision_code = 10;
         }
         else if (CurrentActorThinking->target_distance > 15000)
@@ -86,7 +86,7 @@ short ThinkActorRanged(void)
         else if (CurrentActor->inventory[10] && !(rand() % 10))
             input = GetActorItemInput(10);
     }
-    if (input & 0x8000)
+    if (input & PAD_ATTACK)
     {
         CurrentActorRotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;

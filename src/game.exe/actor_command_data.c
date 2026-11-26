@@ -9,16 +9,16 @@ PadCommand ActorCommandTables[3][5] = {
         {0x114, {PAD_LEFT, PAD_LEFT}},
         {-1, {0}}
     },
-    { /* Crouching: direction, release direction, direction while holding R1. */
-        {0x210, {0x0810, 0x0800, 0x0810}},
-        {0x211, {0x0840, 0x0800, 0x0840}},
-        {0x212, {0x0820, 0x0800, 0x0820}},
-        {0x213, {0x0880, 0x0800, 0x0880}},
+    { /* Crouching: direction, release direction, direction while holding crouch. */
+        {0x210, {PAD_CROUCH | PAD_UP, PAD_CROUCH, PAD_CROUCH | PAD_UP}},
+        {0x211, {PAD_CROUCH | PAD_DOWN, PAD_CROUCH, PAD_CROUCH | PAD_DOWN}},
+        {0x212, {PAD_CROUCH | PAD_RIGHT, PAD_CROUCH, PAD_CROUCH | PAD_RIGHT}},
+        {0x213, {PAD_CROUCH | PAD_LEFT, PAD_CROUCH, PAD_CROUCH | PAD_LEFT}},
         {-1, {0}}
     },
     { /* Jump/ready specials; the final two records are unused zero rows. */
-        {0x607, {0x4010, PAD_UP, PAD_DOWN}},
-        {0x910, {0x8010, PAD_UP}},
+        {0x607, {PAD_JUMP | PAD_UP, PAD_UP, PAD_DOWN}},
+        {0x910, {PAD_ATTACK | PAD_UP, PAD_UP}},
         {-1, {0}},
         {0, {0}},
         {0, {0}}

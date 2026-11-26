@@ -32,25 +32,25 @@ void ControlCurrentActorReady(void)
             CurrentActionSpeed = 1;
             return;
         }
-        if (CurrentInput & 0x20)
+        if (CurrentInput & PAD_RIGHT)
         {
             CurrentAction = 0x101;
             CurrentActionSpeed = -1;
         }
-        else if (CurrentInput & 0x80)
+        else if (CurrentInput & PAD_LEFT)
         {
             CurrentAction = 0x102;
             CurrentActionSpeed = -1;
         }
         break;
     case 1:
-        if (CurrentInput & 0x20)
+        if (CurrentInput & PAD_RIGHT)
             CurrentActorRotation->vy += CurrentActor->turn;
         else
             goto stop_turning;
         goto turning_sound;
     case 2:
-        if (!(CurrentInput & 0x80))
+        if (!(CurrentInput & PAD_LEFT))
         {
         stop_turning:
             CurrentAction = 0x100;
@@ -63,18 +63,18 @@ void ControlCurrentActorReady(void)
             PlayActorVoice(CurrentActor, 0x10);
         break;
     case 3:
-        if (!(CurrentInput & 0x10))
+        if (!(CurrentInput & PAD_UP))
         {
             CurrentAction = 0x100;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0xa0)
+        else if (CurrentInput & PAD_HORIZONTAL)
         {
             SVECTOR *rotation = CurrentActorRotation;
             int turn = CurrentActor->turn / 2;
             int yaw = rotation->vy;
 
-            rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
+            rotation->vy = yaw + turn * (CurrentInput & PAD_RIGHT ? 1 : -1);
             UpdateActorVelocity(1);
         }
         if (CurrentActor->flags & ACTOR_TERRAIN_BLOCKED)
@@ -97,25 +97,25 @@ void ControlCurrentActorReady(void)
         }
         break;
     case 4:
-        if (!(CurrentInput & 0x40))
+        if (!(CurrentInput & PAD_DOWN))
         {
             CurrentAction = 0x100;
             CurrentActionSpeed = 1;
         }
-        else if (CurrentInput & 0xa0)
+        else if (CurrentInput & PAD_HORIZONTAL)
         {
             int double_turn = CurrentActor->turn * 2;
             SVECTOR *rotation = CurrentActorRotation;
             int yaw = rotation->vy;
 
-            rotation->vy = CurrentInput & 0x20 ? yaw + double_turn : yaw - double_turn;
+            rotation->vy = CurrentInput & PAD_RIGHT ? yaw + double_turn : yaw - double_turn;
             UpdateActorVelocity(1);
         }
         if (CurrentActorMotion->count == 1)
             PlayActorVoice(CurrentActor, 0x13);
         break;
     case 0x10:
-        if (!(CurrentInput & 0x2000))
+        if (!(CurrentInput & PAD_SPECIAL))
 #if TRIAL_ACTOR_CONTROLS
             goto recover;
 #else
@@ -125,15 +125,15 @@ void ControlCurrentActorReady(void)
             return;
         }
 #endif
-        if (CurrentInput & 0x800)
+        if (CurrentInput & PAD_CROUCH)
             CurrentAction = 0x200;
-        else if (CurrentInput & 0x10)
+        else if (CurrentInput & PAD_UP)
             CurrentAction = 0x111;
-        else if (CurrentInput & 0x40)
+        else if (CurrentInput & PAD_DOWN)
             CurrentAction = 0x112;
-        else if (CurrentInput & 0x20)
+        else if (CurrentInput & PAD_RIGHT)
             CurrentAction = 0x113;
-        else if (CurrentInput & 0x80)
+        else if (CurrentInput & PAD_LEFT)
             CurrentAction = 0x114;
         else
             return;
@@ -141,13 +141,13 @@ void ControlCurrentActorReady(void)
         return;
     case 0x11:
     case 0x12:
-        if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+        if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
             StartCurrentActorJump();
     case 0x13:
     case 0x14:
         if (CurrentActorMotion->loop > 0)
         {
-            if (CurrentInput & 0x2000)
+            if (CurrentInput & PAD_SPECIAL)
             {
                 CurrentAction = 0x110;
                 CurrentActionSpeed = 1;
@@ -168,8 +168,8 @@ void ControlCurrentActorReady(void)
                 PlayActorVoice(CurrentActor, 0x13);
             }
         }
-        if (((short)CurrentInput & 0x8000) &&
-            (~CurrentActor->pad.previous & 0x8000) && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
+        if (((short)CurrentInput & PAD_ATTACK) &&
+            (~CurrentActor->pad.previous & PAD_ATTACK) && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
         {
             StartCurrentActorAttack();
         }
@@ -177,29 +177,29 @@ void ControlCurrentActorReady(void)
     case 0x20:
         if (CurrentActorMotion->count < 0)
             return;
-        if (CurrentInput & 0xb0)
+        if (CurrentInput & (PAD_UP | PAD_HORIZONTAL))
         {
             if (CurrentActorMotion->loop < 0)
                 CurrentActorMotion->loop = 0;
-            if (CurrentInput & 0x10)
+            if (CurrentInput & PAD_UP)
             {
-                if (CurrentInput & 0xa0)
+                if (CurrentInput & PAD_HORIZONTAL)
                 {
                     SVECTOR *rotation = CurrentActorRotation;
                     int turn = CurrentActor->turn / 2;
                     int yaw = rotation->vy;
 
-                    rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
+                    rotation->vy = yaw + turn * (CurrentInput & PAD_RIGHT ? 1 : -1);
                 }
                 UpdateActorVelocity(1);
             }
-            else if (CurrentInput & 0xa0)
+            else if (CurrentInput & PAD_HORIZONTAL)
             {
                 SVECTOR *rotation = CurrentActorRotation;
                 int turn = CurrentActor->turn;
                 int yaw = rotation->vy;
 
-                rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
+                rotation->vy = yaw + turn * (CurrentInput & PAD_RIGHT ? 1 : -1);
                 UpdateActorVelocity(1);
             }
         }
@@ -208,7 +208,7 @@ void ControlCurrentActorReady(void)
             UpdateActorVelocity(-1);
             CurrentActorMotion->loop = -1;
         }
-        if ((CurrentInput & 0x2000) && PlayerActor->target->motion.action == 0xb09)
+        if ((CurrentInput & PAD_SPECIAL) && PlayerActor->target->motion.action == 0xb09)
             return;
 #if !TRIAL_ACTOR_CONTROLS
         if (!StoryState && CurrentMap == 12 &&
@@ -271,16 +271,16 @@ void ControlCurrentActorReady(void)
             break;
         }
     }
-    if (((short)CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000))
+    if (((short)CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK))
     {
         StartCurrentActorAttack();
         return;
     }
-    if (CurrentInput & 0x2000)
+    if (CurrentInput & PAD_SPECIAL)
     {
         if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
-            if (*(unsigned int *)CurrentActor->pad.history == 0x20002000)
+            if (*(unsigned int *)CurrentActor->pad.history == ((PAD_SPECIAL << 16) | PAD_SPECIAL))
                 CurrentAction = 0x701;
             else
                 CurrentAction = 0x110;
@@ -289,26 +289,26 @@ void ControlCurrentActorReady(void)
             CurrentAction = 0x110;
         CurrentActionSpeed = 1;
     }
-    else if ((CurrentInput & 0x8000) && CurrentActorMotion->loop)
+    else if ((CurrentInput & PAD_ATTACK) && CurrentActorMotion->loop)
     {
         CurrentAction = 0x701;
         CurrentActionSpeed = 1;
     }
-    else if (CurrentInput & 0x800)
+    else if (CurrentInput & PAD_CROUCH)
     {
         CurrentAction = 0x200;
         CurrentActionSpeed = 1;
     }
-    else if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000))
+    else if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
         StartCurrentActorJump();
-    else if (CurrentInput & 0x1000)
+    else if (CurrentInput & PAD_USE_ITEM)
         StartCurrentActorItem();
-    else if (CurrentInput & 0x10)
+    else if (CurrentInput & PAD_UP)
     {
         CurrentAction = 0x103;
         CurrentActionSpeed = 1;
     }
-    else if (CurrentInput & 0x40)
+    else if (CurrentInput & PAD_DOWN)
     {
         CurrentAction = 0x104;
         CurrentActionSpeed = 1;

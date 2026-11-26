@@ -47,7 +47,7 @@ void ControlCurrentActorJump(void)
         CurrentActorPosition->vx -= CurrentActorVelocity->vx;
         CurrentActorPosition->vz -= CurrentActorVelocity->vz;
     }
-    if ((CurrentInput & 0x4000) && (~CurrentActor->pad.previous & 0x4000) &&
+    if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP) &&
         CurrentActorVelocity->vy > 0 && CurrentAction != 0x605 && CurrentAction != 0x607)
     {
         TerrainOptions = 1;
@@ -72,19 +72,19 @@ void ControlCurrentActorJump(void)
                     CurrentActorRotation->vy = adjustment + 2048);
         }
     }
-    else if (((short)CurrentInput & 0x8000) && CurrentActorVelocity->vy > 0 && CurrentAction != 0x607)
+    else if (((short)CurrentInput & PAD_ATTACK) && CurrentActorVelocity->vy > 0 && CurrentAction != 0x607)
         StartCurrentActorAttack();
-    else if (CurrentInput & 0xf0)
+    else if (CurrentInput & PAD_DIRECTIONS)
     {
         side = 0;
         forward = 0;
-        if (CurrentInput & 0x10)
+        if (CurrentInput & PAD_UP)
             forward = 10;
-        if (CurrentInput & 0x40)
+        if (CurrentInput & PAD_DOWN)
             forward = -10;
-        if (CurrentInput & 0x80)
+        if (CurrentInput & PAD_LEFT)
             side = 10;
-        if (CurrentInput & 0x20)
+        if (CurrentInput & PAD_RIGHT)
             side = -10;
         GetMoveSpeed(&move, forward, side, CurrentActorRotation->vy);
         move.vx += CurrentActorVelocity->vx;

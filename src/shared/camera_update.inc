@@ -17,7 +17,7 @@ void UpdateCamera(void)
 
     selection = 0;
     drawn = (int)(CameraActor->flags & ACTOR_WEAPON_DRAWN) >> 6;
-    if ((CameraActor->pad.buttons & 0x400) &&
+    if ((CameraActor->pad.buttons & PAD_LOOK) &&
         CameraMode != CAMERA_ITEM_AIM && CameraMode != CAMERA_WAIT_RECOVERY &&
         CameraMode != CAMERA_DAMAGE && CameraMode != CAMERA_DEATH &&
         CameraMode != CAMERA_FREEZE && CameraSnap == 0 &&
@@ -40,7 +40,7 @@ void UpdateCamera(void)
             CameraMode = CAMERA_DEATH;
             CameraDeathStyle = 0;
             CameraHoldTicks = 0;
-        } else if (!(CameraActor->pad.buttons & 0x400) && CameraMode == CAMERA_LOOK)
+        } else if (!(CameraActor->pad.buttons & PAD_LOOK) && CameraMode == CAMERA_LOOK)
             CameraMode = CAMERA_NORMAL;
         goto apply;
     } else if (CameraMode == CAMERA_REVERSE) {

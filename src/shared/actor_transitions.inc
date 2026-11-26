@@ -107,7 +107,7 @@ void ControlCurrentActorTransitions(void)
                 }
             }
         }
-        else if ((short)CurrentInput & 0x8000)
+        else if ((short)CurrentInput & PAD_ATTACK)
             StartCurrentActorAttack();
         break;
     case 3:
@@ -140,8 +140,8 @@ void ControlCurrentActorTransitions(void)
             if (CurrentActor == CameraActor && CameraMode == 19)
                 CameraMode = CAMERA_NORMAL;
         }
-        if ((CurrentInput & 0x800) && ((CurrentInput & 0x4000) &&
-            (~CurrentActor->pad.previous & 0x4000)))
+        if ((CurrentInput & PAD_CROUCH) && ((CurrentInput & PAD_JUMP) &&
+            (~CurrentActor->pad.previous & PAD_JUMP)))
         {
             CurrentAction = 0x220;
             CurrentActionSpeed = 1;

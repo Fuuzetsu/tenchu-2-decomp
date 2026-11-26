@@ -15,9 +15,9 @@ short GetActorComboInput(int reach, short cone)
             input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -300)
             input = PAD_LEFT;
-        input |= 0x8000;
+        input |= PAD_ATTACK;
     }
-    if (CurrentActor->pad.buttons & 0x8000)
-        input &= 0x7fff;
+    if (CurrentActor->pad.buttons & PAD_ATTACK)
+        input &= (0xffff & ~PAD_ATTACK);
     return input;
 }
