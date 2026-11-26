@@ -19725,3 +19725,30 @@ layout differs from T2 and was not copied. The evidence for T2 names is the loca
 matching code cited above. Seven affected complete nonmatching drafts also
 retain identical compiled code/data and relocation entries. Ignored compile
 comparisons are in .build/input-actions-20261127/; no game runtime checks run.
+
+## Startup memory-card dialog (2026-11-27)
+
+PollStartupMemoryCard at MENU 8010ea98..8010f290 is recovered from its complete
+original instructions, its two switch tables at 80100764/801007bc, and the main
+caller at 8010f960. Readable C matches all 2040 text bytes and 184 table bytes,
+including its 104-byte frame. Existing matching UpdateMenuCardLoad supplies the
+already-reviewed service, filename, message and saved-state types; startup has
+separate state/timer/retry/checked/buffer words at 801394b8..801394c8.
+
+The source retains pre-poll missing-card handling, the immediate init-to-sync
+fallthrough, the post-increment sixty-tick wait, one missing-card retry, automatic
+completion when no save exists, the checksum-guarded 2088-byte payload copy and
+buffer disposal. main's additional ReadPadPorts call stays unchanged. Formatting
+states 14..19 remain despite no transition in this routine entering state 14;
+11/12/21 remain exclusions in the initial missing-card switch without action cases.
+Their presence is not proof that another caller can reach them. The checked word
+is written here but has no other reference in the bounded MENU game region.
+
+The opaque SDK entry MemCardFormat at 8012db88 returns zero on successful format.
+The game call and original Japanese message table establish formatting and its
+success/failure handling; a bounded entry inspection shows the existing library
+completion guard and error-result translation. Read-only T1 reference
+../tenchu-decomp/src/main.exe/memcard.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies the candidate API declaration;
+no SDK implementation is recovered or counted. Ignored evidence is
+.build/menu-startup-card-20261127/. No game runtime checks run.

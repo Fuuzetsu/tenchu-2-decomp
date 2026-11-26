@@ -43,13 +43,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 119 |
+| MENU.EXE | 120 |
 | SAVE.EXE | 54 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,242 |
+| Total, counting shared functions once per image | 1,243 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -89,10 +89,10 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 119 matching C, six
-handwritten functions, ten complete drafts and four bodies without complete C
-recovery. The separate narrated prologue has a complete draft. Font selection,
-card saving, startup card handling and mission selection still need complete C.
+MENU's bounded game-text census now has 139 entries: 120 matching C, six
+handwritten functions, ten complete drafts and three bodies without complete C
+recovery. The separate narrated prologue has a complete draft. The startup card controller and both switch tables match. Font selection,
+card saving and mission selection still need complete C.
 Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
@@ -124,8 +124,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,278 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,242
+The total of 1,279 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,243
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17292,3 +17292,25 @@ edits. No game runtime checks run. Counts are unchanged: 1242 matching game C
 functions plus 36 SDK functions, 29 main drafts and 35 trial drafts. Evidence is
 .build/input-actions-20261127/. Continue remaining main/trial matches and standalone
 source recovery; the goal remains active and incomplete.
+
+## Matching startup memory-card controller (2026-11-27)
+
+Starting from e2c6c9e, PollStartupMemoryCard matches 2040 text bytes and both
+switch tables (184 bytes), including its 104-byte frame. Its separate state,
+retry count, buffer and checked marker are named. Source retains pre-poll missing-
+card handling, init/sync fallthrough, the post-increment wait threshold, retry
+then continuation when a card remains absent, no-save completion, checksum copy
+and disposal. Original formatting states remain even though this routine never
+transitions into their first state. The SDK format call remains opaque.
+
+MENU now has 120 matching game functions / 36316 text bytes / 85 text units and
+413 C rodata bytes. Its bounded census is 120 matching C, six handwritten
+functions, ten complete drafts and three bodies without complete C recovery.
+Overall totals are 1243 matching game C functions plus 36 SDK functions (1279 /
+586864 C text bytes / 943 text units), with 4723 C rodata bytes. Initialized and
+small-data ownership are unchanged; main/trial draft counts remain 29/35.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Evidence
+is .build/menu-startup-card-20261127/. Continue remaining main/trial matching gaps,
+menu saving/mission selection, other standalone code and complete data ownership;
+the full goal remains active.

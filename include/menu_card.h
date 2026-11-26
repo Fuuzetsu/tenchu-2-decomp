@@ -53,6 +53,26 @@ enum MenuCardLoadPhase {
     MENU_CARD_LOAD_NO_SAVE = 23
 };
 
+/* Startup keeps its own state/buffer. The format states are retained even
+ * though no transition in this controller enters FORMAT_FRAME1. */
+enum StartupCardPhase {
+    STARTUP_CARD_INIT = 0,
+    STARTUP_CARD_SYNC = 1,
+    STARTUP_CARD_CHECK = 2,
+    STARTUP_CARD_READ = 3,
+    STARTUP_CARD_DONE = 4,
+    STARTUP_CARD_FAILED = 5,
+    STARTUP_CARD_UNFORMATTED = 13,
+    STARTUP_CARD_FORMAT_FRAME1 = 14,
+    STARTUP_CARD_FORMAT_FRAME2 = 15,
+    STARTUP_CARD_FORMAT_FRAME3 = 16,
+    STARTUP_CARD_FORMAT = 17,
+    STARTUP_CARD_FORMAT_FAILED = 18,
+    STARTUP_CARD_FORMAT_DONE = 19,
+    STARTUP_CARD_MISSING = 22,
+    STARTUP_CARD_NO_SAVE = 23
+};
+
 enum MenuCardMessage {
     MENU_CARD_MESSAGE_MISSING = 3,
     MENU_CARD_MESSAGE_MISSING_DETAIL = 4,
@@ -61,9 +81,14 @@ enum MenuCardMessage {
     MENU_CARD_MESSAGE_NO_SAVE = 9,
     MENU_CARD_MESSAGE_READING = 12,
     MENU_CARD_MESSAGE_LOAD_DONE = 14,
+    MENU_CARD_MESSAGE_FORMATTING = 16,
+    MENU_CARD_MESSAGE_FORMAT_DONE = 17,
+    MENU_CARD_MESSAGE_FORMAT_FAILED = 18,
     MENU_CARD_MESSAGE_LOAD_FAILED = 19,
     MENU_CARD_MESSAGE_CHECKING = 22,
-    MENU_CARD_MESSAGE_KEEP_INSERTED = 32
+    MENU_CARD_MESSAGE_KEEP_INSERTED = 32,
+    MENU_CARD_MESSAGE_INSERT_TO_SAVE = 44,
+    MENU_CARD_MESSAGE_INSERT_TO_SAVE_DETAIL = 45
 };
 
 enum MenuSaveFileLayout {
@@ -81,6 +106,9 @@ extern int MenuCardTransferBytes, MenuCardTransferOffset;
 extern void *MenuCardTransferBuffer;
 extern int MenuCardLoadState, MenuCardLoadTicks;
 extern char *MenuCardLoadBuffer;
+extern int StartupCardState, StartupCardTicks, StartupCardMissingRetries;
+extern int StartupCardChecked;
+extern char *StartupCardBuffer;
 
 /* A negative port drains completion only; values above one alternate ports. */
 int PollMenuMemoryCard(int port);
@@ -104,6 +132,7 @@ void MemCardStop(void);
 void MemCardEnd(void);
 int MemCardSync(int mode, int *command, int *result);
 int MemCardExist(int channel);
+int MemCardFormat(int channel);
 int MemCardAccept(int channel);
 int MemCardReadFile(int channel, char *name, void *data, int offset, int size);
 int MemCardWriteFile(int channel, char *name, void *data, int offset, int size);

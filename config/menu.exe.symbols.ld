@@ -463,3 +463,11 @@ PROVIDE(VolumeDirectories = 0x80139650);
 PROVIDE(VolumeDirectoryCount = 0x80139368);
 PROVIDE(VolumeSeekPosition = 0x801394f4);
 PROVIDE(LoadFilePack = 0x801032a4);
+
+/* Startup's separate card dialog state. */
+PROVIDE(StartupCardState = 0x801394b8);
+PROVIDE(StartupCardTicks = 0x801394bc);
+PROVIDE(StartupCardMissingRetries = 0x801394c0);
+PROVIDE(StartupCardChecked = 0x801394c4);
+PROVIDE(StartupCardBuffer = 0x801394c8);
+PROVIDE(MemCardFormat = 0x8012db88);

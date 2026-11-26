@@ -9881,6 +9881,27 @@
       }
     },
     {
+      "start": "0xf298",
+      "size": 2040,
+      "source": "src/menu.exe/card_startup.c",
+      "functions": [
+        "PollStartupMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "StartupCardState",
+        "StartupCardTicks",
+        "StartupCardMissingRetries",
+        "StartupCardChecked",
+        "StartupCardBuffer"
+      ],
+      "rodata": {
+        "start": "0xf64",
+        "size": 184
+      }
+    },
+    {
       "start": "0xfa90",
       "size": 68,
       "source": "src/shared/save_checksum.c",

@@ -153,9 +153,9 @@
 801032a4	240	LoadFilePack	Complete nonmatching/game.exe/file_pack_load.c shared draft; seven changed original reference words; original 112-byte frame versus 32 in C
 80103708	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c shared draft; 85 changed original reference words; compiles to 1384 bytes
 
-# Reviewed menu-specific boundaries; no matching C credit.
+# Reviewed menu-specific boundaries; individual source status follows.
 8010a62c	268	SelectMenuFont	Complete original body reviewed: local palette copy, font/region setup, LoadImage and DrawSync; no complete matching draft, unexplained 144-byte frame
 8010da98	4096	UpdateMenuCardSave	Contiguous prologue through return, called by save-options controller at 8010d47c; internal switch tables stay in this body; source recovery outstanding
-8010ea98	2040	PollStartupMemoryCard	Contiguous prologue through return, main caller at 8010f960; internal switch tables stay in this body; source recovery outstanding
+8010ea98	2040	PollStartupMemoryCard	Exact C and both switch tables (184 bytes); main caller, private state/buffer, missing-card retry, checksum copy and original format-only states reviewed
 8010ff30	3708	RunMissionMenu	Contiguous framed controller through return at 80110da8, called by main at 8010fa04; separate prologue-screen call at 80110d4c; source recovery outstanding
 80110dac	1168	RunPrologueScreen	Complete C draft in nonmatching/menu.exe/prologue.c; 1140 compiled bytes and exact 112-byte frame; narration, twenty text panels, input/fades and disposal recovered
