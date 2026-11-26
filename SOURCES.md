@@ -20212,3 +20212,40 @@ selects sprite 3's second vertical quarter, places it at X=i*16-24/Y=9 and tints
 one sprite red using (ticks>>3)&3. The other components remain 128; highlighted
 green/blue become 64. Complete linked comparisons preserve all stores and calls.
 Ignored evidence is .build/trial-text-draw-20261127/. No game runtime checks run.
+
+## Trial confirmation controller and exact prompt wrappers (2026-11-27)
+
+JP TRIAL.EXE 80055ad8..80055e50 is the complete UpdateTrialConfirmation boundary.
+The readable draft snapshots both pointer values from MenuCardChoices at
+8007a8d0 into a local array before any callbacks. The two labels are はい at
+8008403c and いいえ at 80084034. Existing src/menu.exe/card_choices.c compiles
+exactly for this image too, owning eight data bytes and thirteen sdata bytes,
+including one byte of alignment between the strings. No sibling or SDK source
+is imported.
+
+The controller clears TrialMenuRepeatTicks and skips input when the signed-short
+80083f76 gate is nonzero. Cancel wins over simultaneous confirm. Confirm chooses
+accept only for selection zero; every nonzero selection declines. Up/down toggles
+the low choice bit after sound 5; accept/decline use sounds 2/3. Return values are
+0 pending, 1 accept and 2 decline. Each font-colour component retains its separate
+pointer reload. The selected label is drawn red first, then both labels black,
+with original short Y narrowing; one- and two-line messages have distinct Y
+layouts. Font colour is restored to 128 before drawing sprite 13's notice panel.
+No input bounds or altered selection rules are added.
+
+The complete draft emits 884 rather than 888 bytes. All instructions through
+80055dfc agree; the final blue store fills the GetTrialMenuSprite call delay slot
+instead of preceding it, removing the original load-delay nop. Direct final
+stores and an inner choice scope do not restore that schedule. The readable
+source remains in nonmatching/trial.exe/menu_confirmation.c.
+
+PollTrialConfirmation 80055e50/108, UpdateTrialOverwriteConfirmation
+80055ebc/96 and UpdateTrialDefaultConfirmation 80055f1c/88 all match exactly.
+The retained choice halfword is 80083f3a. Poll's negative mode resets it to No
+without drawing; normal updates use the question pointer at 8007a8f0, draw
+0xa1/0x22 prompts and reset to No after either outcome. The separate default
+wrapper retains the same normal path. The overwrite wrapper reads entries 5/6
+of the eight-pointer file catalog at 8007a964: the Japanese overwrite question
+and its null second line. This catalog and the confirmation-message table stay
+preserved data pending complete ownership. Ignored static comparison/build
+evidence is .build/trial-confirmation-20261127/. No game runtime checks run.

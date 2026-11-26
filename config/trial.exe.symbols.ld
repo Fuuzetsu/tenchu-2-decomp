@@ -1252,3 +1252,16 @@ PROVIDE(TrialMenuCardMessages = 0x8007a80c);
 PROVIDE(TrialMenuDigitNames = 0x8007a2b8);
 PROVIDE(TrialMenuCardActivityTicks = 0x80083f20);
 PROVIDE(TrialMenuCardPreviousVBlank = 0x80083f84);
+
+/* Shared trial yes/no confirmation. */
+PROVIDE(UpdateTrialConfirmation = 0x80055ad8);
+PROVIDE(TrialMenuConfirmationInputDisabled = 0x80083f76);
+PROVIDE(MenuCardChoices = 0x8007a8d0);
+PROVIDE(MenuCardYesText = 0x8008403c);
+PROVIDE(MenuCardNoText = 0x80084034);
+PROVIDE(PollTrialConfirmation = 0x80055e50);
+PROVIDE(UpdateTrialOverwriteConfirmation = 0x80055ebc);
+PROVIDE(UpdateTrialDefaultConfirmation = 0x80055f1c);
+PROVIDE(TrialMenuConfirmationChoice = 0x80083f3a);
+PROVIDE(TrialMenuConfirmationMessages = 0x8007a8f0);
+PROVIDE(TrialMenuFileMessages = 0x8007a964);

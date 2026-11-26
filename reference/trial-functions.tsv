@@ -534,3 +534,8 @@
 80056704	104	DrawTrialCardWriteComplete	Exact C; Japanese write-complete message, button prompt and panel
 8005676c	136	DrawTrialCardFull	Exact C; two catalog lines for insufficient capacity, including existing empty second string, prompt and panel
 800567f4	236	DrawTrialCardActivity	Exact C; VBlank delta accumulator, four sliced sprites and one red highlight selected by signed ticks shifted three
+# Shared yes/no controller and prompt wrappers.
+80055ad8	888	UpdateTrialConfirmation	Complete nonmatching/trial.exe/menu_confirmation.c emits 884 bytes; matching prefix through final color reset, last blue store fills the GetTrialMenuSprite delay slot; input priority, choices, sounds and both layouts retained
+80055e50	108	PollTrialConfirmation	Exact C; negative mode resets to No without display, otherwise polls default question, draws prompts and restores No after either result
+80055ebc	96	UpdateTrialOverwriteConfirmation	Exact C; message/detail entries 5/6 in the file catalog, button prompts and retained choice reset
+80055f1c	88	UpdateTrialDefaultConfirmation	Exact C; default question, button prompts and retained choice reset

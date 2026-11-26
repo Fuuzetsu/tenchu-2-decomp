@@ -8887,6 +8887,31 @@
         "start": "0x72778",
         "size": 12
       }
+    },
+    {
+      "start": "0x44650",
+      "size": 292,
+      "source": "src/trial.exe/menu_confirm_prompts.c",
+      "functions": [
+        "PollTrialConfirmation",
+        "UpdateTrialOverwriteConfirmation",
+        "UpdateTrialDefaultConfirmation"
+      ],
+      "gp_externs": [
+        "TrialMenuConfirmationChoice"
+      ]
+    },
+    {
+      "source": "src/menu.exe/card_choices.c",
+      "functions": [],
+      "data": {
+        "start": "0x690d0",
+        "size": 8
+      },
+      "sdata": {
+        "start": "0x72834",
+        "size": 13
+      }
     }
   ],
   "trial/datamng.bin": [

@@ -65,6 +65,15 @@ enum TrialMenuCardMessage {
 extern char *TrialMenuCardMessages[], *TrialMenuDigitNames[];
 extern int TrialMenuCardActivityTicks, TrialMenuCardPreviousVBlank;
 
+enum TrialMenuDialogResult {
+    TRIAL_DIALOG_PENDING = 0,
+    TRIAL_DIALOG_ACCEPT = 1,
+    TRIAL_DIALOG_DECLINE = 2
+};
+extern short TrialMenuConfirmationInputDisabled;
+extern short TrialMenuConfirmationChoice;
+extern char *TrialMenuConfirmationMessages[], *TrialMenuFileMessages[8];
+
 void RunTrialSession(void);
 void LoadTrialMenu(void);
 void InitTrialMenuResources(void);
@@ -120,6 +129,10 @@ int DrawTrialCardWriteFailure(void);
 int DrawTrialCardWriteComplete(void);
 int DrawTrialCardFull(void);
 void DrawTrialCardActivity(void);
+int UpdateTrialConfirmation(char *message, char *detail, short *choice);
+int PollTrialConfirmation(int mode);
+int UpdateTrialOverwriteConfirmation(void);
+int UpdateTrialDefaultConfirmation(void);
 void SetTrialMenuTextMode(short mode);
 void UpdateTrialMenuButtonHints(short first, short second, short third);
 short SetTrialMenuImageArchive(void *data);

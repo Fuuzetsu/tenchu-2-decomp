@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 423 |
+| TRIAL.EXE | 426 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,12 +49,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,284 |
+| Total, counting shared functions once per image | 1,287 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 37 game/engine
+complete game source/data ownership or humanisation. TRIAL has 38 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -161,10 +161,12 @@ Settings reset, two-byte name trimming/cursor positioning and font-code lookup
 also match. Mission-record insertion is a complete draft; its sixteen-byte
 records now have verified time, effort, character, stealth-kill and name fields.
 Its text-span, centered, time/number and full-width renderers match, as do seven
-card-status notices and their VBlank-driven activity indicator.
+card-status notices and their VBlank-driven activity indicator. Three confirmation
+wrappers and yes/no label data also match; the shared confirmation controller is
+a complete draft with one remaining four-byte scheduling difference.
 
-The total of 1,320 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,284
+The total of 1,323 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,287
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17636,6 +17638,36 @@ bytes in 969 units; rodata stays 6,616, sdata becomes 862 and data 95,404 bytes 
 Ignored static comparison/build evidence is .build/trial-text-draw-20261127/.
 Continue the remaining TRIAL page/card controllers and main/trial matching gaps.
 The full goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial confirmation prompts and controller recovery (2026-11-27)
+
+Starting from bd4ab7c, the shared 888-byte yes/no controller has a complete
+884-byte draft. It snapshots the choice labels, resets key-repeat timing,
+preserves cancel-before-confirm priority, toggles the choice on vertical input,
+plays the original sounds and renders both one- and two-line layouts. Its prefix
+matches through the final text-colour reset; the compiler moves the final blue
+store into GetTrialMenuSprite's delay slot, eliminating one load-delay nop.
+Direct stores and a natural local-choice scope do not resolve that difference.
+No artificial padding or compiler device is retained, and the draft receives
+no matching credit.
+
+All three prompt wrappers match: 292 bytes in one unit. They retain default No,
+the negative-mode reset entry, overwrite/default messages, prompt ordering and
+selection reset after either result. The existing MENU/SAVE yes/no data source
+also matches TRIAL: eight pointer bytes and thirteen small-data bytes, including
+its original inter-string alignment.
+
+TRIAL reaches 426 game C plus eighteen retained SDK functions (444 functions /
+191,316 text bytes / 316 units), with 38 complete game drafts and six handwritten
+game functions. Data is 24,984 bytes in sixteen data-only units, with 29 sdata
+bytes. Overall matching C is 1,287 game plus 36 SDK functions, 595,368 text bytes
+in 970 units; rodata stays 6,616, sdata becomes 875 and data 95,412 bytes in 109
+data-only units. Evidence is .build/trial-confirmation-20261127/. Continue the
+remaining TRIAL page/card controllers and all main/trial matching gaps; source
+ownership and humanisation remain incomplete. The full goal stays active.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.
