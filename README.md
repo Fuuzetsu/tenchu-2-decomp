@@ -109,6 +109,13 @@ AI direction inputs now use the pad-button names throughout steering, patrol
 and combat. Packed forced-input words expose their button and countdown halves
 while retaining the original timer arithmetic and random transitions.
 
+Terrain classes, X/Z slopes and the actor's explicit blocker-contact flag now
+have shared names. Partial material-bit tests and the original unscaled blocker
+Y response remain unchanged. Main-game resource paths now have readable C
+ownership for mission, item, actor, map and campaign loading: 89 named strings,
+with four terrain paths shared exactly by TRIAL. This adds 2,269 initialized data
+bytes without changing matching function counts.
+
 Main-game map-object collision registration now matches all 564 bytes. Its
 separate non-solid branches retain the original halfword range test. Within the
 currently bounded main game region, the instruction inventory finds no uncovered
@@ -120,7 +127,7 @@ All thirteen images rebuild exactly, including preserved unrecovered spans.
 GAME.EXE currently contains **503 recovered
 C functions / 281,060 text bytes**: 485 game-region functions and eighteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
-small data, alongside 40,773 initialized data bytes. The effect dispatcher includes 48 reviewed
+small data, alongside 42,962 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load

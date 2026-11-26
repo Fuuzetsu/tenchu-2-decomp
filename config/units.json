@@ -4613,6 +4613,70 @@
         "MapDynamicObjects",
         "MapObjectDimensions"
       ]
+    },
+    {
+      "source": "src/game.exe/terrain_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x107c",
+        "size": 80
+      }
+    },
+    {
+      "source": "src/game.exe/map_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x12d0",
+        "size": 344
+      }
+    },
+    {
+      "source": "src/game.exe/item_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1480",
+        "size": 816
+      }
+    },
+    {
+      "source": "src/game.exe/campaign_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x18a0",
+        "size": 641
+      }
+    },
+    {
+      "source": "src/game.exe/menu_executable_path.c",
+      "functions": [],
+      "data": {
+        "start": "0x1b68",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/actor_resource_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xa00",
+        "size": 173
+      }
+    },
+    {
+      "source": "src/game.exe/motion_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x98c",
+        "size": 43
+      }
+    },
+    {
+      "source": "src/game.exe/actor_layout_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x10e4",
+        "size": 72
+      }
     }
   ],
   "game/event.bin": [
@@ -8687,6 +8751,14 @@
       "functions": [
         "AllocateMenuGlyph"
       ]
+    },
+    {
+      "source": "src/game.exe/terrain_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xfa0",
+        "size": 80
+      }
     }
   ],
   "trial/datamng.bin": [

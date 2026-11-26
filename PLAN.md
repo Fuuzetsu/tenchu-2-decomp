@@ -130,6 +130,11 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
+Main-game mission, actor, item, map and campaign paths now have readable C data
+ownership: 89 named strings in eight source units. The four terrain paths also
+match TRIAL. This recovers 2,269 initialized data bytes, while other resource
+strings, globals and complete source/data ownership remain outstanding.
+
 The total of 1,279 matching C functions includes 36 SDK functions, eighteen
 in each main/trial image. Those library functions are excluded from the 1,243
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
@@ -17366,3 +17371,23 @@ Matching counts and data ownership are unchanged: 1243 game C functions plus
 .build/terrain-names-20261127/. Named main-game resource paths still supplied by
 preserved spans are a concrete next source-ownership task alongside the remaining
 matches and humanisation. The full goal remains active and incomplete.
+
+## Main-game mission and engine resource strings (2026-11-27)
+
+Starting from 4d77938, eight readable data-only C sources now own 89 GAME.EXE
+resource strings: motion and actor loading, terrain variants, actor layouts,
+map/background/object files, inventory models, campaign screens, game modules,
+music and executable transitions. Identical strings at distinct original
+addresses remain separate. Four terrain strings also match TRIAL with shared
+source; its different motion directory is not replaced with the main value.
+
+GAME gains 2,189 initialized bytes in eight units (42,962 bytes / 38 data-only
+units). TRIAL gains 80 bytes in one unit (24,894 bytes / 13 units). Overall
+initialized C data is 94,274 bytes across 94 data-only units; C rodata/sdata remain
+4,738/762 bytes. Function and text counts stay 1,243 game C plus 36 SDK functions,
+586,864 text bytes / 943 units. Main/trial drafts stay 29/35.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Ignored
+evidence is .build/game-resource-paths-20261127/. Remaining main/trial matches,
+source/data boundaries and standalone recovery remain open; the goal is active.

@@ -19823,3 +19823,35 @@ and slope interpretation; the local T2 instructions and consumers determine
 the names. No Rust implementation is imported. Ten affected nonmatching drafts
 retain identical compiled code/data and relocation entries. Ignored evidence
 is .build/terrain-names-20261127/; no game runtime checks run.
+
+## Main-game resource path ownership (2026-11-27)
+
+Eight new data-only sources recover 89 named strings from GAME.EXE, with names
+and types already established by their T2 callers. The owned spans are:
+
+- motion_paths.c: 8001218c..800121b7, 43 bytes;
+- actor_resource_paths.c: 80012200..800122ad, 173 bytes;
+- terrain_paths.c: 8001287c..800128cc, 80 bytes;
+- actor_layout_paths.c: 800128e4..8001292c, 72 bytes;
+- map_paths.c: 80012ad0..80012c28, 344 bytes;
+- item_paths.c: 80012c80..80012fb0, 816 bytes;
+- campaign_paths.c: 800130a0..80013321, 641 bytes;
+- menu_executable_path.c: 80013368..8001337c, 20 bytes.
+
+These are C character arrays with readable path/format literals, not embedded
+assets. Original capitalization, drive prefixes, separators, disc version
+suffixes and duplicate strings at separate addresses remain unchanged. Natural
+inter-string alignment is included; trailing unowned padding is not.
+InitTerrain, LoadMissionMap, LoadStoryMap, InitMapObjects, InitMissionItems,
+LoadActorResources, LoadMissionActors, RunMission and the campaign presentation
+consumers establish their purposes. The actor-layout diagnostic retains the
+original message and format arguments. Switch tables between groups remain
+separate source spans or unresolved draft data.
+
+TRIAL has identical terrain strings and symbol offsets at 800127a0..800127f0,
+so it reuses terrain_paths.c. Its motion directory instead ends in mot2 rather
+than mot; the main motion source is deliberately not reused there. No sibling
+code or guessed T1 path is imported: these values come directly from the verified
+Japanese T2 images and their already-reviewed consumers. All thirteen images
+rebuild exactly. Ignored boundary/value evidence is under
+.build/game-resource-paths-20261127/; no game runtime checks run.
