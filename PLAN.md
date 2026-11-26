@@ -45,11 +45,11 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/mapmake.bin | 17 |
 | MENU.EXE | 102 |
 | SAVE.EXE | 49 |
-| SLPS_030.40 | 40 |
+| SLPS_030.40 | 44 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,211 |
+| Total, counting shared functions once per image | 1,215 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -76,7 +76,10 @@ also shares the existing region setter. Further screen/control flows, card
 dialogs and complete game-code inventories remain
 outstanding. The eleven game-side movie streaming functions now match in each
 of game/movie.bin, menu/movie.bin and open/movie.bin. The opening copy retains
-its three larger wait limits; the MDEC/VLC library remains opaque.
+its three larger wait limits; the MDEC/VLC library remains opaque. Boot startup,
+screen clearing, movie playback and the logo controller now match, with the
+shared handwritten spline evaluator counted separately. Further boot helpers
+and its complete game-code/data census remain outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -98,8 +101,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,247 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,211
+The total of 1,251 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,215
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17030,3 +17033,31 @@ and restored; no artificial register use or padding is added. The earlier trial
 corpse candidate still differs in return scheduling and remains unadopted.
 Ignored evidence is .build/ai-direction-inputs-20261127/. Continue unresolved
 engine matches and readable standalone/module code; the complete goal is active.
+
+## Matching boot startup, movies and logo (2026-11-27)
+
+Starting from 4b1f605, boot main, ClearBootScreen, RunBootMovie and ShowBootLogo
+match all 900 original bytes in four C units. Startup retains the 180-VSync delay,
+subsystem order, opening-module load, 119/210-frame movie arguments and menu
+handoff. The movie loop retains first-frame decode suppression, exact button
+comparisons, the frame-limit subtraction and volume/graphics restoration.
+The logo keeps eight-unit brightness steps, its signed-byte fade-in threshold,
+ninety-tick hold and disposal. Both input loops retain the original first use
+of an incoming saved register. The logo's presence does not establish reachability.
+
+The 204-byte boot EvaluateSpline body is identical to the reviewed handwritten
+GAME implementation and now reuses that assembly source. It earns no C credit.
+The preceding 36-byte ClampInt also matches GAME's original body, but its shared
+C draft still emits 40 bytes and remains nonmatching. CRT helpers stay opaque.
+
+Boot now has 44 matching game C functions / 10,032 text bytes / 28 text units,
+plus one reviewed handwritten game function / 204 bytes. Overall totals are
+1,215 matching game functions plus 36 retained SDK functions (1,251 / 577,408
+C text bytes / 929 text units). Read-only and initialized data ownership is
+unchanged. Required check-all passes all thirteen exact images; test passes
+37 build-tool tests and Python lint/format for 297 files. No runtime checks run.
+
+Ignored evidence is .build/boot-flow-20261127/. Continue remaining main/trial
+matches, standalone controllers/helpers and game source/data humanisation.
+Boot's broader game-code boundaries and the whole-project audit remain open;
+the complete goal is active and incomplete.

@@ -10754,6 +10754,47 @@
       "gp_externs": [
         "CurrentOrderingTable"
       ]
+    },
+    {
+      "start": "0x4838",
+      "size": 172,
+      "source": "src/slps_030.40/main.c",
+      "functions": [
+        "main"
+      ]
+    },
+    {
+      "start": "0x48e4",
+      "size": 92,
+      "source": "src/slps_030.40/clear_screen.c",
+      "functions": [
+        "ClearBootScreen"
+      ]
+    },
+    {
+      "start": "0x4940",
+      "size": 280,
+      "source": "src/slps_030.40/movie_sequence.c",
+      "functions": [
+        "RunBootMovie"
+      ]
+    },
+    {
+      "start": "0x4a58",
+      "size": 356,
+      "source": "src/slps_030.40/logo.c",
+      "functions": [
+        "ShowBootLogo"
+      ]
+    },
+    {
+      "start": "0x476c",
+      "size": 204,
+      "kind": "asm",
+      "source": "src/game.exe/spline_evaluate.s",
+      "functions": [
+        "EvaluateSpline"
+      ]
     }
   ],
   "trial/menulay.bin": [

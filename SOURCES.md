@@ -19355,3 +19355,36 @@ no implementation or debug-name identity is newly imported. Fresh T2 bait-body
 inspection finds S6 only at 80033940 (save), 80033984 (initialization) and
 80033fb4 (restore); the unresolved draft is not padded to imitate it. Ignored
 evidence is .build/ai-direction-inputs-20261127/. Siblings remain read-only.
+
+## Boot startup and opening presentation (2026-11-27)
+
+Primary evidence is the hash-verified JP SLPS_030.40 in config/images.json.
+main at 80016038 (172 bytes), ClearBootScreen at 800160e4 (92), RunBootMovie at
+80016140 (280) and ShowBootLogo at 80016258 (356) compile exactly. CRT startup's
+call at 8002e6f8 confirms main and does not consume its return register; the
+opaque compiler __main helper is at 8002e71c. Main's literal references bind
+the opening module, Acquire/Activision STR paths and menu handoff without
+committing their original asset bytes. The four movie exports agree with the
+independently recovered open/movie.bin load address and source.
+
+RunBootMovie reads incoming S2 at 800161cc before its first pad-result assignment;
+ShowBootLogo similarly reads S3 at 800162ac. Their C retains these uninitialized
+first-input comparisons, as does the existing main-game movie source, rather
+than changing the original behavior. Skip comparisons remain exact equality
+against 8 and 0x2000. The logo's brightness step, signed-byte threshold and
+ninety-tick hold follow its original instructions. No call-path reachability is
+inferred for that separate routine.
+
+Boot EvaluateSpline at 80015f6c is byte-identical for all 204 bytes to GAME at
+8002f628, including the original GTE command and scheduling. Its existing
+reviewed handwritten source and provenance are reused, with assembly coverage
+separate from C. Boot ClampInt at 80015f48 is byte-identical for all 36 bytes to
+GAME at 8002f604; the existing shared C draft still emits 40 and earns no match.
+No SDK/CRT implementation is newly recovered.
+
+T1 main's signature was inspected read-only in ../tenchu-decomp/src/menu.exe/MAIN.C
+at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 as context, not identity proof.
+No sibling implementation is newly imported. Ignored comparisons and build logs
+are .build/boot-flow-20261127/. All thirteen images rebuild exactly and the
+required build-tool tests plus Python lint/format pass. No runtime checks are
+added or executed; sibling repositories remain read-only.
