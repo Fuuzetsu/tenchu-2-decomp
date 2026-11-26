@@ -28,8 +28,14 @@ enum TitleMovieOptions {
 
 enum MenuButtons {
     MENU_BUTTON_START = 8,
+    MENU_BUTTON_L2 = 0x100,
+    MENU_BUTTON_R2 = 0x200,
+    MENU_BUTTON_L1 = 0x400,
+    MENU_BUTTON_R1 = 0x800,
+    MENU_BUTTON_TRIANGLE = 0x1000,
     MENU_BUTTON_CONFIRM = 0x2000,
-    MENU_BUTTON_CANCEL = 0x4000
+    MENU_BUTTON_CANCEL = 0x4000,
+    MENU_BUTTON_SQUARE = 0x8000
 };
 
 enum MenuTextMode {
@@ -125,7 +131,7 @@ int PollStartupMemoryCard(void);
 extern char MenuSoundBankPath[];
 void LoadMenuSound(short mode, short unused);
 extern char MenuMotionPath[];
-void LoadMenuMotion(short mode);
+void LoadMenuMotion(short mode, short unused);
 short RunTitleMenu(void);
 void RunMissionMenu(void);
 void RunPrologueScreen(void);

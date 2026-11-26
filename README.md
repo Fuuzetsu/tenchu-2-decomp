@@ -62,7 +62,9 @@ The title, records and separate narrated prologue controllers remain complete
 nonmatching drafts. MENU's startup memory-card controller and both switch tables
 also match.
 Its bounded game-text census has 139 entries: 120 matching C, six handwritten
-functions, eleven complete drafts and two bodies still needing complete C recovery.
+functions, twelve complete drafts and font selection still needing complete C recovery.
+The mission selector has a complete draft; its layout, motion registry, unlock
+sequences and resource paths match.
 Its music/narration catalogs and prologue paths also match. The full save dialog
 has a readable draft; its memory-card title and yes/no labels and pointer table match.
 SAVE.EXE has 72 matching C functions / 15,596 text bytes. Its startup, executable

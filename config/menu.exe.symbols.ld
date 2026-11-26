@@ -480,3 +480,20 @@ PROVIDE(MenuCardSaveBuffer = 0x801394b4);
 PROVIDE(MenuSaveTitle = 0x8010061c);
 PROVIDE(MemCardCreateFile = 0x8012da8c);
 PROVIDE(MenuCardChoices = 0x801301b0);
+
+/* Mission selection resources, authored motion choices and input sequences. */
+PROVIDE(MissionMenuImagePath = 0x80101184);
+PROVIDE(MissionMenuFontPath = 0x801011a4);
+PROVIDE(MissionMenuRikimaruName = 0x801011c4);
+PROVIDE(MissionMenuAyameName = 0x801394dc);
+PROVIDE(MissionMenuTatsumaruName = 0x801011d0);
+PROVIDE(MissionMenuTextureFormat = 0x801011dc);
+PROVIDE(MissionMenuModelDirectory = 0x801011e8);
+PROVIDE(MissionMenuModelFormat = 0x80101200);
+PROVIDE(MissionMenuMusicPath = 0x8010120c);
+PROVIDE(GameExecutablePath = 0x80101228);
+PROVIDE(MissionMenuBriefings = 0x80130cb0);
+PROVIDE(MissionMenuImageLayout = 0x80130e54);
+PROVIDE(MissionMenuMotions = 0x80130f14);
+PROVIDE(MissionMenuUnlockCharacterInput = 0x80130f4c);
+PROVIDE(MissionMenuUnlockMissionsInput = 0x80130f80);

@@ -3,7 +3,7 @@
 #include "memory.h"
 #include "menu.h"
 
-void LoadMenuMotion(short mode)
+void LoadMenuMotion(short mode, short unused)
 {
     MotionData **cursor;
     MotionData *motion;

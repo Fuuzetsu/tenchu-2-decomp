@@ -19955,3 +19955,51 @@ left inside that region: 72 matching C, one handwritten spline, six complete
 nonmatching drafts and font selection without complete C. This does not finish
 data ownership or whole-image discovery. Ignored assembly, comparison, census
 and build evidence is .build/save-controller-20261127/. No game runtime checks run.
+
+## Mission selector, unlock sequences and authored menu data (2026-11-27)
+
+The complete MENU controller at 8010ff30/3708 now has readable source in
+nonmatching/menu.exe/mission.c. Evidence is its original instructions, the title
+selection call in main, existing T2 engine callees and its referenced local data.
+No sibling implementation is imported. The draft covers all three model loads,
+shared motion setup, six motion-root edits, character-turn animation, mission
+scrolling, record/rank visibility, three-line briefing drawing, fading, cleanup,
+optional prologue and GAME.EXE handoff. The original 440-byte frame is reproduced;
+text remains 3692 versus 3708 bytes. Differences include backdrop copy and width
+reloads, camera-target address formation, register allocation, byte-flag constants
+and quad-coordinate scheduling. No compiler-only padding or register pins are used.
+
+The controller's input word and thirty-entry changed-input history are originally
+uninitialized. History shifts only when input changes and retains zero releases
+and signed button combinations. The 26-entry sequence sets the Tatsumaru unlock
+bit; the eighteen-entry sequence replaces only zero mission times with 59999,
+without rewriting cleared records or changing ranks. Menu navigation still needs
+a zero previous input and zero fade. Character switching waits for the previous
+turn to finish, while mission movement and confirmation keep their original gates.
+The prologue condition checks the character's first record even when another
+mission is selected. The final handoff publishes character/mission and clears
+only the existing return-menu and skip-gameplay flags.
+
+The view setup retains its unusual double write to view Z and leaves view Y
+unchanged. Model root X/Y and X rotation, shared motion-key X/Z changes, per-frame
+rotation, polygon coordinates, narrow dimensions and render/cleanup order remain
+explicit. The two LoadMenuMotion callers pass two short arguments, (0,0) and
+(-1,-1); its declaration now includes the ignored second argument. That ABI
+correction leaves its matching implementation unchanged.
+
+Four data-only sources add 524 exact bytes:
+
+- mission_paths.c: 184 initialized bytes at 80101184..8010123c and six small-data
+  bytes at 801394dc; paths, format strings and model stems retain original spelling;
+- mission_layout.c: nineteen ten-byte image records at 80130e54, including the
+  terminator and original sprite/background priorities;
+- mission_motions.c: seven eight-byte registrations at 80130f14, three idle and
+  three turn actions followed by the -1/-1 sentinel;
+- mission_unlock.c: the 26- and eighteen-entry signed input tables at 80130f4c
+  and 80130f80, with named direction and menu button bits.
+
+The 33 three-line briefing entries have a typed declaration and reviewed consumer,
+but are still preserved data, not recovered source ownership. MENU's bounded
+census remains 139 entries: 120 matching C, six handwritten, twelve complete
+nonmatching drafts and font selection without complete C. Ignored evidence is
+.build/mission-selector-20261127/. No game runtime checks run.

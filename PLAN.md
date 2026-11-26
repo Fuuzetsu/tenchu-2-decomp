@@ -90,11 +90,12 @@ The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
 MENU's bounded game-text census now has 139 entries: 120 matching C, six
-handwritten functions, eleven complete drafts and two bodies without complete C
+handwritten functions, twelve complete drafts and one body without complete C
 recovery. The separate narrated prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
-Font selection and mission selection still need complete C.
-Music/narration catalogs and the prologue resource paths match; data ownership
+The mission selector has a complete readable draft, with matching layout,
+motion registry, unlock sequences and resource paths. Font selection still
+needs complete C. Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
 SAVE's startup, executable handoff, 960-column screen clear and original empty
@@ -17460,3 +17461,29 @@ tests and Python lint/format for 297 files. No game runtime checks run. Ignored
 evidence is .build/save-controller-20261127/. Remaining main/trial matching gaps,
 menu mission selection, font selection and full game source/data ownership still
 need work; the goal remains active and incomplete.
+
+## Mission selector recovery and matching menu data (2026-11-27)
+
+Starting from 46fd4ba, RunMissionMenu has a complete readable draft for model and
+motion setup, character turns, mission selection, briefings, two unlock sequences,
+fade/cleanup and the prologue/game handoff. It emits 3,692 versus 3,708 text bytes
+with the original 440-byte frame. Uninitialized input/history, view-Y retention,
+the two view-Z writes, record gating and first-record prologue condition remain.
+The motion loader's ignored second argument is now declared from both callers;
+its matching body stays unchanged.
+
+Four matching data-only sources add 524 bytes for resource paths/model stems,
+nineteen layout records, seven motion registrations and both signed input tables.
+MENU now owns 2,591 initialized data bytes in 24 data-only units and 46 sdata
+bytes; its rodata remains 1,345 bytes. Overall initialized/small-data ownership is
+95,184/850 bytes across 104 data-only units; rodata remains 6,616 bytes.
+Matching text/function counts stay 590,616 / 959 units and 1,261 game C plus 36
+retained SDK functions. MENU's 139-entry bounded census is now 120 matching C,
+six handwritten, twelve complete drafts and font selection without complete C.
+Main/trial drafts stay 29/35. Briefing contents, further data ownership and the
+whole-image audit remain outstanding.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Evidence
+is .build/mission-selector-20261127/. Continue remaining main/trial and standalone
+matching gaps and humanisation; the full goal remains active and incomplete.

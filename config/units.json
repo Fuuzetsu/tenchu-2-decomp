@@ -10418,6 +10418,42 @@
         "start": "0x39bfc",
         "size": 25
       }
+    },
+    {
+      "source": "src/menu.exe/mission_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1984",
+        "size": 184
+      },
+      "sdata": {
+        "start": "0x39cdc",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/menu.exe/mission_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x31654",
+        "size": 190
+      }
+    },
+    {
+      "source": "src/menu.exe/mission_motions.c",
+      "functions": [],
+      "data": {
+        "start": "0x31714",
+        "size": 56
+      }
+    },
+    {
+      "source": "src/menu.exe/mission_unlock.c",
+      "functions": [],
+      "data": {
+        "start": "0x3174c",
+        "size": 88
+      }
     }
   ],
   "save.exe": [
