@@ -46,10 +46,10 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
-| trial/menulay.bin | 9 |
+| trial/menulay.bin | 12 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,302 |
+| Total, counting shared functions once per image | 1,305 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -176,16 +176,17 @@ Category names are confirmed from the original T2 font archive. The complete
 mission-settings page also matches, together with its switch table, 24/16/8-byte
 editing limits and objective/map/character label catalogs. Objective-mask and
 required-stealth names now connect these settings to the mission, HUD and AI.
-The menu-layout module now has nine exact functions, including its title screen,
-preview cleanup, unlock handlers, results-save dispatcher and briefing audio.
-Preview initialization has a complete draft; seventeen further code bodies and
-remaining data ownership are still unrecovered.
+The menu-layout module now has twelve exact functions, including its title/results
+screens, record-name submission, record-code drawing, preview cleanup, unlock
+handlers, results-save dispatcher and briefing audio. Preview initialization,
+the briefing page and the record-code encoder have complete drafts. Twelve
+further code bodies and remaining data ownership are still unrecovered.
 The complete mission save-list and file-transfer controllers now have readable
 drafts. Their card/file dialog catalogs, four mission counts and initial save-list
 state match; the transfer draft is eight bytes short because two flag writes merge.
 
-The total of 1,338 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,302
+The total of 1,341 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,305
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17903,3 +17904,45 @@ reconcile the host's two unlisted shared drafts and classify its small stubs.
 The full goal remains active. Required check-all passes all thirteen exact images;
 test passes 37 build-tool tests and Python lint/format for 297 files. No game
 runtime checks run.
+
+## Trial results, record names and encoded records (2026-11-27)
+
+Starting from 0fb4793, three overlay functions add 2,276 exact text bytes:
+UpdateTrialResults (864), UpdateTrialRecordName (988) and DrawTrialRecordCode
+(424). The results page preserves signed effort display, record highlighting,
+portraits, preset-code display and save/replay transitions. Name submission
+retains default character names, all three 48-byte record copies, per-record
+code seeds and the paired-preset unlock/list rebuild. The renderer preserves
+its original lowercase-'a' classification and single wrap after thirteen glyphs.
+
+Four module data units add 564 exact bytes: briefing state/layout (196), results
+layout (272), the 64-symbol record-code alphabet and the 32-byte output buffer.
+The host's saved best-record seed pointer adds four sdata bytes in one unit.
+Three seed bytes at settings offset 0x7c and 32 saved best-record seeds at 0x77c
+now have verified names, without changing layouts or initial values.
+
+The briefing page has a complete 1,708-byte draft, equal in length to the original
+but still different in title-panel instructions and register allocation. It
+preserves preview updates even for forced characters, their later restoration,
+unlock gates, panels, narration, objectives and records. The encoder has a
+complete 1,268-byte draft against 1,264 original bytes; register allocation,
+spills and scheduling still differ, including a 136-byte frame versus 128. Its
+three checksum nibbles, two random seed nibbles, field/bit packing, 24-symbol
+sum and alphabet permutation are recovered from instructions. Neither draft
+is integrated or counted as matching. Preview initialization remains a draft.
+
+The module now has twelve matching functions / 4,516 text bytes / twelve units,
+three complete drafts and twelve unrecovered bodies in its provisional census.
+It owns 778 data bytes in seven data-only units and 112 rodata bytes. TRIAL main
+text remains 433 game plus eighteen SDK functions / 198,740 text bytes; sdata
+becomes 246 bytes and data-only units 27. Overall matching C is 1,305 game plus
+36 retained SDK functions, 607,240 text bytes in 988 units; data is 97,058 bytes
+in 127 data-only units, rodata 7,755 and sdata 1,092. GAME's 29 and TRIAL's 42
+main-image drafts, remaining controllers and complete source/data ownership
+remain outstanding. The full goal remains active and incomplete.
+
+Static evidence is ignored under .build/trial-pages-20261127/. Continue the
+main/trial matching gaps, three overlay drafts, play/edit lists and card flows,
+and the remaining whole-image code/data boundary review. No game runtime checks
+are added or run. Required check-all passes all thirteen exact images; test
+passes 37 build-tool tests and Python lint/format for 297 files.

@@ -16,7 +16,8 @@ typedef struct TrialMenuMissionSettings {
     short unknown74;
     unsigned char unknown76[2];
     unsigned int checksum;
-    unsigned char unknown7c[4];
+    unsigned char record_code_seeds[3];
+    unsigned char unknown7f;
 } TrialMenuMissionSettings;
 
 /* The editor's sixteen-byte layout extends the shared ten-byte menu layout.
@@ -125,12 +126,17 @@ enum TrialMenuKeyboardCategory {
 enum TrialMenuPageId {
     TRIAL_MENU_TITLE = 0,
     TRIAL_MENU_PLAY_LIST = 1,
+    TRIAL_MENU_BRIEFING = 2,
+    TRIAL_MENU_RESULTS = 3,
     TRIAL_MENU_EDIT_LIST = 4,
     TRIAL_MENU_MISSION_SETTINGS = 5,
     TRIAL_MENU_NAME_ENTRY = 6,
     TRIAL_MENU_SAVE_LIST = 7,
     TRIAL_MENU_RESULTS_SAVE = 8,
+    TRIAL_MENU_RECORD_NAME = 9,
     TRIAL_MENU_EXIT = 10,
+    TRIAL_MENU_START_MISSION = 13,
+    TRIAL_MENU_REPLAY = 14,
     TRIAL_MENU_RETURN_CALLER = 15,
     TRIAL_MENU_RETURN_PREVIOUS = 16
 };
@@ -234,14 +240,14 @@ void DrawTrialMenuFade(int shade);
  * handlers still need recovery. Most pages live in menulay.bin. */
 int UpdateTrialTitleMenu(void);
 int UpdateTrialMenuPage1(void);
-int UpdateTrialMenuPage2(int starting_mission);
-int UpdateTrialMenuPage3(void);
+int UpdateTrialBriefingPage(int starting_mission);
+int UpdateTrialResults(void);
 int UpdateTrialMenuPage4(void);
 int UpdateTrialMissionSettings(void);
 int UpdateTrialNameEntry(void);
 int UpdateTrialMissionSaveList(short initial_phase);
 int UpdateTrialResultsSave(void);
-int UpdateTrialMenuPage9(void);
+int UpdateTrialRecordName(void);
 void PlayTrialMissionBriefing(TrialMenuMissionSettings *settings);
 
 /* Preview resources are owned by the overlay and released by the host session. */

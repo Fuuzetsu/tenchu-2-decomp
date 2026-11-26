@@ -85,18 +85,18 @@ int RunTrialMenu(int entry_mode)
         case TRIAL_MENU_TITLE: TrialMenuPageResult = UpdateTrialTitleMenu(); break;
         case 1: TrialMenuPageResult = UpdateTrialMenuPage1(); break;
         case 4: TrialMenuPageResult = UpdateTrialMenuPage4(); break;
-        case 2:
-            if (TrialMenuNextPage != 13)
-                TrialMenuPageResult = UpdateTrialMenuPage2(0);
+        case TRIAL_MENU_BRIEFING:
+            if (TrialMenuNextPage != TRIAL_MENU_START_MISSION)
+                TrialMenuPageResult = UpdateTrialBriefingPage(0);
             else
-                TrialMenuPageResult = UpdateTrialMenuPage2(1);
+                TrialMenuPageResult = UpdateTrialBriefingPage(1);
             break;
-        case 3: TrialMenuPageResult = UpdateTrialMenuPage3(); break;
+        case TRIAL_MENU_RESULTS: TrialMenuPageResult = UpdateTrialResults(); break;
         case TRIAL_MENU_MISSION_SETTINGS: TrialMenuPageResult = UpdateTrialMissionSettings(); break;
         case TRIAL_MENU_NAME_ENTRY: TrialMenuPageResult = UpdateTrialNameEntry(); break;
         case TRIAL_MENU_SAVE_LIST: TrialMenuPageResult = UpdateTrialMissionSaveList(0); break;
         case TRIAL_MENU_RESULTS_SAVE: TrialMenuPageResult = UpdateTrialResultsSave(); break;
-        case 9: TrialMenuPageResult = UpdateTrialMenuPage9(); break;
+        case TRIAL_MENU_RECORD_NAME: TrialMenuPageResult = UpdateTrialRecordName(); break;
         }
         if (!fade) {
             if (TrialMenuPageResult == TRIAL_MENU_RETURN_PREVIOUS)
@@ -109,7 +109,7 @@ int RunTrialMenu(int entry_mode)
                 fade = 7;
             }
         } else {
-            if (TrialMenuNextPage != 13 || TrialMenuPage != 2)
+            if (TrialMenuNextPage != TRIAL_MENU_START_MISSION || TrialMenuPage != 2)
                 DrawTrialMenuFade(abs(fade));
             fade += 8;
             if (fade >= 256 || (TrialMenuNextPage == 13 && TrialMenuPage == 2 && fade >= 32)) {

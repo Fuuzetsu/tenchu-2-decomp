@@ -20,3 +20,13 @@ PROVIDE(TrialMenuTitleLayout = 0x800d3d3c);
 
 PROVIDE(TrialMenuPreviewRegistry = 0x800d3d18);
 PROVIDE(UpdateTrialProgressSave = 0x800d13fc);
+
+PROVIDE(TrialMenuBriefingCharacter = 0x800d3f8c);
+PROVIDE(TrialMenuBriefingInputDisabled = 0x800d3f8e);
+PROVIDE(TrialMenuBriefingLayout = 0x800d3f90);
+PROVIDE(TrialMenuResultsInputDisabled = 0x800d4052);
+PROVIDE(TrialMenuResultsLayout = 0x800d4054);
+PROVIDE(DrawTrialRecordCode = 0x800d0eb8);
+PROVIDE(BuildTrialRecordCode = 0x800d09c8);
+PROVIDE(TrialMenuRecordCode = 0x800d43a4);
+PROVIDE(TrialMenuRecordAlphabet = 0x800d4170);

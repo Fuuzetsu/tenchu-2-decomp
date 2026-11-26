@@ -9116,6 +9116,14 @@
         "start": "0x7272c",
         "size": 4
       }
+    },
+    {
+      "source": "src/trial.exe/menu_preset_code_seeds.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72730",
+        "size": 4
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -11925,6 +11933,62 @@
       "data": {
         "start": "0x7ee8",
         "size": 66
+      }
+    },
+    {
+      "start": "0x33a4",
+      "size": 864,
+      "source": "src/trial/menulay.bin/results.c",
+      "functions": [
+        "UpdateTrialResults"
+      ]
+    },
+    {
+      "start": "0x3704",
+      "size": 988,
+      "source": "src/trial/menulay.bin/record_name.c",
+      "functions": [
+        "UpdateTrialRecordName"
+      ]
+    },
+    {
+      "start": "0x4bf0",
+      "size": 424,
+      "source": "src/trial/menulay.bin/record_code_draw.c",
+      "functions": [
+        "DrawTrialRecordCode"
+      ]
+    },
+    {
+      "source": "src/trial/menulay.bin/briefing_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x7cc4",
+        "size": 196
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/results_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x7d8c",
+        "size": 272
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/record_alphabet.c",
+      "functions": [],
+      "data": {
+        "start": "0x7ea8",
+        "size": 64
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/record_code_buffer.c",
+      "functions": [],
+      "data": {
+        "start": "0x80dc",
+        "size": 32
       }
     }
   ],

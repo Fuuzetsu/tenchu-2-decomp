@@ -18,6 +18,17 @@ extern short TrialMenuOfficePresetUnlockSequence[9];
 extern short TrialMenuPresetEditUnlockSequence[7];
 extern short TrialMenuTitleSelection, TrialMenuTitleSlideTicks;
 extern TrialMenuImageLayout TrialMenuTitleLayout[7];
+extern short TrialMenuBriefingCharacter, TrialMenuBriefingInputDisabled;
+extern short TrialMenuSelectedCharacter, TrialMenuPlayedPreset;
+extern short TrialMenuResultsInputDisabled;
+extern TrialMenuImageLayout TrialMenuBriefingLayout[12];
+extern TrialMenuImageLayout TrialMenuResultsLayout[17];
+extern unsigned char *TrialMenuPresetCodeSeeds;
+extern char TrialMenuRecordCode[32];
+extern char TrialMenuRecordAlphabet[64];
+
+void DrawTrialRecordCode(char *text, short x, short y, int color);
+int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed);
 
 void CheckTrialPresetUnlockCode(void);
 void CheckTrialOfficePresetUnlockCode(void);

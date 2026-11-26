@@ -20,7 +20,8 @@ typedef struct TrialEditorMission {
     short unknown0274;
     unsigned char unknown0276[2];
     unsigned int checksum;
-    unsigned char unknown027c[4];
+    unsigned char record_code_seeds[3];
+    unsigned char unknown027f;
     TrialPackedCell packed_map[32][32];
     unsigned char unknown0a80[0x800];
     TrialMapPlacement placements[20];

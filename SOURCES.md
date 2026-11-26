@@ -20643,3 +20643,77 @@ imported. T2's own existing nonmatching/menu.exe/mission.c confirms the shared
 model/motion conventions. Names and behavior above follow T2 instructions,
 callers and original data. Static evidence remains ignored under
 .build/trial-menulay-20261127/. No game runtime checks run.
+
+## Trial results and record-code format (2026-11-27)
+
+All new code/data identities follow the existing hash-verified Japanese
+trial/menulay.bin and its TRIAL.EXE callers. Static listings and compile probes
+are ignored under .build/trial-pages-20261127/; no game runtime checks run.
+
+UpdateTrialResults at 800cf66c/864 is page three. Confirm returns save page eight
+and sets the host's initialize-page word at 80083ee4; Start returns replay page
+fourteen. The separate transition-started word at 8008434c is not this store.
+It draws elapsed time, five statistics, up to three records and their character
+portraits. Both effort loads are signed halfwords, including the live statistics
+field otherwise stored unsigned. Highlighting uses the retained record index;
+a negative time ends the list. Preset records also draw the encoded result.
+
+UpdateTrialRecordName at 800cf9cc/988 is page nine. Name-entry completion writes
+the chosen eight-byte name, or the selected character's default, and remembers
+it for later entry. Card missions copy all 128 settings bytes to the selected
+entry. Presets copy all three sixteen-byte records to the save, visible list
+and original catalog, then publish the encoder's byte seed to settings offset
+0x7c plus the record index. A first-place result also writes the preset's saved
+seed through 80083f30. That pointer is exactly 8001077c, the 32 bytes immediately
+after the saved trial records and before saved unlock flags; its four-byte host
+initializer now matches. The played preset at 80083f2a is the visible-list index,
+translated by the existing original-index table. A first-set index below sixteen
+unlocks index+16 in both saved/live flags and rebuilds the available list.
+
+DrawTrialRecordCode at 800d0eb8/424 copies sprite 55, applies packed RGB, divides
+its atlas into sixteen columns and four rows, and draws eight-pixel cells. '+'
+and '-' map to 62/63. The exact character branches use thresholds 'A' and 'b',
+so lowercase 'a' remains in the uppercase branch. Drawing resets X and advances
+Y only after glyph index twelve; this is a single wrap, not a general row loop.
+The function and the following data units match every declared byte:
+
+- 800d3f8c/196: two initial briefing shorts and twelve image-layout records.
+- 800d4054/272: seventeen results layout records. The preceding unknown short
+  at 800d4050 and input-disable short at 800d4052 remain outside source ownership.
+- 800d4170/64: the record-code alphabet, with no trailing NUL.
+- 800d43a4/32: the initially zero output buffer; the encoder terminates at byte 26.
+
+UpdateTrialBriefingPage at 800cefc0/1708 has a complete nonmatching draft. Input
+moves the three-character preview, gated by campaign unlocks; it still changes
+the preview motion when the mission forces a character. The later drawing path
+restores that forced character. Confirm publishes the selected character to the
+host and save; Start restarts stopped narration. The target portrait is selected
+from the full mission header, while labels/title/time/records use selected
+settings. Black panel geometry, title-width narrowing, record spacing and button
+prompts remain explicit. Its current 1,708-byte output differs in title-panel
+scheduling/arithmetic instruction selection and register allocation.
+
+BuildTrialRecordCode at 800d09c8/1264 also has a complete nonmatching draft. A null
+record selects the current mission byte, live statistics, saved character and
+submitted name, then consumes two rand() calls masked to four bits each. Existing
+records instead use the caller's mission/seed bytes; both list callers load those
+with LBU. The name is copied as eight bytes, terminated for length, then unused
+name bytes are filled with index*low_seed+high_seed. Two checksum nibbles extend
+the seed bytes and a third extends the name length. The packed fields comprise
+one mission byte, one character/stealth byte, two checked seed bytes, a checked
+length byte, three little-endian time bytes, two effort bytes and eight name bytes.
+Three eight-iteration loops transpose six input bytes into eight six-bit symbols
+apiece, retaining the original byte XOR groups. The sum of all 24 symbols is
+XORed into the first/last alphabet indices. Middle symbols add index*7 before
+masking to six bits. The returned seed retains the two original random nibbles.
+The current output is 1,268 bytes with a 136-byte frame against 1,264/128 original;
+spills, scheduling and register allocation still differ. It is not integrated or
+counted as matching. The alphabet/buffer ownership does not claim this body.
+
+Read-only comparison context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/ShowTrialResultPage.c and UpdateTrialNewRecordPage.c. T1's page
+protocol and new-record display differ; no implementation is imported. Its
+trial source inventory was also searched for record/password counterparts.
+T2's own instructions, host dispatch, list callers and data establish all names
+and layouts above; there are no T2 debug symbols.

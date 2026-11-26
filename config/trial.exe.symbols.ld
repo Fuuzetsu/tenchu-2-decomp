@@ -1053,8 +1053,8 @@ PROVIDE(TrialMenuImages = 0x800c1c90);
 PROVIDE(TrialMenuSprites = 0x800c2400);
 PROVIDE(UpdateTrialTitleMenu = 0x800ccbb4);
 PROVIDE(UpdateTrialMenuPage1 = 0x800cce18);
-PROVIDE(UpdateTrialMenuPage2 = 0x800cefc0);
-PROVIDE(UpdateTrialMenuPage3 = 0x800cf66c);
+PROVIDE(UpdateTrialBriefingPage = 0x800cefc0);
+PROVIDE(UpdateTrialResults = 0x800cf66c);
 PROVIDE(UpdateTrialMenuPage4 = 0x800cdbf0);
 PROVIDE(UpdateTrialMissionSettings = 0x80053e58);
 PROVIDE(UpdateTrialFileTransfer = 0x800568e0);
@@ -1076,7 +1076,7 @@ PROVIDE(TrialMenuCardWasMissing = 0x80083f3a);
 PROVIDE(TrialMenuSelectedPort = 0x80083f10);
 PROVIDE(TrialMenuSaveListWait = 0x80083f40);
 PROVIDE(UpdateTrialResultsSave = 0x800d2ab8);
-PROVIDE(UpdateTrialMenuPage9 = 0x800cf9cc);
+PROVIDE(UpdateTrialRecordName = 0x800cf9cc);
 PROVIDE(PlayTrialMissionBriefing = 0x800d3bc0);
 
 /* Trial session, menu-resource lifetime and font selection. */
@@ -1331,3 +1331,7 @@ PROVIDE(TrialMenuPreviewModelData = 0x800c0510);
 PROVIDE(TrialMenuPreviewModels = 0x800c16a8);
 PROVIDE(TrialMenuPreviewMotions = 0x800c0540);
 PROVIDE(TrialMenuPresetRecords = 0x80083f2c);
+
+PROVIDE(TrialMenuSelectedCharacter = 0x80083f08);
+PROVIDE(TrialMenuPlayedPreset = 0x80083f2a);
+PROVIDE(TrialMenuPresetCodeSeeds = 0x80083f30);

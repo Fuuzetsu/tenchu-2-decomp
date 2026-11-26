@@ -40,7 +40,7 @@ typedef struct GameSaveState {
     unsigned short unknown72;
     MissionRecord records[3][11];
     TrialEditorMissionRecord trial_records[32][3];
-    unsigned char unknown77c[32];
+    unsigned char trial_record_code_seeds[32];
     unsigned char trial_preset_unlocked[32];
     unsigned char selected_character, selected_mission;
     unsigned char equipment_flags;
