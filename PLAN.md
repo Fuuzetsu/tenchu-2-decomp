@@ -43,13 +43,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 112 |
+| MENU.EXE | 113 |
 | SAVE.EXE | 49 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,230 |
+| Total, counting shared functions once per image | 1,231 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -84,7 +84,8 @@ census has 54 entries: 49 matching C functions, four shared nonmatching drafts
 and one handwritten function. Data ownership and the whole-image audit remain
 outstanding. MENU also has matching model cleanup and motion loading/management,
 plus the six shared handwritten renderer/spline functions. Its shared model-colour
-and clamp drafts remain nonmatching.
+and clamp drafts remain nonmatching. The records-number renderer and its screen
+layout/stage-order data match; the records controller is a complete draft.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -106,8 +107,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,266 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,230
+The total of 1,267 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,231
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17154,3 +17155,31 @@ exact images; test passes 37 build-tool tests and Python lint/format for 297 fil
 No runtime checks run. Evidence is .build/menu-models-20261127/. Continue the
 remaining main/trial matches and standalone controllers/humanisation; the full
 goal remains active and incomplete.
+
+## Records-screen renderer, data and controller draft (2026-11-27)
+
+Starting from 2dced4b, DrawRecordNumbers matches all 640 bytes at 8010b8c0.
+The cached atlas retains its allocation/free toggle, 16-by-8 source grid,
+16-by-16 output quads, seven-pixel advance and repeated live UV-size loads.
+The original initialization path falls through to a null text-byte read; source
+preserves it. Signed-short base coordinates and chained size/centre assignment
+recover the original conversions and register transfers without dummy state.
+
+The nineteen records-layout entries and three twelve-byte stage-order rows now
+match as 226 C data bytes in two units. Character/arrow/rank fields remain mutable
+and each stage list keeps its 255 terminators. RunRecordsMenu at 8010bb40 has a
+complete readable 1,984-byte draft against 1,992, with a 168-byte frame against
+160. It retains release-gated navigation, third-character unlocking, four-row
+scrolling, the original stage-name formatting without a draw call, saved rank,
+time/score/stealth-kill rendering, fade and release order. Its eight-byte zero-time
+literal matches separately but is not integrated or counted. Layout-pointer and
+flat-table probes remain nonmatching; no forced frame/register workarounds are used.
+
+MENU has 113 matching C functions / 32,488 text bytes / 82 units, six handwritten
+functions / 8,164 bytes, six complete drafts, and 1,258 initialized data bytes
+in thirteen data-only units. Overall C totals are 1,231 matching game functions
+plus 36 retained SDK functions (1,267 / 581,520 text bytes / 939 units).
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No runtime checks run. Ignored evidence
+is .build/menu-records-20261127/. Continue main/trial gaps and remaining standalone
+controllers, source/data ownership and humanisation; the full goal remains active.

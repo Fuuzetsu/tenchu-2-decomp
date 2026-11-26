@@ -10198,6 +10198,34 @@
         "EvaluateSpline"
       ],
       "kind": "asm"
+    },
+    {
+      "start": "0xc0c0",
+      "size": 640,
+      "source": "src/menu.exe/record_numbers.c",
+      "functions": [
+        "DrawRecordNumbers"
+      ],
+      "gp_externs": [
+        "RecordNumberSprite",
+        "OptionsFontData"
+      ]
+    },
+    {
+      "source": "src/menu.exe/records_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x31114",
+        "size": 190
+      }
+    },
+    {
+      "source": "src/menu.exe/records_stages.c",
+      "functions": [],
+      "data": {
+        "start": "0x31000",
+        "size": 36
+      }
     }
   ],
   "save.exe": [

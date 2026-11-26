@@ -240,6 +240,8 @@ unsigned short GetClut(int x, int y);
 void GsGetTimInfo(unsigned long *image, GsIMAGE *tim);
 void GsSortSprite(GsSPRITE *sprite, GsOT *ot, unsigned short priority);
 void GsSortBg(GsBG *background, GsOT *ot, unsigned short priority);
+void SetPolyFT4(POLY_FT4 *quad);
+void GsSortPoly(void *primitive, GsOT *ot, unsigned short priority);
 void GsSwapDispBuff(void);
 void GsSortClear(unsigned char r, unsigned char g, unsigned char b, GsOT *ot);
 void GsDrawOt(GsOT *ot);

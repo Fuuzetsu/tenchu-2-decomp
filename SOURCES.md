@@ -19503,3 +19503,41 @@ provenance continues to apply. Ignored full comparisons, draft outputs and build
 logs are .build/menu-models-20261127/. All thirteen images and the required
 build-tool tests/lint/format pass. No game runtime checks run; siblings stay
 read-only and library implementations remain opaque.
+
+## Records-screen atlas, layout and readable controller (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE. DrawRecordNumbers at
+8010b8c0/640 is fully matching C. The sprite cache is 80139480 and its quad is
+8016e400. Original instructions at 8010b99c..8010b9ac read text even after the
+null-text initialization branch; that behavior remains explicit. Cache teardown
+returns before the read. Signed-short UV origins retain the original temporary
+to saved-register transfers; chained sprite-size/centre assignments retain the
+original narrowing. Atlas cell dimensions remain live loads across quad writes.
+
+RecordImageLayout at 80130914 consists of nineteen ten-byte entries, ending
+with flag 255; its following two alignment bytes remain preserved. RecordStageOrder
+at 80130800 is exactly three twelve-byte lists, with 255 terminators. Their 226
+bytes match typed readable C data. The controller's character frame, scroll-arrow
+flags and four rank-row writes independently verify these field identities.
+
+RunRecordsMenu at 8010bb40/1992 is a complete shared-state controller draft.
+Its original loads identify name pointers at 8016e428, short IDs at 8016e828 and
+the signed count at 80139590. The declared 256-entry spans follow the 0x400/0x200
+gaps to the next known buffers; their population audit remains open.
+Formats are 80139484 (name),
+80100600 (time) and 80139490 (number). Original 8010c114..8010c124 copies the
+eight-byte zero-time string at 80139488 when the saved time is 59999. A literal
+strcpy recovers those aligned copy instructions and exact small-data bytes;
+no matching C or data credit is awarded while the enclosing draft differs.
+The draft preserves the otherwise unused stage-name formatting, unchecked
+scroll sentinel reads and original saved-record accesses. It emits 1,984 text
+bytes and a 168-byte frame against 1,992/160; loop/register differences remain.
+
+Read-only analysis seeds are c/8010b8c0.c and c/8010bb40.c under
+../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-menu-code/ at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e. Opaque SDK declarations were checked in
+../tenchu-decomp/include/psxsdk/libgs.h (GsSortPoly) and libgpu.h (SetPolyFT4),
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no library implementation is added.
+Ignored primary disassembly, source-form probes and build logs are under
+.build/menu-records-20261127/. All thirteen exact image comparisons and required
+build-tool tests/lint/format pass. No runtime checks run. Siblings stay read-only.

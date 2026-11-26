@@ -135,3 +135,7 @@
 80109f2c	204	EvaluateSpline	Shared reviewed handwritten GAME assembly; all 204 bytes identical, including GTE command and scheduling
 80105e6c	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c draft; ten relocated words in original GAME/MENU comparison, no matching credit
 80109f08	36	ClampInt	Complete shared nonmatching/game.exe/clamp_int.c draft; original body byte-identical to GAME, remains nonmatching
+
+# Records screen, atlas renderer and data.
+8010b8c0	640	DrawRecordNumbers	Exact C; atlas allocation/free toggle, original null-text fallthrough read, 16-by-16 quad geometry, repeated UV loads and seven-pixel advance retained
+8010bb40	1992	RunRecordsMenu	Complete C draft in nonmatching/menu.exe/records.c; 1984 compiled bytes and 168-byte frame versus 1992/160; its eight-byte zero-time literal matches but earns no integrated C/data credit
