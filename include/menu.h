@@ -113,6 +113,8 @@ void InitMenuMemoryCard(void);
 int PollStartupMemoryCard(void);
 extern char MenuSoundBankPath[];
 void LoadMenuSound(short mode, short unused);
+extern char MenuMotionPath[];
+void LoadMenuMotion(short mode);
 short RunTitleMenu(void);
 void RunMissionMenu(void);
 void RunOptionsMenu(void);

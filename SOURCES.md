@@ -19460,3 +19460,46 @@ the last two entries; their seed SDK labels are not imported as identity proof.
 Ignored full-body comparisons and build logs are .build/menu-audio-20261127/.
 All thirteen exact builds and required build-tool tests/lint/format pass. No
 runtime checks run; sibling repositories remain read-only.
+
+## Menu model ownership, motion and handwritten renderer (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE. FreeModelInstance at
+80106630/32 differs from GAME only in its vfree call. The separate menu motion
+loader at 80108568/236 frees the old library, skips loading for negative mode
+and loads the demo-motion path at 80100104. Its null-terminated pointer array,
+position keys and signed-short part traversal retain the original relocation
+order. MotionLibrary is 801393ac; the common fallback registry is 801393b0.
+
+SetupMotionRegist at 80108654/220, SetupMotionManager at 80108730/272,
+UpdateMotion at 80108840/748 and OverlayMotion at 80108b2c/460 differ from their
+complete GAME bodies only in 1/6/5/2 relocated words. Their existing readable
+source moves unchanged into src/shared/motion_manager.inc, preserving the null
+entry dereference, registry/control ownership, rotation normalization and final
+rotation-control omission. The full menu group matches 1,936 bytes, while
+GAME/TRIAL keep their original complete loader/manager groups.
+
+The original handwritten renderer also matches complete GAME bodies after
+relocation: CompactOrderingTable 80106650/108 (two changed words), standard
+projector 801066bc/560 (twelve), software projector 801068ec/636 (five), clamped
+projector 80106b68/824 (21), and DrawModelFaces 80106ea0/5832 (45). Changes are
+absolute globals, internal jumps and handler-table words. The SDK work pointer
+is 80176df0. Existing register/GTE scheduling, lookahead, signed counter behavior,
+unchecked mode dispatch and handwritten ownership/provenance remain unchanged.
+EvaluateSpline at 80109f2c is byte-identical to GAME for all 204 bytes. These six
+functions add assembly coverage only, separate from matching C.
+
+SetModelColors at 80105e6c/308 and ClampInt at 80109f08/36 establish two shared
+nonmatching draft boundaries. The former changes ten relocated words from GAME;
+the latter is byte-identical. Fresh C builds remain 292 and 40 bytes respectively.
+No false match is claimed and no artificial frame storage is introduced.
+
+Read-only analysis context is
+../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-menu-code/functions.tsv
+and c/80108568.c at revision c3bbf1f12635002f6675aaee298b5d48813cbf2e. The larger
+mission-menu seed c/8010ff30.c was inspected for context, without importing it.
+Original instructions and final exact linking establish the actual boundaries;
+the seed's short renderer windows are not adopted. Existing main-source and T1
+provenance continues to apply. Ignored full comparisons, draft outputs and build
+logs are .build/menu-models-20261127/. All thirteen images and the required
+build-tool tests/lint/format pass. No game runtime checks run; siblings stay
+read-only and library implementations remain opaque.

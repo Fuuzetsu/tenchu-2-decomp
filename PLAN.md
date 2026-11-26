@@ -43,13 +43,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 106 |
+| MENU.EXE | 112 |
 | SAVE.EXE | 49 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,224 |
+| Total, counting shared functions once per image | 1,230 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -82,7 +82,9 @@ shared handwritten spline evaluator counted separately. Boot audio lifecycle,
 sound-effect playback and frame presentation also match. Its bounded game-text
 census has 54 entries: 49 matching C functions, four shared nonmatching drafts
 and one handwritten function. Data ownership and the whole-image audit remain
-outstanding.
+outstanding. MENU also has matching model cleanup and motion loading/management,
+plus the six shared handwritten renderer/spline functions. Its shared model-colour
+and clamp drafts remain nonmatching.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -104,8 +106,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,260 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,224
+The total of 1,266 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,230
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17120,3 +17122,35 @@ Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No runtime checks run. Ignored evidence
 is .build/menu-audio-20261127/. Continue main/trial matching gaps, remaining
 standalone source and humanisation; the full goal remains active.
+
+## Matching menu motion and shared handwritten rendering (2026-11-27)
+
+Starting from d61c067, MENU adds six matching C functions / 1,968 bytes / two
+units: model cleanup, its separate motion-archive loader and four common motion
+management routines. LoadMenuMotion frees an existing library, treats negative
+mode as unload-only and relocates the fixed demo archive. It does not perform
+main's stage/character path selection or common-registry setup. Four unchanged
+manager bodies now live in src/shared/motion_manager.inc, used by both loaders;
+GAME/TRIAL retain their exact original text. Comments expose the existing null
+entry read and final-bone overlay omission without changing either behavior.
+
+MENU also reuses six reviewed handwritten GAME sources: ordering-table compaction,
+three projection variants, the full face dispatcher/handlers and spline evaluation.
+All 8,164 text-section bytes match, including the face table's 56 bytes, and are
+reported separately from C. Full original-body comparisons account for all
+relocations. No SDK implementation or compiler-only workaround is introduced.
+
+Model-colour setup at 80105e6c and integer clamp at 80109f08 share the existing
+complete main drafts. Their original bodies differ in ten relocated words and
+zero words respectively; they still compile to 292/40 bytes against 308/36 and
+earn no matching credit. MENU now records five complete drafts; its broader
+function/data census is still incomplete.
+
+MENU has 112 matching C functions / 31,848 text bytes / 81 units, plus six
+handwritten game functions / 8,164 bytes. Overall C totals are 1,230 matching
+game functions plus 36 retained SDK functions (1,266 / 580,880 text bytes /
+938 units). Data ownership is unchanged. Required check-all passes all thirteen
+exact images; test passes 37 build-tool tests and Python lint/format for 297 files.
+No runtime checks run. Evidence is .build/menu-models-20261127/. Continue the
+remaining main/trial matches and standalone controllers/humanisation; the full
+goal remains active and incomplete.

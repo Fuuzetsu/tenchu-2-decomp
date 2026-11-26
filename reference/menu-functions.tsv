@@ -119,3 +119,19 @@
 80104868	52	ShutdownAudioSystem	Exact C; releases the menu sound bank then ends/quits the sound system
 80104984	308	LoadMenuSound	Exact C; mute order, existing-bank release, saved mono setting, signed unload mode, fixed menu bank, metadata resize/compaction and sixty-VSync delay retained
 80104ab8	280	PlaySoundEffect	Exact shared boot C; five relocated words, same modulo-twenty voice rotation, signed narrowed program and sine attenuation
+
+# Model ownership, shared motion management and original handwritten renderer.
+80106630	32	FreeModelInstance	Exact shared GAME C; sole relocation is vfree
+80108568	236	LoadMenuMotion	Exact menu C; previous-library release, signed unload mode and fixed demo-motion archive; original pointer relocations retained without main's common-registry setup
+80108654	220	SetupMotionRegist	Exact shared C; full GAME-body comparison differs only in MotionLibrary GP offset
+80108730	272	SetupMotionManager	Exact shared C; six call/internal-jump relocations, original registry and control ownership retained
+80108840	748	UpdateMotion	Exact shared C; five global/call/internal-jump relocations, common fallback, blend and rotation normalization retained
+80108b2c	460	OverlayMotion	Exact shared C; two call relocations, saved-manager/control restoration and original final-bone omission retained
+80106650	108	CompactOrderingTable	Shared reviewed handwritten GAME assembly; two relocated global-reference words, original signed packet-count test and empty-link bypass retained
+801066bc	560	ProjectModelVertices	Shared reviewed handwritten GAME assembly; twelve relocated global/jump words, original RTPT pipeline and lookahead retained
+801068ec	636	ProjectModelVerticesSoftware	Shared reviewed handwritten GAME assembly; five relocated global/jump words, original signed multiply/division and count-plus-one loop retained
+80106b68	824	ProjectModelVerticesClamped	Shared reviewed handwritten GAME assembly; 21 relocated global/jump words, original zero-depth XY clamps retained
+80106ea0	5832	DrawModelFaces	Shared reviewed handwritten GAME assembly; 45 relocated global/jump/table words, complete non-ABI handlers and unchecked seven-mode table retained
+80109f2c	204	EvaluateSpline	Shared reviewed handwritten GAME assembly; all 204 bytes identical, including GTE command and scheduling
+80105e6c	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c draft; ten relocated words in original GAME/MENU comparison, no matching credit
+80109f08	36	ClampInt	Complete shared nonmatching/game.exe/clamp_int.c draft; original body byte-identical to GAME, remains nonmatching

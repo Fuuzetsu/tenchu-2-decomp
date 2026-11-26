@@ -10120,6 +10120,84 @@
         "SoundEffectBank",
         "SoundEffectLevel"
       ]
+    },
+    {
+      "start": "0x6e30",
+      "size": 32,
+      "source": "src/game.exe/model_free.c",
+      "functions": [
+        "FreeModelInstance"
+      ]
+    },
+    {
+      "start": "0x8d68",
+      "size": 1936,
+      "source": "src/menu.exe/motion_setup.c",
+      "functions": [
+        "LoadMenuMotion",
+        "SetupMotionRegist",
+        "SetupMotionManager",
+        "UpdateMotion",
+        "OverlayMotion"
+      ],
+      "gp_externs": [
+        "MotionLibrary",
+        "CommonMotionRegistry"
+      ]
+    },
+    {
+      "start": "0x6e50",
+      "size": 108,
+      "source": "src/game.exe/ordering_compact.s",
+      "functions": [
+        "CompactOrderingTable"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0x6ebc",
+      "size": 560,
+      "source": "src/game.exe/model_project_batch.s",
+      "functions": [
+        "ProjectModelVertices"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0x70ec",
+      "size": 636,
+      "source": "src/game.exe/model_project_software.s",
+      "functions": [
+        "ProjectModelVerticesSoftware"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0x7368",
+      "size": 824,
+      "source": "src/game.exe/model_project_clamped.s",
+      "functions": [
+        "ProjectModelVerticesClamped"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0x76a0",
+      "size": 5832,
+      "source": "src/game.exe/model_faces.s",
+      "functions": [
+        "DrawModelFaces"
+      ],
+      "kind": "asm"
+    },
+    {
+      "start": "0xa72c",
+      "size": 204,
+      "source": "src/game.exe/spline_evaluate.s",
+      "functions": [
+        "EvaluateSpline"
+      ],
+      "kind": "asm"
     }
   ],
   "save.exe": [
