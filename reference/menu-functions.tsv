@@ -69,3 +69,16 @@
 8010f724	96	GetDirection	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8010f784	184	GetHorizontalDistanceAndDirection	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8010f83c	64	GetVectorDifference	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
+
+# Standalone menu screens and helpers.
+80109ff8	324	SetMenuImageArchive	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a13c	348	DrawMenuImageLayout	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a298	96	GetMenuSprite	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a2f8	184	SliceMenuSpriteHorizontal	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a3b0	184	SliceMenuSpriteVertical	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a468	68	GetMenuBackground	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a4ac	384	ClearMenuScreen	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010a7c4	84	SetMenuFontRegions	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010f87c	448	main	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
+8010fa3c	1268	RunTitleMenu	Complete readable C draft; original-size body with register-allocation differences, excluded from matching count
+8011123c	376	DrawTitleFade	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name

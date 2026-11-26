@@ -35,11 +35,11 @@ After the standalone engine reuse increment, the matching game-code counts are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 69 |
+| MENU.EXE | 79 |
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 39 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,121 |
+| Total, counting shared functions once per image | 1,131 |
 
 GAME.EXE also has 33 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -47,11 +47,13 @@ identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 39 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
-editor four. Shared engine C now builds in menu, save and boot; their specific
-screen/control flows and complete game-code inventories remain outstanding.
+editor four. Shared engine C now builds in menu, save and boot. MENU's startup
+and dispatch loop, image/cache/font helpers and fades match; its complete title
+controller is a nonmatching draft. Further screen/control flows and complete
+game-code inventories remain outstanding.
 
-The total of 1,157 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,121
+The total of 1,167 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,131
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images. Recent
 bounded CPU/GTE fixtures add no ordinary-play evidence.
@@ -677,11 +679,13 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 1,157 function bodies / 548,068 text bytes in 855 units, counting
-shared functions separately in each compiled image; 1,121 are game functions
+Total exact C is 1,167 function bodies / 550,564 text bytes in 864 units, counting
+shared functions separately in each compiled image; 1,131 are game functions
 and 36 are existing SDK functions. MENU, SAVE and boot contribute 144 game
 functions / 32,340 text bytes / 91 units and 132 read-only switch-table bytes.
-65 separate data units now own 90,779 initialized bytes: thirty main
+The menu startup/image/fade increment adds ten game functions / 2,496 text bytes,
+sixteen read-only font-region bytes and seventy initialized title-layout bytes.
+66 separate data units now own 90,849 initialized bytes: thirty main
 units / 41,504 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
 strings, six loot destination indices and the mission-map marker/color/scale/layer/
@@ -16147,3 +16151,63 @@ Keep pursuing the game/trial drafts and readability alongside standalone control
 flow and module recovery. The complete game-code goal remains active. Logs and
 probes remain ignored under .build/actor-state-names-20261126 and
 .build/game-matching-20261126.
+
+
+## Standalone menu startup, title and image helpers (2026-11-26)
+
+At base b323d85, recovered ten additional game C functions in nine units:
+MENU main (8010f87c, 448 bytes), image archive/cache control (80109ff8, 324),
+layout dispatch (8010a13c, 348), sprite lookup (8010a298, 96), horizontal and
+vertical slicing (8010a2f8 / 8010a3b0, 184 each), background lookup (8010a468,
+68), centered clear/fade (8010a4ac, 384), font-region copy (8010a7c4, 84) and
+title fade (8011123c, 376). Each complete body matches pinned GCC 2.8.1 output.
+The 16-byte main font initializer and the title's seven ten-byte layout records
+also match. No SDK implementation was added or recovered.
+
+The startup entry's call at 8012bba0 establishes main. It initializes game
+services, loads the menu movie overlay, polls the startup card screen once per
+saved MENU_INITIALIZED flag, sets the opening/title movie flags, then dispatches
+short title results to missions, TRIAL.EXE or options. Main preserves the -1
+retry and falls through for other unhandled values. The image helpers retain
+48-slot lazy caches, an unchecked archive count, live callbacks and byte/short
+slicing arithmetic. The fades preserve subtractive GPU packet ordering and
+signed absolute-value wrapping, including the all-VRAM clear sentinel.
+
+The complete RunTitleMenu draft at 8010fa3c is 1,268 bytes, equal to retail size
+but with 36 register-allocation word differences. Its blocks have separate movie
+frame counters and a scoped option sprite; no register pins or dummy locals were
+introduced. It preserves both movie paths and exit frames (2690 / 213), fresh
+release-before-press input, reveal-before-selection, non-wrapping choices,
+postincremented copyright colors checked through a signed byte, 1801-tick idle
+restart and the fade/cleanup handoff. When neither movie runs, the original
+incoming buttons register is uninitialised; the initial fade gates its use.
+This body remains outside matching coverage.
+
+check_menu_title.py executes retail, rebuilt and independently linked game C.
+Its 368 image/layout/cache/slice/font/fade cases include callback mutations,
+count overflow into the following cache, overlapping sprite copies and guarded
+packet buffers. Twelve bounded main sessions check startup polling, flag reloads,
+font arguments and narrowed dispatch; main is infinite, so these are checkpoints,
+not returning-ABI claims. Seventy-eight complete title sessions / 82,703 frame
+presentations cover the prior PC oracle's 66 input traces, movie completion and
+skip branches, changed live movie flags and the copyright byte boundary. Actual
+image cache/layout/slice and fade helpers execute. The independently linked
+70-byte layout is relocated and the original table poisoned/read-rejected.
+Returning functions preserve saved registers, GP and SP. Device, movie transport,
+allocation and other screen handlers remain supplied dependencies.
+
+All thirteen images rebuild exactly; all 37 unit tests and Python lint/format
+checks pass (296 files). The existing frontend I/O fixture also passes the
+expanded independent MENU source/data set. These are bounded CPU checks, not
+new ordinary BizHawk play, rendered frames or physical card/disc evidence.
+Logs and exploratory disassembly/compiler probes remain ignored under
+.build/menu-control-20261126/.
+
+Current MENU ownership is 79 matching game functions / 18,132 C text bytes /
+54 units, 92 read-only bytes and one 70-byte data unit, plus one title draft.
+Project totals are 1,131 matching game C functions and 36 existing SDK functions
+(1,167 / 550,564 text bytes / 864 units), with 66 data-only units / 90,849 bytes.
+Main's 33 and trial's 39 game matching drafts remain open. Next: resume those
+matching/readability gaps and menu mission/options/card controllers; continue
+save/boot/module boundaries and ordinary-play evidence. None of these increments
+constitutes complete game recovery.

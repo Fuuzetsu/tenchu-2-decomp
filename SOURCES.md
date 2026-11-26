@@ -18522,3 +18522,53 @@ The names come from verified T2 code/data, not T1 symbols or SDK implementations
 All thirteen image comparisons and the existing main dispatch/trial actor-state
 fixtures validate the change. No new captured state, library source or ordinary
 play evidence is introduced.
+
+
+## Standalone MENU startup/title and image control (2026-11-26)
+
+This increment begins at b323d85. All new names, function boundaries, field
+widths and complete instruction comparisons use the locally supplied JP
+MENU.EXE (SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8).
+The PS-X header loads it at 80100000 with GP 80139320; its CRT entry calls
+8010f87c at 8012bba0. The main body establishes startup/card and executable
+handoffs; 8010fa3c..8010ff30 establishes title behavior. The image helper bodies
+80109ff8..8010a62c, font copy 8010a7c4..8010a818 and title fade
+8011123c..801113b4 establish the complete matching spans. The title data is
+80130e0c..80130e52; the startup font rectangles are 801010e0..801010f0.
+No debug-symbol claim is made. SaveState flag 0x01 is named MENU_INITIALIZED from
+its tested startup-poll consumer and post-poll store.
+
+Read-only PC research at checkout c3bbf1f12635002f6675aaee298b5d48813cbf2e:
+- docs/tenchu2-reuse.md, standalone title/menu analysis.
+- private/tenchu2-campaign-20261108/jp-menu-code/c/8010f87c.c,
+  8010fa3c.c, 80109ff8.c, 8010a13c.c, 8010a298.c, 8010a2f8.c, 8010a3b0.c,
+  8010a468.c, 8010a4ac.c, 8010a62c.c, 8010a7c4.c, 801095c8.c,
+  8010ea98.c, 80104984.c and 8011123c.c, plus functions.tsv: Ghidra seeds,
+  rechecked against full JP instructions rather than copied as generated source.
+  The sprite slice frame argument is a signed short in the instructions despite
+  the decompiler's char annotation. Startup-card polling is a large state machine,
+  not the short preliminary boundary guessed in an earlier partial inventory.
+- private/render-consolidation-20261112/title-oracle.py and title-oracle.jsonl:
+  the 66 authored input traces (seed 642) inform check_menu_title.py. These are
+  ignored research files, not versioned source or ordinary-play evidence. The
+  new checker compares complete boundary events and owned buffers without
+  assuming the draft's register allocation matches retail. It executes game
+  image/fade helpers and adds movie, callback, ABI and relocated-layout cases.
+
+Read-only T1 reference at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+src/menu.exe/MAIN.C, TITLE.C and title.h were consulted for structure; their
+screen logic differs from T2 and was not transplanted as a shared implementation.
+include/psxsdk/libgs.h, src/trial.exe/MENUGRAPHICS.C and sprite_strip.h provide
+ABI/image conventions only. Existing T2 src/trial.exe/menu_sprite.c,
+menu_background.c and menu_font_regions.c supplied candidate helper patterns;
+full T2 MENU matches prove the new bindings. Existing include/gpu_packets.h and
+src/game.exe/screen_color.c supply already reviewed packet types/macros, not
+new SDK bodies. Movie entry addresses come from the title's literal calls and
+remain preserved dependencies pending module recovery.
+
+The ordinary capture workflow was rechecked read-only in
+../tenchu-decomp-glitch-research/README.md at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and ../tenchu-viewer/BIZHAWK.md at
+677cdc1f37710eec17b0479e7714dc3be09f2003. No new capture, asset, generated output,
+SDK source or sibling modification is included in this increment.

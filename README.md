@@ -38,13 +38,15 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,121 matching game C functions across ten images**, counting shared
+There are **1,131 matching game C functions across ten images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 481 matching game C functions, 33 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. MENU.EXE has 69 matching shared
-engine functions, SAVE.EXE 36, and the boot executable 39. Their specific
-screen/control flows remain unrecovered. Trial menu layout and menu/open movie
+currently identified game-region boundaries. MENU.EXE has 79 matching game
+functions, including its startup/dispatch loop and image/fade helpers, plus a
+complete nonmatching title-controller draft. SAVE.EXE has 36 shared engine
+functions and the boot executable 39; their specific screen/control flows remain
+unrecovered. Trial menu layout and menu/open movie
 modules still have no matching C text. Boundary audits, game data ownership,
 humanisation and ordinary-play verification remain incomplete; preserved library implementations do not count
 as missing game source.
@@ -1003,7 +1005,7 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **1,157 functions / 548,068 text bytes in 855 units**,
+Total exact C coverage is **1,167 functions / 550,564 text bytes in 864 units**,
 including the 36 existing SDK functions excluded from game-code completion.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
@@ -1015,7 +1017,19 @@ each image's bindings and independently linked C; boot additionally passes the
 allocator cases. `./dev.sh python3 tools/check_frontend_io.py` repeats these
 checks with SDK transport, update latch and RNG seed calls supplied. It does
 not establish ordinary menu play, screen rendering or library source recovery.
-65 additional data units own **90,779 initialized bytes**. Thirty GAME
+The standalone menu control increment adds ten matching functions / 2,496 text
+bytes, the startup font rectangles and the title's seven layout records.
+MENU.EXE now owns 18,132 C text bytes in 54 units, 92 read-only bytes and 70
+initialized layout bytes. Its complete 1,268-byte title draft has register
+allocation differences and remains outside the matching total. The title source
+preserves movie handoffs, release-before-press input, selection limits, signed
+copyright fading and inactivity restart. `./dev.sh python3 tools/check_menu_title.py`
+checks 368 helper cases, twelve bounded startup/dispatch cases and 78 complete
+title sessions / 82,703 presentations against retail, rebuilt and independently
+linked C. The layout is relocated and its original copy poisoned. Device/movie
+transport and other screen handlers are supplied; this adds no ordinary-play
+evidence or SDK source recovery.
+66 additional data units own **90,849 initialized bytes**. Thirty GAME
 units account for 41,504 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot
 destination indices, plus mission-map markers, colors, scales, layers, reveal

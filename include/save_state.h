@@ -4,6 +4,7 @@
 /* Shared progression, executable-handoff and mission state. Other bits remain
  * unnamed until their consumers in the remaining executables are reviewed. */
 enum GameSaveFlags {
+    GAME_FLAG_MENU_INITIALIZED = 0x01,
     GAME_FLAG_TATSUMARU_UNLOCKED = 0x02,
     GAME_FLAG_ALL_GRAND_MASTERS = 0x04,
     GAME_FLAG_SKIP_TO_GAMEPLAY = 0x10,

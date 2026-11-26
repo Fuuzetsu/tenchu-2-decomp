@@ -9416,6 +9416,69 @@
       ]
     },
     {
+      "start": "0xa7f8",
+      "size": 324,
+      "source": "src/menu.exe/image_archive.c",
+      "functions": [
+        "SetMenuImageArchive"
+      ],
+      "gp_externs": [
+        "MenuBackground"
+      ]
+    },
+    {
+      "start": "0xa93c",
+      "size": 348,
+      "source": "src/menu.exe/image_layout.c",
+      "functions": [
+        "DrawMenuImageLayout"
+      ]
+    },
+    {
+      "start": "0xaa98",
+      "size": 96,
+      "source": "src/menu.exe/sprite.c",
+      "functions": [
+        "GetMenuSprite"
+      ]
+    },
+    {
+      "start": "0xaaf8",
+      "size": 368,
+      "source": "src/menu.exe/sprite_slice.c",
+      "functions": [
+        "SliceMenuSpriteHorizontal",
+        "SliceMenuSpriteVertical"
+      ]
+    },
+    {
+      "start": "0xac68",
+      "size": 68,
+      "source": "src/menu.exe/background.c",
+      "functions": [
+        "GetMenuBackground"
+      ],
+      "gp_externs": [
+        "MenuBackground"
+      ]
+    },
+    {
+      "start": "0xacac",
+      "size": 384,
+      "source": "src/menu.exe/clear_screen.c",
+      "functions": [
+        "ClearMenuScreen"
+      ]
+    },
+    {
+      "start": "0xafc4",
+      "size": 84,
+      "source": "src/menu.exe/font_regions.c",
+      "functions": [
+        "SetMenuFontRegions"
+      ]
+    },
+    {
       "start": "0xfad4",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -9485,6 +9548,37 @@
       "functions": [
         "GetVectorDifference"
       ]
+    },
+    {
+      "start": "0x1007c",
+      "size": 448,
+      "source": "src/menu.exe/main.c",
+      "functions": [
+        "main"
+      ],
+      "gp_externs": [
+        "TitleMovieFlags"
+      ],
+      "rodata": {
+        "start": "0x18e0",
+        "size": 16
+      }
+    },
+    {
+      "start": "0x11a3c",
+      "size": 376,
+      "source": "src/menu.exe/title_fade.c",
+      "functions": [
+        "DrawTitleFade"
+      ]
+    },
+    {
+      "source": "src/menu.exe/title_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x3160c",
+        "size": 70
+      }
     }
   ],
   "save.exe": [
