@@ -100,11 +100,13 @@ and the whole-image audit remain open.
 SAVE's startup, executable handoff, 960-column screen clear and original empty
 ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
 lifecycle/bank/playback reuse exact existing source. The bounded save region
-has 80 entries: 72 matching C, one handwritten spline, five shared complete
-drafts and two bodies without complete C (font selection and the 5,288-byte
-save-screen controller). The controller boundary remains provisional; full data
-ownership and whole-image review are still outstanding. The saved return-menu
-flag now has a name shared by its GAME setter and SAVE consumer.
+has 80 reviewed entries: 72 matching C, one handwritten spline, six complete
+drafts and one body without complete C (font selection). The 5,288-byte save
+controller has a readable 5,240-byte draft covering creation, overwrite, format,
+continuation without saving and card-insertion retries. Full data ownership and
+whole-image review are still outstanding. Its initial state, file/title and
+choice data now match, as does the shared 48-message card catalog in MENU/SAVE.
+The saved return-menu flag has a name shared by its GAME setter and SAVE consumer.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -17432,3 +17434,29 @@ tests and Python lint/format for 297 files. No game runtime checks run. Ignored
 save evidence is .build/save-boundaries-20261127/. Continue remaining main/trial
 matches, the menu mission selector and standalone save controller, followed by
 complete readable game source/data ownership. The full goal remains active.
+
+## Standalone save dialog and shared card catalog (2026-11-27)
+
+Starting from 1a5554b, SAVE's controller has complete readable C for all prompts,
+creation/overwrite, formatting, failure continuation and card-insertion retry.
+It remains nonmatching at 5,240 versus 5,288 text bytes, with the correct 104-byte
+frame and two 26-entry switch tables. Remaining differences are payload-copy
+registers, transfer-publication loads/indexing and merged post-format flag stores.
+The bounded region now has eighty reviewed extents: 72 matching C, one handwritten
+spline, six complete drafts and font selection without complete C. Whole-image
+boundaries and complete data ownership remain open.
+
+The identical 48-message card catalog now matches in MENU/SAVE, preserving
+Shift-JIS text and string pooling. SAVE also gains matching filename, card title,
+yes/no table/labels, initial controller state and first-port label. This adds
+2,336 matching data bytes across six data-only units. MENU now owns 1,345 rodata,
+40 sdata and 2,073 initialized data bytes; SAVE owns 989/57/200 respectively.
+Overall totals are 6,616 rodata, 844 sdata and 94,666 initialized data bytes across
+100 data-only units. Matching text stays 590,616 bytes / 959 units and 1,261 game
+C functions plus 36 retained SDK functions. Main/trial drafts stay 29/35.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run. Ignored
+evidence is .build/save-controller-20261127/. Remaining main/trial matching gaps,
+menu mission selection, font selection and full game source/data ownership still
+need work; the goal remains active and incomplete.

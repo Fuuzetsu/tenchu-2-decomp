@@ -19907,3 +19907,51 @@ reference. This census does not complete data ownership or the whole-image
 audit. New source/bindings derive from local verified T2 images and existing T2
 source; no sibling implementation or SDK body is imported. Ignored comparisons,
 listings and census are under .build/save-boundaries-20261127/.
+
+## Standalone save dialog and shared card-message data (2026-11-27)
+
+UpdateSaveScreen's complete original 80194174..8019561c body and both 26-entry
+switch tables at 8018e510/8018e578 establish the final 5,288-byte game function
+before the checksum. nonmatching/save.exe/screen.c now recovers every state in
+readable C. SAVE-specific states 24/25 confirm continuation without saving and
+request card insertion before restarting. Missing/full cards ask whether to
+continue; declining returns to insertion, while cancellation exits. Save and
+format failures lead to the continuation prompt. Formatting has three display
+frames, creation has two, and the existing post-increment waits remain intact.
+The initial checksum modifies live saved state before any write confirmation.
+The two 8,192-byte allocations copy exactly the 2,088-byte saved payload after
+the 512-byte card header; the remaining allocation tail stays untouched.
+
+The draft emits 5,240 bytes with the original 104-byte frame and 208-byte switch
+table section. All dialog paths compare instruction-for-instruction after
+internal destinations relocate. Unresolved differences are the two payload-copy
+register assignments, write-submission port reload/indexing and the two original
+post-format flag stores, which GCC combines. Source preserves operation order,
+including the missing-card cancellation's choice reset before its sound call.
+The unformatted yes/no ordering was corrected against the original branches.
+No padding, register constraints or volatile qualifiers are introduced. Builtin
+copy, local source pointer and byte-struct assignment probes remain nonmatching;
+bcopy emits a call and is rejected. These probes are not retained as source.
+
+MemCardCreateFile (801afb88) and MemCardFormat (801afc84) are named opaque SDK
+call boundaries from the save controller's arguments/results and corresponding
+MENU calls. No SDK implementation is recovered. Read-only comparison consulted
+../tenchu-decomp/src/menu.exe/MEMCARD.C and its included
+src/main.exe/MEMCARD.C at 78c1d9725eb5bd7da87b974ab87a3395f36619d8;
+T1's product identifiers, structures and control states are not transplanted.
+All recovered code and data are based on the verified local T2 images.
+
+src/menu.exe/card_messages.c recovers the identical 48-entry Japanese catalog
+in MENU and SAVE. Each copy produces 192 pointer bytes, 917 read-only string
+bytes and 25 small-data string bytes. Duplicate strings pool to their original
+addresses; the source includes readable Japanese comments alongside Shift-JIS
+literals. SAVE also reuses the exact 13-byte filename, 15-byte title and eight-byte
+yes/no table with thirteen label bytes. screen_state.c owns nineteen small-data
+bytes: state/ticks zero, choice no, null buffer and the full-width first-slot
+label. No generated assets or preserved-code arrays are introduced.
+
+The bounded SAVE census now has eighty reviewed extents, with no candidate body
+left inside that region: 72 matching C, one handwritten spline, six complete
+nonmatching drafts and font selection without complete C. This does not finish
+data ownership or whole-image discovery. Ignored assembly, comparison, census
+and build evidence is .build/save-controller-20261127/. No game runtime checks run.

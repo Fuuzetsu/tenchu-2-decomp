@@ -285,3 +285,19 @@ PROVIDE(VolumeCache = 0x801ba238);
 PROVIDE(VolumeCacheSectors = 0x801be238);
 PROVIDE(VolumeCacheLRU = 0x801be258);
 PROVIDE(VolumeDiscFile = 0x801be268);
+
+/* Standalone save-controller states, dialogs and opaque card operations. */
+PROVIDE(SaveScreenState = 0x801b99c4);
+PROVIDE(SaveScreenTicks = 0x801b99c8);
+PROVIDE(SaveScreenChoice = 0x801b99cc);
+PROVIDE(SaveScreenBuffer = 0x801b99d0);
+PROVIDE(MenuCardPortLabel = 0x801b99d4);
+PROVIDE(MenuCardMessages = 0x801b1c40);
+PROVIDE(MenuCardChoices = 0x801b1d00);
+PROVIDE(MenuSaveFileName = 0x8018e4f0);
+PROVIDE(MenuSaveTitle = 0x8018e500);
+PROVIDE(strcmp = 0x801ac650);
+PROVIDE(MemCardCreateFile = 0x801afb88);
+PROVIDE(MemCardFormat = 0x801afc84);
+PROVIDE(MenuCardNoText = 0x801b9990);
+PROVIDE(MenuCardYesText = 0x801b9998);

@@ -68,13 +68,15 @@ has a readable draft; its memory-card title and yes/no labels and pointer table 
 SAVE.EXE has 72 matching C functions / 15,596 text bytes. Its startup, executable
 handoff, screen clearing, shared image/prompt helpers and audio now match. The
 bounded save region has 80 entries: 72 matching C, one handwritten spline,
-five complete shared drafts, font selection and the still-unrecovered 5,288-byte
-save-screen controller. Boot has 49 matching C functions. Boot startup, screen
+six complete drafts and font selection without complete C. The save-screen
+controller now has a readable 5,240-byte draft against the original 5,288 bytes.
+Its initial state, file/title and choice data match, together with the shared
+48-message card catalog in MENU/SAVE. Boot has 49 matching C functions. Boot startup, screen
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten
 spline evaluator is counted separately. Boot's bounded game-text census has four
 remaining shared drafts: file-pack loading, disc lookup, debug menu and integer
-clamping. Further save flows and complete data ownership remain unrecovered.
+clamping. Further standalone matches and complete data ownership remain open.
 The trial menu-layout module has its first matching C function: the save checksum shared with MENU and
 SAVE. All eleven game-side movie functions now match in each of the game, menu
 and opening modules. The opening copy retains its larger acquisition/decoder

@@ -89,3 +89,4 @@
 801901c8	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c; 94 changed original relocation words; correct small-data bindings emit 1384 bytes versus 1380
 801908fc	36	ClampInt	Original body byte-identical to GAME; shared nonmatching/game.exe/clamp_int.c remains nonmatching
 80191bf8	268	SelectMenuFont	Complete MENU/SAVE original-body comparison; same 144-byte frame and palette/region setup; no complete matching C draft
+80194174	5288	UpdateSaveScreen	Complete original control-flow and two 26-entry switch-table review; readable nonmatching/save.exe/screen.c emits 5240 bytes with exact 104-byte frame; copy registers, write-submission loads and merged format flags remain

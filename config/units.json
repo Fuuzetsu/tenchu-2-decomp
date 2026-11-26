@@ -10402,6 +10402,22 @@
         "start": "0x39c50",
         "size": 13
       }
+    },
+    {
+      "source": "src/menu.exe/card_messages.c",
+      "functions": [],
+      "data": {
+        "start": "0x308f0",
+        "size": 192
+      },
+      "rodata": {
+        "start": "0x938",
+        "size": 917
+      },
+      "sdata": {
+        "start": "0x39bfc",
+        "size": 25
+      }
     }
   ],
   "save.exe": [
@@ -10976,6 +10992,58 @@
       "rodata": {
         "start": "0xcb8",
         "size": 16
+      }
+    },
+    {
+      "source": "src/menu.exe/save_filename.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xcf0",
+        "size": 13
+      }
+    },
+    {
+      "source": "src/menu.exe/card_save_title.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xd00",
+        "size": 15
+      }
+    },
+    {
+      "source": "src/menu.exe/card_choices.c",
+      "functions": [],
+      "data": {
+        "start": "0x24500",
+        "size": 8
+      },
+      "sdata": {
+        "start": "0x2c190",
+        "size": 13
+      }
+    },
+    {
+      "source": "src/save.exe/screen_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1c4",
+        "size": 19
+      }
+    },
+    {
+      "source": "src/menu.exe/card_messages.c",
+      "functions": [],
+      "data": {
+        "start": "0x24440",
+        "size": 192
+      },
+      "rodata": {
+        "start": "0x8b4",
+        "size": 917
+      },
+      "sdata": {
+        "start": "0x2c13c",
+        "size": 25
       }
     }
   ],
