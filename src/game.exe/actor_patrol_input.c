@@ -56,7 +56,7 @@ short GetActorPatrolInput(Actor *actor)
         }
         if ((input & PAD_UP) && distance > 3000 && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
-            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
+            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_CLASS_MASK) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
         {
             if (!(input & PAD_HORIZONTAL))

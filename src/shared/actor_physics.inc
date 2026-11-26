@@ -55,7 +55,7 @@ void UpdateCurrentActorPhysics(void)
     ProbeTerrain(query->vx, CurrentActorPosition->vy - (short)CurrentActor->height,
                  query->vz, (short)CurrentActor->width, terrain);
 #if TRIAL_ACTOR_CONTROLS
-    if ((terrain->material & 0xf00) == 0x400 &&
+    if ((terrain->material & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT &&
         (effect = GetTerrainEffect(terrain)) == 19 &&
         terrain->height < 20000 && CurrentActor->health != 0)
 #else
@@ -66,8 +66,8 @@ void UpdateCurrentActorPhysics(void)
             CameraMode = 19;
         goto death;
     }
-    else if ((terrain->material & 0xf00) == 0x400 && GetTerrainEffect(terrain) == 19 &&
-             terrain->height < 20000 && CurrentActor->health != 0)
+    else if ((terrain->material & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT &&
+             GetTerrainEffect(terrain) == 19 && terrain->height < 20000 && CurrentActor->health != 0)
 #endif
     {
 #if !TRIAL_ACTOR_CONTROLS
@@ -94,11 +94,11 @@ death:
 #endif
     }
     CurrentWaterDepth = -1;
-    material = terrain->material & 0xf00;
-    if (material == 0x200 || material == 0x300)
+    material = terrain->material & TERRAIN_CLASS_MASK;
+    if (material == TERRAIN_WATER || material == TERRAIN_SUBMERGED)
     {
         CurrentWaterSurface = terrain->floor;
-        if (material == 0x300)
+        if (material == TERRAIN_SUBMERGED)
         {
             CurrentWaterBottom = CurrentWaterSurface;
             CurrentWaterDepth = WATER_SUBMERGED;
@@ -128,14 +128,15 @@ death:
             }
         }
     }
-    if (material == 0x100)
+    if (material == TERRAIN_BLOCKER)
     {
-        CurrentActor->flags |= 0x4000;
+        CurrentActor->flags |= ACTOR_BLOCKER_CONTACT;
+        /* Original uses unscaled node Y here, unlike GetTerrainHeight. */
         CurrentActorPosition->vy = TerrainLastNode->y + (short)CurrentActor->height / 2;
         if (CurrentActorVelocity->vy < 0)
             CurrentActorVelocity->vy = 20;
     }
-    else if (material == 0x300)
+    else if (material == TERRAIN_SUBMERGED)
     {
         if (terrain->floor - CurrentActorPosition->vy <= (short)CurrentActor->height)
         {
@@ -258,7 +259,7 @@ death:
                 CurrentActor->state == ACTOR_STATE_ATTACK)
                 CurrentActor->motion.mask &= 0x7fffffff;
         }
-        if (!(CurrentActor->flags & 0x4000) && CurrentActor->state > ACTOR_STATE_READY &&
+        if (!(CurrentActor->flags & ACTOR_BLOCKER_CONTACT) && CurrentActor->state > ACTOR_STATE_READY &&
             CurrentActor->state != ACTOR_STATE_JUMP && CurrentActor->state != ACTOR_STATE_CROUCH)
             CurrentActorVelocity->vx = CurrentActorVelocity->vz = 0;
         if (CurrentActorVelocity->vy < 0)

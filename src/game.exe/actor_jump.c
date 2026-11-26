@@ -25,7 +25,7 @@ void ControlCurrentActorJump(void)
         CurrentActionSpeed = 0;
         return;
     }
-    if (CurrentActor->flags & 0x4000)
+    if (CurrentActor->flags & ACTOR_BLOCKER_CONTACT)
     {
         CurrentAction = 0x702;
         CurrentActionSpeed = 0;

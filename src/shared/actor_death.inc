@@ -122,8 +122,9 @@ void ControlCurrentActorDeath(void)
             value = GetTerrainHeight(CurrentActorPosition->vx + CorpseProbeCorners[i][0] * 500,
                 CurrentWaterSurface - 500, CurrentActorPosition->vz + CorpseProbeCorners[i][1] * 500,
                 TERRAIN_HEIGHT_UNCACHED);
-            if (TerrainCurrentNode && (TerrainCurrentNode->material & 0xf00) != 0x200 &&
-                (TerrainCurrentNode->material & 0xf00) != 0x300)
+            if (TerrainCurrentNode &&
+            (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) != TERRAIN_WATER &&
+                (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) != TERRAIN_SUBMERGED)
                 value = TERRAIN_MISSING;
             if (value < CurrentActorPosition->vy || value == TERRAIN_MISSING)
                 mask |= 1 << i;

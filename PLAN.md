@@ -92,8 +92,8 @@ with their own verified heap base and capacity.
 MENU's bounded game-text census now has 139 entries: 120 matching C, six
 handwritten functions, eleven complete drafts and two bodies without complete C
 recovery. The separate narrated prologue has a complete draft. The startup card
-controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match. Font selection and
-mission selection still need complete C.
+controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
+Font selection and mission selection still need complete C.
 Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
@@ -115,6 +115,11 @@ Logical game input names now connect the four control presets to AI and actor
 handlers: attack, jump, item use/cycling, crouch, camera look and the state-dependent
 special button. Direction combinations, sixteen-bit masks and packed command
 history remain explicit.
+Terrain classes now distinguish ground, explicit height blockers, water,
+submerged surfaces and map-action effects. Axis-specific slopes and blocker
+contact are named through physics, AI, camera, grappling and effects. Partial
+bit tests remain distinct from whole-class comparisons, and the blocker response
+retains its original unscaled node Y calculation.
 Actor activation, targeting, damage and AI now also name suspension, sleeping-bomb
 status and the state-dependent alert marker. The marker's corpse, suspicion,
 combat and search uses remain distinct; the wait routine retains its short flag
@@ -17343,3 +17348,21 @@ tests and Python lint/format for 297 files. No game runtime checks run. Evidence
 is .build/menu-save-card-20261127/. Continue remaining main/trial matches,
 standalone controllers, data ownership and humanisation; the full goal remains
 active and incomplete.
+
+## Terrain class and blocker-contact humanisation (2026-11-27)
+
+Starting from cc1ba73, the verified ground/blocker/water/submerged/effect classes
+and X/Z slopes now have shared names through terrain queries, actor physics,
+controls, AI, camera, grappling and effects. Actor bit 4000 is named for its
+explicit blocker contact, separately from lateral blocking. The original
+unscaled blocker Y response and partial material-bit tests remain unchanged.
+The blocker classification does not imply every such node is a ceiling.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. Ten affected complete drafts retain
+identical compiled code/data and relocation entries. No game runtime checks run.
+Matching counts and data ownership are unchanged: 1243 game C functions plus
+36 retained SDK functions, with 29 main and 35 trial drafts. Ignored evidence is
+.build/terrain-names-20261127/. Named main-game resource paths still supplied by
+preserved spans are a concrete next source-ownership task alongside the remaining
+matches and humanisation. The full goal remains active and incomplete.

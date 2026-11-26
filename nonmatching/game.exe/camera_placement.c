@@ -29,7 +29,8 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
     TerrainCurrentNode = 0;
     height = GetTerrainHeight(target.vpx, target.vpy, target.vpz,
         TERRAIN_HEIGHT_UNCACHED);
-    if (height != TERRAIN_MISSING && (TerrainMaterial & 0xf00) == 0 &&
+    if (height != TERRAIN_MISSING &&
+        (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_GROUND &&
         TerrainCurrentNode->y * 10 != CameraActor->position->vy &&
         height - target.vpy < 701) {
         target.vpy -= 1000;

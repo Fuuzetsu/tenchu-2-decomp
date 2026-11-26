@@ -27,7 +27,7 @@ trace_step:
     height = GetTerrainHeight(GrappleAimTracePosition.vx, GrappleAimTracePosition.vy,
                               GrappleAimTracePosition.vz, TERRAIN_HEIGHT_UNCACHED);
     if (height == TERRAIN_MISSING) {
-        if ((TerrainMaterial & 0xf00) == 0x100)
+        if ((TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
             return 0;
         height = GetTerrainHeight(GrappleAimTracePosition.vx, GrappleAimTracePosition.vy - 1000,
                                   GrappleAimTracePosition.vz, TERRAIN_HEIGHT_UNCACHED);
@@ -56,12 +56,12 @@ trace_step:
         break;
     }
     if (TerrainCurrentNode) {
-        switch (TerrainCurrentNode->material & 0xc000) {
-        case 0x8000:
+        switch (TerrainCurrentNode->material & TERRAIN_SHAPE_MASK) {
+        case TERRAIN_SLOPE_X:
             if (TerrainCurrentNode->x2 - TerrainCurrentNode->x1 < TerrainCurrentNode->dy)
                 steep = 1;
             break;
-        case 0xc000:
+        case TERRAIN_SLOPE_Z:
             if (TerrainCurrentNode->z2 - TerrainCurrentNode->z1 < TerrainCurrentNode->dy)
                 steep = 1;
             break;

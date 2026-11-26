@@ -184,12 +184,12 @@ void ControlCurrentActorHurt(void)
                 RumbleActor(CurrentActor, 2, 1);
             if (GameDifficulty == 1)
                 AlertActorDamage();
-            if ((CurrentActor->terrain.material & 0xf00) == 0x200)
+            if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             {
                 SpawnWaterSplash(CurrentActorPosition, 0x800);
                 PlayActorVoice(CurrentActor, 28);
             }
-            else if ((CurrentActor->terrain.material & 0xf00) == 0)
+            else if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_GROUND)
             {
                 SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
                 PlayActorVoice(CurrentActor, 24);

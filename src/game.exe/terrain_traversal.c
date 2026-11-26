@@ -31,7 +31,7 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
     if (GetTerrainHeight(TerrainTraversalPosition.vx, TerrainTraversalPosition.vy,
                          TerrainTraversalPosition.vz, TERRAIN_HEIGHT_SURFACE) != TERRAIN_MISSING)
     {
-        submerged = (TerrainCurrentNode->material & 0xf00) == 0x300;
+        submerged = (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED;
         do
         {
             height = GetTerrainHeight(TerrainTraversalPosition.vx, TerrainTraversalPosition.vy,
@@ -43,7 +43,7 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
                 if (!(TerrainCurrentNode->material & 0x200))
                     goto blocked;
             }
-            else if ((TerrainCurrentNode->material & 0xf00) == 0x300)
+            else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
                 goto blocked;
             if (TerrainCurrentNode->division != 0)
             {

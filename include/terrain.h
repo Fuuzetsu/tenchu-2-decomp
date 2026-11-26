@@ -3,6 +3,24 @@
 
 #include "geometry.h"
 
+/* The middle nibble is a class, not independent flags: SUBMERGED combines
+ * the BLOCKER/WATER bits. Keep partial-bit tests distinct from class equality. */
+enum TerrainClass {
+    TERRAIN_GROUND = 0,
+    TERRAIN_BLOCKER = 0x100,
+    TERRAIN_WATER = 0x200,
+    TERRAIN_SUBMERGED = 0x300,
+    TERRAIN_EFFECT = 0x400,
+    TERRAIN_CLASS_MASK = 0xf00
+};
+
+enum TerrainShape {
+    TERRAIN_SLOPE_X = 0x8000,
+    TERRAIN_SLOPE_Z = 0xc000,
+    TERRAIN_SHAPE_MASK = 0xc000,
+    TERRAIN_SLOPED = 0x8000
+};
+
 typedef struct TerrainProbe {
     int floor, height;
     unsigned short material;

@@ -360,7 +360,7 @@ apply:
     CameraLastMode = CameraMode;
     GetTerrainHeight(CameraReferenceView.vpx, CameraReferenceView.vpy, CameraReferenceView.vpz,
         TERRAIN_HEIGHT_UNCACHED);
-    if ((TerrainMaterial & 0xf00) == 0x300) {
+    if ((TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED) {
         underwater = CameraActor->motion.action;
         if ((underwater & 0xff00) == 0x500) {
             if (underwater >= 0x530 || underwater == 0x510 ||

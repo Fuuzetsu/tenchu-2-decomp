@@ -56,6 +56,8 @@ enum ActorFlags {
     ACTOR_ALERT_MARKER = 0x80,
     ACTOR_AIRBORNE = 0x1000,
     ACTOR_IN_WATER = 0x2000,
+    /* A TERRAIN_BLOCKER height result; distinct from lateral probe blocking. */
+    ACTOR_BLOCKER_CONTACT = 0x4000,
     ACTOR_TERRAIN_BLOCKED = 0x8000,
     ACTOR_FLOOR_CONTACT = 0x10000,
     ACTOR_TERRAIN_STEPS = 0x20000,

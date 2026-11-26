@@ -31,7 +31,7 @@ void UpdateActor(Actor *actor)
             break;
         default:
             if (CurrentActorMotion->action != 0x606 &&
-                !(CurrentActor->terrain.material & 0xf00))
+                !(CurrentActor->terrain.material & TERRAIN_CLASS_MASK))
                 TerrainAvoidWater = 1;
             break;
         }
@@ -87,12 +87,12 @@ void UpdateActor(Actor *actor)
     feet = CurrentActor->foot_points;
     feet[0] = *GetModelWorldPoint(&model->parts[8].coord, 0);
     feet[1] = *GetModelWorldPoint(&model->parts[foot].coord, 0);
-    switch (CurrentActor->terrain.material & 0xf00)
+    switch (CurrentActor->terrain.material & TERRAIN_CLASS_MASK)
     {
-    case 0x200:
+    case TERRAIN_WATER:
         feet[0].vy = feet[1].vy = CurrentWaterBottom - 400;
         break;
-    case 0x300:
+    case TERRAIN_SUBMERGED:
         break;
     default:
         feet[0].vy -= 500;

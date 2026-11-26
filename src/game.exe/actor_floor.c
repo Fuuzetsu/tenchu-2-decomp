@@ -7,8 +7,9 @@ void AlignCurrentActorToFloor(void)
     int front, back;
     unsigned short material;
 
-    material = CurrentActor->terrain.material & 0xf00;
-    if (material == 0x200 || material == 0x300 || !(CurrentActor->flags & ACTOR_TERRAIN_STEPS))
+    material = CurrentActor->terrain.material & TERRAIN_CLASS_MASK;
+    if (material == TERRAIN_WATER || material == TERRAIN_SUBMERGED ||
+        !(CurrentActor->flags & ACTOR_TERRAIN_STEPS))
         return;
     GetMoveSpeed(&offset, 1000, 0, CurrentActorRotation->vy);
     position = GetModelWorldPoint(&CurrentActor->model->parts[0].coord, 0);

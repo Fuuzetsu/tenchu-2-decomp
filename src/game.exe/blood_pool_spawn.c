@@ -27,21 +27,21 @@ SurfaceEffect *SpawnBloodPool(VECTOR *position)
         pool->position[0].vy = height;
         pool->width[0] = node->x2 - node->x1;
         pool->depth[0] = node->z2 - node->z1;
-        switch (node->material & 0xc000)
+        switch (node->material & TERRAIN_SHAPE_MASK)
         {
-        case 0x8000:
+        case TERRAIN_SLOPE_X:
             pool->rise_x[0] = node->dy;
             pool->rise_z[0] = 0;
             break;
-        case 0xc000:
+        case TERRAIN_SLOPE_Z:
             pool->rise_x[0] = 0;
             pool->rise_z[0] = node->dy;
             break;
         }
-        switch (TerrainCurrentNode->material & 0x0f00)
+        switch (TerrainCurrentNode->material & TERRAIN_CLASS_MASK)
         {
-        case 0x0200:
-        case 0x0300:
+        case TERRAIN_WATER:
+        case TERRAIN_SUBMERGED:
             pool->age[0] = pool->lifetime - 128;
             break;
         }

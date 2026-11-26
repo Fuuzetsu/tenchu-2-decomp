@@ -59,8 +59,8 @@ void *ThrowActorSmokeBomb(Actor *actor)
         }
         object->floor_height = height;
         object->part.coord.coord.t[1] = height;
-        material = TerrainCurrentNode->material & 0xf00;
-        if (material == 0x300 || material == 0x200)
+        material = TerrainCurrentNode->material & TERRAIN_CLASS_MASK;
+        if (material == TERRAIN_SUBMERGED || material == TERRAIN_WATER)
             object->flags |= 1;
         else
             flags = 0x500a;

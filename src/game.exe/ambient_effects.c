@@ -18,7 +18,7 @@ void SpawnAmbientWaterRipple(void)
     height = GetTerrainHeight(position.vx, position.vy, position.vz,
                               TERRAIN_HEIGHT_BASE);
     if (height != TERRAIN_MISSING &&
-        (TerrainCurrentNode->material & 0xf00) == 0x200) {
+        (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_WATER) {
         position.vy = height;
         SpawnWaterRipple(&position, (rand() & 15) + 20);
     }

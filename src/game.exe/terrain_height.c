@@ -66,16 +66,16 @@ int GetTerrainHeight(int x, int level, int z, short mode)
         dx = x - (unsigned short)node->x1;
         width = (unsigned short)node->x2 - (unsigned short)node->x1;
         division_x = dx * 4 / width;
-        flags = node->material & 0xc000;
+        flags = node->material & TERRAIN_SHAPE_MASK;
         if ((node->division >> (division_z * 4 + division_x)) & 1)
         {
             height = node->y;
             switch (flags)
             {
-            case 0x8000:
+            case TERRAIN_SLOPE_X:
                 height += dx * node->dy / width;
                 break;
-            case 0xc000:
+            case TERRAIN_SLOPE_Z:
                 height += dz * node->dy / depth;
                 break;
             }
@@ -92,7 +92,7 @@ int GetTerrainHeight(int x, int level, int z, short mode)
             break;
     }
     TerrainLastNode = TerrainCurrentNode;
-    if (level == TERRAIN_MISSING || (TerrainMaterial & 0xf00) == 0x100)
+    if (level == TERRAIN_MISSING || (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
     {
         TerrainCurrentNode = 0;
         return TERRAIN_MISSING;

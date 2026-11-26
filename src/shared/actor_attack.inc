@@ -334,7 +334,7 @@ void ControlCurrentActorAttack(void)
         if (CurrentActorMotion->count == 1)
         {
             RumbleActor(CurrentActor, 2, 1);
-            if ((CurrentActor->terrain.material & 0xf00) == 0x200)
+            if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             {
                 SpawnWaterSplash(CurrentActorPosition, 0x400);
                 PlayActorVoice(CurrentActor, 28);

@@ -483,7 +483,7 @@ void ControlCurrentActorDamage(void)
     {
         if (!CurrentActor->health)
             CurrentAction = 0xb08;
-        else if ((CurrentActor->terrain.material & 0xf00) == 0x300)
+        else if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
             CurrentAction = 0xa04;
         else
             CurrentAction = 0xa16;

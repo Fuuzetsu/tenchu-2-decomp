@@ -40,14 +40,14 @@ int UpdateItemMotion(ItemObject *object)
             object->part.coord.coord.t[1] -= object->velocity.vy;
         } else {
             object->floor_height = height;
-            if ((TerrainCurrentNode->material & 0xf00) == 0x200) {
+            if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_WATER) {
                 water = 1;
                 surface = height;
                 height = GetTerrainHeight(object->part.coord.coord.t[0], surface + 100,
                     object->part.coord.coord.t[2], 2);
                 if (height != TERRAIN_MISSING)
                     object->floor_height = height;
-            } else if ((TerrainCurrentNode->material & 0xf00) == 0x300)
+            } else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
                 water = 1;
         }
     } else if (height != TERRAIN_MISSING)

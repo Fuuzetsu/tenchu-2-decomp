@@ -14,7 +14,7 @@ short GetTerrainEffect(TerrainProbe *probe)
 
     if (TerrainEffectsDisabled)
         return -1;
-    if ((probe->material & 0xf00) != 0x400)
+    if ((probe->material & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT)
         return -1;
     index = probe->material & 255;
     if (index >= MapObjectActionCount)
@@ -33,7 +33,7 @@ short GetTerrainEffect(TerrainProbe *probe)
         return -1;
     if (CurrentActor != CameraActor && !(CurrentActor->flags & ACTOR_VISIBLE))
         return -1;
-    if (!((short)probe->material & 0xc000)) {
+    if (!((short)probe->material & TERRAIN_SHAPE_MASK)) {
         if (CurrentActor->position->vy != probe->floor)
             return -1;
     } else {

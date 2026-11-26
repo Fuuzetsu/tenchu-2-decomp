@@ -147,14 +147,14 @@ void ControlCurrentActorCrouch(void)
                 CurrentActorPosition->vy - (short)CurrentActor->height,
                 CurrentActorPosition->vz, TERRAIN_HEIGHT_BASE) != TERRAIN_MISSING)
         {
-            switch (TerrainCurrentNode->material & 0xc000)
+            switch (TerrainCurrentNode->material & TERRAIN_SHAPE_MASK)
             {
-            case 0x8000:
+            case TERRAIN_SLOPE_X:
                 if (abs(TerrainCurrentNode->dy /
                     (TerrainCurrentNode->x2 - TerrainCurrentNode->x1)) > 1)
                     UpdateActorVelocity(-1);
                 break;
-            case 0xc000:
+            case TERRAIN_SLOPE_Z:
                 if (abs(TerrainCurrentNode->dy /
                     (TerrainCurrentNode->z2 - TerrainCurrentNode->z1)) > 1)
                     UpdateActorVelocity(-1);
@@ -189,8 +189,8 @@ void ControlCurrentActorCrouch(void)
     value = GetTerrainHeight(CurrentActorPosition->vx + move.vx * 16,
         CurrentActorPosition->vy - 100, CurrentActorPosition->vz + move.vz * 16,
         TERRAIN_HEIGHT_SURFACE);
-    if (!(CurrentActor->terrain.material & 0xf00) &&
-        ((unsigned short)TerrainCurrentNode->material & 0xf00))
+    if (!(CurrentActor->terrain.material & TERRAIN_CLASS_MASK) &&
+        ((unsigned short)TerrainCurrentNode->material & TERRAIN_CLASS_MASK))
         value = CurrentActorPosition->vy + (short)CurrentActor->width + 1;
     if (CurrentActorPosition->vy + (short)CurrentActor->width < value &&
         !(CurrentInput & PAD_SPECIAL))

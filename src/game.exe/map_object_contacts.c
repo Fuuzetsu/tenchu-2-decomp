@@ -112,7 +112,8 @@ void UpdateMapObjectContacts(void)
                                              MapDynamicObjects[i].position.vz, 2);
                         } else
                             break;
-                        if (TerrainLastNode && (TerrainLastNode->material & 0xf00) == 0x100)
+                        if (TerrainLastNode &&
+                            (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
                             TerrainLastNode->material &= 0xf0ff;
                     }
                     break;

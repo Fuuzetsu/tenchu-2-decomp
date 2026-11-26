@@ -9,12 +9,12 @@ TerrainProbe *TryEnterCurrentActorWall(void)
         return 0;
     if (ActorPreviousRadarValue == -1)
         return 0;
-    if (CurrentActor->terrain.material & 0xf00)
+    if (CurrentActor->terrain.material & TERRAIN_CLASS_MASK)
         return 0;
     ProbeTerrain(CurrentActorPosition->vx,
         CurrentActorPosition->vy - (short)CurrentActor->height,
         CurrentActorPosition->vz, CurrentActor->width + 100, &ActorWallProbe);
-    if ((CurrentActor->terrain.material | ActorWallProbe.material) & 0x8000)
+    if ((CurrentActor->terrain.material | ActorWallProbe.material) & TERRAIN_SLOPED)
         return 0;
     if ((angle = TerrainWallAngles[ActorWallProbe.blocked]) == -1)
         return 0;

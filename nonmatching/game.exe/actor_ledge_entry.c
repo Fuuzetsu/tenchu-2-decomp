@@ -42,7 +42,7 @@ short ControlCurrentActorLedge(void)
                                          TERRAIN_HEIGHT_UNCACHED);
             if (floors[i] != TERRAIN_MISSING &&
                 abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
-                !(TerrainMaterial & 0xf00) &&
+                !(TerrainMaterial & TERRAIN_CLASS_MASK) &&
                 !TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                          ((CurrentActor->terrain.material >> 10) & 12)])
                 valid++;
@@ -64,7 +64,7 @@ short ControlCurrentActorLedge(void)
                                              TERRAIN_HEIGHT_UNCACHED);
                 if (floors[i] != TERRAIN_MISSING &&
                     abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
-                    !(TerrainMaterial & 0xf00) &&
+                    !(TerrainMaterial & TERRAIN_CLASS_MASK) &&
                     !TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                              ((CurrentActor->terrain.material >> 10) & 12)])
                     valid++;
@@ -80,13 +80,13 @@ short ControlCurrentActorLedge(void)
             return 0;
         if (center)
         {
-            switch (center->material & 0xc000)
+            switch (center->material & TERRAIN_SHAPE_MASK)
             {
-            case 0x8000:
+            case TERRAIN_SLOPE_X:
                 if (!(angle & 0x400))
                     return 0;
                 break;
-            case 0xc000:
+            case TERRAIN_SLOPE_Z:
                 if (angle & 0x400)
                     return 0;
                 break;
@@ -103,7 +103,7 @@ short ControlCurrentActorLedge(void)
                                  TERRAIN_HEIGHT_UNCACHED);
         if (floor == TERRAIN_MISSING ||
             abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
-            (TerrainMaterial & 0xf00) ||
+            (TerrainMaterial & TERRAIN_CLASS_MASK) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])
             return 0;

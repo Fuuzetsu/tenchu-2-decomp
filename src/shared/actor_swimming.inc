@@ -29,8 +29,9 @@ void ControlCurrentActorSwimming(void)
         value = GetTerrainHeight(CurrentActorPosition->vx + SwimProbeCorners[i][0] * 500,
             CurrentWaterSurface - 500, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 500,
             TERRAIN_HEIGHT_UNCACHED);
-        if (TerrainCurrentNode && (TerrainCurrentNode->material & 0xf00) != 0x200 &&
-            (TerrainCurrentNode->material & 0xf00) != 0x300)
+        if (TerrainCurrentNode &&
+            (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) != TERRAIN_WATER &&
+            (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) != TERRAIN_SUBMERGED)
             value = TERRAIN_MISSING;
         if (value < CurrentActorPosition->vy || value == TERRAIN_MISSING)
             escape.pad |= 1 << i;
@@ -76,13 +77,15 @@ void ControlCurrentActorSwimming(void)
         GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy - 64);
         banks[0].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
             CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
-        banks[0].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+        banks[0].material = TerrainCurrentNode ?
+            TerrainCurrentNode->material & TERRAIN_CLASS_MASK : -1;
         GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 64);
         banks[1].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
             CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
-        banks[1].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
-        if (banks[0].material == 0 && banks[0].height <= CurrentActorPosition->vy &&
-            banks[1].material == 0 && banks[1].height <= CurrentActorPosition->vy)
+        banks[1].material = TerrainCurrentNode ?
+            TerrainCurrentNode->material & TERRAIN_CLASS_MASK : -1;
+        if (banks[0].material == TERRAIN_GROUND && banks[0].height <= CurrentActorPosition->vy &&
+            banks[1].material == TERRAIN_GROUND && banks[1].height <= CurrentActorPosition->vy)
         {
             CurrentAction = 0x520;
             CurrentActionSpeed = 1;
@@ -147,13 +150,15 @@ void ControlCurrentActorSwimming(void)
             GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 2048 - 64);
             banks[0].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
                 CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
-            banks[0].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
+            banks[0].material = TerrainCurrentNode ?
+                TerrainCurrentNode->material & TERRAIN_CLASS_MASK : -1;
             GetMoveSpeed(&offset, i, 0, CurrentActorRotation->vy + 2048 + 64);
             banks[1].height = GetTerrainHeight(CurrentActorPosition->vx + offset.vx,
                 CurrentActorPosition->vy - i, CurrentActorPosition->vz + offset.vz, TERRAIN_HEIGHT_UNCACHED);
-            banks[1].material = TerrainCurrentNode ? TerrainCurrentNode->material & 0xf00 : -1;
-            if (banks[0].material == 0 || banks[0].height < CurrentActorPosition->vy ||
-                banks[1].material == 0 || banks[1].height < CurrentActorPosition->vy)
+            banks[1].material = TerrainCurrentNode ?
+                TerrainCurrentNode->material & TERRAIN_CLASS_MASK : -1;
+            if (banks[0].material == TERRAIN_GROUND || banks[0].height < CurrentActorPosition->vy ||
+                banks[1].material == TERRAIN_GROUND || banks[1].height < CurrentActorPosition->vy)
                 CurrentInput &= ~PAD_DOWN;
         }
 #endif
@@ -284,7 +289,7 @@ void ControlCurrentActorSwimming(void)
                 CurrentWaterSurface - 100, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 1000,
                 TERRAIN_HEIGHT_UNCACHED);
             if (value < CurrentWaterSurface || value == TERRAIN_MISSING ||
-                !(TerrainCurrentNode->material & 0xf00))
+                !(TerrainCurrentNode->material & TERRAIN_CLASS_MASK))
                 escape.pad |= 1 << i;
         }
 #if !TRIAL_ACTOR_CONTROLS
@@ -343,7 +348,7 @@ void ControlCurrentActorSwimming(void)
                 CurrentWaterSurface - 100, CurrentActorPosition->vz + SwimProbeCorners[i][1] * 1000,
                 TERRAIN_HEIGHT_UNCACHED);
             if (value < CurrentWaterSurface || value == TERRAIN_MISSING ||
-                !(TerrainCurrentNode->material & 0xf00))
+                !(TerrainCurrentNode->material & TERRAIN_CLASS_MASK))
                 escape.pad |= 1 << i;
         }
 #if !TRIAL_ACTOR_CONTROLS

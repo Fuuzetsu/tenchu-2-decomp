@@ -44,7 +44,7 @@ short ControlCurrentActorLedge(void)
                                          TERRAIN_HEIGHT_UNCACHED);
             if (floors[i] != TERRAIN_MISSING &&
                 abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
-                (!(TerrainMaterial & 0xf00) || (TerrainMaterial & 0xf00) == 0x400) &&
+                (!(TerrainMaterial & TERRAIN_CLASS_MASK) || (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT) &&
                 !TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                          ((CurrentActor->terrain.material >> 10) & 12)])
                 valid++;
@@ -56,13 +56,13 @@ short ControlCurrentActorLedge(void)
         if (center)
         {
             valid = angle & 0x400;
-            switch (center->material & 0xc000)
+            switch (center->material & TERRAIN_SHAPE_MASK)
             {
-            case 0x8000:
+            case TERRAIN_SLOPE_X:
                 if (!valid)
                     return 0;
                 break;
-            case 0xc000:
+            case TERRAIN_SLOPE_Z:
                 if (valid)
                     return 0;
                 break;
@@ -86,7 +86,7 @@ short ControlCurrentActorLedge(void)
         /* Existing hangs report an effect before testing material eligibility. */
         valid = GetTerrainEffect(&probe) >= 0 ? 2 : 1;
         if (abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
-            ((TerrainMaterial & 0xf00) && (TerrainMaterial & 0xf00) != 0x400) ||
+            ((TerrainMaterial & TERRAIN_CLASS_MASK) && (TerrainMaterial & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])
             return 0;

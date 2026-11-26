@@ -19790,3 +19790,36 @@ revision was inspected read-only for naming/storage conventions; T1 card states
 and product identifiers are not transplanted. All values and encodings come from
 the T2 instructions and referenced data. Ignored evidence is
 .build/menu-save-card-20261127/. No game runtime checks run.
+
+## Terrain classes, slopes and blocker contact (2026-11-27)
+
+include/terrain.h now names the verified T2 material classes: ground (000),
+height blocker (100), water (200), submerged (300) and map-action effect (400).
+GetTerrainHeight in src/game.exe/terrain_height.c establishes the blocker test:
+it preserves TerrainLastNode, clears TerrainCurrentNode and returns the missing
+height sentinel. That does not establish a universal ceiling meaning. Its
+interpolation establishes X/Z slope values 8000/c000. Water physics, blood and
+item consumers establish the two water classes; GetTerrainEffect and the trial
+surface tagger establish the effect class and its low-byte action index.
+
+The names propagate through matching main/trial physics, controls, AI, camera,
+grappling, items and effects, plus affected readable drafts. Class equality is
+kept distinct from partial 100/200/300/400 bit tests: submerged contains both
+100 and 200, so these tests cannot be replaced with equality. The 8000 slope
+presence test also remains distinct from the c000 shape mask.
+
+ACTOR_BLOCKER_CONTACT names actor bit 4000 from the physics setter and jump/
+physics consumers. It is distinct from lateral ACTOR_TERRAIN_BLOCKED (8000).
+The blocker response deliberately uses unscaled TerrainLastNode->y plus half
+actor height, unlike GetTerrainHeight's factor of ten. Arithmetic, casts,
+short-circuit order and class-zero tests remain unchanged.
+
+Read-only cross-reference: ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e, paths
+crates/tenchu-assets/src/tenchu2/collision.rs,
+crates/tenchu-assets/src/tenchu2/collision/gaisen.rs and
+crates/tenchu-core/src/tenchu2/terrain.rs. These corroborate the explicit blocker
+and slope interpretation; the local T2 instructions and consumers determine
+the names. No Rust implementation is imported. Ten affected nonmatching drafts
+retain identical compiled code/data and relocation entries. Ignored evidence
+is .build/terrain-names-20261127/; no game runtime checks run.

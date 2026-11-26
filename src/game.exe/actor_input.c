@@ -388,12 +388,12 @@ short UpdateCurrentActorInput(void)
             goto forced;
         if ((input & PAD_DOWN) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING &&
-            ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0xf00) ||
+            ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & TERRAIN_CLASS_MASK) ||
              CurrentActorThinking->floor_heights[ACTOR_BEHIND] > 4000))
             CurrentActorThinking->forced_input = ((PAD_UP << 16) | 30);
         if ((input & PAD_UP) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
-            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
+            ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_CLASS_MASK) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
             input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
         if (CurrentActor->target &&
@@ -458,7 +458,7 @@ short UpdateCurrentActorInput(void)
     else if ((input & PAD_UP) && ActorFacingAngle < 512 &&
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
              ((CurrentActorThinking->floor_heights[ACTOR_AHEAD] < -800 && CurrentActorThinking->floor_heights[ACTOR_AHEAD] > -2000) ||
-              (CurrentActor->target && !(CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) &&
+              (CurrentActor->target && !(CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_CLASS_MASK) &&
                CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 2000 && CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 5000 &&
                CurrentActorThinking->floor_heights[ACTOR_AHEAD] < CurrentActor->target->position->vy)))
     {

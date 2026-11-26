@@ -36,7 +36,7 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
         height = GetTerrainHeight(x + TerrainCorners[corner][0] * width, y,
                                   z + TerrainCorners[corner][1] * width,
                                   TERRAIN_HEIGHT_UNCACHED);
-        if (TerrainAvoidWater && (TerrainMaterial & 0xf00) == 0x200)
+        if (TerrainAvoidWater && (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             height = TERRAIN_MISSING;
         if (height == TERRAIN_MISSING ||
             (!(TerrainOptions & 1) &&
@@ -46,7 +46,8 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
             continue;
         }
         if (result->height < width * 4 && !(TerrainOptions & 1) &&
-            result->floor - height > 500 && !((result->material | TerrainMaterial) & 0x8000))
+            result->floor - height > 500 &&
+            !((result->material | TerrainMaterial) & TERRAIN_SLOPED))
             result->blocked |= bit;
         else if (result->floor < height)
             result->steps.side.lower |= bit;

@@ -61,13 +61,15 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
     for (i = 0; i < 15; i++) {
         height = GetTerrainHeight(probe.vx, probe.vy, probe.vz,
             TERRAIN_HEIGHT_UNCACHED);
-        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100)
+        if (height == TERRAIN_MISSING &&
+            (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
             break;
         probe.vy -= 200;
     }
     if (view.vy > 0) {
         anchor.vy -= view.vy + (short)(view.vy / 3);
-        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100) {
+        if (height == TERRAIN_MISSING &&
+            (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER) {
             height = TerrainLastNode->y * 10;
             if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy &&
                 anchor.vy - height < 500) {
@@ -78,7 +80,8 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         }
     } else {
         anchor.vy += view.vy >> 2;
-        if (height == TERRAIN_MISSING && (TerrainLastNode->material & 0xf00) == 0x100) {
+        if (height == TERRAIN_MISSING &&
+            (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER) {
             height = TerrainLastNode->y * 10;
             if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy) {
                 if (anchor.vy < height + 1000)

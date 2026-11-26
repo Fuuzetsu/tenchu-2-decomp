@@ -71,7 +71,7 @@ short UpdateCurrentActorStatus(void)
         {
             if (CurrentActor->health == 0)
             {
-                if (CurrentActor->terrain.material & 0xf00)
+                if (CurrentActor->terrain.material & TERRAIN_CLASS_MASK)
                 {
                     CurrentAction = 0xb0a;
                     CurrentActionSpeed = 1;

@@ -10,7 +10,7 @@ void TagTrialActionSurface(TerrainNode *nodes, int count, int row, int column,
     for (; i < count; i++) {
         if (nodes[i].x1 < x && x < nodes[i].x2 &&
             nodes[i].z1 < z && z < nodes[i].z2 && nodes[i].y == height) {
-            nodes[i].material = (nodes[i].material & 0xf000) | 0x400 | (action & 127);
+            nodes[i].material = (nodes[i].material & 0xf000) | TERRAIN_EFFECT | (action & 127);
             return;
         }
     }

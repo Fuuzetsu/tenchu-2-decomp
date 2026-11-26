@@ -235,25 +235,25 @@ void ControlCurrentActorReady(void)
         (unsigned short)CurrentActorMotion->action - 0x103U < 2 &&
         (!CurrentActorMotion->count || CurrentActorMotion->count == CurrentActorMotion->motion->time / 2))
     {
-        code = CurrentActor->terrain.material & 0xf00;
+        code = CurrentActor->terrain.material & TERRAIN_CLASS_MASK;
 #if !TRIAL_ACTOR_CONTROLS
         if (CurrentMap == 6 || CurrentMap == 8)
         {
             if (!(rand() & 3))
-                code = 0x200;
+                code = TERRAIN_WATER;
             else
                 PlayActorVoice(CurrentActor, 0x19);
         }
 #endif
         switch (code)
         {
-        case 0x200:
+        case TERRAIN_WATER:
             if (CurrentActor->terrain.height <= (short)CurrentActor->height)
             {
                 SpawnCurrentActorSplash(4);
                 break;
             }
-        case 0x400:
+        case TERRAIN_EFFECT:
             if (CurrentActor == PlayerActor)
             {
                 if (GetTerrainEffect(&CurrentActor->terrain) != 18)

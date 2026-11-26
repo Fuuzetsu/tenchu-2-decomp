@@ -58,10 +58,10 @@ void DrawAirborneBlood(SurfaceEffect *blood, int index)
         if (position->vy + blood->velocity[index].vy >= height)
         {
             position->vy = height;
-            switch (TerrainCurrentNode->material & 0x0f00)
+            switch (TerrainCurrentNode->material & TERRAIN_CLASS_MASK)
             {
-            case 0x0200:
-            case 0x0300:
+            case TERRAIN_WATER:
+            case TERRAIN_SUBMERGED:
                 blood->contact[index] = BLOOD_WATER;
                 blood->age[index] = blood->lifetime - 63;
                 break;
@@ -72,11 +72,11 @@ void DrawAirborneBlood(SurfaceEffect *blood, int index)
                 break;
             }
         }
-        else if ((TerrainCurrentNode->material & 0x0f00) == 0x0300 &&
+        else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED &&
                  GetTerrainHeight(position->vx, position->vy - 500, position->vz,
                                   TERRAIN_HEIGHT_UNCACHED) != TERRAIN_MISSING)
         {
-            if ((TerrainCurrentNode->material & 0x0f00) == 0x0300)
+            if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
                 blood->contact[index] = BLOOD_SUBMERGED;
             else
                 blood->contact[index] = BLOOD_WATER;
@@ -88,13 +88,13 @@ void DrawAirborneBlood(SurfaceEffect *blood, int index)
         node = TerrainCurrentNode;
         blood->width[index] = node->x2 - node->x1;
         blood->depth[index] = node->z2 - node->z1;
-        switch (node->material & 0xc000)
+        switch (node->material & TERRAIN_SHAPE_MASK)
         {
-        case 0x8000:
+        case TERRAIN_SLOPE_X:
             blood->rise_x[index] = node->dy;
             blood->rise_z[index] = 0;
             break;
-        case 0xc000:
+        case TERRAIN_SLOPE_Z:
             blood->rise_x[index] = 0;
             blood->rise_z[index] = node->dy;
             break;
