@@ -10265,6 +10265,30 @@
       "gp_externs": [
         "LastAllocation"
       ]
+    },
+    {
+      "source": "src/game.exe/music_tracks.c",
+      "functions": [],
+      "data": {
+        "start": "0x2fb38",
+        "size": 160
+      }
+    },
+    {
+      "source": "src/game.exe/introduction_tracks.c",
+      "functions": [],
+      "data": {
+        "start": "0x2fbd8",
+        "size": 288
+      }
+    },
+    {
+      "source": "src/menu.exe/prologue_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1a3c",
+        "size": 133
+      }
     }
   ],
   "save.exe": [

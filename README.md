@@ -45,20 +45,24 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,231 matching game C functions across thirteen images**, counting shared
+There are **1,242 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 400 matching game
-functions and 35 complete nonmatching game drafts. MENU.EXE has 113 matching game
+functions and 35 complete nonmatching game drafts. MENU.EXE has 119 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
 loading and sound-effect playback. Model cleanup and the motion loader/manager
 also match; six shared handwritten renderer/spline functions are counted separately.
-Its records-number renderer and screen layout/stage-order tables also match.
-The title and records controllers remain complete nonmatching drafts. SAVE.EXE
-and the boot executable each have 49 matching C functions. Boot startup, screen
+Its records-number renderer, stage-name loader and screen layout/stage-order
+tables also match. MENU and SAVE share all five matching Tenchu heap routines.
+The title, records and separate narrated prologue controllers remain complete
+nonmatching drafts. MENU's bounded game-text census has 139 entries: 119 matching
+C, six handwritten functions, ten complete drafts and four bodies still needing
+complete C recovery. Its music/narration catalogs and prologue paths also match.
+SAVE.EXE has 54 matching C functions and boot has 49. Boot startup, screen
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten
 spline evaluator is counted separately. Boot's bounded game-text census has four
@@ -81,7 +85,8 @@ matching the original body length and stack-frame size.
 
 Actor control, combat, physics, AI and item code now use named states derived
 from T2's main/trial handler tables, plus verified equipment, terrain/contact
-and visibility flags. The byte-sized state field, action-to-state arithmetic,
+and visibility flags, plus suspension, sleeping-bomb status and the state-dependent
+alert marker. The byte-sized state field, action-to-state arithmetic,
 unchecked dispatch and cached AI flag publication remain unchanged. This
 readability work adds no matching coverage. The shared saved-state initializer
 now matches all 316 bytes in GAME, TRIAL, MENU and boot, preserving the defaults

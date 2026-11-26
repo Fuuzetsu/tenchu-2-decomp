@@ -19643,3 +19643,61 @@ Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks are added or
 run. Exact comparison logs and original-body differences are ignored under
 .build/frontend-memory-20261127/ and .build/menu-font-buffers-20261127/.
+
+## Bounded menu census and narrated prologue source (2026-11-27)
+
+Starting from a7ee2d7, config/regions.json records MENU's contiguous game region
+80102204..801113b4 (61,872 bytes). The allocator starts the span; the SDK Exec
+BIOS trampoline ends it. reference/menu-functions.tsv now accounts for 139
+entries: 119 matching C, six reviewed handwritten functions, ten complete drafts
+and four bodies still needing complete C. The latter are SelectMenuFont
+(8010a62c/268), UpdateMenuCardSave (8010da98/4096), PollStartupMemoryCard
+(8010ea98/2040) and RunMissionMenu (8010ff30/3708). Their callers and return
+boundaries distinguish them from adjacent functions. Automatic SystemOut and
+main extents absorb their following functions; the reviewed 36/448-byte source
+spans keep those boundaries separate.
+
+The three additional shared drafts are DebugMenu 80102c38/1012, LoadFilePack
+801032a4/240 and FindDiscFile 80103708/1380. Complete original comparisons against
+GAME show 48/7/85 changed words, entirely global/call/internal-jump address
+relocations; opcode/register fields and relative branches agree. Inferred target
+bindings reconcile with existing menu consumers. The shared C compiles to
+1064/240/1384 bytes; file-pack's frame remains 32 versus the original 112. These
+are complete readable drafts, not newly matching functions or SDK recovery.
+
+The census has no uncovered bytes or direct game-region calls without entries.
+The 122 external direct targets are outside this bounded text span and are not a
+new SDK recovery queue. All 73 interior data-pointer targets fall within eight
+known bodies: ReadPadPorts, UpdateXaPlayback, DrawModelInstance, card polling,
+options, card loading, card saving and startup card handling. Their switch-table
+ownership and the broader data/whole-image audit remain separate from this
+function census. No automatic count is treated as whole-project completion.
+
+RunMissionMenu calls RunPrologueScreen at 80110d4c, after its model/menu teardown
+and before launching GAME. The call excludes character two and requires the
+first mission record's time to equal the uncleared sentinel. RunPrologueScreen
+at 80110dac/1168 now has a complete readable draft. It loads katari.tim plus
+kmozi01/02.tim, slices the text atlases into sixteen plus four panels, starts
+NARAT_J.XA track 117 and waits for XA_PLAYING. Every thirty ticks it activates
+another panel at x=-160. Each active panel advances by one, uses mirrored strip
+coordinates and fades at the horizontal edges, then is hidden at x=160.
+The original short timer, sentinel tests, unchecked negative panel index after
+timer wrap, input-release gate, fade sequencing, PresentFrame(4), final frame,
+XA stop and disposal order remain in source. The draft emits 1,140 bytes against
+1,168, with the same 112-byte frame. Brightness-width allocation/narrowing remains
+unresolved; natural type/local/helper probes stay ignored and earn no C credit.
+
+The full 288-byte narration table at 8012f3d8 is identical to GAME's
+IntroductionTracks, including track 117's channel one, 00:00..00:59 BCD range
+and terminating row. The preceding 160-byte music table at 8012f338 is identical
+to MissionMusicTracks. Both now reuse existing C data source. The four prologue
+path strings occupy 133 matching C data bytes at 8010123c; compiler-produced
+inter-string alignment is part of this span, following alignment is not.
+No TIM, XA or text assets are committed. Library calls remain opaque.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests plus Python lint/format for 297 files. No game runtime checks are added or
+run. The full image/code comparisons, boundary report and source probes are
+ignored under .build/menu-boundaries-20261127/, .build/menu-prologue-20261127/ and
+.build/menu-font-buffers-20261127/. Function count and C text coverage are unchanged;
+MENU gains 581 initialized data bytes in three data-only units.

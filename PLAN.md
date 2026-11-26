@@ -89,6 +89,12 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
+MENU's bounded game-text census now has 139 entries: 119 matching C, six
+handwritten functions, ten complete drafts and four bodies without complete C
+recovery. The separate narrated prologue has a complete draft. Font selection,
+card saving, startup card handling and mission selection still need complete C.
+Music/narration catalogs and the prologue resource paths match; data ownership
+and the whole-image audit remain open.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -17234,3 +17240,34 @@ are unchanged. Required check-all passes all thirteen exact images; test passes
 Ignored evidence is .build/frontend-memory-20261127/ and
 .build/menu-font-buffers-20261127/. Continue main/trial matching gaps, standalone
 controllers and complete source/data boundary ownership; the full goal is active.
+
+## Menu boundary census, prologue draft and shared catalogs (2026-11-27)
+
+Starting from a7ee2d7, MENU's bounded 61,872-byte game region has 139 reviewed
+entries: 119 matching C functions, six handwritten functions, ten complete drafts
+and four bodies needing complete C. There are no uncovered bytes or direct calls
+to missing entries inside the region. All 73 interior pointer targets belong to
+eight known bodies; switch/data ownership and the whole-image audit remain open.
+Automatic SystemOut/main extents are corrected by their matching source spans.
+External library targets remain dependencies, not a decompilation queue.
+
+The complete shared debug-menu/file-pack/disc-lookup drafts now have verified
+MENU bindings. Original-body comparisons isolate all 48/7/85 changed words to
+relocations; their known 1064/240/1384-byte outputs remain nonmatching. The separate
+RunPrologueScreen has a complete 1140-byte draft against 1168 with the exact
+112-byte frame. Its narration, twenty scrolling/fading panels, short timer,
+release-gated input and cleanup order are recovered. Brightness code generation
+is still unresolved. Font selection, card saving, startup card handling and the
+3708-byte mission selector are the four bodies without complete C.
+
+The menu's music and narration catalogs reuse existing C tables exactly, and
+four prologue resource paths also match: 581 new initialized bytes in three units.
+MENU now owns 1873 initialized bytes in seventeen data-only units plus two small-
+data bytes. Matching function/text totals are unchanged: 1242 game C functions,
+36 retained SDK functions, 584824 C text bytes and 942 text units. Main still has
+29 complete drafts and trial 35. Required check-all passes all thirteen images;
+test passes 37 build-tool tests plus Python lint/format for 297 files. No runtime
+checks are added or run. Evidence is .build/menu-boundaries-20261127/ and
+.build/menu-prologue-20261127/. Continue remaining main/trial matches and these
+standalone source gaps; readable matching game source/data is the completion
+criterion and the full goal remains active.

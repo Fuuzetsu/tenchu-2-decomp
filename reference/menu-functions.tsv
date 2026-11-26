@@ -1,5 +1,5 @@
 # address\tsize\tname\tidentity evidence
-# Partial shared game-engine inventory; no SDK completion denominator.
+# Bounded game-text census; source status is explicit, data/whole-image audit remains open.
 801027f0	148	RegisterCleanupCallback	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80102884	308	ShowLoadingScreen	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 801029b8	288	LaunchExecutable	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
@@ -147,3 +147,15 @@
 80102530	192	vfree	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 801025f0	104	vsize	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 80102658	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
+
+# Complete shared engine drafts; all changed original words are address relocations.
+80102c38	1012	DebugMenu	Complete nonmatching/game.exe/debug_menu.c shared draft; 48 changed original reference words; compiles to 1064 bytes
+801032a4	240	LoadFilePack	Complete nonmatching/game.exe/file_pack_load.c shared draft; seven changed original reference words; original 112-byte frame versus 32 in C
+80103708	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c shared draft; 85 changed original reference words; compiles to 1384 bytes
+
+# Reviewed menu-specific boundaries; no matching C credit.
+8010a62c	268	SelectMenuFont	Complete original body reviewed: local palette copy, font/region setup, LoadImage and DrawSync; no complete matching draft, unexplained 144-byte frame
+8010da98	4096	UpdateMenuCardSave	Contiguous prologue through return, called by save-options controller at 8010d47c; internal switch tables stay in this body; source recovery outstanding
+8010ea98	2040	PollStartupMemoryCard	Contiguous prologue through return, main caller at 8010f960; internal switch tables stay in this body; source recovery outstanding
+8010ff30	3708	RunMissionMenu	Contiguous framed controller through return at 80110da8, called by main at 8010fa04; separate prologue-screen call at 80110d4c; source recovery outstanding
+80110dac	1168	RunPrologueScreen	Complete C draft in nonmatching/menu.exe/prologue.c; 1140 compiled bytes and exact 112-byte frame; narration, twenty text panels, input/fades and disposal recovered

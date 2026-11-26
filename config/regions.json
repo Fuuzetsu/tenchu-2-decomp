@@ -52,5 +52,11 @@
     "text_end": "0x800163bc",
     "sdk_start": "0x800163bc",
     "evidence": "Reviewed contiguous boot engine/startup group: all 54 entries correspond to matching source, shared complete drafts or the reviewed handwritten spline evaluator. The preceding bytes contain strings and tables; Exec begins the preserved SDK at 800163bc. This bounded game-text census does not complete data ownership or the whole-image audit."
+  },
+  "menu.exe": {
+    "text_start": "0x80102204",
+    "text_end": "0x801113b4",
+    "sdk_start": "0x801113b4",
+    "evidence": "Contiguous Tenchu allocator, shared engine and menu-controller region, ending before the preserved SDK Exec entry. Exact C/assembly spans and complete drafts anchor the boundaries; remaining splits, data ownership and reachability still require review."
   }
 }
