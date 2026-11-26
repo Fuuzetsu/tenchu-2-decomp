@@ -11,8 +11,9 @@ does not count as decompiled C.
 The recovery target is **Tenchu-authored code**, as in `../tenchu-decomp`.
 Sony PsyQ and other third-party library implementations are preserved dependencies,
 not part of the game-code completion target. Existing verified SDK source remains,
-but bulk SDK recovery is outside scope. The user cleared the active goal on
-2026-11-26; implementation is stopped until resumed.
+but bulk SDK recovery is outside scope. The active goal, renewed on 2026-11-26,
+is matching and humanisation of game/trial and all standalone game executables
+and modules, with library implementations allowed to remain opaque.
 
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
@@ -37,14 +38,15 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **977 matching game C functions across seven images**, counting shared
+There are **1,121 matching game C functions across ten images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 481 matching game C functions, 33 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. MENU.EXE, SAVE.EXE, the boot
-executable, trial menu layout and menu/open movie modules still have no matching
-C text. Boundary audits, game data ownership, humanisation and ordinary-play
-verification remain incomplete; preserved library implementations do not count
+currently identified game-region boundaries. MENU.EXE has 69 matching shared
+engine functions, SAVE.EXE 36, and the boot executable 39. Their specific
+screen/control flows remain unrecovered. Trial menu layout and menu/open movie
+modules still have no matching C text. Boundary audits, game data ownership,
+humanisation and ordinary-play verification remain incomplete; preserved library implementations do not count
 as missing game source.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
@@ -997,9 +999,18 @@ validation, cursor/camera helpers and route traversal execute; sound and final
 SDK view publication are supplied. Five saved edited routes also pass actual
 allocation, decoding, 2,560 AI ticks and cleanup. Those ticks supply waypoint-arrival
 positions/yaw; they do not establish navigation physics or ordinary editor/play behavior.
-Total exact C coverage is **1,013 functions / 515,728 text bytes in 764 units**.
+Total exact C coverage is **1,157 functions / 548,068 text bytes in 855 units**,
+including the 36 existing SDK functions excluded from game-code completion.
 Function totals count recovered bodies in each image, including verified shared
 functions compiled into more than one executable.
+The standalone engine increment contributes 144 game functions / 32,340 text
+bytes and 132 switch-table bytes. Complete instruction comparisons, consistent
+call/global relocations and exact builds verify the reused source. The existing
+input/history/vibration/port, file hash/pack and cleanup fixtures also pass with
+each image's bindings and independently linked C; boot additionally passes the
+allocator cases. `./dev.sh python3 tools/check_frontend_io.py` repeats these
+checks with SDK transport, update latch and RNG seed calls supplied. It does
+not establish ordinary menu play, screen rendering or library source recovery.
 65 additional data units own **90,779 initialized bytes**. Thirty GAME
 units account for 41,504 bytes in actor, terrain, stealth, AI and item tables,
 the 153-record weapon definition table, all 98 model-name strings and the loot

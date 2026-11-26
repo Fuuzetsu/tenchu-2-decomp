@@ -7,8 +7,9 @@
 - Sony PsyQ, SDK/CRT and other third-party library implementations are outside
   the source-recovery goal, as in ../tenchu-decomp. Preserve their behavior and
   build dependencies; classify their boundaries without making them a bulk
-  decompilation queue. Retain existing verified SDK source, but investigate
-  library internals further only when needed to unblock specific game code.
+  decompilation queue. Existing verified SDK source may remain; the user also
+  permits removing those additions without rewriting history where useful.
+  Investigate library internals further only to unblock specific game code.
   Report game-code progress separately from existing SDK recovery.
 - Read PLAN.md and the implementation before choosing work. Keep results,
   evidence, unresolved boundaries and next steps current.

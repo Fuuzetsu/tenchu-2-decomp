@@ -18,10 +18,13 @@ specific game-code blocker; do not pursue bulk SDK recovery.
 The user clarified that this project should recover developer-authored Tenchu
 code, following T1's game/SDK distinction. The recent library recovery exceeded
 that scope. This clarification supersedes historical SDK recovery queues and
-statements below that the goal remains active. The user cleared the active goal;
-implementation is stopped until resumed.
+SDK completion requirements below. After clearing the previous goal, the user
+explicitly set a new active goal to finish matching and humanising game/trial
+code and the standalone executables/modules. SDK implementations may remain
+opaque. Removing prior SDK additions is permitted, without rewriting history;
+retain the verified integrations for now to avoid disrupting game checks.
 
-At committed revision `69c4b6b`, the matching game-code counts are:
+After the standalone engine reuse increment, the matching game-code counts are:
 
 | Image | Matching game C functions |
 | --- | ---: |
@@ -32,8 +35,11 @@ At committed revision `69c4b6b`, the matching game-code counts are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE, SAVE.EXE, SLPS_030.40, trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 977 |
+| MENU.EXE | 69 |
+| SAVE.EXE | 36 |
+| SLPS_030.40 | 39 |
+| trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
+| Total, counting shared functions once per image | 1,121 |
 
 GAME.EXE also has 33 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -41,12 +47,13 @@ identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 39 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
-editor four. Standalone menu, save and boot C recovery remains outstanding.
+editor four. Shared engine C now builds in menu, save and boot; their specific
+screen/control flows and complete game-code inventories remain outstanding.
 
-The prior total of 1,013 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 977
-game-code total. All thirteen images passed exact rebuilds at the committed
-revision, but unrecovered spans still come from the original images. Recent
+The total of 1,157 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,121
+game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
+still come from the original images. Recent
 bounded CPU/GTE fixtures add no ordinary-play evidence.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -54,7 +61,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-When resumed, prioritize the 33 main game/engine matching gaps, readability,
+Prioritize the 33 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -670,8 +677,10 @@ sound and final SDK view publication remain supplied. Five saved edited routes
 pass actual allocation, decoding, 2,560 AI ticks and cleanup with waypoint-arrival
 positions/yaw supplied. These are CPU/source fixtures, not ordinary-play or
 navigation-physics evidence. The module has seventeen exact C bodies and four drafts.
-Total exact C is 1,013 function bodies / 515,728 text bytes in 764 units, counting
-shared functions separately in each compiled image.
+Total exact C is 1,157 function bodies / 548,068 text bytes in 855 units, counting
+shared functions separately in each compiled image; 1,121 are game functions
+and 36 are existing SDK functions. MENU, SAVE and boot contribute 144 game
+functions / 32,340 text bytes / 91 units and 132 read-only switch-table bytes.
 65 separate data units now own 90,779 initialized bytes: thirty main
 units / 41,504 bytes across actor, terrain, stealth, AI and item tables, including
 64 named handler references, plus the 153-record weapon table, its 98 model-name
@@ -16057,3 +16066,53 @@ call review, then the other executables and loadable modules. Complete-boundary
 and ordinary BizHawk capture/replay audits remain open. SOURCES.md records paths,
 revisions and detailed evidence; comparisons, probes, inventory and logs remain
 ignored under .build/sdk-stack-20261126, .build/match and .build/fixtures.
+
+## Resumed game scope and standalone shared engine (2026-11-26)
+
+The user renewed the goal after `fe0e100`: finish matching and humanising all
+Tenchu-authored game/trial, menu/save/boot and module code. SDK implementations
+may remain opaque; removing their earlier additions is optional. Existing
+verified integrations are retained without further SDK source recovery. The
+unfinished memory/string/RNG increment remains parked and outside coverage.
+
+Complete GAME.EXE source units now also compile exactly in three standalone
+images, with constants, registers, branches and operation order unchanged:
+
+- MENU.EXE: 69 functions / 15,636 text bytes / 45 units, plus 76 switch-table bytes.
+- SAVE.EXE: 36 functions / 7,888 text bytes / 23 units, plus 28 switch-table bytes.
+- SLPS_030.40: 39 functions / 8,816 text bytes / 23 units, plus 28 switch-table bytes.
+
+This is shared Tenchu engine source: cleanup/executable handoff, files and
+pointer bundles, controller input, audio/XA, graphics/images/sprites/backgrounds,
+and MENU model/motion/vector helpers. Boot also reuses the complete allocator.
+It adds no SDK functions. Full source-object relocations establish each binding;
+all inferred symbols reconcile across their consumers. The five switch tables
+are checked against each target's own local branches before rebuilding. Direct
+calls reach 49/69 menu, 27/36 save and 31/39 boot entries; other shared helpers
+are not assumed reachable merely because their complete bodies match. Their
+inventories remain partial and are not completion denominators.
+
+check_frontend_io.py reuses existing instruction fixtures with each executable's
+actual load address and GP. Per image, retail/rebuilt/independently linked game C
+pass 517 input, eight history, 31 vibration, 342 port and 333 filename-hash cases,
+plus pack lookup, cleanup and seven pad-lifecycle cases. Boot allocator cases
+also pass. ABI, guarded input/history/port buffers, return values, callback/seed
+ordering and path restoration are checked. Controller transport, the SDK update
+latch and RNG seeding are supplied dependencies; SDK strings/memory helpers remain
+opaque original code. Only the exercised I/O and boot allocator paths gain
+runtime evidence; the other adopted engine units have full byte-match evidence.
+No ordinary-play, rendered-screen or device-I/O claim is added.
+
+Trial matching probes revisited trap-target selection and actor-model loading
+with ordinary scalar locals, scopes and resource roles. The seven/nine register
+allocation differences remain. No speculative source, register pins, stack padding
+or compiler exception was adopted. Main still has 33 game drafts; trial still
+has 39. Humanisation and complete boundary/data ownership audits remain open.
+
+All thirteen images pass ./dev.sh ./Build check-all. ./dev.sh ./Build test passes
+37 tooling tests and Python lint/format for 295 files. Matching C totals reach
+1,157 functions / 548,068 bytes / 855 units, comprising 1,121 game functions and
+36 existing SDK functions. The active goal is not complete. Next continue main/
+trial matching and readable source, and inventory standalone entry/control flows
+and the remaining modules. Discovery, comparisons and validation logs are ignored
+under .build/game-matching-20261126 and .build/menu-game-20261126.

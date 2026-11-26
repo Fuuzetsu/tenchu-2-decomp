@@ -8960,5 +8960,1092 @@
         "GetTrialPatrolPosition"
       ]
     }
+  ],
+  "menu.exe": [
+    {
+      "start": "0x2ff0",
+      "size": 148,
+      "source": "src/game.exe/cleanup.c",
+      "functions": [
+        "RegisterCleanupCallback"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x3084",
+      "size": 308,
+      "source": "src/game.exe/loading_screen.c",
+      "functions": [
+        "ShowLoadingScreen"
+      ]
+    },
+    {
+      "start": "0x31b8",
+      "size": 288,
+      "source": "src/game.exe/executable.c",
+      "functions": [
+        "LaunchExecutable"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x3414",
+      "size": 36,
+      "source": "src/game.exe/system_error.c",
+      "functions": [
+        "SystemOut"
+      ]
+    },
+    {
+      "start": "0x382c",
+      "size": 252,
+      "source": "src/game.exe/file_load.c",
+      "functions": [
+        "InitFileSystem",
+        "LoadFile",
+        "FileExists"
+      ],
+      "gp_externs": [
+        "FileVSyncCallback",
+        "FileDirectory"
+      ]
+    },
+    {
+      "start": "0x3928",
+      "size": 380,
+      "source": "src/game.exe/file_pack.c",
+      "functions": [
+        "FindPackedFile"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x3b94",
+      "size": 328,
+      "source": "src/game.exe/file_begin.c",
+      "functions": [
+        "LoadModule",
+        "LoadDiscFile",
+        "BeginFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FixedFileReadBuffer",
+        "FileReadBuffer",
+        "FileReadSectorCount",
+        "FileReadRemainingSectors",
+        "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x3cdc",
+      "size": 372,
+      "source": "src/game.exe/file_poll.c",
+      "functions": [
+        "PollFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FileReadSectorCount",
+        "FileReadBuffer",
+        "FileReadRemainingSectors",
+        "FixedFileReadBuffer"
+      ]
+    },
+    {
+      "start": "0x3e50",
+      "size": 184,
+      "source": "src/game.exe/file_hash.c",
+      "functions": [
+        "HashFileName"
+      ]
+    },
+    {
+      "start": "0x446c",
+      "size": 152,
+      "source": "src/game.exe/pointer_bundle.c",
+      "functions": [
+        "RelocatePointerBundle",
+        "FreePointerBundle"
+      ]
+    },
+    {
+      "start": "0x4504",
+      "size": 380,
+      "source": "src/game.exe/pad_control.c",
+      "functions": [
+        "InitPadControl",
+        "StopPadControl"
+      ],
+      "gp_externs": [
+        "PadPortNumbers"
+      ]
+    },
+    {
+      "start": "0x4680",
+      "size": 1160,
+      "source": "src/game.exe/pad_read.c",
+      "functions": [
+        "ReadPadPorts"
+      ],
+      "gp_externs": [
+        "PadButtonMapping"
+      ],
+      "rodata": {
+        "start": "0x888",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x4b08",
+      "size": 208,
+      "source": "src/game.exe/pad_reset.c",
+      "functions": [
+        "ResetPadPorts"
+      ]
+    },
+    {
+      "start": "0x4bd8",
+      "size": 256,
+      "source": "src/game.exe/pad_input.c",
+      "functions": [
+        "GetPadInput"
+      ]
+    },
+    {
+      "start": "0x4cd8",
+      "size": 676,
+      "source": "src/game.exe/pad_history.c",
+      "functions": [
+        "UpdatePadHistory",
+        "GetCommand",
+        "SetCommand"
+      ],
+      "gp_externs": [
+        "PadCommands"
+      ]
+    },
+    {
+      "start": "0x4f7c",
+      "size": 128,
+      "source": "src/game.exe/pad_vibration.c",
+      "functions": [
+        "SetPadVibration",
+        "ResetPadActuators"
+      ],
+      "gp_externs": [
+        "PadActuatorsAligned"
+      ]
+    },
+    {
+      "start": "0x509c",
+      "size": 56,
+      "source": "src/game.exe/audio_volume.c",
+      "functions": [
+        "SetMasterVolume"
+      ]
+    },
+    {
+      "start": "0x50d4",
+      "size": 80,
+      "source": "src/game.exe/audio_effect_volume.c",
+      "functions": [
+        "SetSoundEffectVolume"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x5124",
+      "size": 96,
+      "source": "src/game.exe/audio_reverb.c",
+      "functions": [
+        "SetSoundReverb"
+      ],
+      "gp_externs": [
+        "SoundBankData"
+      ]
+    },
+    {
+      "start": "0x53d0",
+      "size": 204,
+      "source": "src/game.exe/xa_archive.c",
+      "functions": [
+        "LoadXaArchive"
+      ],
+      "gp_externs": [
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaTrackTable"
+      ]
+    },
+    {
+      "start": "0x549c",
+      "size": 400,
+      "source": "src/game.exe/xa_play.c",
+      "functions": [
+        "PlayXaTrack"
+      ],
+      "gp_externs": [
+        "XaTrackTable",
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaStartSector",
+        "XaEndSector"
+      ]
+    },
+    {
+      "start": "0x562c",
+      "size": 500,
+      "source": "src/game.exe/xa_update.c",
+      "functions": [
+        "UpdateXaPlayback"
+      ],
+      "gp_externs": [
+        "XaPlayingTrack",
+        "XaPlaybackState",
+        "XaStartSector",
+        "XaEndSector",
+        "XaPlaybackOffset",
+        "XaReadResetWord"
+      ],
+      "rodata": {
+        "start": "0x8d4",
+        "size": 20
+      }
+    },
+    {
+      "start": "0x5820",
+      "size": 212,
+      "source": "src/game.exe/xa_control.c",
+      "functions": [
+        "StopXaTrack",
+        "ResumeXaTrack",
+        "SetXaVolume"
+      ],
+      "gp_externs": [
+        "XaPlaybackState",
+        "XaPlayingTrack"
+      ]
+    },
+    {
+      "start": "0x58f4",
+      "size": 156,
+      "source": "src/game.exe/xa_level.c",
+      "functions": [
+        "GetXaSignalLevel"
+      ]
+    },
+    {
+      "start": "0x5990",
+      "size": 292,
+      "source": "src/game.exe/graphics_init.c",
+      "functions": [
+        "InitGraphicsSystem"
+      ],
+      "gp_externs": [
+        "ModelDepthLimit",
+        "GameTick",
+        "DrawingPage",
+        "CurrentDrawPackets",
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x5ab4",
+      "size": 580,
+      "source": "src/game.exe/present_frame.c",
+      "functions": [
+        "PresentFrame"
+      ],
+      "gp_externs": [
+        "PresentationUnknownFlag",
+        "FrameLateness",
+        "LateFramePhase",
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x5cf8",
+      "size": 316,
+      "source": "src/game.exe/drawing_buffer.c",
+      "functions": [
+        "SwitchDrawingBuffer"
+      ],
+      "gp_externs": [
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x5e34",
+      "size": 412,
+      "source": "src/game.exe/image_load.c",
+      "functions": [
+        "LoadTimImage"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x5fd0",
+      "size": 172,
+      "source": "src/game.exe/image_bundle.c",
+      "functions": [
+        "LoadTimBundle"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x607c",
+      "size": 324,
+      "source": "src/game.exe/sprite.c",
+      "functions": [
+        "CreateSprite",
+        "DrawSprite",
+        "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x61c0",
+      "size": 936,
+      "source": "src/game.exe/background.c",
+      "functions": [
+        "CreateBackground",
+        "DrawBackground",
+        "FreeBackground"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x6568",
+      "size": 260,
+      "source": "src/game.exe/model_color_effect.c",
+      "functions": [
+        "SetModelColorEffect"
+      ],
+      "gp_externs": [
+        "ModelColorEffect"
+      ]
+    },
+    {
+      "start": "0x67a0",
+      "size": 196,
+      "source": "src/game.exe/model_coordinates.c",
+      "functions": [
+        "InitModelPart",
+        "UpdateModelPart",
+        "UpdateModelPartZYX"
+      ]
+    },
+    {
+      "start": "0x6864",
+      "size": 372,
+      "source": "src/game.exe/model_project.c",
+      "functions": [
+        "ProjectModelPoint",
+        "DrawProjectedSprite"
+      ]
+    },
+    {
+      "start": "0x69d8",
+      "size": 540,
+      "source": "src/game.exe/model_create.c",
+      "functions": [
+        "CreateModelInstance"
+      ]
+    },
+    {
+      "start": "0x6bf4",
+      "size": 572,
+      "source": "src/game.exe/model_draw.c",
+      "functions": [
+        "DrawModelInstance"
+      ],
+      "gp_externs": [
+        "ModelVertexBuffer",
+        "ModelDrawMode",
+        "ModelOrderingBias",
+        "CurrentModelColors"
+      ],
+      "rodata": {
+        "start": "0x8e8",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x94f8",
+      "size": 2256,
+      "source": "src/game.exe/motion.c",
+      "functions": [
+        "PlayMotion",
+        "SweepMotion",
+        "HoldMotion",
+        "ActiveMotion",
+        "UpdateSplineControl",
+        "GetSpline"
+      ]
+    },
+    {
+      "start": "0xfad4",
+      "size": 192,
+      "source": "src/game.exe/model_points.c",
+      "functions": [
+        "GetModelWorldPoint",
+        "GetModelScreenPoint"
+      ],
+      "gp_externs": [
+        "ModelScreenPoint"
+      ]
+    },
+    {
+      "start": "0xfb94",
+      "size": 400,
+      "source": "src/game.exe/model_dimensions.c",
+      "functions": [
+        "GetModelDimensions"
+      ],
+      "gp_externs": [
+        "ModelDimensions"
+      ]
+    },
+    {
+      "start": "0xfd24",
+      "size": 200,
+      "source": "src/game.exe/move_speed.c",
+      "functions": [
+        "GetMoveSpeed"
+      ]
+    },
+    {
+      "start": "0xfdec",
+      "size": 180,
+      "source": "src/game.exe/move_vector.c",
+      "functions": [
+        "GetMoveVector"
+      ]
+    },
+    {
+      "start": "0xfea0",
+      "size": 132,
+      "source": "src/game.exe/horizontal_distance.c",
+      "functions": [
+        "GetHorizontalDistance"
+      ]
+    },
+    {
+      "start": "0xff24",
+      "size": 96,
+      "source": "src/game.exe/direction.c",
+      "functions": [
+        "GetDirection"
+      ]
+    },
+    {
+      "start": "0xff84",
+      "size": 184,
+      "source": "src/game.exe/distance_direction.c",
+      "functions": [
+        "GetHorizontalDistanceAndDirection"
+      ]
+    },
+    {
+      "start": "0x1003c",
+      "size": 64,
+      "source": "src/game.exe/vector_difference.c",
+      "functions": [
+        "GetVectorDifference"
+      ]
+    }
+  ],
+  "save.exe": [
+    {
+      "start": "0x22ec",
+      "size": 252,
+      "source": "src/game.exe/file_load.c",
+      "functions": [
+        "InitFileSystem",
+        "LoadFile",
+        "FileExists"
+      ],
+      "gp_externs": [
+        "FileVSyncCallback",
+        "FileDirectory"
+      ]
+    },
+    {
+      "start": "0x23e8",
+      "size": 380,
+      "source": "src/game.exe/file_pack.c",
+      "functions": [
+        "FindPackedFile"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x2654",
+      "size": 328,
+      "source": "src/game.exe/file_begin.c",
+      "functions": [
+        "LoadModule",
+        "LoadDiscFile",
+        "BeginFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FixedFileReadBuffer",
+        "FileReadBuffer",
+        "FileReadSectorCount",
+        "FileReadRemainingSectors",
+        "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x279c",
+      "size": 372,
+      "source": "src/game.exe/file_poll.c",
+      "functions": [
+        "PollFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FileReadSectorCount",
+        "FileReadBuffer",
+        "FileReadRemainingSectors",
+        "FixedFileReadBuffer"
+      ]
+    },
+    {
+      "start": "0x2910",
+      "size": 184,
+      "source": "src/game.exe/file_hash.c",
+      "functions": [
+        "HashFileName"
+      ]
+    },
+    {
+      "start": "0x2f2c",
+      "size": 148,
+      "source": "src/game.exe/cleanup.c",
+      "functions": [
+        "RegisterCleanupCallback"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x31ec",
+      "size": 292,
+      "source": "src/game.exe/graphics_init.c",
+      "functions": [
+        "InitGraphicsSystem"
+      ],
+      "gp_externs": [
+        "ModelDepthLimit",
+        "GameTick",
+        "DrawingPage",
+        "CurrentDrawPackets",
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x3310",
+      "size": 580,
+      "source": "src/game.exe/present_frame.c",
+      "functions": [
+        "PresentFrame"
+      ],
+      "gp_externs": [
+        "PresentationUnknownFlag",
+        "FrameLateness",
+        "LateFramePhase",
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x3554",
+      "size": 316,
+      "source": "src/game.exe/drawing_buffer.c",
+      "functions": [
+        "SwitchDrawingBuffer"
+      ],
+      "gp_externs": [
+        "DrawingPage",
+        "DrawPacketBytes",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x3690",
+      "size": 412,
+      "source": "src/game.exe/image_load.c",
+      "functions": [
+        "LoadTimImage"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x382c",
+      "size": 172,
+      "source": "src/game.exe/image_bundle.c",
+      "functions": [
+        "LoadTimBundle"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x38d8",
+      "size": 324,
+      "source": "src/game.exe/sprite.c",
+      "functions": [
+        "CreateSprite",
+        "DrawSprite",
+        "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x3a1c",
+      "size": 936,
+      "source": "src/game.exe/background.c",
+      "functions": [
+        "CreateBackground",
+        "DrawBackground",
+        "FreeBackground"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x4e70",
+      "size": 152,
+      "source": "src/game.exe/pointer_bundle.c",
+      "functions": [
+        "RelocatePointerBundle",
+        "FreePointerBundle"
+      ]
+    },
+    {
+      "start": "0x5848",
+      "size": 380,
+      "source": "src/game.exe/pad_control.c",
+      "functions": [
+        "InitPadControl",
+        "StopPadControl"
+      ],
+      "gp_externs": [
+        "PadPortNumbers"
+      ]
+    },
+    {
+      "start": "0x59c4",
+      "size": 1160,
+      "source": "src/game.exe/pad_read.c",
+      "functions": [
+        "ReadPadPorts"
+      ],
+      "gp_externs": [
+        "PadButtonMapping"
+      ],
+      "rodata": {
+        "start": "0xc6c",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x5e4c",
+      "size": 208,
+      "source": "src/game.exe/pad_reset.c",
+      "functions": [
+        "ResetPadPorts"
+      ]
+    },
+    {
+      "start": "0x5f1c",
+      "size": 256,
+      "source": "src/game.exe/pad_input.c",
+      "functions": [
+        "GetPadInput"
+      ]
+    },
+    {
+      "start": "0x601c",
+      "size": 676,
+      "source": "src/game.exe/pad_history.c",
+      "functions": [
+        "UpdatePadHistory",
+        "GetCommand",
+        "SetCommand"
+      ],
+      "gp_externs": [
+        "PadCommands"
+      ]
+    },
+    {
+      "start": "0x62c0",
+      "size": 128,
+      "source": "src/game.exe/pad_vibration.c",
+      "functions": [
+        "SetPadVibration",
+        "ResetPadActuators"
+      ],
+      "gp_externs": [
+        "PadActuatorsAligned"
+      ]
+    },
+    {
+      "start": "0x63e0",
+      "size": 56,
+      "source": "src/game.exe/audio_volume.c",
+      "functions": [
+        "SetMasterVolume"
+      ]
+    },
+    {
+      "start": "0x6418",
+      "size": 80,
+      "source": "src/game.exe/audio_effect_volume.c",
+      "functions": [
+        "SetSoundEffectVolume"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x6468",
+      "size": 96,
+      "source": "src/game.exe/audio_reverb.c",
+      "functions": [
+        "SetSoundReverb"
+      ],
+      "gp_externs": [
+        "SoundBankData"
+      ]
+    }
+  ],
+  "slps_030.40": [
+    {
+      "start": "0x1660",
+      "size": 1516,
+      "source": "src/game.exe/memory.c",
+      "functions": [
+        "valloc",
+        "vrealloc",
+        "vfree",
+        "vsize",
+        "vmemoryGC"
+      ],
+      "gp_externs": [
+        "LastAllocation"
+      ]
+    },
+    {
+      "start": "0x1c4c",
+      "size": 252,
+      "source": "src/game.exe/file_load.c",
+      "functions": [
+        "InitFileSystem",
+        "LoadFile",
+        "FileExists"
+      ],
+      "gp_externs": [
+        "FileVSyncCallback",
+        "FileDirectory"
+      ]
+    },
+    {
+      "start": "0x1d48",
+      "size": 380,
+      "source": "src/game.exe/file_pack.c",
+      "functions": [
+        "FindPackedFile"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x1fb4",
+      "size": 328,
+      "source": "src/game.exe/file_begin.c",
+      "functions": [
+        "LoadModule",
+        "LoadDiscFile",
+        "BeginFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FixedFileReadBuffer",
+        "FileReadBuffer",
+        "FileReadSectorCount",
+        "FileReadRemainingSectors",
+        "TotalReadSectors"
+      ]
+    },
+    {
+      "start": "0x20fc",
+      "size": 372,
+      "source": "src/game.exe/file_poll.c",
+      "functions": [
+        "PollFileRead"
+      ],
+      "gp_externs": [
+        "FileReadState",
+        "FileReadSectorCount",
+        "FileReadBuffer",
+        "FileReadRemainingSectors",
+        "FixedFileReadBuffer"
+      ]
+    },
+    {
+      "start": "0x2270",
+      "size": 184,
+      "source": "src/game.exe/file_hash.c",
+      "functions": [
+        "HashFileName"
+      ]
+    },
+    {
+      "start": "0x288c",
+      "size": 148,
+      "source": "src/game.exe/cleanup.c",
+      "functions": [
+        "RegisterCleanupCallback"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x2920",
+      "size": 308,
+      "source": "src/game.exe/loading_screen.c",
+      "functions": [
+        "ShowLoadingScreen"
+      ]
+    },
+    {
+      "start": "0x2a54",
+      "size": 288,
+      "source": "src/game.exe/executable.c",
+      "functions": [
+        "LaunchExecutable"
+      ],
+      "gp_externs": [
+        "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x2cb0",
+      "size": 36,
+      "source": "src/game.exe/system_error.c",
+      "functions": [
+        "SystemOut"
+      ]
+    },
+    {
+      "start": "0x30c8",
+      "size": 380,
+      "source": "src/game.exe/pad_control.c",
+      "functions": [
+        "InitPadControl",
+        "StopPadControl"
+      ],
+      "gp_externs": [
+        "PadPortNumbers"
+      ]
+    },
+    {
+      "start": "0x3244",
+      "size": 1160,
+      "source": "src/game.exe/pad_read.c",
+      "functions": [
+        "ReadPadPorts"
+      ],
+      "gp_externs": [
+        "PadButtonMapping"
+      ],
+      "rodata": {
+        "start": "0x888",
+        "size": 28
+      }
+    },
+    {
+      "start": "0x36cc",
+      "size": 208,
+      "source": "src/game.exe/pad_reset.c",
+      "functions": [
+        "ResetPadPorts"
+      ]
+    },
+    {
+      "start": "0x379c",
+      "size": 256,
+      "source": "src/game.exe/pad_input.c",
+      "functions": [
+        "GetPadInput"
+      ]
+    },
+    {
+      "start": "0x389c",
+      "size": 676,
+      "source": "src/game.exe/pad_history.c",
+      "functions": [
+        "UpdatePadHistory",
+        "GetCommand",
+        "SetCommand"
+      ],
+      "gp_externs": [
+        "PadCommands"
+      ]
+    },
+    {
+      "start": "0x3b40",
+      "size": 128,
+      "source": "src/game.exe/pad_vibration.c",
+      "functions": [
+        "SetPadVibration",
+        "ResetPadActuators"
+      ],
+      "gp_externs": [
+        "PadActuatorsAligned"
+      ]
+    },
+    {
+      "start": "0x3c60",
+      "size": 56,
+      "source": "src/game.exe/audio_volume.c",
+      "functions": [
+        "SetMasterVolume"
+      ]
+    },
+    {
+      "start": "0x3c98",
+      "size": 80,
+      "source": "src/game.exe/audio_effect_volume.c",
+      "functions": [
+        "SetSoundEffectVolume"
+      ],
+      "gp_externs": [
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x3ce8",
+      "size": 96,
+      "source": "src/game.exe/audio_reverb.c",
+      "functions": [
+        "SetSoundReverb"
+      ],
+      "gp_externs": [
+        "SoundBankData"
+      ]
+    },
+    {
+      "start": "0x3e68",
+      "size": 292,
+      "source": "src/game.exe/graphics_init.c",
+      "functions": [
+        "InitGraphicsSystem"
+      ],
+      "gp_externs": [
+        "ModelDepthLimit",
+        "GameTick",
+        "DrawingPage",
+        "CurrentDrawPackets",
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x40c0",
+      "size": 412,
+      "source": "src/game.exe/image_load.c",
+      "functions": [
+        "LoadTimImage"
+      ],
+      "gp_externs": [
+        "DeferImageSync"
+      ]
+    },
+    {
+      "start": "0x425c",
+      "size": 324,
+      "source": "src/game.exe/sprite.c",
+      "functions": [
+        "CreateSprite",
+        "DrawSprite",
+        "FreeSprite"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x43a0",
+      "size": 936,
+      "source": "src/game.exe/background.c",
+      "functions": [
+        "CreateBackground",
+        "DrawBackground",
+        "FreeBackground"
+      ],
+      "gp_externs": [
+        "CurrentOrderingTable"
+      ]
+    }
   ]
 }

@@ -16,8 +16,10 @@ SDK recovery. Read-only review of `../tenchu-decomp` at
 These references inform scope and dependency handling; they establish no new
 T2 function identities. No sibling files or implementation sources were changed.
 The unfinished SDK memory/string/RNG increment is parked in ignored
-`.build/parked-sdk-20261126/` and contributes no committed coverage. The user's
-cleared goal is recorded in PLAN.md; implementation remains stopped.
+`.build/parked-sdk-20261126/` and contributes no committed coverage. The user
+subsequently renewed the goal for game-code matching and humanisation, permitting
+SDK implementations to remain opaque and prior SDK additions to be removed
+without rewriting history. This changes scope, not existing verification evidence.
 
 ## Build and decompilation tools
 
@@ -18456,3 +18458,47 @@ module, SDK/data/indirect-call and ordinary-play audits remain open. Generated
 comparison metadata, inventories and logs stay ignored under .build/sdk-stack-20261126,
 .build/match and .build/fixtures. No game binary, asset, capture or generated
 disassembly is committed; sibling repositories remain unchanged.
+
+## Standalone shared Tenchu engine (2026-11-26)
+
+Starting from `fe0e100`, complete existing `src/game.exe/` C units are reused in
+MENU.EXE, SAVE.EXE and SLPS_030.40. Their file/input/graphics/audio/model behavior
+and original reconstruction provenance remain documented in the earlier sections.
+No additional SDK implementation is imported or recovered.
+
+Read-only `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8`, specifically
+`tools/shared_symbols.py` and `tools/reloc_c_literals.py`, supplies the existing
+ELF and relocation-comparison helpers. Full T2 GAME source-object spans were
+compared with the hash-checked standalone images, allowing changes only at
+actual relocation operands. Reconciled HI16/LO16, GP and call references provide
+the new config symbol bindings. No register, constant, branch or field-offset
+normalization was allowed. Source definitions and the original reviewed GAME
+function sizes establish every transferred entry. Local switch tables were
+independently checked against their target code offsets. Ambiguous whole-unit
+matches for FreeModelInstance and ResetEffectSystem were not adopted.
+
+`reference/{menu,save,boot}-functions.tsv` records the adopted game boundaries;
+`config/units.json` declares all 144 functions / 91 source units and five switch
+tables. The thirteen complete output comparisons verify the final relocation
+and data placement. Direct-call census evidence remains in ignored discovery
+reports; absence of a direct caller is not treated as proof of reachability.
+
+`tools/check_frontend_io.py` reuses this repository's `check_files.py`,
+`check_pad.py`, `check_memory.py`, `check_geometry.Machine` and the independent
+source linker from `check_trial_engine.py`. Each actual executable is loaded at
+its own header/config address and uses its own GP. Fixture-owned words observe
+supplied RNG seeding and controller-update-latch calls; these are not proposed
+SDK state addresses. DiscFile.size uses the game's verified VolumeFile offset 4.
+The original/rebuilt/independent lanes check game-side state and returning ABI.
+Library internals, real controller/CD behavior and ordinary play remain outside
+this evidence.
+
+The existing ordinary-play references were rechecked read-only:
+`../tenchu-decomp-glitch-research/README.md` at
+`05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511`,
+`../tenchu-viewer/BIZHAWK.md` at
+`677cdc1f37710eec17b0479e7714dc3be09f2003`, and
+`../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/math-oracle.py`
+at checkout `c3bbf1f12635002f6675aaee298b5d48813cbf2e` (ignored research input,
+not a versioned file). They introduce no new play evidence or imported game data.
