@@ -46,6 +46,14 @@
       ]
     },
     {
+      "start": "0x3190",
+      "size": 316,
+      "source": "src/game.exe/save_state.c",
+      "functions": [
+        "InitSaveState"
+      ]
+    },
+    {
       "start": "0x32cc",
       "size": 36,
       "source": "src/game.exe/system_error.c",
@@ -5167,6 +5175,14 @@
       ]
     },
     {
+      "start": "0x3794",
+      "size": 316,
+      "source": "src/game.exe/save_state.c",
+      "functions": [
+        "InitSaveState"
+      ]
+    },
+    {
       "start": "0x3ce8",
       "size": 252,
       "source": "src/game.exe/file_load.c",
@@ -8993,6 +9009,14 @@
       ]
     },
     {
+      "start": "0x32d8",
+      "size": 316,
+      "source": "src/game.exe/save_state.c",
+      "functions": [
+        "InitSaveState"
+      ]
+    },
+    {
       "start": "0x3414",
       "size": 36,
       "source": "src/game.exe/system_error.c",
@@ -9981,6 +10005,14 @@
       ],
       "gp_externs": [
         "CleanupCallbackCount"
+      ]
+    },
+    {
+      "start": "0x2b74",
+      "size": 316,
+      "source": "src/game.exe/save_state.c",
+      "functions": [
+        "InitSaveState"
       ]
     },
     {

@@ -38,14 +38,14 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,131 matching game C functions across ten images**, counting shared
+There are **1,135 matching game C functions across ten images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 481 matching game C functions, 33 complete nonmatching
+separately. GAME.EXE has 482 matching game C functions, 32 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. MENU.EXE has 79 matching game
+currently identified game-region boundaries. MENU.EXE has 80 matching game
 functions, including its startup/dispatch loop and image/fade helpers, plus a
 complete nonmatching title-controller draft. SAVE.EXE has 36 shared engine
-functions and the boot executable 39; their specific screen/control flows remain
+functions and the boot executable 40; their specific screen/control flows remain
 unrecovered. Trial menu layout and menu/open movie
 modules still have no matching C text. Boundary audits, game data ownership,
 humanisation and ordinary-play verification remain incomplete; preserved library implementations do not count
@@ -55,11 +55,13 @@ Actor control, combat, physics, AI and item code now use named states derived
 from T2's main/trial handler tables, plus verified equipment, terrain/contact
 and visibility flags. The byte-sized state field, action-to-state arithmetic,
 unchecked dispatch and cached AI flag publication remain unchanged. This
-readability work adds no matching coverage.
+readability work adds no matching coverage. The shared saved-state initializer
+now matches all 316 bytes in GAME, TRIAL, MENU and boot, preserving the defaults
+and descending clear order across their common state layout.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **499 recovered
-C functions / 278,448 text bytes**: 481 game-region functions and eighteen SDK
+GAME.EXE currently contains **500 recovered
+C functions / 278,764 text bytes**: 482 game-region functions and eighteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
 small data, alongside 40,773 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -72,7 +74,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 33 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 32 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine

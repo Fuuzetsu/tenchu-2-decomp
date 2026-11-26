@@ -3,6 +3,7 @@
 801027f0	148	RegisterCleanupCallback	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80102884	308	ShowLoadingScreen	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 801029b8	288	LaunchExecutable	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
+80102ad8	316	InitSaveState	Complete matching shared GAME C; all instructions agree apart from two verified memset calls; guarded whole-state and clear-order checks
 80102c14	36	SystemOut	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8010302c	64	InitFileSystem	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8010306c	128	LoadFile	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings

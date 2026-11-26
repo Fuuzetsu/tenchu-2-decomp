@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check GAME/TRIAL executable handoff, save defaults and fatal diagnostics.
+"""Check GAME/TRIAL handoff/diagnostics and shared GAME/TRIAL/MENU/boot defaults.
 
 Actual cleanup registration/RNG, save clears and diagnostic-menu code execute.
 Loading, arbitrary cleanup callbacks, CD/Exec, font, pad, presentation and terminal
@@ -40,8 +40,10 @@ TRANSPORT = {
 
 
 class SystemMachine(ThinkingMachine):
-    def __init__(self, image, symbols, gp, sources=()):
-        super().__init__(image, gp=gp)
+    def __init__(self, image, symbols, gp, sources=(), *, load=0x80012000):
+        # Standalone MENU loads elsewhere; retain the shared CPU/ABI setup.
+        super().__init__(image[:2048], gp=gp)
+        self.cpu.mem_write(load & 0x1FFFFF, image[2048:])
         self.symbols = symbols
         self.redirects = {}
         for original, address, code in sources:
@@ -65,7 +67,7 @@ def source_pack(target, symbols):
             288,
         ),
         ("SystemOut", "src/game.exe/system_error.c", (), 36),
-        ("InitSaveState", "nonmatching/game.exe/save_state.c", (), None),
+        ("InitSaveState", "src/game.exe/save_state.c", (), 316),
         (
             "RegisterCleanupCallback",
             "src/game.exe/cleanup.c",
@@ -375,6 +377,25 @@ def check():
         assert results == [results[0]] * 3
         print(
             f"{target} system: {results[0]}; retail/rebuilt/independent C, full guarded state, live callback changes, actual registration/RNG/memset/menu; transport/font/pad/presentation/exit supplied",
+            flush=True,
+        )
+
+    for target in ("menu.exe", "slps_030.40"):
+        original, rebuilt = verified_images(target, specs)
+        symbols = menu.bindings(target)
+        gp, load = (int(specs[target][key], 0) for key in ("gp", "load"))
+        code = compile_fixture(ROOT / "src/game.exe/save_state.c", CODE, target=target)
+        assert len(code) == 316
+        sources = [(symbols["InitSaveState"], CODE, code)]
+        results = []
+        for image, source in ((original, ()), (rebuilt, ()), (original, sources)):
+            results.append(
+                check_save(lambda: SystemMachine(image, symbols, gp, source, load=load))
+            )
+        assert results == [4] * 3
+        print(
+            f"{target} save defaults: {results[0]} guarded whole-state cases; "
+            "retail/rebuilt/independent C, actual memset, clear order and ABI",
             flush=True,
         )
 

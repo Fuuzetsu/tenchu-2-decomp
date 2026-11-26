@@ -18609,3 +18609,34 @@ Only relocation-section file offsets vary with source path length. Existing
 physics, input, AI, attack/stealth and equipment fixtures check the revised
 readable sources against retail/rebuilt execution. No new SDK source, ordinary
 play capture, game data or sibling modification is included.
+
+## Shared saved-state initializer match (2026-11-26)
+
+At base revision b03b33f, the complete 316-byte InitSaveState bodies in the
+hash-checked JP images are GAME 80014990..80014acc, TRIAL 80014f94..800150d0,
+MENU 80102ad8..80102c14 and boot 80014374..800144b0. They differ only at two
+jal words, relative offsets 0x2c and 0xe4, which call the established memset
+entries 8007fa10, 80071d50, 8012a134 and 8002cf8c respectively. No registers,
+constants, field offsets, branches or other instructions are normalized.
+The source uses the established GameSaveState layout and defaults; its
+flags79c field remains unnamed pending its consumers. The first three rows'
+uncleared record and descending 32-byte clear retain their original order.
+
+Read-only ../tenchu-decomp/src/main.exe/START.C (InitPersistentState),
+src/main.exe/game_types.h (TLINKINFO_BYTE_OFFSET), and
+src/menu.exe/persistent.h were consulted at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1 START's byte cursor with a fixed
+field displacement provided a candidate idiom. The T1 state layout, stock,
+options and menu reset differ from T2; none of those values or behaviors were
+imported. Exact compilation under the normal pinned toolchain and all four
+T2 body comparisons establish the new source independently of T1 symbols.
+
+A full aligned direct-jump/call scan finds boot's caller at 80016058 and no
+direct caller in the other three images. This does not exclude indirect calls
+or establish ordinary-play reachability. SAVE.EXE did not contain an identical
+body under the same comparison and is not claimed by this source unit.
+The existing tools/check_system.py guarded whole-state, clear-order and ABI
+checks now execute all four image-local copies and independently linked C,
+using each image's own load address, GP and preserved memset. Existing
+main/trial system checks also pass. No SDK implementation, generated output,
+game content, ordinary-play capture or sibling edits are included.

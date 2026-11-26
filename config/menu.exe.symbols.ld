@@ -15,6 +15,7 @@ PROVIDE(vmemoryGC = 0x80102658);
 PROVIDE(RegisterCleanupCallback = 0x801027f0);
 PROVIDE(ShowLoadingScreen = 0x80102884);
 PROVIDE(LaunchExecutable = 0x801029b8);
+PROVIDE(InitSaveState = 0x80102ad8);
 PROVIDE(SystemOut = 0x80102c14);
 PROVIDE(DebugMenu = 0x80102c38);
 PROVIDE(InitFileSystem = 0x8010302c);

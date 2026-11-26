@@ -27,6 +27,7 @@ PROVIDE(FindDiscFile = 0x80013b28);
 PROVIDE(RegisterCleanupCallback = 0x8001408c);
 PROVIDE(ShowLoadingScreen = 0x80014120);
 PROVIDE(LaunchExecutable = 0x80014254);
+PROVIDE(InitSaveState = 0x80014374);
 PROVIDE(SystemOut = 0x800144b0);
 PROVIDE(DebugMenu = 0x800144d4);
 PROVIDE(InitPadControl = 0x800148c8);

@@ -24,27 +24,27 @@ code and the standalone executables/modules. SDK implementations may remain
 opaque. Removing prior SDK additions is permitted, without rewriting history;
 retain the verified integrations for now to avoid disrupting game checks.
 
-After the standalone engine reuse increment, the matching game-code counts are:
+Current matching game-code counts, including the shared save initializer, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 481 |
-| TRIAL.EXE | 384 |
+| GAME.EXE | 482 |
+| TRIAL.EXE | 385 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 79 |
+| MENU.EXE | 80 |
 | SAVE.EXE | 36 |
-| SLPS_030.40 | 39 |
+| SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,131 |
+| Total, counting shared functions once per image | 1,135 |
 
-GAME.EXE also has 33 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 39 game/engine
+complete game source/data ownership or humanisation. TRIAL has 38 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -58,8 +58,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions or ordinary-play evidence.
 
-The total of 1,167 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,131
+The total of 1,171 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,135
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images. Recent
 bounded CPU/GTE fixtures add no ordinary-play evidence.
@@ -69,7 +69,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 33 main game/engine matching gaps, readability,
+Prioritize the 32 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -118,15 +118,15 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 499 C functions / 278,448 text bytes in 377 units
-(481 game-region functions and eighteen SDK functions),
+GAME.EXE recovery is 500 C functions / 278,764 text bytes in 378 units
+(482 game-region functions and eighteen SDK functions),
 plus 2,338 bytes of C-generated read-only data, 743 small-data bytes and 40,773
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
 nineteen reviewed SDK entries cover rotation, roots, normalization, matrices and
 stack/transform operations, adding 3,800 bytes and bringing assembly ownership to
 11,964 bytes / twenty-two units, counted
-separately from C. Another 33 complete game
+separately from C. Another 32 complete game
 C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
@@ -16252,3 +16252,41 @@ halfword mask. No speculative compiler variant, padding or register pin was
 adopted. Probe sources, draft comparisons and validation logs remain ignored in
 .build/game-entry-match-20261126/. Continue game/trial matching and menu/control
 recovery, with data/boundary audits and ordinary-play verification still open.
+
+## Matching shared saved-state initialisation (2026-11-26)
+
+Starting from b03b33f, InitSaveState now matches all 316 bytes at GAME 80014990,
+TRIAL 80014f94, MENU 80102ad8 and boot 80014374. One source moves from
+nonmatching/game.exe/save_state.c to src/game.exe/save_state.c and builds in all
+four images. T2's descending clear keeps a byte cursor relative to the state
+base and a fixed flags-field displacement. An explicit uncleared-time value
+also restores the original constant scheduling. T1 START.C contains the same
+cursor idiom, but the T2 instructions and full bodies establish this recovery.
+No dummy storage, register pins, compiler profile or SDK source is added.
+
+The initializer clears 0x828 bytes, writes options and mission records, sets
+96 slot markers, clears the 32 flags backwards, then resets each thirty-byte
+stock row and its five item defaults. Every retained narrowing and store order
+matches. Complete body comparisons allow only the two memset call targets at
+relative offsets 0x2c and 0xe4; all other words agree across the four images.
+A direct call at boot 80016058 reaches this initializer. The scanned GAME,
+TRIAL and MENU images have no direct call to their copies; this is source
+ownership, not a claim that each copy is reached in play. No identical SAVE.EXE
+body was found, so its initialization remains a separate boundary to investigate.
+
+The existing system checker now loads standalone MENU at its header address
+and checks all four initializers with retail, rebuilt and independently linked
+C. Each image passes four guarded whole-state cases with actual memset, exact
+clear-call order and returning ABI. Existing main/trial handoff, live cleanup,
+retained registration and fatal-menu cases also pass. All thirteen full images
+rebuild exactly; 37 tooling tests and Python lint/format pass for 296 files.
+These checks add no ordinary-play capture or actual device/executable transfer.
+
+Four image-local matching functions / 1,264 text bytes are added. GAME has 482
+matching game C functions plus 32 game drafts; TRIAL has 385 plus 38 drafts.
+MENU has 80 / 18,448 bytes / 55 units; boot has 40 / 9,132 bytes / 24 units.
+Project totals are 1,135 matching game functions plus 36 existing SDK functions
+(1,171 / 551,828 C text bytes / 868 units). Data ownership is unchanged.
+Comparison/probe/build/system logs remain ignored in .build/save-state-match-20261126/.
+Continue remaining gameplay/engine matching, standalone menu/save/boot control,
+complete game boundaries/data ownership and ordinary BizHawk play evidence.

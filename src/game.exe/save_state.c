@@ -1,11 +1,15 @@
 #include "save_state.h"
 
+#define SAVE_STATE_BYTE_OFFSET(member) ((unsigned int)&((GameSaveState *)0)->member)
+
 void *memset(void *destination, int value, unsigned int size);
 
 void InitSaveState(void)
 {
     GameSaveState *state = SaveState;
     int index;
+    int uncleared_time;
+    unsigned char *flag_cursor;
 
     memset(state, 0, sizeof(*state));
     state->signature = SAVE_STATE_SIGNATURE;
@@ -13,16 +17,24 @@ void InitSaveState(void)
     state->idle_timeout_seconds = 180;
     state->difficulty_option = 1;
     state->save_enabled = 1;
+    uncleared_time = MISSION_RECORD_UNCLEARED;
     for (index = 2; index >= 0; index--)
-        state->records[index][0].time_tenths = MISSION_RECORD_UNCLEARED;
+        state->records[index][0].time_tenths = uncleared_time;
     for (index = 0; index < 32; index++)
     {
         state->slots[index][0].unknown00 = -1;
         state->slots[index][1].unknown00 = -1;
         state->slots[index][2].unknown00 = -1;
     }
-    for (index = 31; index >= 0; index--)
-        state->flags79c[index] = 0;
+    /* Walk backwards relative to the state base, with a fixed field offset. */
+    index = 31;
+    flag_cursor = (unsigned char *)state + index;
+    while (index >= 0)
+    {
+        flag_cursor[SAVE_STATE_BYTE_OFFSET(flags79c)] = 0;
+        index--;
+        flag_cursor--;
+    }
     for (index = 0; index < 3; index++)
     {
         memset(state->stock[index], 255, sizeof(state->stock[index]));
