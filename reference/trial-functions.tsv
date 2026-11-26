@@ -514,3 +514,9 @@
 80058904	184	SliceMenuSpriteVertical	Exact shared C; complete 40-byte sprite copy, signed-short divisor/frame, unsigned height narrowing and byte V wrapping
 80058a00	384	ClearMenuScreen	Exact shared C; DrawTrialMenuFade is the existing caller alias; zero presents twice, -32768 clears VRAM, other shades draw the centered translucent quad
 80059370	648	DrawMenuButtonPrompts	Exact shared C; UpdateTrialMenuButtonHints is the existing caller alias; unload/preload, short prompt count, live atlas reads and packed button/label nibbles retained
+# Mission-record insertion and two-byte menu text helpers.
+80055534	68	ResetTrialMenuSettings	Exact C; clears 128-byte settings, marks three time fields empty and sets the original trailing halfword to three
+80057878	328	UpdateTrialMissionRecord	Complete nonmatching/trial.exe/mission_record.c emits 344 bytes; three best runs ranked by time/3 then signed effort, descending 16-byte record copies and selected-character/stealth-kill publication
+800579c0	148	TrimTrialMenuSpaces	Exact C; zero-fills the bounded suffix then removes trailing two-byte 81 40 spaces; callers 80054d24 and 800574d8
+80057a54	144	GetTrialMenuTextEnd	Exact C; bounded scan, two-byte reverse walk accepting 81 or zero followed by 40, reserves a final cell; caller 80054a7c
+80057b78	100	GetTrialMenuFontCode	Exact C; counted font ranges, byte-swapped base code plus glyph offset and original 16-bit wrapping; callers 80054bb8 and 80055274

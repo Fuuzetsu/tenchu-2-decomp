@@ -431,7 +431,7 @@ short RunMission(void)
     SaveState->equipment_flags = carried_flags;
     memcpy(SaveState->carried_inventory, PlayerActor->inventory, 21);
     SaveState->carried_selected_item = PlayerActor->selected;
-    MissionStats->time_tenths += finish_tick / 30 * 10 + finish_tick % 30 / 3;
+    MissionStats->elapsed_time += finish_tick / 30 * 10 + finish_tick % 30 / 3;
 cleanup:
     ResetPadPorts();
     ClearMapEffects(CurrentMap);

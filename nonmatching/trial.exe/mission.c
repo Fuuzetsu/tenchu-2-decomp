@@ -542,7 +542,7 @@ short RunTrialMission(void)
     }
     PresentFrame(0);
     PresentFrame(0);
-    TrialMissionStats->time_tenths = TrialElapsedTicks;
+    TrialMissionStats->elapsed_time = TrialElapsedTicks;
     StopXaTrack();
     SetPadVibration(0, 0, 0, 0);
     InitTerrain(-1);

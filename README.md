@@ -45,12 +45,14 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,267 matching game C functions across thirteen images**, counting shared
+There are **1,271 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 406 matching game
-functions and 36 complete nonmatching game drafts. MENU.EXE has 120 matching game
+currently identified game-region boundaries. TRIAL.EXE has 410 matching game
+functions and 37 complete nonmatching game drafts. Its settings reset, two-byte
+name trimming/cursor helpers and font-code lookup match; mission-record insertion
+has a complete draft and the record fields now have verified types. MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -375,8 +377,8 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **424 matching C functions / 188,636 text bytes in
-310 units**: 406 game/engine functions and eighteen SDK functions, plus
+TRIAL.EXE now contains **428 matching C functions / 189,096 text bytes in
+313 units**: 410 game/engine functions and eighteen SDK functions, plus
 1,798 read-only switch/initializer bytes, 24,963 initialized
 data bytes and four small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and

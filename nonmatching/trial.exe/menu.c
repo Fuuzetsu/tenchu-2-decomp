@@ -129,9 +129,9 @@ int RunTrialMenu(int entry_mode)
                     if ((TrialMissionSettingsData.flags & 15) != (TrialMenuWorkingSettings.flags & 15))
                         objective_changed = 1;
                     TrialMissionSettingsData = TrialMenuWorkingSettings;
-                    TrialMissionSettingsData.records[0].unknown04 = -1;
-                    TrialMissionSettingsData.records[1].unknown04 = -1;
-                    TrialMissionSettingsData.records[2].unknown04 = -1;
+                    TrialMissionSettingsData.records[0].time_ticks = -1;
+                    TrialMissionSettingsData.records[1].time_ticks = -1;
+                    TrialMissionSettingsData.records[2].time_ticks = -1;
                     if (objective_changed || TrialMissionSettingsData.unknown74 < 3)
                         ResetTrialMissionPlacements(1);
                     TrialMenuSettingsChanged = 1;

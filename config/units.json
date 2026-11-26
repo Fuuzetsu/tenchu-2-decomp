@@ -8816,6 +8816,34 @@
         "start": "0x1bec",
         "size": 69
       }
+    },
+    {
+      "start": "0x43d34",
+      "size": 68,
+      "source": "src/trial.exe/menu_settings_reset.c",
+      "functions": [
+        "ResetTrialMenuSettings"
+      ]
+    },
+    {
+      "start": "0x461c0",
+      "size": 292,
+      "source": "src/trial.exe/menu_text.c",
+      "functions": [
+        "TrimTrialMenuSpaces",
+        "GetTrialMenuTextEnd"
+      ]
+    },
+    {
+      "start": "0x46378",
+      "size": 100,
+      "source": "src/trial.exe/menu_font_code.c",
+      "functions": [
+        "GetTrialMenuFontCode"
+      ],
+      "gp_externs": [
+        "TrialMenuFontRanges"
+      ]
     }
   ],
   "trial/datamng.bin": [

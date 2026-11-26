@@ -90,11 +90,11 @@ short RunResults(short mode)
     if (MissionStats->bosses < MissionStats->combat_kills &&
         MissionStats->detections == 0 && CurrentSequence != 207)
         MissionStats->detections = (MissionStats->combat_kills >> 1) + 1;
-    sprintf((char *)buffer, ResultMinutesFormat, MissionStats->time_tenths / 600);
+    sprintf((char *)buffer, ResultMinutesFormat, MissionStats->elapsed_time / 600);
     DrawResultNumber((char *)buffer, -11, -76);
-    sprintf((char *)buffer, ResultSecondsFormat, (MissionStats->time_tenths % 600) / 10);
+    sprintf((char *)buffer, ResultSecondsFormat, (MissionStats->elapsed_time % 600) / 10);
     DrawResultNumber((char *)buffer, 11, -76);
-    sprintf((char *)buffer, ResultTenthsFormat, MissionStats->time_tenths % 10);
+    sprintf((char *)buffer, ResultTenthsFormat, MissionStats->elapsed_time % 10);
     DrawResultNumber((char *)buffer, 31, -76);
     sprintf((char *)buffer, ResultCountFormat, MissionStats->stealth_kills);
     DrawResultNumber((char *)buffer, 65, -45);
@@ -146,11 +146,11 @@ short RunResults(short mode)
     FreeSprite(rank_sprite);
 
     if (record->time_tenths == 0 || record->rank < rank ||
-        (record->rank == rank && MissionStats->time_tenths < record->time_tenths)) {
+        (record->rank == rank && MissionStats->elapsed_time < record->time_tenths)) {
         record->rank = rank;
         record->stealth_kills = MissionStats->stealth_kills;
         record->score = score;
-        record->time_tenths = MissionStats->time_tenths;
+        record->time_tenths = MissionStats->elapsed_time;
     }
     if (record[1].time_tenths == 0)
         record[1].time_tenths = MISSION_RECORD_UNCLEARED;

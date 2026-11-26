@@ -20123,3 +20123,50 @@ stealth flow differs and does not prove a T2 register-allocation solution. The
 weapon names themselves come from T2's already recovered code and callers.
 Ignored evidence is .build/weapon-modes-20261127/ and .build/attack-table-20261127/.
 No game runtime checks run, and no sibling implementation or SDK source is added.
+
+## Trial mission records and two-byte name text (2026-11-27)
+
+Primary evidence is the hash-verified JP TRIAL.EXE and trial/menulay.bin. No
+sibling implementation or SDK source is imported. UpdateTrialMissionRecord at
+80057878..800579c0 first publishes index -1 and rejects outcome 255. It selects
+among three records by time divided by three, then by signed-short effort; equal
+time/effort retains the earlier record first. Negative time denotes an empty
+slot. Occupied insertion shifts later records downward in descending order;
+empty insertion skips shifting. The four-word copy starts at settings +0x44,
+which corrects the former provisional +0x40 record boundary.
+
+The actual record is sixteen bytes: signed time_ticks at +0, effort at +4,
+character/stealth_kills bytes at +6/+7 and name[8] at +8. Records therefore start
+at 0x244 in TrialEditorMission and 0x44 in TrialMenuMissionSettings. Total object
+sizes and all previously used field addresses are unchanged. trial/menulay's
+name-entry path 800cfa0c..800cfa90 uses index*16 + 800bad64, copies exactly eight
+bytes and retains the initial-name buffer. Its records page reads names at
+800cf8ec from the same +0x4c settings offset; 800d0a70 onward independently reads
+the time/effort/character/kill field widths. Names need not be zero-terminated.
+Insertion itself leaves name bytes for the later name-entry page to publish.
+
+The updater stores MissionStats->elapsed_time unchanged. TRIAL's mission loop
+writes TrialElapsedTicks, while main's accumulator produces tenths. The renamed
+shared field therefore avoids assigning one image's unit to the other. Ranking
+compares ticks/3, then (short)effort, including the original signed overflow
+interpretation. SaveState selected_character remains the byte at 800107bc.
+The complete insertion draft emits 344 rather than 328 bytes; two induction
+expressions in the record copy and resulting address/register choices differ.
+Pointer/index/memcpy alternatives do not match; no artificial compiler devices
+are added. The routine is not counted as matching source.
+
+Four helpers compile exactly: ResetTrialMenuSettings 80055534/68 clears 128 bytes,
+marks the three times -1 and sets the trailing halfword to three;
+TrimTrialMenuSpaces 800579c0/148 scans to capacity or zero, clears the remaining
+bytes and removes trailing 81 40 cells; GetTrialMenuTextEnd 80057a54/144 scans and
+walks backward in two-byte cells, retaining the special zero-first-byte case
+and capacity-minus-two clamp; GetTrialMenuFontCode 80057b78/100 traverses counted
+ranges, byte-swaps the starting code, adds the index and swaps back with original
+16-bit wrapping. No bounds/error behavior is added. The trim callers are
+80054d24/800574d8, text-end caller 80054a7c and font-code callers 80054bb8/80055274.
+
+The three changed complete menu/mission/results drafts compile to identical
+text/data and relocation records before/after layout and field naming. Exact
+builds cover the already matching consumers. Ignored evidence is
+.build/trial-record-text-20261127/; a separate provisional static function scan
+is .build/trial-boundaries-20261127/. No game runtime checks run.

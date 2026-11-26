@@ -10,19 +10,22 @@ enum TrialEditorMode {
     TRIAL_EDITOR_PATROLS
 };
 
-/* The reset routines initialize the second word of each retained record to -1.
- * The meanings of these records and the header field at 0x274 remain open. */
+/* Three retained best runs. Negative time marks an empty slot; ranking compares
+ * time divided by three (tenths), then signed effort. Names hold four Shift-JIS
+ * characters and need not have a terminating zero. */
 typedef struct TrialEditorMissionRecord {
-    int unknown00, unknown04, unknown08, unknown0c;
+    int time_ticks;
+    short effort;
+    unsigned char character, stealth_kills;
+    char name[8];
 } TrialEditorMissionRecord;
 
 /* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
  * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
     TrialMissionHeader header;
-    unsigned char unknown020c[0x34];
+    unsigned char unknown020c[0x38];
     TrialEditorMissionRecord records[3];
-    unsigned char unknown0270[4];
     short unknown0274;
     unsigned char unknown0276[10];
     TrialPackedCell packed_map[32][32];

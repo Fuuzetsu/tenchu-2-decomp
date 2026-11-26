@@ -1220,3 +1220,9 @@ PROVIDE(MenuButtonLabelSprite = 0x800840ec);
 PROVIDE(MenuButtonPromptY = 0x800840f6);
 PROVIDE(MenuButtonImagePath = 0x800133ec);
 PROVIDE(MenuButtonLabelImagePath = 0x80013410);
+
+/* Trial records and two-byte name-entry text. */
+PROVIDE(ResetTrialMenuSettings = 0x80055534);
+PROVIDE(TrimTrialMenuSpaces = 0x800579c0);
+PROVIDE(GetTrialMenuTextEnd = 0x80057a54);
+PROVIDE(GetTrialMenuFontCode = 0x80057b78);

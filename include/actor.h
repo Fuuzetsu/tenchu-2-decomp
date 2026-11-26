@@ -162,7 +162,7 @@ typedef struct MissionStatistics {
     unsigned char objective, outcome, bosses, guards, civilians;
     unsigned char killed, stealth_kills, combat_kills, detections, innocents;
     unsigned short effort;
-    int time_tenths;
+    int elapsed_time; /* GAME: tenths of a second; TRIAL: 30 Hz ticks. */
 } MissionStatistics;
 
 struct Actor {

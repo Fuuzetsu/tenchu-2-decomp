@@ -5,15 +5,14 @@
 #include "graphics.h"
 
 /* The menu copies this entire 0x80-byte slice at mission offset 0x200.
- * Unknown bytes and record fields keep their original storage and behavior. */
+ * Unassigned bytes keep their original storage and behavior. */
 typedef struct TrialMenuMissionSettings {
     unsigned int unknown00;
     short map;
     unsigned short flags;
     short character_option, time_limit_seconds;
-    unsigned char unknown0c[0x34];
+    unsigned char unknown0c[0x38];
     TrialEditorMissionRecord records[3];
-    unsigned char unknown70[4];
     short unknown74;
     unsigned char unknown76[10];
 } TrialMenuMissionSettings;
@@ -86,6 +85,10 @@ void InitTrialMenuPreviews(void);
 void FreeTrialMenuPreviews(void);
 short RunTrialMapEditor(void);
 void UpdateTrialMissionRecord(void);
+void ResetTrialMenuSettings(TrialMenuMissionSettings *settings);
+void TrimTrialMenuSpaces(char *text, int capacity);
+int GetTrialMenuTextEnd(char *text, int capacity);
+unsigned short GetTrialMenuFontCode(int index);
 void SetTrialMenuTextMode(short mode);
 void UpdateTrialMenuButtonHints(short first, short second, short third);
 short SetTrialMenuImageArchive(void *data);

@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 406 |
+| TRIAL.EXE | 410 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,12 +49,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,267 |
+| Total, counting shared functions once per image | 1,271 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 36 game/engine
+complete game source/data ownership or humanisation. TRIAL has 37 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -157,9 +157,12 @@ TRIAL also shares the exact image-archive controller, image-layout renderer,
 horizontal/vertical sprite slicers, centered screen fade and button prompts.
 Its image cache retains 68 slots rather than the standalone menus' 48. The
 button-image paths now have matching source ownership in MENU/SAVE/TRIAL.
+Settings reset, two-byte name trimming/cursor positioning and font-code lookup
+also match. Mission-record insertion is a complete draft; its sixteen-byte
+records now have verified time, effort, character, stealth-kill and name fields.
 
-The total of 1,303 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,267
+The total of 1,307 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,271
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17571,3 +17574,36 @@ Matching counts stay 1,267 game C plus 36 retained SDK functions, with 29 main a
 run. Evidence is .build/weapon-modes-20261127/ and .build/attack-table-20261127/.
 Remaining main/trial matches, trial pages and game-data ownership stay open;
 the full goal remains active and incomplete.
+
+## Trial records and name-entry text (2026-11-27)
+
+Starting from a8c36da, four functions add 460 exact text bytes in three TRIAL
+units: settings reset, two-byte space trimming, text-end positioning and font-code
+lookup. The 328-byte record insertion routine has a complete 344-byte C draft;
+its descending record-copy induction and address/register choices still differ.
+Natural pointer, destination-index and memcpy forms do not match, so the clear
+array assignment remains a draft and receives no matching credit.
+
+The copy establishes that retained records begin at settings offset 0x44, four
+bytes after the previous provisional boundary. Each sixteen-byte record holds
+raw 30 Hz time, signed-comparison effort, character, stealth kills and eight name
+bytes. Name-entry and record-display consumers in trial/menulay.bin independently
+confirm the layout. Existing settings/reset accesses keep their physical offsets.
+The shared statistics time field is now elapsed_time: main stores tenths, while
+TRIAL stores raw ticks and divides by three for ranking. The three affected
+complete drafts retain identical code, data and relocation records.
+
+TRIAL reaches 410 matching game C functions plus eighteen retained SDK functions
+(428 / 189,096 text bytes / 313 units), with 37 complete game drafts and six
+handwritten game functions. Overall matching C is 1,271 game plus 36 SDK functions,
+593,148 text bytes in 967 units. Data counts are unchanged. An ignored static
+scan of 800146c0..800595f8 finds 529 provisional entries; review of the remaining
+menu bodies, tiny entries and whole-image/data boundaries remains open. This is
+not a complete TRIAL function denominator or source-ownership claim.
+
+Compile/disassembly evidence is .build/trial-record-text-20261127/; the provisional
+scan is .build/trial-boundaries-20261127/. Continue TRIAL menu helpers/pages and
+main/trial matching gaps. The full goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
