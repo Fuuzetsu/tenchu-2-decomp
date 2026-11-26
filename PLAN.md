@@ -54,7 +54,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 35 game/engine
+complete game source/data ownership or humanisation. TRIAL has 36 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -90,19 +90,20 @@ The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
 MENU's bounded game-text census now has 139 entries: 120 matching C, six
-handwritten functions, twelve complete drafts and one body without complete C
-recovery. The separate narrated prologue has a complete draft. The startup card
+handwritten functions and thirteen complete drafts. The separate narrated
+prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
-motion registry, unlock sequences and resource paths. Font selection still
-needs complete C. Music/narration catalogs and the prologue resource paths match; data ownership
+motion registry, unlock sequences and resource paths. Font selection now has
+a shared complete draft in MENU/SAVE/TRIAL; its original 144-byte frame remains
+80 bytes larger than the C output. Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
 
 SAVE's startup, executable handoff, 960-column screen clear and original empty
 ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
 lifecycle/bank/playback reuse exact existing source. The bounded save region
-has 80 reviewed entries: 72 matching C, one handwritten spline, six complete
-drafts and one body without complete C (font selection). The 5,288-byte save
+has 80 reviewed entries: 72 matching C, one handwritten spline and seven complete
+drafts. The 5,288-byte save
 controller has a readable 5,240-byte draft covering creation, overwrite, format,
 continuation without saving and card-insertion retries. Full data ownership and
 whole-image review are still outstanding. Its initial state, file/title and
@@ -17487,3 +17488,29 @@ Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run. Evidence
 is .build/mission-selector-20261127/. Continue remaining main/trial and standalone
 matching gaps and humanisation; the full goal remains active and incomplete.
+
+## Shared font-selection source recovery (2026-11-27)
+
+Starting from f9846f4, MENU/SAVE/TRIAL share a complete readable font-selection
+draft. It compiles to the original 268 bytes and exact 32-byte palette in each
+image. All 26 remaining instruction differences are stack offsets from an
+unexplained 80-byte interval: original frame 144 versus draft 64. The default
+sprite, signed selected index, negative disable path and fixed palette upload
+are named. No artificial storage or new compiler exception is introduced.
+
+MENU's bounded 139-entry census is now 120 matching C, six handwritten functions
+and thirteen complete drafts. SAVE's eighty entries are 72 matching C, one
+handwritten spline and seven complete drafts. Neither bounded region has a body
+without complete source, but both still have matching gaps and unresolved
+whole-image/data ownership. TRIAL has 36 complete game drafts; GAME remains at
+29. Matching coverage stays 1,261 game C plus 36 SDK functions, 590,616 text bytes
+in 959 units, with 6,616/850/95,184 rodata/sdata/data bytes and 104 data-only units.
+
+The shared file-lookup draft was also rechecked statically: its eight-byte local
+stack interval and initial header-copy scheduling remain unresolved; no source
+change is retained. Evidence is .build/font-selection-20261127/ and
+.build/file-disc-20261127/. Continue the game/engine matching gaps and readable
+data ownership. The goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.

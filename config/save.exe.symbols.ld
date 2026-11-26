@@ -301,3 +301,7 @@ PROVIDE(MemCardCreateFile = 0x801afb88);
 PROVIDE(MemCardFormat = 0x801afc84);
 PROVIDE(MenuCardNoText = 0x801b9990);
 PROVIDE(MenuCardYesText = 0x801b9998);
+
+/* Shared font selection: default tint sprite and stored signed font index. */
+PROVIDE(MenuFontDefaultSprite = 0x801ea498);
+PROVIDE(MenuSelectedFont = 0x801b98f0);

@@ -1199,3 +1199,8 @@ PROVIDE(AllocateMenuGlyph = 0x800591c0);
 PROVIDE(MenuAsciiGlyphs = 0x8007a994);
 PROVIDE(Krom2RawAdd2 = 0x800618d0);
 PROVIDE(MenuFontSprite = 0x800840f0);
+
+/* Shared font selection: default tint sprite and stored signed font index. */
+PROVIDE(MenuFontDefaultSprite = 0x800c1c68);
+PROVIDE(MenuSelectedFont = 0x800840f4);
+PROVIDE(SelectMenuFont = 0x80058b80);

@@ -20003,3 +20003,34 @@ but are still preserved data, not recovered source ownership. MENU's bounded
 census remains 139 entries: 120 matching C, six handwritten, twelve complete
 nonmatching drafts and font selection without complete C. Ignored evidence is
 .build/mission-selector-20261127/. No game runtime checks run.
+
+## Shared menu font-selection draft (2026-11-27)
+
+The complete original SelectMenuFont bodies are MENU 8010a62c/268, SAVE
+80191bf8/268 and TRIAL 80058b80/268. Each pair differs only at ten relocated
+reference words. nonmatching/menu.exe/font_select.c now recovers their shared
+signed font selection, default tint sprite, local sixteen-entry palette and
+VRAM upload. Negative indices clear the current sprite; every nonnegative index
+uses the same default sprite and stores RGB 128 individually. The pointer clear
+does not free anything. Palette index zero is transparent; the other fifteen
+entries are ffff. The upload rectangle is (960,255,16,1), followed by DrawSync(0).
+
+The exact 32-byte palettes reside at MENU 801004f4, SAVE 8018e038 and TRIAL
+800133cc. All three compiled bodies have the original 268-byte length. The only
+26 differing instruction words in each are stack offsets: original frame 144
+versus draft 64, with RECT/palette/return-address slots all shifted by 80 bytes.
+Unaligned palette copies and all non-stack instructions match. The unused space
+is unexplained; no invented locals, padding or compiler exceptions are added.
+Neither code nor palette receives integrated matching-coverage credit.
+
+The default sprite and stored signed index are typed at MENU 8016ddd8/80139470,
+SAVE 801ea498/801b98f0 and TRIAL 800c1c68/800840f4. Their original references and
+the shared glyph consumer establish the bindings. The other sprite fields are
+not initialized by this function. Read-only analysis context is
+../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/jp-menu-code/c/8010a62c.c
+at c3bbf1f12635002f6675aaee298b5d48813cbf2e. The original image bytes remain the
+authority. ../tenchu-decomp/src/main.exe/initialise_font.c and
+docs/compiler-facts.md at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulted;
+T1's TIM-based initializer does not establish this routine's unused stack space.
+No sibling code is imported or changed. Ignored compile/disassembly evidence is
+.build/font-selection-20261127/. No game runtime checks run.

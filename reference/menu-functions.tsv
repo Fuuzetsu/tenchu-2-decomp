@@ -154,7 +154,7 @@
 80103708	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c shared draft; 85 changed original reference words; compiles to 1384 bytes
 
 # Reviewed menu-specific boundaries; individual source status follows.
-8010a62c	268	SelectMenuFont	Complete original body reviewed: local palette copy, font/region setup, LoadImage and DrawSync; no complete matching draft, unexplained 144-byte frame
+8010a62c	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
 8010da98	4096	UpdateMenuCardSave	Complete C draft in nonmatching/menu.exe/card_save.c; 4048 compiled bytes and exact 104-byte frame; payload-copy registers, transfer port reloads and merged flag stores remain nonmatching
 8010ea98	2040	PollStartupMemoryCard	Exact C and both switch tables (184 bytes); main caller, private state/buffer, missing-card retry, checksum copy and original format-only states reviewed
 8010ff30	3708	RunMissionMenu	Complete readable nonmatching/menu.exe/mission.c from original controller/callers; 3692-byte draft with exact 440-byte frame; resource, motion, selection, unlock, render and handoff paths recovered; register and scheduling differences remain

@@ -50,7 +50,7 @@ functions separately in each image. Another 36 matching SDK functions are tracke
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 400 matching game
-functions and 35 complete nonmatching game drafts. MENU.EXE has 120 matching game
+functions and 36 complete nonmatching game drafts. MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -62,7 +62,7 @@ The title, records and separate narrated prologue controllers remain complete
 nonmatching drafts. MENU's startup memory-card controller and both switch tables
 also match.
 Its bounded game-text census has 139 entries: 120 matching C, six handwritten
-functions, twelve complete drafts and font selection still needing complete C recovery.
+functions and thirteen complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
 sequences and resource paths match.
 Its music/narration catalogs and prologue paths also match. The full save dialog
@@ -70,7 +70,7 @@ has a readable draft; its memory-card title and yes/no labels and pointer table 
 SAVE.EXE has 72 matching C functions / 15,596 text bytes. Its startup, executable
 handoff, screen clearing, shared image/prompt helpers and audio now match. The
 bounded save region has 80 entries: 72 matching C, one handwritten spline,
-six complete drafts and font selection without complete C. The save-screen
+seven complete drafts. The save-screen
 controller now has a readable 5,240-byte draft against the original 5,288 bytes.
 Its initial state, file/title and choice data match, together with the shared
 48-message card catalog in MENU/SAVE. Boot has 49 matching C functions. Boot startup, screen
@@ -88,6 +88,8 @@ extended-glyph lookup, bitmap expansion and font-region initialization. Their
 432-byte glyph allocator now also matches, and its per-frame cursor is named
 in the shared presentation routine. The complete glyph-rendering draft emits
 the original 648 bytes but still differs in eight register-allocation words.
+Their shared font-selection draft also emits the original 268 bytes and exact
+palette, with only the unresolved 80-byte stack-frame gap preventing a match.
 Card service initialization, shutdown, synchronization, directory enumeration and save-header
 construction also match in all three images; the shared polling controller is a
 complete nonmatching draft. Trial footprint neighbor and rectangle tables now

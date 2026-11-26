@@ -497,3 +497,7 @@ PROVIDE(MissionMenuImageLayout = 0x80130e54);
 PROVIDE(MissionMenuMotions = 0x80130f14);
 PROVIDE(MissionMenuUnlockCharacterInput = 0x80130f4c);
 PROVIDE(MissionMenuUnlockMissionsInput = 0x80130f80);
+
+/* Shared font selection: default tint sprite and stored signed font index. */
+PROVIDE(MenuFontDefaultSprite = 0x8016ddd8);
+PROVIDE(MenuSelectedFont = 0x80139470);
