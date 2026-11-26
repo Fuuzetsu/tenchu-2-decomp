@@ -8,7 +8,7 @@ void ControlFallingPickup(ItemSlot *slot)
     if (ActorCollisions[object->part.rotation.pad].position.pad) {
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
-            if (!(ActorCollisions[collision].offset.flags & 0x2000)) {
+            if (!(ActorCollisions[collision].offset.flags & COLLISION_BODY)) {
                 slot->handler = 24;
                 return;
             }

@@ -27,12 +27,12 @@ void RegisterMapObjectCollision(int object)
             projection = half_depth * rcos(MapDynamicObjects[object].yaw) >> 12;
             depth = projection + (value * rsin(MapDynamicObjects[object].yaw) >> 12);
             height = 500;
-            contact->offset.flags = 0x1200;
+            contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
         } else if ((unsigned short)(MapDynamicObjects[object].kind - 6) < 2) {
             width = 1000;
             height = 5;
             depth = 1000;
-            contact->offset.flags = 0x1200;
+            contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
         } else if (MapDynamicObjects[object].kind == 14) {
             width = 30;
             height = 4000;

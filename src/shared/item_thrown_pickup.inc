@@ -21,8 +21,8 @@ void ControlThrownPickup(ItemSlot *slot)
             NextModelCollision(0, 0);
             while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
                 flags = ActorCollisions[collision].offset.flags;
-                if (!(flags & 0x200)) {
-                    if (!(flags & 0x2000))
+                if (!(flags & COLLISION_NON_SOLID)) {
+                    if (!(flags & COLLISION_BODY))
                         object->state = 0;
                 }
             }

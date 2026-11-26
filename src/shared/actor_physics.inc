@@ -354,7 +354,7 @@ death:
             if (other == PlayerActor)
                 CurrentActor->flags |= ACTOR_PLAYER_CONTACT;
         }
-        else if (!(flags & 0x200))
+        else if (!(flags & COLLISION_NON_SOLID))
         {
             SVECTOR *extent;
 

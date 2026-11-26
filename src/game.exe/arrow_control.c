@@ -52,7 +52,7 @@ void ControlArrow(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if (flags & 0x2000) {
+            if (flags & COLLISION_BODY) {
                 PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
                 object->part.coord.super = &ActorCollisions[collision].part->coord;
                 TransposeMatrix(&object->part.coord.super->workm, &inverse);
@@ -73,8 +73,8 @@ void ControlArrow(ItemSlot *slot)
                 slot->handler = 17;
                 object->model_rotation.vy = 2048;
                 object->ticks = 0;
-            } else if (flags & 0x4000) {
-                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & 0x1000)) {
+            } else if (flags & COLLISION_WEAPON) {
+                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & COLLISION_OBJECT)) {
                     setVector(&along, object->part.coord.coord.t[0],
                         object->part.coord.coord.t[1], object->part.coord.coord.t[2]);
                     SpawnImpactParticles(&along, &object->velocity);
@@ -82,7 +82,7 @@ void ControlArrow(ItemSlot *slot)
                 }
                 SetModelPartCollision(&object->part, 0);
                 RemoveItem(slot);
-            } else if (!(flags & 0x200)) {
+            } else if (!(flags & COLLISION_NON_SOLID)) {
                 object->state = 0;
             }
         }

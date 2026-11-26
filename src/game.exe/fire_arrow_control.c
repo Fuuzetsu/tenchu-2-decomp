@@ -77,7 +77,7 @@ remove:
     if (ActorCollisions[object->part.rotation.pad].position.pad) {
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
-            if (!(ActorCollisions[collision].offset.flags & 0x200)) {
+            if (!(ActorCollisions[collision].offset.flags & COLLISION_NON_SOLID)) {
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
                 object->ticks = 1;

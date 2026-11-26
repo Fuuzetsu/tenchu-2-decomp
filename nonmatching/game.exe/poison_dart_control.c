@@ -46,7 +46,7 @@ void ControlPoisonDart(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             if (ActorCollisions[collision].owner != object->owner &&
-                    !(ActorCollisions[collision].offset.flags & 0x200)) {
+                    !(ActorCollisions[collision].offset.flags & COLLISION_NON_SOLID)) {
                 SetModelPartCollision(&object->part, 0);
                 if (object->trail)
                     UpdateWeaponTrail(object->trail, 0);

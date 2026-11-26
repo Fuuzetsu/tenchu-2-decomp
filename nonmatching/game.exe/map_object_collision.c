@@ -34,6 +34,6 @@ void RegisterMapObjectCollision(int object)
         if (MapDynamicObjects[object].kind == 20 ||
             MapDynamicObjects[object].kind == 5 ||
             (unsigned short)(MapDynamicObjects[object].kind - 6) < 2)
-            contact->offset.flags = 0x1200;
+            contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
     }
 }

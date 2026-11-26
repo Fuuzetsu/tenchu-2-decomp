@@ -23,7 +23,7 @@ ItemObject *PlaceItemUnlock(VECTOR *position, short item)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = 0;
-    ActorCollisions[collision].offset.flags = item | 0x1200;
+    ActorCollisions[collision].offset.flags = item | COLLISION_OBJECT | COLLISION_NON_SOLID;
     return object;
 }
 
@@ -39,7 +39,7 @@ void ControlItemUnlock(ItemSlot *slot)
     if (ActorCollisions[object->part.rotation.pad].position.pad) {
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
-            if (ActorCollisions[collision].offset.flags & 0x2000) {
+            if (ActorCollisions[collision].offset.flags & COLLISION_BODY) {
                 CurrentActor = ActorCollisions[collision].owner;
                 if (CurrentActor == PlayerActor && CurrentActor->state < ACTOR_STATE_JUMP &&
                     CurrentActor->motion.action != 0x513) {

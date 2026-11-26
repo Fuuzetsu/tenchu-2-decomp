@@ -36,6 +36,6 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = object->owner;
-    ActorCollisions[collision].offset.flags = item | 0x1200;
+    ActorCollisions[collision].offset.flags = item | COLLISION_OBJECT | COLLISION_NON_SOLID;
     return object;
 }

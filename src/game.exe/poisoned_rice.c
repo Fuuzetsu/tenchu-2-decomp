@@ -140,7 +140,7 @@ void ControlPoisonedRice(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if (flags & 0x2000) {
+            if (flags & COLLISION_BODY) {
                 if (object->target.actor)
                     RestoreActorIdleThinking(object->target.actor);
                 CurrentActor = ActorCollisions[collision].owner;
@@ -166,7 +166,7 @@ void ControlPoisonedRice(ItemSlot *slot)
                 } else {
                     object->state = 0;
                 }
-            } else if (!(flags & 0x200)) {
+            } else if (!(flags & COLLISION_NON_SOLID)) {
                 object->state = 0;
             }
         }

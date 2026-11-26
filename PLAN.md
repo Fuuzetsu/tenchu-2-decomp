@@ -68,6 +68,11 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
+Collision flags now name non-solid object contacts and propagate the verified
+body, weapon, object and disabled classes through item, equipment and projectile
+code. Non-solid contacts still support pickups; physics and projectile response
+paths skip them. This readability work leaves code generation unchanged.
+
 The total of 1,183 matching C functions includes 36 SDK functions, eighteen
 in each main/trial image. Those library functions are excluded from the 1,147
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
@@ -16560,3 +16565,34 @@ it was not run. Comparison/build logs are ignored under
 loop-index/model-table register words; named table, declaration and loop forms
 do not resolve them and were not adopted. Continue remaining main/trial matches,
 humanisation and standalone/module recovery. The complete goal remains active.
+
+## Collision response and item-contact humanisation (2026-11-27)
+
+Starting from 3dfa3be, COLLISION_NON_SOLID names the 0x200 collision-record bit.
+Dropped/placed items and selected map-object kinds publish OBJECT | NON_SOLID.
+Physics skips solid-object displacement for that bit; thrown items, projectiles
+and explosives skip the corresponding impact response. Pickup code still sees
+the contacts. This is distinct from COLLISION_DISABLED, which suppresses contact
+generation, and from Actor.flags' unrelated status bits.
+
+Twenty-seven source files now use that name and the existing BODY, WEAPON,
+OBJECT and DISABLED names in collision predicates and setup. The scope covers
+main/trial actor creation, weapon contact activation, object registration,
+pickups and projectile/explosive handling. Unresolved low bits and unrelated
+terrain/actor flags retain their original values. No arithmetic, signed field
+types, callback order or collision behavior changes.
+
+Required check-all passes all thirteen byte-exact images; test passes 37
+build-tool tests and Python lint/format for 297 files. Six affected nonmatching
+translation units retain identical text/data sections and relocation records
+against 3dfa3be. No game runtime checks were added or run. Matching coverage
+remains 1,147 game functions plus 36 retained SDK functions; GAME has 32 game
+drafts and TRIAL has 35.
+
+Ignored evidence in .build/engine-pass-20261127/ also records unresolved matching
+probes. Trial dynamic drawing can use the original register pair with an explicit
+while-loop increment, but then loses one original instruction; the existing
+draft remains preferable. Attack-entry table forms still do not match. Caltrop
+slot-based state access restores the speed reload but changes pointer registers
+and the store's base, so it is not adopted. Continue matching and humanising
+game/engine code and recovering remaining standalone/module boundaries.

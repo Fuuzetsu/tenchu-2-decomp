@@ -157,6 +157,8 @@ typedef struct ActorCollision {
 } ActorCollision;
 
 enum ActorCollisionFlags {
+    /* Skip solid-object and projectile responses; pickup contacts still exist. */
+    COLLISION_NON_SOLID = 0x200,
     COLLISION_REMOVED = 0x400,
     COLLISION_OBJECT = 0x1000,
     COLLISION_BODY = 0x2000,

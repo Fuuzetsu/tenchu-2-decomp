@@ -38,7 +38,7 @@ void EquipCurrentActorWeapon(short mode)
                 setVector(&ActorCollisions[slot].size,
                           weapon->radius, weapon->radius, weapon->radius);
                 ActorCollisions[slot].owner = CurrentActor;
-                ActorCollisions[slot].offset.flags = 0xc000;
+                ActorCollisions[slot].offset.flags = COLLISION_WEAPON | COLLISION_DISABLED;
             }
             weapon++;
         } while (weapon->kind == CurrentActor->weapon->kind);
@@ -48,7 +48,7 @@ void EquipCurrentActorWeapon(short mode)
         for (index = 0; index < model->header->part_count; index++)
         {
             slot = (model->parts + index)->rotation.pad;
-            if (slot >= 0 && (ActorCollisions[slot].offset.flags & 0x4000))
+            if (slot >= 0 && (ActorCollisions[slot].offset.flags & COLLISION_WEAPON))
                 SetModelPartCollision(&model->parts[index], 0);
         }
     }
@@ -71,12 +71,13 @@ void SetActorWeaponContacts(Actor *actor, short mode)
                     actor->weapon_trails[index] = 0;
                 }
         }
-        mode = mode == 0 ? 0x4000 : (mask = 0xffffffff, 0xc000);
+        mode = mode == 0 ? COLLISION_WEAPON :
+            (mask = 0xffffffff, COLLISION_WEAPON | COLLISION_DISABLED);
         for (index = 0; index < model->header->part_count; index++)
         {
             slot = (model->parts + index)->rotation.pad;
             /* R3000 SLLV repeats the attack mask for parts 32..63. */
-            if (slot >= 0 && (ActorCollisions[slot].offset.flags & 0x4000) &&
+            if (slot >= 0 && (ActorCollisions[slot].offset.flags & COLLISION_WEAPON) &&
                 (mask & (1 << index)))
                 ActorCollisions[slot].offset.flags = mode;
         }

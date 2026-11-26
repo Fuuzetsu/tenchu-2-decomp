@@ -31,7 +31,7 @@ contacts:
         if (ActorCollisions[object->part.rotation.pad].position.pad) {
             NextModelCollision(0, 0);
             while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
-                if (!(ActorCollisions[collision].offset.flags & 0x200)) {
+                if (!(ActorCollisions[collision].offset.flags & COLLISION_NON_SOLID)) {
                     object->velocity.vx = 0;
                     object->velocity.vz = 0;
                     object->state = 0;

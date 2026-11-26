@@ -63,7 +63,7 @@ Actor *CreateActor(short kind, VECTOR *position)
             ? (size->vx + size->vz) * 2 : size->vy;
         collision = SetModelPartCollision(&actor->model->parts[1], 1);
         ActorCollisions[collision].owner = actor;
-        ActorCollisions[collision].offset.flags = 0x2000;
+        ActorCollisions[collision].offset.flags = COLLISION_BODY;
         setVector(&ActorCollisions[collision].size,
                   (short)actor->width / 2, (short)actor->height / 2,
                   (short)actor->width / 2);

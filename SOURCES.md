@@ -18886,3 +18886,28 @@ Exact full-image comparisons and build-tool tests/lint pass. Their logs and
 the compiler comparisons are ignored under .build/engine-matching-20261126/.
 No game runtime checks were added or run. Dynamic-object drawing remains a
 separate nonmatching draft.
+
+## Collision response flag humanisation (2026-11-27)
+
+T2 setters and consumers establish COLLISION_NON_SOLID (0x200). Setters include
+src/shared/item_drop.inc, src/{game.exe,trial.exe}/item_pickups.c,
+src/game.exe/item_unlock.c and both map-object registration bodies. They combine
+the bit with COLLISION_OBJECT and, for items, the item ID. Consumers in
+src/shared/actor_physics.inc and item_thrown_pickup.inc, together with arrow,
+fire-arrow, grenade, sleeping-bomb, poisoned-rice and caltrop handling, suppress
+solid-object/projectile responses. Item pickup handling still consumes contact
+records; this bit does not disable contact generation.
+
+The existing class names are propagated through collision setup and predicates
+in 27 source files. ActorCollision.offset.flags remains signed short; independent
+Actor.flags and terrain-object flags are unchanged. The classification derives
+from T2 code/data and complete original-instruction comparisons, not T1 naming.
+No external source was imported for this increment. Read-only T1 attack-entry
+context was revisited in ../tenchu-decomp/src/main.exe/MOTION.C::AttackControl
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no sibling files were changed.
+
+All thirteen exact image comparisons pass. The six affected draft translation
+units also retain identical text, initialized/read-only/small data and relocation
+records against 3dfa3be. Required tool tests/lint pass; logs are ignored under
+.build/engine-pass-20261127/. No game runtime checks were added or run, and this
+humanisation does not claim additional matching functions.

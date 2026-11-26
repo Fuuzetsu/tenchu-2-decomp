@@ -47,7 +47,7 @@ remove:
             }
             slot->handler = 24;
             object->ticks = 0;
-            ActorCollisions[object->part.rotation.pad].offset.flags &= ~0x4000;
+            ActorCollisions[object->part.rotation.pad].offset.flags &= ~COLLISION_WEAPON;
         }
     }
 draw:
@@ -57,7 +57,7 @@ draw:
         NextModelCollision(0, 0);
         while ((ticks = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[ticks].offset.flags;
-            if (flags & 0x2000)
+            if (flags & COLLISION_BODY)
                 goto explode;
             if (flags & 0x100) {
 explode:
@@ -65,7 +65,7 @@ explode:
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
                 SetActorAlertPosition(2, (VECTOR *)object->part.coord.coord.t);
-            } else if (!(flags & 0x200)) {
+            } else if (!(flags & COLLISION_NON_SOLID)) {
                 object->state = 0;
             }
         }

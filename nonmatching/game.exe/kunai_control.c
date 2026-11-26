@@ -71,7 +71,7 @@ void ControlKunai(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if (flags & 0x2000) {
+            if (flags & COLLISION_BODY) {
                 if (ActorCollisions[collision].owner != object->owner) {
                     PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
                     SetModelPartCollision(&object->part, 0);
@@ -79,8 +79,8 @@ void ControlKunai(ItemSlot *slot)
                         UpdateWeaponTrail(object->trail, 0);
                     RemoveItem(slot);
                 }
-            } else if (flags & 0x4000) {
-                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & 0x1000)) {
+            } else if (flags & COLLISION_WEAPON) {
+                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & COLLISION_OBJECT)) {
                     setVector(&direction,
                         (object->part.coord.coord.t[0] + ActorCollisions[collision].part->coord.coord.t[0]) >> 1,
                         (object->part.coord.coord.t[1] + ActorCollisions[collision].part->coord.coord.t[1]) >> 1,
@@ -94,8 +94,8 @@ void ControlKunai(ItemSlot *slot)
                 if (object->trail)
                     UpdateWeaponTrail(object->trail, 0);
                 RemoveItem(slot);
-            } else if (flags & 0x1000) {
-                if (flags & 0x200)
+            } else if (flags & COLLISION_OBJECT) {
+                if (flags & COLLISION_NON_SOLID)
                     continue;
                 if (object->state) {
                     SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &object->velocity);

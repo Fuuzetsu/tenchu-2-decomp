@@ -67,7 +67,10 @@ and visibility flags. The byte-sized state field, action-to-state arithmetic,
 unchecked dispatch and cached AI flag publication remain unchanged. This
 readability work adds no matching coverage. The shared saved-state initializer
 now matches all 316 bytes in GAME, TRIAL, MENU and boot, preserving the defaults
-and descending clear order across their common state layout.
+and descending clear order across their common state layout. Collision setup
+and item/projectile responses also use named body, weapon, object, disabled and
+non-solid flags. Non-solid contacts remain available to pickup handling while
+physics and projectile impacts skip them.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
 GAME.EXE currently contains **500 recovered

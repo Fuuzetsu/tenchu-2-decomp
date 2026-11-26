@@ -51,8 +51,8 @@ void ControlItemPickup(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if (flags & 0x2000) {
-                if (!(ActorCollisions[object->part.rotation.pad].offset.flags & 0x4000) ||
+            if (flags & COLLISION_BODY) {
+                if (!(ActorCollisions[object->part.rotation.pad].offset.flags & COLLISION_WEAPON) ||
                     object->owner == ActorCollisions[collision].owner) {
                     CurrentActor = ActorCollisions[collision].owner;
                     if ((CurrentActor->kind & 0xf0) != 0x70 &&

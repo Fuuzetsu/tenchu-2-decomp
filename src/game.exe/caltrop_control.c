@@ -28,10 +28,10 @@ void ControlCaltrops(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if (flags & 0x2000) {
+            if (flags & COLLISION_BODY) {
                 SetModelPartCollision(&object->part, 0);
                 RemoveItem(slot);
-            } else if (!(flags & 0x200))
+            } else if (!(flags & COLLISION_NON_SOLID))
                 object->state = 0;
         }
     }
