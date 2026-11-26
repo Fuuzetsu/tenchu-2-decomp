@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 426 |
+| TRIAL.EXE | 427 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,12 +49,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,287 |
+| Total, counting shared functions once per image | 1,288 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 38 game/engine
+complete game source/data ownership or humanisation. TRIAL has 39 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -163,10 +163,12 @@ records now have verified time, effort, character, stealth-kill and name fields.
 Its text-span, centered, time/number and full-width renderers match, as do seven
 card-status notices and their VBlank-driven activity indicator. Three confirmation
 wrappers and yes/no label data also match; the shared confirmation controller is
-a complete draft with one remaining four-byte scheduling difference.
+a complete draft with one remaining four-byte scheduling difference. The extended
+colour/blend layout renderer and its three page tables match. Card formatting is
+a complete draft, with the original two confirmations and delayed call retained.
 
-The total of 1,323 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,287
+The total of 1,324 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,288
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17668,6 +17670,46 @@ in 970 units; rodata stays 6,616, sdata becomes 875 and data 95,412 bytes in 109
 data-only units. Evidence is .build/trial-confirmation-20261127/. Continue the
 remaining TRIAL page/card controllers and all main/trial matching gaps; source
 ownership and humanisation remain incomplete. The full goal stays active.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial extended layouts and card formatting (2026-11-27)
+
+Starting from f95cdb5, DrawTrialMenuImageLayout adds 484 exact text bytes. Its
+sixteen-byte records extend the shared layout with RGB and blend controls;
+separate sprite/background writes, flip updates, horizontal-before-vertical
+slicing and unchecked attribute-byte shifting all remain exact. The three
+page-7/page-5/page-6 tables add 528 matching data bytes: 33 records including
+three sentinels. Their flags and fields are readable C initializers; page
+controllers retain ownership of their later visibility/position changes.
+
+UpdateTrialCardFormat has a complete 1,372-byte draft against 1,376 original
+bytes. It preserves the missing/ignored-card guard, two confirmations, two
+intermediate display frames, synchronous format request and success/failure
+acknowledgment. Rejection updates both card-service flag slots in the original
+order; the destination-card wording remains conditional. The remaining gap is
+catalog/address register allocation and scheduling. Its 116-byte MemCardFormat
+callee was identified by a complete original MENU/TRIAL comparison; it remains
+an opaque SDK dependency, with no added SDK source.
+
+The shared model-colour gap was also investigated statically. Scoped pointers
+and RGB packing helpers do not match. Passing a three-byte RGB structure by value
+produces a 32-byte frame but also unmatched stack copies; compound values and
+unions produce still larger output. This does not explain the original unused
+frame, and none of those probes is retained. The original 292-byte readable
+draft and its main/trial/menu matching status are unchanged.
+
+TRIAL reaches 427 game C plus eighteen retained SDK functions (445 functions /
+191,800 text bytes / 317 units), with 39 complete game drafts and six handwritten
+game functions. Data is 25,512 bytes in seventeen data-only units, with 29 sdata
+bytes. Overall matching C is 1,288 game plus 36 SDK functions, 595,852 text bytes
+in 971 units; rodata remains 6,616, sdata 875 and data becomes 95,940 bytes in 110
+data-only units. Main's 29 drafts and whole-image/data ownership remain open.
+
+Ignored evidence is .build/trial-format-layout-20261127/. Continue remaining
+main/trial matching gaps, trial page/card controllers and game data ownership.
+The full goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.

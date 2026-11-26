@@ -17,6 +17,18 @@ typedef struct TrialMenuMissionSettings {
     unsigned char unknown76[10];
 } TrialMenuMissionSettings;
 
+/* The editor's sixteen-byte layout extends the shared ten-byte menu layout.
+ * The last two bytes are not read by the renderer. */
+typedef struct TrialMenuImageLayout {
+    unsigned char flags, image;
+    short x, y, priority;
+    unsigned char divisions, frame;
+    unsigned char r, g, b, blend;
+    unsigned char unknown0e[2];
+} TrialMenuImageLayout;
+extern TrialMenuImageLayout TrialMenuPage7Layout[13], TrialMenuPage5Layout[6];
+extern TrialMenuImageLayout TrialMenuPage6Layout[14];
+
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
 extern TrialMenuMissionSettings *TrialMenuSelectedSettings;
 extern char *TrialMenuSelectedPath;
@@ -51,16 +63,23 @@ extern unsigned short TrialMenuFullWidthCodes[];
 extern char TrialMenuWideTextBuffer[];
 
 enum TrialMenuCardMessage {
+    TRIAL_CARD_MESSAGE_UNFORMATTED = 6,
+    TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL = 7,
+    TRIAL_CARD_MESSAGE_FORMAT_PROMPT = 8,
     TRIAL_CARD_MESSAGE_FULL = 10,
     TRIAL_CARD_MESSAGE_FULL_DETAIL = 11,
     TRIAL_CARD_MESSAGE_READING = 12,
     TRIAL_CARD_MESSAGE_WRITING = 13,
     TRIAL_CARD_MESSAGE_WRITE_COMPLETE = 15,
+    TRIAL_CARD_MESSAGE_FORMATTING = 16,
+    TRIAL_CARD_MESSAGE_FORMAT_COMPLETE = 17,
+    TRIAL_CARD_MESSAGE_FORMAT_FAILED = 18,
     TRIAL_CARD_MESSAGE_READ_FAILED = 19,
     TRIAL_CARD_MESSAGE_WRITE_FAILED = 20,
     TRIAL_CARD_MESSAGE_CHECKING = 22,
     TRIAL_CARD_MESSAGE_CHECKING_DETAIL = 23,
-    TRIAL_CARD_MESSAGE_KEEP_INSERTED = 33
+    TRIAL_CARD_MESSAGE_KEEP_INSERTED = 33,
+    TRIAL_CARD_MESSAGE_COPY_DESTINATION = 48
 };
 extern char *TrialMenuCardMessages[], *TrialMenuDigitNames[];
 extern int TrialMenuCardActivityTicks, TrialMenuCardPreviousVBlank;
@@ -73,6 +92,18 @@ enum TrialMenuDialogResult {
 extern short TrialMenuConfirmationInputDisabled;
 extern short TrialMenuConfirmationChoice;
 extern char *TrialMenuConfirmationMessages[], *TrialMenuFileMessages[8];
+
+enum TrialMenuFormatPhase {
+    TRIAL_FORMAT_ASK = 0,
+    TRIAL_FORMAT_CONFIRM = 1,
+    TRIAL_FORMAT_WAIT_FIRST = 2,
+    TRIAL_FORMAT_WAIT_SECOND = 3,
+    TRIAL_FORMAT_EXECUTE = 4,
+    TRIAL_FORMAT_COMPLETE = 5,
+    TRIAL_FORMAT_FAILED = 6,
+    TRIAL_FORMAT_UNFORMATTED_NOTICE = 7
+};
+extern short TrialMenuFormatPhase;
 
 void RunTrialSession(void);
 void LoadTrialMenu(void);
@@ -133,6 +164,8 @@ int UpdateTrialConfirmation(char *message, char *detail, short *choice);
 int PollTrialConfirmation(int mode);
 int UpdateTrialOverwriteConfirmation(void);
 int UpdateTrialDefaultConfirmation(void);
+void DrawTrialMenuImageLayout(TrialMenuImageLayout *layout);
+int UpdateTrialCardFormat(int copy_destination);
 void SetTrialMenuTextMode(short mode);
 void UpdateTrialMenuButtonHints(short first, short second, short third);
 short SetTrialMenuImageArchive(void *data);

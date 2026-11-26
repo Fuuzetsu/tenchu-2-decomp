@@ -8912,6 +8912,22 @@
         "start": "0x72834",
         "size": 13
       }
+    },
+    {
+      "start": "0x44774",
+      "size": 484,
+      "source": "src/trial.exe/menu_image_layout.c",
+      "functions": [
+        "DrawTrialMenuImageLayout"
+      ]
+    },
+    {
+      "source": "src/trial.exe/menu_page_layouts.c",
+      "functions": [],
+      "data": {
+        "start": "0x68bf0",
+        "size": 528
+      }
     }
   ],
   "trial/datamng.bin": [

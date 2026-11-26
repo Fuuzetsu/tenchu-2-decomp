@@ -20249,3 +20249,58 @@ of the eight-pointer file catalog at 8007a964: the Japanese overwrite question
 and its null second line. This catalog and the confirmation-message table stay
 preserved data pending complete ownership. Ignored static comparison/build
 evidence is .build/trial-confirmation-20261127/. No game runtime checks run.
+
+## Trial coloured layouts and format controller (2026-11-27)
+
+The JP TRIAL.EXE body 80055f74..80056158 compiles exactly as
+DrawTrialMenuImageLayout (484 bytes). The original sixteen-byte stride and
+accesses establish flags/image at 0/1, signed X/Y/priority at 2/4/6, byte strip
+divisions/frame at 8/9, RGB at 10/11/12 and blend at 13. The final two bytes are
+unread by this renderer and retain their storage. Shared MenuImageFlags name the
+same sprite, background, flip, strip and terminator bits. Horizontal slicing
+wins when both strip bits are set. The renderer clears only attribute bits 28..30
+before ORing the full blend byte shifted by 28, preserving its original high-bit
+behavior. RGB and position accesses remain live after the slice calls.
+
+Callers 80053934, 800549c0 and 800553c8 pass the mutable tables at 8007a3f0,
+8007a4c0 and 8007a520. Their 13/6/14 records, including each full sentinel, now
+have exact initialized-data ownership through src/trial.exe/menu_page_layouts.c:
+528 bytes through 8007a600. The page-7 caller also writes the selected column's
+X at 8007a4a2; page 5 toggles its scroll entries before rendering. Page identities
+are retained in the names while the complete page-controller recovery continues.
+
+UpdateTrialCardFormat is bounded by 80055578..80055ad8 (1,376 bytes). It snapshots
+the two yes/no labels and format-question pointer, clears repeat timing and
+rejects a missing card or an ignored unformatted card before drawing. Cancel or
+No clears CHECK_AGAIN/ACCEPT_PENDING at MenuCardLastPort and sets
+IGNORE_UNFORMATTED at MenuCardPort, preserving the separate live port accesses.
+Yes enters the second confirmation. Accepting that confirmation advances through
+two separate formatting-display states before SyncMenuMemoryCard(0) and the
+opaque MemCardFormat(port<<4) request. Zero means successful format at this
+caller. Both outcome acknowledgments return accept; the unformatted notice
+chooses its first line from the copy-destination argument and returns to the
+initial question on confirm. These original state transitions remain distinct.
+
+The phase halfword is 80083f74. Catalog indices 6/7/8, 16/17/18, 33 and 48 are
+verified from the original Japanese messages; index 48 specifies the destination
+memory card. Choice/input/font globals reuse the established bindings. The
+complete draft emits 1,372 bytes, retaining 337 of the original 344 normalized
+instructions in order; catalog/address register choices and scheduling remain.
+Natural local initialization orders do not resolve them. No padding, forced
+registers or function-specific flags are introduced.
+
+The original MemCardFormat bodies at TRIAL 80075320 and MENU 8012db88 are each
+116 bytes through their return delay slot; complete comparison differs only in
+relocated globals, calls and jumps. This identifies an opaque call boundary and
+adds no SDK implementation. Existing T2 source and hash-verified images are the
+primary evidence for all new source and data.
+
+Separate SetModelColors probes compare the main 80017e38/308 body without running
+it. Scoped bank pointers, RGB pointer/value helpers, packed returns and unions
+do not match. RGB-by-value creates the original 32-byte frame size but introduces
+stack copies absent from retail; explicit component/compound forms are larger.
+No probe is retained. Read-only palette/model searches in ../tenchu-decomp/src/main.exe
+and include at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 establish no source basis
+for that frame. No sibling implementation is imported or changed. Ignored
+compile/disassembly evidence is .build/trial-format-layout-20261127/.
+No game runtime checks run.

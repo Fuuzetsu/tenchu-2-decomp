@@ -59,7 +59,7 @@
 80018260	40	DrawBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018288	92	FreeBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800182e4	264	SetModelColorEffect	Exact shared C with trial blue-channel wrap/zero-to-255 variant; indexed traversal, retained red/green, two-bank backup/restore and repeated mode transitions verified
-800183ec	308	SetModelColors	Verified shared main color-table algorithm; 292-byte complete draft versus original 308; runtime checked, not matching coverage
+800183ec	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 292 bytes versus original 308; original 32-byte frame and loop/register allocation remain unresolved; no padding added
 80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018584	48	UpdateModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800185b4	48	UpdateModelPartZYX	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -539,3 +539,6 @@
 80055e50	108	PollTrialConfirmation	Exact C; negative mode resets to No without display, otherwise polls default question, draws prompts and restores No after either result
 80055ebc	96	UpdateTrialOverwriteConfirmation	Exact C; message/detail entries 5/6 in the file catalog, button prompts and retained choice reset
 80055f1c	88	UpdateTrialDefaultConfirmation	Exact C; default question, button prompts and retained choice reset
+# Extended layout renderer and card-format controller.
+80055578	1376	UpdateTrialCardFormat	Complete nonmatching/trial.exe/menu_card_format.c emits 1372 bytes; missing/ignored-card guard, two confirmations, two wait states, opaque format call and result notices retained; catalog registers/scheduling differ
+80055f74	484	DrawTrialMenuImageLayout	Exact C; sixteen-byte records, sprite/background paths, flips, strip priority, RGB and original blend attribute mask; three page callers and 33 exact layout records
