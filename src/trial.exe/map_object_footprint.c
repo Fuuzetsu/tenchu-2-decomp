@@ -26,18 +26,18 @@ void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int colum
     }
     if (!ground)
         return;
-    if (kind == 1) {
+    if (kind == TRIAL_FOOTPRINT_CENTER) {
         mask = 0x0660;
         ground->division = ~mask;
         ground->material |= 0x4000;
-    } else if (kind == 2) {
+    } else if (kind == TRIAL_FOOTPRINT_STRIP) {
         if (rotation == 0 || rotation == 2)
             mask = 0x0ff0;
         else
             mask = 0x6666;
         ground->division = ~mask;
         ground->material |= 0x4000;
-    } else if (kind == 4) {
+    } else if (kind == TRIAL_FOOTPRINT_HALF) {
         if (rotation == 0)
             mask = 0x00ff;
         else if (rotation == 1)

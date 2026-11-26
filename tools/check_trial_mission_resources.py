@@ -111,7 +111,6 @@ DRAFTS = (
     ("trial.exe/map_object_init", "InitTrialMapObjects", loading.GP),
     ("trial.exe/map_trap_target", "FindTrialTrapTarget", ()),
     ("trial.exe/map_trap_covered", "IsTrialTrapCovered", ()),
-    ("trial.exe/map_footprint_query", "GetTrialObjectFootprint", ()),
     ("trial.exe/map_footprint_extend", "ExtendTrialObjectFootprint", ()),
     ("trial.exe/map_terrain_shade", "ShadeTrialTerrainModel", ()),
 )

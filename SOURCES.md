@@ -19043,3 +19043,27 @@ maintenance and removal of the obsolete separately injected 836-byte draft.
 Logs and rejected source probes remain ignored under .build/engine-loop-20261127/
 and .build/match/. This adds three matching game functions and 2,576 C text bytes,
 with no SDK implementation or data-ownership additions.
+
+## Exact trial footprint query (2026-11-27)
+
+src/trial.exe/map_footprint_query.c now owns the complete 344 bytes at TRIAL
+80045ab0, previously a draft at c133446. Evidence is the hash-verified Japanese
+TRIAL.EXE in config/images.json and complete fixed-address byte comparison under
+the unchanged pinned compiler. Its caller remains ExtendTrialObjectFootprint at
+80045ea0. A signed-short kind and explicit rotation branches recover the original
+register allocation and branch layout; no compiler-specific storage or flags
+are introduced.
+
+The three named footprint kinds derive from this query and the already exact
+src/trial.exe/map_object_footprint.c: kind 1 covers the four center subdivisions,
+kind 2 the middle two rows/columns, and kind 4 half the cell according to rotation.
+The query returns the complement as a signed 16-bit mask. Its early height and
+empty-cell rules remain unchanged. The related placement body still matches all
+680 bytes with those same names. Existing draft provenance is retained in the
+trial object-footprint entry above; no external source or debug identity is newly
+imported, and sibling repositories remain unchanged.
+
+All thirteen image comparisons and required build-tool tests/lint pass. No game
+runtime checks were added or run. Ignored logs and rejected trap/coverage probes
+are under .build/engine-loop-20261127/ and .build/match/. This adds one matching
+game function and 344 text bytes, with no SDK or data-ownership additions.

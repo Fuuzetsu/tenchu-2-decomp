@@ -7796,6 +7796,14 @@
       ]
     },
     {
+      "start": "0x342b0",
+      "size": 344,
+      "source": "src/trial.exe/map_footprint_query.c",
+      "functions": [
+        "GetTrialObjectFootprint"
+      ]
+    },
+    {
       "start": "0x34a50",
       "size": 400,
       "source": "src/trial.exe/map_surface_finalize.c",

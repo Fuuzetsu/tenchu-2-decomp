@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 484 |
-| TRIAL.EXE | 393 |
+| TRIAL.EXE | 394 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -48,12 +48,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,169 |
+| Total, counting shared functions once per image | 1,170 |
 
 GAME.EXE also has 30 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 34 game/engine
+complete game source/data ownership or humanisation. TRIAL has 33 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -79,8 +79,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,205 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,169
+The total of 1,206 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,170
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16731,3 +16731,29 @@ Attack-entry lookup probes retain eight register words; trial dynamic-object
 iteration probes retain 28 words or alter the body size. Neither is adopted or
 counted as matching. Continue main/trial engine gaps, readability, standalone
 flows and complete game-code/data boundary audits. The whole goal remains active.
+
+## Exact trial object-footprint query (2026-11-27)
+
+Starting from c133446, GetTrialObjectFootprint now matches all 344 bytes at
+80045ab0. A signed-short footprint kind and explicit half-cell rotation branches
+resolve the previous size and register differences. It moves to src/trial.exe;
+negative-base rejection still precedes the empty-object sentinel, kinds 1/2
+require equal heights, and kind 4 retains only the initial height gate.
+
+The center, middle-strip and half-cell shape kinds have descriptive names shared
+with the already matching ApplyTrialObjectFootprint. Set result bits describe
+uncovered subdivisions of a 4-by-4 cell grid. Explicit narrowing preserves the
+complemented 16-bit masks without compiler overflow warnings.
+
+Required check-all passes all thirteen exact images; test passes 37 tool tests
+and Python lint/format for 297 files. No game runtime checks were added or run.
+TRIAL now has 394 game functions plus eighteen SDK functions (412 / 185,032 C
+text bytes / 300 units), with 33 game drafts. Global totals are 1,170 game functions
+plus 36 SDK functions (1,206 / 567,596 C text bytes / 903 units). GAME and data
+ownership counts are unchanged. Historical fixture lists drop the newly owned
+query from their separately injected drafts; those fixtures were not executed.
+
+Evidence is ignored under .build/engine-loop-20261127/footprint-*.log and
+.build/match/. Trap-target and coverage-query probes remain nonmatching. Continue
+the remaining main/trial engine gaps and complete standalone/module recovery;
+the overall matching and humanisation goal remains active and incomplete.

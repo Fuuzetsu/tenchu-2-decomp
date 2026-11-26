@@ -47,6 +47,13 @@ typedef struct TrialMapPlacement {
     unsigned char route[160]; /* Packed movement or facing/wait commands. */
 } TrialMapPlacement;
 
+/* Low-nibble object shapes cover these portions of a 4-by-4 cell grid. */
+enum TrialObjectFootprintKind {
+    TRIAL_FOOTPRINT_CENTER = 1,
+    TRIAL_FOOTPRINT_STRIP = 2,
+    TRIAL_FOOTPRINT_HALF = 4
+};
+
 typedef struct TrialObjectDefinition {
     short flags;
     union {
