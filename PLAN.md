@@ -4,8 +4,9 @@
 
 Complete Tenchu-authored game, menu, ending/save, trial/editor and boot logic,
 including the game-specific code in every loadable module, with readable C and
-justified handwritten assembly exceptions. Start with GAME.EXE. Keep matching,
-naming, humanisation and runtime validation distinct.
+justified handwritten assembly exceptions. Start with GAME.EXE. Completion is
+readable source matching the original code and data bytes throughout this scope.
+Keep source matching, naming and humanisation coverage explicit.
 
 Sony PsyQ, SDK/CRT and other third-party library implementations are dependencies
 to preserve, not a source-recovery completion requirement. Classify their
@@ -24,7 +25,14 @@ code and the standalone executables/modules. SDK implementations may remain
 opaque. Removing prior SDK additions is permitted, without rewriting history;
 retain the verified integrations for now to avoid disrupting game checks.
 
-Current matching game-code counts, including the trial clock increment, are:
+The user's subsequent clarification removes runtime verification entirely from
+the work and completion criteria. Do not add or run game runtime checks, including
+for drafts. Focus on matching and humanisation; once both are complete, the goal
+is complete. Required build-tool tests/lint and exact byte comparisons remain.
+This supersedes all historical runtime, fixture and ordinary-play work queues
+below; old results are retained as history, not outstanding requirements.
+
+Current matching game-code counts, including the menu controls increment, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
@@ -35,11 +43,11 @@ Current matching game-code counts, including the trial clock increment, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 82 |
+| MENU.EXE | 85 |
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,138 |
+| Total, counting shared functions once per image | 1,141 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -48,8 +56,8 @@ complete game source/data ownership or humanisation. TRIAL has 37 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
-and dispatch loop, image/cache/font helpers, fades, difficulty and sound-mode
-screens match. Complete title, parent options and button-prompt controllers
+and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
+volume, control-type and vibration screens match. Complete title, parent options and button-prompt controllers
 remain nonmatching drafts. Further screen/control flows and complete
 game-code inventories remain outstanding.
 
@@ -57,13 +65,12 @@ Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
 verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
-matching functions or ordinary-play evidence.
+matching functions.
 
-The total of 1,174 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,138
+The total of 1,177 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,141
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
-still come from the original images. Recent
-bounded CPU/GTE fixtures add no ordinary-play evidence.
+still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
 control under `.build/parked-sdk-20261126/`, with its configuration patch and
@@ -74,7 +81,7 @@ Prioritize the 32 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
-game-boundary and ordinary BizHawk capture/replay audits remain required.
+the game-code/data boundary audit so preserved spans cannot hide missing source.
 
 ## Discovery (2026-11-15)
 
@@ -109,8 +116,7 @@ game-boundary and ordinary BizHawk capture/replay audits remain required.
    SDK boundaries and preserve library dependencies without recovering their
    implementations as a separate completion target.
 4. MENU/SAVE/boot and TRIAL with their modules, reusing verified shared code.
-5. Humanisation, complete-boundary audit, clean builds, existing emulator
-   capture/replay validation and remaining whole-game evidence.
+5. Humanisation, complete game-code/data boundary audit and exact clean builds.
 
 ## Current work
 
@@ -16398,3 +16404,38 @@ Continue the remaining main/trial game and engine matches, humanisation, standal
 options/mission-selection/save/boot control flows, full game-boundary/data audits
 and ordinary capture/replay verification. SDK internals remain outside the recovery
 queue. The whole game/module goal remains active and incomplete.
+
+## Menu volume, controls and vibration; matching-only workflow (2026-11-26)
+
+Starting from d67f9bc, three complete MENU bodies now match under the unchanged
+GCC 2.8.1/maspsx profile: RunVolumeMenu at 8010c6b0 / 1,568 bytes,
+RunControlTypeMenu at 8010ccd0 / 648 and RunVibrationMenu at 8010cf58 / 536.
+Five data units add 482 exact bytes: three typed image layouts, four rows of
+nine controller labels and the ten music/effect preview IDs. Padding is unowned.
+
+The readable volume source preserves held slider adjustment, signed sample
+cycling, truncating slider/save conversion, cancel restoration and track-3
+restart. Control type retains its nine live labels, unchecked saved index and
+single background-cache lifetime. Vibration preview and exit pulses still pass
+through the persisted disable gate; confirming changes that saved byte before
+the exit request. No compiler exceptions, artificial storage or SDK recovery
+were added. Complete code/data equality establishes the match.
+
+The user explicitly removed all game runtime checking from this goal, including
+for drafts. AGENTS.md and the current plan now require matching and humanisation
+only, with build-tool tests/lint retained. The unfinished options-fixture expansion
+is parked in ignored .build/menu-controls-20261126/; it is not adopted or needed.
+Historical runtime work queues throughout this log are superseded.
+
+Required check-all passes all thirteen complete images; test passes 37 build-tool
+tests and Python lint/format for 297 files. MENU has 85 matching functions /
+22,136 text bytes / 60 text units, 92 read-only bytes and 942 initialized bytes
+in nine data units. Its title, parent options and button prompts remain three
+complete nonmatching drafts. Global totals are 1,141 matching game functions plus
+36 retained SDK functions (1,177 / 556,012 C text bytes / 874 text units), with
+74 data-only units / 91,721 initialized bytes including 735 small-data bytes.
+GAME remains 482 game matches plus 32 drafts; TRIAL remains 386 plus 37.
+
+Continue those game/engine matches and humanisation, the remaining menu records,
+save and mission screens, and other standalone/module source and data boundaries.
+The complete game-code goal remains active; runtime validation is not pending work.

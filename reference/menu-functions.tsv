@@ -89,3 +89,6 @@
 8010b1b4	1804	RunOptionsMenu	Complete readable 1804-byte options controller draft; 27 register/scheduling words differ; generated switch table matches; excluded from matching coverage
 8010c308	468	RunDifficultyMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name
 8010c4dc	468	RunSoundModeMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name
+8010c6b0	1568	RunVolumeMenu	Exact C; parent option route, held slider adjustment, live preview volume, ten samples, confirmation quantization, cancel restoration and track-3 restart verified
+8010ccd0	648	RunControlTypeMenu	Exact C; parent option route, signed four-type cycling, nine table-driven button labels, saved-byte confirmation and background-cache lifetime verified
+8010cf58	536	RunVibrationMenu	Exact C; parent option route, release-gated choice, saved-byte confirmation and preview/exit requests through persisted vibration gate verified

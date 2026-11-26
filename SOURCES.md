@@ -1,5 +1,12 @@
 # Provenance
 
+## Completion criteria clarification (2026-11-26)
+
+The user's explicit instruction makes matching and humanisation the complete
+goal. Runtime checking is excluded, for both matching code and drafts. Historical
+fixture/capture references below document past work, not required or future work.
+Exact code/data comparisons and build-tool tests/lint remain the commit checks.
+
 ## Game-code scope clarification (2026-11-26)
 
 The user clarified that the target is Tenchu-authored code, excluding bulk Sony
@@ -18749,3 +18756,36 @@ FindTrialTrapTarget at seven register choices. Return/field forms, scalar
 projection temporaries/types, pointer forms and natural loop/control variants did
 not close those gaps. Probe sources, exact/mismatch listings, object comparisons
 and check logs stay ignored in .build/game-trial-gaps-20261126/.
+
+## Menu volume, controls and vibration (2026-11-26)
+
+Primary evidence is the hash-verified JP MENU.EXE: complete bodies at
+8010c6b0 / 1,568 bytes, 8010ccd0 / 648 and 8010cf58 / 536; parent options
+dispatch establishes their routes. The unchanged compiler produces identical
+complete code, including frames and delay slots. Source layouts at 80130a6c / 150,
+80130b2c / 150 and 80130c0c / 70, the controller-label shorts at 80130bc4 / 72,
+and preview tables at 80130b04 / 20 and 80130b18 / 20 match all 482 data bytes.
+The compiler does not own intervening alignment holes.
+
+Saved-state accesses at offsets 0x0b..0x0e and the existing audio/pad consumers
+establish field meaning. Slider quantization, sample remainder arithmetic,
+background-cache release order and the persisted vibration-disable gate are
+preserved as written. For example, confirming an untouched saved volume of 64
+stores 63 after its two truncating conversions. On exit after another music
+preview, the volume screen restarts track 3 and waits for XA_PLAYING without an
+explicit volume restore. These are instruction/source observations.
+
+Read-only research seeds are ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/functions.tsv and
+c/{8010c6b0,8010ccd0,8010cf58,8010d170}.c. The generated volume export's unsigned
+remainder interpretation was not adopted; signed C produces the original body.
+../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/menu.exe/OPTIONS.C::{UpdateVolumeOptions,UpdateControlOptions,UpdateChoiceOptions}
+supplies context only; its screen flow differs. No T1 identity or implementation
+is imported. Sibling repositories were not changed.
+
+Exact rebuild results are in ignored .build/menu-controls-20261126/check-all.log;
+all thirteen images pass. test.log records 37 build-tool tests and Python checks.
+The abandoned runtime-check expansion is ignored and contributes no requirement
+or coverage. All newly claimed code/data coverage comes from byte equality.

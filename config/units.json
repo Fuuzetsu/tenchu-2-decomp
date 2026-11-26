@@ -9539,6 +9539,48 @@
       ]
     },
     {
+      "start": "0xceb0",
+      "size": 1568,
+      "source": "src/menu.exe/volume.c",
+      "functions": [
+        "RunVolumeMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade"
+      ]
+    },
+    {
+      "start": "0xd4d0",
+      "size": 648,
+      "source": "src/menu.exe/control_type.c",
+      "functions": [
+        "RunControlTypeMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade"
+      ]
+    },
+    {
+      "start": "0xd758",
+      "size": 536,
+      "source": "src/menu.exe/vibration.c",
+      "functions": [
+        "RunVibrationMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade"
+      ]
+    },
+    {
       "start": "0xfad4",
       "size": 192,
       "source": "src/game.exe/model_points.c",
@@ -9662,6 +9704,46 @@
       "data": {
         "start": "0x31224",
         "size": 70
+      }
+    },
+    {
+      "source": "src/menu.exe/volume_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x3126c",
+        "size": 150
+      }
+    },
+    {
+      "source": "src/menu.exe/control_type_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x3132c",
+        "size": 150
+      }
+    },
+    {
+      "source": "src/menu.exe/vibration_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x3140c",
+        "size": 70
+      }
+    },
+    {
+      "source": "src/menu.exe/control_button_frames.c",
+      "functions": [],
+      "data": {
+        "start": "0x313c4",
+        "size": 72
+      }
+    },
+    {
+      "source": "src/menu.exe/volume_samples.c",
+      "functions": [],
+      "data": {
+        "start": "0x31304",
+        "size": 40
       }
     }
   ],

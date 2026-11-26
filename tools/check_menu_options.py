@@ -3,8 +3,8 @@
 
 Retail, rebuilt and independent C use actual cache/layout/slice/fade helpers.
 The three owned layouts relocate and original accesses fail. Input, allocation,
-RNG replies, font/audio transport, draw submission and five unrecovered option
-screens are supplied. These are CPU fixtures, not rendered or ordinary play.
+RNG replies, font/audio transport, draw submission and five other option screens
+are supplied. These are CPU fixtures, not rendered or ordinary play.
 """
 
 from collections import Counter

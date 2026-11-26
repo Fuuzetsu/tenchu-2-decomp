@@ -58,6 +58,10 @@ extern char MenuMusicPath[], MenuButtonImagePath[], MenuButtonLabelImagePath[];
 extern void *OptionsFontData, *OptionsLargeFontData;
 extern MenuImageLayout OptionsImageLayout[24];
 extern MenuImageLayout DifficultyImageLayout[8], SoundModeImageLayout[7];
+extern MenuImageLayout VolumeImageLayout[15], ControlTypeImageLayout[15];
+extern MenuImageLayout VibrationImageLayout[7];
+extern short MenuControlButtonFrames[4][9];
+extern short MenuVolumeSoundEffects[10], MenuVolumeMusicTracks[10];
 extern GsSPRITE *MenuButtonSprite, *MenuButtonLabelSprite;
 extern short MenuButtonPromptY;
 

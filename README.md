@@ -15,6 +15,13 @@ but bulk SDK recovery is outside scope. The active goal, renewed on 2026-11-26,
 is matching and humanisation of game/trial and all standalone game executables
 and modules, with library implementations allowed to remain opaque.
 
+Completion means humanised source that compiles to the original code and data
+bytes across that scope. Game runtime tests, differential fixtures, emulation
+and capture/replay are not part of the work or completion requirements, including
+for drafts. Historical fixture results and commands below are retained as records;
+they are not a verification queue. Build-tool tests/lint and byte comparisons
+remain the checks used for implementation commits.
+
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
 Source provenance is recorded in [SOURCES.md](SOURCES.md).
@@ -38,19 +45,19 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,138 matching game C functions across ten images**, counting shared
+There are **1,141 matching game C functions across ten images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 482 matching game C functions, 32 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 386 matching game
-functions and 37 complete nonmatching game drafts. MENU.EXE has 82 matching game
+functions and 37 complete nonmatching game drafts. MENU.EXE has 85 matching game
 functions, including startup/dispatch, image/fade helpers, difficulty and
-sound-mode screens. Its title, parent options and button-prompt controllers
+sound-mode, volume, control-type and vibration screens. Its title, parent options and button-prompt controllers
 have complete nonmatching drafts. SAVE.EXE has 36 shared engine
 functions and the boot executable 40; their specific screen/control flows remain
 unrecovered. Trial menu layout and menu/open movie
-modules still have no matching C text. Boundary audits, game data ownership,
-humanisation and ordinary-play verification remain incomplete; preserved library implementations do not count
+modules still have no matching C text. Boundary audits, game data ownership and
+humanisation remain incomplete; preserved library implementations do not count
 as missing game source.
 
 Actor control, combat, physics, AI and item code now use named states derived
