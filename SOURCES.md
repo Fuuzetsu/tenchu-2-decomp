@@ -19067,3 +19067,58 @@ All thirteen image comparisons and required build-tool tests/lint pass. No game
 runtime checks were added or run. Ignored logs and rejected trap/coverage probes
 are under .build/engine-loop-20261127/ and .build/match/. This adds one matching
 game function and 344 text bytes, with no SDK or data-ownership additions.
+
+## Shared memory-card service and trial state identities (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE, SAVE.EXE and TRIAL.EXE in
+config/images.json. These complete bodies have identical instructions except for
+verified calls, absolute/GP addresses and internal jumps:
+
+| Function | Bytes | MENU | SAVE | TRIAL |
+| --- | ---: | --- | --- | --- |
+| InitMenuMemoryCard | 72 | 801095c8 | 80192708 | 80057c0c |
+| StopMenuMemoryCard | 40 | 80109610 | 80192750 | 80057c54 |
+| PollMenuMemoryCard | 1268 | 80109638 | 80192778 | 80057c7c |
+| SyncMenuMemoryCard | 48 | 80109b2c | 80192c6c | 80058170 |
+| ReadMenuCardDirectory | 244 | 80109b5c | 80192c9c | 800581a0 |
+
+The combined initializer/shutdown group has eleven changed relocation words per
+comparison; polling has 123, synchronization five and directory enumeration nine.
+The initializer's registered callback disambiguates the separate same-shaped
+trial function at 80052d5c. Every helper except polling compiles exactly in all
+three images from src/menu.exe/card_{init,sync,directory}.c. Polling remains a
+complete 1,248-byte draft, with two combined intermediate flag writes; neither its
+text nor its 20-byte switch table is claimed as source ownership.
+
+Read-only analysis seeds are ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e, private/tenchu2-campaign-20261108/
+jp-menu-code/c/{801095c8,80109638,80109b2c,80109b5c}.c. Adjacent 80109c50.c and
+save/startup controller exports were inspected for context; their unrecovered
+bodies are not adopted. Ghidra's void sync prototype is corrected from the original
+return register and polling caller. T1 API/layout context comes from read-only
+../tenchu-decomp/src/main.exe/memcard.h and include/psxsdk/{libapi,libmcrd}.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No T1 function identity or implementation
+is assumed for this T2 service, and no SDK body is recovered.
+
+Original accesses verify directory stride 40, filename offset zero, signed byte
+size at offset 24 and two 600-byte port areas. MENU's directory spans
+8016d828..8016dcd8, SAVE's 801eaac0..801eaf70 and TRIAL's 800c16b8..800c1b68,
+immediately preceding their filename buffers. The shared directory type adopts
+the SDK ABI's other fields without claiming their use by T2. Caller/header shape
+changes retain all exact text. No card contents, icons or other assets are added.
+
+TRIAL MenuCardFlags at 80083fb0 aliases the earlier TrialMenuStatus, and
+MenuCardSkipNextScan at 8008434c aliases TrialMenuTransitionStarted. The service
+shows that page changes suppress one non-explicit existence result; the dispatcher
+clears the unformatted-status override and requests rechecking after transitions.
+Canonical source now uses those roles and named flags. Old linker aliases remain
+for historical tools. The dispatcher retains all 2,208 draft text bytes, 40 read-only
+bytes and canonicalized relocations against 39074de; it is still nonmatching.
+
+The required thirteen image comparisons and build-tool tests/lint pass. No game
+runtime checks were added or run. Original listings, relocation review, rejected
+probes and logs are ignored under .build/card-service-20261127/ and
+.build/match/. Sibling repositories remain unchanged. This adds twelve matching
+game functions and 1,212 C text bytes, plus the shared complete poll draft; no SDK
+or data ownership is added. Trial terrain-shading probes remain ignored and
+unadopted under .build/trial-engine-20261127/.

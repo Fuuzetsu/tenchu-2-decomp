@@ -61,7 +61,9 @@ enum MenuSaveOptionsMode {
 
 enum MenuCardRequest {
     MENU_CARD_OP_EXIST = 1,
+    MENU_CARD_OP_ACCEPT = 2,
     MENU_CARD_OP_READ = 3,
+    MENU_CARD_OP_WRITE = 4,
     MENU_CARD_CHECK_PENDING = 1
 };
 

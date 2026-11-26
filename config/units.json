@@ -8143,6 +8143,34 @@
       ]
     },
     {
+      "start": "0x4640c",
+      "size": 112,
+      "source": "src/menu.exe/card_init.c",
+      "functions": [
+        "InitMenuMemoryCard",
+        "StopMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardSkipNextScan"
+      ]
+    },
+    {
+      "start": "0x46970",
+      "size": 48,
+      "source": "src/menu.exe/card_sync.c",
+      "functions": [
+        "SyncMenuMemoryCard"
+      ]
+    },
+    {
+      "start": "0x469a0",
+      "size": 244,
+      "source": "src/menu.exe/card_directory.c",
+      "functions": [
+        "ReadMenuCardDirectory"
+      ]
+    },
+    {
       "start": "0x47494",
       "size": 72,
       "source": "src/menu.exe/font_lookup.c",
@@ -9541,6 +9569,34 @@
       ]
     },
     {
+      "start": "0x9dc8",
+      "size": 112,
+      "source": "src/menu.exe/card_init.c",
+      "functions": [
+        "InitMenuMemoryCard",
+        "StopMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardSkipNextScan"
+      ]
+    },
+    {
+      "start": "0xa32c",
+      "size": 48,
+      "source": "src/menu.exe/card_sync.c",
+      "functions": [
+        "SyncMenuMemoryCard"
+      ]
+    },
+    {
+      "start": "0xa35c",
+      "size": 244,
+      "source": "src/menu.exe/card_directory.c",
+      "functions": [
+        "ReadMenuCardDirectory"
+      ]
+    },
+    {
       "start": "0xa7f8",
       "size": 324,
       "source": "src/menu.exe/image_archive.c",
@@ -10207,6 +10263,34 @@
       "functions": [
         "RelocatePointerBundle",
         "FreePointerBundle"
+      ]
+    },
+    {
+      "start": "0x4f08",
+      "size": 112,
+      "source": "src/menu.exe/card_init.c",
+      "functions": [
+        "InitMenuMemoryCard",
+        "StopMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardSkipNextScan"
+      ]
+    },
+    {
+      "start": "0x546c",
+      "size": 48,
+      "source": "src/menu.exe/card_sync.c",
+      "functions": [
+        "SyncMenuMemoryCard"
+      ]
+    },
+    {
+      "start": "0x549c",
+      "size": 244,
+      "source": "src/menu.exe/card_directory.c",
+      "functions": [
+        "ReadMenuCardDirectory"
       ]
     },
     {

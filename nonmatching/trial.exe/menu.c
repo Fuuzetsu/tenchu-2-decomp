@@ -1,4 +1,5 @@
 #include "trial_menu.h"
+#include "menu_card.h"
 #include "trial_mission.h"
 #include "pad.h"
 #include "memory.h"
@@ -59,8 +60,10 @@ int RunTrialMenu(int entry_mode)
             TrialMenuInput = 0;
             TrialMenuPreviousInput = 0;
         } else if (TrialMenuInput & 1) {
-            if ((TrialMenuInput & 8) && !(TrialMenuStatus[0] & 14) &&
-                !(TrialMenuStatus[1] & 14) && TrialMenuExitHeldTicks++ >= 61)
+            if ((TrialMenuInput & 8) &&
+                !(MenuCardFlags[0] & (MENU_CARD_ACCEPT_PENDING | MENU_CARD_READ_PENDING | MENU_CARD_WRITE_PENDING)) &&
+                !(MenuCardFlags[1] & (MENU_CARD_ACCEPT_PENDING | MENU_CARD_READ_PENDING | MENU_CARD_WRITE_PENDING)) &&
+                TrialMenuExitHeldTicks++ >= 61)
                 goto cancel;
             TrialMenuInput &= ~8;
         } else if (TrialMenuPreviousInput == TrialMenuInput) {
@@ -101,7 +104,8 @@ int RunTrialMenu(int entry_mode)
             TrialMenuNextPage = TrialMenuPageResult;
             if (TrialMenuPage != TrialMenuPageResult) {
                 TrialMenuSwitchPending = 1;
-                TrialMenuTransitionStarted = 1;
+                /* Do not consume an idle card result during the page transition. */
+                MenuCardSkipNextScan = 1;
                 fade = 7;
             }
         } else {
@@ -109,10 +113,10 @@ int RunTrialMenu(int entry_mode)
                 DrawTrialMenuFade(abs(fade));
             fade += 8;
             if (fade >= 256 || (TrialMenuNextPage == 13 && TrialMenuPage == 2 && fade >= 32)) {
-                if (TrialMenuStatus[0] & 0x200)
-                    TrialMenuStatus[0] = (TrialMenuStatus[0] & ~0x200) | 0x100;
-                if (TrialMenuStatus[1] & 0x200)
-                    TrialMenuStatus[1] = (TrialMenuStatus[1] & ~0x200) | 0x100;
+                if (MenuCardFlags[0] & MENU_CARD_IGNORE_UNFORMATTED)
+                    MenuCardFlags[0] = (MenuCardFlags[0] & ~MENU_CARD_IGNORE_UNFORMATTED) | MENU_CARD_CHECK_AGAIN;
+                if (MenuCardFlags[1] & MENU_CARD_IGNORE_UNFORMATTED)
+                    MenuCardFlags[1] = (MenuCardFlags[1] & ~MENU_CARD_IGNORE_UNFORMATTED) | MENU_CARD_CHECK_AGAIN;
                 if (fade >= 256)
                     DrawTrialMenuFade(0);
                 TrialMenuSwitchPending = 0;
@@ -184,7 +188,7 @@ int RunTrialMenu(int entry_mode)
                     StopXaTrack();
                     if (TrialMenuPage != 13) {
                         if (TrialMenuRestoreStatus)
-                            TrialMenuStatus[0] = 0x100;
+                            MenuCardFlags[0] = MENU_CARD_CHECK_AGAIN;
                         LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
                         PlayXaTrack(2);
                     }

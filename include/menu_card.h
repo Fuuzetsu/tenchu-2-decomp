@@ -4,17 +4,33 @@
 #include "menu.h"
 #include "save_state.h"
 
-/* Only the filename is consumed here; card directory entries are 40 bytes. */
+/* The SDK directory ABI is 40 bytes; the game reads the name and byte size. */
 typedef struct MenuCardDirectoryEntry {
     char name[20];
-    unsigned char unknown14[20];
+    int attributes, size;
+    struct MenuCardDirectoryEntry *next;
+    int head;
+    unsigned char system[4];
 } MenuCardDirectoryEntry;
 
+enum MenuCardResultCode {
+    MENU_CARD_RESULT_OK = 0,
+    MENU_CARD_RESULT_MISSING = 1,
+    MENU_CARD_RESULT_DAMAGED = 2,
+    MENU_CARD_RESULT_NEW = 3,
+    MENU_CARD_RESULT_UNFORMATTED = 4
+};
+
 enum MenuCardStatusFlags {
+    MENU_CARD_ACCEPT_PENDING = 2,
     MENU_CARD_READ_PENDING = 4,
+    MENU_CARD_WRITE_PENDING = 8,
     MENU_CARD_UNFORMATTED = 0x20,
+    MENU_CARD_DAMAGED = 0x40,
     MENU_CARD_MISSING = 0x80,
-    MENU_CARD_CHECK_AGAIN = 0x100
+    MENU_CARD_CHECK_AGAIN = 0x100,
+    MENU_CARD_IGNORE_UNFORMATTED = 0x200,
+    MENU_CARD_REFRESH_PENDING = 0x1000
 };
 
 enum MenuCardLoadPhase {
@@ -49,13 +65,36 @@ enum MenuSaveFileLayout {
 extern char *MenuCardMessages[];
 extern const char MenuSaveFileName[13];
 extern char MenuCardFileName[], MenuCardPortLabel[];
-extern MenuCardDirectoryEntry MenuCardDirectory[];
+extern MenuCardDirectoryEntry MenuCardDirectory[2][15];
 extern int MenuCardResult, MenuCardDirectoryCounts[], MenuCardActiveOperation;
 extern int MenuCardTransferBytes, MenuCardTransferOffset;
 extern void *MenuCardTransferBuffer;
 extern int MenuCardLoadState, MenuCardLoadTicks;
 extern char *MenuCardLoadBuffer;
 
+/* A negative port drains completion only; values above one alternate ports. */
 int PollMenuMemoryCard(int port);
+void StopMenuMemoryCard(void);
+int SyncMenuMemoryCard(int mode);
+int ReadMenuCardDirectory(int port);
+
+extern int MenuCardCommand, MenuCardBlocksUsed[];
+extern int MenuCardLastPort, MenuCardActivePort, MenuCardExplicitCheck;
+extern int MenuCardScanPort, MenuCardIdleTicks, MenuCardSkipNextScan;
+extern void (*MenuCardCompletionCallback)(void);
+extern char MenuCardAllFiles[];
+
+/* Opaque PsyQ call boundaries used by the game service. */
+void MemCardInit(int use_rom_control);
+void MemCardStart(void);
+void MemCardStop(void);
+void MemCardEnd(void);
+int MemCardSync(int mode, int *command, int *result);
+int MemCardExist(int channel);
+int MemCardAccept(int channel);
+int MemCardReadFile(int channel, char *name, void *data, int offset, int size);
+int MemCardWriteFile(int channel, char *name, void *data, int offset, int size);
+int MemCardGetDirentry(int channel, char *pattern, MenuCardDirectoryEntry *entries,
+                      int *count, int offset, int limit);
 
 #endif

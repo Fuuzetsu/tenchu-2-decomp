@@ -37,7 +37,7 @@ int UpdateMenuCardLoad(void)
             break;
         }
         for (file_index = 0; file_index < MenuCardDirectoryCounts[0]; file_index++) {
-            if (strcmp(MenuCardDirectory[file_index].name, MenuSaveFileName) == 0) {
+            if (strcmp(MenuCardDirectory[0][file_index].name, MenuSaveFileName) == 0) {
                 MenuCardLoadBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
                 memcpy(MenuCardFileName, MenuSaveFileName, sizeof(MenuSaveFileName));
                 read_buffer = MenuCardLoadBuffer;

@@ -37,23 +37,23 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 484 |
-| TRIAL.EXE | 394 |
+| TRIAL.EXE | 398 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 96 |
-| SAVE.EXE | 43 |
+| MENU.EXE | 100 |
+| SAVE.EXE | 47 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,170 |
+| Total, counting shared functions once per image | 1,182 |
 
 GAME.EXE also has 30 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 33 game/engine
+complete game source/data ownership or humanisation. TRIAL has 34 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -61,7 +61,9 @@ and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
 switch table now match; the title controller remains a complete nonmatching
-draft. Centered text matches in MENU/SAVE, and the custom
+draft. Card initialization, shutdown, synchronization and directory enumeration
+now match in MENU/SAVE/TRIAL. Their shared poll controller has a complete
+nonmatching draft, with two intermediate flag stores still combined. Centered text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
 MENU/SAVE/TRIAL; SAVE also shares the existing region setter. Further
@@ -79,8 +81,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,206 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,170
+The total of 1,218 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,182
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16757,3 +16759,47 @@ Evidence is ignored under .build/engine-loop-20261127/footprint-*.log and
 .build/match/. Trap-target and coverage-query probes remain nonmatching. Continue
 the remaining main/trial engine gaps and complete standalone/module recovery;
 the overall matching and humanisation goal remains active and incomplete.
+
+## Shared card-service recovery and trial menu names (2026-11-27)
+
+Starting from 39074de, InitMenuMemoryCard (72 bytes), StopMenuMemoryCard (40),
+SyncMenuMemoryCard (48) and ReadMenuCardDirectory (244) match in MENU, SAVE and
+TRIAL. Full original-body comparisons account for every changed call/address word,
+and each target then compiles exactly from the shared src/menu.exe source. The
+SDK remains an opaque dependency; only its call interfaces are declared.
+
+The typed directory is two ports by fifteen entries, each 40 bytes with its signed
+size at offset 24. Enumeration clears the used-block total, requests all fifteen
+entries, and rounds each size upward to 8,192-byte blocks using the original
+signed shift. It keeps the live returned count and unchecked port/index behavior.
+Initialization uses ROM control, starts the SDK, registers shutdown, requests both
+port rechecks and clears the one-shot idle-result suppression flag.
+
+nonmatching/menu.exe/card_poll.c reconstructs the complete 1,268-byte shared
+controller. It emits 1,248 bytes in all three images: two intermediate status
+writes are combined, and the resulting branch/switch destinations differ. Its
+20-byte switch table remains unowned. Explicit requests take priority over the
+sixth-and-later idle probes; ports above one alternate, and negative ports only
+process completion. Callback timing, live state reads, result handling and scan
+suppression are retained in the draft. No game runtime checks were added or run.
+
+The trial dispatcher now calls its formerly vague status/transition globals
+MenuCardFlags and MenuCardSkipNextScan. It uses named pending-operation and
+unformatted/recheck flags. Its 2,208-byte draft text, 40-byte switch table and
+relocations remain identical after resolving the retained linker aliases; this
+humanisation does not add a matching dispatcher.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. MENU has 100 matching game functions
+/ 28,004 C text bytes / 74 units, SAVE 47 / 9,200 / 33, and TRIAL 398 game plus
+eighteen SDK functions (416 / 185,436 / 303). Global totals are 1,182 game plus
+36 retained SDK functions (1,218 / 568,808 / 912). Data ownership is unchanged.
+The shared poll adds one complete draft per image: MENU has two, SAVE one and
+TRIAL 34. GAME remains 484 game matches and 30 drafts.
+
+Ignored evidence is .build/card-service-20261127/. Terrain-shading probes under
+.build/trial-engine-20261127/ and .build/engine-loop-20261127/ remain nonmatching;
+the indexed-face form emits 712 bytes but still differs in 64 words. No probe or
+compiler workaround is adopted. Continue main/trial engine matching, the poll
+controller's flag writes and remaining standalone/module boundaries. The complete
+matching and humanisation goal remains active.

@@ -103,3 +103,10 @@
 8010a788	60	InitMenuFontRegions	Exact shared C; VRAM rectangles (960,0,64,128) and (960,128,64,128)
 8010a818	324	DrawMenuText	Exact shared C; underscore centering, signed-short width query, 8/16-pixel advances, high-bit two-byte decoding and 12-pixel baseline offset
 8010abe4	136	ExpandMenuGlyph	Exact shared C; expands 15/30 monochrome bytes into 4-bit indices, clears two trailing words, returns fixed scratch buffer
+
+# Shared game memory-card service.
+801095c8	72	InitMenuMemoryCard	Exact shared C; SDK initialization/start, registered shutdown, both card recheck flags and one-shot idle-result suppression reset
+80109610	40	StopMenuMemoryCard	Exact shared C; registered shutdown invokes opaque SDK stop then end
+80109638	1268	PollMenuMemoryCard	Complete shared C draft at nonmatching/menu.exe/card_poll.c emits 1248 bytes; two intermediate flag writes are combined; explicit requests, alternating idle scan, callback and completion states reviewed
+80109b2c	48	SyncMenuMemoryCard	Exact shared C; forwards sync mode and publishes command/result through the original global words
+80109b5c	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count

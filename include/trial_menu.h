@@ -27,10 +27,11 @@ extern short TrialMenuNameLength, TrialMenuRecordIndex, TrialMenuRestoreStatus;
 extern short TrialMenuSettingsChanged;
 extern int TrialMenuPage, TrialMenuPageResult, TrialMenuNextPage, TrialMenuPreviousPage;
 extern int TrialMenuEntryMode, TrialMenuInitializePage, TrialMenuRefreshPage;
-extern int TrialMenuSwitchPending, TrialMenuTransitionStarted;
+extern int TrialMenuSwitchPending, MenuCardSkipNextScan;
 extern short TrialMenuRepeatTicks, TrialMenuExitHeldTicks;
 extern unsigned short TrialMenuInput, TrialMenuPreviousInput, TrialMenuPressedInput;
-extern unsigned int TrialMenuStatus[2];
+/* These are the card service flags consumed by the menu transition code. */
+extern unsigned int MenuCardFlags[2];
 extern GsIMAGE TrialMenuImages[];
 extern GsSPRITE *TrialMenuSprites[];
 extern GsBG *TrialMenuBackground, *TrialMenuPageBackground;
