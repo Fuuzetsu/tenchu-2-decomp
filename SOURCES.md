@@ -20717,3 +20717,74 @@ protocol and new-record display differ; no implementation is imported. Its
 trial source inventory was also searched for record/password counterparts.
 T2's own instructions, host dispatch, list callers and data establish all names
 and layouts above; there are no T2 debug symbols.
+
+## Trial play list, file actions and card dialogs (2026-11-27)
+
+The same SHA-256-pinned Japanese trial/menulay.bin and TRIAL.EXE inputs supply
+all instructions, strings, layout/state initializers and call sites. Static
+comparison artifacts are ignored in .build/trial-list-pages-20261127/.
+Seven functions add 3,104 exact text bytes without library source additions:
+
+- UpdateTrialFileActionMenu, 800cfda8/696: four labels come from the host's
+  edit/delete/copy/cancel strings. Confirm returns 1/2/3/4 and resets the cursor;
+  cancel returns four without resetting it. Up/down retain signed modulo-four
+  arithmetic. The selected label is red, followed by all four black labels.
+  Input-disabled skips only input; the labels and panel still draw.
+- UpdateTrialCopyPortMenu, 800d0060/680: host labels identify both card ports,
+  cancel and the copy heading. The editor-list caller subtracts one from results
+  one/two to choose a destination port; all other confirmed choices return three.
+  Signed modulo-three navigation and the retained selection are original.
+  Its disabled path skips both input and text, but still draws the panel.
+- UpdateTrialDeleteMenu, 800d0308/1180: resets input-repeat ticks, asks yes/no,
+  delegates the second confirmation to PollTrialConfirmation, waits two display
+  frames, then synchronizes the card service and invokes deletion. It acknowledges
+  completion/failure separately. The second-confirmation branch returns before
+  drawing the outer panel. Missing or ignored-unformatted flags reset the phase,
+  cancel the shared confirmation and return decline without resetting selection.
+- DrawTrialCardCopying, 800d07a4/120; DrawTrialCopyCardMissing, 800d081c/220;
+  DrawTrialCardCopyFailure, 800d08f8/104; DrawTrialCardCopyComplete,
+  800d0960/104: host Japanese messages establish these names, and the transfer
+  controller supplies their port arguments. Missing-card text formats port+1
+  with the host digit table, drawing either one centered line or two lines
+  depending on the second message pointer. All original prompt/panel geometry
+  and the unused port arguments of the other notices remain.
+
+The library entry called at 80076ad0 is bound as MemCardDeleteFile for this
+consumer. T2 supplies the card channel (port shifted four bits) and selected
+filename, and tests zero for success. Its original entry consumes those two
+arguments and constructs a bu00: device path. The compatible interface and
+DeleteCard call in ../tenchu-decomp/src/main.exe/memcard.h and
+src/trial.exe/MEMCARD.C are read-only naming context, revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. This is not a full normalized comparison
+with T1's library body, nor a library source recovery; the implementation remains
+preserved. No library function is added to matching-source counts.
+
+UpdateTrialMissionPlayList, 800cce18/3544, has a complete readable draft and a
+verified page-one identity. Its output has exactly the original length; the
+remaining sixteen differing instruction words at 800cd0a0..800cd0e0 are confined
+to register allocation and scheduling in the card-read setup. All other instruction
+words match. The original snapshots the
+list count before initialization changes the list index, delays input during
+refresh, retains its four-row clamps and duplicate negative-top correction, and
+uses distinct preset-disc and card-transfer paths. The disc path copies the full
+aligned 8,192-byte mission before freeing the load buffer. Display includes map,
+objective, stealth requirement, time limit, author, best record and preset code.
+Unknown negative list counts draw no list notice. No runtime evidence is used;
+this draft is outside the build and matching counts.
+
+Three data-only units add 244 exact data bytes and 42 exact rodata bytes:
+800d3dac/232 owns four play-list state shorts and fourteen layout records;
+800d4164/12 owns the action/copy-port/delete selection and phase/input-disable
+shorts; 800cc374/42 owns the preset filename format and directory strings with
+the original inter-string alignment byte. Layout consumers retain their fourteen
+record boundary, end marker, map preview slot, list-tab cursor and scroll arrows.
+The following rodata alignment bytes remain outside source ownership.
+
+T1's src/trial.exe/DrawTrialMissionList.c at the same read-only revision was
+also consulted. Its five-entry reveal and telop presentation differ from T2's
+four-row list; no implementation was imported. T2's own instructions and callers
+establish the recovered source and names. The module reference inventory now
+lists all 27 provisional bodies, including the three matching results/record
+functions from a15488e which were previously missing from that inventory.
+It distinguishes nineteen exact functions, four complete drafts and four
+unrecovered bodies; this census still does not claim complete module data ownership.

@@ -88,6 +88,12 @@ enum TrialMenuCardMessage {
     TRIAL_CARD_MESSAGE_NO_SPACE = 27,
     TRIAL_CARD_MESSAGE_NO_SPACE_DETAIL = 28,
     TRIAL_CARD_MESSAGE_KEEP_INSERTED = 33,
+    TRIAL_CARD_MESSAGE_DELETING = 34,
+    TRIAL_CARD_MESSAGE_DELETE_COMPLETE = 35,
+    TRIAL_CARD_MESSAGE_DELETE_FAILED = 36,
+    TRIAL_CARD_MESSAGE_COPYING = 37,
+    TRIAL_CARD_MESSAGE_COPY_COMPLETE = 38,
+    TRIAL_CARD_MESSAGE_COPY_FAILED = 39,
     TRIAL_CARD_MESSAGE_NEW_FILE = 40,
     TRIAL_CARD_MESSAGE_COPY_DESTINATION = 48
 };
@@ -184,6 +190,7 @@ enum TrialMenuFileTransferPhase {
     TRIAL_TRANSFER_FORMAT = 0x60,
     TRIAL_TRANSFER_READ_SETTINGS = 0x80,
     TRIAL_TRANSFER_READ_FAILED = 0x90,
+    TRIAL_TRANSFER_ACCEPT_READ = 0xa0,
     TRIAL_TRANSFER_ACCEPT_OVERWRITE = 0xe0,
     TRIAL_TRANSFER_START_WRITE = 0xf0,
     TRIAL_TRANSFER_WRITE = 0x100,
@@ -239,7 +246,7 @@ void DrawTrialMenuFade(int shade);
 /* Remaining page-number names denote verified dispatch identities whose full
  * handlers still need recovery. Most pages live in menulay.bin. */
 int UpdateTrialTitleMenu(void);
-int UpdateTrialMenuPage1(void);
+int UpdateTrialMissionPlayList(void);
 int UpdateTrialBriefingPage(int starting_mission);
 int UpdateTrialResults(void);
 int UpdateTrialMenuPage4(void);

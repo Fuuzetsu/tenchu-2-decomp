@@ -27,6 +27,44 @@ extern unsigned char *TrialMenuPresetCodeSeeds;
 extern char TrialMenuRecordCode[32];
 extern char TrialMenuRecordAlphabet[64];
 
+enum TrialMenuPlayListPhase {
+    TRIAL_PLAY_LIST_SELECT,
+    TRIAL_PLAY_LIST_BEGIN_READ,
+    TRIAL_PLAY_LIST_WAIT_READ
+};
+extern short TrialMenuPlayListIndex, TrialMenuPlayListPhase;
+extern short TrialMenuPlayListSelection, TrialMenuPlayListFirst;
+extern TrialMenuImageLayout TrialMenuPlayListLayout[14];
+extern const char TrialMenuPresetPathFormat[], TrialMenuPresetDirectory[];
+int UpdateTrialMenuCardTransfer(unsigned short *phase);
+
+enum TrialMenuFileAction {
+    TRIAL_FILE_ACTION_NONE,
+    TRIAL_FILE_ACTION_EDIT,
+    TRIAL_FILE_ACTION_DELETE,
+    TRIAL_FILE_ACTION_COPY,
+    TRIAL_FILE_ACTION_CANCEL
+};
+extern short TrialMenuFileActionSelection, TrialMenuFileActionInputDisabled;
+extern short TrialMenuCopyPortSelection, TrialMenuCopyPortInputDisabled;
+int UpdateTrialFileActionMenu(void);
+int UpdateTrialCopyPortMenu(void);
+enum TrialMenuDeletePhase {
+    TRIAL_DELETE_ASK,
+    TRIAL_DELETE_CONFIRM,
+    TRIAL_DELETE_WAIT_FIRST,
+    TRIAL_DELETE_WAIT_SECOND,
+    TRIAL_DELETE_EXECUTE,
+    TRIAL_DELETE_COMPLETE,
+    TRIAL_DELETE_FAILED
+};
+extern short TrialMenuDeleteSelection, TrialMenuDeletePhase;
+int UpdateTrialDeleteMenu(void);
+int DrawTrialCardCopying(int port);
+int DrawTrialCopyCardMissing(int port);
+int DrawTrialCardCopyFailure(int port);
+int DrawTrialCardCopyComplete(int port);
+
 void DrawTrialRecordCode(char *text, short x, short y, int color);
 int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed);
 

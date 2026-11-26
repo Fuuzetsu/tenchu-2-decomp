@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,305 matching game C functions across thirteen images**, counting shared
+There are **1,312 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -95,15 +95,17 @@ controller, audio helpers and frame presentation now match; the shared handwritt
 spline evaluator is counted separately. Boot's bounded game-text census has four
 remaining shared drafts: file-pack loading, disc lookup, debug menu and integer
 clamping. Further standalone matches and complete data ownership remain open.
-The trial menu-layout module has twelve matching functions, including title and
+The trial menu-layout module has nineteen matching functions, including title and
 results screens, record-name submission, record-code drawing, preview cleanup,
 unlock handlers, results-save dispatch, briefing audio and the save checksum.
-Its title/briefing/results layouts, motion registry, unlock sequences, record-code
-alphabet/buffer and briefing data also match. Preview initialization, the briefing
-page and record-code encoder have complete nonmatching drafts; twelve other
-bodies in the provisional 27-function census remain unrecovered. Saved preset
-records, code seeds, availability and editing flags now have verified names and
-types. All eleven game-side movie functions now match in each of the game, menu
+Its file-action menu, copy-port selector, delete controller and four copy notices
+also match. Title/play-list/briefing/results layouts, dialog state, motion registry,
+unlock sequences, record-code alphabet/buffer and preset/briefing paths match.
+Preview initialization, the briefing page, record-code encoder and play list have
+complete nonmatching drafts. Four other bodies in the provisional 27-function
+census remain unrecovered: the edit list, progress-save controller, save-header
+helper and card-transfer controller. Saved preset records, code seeds, availability
+and editing flags now have verified names and types. All eleven game-side movie functions now match in each of the game, menu
 and opening modules. The opening copy retains its larger acquisition/decoder
 wait limits. Boundary audits, game data ownership and humanisation remain incomplete; preserved library implementations do not count
 as missing game source. MENU, SAVE and TRIAL now share exact readable text drawing,

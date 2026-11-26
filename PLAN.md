@@ -46,10 +46,10 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
-| trial/menulay.bin | 12 |
+| trial/menulay.bin | 19 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,305 |
+| Total, counting shared functions once per image | 1,312 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -17946,3 +17946,40 @@ main/trial matching gaps, three overlay drafts, play/edit lists and card flows,
 and the remaining whole-image code/data boundary review. No game runtime checks
 are added or run. Required check-all passes all thirteen exact images; test
 passes 37 build-tool tests and Python lint/format for 297 files.
+
+## Trial file actions, copy/delete dialogs and play-list draft (2026-11-27)
+
+Starting from a15488e, seven matching functions add 3,104 text bytes in four
+units: the file-action menu, copy-destination port selector, complete delete
+controller and four copy-status notices. Their cursor behavior, signed modulo
+navigation, two-stage delete confirmation, two display waits, acknowledgement
+and early returns are preserved. The delete library call remains opaque; no SDK
+source is added. Three data-only units own another 244 data bytes and 42 rodata
+bytes: play-list state/layout, dialog state and preset mission paths.
+
+The play-list controller has a complete 3,544-byte draft, exactly the original
+length. Remaining differences are limited to the card-read setup's registers and
+store scheduling; the other instructions match. It preserves the pre-initialization
+count snapshot, four-row selection/top clamps, disc/card loading distinction,
+full aligned mission copy, metadata/record display and missing/unformatted notices.
+It is not integrated or counted as matching. Its data ownership is independently
+exact. Preview initialization, briefing and record encoding remain drafts.
+
+The module now has nineteen matching C functions / 7,620 text bytes / sixteen
+units, four complete drafts and four unrecovered bodies: edit list, progression
+saving, save-header helper and card transfer. The reference inventory now records
+all 27 provisional boundaries / 30,664 code bytes. Module data is 1,022 bytes in
+ten data-only units; rodata is 154 bytes. The inventory also reconciles the three
+matching results/record functions from the preceding increment.
+
+Overall matching C reaches 1,312 game plus 36 retained SDK functions, 610,344
+text bytes in 992 units. Data is 97,302 bytes in 130 data-only units, rodata 7,797
+and sdata 1,092. Main GAME/TRIAL text counts and their 29/42 drafts are unchanged.
+The full goal remains incomplete and active. Continue the play-list scheduling
+gap, four remaining overlay bodies, other main/trial matching gaps and complete
+source/data ownership and humanisation. Static evidence is ignored under
+.build/trial-list-pages-20261127/. No game runtime checks are added or run.
+
+Required check-all passes all thirteen exact images; test passes all 37 build-tool
+tests and Python lint/format for 297 files. The play-list draft still differs in
+sixteen instruction words at 800cd0a0..800cd0e0 and remains uncounted.

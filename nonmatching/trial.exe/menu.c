@@ -83,7 +83,7 @@ int RunTrialMenu(int entry_mode)
         }
         switch (TrialMenuPage) {
         case TRIAL_MENU_TITLE: TrialMenuPageResult = UpdateTrialTitleMenu(); break;
-        case 1: TrialMenuPageResult = UpdateTrialMenuPage1(); break;
+        case 1: TrialMenuPageResult = UpdateTrialMissionPlayList(); break;
         case 4: TrialMenuPageResult = UpdateTrialMenuPage4(); break;
         case TRIAL_MENU_BRIEFING:
             if (TrialMenuNextPage != TRIAL_MENU_START_MISSION)

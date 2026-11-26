@@ -11990,6 +11990,65 @@
         "start": "0x80dc",
         "size": 32
       }
+    },
+    {
+      "start": "0x3ae0",
+      "size": 696,
+      "source": "src/trial/menulay.bin/file_action_menu.c",
+      "functions": [
+        "UpdateTrialFileActionMenu"
+      ]
+    },
+    {
+      "start": "0x3d98",
+      "size": 680,
+      "source": "src/trial/menulay.bin/copy_port_menu.c",
+      "functions": [
+        "UpdateTrialCopyPortMenu"
+      ]
+    },
+    {
+      "start": "0x4040",
+      "size": 1180,
+      "source": "src/trial/menulay.bin/delete_menu.c",
+      "functions": [
+        "UpdateTrialDeleteMenu"
+      ]
+    },
+    {
+      "start": "0x44dc",
+      "size": 548,
+      "source": "src/trial/menulay.bin/copy_notices.c",
+      "functions": [
+        "DrawTrialCardCopying",
+        "DrawTrialCopyCardMissing",
+        "DrawTrialCardCopyFailure",
+        "DrawTrialCardCopyComplete"
+      ]
+    },
+    {
+      "source": "src/trial/menulay.bin/play_list_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x7ae4",
+        "size": 232
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/file_dialog_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e9c",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/preset_paths.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xac",
+        "size": 42
+      }
     }
   ],
   "menu/movie.bin": [
