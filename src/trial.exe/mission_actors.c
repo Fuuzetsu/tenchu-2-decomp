@@ -24,7 +24,7 @@ void CountTrialRemainingEnemies(short force)
         actor = Actors[i];
         if ((actor->kind & 0xf0) == 0x10)
             continue;
-        if ((TrialMissionFlags & 15) == 0 && actor->kind == 0xed)
+        if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 0 && actor->kind == 0xed)
             continue;
         if ((actor->kind & 0xf0) != 0x60 && actor->health > 0)
             TrialRemainingEnemies++;

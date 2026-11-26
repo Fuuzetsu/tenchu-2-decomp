@@ -14,6 +14,11 @@ typedef struct TrialActorPatrol {
     TrialActorWaypoint *points;
 } TrialActorPatrol;
 
+enum TrialMissionOptionFlags {
+    TRIAL_MISSION_OBJECTIVE_MASK = 15,
+    TRIAL_MISSION_REQUIRE_STEALTH = 16
+};
+
 /* Reviewed prefix of the larger editor mission record. */
 typedef struct TrialMissionHeader {
     MenuCardFileHeader card;

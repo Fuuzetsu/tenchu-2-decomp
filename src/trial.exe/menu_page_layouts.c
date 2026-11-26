@@ -20,7 +20,7 @@ TrialMenuImageLayout TrialMenuPage7Layout[13] = {
     {MENU_IMAGE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0}},
 };
 
-TrialMenuImageLayout TrialMenuPage5Layout[6] = {
+TrialMenuImageLayout TrialMenuSettingsLayout[6] = {
     {MENU_IMAGE_SPRITE, 21, 0, -80, 3, 1, 0, 128, 128, 128, 4, {0, 0}},
     {MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP, 3, -150, 0, 3, 4, 1, 64, 64, 128, 0, {0, 0}},
     {MENU_IMAGE_SPRITE, 9, -110, 8, 3, 1, 0, 128, 128, 128, 0, {0, 0}},

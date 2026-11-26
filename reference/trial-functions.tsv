@@ -550,3 +550,5 @@
 80057ae4	96	CalculateTrialMissionChecksum	Exact C; seed 64 plus 17 words at mission+0x200 and eight words each from placements 0 and 19; menulay load paths compare against stored word at 0x278
 # Name-entry page (dispatch page 6).
 80054a18	2844	UpdateTrialNameEntry	Exact C; five-row keyboard, hiragana/katakana/Latin/kanji index/symbol categories, kanji ranges, two-byte editing and cursor movement, original input priority and display stores
+# Mission-settings page (dispatch page 5).
+80053e58	3008	UpdateTrialMissionSettings	Exact C; eight settings rows, text return/copy and 24/16/8 edit limits, live map gates, character/stealth/time rules, complete rendering and matching switch table

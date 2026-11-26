@@ -28,7 +28,7 @@ typedef struct TrialMenuImageLayout {
     unsigned char r, g, b, blend;
     unsigned char unknown0e[2];
 } TrialMenuImageLayout;
-extern TrialMenuImageLayout TrialMenuPage7Layout[13], TrialMenuPage5Layout[6];
+extern TrialMenuImageLayout TrialMenuPage7Layout[13], TrialMenuSettingsLayout[6];
 extern TrialMenuImageLayout TrialMenuPage6Layout[14];
 
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
@@ -118,12 +118,32 @@ enum TrialMenuKeyboardCategory {
     TRIAL_KEYBOARD_CATEGORY_COUNT = 5
 };
 enum TrialMenuPageId {
+    TRIAL_MENU_MISSION_SETTINGS = 5,
     TRIAL_MENU_NAME_ENTRY = 6,
     TRIAL_MENU_RETURN_PREVIOUS = 16
 };
 extern short TrialMenuKeyboardFirst, TrialMenuKeyboardSelection;
 extern short TrialMenuKeyboardCategory, TrialMenuKanjiIndexSelection;
 extern short TrialMenuTextCursor, TrialMenuNameAccepted;
+enum TrialMenuSettingRow {
+    TRIAL_SETTING_TITLE,
+    TRIAL_SETTING_AUTHOR,
+    TRIAL_SETTING_PASSWORD,
+    TRIAL_SETTING_MAP,
+    TRIAL_SETTING_OBJECTIVE,
+    TRIAL_SETTING_CHARACTER,
+    TRIAL_SETTING_STEALTH,
+    TRIAL_SETTING_TIME_LIMIT
+};
+/* Reviewed prefix: the settings page reads twelve individual map gates. */
+typedef struct TrialMenuUnlockState {
+    unsigned int unknown00;
+    unsigned char maps[12];
+} TrialMenuUnlockState;
+extern TrialMenuUnlockState TrialMenuUnlocks;
+extern short TrialMenuSettingRow, TrialMenuSettingsTextPending;
+extern char *TrialMenuObjectiveNames[], *TrialMenuCharacterNames[];
+extern char *TrialMenuStealthOptions[], *TrialMenuNoLimitText[];
 extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];
@@ -162,7 +182,7 @@ int UpdateTrialMenuPage1(void);
 int UpdateTrialMenuPage2(int starting_mission);
 int UpdateTrialMenuPage3(void);
 int UpdateTrialMenuPage4(void);
-int UpdateTrialMenuPage5(void);
+int UpdateTrialMissionSettings(void);
 int UpdateTrialNameEntry(void);
 int UpdateTrialMenuPage7(int mode);
 int UpdateTrialMenuPage8(void);

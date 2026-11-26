@@ -20417,3 +20417,59 @@ and design context only; no implementation is copied. The actual T2 category
 order and all new code come from the T2 archive/instructions. The raw m2c output
 stays ignored and is not source ownership. Static evidence is
 .build/trial-name-entry-20261127/. No game runtime checks run.
+
+## Trial mission-settings page and label catalogs (2026-11-27)
+
+JP TRIAL.EXE 80053e58..80054a18 is the complete UpdateTrialMissionSettings body,
+3,008 matching text bytes. The compiler also reproduces its five-entry switch
+table at 80012f8c (20 bytes) and local edit-length initializer at 80083f64 (six
+bytes). The latter is 24/16/8: title storage and both transfers remain 32 bytes,
+while the name-entry capacity is only 24. Author/password remain sixteen/eight.
+The selected row and pending text-entry state are the shorts at 80083f60/80083f62.
+Returning accepted text copies the selected field and clears both pending flags.
+Heading sprites 29/23/24 retain their complete copies and position/attribute writes.
+
+Eight rows cover title, author, password, map, objective, character restriction,
+required stealth and time limit. Twelve map-availability bytes begin at 800c0524,
+within the reviewed prefix at 800c0520. Availability is counted before callbacks;
+map cycling rereads the individual gates and skips unavailable maps. The changed
+settings flag disables map editing and makes vertical navigation skip that row.
+Cancel returns page 12 for entry mode 5 and page 4 otherwise; Start returns page
+11 to the existing settings-commit path. Confirm edits text fields or advances
+non-text options, with the original cancel/confirm/Start/direction precedence.
+
+Objective cycling preserves every flag outside the low nibble and wraps through
+seven values. Character cycling uses four choices only when Tatsumaru's unlock
+bit is present, otherwise three. In either direction, option two is skipped if
+the original word at SaveState+0xd0 (records[1][0].time_tenths) is zero; no broader
+progression predicate is substituted. The required-stealth bit is 0x10. Its T2
+consumer in RunTrialMission (80049940) enters the detection-failure path; the
+matching timer also displays its objective marker. The objective-mask
+and required-stealth names now extend through the menu dispatcher, mission,
+placement, HUD, actor creation, wait/patrol AI and editor consumers, retaining
+all original arithmetic and distinct actor flags. Time limits retain signed-short
+updates in thirty-second increments, wrapping between zero and 1,200 seconds.
+
+Drawing preserves the field-width measurement calls, masked password, disabled
+map tint, fixed reference-label widths, seven-objective maximum-width scan,
+arrow position/visibility writes and both prompt sets. The width-array slot
+later used for the character label also serves as the objective scan's temporary,
+as in retail. No array initialization, bounds guard or altered store order is
+added. The page-five layout and page function now have descriptive settings names.
+
+Three readable Shift-JIS catalogs own 96 pointer-data bytes, 143 small-data string
+bytes and nine read-only string bytes. The objective table at 8007a904 has the
+seven selectable names plus the adjacent shared stealth label; that final pointer
+still refers to the original string at 8008400c. The twelve map names occupy
+8007a924..8007a954 and the four character choices 8007a954..8007a964. Their pooled
+string order, padding and terminators match. The map and character tables remain
+unsized at external call sites so this recovery adds no access bounds behavior.
+Other adjacent text catalogs are still preserved data.
+
+Read-only reference: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/EditTrialMissionSettings.c. It supplies settings-role context;
+its fields, control flow, sprite/BIOS interfaces and 32/18/18 text copies differ.
+No T1 implementation or widths are imported. T2 instructions, callers and decoded
+Japanese strings establish this source. Ignored static evidence is
+.build/trial-settings-20261127/. No game runtime checks run.

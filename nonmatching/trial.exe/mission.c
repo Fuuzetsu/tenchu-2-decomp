@@ -119,7 +119,7 @@ short RunTrialMission(void)
         }
         if (!phase) {
             if ((pressed & 8) &&
-                ((TrialMissionFlags & 15) != 4 || TrialEscortState != 0)) {
+                ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) != 4 || TrialEscortState != 0)) {
                 paused = 1;
                 saved_mapping = PadButtonMapping;
                 PadButtonMapping = GamePadButtonMapping;
@@ -183,7 +183,7 @@ short RunTrialMission(void)
                 previous_events[3] = TrialMissionStats->stealth_kills;
                 ShowTrialTimeNotice(TRIAL_NOTICE_STEALTH_KILL);
             } else if (previous_events[0] < TrialMissionStats->detections) {
-                if (TrialMissionFlags & 16) {
+                if (TrialMissionFlags & TRIAL_MISSION_REQUIRE_STEALTH) {
                     actor = PlayerSpotter;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
                     for (i = 1; i < ActorCount; i++)
@@ -231,7 +231,7 @@ short RunTrialMission(void)
                     countdown = 130;
                 }
             }
-            if (quit && ((TrialMissionFlags & 15) != 4 || TrialEscortState != 0)) {
+            if (quit && ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) != 4 || TrialEscortState != 0)) {
                 PlayerActor->thinking.functions[0] = IgnoreActorInput;
                 for (i = 0; i < ActorCount; i++)
                     Actors[i]->flags &= ~16;
@@ -247,7 +247,7 @@ short RunTrialMission(void)
             }
             if ((PlayerActor->flags & ACTOR_AIRBORNE) && PlayerActor->state != ACTOR_STATE_LEDGE)
                 continue;
-            switch (TrialMissionFlags & 15) {
+            switch (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case 0:
                 if (PlayerActor->terrain.height == -(short)PlayerActor->height ||
                     PlayerActor->state == ACTOR_STATE_HURT)
@@ -454,7 +454,7 @@ short RunTrialMission(void)
         } else if (phase == 1) {
             if (PlayerActor->state == ACTOR_STATE_ATTACK)
                 continue;
-            switch (TrialMissionFlags & 15) {
+            switch (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case 1:
                 if (countdown == 170) {
                     StopXaTrack();

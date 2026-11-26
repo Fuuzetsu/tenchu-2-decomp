@@ -65,7 +65,7 @@ void EditTrialActors(TrialMapCell *cell)
         category = kind & 0xf0;
         if (cell->placement != 255 && category != 0 &&
             category != 0x10 && category != 0x90) {
-            switch (TrialEditorMissionData.header.flags & 15) {
+            switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case 0:
                 if (kind == 0xed)
                     break;

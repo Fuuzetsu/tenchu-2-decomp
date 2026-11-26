@@ -92,7 +92,7 @@ int RunTrialMenu(int entry_mode)
                 TrialMenuPageResult = UpdateTrialMenuPage2(1);
             break;
         case 3: TrialMenuPageResult = UpdateTrialMenuPage3(); break;
-        case 5: TrialMenuPageResult = UpdateTrialMenuPage5(); break;
+        case TRIAL_MENU_MISSION_SETTINGS: TrialMenuPageResult = UpdateTrialMissionSettings(); break;
         case TRIAL_MENU_NAME_ENTRY: TrialMenuPageResult = UpdateTrialNameEntry(); break;
         case 7: TrialMenuPageResult = UpdateTrialMenuPage7(0); break;
         case 8: TrialMenuPageResult = UpdateTrialMenuPage8(); break;
@@ -126,7 +126,7 @@ int RunTrialMenu(int entry_mode)
                 if (TrialMenuPage == 10)
                     goto cancel;
                 if (TrialMenuPage == 11) {
-                    if ((TrialMissionSettingsData.flags & 15) != (TrialMenuWorkingSettings.flags & 15))
+                    if ((TrialMissionSettingsData.flags & TRIAL_MISSION_OBJECTIVE_MASK) != (TrialMenuWorkingSettings.flags & TRIAL_MISSION_OBJECTIVE_MASK))
                         objective_changed = 1;
                     TrialMissionSettingsData = TrialMenuWorkingSettings;
                     TrialMissionSettingsData.records[0].time_ticks = -1;

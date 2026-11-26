@@ -9,7 +9,7 @@ short ThinkActorPatrol(void)
     z = PlayerActor->position->vz - CurrentActor->position->vz;
     distance = SquareRoot0(x * x + z * z);
     if (CurrentActor->kind == 0x11 ||
-        (CurrentActor->kind == 0x10 && (TrialMissionFlags & 0xf) == 4))
+        (CurrentActor->kind == 0x10 && (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 4))
     {
         if (CurrentActor->kind == 0x10 && TrialEscortState == 2)
         {

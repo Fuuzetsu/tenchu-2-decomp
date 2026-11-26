@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 432 |
+| TRIAL.EXE | 433 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,293 |
+| Total, counting shared functions once per image | 1,294 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -172,10 +172,13 @@ widths; the password gate and stored checksum are identified in the menu module.
 Cache removal/publication has a complete draft with scheduling differences.
 The complete name-entry controller now matches, including category/range selection,
 five-row keyboard navigation, two-byte editing and all cursor/panel rendering.
-Category names are confirmed from the original T2 font archive.
+Category names are confirmed from the original T2 font archive. The complete
+mission-settings page also matches, together with its switch table, 24/16/8-byte
+editing limits and objective/map/character label catalogs. Objective-mask and
+required-stealth names now connect these settings to the mission, HUD and AI.
 
-The total of 1,329 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,293
+The total of 1,330 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,294
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17780,6 +17783,35 @@ audits remain unfinished. The full goal stays active.
 Ignored static evidence is .build/trial-name-entry-20261127/; font data was read
 from the user's existing volume and remains uncommitted. Continue the remaining
 main/trial matching gaps, mission-settings/file pages and menu module recovery.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Matching trial mission-settings page (2026-11-27)
+
+Starting from 9a3feeb, the complete mission-settings controller adds 3,008 exact
+text bytes, a 20-byte switch table and six-byte local edit-length initializer.
+It covers all eight fields, accepted text publication, map availability, locked
+map navigation, objective/character/stealth/time changes and the complete display
+path. The original title distinction is explicit: 32 stored/copied bytes but
+24 editable bytes. The function and its layout now have descriptive names.
+
+Objective-mask and required-stealth names connect the settings to mission failure,
+HUD, actor placement/creation, editor and AI consumers without changing their
+instructions. Three exact label catalogs recover the objective, map and character
+pointer tables and their Japanese text: 96 data, 143 sdata and nine rodata bytes.
+Other adjacent catalogs and the complete menu module remain recovery work.
+
+TRIAL reaches 433 game C plus eighteen retained SDK functions (451 functions /
+198,740 text bytes / 323 units), with 40 complete game drafts and six handwritten
+game functions. TRIAL data is 25,624 bytes in 21 data-only units, rodata 1,827 and
+sdata 192. Overall matching C is 1,294 game plus 36 SDK functions, 602,792 text
+bytes in 977 units; data becomes 96,052 bytes in 114 data-only units, rodata 6,645
+and sdata 1,038. Main's 29 drafts and source/data boundary audits remain open.
+
+Ignored static evidence is .build/trial-settings-20261127/. Continue the main/trial
+matching gaps, trial file/card controllers and loadable menu-module recovery.
+The full goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.

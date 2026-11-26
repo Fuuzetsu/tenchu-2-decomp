@@ -8994,6 +8994,72 @@
         "TrialMenuPressedInput",
         "TrialMenuPageBackground"
       ]
+    },
+    {
+      "start": "0x42658",
+      "size": 3008,
+      "source": "src/trial.exe/menu_settings.c",
+      "functions": [
+        "UpdateTrialMissionSettings"
+      ],
+      "gp_externs": [
+        "TrialMenuSettingsTextPending",
+        "TrialMenuSettingRow",
+        "TrialMenuNameAccepted",
+        "TrialMenuSettingsChanged",
+        "TrialMenuEntryMode",
+        "TrialMenuPressedInput",
+        "TrialMenuNameLength",
+        "TrialMenuPageBackground"
+      ],
+      "rodata": {
+        "start": "0x178c",
+        "size": 20
+      },
+      "sdata": {
+        "start": "0x72764",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_objective_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x69104",
+        "size": 32
+      },
+      "sdata": {
+        "start": "0x72844",
+        "size": 53
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_map_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x69124",
+        "size": 48
+      },
+      "sdata": {
+        "start": "0x7287c",
+        "size": 61
+      },
+      "rodata": {
+        "start": "0x1b70",
+        "size": 9
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_character_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x69154",
+        "size": 16
+      },
+      "sdata": {
+        "start": "0x728bc",
+        "size": 29
+      }
     }
   ],
   "trial/datamng.bin": [

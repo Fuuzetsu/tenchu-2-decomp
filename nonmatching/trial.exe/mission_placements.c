@@ -19,7 +19,7 @@ void SetupTrialMissionActors(void)
     PlayerActor->position->pad = ((placement->route[0] & 12) << 8) + 2048;
     PlayerActor->rotation->vy = PlayerActor->position->pad;
     PlayerActor->home = *PlayerActor->position;
-    objective = TrialMissionFlags & 15;
+    objective = TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK;
     ReadPadPorts();
     for (i = 1; i < 20; i++) {
         placement = &TrialMapPlacements[i];

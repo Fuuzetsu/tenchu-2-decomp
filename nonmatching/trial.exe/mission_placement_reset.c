@@ -28,7 +28,7 @@ int ResetTrialMissionPlacements(short reset)
         placements[0].row = 2;
         placements[0].route[0] = 0x88;
     }
-    switch (TrialEditorMissionData.header.flags & 15) {
+    switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
     case 0:
         placements[1].kind = 0xed;
         count = 1;

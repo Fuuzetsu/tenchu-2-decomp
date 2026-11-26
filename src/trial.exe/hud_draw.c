@@ -74,7 +74,7 @@ void DrawTrialMissionHud(void)
         HudPulse = 0;
 
     DrawTrialMissionTimer();
-    if ((TrialMissionFlags & 15) == 2) {
+    if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 2) {
         sprite = &TrialEnemyCountSprites[(GameTick & 2) >> 1];
         sprite->r = 255;
         sprite->x = -40;

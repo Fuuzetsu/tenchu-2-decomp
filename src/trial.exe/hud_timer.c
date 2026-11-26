@@ -14,7 +14,7 @@ void DrawTrialMissionTimer(void)
     } else if (ticks > TRIAL_TICKS_PER_SECOND * 60 * 60 - 1)
         ticks = TRIAL_TICKS_PER_SECOND * 60 * 60 - 1;
     DrawTrialClock(-36, -100, ticks);
-    if (TrialMissionFlags & 16)
+    if (TrialMissionFlags & TRIAL_MISSION_REQUIRE_STEALTH)
         DrawSprite(&TrialObjectiveSprite, 1);
     DrawTrialTimeNotice();
 }

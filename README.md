@@ -45,11 +45,11 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,293 matching game C functions across thirteen images**, counting shared
+There are **1,294 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 432 matching game
+currently identified game-region boundaries. TRIAL.EXE has 433 matching game
 functions and 40 complete nonmatching game drafts. Its settings reset, two-byte
 name trimming/cursor helpers and font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
@@ -62,6 +62,9 @@ filename generation, title preparation, card-title copying and the sampled
 checksum also match, with readable file-string data and metadata fields.
 Cache removal/publication has a complete draft. The complete name-entry screen
 now matches too, with named keyboard categories, cursor state, editing and rendering.
+The complete mission-settings page, switch table and objective/map/character
+label catalogs also match; its stealth and objective bits are named through
+mission, HUD and AI consumers.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
