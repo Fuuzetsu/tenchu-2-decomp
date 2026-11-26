@@ -597,7 +597,7 @@ def main():
     count = check_dispatch(machines)
     cleanup = check_cleanup(machines)
     code = compile_fixture(
-        ROOT / "nonmatching/game.exe/map_object_collision.c",
+        ROOT / "src/game.exe/map_object_collision.c",
         DRAFT,
         ("MapDynamicObjects", "MapObjectDimensions"),
     )

@@ -36,7 +36,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 484 |
+| GAME.EXE | 485 |
 | TRIAL.EXE | 399 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
@@ -48,9 +48,9 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,185 |
+| Total, counting shared functions once per image | 1,186 |
 
-GAME.EXE also has 30 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 34 game/engine
@@ -83,8 +83,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,221 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,185
+The total of 1,222 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,186
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -93,7 +93,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 30 main game/engine matching gaps, readability,
+Prioritize the 29 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -16845,3 +16845,41 @@ tests plus Python lint/format for 297 files. No game runtime checks were run.
 Continue the remaining main/trial engine matches, readable standalone screen
 controllers, and complete game-code/data boundaries. The overall goal is active
 and incomplete; matching and humanisation remain the only completion criteria.
+
+## Main-game map-object collision match and boundary review (2026-11-27)
+
+Starting from dd67ac2, RegisterMapObjectCollision at 8004dea0 matches all 564
+bytes. The three non-solid object cases now use separate branches, retaining the
+original unsigned-halfword mask on the kind-minus-six comparison. Combining the
+cases had allowed the compiler to remove that mask and emit 560 bytes. The
+readable C preserves collision allocation, square and rotated bounds, owner
+publication, and contact flags. It moves from nonmatching/game.exe to src/game.exe.
+
+GAME now has 485 matching game functions plus eighteen retained SDK functions
+(503 / 281,060 C text bytes / 381 units), 29 complete game drafts and six reviewed
+handwritten game functions. Global totals are 1,186 matching game functions plus
+36 SDK functions (1,222 / 571,460 C text bytes / 916 text units). Data ownership
+and every other image's counts are unchanged.
+
+A fresh static inventory of the bounded main game region 800140bc..80066410
+finds all 520 identified entries reviewed, no uncovered intervals and no direct
+call targets lacking reviewed entries. Of 226 data-pointer targets inside
+functions, 212 are already owned local labels; the other fourteen all belong to
+ControlCurrentActorAttack's drafted switch table at 8001270c..80012764. The sole
+automatic extent disagreement is the disassembler's SystemOut span absorbing
+the separately reviewed DebugMenu function. This supports the existing bounded
+census; it does not establish complete code/data ownership or humanisation in
+all images. Library-region gaps remain outside the game recovery queue.
+
+Main/trial corpse-AI source probes and trial input-dispatch branch probes remain
+nonmatching and unadopted. The trial corpse phase-zero early return narrows the
+remaining differences to six epilogue instructions, but is not counted as a
+match. Trial input still differs around its phase-two radar update.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks were added or
+run. Ignored evidence is under .build/object-collision-20261127/,
+.build/main-boundaries-20261127/, .build/actor-corpse-20261127/ and
+.build/trial-input-20261127/. Continue the remaining main/trial engine matches,
+standalone/module recovery and code/data humanisation; the overall goal remains
+active and incomplete.

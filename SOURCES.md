@@ -19173,3 +19173,35 @@ Ignored byte comparisons, relocation review and build logs are under
 .build/footprint-extend-20261127/. No runtime checks are added or executed, and
 all sibling repositories remain read-only. Required check-all passes all thirteen
 exact images; test passes 37 build-tool tests and Python lint/format for 297 files.
+
+## Main-game collision registration match and bounded census (2026-11-27)
+
+Primary evidence is the hash-verified JP GAME.EXE recorded in config/images.json,
+8004dea0..8004e0d4. The existing complete RegisterMapObjectCollision draft now
+matches all 564 bytes as src/game.exe/map_object_collision.c. Its earlier source
+provenance remains recorded in the map-object recovery entry above; no external
+implementation or debug identity is newly imported.
+
+Separate kind-20, kind-5 and unsigned-halfword kind-6/7 branches recover the
+original ANDi at 8004e094 without padding or compiler-specific workarounds. The
+initial collision sentinel, repeated -1 store, allocation, square/rotated bounds,
+object owner and non-solid flags all remain in the exact C body. The dimensions
+and object arrays retain their verified GP-relative bindings. Every linked text
+byte agrees with the original, including branches and call targets.
+
+The static instruction inventory covers the currently bounded game region
+800140bc..80066410: 520 reviewed entries, no uncovered bytes and no unreviewed
+direct-call targets. Its data-pointer report has 226 interior targets, of which
+212 are already owned labels. The other fourteen point into the complete but
+nonmatching ControlCurrentActorAttack draft; their pointer words span
+8001270c..80012764. The automatic SystemOut extent absorbs DebugMenu, whereas
+the reviewed 36-byte and 1,012-byte boundaries separate them. This review does
+not claim that the bounded census is a complete whole-image source/data audit.
+
+Ignored evidence is .build/object-collision-20261127/ and
+.build/main-boundaries-20261127/. Corpse-AI and trial input probes remain ignored
+and unadopted under .build/actor-corpse-20261127/ and
+.build/trial-input-20261127/. The historical collision fixture only receives the
+moved source path; it was not executed. All thirteen exact image comparisons and
+required build-tool tests/lint pass. No game runtime checks were added or run,
+and sibling repositories remain unchanged.

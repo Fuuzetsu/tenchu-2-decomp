@@ -4601,6 +4601,18 @@
         "start": "0x774c8",
         "size": 4
       }
+    },
+    {
+      "start": "0x3c6a0",
+      "size": 564,
+      "source": "src/game.exe/map_object_collision.c",
+      "functions": [
+        "RegisterMapObjectCollision"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapObjectDimensions"
+      ]
     }
   ],
   "game/event.bin": [

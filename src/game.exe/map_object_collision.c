@@ -31,9 +31,12 @@ void RegisterMapObjectCollision(int object)
         contact = &ActorCollisions[collision];
         contact->offset.flags = COLLISION_OBJECT;
         contact->owner = (Actor *)&MapDynamicObjects[object];
-        if (MapDynamicObjects[object].kind == 20 ||
-            MapDynamicObjects[object].kind == 5 ||
-            (unsigned short)(MapDynamicObjects[object].kind - 6) < 2)
+        /* These keep contact records without blocking actor movement. */
+        if (MapDynamicObjects[object].kind == 20)
+            contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
+        else if (MapDynamicObjects[object].kind == 5)
+            contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
+        else if ((unsigned short)(MapDynamicObjects[object].kind - 6) < 2)
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
     }
 }
