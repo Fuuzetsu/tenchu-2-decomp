@@ -7,14 +7,16 @@
 /* The menu copies this entire 0x80-byte slice at mission offset 0x200.
  * Unassigned bytes keep their original storage and behavior. */
 typedef struct TrialMenuMissionSettings {
-    unsigned int unknown00;
+    unsigned int file_id;
     short map;
     unsigned short flags;
     short character_option, time_limit_seconds;
-    unsigned char unknown0c[0x38];
+    char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
     short unknown74;
-    unsigned char unknown76[10];
+    unsigned char unknown76[2];
+    unsigned int checksum;
+    unsigned char unknown7c[4];
 } TrialMenuMissionSettings;
 
 /* The editor's sixteen-byte layout extends the shared ten-byte menu layout.
@@ -104,6 +106,17 @@ enum TrialMenuFormatPhase {
     TRIAL_FORMAT_UNFORMATTED_NOTICE = 7
 };
 extern short TrialMenuFormatPhase;
+extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
+extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
+extern char *TrialMenuMapNames[];
+/* Entry 0 aliases working settings; entries 2/3 mirror the two card ports. */
+extern TrialMenuMissionSettings *TrialMenuMissionLists[];
+extern short TrialMenuMissionCounts[];
+extern char TrialMenuCardFileNames[2][15][24];
+enum TrialMenuCacheOperation {
+    TRIAL_CACHE_REMOVE = 1,
+    TRIAL_CACHE_PUBLISH = 2
+};
 
 void RunTrialSession(void);
 void LoadTrialMenu(void);
@@ -144,6 +157,11 @@ void FreeTrialMenuPreviews(void);
 short RunTrialMapEditor(void);
 void UpdateTrialMissionRecord(void);
 void ResetTrialMenuSettings(TrialMenuMissionSettings *settings);
+void MakeTrialMissionFileName(char *destination);
+void PrepareTrialMissionTitle(void);
+void CopyTrialMissionCardTitle(TrialEditorMission *mission);
+unsigned int CalculateTrialMissionChecksum(const TrialEditorMission *mission);
+void UpdateTrialMissionCache(int operation, short port, short index);
 void TrimTrialMenuSpaces(char *text, int capacity);
 int GetTrialMenuTextEnd(char *text, int capacity);
 unsigned short GetTrialMenuFontCode(int index);

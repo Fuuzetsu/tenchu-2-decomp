@@ -8928,6 +8928,50 @@
         "start": "0x68bf0",
         "size": 528
       }
+    },
+    {
+      "start": "0x45a70",
+      "size": 508,
+      "source": "src/trial.exe/mission_filename.c",
+      "functions": [
+        "MakeTrialMissionFileName"
+      ]
+    },
+    {
+      "start": "0x45c6c",
+      "size": 404,
+      "source": "src/trial.exe/mission_title.c",
+      "functions": [
+        "PrepareTrialMissionTitle"
+      ]
+    },
+    {
+      "start": "0x45e00",
+      "size": 80,
+      "source": "src/trial.exe/mission_card_title.c",
+      "functions": [
+        "CopyTrialMissionCardTitle"
+      ]
+    },
+    {
+      "start": "0x462e4",
+      "size": 96,
+      "source": "src/trial.exe/mission_checksum.c",
+      "functions": [
+        "CalculateTrialMissionChecksum"
+      ]
+    },
+    {
+      "source": "src/trial.exe/mission_file_strings.c",
+      "functions": [],
+      "data": {
+        "start": "0x1730",
+        "size": 16
+      },
+      "sdata": {
+        "start": "0x72788",
+        "size": 14
+      }
     }
   ],
   "trial/datamng.bin": [

@@ -2,6 +2,7 @@
 #define TENCHU2_TRIAL_AI_H
 
 #include "actor_ai.h"
+#include "menu_card.h"
 
 typedef struct TrialActorWaypoint {
     int x, z;
@@ -15,7 +16,8 @@ typedef struct TrialActorPatrol {
 
 /* Reviewed prefix of the larger editor mission record. */
 typedef struct TrialMissionHeader {
-    unsigned char unknown000[0x204];
+    MenuCardFileHeader card;
+    unsigned int file_id;
     short map;
     unsigned short flags;
     short character_option; /* Zero retains the selection; otherwise one-based. */

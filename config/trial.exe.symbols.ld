@@ -1272,3 +1272,19 @@ PROVIDE(MemCardFormat = 0x80075320);
 PROVIDE(TrialMenuPage7Layout = 0x8007a3f0);
 PROVIDE(TrialMenuPage5Layout = 0x8007a4c0);
 PROVIDE(TrialMenuPage6Layout = 0x8007a520);
+
+/* Mission file metadata and its sampled integrity check. */
+PROVIDE(MakeTrialMissionFileName = 0x80057270);
+PROVIDE(PrepareTrialMissionTitle = 0x8005746c);
+PROVIDE(CopyTrialMissionCardTitle = 0x80057600);
+PROVIDE(CalculateTrialMissionChecksum = 0x80057ae4);
+PROVIDE(TrialMissionFilePrefix = 0x80012f30);
+PROVIDE(TrialMissionFileIdFormat = 0x80083f88);
+PROVIDE(TrialMissionAuthorOpen = 0x80083f90);
+PROVIDE(TrialMissionAuthorClose = 0x80083f94);
+PROVIDE(TrialMenuMapNames = 0x8007a924);
+PROVIDE(strcat = 0x80071dc0);
+PROVIDE(UpdateTrialMissionCache = 0x80057650);
+PROVIDE(TrialMenuMissionLists = 0x8007a2e0);
+PROVIDE(TrialMenuMissionCounts = 0x80083efc);
+PROVIDE(TrialMenuCardFileNames = 0x800c0240);

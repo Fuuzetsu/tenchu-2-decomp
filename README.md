@@ -45,19 +45,22 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,288 matching game C functions across thirteen images**, counting shared
+There are **1,292 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 427 matching game
-functions and 39 complete nonmatching game drafts. Its settings reset, two-byte
+currently identified game-region boundaries. TRIAL.EXE has 431 matching game
+functions and 40 complete nonmatching game drafts. Its settings reset, two-byte
 name trimming/cursor helpers and font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
 centered, time/number and full-width renderers also match, together with seven
 card-status notices and their activity indicator. Three confirmation wrappers
 and the shared yes/no label data match; their complete controller draft retains
 one four-byte scheduling difference. The extended colour/blend layout renderer
-and its three page tables match; card formatting has a complete draft. MENU.EXE has 120 matching game
+and its three page tables match; card formatting has a complete draft. Mission
+filename generation, title preparation, card-title copying and the sampled
+checksum also match, with readable file-string data and metadata fields.
+Cache removal/publication has a complete draft. MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank

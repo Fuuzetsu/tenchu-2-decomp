@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 427 |
+| TRIAL.EXE | 431 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,12 +49,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,288 |
+| Total, counting shared functions once per image | 1,292 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 39 game/engine
+complete game source/data ownership or humanisation. TRIAL has 40 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -166,9 +166,13 @@ wrappers and yes/no label data also match; the shared confirmation controller is
 a complete draft with one remaining four-byte scheduling difference. The extended
 colour/blend layout renderer and its three page tables match. Card formatting is
 a complete draft, with the original two confirmations and delayed call retained.
+Mission filename generation, title preparation, card-title copying and the sampled
+mission checksum now match. Their title/author/password fields have verified
+widths; the password gate and stored checksum are identified in the menu module.
+Cache removal/publication has a complete draft with scheduling differences.
 
-The total of 1,324 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,288
+The total of 1,328 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,292
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17710,6 +17714,39 @@ data-only units. Main's 29 drafts and whole-image/data ownership remain open.
 Ignored evidence is .build/trial-format-layout-20261127/. Continue remaining
 main/trial matching gaps, trial page/card controllers and game data ownership.
 The full goal remains active and incomplete.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial mission filenames, titles and checksum (2026-11-27)
+
+Starting from b2b40fb, four mission-file helpers add 1,088 exact text bytes in
+four units. Filename generation preserves the initial sixteen-bit seed and
+unmasked collision increments. Title preparation keeps the original trimming,
+map/author default and fixed-width copies; publishing to the PSX card header
+retains its 64-byte read across an unterminated 32-byte mission title. The
+sampled checksum sums precisely the metadata and placement ranges used by the
+menu's save/load paths. Their four file strings add sixteen data and fourteen
+small-data bytes in one data-only unit.
+
+The full mission and menu settings now name file_id, title[32], author[16],
+password[8] and checksum at mission offset 0x278. The menu's masked display and
+eight-byte comparison confirm the password field; the author suffix is preserved
+in default titles. Existing member offsets and whole-record sizes are unchanged.
+The cache-update helper has a complete 552-byte draft covering removal and
+publication. Five instruction words still differ in address/load scheduling;
+its source is not integrated or counted as matching.
+
+TRIAL reaches 431 game C plus eighteen retained SDK functions (449 functions /
+192,888 text bytes / 321 units), with 40 complete game drafts and six handwritten
+game functions. Data is 25,528 bytes in eighteen data-only units, with 43 sdata
+bytes. Overall matching C is 1,292 game plus 36 SDK functions, 596,940 text bytes
+in 975 units; rodata stays 6,616, sdata becomes 889 and data 95,956 bytes in 111
+data-only units. Main's 29 drafts and complete source/data ownership remain open.
+
+Ignored static evidence is .build/trial-file-metadata-20261127/. Continue the
+main/trial matching gaps, remaining trial page/card controllers and the module
+code/data audit. The full goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.

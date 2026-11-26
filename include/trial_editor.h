@@ -24,10 +24,12 @@ typedef struct TrialEditorMissionRecord {
  * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
     TrialMissionHeader header;
-    unsigned char unknown020c[0x38];
+    char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
     short unknown0274;
-    unsigned char unknown0276[10];
+    unsigned char unknown0276[2];
+    unsigned int checksum;
+    unsigned char unknown027c[4];
     TrialPackedCell packed_map[32][32];
     unsigned char unknown0a80[0x800];
     TrialMapPlacement placements[20];

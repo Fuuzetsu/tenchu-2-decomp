@@ -20304,3 +20304,65 @@ and include at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 establish no source basi
 for that frame. No sibling implementation is imported or changed. Ignored
 compile/disassembly evidence is .build/trial-format-layout-20261127/.
 No game runtime checks run.
+
+## Trial mission file metadata and helpers (2026-11-27)
+
+Primary evidence is the hash-verified JP TRIAL.EXE and trial/menulay.bin. The
+settings page's 80053f38/80053f48/80053f5c paths select 32/16/8-byte copies into
+settings offsets 0x0c/0x2c/0x3c. Drawing at 800546d4 uses sixteen bytes for the
+second field; 800546e8 renders the eight-byte field as four full-width asterisks.
+The menu module's 800ce2c0 gate and 800ce5ac eight-byte strncmp establish the
+password role. These are title, author and password in the mission's corresponding
+0x20c/0x22c/0x23c fields; retained records still begin at 0x244. The author name
+also supplies the parenthesized suffix in the generated default title.
+
+Read-only consultation of ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e, specifically
+crates/tenchu-assets/src/trial/mission.rs, supplies the T1 title/author/password
+naming candidate. Its serialized 32/18/18 widths differ from the verified T2
+32/16/8 layout and are not imported. No sibling source is changed or copied.
+
+MakeTrialMissionFileName at 80057270/508 now matches exactly. It initializes the
+existing 512-byte card header, then seeds file_id at mission+0x200 from signed
+map/flags/character/time shorts and unsigned title[0]/title[2]/author[0]/author[2]
+bytes. Only this initial sum is narrowed to sixteen bits. It formats the ID with
+%04x, copies the sixteen-byte BISLPS-03040T2T prefix including its terminator,
+appends the number and checks the current port's live SDK directory. A collision
+increments the full 32-bit ID without masking and repeats. Original expression
+grouping, live port/count reloads and unaligned prefix copying are preserved.
+
+PrepareTrialMissionTitle 8005746c/404 and CopyTrialMissionCardTitle 80057600/80
+also match. Preparation copies 32 bytes to a 64-byte local buffer, terminates it
+at 32, trims two-byte spaces and copies all 32 bytes back. An empty title defaults
+to the map name, with the author parenthesized when present; it again copies
+exactly 32 bytes and always publishes the card title. Publication clears all
+68 bytes of its local buffer, then retains two 64-byte strncpy calls. The first
+read starts at the mission's 32-byte title and can cross into author, password
+and eight bytes of the first record if no zero occurs. No extra terminator,
+bounds check or narrowed copy is introduced.
+
+CalculateTrialMissionChecksum 80057ae4/96 matches exactly: seed 64 plus seventeen
+words at mission+0x200, then eight words each at 0x1280 and 0x1eac, the starts of
+placements 0 and 19. Addition wraps at 32 bits. It excludes the records, terrain,
+most patrol data and the checksum field itself. Save callers write the result
+at 0x278; the menu module's 800d30d0 and 800d38dc load-validation paths compare
+that stored value with this function's result. The stored word and file header
+now have types in both the full mission and its 128-byte menu-settings view.
+
+The four file strings have exact C ownership: sixteen data bytes at 80012f30,
+plus fourteen small-data bytes at 80083f88, including the original alignment
+between %04x, ( and ). Following padding remains preserved. No SDK bodies are
+added; strcat at 80071dc0 is an opaque string-library call boundary.
+
+UpdateTrialMissionCache 80057650/552 has a complete 552-byte draft. Remove mode
+compacts all slots through index 13, copies each 128-byte settings record and
+24-byte filename, then decrements the menu count, directory count and used blocks.
+Publish mode copies mission bytes 0x200..0x27f to the selected settings for a
+negative port, or to the indexed card cache otherwise. Other modes do nothing.
+The pointer table is 8007a2e0, counts 80083efc and filenames 800c0240; table entry
+zero aliases TrialMenuWorkingSettings and entries two/three select card ports.
+Five instruction words still differ in count-address and selected-pointer
+scheduling. Struct/memcpy, member/byte-pointer and local-scope variants were
+compared statically; no padding or forced registers are used, and the draft
+receives no matching credit. Ignored evidence is
+.build/trial-file-metadata-20261127/. No game runtime checks run.
