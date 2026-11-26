@@ -370,3 +370,6 @@ PROVIDE(MemCardAccept = 0x8012c918);
 PROVIDE(MemCardReadFile = 0x8012d2c0);
 PROVIDE(MemCardWriteFile = 0x8012d4e0);
 PROVIDE(MemCardGetDirentry = 0x8012d700);
+PROVIDE(InitMenuCardFileHeader = 0x80109c50);
+PROVIDE(MenuCardIconPalette = 0x8012ff50);
+PROVIDE(MenuCardIconFrames = 0x8012ff70);

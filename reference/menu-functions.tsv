@@ -110,3 +110,4 @@
 80109638	1268	PollMenuMemoryCard	Complete shared C draft at nonmatching/menu.exe/card_poll.c emits 1248 bytes; two intermediate flag writes are combined; explicit requests, alternating idle scan, callback and completion states reviewed
 80109b2c	48	SyncMenuMemoryCard	Exact shared C; forwards sync mode and publishes command/result through the original global words
 80109b5c	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count
+80109c50	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate

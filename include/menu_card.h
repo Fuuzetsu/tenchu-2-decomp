@@ -13,6 +13,15 @@ typedef struct MenuCardDirectoryEntry {
     unsigned char system[4];
 } MenuCardDirectoryEntry;
 
+/* The first 512 bytes of a save block, before the game payload. */
+typedef struct MenuCardFileHeader {
+    unsigned char magic[2], icon_type, blocks;
+    char title[64];
+    unsigned char reserved[28];
+    unsigned short palette[16];
+    unsigned char icons[3][128];
+} MenuCardFileHeader;
+
 enum MenuCardResultCode {
     MENU_CARD_RESULT_OK = 0,
     MENU_CARD_RESULT_MISSING = 1,
@@ -59,7 +68,8 @@ enum MenuCardMessage {
 
 enum MenuSaveFileLayout {
     MENU_SAVE_BLOCK_BYTES = 8192,
-    MENU_SAVE_PAYLOAD_OFFSET = 512
+    MENU_SAVE_PAYLOAD_OFFSET = 512,
+    MENU_SAVE_ICON_THREE_FRAMES = 0x13
 };
 
 extern char *MenuCardMessages[];
@@ -77,6 +87,9 @@ int PollMenuMemoryCard(int port);
 void StopMenuMemoryCard(void);
 int SyncMenuMemoryCard(int mode);
 int ReadMenuCardDirectory(int port);
+void InitMenuCardFileHeader(MenuCardFileHeader *header, const char *title);
+
+extern unsigned char MenuCardIconPalette[32], MenuCardIconFrames[3][128];
 
 extern int MenuCardCommand, MenuCardBlocksUsed[];
 extern int MenuCardLastPort, MenuCardActivePort, MenuCardExplicitCheck;

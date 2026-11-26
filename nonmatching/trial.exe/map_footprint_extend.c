@@ -10,12 +10,12 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
     int column = (ground->x1 + 3200) / 200;
     unsigned short footprint = ~ground->division;
     short edges = 0;
-    int first_row = row - 1, last_row = row + 1;
-    int first_column = column - 1, last_column = column + 1;
+    int first_row, last_row, first_column, last_column;
     int r, c, neighbor;
     short mask, *rectangle;
     short i, left, right, bottom, top;
 
+    first_row = row - 1;
     if (first_row < 0) {
         first_row = row;
         if (footprint == 0x0660) {
@@ -24,6 +24,7 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         } else if (footprint == 0x0ff0)
             ground->division &= 0x000f;
     }
+    last_row = row + 1;
     if (last_row >= 32) {
         last_row = row;
         if (footprint == 0x0660) {
@@ -32,6 +33,7 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         } else if (footprint == 0x0ff0)
             ground->division &= 0xf000;
     }
+    first_column = column - 1;
     if (first_column < 0) {
         first_column = column;
         if (footprint == 0x0660) {
@@ -40,6 +42,7 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         } else if (footprint == 0x6666)
             ground->division &= 0x8888;
     }
+    last_column = column + 1;
     if (last_column >= 32) {
         last_column = column;
         if (footprint == 0x0660) {
@@ -62,11 +65,11 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         for (c = first_column; c <= last_column; c++) {
             if (r == row && c == column)
                 continue;
-            neighbor = (r - row + 1) * 3 + c - column + 1;
+            neighbor = (r - row + 1) * 3 + (c - column + 1);
             mask = GetTrialObjectFootprint(r, c, ground->y);
             switch (footprint) {
             case 0x0660:
-                if (!(mask & TrialFootprintNeighborTests[neighbor]))
+                if (!((unsigned short)mask & TrialFootprintNeighborTests[neighbor]))
                     ground->division &= TrialFootprintNeighborMasks[neighbor];
                 break;
             case 0x0ff0:
@@ -81,7 +84,10 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
                 if (neighbor == 5 && (mask & 0x1001) != 0x1001)
                     ground->division &= 0x7777;
                 break;
+            /* Half-cell shapes do not extend into adjacent cells. */
+            case 0x00ff:
             case 0x3333:
+            case 0xff00:
             case 0xcccc:
                 break;
             }

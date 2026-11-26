@@ -191,3 +191,6 @@ PROVIDE(MenuCardAllFiles = 0x801b9938);
 PROVIDE(MemCardGetDirentry = 0x801af7fc);
 PROVIDE(InitMenuMemoryCard = 0x80192708);
 PROVIDE(PollMenuMemoryCard = 0x80192778);
+PROVIDE(InitMenuCardFileHeader = 0x80192d90);
+PROVIDE(MenuCardIconPalette = 0x801b1aa0);
+PROVIDE(MenuCardIconFrames = 0x801b1ac0);

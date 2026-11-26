@@ -8651,6 +8651,22 @@
         "start": "0x6ca74",
         "size": 4
       }
+    },
+    {
+      "start": "0x46a94",
+      "size": 696,
+      "source": "src/menu.exe/card_header.c",
+      "functions": [
+        "InitMenuCardFileHeader"
+      ]
+    },
+    {
+      "source": "src/trial.exe/map_footprint_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x68914",
+        "size": 80
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -10033,6 +10049,14 @@
         "start": "0xe0c",
         "size": 13
       }
+    },
+    {
+      "start": "0xa450",
+      "size": 696,
+      "source": "src/menu.exe/card_header.c",
+      "functions": [
+        "InitMenuCardFileHeader"
+      ]
     }
   ],
   "save.exe": [
@@ -10405,6 +10429,14 @@
       "source": "src/shared/save_checksum.c",
       "functions": [
         "CalculateSaveChecksum"
+      ]
+    },
+    {
+      "start": "0x5590",
+      "size": 696,
+      "source": "src/menu.exe/card_header.c",
+      "functions": [
+        "InitMenuCardFileHeader"
       ]
     }
   ],

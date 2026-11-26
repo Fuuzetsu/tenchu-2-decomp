@@ -19122,3 +19122,54 @@ probes and logs are ignored under .build/card-service-20261127/ and
 game functions and 1,212 C text bytes, plus the shared complete poll draft; no SDK
 or data ownership is added. Trial terrain-shading probes remain ignored and
 unadopted under .build/trial-engine-20261127/.
+
+## Shared save-header construction and trial footprint data (2026-11-27)
+
+The primary evidence is the hash-verified JP images recorded in config/images.json.
+InitMenuCardFileHeader occupies MENU 80109c50..80109f08, SAVE
+80192d90..80193048 and TRIAL 80058294..8005854c: 696 bytes per copy. Complete
+paired instruction comparisons resolve thirteen changed words in each alternate
+image as two SDK calls, absolute asset references and internal jumps. All three
+linked C bodies then match exactly under the pinned toolchain without GP externs.
+The MENU function returns at 80109f00 with its stack restore at 80109f04; the
+36-byte ClampInt at 80109f08 is separate. The old 732-byte inspection window was
+too broad and does not define source ownership.
+
+The read-only analysis seed is ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/80109c50.c. The adjacent
+8010da98.c save controller supplies caller context: it allocates 8,192 bytes,
+constructs the header and copies GameSaveState at offset 512 before a card write.
+The initializer's original instructions establish every field offset/copy length;
+its exact C keeps null-title storage, printf formatting and uncleared title tail.
+T1 layout context was read from ../tenchu-decomp/src/main.exe/memcard.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No T1 implementation or debug identity is
+assumed, and no SDK implementation is added.
+
+The preserved palette/icon spans start at MENU 8012ff50/8012ff70,
+SAVE 801b1aa0/801b1ac0 and TRIAL 8007a66c/8007a68c. Each palette is 32 bytes and
+its three contiguous frames total 384 bytes. Only references are added; no icon
+or palette asset bytes are committed or counted as recovered C data.
+
+The existing trial-footprint provenance above is extended with exact source for
+8007a114..8007a164: nine unsigned neighbor tests, nine unsigned extension masks,
+and nineteen signed rectangle masks plus a zero terminator. Two two-byte gaps
+between arrays are emitted by ordinary compiler alignment and match the image.
+This is an 80-byte data unit; no following terrain-offset data is absorbed.
+The center neighbor entry is zero and is skipped by the caller. Mask order,
+zero terminator, high-bit narrowing and the first-match rectangle search remain.
+T1's src/trial.exe/BuildTrialCollisionMap.c at the same revision was inspected for
+related mask usage; it does not supply this T2 extension implementation.
+
+The extension draft now explicitly includes both row-half and column-half
+orientations as non-extending switch cases, in addition to center and strips.
+Its caller bit test uses unsigned halfword coverage, and row/column bounds are
+computed in the original sequence. These changes recover the original 1,608-byte
+length and 80-byte frame but leave 152 instruction words different. No matching
+function credit is assigned. This supersedes the older 1,560/72 draft dimensions.
+
+Ignored byte comparisons, relocation review and build logs are under
+.build/card-header-20261127/; rejected extension probes are under
+.build/footprint-extend-20261127/. No runtime checks are added or executed, and
+all sibling repositories remain read-only. Required check-all passes all thirteen
+exact images; test passes 37 build-tool tests and Python lint/format for 297 files.

@@ -366,7 +366,7 @@
 8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
 80045808	680	ApplyTrialObjectFootprint	Exact trial C; callers 80047274/80047508, 4-by-4 masks, -600 height cutoff, strict rectangles and inherited T3 on unsupported kinds verified
 80045ab0	344	GetTrialObjectFootprint	Exact complete C; signed-short footprint kind and explicit rotation branches retain height rejection, empty-cell sentinel and uncovered 4-by-4 subdivision masks
-80045c08	1608	ExtendTrialObjectFootprint	Complete trial C draft compiles to 1560 bytes; callers 80046374/800463ac, neighbor masks, edge/corner extension, rectangular trim and aliasing verified
+80045c08	1608	ExtendTrialObjectFootprint	Complete C draft emits 1608 bytes and an 80-byte frame but 152 instruction words differ; all seven shape cases, exact neighbor/rectangle tables, callers 80046374/800463ac
 80046250	400	FinalizeTrialObjectSurfaces	Exact trial C; caller 8004789c, eligible-mask filtering, strict first-pair search, height ordering and skipped intermediate nodes verified
 800463e0	324	IsTrialTrapCovered	Complete trial C draft; 41 address/arithmetic scheduling words differ; callers 80046c18/800475c0, 12-byte cells and rotated probe offsets verified
 80046524	712	ShadeTrialTerrainModel	Complete trial C draft compiles to 708 bytes; caller 800469bc, four vertex offsets, rotation gates, texture-page distance rules and live face counts verified
@@ -503,3 +503,4 @@
 80057c7c	1268	PollMenuMemoryCard	Complete shared C draft at nonmatching/menu.exe/card_poll.c emits 1248 bytes; two intermediate flag writes are combined; explicit requests, alternating idle scan, callback and completion states reviewed
 80058170	48	SyncMenuMemoryCard	Exact shared C; forwards sync mode and publishes command/result through the original global words
 800581a0	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count
+80058294	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate

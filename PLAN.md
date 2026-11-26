@@ -37,18 +37,18 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 484 |
-| TRIAL.EXE | 398 |
+| TRIAL.EXE | 399 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 100 |
-| SAVE.EXE | 47 |
+| MENU.EXE | 101 |
+| SAVE.EXE | 48 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,182 |
+| Total, counting shared functions once per image | 1,185 |
 
 GAME.EXE also has 30 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -62,8 +62,10 @@ volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
 switch table now match; the title controller remains a complete nonmatching
 draft. Card initialization, shutdown, synchronization and directory enumeration
-now match in MENU/SAVE/TRIAL. Their shared poll controller has a complete
-nonmatching draft, with two intermediate flag stores still combined. Centered text matches in MENU/SAVE, and the custom
+now match in MENU/SAVE/TRIAL, together with the save-file header initializer.
+Their shared poll controller has a complete
+nonmatching draft, with two intermediate flag stores still combined. Centered
+text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
 MENU/SAVE/TRIAL; SAVE also shares the existing region setter. Further
@@ -81,8 +83,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,218 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,182
+The total of 1,221 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,185
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16803,3 +16805,43 @@ the indexed-face form emits 712 bytes but still differs in 64 words. No probe or
 compiler workaround is adopted. Continue main/trial engine matching, the poll
 controller's flag writes and remaining standalone/module boundaries. The complete
 matching and humanisation goal remains active.
+
+## Shared save-file headers and trial footprint tables (2026-11-27)
+
+Starting from 12dc2c9, InitMenuCardFileHeader matches all 696 bytes in MENU at
+80109c50, SAVE at 80192d90 and TRIAL at 80058294. The older menu analysis window
+included the following 36-byte ClampInt body at 80109f08; that is a distinct
+function and remains unowned. Full comparisons account for all thirteen changed
+call/address/jump words in each shared copy before compiling each target exactly.
+
+The typed 512-byte header retains SC magic, three-frame icon mode, one block,
+optional sprintf title, exactly 28 cleared reserved bytes, a 32-byte palette and
+three 128-byte icon copies. A null title leaves the title storage untouched; a
+non-null title remains a format string. Palette and icon assets remain in the
+original images. This is game-side save construction, with no new SDK source.
+
+Trial's two nine-entry neighbor-mask tables and its nineteen supported rectangular
+masks plus terminator now match from readable C. The data unit owns 80 bytes at
+8007a114, including the compiler's two inter-array alignment gaps. The tables
+explain which adjacent covered edges extend a cutout and which raised shapes can
+be trimmed into ordinary rectangles.
+
+ExtendTrialObjectFootprint now explicitly lists all seven input shapes, computes
+neighbor bounds as each edge is checked and keeps the neighbor bit test unsigned.
+Its complete draft reaches the original 1,608-byte size and 80-byte frame, versus
+1,560/72 previously, but 152 instruction words still differ. It remains outside
+matching coverage. Pointer/index and mask/flow probes are ignored under
+.build/footprint-extend-20261127/; polling helper probes also remain nonmatching.
+No padding, pinned registers, per-function flags or runtime checks were added.
+
+Global totals are 1,185 matching game functions plus 36 retained SDK functions
+(1,221 / 570,896 C text bytes / 915 text units). MENU has 101 / 28,700 / 75,
+SAVE 48 / 9,896 / 34, and TRIAL 399 game plus eighteen SDK functions
+(417 / 186,132 / 304). There are 77 data-only units / 91,904 initialized bytes.
+GAME remains 484 game matches and 30 drafts; TRIAL retains 34 game drafts.
+Required check-all passes all thirteen exact images. Test passes 37 build-tool
+tests plus Python lint/format for 297 files. No game runtime checks were run.
+
+Continue the remaining main/trial engine matches, readable standalone screen
+controllers, and complete game-code/data boundaries. The overall goal is active
+and incomplete; matching and humanisation remain the only completion criteria.
