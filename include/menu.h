@@ -43,6 +43,23 @@ enum MenuOption {
     MENU_OPTION_COUNT
 };
 
+enum MenuSaveOption {
+    MENU_SAVE_LOAD,
+    MENU_SAVE_WRITE,
+    MENU_SAVE_ENABLE
+};
+
+enum MenuSaveOptionsMode {
+    MENU_SAVE_CHOICES,
+    MENU_SAVE_LOADING,
+    MENU_SAVE_WRITING
+};
+
+enum MenuCardRequest {
+    MENU_CARD_OP_EXIST = 1,
+    MENU_CARD_CHECK_PENDING = 1
+};
+
 extern char MenuMovieModulePath[], TrialExecutablePath[];
 extern char TitleImageArchivePath[], OpeningMoviePath[], TitleMoviePath[];
 extern short TitleMovieFlags;
@@ -64,6 +81,11 @@ extern short MenuControlButtonFrames[4][9];
 extern short MenuVolumeSoundEffects[10], MenuVolumeMusicTracks[10];
 extern GsSPRITE *MenuButtonSprite, *MenuButtonLabelSprite;
 extern short MenuButtonPromptY;
+extern GsSPRITE *MenuFontSprite;
+extern MenuImageLayout SaveOptionsImageLayout[6], SaveOptionsBackdropLayout[3];
+extern int MenuSaveOptionsMode;
+extern unsigned int MenuCardFlags[];
+extern int MenuCardPort, MenuCardOperation;
 
 short SetMenuImageArchive(void *data);
 void DrawMenuImageLayout(MenuImageLayout *layout);
@@ -73,6 +95,9 @@ GsSPRITE *SliceMenuSpriteVertical(GsSPRITE *sprite, short divisions, short frame
 GsBG *GetMenuBackground(int index);
 void ClearMenuScreen(int fade);
 void SelectMenuFont(short font);
+void SetMenuFontMode(short mode);
+int UpdateMenuCardLoad(void);
+int UpdateMenuCardSave(void);
 void SetMenuFontRegions(RECT *regions);
 void InitMenuMemoryCard(void);
 int PollStartupMemoryCard(void);

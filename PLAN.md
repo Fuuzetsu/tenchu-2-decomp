@@ -32,7 +32,7 @@ is complete. Required build-tool tests/lint and exact byte comparisons remain.
 This supersedes all historical runtime, fixture and ordinary-play work queues
 below; old results are retained as history, not outstanding requirements.
 
-Current matching game-code counts, including the menu controls increment, are:
+Current matching game-code counts, including the menu save-options increment, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
@@ -43,11 +43,11 @@ Current matching game-code counts, including the menu controls increment, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 85 |
+| MENU.EXE | 87 |
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,141 |
+| Total, counting shared functions once per image | 1,143 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -57,8 +57,9 @@ drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
-volume, control-type and vibration screens match. Complete title, parent options and button-prompt controllers
-remain nonmatching drafts. Further screen/control flows and complete
+volume, control-type, vibration and save-options screens match. Complete title,
+parent options and button-prompt controllers remain nonmatching drafts. Further
+screen/control flows, memory-card dialogs and complete
 game-code inventories remain outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
@@ -67,8 +68,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
-The total of 1,177 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,141
+The total of 1,179 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,143
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16439,3 +16440,37 @@ GAME remains 482 game matches plus 32 drafts; TRIAL remains 386 plus 37.
 Continue those game/engine matches and humanisation, the remaining menu records,
 save and mission screens, and other standalone/module source and data boundaries.
 The complete game-code goal remains active; runtime validation is not pending work.
+
+## Exact save-options controller and shared layout (2026-11-26)
+
+Starting from 9249f2a, RunSaveOptionsMenu at 8010d170 matches all 876 bytes.
+Source names distinguish the load/save/toggle choices from the active dialog
+mode. A toggle immediately changes the saved byte; Cancel keeps the current
+value rather than restoring the entry value. A completed load reloads the byte
+and applies both saved audio volumes. Dialog mode pauses choice navigation and
+fade progression. The final exit iteration still draws/presents before clearing.
+
+The six choice records at 80130c54 continue directly into the three-record
+backdrop at 80130c90. The complete 90-byte source layout matches, including the
+shared terminator. The separate eight-byte SetMenuFontMode entry at 8010a738
+preserves the original no-op. Its name is descriptive, not a recovered symbol.
+Card load/save bodies and font selection remain separate unrecovered boundaries.
+
+The first controller compile differed by four bytes. An incomplete extern array
+for the card flags reproduces the original absolute address sharing; keeping the
+toggle's layout store before its saved-state store resolves the remaining order
+difference. No special compiler settings, artificial storage or runtime checks
+were used. Complete code/data byte comparisons close this increment.
+
+Required check-all passes all thirteen images; test passes 37 build-tool tests
+and Python lint/format for 297 files. MENU now has 87 matching game functions /
+23,020 text bytes / 62 text units, 92 read-only bytes and 1,032 initialized bytes
+in ten data units. Project totals are 1,143 matching game functions plus 36 SDK
+functions (1,179 / 556,896 C text bytes / 876 text units), with 75 data-only units /
+91,811 initialized bytes including 735 small-data bytes. Main/trial draft counts
+are unchanged. Logs and comparison listings are ignored under
+.build/menu-save-20261126/ and .build/match/.
+
+Continue game/engine matching and humanisation, remaining menu records/mission
+and card flows, and other standalone/module code and data. No runtime work remains
+in the plan; the source-recovery goal is still active and incomplete.

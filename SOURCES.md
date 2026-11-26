@@ -18789,3 +18789,32 @@ Exact rebuild results are in ignored .build/menu-controls-20261126/check-all.log
 all thirteen images pass. test.log records 37 build-tool tests and Python checks.
 The abandoned runtime-check expansion is ignored and contributes no requirement
 or coverage. All newly claimed code/data coverage comes from byte equality.
+
+## Save-options source and shared backdrop (2026-11-26)
+
+Hash-verified JP MENU.EXE supplies RunSaveOptionsMenu at 8010d170 / 876 bytes,
+the no-op at 8010a738 / 8, and 90 layout bytes at 80130c54. Complete source
+code/data matches under unchanged GCC 2.8.1/maspsx. The layout consists of six
+choice records followed by the three-record shared backdrop and terminator;
+the two entry addresses are verified by the controller's direct calls.
+
+Read-only seeds are ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/{8010d170,8010a738,8010a62c,
+801095c8,80109638,8010d580,8010da98}.c. The original instructions resolve the
+save-toggle store order, GP versus absolute addressing, signed comparisons and
+retained dialog mode. The load/save callees copy the save payload to/from the
+shared state, establishing their descriptive names. The card polling code passes
+port << 4 to MemCardExist/Accept/ReadFile/WriteFile and consumes operation 1 as
+an existence check, establishing the new interface names. These callees remain
+preserved original code; their bodies are not claimed as recovered C here.
+
+SetMenuFontMode names a font-related call boundary whose entire original body
+is return/nop. Font and records/save callers pass 0 or 1; no discarded behavior
+is reconstructed or assumed. The menu font pointer's RGB stores establish its
+GsSPRITE type. T1 src/menu.exe/OPTIONS.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted for context only; no
+implementation or debug identity was transferred. No sibling files were changed.
+
+Required exact rebuild and tool-test logs are ignored under
+.build/menu-save-20261126/. No game runtime checks were added or run.

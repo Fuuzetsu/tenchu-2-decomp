@@ -92,3 +92,5 @@
 8010c6b0	1568	RunVolumeMenu	Exact C; parent option route, held slider adjustment, live preview volume, ten samples, confirmation quantization, cancel restoration and track-3 restart verified
 8010ccd0	648	RunControlTypeMenu	Exact C; parent option route, signed four-type cycling, nine table-driven button labels, saved-byte confirmation and background-cache lifetime verified
 8010cf58	536	RunVibrationMenu	Exact C; parent option route, release-gated choice, saved-byte confirmation and preview/exit requests through persisted vibration gate verified
+8010a738	8	SetMenuFontMode	Original no-op preserved as exact C; descriptive font-related name from adjacent font code and callers passing 0 or 1; no recovered debug-name claim
+8010d170	876	RunSaveOptionsMenu	Exact complete C; load/save dialog dispatch, immediate saved-toggle publication, retained toggle on cancellation and shared backdrop verified against JP instructions

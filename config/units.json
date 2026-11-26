@@ -9503,6 +9503,14 @@
       ]
     },
     {
+      "start": "0xaf38",
+      "size": 8,
+      "source": "src/menu.exe/font_mode.c",
+      "functions": [
+        "SetMenuFontMode"
+      ]
+    },
+    {
       "start": "0xafc4",
       "size": 84,
       "source": "src/menu.exe/font_regions.c",
@@ -9578,6 +9586,21 @@
         "MenuInput",
         "MenuSelection",
         "MenuFade"
+      ]
+    },
+    {
+      "start": "0xd970",
+      "size": 876,
+      "source": "src/menu.exe/save_options.c",
+      "functions": [
+        "RunSaveOptionsMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade",
+        "MenuSaveOptionsMode"
       ]
     },
     {
@@ -9744,6 +9767,14 @@
       "data": {
         "start": "0x31304",
         "size": 40
+      }
+    },
+    {
+      "source": "src/menu.exe/save_options_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x31454",
+        "size": 90
       }
     }
   ],
