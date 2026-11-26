@@ -18864,3 +18864,25 @@ Required full-image comparisons and build-tool tests/lint pass; evidence is
 ignored under .build/engine-matching-20261126/. No game runtime checks were
 added or run. Main registration remains nonmatching and contributes no new
 coverage in this increment.
+
+## Trial static-object drawing match (2026-11-26)
+
+The hash-verified JP TRIAL.EXE body at 800485b0 / 1,032 bytes now matches
+src/trial.exe/map_object_static.c under the unchanged pinned compiler. A named
+signed-short relative X coordinate before the model-header lookup reproduces
+the original visibility-argument order and register allocation. Complete byte
+equality includes the existing frame, branches, narrowing and live model reads.
+
+The seed remains this repository's corresponding main source at 32b49e2, with
+trial behavior recovered from its original instructions and caller 800498c8.
+Earlier read-only context is ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-controllers/c/800503b0.c, and
+../tenchu-decomp/src/main.exe/WORLD.C::DrawConstruction at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No new external source or debug
+identity is imported; no sibling files were changed.
+
+Exact full-image comparisons and build-tool tests/lint pass. Their logs and
+the compiler comparisons are ignored under .build/engine-matching-20261126/.
+No game runtime checks were added or run. Dynamic-object drawing remains a
+separate nonmatching draft.

@@ -32,12 +32,12 @@ is complete. Required build-tool tests/lint and exact byte comparisons remain.
 This supersedes all historical runtime, fixture and ordinary-play work queues
 below; old results are retained as history, not outstanding requirements.
 
-Current matching game-code counts, including trial object collision, are:
+Current matching game-code counts, including trial static-object drawing, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 482 |
-| TRIAL.EXE | 387 |
+| TRIAL.EXE | 388 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -47,12 +47,12 @@ Current matching game-code counts, including trial object collision, are:
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,146 |
+| Total, counting shared functions once per image | 1,147 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 36 game/engine
+complete game source/data ownership or humanisation. TRIAL has 35 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -68,8 +68,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
-The total of 1,182 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,146
+The total of 1,183 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,147
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16533,3 +16533,30 @@ Logs and source comparisons are ignored in .build/engine-matching-20261126/.
 Continue main/trial matching and humanisation, remaining standalone/module code
 and the game-code/data boundary audit. Runtime checks are outside this work;
 the complete game-code goal remains active and incomplete.
+
+## Exact trial static-object drawing (2026-11-26)
+
+Starting from 54f5339, DrawStaticMapObjects at 800485b0 / 1,032 bytes matches
+completely and moves into src/trial.exe. Splitting the distance and visibility
+gates, then naming the signed-short camera-relative X coordinate and model header,
+resolves the eight remaining argument-setup differences. No compiler exceptions,
+artificial storage, fixed registers or gameplay changes are needed.
+
+The readable source retains signed kind rejection, the header-height thresholds,
+full versus three-quarter distance, pitch culling without a near exception and
+the 3,000-unit screen-test gate. Coordinate narrowing, live model/part reloads,
+rotation/root publication and final update/draw calls all match the original.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. TRIAL now has 388 matching game
+functions plus eighteen SDK functions (406 / 183,252 C text bytes / 294 units),
+with 35 game drafts remaining. Global totals are 1,147 matching game functions
+plus 36 SDK functions (1,183 / 560,980 C text bytes / 880 text units). Data
+ownership and GAME's 482 game matches / 32 drafts remain unchanged.
+
+The historical rendering checker now selects this source through the manifest;
+it was not run. Comparison/build logs are ignored under
+.build/engine-matching-20261126/. Dynamic-object drawing still differs in 28
+loop-index/model-table register words; named table, declaration and loop forms
+do not resolve them and were not adopted. Continue remaining main/trial matches,
+humanisation and standalone/module recovery. The complete goal remains active.

@@ -43,13 +43,21 @@ void DrawStaticMapObjects(int distance)
             x = object->position.vx - CameraActor->position->vx;
             z = object->position.vz - CameraActor->position->vz;
             range = Maximum3(abs(x), abs(y), abs(z));
-            if (range > distance * 3 / 4 ||
-                (range > 3000 && !IsMapObjectOnScreen(
-                    object->position.vx - CameraReferenceView.vpx,
-                    object->position.vy - TrialMapObjectModels[(short)object->kind]->header->signature -
-                        CameraReferenceView.vpy,
-                    object->position.vz - CameraReferenceView.vpz)))
+            if (range > distance * 3 / 4)
                 continue;
+            if (range > 3000) {
+                ModelHeader *header;
+                short relative_x;
+
+                relative_x = object->position.vx - CameraReferenceView.vpx;
+                header = TrialMapObjectModels[(short)object->kind]->header;
+                /* Static object headers use their first word as a culling height. */
+                if (!IsMapObjectOnScreen(
+                    relative_x,
+                    object->position.vy - header->signature - CameraReferenceView.vpy,
+                    object->position.vz - CameraReferenceView.vpz))
+                    continue;
+            }
         }
         TrialMapObjectModels[(short)object->kind]->parts[0].coord.coord.t[0] = object->position.vx;
         TrialMapObjectModels[(short)object->kind]->parts[0].coord.coord.t[1] = object->position.vy;

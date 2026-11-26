@@ -3,8 +3,8 @@
 
 Actual allocation/free, copying, coordinate rotation and collision registration/
 removal execute. Projection and final submissions are supplied boundaries.
-Static/dynamic drawing C drafts execute separately from exact coverage. These
-are owned CPU lifetimes, not rendered output or ordinary play.
+The dynamic drawing C draft executes separately from exact coverage. These are
+owned CPU lifetimes, not rendered output or ordinary play.
 """
 
 from collections import Counter
@@ -1175,12 +1175,6 @@ def main():
     sources = independent_sources(symbols)
     start = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     for name, function, size, gp in (
-        (
-            "map_object_static",
-            "DrawStaticMapObjects",
-            1032,
-            ("MapStaticObjectCount", "MapStaticObjects"),
-        ),
         (
             "map_object_dynamic",
             "DrawDynamicMapObjects",

@@ -7841,6 +7841,18 @@
       ]
     },
     {
+      "start": "0x36db0",
+      "size": 1032,
+      "source": "src/trial.exe/map_object_static.c",
+      "functions": [
+        "DrawStaticMapObjects"
+      ],
+      "gp_externs": [
+        "MapStaticObjectCount",
+        "MapStaticObjects"
+      ]
+    },
+    {
       "start": "0x371b8",
       "size": 1244,
       "source": "src/trial.exe/map_object_remnant.c",
