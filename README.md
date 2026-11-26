@@ -49,6 +49,10 @@ modules still have no matching C text. Boundary audits, game data ownership,
 humanisation and ordinary-play verification remain incomplete; preserved library implementations do not count
 as missing game source.
 
+Core actor control now uses named states derived from T2's main/trial handler
+tables. The byte-sized state field, action-to-state arithmetic and unchecked
+dispatch remain unchanged; this readability work adds no matching coverage.
+
 All thirteen images rebuild exactly, including preserved unrecovered spans.
 GAME.EXE currently contains **499 recovered
 C functions / 278,448 text bytes**: 481 game-region functions and eighteen SDK

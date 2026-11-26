@@ -20,7 +20,7 @@ short ControlCurrentActorWater(void)
     switch (CurrentWaterDepth)
     {
     case WATER_SHALLOW:
-        if (CurrentActor->state == 5)
+        if (CurrentActor->state == ACTOR_STATE_WATER)
             goto recover;
         break;
     case WATER_WADING:
@@ -91,12 +91,12 @@ recover:
         case 0xa16:
             break;
         default:
-            if (CurrentActor->state == 5)
+            if (CurrentActor->state == ACTOR_STATE_WATER)
             {
                 CurrentAction = 0x512;
                 restart = 1;
             }
-            else if (CurrentActor->state == 2)
+            else if (CurrentActor->state == ACTOR_STATE_CROUCH)
             {
                 PlayActorVoice(CurrentActor, 26);
                 CurrentAction = 0x536;

@@ -65,7 +65,7 @@ static inline void UpdateDownedActor(void)
             HideHeldActorItem();
         EquipCurrentActorWeapon(3);
         AlignCurrentActorToFloor();
-        CurrentActor->state = 11;
+        CurrentActor->state = ACTOR_STATE_DEATH;
         CurrentActorMotion->loop = 1;
         ControlCurrentActorDeath();
     }

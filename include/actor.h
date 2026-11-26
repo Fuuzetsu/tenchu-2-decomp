@@ -8,6 +8,23 @@
 
 typedef struct Actor Actor;
 
+/* The action's high byte selects this handler in ActorStateHandlers.
+ * Keep Actor.state byte-sized; the original dispatch does not bounds-check it. */
+enum ActorState {
+    ACTOR_STATE_NORMAL = 0,
+    ACTOR_STATE_READY,
+    ACTOR_STATE_CROUCH,
+    ACTOR_STATE_WALL,
+    ACTOR_STATE_LEDGE,
+    ACTOR_STATE_WATER,
+    ACTOR_STATE_JUMP,
+    ACTOR_STATE_TRANSITION,
+    ACTOR_STATE_ITEM,
+    ACTOR_STATE_ATTACK,
+    ACTOR_STATE_HURT,
+    ACTOR_STATE_DEATH
+};
+
 enum ActorStatusFlag {
     ACTOR_POISONED = 0x100,
     ACTOR_BURNING = 0x200,

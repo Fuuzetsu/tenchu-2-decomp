@@ -68,7 +68,8 @@ void ControlCurrentActorDamage(void)
 
     if (ActorCollisions[CurrentActor->hit_collision].offset.flags & COLLISION_OBJECT)
     {
-        if (CurrentActor->state == 10 && CurrentAction != 0xa13 && CurrentActorMotion->count < 4)
+        if (CurrentActor->state == ACTOR_STATE_HURT && CurrentAction != 0xa13 &&
+            CurrentActorMotion->count < 4)
             return;
         hit = ActorCollisions[CurrentActor->hit_collision].offset.flags & 0x3f;
         switch (hit)
@@ -182,8 +183,8 @@ void ControlCurrentActorDamage(void)
         default:
             return;
         }
-        if (damage == 0 && (CurrentActor->state == 10 ||
-            (CurrentActor->state == 5 && CurrentActorMotion->action > 0x50f)))
+        if (damage == 0 && (CurrentActor->state == ACTOR_STATE_HURT ||
+            (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action > 0x50f)))
         {
             CurrentAction = CurrentActorMotion->action;
             CurrentActionSpeed = 0;
@@ -225,7 +226,7 @@ void ControlCurrentActorDamage(void)
         else if ((CurrentActor->kind == 0xf2 || CurrentActor->kind == 0xf5 ||
                   CurrentActor->kind == 0xf6 || CurrentActor->kind == 0xe7 ||
                   (CurrentActor == PlayerActor && (SaveState->equipment_flags & 2))) &&
-                 CurrentActor->state == 1)
+                 CurrentActor->state == ACTOR_STATE_READY)
         {
             if (object_type == 22)
                 value = 1;
@@ -475,7 +476,7 @@ void ControlCurrentActorDamage(void)
         ShowActorHealth(CurrentActor);
         StoryDamage += damage < 1 ? 1000 : damage * 10;
     }
-    if (CurrentActor->state == 5 && CurrentActorMotion->action > 0x50f &&
+    if (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action > 0x50f &&
         CurrentActorMotion->action != 0x520)
     {
         if (!CurrentActor->health)

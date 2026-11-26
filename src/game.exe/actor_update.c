@@ -57,8 +57,10 @@ void UpdateActor(Actor *actor)
     {
         if (ProjectModelPoint(&model->parts[0].coord, 0) < 0)
         {
-            if (CurrentActor->state == 7 || CurrentActor->state == 9 ||
-                CurrentActor->state == 10 || CurrentActor->state == 11)
+            if (CurrentActor->state == ACTOR_STATE_TRANSITION ||
+                CurrentActor->state == ACTOR_STATE_ATTACK ||
+                CurrentActor->state == ACTOR_STATE_HURT ||
+                CurrentActor->state == ACTOR_STATE_DEATH)
                 result = -1;
             else
                 result = 0;
@@ -78,7 +80,7 @@ void UpdateActor(Actor *actor)
     if (actor->health == 0 || (actor->kind & 0xf0) == 0x70)
         return;
 
-    if (CurrentActor->state == 5 || CurrentActor->kind == 0x1a)
+    if (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->kind == 0x1a)
         foot = 11;
     else
         foot = 14;
@@ -116,11 +118,11 @@ void UpdateActor(Actor *actor)
         }
         switch (CurrentActor->state)
         {
-        case 0:
-        case 1:
-        case 4:
+        case ACTOR_STATE_NORMAL:
+        case ACTOR_STATE_READY:
+        case ACTOR_STATE_LEDGE:
             goto track;
-        case 9:
+        case ACTOR_STATE_ATTACK:
             if (CurrentActorMotion->action > 0x91f)
                 return;
             goto track;
@@ -128,7 +130,7 @@ void UpdateActor(Actor *actor)
     }
     actor = CurrentActor->target;
     if (!actor || (CurrentActor->flags & 0xf03) != 2 ||
-        (CurrentActor->state != 1 && CurrentActor->state != 9))
+        (CurrentActor->state != ACTOR_STATE_READY && CurrentActor->state != ACTOR_STATE_ATTACK))
         return;
 track:
     result = model->parts[0].rotation.vy + model->parts[1].rotation.vy;

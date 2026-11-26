@@ -20,7 +20,7 @@ short UpdateCurrentActorStatus(void)
     }
     else if ((CurrentActor->flags & ACTOR_POISONED) && CurrentActorMotion->count == 1)
     {
-        if (CurrentActorMotion->loop < 1 && CurrentActor->state != 9)
+        if (CurrentActorMotion->loop < 1 && CurrentActor->state != ACTOR_STATE_ATTACK)
             return ACTOR_STATUS_NONE;
         if (rand() % 10 <= CurrentActor->skill)
             CurrentActor->flags &= ~ACTOR_POISONED;

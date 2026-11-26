@@ -18502,3 +18502,23 @@ The existing ordinary-play references were rechecked read-only:
 `../tenchu-shinobi-gaisen-pc/private/tenchu2-campaign-20261108/math-oracle.py`
 at checkout `c3bbf1f12635002f6675aaee298b5d48813cbf2e` (ignored research input,
 not a versioned file). They introduce no new play evidence or imported game data.
+
+## Actor state names from T2 dispatch (2026-11-26)
+
+At base revision `360d47a`, `src/game.exe/actor_dispatch_data.c` owns the twelve
+GAME.EXE handler pointers at 80083500..80083530. Direct inspection of the
+hash-checked TRIAL.EXE table at 8007922c..8007925c verifies the same sequence
+against `config/trial.exe.symbols.ld`: normal, ready, crouch, wall, ledge,
+swimming, jump, transitions, items, attack, hurt and death. State five is named
+WATER because the shared handler also governs wading. State seven retains the
+broad TRANSITION name used by its weapon, falling/landing and emote controller.
+`src/game.exe/actor_actions.c` verifies that motion action >> 8 supplies the
+state byte; direct hurt/death transitions corroborate the terminal indices.
+
+The new enum in `include/actor.h` supplies names only. It does not replace the
+unsigned-char struct field or constrain unchecked dispatch. Ten main/trial/shared
+control files use the constants without changing expression order or arithmetic.
+The names come from verified T2 code/data, not T1 symbols or SDK implementations.
+All thirteen image comparisons and the existing main dispatch/trial actor-state
+fixtures validate the change. No new captured state, library source or ordinary
+play evidence is introduced.

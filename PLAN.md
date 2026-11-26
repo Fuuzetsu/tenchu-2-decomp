@@ -16116,3 +16116,34 @@ All thirteen images pass ./dev.sh ./Build check-all. ./dev.sh ./Build test passe
 trial matching and readable source, and inventory standalone entry/control flows
 and the remaining modules. Discovery, comparisons and validation logs are ignored
 under .build/game-matching-20261126 and .build/menu-game-20261126.
+
+## Actor state humanisation (2026-11-26)
+
+After `360d47a`, ActorState names replace numeric state tests and switch labels
+in ten main/trial/shared control files: action changes, state dispatch, falling,
+recovery, actor updates, status, damage, hurt and water transitions. The twelve
+values follow the verified main table at 80083500 and trial table at 8007922c:
+normal, ready, crouch, wall, ledge, water, jump, transition, item, attack, hurt,
+death. These are descriptive T2 identities, not recovered debug names. Both
+48-byte tables match the known handler addresses in order.
+
+Actor.state remains unsigned char. Its assignment from action >> 8, unchecked
+handler indexing, condition order, narrowing and live reads are unchanged.
+All thirteen complete images remain exact. The change adds no matching functions,
+source-owned data or ordinary-play evidence. Main remains 481 matching game C
+functions plus 33 drafts; trial remains 384 plus 39 drafts.
+
+The existing main dispatch checks pass 55 priority/action, 1,732 breathing,
+488 camera/item, 720 falling and 139 water cases. Trial actor-state checks pass
+3,107 original/rebuilt/independent-source cases, plus 320 carried actor ticks,
+128 item ticks, eight drops and 472 drawing callbacks. These are the existing
+bounded CPU/state fixtures. ./dev.sh ./Build check-all passes all thirteen images;
+./dev.sh ./Build test passes 37 tooling tests and 295-file Python lint/format.
+
+Further ordinary control-flow/type/scope probes leave the trap-target and actor
+model register differences unresolved. Object-footprint pointer and mask-branch
+variants also do not match its 344-byte body; no speculative variant was adopted.
+Keep pursuing the game/trial drafts and readability alongside standalone control
+flow and module recovery. The complete game-code goal remains active. Logs and
+probes remain ignored under .build/actor-state-names-20261126 and
+.build/game-matching-20261126.

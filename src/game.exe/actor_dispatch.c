@@ -15,7 +15,7 @@ int DispatchCurrentActorState(void)
         return 0;
 
     if (CurrentActor == PlayerActor &&
-        (CurrentActor->state == 5 || CurrentActor->breath != 100))
+        (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->breath != 100))
     {
         switch (CurrentActorMotion->action)
         {
@@ -67,8 +67,8 @@ int DispatchCurrentActorState(void)
             CurrentInput &= ~0xf0;
         if ((((CurrentInput & 0x100) && (~CurrentActor->pad.previous & 0x100)) ||
              ((CurrentInput & 0x200) && (~CurrentActor->pad.previous & 0x200))) &&
-            CurrentActor->state != 11 && CurrentActor->state != 10 &&
-            CurrentActor->state != 8 && CurrentActorMotion->action != 0x514)
+            CurrentActor->state != ACTOR_STATE_DEATH && CurrentActor->state != ACTOR_STATE_HURT &&
+            CurrentActor->state != ACTOR_STATE_ITEM && CurrentActorMotion->action != 0x514)
         {
             SelectActorItem(CurrentActor, (((unsigned short)CurrentInput >> 8) ^ 1) & 1);
             PlayActorSound(0, 5);

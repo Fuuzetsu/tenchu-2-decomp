@@ -4,7 +4,7 @@ short ChangeCurrentActorAction(short action, short speed_mode)
 {
     if (CurrentActorMotion->action != action)
     {
-        if (CurrentActor->state == 9 && CurrentActorMotion->loop < 1)
+        if (CurrentActor->state == ACTOR_STATE_ATTACK && CurrentActorMotion->loop < 1)
             SetActorWeaponContacts(CurrentActor, 1);
         if (UpdateMotion(CurrentActorMotion, action) < 0)
         {

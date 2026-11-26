@@ -4,9 +4,9 @@ void RecoverCurrentActor(void)
 {
     switch (CurrentActor->state)
     {
-    case 0:
-    case 1:
-    case 9:
+    case ACTOR_STATE_NORMAL:
+    case ACTOR_STATE_READY:
+    case ACTOR_STATE_ATTACK:
         CommitActorRootPosition();
         break;
     }
