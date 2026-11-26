@@ -8,9 +8,9 @@ short ThinkActorHeavy(void)
     short input = 0;
     short decision_frame;
 
-    if (CurrentActorThinking->forced_input || CurrentActor->state == 8)
+    if (CurrentActorThinking->forced_input || CurrentActor->state == ACTOR_STATE_ITEM)
         return 0;
-    if (CurrentActor->state == 6)
+    if (CurrentActor->state == ACTOR_STATE_JUMP)
     {
         int jump_input = (short)0x8000;
         if (CurrentActorThinking->target_distance >= 3000)
@@ -26,12 +26,12 @@ short ThinkActorHeavy(void)
         CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;
     }
-    if (CurrentActor->flags & 0x80000)
+    if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
         CurrentActorThinking->input_ticks += 10;
     if (!CurrentActorThinking->phase)
     {
         input = GetActorChaseInput(3000);
-        if (!input || (ActorThinkingFlags & 0x80000))
+        if (!input || (ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
         {
             CurrentActorThinking->phase = 1;
             CurrentActorThinking->decision_code = 200;
@@ -57,7 +57,7 @@ short ThinkActorHeavy(void)
             input = CurrentActor->pad.buttons & 0x6fff;
             if (CurrentActorThinking->target_distance < 3000)
             {
-                if (CurrentActor->target->state == 9 &&
+                if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                     abs(CurrentActorThinking->player_angle) < 512)
                 {
                     if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
@@ -93,7 +93,7 @@ short ThinkActorHeavy(void)
             CurrentActorThinking->decision_code = 1;
             return input;
         }
-        if (ActorThinkingFlags & 0x8000)
+        if (ActorThinkingFlags & ACTOR_TERRAIN_BLOCKED)
             CurrentActorThinking->phase = 0;
         if (CurrentActorThinking->target_distance < 3000)
         {
@@ -110,7 +110,7 @@ short ThinkActorHeavy(void)
                 }
                 else
                 {
-                    if (CurrentActor->target->state == 9)
+                    if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                         goto guard;
                     else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
                         input = ChooseActorCombatItem(1);
@@ -118,14 +118,14 @@ short ThinkActorHeavy(void)
             }
             else if (ActorFacingAngle < 512)
             {
-                if (CurrentActor->target->state == 9)
+                if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                     goto guard;
                 else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
                     input = ChooseActorCombatItem(1);
             }
             else if (ActorFacingAngle < 1280)
             {
-                if (CurrentActor->target->state == 9 &&
+                if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                     abs(CurrentActorThinking->player_angle) < 512)
                 {
                 guard:
@@ -159,7 +159,7 @@ short ThinkActorHeavy(void)
                     (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                 {
                     input = ChooseActorCombatItem(3);
-                    if (!input || CurrentActor->target->state == 10)
+                    if (!input || CurrentActor->target->state == ACTOR_STATE_HURT)
                     {
                         input = 0x8000;
                         if (CurrentActor->kind == 0xe1 && (rand() & 1))

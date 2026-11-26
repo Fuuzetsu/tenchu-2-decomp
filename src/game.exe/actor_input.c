@@ -53,7 +53,7 @@ short UpdateCurrentActorInput(void)
             }
             else if (!target && CurrentActor->target)
             {
-                if (CurrentActor->flags & 0x40)
+                if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                     ChangeCurrentActorAction(0x701, 1);
                 ActorThinkingFlags = flags;
                 CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
@@ -69,7 +69,7 @@ short UpdateCurrentActorInput(void)
             }
         }
     }
-    else if (PlayerActor->health <= 0 && CurrentActor->state != 11)
+    else if (PlayerActor->health <= 0 && CurrentActor->state != ACTOR_STATE_DEATH)
     {
         input = ThinkActorVictory();
         ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
@@ -77,7 +77,7 @@ short UpdateCurrentActorInput(void)
         return input;
     }
 
-    if (CurrentActor->state != 11 && CurrentActor->health < 0)
+    if (CurrentActor->state != ACTOR_STATE_DEATH && CurrentActor->health < 0)
     {
         input = 0;
         if (ActorThinkingFlags & 0x10)
@@ -85,7 +85,7 @@ short UpdateCurrentActorInput(void)
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
-    if ((unsigned int)(CurrentActor->state - 10) < 2 || !CurrentActor->health)
+    if ((unsigned int)(CurrentActor->state - ACTOR_STATE_HURT) < 2 || !CurrentActor->health)
     {
         CurrentActorThinking->forced_input = 0;
         if (CurrentActor != PlayerActor)
@@ -107,7 +107,7 @@ short UpdateCurrentActorInput(void)
                     }
                     ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
                 }
-                if (CurrentActor->flags & 0x400)
+                if (CurrentActor->flags & ACTOR_CONFUSED)
                 {
                     CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                         CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -121,7 +121,7 @@ short UpdateCurrentActorInput(void)
         }
         else
             input = 0;
-        if (CurrentActor->state == 10 && !(CurrentActor->flags & 0x400))
+        if (CurrentActor->state == ACTOR_STATE_HURT && !(CurrentActor->flags & ACTOR_CONFUSED))
         {
             if (CurrentActor != PlayerActor)
             {
@@ -172,7 +172,7 @@ short UpdateCurrentActorInput(void)
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
-    if (CurrentActor->flags & 0x400)
+    if (CurrentActor->flags & ACTOR_CONFUSED)
     {
         if (CurrentActor != PlayerActor && CurrentActor->health > 0 && ActorNearestDistance > 0)
         {
@@ -185,7 +185,7 @@ short UpdateCurrentActorInput(void)
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
-    if ((CurrentActor->flags & 0x100) && CurrentActor->inventory[2] &&
+    if ((CurrentActor->flags & ACTOR_POISONED) && CurrentActor->inventory[2] &&
         CurrentActor->health < (CurrentActor->max_health >> 1))
     {
         input = GetActorItemInput(2);
@@ -235,7 +235,7 @@ short UpdateCurrentActorInput(void)
         input = CurrentActorThinking->functions[0]();
         if (!CurrentMap && (CurrentActor->kind & 0xf0) == 0x60)
             break;
-        if (ActorVisibility == 1 || ((ActorThinkingFlags & 0x400000) &&
+        if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))
         {
             if (CurrentActor->motion.action != 0x70c && ChangeCurrentActorAction(0x709, 1) == -1)
@@ -268,7 +268,7 @@ short UpdateCurrentActorInput(void)
         }
         else if (ActorVisibility == 2)
         {
-            if (ActorAlertTimer && !(CurrentActor->flags & 0x40))
+            if (ActorAlertTimer && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             {
                 ChangeCurrentActorAction(0x700, 1);
                 {
@@ -287,7 +287,7 @@ short UpdateCurrentActorInput(void)
             if (rand() & 1)
                 PlayActorVoice(CurrentActor, 7);
         }
-        else if (CurrentActor->flags & 0x40)
+        else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
             ChangeCurrentActorAction(0x701, 1);
         break;
     case 1:
@@ -307,10 +307,10 @@ short UpdateCurrentActorInput(void)
                 ActorNearestDistance = -player_distance;
             input = CurrentActorThinking->functions[1]();
         }
-        if (ActorVisibility == 1 || ((ActorThinkingFlags & 0x80000) && ActorVisibility > 0))
+        if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_ATTACK_CONTACT) && ActorVisibility > 0))
         {
             ActorThinkingFlags = flags | 2;
-            if (!(ActorThinkingFlags & 0x40))
+            if (!(ActorThinkingFlags & ACTOR_WEAPON_DRAWN))
                 ChangeCurrentActorAction(0x700, 1);
             {
                 ActorThinking *thinking = CurrentActorThinking;
@@ -340,7 +340,7 @@ short UpdateCurrentActorInput(void)
         }
         else if (ActorAlertTimer < 2 && (ActorVisibility == -2 || ActorVisibility == -1))
         {
-            if (CurrentActor->flags & 0x40)
+            if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
             ActorThinkingFlags = flags;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
@@ -356,7 +356,7 @@ short UpdateCurrentActorInput(void)
             else if (ActorNearestDistance > 0)
                 ActorNearestDistance = -32768;
         }
-        if (!(CurrentActor->flags & 0x40) && CurrentActor->motion.action != 0x709)
+        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != 0x709)
             ChangeCurrentActorAction(0x700, 1);
         if (CurrentActorThinking->behavior == 50)
         {
@@ -371,7 +371,7 @@ short UpdateCurrentActorInput(void)
             ActorThinkingFlags |= 0x80;
             if (PlayerActor->motion.action == 0xa25 ||
                 (CurrentActor->target && CurrentActor->target != PlayerActor &&
-                 CurrentActor->target->state == 11))
+                 CurrentActor->target->state == ACTOR_STATE_DEATH))
                 input &= 0xf0;
         }
         if (ActorVisibility == -2)
@@ -386,12 +386,12 @@ short UpdateCurrentActorInput(void)
         }
         if (CurrentActorThinking->forced_input)
             goto forced;
-        if ((input & 0x40) && !(CurrentActor->flags & 0x2000) &&
+        if ((input & 0x40) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_BEHIND] > 4000))
             CurrentActorThinking->forced_input = 0x10001e;
-        if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
+        if ((input & 0x10) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
@@ -415,7 +415,7 @@ short UpdateCurrentActorInput(void)
         if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
             ActorNearestDistance = -32768;
         input = CurrentActorThinking->functions[3]();
-        if (ActorVisibility == 1 || (ActorThinkingFlags & 0x400000))
+        if (ActorVisibility == 1 || (ActorThinkingFlags & ACTOR_PLAYER_CONTACT))
             ActorThinkingFlags = flags | 2;
         if ((ActorThinkingFlags & 3) == 2)
         {
@@ -448,7 +448,7 @@ short UpdateCurrentActorInput(void)
         else
             CurrentActorThinking->forced_input = 0;
     }
-    if (CurrentActor->state == 4)
+    if (CurrentActor->state == ACTOR_STATE_LEDGE)
     {
         input = 0x10;
         if (CurrentActor->terrain.floor != TERRAIN_MISSING && CurrentActor->target &&
@@ -465,10 +465,11 @@ short UpdateCurrentActorInput(void)
         if (!CurrentActorThinking->forced_input)
             CurrentActorThinking->forced_input = 0x10000f;
         input |= ((CurrentActor->pad.buttons ^ 0x4000) & 0x4000) | 0x10;
-        if (CurrentActor->flags & 0x1000)
+        if (CurrentActor->flags & ACTOR_AIRBORNE)
             input &= 0xbfff;
     }
-    else if ((CurrentActor->flags & 0x8000) && CurrentActor->terrain.floor == TERRAIN_MISSING &&
+    else if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) &&
+             CurrentActor->terrain.floor == TERRAIN_MISSING &&
              !CurrentActorThinking->forced_input)
     {
         {
@@ -476,7 +477,7 @@ short UpdateCurrentActorInput(void)
             thinking->forced_input = rand() & 1 ? 0x20001e : 0x80001e;
         }
     }
-    if (CurrentActor->flags & 0x2000)
+    if (CurrentActor->flags & ACTOR_IN_WATER)
         input &= 0xbfff;
     else
     {
@@ -495,7 +496,7 @@ short UpdateCurrentActorInput(void)
     }
     if (PlayerActor->health <= 0)
         input &= 0x7fff;
-    if (CurrentActor->health <= 0 && CurrentActor->state == 11)
+    if (CurrentActor->health <= 0 && CurrentActor->state == ACTOR_STATE_DEATH)
         ActorNearestDistance = previous_distance;
     ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
     CurrentActor->flags = ActorThinkingFlags;

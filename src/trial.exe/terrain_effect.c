@@ -31,7 +31,7 @@ short GetTerrainEffect(TerrainProbe *probe)
     }
     if (CurrentActor->health < 1)
         return -1;
-    if (CurrentActor != CameraActor && !(CurrentActor->flags & 0x100000))
+    if (CurrentActor != CameraActor && !(CurrentActor->flags & ACTOR_VISIBLE))
         return -1;
     if (!((short)probe->material & 0xc000)) {
         if (CurrentActor->position->vy != probe->floor)

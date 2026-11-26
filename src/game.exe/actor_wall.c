@@ -111,7 +111,7 @@ void ControlCurrentActorWall(void)
                 {
                     UpdateMotion(CurrentActorMotion,
                         CurrentAction = angle == ((direction_index + 1) & 3) ? 0x301 : 0x302);
-                    CurrentActor->state = 3;
+                    CurrentActor->state = ACTOR_STATE_WALL;
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
                     CurrentActorMotion->mask = -2;
@@ -329,7 +329,7 @@ void ControlCurrentActorWall(void)
         }
     }
     else if ((CurrentInput & 0x8000) && (~CurrentActor->pad.previous & 0x8000) &&
-        !(CurrentActor->flags & 0x40))
+        !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
     {
         CurrentAction = 0x700;
         CurrentActionSpeed = 1;

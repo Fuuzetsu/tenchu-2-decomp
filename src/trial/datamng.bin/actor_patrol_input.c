@@ -55,7 +55,7 @@ short GetActorPatrolInput(Actor *actor)
             input |= 0x80;
         if (abs((short)angle) > 300)
             input &= 0xa0;
-        if ((ActorThinkingFlags & 0x48000) ||
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) ||
             (abs(actor->thinking.floor_heights[ACTOR_AHEAD]) > 5000 &&
              actor->thinking.floor_heights[ACTOR_AHEAD] != 0x80000000 && (input & 0x10)) ||
             ((actor->thinking.floor_materials[ACTOR_AHEAD] & 0x300) &&

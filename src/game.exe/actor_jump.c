@@ -9,7 +9,7 @@ void ControlCurrentActorJump(void)
     short forward, side, adjustment;
 
     if (CurrentActorMotion->loop > 0 ||
-        (CurrentActorMotion->count >= 2 && (CurrentActor->flags & 0x10000)))
+        (CurrentActorMotion->count >= 2 && (CurrentActor->flags & ACTOR_FLOOR_CONTACT)))
     {
         if (CurrentAction == 0x607 &&
             (CurrentActorMotion->count > CurrentActorMotion->motion->time / 2 ||
@@ -95,7 +95,7 @@ void ControlCurrentActorJump(void)
             CurrentActorVelocity->vz = move.vz;
         }
     }
-    if ((CurrentActor->flags & 0x20000) &&
+    if ((CurrentActor->flags & ACTOR_TERRAIN_STEPS) &&
         (CurrentActorVelocity->vx || CurrentActorVelocity->vz) &&
         CurrentActor->terrain.height < (short)CurrentActor->height &&
         GetTerrainHeight(CurrentActorPosition->vx,

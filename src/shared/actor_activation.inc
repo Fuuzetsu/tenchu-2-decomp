@@ -64,7 +64,7 @@ void UpdateActorActivation(void)
         }
     }
 #if TRIAL_ACTOR_CONTROLS
-    if (CameraActor->state != 9) {
+    if (CameraActor->state != ACTOR_STATE_ATTACK) {
         for (j = 0, i = 0; i < counts[0]; i++)
             if (groups[0][i]->health == 0)
                 j++;
@@ -93,7 +93,7 @@ void UpdateActorActivation(void)
             value = GetHorizontalDistance(actor->position, &eye);
             if (value >= outer_range)
                 group = 1;
-            else if (quota > 0 && !(actor->flags & 0x100000) &&
+            else if (quota > 0 && !(actor->flags & ACTOR_VISIBLE) &&
                      (value > ACTOR_RETIRE_DISTANCE ||
                       (actor->health == 0 && actor->motion.loop == -32768))) {
                 group = 1;
@@ -109,7 +109,7 @@ void UpdateActorActivation(void)
                 actor->position->vy = home->vy;
                 actor->position->vz = home->vz;
                 actor->previous = *actor->position;
-                value = (actor->flags & 0x40) << 2;
+                value = (actor->flags & ACTOR_WEAPON_DRAWN) << 2;
                 SetActorAction(actor, value, 1);
                 actor->thinking.patrol.wait = 1;
                 actor->thinking.patrol.index = 0;

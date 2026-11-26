@@ -35,13 +35,13 @@ int CheckActorSight(Actor *actor)
     thinking->player_angle = GetDirection(player_delta.vx, player_delta.vz, PlayerActor->rotation->vy);
     if ((GameTick + thinking->id) & 31)
         return 0;
-    if (CurrentActor->state == 4 || target->motion.action == 0x804 ||
+    if (CurrentActor->state == ACTOR_STATE_LEDGE || target->motion.action == 0x804 ||
         target->motion.action == 0x400 ||
         (target->motion.action == 0x702 && delta.vy > 0))
         return 0;
 
-    crouched = target->state == 2 || target->state == 3;
-    if (target->state == 4 && delta.vy >= 0)
+    crouched = target->state == ACTOR_STATE_CROUCH || target->state == ACTOR_STATE_WALL;
+    if (target->state == ACTOR_STATE_LEDGE && delta.vy >= 0)
         return -2;
     vertical_limit = thinking->target_distance * 3 / 5;
     if ((CurrentActor->weapon->kind >> 12) != 4)
@@ -57,7 +57,7 @@ int CheckActorSight(Actor *actor)
     {
         if (ActorFacingAngle >= 350 && crouched)
             return -1;
-        if (target->motion.action == 0x536 && actor->state != 5)
+        if (target->motion.action == 0x536 && actor->state != ACTOR_STATE_WATER)
             return -2;
         ActorSightRanges[0].notice = actor->sight_range;
         ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
@@ -70,15 +70,15 @@ int CheckActorSight(Actor *actor)
             return -1;
 
         position.vy -= (short)actor->height;
-        if (target->flags & 0x2000)
+        if (target->flags & ACTOR_IN_WATER)
         {
-            if (target->state != 5 || target->motion.action == 0x500 ||
+            if (target->state != ACTOR_STATE_WATER || target->motion.action == 0x500 ||
                 target->motion.action == 0x501)
                 height = 1300;
             else
                 height = 0;
         }
-        else if (target->state == 2)
+        else if (target->state == ACTOR_STATE_CROUCH)
             height = (short)actor->target->height >> 2;
         else
             height = (short)actor->target->height;

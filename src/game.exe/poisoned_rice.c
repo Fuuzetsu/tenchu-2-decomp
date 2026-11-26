@@ -73,7 +73,8 @@ Actor *FindRiceTarget(Actor *owner, VECTOR *position)
 
     for (i = 0; i < ActorCount; i++) {
         actor = Actors[i];
-        if (actor != owner && !(actor->flags & 8) && actor->state != 10 && actor->state != 11) {
+        if (actor != owner && !(actor->flags & 8) &&
+            actor->state != ACTOR_STATE_HURT && actor->state != ACTOR_STATE_DEATH) {
             setVector(&delta, actor->position->vx - position->vx,
                 actor->position->vy - position->vy, actor->position->vz - position->vz);
             if (abs(delta.vy) <= 4000 && abs(delta.vx) <= 8000 && abs(delta.vz) <= 8000) {
@@ -125,10 +126,10 @@ void ControlPoisonedRice(ItemSlot *slot)
             if (result != TERRAIN_MISSING && !(TerrainCurrentNode->material & 0x200)) {
                 target = FindRiceTarget(object->owner, (VECTOR *)object->part.coord.coord.t);
                 object->target.actor = target;
-                if (target && target->state != 11 && !(target->flags & 3))
+                if (target && target->state != ACTOR_STATE_DEATH && !(target->flags & 3))
                     SetActorBait(target, (VECTOR *)object->part.coord.coord.t);
             }
-        } else if (target->state == 11 || (target->flags & 3)) {
+        } else if (target->state == ACTOR_STATE_DEATH || (target->flags & 3)) {
             RestoreActorIdleThinking(target);
             object->target.actor = 0;
         }
@@ -143,12 +144,12 @@ void ControlPoisonedRice(ItemSlot *slot)
                 if (object->target.actor)
                     RestoreActorIdleThinking(object->target.actor);
                 CurrentActor = ActorCollisions[collision].owner;
-                if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < 6 &&
+                if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
                     CurrentActor->motion.action != 0x513 &&
                     (!(CurrentActor->flags & 3) || CurrentActor == object->owner)) {
                     CurrentActorRotation = CurrentActor->rotation;
                     CurrentActorMotion = &CurrentActor->motion;
-                    if (!(CurrentActor->flags & 0x1000) &&
+                    if (!(CurrentActor->flags & ACTOR_AIRBORNE) &&
                         (unsigned int)(CurrentActor->kind - 0x72) > 3)
                         ChangeCurrentActorAction((CurrentActor->kind & 0xf8) == 0x78 ? 0x70f :
                             (unsigned int)((unsigned short)CurrentActor->motion.action - 0x533) < 3 ? 0x535 : 0x800, 1);

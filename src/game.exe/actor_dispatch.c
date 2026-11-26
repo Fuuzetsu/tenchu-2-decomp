@@ -7,11 +7,11 @@ int DispatchCurrentActorState(void)
     CurrentInput = CurrentActor->pad.buttons;
     CurrentAction = CurrentActorMotion->action;
     CurrentActionSpeed = 0;
-    if (CurrentActor->flags & 0x80000)
+    if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
         ControlCurrentActorDamage();
-    else if (CurrentActor->flags & 0x1000)
+    else if (CurrentActor->flags & ACTOR_AIRBORNE)
         ControlCurrentActorFalling();
-    else if ((CurrentActor->flags & 0x2000) && ControlCurrentActorWater())
+    else if ((CurrentActor->flags & ACTOR_IN_WATER) && ControlCurrentActorWater())
         return 0;
 
     if (CurrentActor == PlayerActor &&

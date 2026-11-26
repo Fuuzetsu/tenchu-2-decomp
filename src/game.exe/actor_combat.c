@@ -9,7 +9,7 @@ short ThinkActorCombat(void)
     input = ActorCombatPrograms[CurrentActor->weapon->kind >> 12]();
     if (!(input & 0x8000))
     {
-        if (CurrentActor->state != 9)
+        if (CurrentActor->state != ACTOR_STATE_ATTACK)
             CurrentActorThinking->input_ticks += CurrentActorThinking->input_ticks != 255;
     }
     else

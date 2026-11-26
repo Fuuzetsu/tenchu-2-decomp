@@ -31,6 +31,22 @@ enum ActorStatusFlag {
     ACTOR_CONFUSED = 0x400
 };
 
+/* Actor.flags: equipment, terrain/contact results and visibility. Input logic
+ * caches the same bits in ActorThinkingFlags; collision-record flags have a
+ * separate meaning. Physics refreshes the contact bits each tick. */
+enum ActorFlags {
+    ACTOR_WEAPON_DRAWN = 0x40,
+    ACTOR_AIRBORNE = 0x1000,
+    ACTOR_IN_WATER = 0x2000,
+    ACTOR_TERRAIN_BLOCKED = 0x8000,
+    ACTOR_FLOOR_CONTACT = 0x10000,
+    ACTOR_TERRAIN_STEPS = 0x20000,
+    ACTOR_SOLID_CONTACT = 0x40000,
+    ACTOR_ATTACK_CONTACT = 0x80000,
+    ACTOR_VISIBLE = 0x100000,
+    ACTOR_PLAYER_CONTACT = 0x400000
+};
+
 typedef struct AttackDefinition {
     short motion;
     unsigned char power, steering, combo_frame, contact_start, contact_end;

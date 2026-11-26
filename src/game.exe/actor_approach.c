@@ -9,10 +9,10 @@ short ThinkActorApproach(void)
     short category = (CurrentActor->weapon->kind & 0xf000) >> 12;
     short close;
 
-    if (CurrentActor->state == 8)
+    if (CurrentActor->state == ACTOR_STATE_ITEM)
         return 0;
     CurrentActorThinking->decision_code = 0;
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
     {
         if (category != 4)
             input = GetActorComboInput(3000, 1200);
@@ -28,12 +28,12 @@ short ThinkActorApproach(void)
         else if (CurrentActorThinking->target_distance < 10000)
             ActorVisibility = 0;
     }
-    if (CurrentActor->target->flags & 0x200)
+    if (CurrentActor->target->flags & ACTOR_BURNING)
     {
         if (!CurrentActorThinking->phase)
         {
             input = GetActorChaseInput(ActorCombatRanges[0][category] - 200);
-            if (input && !(ActorThinkingFlags & 0x80000))
+            if (input && !(ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
                 return input;
             CurrentActorThinking->phase = 1;
         }
@@ -64,7 +64,7 @@ short ThinkActorApproach(void)
         else if (ActorFacingAngle < 512)
         {
         defend:
-            if (CurrentActor->target->state == 9)
+            if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                 goto guard;
             else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
                 input = ChooseActorCombatItem(1);
@@ -86,7 +86,7 @@ short ThinkActorApproach(void)
                         input |= 0x8000;
                 }
             }
-            else if (CurrentActor->target->state == 9 &&
+            else if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                      abs(CurrentActorThinking->player_angle) < 512)
             {
             guard:

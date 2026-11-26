@@ -32,7 +32,7 @@ short ThinkActorFlee(void)
         input |= 0x10;
         CurrentActorThinking->decision_code = 8;
     }
-    if ((CurrentActor->flags & 0x8000) && ActorFacingAngle > 1000 &&
+    if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) && ActorFacingAngle > 1000 &&
         !CurrentActorThinking->forced_input)
     {
         CurrentActorThinking->forced_input = (1024 / CurrentActor->turn) |

@@ -26,7 +26,7 @@ short ThinkActorPursue(void)
     if (CurrentActorThinking->phase == 0)
     {
         input = GetActorMovementInput(x, z);
-        if ((ActorThinkingFlags & 0x48000) && (input & 0xa0))
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & 0xa0))
             input |= 0x10;
         if (abs(x) < 500 && abs(z) < 500)
         {
@@ -65,7 +65,7 @@ short ThinkActorPursue(void)
     {
     detour:
         input = GetActorMovementInput(x, z);
-        if ((ActorThinkingFlags & 0x48000) && (input & 0xa0))
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & 0xa0))
             input |= 0x10;
         if (abs(x) < 500 && abs(z) < 500)
         {
@@ -101,7 +101,7 @@ short ThinkActorPursue(void)
                     CurrentActorThinking->pause_ticks = 512 / CurrentActor->turn + 1;
                 }
             }
-            else if (!(CurrentActor->flags & 0x100000))
+            else if (!(CurrentActor->flags & ACTOR_VISIBLE))
             {
                 ActorFacingAngle = 0;
                 CurrentActor->rotation->vy += CurrentActorThinking->target_angle;

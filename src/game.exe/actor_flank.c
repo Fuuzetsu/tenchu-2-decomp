@@ -9,9 +9,9 @@ short ThinkActorFlank(void)
 
     if (CurrentActorThinking->target_distance < 10000 && ActorVisibility != -2)
         ActorVisibility = 0;
-    if (CurrentActor->state == 8)
+    if (CurrentActor->state == ACTOR_STATE_ITEM)
         return input;
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
     {
         CurrentActorThinking->chase_offset.vx = 0;
         CurrentActorThinking->chase_offset.vy = 0;
@@ -27,13 +27,15 @@ short ThinkActorFlank(void)
             if (ActorFacingAngle < 512)
             {
                 input = CurrentActorThinking->target_angle > 0 ? 0x80 : 0x20;
-                if (CurrentActorThinking->target_distance < 2000 && CurrentActor->target->state == 9)
+                if (CurrentActorThinking->target_distance < 2000 &&
+                    CurrentActor->target->state == ACTOR_STATE_ATTACK)
                 {
                     if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                         input |= 0x40;
                 }
             }
-            if ((CurrentActor->flags & 0x8000) || abs(CurrentActorThinking->player_angle) > 1024)
+            if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) ||
+                abs(CurrentActorThinking->player_angle) > 1024)
                 CurrentActorThinking->behavior = 1;
         }
         else
@@ -44,7 +46,7 @@ short ThinkActorFlank(void)
         input = ActorCombatPrograms[CurrentActor->weapon->kind >> 12]();
         if (!(input & 0x8000))
         {
-            if (CurrentActor->state != 9)
+            if (CurrentActor->state != ACTOR_STATE_ATTACK)
                 CurrentActorThinking->input_ticks += CurrentActorThinking->input_ticks != 255;
         }
         else

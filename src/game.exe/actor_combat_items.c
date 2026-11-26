@@ -11,7 +11,7 @@ short ChooseActorCombatItem(short choices)
     if (choices & 1)
     {
         if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[6] &&
-            !(CurrentActor->target->flags & 0x80000))
+            !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))
             input = GetActorItemInput(6);
         else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[10] &&
                  !(CurrentActor->target->flags & 0x80200))
@@ -22,7 +22,7 @@ short ChooseActorCombatItem(short choices)
     if (choices & 2)
     {
         if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[4] &&
-            !(CurrentActor->target->flags & 0x80000))
+            !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))
             input = GetActorItemInput(4);
         else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[8] &&
                  !(CurrentActor->target->flags & 0x80100))

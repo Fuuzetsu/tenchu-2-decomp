@@ -245,12 +245,12 @@ short RunTrialMission(void)
                 CountTrialRemainingEnemies(1);
                 continue;
             }
-            if ((PlayerActor->flags & 0x1000) && PlayerActor->state != 4)
+            if ((PlayerActor->flags & ACTOR_AIRBORNE) && PlayerActor->state != ACTOR_STATE_LEDGE)
                 continue;
             switch (TrialMissionFlags & 15) {
             case 0:
                 if (PlayerActor->terrain.height == -(short)PlayerActor->height ||
-                    PlayerActor->state == 10)
+                    PlayerActor->state == ACTOR_STATE_HURT)
                     break;
                 actor = Actors[1];
                 if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
@@ -278,7 +278,7 @@ short RunTrialMission(void)
                 break;
             case 1:
                 actor = Actors[1];
-                if (!dying && (actor->state == 11 || actor->health == 0)) {
+                if (!dying && (actor->state == ACTOR_STATE_DEATH || actor->health == 0)) {
                     phase = 1;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
                     countdown = 290;
@@ -452,7 +452,7 @@ short RunTrialMission(void)
             if (!phase && !dying && (GameTick & 3) == 0 && XaPlaybackState == -1)
                 PlayXaTrack(TrialThemeMusic[CurrentMap]);
         } else if (phase == 1) {
-            if (PlayerActor->state == 9)
+            if (PlayerActor->state == ACTOR_STATE_ATTACK)
                 continue;
             switch (TrialMissionFlags & 15) {
             case 1:
@@ -488,7 +488,7 @@ short RunTrialMission(void)
             }
             result = 0;
         } else if (phase == 2) {
-            if (PlayerActor->state == 9)
+            if (PlayerActor->state == ACTOR_STATE_ATTACK)
                 continue;
             if ((GameTick % 50 == 0 || (GameTick % 30 == 0 && rand() % 3 == 0)) &&
                 countdown > 4 && alarm) {

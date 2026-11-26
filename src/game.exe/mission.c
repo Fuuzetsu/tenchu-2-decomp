@@ -116,7 +116,7 @@ short RunMission(void)
         if (SaveState->equipment_flags & 4)
             PlayerActor->flags |= ACTOR_POISONED;
         if ((SaveState->equipment_flags & 1) || SaveState->difficulty_option == 0) {
-            PlayerActor->state = 1;
+            PlayerActor->state = ACTOR_STATE_READY;
             UpdateMotion(&PlayerActor->motion, 0x100);
             SetActorWeapon(PlayerActor, 0);
         }
@@ -346,7 +346,7 @@ short RunMission(void)
                 if (MissionStats->objective == 5)
                     break;
             case 1:
-                if (PlayerActor->state != 5) {
+                if (PlayerActor->state != ACTOR_STATE_WATER) {
                     point.vx = PlayerActor->position->vx / 1000;
                     point.vy = PlayerActor->position->vy / 1000;
                     point.vz = PlayerActor->position->vz / 1000;
@@ -400,7 +400,7 @@ short RunMission(void)
             PlayActorSound(0, 8);
             RumbleActor(PlayerActor, 3, 1);
         }
-        if (outcome != 0 && PlayerActor->state != 9) {
+        if (outcome != 0 && PlayerActor->state != ACTOR_STATE_ATTACK) {
             if (outcome < 1) {
                 if (outcome == -2)
                     ending = 200;

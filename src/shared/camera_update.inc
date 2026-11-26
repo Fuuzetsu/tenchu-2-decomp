@@ -16,7 +16,7 @@ void UpdateCamera(void)
     short held_yaw;
 
     selection = 0;
-    drawn = (int)(CameraActor->flags & 0x40) >> 6;
+    drawn = (int)(CameraActor->flags & ACTOR_WEAPON_DRAWN) >> 6;
     if ((CameraActor->pad.buttons & 0x400) &&
         CameraMode != CAMERA_ITEM_AIM && CameraMode != CAMERA_WAIT_RECOVERY &&
         CameraMode != CAMERA_DAMAGE && CameraMode != CAMERA_DEATH &&

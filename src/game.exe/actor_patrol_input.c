@@ -48,13 +48,13 @@ short GetActorPatrolInput(Actor *actor)
         if (abs((short)angle) > 300)
             input &= 0xa0;
         if ((CurrentActor->flags & 0x48000) && (input & 0xa0) &&
-            !(CurrentActor->flags & 0x400000))
+            !(CurrentActor->flags & ACTOR_PLAYER_CONTACT))
         {
             CurrentActorThinking->forced_input = 600 / CurrentActor->turn |
                                                  ((rand() & 1) ? 0x200000 : 0x800000);
             input = 0;
         }
-        if ((input & 0x10) && distance > 3000 && !(CurrentActor->flags & 0x2000) &&
+        if ((input & 0x10) && distance > 3000 && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))

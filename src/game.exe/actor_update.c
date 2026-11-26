@@ -72,11 +72,11 @@ void UpdateActor(Actor *actor)
     PlayMotion(CurrentActorMotion, result == 0);
     if (result != 1)
     {
-        CurrentActor->flags &= ~0x100000;
+        CurrentActor->flags &= ~ACTOR_VISIBLE;
         return;
     }
     VisibleActors[VisibleActorCount++] = CurrentActor;
-    CurrentActor->flags |= 0x100000;
+    CurrentActor->flags |= ACTOR_VISIBLE;
     if (actor->health == 0 || (actor->kind & 0xf0) == 0x70)
         return;
 
@@ -107,7 +107,7 @@ void UpdateActor(Actor *actor)
         actor = TrackedActor;
         if (!actor)
             return;
-        if (actor->motion.loop == -32768 || !(actor->flags & 0x100000))
+        if (actor->motion.loop == -32768 || !(actor->flags & ACTOR_VISIBLE))
         {
             head = &model->parts[2];
             model->parts[2].rotation.vy = 0;

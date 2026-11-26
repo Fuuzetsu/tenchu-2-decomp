@@ -12,11 +12,11 @@ short ThinkActorUnarmed(void)
         return 0;
     if (CurrentActor->kind == 0x1a)
         return ThinkActorDog();
-    if (CurrentActor->state == 8)
+    if (CurrentActor->state == ACTOR_STATE_ITEM)
         return 0;
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
         return GetActorComboInput(2500, 1000);
-    if (CurrentActor->state == 6)
+    if (CurrentActor->state == ACTOR_STATE_JUMP)
     {
         int jump_input = (short)0x8000;
         if (CurrentActorThinking->target_distance >= 3000)
@@ -32,7 +32,7 @@ short ThinkActorUnarmed(void)
         CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;
     }
-    if (CurrentActor->flags & 0x80000)
+    if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
         CurrentActorThinking->input_ticks += 10;
     if (!CurrentActorThinking->phase)
     {
@@ -53,7 +53,7 @@ short ThinkActorUnarmed(void)
         else
         {
             input = GetActorChaseInput(2000);
-            if (!input || (ActorThinkingFlags & 0x80000))
+            if (!input || (ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
                 CurrentActorThinking->phase = 1;
             if (CurrentActorThinking->target_distance > 5000 && ActorFacingAngle < 100 &&
                 !(rand() & 31))
@@ -77,7 +77,7 @@ short ThinkActorUnarmed(void)
             input = CurrentActor->pad.buttons & 0xefff;
             if (CurrentActorThinking->target_distance < 2000)
             {
-                if (CurrentActor->target->state == 9 &&
+                if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                     abs(CurrentActorThinking->player_angle) < 512)
                 {
                     if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
@@ -114,7 +114,7 @@ short ThinkActorUnarmed(void)
         }
         else
         {
-            if (ActorThinkingFlags & 0x8000)
+            if (ActorThinkingFlags & ACTOR_TERRAIN_BLOCKED)
                 CurrentActorThinking->phase = 0;
             if (CurrentActorThinking->target_distance < 2000)
             {
@@ -131,7 +131,7 @@ short ThinkActorUnarmed(void)
                     }
                     else
                     {
-                        if (CurrentActor->target->state == 9)
+                        if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                             goto guard;
                         else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
                             input = ChooseActorCombatItem(1);
@@ -139,14 +139,14 @@ short ThinkActorUnarmed(void)
                 }
                 else if (ActorFacingAngle < 512)
                 {
-                    if (CurrentActor->target->state == 9)
+                    if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                         goto guard;
                     else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
                         input = ChooseActorCombatItem(1);
                 }
                 else if (ActorFacingAngle < 1280)
                 {
-                    if (CurrentActor->target->state == 9 &&
+                    if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                         abs(CurrentActorThinking->player_angle) < 512)
                     {
                         if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
@@ -179,10 +179,10 @@ short ThinkActorUnarmed(void)
                         (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                     {
                         input = ChooseActorCombatItem(3);
-                        if (!input || CurrentActor->target->state == 10)
+                        if (!input || CurrentActor->target->state == ACTOR_STATE_HURT)
                             input = 0x8000;
                     }
-                    else if (CurrentActor->target->state == 9 &&
+                    else if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                              abs(CurrentActorThinking->player_angle) < 512)
                     {
                     guard:

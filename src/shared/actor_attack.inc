@@ -312,7 +312,8 @@ void ControlCurrentActorAttack(void)
         }
         break;
     case 0x11:
-        if ((CurrentActor->flags & 0x10000) || (short)CurrentActor->height >= CurrentActor->terrain.height)
+        if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
+            (short)CurrentActor->height >= CurrentActor->terrain.height)
         {
             if (CurrentActor->health == 0)
             {

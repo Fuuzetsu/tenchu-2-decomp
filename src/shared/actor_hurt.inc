@@ -159,7 +159,7 @@ void ControlCurrentActorHurt(void)
         else if (CurrentActorMotion->loop == 0)
             CurrentActorVelocity->vy =
                 (CurrentActorMotion->count - (CurrentActorMotion->motion->time >> 1)) * 10;
-        if ((CurrentActor->flags & 0x10000) ||
+        if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
             CurrentActor->terrain.height < (short)CurrentActor->height)
         {
             CurrentAction = CurrentAction == 0xa21 ? 0xa23 : 0xa24;

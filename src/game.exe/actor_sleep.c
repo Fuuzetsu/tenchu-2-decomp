@@ -8,7 +8,7 @@ short ThinkActorSleep(void)
 
     if (abs(CurrentActorPosition->vx - CurrentActor->home.vx) < 5000 &&
         abs(CurrentActorPosition->vz - CurrentActor->home.vz) < 5000 &&
-        !(CurrentActor->flags & 0x100))
+        !(CurrentActor->flags & ACTOR_POISONED))
     {
         if ((CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100) &&
             CurrentActorMotion->loop > 0 && !ActorAlertTimer)
@@ -16,7 +16,7 @@ short ThinkActorSleep(void)
     }
     else if (CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100)
     {
-        if (CurrentActor->flags & 0x100)
+        if (CurrentActor->flags & ACTOR_POISONED)
             CurrentActorThinking->idle_wait = 0;
         else if (CurrentActorThinking->idle_wait > 450 && !ActorAlertTimer)
         {
@@ -29,7 +29,7 @@ short ThinkActorSleep(void)
 
     if (CurrentActorMotion->action == 0x70c)
     {
-        if (ActorAlertTimer || (CurrentActor->flags & 0x40000))
+        if (ActorAlertTimer || (CurrentActor->flags & ACTOR_SOLID_CONTACT))
         {
             CurrentActor->destination = *CurrentActor->position;
             input = 0x2000;

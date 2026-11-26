@@ -17,7 +17,7 @@ void UpdateAndDrawActors(void)
     for (i = 0; i < VisibleActorCount; i++) {
         actor = VisibleActors[i];
         if (actor == PlayerActor) {
-            if (actor->state == 4 || actor->motion.action == 0x520)
+            if (actor->state == ACTOR_STATE_LEDGE || actor->motion.action == 0x520)
                 ModelOrderingBias = -10;
             ModelDrawMode = 0x8000;
         } else
@@ -36,7 +36,7 @@ void UpdateAndDrawActors(void)
         if (actor->weapons[2])
             DrawModelInstance(actor->weapons[2]);
         ModelOrderingBias = 0;
-        if (actor->state == 9) {
+        if (actor->state == ACTOR_STATE_ATTACK) {
             trail_index = 0;
             weapon = actor->weapon;
             part_mask = AttackDefinitions[actor->attack_index].part_mask;

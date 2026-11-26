@@ -20,7 +20,8 @@ int NoticeCurrentActorCorpse(void)
     CorpseObserverIndex++;
     observer = Actors[(short)(CorpseObserverIndex % ActorCount)];
     CorpseObserverIndex %= ActorCount;
-    if ((observer->flags & 0xb) || observer->state == 11 || observer->state == 10 ||
+    if ((observer->flags & 0xb) || observer->state == ACTOR_STATE_DEATH ||
+        observer->state == ACTOR_STATE_HURT ||
         observer->motion.action == 0x70c || observer == CurrentActor || observer == PlayerActor ||
         (unsigned)(observer->kind - 0x6a) < 5 || (observer->kind & 0xf0) == 0x10 ||
         GameDifficulty == 3)

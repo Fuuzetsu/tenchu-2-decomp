@@ -10,7 +10,7 @@ Actor *CreatePlacedActor(int index, short thinking)
     actor = CreateActor(placement->kind, &ActorPlacementOrigin);
     if (UpdateMotion(&actor->motion, 0x700) < 0) {
         UpdateMotion(&actor->motion, 0x100);
-        actor->state = 1;
+        actor->state = ACTOR_STATE_READY;
         actor->flags |= 2;
         SetActorWeapon(actor, 0);
     } else

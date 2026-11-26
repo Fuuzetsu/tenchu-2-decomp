@@ -9,7 +9,7 @@ void StartCurrentActorCarry(void)
     if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, 1500)) ||
         (body->kind & 0xf0) >= 0x60 || body->terrain.blocked ||
         body->terrain.steps.all || (body->terrain.material & 0xf00) ||
-        ((CurrentActor->flags & 0x40) && CurrentActor->kind < 2))
+        ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2))
         return;
     model = body->model;
     for (part = 1; part < model->header->part_count; part++)
@@ -17,7 +17,7 @@ void StartCurrentActorCarry(void)
         if (!model->parts[part].coord.super)
             return;
     }
-    if (!body->health && body->motion.loop == -32768 && body->state == 11)
+    if (!body->health && body->motion.loop == -32768 && body->state == ACTOR_STATE_DEATH)
     {
         RumbleActor(CurrentActor, 2, 1);
         CurrentAction = 0x120;

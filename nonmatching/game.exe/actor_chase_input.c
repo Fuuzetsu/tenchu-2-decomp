@@ -28,7 +28,7 @@ short GetActorChaseInput(int reach)
         CurrentActorThinking->chase_offset.vz >>= 12;
     }
     input = GetActorMovementInput(x, z);
-    if (((ActorThinkingFlags & 0x8000) && (input & 0xa0)) || ActorFacingAngle < 300)
+    if (((ActorThinkingFlags & ACTOR_TERRAIN_BLOCKED) && (input & 0xa0)) || ActorFacingAngle < 300)
         input |= 0x10;
     return input;
 }

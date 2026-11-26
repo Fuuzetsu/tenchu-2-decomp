@@ -11,7 +11,7 @@ short ControlCurrentActorLedge(void)
     TerrainNode *center = 0;
     int sample_y, floor, reach, angle, valid, i;
 
-    if (CurrentActor->health <= 0 || CurrentActor->state == 10 ||
+    if (CurrentActor->health <= 0 || CurrentActor->state == ACTOR_STATE_HURT ||
         CurrentAction == 0x605 || CurrentAction == 0x602)
         return 0;
     if (CurrentActor->terrain.height < (short)CurrentActor->height)
@@ -31,7 +31,7 @@ short ControlCurrentActorLedge(void)
         reach = 1800;
     valid = 0;
 
-    if (CurrentActor->state != 4)
+    if (CurrentActor->state != ACTOR_STATE_LEDGE)
     {
         for (i = 0; i < 3; i++)
         {

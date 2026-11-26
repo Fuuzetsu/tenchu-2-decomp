@@ -5,7 +5,7 @@ short ThinkActorConfusion(void)
     int category = (CurrentActor->weapon->kind & 0xf000) >> 12;
     short input;
 
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
         return GetActorComboInput(0x7fffffff, 2047);
     if (CurrentActorThinking->phase)
     {

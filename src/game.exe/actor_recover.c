@@ -21,7 +21,7 @@ void RecoverCurrentActor(void)
         CurrentAction = 0x200;
         CurrentActionSpeed = 1;
     }
-    else if (CurrentActor->flags & 0x40)
+    else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
     {
         CurrentAction = 0x100;
         CurrentActionSpeed = 1;

@@ -29,9 +29,9 @@ short ThinkActorVictory(void)
         }
         else if (CurrentActorThinking->phase == 2)
         {
-            if (CurrentActor->state == 7)
+            if (CurrentActor->state == ACTOR_STATE_TRANSITION)
                 return 0;
-            if (CurrentActor->flags & 0x40)
+            if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
             {
                 ChangeCurrentActorAction(0x701, 1);
                 CurrentActorThinking->phase = 3;

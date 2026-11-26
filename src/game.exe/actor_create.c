@@ -122,7 +122,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     if (actor->kind == 2 || (actor->kind == 0 && CurrentSequence > 93))
     {
         UpdateMotion(&actor->motion, 0x100);
-        actor->state = 1;
+        actor->state = ACTOR_STATE_READY;
         actor->flags |= 2;
         SetActorWeapon(actor, 0);
     }

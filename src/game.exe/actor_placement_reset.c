@@ -24,7 +24,7 @@ Actor *ResetPlacedActor(int index, short free_patrol)
         actor->target = 0;
     else
         actor->target = PlayerActor;
-    actor->state = 0;
+    actor->state = ACTOR_STATE_NORMAL;
     actor->health = actor->max_health;
     memset(&actor->pad, 0, sizeof(actor->pad));
     memset(&actor->thinking, 0, sizeof(actor->thinking));
@@ -34,7 +34,7 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
     if (UpdateMotion(&actor->motion, 0x700) < 0) {
         UpdateMotion(&actor->motion, 0x100);
-        actor->state = 1;
+        actor->state = ACTOR_STATE_READY;
         actor->flags |= 2;
         SetActorWeapon(actor, 0);
     } else

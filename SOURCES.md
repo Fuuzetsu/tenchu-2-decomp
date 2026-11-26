@@ -18572,3 +18572,40 @@ The ordinary capture workflow was rechecked read-only in
 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and ../tenchu-viewer/BIZHAWK.md at
 677cdc1f37710eec17b0479e7714dc3be09f2003. No new capture, asset, generated output,
 SDK source or sibling modification is included in this increment.
+
+## Actor flags and gameplay consumer names (2026-11-26)
+
+This increment starts at 2b49858. T2's reviewed src/game.exe/actor_equipment.c
+establishes the weapon-drawn bit (0x40) through draw/sheath toggles and contact
+selection. src/shared/actor_physics.inc establishes airborne (0x1000), water
+(0x2000), blocked terrain (0x8000), floor contact (0x10000), terrain steps
+(0x20000), solid contact (0x40000), attack contact (0x80000) and player body
+contact (0x400000). Floor contact includes standing on a prop; solid contact
+includes bodies and props; attack contact records a weapon-category collision
+without implying successful damage. src/{game,trial}.exe/actor_update.c
+establishes visibility (0x100000) from VisibleActors publication and removal.
+These descriptive names are not recovered debug symbols. The unnamed 0x4000
+terrain bit and masks containing unresolved bits are deliberately retained.
+
+src/game.exe/actor_input.c and nonmatching/trial/datamng.bin/actor_input.c show
+ActorThinkingFlags loaded from CurrentActor->flags and written back at the
+fallthrough exit. Calls and early returns distinguish this cached copy from
+live actor flags. src/{game.exe,trial/datamng.bin}/actor_wait.c also establishes
+the signed-short truncation of the 0xff7c mask. ActorState and status-bit names
+reuse this repository's earlier dispatch-table and damage/status evidence;
+no field types, control flow or arithmetic are changed.
+
+Read-only T1 src/main.exe/MOTION.C, especially AttackControl and stealth-table
+selection, was consulted at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its attack-entry
+logic differs substantially; no T1 implementation or symbol attribution was
+transplanted. Local shared-attack, caltrop and trial-HUD compiler probes remain
+unmatched and outside source coverage. The flags above derive from T2 source
+and original-instruction checks, not guesses from T1 names.
+
+All thirteen full-image comparisons pass. A separate pinned-compiler comparison
+checks the twenty affected draft translation units against the base revision:
+text, read-only/initialized/small data and relocation records are identical.
+Only relocation-section file offsets vary with source path length. Existing
+physics, input, AI, attack/stealth and equipment fixtures check the revised
+readable sources against retail/rebuilt execution. No new SDK source, ordinary
+play capture, game data or sibling modification is included.

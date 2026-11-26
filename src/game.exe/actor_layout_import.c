@@ -21,7 +21,7 @@ void ImportActorLayout(char *layout)
     actor->position->vy = start.vy;
     actor->position->vz = start.vz;
     actor->rotation->vy = start.pad;
-    actor->state = 0;
+    actor->state = ACTOR_STATE_NORMAL;
     actor->velocity.vx = 0;
     actor->velocity.vy = 0;
     actor->velocity.vz = 0;

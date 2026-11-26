@@ -8,11 +8,11 @@ void EquipCurrentActorWeapon(short mode)
 
     if ((unsigned short)mode < 2)
     {
-        if (mode == 0 && (CurrentActor->flags & 0x40))
+        if (mode == 0 && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             return;
-        if (mode == 1 && !(CurrentActor->flags & 0x40))
+        if (mode == 1 && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             return;
-        CurrentActor->flags ^= 0x40;
+        CurrentActor->flags ^= ACTOR_WEAPON_DRAWN;
         switch (weapon->kind & 0xf00)
         {
         case 0:
@@ -60,7 +60,7 @@ void SetActorWeaponContacts(Actor *actor, short mode)
     unsigned int mask = AttackDefinitions[actor->attack_index].part_mask;
     short index, slot;
 
-    if (actor->flags & 0x40)
+    if (actor->flags & ACTOR_WEAPON_DRAWN)
     {
         if (mode == 1)
         {

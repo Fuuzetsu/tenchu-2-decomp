@@ -52,6 +52,12 @@ and dispatch loop, image/cache/font helpers and fades match; its complete title
 controller is a nonmatching draft. Further screen/control flows and complete
 game-code inventories remain outstanding.
 
+Actor state names now extend through combat, physics, AI and item consumers.
+Ten equipment, terrain/contact and visibility bits have descriptive names
+verified from T2 setters and consumers. Cached AI flags, live actor flags and
+collision-record flags remain distinct accesses; this humanisation adds no
+matching functions or ordinary-play evidence.
+
 The total of 1,167 matching C functions includes 36 SDK functions, eighteen
 in each main/trial image. Those library functions are excluded from the 1,131
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
@@ -16211,3 +16217,38 @@ Main's 33 and trial's 39 game matching drafts remain open. Next: resume those
 matching/readability gaps and menu mission/options/card controllers; continue
 save/boot/module boundaries and ordinary-play evidence. None of these increments
 constitutes complete game recovery.
+
+## Actor flags and gameplay consumer humanisation (2026-11-26)
+
+At base revision 2b49858, replace numeric actor states and established status
+bits throughout 79 main/trial/shared implementation files. The new ActorFlags
+enum names ten bits for drawn weapons, airborne/water state, terrain blocking,
+floor/step/solid/attack/player contact and visibility. These meanings come from
+T2 equipment, physics and presentation code. Unresolved bits and masks combining
+unresolved bits remain numeric; collision-record flags keep their own domain.
+
+ActorThinkingFlags is a snapshot of Actor.flags, published by input dispatch at
+its existing fallthrough exit. Early returns and intervening live actor accesses
+remain unchanged. ThinkActorWait's signed-short narrowing and 0xff7c mask are
+also retained; widening this to a complemented mask would change high bits.
+State field widths, range tests, operation order, RNG calls and contact order
+are unchanged. All twenty affected nonmatching translation units retain identical
+compiled text/data sections and relocation records, excluding only object-file
+offsets affected by the different source path lengths.
+
+Existing gameplay checks pass: 331 main physics cases; 282 trial recovery,
+416 water/effect and 463 ordered-contact cases; carried trial physics/actor/item
+ticks; 257 main input cases; 2,406 trial AI cases; 3,072 attack starts and
+655 paired stealth cases; 576 equipment/contact/swap cases and 174 real weapon
+definition steps. These remain bounded CPU/state fixtures, not ordinary play.
+All thirteen images pass ./dev.sh ./Build check-all, and ./dev.sh ./Build test
+passes 37 tooling tests plus lint/format for 296 Python files.
+
+Matching coverage stays at 1,131 game functions, with 33 main and 39 trial game
+drafts. Shared attack-start element-type variants retain eight register-word
+differences; caltrop scaling/local variants do not reproduce the stored-speed
+reload; trial HUD height-expression variants do not recover the redundant
+halfword mask. No speculative compiler variant, padding or register pin was
+adopted. Probe sources, draft comparisons and validation logs remain ignored in
+.build/game-entry-match-20261126/. Continue game/trial matching and menu/control
+recovery, with data/boundary audits and ordinary-play verification still open.

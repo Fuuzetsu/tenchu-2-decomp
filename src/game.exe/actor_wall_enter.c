@@ -18,14 +18,14 @@ TerrainProbe *TryEnterCurrentActorWall(void)
         return 0;
     if ((angle = TerrainWallAngles[ActorWallProbe.blocked]) == -1)
         return 0;
-    if (CurrentActor->state != 3 && (angle & 0x200))
+    if (CurrentActor->state != ACTOR_STATE_WALL && (angle & 0x200))
         return 0;
     GetMoveSpeed(&move, CurrentActor->width + 100, 0, angle);
     if (GetTerrainHeight(CurrentActorPosition->vx - move.vx,
         CurrentActorPosition->vy - (short)CurrentActor->height,
         CurrentActorPosition->vz - move.vz, TERRAIN_HEIGHT_BASE) != TERRAIN_MISSING)
         return 0;
-    if (CurrentActor->state != 3 && (CurrentInput & 0x800))
+    if (CurrentActor->state != ACTOR_STATE_WALL && (CurrentInput & 0x800))
     {
         CurrentAction = 0x300;
         CurrentActionSpeed = 1;

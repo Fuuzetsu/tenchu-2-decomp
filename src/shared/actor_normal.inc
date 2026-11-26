@@ -89,7 +89,7 @@ void ControlCurrentActorNormal(void)
             rotation->vy = yaw + delta * (CurrentInput & 0x20 ? 1 : -1);
             UpdateActorVelocity(1);
         }
-        if (CurrentActor->flags & 0x8000)
+        if (CurrentActor->flags & ACTOR_TERRAIN_BLOCKED)
         {
             int y = CurrentActorPosition->vy;
             int height = CurrentActor->terrain.height;

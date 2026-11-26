@@ -21,7 +21,7 @@ void RecordActorDefeat(Actor *victim, Actor *killer)
             MissionStats->killed++;
             if (killer == PlayerActor)
             {
-                if (victim->flags & 0x40)
+                if (victim->flags & ACTOR_WEAPON_DRAWN)
                     MissionStats->combat_kills++;
                 else
                 {

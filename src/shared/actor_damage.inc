@@ -75,16 +75,18 @@ void ControlCurrentActorDamage(void)
         switch (hit)
         {
         case 26:
-            CurrentActor->flags |= 0x100;
+            CurrentActor->flags |= ACTOR_POISONED;
         case 33:
             knockdown = 1;
-            if (CurrentActor != PlayerActor && (CurrentActor->flags & 0x100040) != 0x100040)
+            if (CurrentActor != PlayerActor &&
+                (CurrentActor->flags & (ACTOR_VISIBLE | ACTOR_WEAPON_DRAWN)) !=
+                (ACTOR_VISIBLE | ACTOR_WEAPON_DRAWN))
                 return;
         case 22:
             damage = 5;
             break;
         case 27:
-            CurrentActor->flags |= 0x100;
+            CurrentActor->flags |= ACTOR_POISONED;
         case 24:
             damage = 10;
             break;
@@ -139,7 +141,7 @@ void ControlCurrentActorDamage(void)
                 hit = -1;
             break;
         case 8:
-            CurrentActor->flags |= 0x100;
+            CurrentActor->flags |= ACTOR_POISONED;
             if (!IsActorStealthVulnerable(CurrentActor))
             {
                 damage = 1;
@@ -152,14 +154,14 @@ void ControlCurrentActorDamage(void)
             hit = -1;
             CurrentAction = 0xa10;
             CurrentActionSpeed = 1;
-            CurrentActor->flags |= 0x100;
+            CurrentActor->flags |= ACTOR_POISONED;
             break;
         case 10:
         case 25:
             hit = -1;
             CurrentAction = 0xa10;
             CurrentActionSpeed = 1;
-            CurrentActor->flags |= 0x200;
+            CurrentActor->flags |= ACTOR_BURNING;
             break;
         case 18:
             if (CurrentAction == 0x70c)
@@ -167,7 +169,7 @@ void ControlCurrentActorDamage(void)
             hit = -1;
             CurrentAction = 0xa13;
             CurrentActionSpeed = 1;
-            CurrentActor->flags = (CurrentActor->flags & ~0x400) | 0x800;
+            CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | 0x800;
             break;
         case 14:
             if (CurrentAction == 0x70c)
@@ -176,7 +178,7 @@ void ControlCurrentActorDamage(void)
             {
                 CurrentAction = 0xa15;
                 CurrentActionSpeed = 1;
-                CurrentActor->flags |= 0x400;
+                CurrentActor->flags |= ACTOR_CONFUSED;
             }
             hit = -1;
             break;
@@ -214,14 +216,14 @@ void ControlCurrentActorDamage(void)
                                  CurrentActorRotation->vy);
         CommitActorRootPosition();
         CurrentActorRotation->vy += CurrentActor->model->parts[0].rotation.vy;
-        CurrentActor->flags &= ~0x200;
+        CurrentActor->flags &= ~ACTOR_BURNING;
         if (damage > 0 && CurrentActor->skill != 0)
             damage /= 2;
         value = 0;
         object_type = ActorCollisions[CurrentActor->hit_collision].offset.flags & 0x3f;
         if (object_type == 4 &&
             CurrentActor->skill > 4 && rand() % 3 == 0 && abs(angle) < 768 &&
-            !(CurrentActor->flags & 0x1000))
+            !(CurrentActor->flags & ACTOR_AIRBORNE))
             value = 1;
         else if ((CurrentActor->kind == 0xf2 || CurrentActor->kind == 0xf5 ||
                   CurrentActor->kind == 0xf6 || CurrentActor->kind == 0xe7 ||
@@ -292,14 +294,14 @@ void ControlCurrentActorDamage(void)
             else if (GameDifficulty != 3)
                 damage -= damage * (short)(CurrentActor->skill % 5) / 10;
         }
-        if (attacker->state == 9)
+        if (attacker->state == ACTOR_STATE_ATTACK)
             attacker->motion.loop = ~(damage / 3);
         hit = CurrentActor->model->parts[0].rotation.pad;
         point.vx = ActorCollisions[hit].position.vx;
         point.vy = ActorCollisions[CurrentActor->hit_collision].position.vy;
         point.vz = ActorCollisions[hit].position.vz;
         value = CurrentAction == 0x916 || CurrentAction == 0x104 || CurrentAction == 0x501;
-        if (!value && (CurrentActor->flags & 0x40) &&
+        if (!value && (CurrentActor->flags & ACTOR_WEAPON_DRAWN) &&
             (CurrentAction == 0x110 || (CurrentActor != PlayerActor && (CurrentInput & 0x40)) ||
              (CurrentActor->skill > 4 && rand() % 5 == 0)))
             value = 1;

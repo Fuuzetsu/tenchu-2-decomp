@@ -4,7 +4,7 @@ short ThinkActorDog(void)
 {
     short input;
 
-    if (CurrentActor->state == 9 || CurrentActor->state == 6)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK || CurrentActor->state == ACTOR_STATE_JUMP)
     {
         CurrentActorThinking->phase = 0;
         return 0;

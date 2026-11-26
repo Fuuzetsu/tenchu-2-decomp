@@ -13,7 +13,7 @@ short IsActorStealthVulnerable(Actor *actor)
 #endif
         return 0;
     }
-    if (actor->health <= 0 || (actor->flags & 0x40))
+    if (actor->health <= 0 || (actor->flags & ACTOR_WEAPON_DRAWN))
         return 0;
     return 1;
 }

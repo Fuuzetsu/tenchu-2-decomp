@@ -77,7 +77,7 @@ void ControlCurrentActorReady(void)
             rotation->vy = yaw + turn * (CurrentInput & 0x20 ? 1 : -1);
             UpdateActorVelocity(1);
         }
-        if (CurrentActor->flags & 0x8000)
+        if (CurrentActor->flags & ACTOR_TERRAIN_BLOCKED)
         {
             int y = CurrentActorPosition->vy;
             int height = CurrentActor->terrain.height;
@@ -169,7 +169,7 @@ void ControlCurrentActorReady(void)
             }
         }
         if (((short)CurrentInput & 0x8000) &&
-            (~CurrentActor->pad.previous & 0x8000) && (CurrentActor->flags & 0x40))
+            (~CurrentActor->pad.previous & 0x8000) && (CurrentActor->flags & ACTOR_WEAPON_DRAWN))
         {
             StartCurrentActorAttack();
         }
@@ -278,7 +278,7 @@ void ControlCurrentActorReady(void)
     }
     if (CurrentInput & 0x2000)
     {
-        if (CurrentActor->flags & 0x40)
+        if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
             if (*(unsigned int *)CurrentActor->pad.history == 0x20002000)
                 CurrentAction = 0x701;

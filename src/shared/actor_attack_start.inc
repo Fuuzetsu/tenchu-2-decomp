@@ -20,21 +20,21 @@ void StartCurrentActorAttack(void)
         !(target->flags & 0x2f000) && target->motion.action != 0x70c &&
         target->motion.action != 0xa13 && !CurrentActor->terrain.blocked)
     {
-        if (!(CurrentActor->flags & 0x40) && CurrentActor->kind < 2)
+        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
             EquipCurrentActorWeapon(0);
         direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
             CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
-        if ((CurrentActor->state == 6 || CurrentAction == 0x702) &&
+        if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == 0x702) &&
             CurrentActorPosition->vy < target->position->vy)
             style = STEALTH_FALLING;
         else
         {
             if (CurrentActorPosition->vy != target->position->vy ||
-                (CurrentActor->flags & 0x1000))
+                (CurrentActor->flags & ACTOR_AIRBORNE))
                 goto normal;
             if (target->motion.action == 0x700)
                 style = STEALTH_DRAWING;
-            else if (CurrentActor->state == 2)
+            else if (CurrentActor->state == ACTOR_STATE_CROUCH)
                 style = STEALTH_CROUCHING;
             else if (abs((int)direction) < 512)
                 style = STEALTH_FRONT;
@@ -87,7 +87,7 @@ void StartCurrentActorAttack(void)
             ;
         target->motion.motion = CurrentActorMotion->registry[index].motion;
         UpdateMotion(&target->motion, -1);
-        target->state = 11;
+        target->state = ACTOR_STATE_DEATH;
         target->motion.action = motion_action;
         GetMoveSpeed(&target->velocity, target->motion.motion->forward_speed,
             target->motion.motion->side_speed, target->rotation->vy);
@@ -95,26 +95,26 @@ void StartCurrentActorAttack(void)
         return;
     }
 normal:
-    if (!(CurrentActor->flags & 0x40))
+    if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
     {
-        if (CurrentActor->flags & 0x1000)
+        if (CurrentActor->flags & ACTOR_AIRBORNE)
             return;
         CurrentAction = 0x700;
         CurrentActionSpeed = 1;
-        if (CurrentActor->state == 2 && ChangeCurrentActorAction(0x700, 1) >= 0)
+        if (CurrentActor->state == ACTOR_STATE_CROUCH && ChangeCurrentActorAction(0x700, 1) >= 0)
             CurrentActorMotion->count = -10;
         return;
     }
-    if ((CurrentActor->flags & 0x1000) && CurrentActor->terrain.blocked)
+    if ((CurrentActor->flags & ACTOR_AIRBORNE) && CurrentActor->terrain.blocked)
         return;
     speed_mode = 1;
     motion_action = CurrentActorMotion->action;
-    if (CurrentActor->state == 6 || CurrentAction == 0x702)
+    if (CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == 0x702)
     {
         CurrentAction = 0x911;
         speed_mode = 0;
     }
-    else if (CurrentActor->state == 2)
+    else if (CurrentActor->state == ACTOR_STATE_CROUCH)
         CurrentAction = 0x914;
     else if (CurrentAction == 0x111)
         CurrentAction = 0x910;

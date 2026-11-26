@@ -19,7 +19,8 @@ short GetActorMovementInput(int x, int z)
     if (abs((short)angle) < CurrentActor->turn * 3)
         input |= 0x10;
 
-    if (!(ActorThinkingFlags & 3) && (ActorThinkingFlags & 0x48000))
+    if (!(ActorThinkingFlags & 3) &&
+        (ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)))
     {
         if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000)
             return input;

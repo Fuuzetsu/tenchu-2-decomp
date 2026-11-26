@@ -12,7 +12,7 @@ void ControlCurrentActorTransitions(void)
     switch ((short)(CurrentActorMotion->action - 0x700))
     {
     case 0:
-        if (!(CurrentActor->flags & 0x40))
+        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
         {
             for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
                 if (WeaponMotionFrames[value].motion == CurrentActorMotion->motion->id)
@@ -35,7 +35,7 @@ void ControlCurrentActorTransitions(void)
         }
         break;
     case 1:
-        if (CurrentActor->flags & 0x40)
+        if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
             for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
                 if (WeaponMotionFrames[value].motion == CurrentActorMotion->motion->id)
@@ -60,7 +60,7 @@ void ControlCurrentActorTransitions(void)
     case 2:
         CurrentActorVelocity->vx -= CurrentActorVelocity->vx >> 3;
         CurrentActorVelocity->vz -= CurrentActorVelocity->vz >> 3;
-        if ((CurrentActor->flags & 0x10000) ||
+        if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
             CurrentActor->terrain.height <= (short)CurrentActor->height)
         {
             CurrentAction = 0x703;

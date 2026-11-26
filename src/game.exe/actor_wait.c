@@ -30,7 +30,7 @@ short ThinkActorWait(void)
                     CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 }
             }
-            else if (!(CurrentActor->flags & 0x100000))
+            else if (!(CurrentActor->flags & ACTOR_VISIBLE))
             {
                 ActorFacingAngle = 0;
                 CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
@@ -78,7 +78,7 @@ short ThinkActorWait(void)
         case -2:
         case -1:
             ActorThinkingFlags = flags;
-            if (CurrentActor->flags & 0x40)
+            if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
             goto forget;
         case 1:
@@ -86,7 +86,7 @@ short ThinkActorWait(void)
             break;
         case 2:
             ActorThinkingFlags = (short)(flags | 1);
-            if (CurrentActor->flags & 0x40)
+            if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
         forget:
             thinking = CurrentActorThinking;

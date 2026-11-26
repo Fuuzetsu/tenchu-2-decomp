@@ -9,13 +9,13 @@ short ThinkActorRanged(void)
 
     if (CurrentActorThinking->target_distance < 20000 && ActorVisibility != -2)
         ActorVisibility = 0;
-    if (CurrentActorThinking->forced_input || CurrentActor->state == 8)
+    if (CurrentActorThinking->forced_input || CurrentActor->state == ACTOR_STATE_ITEM)
         return input;
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
         return GetActorComboInput(20000, 500);
-    if (CurrentActor->state == 6)
+    if (CurrentActor->state == ACTOR_STATE_JUMP)
         return input;
-    if (CurrentActor->flags & 0x80000)
+    if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
         CurrentActorThinking->input_ticks += 10;
     if (CurrentActorThinking->target_distance < 5500)
     {
@@ -63,7 +63,7 @@ short ThinkActorRanged(void)
         {
             if (weapon == 4)
             {
-                if (CurrentActor->target->state == 5)
+                if (CurrentActor->target->state == ACTOR_STATE_WATER)
                 {
                     if (rand() & 15)
                         goto aim;

@@ -9,9 +9,9 @@ short ThinkActorGuardHome(void)
 
     if (CurrentActorThinking->target_distance < 10000 && ActorVisibility != -2)
         ActorVisibility = 0;
-    if (CurrentActor->state == 8)
+    if (CurrentActor->state == ACTOR_STATE_ITEM)
         return input;
-    if (CurrentActor->state == 9)
+    if (CurrentActor->state == ACTOR_STATE_ATTACK)
         return GetActorComboInput(4000, 500);
     if ((CurrentActor->weapon->kind >> 12) == 4)
         return ThinkActorCombat();
@@ -20,7 +20,7 @@ short ThinkActorGuardHome(void)
     distance = SquareRoot0(x * x + z * z);
     if (!CurrentActorThinking->behavior)
     {
-        if (CurrentActor->flags & 0x80000)
+        if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
             CurrentActorThinking->behavior = 1;
         if (distance < 2000)
         {
@@ -46,12 +46,12 @@ short ThinkActorGuardHome(void)
         else
         {
             input = GetActorMovementInput(x, z);
-            if ((input & 0x10) && !(CurrentActor->flags & 0x2000) &&
+            if ((input & 0x10) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
                 CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
                 ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
                  CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
                 CurrentActorThinking->behavior = 1;
-            if (CurrentActor->flags & 0x8000)
+            if (CurrentActor->flags & ACTOR_TERRAIN_BLOCKED)
                 CurrentActorThinking->behavior = 1;
             if (!CurrentActor->motion.count && CurrentActorThinking->target_distance < 3000 &&
                 ActorFacingAngle < 1000)

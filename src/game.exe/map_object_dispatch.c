@@ -13,7 +13,7 @@ void DrawMapObjects(int distance)
         while ((index = NextModelCollision(&MapFlameContact, -1)) >= 0) {
             if (ActorCollisions[index].offset.flags & COLLISION_BODY) {
                 actor = ActorCollisions[index].owner;
-                if (actor->kind < 3 || (actor->flags & 0x40)) {
+                if (actor->kind < 3 || (actor->flags & ACTOR_WEAPON_DRAWN)) {
                     SpawnActorBurn(actor, 0x3c000a);
                     PlayActorSound(actor->position, 0x37);
                 }

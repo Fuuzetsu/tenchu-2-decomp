@@ -14,7 +14,7 @@ void SpawnMissionArrow(short updating)
         position.vx -= direction.vx;
         direction.vz = rcos(position.pad) * 4;
         position.vz -= direction.vz;
-        position.vy = PlayerActor->state == 5 ? 0 : PlayerActor->position->vy;
+        position.vy = PlayerActor->state == ACTOR_STATE_WATER ? 0 : PlayerActor->position->vy;
         position.vy -= (rand() % 3 + 2) * 1000;
         position.pad = rand() % 2000 + 6000;
         direction.vx = direction.vx * position.pad >> 14;

@@ -33,7 +33,7 @@ short ThinkActorBait(void)
         y = PlayerActor->position->vy - CurrentActorPosition->vy;
         distance = SquareRoot0(x * x + z * z);
         ActorFacingAngle = abs(GetDirection(x, z, CurrentActorRotation->vy));
-        crouched = PlayerActor->state == 2 || PlayerActor->state == 3;
+        crouched = PlayerActor->state == ACTOR_STATE_CROUCH || PlayerActor->state == ACTOR_STATE_WALL;
         vertical_limit = distance * 3 / 5;
         if (ConcealmentMode)
         {
@@ -50,11 +50,11 @@ short ThinkActorBait(void)
             ActorVisibility = 0;
             skip = 1;
         }
-        else if ((PlayerActor->state == 4 && y >= 0) ||
+        else if ((PlayerActor->state == ACTOR_STATE_LEDGE && y >= 0) ||
                  abs(y) >= vertical_limit || abs(y) > 4999 ||
                  distance >= ActorSightRanges[crouched].forget ||
                  ActorFacingAngle >= 700 || (ActorFacingAngle >= 350 && crouched) ||
-                 (PlayerActor->motion.action == 0x536 && CurrentActor->state != 5))
+                 (PlayerActor->motion.action == 0x536 && CurrentActor->state != ACTOR_STATE_WATER))
         {
             ActorVisibility = -2;
             skip = 1;
@@ -67,7 +67,7 @@ short ThinkActorBait(void)
             {
                 position.vy += 400 - (short)CurrentActor->height;
                 y += (short)CurrentActor->height - (short)PlayerActor->height;
-                if (PlayerActor->state == 2)
+                if (PlayerActor->state == ACTOR_STATE_CROUCH)
                     y += (short)PlayerActor->height >> 1;
                 step.vx = x;
                 step.vy = y;

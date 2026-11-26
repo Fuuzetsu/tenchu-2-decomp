@@ -140,7 +140,7 @@ void ControlCurrentActorCrouch(void)
     case 0x12:
     case 0x13:
 #if !TRIAL_ACTOR_CONTROLS
-        if ((CurrentActor->flags & 0x20000) &&
+        if ((CurrentActor->flags & ACTOR_TERRAIN_STEPS) &&
             (CurrentActorVelocity->vx || CurrentActorVelocity->vz) &&
             CurrentActor->terrain.height < (short)CurrentActor->height &&
             GetTerrainHeight(CurrentActorPosition->vx,
@@ -164,7 +164,7 @@ void ControlCurrentActorCrouch(void)
 #endif
         if (CurrentActorMotion->loop > 0)
         {
-            if ((CurrentActor->flags & 0x40) && ((short)CurrentInput & 0x8000))
+            if ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && ((short)CurrentInput & 0x8000))
                 StartCurrentActorAttack();
             else
             {

@@ -44,7 +44,7 @@ short ThinkActorWander(void)
             input = GetActorMovementInput(x, z);
             if (((input & 0x10) && abs(x) > 4000) || (abs(z) > 4000 && (rand() & 1)))
             {
-                if (!(CurrentActor->flags & 0x2000) &&
+                if (!(CurrentActor->flags & ACTOR_IN_WATER) &&
                     CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
                     ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
                      CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))

@@ -15,10 +15,11 @@ short ThinkActorCorpse(void)
 
     if (!CurrentActorThinking->phase)
     {
-        if (!(CurrentActor->flags & 0x40))
+        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             ChangeCurrentActorAction(0x700, 1);
         input = GetActorMovementInput(x, z);
-        if (((ActorThinkingFlags & 0x48000) && (input & 0xa0)) || ActorFacingAngle < 300)
+        if (((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) &&
+             (input & 0xa0)) || ActorFacingAngle < 300)
             input |= 0x10;
         if (SquareRoot0(x * x + z * z) < 2000)
         {

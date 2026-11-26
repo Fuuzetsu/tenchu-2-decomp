@@ -11,7 +11,7 @@ short ChangeCurrentActorAction(short action, short speed_mode)
             if (action != 0x110)
                 return -1;
             action = 0x100;
-            if (!(CurrentActor->flags & 0x40))
+            if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             {
                 action = 0;
                 if (UpdateMotion(CurrentActorMotion, 0) < 0)

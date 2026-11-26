@@ -58,6 +58,6 @@ void StartCurrentActorJump(void)
             PlayActorVoice(CurrentActor, 0xc);
     }
     if (CurrentActor->terrain.height <= (short)CurrentActor->height &&
-        (CurrentActor->flags & 0x2000))
+        (CurrentActor->flags & ACTOR_IN_WATER))
         SpawnCurrentActorSplash(0);
 }

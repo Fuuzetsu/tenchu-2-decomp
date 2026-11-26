@@ -8,7 +8,7 @@ void ControlTeleport(ItemSlot *slot)
     VECTOR *position;
 
     if (object->target.actor) {
-        if (object->owner->flags & 0x80000) {
+        if (object->owner->flags & ACTOR_ATTACK_CONTACT) {
             RemoveItem(slot);
             return;
         }
