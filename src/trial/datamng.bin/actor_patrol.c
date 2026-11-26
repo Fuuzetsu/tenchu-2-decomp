@@ -16,9 +16,9 @@ short ThinkActorPatrol(void)
             CurrentActor->thinking.target_angle =
                 GetDirection(x, z, CurrentActor->rotation->vy);
             if (CurrentActorThinking->target_angle > 300)
-                input = 0x20;
+                input = PAD_RIGHT;
             else if (CurrentActorThinking->target_angle < -300)
-                input = 0x80;
+                input = PAD_LEFT;
             return input;
         }
         if (ActorAlertTimer)
@@ -27,16 +27,16 @@ short ThinkActorPatrol(void)
                 return input;
             if (!(GameTick % 30))
             {
-                if (CurrentActor->pad.buttons & 0xa0)
+                if (CurrentActor->pad.buttons & PAD_HORIZONTAL)
                     input = 0;
                 else
                 {
-                    input = 0x20;
+                    input = PAD_RIGHT;
                     if (rand() & 1)
-                        input = 0x80;
+                        input = PAD_LEFT;
                 }
             }
-            else if (CurrentActor->pad.buttons & 0xa0)
+            else if (CurrentActor->pad.buttons & PAD_HORIZONTAL)
                 input = CurrentActor->pad.buttons;
             return input;
         }
@@ -50,16 +50,16 @@ short ThinkActorPatrol(void)
             else
                 input = GetActorMovementInput(
                     PlayerActor->position->vx - CurrentActorPosition->vx,
-                    PlayerActor->position->vz - CurrentActorPosition->vz) & 0xa0;
+                    PlayerActor->position->vz - CurrentActorPosition->vz) & PAD_HORIZONTAL;
             return input;
         }
         if (CurrentActor->kind == 0x11 && distance > 750)
         {
             input = GetActorMovementInput(x, z);
-            if ((input & 0x10) &&
+            if ((input & PAD_UP) &&
                 __builtin_abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
                 CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000)
-                input &= ~0x10;
+                input &= ~PAD_UP;
             return input;
         }
     }

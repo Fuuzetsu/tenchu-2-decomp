@@ -47,26 +47,26 @@ short GetActorPatrolInput(Actor *actor)
 
     if (distance > 500)
     {
-        input = 0x10;
+        input = PAD_UP;
         angle = GetDirection(x, z, actor->rotation->vy);
         if ((short)angle > actor->turn)
-            input |= 0x20;
+            input |= PAD_RIGHT;
         else if ((short)angle < -actor->turn)
-            input |= 0x80;
+            input |= PAD_LEFT;
         if (abs((short)angle) > 300)
-            input &= 0xa0;
+            input &= PAD_HORIZONTAL;
         if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) ||
             (abs(actor->thinking.floor_heights[ACTOR_AHEAD]) > 5000 &&
-             actor->thinking.floor_heights[ACTOR_AHEAD] != 0x80000000 && (input & 0x10)) ||
+             actor->thinking.floor_heights[ACTOR_AHEAD] != 0x80000000 && (input & PAD_UP)) ||
             ((actor->thinking.floor_materials[ACTOR_AHEAD] & 0x300) &&
-             distance > 3000 && (input & 0x10)))
+             distance > 3000 && (input & PAD_UP)))
         {
             if (actor->thinking.floor_heights[ACTOR_LEFT] != 0x80000000 &&
                 !(actor->thinking.floor_materials[ACTOR_LEFT] & 0x300))
-                CurrentActorThinking->forced_input = 600 / actor->turn | 0x800000;
+                CurrentActorThinking->forced_input = 600 / actor->turn | (PAD_LEFT << 16);
             else if (actor->thinking.floor_heights[ACTOR_RIGHT] != 0x80000000 &&
                      !(actor->thinking.floor_materials[ACTOR_RIGHT] & 0x300))
-                CurrentActorThinking->forced_input = 600 / actor->turn | 0x200000;
+                CurrentActorThinking->forced_input = 600 / actor->turn | (PAD_RIGHT << 16);
         }
     }
     else
@@ -104,12 +104,12 @@ short GetActorPatrolInput(Actor *actor)
             if (difference <= 2048)
             {
                 CurrentActorThinking->input_ticks = difference / CurrentActor->turn + 1;
-                input = 0x20;
+                input = PAD_RIGHT;
             }
             else
             {
                 CurrentActorThinking->input_ticks = (4096 - difference) / CurrentActor->turn + 1;
-                input = 0x80;
+                input = PAD_LEFT;
             }
             CurrentActorThinking->pause_ticks = patrol->points[index].wait;
             CurrentActor->motion.loop = 0;

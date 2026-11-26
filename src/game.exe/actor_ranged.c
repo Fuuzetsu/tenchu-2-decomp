@@ -21,11 +21,11 @@ short ThinkActorRanged(void)
     {
         if (ActorFacingAngle < 1000)
         {
-            input = GetActorMovementInput(0, 0) & 0xa0;
+            input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
             if (CurrentActorThinking->target_distance < 1500 ||
                 CurrentActorThinking->target_distance > 3000)
             {
-                input |= 0x40;
+                input |= PAD_DOWN;
                 CurrentActorThinking->decision_code = 1;
             }
             else if (!(rand() % 10) && ActorFacingAngle < 200)
@@ -37,7 +37,7 @@ short ThinkActorRanged(void)
         }
         else
         {
-            input = 0x10;
+            input = PAD_UP;
             if (CurrentActorThinking->target_distance > 3500)
             {
                 if (CurrentActor->inventory[5] && !(rand() & 3) && !CurrentActorThinking->phase)
@@ -45,7 +45,7 @@ short ThinkActorRanged(void)
                     CurrentActorThinking->decision_code = 4;
                     input = GetActorItemInput(5);
                     if (!input)
-                        input = 0x10;
+                        input = PAD_UP;
                     else
                         CurrentActorThinking->phase = 1;
                 }
@@ -78,9 +78,9 @@ short ThinkActorRanged(void)
             input = GetActorMovementInput(0, 0);
     aim:
         if (CurrentActorThinking->target_angle > 200)
-            input = 0x20;
+            input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -200)
-            input = 0x80;
+            input = PAD_LEFT;
         else if (CurrentActor->inventory[6] && !(rand() % 10))
             input = GetActorItemInput(6);
         else if (CurrentActor->inventory[10] && !(rand() % 10))

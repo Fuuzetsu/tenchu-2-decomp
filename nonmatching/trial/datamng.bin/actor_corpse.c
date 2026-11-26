@@ -19,8 +19,8 @@ short ThinkActorCorpse(void)
             ChangeCurrentActorAction(0x700, 1);
         input = GetActorMovementInput(x, z);
         if (((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) &&
-             (input & 0xa0)) || ActorFacingAngle < 300)
-            input |= 0x10;
+             (input & PAD_HORIZONTAL)) || ActorFacingAngle < 300)
+            input |= PAD_UP;
         if (SquareRoot0(x * x + z * z) < 2000)
         {
             if ((CurrentActor->kind & 0xf0) != 0x10)
@@ -47,9 +47,9 @@ short ThinkActorCorpse(void)
         }
         else if (CurrentActor->motion.loop == 1 && !CurrentActor->pad.buttons)
         {
-            input = 0x80;
+            input = PAD_LEFT;
             if (rand() & 1)
-                input = 0x20;
+                input = PAD_RIGHT;
             CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
         }
     }

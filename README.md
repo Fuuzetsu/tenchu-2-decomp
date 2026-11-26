@@ -87,6 +87,9 @@ main/trial dispatch, pursuit, placement and combat/item consumers. The AI-enable
 flag and callback-slot layout are documented separately from each callback's
 internal phase and the actor's animation state. These names preserve the original
 instructions and add no matching-function credit.
+AI direction inputs now use the pad-button names throughout steering, patrol
+and combat. Packed forced-input words expose their button and countdown halves
+while retaining the original timer arithmetic and random transitions.
 
 Main-game map-object collision registration now matches all 564 bytes. Its
 separate non-solid branches retain the original halfword range test. Within the

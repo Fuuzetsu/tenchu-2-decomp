@@ -15,9 +15,9 @@ short ThinkActorLookAround(void)
     }
     else if (!CurrentActorThinking->phase)
     {
-        input = 0x80;
+        input = PAD_LEFT;
         if (rand() & 1)
-            input = 0x20;
+            input = PAD_RIGHT;
         CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
         CurrentActorThinking->pause_ticks = rand() % 21 + 180;
         CurrentActorThinking->phase = 1;

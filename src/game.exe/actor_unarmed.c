@@ -42,9 +42,9 @@ short ThinkActorUnarmed(void)
             if (!decision_frame)
             {
                 if (CurrentActorThinking->target_angle > 500)
-                    input = 0x20;
+                    input = PAD_RIGHT;
                 else if (CurrentActorThinking->target_angle < -500)
-                    input = 0x80;
+                    input = PAD_LEFT;
                 input |= 0x8000;
                 CurrentActorThinking->phase = 1;
                 CurrentActorThinking->decision_code = 100;
@@ -58,7 +58,7 @@ short ThinkActorUnarmed(void)
             if (CurrentActorThinking->target_distance > 5000 && ActorFacingAngle < 100 &&
                 !(rand() & 31))
             {
-                input = 0x10;
+                input = PAD_UP;
                 CurrentActorThinking->decision_code = 200;
             }
             CurrentActorThinking->input_ticks = 0;
@@ -67,9 +67,9 @@ short ThinkActorUnarmed(void)
     else
     {
         if (CurrentActorThinking->target_angle > 200)
-            input = 0x20;
+            input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -200)
-            input = 0x80;
+            input = PAD_LEFT;
         CurrentActorThinking->decision_code = 555;
         decision_frame = CurrentActor->motion.count % 10;
         if (decision_frame)
@@ -81,7 +81,7 @@ short ThinkActorUnarmed(void)
                     abs(CurrentActorThinking->player_angle) < 512)
                 {
                     if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
-                        input |= 0x40;
+                        input |= PAD_DOWN;
                 }
                 else if (ActorFacingAngle < 200)
                 {
@@ -109,7 +109,7 @@ short ThinkActorUnarmed(void)
                 input = ChooseActorCombatItem(2);
             CurrentActorThinking->phase = 0;
             if (CurrentActorThinking->target_distance > 5000)
-                input = 0x10;
+                input = PAD_UP;
             CurrentActorThinking->decision_code = 1;
         }
         else
@@ -133,7 +133,7 @@ short ThinkActorUnarmed(void)
                     {
                         if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                             goto guard;
-                        else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
+                        else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
                             input = ChooseActorCombatItem(1);
                     }
                 }
@@ -141,7 +141,7 @@ short ThinkActorUnarmed(void)
                 {
                     if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                         goto guard;
-                    else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
+                    else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
                         input = ChooseActorCombatItem(1);
                 }
                 else if (ActorFacingAngle < 1280)
@@ -150,7 +150,7 @@ short ThinkActorUnarmed(void)
                         abs(CurrentActorThinking->player_angle) < 512)
                     {
                         if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
-                            input |= 0x40;
+                            input |= PAD_DOWN;
                     }
                     else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
                              (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
@@ -163,9 +163,9 @@ short ThinkActorUnarmed(void)
                     }
                 }
                 else if (abs(CurrentActorThinking->player_angle) < 512)
-                    input = 0x10;
+                    input = PAD_UP;
                 else
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
             }
             else if (CurrentActorThinking->target_distance < 3000)
             {
@@ -187,13 +187,13 @@ short ThinkActorUnarmed(void)
                     {
                     guard:
                         if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
-                            input |= 0x40;
+                            input |= PAD_DOWN;
                     }
                     else if (rand() & 3)
-                        input = 0x10;
+                        input = PAD_UP;
                 }
                 else
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
             }
             else
             {
@@ -233,7 +233,7 @@ short ThinkActorUnarmed(void)
                     if ((rand() & 1) && ActorFacingAngle < 500)
                         input = 0x4010;
                     else if (rand() & 1)
-                        input |= 0x10;
+                        input |= PAD_UP;
                     else if (CurrentActor->inventory[6] && ActorFacingAngle < 500)
                         input = GetActorItemInput(6);
                     else if (CurrentActor->inventory[10] && ActorFacingAngle < 500)

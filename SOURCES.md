@@ -19323,3 +19323,35 @@ Ignored full comparisons, caller/path evidence and build logs are under
 37 build-tool tests plus lint/format for 297 Python files pass. No game runtime
 checks are added or executed. Function recovery for these copies does not close
 the remaining module data or whole-project boundary/humanisation work.
+
+## AI direction inputs and packed overrides (2026-11-27)
+
+Primary evidence is the hash-verified JP GAME.EXE and trial/datamng.bin in
+config/images.json. GetActorMovementInput is 500 bytes at main 80031e74 and
+trial 800ce900; its signed angle tests produce right/left bits 0x20/0x80 and
+forward bit 0x10. UpdateCurrentActorInput at main 8002fce4 (6,288 exact bytes)
+and trial 800cc76c (6,292 original bytes, still drafted) consumes the same bits,
+adds backward 0x40 and publishes them through pad history. Main's four matching
+button-map tables at 80081454, 80081490, 800814cc and 80081508 preserve these
+direction bits across physical-to-logical remapping.
+
+These identities support the existing PAD direction names in 26 AI sources,
+plus PAD_HORIZONTAL=0xa0 and PAD_DIRECTIONS=0xf0. The enum constants retain the
+original signed-int literal types. Actor flags, actor-kind categories and
+animation identifiers are not renamed merely because their values overlap.
+The packed forced-input field holds button bits above bit fifteen and a tick
+count below. Explicit shifts and 15/30-tick constants replace encoded literals;
+full-word decrement, narrowing, OR order and random calls remain untouched.
+
+Main/trial corpse drafts (760/708 bytes), shared chase drafts (412/432 bytes),
+and trial input dispatch (6,276 compiled bytes) retain identical emitted
+text/read-only/data/small-data sections and relocation records. This adds no
+matching credit. The thirteen exact full builds and required build-tool tests,
+lint and formatting pass. No runtime checks are added or executed.
+
+Read-only T1 context in src/main.exe/think.h and src/main.exe/THINK.C under
+../tenchu-decomp remains at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8;
+no implementation or debug-name identity is newly imported. Fresh T2 bait-body
+inspection finds S6 only at 80033940 (save), 80033984 (initialization) and
+80033fb4 (restore); the unresolved draft is not padded to imitate it. Ignored
+evidence is .build/ai-direction-inputs-20261127/. Siblings remain read-only.

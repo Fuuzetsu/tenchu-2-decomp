@@ -33,7 +33,7 @@ short ThinkActorWander(void)
         else if (CurrentActor->flags & 0x48000)
         {
             CurrentActorThinking->forced_input = 700 / CurrentActor->turn |
-                                                 ((rand() & 1) ? 0x200000 : 0x800000);
+                                                 ((rand() & 1) ? (PAD_RIGHT << 16) : (PAD_LEFT << 16));
             input = 0;
             CurrentActorThinking->input_ticks = 120;
             CurrentActorThinking->phase = 2;
@@ -42,7 +42,7 @@ short ThinkActorWander(void)
         else
         {
             input = GetActorMovementInput(x, z);
-            if (((input & 0x10) && abs(x) > 4000) || (abs(z) > 4000 && (rand() & 1)))
+            if (((input & PAD_UP) && abs(x) > 4000) || (abs(z) > 4000 && (rand() & 1)))
             {
                 if (!(CurrentActor->flags & ACTOR_IN_WATER) &&
                     CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
@@ -50,7 +50,7 @@ short ThinkActorWander(void)
                      CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
                 {
                     CurrentActorThinking->forced_input = 700 / CurrentActor->turn |
-                                                         ((rand() & 1) ? 0x200000 : 0x800000);
+                                                         ((rand() & 1) ? (PAD_RIGHT << 16) : (PAD_LEFT << 16));
                     input = 0;
                 }
             }
@@ -67,7 +67,7 @@ short ThinkActorWander(void)
         if (CurrentActorThinking->pause_ticks)
         {
             CurrentActorThinking->pause_ticks--;
-            input = 0x20;
+            input = PAD_RIGHT;
         }
         if (!--CurrentActorThinking->input_ticks)
             CurrentActorThinking->phase = 0;

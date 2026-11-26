@@ -13,11 +13,11 @@ short GetActorMovementInput(int x, int z)
     else
         angle = GetDirection(x, z, CurrentActorRotation->vy);
     if ((short)angle > CurrentActor->turn * 2)
-        input = 0x20;
+        input = PAD_RIGHT;
     else if ((short)angle < -(CurrentActor->turn * 2))
-        input = 0x80;
+        input = PAD_LEFT;
     if (abs((short)angle) < CurrentActor->turn * 3)
-        input |= 0x10;
+        input |= PAD_UP;
 
     if (!(ActorThinkingFlags & ACTOR_AWARENESS_MASK) &&
         (ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)))
@@ -26,10 +26,10 @@ short GetActorMovementInput(int x, int z)
             return input;
         if (!CurrentActorThinking->forced_input)
         {
-            if ((input & 0x20) && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != 0x80000000)
-                CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | 0x200000;
-            else if ((input & 0x80) && CurrentActorThinking->floor_heights[ACTOR_LEFT] != 0x80000000)
-                CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | 0x800000;
+            if ((input & PAD_RIGHT) && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != 0x80000000)
+                CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | (PAD_RIGHT << 16);
+            else if ((input & PAD_LEFT) && CurrentActorThinking->floor_heights[ACTOR_LEFT] != 0x80000000)
+                CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | (PAD_LEFT << 16);
             else
                 input = 0;
         }

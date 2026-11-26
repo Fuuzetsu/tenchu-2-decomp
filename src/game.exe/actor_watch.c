@@ -11,9 +11,9 @@ short ThinkActorWatch(void)
         input = ThinkActorLookAround();
     else if (ActorNoticePosition.pad)
         input = GetActorMovementInput(ActorNoticePosition.vx - CurrentActorPosition->vx,
-                                      ActorNoticePosition.vz - CurrentActorPosition->vz) & 0xa0;
+                                      ActorNoticePosition.vz - CurrentActorPosition->vz) & PAD_HORIZONTAL;
     else
-        input = GetActorMovementInput(0, 0) & 0xa0;
+        input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
 
     if (!CurrentActorThinking->phase && CurrentActorThinking->target_distance < 16000 &&
         ActorFacingAngle < 300 &&

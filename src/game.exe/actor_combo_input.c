@@ -12,9 +12,9 @@ short GetActorComboInput(int reach, short cone)
         !(rand() % (GameDifficulty + 1)))
     {
         if (CurrentActorThinking->target_angle > 300)
-            input = 0x20;
+            input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -300)
-            input = 0x80;
+            input = PAD_LEFT;
         input |= 0x8000;
     }
     if (CurrentActor->pad.buttons & 0x8000)

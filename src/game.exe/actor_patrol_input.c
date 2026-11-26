@@ -39,33 +39,33 @@ short GetActorPatrolInput(Actor *actor)
 
     if (distance > 500)
     {
-        input = 0x10;
+        input = PAD_UP;
         angle = GetDirection(x, z, CurrentActor->rotation->vy);
         if ((short)angle > CurrentActor->turn)
-            input |= 0x20;
+            input |= PAD_RIGHT;
         else if ((short)angle < -CurrentActor->turn)
-            input |= 0x80;
+            input |= PAD_LEFT;
         if (abs((short)angle) > 300)
-            input &= 0xa0;
-        if ((CurrentActor->flags & 0x48000) && (input & 0xa0) &&
+            input &= PAD_HORIZONTAL;
+        if ((CurrentActor->flags & 0x48000) && (input & PAD_HORIZONTAL) &&
             !(CurrentActor->flags & ACTOR_PLAYER_CONTACT))
         {
             CurrentActorThinking->forced_input = 600 / CurrentActor->turn |
-                                                 ((rand() & 1) ? 0x200000 : 0x800000);
+                                                 ((rand() & 1) ? (PAD_RIGHT << 16) : (PAD_LEFT << 16));
             input = 0;
         }
-        if ((input & 0x10) && distance > 3000 && !(CurrentActor->flags & ACTOR_IN_WATER) &&
+        if ((input & PAD_UP) && distance > 3000 && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
         {
-            if (!(input & 0xa0))
+            if (!(input & PAD_HORIZONTAL))
             {
-                input = 0x80;
+                input = PAD_LEFT;
                 if (rand() & 1)
-                    input = 0x20;
+                    input = PAD_RIGHT;
             }
-            CurrentActorThinking->forced_input = ((input & 0xa0) << 16) |
+            CurrentActorThinking->forced_input = ((input & PAD_HORIZONTAL) << 16) |
                                                  (1100 / CurrentActor->turn);
         }
     }
@@ -78,17 +78,17 @@ short GetActorPatrolInput(Actor *actor)
             if (patrol->points[index].turn == 1)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
-                input = 0x80;
+                input = PAD_LEFT;
             }
             else if (patrol->points[index].turn == 2)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
-                input = 0x20;
+                input = PAD_RIGHT;
             }
             else if (patrol->points[index].turn == 4)
             {
                 CurrentActorThinking->input_ticks = 2048 / CurrentActor->turn + 1;
-                input = 0x20;
+                input = PAD_RIGHT;
             }
             else
                 CurrentActorThinking->input_ticks = 0;

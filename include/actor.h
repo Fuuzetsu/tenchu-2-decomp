@@ -106,6 +106,8 @@ typedef struct ActorThinking {
     unsigned short floor_materials[4];
     int target_distance;
     int floor_heights[4];
+    /* High halfword: pad buttons; low halfword: remaining ticks.
+     * Input dispatch retains the packed-word decrement and short narrowing. */
     unsigned int forced_input;
     VECTOR *bait;
     VECTOR chase_offset;

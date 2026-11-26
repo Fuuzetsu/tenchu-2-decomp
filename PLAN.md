@@ -89,6 +89,9 @@ and their callback slots, plus the separate AI-enable flag. These identities
 propagate through main/trial dispatch, wait/pursuit, creation/placement, corpse
 notice and combat/item consumers without changing their instructions. Callback
 internal phases and actor animation states remain distinct.
+AI steering, patrol and combat programs also use the shared pad-direction names.
+The forced-input word documents its button/countdown halves without changing
+its original decrement, narrowing or random turn/forward transitions.
 
 Collision flags now name non-solid object contacts and propagate the verified
 body, weapon, object and disabled classes through item, equipment and projectile
@@ -16997,3 +17000,33 @@ MDEC/VLC library. Remaining game data ownership and the overall multi-image
 code/data audit are not declared complete. Ignored comparison, loader and build
 evidence is .build/movie-copies-20261127/. Continue remaining main/trial matches,
 standalone controllers and humanisation; the full goal stays active.
+
+## Main/trial AI direction-input humanisation (2026-11-27)
+
+Starting from d6b447b, 26 main/trial AI source files use PAD_UP, PAD_RIGHT,
+PAD_DOWN and PAD_LEFT for returned direction inputs. PAD_HORIZONTAL and
+PAD_DIRECTIONS name the existing two-direction and four-direction masks.
+The physical-to-logical pad tables retain these same direction bits, and the
+movement and input-dispatch bodies independently establish their meaning.
+Actor flags, actor-kind categories and animation actions keep their separate
+names/values; matching numbers in those domains are not treated as pad input.
+
+The forced-input field now documents pad buttons in its high halfword and the
+remaining ticks in its low halfword. Packed turn/forward constants expose the
+button shift and original 15/30-tick durations. The code retains whole-word
+subtraction, short narrowing, original OR operations, timer boundaries, random
+choices and the forward phase after timed turns. No new helper or control-flow
+change is introduced.
+
+Five affected draft image bodies retain byte-identical text/data sections and
+relocations: main/trial corpse AI, main/trial chase input and trial input dispatch.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks are run.
+Matching counts are unchanged: 1,211 game functions plus 36 retained SDK functions,
+576,508 C text bytes and 925 text units. GAME still has 29 unmatched drafts.
+
+A fresh original-body inspection confirms bait AI's S6 is only saved, initialized
+and restored; no artificial register use or padding is added. The earlier trial
+corpse candidate still differs in return scheduling and remains unadopted.
+Ignored evidence is .build/ai-direction-inputs-20261127/. Continue unresolved
+engine matches and readable standalone/module code; the complete goal is active.

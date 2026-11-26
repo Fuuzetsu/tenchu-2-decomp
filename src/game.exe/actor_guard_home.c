@@ -27,9 +27,9 @@ short ThinkActorGuardHome(void)
             if (CurrentActor->motion.count & 7)
                 input = CurrentActor->pad.buttons;
             else if (CurrentActorThinking->target_angle > 300)
-                input = 0x20;
+                input = PAD_RIGHT;
             else if (CurrentActorThinking->target_angle < -300)
-                input = 0x80;
+                input = PAD_LEFT;
             else if (!(rand() % 20))
             {
                 ChangeCurrentActorAction(0x70d, 1);
@@ -46,7 +46,7 @@ short ThinkActorGuardHome(void)
         else
         {
             input = GetActorMovementInput(x, z);
-            if ((input & 0x10) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
+            if ((input & PAD_UP) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
                 CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
                 ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
                  CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))

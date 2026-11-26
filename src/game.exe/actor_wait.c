@@ -26,7 +26,7 @@ short ThinkActorWait(void)
             {
                 if (CurrentActor->motion.loop > 0)
                 {
-                    input = rand() & 1 ? 0x20 : 0x80;
+                    input = rand() & 1 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 }
             }
@@ -40,18 +40,18 @@ short ThinkActorWait(void)
             {
                 if (abs(CurrentActorThinking->target_angle) > 200 && (rand() & 1))
                 {
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->input_ticks =
                         abs(CurrentActorThinking->target_angle) / CurrentActor->turn + 1;
                 }
                 else
                 {
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 }
                 if (CurrentActorThinking->target_distance < 2000 && (rand() & 1))
                 {
-                    input = 0x10;
+                    input = PAD_UP;
                     CurrentActorThinking->input_ticks = 31;
                 }
             }
@@ -64,7 +64,7 @@ short ThinkActorWait(void)
 
         if (CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH] == ThinkActorWait)
         {
-            input = GetActorMovementInput(0, 0) & 0xa0;
+            input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
             if (CurrentActorThinking->pause_ticks++ < 250)
             {
                 if (input)

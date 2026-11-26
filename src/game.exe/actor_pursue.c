@@ -26,8 +26,8 @@ short ThinkActorPursue(void)
     if (CurrentActorThinking->phase == 0)
     {
         input = GetActorMovementInput(x, z);
-        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & 0xa0))
-            input |= 0x10;
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & PAD_HORIZONTAL))
+            input |= PAD_UP;
         if (abs(x) < 500 && abs(z) < 500)
         {
             if (CurrentActorThinking->chase_offset.vy - CurrentActorPosition->vy < -3000)
@@ -65,8 +65,8 @@ short ThinkActorPursue(void)
     {
     detour:
         input = GetActorMovementInput(x, z);
-        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & 0xa0))
-            input |= 0x10;
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & PAD_HORIZONTAL))
+            input |= PAD_UP;
         if (abs(x) < 500 && abs(z) < 500)
         {
             CurrentActorThinking->idle_wait = 0;
@@ -97,7 +97,7 @@ short ThinkActorPursue(void)
             {
                 if (CurrentActor->motion.loop > 0)
                 {
-                    input = rand() & 1 ? 0x20 : 0x80;
+                    input = rand() & 1 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->pause_ticks = 512 / CurrentActor->turn + 1;
                 }
             }
@@ -111,18 +111,18 @@ short ThinkActorPursue(void)
             {
                 if (abs(CurrentActorThinking->target_angle) > 200 && (rand() & 1))
                 {
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->pause_ticks =
                         abs(CurrentActorThinking->target_angle) / CurrentActor->turn + 1;
                 }
                 else
                 {
-                    input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+                    input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->pause_ticks = 1024 / CurrentActor->turn + 1;
                 }
                 if (CurrentActorThinking->target_distance < 2000 && (rand() & 1))
                 {
-                    input = 0x10;
+                    input = PAD_UP;
                     CurrentActorThinking->pause_ticks = 31;
                 }
             }

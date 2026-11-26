@@ -91,12 +91,12 @@ short UpdateCurrentActorInput(void)
                      CurrentActor->motion.action == 0xa01 || CurrentActor->motion.action == 0xa02 ||
                      CurrentActor->motion.action == 0xa03))
                 {
-                    input = 0x40;
+                    input = PAD_DOWN;
                     ActorVisibility = CheckActorSight(CurrentActor);
                     if (CurrentActorThinking->target_angle > 200)
-                        input = 0x60;
+                        input = (PAD_DOWN | PAD_RIGHT);
                     else if (CurrentActorThinking->target_angle < -200)
-                        input = 0xc0;
+                        input = (PAD_DOWN | PAD_LEFT);
                     if (ActorAlertTimer > 1 && ActorNoticePosition.pad)
                     {
                         ActorNoticePosition = *CurrentActor->position;
@@ -134,8 +134,8 @@ short UpdateCurrentActorInput(void)
                 input = (int)CurrentActorThinking->forced_input >> 16;
                 if (ticks)
                     CurrentActorThinking->forced_input = (input << 16) | ticks;
-                else if (input & 0xa0)
-                    CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | 0x100000;
+                else if (input & PAD_HORIZONTAL)
+                    CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | (PAD_UP << 16);
                 else
                     CurrentActorThinking->forced_input = 0;
             }
@@ -357,7 +357,7 @@ short UpdateCurrentActorInput(void)
             if (PlayerActor->motion.action == 0xa25 ||
                 (CurrentActor->target && CurrentActor->target != PlayerActor &&
                  CurrentActor->target->state == ACTOR_STATE_DEATH))
-                input &= 0xf0;
+                input &= PAD_DIRECTIONS;
         }
         if (ActorVisibility == -2)
         {
@@ -371,16 +371,16 @@ short UpdateCurrentActorInput(void)
         }
         if (CurrentActorThinking->forced_input)
             goto forced;
-        if ((input & 0x40) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
+        if ((input & PAD_DOWN) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_BEHIND] > 4000))
-            CurrentActorThinking->forced_input = 0x10001e;
-        if ((input & 0x10) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
+            CurrentActorThinking->forced_input = ((PAD_UP << 16) | 30);
+        if ((input & PAD_UP) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
-            input = GetActorMovementInput(0, 0) & 0xa0;
+            input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
         if (CurrentActor->target &&
             (CurrentActor->target->motion.action == 0x803 || CurrentActor->target->motion.action == 0x805) &&
             GameDifficulty != 3 && !(rand() % (GameDifficulty + 1)))
@@ -428,19 +428,19 @@ short UpdateCurrentActorInput(void)
         ticks = CurrentActorThinking->forced_input - 1;
         if (ticks)
             CurrentActorThinking->forced_input = (input << 16) | ticks;
-        else if (input & 0xa0)
-            CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | 0x100000;
+        else if (input & PAD_HORIZONTAL)
+            CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | (PAD_UP << 16);
         else
             CurrentActorThinking->forced_input = 0;
     }
     if (CurrentActor->state == ACTOR_STATE_LEDGE)
     {
-        input = 0x10;
+        input = PAD_UP;
         if (CurrentActor->terrain.floor != TERRAIN_MISSING && CurrentActor->target &&
             CurrentActorPosition->vy > CurrentActor->target->position->vy)
-            input = 0x40;
+            input = PAD_DOWN;
     }
-    else if ((input & 0x10) && ActorFacingAngle < 512 &&
+    else if ((input & PAD_UP) && ActorFacingAngle < 512 &&
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
              ((CurrentActorThinking->floor_heights[ACTOR_AHEAD] < -800 && CurrentActorThinking->floor_heights[ACTOR_AHEAD] > -2000) ||
               (CurrentActor->target && !(CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0xf00) &&
@@ -448,8 +448,8 @@ short UpdateCurrentActorInput(void)
                CurrentActorThinking->floor_heights[ACTOR_AHEAD] < CurrentActor->target->position->vy)))
     {
         if (!CurrentActorThinking->forced_input)
-            CurrentActorThinking->forced_input = 0x10000f;
-        input |= ((CurrentActor->pad.buttons ^ 0x4000) & 0x4000) | 0x10;
+            CurrentActorThinking->forced_input = ((PAD_UP << 16) | 15);
+        input |= ((CurrentActor->pad.buttons ^ 0x4000) & 0x4000) | PAD_UP;
         if (CurrentActor->flags & ACTOR_AIRBORNE)
             input &= 0xbfff;
     }
@@ -459,23 +459,23 @@ short UpdateCurrentActorInput(void)
     {
         {
             ActorThinking *thinking = CurrentActorThinking;
-            thinking->forced_input = rand() & 1 ? 0x20001e : 0x80001e;
+            thinking->forced_input = rand() & 1 ? ((PAD_RIGHT << 16) | 30) : ((PAD_LEFT << 16) | 30);
         }
     }
     if (CurrentActor->flags & ACTOR_IN_WATER)
         input &= 0xbfff;
     else
     {
-        if ((input & 0x10) && abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
+        if ((input & PAD_UP) && abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING)
             input &= 0xbfef;
-        if ((input & 0x40) && abs(CurrentActorThinking->floor_heights[ACTOR_BEHIND]) > 5000 &&
+        if ((input & PAD_DOWN) && abs(CurrentActorThinking->floor_heights[ACTOR_BEHIND]) > 5000 &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING)
             input &= 0xbfbf;
-        if ((input & 0x10) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x300) ||
+        if ((input & PAD_UP) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x300) ||
                               ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x400) && !ActorAlertTimer)))
             input &= 0xbfef;
-        if ((input & 0x40) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x300) ||
+        if ((input & PAD_DOWN) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x300) ||
                               ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x400) && !ActorAlertTimer)))
             input &= 0xbfbf;
     }

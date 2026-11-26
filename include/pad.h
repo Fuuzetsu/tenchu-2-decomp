@@ -16,7 +16,9 @@ enum PadDirection {
     PAD_UP = 0x10,
     PAD_RIGHT = 0x20,
     PAD_DOWN = 0x40,
-    PAD_LEFT = 0x80
+    PAD_LEFT = 0x80,
+    PAD_HORIZONTAL = PAD_RIGHT | PAD_LEFT,
+    PAD_DIRECTIONS = PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT
 };
 
 typedef struct PadPacket {

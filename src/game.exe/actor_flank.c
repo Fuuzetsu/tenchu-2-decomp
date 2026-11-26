@@ -23,15 +23,15 @@ short ThinkActorFlank(void)
     {
         if (CurrentActorThinking->target_distance < 4000)
         {
-            input = 0x10;
+            input = PAD_UP;
             if (ActorFacingAngle < 512)
             {
-                input = CurrentActorThinking->target_angle > 0 ? 0x80 : 0x20;
+                input = CurrentActorThinking->target_angle > 0 ? PAD_LEFT : PAD_RIGHT;
                 if (CurrentActorThinking->target_distance < 2000 &&
                     CurrentActor->target->state == ACTOR_STATE_ATTACK)
                 {
                     if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
-                        input |= 0x40;
+                        input |= PAD_DOWN;
                 }
             }
             if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) ||

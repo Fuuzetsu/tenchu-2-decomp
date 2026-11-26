@@ -41,9 +41,9 @@ short ThinkActorApproach(void)
     else
         CurrentActorThinking->phase = 0;
     if (CurrentActorThinking->target_angle > 200)
-        input = 0x20;
+        input = PAD_RIGHT;
     else if (CurrentActorThinking->target_angle < -200)
-        input = 0x80;
+        input = PAD_LEFT;
     close = category != 4 ? ActorCombatRanges[1][category] : 4000;
     if (CurrentActorThinking->target_distance < close ||
         CurrentActorThinking->target_distance < ActorCombatRanges[0][category] ||
@@ -66,7 +66,7 @@ short ThinkActorApproach(void)
         defend:
             if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                 goto guard;
-            else if ((ActorPlayerInput & 0x40) && !(rand() & 3))
+            else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
                 input = ChooseActorCombatItem(1);
         }
         else if (ActorFacingAngle < 1280)
@@ -80,7 +80,7 @@ short ThinkActorApproach(void)
                     if (CurrentActor->kind == 0xe0 && !(rand() & 3))
                     {
                         ChangeCurrentActorAction(0x70d, 1);
-                        input &= 0xa0;
+                        input &= PAD_HORIZONTAL;
                     }
                     else
                         input |= 0x8000;
@@ -91,7 +91,7 @@ short ThinkActorApproach(void)
             {
             guard:
                 if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
-                    input |= 0x40;
+                    input |= PAD_DOWN;
             }
             else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
                      (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
@@ -107,9 +107,9 @@ short ThinkActorApproach(void)
                  (CurrentActor->kind == 0xe2 && CurrentActorThinking->target_distance < 1000))
             input = 0x8050;
         else if (abs(CurrentActorThinking->player_angle) < 512)
-            input = 0x10;
+            input = PAD_UP;
         else
-            input = CurrentActorThinking->target_angle > 0 ? 0x20 : 0x80;
+            input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
     }
     else if (rand() & 1)
     {
