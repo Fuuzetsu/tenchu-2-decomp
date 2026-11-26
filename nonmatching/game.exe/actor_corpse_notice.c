@@ -15,12 +15,12 @@ int NoticeCurrentActorCorpse(void)
     if (CurrentActor->motion.loop != -32768)
         return 0;
     if ((unsigned)(CurrentActor->kind - 0x6a) < 5 ||
-        (CurrentActor->kind & 0xf0) == 0x10 || (CurrentActor->flags & 0x80))
+        (CurrentActor->kind & 0xf0) == 0x10 || (CurrentActor->flags & ACTOR_ALERT_MARKER))
         return 0;
     CorpseObserverIndex++;
     observer = Actors[(short)(CorpseObserverIndex % ActorCount)];
     CorpseObserverIndex %= ActorCount;
-    if ((observer->flags & 0xb) || observer->state == ACTOR_STATE_DEATH ||
+    if ((observer->flags & (ACTOR_AWARENESS_MASK | ACTOR_SUSPENDED)) || observer->state == ACTOR_STATE_DEATH ||
         observer->state == ACTOR_STATE_HURT ||
         observer->motion.action == 0x70c || observer == CurrentActor || observer == PlayerActor ||
         (unsigned)(observer->kind - 0x6a) < 5 || (observer->kind & 0xf0) == 0x10 ||
@@ -56,9 +56,9 @@ int NoticeCurrentActorCorpse(void)
         return 0;
     SetActorAlert(3);
     PlayActorVoice(observer, 7);
-    CurrentActor->flags |= 0x80;
+    CurrentActor->flags |= ACTOR_ALERT_MARKER;
     observer->flags = (observer->flags & ~ACTOR_AWARENESS_MASK) |
-                      ACTOR_AWARENESS_SUSPICIOUS | 0x80;
+                      ACTOR_AWARENESS_SUSPICIOUS | ACTOR_ALERT_MARKER;
     observer->thinking.chase_offset = *CurrentActor->position;
     thinking = &observer->thinking;
     observer->thinking.input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;

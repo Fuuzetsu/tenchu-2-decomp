@@ -13,7 +13,7 @@ Actor *FindActor(Actor *actor, int kind_or_range)
     {
         for (index = 0; index < ActorCount; index++)
         {
-            if (Actors[index] == actor || (Actors[index]->flags & 8))
+            if (Actors[index] == actor || (Actors[index]->flags & ACTOR_SUSPENDED))
                 continue;
             if (kind_or_range < 0)
             {

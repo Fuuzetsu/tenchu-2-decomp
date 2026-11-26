@@ -19541,3 +19541,49 @@ at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no library implementation is added.
 Ignored primary disassembly, source-form probes and build logs are under
 .build/menu-records-20261127/. All thirteen exact image comparisons and required
 build-tool tests/lint/format pass. No runtime checks run. Siblings stay read-only.
+
+## Actor suspension, sleep and alert-marker meanings (2026-11-27)
+
+Starting from 871cfc1, three more Actor.flags identities are named from T2 setters
+and consumers. These are humanisation changes, not additional matching functions.
+
+- ACTOR_SUSPENDED (8): UpdateActorActivation (GAME 8001e318, TRIAL 8001e674)
+  partitions actors by bit three, sets it when retiring an actor and disabling
+  weapons/collision, and clears it when restoring collision and animation.
+  UpdateActor (8001cbb8 / 8001ceb8) returns immediately for this bit. Actor lookup,
+  aim, poisoned-rice attraction and teleport targeting skip suspended actors.
+  Mission setup and trial mission reactivation retain their original writes.
+- ACTOR_SLEEPING (800): the sleeping-bomb launcher (80059c3c / 80040630) identifies
+  item 18 and collision type 18; its main controller at 80059f40 expands the gas
+  collision volume. ControlCurrentActorDamage (800202bc / 800206e4) sets the flag
+  for collision kind 18, clears confusion, and selects action a13. Hurt playback
+  (8002ba28 / 8002ad28) uses the flag for the downed delay and clears it on wake-up.
+  Main/trial AI retain their distinct sleep/radar conditions. Unrelated 800
+  constants, including the water-splash size, retain their separate meaning.
+- ACTOR_ALERT_MARKER (80): NoticeCurrentActorCorpse (80033394 / 800cfc7c) rejects
+  already-marked corpses, marks both the corpse and a suspicious observer, and
+  writes the corpse position to the observer's chase offset. Input dispatch
+  (8002fce4 / 800cc76c) selects corpse investigation in suspicious mode, also sets
+  the same bit on combat attack input and transition to search, and clears it
+  when preparing a new awareness value. Death playback (8002c394 / 8002b690)
+  clears it when a carried corpse is put down. This is a state-dependent marker,
+  not a new awareness value or a universal 'corpse' flag. ThinkActorWait
+  (800383fc / 800d3774) still masks to sixteen bits and narrows through short;
+  the published sign extension is unchanged.
+
+The actor combat-item checks also express their existing combined burning/poison
+and attack-contact masks using the already verified names. Collision-record flags
+and save-state flags are separate domains and were not renamed from these values.
+
+Read-only comparison: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, src/main.exe/humanoid.h documents the
+analogous T1 suspension mechanism but uses bit 80, not T2's bit 8. Its names and
+bit values are not treated as T2 proof. T1 THINK.C and docs/compiler-facts.md were
+also consulted while reviewing the still-unresolved chase/clamp/frame gaps; no
+new T1 implementation or compiler exception was imported.
+
+Required check-all passes all thirteen exact images. The four touched complete
+nonmatching drafts retain identical compiled code, data and relocation entries
+before/after naming (only object-container file-name lengths differ). Build-tool
+test passes 37 tests and Python lint/format for 297 files. No game runtime checks
+are added or run. Ignored evidence is .build/actor-status-20261127/.

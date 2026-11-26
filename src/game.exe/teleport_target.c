@@ -10,7 +10,7 @@ Actor *FindTeleportTarget(Actor *owner, int range)
 
     for (i = 0; i < ActorCount; i++) {
         actor = Actors[i];
-        if (actor != owner && (actor->flags & 0x100008) == 0x100000 &&
+        if (actor != owner && (actor->flags & (ACTOR_VISIBLE | ACTOR_SUSPENDED)) == ACTOR_VISIBLE &&
             actor != PlayerActor && actor->state != 11 &&
             (actor->kind & 0xf0) != 0x60 && (actor->kind & 0xf0) != 0 &&
             (actor->kind & 0xf0) != 0x10) {

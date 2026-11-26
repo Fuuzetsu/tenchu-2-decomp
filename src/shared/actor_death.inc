@@ -78,7 +78,7 @@ void ControlCurrentActorDeath(void)
         rotation = &model->parts[0].rotation;
         setVector(rotation, key->x, key->y, key->z);
         ActorCollisions[model->parts[0].rotation.pad].offset.flags &= ~COLLISION_DISABLED;
-        CurrentActor->flags &= ~0x80;
+        CurrentActor->flags &= ~ACTOR_ALERT_MARKER;
         return;
     }
     if (CurrentActorMotion->loop == -32768)

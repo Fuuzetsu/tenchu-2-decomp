@@ -14,7 +14,7 @@ Actor *FindAimTarget(Actor *actor, VECTOR *direction)
     for (index = 0; index < ActorCount; index++)
     {
         candidate = Actors[index];
-        if (candidate == actor || (candidate->flags & 8) ||
+        if (candidate == actor || (candidate->flags & ACTOR_SUSPENDED) ||
             candidate->state == ACTOR_STATE_HURT || candidate->state == ACTOR_STATE_DEATH)
             continue;
         setVector(&delta, candidate->position->vx - origin->vx,

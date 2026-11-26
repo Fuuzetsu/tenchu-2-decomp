@@ -372,7 +372,7 @@ short RunTrialMission(void)
                         TrialEscortState = 1;
                     }
                     GameTick = TrialElapsedTicks = 0;
-                    Actors[2]->flags &= ~8;
+                    Actors[2]->flags &= ~ACTOR_SUSPENDED;
                 } else if (TrialEscortState == 1) {
                     if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
                         abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&

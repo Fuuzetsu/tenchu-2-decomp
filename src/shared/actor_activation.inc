@@ -36,6 +36,7 @@ void UpdateActorActivation(void)
     counts[0] = counts[1] = 0;
     for (i = 0; i < ActorCount; i++) {
         actor = Actors[i];
+        /* ACTOR_SUSPENDED is bit three; preserve the original two-step test. */
         group = actor->flags >> 3;
         group &= 1;
         groups[group][counts[group]++] = actor;
@@ -114,7 +115,7 @@ void UpdateActorActivation(void)
                 actor->thinking.patrol.wait = 1;
                 actor->thinking.patrol.index = 0;
             }
-            actor->flags |= 8;
+            actor->flags |= ACTOR_SUSPENDED;
             SetActorWeapon(actor, 3);
             SetActorCollision(actor, 0);
         }
@@ -156,7 +157,7 @@ void UpdateActorActivation(void)
             }
         }
         if (group) {
-            actor->flags &= ~8;
+            actor->flags &= ~ACTOR_SUSPENDED;
             if (actor->health > 0)
                 SetActorWeapon(actor, 2);
             SetActorCollision(actor, 1);

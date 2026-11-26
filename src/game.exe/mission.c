@@ -132,7 +132,7 @@ short RunMission(void)
             !(actor->kind & 0x80) &&
             GetHorizontalDistance(actor->position, PlayerActor->position) > (ModelDepthLimit << 4)) {
             SetActorCollision(actor, 0);
-            actor->flags |= 8;
+            actor->flags |= ACTOR_SUSPENDED;
         }
     }
     memset(MissionTargets, 0, sizeof(MissionTargets));

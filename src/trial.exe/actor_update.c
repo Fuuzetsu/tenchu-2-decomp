@@ -14,7 +14,7 @@ void UpdateActor(Actor *actor)
     ModelPart *head;
 
     CurrentActor = actor;
-    if (actor->flags & 8)
+    if (actor->flags & ACTOR_SUSPENDED)
         return;
     CurrentActorPosition = actor->position;
     CurrentActorRotation = actor->rotation;

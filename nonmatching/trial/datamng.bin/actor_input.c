@@ -19,7 +19,7 @@ short UpdateCurrentActorInput(void)
 
     CurrentActorThinking = &CurrentActor->thinking;
     ActorThinkingFlags = CurrentActor->flags;
-    flags = ActorThinkingFlags & ~(ACTOR_AWARENESS_MASK | 0x80);
+    flags = ActorThinkingFlags & ~(ACTOR_AWARENESS_MASK | ACTOR_ALERT_MARKER);
     if (CurrentActor == PlayerActor)
     {
         ActorPreviousRadarValue = ActorRadarValue;
@@ -57,7 +57,7 @@ short UpdateCurrentActorInput(void)
             {
                 if (ActorNearestDistance > 0)
                 {
-                    if (((CurrentActor->flags & 0x800) && CurrentActor->motion.loop < 0) ||
+                    if (((CurrentActor->flags & ACTOR_SLEEPING) && CurrentActor->motion.loop < 0) ||
                         CurrentActor->motion.action == 0xa14)
                     {
                         int distance = GetActorPlayerDistance(CurrentActor);
@@ -278,11 +278,11 @@ short UpdateCurrentActorInput(void)
             ChangeCurrentActorAction(0x701, 1);
         break;
     case ACTOR_AWARENESS_SUSPICIOUS:
-        if (ActorAlertTimer || (ActorThinkingFlags & 0x80))
+        if (ActorAlertTimer || (ActorThinkingFlags & ACTOR_ALERT_MARKER))
         {
             if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
                 ActorNearestDistance = -32768;
-            if (ActorThinkingFlags & 0x80)
+            if (ActorThinkingFlags & ACTOR_ALERT_MARKER)
                 input = ThinkActorCorpse();
             else
                 input = ThinkActorWatch();
@@ -353,7 +353,7 @@ short UpdateCurrentActorInput(void)
         SetActorAlert(3);
         if (input & 0x8000)
         {
-            ActorThinkingFlags |= 0x80;
+            ActorThinkingFlags |= ACTOR_ALERT_MARKER;
             if (PlayerActor->motion.action == 0xa25 ||
                 (CurrentActor->target && CurrentActor->target != PlayerActor &&
                  CurrentActor->target->state == ACTOR_STATE_DEATH))
@@ -361,7 +361,7 @@ short UpdateCurrentActorInput(void)
         }
         if (ActorVisibility == -2)
         {
-            ActorThinkingFlags = flags | ACTOR_AWARENESS_SEARCH | 0x80;
+            ActorThinkingFlags = flags | ACTOR_AWARENESS_SEARCH | ACTOR_ALERT_MARKER;
             CurrentActorThinking->chase_offset = *CurrentActor->target->position;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;

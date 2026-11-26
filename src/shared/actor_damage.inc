@@ -169,12 +169,12 @@ void ControlCurrentActorDamage(void)
             hit = -1;
             CurrentAction = 0xa13;
             CurrentActionSpeed = 1;
-            CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | 0x800;
+            CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | ACTOR_SLEEPING;
             break;
         case 14:
             if (CurrentAction == 0x70c)
                 return;
-            if (!(CurrentActor->flags & 0x800))
+            if (!(CurrentActor->flags & ACTOR_SLEEPING))
             {
                 CurrentAction = 0xa15;
                 CurrentActionSpeed = 1;

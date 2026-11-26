@@ -39,15 +39,21 @@ enum ActorAwareness {
 enum ActorStatusFlag {
     ACTOR_POISONED = 0x100,
     ACTOR_BURNING = 0x200,
-    ACTOR_CONFUSED = 0x400
+    ACTOR_CONFUSED = 0x400,
+    ACTOR_SLEEPING = 0x800
 };
 
 /* Actor.flags: AI, equipment, terrain/contact results and visibility. Input logic
  * caches the same bits in ActorThinkingFlags; collision-record flags have a
  * separate meaning. Physics refreshes the contact bits each tick. */
 enum ActorFlags {
+    /* Retired by the activation budget; excluded from updates and targeting. */
+    ACTOR_SUSPENDED = 0x8,
     ACTOR_AI_ENABLED = 0x10,
     ACTOR_WEAPON_DRAWN = 0x40,
+    /* State-dependent: discovered corpse, corpse investigation in suspicious
+     * mode, or a combat/search marker. It is not a separate awareness state. */
+    ACTOR_ALERT_MARKER = 0x80,
     ACTOR_AIRBORNE = 0x1000,
     ACTOR_IN_WATER = 0x2000,
     ACTOR_TERRAIN_BLOCKED = 0x8000,

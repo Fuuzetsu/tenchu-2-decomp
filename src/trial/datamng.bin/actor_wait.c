@@ -6,7 +6,7 @@ int abs(int value);
 short ThinkActorWait(void)
 {
     short input = 0;
-    short flags = ActorThinkingFlags & 0xff7c;
+    short flags = ActorThinkingFlags & (0xffff & ~(ACTOR_AWARENESS_MASK | ACTOR_ALERT_MARKER));
 
     if (ActorAlertTimer)
     {

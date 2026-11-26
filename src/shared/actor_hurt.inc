@@ -55,7 +55,7 @@ static inline void UpdateDownedActor(void)
 
     if ((CurrentActor->kind & 0xf0) < 0xe0)
     {
-        delay = (CurrentActor->flags & 0x800) ? -60 :
+        delay = (CurrentActor->flags & ACTOR_SLEEPING) ? -60 :
             -((CurrentActor->max_health - CurrentActor->health) / 2);
     }
     actor = CurrentActor;
@@ -76,7 +76,7 @@ static inline void UpdateDownedActor(void)
         {
             CurrentAction = 0xa26;
             CurrentActionSpeed = 1;
-            actor->flags &= ~0x800;
+            actor->flags &= ~ACTOR_SLEEPING;
         }
     }
 }
@@ -127,7 +127,7 @@ void ControlCurrentActorHurt(void)
             {
                 CurrentAction = 0xa14;
                 CurrentActionSpeed = 1;
-                CurrentActor->flags &= ~0x800;
+                CurrentActor->flags &= ~ACTOR_SLEEPING;
             }
             return;
         }

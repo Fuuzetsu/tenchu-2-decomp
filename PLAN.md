@@ -101,6 +101,10 @@ internal phases and actor animation states remain distinct.
 AI steering, patrol and combat programs also use the shared pad-direction names.
 The forced-input word documents its button/countdown halves without changing
 its original decrement, narrowing or random turn/forward transitions.
+Actor activation, targeting, damage and AI now also name suspension, sleeping-bomb
+status and the state-dependent alert marker. The marker's corpse, suspicion,
+combat and search uses remain distinct; the wait routine retains its short flag
+snapshot and original narrowing.
 
 Collision flags now name non-solid object contacts and propagate the verified
 body, weapon, object and disabled classes through item, equipment and projectile
@@ -17183,3 +17187,21 @@ Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No runtime checks run. Ignored evidence
 is .build/menu-records-20261127/. Continue main/trial gaps and remaining standalone
 controllers, source/data ownership and humanisation; the full goal remains active.
+
+## Actor suspension, sleep and alert-marker humanisation (2026-11-27)
+
+Starting from 871cfc1, activation, targeting, mission setup, damage, hurt/death
+playback and main/trial AI now use verified names for suspension (8), sleeping-bomb
+status (800) and the state-dependent alert marker (80). The marker's uses differ
+for corpses, suspicious observers, combat input and search transitions; the header
+records that distinction. Combined combat-item status masks are also readable.
+The wait routines retain their short snapshot, sixteen-bit mask and sign extension.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests plus Python lint/format for 297 files. Four touched nonmatching drafts retain
+identical compiled code/data and relocation entries. No runtime checks are added
+or run. Function, text/data and draft counts are unchanged: 1,231 matching game C
+functions plus 36 retained SDK functions, 29 main drafts and 35 trial drafts.
+Ignored evidence is .build/actor-status-20261127/. Continue unresolved main/trial
+matching gaps and standalone controllers/source ownership; the full goal remains
+active and incomplete.

@@ -73,7 +73,7 @@ Actor *FindRiceTarget(Actor *owner, VECTOR *position)
 
     for (i = 0; i < ActorCount; i++) {
         actor = Actors[i];
-        if (actor != owner && !(actor->flags & 8) &&
+        if (actor != owner && !(actor->flags & ACTOR_SUSPENDED) &&
             actor->state != ACTOR_STATE_HURT && actor->state != ACTOR_STATE_DEATH) {
             setVector(&delta, actor->position->vx - position->vx,
                 actor->position->vy - position->vy, actor->position->vz - position->vz);
