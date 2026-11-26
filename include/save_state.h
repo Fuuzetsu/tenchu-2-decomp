@@ -1,6 +1,8 @@
 #ifndef TENCHU2_SAVE_STATE_H
 #define TENCHU2_SAVE_STATE_H
 
+#include "trial_records.h"
+
 /* Shared progression, executable-handoff and mission state. Other bits remain
  * unnamed until their consumers in the remaining executables are reviewed. */
 enum GameSaveFlags {
@@ -20,11 +22,6 @@ typedef struct MissionRecord {
     int time_tenths;
 } MissionRecord;
 
-typedef struct SavedRecordSlot {
-    int unknown00;
-    unsigned char unknown04[12];
-} SavedRecordSlot;
-
 typedef struct GameSaveState {
     unsigned int signature;
     unsigned int random_seed;
@@ -36,13 +33,15 @@ typedef struct GameSaveState {
     unsigned char control_type;
     unsigned char vibration_disabled;
     unsigned char save_enabled;
-    unsigned char unknown10[8];
+    unsigned char unknown10[4];
+    unsigned short trial_preset_editing_enabled;
+    unsigned char unknown16[2];
     unsigned char stock[3][30];
     unsigned short unknown72;
     MissionRecord records[3][11];
-    SavedRecordSlot slots[32][3];
+    TrialEditorMissionRecord trial_records[32][3];
     unsigned char unknown77c[32];
-    unsigned char flags79c[32];
+    unsigned char trial_preset_unlocked[32];
     unsigned char selected_character, selected_mission;
     unsigned char equipment_flags;
     unsigned char carried_health;

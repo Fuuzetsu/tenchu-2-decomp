@@ -3,22 +3,13 @@
 
 #include "trial_map.h"
 #include "trial_ai.h"
+#include "trial_records.h"
 
 enum TrialEditorMode {
     TRIAL_EDITOR_TERRAIN,
     TRIAL_EDITOR_ACTORS,
     TRIAL_EDITOR_PATROLS
 };
-
-/* Three retained best runs. Negative time marks an empty slot; ranking compares
- * time divided by three (tenths), then signed effort. Names hold four Shift-JIS
- * characters and need not have a terminating zero. */
-typedef struct TrialEditorMissionRecord {
-    int time_ticks;
-    short effort;
-    unsigned char character, stealth_kills;
-    char name[8];
-} TrialEditorMissionRecord;
 
 /* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
  * their offsets without assigning meanings to their contents. */

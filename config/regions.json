@@ -64,5 +64,11 @@
     "text_end": "0x80195660",
     "sdk_start": "0x80195660",
     "evidence": "Shared Tenchu allocator begins the bounded save engine/controller region; the matching checksum ends at 80195660, followed by the preserved Exec stub and SDK. Shared source anchors are reviewed; remaining function splits, data ownership and reachability require review."
+  },
+  "trial/menulay.bin": {
+    "text_start": "0x800cc550",
+    "text_end": "0x800d3d18",
+    "sdk_start": "0x800d3d18",
+    "evidence": "TRIAL menu-resource loader and page dispatch verify exports; contiguous static instruction scan proposes 27 bodies between prefix strings/tables and the preview motion registry. All globals use absolute addressing and library calls target the host TRIAL image. Function roles and data ownership remain partly unresolved."
   }
 }

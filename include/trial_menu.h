@@ -123,9 +123,14 @@ enum TrialMenuKeyboardCategory {
     TRIAL_KEYBOARD_CATEGORY_COUNT = 5
 };
 enum TrialMenuPageId {
+    TRIAL_MENU_TITLE = 0,
+    TRIAL_MENU_PLAY_LIST = 1,
+    TRIAL_MENU_EDIT_LIST = 4,
     TRIAL_MENU_MISSION_SETTINGS = 5,
     TRIAL_MENU_NAME_ENTRY = 6,
     TRIAL_MENU_SAVE_LIST = 7,
+    TRIAL_MENU_RESULTS_SAVE = 8,
+    TRIAL_MENU_EXIT = 10,
     TRIAL_MENU_RETURN_CALLER = 15,
     TRIAL_MENU_RETURN_PREVIOUS = 16
 };
@@ -142,12 +147,11 @@ enum TrialMenuSettingRow {
     TRIAL_SETTING_STEALTH,
     TRIAL_SETTING_TIME_LIMIT
 };
-/* Reviewed prefix: the settings page reads twelve individual map gates. */
-typedef struct TrialMenuUnlockState {
-    unsigned int unknown00;
-    unsigned char maps[12];
-} TrialMenuUnlockState;
-extern TrialMenuUnlockState TrialMenuUnlocks;
+/* Preset missions 4..15 also gate the twelve editable maps. */
+extern unsigned char TrialMenuPresetUnlocked[32];
+extern TrialMenuMissionSettings *TrialMenuPresetSettings;
+extern unsigned char TrialMenuPresetMissionIndices[32];
+extern short TrialMenuPresetEditingEnabled;
 extern short TrialMenuSettingRow, TrialMenuSettingsTextPending;
 extern char *TrialMenuObjectiveNames[], *TrialMenuCharacterNames[];
 extern char *TrialMenuStealthOptions[], *TrialMenuNoLimitText[];
@@ -226,9 +230,9 @@ GsSPRITE *GetTrialMenuSprite(int index);
 GsBG *GetTrialMenuBackground(int index);
 void DrawTrialMenuFade(int shade);
 
-/* Page numbers are verified dispatch identities. Their complete handlers and
- * individual UI roles remain separate recovery work. Most live in menulay.bin. */
-int UpdateTrialMenuPage0(void);
+/* Remaining page-number names denote verified dispatch identities whose full
+ * handlers still need recovery. Most pages live in menulay.bin. */
+int UpdateTrialTitleMenu(void);
 int UpdateTrialMenuPage1(void);
 int UpdateTrialMenuPage2(int starting_mission);
 int UpdateTrialMenuPage3(void);
@@ -236,11 +240,11 @@ int UpdateTrialMenuPage4(void);
 int UpdateTrialMissionSettings(void);
 int UpdateTrialNameEntry(void);
 int UpdateTrialMissionSaveList(short initial_phase);
-int UpdateTrialMenuPage8(void);
+int UpdateTrialResultsSave(void);
 int UpdateTrialMenuPage9(void);
-void LoadTrialMenuPreview(TrialMenuMissionSettings *settings);
+void PlayTrialMissionBriefing(TrialMenuMissionSettings *settings);
 
-/* Reviewed callers; complete implementations remain separate recovery work. */
+/* Preview resources are owned by the overlay and released by the host session. */
 void InitTrialMenuPreviews(void);
 void FreeTrialMenuPreviews(void);
 short RunTrialMapEditor(void);

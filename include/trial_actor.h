@@ -7,6 +7,7 @@ extern short TrialActorTextureSlot;
 extern char TrialMenuMotionPath[];
 
 ModelHeader *LoadTrialActorModel(short kind, char *name);
-void LoadTrialMenuMotion(short mode);
+/* The overlay passes the usual motion stage argument; this loader ignores it. */
+void LoadTrialMenuMotion(short mode, short stage);
 
 #endif

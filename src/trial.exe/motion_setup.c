@@ -28,7 +28,7 @@ void LoadMotion(short character, short stage)
     CommonMotionRegistry = SetupMotionRegist(CommonMotionRegistrations);
 }
 
-void LoadTrialMenuMotion(short mode)
+void LoadTrialMenuMotion(short mode, short stage)
 {
     MotionData **cursor;
     MotionData *motion;

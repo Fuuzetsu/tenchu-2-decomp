@@ -23,7 +23,7 @@ int UpdateTrialMissionSettings(void)
     TrialMenuImageLayout *layout = TrialMenuSettingsLayout;
 
     for (i = 0, available_maps = 0; i < 12; i++)
-        if (TrialMenuUnlocks.maps[i])
+        if (TrialMenuPresetUnlocked[4 + i])
             available_maps++;
     if (TrialMenuSettingsTextPending == 1 && TrialMenuNameAccepted) {
         switch (TrialMenuSettingRow) {
@@ -113,11 +113,11 @@ int UpdateTrialMissionSettings(void)
                     if (!(TrialMenuPressedInput & PAD_LEFT)) {
                         do {
                             settings->map = (settings->map + 1) % 12;
-                        } while (!TrialMenuUnlocks.maps[settings->map]);
+                        } while (!TrialMenuPresetUnlocked[4 + settings->map]);
                     } else {
                         do {
                             settings->map = (settings->map + 11) % 12;
-                        } while (!TrialMenuUnlocks.maps[settings->map]);
+                        } while (!TrialMenuPresetUnlocked[4 + settings->map]);
                     }
                 }
                 break;

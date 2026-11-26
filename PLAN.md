@@ -46,10 +46,10 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
-| trial/menulay.bin | 1 |
+| trial/menulay.bin | 9 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,294 |
+| Total, counting shared functions once per image | 1,302 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -176,12 +176,16 @@ Category names are confirmed from the original T2 font archive. The complete
 mission-settings page also matches, together with its switch table, 24/16/8-byte
 editing limits and objective/map/character label catalogs. Objective-mask and
 required-stealth names now connect these settings to the mission, HUD and AI.
+The menu-layout module now has nine exact functions, including its title screen,
+preview cleanup, unlock handlers, results-save dispatcher and briefing audio.
+Preview initialization has a complete draft; seventeen further code bodies and
+remaining data ownership are still unrecovered.
 The complete mission save-list and file-transfer controllers now have readable
 drafts. Their card/file dialog catalogs, four mission counts and initial save-list
 state match; the transfer draft is eight bytes short because two flag writes merge.
 
-The total of 1,330 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,294
+The total of 1,338 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,302
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17855,3 +17859,47 @@ and recover the loadable menu module. The full goal remains active and incomplet
 Ignored static evidence is .build/trial-card-controller-20261127/. Required
 check-all passes all thirteen exact images; test passes 37 build-tool tests and
 Python lint/format for 297 files. No game runtime checks run.
+
+## Trial menu overlay: title, unlocks and briefing (2026-11-27)
+
+Starting from 1aef0d2, eight functions add 2,172 exact text bytes in eight units:
+preview cleanup, title selection, three preset/edit unlock handlers and their
+dispatcher, results-save dispatch and mission briefing audio. The title state and
+layout, three-character idle-motion registry and unlock sequences own another
+214 exact data bytes in three units. Briefing narration owns its path and both
+switch tables, 112 rodata bytes. The host's saved-record pointer adds four exact
+sdata bytes in one data-only unit.
+
+The provisional module code span is 800cc550..800d3d18: 27 bodies, 30,664 bytes,
+all 7,666 words decoded as instructions, with no GP-relative accesses. The module
+uses G0, as do the other trial overlays. Its nine matching functions total 2,240
+text bytes. Preview initialization now has a complete 1,444-byte C draft against
+1,452 original bytes; view address formation and descending default-unlock
+induction remain different. Its 169 initializer/path bytes match in the probe
+but are not integrated or counted. Seventeen other module bodies remain
+unrecovered, including play/edit lists, briefing/records pages and card controllers.
+
+The 32 preset availability bytes replace the provisional twelve-map prefix type;
+entries 4..15 also gate the editor's maps. The original catalog confirms all 32
+preset missions, including office mission 15. The unlock handlers retain the
+first code's 0..13 range and the separate office flag; neither range is widened.
+Saved preset records share the already reviewed sixteen-byte trial record type.
+The editing flag at save offset 0x14 and its live copy gate selecting the preset
+list in the editor. Existing save initialization and mission settings still match.
+The old LoadTrialMenuPreview candidate is now PlayTrialMissionBriefing, confirmed
+by its complete XA calls and objective/map selection. The preview motion loader's
+ignored second argument is retained from both overlay callers.
+
+Overall matching C reaches 1,302 game plus 36 retained SDK functions, 604,964 text
+bytes in 985 units. Data is 96,494 bytes in 122 data-only units, rodata 7,755 and
+sdata 1,088. TRIAL main text remains 433 game plus eighteen SDK / 198,740 bytes
+in 323 units; its sdata becomes 242 and data-only units 26. GAME's 29 drafts and
+TRIAL's 42 drafts remain, alongside the new overlay draft. Whole-image source/data
+ownership and humanisation are not complete; preserved bytes are still required.
+
+Ignored static evidence is .build/trial-menulay-20261127/. Continue the main/trial
+matching gaps, the preview initializer and remaining overlay controllers/data;
+reconcile the host's two unlisted shared drafts and classify its small stubs.
+The full goal remains active. Required check-all passes all thirteen exact images;
+test passes 37 build-tool tests and Python lint/format for 297 files. No game
+runtime checks run.

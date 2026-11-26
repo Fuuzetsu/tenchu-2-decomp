@@ -82,7 +82,7 @@ int RunTrialMenu(int entry_mode)
             TrialMenuPressedInput = TrialMenuInput & ~TrialMenuPreviousInput;
         }
         switch (TrialMenuPage) {
-        case 0: TrialMenuPageResult = UpdateTrialMenuPage0(); break;
+        case TRIAL_MENU_TITLE: TrialMenuPageResult = UpdateTrialTitleMenu(); break;
         case 1: TrialMenuPageResult = UpdateTrialMenuPage1(); break;
         case 4: TrialMenuPageResult = UpdateTrialMenuPage4(); break;
         case 2:
@@ -95,7 +95,7 @@ int RunTrialMenu(int entry_mode)
         case TRIAL_MENU_MISSION_SETTINGS: TrialMenuPageResult = UpdateTrialMissionSettings(); break;
         case TRIAL_MENU_NAME_ENTRY: TrialMenuPageResult = UpdateTrialNameEntry(); break;
         case TRIAL_MENU_SAVE_LIST: TrialMenuPageResult = UpdateTrialMissionSaveList(0); break;
-        case 8: TrialMenuPageResult = UpdateTrialMenuPage8(); break;
+        case TRIAL_MENU_RESULTS_SAVE: TrialMenuPageResult = UpdateTrialResultsSave(); break;
         case 9: TrialMenuPageResult = UpdateTrialMenuPage9(); break;
         }
         if (!fade) {
@@ -175,7 +175,7 @@ int RunTrialMenu(int entry_mode)
                     image = LoadFile(path);
                     LoadTimImage(image);
                     vfree(image);
-                    LoadTrialMenuPreview(TrialMenuSelectedSettings);
+                    PlayTrialMissionBriefing(TrialMenuSelectedSettings);
                 }
                 if (TrialMenuPreviousPage == 2) {
                     StopXaTrack();

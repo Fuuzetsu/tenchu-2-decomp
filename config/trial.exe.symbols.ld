@@ -1051,7 +1051,7 @@ PROVIDE(TrialMenuName = 0x800c15e8);
 PROVIDE(TrialMenuMissionPath = 0x800c0200);
 PROVIDE(TrialMenuImages = 0x800c1c90);
 PROVIDE(TrialMenuSprites = 0x800c2400);
-PROVIDE(UpdateTrialMenuPage0 = 0x800ccbb4);
+PROVIDE(UpdateTrialTitleMenu = 0x800ccbb4);
 PROVIDE(UpdateTrialMenuPage1 = 0x800cce18);
 PROVIDE(UpdateTrialMenuPage2 = 0x800cefc0);
 PROVIDE(UpdateTrialMenuPage3 = 0x800cf66c);
@@ -1075,9 +1075,9 @@ PROVIDE(TrialMenuSelectedList = 0x8008433c);
 PROVIDE(TrialMenuCardWasMissing = 0x80083f3a);
 PROVIDE(TrialMenuSelectedPort = 0x80083f10);
 PROVIDE(TrialMenuSaveListWait = 0x80083f40);
-PROVIDE(UpdateTrialMenuPage8 = 0x800d2ab8);
+PROVIDE(UpdateTrialResultsSave = 0x800d2ab8);
 PROVIDE(UpdateTrialMenuPage9 = 0x800cf9cc);
-PROVIDE(LoadTrialMenuPreview = 0x800d3bc0);
+PROVIDE(PlayTrialMissionBriefing = 0x800d3bc0);
 
 /* Trial session, menu-resource lifetime and font selection. */
 PROVIDE(RunTrialSession = 0x80045454);
@@ -1316,9 +1316,18 @@ PROVIDE(TrialMenuTextCursor = 0x80083f72);
 PROVIDE(TrialMenuNameAccepted = 0x80083ef0);
 PROVIDE(TrialMenuSettingRow = 0x80083f60);
 PROVIDE(TrialMenuSettingsTextPending = 0x80083f62);
-PROVIDE(TrialMenuUnlocks = 0x800c0520);
+PROVIDE(TrialMenuPresetUnlocked = 0x800c0520);
 PROVIDE(TrialMenuObjectiveNames = 0x8007a904);
 PROVIDE(TrialMenuCharacterNames = 0x8007a954);
 PROVIDE(TrialMenuStealthOptions = 0x8007a8fc);
 PROVIDE(TrialMenuNoLimitText = 0x8007a8d8);
 PROVIDE(TrialMenuStealthLabel = 0x8008400c);
+
+/* Preset missions and the menu overlay's character previews. */
+PROVIDE(TrialMenuPresetSettings = 0x80084338);
+PROVIDE(TrialMenuPresetMissionIndices = 0x800c0598);
+PROVIDE(TrialMenuPresetEditingEnabled = 0x80083f34);
+PROVIDE(TrialMenuPreviewModelData = 0x800c0510);
+PROVIDE(TrialMenuPreviewModels = 0x800c16a8);
+PROVIDE(TrialMenuPreviewMotions = 0x800c0540);
+PROVIDE(TrialMenuPresetRecords = 0x80083f2c);

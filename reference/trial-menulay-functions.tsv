@@ -1,3 +1,13 @@
 # address	size	name	identity evidence
-# Partial game-code inventory; one shared helper does not complete the module.
+# Partial reviewed source: nine matching functions and one complete draft.
+# Static module census proposes 27 code bodies; the other seventeen remain unrecovered.
+800cc550	1452	InitTrialMenuPreviews	TRIAL resource caller and full instruction review; complete 1444-byte draft in nonmatching/trial/menulay.bin/preview_init.c; view addressing and descending default-unlock loop differ; embedded initializer/path bytes match but are not integrated
+800ccafc	184	FreeTrialMenuPreviews	Exact C; frees preset buffers, three preview models and their motion managers, clears model tables, releases demo motion library; verified main resource/session callers
+800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
+800d1060	396	CheckTrialPresetUnlockCode	Exact C; held/pressed sequence unlocks presets 0..13 in save and working flags, rebuilds the available preset list and plays confirmation; exact sequence data
+800d11ec	316	CheckTrialOfficePresetUnlockCode	Exact C; second sequence sets preset 15, verified as office-map mission in default.mhd, rebuilds available list and plays confirmation; exact sequence data
+800d1328	164	CheckTrialPresetEditUnlockCode	Exact C; triangle-held sequence enables saved/live preset editing; page-four list cycling skips list one without this flag; exact sequence data
+800d13cc	48	CheckTrialMenuUnlockCodes	Exact C; calls all three handlers from the play-list and edit-list controllers
+800d2ab8	108	UpdateTrialResultsSave	Exact C; main page-eight dispatch chooses mission-file or progression saving and returns to play list when finished or saving disabled
 800d3b7c	68	CalculateSaveChecksum	Complete body is byte-identical to MENU/SAVE; caller 800d157c passes 80010000 and stores result at 80010824; exact shared C at verified module load 800cc2c8
+800d3bc0	344	PlayTrialMissionBriefing	Exact C and 112 rodata bytes; mission objective/map/stealth/time choose narration track; calls XA load/play, not model-preview loading; main transition and page-two callers

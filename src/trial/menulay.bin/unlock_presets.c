@@ -1,0 +1,33 @@
+#include "trial_menu_overlay.h"
+#include "save_state.h"
+#include "audio.h"
+
+void CheckTrialPresetUnlockCode(void)
+{
+    short pressed;
+    int preset;
+    int count;
+
+    if ((TrialMenuInput & TrialMenuPresetUnlockHeld[TrialMenuPresetUnlockProgress]) ==
+        TrialMenuPresetUnlockHeld[TrialMenuPresetUnlockProgress] &&
+        (pressed = TrialMenuPressedInput & ~TrialMenuPresetUnlockHeld[TrialMenuPresetUnlockProgress]) != 0) {
+        if (pressed == TrialMenuPresetUnlockSequence[TrialMenuPresetUnlockProgress]) {
+            TrialMenuPresetUnlockProgress++;
+            if (TrialMenuPresetUnlockSequence[TrialMenuPresetUnlockProgress] == -1) {
+                for (preset = 0; preset < 14; preset++)
+                    TrialMenuPresetUnlocked[preset] = SaveState->trial_preset_unlocked[preset] = 1;
+                for (preset = 0, count = 0; preset < 32; preset++) {
+                    if (TrialMenuPresetUnlocked[preset]) {
+                        TrialMenuMissionLists[1][count] = TrialMenuPresetSettings[preset];
+                        TrialMenuPresetMissionIndices[count] = preset;
+                        count++;
+                    }
+                }
+                TrialMenuMissionCounts[1] = count;
+                PlaySoundEffect(2, 127);
+                TrialMenuPresetUnlockProgress = 0;
+            }
+        } else
+            TrialMenuPresetUnlockProgress = 0;
+    }
+}

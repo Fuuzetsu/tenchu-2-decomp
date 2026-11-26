@@ -9108,6 +9108,14 @@
         "start": "0x72758",
         "size": 8
       }
+    },
+    {
+      "source": "src/trial.exe/menu_preset_records.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7272c",
+        "size": 4
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -11826,6 +11834,98 @@
       "functions": [
         "CalculateSaveChecksum"
       ]
+    },
+    {
+      "start": "0x834",
+      "size": 184,
+      "source": "src/trial/menulay.bin/preview_free.c",
+      "functions": [
+        "FreeTrialMenuPreviews"
+      ]
+    },
+    {
+      "start": "0x8ec",
+      "size": 612,
+      "source": "src/trial/menulay.bin/title.c",
+      "functions": [
+        "UpdateTrialTitleMenu"
+      ]
+    },
+    {
+      "start": "0x4d98",
+      "size": 396,
+      "source": "src/trial/menulay.bin/unlock_presets.c",
+      "functions": [
+        "CheckTrialPresetUnlockCode"
+      ]
+    },
+    {
+      "start": "0x4f24",
+      "size": 316,
+      "source": "src/trial/menulay.bin/unlock_office_preset.c",
+      "functions": [
+        "CheckTrialOfficePresetUnlockCode"
+      ]
+    },
+    {
+      "start": "0x5060",
+      "size": 164,
+      "source": "src/trial/menulay.bin/unlock_preset_editing.c",
+      "functions": [
+        "CheckTrialPresetEditUnlockCode"
+      ]
+    },
+    {
+      "start": "0x5104",
+      "size": 48,
+      "source": "src/trial/menulay.bin/unlock_codes.c",
+      "functions": [
+        "CheckTrialMenuUnlockCodes"
+      ]
+    },
+    {
+      "start": "0x67f0",
+      "size": 108,
+      "source": "src/trial/menulay.bin/results_save.c",
+      "functions": [
+        "UpdateTrialResultsSave"
+      ]
+    },
+    {
+      "start": "0x78f8",
+      "size": 344,
+      "source": "src/trial/menulay.bin/briefing.c",
+      "functions": [
+        "PlayTrialMissionBriefing"
+      ],
+      "rodata": {
+        "start": "0x218",
+        "size": 112
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/preview_registry.c",
+      "functions": [],
+      "data": {
+        "start": "0x7a50",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/title_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x7a70",
+        "size": 116
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/unlock_sequences.c",
+      "functions": [],
+      "data": {
+        "start": "0x7ee8",
+        "size": 66
+      }
     }
   ],
   "menu/movie.bin": [

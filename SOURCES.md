@@ -20573,3 +20573,73 @@ imported. The new source and names are established by T2 instructions, callers,
 the shared card service and decoded original catalogs. Raw m2c/disassembly/probe
 outputs remain ignored in .build/trial-card-controller-20261127/. No game runtime
 checks run.
+
+## Trial menu overlay title, unlocks and briefing (2026-11-27)
+
+The existing hash-verified JP trial/menulay.bin loads at 800cc2c8. Static review
+places its code between 800cc550 and 800d3d18, with 27 provisional bodies and no
+GP-relative accesses in all 30,664 decoded instruction bytes. Prefix paths and
+tables precede the code; the three-character motion registry begins the following
+data. G0 applies to the whole module. Host functions/globals are inherited from
+config/trial.exe.symbols.ld; library implementations remain opaque.
+
+FreeTrialMenuPreviews at 800ccafc/184 releases both preset buffers, each of three
+model instances/model files and motion managers, clears their pointers and calls
+LoadTrialMenuMotion(-1,-1). The initializer calls that same loader with (0,0).
+Its second short argument is unused by the existing exact body and now remains
+in the source interface. Model data, instances and managers live at 800c0510,
+800c16a8 and 800c0540. Their idle registrations at 800d3d18 are the exact actions
+0/1/2 with motion IDs 61/897/162 and a terminating {-1,-1,0} entry.
+
+UpdateTrialTitleMenu at 800ccbb4/612 is the host's page zero. Up/down toggles its
+two rows and starts the twenty-tick slide; confirm selects play page one or edit
+page four, while cancel selects exit page ten. Its two short state words and seven
+sixteen-byte layout records match all 116 bytes at 800d3d38. The original cursor
+positions, tints, blend flags, decrement timing, sound events and prompts remain.
+
+The three exact unlock bodies are 800d1060/396, 800d11ec/316 and 800d1328/164;
+800d13cc/48 calls them from both list pages. Their input counters, sequences and
+held-button masks match 66 bytes at 800d41b0. The first unlocks preset indices
+0..13, the second only index 15; both update save bytes 8001079c and working bytes
+800c0520, copy enabled 128-byte settings into list one, publish original preset
+indices at 800c0598 and update its count. The triangle-held third code sets save
+halfword 80010014 and live halfword 80083f34. Page four's L1/R1 list cycling and
+layout visibility prove that these enable editing the preset list.
+
+The static volume parser read the user's existing default.mhd without executing
+game code. Its 4,096 bytes have SHA-256
+6d02fee3687f41c198a170f076af1ede8962c64d5706de7c4a2d9354228b2e73.
+All 32 entries contain named missions. Entries 4..15 correspond to the twelve
+map gates; index 15 is the office mission 見ぬ世の人ら. No asset data is committed.
+The pointer at 80083f2c is exactly 8001017c, the start of the saved 32-by-three
+trial-record array; both overlay initialization and name submission copy its
+48-byte record sets. This proves the formerly unknown saved slots share the
+existing time/effort/character/stealth/name record type. Its four-byte pointer
+initializer now matches in the host. Other unknown save bytes remain unnamed.
+
+UpdateTrialResultsSave at 800d2ab8/108 selects the mission-file save list when a
+path is present, otherwise the progression saver when saving is enabled. It
+returns play page one on completion or disabled saving and page eight otherwise.
+PlayTrialMissionBriefing at 800d3bc0/344 replaces the earlier unverified preview
+name. Its complete body loads NARAT_J.XA with the host's narration table, selects
+an objective/map cue, adds stealth/time-limit variants and plays it. The original
+unset track for out-of-range objectives remains. Its string and two switch tables
+match 112 bytes at 800cc4e0, including the original inter-table alignment.
+
+The initializer at 800cc550/1452 has a complete 1444-byte draft. It loads three
+character previews, adjusts idle-motion root keys, restores saved preset records,
+derives campaign unlocks, allocates/publishes the available list and restores the
+editing flag. It retains view Y and the duplicate view-Z store, defaults 0..4,
+the two campaign prerequisites for each of presets 5..14, and action-zero setup
+for all three managers. The descending default-unlock loop and view addressing
+still differ; no padding, register pins or compiler exceptions are used. Its
+169 local initializer/path bytes match but remain excluded from integrated data.
+
+Read-only comparison context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/ShowTrialMainMenu.c and DrawTrialCharacterThumbnail.c. T1 has a
+different four-row controller and thumbnail rendering; no implementation is
+imported. T2's own existing nonmatching/menu.exe/mission.c confirms the shared
+model/motion conventions. Names and behavior above follow T2 instructions,
+callers and original data. Static evidence remains ignored under
+.build/trial-menulay-20261127/. No game runtime checks run.

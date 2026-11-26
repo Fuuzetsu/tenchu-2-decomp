@@ -22,16 +22,16 @@ void InitSaveState(void)
         state->records[index][0].time_tenths = uncleared_time;
     for (index = 0; index < 32; index++)
     {
-        state->slots[index][0].unknown00 = -1;
-        state->slots[index][1].unknown00 = -1;
-        state->slots[index][2].unknown00 = -1;
+        state->trial_records[index][0].time_ticks = -1;
+        state->trial_records[index][1].time_ticks = -1;
+        state->trial_records[index][2].time_ticks = -1;
     }
     /* Walk backwards relative to the state base, with a fixed field offset. */
     index = 31;
     flag_cursor = (unsigned char *)state + index;
     while (index >= 0)
     {
-        flag_cursor[SAVE_STATE_BYTE_OFFSET(flags79c)] = 0;
+        flag_cursor[SAVE_STATE_BYTE_OFFSET(trial_preset_unlocked)] = 0;
         index--;
         flag_cursor--;
     }
