@@ -19388,3 +19388,50 @@ No sibling implementation is newly imported. Ignored comparisons and build logs
 are .build/boot-flow-20261127/. All thirteen images rebuild exactly and the
 required build-tool tests plus Python lint/format pass. No runtime checks are
 added or executed; sibling repositories remain read-only.
+
+## Boot engine differences and bounded function census (2026-11-27)
+
+The hash-verified JP SLPS_030.40 is the primary source. InitAudioSystem at
+800153c0 (108 bytes) adds an initial master-volume mute to the already recovered
+main lifecycle; ShutdownAudioSystem at 8001542c is 52 bytes. Their bank entry
+80015548 is exactly an eight-byte return. LoadMissionSound names its common
+engine role without inventing an implementation in this boot build.
+
+PlaySoundEffect at 80015550 matches all 280 bytes. Its sound globals bind
+SoundEffectNote at 80036364, NextSoundVoice at 80036366, SoundEffectBank at
+80036388 and SoundEffectLevel at 8003638a. The original counter update is modulo
+twenty before key-on with voice plus four. Its program argument is a signed
+short narrowing after shifting by four, with no main-game program mask or
+cooldown logic. Call interfaces identify rsin and SsUtKeyOnV as opaque library
+dependencies. Existing main sound-source knowledge guides the readable level
+structure and panning names; instruction equality establishes the boot result.
+
+PresentFrame at 8001578c matches 308 bytes, with packet accounting at 8003638c.
+The original increments GameTick after the optional DrawSync/VSync pair, including
+negative intervals, but skips it on packet overflow. Page changes, packet-base
+publication and ordering-table reset retain their original shared tail. Main's
+late-frame bookkeeping and glyph-cursor reset are absent from the boot body.
+
+Complete original-body comparison identifies the three remaining shared drafts:
+LoadFilePack at 800136c4/240, FindDiscFile at 80013b28/1380 and DebugMenu at
+800144d4/1012. Their 12, 93 and 47 changed words against the reviewed main bodies
+are only calls, absolute globals, GP offsets and internal absolute jumps. Boot
+bindings record their independently decoded addresses. Fresh boot compilation
+retains the known nonmatches; no matching coverage is awarded to these drafts.
+
+Contiguous review places the bounded game-text group at 80012e60..800163bc,
+after string/table data and before SDK Exec. The instruction inventory reconciles
+54 reviewed entries with zero text gaps or missing direct-call entries inside
+that region. SystemOut's 36-byte nonreturning wrapper corrects an automatic
+extent that absorbs DebugMenu. Six interior pointer targets are ReadPadPorts'
+seven-word, already matching switch table; each target and table word belongs
+to that same source unit. This does not complete the wider data/indirect-call
+ownership audit.
+
+Read-only T1 context in ../tenchu-decomp/src/menu.exe/AUDIO.C remains at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its sound interface is context, not a
+boot identity or imported implementation. Ignored primary disassembly, complete
+body comparisons, draft compiler results, inventory and build logs are under
+.build/boot-engine-20261127/. All thirteen image comparisons and required
+build-tool tests/lint/format pass. No game runtime checks run. Siblings remain
+read-only, and SDK implementations remain outside this increment.

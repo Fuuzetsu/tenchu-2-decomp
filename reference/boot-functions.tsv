@@ -48,3 +48,13 @@
 800160e4	92	ClearBootScreen	Exact C; display disable, full 1024-by-512 VRAM clear, synchronization and display enable
 80016140	280	RunBootMovie	Exact C; first-frame decode suppression, exact fresh-button skip comparisons, frame limit minus three, volume/graphics restoration and original first input-register use
 80016258	356	ShowBootLogo	Exact C; acquired background, eight-step fades, signed-byte fade-in threshold, ninety-tick hold, input skip and disposal; no reachability claim
+
+# Remaining boot engine helpers; library callees remain opaque.
+800136c4	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c draft; all twelve changed original words versus GAME are relocated globals/calls/internal jumps
+80013b28	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; all 93 changed original words versus GAME are relocated globals/calls/internal jumps
+800144d4	1012	DebugMenu	Complete shared nonmatching/game.exe/debug_menu.c draft; all 47 changed original words versus GAME are relocated globals/calls/internal jumps
+800153c0	108	InitAudioSystem	Exact boot C; initial master-volume mute and existing engine lifecycle, with bank loading left empty by the original boot build
+8001542c	52	ShutdownAudioSystem	Exact boot C; original empty bank entry followed by sound-system shutdown
+80015548	8	LoadMissionSound	Exact C; original boot implementation is an empty return, distinct from main/trial bank loading
+80015550	280	PlaySoundEffect	Exact C; pre-incremented modulo-twenty voice counter, signed narrowed program and sine attenuation, without main/trial throttling
+8001578c	308	PresentFrame	Exact boot C; packet overflow reset, optional sync, unconditional tick increment on valid packets, buffer swap and ordering-table reset

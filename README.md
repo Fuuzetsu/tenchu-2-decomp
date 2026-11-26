@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,215 matching game C functions across thirteen images**, counting shared
+There are **1,220 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -55,9 +55,11 @@ functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens and the complete card-load dialog. Its title controller
 remains a complete nonmatching draft. SAVE.EXE has 49 matching functions and the
-boot executable 44. Boot startup, screen clearing, movie playback and its logo
-controller now match; the shared handwritten spline evaluator is counted
-separately. Further save/boot flows and helpers remain unrecovered. The trial menu-layout
+boot executable 49. Boot startup, screen clearing, movie playback, its logo
+controller, audio helpers and frame presentation now match; the shared handwritten
+spline evaluator is counted separately. Boot's bounded game-text census has four
+remaining shared drafts: file-pack loading, disc lookup, debug menu and integer
+clamping. Further save flows and complete data ownership remain unrecovered. The trial menu-layout
 module has its first matching C function: the save checksum shared with MENU and
 SAVE. All eleven game-side movie functions now match in each of the game, menu
 and opening modules. The opening copy retains its larger acquisition/decoder

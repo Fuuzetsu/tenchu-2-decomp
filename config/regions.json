@@ -46,5 +46,11 @@
     "text_end": "0x80071ae8",
     "sdk_start": "0x80070f94",
     "evidence": "Hash-verified copy of the game movie engine; host OverlayLoadBase and all four export callers agree. Eleven game functions precede the preserved MDEC/VLC library. Full instruction comparison identifies relocations and the opening copy's three 0x800000 retry limits. Entire module text uses absolute globals; inherited host GP is recorded and G0 matches."
+  },
+  "slps_030.40": {
+    "text_start": "0x80012e60",
+    "text_end": "0x800163bc",
+    "sdk_start": "0x800163bc",
+    "evidence": "Reviewed contiguous boot engine/startup group: all 54 entries correspond to matching source, shared complete drafts or the reviewed handwritten spline evaluator. The preceding bytes contain strings and tables; Exec begins the preserved SDK at 800163bc. This bounded game-text census does not complete data ownership or the whole-image audit."
   }
 }

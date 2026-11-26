@@ -45,11 +45,11 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/mapmake.bin | 17 |
 | MENU.EXE | 102 |
 | SAVE.EXE | 49 |
-| SLPS_030.40 | 44 |
+| SLPS_030.40 | 49 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,215 |
+| Total, counting shared functions once per image | 1,220 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -78,8 +78,11 @@ outstanding. The eleven game-side movie streaming functions now match in each
 of game/movie.bin, menu/movie.bin and open/movie.bin. The opening copy retains
 its three larger wait limits; the MDEC/VLC library remains opaque. Boot startup,
 screen clearing, movie playback and the logo controller now match, with the
-shared handwritten spline evaluator counted separately. Further boot helpers
-and its complete game-code/data census remain outstanding.
+shared handwritten spline evaluator counted separately. Boot audio lifecycle,
+sound-effect playback and frame presentation also match. Its bounded game-text
+census has 54 entries: 49 matching C functions, four shared nonmatching drafts
+and one handwritten function. Data ownership and the whole-image audit remain
+outstanding.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -101,8 +104,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,251 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,215
+The total of 1,256 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,220
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -17061,3 +17064,41 @@ Ignored evidence is .build/boot-flow-20261127/. Continue remaining main/trial
 matches, standalone controllers/helpers and game source/data humanisation.
 Boot's broader game-code boundaries and the whole-project audit remain open;
 the complete goal is active and incomplete.
+
+## Matching boot audio and frame presentation (2026-11-27)
+
+Starting from 71ddf73, five more boot game functions match 756 bytes in four
+units: audio initialization/shutdown, the original empty bank-loading entry,
+sound-effect playback and frame presentation. The empty entry is the original
+eight-byte return, not a replacement for an unrecovered body. Boot audio mutes
+master volume before setup; effect playback increments its voice counter modulo
+twenty before adding four, narrows the shifted sound program to short, and uses
+sine-based attenuation without the main engine's throttling. Frame presentation
+increments GameTick even for negative intervals when packets fit, but not on
+overflow. Its page switch and ordering-table reset match the original.
+
+The bounded boot game region is 80012e60..800163bc, ending before SDK Exec.
+All 54 reviewed function entries cover the span: 49 matching C, four complete
+shared drafts and one handwritten spline evaluator. The remaining file-pack,
+disc-lookup and debug-menu original bodies differ from GAME only in 12/93/47
+relocated words. Their boot drafts retain the known mismatches: file-pack frame
+112 versus 32 bytes, disc lookup 1,380 versus 1,384 code bytes, and debug menu
+1,012 versus 1,064. ClampInt remains 36 versus 40. No padding or register tricks
+are added to close these gaps.
+
+The instruction inventory has no uncovered game-text bytes or direct game-call
+targets lacking entries. Its six data-pointer targets are the seven words of
+ReadPadPorts' already matching local switch table. The automatic SystemOut
+extent includes DebugMenu; the reviewed 36-byte nonreturning wrapper establishes
+the split. This is a bounded function census, not complete data ownership or a
+whole-image audit.
+
+Boot now has 49 matching game C functions / 10,788 text bytes / 32 units, plus
+204 handwritten bytes. Totals are 1,220 matching game functions plus 36 retained
+SDK functions (1,256 / 578,164 C text bytes / 933 text units). Read-only and
+initialized data ownership is unchanged. Required check-all passes all thirteen
+exact images; test passes 37 build-tool tests and Python lint/format for 297 files.
+The final local-name change also retains the exact 280-byte effect-player body.
+No runtime checks are added or run. Ignored evidence is .build/boot-engine-20261127/.
+Continue remaining main/trial matches, menu/save controllers and humanisation;
+the full game-code goal remains active.

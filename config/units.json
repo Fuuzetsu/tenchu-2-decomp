@@ -10795,6 +10795,55 @@
       "functions": [
         "EvaluateSpline"
       ]
+    },
+    {
+      "start": "0x3bc0",
+      "size": 160,
+      "source": "src/slps_030.40/audio_init.c",
+      "functions": [
+        "InitAudioSystem",
+        "ShutdownAudioSystem"
+      ]
+    },
+    {
+      "start": "0x3d48",
+      "size": 8,
+      "source": "src/slps_030.40/audio_bank.c",
+      "functions": [
+        "LoadMissionSound"
+      ]
+    },
+    {
+      "start": "0x3d50",
+      "size": 280,
+      "source": "src/slps_030.40/audio_play.c",
+      "functions": [
+        "PlaySoundEffect"
+      ],
+      "gp_externs": [
+        "SoundEffectNote",
+        "NextSoundVoice",
+        "SoundEffectBank",
+        "SoundEffectLevel"
+      ]
+    },
+    {
+      "start": "0x3f8c",
+      "size": 308,
+      "source": "src/slps_030.40/present_frame.c",
+      "functions": [
+        "PresentFrame"
+      ],
+      "gp_externs": [
+        "DrawPacketBytes",
+        "DrawingPage",
+        "GameTick",
+        "BackgroundRed",
+        "BackgroundGreen",
+        "BackgroundBlue",
+        "CurrentOrderingTable",
+        "CurrentDrawPackets"
+      ]
     }
   ],
   "trial/menulay.bin": [

@@ -1,7 +1,6 @@
 /* Shared game movie engine; host SDK/MDEC entry points remain opaque. */
 INCLUDE "config/slps_030.40.symbols.ld"
 PROVIDE(SsSetSerialAttr = 0x800242bc);
-PROVIDE(CdSearchFile = 0x800165dc);
 PROVIDE(InitGameMovieDecoder = 0x80070b30);
 PROVIDE(InitGameMovieStream = 0x80070bac);
 PROVIDE(DecDCTvlcBuild = 0x80071a04);
