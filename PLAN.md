@@ -2,10 +2,63 @@
 
 ## Goal
 
-Complete game, menu, ending/save, trial/editor and boot logic, plus every loadable
-code module, with readable C and justified handwritten assembly exceptions.
-Start with GAME.EXE. Keep matching, naming, humanisation and runtime validation
-distinct. The goal remains active after individual milestones.
+Complete Tenchu-authored game, menu, ending/save, trial/editor and boot logic,
+including the game-specific code in every loadable module, with readable C and
+justified handwritten assembly exceptions. Start with GAME.EXE. Keep matching,
+naming, humanisation and runtime validation distinct.
+
+Sony PsyQ, SDK/CRT and other third-party library implementations are dependencies
+to preserve, not a source-recovery completion requirement. Classify their
+boundaries, retain the existing verified SDK source and use preserved code or
+original objects where appropriate. Further library investigation must serve a
+specific game-code blocker; do not pursue bulk SDK recovery.
+
+## Scope correction and status (2026-11-26)
+
+The user clarified that this project should recover developer-authored Tenchu
+code, following T1's game/SDK distinction. The recent library recovery exceeded
+that scope. This clarification supersedes historical SDK recovery queues and
+statements below that the goal remains active. The user cleared the active goal;
+implementation is stopped until resumed.
+
+At committed revision `69c4b6b`, the matching game-code counts are:
+
+| Image | Matching game C functions |
+| --- | ---: |
+| GAME.EXE | 481 |
+| TRIAL.EXE | 384 |
+| game/event.bin | 35 |
+| game/datamng.bin | 6 |
+| game/movie.bin | 11 |
+| trial/datamng.bin | 43 |
+| trial/mapmake.bin | 17 |
+| MENU.EXE, SAVE.EXE, SLPS_030.40, trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
+| Total, counting shared functions once per image | 977 |
+
+GAME.EXE also has 33 complete nonmatching game C drafts and six reviewed
+handwritten game assembly functions. These account for all 520 currently
+identified game-region boundaries; this is a provisional census, not proof of
+complete game source/data ownership or humanisation. TRIAL has 39 game/engine
+drafts and six handwritten game functions; its boundary census is still partial.
+The event module has four drafts, the game data module one, and the trial map
+editor four. Standalone menu, save and boot C recovery remains outstanding.
+
+The prior total of 1,013 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 977
+game-code total. All thirteen images passed exact rebuilds at the committed
+revision, but unrecovered spans still come from the original images. Recent
+bounded CPU/GTE fixtures add no ordinary-play evidence.
+
+The unfinished memory/string/RNG library increment is parked outside version
+control under `.build/parked-sdk-20261126/`, with its configuration patch and
+source files preserved. Its configuration edits were removed from the worktree;
+no new SDK implementation was committed. Existing committed SDK work is retained.
+
+When resumed, prioritize the 33 main game/engine matching gaps, readability,
+game data ownership and indirect-call boundaries, then the remaining game module,
+menu/save/boot and trial/editor code. Preserve library interfaces and behavior
+without treating unresolved SDK bodies as unfinished game functions. Complete
+game-boundary and ordinary BizHawk capture/replay audits remain required.
 
 ## Discovery (2026-11-15)
 
@@ -35,8 +88,10 @@ distinct. The goal remains active after individual milestones.
 2. GAME.EXE function/data inventory and normalized T1 comparison. Recover
    shared engine utilities first, then actors, collision, animation, actions,
    AI, items, effects, mission/campaign frontend and dispatch.
-3. Recover game overlays (data/equipment/training, events, movies); audit SDK,
-   startup, data ownership, indirect calls and handwritten assembly separately.
+3. Recover game overlays (data/equipment/training, events, movies); audit game
+   startup, data ownership, indirect calls and handwritten assembly. Classify
+   SDK boundaries and preserve library dependencies without recovering their
+   implementations as a separate completion target.
 4. MENU/SAVE/boot and TRIAL with their modules, reusing verified shared code.
 5. Humanisation, complete-boundary audit, clean builds, existing emulator
    capture/replay validation and remaining whole-game evidence.

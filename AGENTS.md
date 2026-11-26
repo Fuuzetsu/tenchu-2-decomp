@@ -1,8 +1,15 @@
 # Development contract
 
-- The goal is a complete, readable, matching decompilation of Japanese Tenchu 2
-  (SLPS-03040), beginning with GAME.EXE and continuing through every executable
-  and loadable code module. A scaffold or one completed executable is not completion.
+- The goal is a complete, readable, matching decompilation of Tenchu-authored
+  code in Japanese Tenchu 2 (SLPS-03040), beginning with GAME.EXE and continuing
+  through the game-specific code in every executable and loadable module.
+  A scaffold or one completed executable is not completion.
+- Sony PsyQ, SDK/CRT and other third-party library implementations are outside
+  the source-recovery goal, as in ../tenchu-decomp. Preserve their behavior and
+  build dependencies; classify their boundaries without making them a bulk
+  decompilation queue. Retain existing verified SDK source, but investigate
+  library internals further only when needed to unblock specific game code.
+  Report game-code progress separately from existing SDK recovery.
 - Read PLAN.md and the implementation before choosing work. Keep results,
   evidence, unresolved boundaries and next steps current.
 - Consult ../tenchu-decomp, ../tenchu-shinobi-gaisen-pc,

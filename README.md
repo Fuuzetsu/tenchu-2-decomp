@@ -8,6 +8,12 @@ the menu, save/ending flow, editor/trial and boot executable. See [PLAN.md](PLAN
 for actual coverage and unresolved work. Assembly-backed or raw-byte coverage
 does not count as decompiled C.
 
+The recovery target is **Tenchu-authored code**, as in `../tenchu-decomp`.
+Sony PsyQ and other third-party library implementations are preserved dependencies,
+not part of the game-code completion target. Existing verified SDK source remains,
+but bulk SDK recovery is outside scope. The user cleared the active goal on
+2026-11-26; implementation is stopped until resumed.
+
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
 Source provenance is recorded in [SOURCES.md](SOURCES.md).
@@ -31,7 +37,18 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-All thirteen images rebuild exactly. GAME.EXE currently contains **499 recovered
+There are **977 matching game C functions across seven images**, counting shared
+functions separately in each image. Another 36 matching SDK functions are tracked
+separately. GAME.EXE has 481 matching game C functions, 33 complete nonmatching
+game C drafts and six reviewed handwritten game functions, covering all 520
+currently identified game-region boundaries. MENU.EXE, SAVE.EXE, the boot
+executable, trial menu layout and menu/open movie modules still have no matching
+C text. Boundary audits, game data ownership, humanisation and ordinary-play
+verification remain incomplete; preserved library implementations do not count
+as missing game source.
+
+All thirteen images rebuild exactly, including preserved unrecovered spans.
+GAME.EXE currently contains **499 recovered
 C functions / 278,448 text bytes**: 481 game-region functions and eighteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
 small data, alongside 40,773 initialized data bytes. The effect dispatcher includes 48 reviewed

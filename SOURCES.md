@@ -1,5 +1,24 @@
 # Provenance
 
+## Game-code scope clarification (2026-11-26)
+
+The user clarified that the target is Tenchu-authored code, excluding bulk Sony
+SDK recovery. Read-only review of `../tenchu-decomp` at
+`78c1d9725eb5bd7da87b974ab87a3395f36619d8` confirms that distinction:
+
+- `PLAN.md` explicitly excludes stock Sony SDK routines from the bulk C queue.
+  Its TRIAL and ENDING completion reports leave SDK/CRT routines in assembly and
+  exclude them from game-code completion.
+- `docs/psyq-object-lane.md` documents optional preservation through the verified
+  original `GS_107.OBJ`, replacing mixed raw/C reconstruction without changing
+  the output image. It is an audit target, not a required SDK source recovery.
+
+These references inform scope and dependency handling; they establish no new
+T2 function identities. No sibling files or implementation sources were changed.
+The unfinished SDK memory/string/RNG increment is parked in ignored
+`.build/parked-sdk-20261126/` and contributes no committed coverage. The user's
+cleared goal is recorded in PLAN.md; implementation remains stopped.
+
 ## Build and decompilation tools
 
 `../tenchu-decomp` at `78c1d9725` supplies the initial `flake.lock`, the
