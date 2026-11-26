@@ -95,7 +95,7 @@
 8010a738	8	SetMenuFontMode	Original no-op preserved as exact C; descriptive font-related name from adjacent font code and callers passing 0 or 1; no recovered debug-name claim
 8010d170	876	RunSaveOptionsMenu	Exact complete C; load/save dialog dispatch, immediate saved-toggle publication, retained toggle on cancellation and shared backdrop verified against JP instructions
 8010d4dc	164	DrawCenteredMenuText	Exact C; underscore requests centered rendering, signed unchecked limit truncates at its buffer index and result narrows to short; also matches SAVE after call/jump relocations
-8010d580	1304	UpdateMenuCardLoad	Complete readable C draft with exact 96-byte switch table; nine status-message argument-order words differ; checks directory, queues read, validates partial save checksum, copies complete 2088-byte state and acknowledges outcomes
+8010d580	1304	UpdateMenuCardLoad	Exact complete C and 96-byte switch table; explicit per-state acknowledgment preserves argument order; directory search, queued read, partial save checksum, complete 2088-byte state copy and outcomes retained
 8010f290	68	CalculateSaveChecksum	Exact shared C; 128 plus six words at 0 and four at 0x7e0, modulo 32 bits; callers 8010d8e8/8010db68/8010ef48; byte-identical SAVE and trial menu-layout bodies
 
 # Shared menu font driver.

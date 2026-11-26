@@ -9732,6 +9732,25 @@
       ]
     },
     {
+      "start": "0xdd80",
+      "size": 1304,
+      "source": "src/menu.exe/card_load.c",
+      "functions": [
+        "UpdateMenuCardLoad"
+      ],
+      "gp_externs": [
+        "MenuCardLoadState",
+        "MenuCardLoadTicks",
+        "MenuCardLoadBuffer",
+        "MenuPreviousInput",
+        "MenuInput"
+      ],
+      "rodata": {
+        "start": "0xe4c",
+        "size": 96
+      }
+    },
+    {
       "start": "0xfa90",
       "size": 68,
       "source": "src/shared/save_checksum.c",

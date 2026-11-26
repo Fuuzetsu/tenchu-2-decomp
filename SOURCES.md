@@ -18990,3 +18990,24 @@ All thirteen image comparisons and required build-tool tests/lint pass. No game
 runtime checks were added or run. Logs and rejected source forms remain ignored
 under .build/card-flow-20261127/ and .build/match/. This adds thirteen matching
 game functions, with no SDK recovery or additional data ownership.
+
+## Exact menu card-load controller (2026-11-27)
+
+src/menu.exe/card_load.c now owns MENU 8010d580 / 1,304 bytes and its 96-byte
+switch table at 8010064c. Both match completely under the unchanged pinned
+compiler. Keeping the acknowledgment block explicit in each result state resolves
+the previous nine words while preserving the original merged machine-code tails.
+All other instructions, the 104-byte frame and data bindings remain exact.
+
+Provenance remains the earlier shared-save-helper entry and the draft at 13a7ff0:
+hash-verified MENU.EXE instructions and read-only ../tenchu-shinobi-gaisen-pc at
+c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/8010d580.c. No additional external
+implementation or debug name is imported. Sibling repositories were unchanged.
+
+The required thirteen image comparisons and build-tool tests/lint pass; no game
+runtime checks were added or run. Evidence is ignored under
+.build/card-flow-20261127/. This adds one matching game function and 96 read-only
+bytes; its prior nonmatching status is superseded. Main mission-preparation field
+definition/pointer probes remain ignored under .build/game-colors-20261127/ and
+contribute no matching or data-ownership claims.

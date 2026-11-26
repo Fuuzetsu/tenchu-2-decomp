@@ -43,12 +43,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
 | trial/mapmake.bin | 17 |
-| MENU.EXE | 95 |
+| MENU.EXE | 96 |
 | SAVE.EXE | 43 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,165 |
+| Total, counting shared functions once per image | 1,166 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -59,8 +59,9 @@ The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
-options controller and button prompts. Its title and save-load controllers are
-complete nonmatching drafts. Centered text matches in MENU/SAVE, and the custom
+options controller and button prompts. Its complete card-load controller and
+switch table now match; the title controller remains a complete nonmatching
+draft. Centered text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
 MENU/SAVE/TRIAL; SAVE also shares the existing region setter. Further
@@ -78,8 +79,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,201 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,165
+The total of 1,202 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,166
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16671,3 +16672,31 @@ nine words. Glyph-rendering probes are also nonmatching and remain ignored;
 neither is counted as recovered source. Continue the main/trial engine gaps,
 remaining card/font/control flows and complete game-code/data boundary audits.
 The complete matching and humanisation goal remains active and incomplete.
+
+## Exact menu save-load controller (2026-11-27)
+
+Starting from 2a82c61, UpdateMenuCardLoad now matches all 1,304 text bytes at
+8010d580 and the complete 96-byte switch table at 8010064c. Explicit acknowledgment
+blocks within each outcome state resolve the nine remaining argument-setup words.
+The compiler merges their tails into the original layout; the source no longer
+needs a shared goto label. The body moves from nonmatching/menu.exe to src/menu.exe.
+
+The existing named states retain the 61-tick check delay, directory search,
+port-zero read request, 8,192-byte allocation, 512-byte file header, partial
+checksum and full 2,088-byte state copy. Missing-card acknowledgment alone sets
+the recheck bit. No SDK code, exceptional compiler settings, artificial storage
+or game runtime checks are added.
+
+Required check-all passes all thirteen exact images. Test passes 37 build-tool
+tests and Python lint/format for 297 files. MENU now has 96 matching game functions
+/ 27,600 text bytes / 71 units and 229 read-only bytes; its title controller is
+the sole complete nonmatching menu draft. Global totals are 1,166 matching game
+functions plus 36 retained SDK functions (1,202 / 564,676 C text bytes / 899 units),
+with 4,523 read-only bytes. GAME and TRIAL draft counts remain 32 and 35.
+
+Ignored logs are .build/card-flow-20261127/load-{check-all,test}.log. Main mission
+preparation probes under .build/game-colors-20261127/ did not resolve its five
+epilogue words: a real same-unit field definition, named pointers and value
+snapshots all retain the gap. Those variants were not adopted. Continue the
+main/trial engine gaps, menu save/service/font flows and remaining standalone/
+module boundaries. The complete game-code goal remains active.
