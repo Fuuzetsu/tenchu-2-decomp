@@ -85,14 +85,20 @@
     "path": "discs/jp/modules/menu/movie.bin",
     "header_size": 0,
     "size": 78636,
-    "sha256": "fdd7239fc15d33d80eb69a50fcfc400c70e1bcd029178823dcc6e96bbfb65713"
+    "sha256": "fdd7239fc15d33d80eb69a50fcfc400c70e1bcd029178823dcc6e96bbfb65713",
+    "load": "0x80178870",
+    "gp": "0x80139320",
+    "small_data_limit": 0
   },
   "open/movie.bin": {
     "volume_path": "o:\\cdimage\\open\\module\\movie.bin",
     "path": "discs/jp/modules/open/movie.bin",
     "header_size": 0,
     "size": 78636,
-    "sha256": "ec0b79125551b7a114e309a842dc574be732bef7e747e4805ba39039fb403581"
+    "sha256": "ec0b79125551b7a114e309a842dc574be732bef7e747e4805ba39039fb403581",
+    "load": "0x800707e8",
+    "gp": "0x800362fc",
+    "small_data_limit": 0
   },
   "trial/datamng.bin": {
     "volume_path": "o:\\cdimage\\trial\\module\\datamng.bin",

@@ -5,6 +5,8 @@
 #include "graphics.h"
 #include "movie.h"
 
+/* Shared game-side engine in game, menu and opening movie modules.
+ * The GameMovie prefix identifies their common source and module-local state. */
 typedef struct MovieDecoder {
     unsigned long *vlc[2];
     int vlc_index;

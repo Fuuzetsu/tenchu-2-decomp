@@ -10765,5 +10765,81 @@
         "CalculateSaveChecksum"
       ]
     }
+  ],
+  "menu/movie.bin": [
+    {
+      "start": "0x58",
+      "size": 980,
+      "source": "src/game/movie.bin/movie_open.c",
+      "functions": [
+        "OpenGameMovie",
+        "DecodeGameMovieFrame",
+        "CloseGameMovie",
+        "SetGameMovieVolume",
+        "InitGameMovieDecoder",
+        "InitGameMovieStream"
+      ],
+      "rodata": {
+        "start": "0x0",
+        "size": 8
+      }
+    },
+    {
+      "start": "0x42c",
+      "size": 344,
+      "source": "src/game/movie.bin/movie_callback.c",
+      "functions": [
+        "GameMovieDecodeCallback"
+      ]
+    },
+    {
+      "start": "0x584",
+      "size": 552,
+      "source": "src/game/movie.bin/movie_frames.c",
+      "functions": [
+        "DecodeNextGameMovieVlc",
+        "GetNextGameMovieFrame",
+        "SyncGameMovieDecoder",
+        "StartGameMovieRead"
+      ]
+    }
+  ],
+  "open/movie.bin": [
+    {
+      "start": "0x58",
+      "size": 980,
+      "source": "src/game/movie.bin/movie_open.c",
+      "functions": [
+        "OpenGameMovie",
+        "DecodeGameMovieFrame",
+        "CloseGameMovie",
+        "SetGameMovieVolume",
+        "InitGameMovieDecoder",
+        "InitGameMovieStream"
+      ],
+      "rodata": {
+        "start": "0x0",
+        "size": 8
+      }
+    },
+    {
+      "start": "0x42c",
+      "size": 344,
+      "source": "src/game/movie.bin/movie_callback.c",
+      "functions": [
+        "GameMovieDecodeCallback"
+      ]
+    },
+    {
+      "start": "0x584",
+      "size": 552,
+      "source": "src/open/movie.bin/movie_frames.c",
+      "functions": [
+        "DecodeNextGameMovieVlc",
+        "GetNextGameMovieFrame",
+        "SyncGameMovieDecoder",
+        "StartGameMovieRead"
+      ]
+    }
   ]
 }

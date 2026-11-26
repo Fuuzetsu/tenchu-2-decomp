@@ -19285,3 +19285,41 @@ tracked draft unchanged. Ignored evidence is .build/menu-glyphs-20261127/ and
 .build/debug-menu-20261127/. All thirteen images and required build-tool tests,
 lint and format pass; no runtime checks are added or run. Sibling repositories
 remain read-only.
+
+## Shared menu and opening movie-module engines (2026-11-27)
+
+The primary sources are the hash-verified JP menu/movie.bin and open/movie.bin
+listed in config/images.json. Their eleven game-side bodies occupy offsets
+0x58..0x7ac, matching the already recovered game/movie.bin engine. MENU loads
+at 80178870; its OverlayLoadBase word is at 801004f0 and its reviewed main loads
+MenuMovieModulePath before the title controllers call 801788c8, 80178a0c,
+80178aec and 80178b74. Boot loads at 800707e8, stored at 800120a4. Its call at
+8001608c passes the open/module/movie.bin path at 800120a8 to LoadModule; the
+movie controller calls exports 80070840, 80070984, 80070a64 and 80070aec.
+The modules' embedded clear-rectangle references independently agree with both
+bases. Inherited GP values are 80139320 and 800362fc; the complete module text
+has no GP-relative accesses and uses the existing G0 compilation profile.
+
+Full original-body comparisons account for 146 changed words in the MENU copy:
+absolute data references, internal jumps and host/module call targets. The
+opening copy changes those addresses and three additional immediate loads at
+offsets 0x58c, 0x610 and 0x6c8. These are the acquisition and decoder retry limits,
+0x800000 instead of 4500. Source wrappers choose the original constant while
+src/shared/movie_frames.inc preserves both signed acquisition counters and the
+existing volatile decoder countdown. All three module copies compile to their
+original 1,876 text bytes and eight-byte clear rectangle. The other two common
+source files remain under src/game/movie.bin and are compiled for each copy.
+
+The preserved MDEC/VLC library starts at offset 0x7ac (MENU 8017901c,
+opening 80070f94). Its implementations are outside the recovery scope; symbol
+bindings identify opaque dependencies. Host bindings already present are checked
+for agreement before reuse. Module state addresses follow the verified local
+relocations. No new game assets or generated binary/disassembly files are added.
+The original game-movie/T1 provenance above continues to apply; no additional
+sibling implementation is imported and all sibling repositories remain read-only.
+
+Ignored full comparisons, caller/path evidence and build logs are under
+.build/movie-copies-20261127/. All thirteen full image comparisons and the required
+37 build-tool tests plus lint/format for 297 Python files pass. No game runtime
+checks are added or executed. Function recovery for these copies does not close
+the remaining module data or whole-project boundary/humanisation work.

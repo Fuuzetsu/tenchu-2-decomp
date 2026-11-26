@@ -34,5 +34,17 @@
     "text_end": "0x800d4038",
     "sdk_start": "0x800d4038",
     "evidence": "Verified TRIAL.EXE loader at 80045508/80045578 and editor call at 80045518 to 800cd290. Code follows path/initializer data and ends with packed patrol traversal before initialized editor state. The entire code span uses absolute globals; SDK calls target TRIAL.EXE. Automatic splits remain provisional."
+  },
+  "menu/movie.bin": {
+    "text_start": "0x801788c8",
+    "text_end": "0x80179b70",
+    "sdk_start": "0x8017901c",
+    "evidence": "Hash-verified copy of the game movie engine; host OverlayLoadBase and all four export callers agree. Eleven game functions precede the preserved MDEC/VLC library. Full instruction comparison identifies relocations. All three retry limits are 4500. Entire module text uses absolute globals; inherited host GP is recorded and G0 matches."
+  },
+  "open/movie.bin": {
+    "text_start": "0x80070840",
+    "text_end": "0x80071ae8",
+    "sdk_start": "0x80070f94",
+    "evidence": "Hash-verified copy of the game movie engine; host OverlayLoadBase and all four export callers agree. Eleven game functions precede the preserved MDEC/VLC library. Full instruction comparison identifies relocations and the opening copy's three 0x800000 retry limits. Entire module text uses absolute globals; inherited host GP is recorded and G0 matches."
   }
 }

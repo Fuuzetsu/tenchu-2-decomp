@@ -47,8 +47,9 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | SAVE.EXE | 49 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
-| menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,189 |
+| menu/movie.bin | 11 |
+| open/movie.bin | 11 |
+| Total, counting shared functions once per image | 1,211 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -73,7 +74,9 @@ now named in the shared presentation routine. The glyph renderer has a complete
 648-byte draft, with eight register-allocation differences in each image. SAVE
 also shares the existing region setter. Further screen/control flows, card
 dialogs and complete game-code inventories remain
-outstanding.
+outstanding. The eleven game-side movie streaming functions now match in each
+of game/movie.bin, menu/movie.bin and open/movie.bin. The opening copy retains
+its three larger wait limits; the MDEC/VLC library remains opaque.
 
 Actor state names now extend through combat, physics, AI and item consumers.
 Ten equipment, terrain/contact and visibility bits have descriptive names
@@ -92,8 +95,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,225 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,189
+The total of 1,247 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,211
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16964,3 +16967,33 @@ the 1,008-byte row-sum variant changes register/control flow against 1,012 bytes
 Those probes leave the existing draft unchanged. Continue the main/trial engine
 gaps, remaining standalone controllers, and game code/data humanisation and
 boundaries. The complete goal remains active and incomplete.
+
+## Matching menu and opening movie engines (2026-11-27)
+
+Starting from 6f4af7d, the eleven recovered game-side movie functions now also
+match in menu/movie.bin and open/movie.bin. Each adds 1,876 C text bytes in three
+units and its eight-byte clear rectangle. MENU's module loads at 80178870 and
+boot's at 800707e8, independently confirmed by their OverlayLoadBase words,
+module path loads, embedded rectangle addresses and all four export callers.
+
+The MENU copy differs from game/movie.bin in 146 relocated instruction words.
+The opening copy has those address changes plus three retry-limit loads: its
+VLC acquisition, stream acquisition and decoder wait use 0x800000 instead of
+4500. A shared frame source keeps those limits explicit in the two source
+wrappers. Every final linked byte matches, including the unchanged main module.
+No per-function compiler switches or SDK implementations are added. The complete
+module text uses absolute globals; both new images use the existing G0 profile.
+
+All thirteen images now contain matching C. Totals are 1,211 matching game
+functions plus 36 retained SDK functions (1,247 / 576,508 C text bytes / 925 text
+units), with 4,539 C read-only bytes. Each of the three movie modules has eleven
+game functions / 1,876 text bytes / three text units / eight read-only bytes.
+Other function counts, draft counts and initialized data ownership are unchanged.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks are run.
+
+The game-function boundary ends at module offset 0x7ac, before the preserved
+MDEC/VLC library. Remaining game data ownership and the overall multi-image
+code/data audit are not declared complete. Ignored comparison, loader and build
+evidence is .build/movie-copies-20261127/. Continue remaining main/trial matches,
+standalone controllers and humanisation; the full goal stays active.

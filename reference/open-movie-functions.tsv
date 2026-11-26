@@ -1,0 +1,13 @@
+# address\tsize\tname\tidentity evidence
+# Shared game movie engine; complete text comparisons and host callers establish these boundaries.
+80070840	324	OpenGameMovie	Exact shared C; full original-body comparison and host export/global/call bindings
+80070984	224	DecodeGameMovieFrame	Exact shared C; full original-body comparison and host export/global/call bindings
+80070a64	136	CloseGameMovie	Exact shared C; full original-body comparison and host export/global/call bindings
+80070aec	68	SetGameMovieVolume	Exact shared C; full original-body comparison and host export/global/call bindings
+80070b30	124	InitGameMovieDecoder	Exact shared C; full original-body comparison and host export/global/call bindings
+80070bac	104	InitGameMovieStream	Exact shared C; full original-body comparison and host export/global/call bindings
+80070c14	344	GameMovieDecodeCallback	Exact shared C; full original-body comparison and host export/global/call bindings
+80070d6c	132	DecodeNextGameMovieVlc	Exact shared C; full original-body comparison and host export/global/call bindings; preserves 0x800000 retry limit
+80070df0	176	GetNextGameMovieFrame	Exact shared C; full original-body comparison and host export/global/call bindings; preserves 0x800000 retry limit
+80070ea0	116	SyncGameMovieDecoder	Exact shared C; full original-body comparison and host export/global/call bindings; preserves 0x800000 retry limit
+80070f14	128	StartGameMovieRead	Exact shared C; full original-body comparison and host export/global/call bindings
