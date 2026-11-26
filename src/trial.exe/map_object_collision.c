@@ -5,13 +5,14 @@ void RegisterMapObjectCollision(int object)
 {
     short width, height, depth;
     int collision, value, half_depth, projection;
-    ActorCollision *contact;
+    ActorCollision *contact, *contacts;
 
     if (MapDynamicObjects[object].part.rotation.pad == -1 &&
         MapDynamicObjects[object].kind != 18) {
         MapDynamicObjects[object].part.rotation.pad = -1;
         collision = SetModelPartCollision(&MapDynamicObjects[object].part, 1);
-        contact = &ActorCollisions[collision];
+        contacts = ActorCollisions;
+        contact = &contacts[collision];
         contact->offset.flags = COLLISION_OBJECT;
         contact->owner = (Actor *)&MapDynamicObjects[object];
         if (MapDynamicObjects[object].kind == 4) {

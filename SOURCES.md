@@ -18845,3 +18845,22 @@ The source migration removes two explicit draft paths from the historical option
 checker's source selection. No runtime check was added or run. Required exact
 image comparisons and build-tool tests/lint pass; logs and trial source forms
 remain ignored under .build/matching-20261127/ and .build/match/.
+
+## Trial object collision matching (2026-11-26)
+
+Hash-verified JP TRIAL.EXE supplies the complete 600-byte registration body at
+800478e0. The existing draft's six differing address instructions are resolved
+by naming the collision-array base before its indexed contact pointer. All
+instructions, calls, branches, delay slots and the 56-byte frame now agree under
+the unchanged pinned compiler. Source is src/trial.exe/map_object_collision.c.
+
+Provenance remains the earlier trial registration entry: this repository's main
+draft at 7e859a5, the trial original instructions and caller 80049560. Read-only
+T1 context was ../tenchu-decomp/src/main.exe/WORLD.C::DrawConstruction at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No new external implementation or debug
+identity is imported, and no sibling repository was changed.
+
+Required full-image comparisons and build-tool tests/lint pass; evidence is
+ignored under .build/engine-matching-20261126/. No game runtime checks were
+added or run. Main registration remains nonmatching and contributes no new
+coverage in this increment.

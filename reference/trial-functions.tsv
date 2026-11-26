@@ -372,7 +372,7 @@
 80046524	712	ShadeTrialTerrainModel	Complete trial C draft compiles to 708 bytes; caller 800469bc, four vertex offsets, rotation gates, texture-page distance rules and live face counts verified
 800467ec	520	ShadeTrialObjectTerrain	Exact trial C; callers 800472f8/80047550, four-chunk order, signed division/remainder and narrowed rotation transport verified
 800469f4	3820	InitTrialMapObjects	Complete trial C draft compiles to 3208 bytes; caller 80050c68, three grid passes, allocation/fill cap disagreement, placement heights and actual terrain-helper integration verified
-800478e0	600	RegisterMapObjectCollision	Complete trial C draft; six address-setup words differ; fixed kind-specific bounds, skipped kind 18, live yaw/list reloads and inherited S4/S3/S0 dimensions verified against caller 80049560
+800478e0	600	RegisterMapObjectCollision	Exact scalar C; named collision-array base resolves final six address-setup words; kind-specific bounds, skipped kind 18, live yaw/list reloads and inherited S4/S3/S0 dimensions preserved; caller 80049560
 80047b38	80	UnregisterMapObjectCollision	Exact shared main C; dynamic draw caller 8004953c, signed index and collision sentinel/removal verified
 80047b88	1620	UpdateMapObjectContacts	Exact trial variant and 48-byte switch table; eight handled kinds, fixed fragment cube, static model table, absent map-cell gate and preserved object-index explosion exclusion
 800481dc	276	IsMapObjectOnScreen	Exact shared main C; trial static/dynamic callers, map view matrix and actual SDK projection transport verified

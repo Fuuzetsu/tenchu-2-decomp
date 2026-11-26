@@ -7782,6 +7782,17 @@
       ]
     },
     {
+      "start": "0x360e0",
+      "size": 600,
+      "source": "src/trial.exe/map_object_collision.c",
+      "functions": [
+        "RegisterMapObjectCollision"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects"
+      ]
+    },
+    {
       "start": "0x36338",
       "size": 80,
       "source": "src/game.exe/map_object_collision_remove.c",

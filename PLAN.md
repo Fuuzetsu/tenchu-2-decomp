@@ -32,12 +32,12 @@ is complete. Required build-tool tests/lint and exact byte comparisons remain.
 This supersedes all historical runtime, fixture and ordinary-play work queues
 below; old results are retained as history, not outstanding requirements.
 
-Current matching game-code counts, including the options/prompt matches, are:
+Current matching game-code counts, including trial object collision, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 482 |
-| TRIAL.EXE | 386 |
+| TRIAL.EXE | 387 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -47,12 +47,12 @@ Current matching game-code counts, including the options/prompt matches, are:
 | SAVE.EXE | 36 |
 | SLPS_030.40 | 40 |
 | trial/menulay.bin, menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,145 |
+| Total, counting shared functions once per image | 1,146 |
 
 GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 37 game/engine
+complete game source/data ownership or humanisation. TRIAL has 36 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -68,8 +68,8 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
-The total of 1,181 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,145
+The total of 1,182 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,146
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -16507,3 +16507,29 @@ main/trial game draft counts are unchanged.
 Compiler comparisons and build logs are ignored under .build/matching-20261127/.
 Continue main/trial matching and humanisation, title/records/mission/card recovery
 and remaining game-code/data boundaries. The complete game-code goal stays active.
+
+## Exact trial object collision registration (2026-11-26)
+
+Starting from a5c96a7, RegisterMapObjectCollision at 800478e0 / 600 bytes now
+matches completely. A named collision-array base before the slot lookup resolves
+the six remaining address-setup differences. The readable scalar source moves
+into src/trial.exe; compiler settings and the 56-byte frame are unchanged.
+
+The match retains the -1 sentinel, skipped kind 18, kind-specific dimensions,
+live object/yaw reads, owner/flag publication and inherited dimension registers
+for unhandled kinds. No initialization or gameplay fixes were introduced.
+Main's related function still emits 560 bytes against 564: its final kind-range
+test lacks one halfword mask. Further ordinary cast forms do not close that gap.
+
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. TRIAL has 387 matching game functions
+plus eighteen retained SDK functions (405 / 182,220 C text bytes / 293 text
+units), with 36 game drafts remaining. Global totals are 1,146 matching game
+functions plus 36 SDK functions (1,182 / 559,948 C text bytes / 879 text units).
+Data ownership and main-game counts are unchanged. The historical rendering
+checker now obtains registration through the matching manifest; it was not run.
+Logs and source comparisons are ignored in .build/engine-matching-20261126/.
+
+Continue main/trial matching and humanisation, remaining standalone/module code
+and the game-code/data boundary audit. Runtime checks are outside this work;
+the complete game-code goal remains active and incomplete.
