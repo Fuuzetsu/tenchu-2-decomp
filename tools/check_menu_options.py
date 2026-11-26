@@ -82,11 +82,7 @@ def source_pack():
             "src/menu.exe/sound_mode_layout.c",
         }
     ]
-    sources = [
-        "nonmatching/menu.exe/options.c",
-        "nonmatching/menu.exe/button_prompts.c",
-    ]
-    sources += [u["source"] for u in selected]
+    sources = [u["source"] for u in selected]
     wrapper = ROOT / ".build/fixtures/menu_options_source.c"
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text("".join(f'#include "../../{p}"\n' for p in sources))

@@ -18818,3 +18818,30 @@ implementation or debug identity was transferred. No sibling files were changed.
 
 Required exact rebuild and tool-test logs are ignored under
 .build/menu-save-20261126/. No game runtime checks were added or run.
+
+## Parent options and prompt matching (2026-11-26)
+
+The existing drafts now reproduce complete JP MENU.EXE bodies at 8010b1b4 /
+1,804 bytes and 8010ae1c / 648 bytes, plus the 28-byte switch table at 8010062c.
+Original-input hashes and complete fixed-address code/data equality are checked
+by the normal build. No compiler profile or gameplay behavior was changed.
+
+The options input snapshot and drawing-loop index share the original register.
+An explicit integer label index followed by its typed layout pointer reproduces
+the original destination calculation before the source-position sign test.
+The prompt count's signed-short type preserves its register lifetime; a named
+label advance reproduces width-plus-gap before position addition. All other
+instructions, calls, branches, frames, data addresses and delay slots match.
+
+Seed provenance remains the earlier standalone options entry: read-only
+../tenchu-shinobi-gaisen-pc at c3bbf1f12635002f6675aaee298b5d48813cbf2e,
+private/tenchu2-campaign-20261108/jp-menu-code/c/{8010b1b4,8010ae1c}.c, and
+../tenchu-decomp/src/menu.exe/OPTIONS.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1 flow differs; no T1 identity is
+assumed. T1 src/main.exe/THINK.C was also consulted while reviewing remaining
+AI drafts; no new AI implementation was adopted. Sibling files were unchanged.
+
+The source migration removes two explicit draft paths from the historical options
+checker's source selection. No runtime check was added or run. Required exact
+image comparisons and build-tool tests/lint pass; logs and trial source forms
+remain ignored under .build/matching-20261127/ and .build/match/.

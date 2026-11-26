@@ -4,7 +4,8 @@
 #include "menu.h"
 #include "pad.h"
 
-/* Complete 1804-byte controller; 27 register/scheduling words remain different. */
+/* The seven per-option glow counters survive visits to child screens. Input
+ * and fade state are shared with those screens, including their exit frames. */
 
 void *memset(void *destination, int value, unsigned int size);
 int rand(void);
@@ -14,8 +15,9 @@ void RunOptionsMenu(void)
 {
     short selected = MENU_OPTION_RECORDS;
     short glow[MENU_OPTION_COUNT];
-    short previous, i;
-    int x;
+    short index;
+    int slide_x, label_index;
+    MenuImageLayout *sliding_label;
     GsSPRITE *sprite, *shadow;
 
     memset(glow, 0, sizeof(glow));
@@ -44,7 +46,8 @@ void RunOptionsMenu(void)
             MenuPreviousInput = MenuInput;
             MenuInput = ReadPadPorts();
             if (MenuPreviousInput == 0 && MenuFade == 0) {
-                previous = MenuSelection;
+                /* Keep the old selection for the navigation sound. */
+                index = MenuSelection;
                 if (MenuInput == PAD_UP && MenuSelection != 0 && MenuSelection != 4)
                     MenuSelection--;
                 else if (MenuInput == PAD_DOWN && MenuSelection != 3 && MenuSelection != 6)
@@ -60,7 +63,7 @@ void RunOptionsMenu(void)
                     selected = -1;
                     MenuFade = -8;
                 }
-                if (previous != MenuSelection)
+                if (index != MenuSelection)
                     PlaySoundEffect(64, 127);
                 if (MenuFade != 0) {
                     PlaySoundEffect(2, 127);
@@ -80,30 +83,32 @@ fade:
             }
             sprite = GetMenuSprite(3);
             shadow = GetMenuSprite(4);
-            for (i = 0; i < MENU_OPTION_COUNT; i++) {
-                if (i == MenuSelection) {
-                    if (glow[i] < 20)
-                        glow[i]++;
-                } else if (glow[i])
-                    glow[i]--;
-                x = 100 - glow[i];
-                if (OptionsImageLayout[i].x < 0)
-                    x = -x;
-                OptionsImageLayout[i + 14].x = x;
-                if (glow[i]) {
+            for (index = 0; index < MENU_OPTION_COUNT; index++) {
+                if (index == MenuSelection) {
+                    if (glow[index] < 20)
+                        glow[index]++;
+                } else if (glow[index])
+                    glow[index]--;
+                slide_x = 100 - glow[index];
+                label_index = index + 14;
+                sliding_label = &OptionsImageLayout[label_index];
+                if (OptionsImageLayout[index].x < 0)
+                    slide_x = -slide_x;
+                sliding_label->x = slide_x;
+                if (glow[index]) {
                     short center;
-                    sprite->r = sprite->g = sprite->b = (glow[i] + rand() % 5) * 10;
-                    center = glow[i] - 96;
-                    if (OptionsImageLayout[i].x < 0) {
+                    sprite->r = sprite->g = sprite->b = (glow[index] + rand() % 5) * 10;
+                    center = glow[index] - 96;
+                    if (OptionsImageLayout[index].x < 0) {
                         sprite->x = center;
                         sprite->attribute &= ~0x800000;
                     } else {
                         sprite->x = -center;
                         sprite->attribute |= 0x800000;
                     }
-                    sprite->y = OptionsImageLayout[i].y + 5;
+                    sprite->y = OptionsImageLayout[index].y + 5;
                     DrawSprite(sprite, 6);
-                    if (glow[i] >= 10) {
+                    if (glow[index] >= 10) {
                         shadow->attribute &= ~0x800000;
                         shadow->attribute |= sprite->attribute & 0x800000;
                         shadow->x = sprite->x;

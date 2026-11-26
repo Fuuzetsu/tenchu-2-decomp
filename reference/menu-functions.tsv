@@ -85,8 +85,8 @@
 8011123c	376	DrawTitleFade	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
 
 # Options flow and prompt cache.
-8010ae1c	648	DrawMenuButtonPrompts	Complete readable cache/preload/drawing C draft; 640 bytes, allocation differences excluded from matching coverage
-8010b1b4	1804	RunOptionsMenu	Complete readable 1804-byte options controller draft; 27 register/scheduling words differ; generated switch table matches; excluded from matching coverage
+8010ae1c	648	DrawMenuButtonPrompts	Exact complete 648-byte C; signed-short prompt count and label advance preserve original arithmetic, registers and read/store order; cached atlas unload/preload and packed prompt nibbles retained
+8010b1b4	1804	RunOptionsMenu	Exact complete C and 28-byte dispatch table; shared selection index and typed sliding-label destination reproduce original address calculations; seven child routes and retained glow counters preserved
 8010c308	468	RunDifficultyMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name
 8010c4dc	468	RunSoundModeMenu	Complete JP instruction review and exact C match; save-field consumer and release/confirm/cancel control establish descriptive name
 8010c6b0	1568	RunVolumeMenu	Exact C; parent option route, held slider adjustment, live preview volume, ten samples, confirmation quantization, cancel restoration and track-3 restart verified

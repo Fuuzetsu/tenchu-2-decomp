@@ -2,11 +2,13 @@
 #include "memory.h"
 #include "menu.h"
 
-/* Complete cache/drawing controller; allocation differs (640 vs 648 bytes). */
+/* -1 frees both cached atlases. Other negative first arguments preload them.
+ * Each prompt packs the button in its low nibble and the label in its high one. */
 
 void DrawMenuButtonPrompts(short first, short second, short third)
 {
-    int count, x, label_x;
+    short count;
+    int x, label_x, label_advance;
     short index;
     unsigned short prompt;
     void *data;
@@ -57,7 +59,8 @@ void DrawMenuButtonPrompts(short first, short second, short third)
                 sprite->x = label_x + (MenuButtonLabelSprite->w >> 1);
                 sprite->y = MenuButtonPromptY;
                 DrawSprite(sprite, 1);
-                x = label_x + MenuButtonLabelSprite->w + 8;
+                label_advance = MenuButtonLabelSprite->w + 8;
+                x = label_x + label_advance;
             }
         }
     }

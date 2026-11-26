@@ -9519,6 +9519,39 @@
       ]
     },
     {
+      "start": "0xb61c",
+      "size": 648,
+      "source": "src/menu.exe/button_prompts.c",
+      "functions": [
+        "DrawMenuButtonPrompts"
+      ],
+      "gp_externs": [
+        "MenuButtonSprite",
+        "MenuButtonLabelSprite",
+        "MenuButtonPromptY"
+      ]
+    },
+    {
+      "start": "0xb9b4",
+      "size": 1804,
+      "source": "src/menu.exe/options.c",
+      "functions": [
+        "RunOptionsMenu"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuSelection",
+        "MenuFade",
+        "OptionsFontData",
+        "OptionsLargeFontData"
+      ],
+      "rodata": {
+        "start": "0xe2c",
+        "size": 28
+      }
+    },
+    {
       "start": "0xcb08",
       "size": 468,
       "source": "src/menu.exe/difficulty.c",
