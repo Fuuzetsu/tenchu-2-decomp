@@ -416,7 +416,7 @@
 80054810	1284	ControlGrapple	Verified complete JP body, item handler and shared exact C; cached flight blend count, smoothing, pull and removal preserved
 80054d14	404	DrawGrappleRope	Descriptive name; JP hand/hook projection and depth-colored line, retaining far-blue near-depth calculation; exact C
 80054ea8	476	UpdateGrappleTrail	Descriptive name; JP append-before-limit rope samples, mutable count and depth-colored segments; exact C
-80055084	844	SpawnActorCaltrops	Reviewed full JP body/callers and nonmatching/game.exe/caltrop_spawn.c; complete behavior-checked C draft, not matching coverage
+80055084	844	SpawnActorCaltrops	Exact shared C; explicit per-release-path speed assignment preserves state reload, four allocations/RNG draws, attachment offsets, fixed-point velocities and collision ownership
 800553d0	344	ControlCaltrops	Descriptive name; JP handler-two flight/settling and body contact removal; exact C
 80055528	596	PlaceActorColoredRice	Descriptive name; JP item-twelve placement, five-color reservation and terrain refund; exact C
 8005577c	624	ControlColoredRice	Descriptive name; JP handler-eight terrain snap, color model and owner collection; exact C
@@ -515,7 +515,7 @@
 8006343c	3972	RunResults	Reviewed full JP body/callers and nonmatching/game.exe/mission_results.c; complete behavior-checked 3940-byte draft, including full-word initial input latch; not matching coverage
 800643c0	212	DrawResultNumber	Reviewed full JP body and result-screen callers; explicit empty-string guard and cursor loop retain live sprite/text callbacks; exact C
 80064494	552	RunMissionFailure	Descriptive name; JP character background, input release gate, fade cadence, timeout and cleanup; exact C
-800646bc	888	PrepareMissionArea	Reviewed full JP body/callers and nonmatching/game.exe/mission_prepare.c; complete behavior-checked C draft, not matching coverage
+800646bc	888	PrepareMissionArea	Exact complete C; explicit weaken/defeat early return retains original store/restore order, mission scan, title upload, carry reset and display-buffer handoff
 80064a34	5588	RunMission	Descriptive name; JP complete loading, pause, six objectives, countdown, carry state and cleanup; exact C/table and saved mission replay
 80066008	572	UpdateAmbientSound	Descriptive name; JP interval/RNG cadence, alternating voices and map-specific pitch/variants; exact C
 80066244	360	main	Reviewed full JP body/callers and nonmatching/game.exe/main.c; complete behavior-checked C draft, not matching coverage

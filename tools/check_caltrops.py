@@ -575,7 +575,7 @@ def main():
         (
             SPAWN,
             CODE,
-            compile_fixture(ROOT / "nonmatching/game.exe/caltrop_spawn.c", CODE),
+            compile_fixture(ROOT / "src/game.exe/caltrop_spawn.c", CODE),
         ),
         (
             CONTROL,

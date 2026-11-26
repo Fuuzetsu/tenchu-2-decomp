@@ -19011,3 +19011,35 @@ runtime checks were added or run. Evidence is ignored under
 bytes; its prior nonmatching status is superseded. Main mission-preparation field
 definition/pointer probes remain ignored under .build/game-colors-20261127/ and
 contribute no matching or data-ownership claims.
+
+## Exact mission preparation and shared caltrop spawning (2026-11-27)
+
+Primary evidence is the hash-verified Japanese GAME.EXE and TRIAL.EXE listed in
+config/images.json, and complete fixed-address comparisons under the unchanged
+pinned compiler. src/game.exe/mission_prepare.c owns GAME 800646bc / 888 bytes.
+Its explicit weaken/defeat return resolves the final five store/restore words;
+the remaining body, 144-byte frame and all bindings remain exact. The mission
+phase name derives from the original high-nibble test and existing sequence enum.
+
+src/game.exe/caltrop_spawn.c owns GAME 80055084 and TRIAL 8003cebc / 844 bytes each.
+The per-release-path random speed assignment preserves the original state reload,
+resolving the prior eight-byte deficit. ItemObject.state remains at offset 80;
+the four-item loop, hand attachments, scalar fixed-point products and collision
+record flags/owner are verified against the original instructions and existing
+actor callers and handler-two binding in src/game.exe/item_dispatch_data.c.
+
+Both sources continue the complete drafts at c261ef2 and their original provenance
+entries above. Analysis seeds were private/tenchu2-campaign-20261108/
+jp-controllers/c/{800646bc,80055084}.c in ../tenchu-shinobi-gaisen-pc; its current
+read-only revision is c3bbf1f12635002f6675aaee298b5d48813cbf2e. No new external
+implementation or debug identity is imported. T1 attack context was revisited in
+../tenchu-decomp/src/main.exe/MOTION.C::AttackControl at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; it does not resolve the remaining T2
+attack-entry register differences. All sibling repositories remain unchanged.
+
+Required exact image comparisons and build-tool tests/lint pass. No game runtime
+checks were added or run. Historical fixture tools only receive source-path
+maintenance and removal of the obsolete separately injected 836-byte draft.
+Logs and rejected source probes remain ignored under .build/engine-loop-20261127/
+and .build/match/. This adds three matching game functions and 2,576 C text bytes,
+with no SDK implementation or data-ownership additions.

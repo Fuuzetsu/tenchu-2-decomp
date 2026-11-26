@@ -296,7 +296,7 @@
 8003c648	1284	ControlGrapple	Verified complete JP body, item handler and shared exact C; cached flight blend count, smoothing, pull and removal preserved
 8003cb4c	404	DrawGrappleRope	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003cce0	476	UpdateGrappleTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8003cebc	844	SpawnActorCaltrops	Complete shared main C draft; verified trial actor calls, camera/RNG/pool globals and instruction relocation; emits 836 bytes because speed is forwarded instead of reloaded
+8003cebc	844	SpawnActorCaltrops	Exact shared C; explicit per-release-path speed assignment preserves state reload, four allocations/RNG draws, attachment offsets, fixed-point velocities and collision ownership
 8003d208	344	ControlCaltrops	Verified retail handler 2 and shared exact main C; flight/settling, owner reset, contact removal and pool recycling retained
 8003d360	596	PlaceActorColoredRice	Verified actor caller and shared exact main C; five-color reservation scans, terrain refund and unowned collision placement retained
 8003d5b4	624	ControlColoredRice	Verified retail handler 8 and shared exact main C; water removal continues drawing, owner collection and stale/reused color reservations retained

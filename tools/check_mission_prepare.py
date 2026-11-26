@@ -342,7 +342,7 @@ def main():
         raise ValueError(
             "run the exact GAME.EXE build before mission preparation checks"
         )
-    code = compile_fixture(ROOT / "nonmatching/game.exe/mission_prepare.c", CODE, GP)
+    code = compile_fixture(ROOT / "src/game.exe/mission_prepare.c", CODE, GP)
     machines = [
         PrepareMachine(original),
         PrepareMachine(rebuilt),
@@ -350,7 +350,7 @@ def main():
     ]
     count = owned_checks(machines, original)
     print(
-        f"Mission preparation: {count} owned cases pass retail/rebuilt/independent draft, full guarded state, boundary order and ABI",
+        f"Mission preparation: {count} owned cases pass retail/rebuilt/independent C, full guarded state, boundary order and ABI",
         flush=True,
     )
     if args.private:

@@ -36,8 +36,8 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 482 |
-| TRIAL.EXE | 392 |
+| GAME.EXE | 484 |
+| TRIAL.EXE | 393 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -48,12 +48,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | SLPS_030.40 | 40 |
 | trial/menulay.bin | 1 |
 | menu/movie.bin, open/movie.bin | 0 |
-| Total, counting shared functions once per image | 1,166 |
+| Total, counting shared functions once per image | 1,169 |
 
-GAME.EXE also has 32 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 30 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 35 game/engine
+complete game source/data ownership or humanisation. TRIAL has 34 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -79,8 +79,8 @@ body, weapon, object and disabled classes through item, equipment and projectile
 code. Non-solid contacts still support pickups; physics and projectile response
 paths skip them. This readability work leaves code generation unchanged.
 
-The total of 1,202 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,166
+The total of 1,205 matching C functions includes 36 SDK functions, eighteen
+in each main/trial image. Those library functions are excluded from the 1,169
 game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
 still come from the original images.
 
@@ -89,7 +89,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 32 main game/engine matching gaps, readability,
+Prioritize the 30 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -137,15 +137,15 @@ produce the same thirteen image identities. All three movie modules differ in
 hash and remain separate targets. The game and trial module load addresses are
 now verified; menu/open movie module addresses still need review.
 
-GAME.EXE recovery is 500 C functions / 278,764 text bytes in 378 units
-(482 game-region functions and eighteen SDK functions),
+GAME.EXE recovery is 502 C functions / 280,496 text bytes in 380 units
+(484 game-region functions and eighteen SDK functions),
 plus 2,338 bytes of C-generated read-only data, 743 small-data bytes and 40,773
 initialized data bytes. Six reviewed handwritten functions
 add 8,164 assembly text-section bytes (including a 56-byte dispatch table). The
 nineteen reviewed SDK entries cover rotation, roots, normalization, matrices and
 stack/transform operations, adding 3,800 bytes and bringing assembly ownership to
 11,964 bytes / twenty-two units, counted
-separately from C. Another 32 complete game
+separately from C. Another 30 complete game
 C drafts remain nonmatching. All 520 currently
 identified game-region boundaries now have reviewed source; the main SDK/data/
 indirect-call audit remains open. Complete rsin/sin_1/rcos source and the 1,025-entry
@@ -16700,3 +16700,34 @@ epilogue words: a real same-unit field definition, named pointers and value
 snapshots all retain the gap. Those variants were not adopted. Continue the
 main/trial engine gaps, menu save/service/font flows and remaining standalone/
 module boundaries. The complete game-code goal remains active.
+
+## Exact mission preparation and caltrop scattering (2026-11-27)
+
+Starting from c261ef2, PrepareMissionArea now matches all 888 GAME bytes. The
+weaken/defeat path explicitly records the previous area and returns; the main
+path keeps its final area stores after the display-buffer handoff. This resolves
+the five store/restore differences without artificial storage or compiler flags.
+The mission-phase nibble is named, and the unconditional backward scan decrement
+remains explicit. Mission statistics, carry reset, title loading and transparency,
+background scrolling and ordering-table selection retain their original order.
+
+SpawnActorCaltrops now matches all 844 bytes in both GAME and TRIAL from shared
+source. Placing the random speed assignment in each release path retains the
+original state store and reload. Four allocations and RNG calls, both hand
+attachments, fan angles, fixed-point velocity, collision extents and ownership
+remain unchanged. Both bodies move from nonmatching/game.exe to src/game.exe.
+Historical fixture references follow the moved source; no game runtime checks
+were added or run.
+
+Required check-all passes all thirteen exact images. Test passes 37 build-tool
+tests and Python lint/format for 297 files. GAME now has 484 matching game functions
+plus eighteen SDK functions (502 / 280,496 text bytes / 380 units), with 30 complete
+game drafts. TRIAL has 393 plus eighteen SDK functions (411 / 184,688 / 299), with
+34 game drafts. Global totals are 1,169 game functions plus 36 retained SDK
+functions (1,205 / 567,252 C text bytes / 902 units). Data ownership is unchanged.
+
+Comparisons and rejected probes are ignored under .build/engine-loop-20261127/.
+Attack-entry lookup probes retain eight register words; trial dynamic-object
+iteration probes retain 28 words or alter the body size. Neither is adopted or
+counted as matching. Continue main/trial engine gaps, readability, standalone
+flows and complete game-code/data boundary audits. The whole goal remains active.

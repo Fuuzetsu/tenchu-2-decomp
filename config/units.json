@@ -3407,6 +3407,14 @@
       ]
     },
     {
+      "start": "0x43884",
+      "size": 844,
+      "source": "src/game.exe/caltrop_spawn.c",
+      "functions": [
+        "SpawnActorCaltrops"
+      ]
+    },
+    {
       "start": "0x43bd0",
       "size": 344,
       "source": "src/game.exe/caltrop_control.c",
@@ -4015,6 +4023,20 @@
       ],
       "gp_externs": [
         "CurrentCharacter"
+      ]
+    },
+    {
+      "start": "0x52ebc",
+      "size": 888,
+      "source": "src/game.exe/mission_prepare.c",
+      "functions": [
+        "PrepareMissionArea"
+      ],
+      "gp_externs": [
+        "CurrentSequence",
+        "CurrentCharacter",
+        "CurrentMap",
+        "PreviousMissionArea"
       ]
     },
     {
@@ -7353,6 +7375,14 @@
       ],
       "gp_externs": [
         "GrapplePointCount"
+      ]
+    },
+    {
+      "start": "0x2b6bc",
+      "size": 844,
+      "source": "src/game.exe/caltrop_spawn.c",
+      "functions": [
+        "SpawnActorCaltrops"
       ]
     },
     {

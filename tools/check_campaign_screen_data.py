@@ -168,7 +168,7 @@ class ResultsTables(TableAccess, results.ResultsMachine):
 
 def prepare_checks(original, rebuilt, payload, private):
     code = source_image(
-        "nonmatching/game.exe/mission_prepare.c",
+        "src/game.exe/mission_prepare.c",
         preparation.CODE,
         preparation.GP,
         payload,

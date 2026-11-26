@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check trial caltrop scattering, settling, contact and pool recycling.
 
-The exact executable/module source sets and the separate scatter draft execute
-independently. Owned cases supply motion and posed attachments; optional existing
-JP records execute actual motion/terrain. Final drawing/effects/audio are supplied.
+The exact executable/module source sets execute independently. Owned cases supply
+motion and posed attachments; optional existing JP records execute actual
+motion/terrain. Final drawing/effects/audio are supplied.
 These instruction fixtures and reused records are not ordinary-play evidence.
 """
 
@@ -15,7 +15,6 @@ from pathlib import Path
 import re
 import struct
 
-from build import compile_fixture
 import check_caltrops as caltrops
 from check_effect_pool import patch, run, word
 from check_geometry import ROOT
@@ -148,13 +147,6 @@ def main():
     start = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     sources += independent_sources(symbols, MODULE, start_address=start)
     exact_units = len(sources)
-    draft_address = 0x810F0000
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/caltrop_spawn.c", draft_address, target="trial.exe"
-    )
-    if len(draft) != 836:
-        raise ValueError("trial caltrop scatter draft extent changed")
-    sources.append((draft_address, draft, [(symbols["SpawnActorCaltrops"], 0)]))
     gp = int(specs["trial.exe"]["gp"], 0)
     machines = [
         caltrops.CaltropMachine(images["trial.exe"][index], symbols=symbols, gp=gp)
@@ -172,9 +164,9 @@ def main():
     steps = caltrops.sequences(machines, math, symbols)
     constructed, ticks = dispatch_sequences(machines, math, symbols)
     print(
-        f"Trial caltrops: {spawns} scatter draft cases ({traps} normalization traps), {controllers} controls, "
+        f"Trial caltrops: {spawns} scatter cases ({traps} normalization traps), {controllers} controls, "
         f"{steps} carried steps, {constructed} four-item scatters and {ticks} dispatcher ticks "
-        f"pass retail/rebuilt/independent C with {exact_units} exact source units and one separate draft",
+        f"pass retail/rebuilt/independent C with {exact_units} exact source units",
         flush=True,
     )
     if args.private:

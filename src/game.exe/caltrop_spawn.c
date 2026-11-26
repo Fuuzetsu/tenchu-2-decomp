@@ -37,11 +37,13 @@ void *SpawnActorCaltrops(Actor *actor)
             object->velocity.vy = 0;
             VectorNormal(&object->velocity, &object->velocity);
             object->velocity.vy = 0;
+            object->state = (rand() & 255) + 52;
         } else {
             *(VECTOR *)object->part.coord.coord.t = *GetModelWorldPoint(&actor->model->parts[11].coord, 0);
             GetMoveVector(&object->velocity, -1, 0, actor->rotation->vy + i * 256 - 512);
+            object->state = (rand() & 255) + 52;
         }
-        object->state = (rand() & 255) + 52;
+        /* The state word supplies the initial 12-bit fixed-point speed scale. */
         object->velocity.vx = object->velocity.vx * object->state >> 12;
         object->velocity.vy = object->velocity.vy * object->state >> 12;
         object->velocity.vz = object->velocity.vz * object->state >> 12;
@@ -50,7 +52,7 @@ void *SpawnActorCaltrops(Actor *actor)
         object->part.rotation.pad = -1;
         collision = SetModelPartCollision(&object->part, 1);
         setVector(&ActorCollisions[collision].size, 400, 400, 400);
-        ActorCollisions[collision].offset.flags = 0x5005;
+        ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | 5;
         ActorCollisions[collision].owner = actor;
     }
     return object;
