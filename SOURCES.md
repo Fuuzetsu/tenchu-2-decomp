@@ -20473,3 +20473,103 @@ its fields, control flow, sprite/BIOS interfaces and 32/18/18 text copies differ
 No T1 implementation or widths are imported. T2 instructions, callers and decoded
 Japanese strings establish this source. Ignored static evidence is
 .build/trial-settings-20261127/. No game runtime checks run.
+
+## Trial save-list, card transfers and dialog data (2026-11-27)
+
+JP TRIAL.EXE 80052e98..80053e58 is UpdateTrialMissionSaveList, the complete
+4,032-byte page-seven handler. Its dispatcher and direct caller identity are
+retained under the new descriptive name. The source is a 4,016-byte draft;
+input/clamp branching, register allocation and scheduling still differ. It is
+not integrated or counted as matching. Its 120-byte frame includes the actual
+64-byte formatted-message buffer. No stack padding or register constraints are
+introduced.
+
+The screen's four short globals are list index, phase, selected row and first
+visible row at 80083f58/5a/5c/5e. Initial values 2/0/0/0 match in their own eight
+small-data bytes. List IDs 2/3 correspond to card ports 0/1. A card with fewer
+than fifteen occupied blocks gets a leading new-file row; other rows reference
+the existing settings and filename caches. Confirm publishes the selected list,
+port, mission pointer/path, mission index and first row before choosing the
+overwrite or new-file confirmation. The original new-file path leaves the prior
+selected-path pointer untouched. Left/right move eight rows; up/down move one;
+L1/R1 change card port and start a thirty-frame wait. Cancel returns page 15.
+The original short arithmetic, upper/lower scroll clamps and both final
+nonnegative checks are retained in source.
+
+Save mode at 80083f54 distinguishes new-file selection refresh (1), overwriting
+the selected settings (2), and cancellation of a directly entered overwrite
+prompt (3). After a new save, the controller searches the filename cache using
+the directory count, preserving that original choice of bound. Initial entry
+restores the shared selected list/mission/top at 8008433c/80084340/80084328.
+80083f10 is the selected port, 80083f3a records a missing card, and 80083f40 is
+the wait counter. Pending card work keeps the packed transfer state; missing
+and ignored-unformatted cards use counts -1/-2. The four count shorts at
+80083efc are exactly {0,0,-3,-3}; their extent ends at the independently proven
+selected-settings pointer at 80083f04. Giving that array its verified extent
+resolves three scheduling differences in UpdateTrialMissionCache; its remaining
+two words exchange the selected-pointer load and mission-base address addition.
+
+The save-list draw path retains the background, card marker at layout entry 11,
+eight visible rows, new-file label, selected/ordinary text tints, both repeated
+colour resets in the full-card branch, missing/unformatted/full messages and
+prompt sets. No text is drawn for other negative counts. Arrow flags are cleared
+only after the applicable list/message drawing. TrialMenuSaveListLayout replaces
+the prior page-number name without changing its 208 bytes.
+
+800568e0..80057270 is UpdateTrialFileTransfer, a complete 2,448-byte controller
+with a 2,440-byte C draft. The sole normalized instruction difference combines
+ORI 0x100, an intermediate SW and ORI 2 into ORI 0x102 in the new-save refresh
+path. The original and draft otherwise have the same instruction sequence,
+including the 48-byte frame, after accounting for the shifted branch targets.
+The draft retains both source writes; it does not use volatile casts or padding
+to force this difference. Its state word uses 0xeff0 for the transfer phase,
+the low nibble for the enclosing page and 0x1000 for active work. Zero phase
+defaults to checking the directory. The original 0xd0 activity exclusion is
+retained even though that phase subsequently takes the reset/default path.
+
+Directory scanning compares the fifteen-byte BISLPS-03040T2T prefix, queues
+128-byte reads from offset 512 into the per-port settings cache, and copies
+24-byte filenames. The cached count/index shorts are 80083f36/80083f38.
+Counts are advanced before asynchronous completion, as in the original. Reads,
+formatting, card acceptance and writes preserve their separate transitions.
+New-file creation waits two displayed frames, drains synchronization, and calls
+the opaque MemCardCreateFile boundary before requesting the full 8,192-byte
+write. The formatting path retains the title/filename/checksum setup both
+before and after card acceptance. Overwrite completion publishes the selected
+settings; new-save completion requests another directory scan. The full-card
+acknowledgement writes -1 to 80083f14; its broader meaning remains unconfirmed
+and is explicitly named as an unknown word instead of inventing a role.
+
+The original calls load MenuCardLastPort into a0 for five notices that ignore
+the argument. DrawTrialCardWriting/ReadFailure/WriteFailure/WriteComplete/Full
+now retain that argument in their declarations/definitions; all five compiled
+bodies remain exact. MemCardCreateFile at 80075224 is identified by comparing
+its complete 252-byte boundary with MENU's already identified 8012da8c copy:
+all non-relocation instructions agree, including the full-card result 7.
+Only the opaque call binding and result name are added; no SDK implementation
+is recovered.
+
+Four data-only C units own 1,272 original bytes:
+
+- TrialMenuCardMessages: 49 pointers at 8007a80c (196 bytes), pooled Shift-JIS
+  and existing English strings at 80012fb4 (921 bytes), and short strings at
+  80083fe0 (25 bytes). Unlike MENU, checking uses separate entries 22/23.
+- TrialMenuFileMessages: eight pointers at 8007a964 (32 bytes), four pooled
+  strings at 8001337c (77 bytes), and the five-byte 証文 label at 800840dc.
+  Entries 0/5 alias the card catalog's new-file/overwrite strings at
+  80013064/800130dc; entry 6 is null, so the overwrite prompt has no detail line.
+- The four mission-count shorts at 80083efc (eight bytes).
+- The four initial save-list shorts at 80083f58 (eight bytes).
+
+All pointer values, string terminators, internal alignment and initial scalar
+values match. The two cross-catalog string aliases point into the independently
+owned card-message literals; no duplicate string allocation is added.
+
+Read-only reference context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/UpdateTrialCardCheck.c, UpdateTrialCardSave.c and card.h. Its card
+protocol, mission/file layout and state machines differ; no implementation is
+imported. The new source and names are established by T2 instructions, callers,
+the shared card service and decoded original catalogs. Raw m2c/disassembly/probe
+outputs remain ignored in .build/trial-card-controller-20261127/. No game runtime
+checks run.

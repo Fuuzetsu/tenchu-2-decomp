@@ -9060,6 +9060,54 @@
         "start": "0x728bc",
         "size": 29
       }
+    },
+    {
+      "source": "src/trial.exe/menu_card_messages.c",
+      "functions": [],
+      "data": {
+        "start": "0x6900c",
+        "size": 196
+      },
+      "rodata": {
+        "start": "0x17b4",
+        "size": 921
+      },
+      "sdata": {
+        "start": "0x727e0",
+        "size": 25
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_file_messages.c",
+      "functions": [],
+      "data": {
+        "start": "0x69164",
+        "size": 32
+      },
+      "rodata": {
+        "start": "0x1b7c",
+        "size": 77
+      },
+      "sdata": {
+        "start": "0x728dc",
+        "size": 5
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_mission_counts.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726fc",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_save_list_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72758",
+        "size": 8
+      }
     }
   ],
   "trial/datamng.bin": [

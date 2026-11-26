@@ -28,7 +28,7 @@ typedef struct TrialMenuImageLayout {
     unsigned char r, g, b, blend;
     unsigned char unknown0e[2];
 } TrialMenuImageLayout;
-extern TrialMenuImageLayout TrialMenuPage7Layout[13], TrialMenuSettingsLayout[6];
+extern TrialMenuImageLayout TrialMenuSaveListLayout[13], TrialMenuSettingsLayout[6];
 extern TrialMenuImageLayout TrialMenuPage6Layout[14];
 
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
@@ -82,7 +82,12 @@ enum TrialMenuCardMessage {
     TRIAL_CARD_MESSAGE_WRITE_FAILED = 20,
     TRIAL_CARD_MESSAGE_CHECKING = 22,
     TRIAL_CARD_MESSAGE_CHECKING_DETAIL = 23,
+    TRIAL_CARD_MESSAGE_INSERT_CARD = 25,
+    TRIAL_CARD_MESSAGE_INSERT_CARD_DETAIL = 26,
+    TRIAL_CARD_MESSAGE_NO_SPACE = 27,
+    TRIAL_CARD_MESSAGE_NO_SPACE_DETAIL = 28,
     TRIAL_CARD_MESSAGE_KEEP_INSERTED = 33,
+    TRIAL_CARD_MESSAGE_NEW_FILE = 40,
     TRIAL_CARD_MESSAGE_COPY_DESTINATION = 48
 };
 extern char *TrialMenuCardMessages[], *TrialMenuDigitNames[];
@@ -120,6 +125,8 @@ enum TrialMenuKeyboardCategory {
 enum TrialMenuPageId {
     TRIAL_MENU_MISSION_SETTINGS = 5,
     TRIAL_MENU_NAME_ENTRY = 6,
+    TRIAL_MENU_SAVE_LIST = 7,
+    TRIAL_MENU_RETURN_CALLER = 15,
     TRIAL_MENU_RETURN_PREVIOUS = 16
 };
 extern short TrialMenuKeyboardFirst, TrialMenuKeyboardSelection;
@@ -149,12 +156,56 @@ extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];
 /* Entry 0 aliases working settings; entries 2/3 mirror the two card ports. */
 extern TrialMenuMissionSettings *TrialMenuMissionLists[];
-extern short TrialMenuMissionCounts[];
+extern short TrialMenuMissionCounts[4];
 extern char TrialMenuCardFileNames[2][15][24];
 enum TrialMenuCacheOperation {
     TRIAL_CACHE_REMOVE = 1,
     TRIAL_CACHE_PUBLISH = 2
 };
+
+/* Card transfers occupy the upper bits of the file page's state word. */
+enum TrialMenuFileTransferPhase {
+    TRIAL_TRANSFER_ACTIVE = 0x1000,
+    TRIAL_TRANSFER_PHASE_MASK = 0xeff0,
+    TRIAL_TRANSFER_PAGE_MASK = 15,
+    TRIAL_TRANSFER_CHECK = 0x10,
+    TRIAL_TRANSFER_CHECK_DIRECTORY = 0x20,
+    TRIAL_TRANSFER_SCAN_DIRECTORY = 0x30,
+    TRIAL_TRANSFER_FORMAT = 0x60,
+    TRIAL_TRANSFER_READ_SETTINGS = 0x80,
+    TRIAL_TRANSFER_READ_FAILED = 0x90,
+    TRIAL_TRANSFER_ACCEPT_OVERWRITE = 0xe0,
+    TRIAL_TRANSFER_START_WRITE = 0xf0,
+    TRIAL_TRANSFER_WRITE = 0x100,
+    TRIAL_TRANSFER_WRITE_COMPLETE = 0x110,
+    TRIAL_TRANSFER_WRITE_FAILED = 0x120,
+    TRIAL_TRANSFER_ACCEPT_NEW = 0x130,
+    TRIAL_TRANSFER_CREATE_WAIT_FIRST = 0x140,
+    TRIAL_TRANSFER_CREATE_WAIT_SECOND = 0x150,
+    TRIAL_TRANSFER_CREATE = 0x160,
+    TRIAL_TRANSFER_FULL = 0x170
+};
+enum TrialMenuFileSaveMode {
+    TRIAL_FILE_SAVE_NONE,
+    TRIAL_FILE_SAVE_NEW,
+    TRIAL_FILE_SAVE_OVERWRITE,
+    TRIAL_FILE_SAVE_CANCEL
+};
+extern short TrialMenuCardCachedCount, TrialMenuCardScanIndex;
+extern short TrialMenuSelectedMission, TrialMenuMissionListTop;
+extern int TrialMenuFileSaveMode;
+/* This controller writes -1 on the full-card notice; other uses unconfirmed. */
+extern int TrialMenuUnknown80083f14;
+
+enum TrialMenuSaveListPhase {
+    TRIAL_SAVE_LIST_SELECT = 0,
+    TRIAL_SAVE_LIST_OVERWRITE = 1,
+    TRIAL_SAVE_LIST_NEW = 2
+};
+extern short TrialMenuSaveListIndex, TrialMenuSaveListPhase;
+extern short TrialMenuSaveListSelection, TrialMenuSaveListFirst;
+extern short TrialMenuSelectedList, TrialMenuCardWasMissing;
+extern int TrialMenuSelectedPort, TrialMenuSaveListWait, TrialMenuTransitionStarted;
 
 void RunTrialSession(void);
 void LoadTrialMenu(void);
@@ -184,7 +235,7 @@ int UpdateTrialMenuPage3(void);
 int UpdateTrialMenuPage4(void);
 int UpdateTrialMissionSettings(void);
 int UpdateTrialNameEntry(void);
-int UpdateTrialMenuPage7(int mode);
+int UpdateTrialMissionSaveList(short initial_phase);
 int UpdateTrialMenuPage8(void);
 int UpdateTrialMenuPage9(void);
 void LoadTrialMenuPreview(TrialMenuMissionSettings *settings);
@@ -210,12 +261,14 @@ int DrawTrialMenuNumber(int number, short x, short y);
 char *ExpandTrialMenuAscii(char *text);
 int DrawTrialCardChecking(int port);
 int DrawTrialCardReading(int port);
-int DrawTrialCardWriting(void);
-int DrawTrialCardReadFailure(void);
-int DrawTrialCardWriteFailure(void);
-int DrawTrialCardWriteComplete(void);
-int DrawTrialCardFull(void);
+/* These five notices retain the caller's port argument but do not use it. */
+int DrawTrialCardWriting(int port);
+int DrawTrialCardReadFailure(int port);
+int DrawTrialCardWriteFailure(int port);
+int DrawTrialCardWriteComplete(int port);
+int DrawTrialCardFull(int port);
 void DrawTrialCardActivity(void);
+int UpdateTrialFileTransfer(unsigned short *state);
 int UpdateTrialConfirmation(char *message, char *detail, short *choice);
 int PollTrialConfirmation(int mode);
 int UpdateTrialOverwriteConfirmation(void);

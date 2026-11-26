@@ -54,7 +54,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 40 game/engine
+complete game source/data ownership or humanisation. TRIAL has 42 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -176,6 +176,9 @@ Category names are confirmed from the original T2 font archive. The complete
 mission-settings page also matches, together with its switch table, 24/16/8-byte
 editing limits and objective/map/character label catalogs. Objective-mask and
 required-stealth names now connect these settings to the mission, HUD and AI.
+The complete mission save-list and file-transfer controllers now have readable
+drafts. Their card/file dialog catalogs, four mission counts and initial save-list
+state match; the transfer draft is eight bytes short because two flag writes merge.
 
 The total of 1,330 matching C functions includes 36 SDK functions, eighteen
 in each main/trial image. Those library functions are excluded from the 1,294
@@ -17815,3 +17818,40 @@ The full goal remains active and incomplete.
 
 Required check-all passes all thirteen exact images; test passes 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.
+
+## Trial mission save-list and file transfers (2026-11-27)
+
+Starting from 520f18c, the two remaining large unreviewed bodies in the provisional
+TRIAL main-code census now have complete readable drafts. UpdateTrialMissionSaveList
+covers card switching, eight-row navigation, the conditional new-file row,
+overwrite/new confirmations, save setup, refreshed selection and all rendering.
+UpdateTrialFileTransfer covers directory metadata reads, format/accept/create/write,
+cache publication and error/completion notices. They emit 4,016/4,032 and
+2,440/2,448 bytes respectively and remain excluded from matching source coverage.
+The transfer difference is specifically the optimizer combining two intermediate
+refresh/accept flag writes. No padding, register pins or compiler exceptions are used.
+
+Four exact data-only units recover the 49-entry card catalog, eight-entry file
+catalog, initial mission counts and save-list state: 228 data, 998 rodata and
+46 sdata bytes (1,272 total). Shared strings and the overwrite prompt's null
+detail pointer remain explicit. The five port-independent card notices retain
+the port argument verified in these callers, without changing their output.
+Declaring the count array's proven four-entry extent also resolves three of the
+cache draft's five differing words; only two instructions remain out of order.
+
+Matching function totals stay 1,294 game plus 36 retained SDK, with 602,792 text
+bytes in 977 C units. TRIAL remains 433 game plus eighteen SDK / 198,740 text
+bytes in 323 units, now with 42 complete drafts and six handwritten game bodies.
+TRIAL data is 25,852 bytes in 25 data-only units, rodata 2,825 and sdata 238.
+Overall data is 96,280 bytes in 118 data-only units, rodata 7,643 and sdata 1,084.
+
+The static 800146c0..800595f8 census has 529 proposed entries, 481 currently
+reviewed. Its 48 unclassified entries are 46 eight-byte bodies and two existing
+shared drafts (FindDiscFile and ClampInt) whose reference entries need reconciliation.
+This is not a complete image/code/data audit. Continue the main/trial matching
+gaps, classify those small entries through callers/data, reconcile the census,
+and recover the loadable menu module. The full goal remains active and incomplete.
+
+Ignored static evidence is .build/trial-card-controller-20261127/. Required
+check-all passes all thirteen exact images; test passes 37 build-tool tests and
+Python lint/format for 297 files. No game runtime checks run.

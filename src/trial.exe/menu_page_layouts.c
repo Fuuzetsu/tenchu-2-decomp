@@ -4,7 +4,7 @@
 /* Initial layouts for the file, mission-settings and name-entry pages.
  * Disabled entries are enabled and positioned by their page controllers. */
 
-TrialMenuImageLayout TrialMenuPage7Layout[13] = {
+TrialMenuImageLayout TrialMenuSaveListLayout[13] = {
     {0, 3, 130, -54, 2, 4, 2, 128, 128, 128, 0, {0, 0}},
     {0, 3, 130, 78, 2, 4, 3, 128, 128, 128, 0, {0, 0}},
     {MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP, 1, 50, -80, 2, 2, 0, 128, 128, 128, 0, {0, 0}},

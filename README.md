@@ -50,7 +50,7 @@ functions separately in each image. Another 36 matching SDK functions are tracke
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 433 matching game
-functions and 40 complete nonmatching game drafts. Its settings reset, two-byte
+functions and 42 complete nonmatching game drafts. Its settings reset, two-byte
 name trimming/cursor helpers and font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
 centered, time/number and full-width renderers also match, together with seven
@@ -64,7 +64,8 @@ Cache removal/publication has a complete draft. The complete name-entry screen
 now matches too, with named keyboard categories, cursor state, editing and rendering.
 The complete mission-settings page, switch table and objective/map/character
 label catalogs also match; its stealth and objective bits are named through
-mission, HUD and AI consumers.
+mission, HUD and AI consumers. The mission save-list and file-transfer controllers
+have complete readable drafts; their dialog catalogs and initial list state match.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and

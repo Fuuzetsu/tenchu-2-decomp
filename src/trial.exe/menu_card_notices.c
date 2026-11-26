@@ -44,7 +44,7 @@ int DrawTrialCardReading(int port)
     return 0;
 }
 
-int DrawTrialCardWriting(void)
+int DrawTrialCardWriting(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITING],
                              0, -30, -1);
@@ -54,7 +54,7 @@ int DrawTrialCardWriting(void)
     return 0;
 }
 
-int DrawTrialCardReadFailure(void)
+int DrawTrialCardReadFailure(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_READ_FAILED],
                              0, -20, -1);
@@ -63,7 +63,7 @@ int DrawTrialCardReadFailure(void)
     return 0;
 }
 
-int DrawTrialCardWriteFailure(void)
+int DrawTrialCardWriteFailure(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_FAILED],
                              0, -20, -1);
@@ -72,7 +72,7 @@ int DrawTrialCardWriteFailure(void)
     return 0;
 }
 
-int DrawTrialCardWriteComplete(void)
+int DrawTrialCardWriteComplete(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_COMPLETE],
                              0, -20, -1);
@@ -81,7 +81,7 @@ int DrawTrialCardWriteComplete(void)
     return 0;
 }
 
-int DrawTrialCardFull(void)
+int DrawTrialCardFull(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FULL],
                              0, -30, -1);

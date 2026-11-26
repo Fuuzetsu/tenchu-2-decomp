@@ -94,7 +94,7 @@ int RunTrialMenu(int entry_mode)
         case 3: TrialMenuPageResult = UpdateTrialMenuPage3(); break;
         case TRIAL_MENU_MISSION_SETTINGS: TrialMenuPageResult = UpdateTrialMissionSettings(); break;
         case TRIAL_MENU_NAME_ENTRY: TrialMenuPageResult = UpdateTrialNameEntry(); break;
-        case 7: TrialMenuPageResult = UpdateTrialMenuPage7(0); break;
+        case TRIAL_MENU_SAVE_LIST: TrialMenuPageResult = UpdateTrialMissionSaveList(0); break;
         case 8: TrialMenuPageResult = UpdateTrialMenuPage8(); break;
         case 9: TrialMenuPageResult = UpdateTrialMenuPage9(); break;
         }
