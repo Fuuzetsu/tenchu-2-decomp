@@ -44,7 +44,6 @@ from check_trial_engine import SOURCE, SOURCE_CAPACITY, same
 HERO, OTHER, OTHER_WEAPON = 0x801D4000, 0x801C4000, 0x801E4100
 DRAFTS = (
     ("CheckActorSight", "game.exe/actor_sight.c", 1840),
-    ("NoticeCurrentActorCorpse", "trial/datamng.bin/actor_corpse_notice.c", 1156),
     ("ThinkActorCorpse", "trial/datamng.bin/actor_corpse.c", 708),
 )
 

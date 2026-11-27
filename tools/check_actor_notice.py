@@ -345,7 +345,7 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before notice checks")
     code = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_corpse_notice.c",
+        ROOT / "src/game.exe/actor_corpse_notice.c",
         DRAFT,
         ["CorpseObserverIndex", "GameDifficulty"],
     )

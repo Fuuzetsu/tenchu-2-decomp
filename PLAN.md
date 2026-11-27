@@ -36,12 +36,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 488 |
+| GAME.EXE | 489 |
 | TRIAL.EXE | 481 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
-| trial/datamng.bin | 45 |
+| trial/datamng.bin | 46 |
 | trial/mapmake.bin | 32 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
@@ -49,9 +49,9 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,384 |
+| Total, counting shared functions once per image | 1,386 |
 
-GAME.EXE also has 26 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 25 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 42 game/engine
@@ -18844,3 +18844,39 @@ Using a short collision index (with or without the existing result cast) emits
 dart keeps its twelve stack differences. All three canonical drafts are unchanged.
 Evidence is ignored under .build/projectile-collision-types-20261127/; do not
 repeat these forms without new evidence.
+
+
+## Exact main and trial corpse discovery (2026-11-27)
+
+Starting from b31120f, NoticeCurrentActorCorpse now matches all 1,212 bytes at
+GAME 80033394 and all 1,168 bytes at trial/datamng.bin 800cfc7c. A used short
+zero-return variable restores the original 96-byte frame and saved-register
+sequence. Naming the vertical-distance limit closes the final register-choice
+differences. The shared source is src/shared/actor_corpse_notice.inc, with main
+and trial wrappers retaining their distinct corpse/observer kind exclusions.
+
+The signed observer scan, original zero-count division trap, strict sight limits,
+three-axis distance, half-height eye position, ray subdivision, alert/voice order,
+flags, full chase-position copy and timer resets are unchanged. The trial span
+ends at 800d010c, immediately before its matching patrol function. The 1,156-byte
+number in the dormant fixture was the old draft's compiled length, not the retail
+boundary; the original epilogue's final twelve bytes are included in this match.
+
+Two registrations add 2,380 C text bytes. Totals become 1,386 game plus 36
+retained SDK function instances, 638,488 C text bytes / 1,052 units. GAME has
+489 game matches / 25 drafts; the trial AI module has 46 / 4 and 23,560 text
+bytes in 41 units. TRIAL.EXE remains 481 / 42; data coverage is unchanged.
+README's older repeated GAME/TRIAL coverage summaries now agree with the current
+manifest and keep the retained SDK functions separate.
+
+Both final source wrappers match independently. Required ./dev.sh ./Build check-all
+passes all thirteen exact images; ./dev.sh ./Build test passes 37 build-tool
+tests and Python lint/format for 297 files. Dormant fixture source registration
+is updated, but no game runtime check or SDK recovery was performed.
+Evidence stays ignored under .build/perception-return-types-20261127/.
+
+Sight-result width/constant-local probes do not match CheckActorSight and are
+not adopted. Its canonical 1,836-byte main / 1,840-byte trial draft retains the
+sixteen-byte frame gap. Continue the remaining game/engine instruction gaps,
+standalone/module bodies and game-code/data ownership. Full matching and
+humanisation remain incomplete; the goal stays active.

@@ -1,41 +1,52 @@
 #include "actor_ai.h"
 
-/* Frame, saved-register and branch scheduling differences remain; see PLAN.md. */
-
 int abs(int value);
 
+/* Each eligible corpse call advances one observer candidate. Notification
+ * changes the alert and observer state; the return value remains zero. */
 int NoticeCurrentActorCorpse(void)
 {
     VECTOR delta, position;
     SVECTOR step;
     Actor *observer;
     ActorThinking *thinking;
-    int distance, count;
+    int distance, count, vertical_limit;
+    short result = 0;
 
     if (CurrentActor->motion.loop != -32768)
-        return 0;
-    if ((CurrentActor->kind & 0xf0) == 0x10 || (CurrentActor->flags & ACTOR_ALERT_MARKER))
-        return 0;
+        return result;
+    if (
+#if !TRIAL_ACTOR_CONTROLS
+        (unsigned)(CurrentActor->kind - 0x6a) < 5 ||
+#endif
+        (CurrentActor->kind & 0xf0) == 0x10 || (CurrentActor->flags & ACTOR_ALERT_MARKER))
+        return result;
     CorpseObserverIndex++;
     observer = Actors[(short)(CorpseObserverIndex % ActorCount)];
     CorpseObserverIndex %= ActorCount;
     if ((observer->flags & (ACTOR_AWARENESS_MASK | ACTOR_SUSPENDED)) || observer->state == ACTOR_STATE_DEATH ||
         observer->state == ACTOR_STATE_HURT ||
         observer->motion.action == 0x70c || observer == CurrentActor || observer == PlayerActor ||
+#if !TRIAL_ACTOR_CONTROLS
+        (unsigned)(observer->kind - 0x6a) < 5 ||
+#endif
         (observer->kind & 0xf0) == 0x10 ||
         GameDifficulty == 3)
-        return 0;
+        return result;
     delta.vx = CurrentActor->position->vx - observer->position->vx;
     delta.vy = CurrentActor->position->vy - observer->position->vy;
     delta.vz = CurrentActor->position->vz - observer->position->vz;
     if (abs(GetDirection(delta.vx, delta.vz, observer->rotation->vy)) >= 700)
-        return 0;
+        return result;
     if (abs(delta.vx) >= 32767 || abs(delta.vz) >= 32767)
         distance = 0x7fffffff;
     else
         distance = SquareRoot0(delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz);
-    if (distance > ActorSightRanges[0].notice || abs(delta.vy) >= distance * 3 / 5)
-        return 0;
+    if (distance > ActorSightRanges[0].notice)
+        return result;
+    vertical_limit = distance * 3 / 5;
+    if (abs(delta.vy) >= vertical_limit)
+        return result;
     position = *observer->position;
     position.vy -= (short)observer->height >> 1;
     delta.vy = CurrentActor->position->vy - position.vy;
@@ -52,7 +63,7 @@ int NoticeCurrentActorCorpse(void)
     }
     TerrainCurrentNode = 0;
     if (TraceTerrainRay(&position, &step, count))
-        return 0;
+        return result;
     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
     PlayActorVoice(observer, 7);
     CurrentActor->flags |= ACTOR_ALERT_MARKER;
@@ -62,5 +73,5 @@ int NoticeCurrentActorCorpse(void)
     thinking = &observer->thinking;
     observer->thinking.input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;
     observer->thinking.idle_wait = 0;
-    return 0;
+    return result;
 }

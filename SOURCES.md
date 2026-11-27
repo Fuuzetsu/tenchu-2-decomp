@@ -22207,3 +22207,62 @@ Both explicit/implicit narrowing forms emit 1,536 shuriken and 1,188 kunai bytes
 against 1,524/1,176 originals. Poison dart remains 632 bytes with its twelve
 stack differences. None is adopted; canonical code, coverage and required-check
 results are unchanged. No game runtime checks were executed.
+
+
+## Matching shared corpse discovery (2026-11-27)
+
+Starting from b31120f, src/shared/actor_corpse_notice.inc recovers the complete
+NoticeCurrentActorCorpse body in GAME and the trial AI module. Primary inputs:
+discs/jp/game.exe, SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`, and
+discs/jp/trial/datamng.bin, SHA-256
+`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`.
+
+| Wrapper | Original span | Binding |
+| --- | --- | --- |
+| src/game.exe/actor_corpse_notice.c | 80033394..80033850 / 1,212 bytes | Existing G8, CorpseObserverIndex and GameDifficulty GP-relative |
+| src/trial/datamng.bin/actor_corpse_notice.c | 800cfc7c..800d010c / 1,168 bytes | Existing module G0 |
+
+A used short result initialized to zero and returned at the original exits
+produces the original 96-byte frame and saved-register sequence. Seven main
+register differences then remain around the vertical test at 8003361c..80033640.
+A named int vertical_limit, assigned distance * 3 / 5 after the range
+guard, reproduces every instruction. Reversing the inline comparison also matches
+the main body, but the named-limit version is clearer and matches both images.
+There are no dummy locals, padding, pinned registers, assembly patches or flags.
+
+The trial comparison uses all 1,168 bytes. Its last three instructions at
+800d0100/800d0104/800d0108 restore s0, return and restore the stack. The matching
+ThinkActorPatrol starts immediately at 800d010c. The earlier fixture's 1,156-byte
+entry specified its old draft's emitted length; it was not a retail boundary.
+The existing source evidence already recorded the original 1,168-byte span.
+Direct input comparison and the integrated image include the full epilogue.
+
+The shared body retains GAME's kind-6a..6e exemptions for both corpse and
+observer; TRIAL omits both. It preserves the signed increment/remainder/index
+sequence and zero-actor division trap, all observer gates, three-axis wrapped
+distance and vertical division order, half-height eye position, signed-short ray
+steps, alert before voice, corpse/observer marking, complete sixteen-byte chase
+position and six state/timer resets. It still considers one observer candidate
+per eligible corpse call and returns zero even when it publishes an alert.
+
+The main dormant fixture points at the matching wrapper; the trial perception
+fixture obtains the function through its registered sources rather than its old
+draft list. Neither fixture nor any other game runtime check was run. No SDK
+implementation or sibling code was imported or modified. Naming and control flow
+come from the existing T2 source/disassembly, not assumed T1 debug identities.
+
+Evidence is ignored under .build/perception-return-types-20261127/: typed-return
+and vertical-expression probes, source snapshots, full final wrapper comparisons,
+verification.json, check-all.log and test.log. CheckActorSight result-width and
+constant-return experiments are unadopted: the baseline remains 1,836 bytes with
+37 stack-relative differences and a 104-byte frame versus 120 original bytes.
+The shortest new variants keep that gap; other forms add code/register saves.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. These two matches add 2,380 C text bytes, giving 1,386 matching game
+function instances plus 36 retained SDK instances and 638,488 text bytes in
+1,052 units. GAME has 489 matches / 25 drafts; trial/datamng.bin has 46 / 4,
+23,560 text bytes / 41 units. Data totals remain unchanged. The complete
+matching/humanisation and game-code/data ownership goal remains unfinished.

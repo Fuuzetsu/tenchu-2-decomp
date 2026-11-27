@@ -4783,6 +4783,18 @@
         "ActorThinkingFlags",
         "ActorFacingAngle"
       ]
+    },
+    {
+      "start": "0x21b94",
+      "size": 1212,
+      "source": "src/game.exe/actor_corpse_notice.c",
+      "functions": [
+        "NoticeCurrentActorCorpse"
+      ],
+      "gp_externs": [
+        "CorpseObserverIndex",
+        "GameDifficulty"
+      ]
     }
   ],
   "game/event.bin": [
@@ -10212,6 +10224,14 @@
       "source": "src/game.exe/actor_chase_input.c",
       "functions": [
         "GetActorChaseInput"
+      ]
+    },
+    {
+      "start": "0x39b4",
+      "size": 1168,
+      "source": "src/trial/datamng.bin/actor_corpse_notice.c",
+      "functions": [
+        "NoticeCurrentActorCorpse"
       ]
     }
   ],

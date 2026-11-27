@@ -45,9 +45,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,384 matching game C functions across thirteen images**, counting shared
+There are **1,386 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 488 matching game C functions, 26 complete nonmatching
+separately. GAME.EXE has 489 matching game C functions, 25 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 481 matching game
 functions, 42 complete nonmatching game drafts and six reviewed handwritten
@@ -186,6 +186,9 @@ two function instances; awareness naming itself adds no matching-function credit
 The chase-input helper also matches both images, including its 48-byte frame and
 shared zero-input exit. Movement uses coordinates sampled before choosing a new
 chase offset, preserving when that offset first affects steering.
+Corpse discovery also matches both images, sharing the observer scan, vertical
+limit, terrain ray, alert and timer-reset code while retaining GAME's extra
+actor-kind exclusions.
 Sight outcomes now distinguish unchanged, unseen, lost, noticed and recognized
 results through perception, input dispatch, bait and combat programs. Alert
 callers name the half, three-quarter and full duration choices; the shared
@@ -245,10 +248,10 @@ pointer targets belong to the drafted attack controller's switch table; this
 does not complete the whole-image code/data audit.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **504 recovered
-C functions / 282,780 text bytes**: 486 game-region functions and eighteen SDK
-functions. It also has 2,338 bytes of C-generated read-only data and 749 bytes of
-small data, alongside 42,962 initialized data bytes. The effect dispatcher includes 48 reviewed
+GAME.EXE currently contains **489 matching game C functions** and eighteen
+retained SDK functions. Together they account for 284,752 text bytes. It also has
+2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
+42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
 SDK inline GTE matrix-load
@@ -259,7 +262,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 28 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 25 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -268,7 +271,7 @@ the shared routines; the older compiler is selected only for their complete
 original text groups. Across both images, 213,060 scalar and 10,080 movement/alias
 cases pass with retail, rebuilt and independently linked C. The C lane relocates
 the table and rejects reads from its original address. These arithmetic checks
-add no ordinary-play evidence and do not reduce the 33 game-region drafts.
+add no ordinary-play evidence or game-function matches.
 The complete `ratan2` angle routine now has a separate readable SDK draft in both
 images. Its 380-byte output remains nonmatching against the 372-byte original.
 The 1,025-entry ratio table matches exactly in both images, including 189 entries
@@ -482,10 +485,10 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE now contains **445 matching C functions / 191,800 text bytes in
-317 units**: 427 game/engine functions and eighteen SDK functions, plus
-1,798 read-only switch/initializer bytes, 25,512 initialized
-data bytes and 29 small-data bytes. These cover file/module
+TRIAL.EXE contains **481 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 203,276 text bytes in
+357 units, 3,630 read-only switch/initializer bytes, 29,662 initialized data bytes
+and 468 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,
@@ -1112,8 +1115,8 @@ ordinary-play or rendered-output evidence.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
-is called in `trial/datamng.bin`. That overlay now contains **45 matching C
-functions / 22,392 text bytes in 40 units**, plus six read-only initializer bytes.
+is called in `trial/datamng.bin`. That overlay now contains **46 matching C
+functions / 23,560 text bytes in 41 units**, plus six read-only initializer bytes.
 Its **20,875 matching data bytes** include 112 actor definitions plus sentinel,
 63 model names, 84 motion-registration tables, stealth events and weapon timing.
 They also include the thinking/combat tables, initial radar/perception state,
@@ -1133,15 +1136,15 @@ bodies. The separate trial patrol routine preserves escort following, alert turn
 distant-player calls and ledge avoidance. Route input preserves reverse traversal,
 animation-loop waits, retained distance calls and left-first hazard avoidance;
 lost-target waiting retains trial mission retargeting. Its inventory has fifty
-identified boundaries, all reviewed: 45 exact C and five complete drafts.
+identified boundaries, all reviewed: 46 exact C and four complete drafts.
 Four retained return-zero entries still have unresolved semantic names.
 The input draft is 16 bytes shorter than the 6,292-byte original, with the remaining
 difference confined to an unused radar read and its branch. The 312-byte player
 initializer differs only in eleven stack-offset instructions (40-byte frame
 versus the original 232). Sight reuses the main draft and
 differs only in stack offsets; chase and victory share the exact main C source.
-Corpse reaction has 21 register differences; the
-corpse-notice draft remains twelve bytes short with stack/scheduling differences.
+Corpse reaction has 21 register differences. Corpse discovery now matches all
+1,168 trial bytes, including the original 96-byte frame and complete epilogue.
 Trial corpse behavior removes the main kind-6a..6e exemptions and resumes
 looking around without the main random idle selection.
 The overlay checker passes 2,406 owned cases, including independently relocated
@@ -1658,7 +1661,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_ai_helpers.py  # historical movement, alert, command and chase fixture
 ./dev.sh python3 tools/check_actor_sight.py       # sight draft, timing/range/stance edges and optional JP sight replay
 ./dev.sh python3 tools/check_actor_sight.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
-./dev.sh python3 tools/check_actor_notice.py      # bait setup/restore, corpse draft and optional JP corpse replay
+./dev.sh python3 tools/check_actor_notice.py      # historical bait/corpse fixture and optional JP corpse replay
 ./dev.sh python3 tools/check_actor_notice.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
 ./dev.sh python3 tools/check_actor_bait.py        # full bait AI draft and optional JP bait replay
 ./dev.sh python3 tools/check_actor_bait.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
@@ -1935,10 +1938,10 @@ oracle's supplied boundary. This draft remains outside matching coverage.
 Bait diversion setup and idle-program restoration match another 180 text bytes.
 Their 164 instruction checks cover pointer retention, timer resets and the
 unbounded low-nibble registry lookup through signed mission-layout indices.
-The corpse-notice draft passes 72 owned cases and all 32,200 existing JP corpse
-records with actual terrain queries. It emits 1,200 bytes against retail 1,212,
-with frame, saved-register and scheduling differences; it remains outside
-matching coverage. Neither fixture establishes ordinary play.
+Corpse discovery now matches all 1,212 GAME bytes and 1,168 trial-module bytes,
+with shared readable source and the original 96-byte frames. Its old draft's
+72 owned cases and 32,200 JP corpse records remain historical fixture evidence;
+no runtime check is required for the matching source.
 
 The complete bait program is reconstructed in `nonmatching/game.exe/actor_bait.c`.
 It passes 181 owned cases and all 3,000 existing JP bait records with actual
