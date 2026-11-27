@@ -37,7 +37,7 @@ void DrawTrialEditorActorPalette(void)
         if (placement == 255)
             return;
     }
-    kind = TrialEditorMissionData.placements[placement].kind;
+    kind = TrialEditorMissionData.placements[(short)placement].kind;
     thumbnail = FindTrialEditorActorKind(kind);
     sprite = TrialEditorActorThumbnails[thumbnail];
     sprite->scalex = sprite->scaley = 4096;

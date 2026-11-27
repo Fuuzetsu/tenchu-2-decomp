@@ -45,17 +45,17 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | GAME.EXE | 493 |
 | TRIAL.EXE | 492 |
 | game/event.bin | 38 |
-| game/datamng.bin | 6 |
+| game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 34 |
+| trial/mapmake.bin | 35 |
 | MENU.EXE | 123 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,414 |
+| Total, counting shared functions once per image | 1,416 |
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -110,15 +110,16 @@ one-based face thresholds, strict comparison and original RNG/UV behavior intact
 Corpse-investigation AI now matches all 760 GAME and 708 trial-module bytes.
 Its shared source names the approach/look-around phases and idle callback slot,
 retaining each image's alert filter and random versus fixed idle callback.
-The event module has one draft, the game data module one, and the trial map
-editor eight. The map editor has 34 matching functions / 21,204 text bytes,
-221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+The event module has one draft; all seven identified game data-module bodies
+now match. The trial map editor has seven drafts and 35 matching functions /
+21,888 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source. The main
 editor loop has a 1,496-byte draft against 1,508 original; address reuse and
 register allocation remain different. The actor-choice builder now matches all
-580 bytes; the palette retains its register-allocation differences.
+580 bytes; the actor palette now matches all 684 bytes with its original
+signed-short placement indexing.
 The scene now matches all original
 2,108 bytes and its 136-byte frame, including cursor base-height/lift arithmetic;
 the terrain palette draft emits the original 2,232 bytes and 272-byte frame. Patrol
@@ -318,9 +319,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,450 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,414 game-code total.
-Matching C owns 666,236 text bytes in 1,080 units, plus 12,376 rodata, 1,421 sdata
+The total of 1,452 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,416 game-code total.
+Matching C owns 670,652 text bytes in 1,082 units, plus 12,428 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -20479,3 +20480,45 @@ coordinates and reusing the early tick temporary as the row counter. The frame
 remains 144 bytes. Further projection helpers, centre grouping, colour ordering,
 counter and single-axis lifetimes remain nonmatching; the canonical draft is
 unchanged. Continue from the recorded candidates for that matching gap.
+
+
+## Matching equipment selection and editor actor palette (2026-11-27)
+
+Starting from 3754f7c, SelectMissionEquipment now matches all 3,732 bytes at
+GAME datamng 800d0c90..800d1b24 and its 52-byte switch table at 800d0b58.
+The selected 0xf0 tint is written through a signed byte, retaining the original
+-16 immediate before the blue/green/red stores. The character-type alias changes
+no byte layout or other sprite accesses. Stock limits, unchecked input history,
+six-slot selection, fades, confirm/cancel handling and inventory publication
+remain intact. All seven identified game data-module bodies now match; source
+and data ownership beyond that provisional census remain separate work.
+
+DrawTrialEditorActorPalette now matches all 684 bytes at trial/mapmake
+800cfe9c..800d0148. Narrowing the selected placement to short at the table access
+resolves the ten register words. The input is already either a signed-short
+patrol slot or an unsigned-byte cell slot, so this retains every original input
+value and unchecked index. A short-parameter lookup helper also matches, but the
+single cast is simpler. Narrowing the whole local variable instead adds
+instructions and is not adopted. Five-icon wrapping, scale, labels and the
+selected placement thumbnail remain unchanged.
+
+Both complete sources move into src and their manifest/reference entries now
+record exact coverage. The old equipment checker's source path follows the move;
+that checker was not run. Counts become 1,416 matching game instances plus 36
+retained SDK instances, with 84 tracked game drafts. The editor has 35 matches /
+21,888 text bytes and seven drafts; game/datamng has seven matches / 8,968 text
+bytes and 713 rodata bytes. Global matching C owns 670,652 text bytes in 1,082
+units, 12,428 rodata, 1,421 sdata and 125,347 data bytes in 213 data-only units.
+
+.build/matching-lifetimes-20261127/ retains canonical source/disassembly, exact
+text/table hashes, rejected type/scope alternatives and verification totals.
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff for 297 files. No game
+runtime check, new SDK recovery or standalone humanisation pass ran.
+
+Trial dynamic-object model/mesh/flame access helpers still retain the 28-word
+loop-index/model-table register swap. Attack index reuse stays nonmatching;
+parameterized placement-search helpers still omit the redundant failure-return
+extension. These ignored probes add no matching credit. Continue remaining game,
+trial and standalone/module matches before returning to humanisation; the full
+source/data boundary audit and overall goal remain unfinished.

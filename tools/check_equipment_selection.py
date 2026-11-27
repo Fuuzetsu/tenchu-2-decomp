@@ -287,7 +287,7 @@ def check():
         original.append(source)
         rebuilt.append(result)
     code = compile_fixture(
-        ROOT / "nonmatching/game/datamng.bin/equipment_select.c",
+        ROOT / "src/game/datamng.bin/equipment_select.c",
         CODE,
         target="game/datamng.bin",
         rodata_address=RODATA,

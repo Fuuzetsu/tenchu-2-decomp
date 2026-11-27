@@ -24203,3 +24203,31 @@ logs. All thirteen images match; 37 build-tool tests and Python lint/format for
 297 files pass. No sibling code or names were imported and no runtime checker
 was run. The legacy checker's draft-unit declaration was removed solely to keep
 its source references consistent with the manifest.
+
+
+## T2 equipment selector and trial actor-palette matches (2026-11-27)
+
+At 3754f7c, the complete equipment-selection draft differed in one immediate:
+original 800d17c4 loads -16 for the selected 0xf0 tint. A signed-character store
+through the existing blue-byte address retains that value under the ordinary
+GCC 2.8.1/G0 profile. No sprite layout, compiler profile or ABI changes are used.
+The whole 800d0c90..800d1b24 text and 800d0b58..800d0b8c switch table now match.
+Their SHA256 values are respectively
+b37bde8099f7175be87154909f65ae1f90ec8e6b0ab3bc37aeaa88690bdf9f90 and
+b57587344d6966d6f9a71070efaa5a0121a189c59414e83ea3ae1ce9f0399ba5.
+The source is src/game/datamng.bin/equipment_select.c.
+
+Trial's 800cfe9c..800d0148 actor-palette renderer obtains its placement from a
+signed-short patrol slot or unsigned-byte cell slot. Explicit signed-short
+indexing at the placement-kind lookup recovers the original registers without
+changing the values, adding bounds checks or constraining registers. The complete
+684-byte text SHA256 is
+b331eb4c2180ffe5d6170d9927b525285f3579268ece0bbd13342ef275758ddd.
+The source is src/trial/mapmake.bin/actor_palette.c. Its helper and whole-local
+alternatives remain ignored evidence; the final source uses one index cast.
+
+.build/matching-lifetimes-20261127/ retains canonical comparisons, source and
+span hashes, the 13-image verification snapshot and required build-tool logs.
+All thirteen images match; 37 tests and Python lint/format for 297 files pass.
+These matches use existing T2 types and original instructions; no sibling code
+or names were imported. No game runtime checks were added or run.

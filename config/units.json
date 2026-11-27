@@ -5188,6 +5188,18 @@
       }
     },
     {
+      "start": "0x680",
+      "size": 3732,
+      "source": "src/game/datamng.bin/equipment_select.c",
+      "functions": [
+        "SelectMissionEquipment"
+      ],
+      "rodata": {
+        "start": "0x548",
+        "size": 52
+      }
+    },
+    {
       "start": "0x1514",
       "size": 1020,
       "source": "src/game/datamng.bin/equipment_description_prepare.c",
@@ -10726,6 +10738,14 @@
       "source": "src/trial/mapmake.bin/height_index.c",
       "functions": [
         "GetTrialEditorHeightIndex"
+      ]
+    },
+    {
+      "start": "0x3bd4",
+      "size": 684,
+      "source": "src/trial/mapmake.bin/actor_palette.c",
+      "functions": [
+        "DrawTrialEditorActorPalette"
       ]
     },
     {

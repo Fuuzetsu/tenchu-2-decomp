@@ -1,5 +1,3 @@
-/* Complete draft: only the highlight-color load differs (240 versus -16).
- * The 256-byte frame and 52-byte switch table already match. */
 #include "mission_scenario.h"
 #include "audio.h"
 #include "effect.h"
@@ -253,7 +251,8 @@ short SelectMissionEquipment(void)
                 icon = &ItemIcons[cell->item];
                 icon->x = cell->x;
                 icon->y = cell->y;
-                icon->b = i == selected ? 240 : 96;
+                /* The selected 0xf0 tint is stored through a signed byte. */
+                *(signed char *)&icon->b = i == selected ? (signed char)240 : 96;
                 icon->r = icon->g = icon->b;
                 DrawSprite(icon, 2);
                 DrawHudNumber(SaveState->stock[CurrentCharacter][cell->item],

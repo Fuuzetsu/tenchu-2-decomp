@@ -86,7 +86,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,414 matching game C functions across thirteen images**, counting shared
+There are **1,416 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -136,7 +136,7 @@ resource paths now also have matching C definitions, recovering 315 data bytes.
 Corpse-investigation AI now matches in GAME and the trial AI module, sharing
 named approach/look-around phases while preserving their different alert filters
 and idle-callback choices.
-The trial map editor now has 34 matching functions / 21,204 text bytes,
+The trial map editor now has 35 matching functions / 21,888 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
 prompt, the complete scene renderer, cursor projection, panels, HUD,
 placement-model drawing and smaller control helpers. Its resource strings,
@@ -146,10 +146,10 @@ The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now have matching
 C ownership too. The direction table's last-row overread and the catalog search's
 missing kind-255 terminator are documented without changing their instructions.
-All 42 functions in the provisional census now have complete source: 34 matches
-and eight nonmatching drafts. The main loop draft is 1,496 bytes against the
+All 42 functions in the provisional census now have complete source: 35 matches
+and seven nonmatching drafts. The main loop draft is 1,496 bytes against the
 original 1,508; the actor-choice builder now matches all 580 original bytes,
-while the actor palette still differs in register allocation.
+and the actor palette matches all 684 bytes with signed-short placement indexing.
 The 2,108-byte scene renderer now matches its full original body
 and 136-byte frame; the terrain palette draft retains its original body length
 and stack size with address/register/scheduling differences.
@@ -528,20 +528,18 @@ relocated C data and eleven complete consumers pass the existing resource suite,
 cases. Exact table reads/values, guards and returning ABI agree; original table
 access is rejected. First-match lookup, unchecked following-row/slot reads and
 live table changes remain intact. These checks add no ordinary-play evidence.
-The game data module adds **six matching C functions / 5,236 text bytes** and
-40 bytes of C-generated switch tables:
+The game data module adds **seven matching C functions / 8,968 text bytes** and
+92 bytes of C-generated switch tables:
 mission attack-table initialization, equipment-description texture generation and
 drawing, mission scenario dispatch, periodic arrow attacks and the complete
-training controller. Its seven
-provisional function boundaries also include equipment selection and training.
-The complete 3,732-byte equipment selector now has a behavior-checked C draft,
-with one differing highlight-color instruction and an exact 52-byte switch table.
+training controller and equipment selection. All seven provisional function
+boundaries now match. The 3,732-byte equipment selector and its 52-byte switch
+table retain the original signed-byte highlight tint.
 Historical fixtures covered 88 JP equipment traces / 26,100 updates and 53
-supplied edge cases. All seven module bodies are reviewed; only the selector
-remains nonmatching. Historical training fixtures covered 886 supplied cases;
+supplied edge cases. Historical training fixtures covered 886 supplied cases;
 runtime checks are no longer part of the work.
 Module coverage is **25,516 C data bytes**, from 31 data-only units and the
-initializer's attack-table pointer, plus 661 rodata bytes. It owns 130 actor
+initializer's attack-table pointer, plus 713 rodata bytes. It owns 130 actor
 definitions plus sentinel, 78 model names, 86 selected motion registries and
 72 mission/character cast lists, alongside stealth events, weapon timing and loot.
 The complete 16,872-byte motion-table region also includes fifteen empty
