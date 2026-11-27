@@ -573,7 +573,7 @@
 80057270	508	MakeTrialMissionFileName	Exact C; initializes the card header, seeds a 16-bit ID from signed settings and unsigned title/author bytes, then increments the full word until no current-port filename collision remains
 8005746c	404	PrepareTrialMissionTitle	Exact C; trims 32 title bytes, defaults to map name with parenthesized author, copies exactly 32 bytes and publishes the card title
 80057600	80	CopyTrialMissionCardTitle	Exact C; clears a 68-byte local buffer and retains two 64-byte copies, including the original cross-field read after an unterminated 32-byte title
-80057650	552	UpdateTrialMissionCache	Complete nonmatching/trial.exe/mission_cache.c emits 552 bytes; all operations retained, two words differ in selected-pointer scheduling after declaring the verified four-entry count array; no padding or register constraints
+80057650	552	UpdateTrialMissionCache	Exact C src/trial.exe/mission_cache.c; retained full trailing-slot compaction, three counter decrements and complete 128-byte metadata publication; inline copy helper matches selected-pointer scheduling
 80057ae4	96	CalculateTrialMissionChecksum	Exact C; seed 64 plus 17 words at mission+0x200 and eight words each from placements 0 and 19; menulay load paths compare against stored word at 0x278
 # Name-entry page (dispatch page 6).
 80054a18	2844	UpdateTrialNameEntry	Exact C; five-row keyboard, hiragana/katakana/Latin/kanji index/symbol categories, kanji ranges, two-byte editing and cursor movement, original input priority and display stores

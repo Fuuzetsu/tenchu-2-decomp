@@ -24159,3 +24159,25 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 files. Final logs, verification.json and checked aggregate totals are retained
 under .build/map-trap-humanisation-20261127/. No game runtime check or new SDK
 recovery ran.
+
+
+## T2 trial mission-cache match (2026-11-27)
+
+Starting from 0c7cef5, src/trial.exe/mission_cache.c recovers the complete
+UpdateTrialMissionCache body at TRIAL 80057650..80057878 (552 bytes). Its original
+and compiled text SHA256 is
+cc9516ddc762d08ee7670f5c11f4fb32c87ce96d8eefa6c854674cd8195ae670.
+The existing T2 types and original instructions establish a 128-byte settings
+slice at editor mission offset 200, fixed trailing-slot compaction, three count
+decrements and the two publication destinations. CopyMissionSettings expresses
+the repeated structure copy and resolves the last two scheduling words under
+GCC 2.8.1, ordinary G8 and the existing TrialMenuSelectedSettings GP declaration.
+No compiler-only locals, forced registers or per-function flags are used.
+
+The final source, original/compiled disassembly, hashes, rejected lifetime probes,
+required check-all/test logs and aggregate verification snapshot are retained
+under .build/mission-cache-lifetimes-20261127/. All thirteen images match and all
+37 build-tool tests plus Ruff for 297 files pass. Adjacent mission-record probes
+remain outside matching coverage. This increment imports no sibling source or
+names and runs no game runtime checks. The user's matching-first priority is
+recorded in AGENTS.md and PLAN.md; remaining code matches precede humanisation.

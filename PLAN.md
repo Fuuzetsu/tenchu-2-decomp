@@ -32,12 +32,18 @@ is complete. Required build-tool tests/lint and exact byte comparisons remain.
 This supersedes all historical runtime, fixture and ordinary-play work queues
 below; old results are retained as history, not outstanding requirements.
 
+The user's latest priority is matching first: close the remaining game, trial,
+standalone and module code gaps before humanising already matching code. Defer
+standalone naming, cleanup and data-humanisation passes. Use source/type changes
+where needed to achieve a match, then resume the remaining readability work
+after the code matches. The full completion scope remains unchanged.
+
 Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 490 |
+| TRIAL.EXE | 491 |
 | game/event.bin | 38 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,412 |
+| Total, counting shared functions once per image | 1,413 |
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -87,9 +93,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 33 game/engine
+complete game source/data ownership or humanisation. TRIAL has 32 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 490 matching C, 33 drafts and six handwritten functions. Twenty-seven
+entries: 491 matching C, 32 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -312,9 +318,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,448 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,412 game-code total.
-Matching C owns 664,728 text bytes in 1,078 units, plus 12,376 rodata, 1,421 sdata
+The total of 1,449 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,413 game-code total.
+Matching C owns 665,280 text bytes in 1,079 units, plus 12,376 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -323,9 +329,9 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 21 main game/engine matching gaps, readability,
-game data ownership and indirect-call boundaries, then the remaining game module,
-menu/save/boot and trial/editor code. Preserve library interfaces and behavior
+Prioritize the 21 main game/engine matching gaps and the remaining game module,
+menu/save/boot and trial/editor code, then return to humanisation, game data
+ownership and indirect-call boundaries. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
 the game-code/data boundary audit so preserved spans cannot hide missing source.
 
@@ -20368,3 +20374,38 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 files. Final logs, verification.json and checked aggregate totals are retained
 under .build/map-trap-humanisation-20261127/. No game runtime check or new SDK
 recovery ran.
+
+
+## Matching-first priority and trial mission cache (2026-11-27)
+
+The user explicitly prioritizes matching the remaining code before further
+humanisation of matching source. AGENTS.md and the current plan now defer
+standalone naming, cleanup and data-humanisation passes. The full game-code
+completion goal remains active; SDK recovery and runtime checks remain excluded.
+
+UpdateTrialMissionCache now matches all 552 bytes at TRIAL 80057650..80057878.
+The shared inline metadata-copy helper preserves the complete 128-byte menu
+slice beginning at TrialEditorMission.header.file_id, including unknown bytes.
+It resolves the final two selected-pointer scheduling differences under the
+ordinary compiler profile, without register constraints, padding or flag changes.
+Removal still compacts every trailing slot, including unused ones, and decrements
+all three counters. Publication retains the negative-port selected-pointer path
+and the nonnegative-port list path, with unchecked indices unchanged.
+
+The source moves from nonmatching/trial.exe/mission_cache.c into src/trial.exe
+and gains a declared text unit. Counts become 1,413 matching game instances plus
+36 retained SDK instances, with 87 game drafts. TRIAL now has 491 matching game
+functions, 32 drafts and six reviewed handwritten functions. Matching C owns
+665,280 text bytes in 1,079 units; rodata/sdata/data remain 12,376 / 1,421 / 125,347
+bytes, with 213 data-only units. TRIAL text is 212,384 bytes in 367 units.
+
+.build/mission-cache-lifetimes-20261127/ retains the canonical exact comparison,
+source/disassembly snapshots and span/source hashes. Adjacent mission-record
+copy/fill helper probes remain nonmatching and are not adopted. Continue closing
+game/engine, trial, standalone and module matching gaps before returning to
+humanisation. The complete source/data boundary audit remains unfinished.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
+files. Logs, verification.json and checked totals are retained in that evidence
+directory. No game runtime check or SDK recovery ran.

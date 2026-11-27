@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,412 matching game C functions across thirteen images**, counting shared
+There are **1,413 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 490 matching game
-functions, 33 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 491 matching game
+functions, 32 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -109,7 +109,7 @@ controller and its per-layout font-colour restoration. The extended colour/blend
 layout renderer and its three page tables match; card formatting has a complete draft. Mission
 filename generation, title preparation, card-title copying and the sampled
 checksum also match, with readable file-string data and metadata fields.
-Cache removal/publication has a complete draft. The complete name-entry screen
+Cache removal/publication now matches. The complete name-entry screen
 now matches too, with named keyboard categories, cursor state, editing and rendering.
 The complete mission-settings page, switch table and objective/map/character
 label catalogs also match; its stealth and objective bits are named through
@@ -573,9 +573,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **490 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 211,832 text bytes in
-366 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **491 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 212,384 text bytes in
+367 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,

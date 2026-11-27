@@ -13,6 +13,9 @@
   Report game-code progress separately from existing SDK recovery.
 - Read PLAN.md and the implementation before choosing work. Keep results,
   evidence, unresolved boundaries and next steps current.
+- Match the remaining game, trial, standalone and module code before returning
+  to humanisation of already matching code. Defer standalone naming and cleanup
+  passes; source/type changes needed to achieve a match remain in scope.
 - Consult ../tenchu-decomp, ../tenchu-shinobi-gaisen-pc,
   ../tenchu-decomp-glitch-research and ../tenchu-viewer read-only. Record paths
   and revisions for imported code and knowledge in SOURCES.md.

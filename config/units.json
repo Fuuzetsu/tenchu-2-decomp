@@ -9383,6 +9383,17 @@
       ]
     },
     {
+      "start": "0x45e50",
+      "size": 552,
+      "source": "src/trial.exe/mission_cache.c",
+      "functions": [
+        "UpdateTrialMissionCache"
+      ],
+      "gp_externs": [
+        "TrialMenuSelectedSettings"
+      ]
+    },
+    {
       "start": "0x462e4",
       "size": 96,
       "source": "src/trial.exe/mission_checksum.c",

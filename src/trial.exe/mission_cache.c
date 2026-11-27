@@ -2,10 +2,16 @@
 
 char *strncpy(char *destination, const char *source, unsigned int count);
 
+/* Copy the entire 128-byte menu slice, including its retained unknown bytes. */
+static inline void CopyMissionSettings(TrialMenuMissionSettings *destination,
+                                      TrialEditorMission *mission)
+{
+    *destination = *(TrialMenuMissionSettings *)&mission->header.file_id;
+}
+
 void UpdateTrialMissionCache(int operation, short port, short index)
 {
     int i, list;
-    TrialEditorMission *mission;
 
     if (operation == TRIAL_CACHE_REMOVE) {
         /* Compact every trailing slot, including unused entries. */
@@ -19,14 +25,10 @@ void UpdateTrialMissionCache(int operation, short port, short index)
         MenuCardBlocksUsed[port]--;
     } else if (operation == TRIAL_CACHE_PUBLISH) {
         if (port < 0) {
-            TrialMenuMissionSettings *destination = TrialMenuSelectedSettings;
-            mission = &TrialEditorMissionData;
-            *destination = *(TrialMenuMissionSettings *)
-                ((char *)mission + 0x200);
+            CopyMissionSettings(TrialMenuSelectedSettings, &TrialEditorMissionData);
         } else {
-            mission = &TrialEditorMissionData;
-            TrialMenuMissionLists[port + 2][index] = *(TrialMenuMissionSettings *)
-                ((char *)mission + 0x200);
+            CopyMissionSettings(&TrialMenuMissionLists[port + 2][index],
+                                &TrialEditorMissionData);
         }
     }
 }
