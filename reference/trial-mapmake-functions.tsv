@@ -4,7 +4,7 @@
 800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C and resident twelve-map kind lists/pointers
 800cc49c	580	BuildTrialEditorActorChoices	JP callers 800cc88c/800cd4cc; required placements, separate objective branches, map-specific extra choice and one-based thumbnails; exact complete 580-byte C
 800cc6e0	2992	InitTrialEditor	JP main entry call 800cd2e4; reset/resume state, stage labels, thumbnail/interface/model archives, camera and cursor setup; exact C and 197 resource-string rodata bytes
-800cd290	1508	RunTrialMapEditor	JP resident session call 80045518; fade/input/tool/commands, settings placement rebuild, save/help/playtest/exit and resume flag; complete 1496-byte C draft, global-address reuse and register allocation remain
+800cd290	1508	RunTrialMapEditor	Exact C in src/trial/mapmake.bin/editor_loop.c; shared settings/save reset block recovers all 1508 bytes and original 56-byte frame; resident caller 80045518, fade/input/tool/commands, placement rebuild, save/help/playtest/exit and resume flag retained
 800cd874	532	FreeTrialEditor	JP main exit call 800cd838; release editor sprites/models/archives/text and free theme only for return value -1; exact C
 800cda88	204	ShowTrialEditorHelp	JP caller 800cd690; help.tim background, 0x4000 exit/sound, exact Select+Start sixty-tick menu reset; exact C
 800cdb54	588	ConfirmTrialEditorSave	JP exit-command caller 800cd704; card message 47 asks whether to save, editor/prompt fades, two choices and reset chord; zero requests save before exit; exact C

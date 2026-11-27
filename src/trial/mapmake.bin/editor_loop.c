@@ -7,9 +7,7 @@
 #include "save_state.h"
 #include "screen_effect.h"
 
-/* Return one for a playtest, or -1 when leaving the editor for the menus.
- * Complete draft: 1496 bytes versus 1508; global-address reuse and register
- * allocation still differ. */
+/* Return one for a playtest, or -1 when leaving the editor for the menus. */
 short RunTrialMapEditor(void)
 {
     enum { EDITOR_FADE_IN, EDITOR_EDIT, EDITOR_COMMANDS, EDITOR_FADE_OUT };
@@ -79,8 +77,7 @@ short RunTrialMapEditor(void)
                 PackTrialMap();
                 menu_result = RunTrialMenu(TRIAL_MENU_MISSION_SETTINGS);
                 if (menu_result == -1) {
-                    TrialEditorRawInput = 9;
-                    TrialEditorResetTicks = 60;
+                    goto request_menu_reset;
                 } else if (menu_result == 1) {
                     BuildTrialEditorActorChoices();
                     TrialEditorActorChoiceColumn = 0;
@@ -129,6 +126,7 @@ short RunTrialMapEditor(void)
                 ValidateTrialPatrols();
                 PackTrialMap();
                 if (RunTrialMenu(TRIAL_MENU_SAVE_LIST) == -1) {
+request_menu_reset:
                     TrialEditorRawInput = 9;
                     TrialEditorResetTicks = 60;
                 }

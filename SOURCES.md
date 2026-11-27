@@ -25075,3 +25075,37 @@ coverage. No SDK recovery, game runtime check or new humanisation pass is includ
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. No game runtime checks were added or run.
+
+
+## Editor control-loop exact source (2026-11-28)
+
+Primary evidence is Japanese trial/mapmake.bin, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+RunTrialMapEditor at 800cd290..800cd874 now matches all 1,508 bytes from
+src/trial/mapmake.bin/editor_loop.c with the ordinary pinned compiler profile.
+Its established resident call at 80045518 and the existing editor/menu bindings
+supply the T2 context. No sibling code, library implementation or data is imported.
+
+The settings-menu failure branch at 800cd4bc targets the same reset publication
+at 800cd6d4 used after the save-menu return. An explicit shared source label
+preserves this path before the compiler's register allocation. The resulting
+code retains the placement-count high address in FP and constructs reset-timer
+addresses at their original local sites, instead of hoisting the timer address
+through the main loop. All 377 instruction words and the original 56-byte frame
+match. This establishes matching source without claiming the developers' exact
+original spelling.
+
+Ignored evidence is .build/editor-remaining-control-20261128/, including static
+complete-function comparisons, the rejected value/helper alternatives and the
+canonical hashes:
+source 9a4ffa3443c9604387efdfc2d0d5e5adf207eda5f713cbb89b637c6c2cf014ae;
+text 5a984788b98cda06ed65ccd3fcca4c2423c08cba7e58ac21bfcc983f1c2ce33e.
+The final implementation adds only a shared label and jump; it needs no new
+helper, address alias, storage or compiler exception. The unchanged actor-editing
+draft's remaining code/frame differences are recorded in PLAN.md and remain
+outside matching coverage. No SDK recovery, runtime check or humanisation pass
+is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.

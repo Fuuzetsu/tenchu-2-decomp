@@ -48,14 +48,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 37 |
+| trial/mapmake.bin | 38 |
 | MENU.EXE | 125 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,437 |
+| Total, counting shared functions once per image | 1,438 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -150,13 +150,13 @@ retaining each image's alert filter and random versus fixed idle callback.
 Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
 including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
-game data-module bodies also match. The trial map editor has five drafts and
-37 matching functions / 26,088 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+game data-module bodies also match. The trial map editor has four drafts and
+38 matching functions / 27,596 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
-drawing/control functions. All 42 proposed editor bodies now have complete source. The main
-editor loop has a 1,496-byte draft against 1,508 original; address reuse and
-register allocation remain different. The actor-choice builder now matches all
+drawing/control functions. All 42 proposed editor bodies now have complete source.
+The main editor loop now matches all 1,508 bytes and its original 56-byte frame,
+including the shared settings/save reset path. The actor-choice builder matches all
 580 bytes; the actor palette now matches all 684 bytes with its original
 signed-short placement indexing.
 The scene now matches all original
@@ -165,7 +165,7 @@ the terrain palette now also matches all 2,232 bytes and its 272-byte frame,
 including the retained model-transform pointer and paired height-icon index.
 Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
 including route traversal, stacked icons, projected lines and preview progression.
-Complete data ownership and the five remaining editor drafts are still open.
+Complete data ownership and the four remaining editor drafts are still open.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now match as C data.
 The last direction row can read the following command-mode flag; the named actor
@@ -362,9 +362,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,473 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,437 game-code total.
-Matching C owns 718,408 text bytes in 1,103 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,474 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,438 game-code total.
+Matching C owns 719,916 text bytes in 1,104 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21639,6 +21639,44 @@ predicate, patrol-step predicate and placement-kind search. Continue those and
 the remaining main/trial engine, standalone and module matches before returning
 to humanisation. Whole-image game-code/data ownership and the broader goal stay
 open; SDK recovery and game runtime checks remain outside this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.
+
+
+## Complete editor control-loop match (2026-11-28)
+
+Starting from 45283c8, RunTrialMapEditor now matches all 1,508 bytes at
+800cd290..800cd874 and its original 56-byte frame. Source moves into
+src/trial/mapmake.bin/editor_loop.c and the module manifest. The settings and
+save error paths explicitly join one reset-publication block. This recovers the
+original placement-count address lifetime and keeps reset-timer addresses local,
+closing the saved-register, scheduling and length differences. The final source
+uses the existing direct scalar operations and one shared control-flow label;
+no helper, padding, alias or compiler-profile exception is needed.
+
+The complete match retains fade/input phases, tool and command dispatch, settings
+placement reconstruction and lighting refresh, save/help/playtest/exit handling,
+the reset-button timer, frame order and retained editor-resume state. Its resident
+caller, data and supporting functions are unchanged. Humanisation remains deferred
+while remaining game-code matches are unfinished.
+
+Current coverage is 1,438 matching game-function instances plus 36 retained SDK
+instances, with 62 tracked game drafts. The editor has 38 matches / 27,596 text
+bytes and four drafts. Aggregate C text is 719,916 bytes / 1,104 units. Data totals
+remain 12,680 rodata, 1,421 sdata and 125,347 initialized bytes / 213 data-only units.
+Whole-image game-code/data ownership and the broader goal remain open.
+
+Ignored evidence is .build/editor-remaining-control-20261128/. Reset-value helpers
+first recovered the original length/frame with six remaining words, but did not
+recover the two publication blocks. The explicit shared path closes the complete
+match without those helpers. The actor-editing baseline remains a 1,932-byte
+body and 40-byte frame against 1,956 original bytes and a 64-byte frame; its
+canonical draft is unchanged and gains no matching coverage. Continue actor
+editing, the two placement/patrol predicates and placement-kind search alongside
+the remaining main/trial engine and standalone/module matches. SDK recovery and
+game runtime checks remain outside this work.
 
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks

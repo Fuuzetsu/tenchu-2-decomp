@@ -10875,6 +10875,14 @@
       }
     },
     {
+      "start": "0xfc8",
+      "size": 1508,
+      "source": "src/trial/mapmake.bin/editor_loop.c",
+      "functions": [
+        "RunTrialMapEditor"
+      ]
+    },
+    {
       "start": "0x15ac",
       "size": 532,
       "source": "src/trial/mapmake.bin/editor_free.c",
