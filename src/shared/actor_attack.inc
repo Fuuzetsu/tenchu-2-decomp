@@ -21,44 +21,46 @@ void ControlCurrentActorAttack(void)
     AttackDefinition *attack;
     WeaponDefinition *weapon = CurrentActor->weapon;
 
-    if (CurrentActorMotion->action <= ACTOR_ACTION_STEALTH_DRAWING &&
-        CurrentActorMotion->action >= ACTOR_ACTION_STEALTH_FRONT)
+    if (CurrentActorMotion->action <= ACTOR_ACTION_STEALTH_DRAWING)
     {
-        i = CurrentActor->flags & 0x2f000;
-        if (CurrentActorMotion->action == ACTOR_ACTION_STEALTH_FALLING)
-            i &= ~0x1000;
-        if ((CurrentActorPosition->vy != CurrentActor->target->position->vy &&
-             CurrentActorMotion->action != ACTOR_ACTION_STEALTH_FALLING) || !CurrentActor->target->target || i)
+        if (CurrentActorMotion->action >= ACTOR_ACTION_STEALTH_FRONT)
         {
-            if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
+            i = CurrentActor->flags & 0x2f000;
+            if (CurrentActorMotion->action == ACTOR_ACTION_STEALTH_FALLING)
+                i &= ~0x1000;
+            if ((CurrentActorPosition->vy != CurrentActor->target->position->vy &&
+                 CurrentActorMotion->action != ACTOR_ACTION_STEALTH_FALLING) || !CurrentActor->target->target || i)
             {
-                CurrentAction = ACTOR_ACTION_ATTACK_START;
-                CurrentActionSpeed = 1;
-                PlayActorVoice(CurrentActor, 5);
+                if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
+                {
+                    CurrentAction = ACTOR_ACTION_ATTACK_START;
+                    CurrentActionSpeed = 1;
+                    PlayActorVoice(CurrentActor, 5);
+                }
+                else
+                    RecoverCurrentActor();
+                if (CurrentActor->kind == 2)
+                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+                CurrentActor->target = 0;
+                *CurrentActorPosition = StealthAttackOrigin;
             }
-            else
+            if (CurrentActorMotion->count == CurrentActorMotion->motion->time - 1 ||
+                CurrentActorMotion->loop > 0)
+            {
+                CommitActorRootPosition();
+                CurrentActor->model->parts[0].coord.coord.t[0] =
+                    CurrentActor->model->parts[0].coord.coord.t[2] = 0;
                 RecoverCurrentActor();
-            if (CurrentActor->kind == 2)
-                SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
-            CurrentActor->target = 0;
-            *CurrentActorPosition = StealthAttackOrigin;
+                ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
+                CurrentActionSpeed = 0;
+                CurrentActorMotion->count = 0;
+                CurrentActorRotation->vy += CurrentActor->model->parts[0].rotation.vy -
+                    CurrentActorMotion->motion->rotation[0]->y;
+            }
+            if (CurrentActorMotion->count >= 2)
+                DrawScreenBlend(0x90, 0, 0, 1);
+            return;
         }
-        if (CurrentActorMotion->count == CurrentActorMotion->motion->time - 1 ||
-            CurrentActorMotion->loop > 0)
-        {
-            CommitActorRootPosition();
-            CurrentActor->model->parts[0].coord.coord.t[0] =
-                CurrentActor->model->parts[0].coord.coord.t[2] = 0;
-            RecoverCurrentActor();
-            ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-            CurrentActionSpeed = 0;
-            CurrentActorMotion->count = 0;
-            CurrentActorRotation->vy += CurrentActor->model->parts[0].rotation.vy -
-                CurrentActorMotion->motion->rotation[0]->y;
-        }
-        if (CurrentActorMotion->count >= 2)
-            DrawScreenBlend(0x90, 0, 0, 1);
-        return;
     }
     if (CurrentActorMotion->loop == 0 &&
         CurrentActorMotion->count == 1 - CurrentActorMotion->motion->blend)
@@ -188,9 +190,10 @@ void ControlCurrentActorAttack(void)
         case 0x177:
             if (CurrentActorMotion->count == 16)
             {
+                int projectile;
                 VECTOR *delta = GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
                 i = GetDirection(delta->vx, delta->vz, 0) - 192;
-                for (combo = 0; combo < 4; combo++, i += 128)
+                for (projectile = 0; projectile < 4; projectile++, i += 128)
                 {
                     GetMoveVector(&direction, 1, 0, i);
                     direction.vy = delta->vy;
@@ -410,6 +413,7 @@ void ControlCurrentActorAttack(void)
         model = CurrentActor->model;
         for (i = 0; i < model->header->part_count; i++)
         {
+            VECTOR midpoint;
             part = &model->parts[i];
             if ((combo = part->rotation.pad) < 0)
                 continue;
@@ -418,22 +422,27 @@ void ControlCurrentActorAttack(void)
                 continue;
             NextModelCollision(0, 0);
             contact = other;
-            while ((index = (short)NextModelCollision(part, -1)) >= 0)
+next_contact:
+            index = (short)NextModelCollision(part, -1);
+contact_result:
+            if (index < 0)
+                continue;
+            other = &ActorCollisions[index];
+            if (other->offset.flags != COLLISION_WEAPON)
             {
-                VECTOR midpoint;
-                other = &ActorCollisions[index];
-                if (other->offset.flags != COLLISION_WEAPON)
-                    continue;
-                contact->offset.flags |= COLLISION_DISABLED;
-                other->offset.flags |= COLLISION_DISABLED;
-                PlayActorVoice(CurrentActor, ACTOR_SOUND_WEAPON_CLASH);
-                midpoint.vx = (contact->position.vx + other->position.vx) / 2;
-                midpoint.vy = (contact->position.vy + other->position.vy) / 2;
-                midpoint.vz = (contact->position.vz + other->position.vz) / 2;
-                SpawnHitSparks(&midpoint, 0);
-                other->owner->motion.loop = -5;
-                CurrentActorMotion->loop = -5;
+                index = (short)NextModelCollision(part, -1);
+                goto contact_result;
             }
+            contact->offset.flags |= COLLISION_DISABLED;
+            other->offset.flags |= COLLISION_DISABLED;
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_WEAPON_CLASH);
+            midpoint.vx = (contact->position.vx + other->position.vx) / 2;
+            midpoint.vy = (contact->position.vy + other->position.vy) / 2;
+            midpoint.vz = (contact->position.vz + other->position.vz) / 2;
+            SpawnHitSparks(&midpoint, 0);
+            other->owner->motion.loop = -5;
+            CurrentActorMotion->loop = -5;
+            goto next_contact;
         }
     }
     if (CurrentActorMotion->count == attack->trail_start)

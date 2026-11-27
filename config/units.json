@@ -1040,6 +1040,23 @@
       }
     },
     {
+      "start": "0x18c50",
+      "size": 5592,
+      "source": "src/game.exe/actor_attack.c",
+      "functions": [
+        "ControlCurrentActorAttack"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xf0c",
+        "size": 92
+      }
+    },
+    {
       "start": "0x1a228",
       "size": 2412,
       "source": "src/game.exe/actor_hurt.c",
@@ -6533,6 +6550,23 @@
       "rodata": {
         "start": "0xe08",
         "size": 40
+      }
+    },
+    {
+      "start": "0x18004",
+      "size": 5412,
+      "source": "src/trial.exe/actor_attack.c",
+      "functions": [
+        "ControlCurrentActorAttack"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed",
+        "CurrentInput"
+      ],
+      "rodata": {
+        "start": "0xe30",
+        "size": 92
       }
     },
     {

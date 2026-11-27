@@ -24293,3 +24293,48 @@ code or names were imported and no game runtime checks were used.
 
 Required check-all passes all thirteen image comparisons; test passes 37
 tooling tests and Ruff for 297 files. These do not promote the nonmatching draft.
+
+## Complete matching attack playback (2026-11-28)
+
+The existing JP ControlCurrentActorAttack recovery is now exact in both images
+under the ordinary pinned GCC 2.8.1 / maspsx profile, G8 and the declared
+CurrentAction, CurrentActionSpeed and CurrentInput GP-relative bindings:
+
+| Image | Text span | Switch table | Frame |
+| --- | --- | --- | ---: |
+| GAME.EXE | 8002a450..8002ba28 / 5,592 bytes | 8001270c / 92 bytes | 88 |
+| TRIAL.EXE | 80029804..8002ad28 / 5,412 bytes | 80012630 / 92 bytes | 88 |
+
+The separate signed stealth bounds, independent projectile counter and explicit
+collision-result retry recover the original instruction selection and register
+allocation. Both collision flag stores remain ordered before the voice/spark
+calls; the midpoint arithmetic, recoil writes, entry weapon snapshot, trail
+iteration and per-image arrow branch are unchanged. Full byte equality includes
+every branch target, delay slot, call and table entry, rather than merely an
+aligned instruction comparison or equal code length.
+
+Source is src/shared/actor_attack.inc with the two new src/{game,trial}.exe
+wrappers and units in config/units.json. Shared source SHA-256 is
+528117bdd1d20bc14b97c756dfe7d0584831d102465f655696633e721d3db68d.
+GAME text SHA-256 is
+ffbefcd985a6dfd463c044576384613234d483c93ae0208190fe57138d0f4f02;
+TRIAL text SHA-256 is
+e1066301e39a81f4a3ae787c739904e7d90f8fe9fed295c80968886cc55b25b6.
+The corresponding table hashes are
+1908a67ebc72f1a3932709afd49ad771d4112c280be791e461c508c91cbca07f and
+7d263d84f6fa54137b27d450b7fd493f933e6f604c04db4eac06a3eb107e6e4a.
+Input-image hashes remain those pinned in config/images.json.
+
+Read-only context was ../tenchu-decomp/src/main.exe/MOTION.C, specifically
+AttackControl and WeaponHitWeapon, at 78c1d9725eb5bd7da87b974ab87a3395f36619d8.
+Those T1 bodies differ; their debug notes are not T2 symbol or layout evidence.
+No new sibling implementation was imported. Previously recorded research/viewer
+revisions remain 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and
+677cdc1f37710eec17b0479e7714dc3be09f2003; the PC sibling is absent locally.
+
+.build/attack-playback-guards-20261128/ retains the static source probes, final
+comparison listings, evidence.json, totals.json, verification.json and required
+check-all/test logs. All thirteen images match; 37 build-tool tests and 297-file
+Ruff checks pass. Historical checker paths/lists only follow the source moves;
+no runtime checks were added or executed. These are two new matching game
+instances, with no SDK or separate humanisation increment.

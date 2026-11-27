@@ -1052,7 +1052,7 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before attack checks")
     code = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_attack.c",
+        ROOT / "src/game.exe/actor_attack.c",
         DRAFT,
         ["CurrentAction", "CurrentActionSpeed", "CurrentInput"],
         DRAFT + 0x8000,

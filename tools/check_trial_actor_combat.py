@@ -1105,10 +1105,7 @@ def main():
         raise ValueError("run the exact TRIAL.EXE build before combat checks")
     symbols, gp = bindings(), int(spec["gp"], 0)
     sources = independent_sources(symbols)
-    drafts = (
-        ("actor_attack_start", "StartCurrentActorAttack", False),
-        ("actor_attack", "ControlCurrentActorAttack", True),
-    )
+    drafts = (("actor_attack_start", "StartCurrentActorAttack", False),)
     for index, (file, function, table) in enumerate(drafts):
         address = SOURCE_ARENA + 0xC0000 + index * 0x10000
         if any(first <= address < first + len(code) for first, code, _ in sources):

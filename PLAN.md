@@ -42,8 +42,8 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 493 |
-| TRIAL.EXE | 493 |
+| GAME.EXE | 494 |
+| TRIAL.EXE | 494 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,417 |
+| Total, counting shared functions once per image | 1,419 |
+
+The complete attack playback controller now matches in GAME and TRIAL: 5,592
+and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
+stealth bounds, a dedicated projectile counter and explicit collision retries
+recover the original 88-byte frames and saved-register allocation. Attack entry
+remains nonmatching; no new humanisation pass is included.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -90,12 +96,12 @@ their setup, contact, terrain and actor-physics consumers. Paired trap IDs retai
 ALT labels where their layout distinction remains unresolved. Both four-direction
 trial trap-offset tables now have matching C initializers (32 bytes).
 
-GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 20 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 30 game/engine
+complete game source/data ownership or humanisation. TRIAL has 29 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 493 matching C, 30 drafts and six handwritten functions. Twenty-seven
+entries: 494 matching C, 29 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -319,9 +325,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,453 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,417 game-code total.
-Matching C owns 672,144 text bytes in 1,083 units, plus 12,428 rodata, 1,421 sdata
+The total of 1,455 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,419 game-code total.
+Matching C owns 683,148 text bytes in 1,085 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -330,7 +336,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 21 main game/engine matching gaps and the remaining game module,
+Prioritize the 20 main game/engine matching gaps and the remaining game module,
 menu/save/boot and trial/editor code, then return to humanisation, game data
 ownership and indirect-call boundaries. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -369,7 +375,7 @@ instance's original read-after-free and slot-dependent palette/UV patching.
 The 664-byte caption renderer and 24 bytes of caption buffer state now match too.
 The per-page counters are named as glyph counts through packing, placement and
 presentation; the overlapping VRAM regions and unchecked cursor are preserved.
-There are 83 remaining nonmatching draft instances across the game-code scope.
+There are 81 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -20659,3 +20665,47 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 ./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
 files. Logs, the verification snapshot and unchanged totals are retained beside
 the static comparison evidence. The active goal remains incomplete.
+
+## Matching attack playback in GAME and TRIAL (2026-11-28)
+
+Starting from e45836a, ControlCurrentActorAttack now matches both complete bodies:
+GAME 8002a450..8002ba28 / 5,592 bytes and TRIAL 80029804..8002ad28 / 5,412 bytes.
+Their 92-byte switch tables at 8001270c and 80012630 also match. Both wrappers
+move from nonmatching/ to src/ and become ordinary G8 C units. The shared source
+retains main's map-specific fire-arrow path and trial's ordinary-arrow behavior.
+
+Separate signed stealth-range tests reproduce the original two comparisons.
+A dedicated four-projectile counter stops that loop from extending the combo
+variable's allocation. Explicit contact-result/retry branches reproduce the
+original collision traversal: exhausted contacts advance the outer part loop,
+non-weapon contacts advance the iterator immediately, and weapon clashes publish
+both disabled flags before voice/spark effects and recoil. This prevents the
+nested-loop constant hoist that previously spilled the entry weapon pointer;
+both images now have their original 88-byte frames, with all registers, calls,
+branches and operation order exact. No padding, forced registers, volatile
+barriers or compiler-profile changes were used.
+
+The ignored investigation is .build/attack-playback-guards-20261128/. Signed-guard
+and flag-only variants still had the 96-byte frame. An explicit contact backedge
+recovered frame 88, separate projectile lifetime reduced the main difference to
+six words, and the non-weapon retry path closed those part/offset register words.
+The retained canonical source, comparison listings, hashes, verification snapshot
+and totals are recorded there. The camera's frame gap remains unresolved and
+received no source change.
+
+There are now 1,419 matching game instances plus 36 retained SDK instances and
+81 remaining game drafts. GAME has 494 game matches / 20 drafts and 296,856 C
+text bytes in 390 units; TRIAL has 494 / 29 and 220,244 C text bytes in 370 units.
+The provisional censuses remain 520 and 529, including six handwritten game
+functions in each. Total C coverage is 683,148 text bytes / 1,085 units, 12,612
+rodata, 1,421 sdata and 125,347 data bytes / 213 data-only units. The two new
+matching instances add 11,004 text bytes and 184 switch-table bytes.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
+files. The historical attack-check source reference and trial draft list only
+follow the source moves; no game runtime checks were added or run. SDK recovery
+and humanisation passes remain deferred. Continue with the remaining game/engine
+matching gaps, including the separate attack-entry controller's eight register
+words in each image. Whole-image game source/data ownership and later readability
+work remain incomplete; the goal stays active.

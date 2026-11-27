@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,417 matching game C functions across thirteen images**, counting shared
+There are **1,419 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
+separately. GAME.EXE has 494 matching game C functions, 20 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 493 matching game
-functions, 30 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 494 matching game
+functions, 29 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -321,9 +321,9 @@ character unlocks. Its first input test still consumes an uninitialized full
 word; subsequent pad values are signed shorts.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **493 matching game C functions** and eighteen
-retained SDK functions. Together they account for 291,264 text bytes. It also has
-2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
+GAME.EXE currently contains **494 matching game C functions** and eighteen
+retained SDK functions. Together they account for 296,856 text bytes. It also has
+2,430 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed
@@ -335,7 +335,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 21 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 20 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -571,9 +571,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **493 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 214,832 text bytes in
-369 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **494 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 220,244 text bytes in
+370 units, 4,017 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -769,14 +769,16 @@ verify this handoff, actual swimming/recovery and the disabled breath-item effec
 Four death sequences execute 192 item ticks, sixteen real drops through landing
 and 620 supplied draws. Terrain, poses, animation selection/timing, equipment and
 presentation remain supplied; these are CPU/source checks, not ordinary play.
-All twelve trial actor-state handlers now have readable source. Attack entry and
-attack playback remain two complete nonmatching drafts covering 6,888 retail
-text bytes. They share the main drafts, preserving trial's E0/F0 stealth
-entry restriction, unchanged kind-two stealth styles, ordinary arrows on every
-map, knockback item drops and airborne blood on map twelve. Hurt preserves
-the original recoil and signed delay behavior. Attack entry retains eight register
-differences, and attack playback its frame/register-allocation mismatch; those
-two remain outside exact-C coverage. Another 5,308 combat cases pass
+All twelve trial actor-state handlers now have readable source. Attack playback
+now matches all 5,412 trial bytes and its 92-byte switch table, together with
+main's 5,592-byte body and table. The shared source retains trial's ordinary
+arrows on every map and the original collision retry, recoil and trail behavior.
+Attack entry remains a complete 1,476-byte nonmatching trial draft with eight
+register differences, preserving its E0/F0 restriction and unchanged kind-two
+stealth styles. Hurt retains knockback item drops, airborne blood on map twelve
+and its original recoil and signed delay behavior. The historical combat checks
+below predate the matching-only scope; no runtime checks accompany this increment.
+Another 5,308 combat cases pass
 retail/rebuilt/independent C through full returns.
 A 64-tick hurt/death sequence also runs 64 actual item ticks, four real drops
 through landing and 256 supplied draws. Motion selection, posed roots, equipment,
