@@ -184,7 +184,7 @@
 80033168	556	ThinkActorSleep	Descriptive name; exact JP C in src/game.exe/actor_sleep.c; instruction/oracle provenance in SOURCES.md
 80033394	1212	NoticeCurrentActorCorpse	Exact src/game.exe/actor_corpse_notice.c and shared controller; observer cycling, category filters, vertical-distance weighting and short result preserve the complete body
 80033850	216	ThinkActorPatrol	Descriptive name; exact JP C in src/game.exe/actor_patrol.c; instruction/oracle provenance in SOURCES.md
-80033928	1712	ThinkActorBait	Reviewed full JP body/callers and nonmatching/game.exe/actor_bait.c; complete behavior-checked C draft, not matching coverage
+80033928	1712	ThinkActorBait	Exact complete src/game.exe/actor_bait.c; original 80-byte frame, short skip/input state, separate ledge/range/water exclusions and live sight-range reload preserve perception, restoration and pursuit
 80033fd8	452	ThinkActorWatch	Descriptive name; exact JP C in src/game.exe/actor_watch.c; instruction/oracle provenance in SOURCES.md
 8003419c	252	ThinkActorInvestigate	Descriptive name; exact JP C in src/game.exe/actor_investigate.c; instruction/oracle provenance in SOURCES.md
 80034298	760	ThinkActorCorpse	Exact shared C; corpse-position approach, contact/facing steering branches, kind-filtered alert, voice and home publication, random idle callback and held/random turning input

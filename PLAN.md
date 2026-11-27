@@ -42,7 +42,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 495 |
+| GAME.EXE | 496 |
 | TRIAL.EXE | 501 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,429 |
+| Total, counting shared functions once per image | 1,430 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -123,7 +123,7 @@ their setup, contact, terrain and actor-physics consumers. Paired trap IDs retai
 ALT labels where their layout distinction remains unresolved. Both four-direction
 trial trap-offset tables now have matching C initializers (32 bytes).
 
-GAME.EXE also has 19 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 18 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 22 game/engine
@@ -143,6 +143,8 @@ one-based face thresholds, strict comparison and original RNG/UV behavior intact
 Corpse-investigation AI now matches all 760 GAME and 708 trial-module bytes.
 Its shared source names the approach/look-around phases and idle callback slot,
 retaining each image's alert filter and random versus fixed idle callback.
+Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
+including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
 game data-module bodies also match. The trial map editor has seven drafts and
 35 matching functions / 21,888 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
@@ -344,7 +346,7 @@ introduction, player approach, facing and destination phases are named, as are
 the mission loop's completion/failure/fade phases and editor/menu entry modes.
 Its original timer, enemy count, mode, protection phase and character pack
 prefixes also have matching C initializers. These readability/data changes add
-no matching functions; the mission and editor drafts still need instruction matching.
+no matching functions; the remaining editor drafts still need instruction matching.
 
 GAME and TRIAL now share matching source for all 2,788 bytes of camera poses,
 mode selectors and stealth origins, plus their smoothing defaults and initialized
@@ -352,9 +354,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,465 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,429 game-code total.
-Matching C owns 705,040 text bytes in 1,095 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,466 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,430 game-code total.
+Matching C owns 706,752 text bytes in 1,096 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -363,7 +365,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 19 main game/engine matching gaps and the remaining game module,
+Prioritize the 18 main game/engine matching gaps and the remaining game module,
 menu/save/boot and trial/editor code, then return to humanisation, game data
 ownership and indirect-call boundaries. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -21193,3 +21195,47 @@ still precede humanisation, and no SDK recovery or game runtime checks are added
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 After formatting the historical source-list edit, ./dev.sh ./Build test passes
 all 37 build-tool tests and lint/format checks for 297 Python files.
+
+
+## Complete main bait AI match (2026-11-28)
+
+Starting from 5c98880, ThinkActorBait now matches its entire 1,712-byte span at
+80033928..80033fd8 and the original 80-byte frame. Its source moves from
+nonmatching/game.exe/actor_bait.c to src/game.exe/actor_bait.c. The sight-skip
+state and scan input are signed shorts; the two completed player-scan paths
+return the idle input, while the alert and near-bait paths retain direct zero
+returns. Separate ledge, range/angle and water-hide exclusions recover the
+original player-pointer reload and register allocation. The crouched notice
+range reads CurrentActor->sight_range again after publishing the standing range.
+No padding, fixed registers, volatile barriers or compiler-profile changes are
+used. Matching covers every perception, restore, terrain-ray and pursuit path.
+
+Current coverage is 1,430 matching game-function instances plus 36 retained SDK
+instances, with 70 tracked game drafts. GAME has 496 game matches, 18 drafts and
+six handwritten game functions. Its C text is 300,740 bytes / 392 units.
+Aggregate C text is 706,752 bytes / 1,096 units; data totals remain 12,680 rodata,
+1,421 sdata and 125,347 data bytes / 213 data-only units.
+
+Ignored .build/bait-branch-matching-20261128/ contains the fresh baseline, return
+state/visibility-branch comparisons and canonical byte evidence. The historical
+check_actor_bait.py only follows the moved source path and is not executed.
+
+Other matching investigations from this increment remain outside coverage:
+
+- Editor main loop: local-width, polling and reset-handler variants do not close
+  the placement-count/reset-counter address-allocation difference. Its canonical
+  1,496-byte draft remains unchanged against 1,508 original bytes. Evidence:
+  .build/editor-state-matching-20261128/.
+- Mission selector: shared file/model-name storage, a camera-target vector view,
+  separate unlock/visible-mission counters, initial-state ordering and interleaved
+  portrait coordinates recover more original instructions. The best coherent
+  scalar candidate emits 3,700 against 3,708 bytes; backdrop copying/width reloads,
+  signed arrow flags and some register/row scheduling remain unresolved. Changing
+  shared layout flags to signed also breaks the already matching title, so the
+  header is unchanged. Evidence: .build/mission-selector-state-20261128/.
+
+Continue the remaining game/trial engine, standalone and module matches before
+humanisation. SDK recovery and game runtime verification remain outside the work.
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks are added or run.

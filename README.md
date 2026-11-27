@@ -86,9 +86,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,429 matching game C functions across thirteen images**, counting shared
+There are **1,430 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
+separately. GAME.EXE has 496 matching game C functions, 18 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 501 matching game
 functions, 22 complete nonmatching game drafts and six reviewed handwritten
@@ -322,8 +322,8 @@ character unlocks. Its first input test still consumes an uninitialized full
 word; subsequent pad values are signed shorts.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **495 matching game C functions** and eighteen
-retained SDK functions. Together they account for 299,028 text bytes. It also has
+GAME.EXE currently contains **496 matching game C functions** and eighteen
+retained SDK functions. Together they account for 300,740 text bytes. It also has
 2,430 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -336,7 +336,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 19 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 18 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -2057,12 +2057,12 @@ with shared readable source and the original 96-byte frames. Its old draft's
 72 owned cases and 32,200 JP corpse records remain historical fixture evidence;
 no runtime check is required for the matching source.
 
-The complete bait program is reconstructed in `nonmatching/game.exe/actor_bait.c`.
-It passes 181 owned cases and all 3,000 existing JP bait records with actual
-terrain queries. Movement/look callbacks are supplied in private replay; four
-owned integration cases execute them directly. The draft emits 1,676 bytes
-against retail 1,712, with frame 72 versus 80 and register/scheduling differences;
-it remains outside matching coverage.
+The complete bait program now matches all 1,712 bytes in
+`src/game.exe/actor_bait.c`, including its original 80-byte frame. Signed-short
+skip/input state, separate ledge/range/water exclusions and live sight-range
+reloads recover the original perception, restoration and pursuit instructions.
+Its earlier 181 fixture cases and 3,000 JP records remain historical evidence;
+no game runtime checks were run for this match.
 
 Investigation, fleeing, confusion and combo-input selection match another 1,240
 text bytes. The corpse-reaction draft emits the original 760 bytes with 22

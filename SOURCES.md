@@ -24737,3 +24737,49 @@ text 6028324f8b13fc0d322cbe663204cfa28f32bf0dc655dd32b07c8be8b4a6c953.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 After formatting the historical source-list edit, ./dev.sh ./Build test passes
 all 37 build-tool tests and lint/format checks for 297 Python files.
+
+
+## Main bait AI exact source and remaining controller investigations (2026-11-28)
+
+Primary evidence is Japanese GAME.EXE, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b.
+ThinkActorBait at 80033928..80033fd8 now compiles from src/game.exe/actor_bait.c
+to all 1,712 original bytes with the pinned GCC 2.8.1 / maspsx profile.
+The original 80-byte frame and all eight saved registers are reproduced.
+
+Both the skip flag and idle scan input are signed shorts. The input is returned
+for terrain obstruction and completed recognition, with direct zero returns
+for an alert or close bait. This retains the original initial zero/copy without
+adding unused storage. Separate ledge, range/angle and water-hide conditions
+recover the live PlayerActor reload at 80033bc4..80033bd0 and the original saved
+register allocation. The crouched sight-range calculation reloads the actor's
+sight_range after the standing-range publication, retaining LH at 80033c2c.
+The complete comparison also covers strict thresholds, short ray-step halving,
+unbounded registry lookup, thinking/target resets and movement/look callbacks.
+
+No T1 implementation or symbol name is imported for this match. Read-only
+context searches in ../tenchu-decomp (78c1d9725eb5bd7da87b974ab87a3395f36619d8)
+include src/main.exe/THINK.C and FILEIO.C, and src/menu.exe/MISSION.C and
+CHARACTER.C for the concurrent selector investigation; their different code is
+not evidence of T2 instruction identity. The research/viewer revisions remain
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and
+677cdc1f37710eec17b0479e7714dc3be09f2003 respectively.
+../tenchu-shinobi-gaisen-pc is absent from this workspace.
+
+Ignored evidence: .build/bait-branch-matching-20261128/, with source variants,
+original/compiled listings and canonical hashes:
+source 5548b7509c6b6e18196d8a8a5453683ac75ad3499d477bbc678c7192c19aad0d;
+text ad485da7021717ae78cc33ab0a76df0b733d4fe4a1c0164cb47f4910b750e3ad.
+The historical bait checker follows the source move but is not imported or run.
+
+The editor-loop and mission-selector comparisons are recorded separately under
+.build/editor-state-matching-20261128/ and
+.build/mission-selector-state-20261128/. Editor address hoisting remains
+nonmatching. Selector local reuse, camera vector ownership and statement order
+improve the comparison, but no full match is claimed or adopted. Signed layout
+flags match its two arrow constants but regress the title; shared declarations
+remain unchanged. These diagnostics use only compilation and static comparisons.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks are added or run.

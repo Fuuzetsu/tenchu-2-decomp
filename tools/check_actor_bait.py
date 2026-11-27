@@ -382,7 +382,7 @@ def main():
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before bait checks")
     code = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_bait.c",
+        ROOT / "src/game.exe/actor_bait.c",
         DRAFT,
         [
             "CurrentActorThinking",

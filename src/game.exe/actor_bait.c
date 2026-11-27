@@ -1,18 +1,19 @@
 #include "actor_ai.h"
 
-/* Frame, register allocation and scheduling differences remain; see PLAN.md. */
-
 int abs(int value);
 
 short ThinkActorBait(void)
 {
     VECTOR position;
     SVECTOR step;
-    int skip = 0;
+    short input;
+    short skip;
     int x, y, z, distance, vertical_limit, count, index;
     short crouched;
     ActorPlacement *placement;
 
+    skip = 0;
+    input = 0;
     position = *CurrentActorPosition;
     if (ActorAlertTimer)
     {
@@ -51,11 +52,22 @@ short ThinkActorBait(void)
             ActorVisibility = ACTOR_SIGHT_UNCHANGED;
             skip = 1;
         }
-        else if ((PlayerActor->state == ACTOR_STATE_LEDGE && y >= 0) ||
-                 abs(y) >= vertical_limit || abs(y) > 4999 ||
+        else if (PlayerActor->state == ACTOR_STATE_LEDGE && y >= 0)
+        {
+            ActorVisibility = ACTOR_SIGHT_LOST;
+            skip = 1;
+        }
+        else if (abs(y) >= vertical_limit ||
+                 abs(y) > 4999 ||
                  distance >= ActorSightRanges[crouched].forget ||
-                 ActorFacingAngle >= 700 || (ActorFacingAngle >= 350 && crouched) ||
-                 (PlayerActor->motion.action == ACTOR_ACTION_WATER_HIDE && CurrentActor->state != ACTOR_STATE_WATER))
+                 ActorFacingAngle >= 700 ||
+                 (ActorFacingAngle >= 350 && crouched))
+        {
+            ActorVisibility = ACTOR_SIGHT_LOST;
+            skip = 1;
+        }
+        else if (PlayerActor->motion.action == ACTOR_ACTION_WATER_HIDE &&
+                 CurrentActor->state != ACTOR_STATE_WATER)
         {
             ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;
@@ -63,7 +75,7 @@ short ThinkActorBait(void)
         if (!skip)
         {
             ActorSightRanges[0].notice = CurrentActor->sight_range;
-            ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
+            ActorSightRanges[1].notice = CurrentActor->sight_range * 7 / 10;
             if (distance < ActorSightRanges[crouched].notice)
             {
                 position.vy += 400 - (short)CurrentActor->height;
@@ -85,7 +97,7 @@ short ThinkActorBait(void)
                 if (TraceTerrainRay(&position, &step, count))
                 {
                     ActorVisibility = ACTOR_SIGHT_LOST;
-                    return 0;
+                    return input;
                 }
                 CurrentActor->destination = *PlayerActor->position;
                 if (distance < ActorSightRanges[crouched].recognize)
@@ -100,7 +112,7 @@ short ThinkActorBait(void)
                     CurrentActorThinking->bait = 0;
                     CurrentActor->target = PlayerActor;
                     ActorVisibility = ACTOR_SIGHT_RECOGNIZED;
-                    return 0;
+                    return input;
                 }
             }
         }
