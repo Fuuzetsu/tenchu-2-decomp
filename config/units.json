@@ -9356,6 +9356,159 @@
         "start": "0x728f8",
         "size": 155
       }
+    },
+    {
+      "source": "src/trial.exe/stub_map_effect.c",
+      "start": "0x1dc34",
+      "size": 8,
+      "functions": [
+        "func_8002f434"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_explosion_effect.c",
+      "start": "0x218f8",
+      "size": 8,
+      "functions": [
+        "func_800330f8"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_flame_effect.c",
+      "start": "0x21b64",
+      "size": 8,
+      "functions": [
+        "func_80033364"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_impact_effect.c",
+      "start": "0x24004",
+      "size": 8,
+      "functions": [
+        "func_80035804"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_quad_effects.c",
+      "start": "0x25ea0",
+      "size": 40,
+      "functions": [
+        "func_800376a0",
+        "func_800376a8",
+        "func_800376b0",
+        "func_800376b8",
+        "func_800376c0"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_splash_effects.c",
+      "start": "0x26b5c",
+      "size": 24,
+      "functions": [
+        "func_8003835c",
+        "func_80038364",
+        "func_8003836c"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_story_effects.c",
+      "start": "0x27dec",
+      "size": 24,
+      "functions": [
+        "func_800395ec",
+        "func_800395f4",
+        "func_800395fc"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040580.c",
+      "start": "0x2ed80",
+      "size": 8,
+      "functions": [
+        "func_80040580"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040590.c",
+      "start": "0x2ed90",
+      "size": 8,
+      "functions": [
+        "func_80040590"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_800405a0.c",
+      "start": "0x2eda0",
+      "size": 8,
+      "functions": [
+        "func_800405a0"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_800405c8.c",
+      "start": "0x2edc8",
+      "size": 8,
+      "functions": [
+        "func_800405c8"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_800405d8.c",
+      "start": "0x2edd8",
+      "size": 8,
+      "functions": [
+        "func_800405d8"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_800405e8.c",
+      "start": "0x2ede8",
+      "size": 8,
+      "functions": [
+        "func_800405e8"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_800405f8.c",
+      "start": "0x2edf8",
+      "size": 16,
+      "functions": [
+        "func_800405f8",
+        "func_80040600"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040610.c",
+      "start": "0x2ee10",
+      "size": 8,
+      "functions": [
+        "func_80040610"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040620.c",
+      "start": "0x2ee20",
+      "size": 8,
+      "functions": [
+        "func_80040620"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040640.c",
+      "start": "0x2ee40",
+      "size": 8,
+      "functions": [
+        "func_80040640"
+      ]
+    },
+    {
+      "source": "src/trial.exe/stub_item_80040658.c",
+      "start": "0x2ee58",
+      "size": 8,
+      "functions": [
+        "func_80040658"
+      ]
     }
   ],
   "trial/datamng.bin": [

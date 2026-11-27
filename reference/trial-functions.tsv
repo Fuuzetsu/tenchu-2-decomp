@@ -159,6 +159,7 @@
 8002ed18	1780	InitEffects	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f40c	32	ResetEffectSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8002f42c	8	InitMapEffects	Verified TRIAL mission-entry caller and complete empty body; trial omits campaign weather setup; exact target C
+8002f434	8	func_8002f434	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 8002f43c	8	ClearMapEffects	Verified TRIAL mission-cleanup caller and complete empty body; trial retains map/weather state; exact target C
 8002f444	288	DrawEffects	Verified TRIAL instructions/caller/table: shared dispatcher omits campaign UpdateMapEffects call; exact target rebuild
 8002f564	88	ResetEffects	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -198,9 +199,11 @@
 80032788	960	DrawEmberSpriteEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80032b48	236	SpawnHitSparks	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80032c34	1220	SpawnExplosion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800330f8	8	func_800330f8	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 80033100	8	SpawnActorHealing	Verified empty trial entry; damage/swimming/item callers 80021ac4/80027b60/8002961c, unchanged owned state and actual breath-item handoff verified; exact C
 80033108	404	SpawnActorBurn	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003329c	200	SpawnFlame	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80033364	8	func_80033364	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 8003336c	60	CreateLineTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800333a8	340	DrawLineTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800334fc	88	UpdateLineTrail	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -222,6 +225,7 @@
 80035390	432	SpawnImpactParticles	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80035540	460	SpawnDirectionalBlood	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003570c	248	SpawnNarrowImpactParticles	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+80035804	8	func_80035804	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 8003580c	44	SpawnHitBlood	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80035838	1308	SpawnBlood	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80035d54	232	InitRain	Verified trial variant of GAME.EXE C; always clears thunder callback without campaign sequence/mode selection; exact target rebuild
@@ -249,11 +253,19 @@
 80037334	244	DrawFlatQuad	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80037428	80	CreateQuadEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80037478	552	DrawQuadEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800376a0	8	func_800376a0	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800376a8	8	func_800376a8	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800376b0	8	func_800376b0	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800376b8	8	func_800376b8	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800376c0	8	func_800376c0	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 800376c8	64	CreateWaterRipple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80037708	1904	DrawWaterRipple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80037e78	112	SpawnWaterRipple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80037ee8	388	SpawnWaterSpray	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003806c	752	SpawnWaterSplash	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+8003835c	8	func_8003835c	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80038364	8	func_80038364	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+8003836c	8	func_8003836c	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 80038374	172	CreateFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038420	104	DrawFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038488	1720	CreateModelFragments	Exact complete shared GAME.EXE C, 1720 bytes and original 152-byte frame; one-based face threshold retains strict division comparison, RNG order and repeated u0 writes; no SDK source recovery
@@ -261,6 +273,9 @@
 80038f20	416	SpawnDispersingSmoke	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800390c0	964	DrawDispersingSpriteEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039484	360	DrawStorySprite	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
+800395ec	8	func_800395ec	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800395f4	8	func_800395f4	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800395fc	8	func_800395fc	Exact C for original empty return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 80039604	300	SpawnAmbientWaterRipple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039730	260	SpawnAmbientImpact	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80039834	268	DrawWorldLine	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -332,7 +347,19 @@
 80040550	8	UseActorHealingRice	Verified trial medicine caller at 80029608; retail returns zero without changing actor state; exact C
 80040558	8	RestoreActorBreath	Verified swimming caller at 80027b50; retail returns zero without changing breath; exact C
 80040570	8	PlaceActorMine	Verified item caller at 800294c4; retail returns null without allocation; exact C
+80040580	8	func_80040580	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80040590	8	func_80040590	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800405a0	8	func_800405a0	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800405c8	8	func_800405c8	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800405d8	8	func_800405d8	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800405e8	8	func_800405e8	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+800405f8	8	func_800405f8	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80040600	8	func_80040600	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80040610	8	func_80040610	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80040620	8	func_80040620	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
+80040640	8	func_80040640	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 80040648	8	ResurrectActor	Exact retail zero-return entry called by both damage revival branches; retains consumed inventory without dry-land revival
+80040658	8	func_80040658	Exact C for original zero return; no direct jump/call or aligned stored pointer found in trial host/modules; game-region boundary reviewed, semantic role and original parameters unresolved
 80040668	304	GetActorTerrainPitch	Exact shared main C; trial endpoint call 800413a8, live actor/terrain reads, signed pitch gate and clamp verified
 80040798	1164	PushCameraFromWalls	Exact shared main C and 64-byte table at 80012a98; placement/first-person callers and all cardinal/diagonal thresholds verified
 80040c24	172	GetVectorRotation	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

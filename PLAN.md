@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 486 |
-| TRIAL.EXE | 454 |
+| TRIAL.EXE | 481 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,14 +49,18 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,353 |
+| Total, counting shared functions once per image | 1,380 |
 
 GAME.EXE also has 28 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 42 game/engine
-drafts and six handwritten game functions. Its bounded census has 502 reviewed
-entries and 27 remaining unclassified eight-byte bodies. Four null-returning item
+drafts and six handwritten game functions. Its bounded census has 529 reviewed
+entries: 481 matching C, 42 drafts and six handwritten functions. The latest
+27 matches recover complete original eight-byte bodies, fifteen empty returns
+and twelve zero returns. Their semantic roles and original parameters remain
+unidentified; this closes boundary gaps without completing humanisation or
+whole-image source/data ownership. Four null-returning item
 creators, fifteen inert dispatch handlers and the complete 29-entry item table
 now match. The count of drafts includes two existing shared bodies omitted from
 earlier reference counts; source matching has not regressed. The complete
@@ -235,9 +239,9 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
-The total of 1,389 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,353 game-code total.
-Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,279 sdata
+The total of 1,416 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,380 game-code total.
+Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,279 sdata
 and 119,772 data bytes with 182 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -18547,3 +18551,36 @@ All ten affected data-only spans match independently. Required
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Evidence is ignored under .build/actor-thinking-config-20261127/.
 No game runtime checks or SDK recovery were added.
+
+
+## Trial stub boundaries and exact bodies (2026-11-27)
+
+Starting from c4cad3d, the 27 remaining unreviewed entries in the bounded trial
+region 800146c0..800595f8 now have matching C: fifteen empty-return bodies in
+the effects region and twelve zero-return bodies among disabled item routines.
+Each original body is eight bytes, not an unfinished larger implementation.
+Eighteen new source units own all 216 text bytes. Their address-based function
+names deliberately retain uncertainty about original roles and parameter lists.
+
+The refreshed inventory has 529 reviewed entries, no remaining entries lacking
+a reviewed boundary and no gaps inside this region. Full aligned-word and J/JAL
+scans of the hash-checked trial host and its three modules found no direct jump,
+call or stored pointer to these 27 entries. Computed indirect targets remain
+possible. Boundary review and complete stub bodies do not establish semantic
+identities or complete the whole-image/data audit. Existing named disabled item
+handlers and their dispatch table are unchanged.
+
+TRIAL now has 481 matching game C functions, 42 complete nonmatching drafts and
+six handwritten game functions. Its matching C text, including eighteen retained
+SDK functions, is 203,276 bytes in 357 units. GAME remains at 486 game matches
+and 28 drafts. Global coverage becomes 1,380 game plus 36 retained SDK function
+instances, 634,564 C text bytes in 1,046 units. Data coverage stays at 9,027
+rodata, 1,279 sdata and 119,772 data bytes with 182 data-only units.
+
+All eighteen new spans match independently. Required ./dev.sh ./Build check-all
+passes all thirteen exact image comparisons; ./dev.sh ./Build test passes all
+37 build-tool tests and Python lint/format for 297 files. Static evidence stays
+ignored under .build/trial-boundary-review-20261127/. No game runtime checks or
+SDK recovery were added. The full goal remains active: continue the larger
+game/engine matching gaps, source readability and data ownership, followed by
+the remaining module and standalone menu/save/boot work.

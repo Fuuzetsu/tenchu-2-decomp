@@ -21697,3 +21697,63 @@ do not justify promoting the dispatcher. Read-only T1 context included
 ../tenchu-decomp/src/main.exe/FILEIO.C, src/main.exe/MISC.C and
 src/trial.exe/THINK.C at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; none establishes
 the missing T2 source form. No sibling repository was changed.
+
+
+## Trial original stub bodies and bounded census (2026-11-27)
+
+Primary input is hash-checked discs/jp/trial.exe, SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`. Existing
+reviewed neighbors and source ownership at this repository's c4cad3d establish
+the surrounding effect/item boundaries. No T1 identity, sibling source or SDK
+implementation is imported for these additions.
+
+The last 27 unreviewed entries in 800146c0..800595f8 are complete eight-byte
+bodies. Fifteen consist of words 03e00008 / 00000000 (return and empty delay
+slot); twelve consist of 03e00008 / 00001021 (return with zero result). Source
+names retain their addresses, because neither original semantic identity nor
+parameter list is established. The C return types express the observed empty
+or zero result; they do not establish the original prototypes.
+
+| Source under src/trial.exe/ | Entries | Text bytes | Neighbor context |
+| --- | --- | ---: | --- |
+| stub_map_effect.c | 8002f434 | 8 | InitMapEffects / ClearMapEffects |
+| stub_explosion_effect.c | 800330f8 | 8 | SpawnExplosion / SpawnActorHealing |
+| stub_flame_effect.c | 80033364 | 8 | SpawnFlame / CreateLineTrail |
+| stub_impact_effect.c | 80035804 | 8 | SpawnNarrowImpactParticles / SpawnHitBlood |
+| stub_quad_effects.c | 800376a0, a8, b0, b8, c0 | 40 | DrawQuadEffect / CreateWaterRipple |
+| stub_splash_effects.c | 8003835c, 64, 6c | 24 | SpawnWaterSplash / CreateFragmentEffect |
+| stub_story_effects.c | 800395ec, f4, fc | 24 | DrawStorySprite / SpawnAmbientWaterRipple |
+| stub_item_80040580.c | 80040580 | 8 | disabled item cluster |
+| stub_item_80040590.c | 80040590 | 8 | disabled item cluster |
+| stub_item_800405a0.c | 800405a0 | 8 | disabled item cluster |
+| stub_item_800405c8.c | 800405c8 | 8 | disabled item cluster |
+| stub_item_800405d8.c | 800405d8 | 8 | disabled item cluster |
+| stub_item_800405e8.c | 800405e8 | 8 | disabled item cluster |
+| stub_item_800405f8.c | 800405f8, 80040600 | 16 | disabled item cluster |
+| stub_item_80040610.c | 80040610 | 8 | disabled item cluster |
+| stub_item_80040620.c | 80040620 | 8 | disabled item cluster |
+| stub_item_80040640.c | 80040640 | 8 | immediately before ResurrectActor |
+| stub_item_80040658.c | 80040658 | 8 | disabled item cluster |
+
+A static scan of the complete trial payload and its three modules found no
+aligned stored address or J/JAL target for these 27 entries. Module inputs are
+discs/jp/modules/trial/datamng.bin (SHA-256
+`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`), mapmake.bin
+(`6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`) and
+menulay.bin (`24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266`).
+These negative scans do not rule out computed indirect targets. Known neighboring
+callers and the complete original instruction pairs support the reviewed code
+boundaries; proximity alone does not establish campaign-equivalent roles.
+
+Ignored .build/trial-boundary-review-20261127/ retains original words and
+neighbors in unreviewed.json, input hashes and negative reference results in
+all-input-references.json, individual exact-span results, and before/after
+inventories. The earlier span probes used filenames beginning unused_; the
+committed stub_ names avoid claiming that absence of direct references proves
+unreachability. After review, the bounded inventory has 529 reviewed entries
+and no gaps or unreviewed entries. It remains a provisional census rather than
+a complete image/data ownership denominator.
+
+The eighteen units add 216 matching text bytes and 27 image-local C bodies.
+Required check-all passes all thirteen exact images; test passes all 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
