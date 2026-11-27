@@ -2,7 +2,9 @@
 
 /* Action, clip identifier and resolved clip cache, including the terminator. */
 
-/* Trial actor kinds: 0x6b. */
+/* Trial actor kind 0x6b selects this table. Main retains an identical copy,
+ * but its kind 0x6b selects ActorMotions_ol_67; no main catalog entry selects
+ * this copy. Its intended main-game assignment remains unknown. */
 MotionRegistry ActorMotions_kizoku_6b[16] = {
     {ACTOR_ACTION_NORMAL_IDLE, 1306, 0},
     {ACTOR_ACTION_NORMAL_FORWARD, 1307, 0},

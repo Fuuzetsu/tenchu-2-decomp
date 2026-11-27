@@ -196,3 +196,20 @@ PROVIDE(ActorMotions_taka_73 = 0x800d6f90);
 PROVIDE(ActorMotions_horse_78 = 0x800d7018);
 PROVIDE(ActorMotions_cat_7b = 0x800d7050);
 PROVIDE(ActorMotions_niwatori_72 = 0x800d70d0);
+
+/* Retained motion registrations not selected by the main actor catalog. */
+PROVIDE(ActorMotionTerminators_players = 0x800d39c8);
+PROVIDE(ActorMotionTerminators_seki_kagami = 0x800d3b28);
+PROVIDE(ActorMotionTerminators_genbu = 0x800d3c60);
+PROVIDE(ActorMotionTerminators_byakko = 0x800d3d08);
+PROVIDE(ActorMotionTerminators_suzaku = 0x800d3e38);
+PROVIDE(ActorMotionTerminators_motosei_siun = 0x800d3f68);
+PROVIDE(ActorMotionTerminators_garan = 0x800d4008);
+PROVIDE(ActorMotionTerminators_boron = 0x800d40a0);
+PROVIDE(ActorMotionTerminators_motohide = 0x800d4130);
+PROVIDE(ActorMotionTerminators_yorojyu_toda = 0x800d4288);
+PROVIDE(ActorMotionTerminators_kamadoma = 0x800d4330);
+PROVIDE(ActorMotionTerminators_yuki_tahai = 0x800d4480);
+PROVIDE(ActorMotionTerminators_syaohai_group = 0x800d47e0);
+PROVIDE(ActorMotions_kizoku_6b = 0x800d6998);
+PROVIDE(UnassignedCivilianMotions = 0x800d6b10);

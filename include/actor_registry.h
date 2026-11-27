@@ -169,7 +169,8 @@ extern MotionRegistry ActorMotions_horse_78[];
 extern MotionRegistry ActorMotions_cat_7b[];
 extern MotionRegistry ActorMotions_niwatori_72[];
 
-/* Registrations specific to the trial actor catalog. */
+/* Additional registrations selected by the trial actor catalog. Main also
+ * retains an unselected copy of the Kizoku table. */
 extern MotionRegistry ActorMotions_matushin_10[];
 extern MotionRegistry ActorMotions_kiku_11[];
 extern MotionRegistry ActorMotions_kei_12[];

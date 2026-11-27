@@ -25,3 +25,9 @@ MotionRegistry ActorMotions_garan_e0[19] = {
     {ACTOR_ACTION_GUARD_RECOIL, 295, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_garan[1] = {
+    {-1, -1, 0},
+};

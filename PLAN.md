@@ -275,7 +275,7 @@ stack/register differences remain outside matching coverage.
 The total of 1,422 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,386 game-code total.
 Matching C owns 638,488 text bytes in 1,052 units, plus 9,648 rodata, 1,396 sdata
-and 124,307 data bytes with 205 data-only units. All thirteen images pass exact
+and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -19111,3 +19111,43 @@ both changed matching consumers. ./dev.sh ./Build test passes 37 build-tool test
 and Python lint/format for 297 files. The complete verification manifest and logs
 are saved with the ignored evidence. No game runtime checks or SDK recovery were
 added or run; the full matching/humanisation goal remains incomplete.
+
+
+## Remaining main motion-table ownership (2026-11-27)
+
+Starting from 4aefb84, the main data module gains 368 matching C data bytes:
+fifteen empty registrations in thirteen runs, a sixteen-row table identical to
+the selected trial Kizoku registration, and a fifteen-row unassigned civilian
+copy identical to trial's retained copy. Main kind 6b continues to select the
+OL registration at 800d6a90. No main catalog pointer selects the new spans;
+the intended main assignments remain unresolved.
+
+Eleven existing main-only source units extend over separately named negative
+registrations. Two main grouping files reuse shared player/Syaohai source and
+append their own empty records, leaving trial's extents unchanged. Two new main
+data-only units reuse the complete existing trial table definitions. Every one
+of the fifteen changed/new spans matches. The complete 800d2f68..800d7150 region
+now has contiguous C ownership: 16,872 bytes in eighteen source units.
+
+Main module coverage becomes 25,516 data bytes / 31 data-only units, with 661
+rodata bytes. Aggregate data ownership becomes 124,675 bytes / 207 data-only
+units. C text stays 638,488 bytes / 1,052 units, rodata 9,648 and sdata 1,396;
+function counts stay 1,386 game plus 36 retained SDK instances. This increment
+adds no complete function matches.
+
+A complete module span inventory now leaves only the selector's 3,732-byte body
+and 52-byte switch table, plus 31 zero bytes outside registered C ownership.
+Fifteen of those bytes are inter-object gaps; sixteen at 800d8f50 / 4 and
+800d8f78 / 12 remain unidentified storage. Matching the selector and resolving
+remaining semantic boundaries are still required. No whole-module or whole-goal
+completion is claimed. Static input/catalog/pointer evidence and all span checks
+are ignored under .build/main-motion-ownership-20261127/.
+
+Continue the remaining main/trial function matches, standalone/module code and
+humanisation. The full goal remains active; no runtime checks or SDK work run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored main-motion evidence directory contains both logs and
+verification.json. No runtime checks or SDK recovery were added or run. Source
+matching and humanisation of the remaining functions and boundaries stay open.

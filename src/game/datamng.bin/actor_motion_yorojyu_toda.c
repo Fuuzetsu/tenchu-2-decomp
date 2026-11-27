@@ -52,3 +52,9 @@ MotionRegistry ActorMotions_toda_f0[20] = {
     {ACTOR_ACTION_GUARD_RECOIL, 338, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_yorojyu_toda[1] = {
+    {-1, -1, 0},
+};

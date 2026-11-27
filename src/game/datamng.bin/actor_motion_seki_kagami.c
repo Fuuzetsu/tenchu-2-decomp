@@ -55,3 +55,9 @@ MotionRegistry ActorMotions_kagami_f2[21] = {
     {ACTOR_ACTION_GUARD_RECOIL, 1166, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_seki_kagami[1] = {
+    {-1, -1, 0},
+};

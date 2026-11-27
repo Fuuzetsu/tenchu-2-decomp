@@ -1,7 +1,8 @@
 #include "actor_registry.h"
 
-/* No trial actor-catalog pointer selects this copy. The complete registration
- * is identical to the isi, mati_o and mura1 civilian tables; it does not
+/* Neither main nor trial actor catalogs select their copy of this table.
+ * The complete registration is identical to the isi, mati_o and mura1 civilian
+ * tables; it does not
  * establish which actor, if any, was intended to select this separate copy. */
 MotionRegistry UnassignedCivilianMotions[15] = {
     {ACTOR_ACTION_NORMAL_IDLE, 701, 0},

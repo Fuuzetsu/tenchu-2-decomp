@@ -26,3 +26,9 @@ MotionRegistry ActorMotions_byakko_e4[20] = {
     {ACTOR_ACTION_GUARD_RECOIL, 238, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_byakko[1] = {
+    {-1, -1, 0},
+};

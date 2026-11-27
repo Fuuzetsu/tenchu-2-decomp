@@ -22676,3 +22676,64 @@ both changed matching consumers. ./dev.sh ./Build test passes 37 build-tool test
 and Python lint/format for 297 files. The complete verification manifest and logs
 are saved with the ignored evidence. No game runtime checks or SDK recovery were
 added or run; the full matching/humanisation goal remains incomplete.
+
+
+## Main motion-region gaps and trial counterparts (2026-11-27)
+
+Starting from 4aefb84ed6275555e3b589de6e226f1aaba25257, primary evidence is the
+hash-verified JP main and trial data modules described above. The main registry
+region is 800d2f68..800d7150. Before this increment, its sixteen source units
+owned 16,504 bytes; fifteen gaps held another 368 bytes. Every eight-byte record
+has signed-short action/clip fields and an initially null resolved-motion pointer.
+
+Thirteen gaps contain fifteen distinct {-1, -1, 0} registrations: three at
+800d39c8 and one each at 800d3b28, 800d3c60, 800d3d08, 800d3e38, 800d3f68,
+800d4008, 800d40a0, 800d4130, 800d4288, 800d4330, 800d4480 and 800d47e0.
+They are separate empty registrations, not extensions of the preceding arrays
+past their first negative action. Each is named by its surrounding source group;
+this records location, not a recovered intended actor identity.
+
+The 128-byte table at 800d6998 is identical to all sixteen rows of trial's
+ActorMotions_kizoku_6b at 800d7ee4, including clips 1306..1320, action ordering,
+zero caches and the terminator. The existing source
+src/trial/datamng.bin/actor_motion_kizoku_6b.c is reused without data changes.
+Trial kind 6b selects this registration, while main kind 6b selects
+ActorMotions_ol_67 at 800d6a90. No main actor-definition entry points at the
+retained Kizoku copy; sharing its known trial name does not assert main usage.
+
+The 120-byte table at 800d6b10 is identical to the fifteen-row trial
+UnassignedCivilianMotions at 800d805c. It also duplicates main isi, mati_o and
+mura1 registrations. Existing
+src/trial/datamng.bin/actor_motion_unassigned_civilian.c is reused; its original
+assignment remains unknown in both images. These are T2-to-T2 data comparisons;
+no sibling repository implementation, data or inferred T1 identity is imported.
+
+The complete 130-entry main actor catalog and its sentinel were checked for
+pointers into all fifteen gaps. None selects them. Four-byte-aligned literal
+pointer scans of GAME.EXE, game/datamng.bin, game/event.bin and game/movie.bin
+also find no candidate into these spans. This limited scan does not prove that
+computed addresses or indirect uses are impossible, so reachability and intended
+assignments remain explicitly unresolved.
+
+Eleven main-only source units gain separately declared trailing records. Main
+player and Syaohai grouping files include the shared existing registrations and
+then declare their extra records; the common source and trial extents stay
+unchanged. Two new main units own the retained full tables. Each of the fifteen
+changed/added data spans matches independently with the pinned default compiler,
+and the resulting eighteen spans cover exactly 16,872 contiguous bytes. Original
+selected arrays, their sentinels, pointers and mutable caches are untouched.
+
+Ignored evidence at .build/main-motion-ownership-20261127/ includes input hashes,
+per-gap rows/hashes, catalog and aligned-pointer findings, all match logs and
+region-ownership.json. module-remaining-spans.json inventories every remaining
+unowned byte in the 35,228-byte module: selector code 800d0c90 / 3,732 and its
+800d0b58 / 52 table, plus zero gaps of 3, 3, 7, 2, 4 and 12 bytes. The last
+sixteen bytes at 800d8f50 and 800d8f78 remain unidentified state. This audit does
+not promote the selector's one differing instruction or claim humanisation of
+unassigned storage. No complete function matches are added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored main-motion evidence directory contains both logs and
+verification.json. No runtime checks or SDK recovery were added or run. Source
+matching and humanisation of the remaining functions and boundaries stay open.

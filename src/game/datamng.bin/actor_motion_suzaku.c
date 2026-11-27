@@ -47,3 +47,9 @@ MotionRegistry ActorMotions_suzaku_f6[20] = {
     {ACTOR_ACTION_GUARD_RECOIL, 949, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_suzaku[1] = {
+    {-1, -1, 0},
+};

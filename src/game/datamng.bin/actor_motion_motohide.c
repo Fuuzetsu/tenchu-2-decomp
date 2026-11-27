@@ -23,3 +23,9 @@ MotionRegistry ActorMotions_motohide_f1[17] = {
     {ACTOR_ACTION_GUARD_RECOIL, 1151, 0},
     {-1, -1, 0},
 };
+
+/* Separate negative registrations following the main module tables. No
+ * actor-catalog pointer selects them; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_motohide[1] = {
+    {-1, -1, 0},
+};
