@@ -49,13 +49,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
 | trial/mapmake.bin | 35 |
-| MENU.EXE | 123 |
+| MENU.EXE | 124 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,428 |
+| Total, counting shared functions once per image | 1,429 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -168,8 +168,8 @@ Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
-switch table now match; the title controller remains a complete nonmatching
-draft. Card initialization, shutdown, synchronization and directory enumeration
+switch table now match. The complete 1,268-byte title controller also matches,
+sharing its movie-frame and menu-activation local through both movie paths. Card initialization, shutdown, synchronization and directory enumeration
 now match in MENU/SAVE/TRIAL, together with the save-file header initializer.
 Their shared poll controller and 20-byte switch table now also match in all
 three images, including both separate intermediate flag publications. Centered
@@ -198,8 +198,8 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 123 matching C, six
-handwritten functions and ten complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 124 matching C, six
+handwritten functions and nine complete drafts. The separate narrated
 prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
@@ -352,9 +352,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,464 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,428 game-code total.
-Matching C owns 703,772 text bytes in 1,094 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,465 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,429 game-code total.
+Matching C owns 705,040 text bytes in 1,095 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21165,3 +21165,31 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. Matching text/table bytes are the implementation evidence;
 no game runtime checks were added or run.
+
+
+## Standalone title controller match (2026-11-28)
+
+Starting from 9b63363, RunTitleMenu now matches all 1,268 bytes at
+8010fa3c..8010ff30, including its 64-byte frame. Its source moves from
+nonmatching/menu.exe/title.c to src/menu.exe/title.c. The two movie loops use
+the same state local that becomes the menu activation flag afterward. This real
+reuse recovers all 36 remaining register differences; the compiler profile is
+unchanged, with no extra locals or fixed registers. Both movie thresholds,
+input release gating, signed color postincrement, idle restart and cleanup remain
+exact, including carried input when neither movie runs.
+
+Current coverage is 1,429 matching game-function instances plus 36 retained SDK
+instances, with 71 tracked game drafts. MENU has 124 matching C functions,
+nine drafts and six handwritten game functions; C text is 39,536 bytes in
+89 units. Aggregate C text is 705,040 bytes / 1,095 units. Data totals remain
+12,680 rodata / 1,421 sdata / 125,347 data bytes, with 213 data-only units.
+
+Ignored .build/title-state-matching-20261128/ contains separate/shared state
+probes, the canonical source and exact original/compiled listings and hashes.
+The historical title checker now selects the source through the manifest and
+is not executed. This is matching work; the remaining standalone/engine drafts
+still precede humanisation, and no SDK recovery or game runtime checks are added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+After formatting the historical source-list edit, ./dev.sh ./Build test passes
+all 37 build-tool tests and lint/format checks for 297 Python files.

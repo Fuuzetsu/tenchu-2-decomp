@@ -91,10 +91,7 @@ def source_pack(symbols):
     ]
     wrapper = ROOT / ".build/fixtures/menu_title_source.c"
     wrapper.parent.mkdir(parents=True, exist_ok=True)
-    wrapper.write_text(
-        '#include "../../nonmatching/menu.exe/title.c"\n'
-        + "".join(f'#include "../../{u["source"]}"\n' for u in selected)
-    )
+    wrapper.write_text("".join(f'#include "../../{u["source"]}"\n' for u in selected))
     gp = sorted({n for u in selected for n in u.get("gp_externs", ())})
     code = compile_fixture(
         wrapper, CODE, gp, target="menu.exe", rodata_address=RODATA, data_address=DATA

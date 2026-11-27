@@ -81,7 +81,7 @@
 8010a4ac	384	ClearMenuScreen	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
 8010a7c4	84	SetMenuFontRegions	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
 8010f87c	448	main	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
-8010fa3c	1268	RunTitleMenu	Complete readable C draft; original-size body with register-allocation differences, excluded from matching count
+8010fa3c	1268	RunTitleMenu	Matching complete C and 64-byte frame; shared movie-frame/menu-activation state, both movie handoffs, retained input, selection, sprite fades and idle restart
 8011123c	376	DrawTitleFade	Complete JP instruction review and exact pinned C match; T2 menu callers and data verify descriptive name
 
 # Options flow and prompt cache.

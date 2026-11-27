@@ -86,7 +86,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,428 matching game C functions across thirteen images**, counting shared
+There are **1,429 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -155,7 +155,7 @@ and 136-byte frame; the terrain palette draft retains its original body length
 and stack size with address/register/scheduling differences.
 Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
-MENU.EXE has 123 matching game
+MENU.EXE has 124 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -163,11 +163,12 @@ loading and sound-effect playback. Model cleanup and the motion loader/manager
 also match; six shared handwritten renderer/spline functions are counted separately.
 Its records-number renderer, stage-name loader and screen layout/stage-order
 tables also match. MENU and SAVE share all five matching Tenchu heap routines.
-The title, records and separate narrated prologue controllers remain complete
-nonmatching drafts. MENU's startup memory-card controller and both switch tables
+The title controller now matches all 1,268 bytes; its two movie loops and menu
+activation share the original state local. Records and the separate narrated
+prologue remain complete nonmatching drafts. MENU's startup memory-card controller and both switch tables
 also match.
-Its bounded game-text census has 139 entries: 123 matching C, six handwritten
-functions and ten complete drafts, including shared font selection.
+Its bounded game-text census has 139 entries: 124 matching C, six handwritten
+functions and nine complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
 sequences, resource paths and complete Japanese briefing catalog match. The
 catalog has 29 three-line entries: eleven each for Rikimaru/Ayame and seven
@@ -1340,11 +1341,11 @@ not establish ordinary menu play, screen rendering or library source recovery.
 The standalone menu control increment adds ten matching functions / 2,496 text
 bytes, the startup font rectangles and the title's seven layout records.
 MENU.EXE now owns 18,132 C text bytes in 54 units, 92 read-only bytes and 70
-initialized layout bytes. Its complete 1,268-byte title draft has register
-allocation differences and remains outside the matching total. The title source
+initialized layout bytes at that earlier increment. The complete 1,268-byte
+title controller now also matches through shared movie/menu state. The title source
 preserves movie handoffs, release-before-press input, selection limits, signed
-copyright fading and inactivity restart. `./dev.sh python3 tools/check_menu_title.py`
-checks 368 helper cases, twelve bounded startup/dispatch cases and 78 complete
+copyright fading and inactivity restart. Historical `check_menu_title.py` evidence
+covered 368 helper cases, twelve bounded startup/dispatch cases and 78 complete
 title sessions / 82,703 presentations against retail, rebuilt and independently
 linked C. The layout is relocated and its original copy poisoned. Device/movie
 transport and other screen handlers are supplied; this adds no ordinary-play

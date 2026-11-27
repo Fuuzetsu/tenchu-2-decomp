@@ -24703,3 +24703,37 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. Matching text/table bytes are the implementation evidence;
 no game runtime checks were added or run.
+
+
+## Standalone title menu exact source (2026-11-28)
+
+Primary evidence is the pinned Japanese MENU.EXE, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8.
+RunTitleMenu at 8010fa3c..8010ff30 matches all 1,268 text bytes from
+src/menu.exe/title.c using the existing GCC 2.8.1 / maspsx profile. The frame is
+64 bytes; this function contributes no new data section.
+
+The original opening and title-movie frame indices occupy S4. The menu
+activation state then occupies the same register, with selection in S5. Using
+one state local across those distinct stages, instead of two scoped frame
+locals and a separate activation flag, recovers all 36 differing instruction
+words. Separate frame/activation or counter-reuse variants remain nonmatching;
+the complete source span, not register resemblance alone, is the acceptance
+criterion. No symbol identity or original spelling is inferred from the match.
+No sibling implementation is imported.
+
+Both movie paths and their 2690/213 frame limits, release-before-press input,
+choice bounds, postincremented colors, idle restart and cleanup remain exact.
+The original input register is still carried into the menu when neither movie
+runs. No protective initialization or runtime checks are introduced. The
+historical check_menu_title.py source list only follows the new manifest entry;
+the checker is not executed.
+
+Ignored evidence is in .build/title-state-matching-20261128/, including source
+variants, full byte-comparison results and canonical hashes:
+source 1c66b659274e8cc1907e3ab6bcd01429fd5531f9d3b5967d9a59f835f8bc6477;
+text 6028324f8b13fc0d322cbe663204cfa28f32bf0dc655dd32b07c8be8b4a6c953.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+After formatting the historical source-list edit, ./dev.sh ./Build test passes
+all 37 build-tool tests and lint/format checks for 297 Python files.

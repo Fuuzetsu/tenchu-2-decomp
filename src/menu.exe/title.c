@@ -8,7 +8,8 @@ extern int GameTick;
 
 short RunTitleMenu(void)
 {
-    int selection, buttons, previous, fade, active, i;
+    /* Movie frame index, then the menu activation flag. */
+    int selection, buttons, previous, fade, state, i;
     GsSPRITE *sprite;
 
     TitleImageLayout[3].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
@@ -18,20 +19,19 @@ short RunTitleMenu(void)
     selection = 0;
 
     if (TitleMovieFlags & TITLE_MOVIE_OPENING) {
-        int frame;
         OpenMenuMovie(OpeningMoviePath, 1);
         SetMasterVolume(127);
         SetMenuMovieVolume(-1);
-        frame = buttons = -1;
+        state = buttons = -1;
         BackgroundRed = BackgroundGreen = BackgroundBlue = 255;
         do {
-            frame = frame < 0 ? 0 : DecodeMenuMovieFrame();
+            state = state < 0 ? 0 : DecodeMenuMovieFrame();
             VSync(2);
             PresentFrame(-1);
             previous = buttons;
             buttons = ReadPadPorts();
         } while ((previous || (buttons != MENU_BUTTON_START &&
-                               buttons != MENU_BUTTON_CONFIRM)) && frame < 2690);
+                               buttons != MENU_BUTTON_CONFIRM)) && state < 2690);
         SetMenuMovieVolume(0);
         SetMasterVolume(0);
         CloseMenuMovie();
@@ -47,21 +47,20 @@ short RunTitleMenu(void)
     sprite->r = sprite->g = sprite->b = 0;
     OpenMenuMovie(TitleMoviePath, 0);
     if (TitleMovieFlags & TITLE_MOVIE_INTRO) {
-        int frame;
         SetMasterVolume(127);
         SetMenuMovieVolume(-1);
-        frame = buttons = -1;
+        state = buttons = -1;
         BackgroundRed = BackgroundGreen = BackgroundBlue = 0;
         do {
-            frame = frame < 0 ? 0 : DecodeMenuMovieFrame();
-            if (frame >= 213)
+            state = state < 0 ? 0 : DecodeMenuMovieFrame();
+            if (state >= 213)
                 DrawMenuImageLayout(TitleImageLayout);
             VSync(2);
             PresentFrame(-1);
             previous = buttons;
             buttons = ReadPadPorts();
         } while ((previous || (buttons != MENU_BUTTON_START &&
-                               buttons != MENU_BUTTON_CONFIRM)) && frame < 213);
+                               buttons != MENU_BUTTON_CONFIRM)) && state < 213);
         SetMenuMovieVolume(0);
         SetMasterVolume(0);
         fade = 0;
@@ -72,7 +71,7 @@ short RunTitleMenu(void)
         CloseMenuMovie();
     }
 
-    active = 0;
+    state = 0;
     GameTick = 0;
     for (;;) {
         /* Retail leaves buttons uninitialised when neither movie runs. The
@@ -86,9 +85,9 @@ short RunTitleMenu(void)
         if (previous == 0 && fade == 0) {
             if (buttons) {
                 GameTick = 0;
-                if (!active) {
+                if (!state) {
                     PlaySoundEffect(2, 127);
-                    active = -1;
+                    state = -1;
                     buttons = -1;
                 }
             }
@@ -121,7 +120,7 @@ short RunTitleMenu(void)
             sprite->r = sprite->g = sprite->b++;
         }
         DrawMenuImageLayout(TitleImageLayout);
-        for (i = 0; active && i < 3; i++) {
+        for (i = 0; state && i < 3; i++) {
             GsSPRITE *sprite;
             sprite = GetMenuSprite(1);
             sprite = SliceMenuSpriteVertical(sprite, 3, i);

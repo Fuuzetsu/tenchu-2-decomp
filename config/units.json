@@ -12051,6 +12051,17 @@
       }
     },
     {
+      "start": "0x1023c",
+      "size": 1268,
+      "source": "src/menu.exe/title.c",
+      "functions": [
+        "RunTitleMenu"
+      ],
+      "gp_externs": [
+        "TitleMovieFlags"
+      ]
+    },
+    {
       "start": "0x11a3c",
       "size": 376,
       "source": "src/menu.exe/title_fade.c",
