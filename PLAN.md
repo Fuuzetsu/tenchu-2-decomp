@@ -299,8 +299,8 @@ stack/register differences remain outside matching coverage.
 
 The total of 1,443 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,407 game-code total.
-Matching C owns 658,884 text bytes in 1,073 units, plus 11,949 rodata, 1,405 sdata
-and 125,267 data bytes with 209 data-only units. All thirteen images pass exact
+Matching C owns 658,884 text bytes in 1,073 units, plus 12,224 rodata, 1,421 sdata
+and 125,291 data bytes with 211 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -328,6 +328,8 @@ collision builder now also matches all 1,832 bytes, retaining its ordered layers
 short coordinate arithmetic and object-dependent ground suppression. The trial
 terrain face shader also matches all 1,584 bytes, with explicit bank/kind/corner
 table dimensions and matching source for 244 bytes of lighting/corner data.
+The chunk bounds, rotation corners, six visibility-limit rows and ten theme
+resource paths now have matching C ownership too, adding 315 initialized bytes.
 There are 93 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
@@ -19949,3 +19951,46 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored terrain-face-metadata evidence directory. No game runtime checks
 or SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Trial terrain geometry and resource-data ownership (2026-11-27)
+
+Starting from 20f75cd, two data-only source units recover another 315 original
+TRIAL bytes. terrain_geometry_data.c owns the sixteen-byte constant chunk bounds,
+the two writable four-corner rotation tables in sixteen small-data bytes, and
+all six visibility-limit pairs in twenty-four initialized data bytes. The six-row
+extent ends at the following menu digit-pointer table; current visibility
+thresholds select only rows four and five. The header now declares that extent
+and the bounds' read-only type. The complete chunk-builder draft remains byte
+identical to its previous 4,524-byte output; it still needs an exact match.
+
+terrain_resource_paths.c owns all ten theme-loader formats/directories in a
+259-byte read-only span. Preserve path case, theme+1 selection and the original
+extension/name differences. The following byte at 80012e13 is inter-unit alignment
+and remains preserved separately; no extra array element is added to claim it.
+The mutable corner/limit tables and the uninitialized model-header template remain
+distinct. No asset, template contents or guessed state variable is introduced.
+
+Function coverage remains 1,407 game plus 36 retained SDK instances, with 93
+nonmatching draft instances. TRIAL retains 209,824 C text bytes / 364 units and
+now owns 3,925 rodata, 484 sdata and 29,930 data bytes / 43 data-only units.
+Overall C coverage is 658,884 text bytes / 1,073 units, 12,224 rodata, 1,421 sdata
+and 125,291 data bytes / 211 data-only units. The 142 named actor actions and
+handwritten assembly counts do not change.
+
+Ignored .build/terrain-definition-data-20261127/ retains exact span/source evidence,
+the unchanged chunk-draft comparison and verification records. Additional
+lighting-cache, terrain-model shading and main attack-entry alternatives remain
+unadopted under .build/terrain-light-loads-20261127/,
+.build/terrain-shade-source-20261127/ and .build/attack-character-lifetime-20261127/.
+Indexed terrain faces restore the shader's original 712-byte length but not its
+loop constants/registers. Attack-entry character reuse does not resolve its eight
+instruction differences. T1's model-based item trails and scratchpad projection
+workspace do not explain T2's unused projectile stack area; do not add speculative
+locals to fill it. Continue the remaining main/trial engine matches, standalone
+flows, humanisation and game-code/data ownership. The complete goal stays active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. No game runtime check or SDK recovery ran. All logs and aggregate
+totals are in the ignored terrain-definition-data evidence directory.

@@ -23628,3 +23628,56 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored terrain-face-metadata evidence directory. No game runtime checks
 or SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 trial terrain geometry and theme-path initializers (2026-11-27)
+
+Starting from 20f75cd, the primary evidence is the JP TRIAL.EXE pinned by
+config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+Two ordinary-G8 data units now own these complete spans:
+
+| Source | Section | Address | File offset | Bytes | Original/linked SHA-256 |
+| --- | --- | --- | --- | ---: | --- |
+| src/trial.exe/terrain_geometry_data.c | rodata | 80012e14 | 0x1614 | 16 | 6b0216faae3c51fa15ca8f3a3ea73d4cfc4fa757d8040694f7ad442b19f2333e |
+| src/trial.exe/terrain_geometry_data.c | sdata | 80083e94 | 0x72694 | 16 | 826c01fe90223b40f205f98ef9a2e0fdfc537fe20c371d8f8040cdea891bc1b1 |
+| src/trial.exe/terrain_geometry_data.c | data | 8007a2a0 | 0x68aa0 | 24 | 0344dc6cec5e33f60446abac3ec178a3afd6f9fbe9394a78b48fab9fc2bc8004 |
+| src/trial.exe/terrain_resource_paths.c | rodata | 80012d10 | 0x1510 | 259 | fbc2b099bc8a4cb088bebb1af87e15c6cbbca60ac4b3ea2185bb600f3dff9997 |
+
+The original BuildTrialTerrainChunk instructions at 8004df98..8004f150 copy the
+four signed bounds before building the chunk and copy both four-short X/Z tables
+per source vertex. The existing complete draft expresses those accesses; its
+output remains 4,524 bytes with unchanged SHA-256
+e9bd0597c22f0d5979f3643001036aef0d00a1d9fc010eb462449479a0765a72
+after the constant-bounds declaration. The writable corner tables retain
+(-1000,1000,1000,-1000) and (1000,1000,-1000,-1000), with separate copies and
+rotation selection. Their span ends at the first menu digit string, 80083ea4.
+
+The matching src/trial.exe/terrain_visibility.c indexes signed X/Y pairs at
+8007a2a0; six rows end at TrialMenuDigitNames, 8007a2b8. Its distance checks
+25000..32767 reach rows four and five through ((distance >> 12) & 7) - 2.
+All six original rows remain writable and are initialized explicitly. Bounds,
+rotation corners and visibility limits retain their existing symbol addresses.
+
+The complete LoadTrialMapTheme draft at 8004c66c establishes the ten path
+arguments, theme+1 substitutions, separate terrain/object catalogs, texture
+archives and model archives. Each literal and internal compiler alignment byte
+matches. The last string terminator is at 80012e12; the zero at 80012e13 remains
+preserved inter-unit alignment before the bounds. The model-header template at
+800c0080 is mutable uninitialized storage cleared by that loader, not part of
+these initialized spans. No binary asset or guessed padding local is committed.
+
+Separate read-only comparison consulted ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/ITEM.C (the model-based shuriken
+trail setup and arrow control) and src/main.exe/game_types.h
+(ScreenProjectionWorkspace). These T1 layouts do not establish T2's missing
+projectile stack local. No T1 implementation, debug identity or SDK source is
+imported. Source alternatives remain ignored and unadopted.
+
+Ignored .build/terrain-definition-data-20261127/canonical-matches.json records
+these original/linked hashes and the unchanged chunk draft. Required
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are in the same ignored
+evidence directory. No game runtime checks or SDK recovery ran; remaining
+matching, humanisation and game-code/data ownership are still incomplete.

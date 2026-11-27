@@ -115,6 +115,8 @@ ground suppression. Its source uses the established terrain class/slope names.
 The complete 1,584-byte terrain face shader also matches, together with all six
 lighting/corner tables (244 bytes). The bank/kind/corner layout, short metadata,
 unmasked first rotation and retained fourth shade on slope triangles are explicit.
+The chunk bounds, rotation corners, six visibility-limit rows and ten theme
+resource paths now also have matching C definitions, recovering 315 data bytes.
 Corpse-investigation AI now matches in GAME and the trial AI module, sharing
 named approach/look-around phases while preserving their different alert filters
 and idle-callback choices.
@@ -552,8 +554,8 @@ raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE contains **488 matching game C functions**, with eighteen retained SDK
 functions tracked separately. Together they account for 209,824 text bytes in
-364 units, 3,650 read-only switch/initializer bytes, 29,906 initialized data bytes
-and 468 small-data bytes. These cover file/module
+364 units, 3,925 read-only switch/initializer bytes, 29,930 initialized data bytes
+and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
 terrain, collision, allocation, model construction/coordinates/draw dispatch,

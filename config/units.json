@@ -8394,6 +8394,30 @@
       }
     },
     {
+      "source": "src/trial.exe/terrain_geometry_data.c",
+      "functions": [],
+      "rodata": {
+        "start": "0x1614",
+        "size": 16
+      },
+      "sdata": {
+        "start": "0x72694",
+        "size": 16
+      },
+      "data": {
+        "start": "0x68aa0",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_resource_paths.c",
+      "functions": [],
+      "rodata": {
+        "start": "0x1510",
+        "size": 259
+      }
+    },
+    {
       "source": "src/trial.exe/terrain_node_count.c",
       "start": "0x3eb98",
       "size": 212,
