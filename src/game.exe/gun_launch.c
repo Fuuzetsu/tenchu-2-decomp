@@ -12,7 +12,7 @@ void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction)
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
     PlayActorSound(position, 58);
     slot->item = 29;
-    slot->handler = 22;
+    slot->handler = ITEM_HANDLER_GUN;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

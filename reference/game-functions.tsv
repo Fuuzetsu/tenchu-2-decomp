@@ -406,7 +406,7 @@
 8005353c	36	ShowHeldActorItem	Descriptive name; JP full-width model index and shared held-model publication; exact C
 80053560	12	HideHeldActorItem	Descriptive name; JP held-model pointer clear and actor/item callers; exact C
 8005356c	516	ThrowActorShuriken	JP item-four/handler-zero caller and construction, positive up axis and speed 500; exact C
-80053770	1524	ControlShuriken	Reviewed full JP body/callers and nonmatching/game.exe/shuriken_control.c; complete behavior-checked C draft, not matching coverage
+80053770	1524	ControlShuriken	Reviewed full JP body/callers and nonmatching/game.exe/shuriken_control.c; named next-tick pickup transition, eight-byte stack gap remains; complete nonmatching C draft
 80053d64	520	ThrowActorKunai	JP item-30/handler-one callers and construction, negative up axis and speed 300; exact C
 80053f6c	1176	ControlKunai	Reviewed full JP body/callers and nonmatching/game.exe/kunai_control.c; complete behavior-checked C draft, not matching coverage
 80054404	956	LaunchActorGrapple	Descriptive name; JP active-grapple gate, compensated launch, aim-tick variation and orientation; exact C
@@ -433,7 +433,7 @@
 800566ec	428	FireActorPoisonDart	Descriptive name; JP normalized ballistic launch, ribbon ownership and collision setup; exact C
 80056898	632	ControlPoisonDart	Reviewed full JP body/callers and nonmatching/game.exe/poison_dart_control.c; complete behavior-checked C draft, not matching coverage
 80056b10	1264	FireActorFireArrow	Descriptive name; JP player/guard aiming, terrain gate, ballistic compensation and orientation; exact C
-80057000	1092	ControlFireArrow	Descriptive name; JP submerged transition, flame projection, contact explosions and blast lifetime; exact C
+80057000	1092	ControlFireArrow	Descriptive name; JP submerged transition to named arrow handler, current-update flame projection, contact explosions and blast lifetime; exact C
 80057444	1068	ThrowActorSmokeBomb	Descriptive name; JP item-ten normal placement or wall throw, terrain fallback and wet material gating; exact C
 80057870	656	ControlSmokeBomb	Descriptive name; JP bounce, wet suppression, smoke cadence, collision growth and expiration; exact C
 80057b00	828	ThrowActorPoisonedRice	Descriptive name; JP item-eleven normal/wall launch, terrain fallback and yaw basis; exact C

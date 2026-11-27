@@ -12,7 +12,7 @@ void *ThrowActorGrenade(Actor *actor, VECTOR *direction)
 
     slot = AllocateItem();
     slot->item = 6;
-    slot->handler = 3;
+    slot->handler = ITEM_HANDLER_GRENADE;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

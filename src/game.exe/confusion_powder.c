@@ -12,7 +12,7 @@ void *UseActorConfusionPowder(Actor *actor)
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[2].coord, 0);
     slot->item = 14;
-    slot->handler = 11;
+    slot->handler = ITEM_HANDLER_CONFUSION_POWDER;
     RegisterItem(slot);
     object = &slot->object;
     *(VECTOR *)object->part.coord.coord.t = *position;

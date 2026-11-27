@@ -10,7 +10,7 @@ void *SpawnSpearTrap(VECTOR *position, VECTOR *direction)
 
     slot = AllocateItem();
     slot->item = 24;
-    slot->handler = 18;
+    slot->handler = ITEM_HANDLER_SPEAR_TRAP;
     RegisterItem(slot);
     object = &slot->object;
     *(VECTOR *)object->part.coord.coord.t = *position;

@@ -12,7 +12,7 @@ void *ThrowActorSleepingBomb(Actor *actor, VECTOR *direction)
 
     slot = AllocateItem();
     slot->item = 18;
-    slot->handler = 14;
+    slot->handler = ITEM_HANDLER_SLEEPING_BOMB;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

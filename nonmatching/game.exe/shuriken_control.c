@@ -60,7 +60,8 @@ void ControlShuriken(ItemSlot *slot)
         }
     }
     if (result) {
-        slot->handler = 24;
+        /* The pickup controller starts next tick; finish this update below. */
+        slot->handler = ITEM_HANDLER_PICKUP;
         object->ticks = 0;
         object->model_rotation.vz = 0;
         if (object->velocity.vx == 0 && object->velocity.vz == 0) {

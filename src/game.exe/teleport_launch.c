@@ -8,7 +8,7 @@ void *UseActorTeleport(Actor *actor)
 
     slot = AllocateItem();
     slot->item = 16;
-    slot->handler = 15;
+    slot->handler = ITEM_HANDLER_TELEPORT;
     RegisterItem(slot);
     object = &slot->object;
     position = GetModelWorldPoint(&actor->model->parts[1].coord, 0);

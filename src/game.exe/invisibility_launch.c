@@ -12,7 +12,7 @@ void *UseActorInvisibility(Actor *actor)
         return 0;
     slot = AllocateItem();
     slot->item = 13;
-    slot->handler = 13;
+    slot->handler = ITEM_HANDLER_INVISIBILITY;
     RegisterItem(slot);
     object = &slot->object;
     *(VECTOR *)object->part.coord.coord.t = *position;

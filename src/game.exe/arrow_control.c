@@ -18,7 +18,7 @@ void ControlArrow(ItemSlot *slot)
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
         ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfbf;
         SetModelPartCollision(&object->part, 0);
-        slot->handler = 17;
+        slot->handler = ITEM_HANDLER_EMBEDDED_ARROW;
         object->ticks = 0;
         object->part.coord.flg = 0;
         DrawItem(slot);
@@ -70,7 +70,7 @@ void ControlArrow(ItemSlot *slot)
                 object->part.coord.coord.t[2] = -200;
                 ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfff;
                 SetModelPartCollision(&object->part, 0);
-                slot->handler = 17;
+                slot->handler = ITEM_HANDLER_EMBEDDED_ARROW;
                 object->model_rotation.vy = 2048;
                 object->ticks = 0;
             } else if (flags & COLLISION_WEAPON) {

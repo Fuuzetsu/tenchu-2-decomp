@@ -11,7 +11,7 @@ void *UseActorFireBreath(Actor *actor)
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[1].coord, 0);
     slot->item = 17;
-    slot->handler = 12;
+    slot->handler = ITEM_HANDLER_FIRE_BREATH;
     RegisterItem(slot);
     object = &slot->object;
     *(VECTOR *)object->part.coord.coord.t = *position;

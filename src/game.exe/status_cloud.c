@@ -24,7 +24,7 @@ ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction)
 
     slot = AllocateItem();
     slot->item = 25;
-    slot->handler = 20;
+    slot->handler = ITEM_HANDLER_STATUS_CLOUD;
     RegisterItem(slot);
     object = &slot->object;
     object->owner = 0;

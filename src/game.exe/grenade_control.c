@@ -46,7 +46,7 @@ remove:
                     goto draw;
                 }
             }
-            slot->handler = 24;
+            slot->handler = ITEM_HANDLER_PICKUP;
             object->ticks = 0;
             ActorCollisions[object->part.rotation.pad].offset.flags &= ~COLLISION_WEAPON;
         }

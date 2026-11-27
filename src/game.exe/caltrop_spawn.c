@@ -17,7 +17,7 @@ void *SpawnActorCaltrops(Actor *actor)
     for (i = 0; i < 4; i++) {
         slot = AllocateItem();
         slot->item = 5;
-        slot->handler = 2;
+        slot->handler = ITEM_HANDLER_CALTROPS;
         RegisterItem(slot);
         object = &slot->object;
         object->part.coord.coord = IdentityMatrix;

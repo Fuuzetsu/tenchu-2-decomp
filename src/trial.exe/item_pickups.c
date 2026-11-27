@@ -10,7 +10,7 @@ ItemObject *PlaceItemPickup(VECTOR *position, int item)
 
     slot = AllocateItem();
     slot->item = item;
-    slot->handler = 0x18;
+    slot->handler = ITEM_HANDLER_PICKUP;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

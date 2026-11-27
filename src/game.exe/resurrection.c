@@ -35,7 +35,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
         }
     }
     slot->item = 20;
-    slot->handler = 21;
+    slot->handler = ITEM_HANDLER_RESURRECTION;
     RegisterItem(slot);
     object->part.coord.coord = IdentityMatrix;
     *(VECTOR *)object->part.coord.coord.t = *actor->position;

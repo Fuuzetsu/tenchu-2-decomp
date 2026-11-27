@@ -25,8 +25,9 @@ remove:
         RemoveItem(slot);
         return;
     }
+    /* Water changes the next controller; the current fire-arrow update continues. */
     if (object->flags & 1)
-        slot->handler = 16;
+        slot->handler = ITEM_HANDLER_ARROW;
     if (result || !object->state) {
         if (!(object->flags & 1)) {
             object->flags |= 1;

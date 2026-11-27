@@ -7,7 +7,7 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item)
 
     slot = AllocateItem();
     slot->item = item;
-    slot->handler = 0x1a;
+    slot->handler = ITEM_HANDLER_THROWN_PICKUP;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

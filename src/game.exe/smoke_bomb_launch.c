@@ -13,7 +13,7 @@ void *ThrowActorSmokeBomb(Actor *actor)
 
     slot = AllocateItem();
     slot->item = 10;
-    slot->handler = 9;
+    slot->handler = ITEM_HANDLER_SMOKE_BOMB;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

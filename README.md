@@ -177,6 +177,10 @@ AI direction inputs now use the pad-button names throughout steering, patrol
 and combat. Packed forced-input words expose their button and countdown halves
 while retaining the original timer arithmetic and random transitions.
 
+Item controllers now use named dispatch states across launch, flight, embedding,
+pickup, falling and dropped-item paths. The shared GAME/TRIAL handler table,
+signed-short field and original next-tick transitions retain their exact bytes.
+
 Terrain classes, X/Z slopes and the actor's explicit blocker-contact flag now
 have shared names. Partial material-bit tests and the original unscaled blocker
 Y response remain unchanged. Main-game resource paths now have readable C

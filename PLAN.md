@@ -150,6 +150,10 @@ outcomes, with geometry results and alert/bait overrides still distinct. Alert
 callers name half, three-quarter and full duration choices, and their shared
 600/450/300-tick table matches in GAME and trial/datamng.bin. These names preserve
 instructions and add no matching functions; the table adds twelve source bytes.
+The shared item-handler indices now have names throughout GAME/TRIAL creation
+and controller transitions. Inventory/model identity remains separate from the
+per-tick handler, including projectile-to-pickup and arrow-embedding changes.
+The original short field, unchecked dispatch and disabled trial slots remain.
 AI steering, patrol and combat programs also use the shared pad-direction names.
 The forced-input word documents its button/countdown halves without changing
 its original decrement, narrowing or random turn/forward transitions.
@@ -18408,3 +18412,35 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. Both new table spans match, and all fourteen draft object/profile
 comparisons are byte-identical. No game runtime checks were added or run.
+
+
+## Item-controller dispatch humanisation (2026-11-27)
+
+Starting from 8f42c92, all 29 shared GAME/TRIAL item-handler slots have descriptive
+names in enum ItemHandler. Launchers and the embedded-arrow, stationary/falling/
+thrown-pickup, grenade and fire-arrow transitions now use those names. Pool reset
+uses a separately named -1 sentinel. The item/model index remains distinct from
+the controller index; trial's objective-item stock slots are not relabelled as
+campaign inventory. The handler field remains short, and dispatch remains
+unchecked with the original next-tick transition timing and current-update work.
+
+The affected shuriken draft compiles to an identical object before and after the
+naming change, including symbols and relocations. Projectile layout probes still
+do not match: separately declared screen outputs recover the poison-dart frame
+size but change the output/vector offsets. Shared inline trail helpers preserve
+the existing smaller frame. These candidates remain ignored; no extra local or
+padding is added. The three projectile controllers retain their existing gaps.
+
+This is humanisation only. Coverage remains 1,353 matching game functions plus
+36 retained SDK functions, 634,348 C text bytes in 1,028 units, 9,027 rodata,
+1,265 sdata and 98,899 data bytes in 151 data-only units. GAME remains at 486
+matching game functions, 28 drafts and six handwritten game functions; TRIAL
+remains at 454, 42 and six. Evidence is under
+.build/item-handler-names-20261127/ and .build/projectile-layout-20261127/.
+Continue the remaining game/engine matching gaps, humanisation and authored
+code/data boundaries. The full goal remains active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The changed shuriken draft object is byte-identical before/after.
+No game runtime checks were added or run.

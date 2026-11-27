@@ -9,7 +9,7 @@ void *SpawnFireBlast(Actor *owner, VECTOR *position)
 
     slot = AllocateItem();
     slot->item = 6;
-    slot->handler = 23;
+    slot->handler = ITEM_HANDLER_FIRE_BLAST;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

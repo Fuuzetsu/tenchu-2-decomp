@@ -15,7 +15,7 @@ void *ThrowActorPoisonedRice(Actor *actor)
 
     slot = AllocateItem();
     slot->item = 11;
-    slot->handler = 5;
+    slot->handler = ITEM_HANDLER_POISONED_RICE;
     RegisterItem(slot);
     object = &slot->object;
     object->owner = actor;

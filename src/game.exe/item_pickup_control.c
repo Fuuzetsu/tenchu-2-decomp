@@ -17,7 +17,7 @@ void ControlItemPickup(ItemSlot *slot)
     if (height != TERRAIN_MISSING) {
         object->floor_height = height;
         if (height != object->part.coord.coord.t[1])
-            slot->handler = 25;
+            slot->handler = ITEM_HANDLER_FALLING_PICKUP;
     }
     DrawItem(slot);
     if (ActorCollisions[object->part.rotation.pad].position.pad) {
@@ -52,7 +52,7 @@ void ControlItemPickup(ItemSlot *slot)
                     }
                 }
             } else if ((flags & 0x100) && slot->item == 6) {
-                slot->handler = 3;
+                slot->handler = ITEM_HANDLER_GRENADE;
                 object->ticks = 0x100;
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x4100;
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);

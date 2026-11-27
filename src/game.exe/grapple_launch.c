@@ -20,7 +20,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     object = &slot->object;
     ActiveGrapple = object;
     slot->item = 0;
-    slot->handler = 6;
+    slot->handler = ITEM_HANDLER_GRAPPLE;
     RegisterItem(slot);
     object->part.coord.coord = IdentityMatrix;
     *(VECTOR *)object->part.coord.coord.t = *position;

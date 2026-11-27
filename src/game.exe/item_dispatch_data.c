@@ -1,6 +1,7 @@
 #include "item.h"
 
-void (*ItemHandlers[29])(ItemSlot *) = {
+/* Entries follow enum ItemHandler. The dispatchers retain unchecked indexing. */
+void (*ItemHandlers[ITEM_HANDLER_COUNT])(ItemSlot *) = {
     ControlShuriken,
     ControlKunai,
     ControlCaltrops,

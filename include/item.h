@@ -3,6 +3,43 @@
 
 #include "actor.h"
 
+/* Indices in ItemHandlers, shared by GAME and TRIAL. Disabled trial controllers
+ * retain their slots. An item's inventory/model identity does not change when
+ * its controller changes, such as a shuriken becoming a collectible pickup. */
+enum ItemHandler {
+    ITEM_HANDLER_UNASSIGNED = -1, /* Pool reset value, not a dispatch entry. */
+    ITEM_HANDLER_SHURIKEN = 0,
+    ITEM_HANDLER_KUNAI = 1,
+    ITEM_HANDLER_CALTROPS = 2,
+    ITEM_HANDLER_GRENADE = 3,
+    ITEM_HANDLER_MINE = 4,
+    ITEM_HANDLER_POISONED_RICE = 5,
+    ITEM_HANDLER_GRAPPLE = 6,
+    ITEM_HANDLER_FIRE_ARROW = 7,
+    ITEM_HANDLER_COLORED_RICE = 8,
+    ITEM_HANDLER_SMOKE_BOMB = 9,
+    ITEM_HANDLER_POISON_DART = 10,
+    ITEM_HANDLER_CONFUSION_POWDER = 11,
+    ITEM_HANDLER_FIRE_BREATH = 12,
+    ITEM_HANDLER_INVISIBILITY = 13,
+    ITEM_HANDLER_SLEEPING_BOMB = 14,
+    ITEM_HANDLER_TELEPORT = 15,
+    ITEM_HANDLER_ARROW = 16,
+    ITEM_HANDLER_EMBEDDED_ARROW = 17,
+    ITEM_HANDLER_SPEAR_TRAP = 18,
+    ITEM_HANDLER_ACTIVATE_PICKUP = 19,
+    ITEM_HANDLER_STATUS_CLOUD = 20,
+    ITEM_HANDLER_RESURRECTION = 21,
+    ITEM_HANDLER_GUN = 22,
+    ITEM_HANDLER_FIRE_BLAST = 23,
+    ITEM_HANDLER_PICKUP = 24,
+    ITEM_HANDLER_FALLING_PICKUP = 25,
+    ITEM_HANDLER_THROWN_PICKUP = 26,
+    ITEM_HANDLER_UNLOCK = 27,
+    ITEM_HANDLER_NOOP = 28,
+    ITEM_HANDLER_COUNT = 29
+};
+
 typedef struct ItemNotification {
     short item, ticks;
 } ItemNotification;
@@ -24,7 +61,8 @@ typedef struct ItemObject {
 } ItemObject;
 
 typedef struct ItemSlot {
-    short item, handler;
+    short item; /* Inventory/model identity. Trial reuses some stock slots. */
+    short handler; /* ItemHandler; reloaded by UpdateItems on the next tick. */
     struct ItemSlot *next;
     ItemObject object;
 } ItemSlot;

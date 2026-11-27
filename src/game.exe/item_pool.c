@@ -8,7 +8,7 @@ void ResetItems(void)
 
     ItemResetPending = 1;
     for (i = 0; i < 32; i++) {
-        ItemStorage[i].handler = -1;
+        ItemStorage[i].handler = ITEM_HANDLER_UNASSIGNED;
         ItemFreeSlots[i] = &ItemStorage[i];
     }
     ItemList.next = 0;

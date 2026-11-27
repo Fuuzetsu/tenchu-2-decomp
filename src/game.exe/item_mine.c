@@ -11,7 +11,7 @@ void *PlaceActorMine(Actor *actor)
 
     slot = AllocateItem();
     slot->item = 7;
-    slot->handler = 4;
+    slot->handler = ITEM_HANDLER_MINE;
     RegisterItem(slot);
     object = &slot->object;
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);

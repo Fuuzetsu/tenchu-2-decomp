@@ -10,7 +10,7 @@ ItemObject *PlaceItemUnlock(VECTOR *position, short item)
 
     slot = AllocateItem();
     slot->item = item;
-    slot->handler = 27;
+    slot->handler = ITEM_HANDLER_UNLOCK;
     RegisterItem(slot);
     object = &slot->object;
     object->part.coord.coord = IdentityMatrix;

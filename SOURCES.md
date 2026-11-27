@@ -21428,3 +21428,57 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. Both new table spans match, and all fourteen draft object/profile
 comparisons are byte-identical. No game runtime checks were added or run.
+
+
+## Item-handler identities and controller transitions (2026-11-27)
+
+The existing matching source at this repository's 8f42c92 supplies the complete
+29-entry ItemHandlers table in src/game.exe/item_dispatch_data.c. Its exact
+116-byte instances are GAME 80083efc and TRIAL 8007959c. Each new ItemHandler
+constant follows the verified pointer in that table; the fifteen disabled trial
+controllers retain their existing slots and empty implementations. The names
+are descriptive, not recovered debug symbols. No sibling implementation or new
+SDK code is imported.
+
+GAME UpdateItems at 800529f4 and TRIAL UpdateItems at 8003abc8 each load the short
+handler and dispatch once for the current linked-list slot. Their launchers,
+pickup controllers and table targets establish the separate item/model and
+controller indices. ResetItems at GAME 800533ac / TRIAL 8003b1e4 writes -1 during
+pool reset; RemoveItem does not clear the handler, and the new UNASSIGNED name
+does not introduce such a write or a dispatch guard. The header's field remains
+short rather than changing the structure to a compiler-sized enum field.
+
+ControlShuriken at GAME 80053770 / TRIAL 8003b5a8 changes the handler from zero
+to 24 after landing, then finishes its original matrix, trail, drawing and
+contact work. The pickup controller runs on a later dispatch. ControlFireArrow
+at GAME 80057000 changes handler seven to sixteen after the water flag is set
+by UpdateItemMotion, while continuing the current fire-arrow body. Ordinary
+arrows switch sixteen to seventeen on embedding. Stationary pickups can switch
+to falling control; thrown and falling pickups return to stationary control.
+These assignments, the shared arrow constructors and all remaining launchers
+now use table-derived names. The item number and all state/flag writes remain
+as before; trial's reused stock slots keep their existing meanings.
+
+The shuriken source's before/after G8 objects are identical, with SHA-256
+`a8737e56992b070a379f7f866331581e02d5df1a35990ad0a227b615a6d8f8ad`.
+The comparison is static compilation, covering instructions, symbols and
+relocations without execution. It preserves the known nonmatching stack gap;
+it does not claim a new function match. Evidence is ignored under
+.build/item-handler-names-20261127/.
+
+Further ignored poison-dart layout probes under
+.build/projectile-layout-20261127/ compare compiled code at its original
+80056898/632-byte address. The existing source emits 632 bytes with a 104-byte
+frame against 112 original; twelve saved-register/frame instructions differ.
+Separate screen-point locals also emit 632 bytes and reach the original frame
+size, but twelve projection/output offsets then differ. A two-edge array and
+whole/partial/width-parameter inline trail helpers retain the smaller frame.
+None is promoted to matching source, and no speculative extra vector is added.
+The read-only T1 src/main.exe/ITEM.C and src/main.exe/EFFECT.C reference remains
+../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8, previously recorded
+for its different afterimage design; it supplies no missing T2 local object.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The changed shuriken draft object is byte-identical before/after.
+No game runtime checks were added or run.

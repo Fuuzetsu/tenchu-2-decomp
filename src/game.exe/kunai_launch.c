@@ -11,7 +11,7 @@ void *ThrowActorKunai(Actor *actor, VECTOR *direction)
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
     slot->item = 30;
-    slot->handler = 1;
+    slot->handler = ITEM_HANDLER_KUNAI;
     RegisterItem(slot);
     object = &slot->object;
     *(VECTOR *)object->part.coord.coord.t = *position;

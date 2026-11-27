@@ -12,7 +12,7 @@ void ControlThrownPickup(ItemSlot *slot)
     } else {
         if (result) {
             ActorCollisions[object->part.rotation.pad].owner = 0;
-            slot->handler = 24;
+            slot->handler = ITEM_HANDLER_PICKUP;
             object->ticks = 0;
         }
         object->part.coord.flg = 0;

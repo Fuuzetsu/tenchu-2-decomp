@@ -9,7 +9,7 @@ ItemObject *PlaceActorHealingRice(Actor *actor)
 
     slot = AllocateItem();
     slot->item = 15;
-    slot->handler = 19;
+    slot->handler = ITEM_HANDLER_ACTIVATE_PICKUP;
     RegisterItem(slot);
     object = &slot->object;
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
@@ -37,5 +37,5 @@ ItemObject *PlaceActorHealingRice(Actor *actor)
 
 void ActivateItemPickup(ItemSlot *slot)
 {
-    slot->handler = 24;
+    slot->handler = ITEM_HANDLER_PICKUP;
 }

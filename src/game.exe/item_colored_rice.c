@@ -17,7 +17,7 @@ void *PlaceActorColoredRice(Actor *actor)
         return 0;
     slot = AllocateItem();
     slot->item = 12;
-    slot->handler = 8;
+    slot->handler = ITEM_HANDLER_COLORED_RICE;
     RegisterItem(slot);
     object = &slot->object;
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
