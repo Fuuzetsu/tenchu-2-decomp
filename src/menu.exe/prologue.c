@@ -1,4 +1,3 @@
-/* Complete draft: 1,140 text bytes versus 1,168; frame size is 112 in both. */
 #include "audio.h"
 #include "file.h"
 #include "introduction.h"
@@ -11,6 +10,7 @@ void RunPrologueScreen(void)
     short positions[20], base_u[2];
     short input = -1, previous, fade = 128;
     short i, ticks, panel, inner_width;
+    unsigned short color_width;
     GsBG *background;
     GsSPRITE *first_text, *last_text, *sprite;
     void *file;
@@ -34,9 +34,11 @@ void RunPrologueScreen(void)
         positions[i] = -32768;
     LoadXaArchive(MenuNarrationPath, IntroductionTracks);
     PlayXaTrack(117);
+    /* The colour width survives the wait; the signed bound is copied afterward. */
+    color_width = 128;
     while (XaPlaybackState != XA_PLAYING)
         VSync(0);
-    inner_width = 128;
+    inner_width = color_width;
     ticks = 0;
 
     for (;;) {
@@ -65,10 +67,13 @@ void RunPrologueScreen(void)
             sprite = i < 16 ? first_text : last_text;
             sprite->u = base_u[i < 16 ? 0 : 1] - (short)(i % 16) * sprite->w;
             sprite->x = positions[i];
+            /* Bounds use signed X; edge colours use its low byte. */
             if (sprite->x < -inner_width)
-                sprite->r = sprite->g = sprite->b = (32 - (-inner_width - sprite->x)) * 4;
+                sprite->r = sprite->g = sprite->b =
+                    (32 - ((unsigned char)color_width - (unsigned char)sprite->x)) * 4;
             else if (sprite->x > inner_width)
-                sprite->r = sprite->g = sprite->b = (32 - (sprite->x - inner_width)) * 4;
+                sprite->r = sprite->g = sprite->b =
+                    (32 - ((unsigned char)sprite->x - color_width)) * 4;
             else
                 sprite->r = sprite->g = sprite->b = 128;
             DrawSprite(sprite, 1);

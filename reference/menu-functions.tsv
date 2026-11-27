@@ -158,4 +158,4 @@
 8010da98	4096	UpdateMenuCardSave	Complete C draft in nonmatching/menu.exe/card_save.c; 4048 compiled bytes and exact 104-byte frame; payload-copy registers, transfer port reloads and merged flag stores remain nonmatching
 8010ea98	2040	PollStartupMemoryCard	Exact C and both switch tables (184 bytes); main caller, private state/buffer, missing-card retry, checksum copy and original format-only states reviewed
 8010ff30	3708	RunMissionMenu	Complete readable nonmatching/menu.exe/mission.c from original controller/callers; 3692-byte draft with exact 440-byte frame; resource, motion, selection, unlock, render and handoff paths recovered; complete 29-entry briefing catalog matches, corrected declaration leaves draft object unchanged; register and scheduling differences remain
-80110dac	1168	RunPrologueScreen	Complete C draft in nonmatching/menu.exe/prologue.c; 1140 compiled bytes and exact 112-byte frame; narration, twenty text panels, input/fades and disposal recovered
+80110dac	1168	RunPrologueScreen	Exact C in src/menu.exe/prologue.c; original 112-byte frame; signed bounds and byte colour arithmetic, narration, twenty panels, input/fades and disposal retained

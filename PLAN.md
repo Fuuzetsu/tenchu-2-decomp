@@ -49,13 +49,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
 | trial/mapmake.bin | 35 |
-| MENU.EXE | 124 |
+| MENU.EXE | 125 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,433 |
+| Total, counting shared functions once per image | 1,434 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -202,9 +202,10 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 124 matching C, six
-handwritten functions and nine complete drafts. The separate narrated
-prologue has a complete draft. The startup card
+MENU's bounded game-text census now has 139 entries: 125 matching C, six
+handwritten functions and eight complete drafts. The separate narrated
+prologue now matches all 1,168 bytes, including signed panel bounds, byte colour
+arithmetic, narration waits, input/fades and cleanup. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
 motion registry, unlock sequences, resource paths and all 29 three-line Japanese
@@ -357,9 +358,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,469 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,433 game-code total.
-Matching C owns 712,328 text bytes in 1,099 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,470 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,434 game-code total.
+Matching C owns 713,496 text bytes in 1,100 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21426,3 +21427,53 @@ the lighting routine's original table reloads and register allocation. Both
 investigations use only compilation and static full-span comparisons, add no
 matching coverage and import no sibling implementation. The verified code state
 remains 7fe8333 with all thirteen exact images and 37 passing build-tool tests.
+
+
+## Complete narrated prologue match (2026-11-28)
+
+Starting from 077ef0d, RunPrologueScreen now matches all 1,168 bytes at
+80110dac..8011123c and its original 112-byte frame. Source moves from
+nonmatching/menu.exe/prologue.c to src/menu.exe/prologue.c and enters the MENU
+manifest. The unsigned colour width is initialized before the narration wait;
+the signed bounds width is copied afterward. This preserves the distinct live
+values and original sign extension. Signed panel bounds and low-byte sprite-X
+colour arithmetic retain all original instructions, including wrapping colours.
+No artificial storage, fixed registers or compiler-profile changes are used.
+
+The complete match includes all twenty text panels, atlas slicing, thirty-tick
+activation, signed-short timer wrap, unchecked negative panel indexing, the
+input-release gate, fade timing, frame presentation, XA stop and disposal order.
+Existing narration and path data remain matching. No new humanisation pass or
+SDK recovery is included. Ignored source variants, full-span comparisons and
+canonical hashes are in .build/prologue-loop-width-20261128/.
+
+Current coverage is 1,434 matching game-function instances plus 36 retained SDK
+instances, with 66 tracked game drafts. MENU has 125 game matches, eight drafts
+and six handwritten functions; its C text is 40,704 bytes / 90 units. Aggregate
+C text is 713,496 bytes / 1,100 units. Data totals remain 12,680 rodata, 1,421
+sdata and 125,347 initialized bytes in 213 data-only units.
+
+Other investigations remain outside coverage and leave their canonical drafts
+unchanged:
+
+- Disc path-key helpers and directory-entry locals do not close the existing
+  header/cache allocation and stack differences. Evidence:
+  .build/disc-path-key-20261128/.
+- Attack entry: duplicated scoring branches, complete event-selection helpers,
+  stride arithmetic and the contiguous mission-selection owner do not close
+  its eight register words. Evidence: .build/attack-lookup-branches-20261128/.
+- Terrain-model shading: rotation ownership, complete face/clip helpers and
+  nested predicates leave constant-hoisting and entry-register differences.
+  Evidence: .build/terrain-shade-rotation-lifetime-20261128/.
+- Diagnostic debug-metadata options do not explain the selected game gaps.
+  The ordinary compiler profile remains unchanged. Evidence:
+  .build/game-debug-metadata-20261128/.
+
+Continue the remaining main/trial engine, standalone and module matches before
+humanisation. Whole-image game-code/data ownership remains open. The full goal
+stays active and incomplete; SDK recovery and game runtime checks remain outside
+this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

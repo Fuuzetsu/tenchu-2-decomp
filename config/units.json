@@ -12113,6 +12113,14 @@
       ]
     },
     {
+      "start": "0x115ac",
+      "size": 1168,
+      "source": "src/menu.exe/prologue.c",
+      "functions": [
+        "RunPrologueScreen"
+      ]
+    },
+    {
       "start": "0x11a3c",
       "size": 376,
       "source": "src/menu.exe/title_fade.c",

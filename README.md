@@ -86,7 +86,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,433 matching game C functions across thirteen images**, counting shared
+There are **1,434 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 496 matching game C functions, 18 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -160,7 +160,7 @@ and 136-byte frame; the terrain palette draft retains its original body length
 and stack size with address/register/scheduling differences.
 Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
-MENU.EXE has 124 matching game
+MENU.EXE has 125 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -169,11 +169,13 @@ also match; six shared handwritten renderer/spline functions are counted separat
 Its records-number renderer, stage-name loader and screen layout/stage-order
 tables also match. MENU and SAVE share all five matching Tenchu heap routines.
 The title controller now matches all 1,268 bytes; its two movie loops and menu
-activation share the original state local. Records and the separate narrated
-prologue remain complete nonmatching drafts. MENU's startup memory-card controller and both switch tables
+activation share the original state local. The separate narrated
+prologue now matches all 1,168 bytes, retaining its twenty moving text panels,
+byte colour arithmetic, narration wait, input/fades and cleanup. Records remain
+a complete nonmatching draft. MENU's startup memory-card controller and both switch tables
 also match.
-Its bounded game-text census has 139 entries: 124 matching C, six handwritten
-functions and nine complete drafts, including shared font selection.
+Its bounded game-text census has 139 entries: 125 matching C, six handwritten
+functions and eight complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
 sequences, resource paths and complete Japanese briefing catalog match. The
 catalog has 29 three-line entries: eleven each for Rikimaru/Ayame and seven

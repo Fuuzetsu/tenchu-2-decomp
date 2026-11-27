@@ -24913,3 +24913,39 @@ or run, and no new humanisation pass is included.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+
+## Narrated prologue exact source (2026-11-28)
+
+Primary evidence is Japanese MENU.EXE, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8.
+RunPrologueScreen at 80110dac..8011123c now matches all 1,168 bytes from
+src/menu.exe/prologue.c under the ordinary pinned GCC 2.8.1 / maspsx profile.
+The established mission-menu call at 80110d4c supplies its game-code consumer.
+Existing IntroductionTracks and prologue resource-path data remain unchanged.
+
+Original 80110f3c initializes the unsigned width before the XA wait; 80110f68
+and 80110f6c sign-extend the separate bounds value after the wait. The left/right
+colour branches load the low byte of sprite X at 80111120 and 80111144 while
+bounds use signed-halfword X. Separate width lifetimes and explicit byte colour
+operands reproduce these instructions and all remaining source bytes, including
+the original 112-byte frame. This establishes a matching implementation without
+asserting the developers' exact variable names or source spelling.
+
+Ignored evidence is .build/prologue-loop-width-20261128/, including all complete
+comparisons, the matching split-width candidate and canonical source/text hashes:
+source d65510d6d5621684c833f8448d9429312f0600c12a20ff10b0b2d30a9d8f4c31;
+text 8e6833acdc40f4a0acdc8371db98ca392aadec26e32194d6655d4b3b23524386.
+
+The negative matching investigations are recorded in PLAN.md. Context reads of
+src/main.exe/CAMERA.C, cd_open.c, ACTION.C and 3DCTRL.C in read-only
+../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 import no new
+implementation and provide no justification for the unresolved T2 stack gaps.
+The mission-selection owner probes use T2's existing adjacent short bindings
+at 8008e9bc..8008e9c2; they do not establish a new source type or match.
+No sibling repository is modified; ../tenchu-shinobi-gaisen-pc remains absent.
+No game runtime checker is imported or run and no new humanisation pass is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.
