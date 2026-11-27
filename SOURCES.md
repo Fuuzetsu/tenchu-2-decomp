@@ -22090,3 +22090,68 @@ files. Function coverage remains 1,380 game plus 36 retained SDK instances.
 The two new data-only units add 24 bytes: totals become 122,644 data bytes in
 196 data-only units, with text, rodata and sdata unchanged. Full source matching,
 humanisation and whole-image game-code/data ownership remain incomplete.
+
+
+## Matching the victory AI return value (2026-11-27)
+
+Starting from cc717d1, src/game.exe/actor_victory.c replaces the complete
+nonmatching draft in both GAME and the trial AI module. The authoritative inputs
+are discs/jp/game.exe, SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`, and
+discs/jp/trial/datamng.bin, SHA-256
+`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`.
+
+| Image | Original address / text bytes | Binding |
+| --- | --- | --- |
+| GAME.EXE | 8003292c / 348 | G8, CurrentActorThinking GP-relative |
+| trial/datamng.bin | 800cf4b8 / 352 | G0, absolute module accesses |
+
+The successful source uses short input = 0 and returns input at the same three
+exits. This is a used scalar return variable, as in the neighboring matching
+ThinkActorLookAround and ThinkActorPatrol implementations. Under the pinned
+compiler it yields the original 32-byte frame and return-address placement.
+Literal-zero returns and an int input local emit the former 24-byte frame.
+Both full text spans now compare exactly, without fabricated padding, unused
+locals, register assignments, instruction patches or changed compiler options.
+This establishes a matching source form, not possession of the original C.
+
+The existing T2 main input dispatcher (src/game.exe/actor_input.c) and trial
+counterpart (nonmatching/trial/datamng.bin/actor_input.c) establish the program's
+role: after the player's health reaches zero, a non-death-state observer runs
+this program and publishes its returned pad input. The program itself ignores
+observers with nonpositive health. It initializes behavior marker 100 and a
+10..59-tick delay, advances through animation and sheathing, and returns zero
+throughout. The signed awareness mask test, unchecked phase, short countdown
+underflow, calls 0x70d/0x701 and phase retention for an already unarmed actor are
+preserved. Descriptive phase names do not claim T2 debug symbols.
+
+The old main status fixture's source path is updated, and the trial perception
+fixture no longer lists victory among nonmatching drafts because its existing
+registered-unit path now supplies it. These are mechanical maintenance changes;
+neither fixture nor any other game runtime check was executed. No SDK source
+recovery was performed, and no sibling code or knowledge was imported for this
+victory change.
+
+Static source experiments and final comparisons remain ignored under
+.build/scalar-matching-20261127/. The chase helper's short-return experiments
+do not reproduce its original body: a separate idle-input variable recovers the
+48-byte frame but adds a branch-path instruction; assigning the existing input
+at early exits or declaring it beside movement selection retains the baseline
+40-byte frame. Its canonical 412-byte GAME / 432-byte trial draft is unchanged.
+Scene unsigned arithmetic casts keep the seven bias-placement differences;
+inline cursor-lift helpers introduce scheduling/register differences instead.
+
+The equipment-selector probes in .build/equipment-color-values-20261127/ also
+remain unadopted. Integer/short scalar brightness and reused-index forms emit
+3,724 instead of 3,732 bytes, while the baseline retains its single 240/-16 load
+difference. Read-only comparison with ../tenchu-decomp/include/psxsdk/libgs.h
+at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 confirms that its GsSPRITE
+colour fields are unsigned; no shared SDK type was changed to force a match.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. Coverage increases by two game function instances and 700 C text bytes,
+to 1,382 game plus 36 retained SDK functions, 635,264 text bytes in 1,048 units.
+GAME now has 487 matching game functions and 27 drafts; trial/datamng.bin has
+44 and six, with 21,960 text bytes in 39 units. Initialized-data totals remain
+unchanged. Full game-code matching, humanisation and ownership remain incomplete.

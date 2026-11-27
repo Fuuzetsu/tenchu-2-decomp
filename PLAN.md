@@ -36,12 +36,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 486 |
+| GAME.EXE | 487 |
 | TRIAL.EXE | 481 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
-| trial/datamng.bin | 43 |
+| trial/datamng.bin | 44 |
 | trial/mapmake.bin | 32 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
@@ -49,9 +49,9 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,380 |
+| Total, counting shared functions once per image | 1,382 |
 
-GAME.EXE also has 28 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 27 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 42 game/engine
@@ -18768,3 +18768,43 @@ eight-byte frame gaps and 28/14/12 differing words. Continue the main/trial
 instruction gaps and remaining standalone/module bodies. Full matching,
 humanisation and game-code/data boundary completion remain unfinished; the goal
 stays active.
+
+
+## Exact main and trial victory AI (2026-11-27)
+
+Starting from cc717d1, ThinkActorVictory now matches all 348 bytes at GAME
+8003292c and all 352 bytes at trial/datamng.bin 800cf4b8. The ordinary short
+input return variable, consistent with neighboring AI routines, makes the pinned
+compiler reproduce the original 32-byte frame. Returning literal zero or an int
+local leaves the old 24-byte frame. No dummy storage, register pinning, source
+assembly or compiler-option changes are needed. The complete routine is now
+src/game.exe/actor_victory.c and is registered in both images.
+
+The delay, animation, sheathing and finished phases and behavior marker 100 now
+have names. The original signed awareness comparison, random delay, short timer
+decrement, action calls, early returns and phase-two retention when no weapon is
+drawn remain unchanged. Main and trial input dispatch both call this program
+after the player's health reaches zero, then publish its zero pad input. Dormant
+fixture tools only update their source path/registration; they were not run.
+
+These two new matches add 700 text bytes. Current totals are 1,382 game plus
+36 retained SDK instances, 635,264 text bytes / 1,048 units. GAME has 487 game
+matches / 27 drafts; the trial AI module has 44 / 6, with 21,960 text bytes in
+39 units. TRIAL.EXE remains 481 / 42. Data ownership is unchanged: 9,027 rodata,
+1,396 sdata and 122,644 data bytes with 196 data-only units.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. Direct final-source comparisons pass for both victory instances.
+Evidence stays ignored under .build/scalar-matching-20261127/.
+
+The chase helper still needs its independent eight-byte frame fix: initialized
+input/return locals and late input declaration forms did not match. Some forms
+recover the frame but change the shared early-return branches. Scene unsigned
+bias/cast and inline-lift forms also remain nonmatching. Equipment-selector
+integer/short brightness locals and index reuse produce 3,724 rather than 3,732
+bytes; the canonical draft retains its single signed-brightness difference.
+Those probes are retained under .build/scalar-matching-20261127/ and
+.build/equipment-color-values-20261127/. Do not adopt them as matches. Continue
+main/trial instruction matching, then remaining standalone/module bodies and
+data/boundary ownership. The full matching/humanisation goal remains active.

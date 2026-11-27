@@ -45,9 +45,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,380 matching game C functions across thirteen images**, counting shared
+There are **1,382 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 486 matching game C functions, 28 complete nonmatching
+separately. GAME.EXE has 487 matching game C functions, 27 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 481 matching game
 functions, 42 complete nonmatching game drafts and six reviewed handwritten
@@ -178,8 +178,11 @@ physics and projectile impacts skip them.
 AI awareness now has named idle, suspicious, combat and search states across
 main/trial dispatch, pursuit, placement and combat/item consumers. The AI-enable
 flag and callback-slot layout are documented separately from each callback's
-internal phase and the actor's animation state. These names preserve the original
-instructions and add no matching-function credit.
+internal phase and the actor's animation state. The victory program now matches
+in both GAME and the trial AI module, including its 32-byte frame. Its delay,
+celebration, weapon-sheathing and finished phases have names; it returns zero
+pad input while advancing actor actions. The newly matched victory body adds
+two function instances; awareness naming itself adds no matching-function credit.
 Sight outcomes now distinguish unchanged, unseen, lost, noticed and recognized
 results through perception, input dispatch, bait and combat programs. Alert
 callers name the half, three-quarter and full duration choices; the shared
@@ -1106,8 +1109,8 @@ ordinary-play or rendered-output evidence.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
-is called in `trial/datamng.bin`. That overlay now contains **43 matching C
-functions / 21,608 text bytes in 38 units**, plus six read-only initializer bytes.
+is called in `trial/datamng.bin`. That overlay now contains **44 matching C
+functions / 21,960 text bytes in 39 units**, plus six read-only initializer bytes.
 Its **20,875 matching data bytes** include 112 actor definitions plus sentinel,
 63 model names, 84 motion-registration tables, stealth events and weapon timing.
 They also include the thinking/combat tables, initial radar/perception state,
@@ -1127,13 +1130,14 @@ bodies. The separate trial patrol routine preserves escort following, alert turn
 distant-player calls and ledge avoidance. Route input preserves reverse traversal,
 animation-loop waits, retained distance calls and left-first hazard avoidance;
 lost-target waiting retains trial mission retargeting. Its inventory has fifty
-identified boundaries, all reviewed: 43 exact C and seven complete drafts.
+identified boundaries, all reviewed: 44 exact C and six complete drafts.
 Four retained return-zero entries still have unresolved semantic names.
 The input draft is 16 bytes shorter than the 6,292-byte original, with the remaining
 difference confined to an unused radar read and its branch. The 312-byte player
 initializer differs only in eleven stack-offset instructions (40-byte frame
-versus the original 232). Sight, chase and victory reuse the main drafts and
-differ only in stack offsets. Corpse reaction has 21 register differences; the
+versus the original 232). Sight and chase reuse the main drafts and
+differ only in stack offsets; victory shares the exact main C source.
+Corpse reaction has 21 register differences; the
 corpse-notice draft remains twelve bytes short with stack/scheduling differences.
 Trial corpse behavior removes the main kind-6a..6e exemptions and resumes
 looking around without the main random idle selection.
@@ -1448,7 +1452,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_trial_input.py        # complete trial input draft, copied-actor sight and carried inputs
 ./dev.sh python3 tools/check_trial_routes.py       # trial route/reversal/waits, player initialization and independent source
 ./dev.sh python3 tools/check_trial_combat.py       # shared trial melee, empty item chooser, RNG and carried weapon dispatch
-./dev.sh python3 tools/check_trial_perception.py   # trial sight/corpse/chase/victory drafts, empty entries and owned state
+./dev.sh python3 tools/check_trial_perception.py   # historical trial perception, chase and victory fixture
 ./dev.sh python3 tools/check_story_motion.py      # event motion callers, tangents/interpolation, live joints and aliased outputs
 ./dev.sh python3 tools/check_story_camera.py      # camera playback gates, real SDK matrix calls and reference-view submission boundary
 ./dev.sh python3 tools/check_story_reset.py       # retained control reset, live records and real spline tangents
@@ -1647,7 +1651,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_actor_thinking.py    # AI assignment, controller entry points and optional JP assignment replay
 ./dev.sh python3 tools/check_actor_idle.py        # look-around, wander, sleep, watch and optional JP idle replay
 ./dev.sh python3 tools/check_actor_patrol.py      # patrol routes, turns, pauses and optional persistent JP patrol replay
-./dev.sh python3 tools/check_actor_status.py      # alert/radar, victory draft and optional JP status replay
+./dev.sh python3 tools/check_actor_status.py      # historical alert/radar/victory fixture and optional JP status replay
 ./dev.sh python3 tools/check_actor_ai_helpers.py  # movement vectors, alert position, commands and chase draft
 ./dev.sh python3 tools/check_actor_sight.py       # sight draft, timing/range/stance edges and optional JP sight replay
 ./dev.sh python3 tools/check_actor_sight.py --private /path/to/existing/tenchu2-campaign-20261108 --volume /path/to/TENCHU2/VOLUME.DAT
@@ -1901,9 +1905,10 @@ programs now match; perception, combat, search and complete AI integration remai
 Alert reset/raising and radar-value calculation match another 440 text bytes.
 The reset's six-byte local initializer is rebuilt as compiler small data, with
 its separate global duration table and unchecked indexing preserved. Their
-fixture passes 80 alert and 180 radar edge cases. A separately linked victory
-draft passes 2,400 state/timer cases but retains four stack-frame instruction
-differences; it remains outside matching coverage. All 40,000 complete-function
+fixture passed 80 alert and 180 radar edge cases. The victory program now matches
+all 348 GAME bytes and all 352 trial-module bytes, including the frame and return
+slots. The earlier draft's 2,400 state/timer cases remain historical evidence.
+All 40,000 complete-function
 records in the existing JP status oracle pass; its 20,000 dispatcher-fragment
 records remain outside this fixture. Action changes are supplied as in that
 oracle, while RNG runs directly. These checks do not establish ordinary play.

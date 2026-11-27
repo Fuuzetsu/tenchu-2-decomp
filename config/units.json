@@ -4759,6 +4759,17 @@
         "start": "0x7d1a4",
         "size": 2
       }
+    },
+    {
+      "start": "0x2112c",
+      "size": 348,
+      "source": "src/game.exe/actor_victory.c",
+      "functions": [
+        "ThinkActorVictory"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking"
+      ]
     }
   ],
   "game/event.bin": [
@@ -10173,6 +10184,14 @@
         "start": "0xd7a8",
         "size": 40
       }
+    },
+    {
+      "start": "0x31f0",
+      "size": 352,
+      "source": "src/game.exe/actor_victory.c",
+      "functions": [
+        "ThinkActorVictory"
+      ]
     }
   ],
   "trial/mapmake.bin": [
