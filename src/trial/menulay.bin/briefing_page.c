@@ -10,7 +10,6 @@ int UpdateTrialBriefingPage(int starting_mission)
     POLY_F4 panel;
     TrialMenuImageLayout *layout = TrialMenuBriefingLayout;
     GsSPRITE *sprite;
-    int width;
     short y;
     int i, result = TRIAL_MENU_BRIEFING;
 
@@ -88,10 +87,14 @@ int UpdateTrialBriefingPage(int starting_mission)
     UpdateModelPart(&TrialMenuPreviewModels[TrialMenuBriefingCharacter]->root);
     DrawModelInstance(TrialMenuPreviewModels[TrialMenuBriefingCharacter]);
 
-    width = (short)DrawMenuText(TrialMenuSelectedSettings->title, MENU_TEXT_MEASURE, 0);
+    /* Reuse the row counter for the title width; panel coordinates narrow to shorts. */
+    i = (short)DrawMenuText(TrialMenuSelectedSettings->title, MENU_TEXT_MEASURE, 0);
     DrawCenteredTrialMenuText(TrialMenuSelectedSettings->title, 0, -60, 32);
-    setXY4(&panel, -width / 2 - 8, -74, -width / 2 + (width + 8), -74,
-           -width / 2 - 8, -54, -width / 2 + (width + 8), -54);
+    {
+        short left = -i / 2 - 8;
+        short right = -i / 2 + (short)(i + 8);
+        setXY4(&panel, left, -74, right, -74, left, -54, right, -54);
+    }
     DrawFlatQuad(&panel, 3, 1);
     DrawMenuText(TrialMenuObjectiveNames[TrialMenuSelectedSettings->flags & TRIAL_MISSION_OBJECTIVE_MASK],
                  -80, -36);

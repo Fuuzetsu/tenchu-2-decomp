@@ -20910,3 +20910,36 @@ src/trial.exe/UpdateTrialCardSave.c. Its mission/card phase protocol differs and
 is naming/context evidence only. T2's own nonmatching/menu.exe/card_save.c was
 also consulted for the related progression-save flow. T2 instructions and callers
 establish the recovered behavior; no T2 debug symbols or runtime evidence are used.
+
+## Trial briefing-page source promotion (2026-11-27)
+
+Primary evidence is the hash-verified Japanese trial/menulay.bin, its host page
+dispatch and the previously recovered complete C draft. UpdateTrialBriefingPage
+at 800cefc0/1708 now compiles to all 427 original instruction words. Static
+comparisons are ignored under .build/trial-menu-matching-20261127/.
+
+The title-width result narrows to a signed short. Both panel edges are shorts;
+the right edge additionally narrows width+8 before adding half the negated width.
+The same integer is later the record-row counter. These source lifetimes and
+arithmetic widths recover the original instructions without padding, register
+constraints or compiler-option changes. Direction input still updates a preview
+before a forced character is restored by the draw path. The Ayame record and
+Tatsumaru unlock gates, fixed-character layout visibility, objective/map icon,
+stealth marker, time-limit fallback, author span and first three valid records
+retain their original accesses and ordering. Starting a mission suppresses the
+button prompts, and both character-selection layout flags are restored on exit.
+The separately owned briefing layout at 800d3f8c/196 remains unchanged.
+
+Read-only T1 context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/ConfirmTrialMission.c. It uses a different blocking screen and
+text/telop protocol. No T1 implementation or inferred T2 symbol is imported;
+T2 instructions and callers establish this page's identity and behavior.
+
+The host UpdateTrialMissionRecord at 80057878/328 now has a 328-byte draft rather
+than the previous 344-byte output. An explicit descending record pointer removes
+the extra induction expression while retaining all four-word record copies.
+Address displacements, temporary registers and SaveState base scheduling still
+differ, so this body remains unintegrated. No assembly or image bytes were copied
+into C to obtain either result. All evidence here is static; no runtime check is
+used or required.

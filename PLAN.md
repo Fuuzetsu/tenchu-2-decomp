@@ -46,10 +46,10 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
-| trial/menulay.bin | 22 |
+| trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,316 |
+| Total, counting shared functions once per image | 1,317 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -176,19 +176,19 @@ Category names are confirmed from the original T2 font archive. The complete
 mission-settings page also matches, together with its switch table, 24/16/8-byte
 editing limits and objective/map/character label catalogs. Objective-mask and
 required-stealth names now connect these settings to the mission, HUD and AI.
-The menu-layout module now has twelve exact functions, including its title/results
-screens, record-name submission, record-code drawing, preview cleanup, unlock
-handlers, results-save dispatcher and briefing audio. Preview initialization,
-the briefing page and the record-code encoder have complete drafts. Twelve
-further code bodies and remaining data ownership are still unrecovered.
-The complete mission save-list and file-transfer controllers now have readable
-drafts. Their card/file dialog catalogs, four mission counts and initial save-list
-state match; the transfer draft is eight bytes short because two flag writes merge.
+The menu-layout module now has 23 matching functions, including its title,
+briefing and results screens, character preview initialization, record-name
+submission, file actions and card transfer. All 27 identified bodies have source;
+the play/edit lists, record-code encoder and progress-save controller remain
+complete nonmatching drafts. The associated layouts, catalogs, state and resource
+paths have partial matching data ownership. The host mission save-list remains
+a complete draft; its file-transfer controller now matches, including both
+original refresh/accept flag writes.
 
-The total of 1,341 matching C functions includes 36 SDK functions, eighteen
-in each main/trial image. Those library functions are excluded from the 1,305
-game-code total. All thirteen images pass exact rebuilds, but unrecovered spans
-still come from the original images.
+The total of 1,353 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,317 game-code total.
+Matching C owns 620,812 text bytes in 997 units. All thirteen images pass exact
+rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
 control under `.build/parked-sdk-20261126/`, with its configuration patch and
@@ -18065,3 +18065,37 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
 ./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
 files. The five overlay drafts remain outside matching counts. No runtime
 verification is a work item or completion gate.
+
+## Trial briefing-page match and mission-record copy (2026-11-27)
+
+Starting from 38df109, UpdateTrialBriefingPage at 800cefc0/1708 now matches every
+instruction. Its title measurement and border arithmetic retain signed-short
+narrowing, including the intermediate width-plus-eight result. The title width
+and later record-row loop share the original scalar lifetime. Character unlocks,
+forced-character input/preview behavior, briefing audio, all panels and mission
+metadata, record rows and prompt suppression remain readable and exact. The
+existing 196-byte state/layout unit is unchanged. No compiler exceptions or
+library implementation changes are introduced.
+
+The host UpdateTrialMissionRecord draft now emits the original 328 bytes instead
+of 344. Its descending pointer loop preserves the original whole-record shift,
+ranking by ticks/3 then signed effort and publication into an empty or displaced
+slot. Copy addresses, registers and scheduling still differ, so it remains
+outside matching coverage. The remaining main-engine frame gaps were inspected
+but are unchanged; no artificial frame padding was added.
+
+Overall matching C reaches 1,317 game plus 36 retained SDK functions, 620,812
+text bytes in 997 units. The overlay now has 23 matching functions / 15,640 text
+bytes in twenty units, with four complete nonmatching drafts. Matching data,
+rodata and sdata counts are unchanged: 97,607 / 8,001 / 1,104 bytes, with 135
+data-only units. Main GAME/TRIAL and standalone function counts are unchanged.
+The current status prose is reconciled with these totals.
+
+Static comparison evidence is ignored under .build/trial-menu-matching-20261127/.
+Continue the four overlay matches, remaining main/trial and standalone gaps,
+readable game data ownership and complete source humanisation. The full goal
+remains active and incomplete. No game runtime checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. Matching and humanisation remain the only game completion criteria.

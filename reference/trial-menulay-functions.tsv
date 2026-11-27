@@ -6,7 +6,7 @@
 800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
 800cce18	3544	UpdateTrialMissionPlayList	Complete readable draft at original byte length; memory-card read setup differs in register allocation/store scheduling; original count snapshot, input clamps, preset loading, list metadata and notices recovered; exact 232-byte state/layout and 42-byte preset paths
 800cdbf0	5072	UpdateTrialMissionEditList	Complete 5016-byte readable draft; working/preset/card lists, unlock gate, password/edit/copy/delete flow and metadata recovered; scheduling, rematerialization and registers differ; exact 248-byte state/layout
-800cefc0	1708	UpdateTrialBriefingPage	Complete 1708-byte draft; title-panel instructions and registers differ; forced-character preview behavior preserved; exact 196-byte state/layout
+800cefc0	1708	UpdateTrialBriefingPage	Exact src/trial/menulay.bin/briefing_page.c; signed title-width and panel-coordinate narrowing, character selection/forced-character preview and record display; exact 196-byte state/layout
 800cf66c	864	UpdateTrialResults	Exact C; signed effort, record highlighting, portraits, preset code display and save/replay transitions; exact 272-byte layout
 800cf9cc	988	UpdateTrialRecordName	Exact C; default/submitted names, three-record copies, per-record and saved code seeds, paired-preset unlock and list rebuild
 800cfda8	696	UpdateTrialFileActionMenu	Exact C; four edit/delete/copy/cancel choices, signed modulo navigation, confirm resets selection but cancel does not; edit-list caller verifies result values

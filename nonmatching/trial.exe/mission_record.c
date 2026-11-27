@@ -3,10 +3,11 @@
 
 /* Keep the best three runs, preferring less effort when tenths are equal.
  * Names are filled by the subsequent name-entry page, not by this insertion.
- * Complete draft: retail 328 bytes, C 344; record-copy induction differs. */
+ * Complete 328-byte draft; copy addresses, registers and scheduling still differ. */
 void UpdateTrialMissionRecord(void)
 {
     int i, j;
+    TrialEditorMissionRecord *shift;
 
     TrialMenuRecordIndex = -1;
     if (MissionStats->outcome == 255)
@@ -20,8 +21,10 @@ void UpdateTrialMissionRecord(void)
                     MissionStats->elapsed_time / 3 &&
                 TrialMissionSettingsData.records[i].effort <= (short)MissionStats->effort)
                 continue;
-            for (j = 1; j >= i; j--)
-                TrialMissionSettingsData.records[j + 1] = TrialMissionSettingsData.records[j];
+            /* Move occupied records toward the tail before filling this slot. */
+            for (j = 1, shift = &TrialMissionSettingsData.records[j];
+                 j >= i; j--, shift--)
+                shift[1] = shift[0];
         }
         TrialMissionSettingsData.records[i].time_ticks = MissionStats->elapsed_time;
         TrialMissionSettingsData.records[i].effort = MissionStats->effort;

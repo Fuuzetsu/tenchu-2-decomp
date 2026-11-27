@@ -12136,6 +12136,14 @@
         "start": "0xd8",
         "size": 35
       }
+    },
+    {
+      "start": "0x2cf8",
+      "size": 1708,
+      "source": "src/trial/menulay.bin/briefing_page.c",
+      "functions": [
+        "UpdateTrialBriefingPage"
+      ]
     }
   ],
   "menu/movie.bin": [
