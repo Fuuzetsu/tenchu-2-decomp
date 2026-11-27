@@ -80,7 +80,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
     CurrentActorRotation = PlayerActor->rotation;
     CurrentActor = PlayerActor;
     CurrentActorMotion = &PlayerActor->motion;
-    ChangeCurrentActorAction(0, 1);
+    ChangeCurrentActorAction(ACTOR_ACTION_NORMAL_IDLE, 1);
     return object;
 }
 

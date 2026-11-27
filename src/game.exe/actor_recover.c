@@ -18,17 +18,17 @@ void RecoverCurrentActor(void)
     else if ((CurrentInput & PAD_CROUCH) &&
              (short)CurrentActor->height >= CurrentActor->terrain.height)
     {
-        CurrentAction = 0x200;
+        CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
         CurrentActionSpeed = 1;
     }
     else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
     {
-        CurrentAction = 0x100;
+        CurrentAction = ACTOR_ACTION_READY_IDLE;
         CurrentActionSpeed = 1;
     }
     else
     {
-        CurrentAction = 0;
+        CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
         CurrentActionSpeed = 1;
     }
     CurrentActorMotion->mask = -1;

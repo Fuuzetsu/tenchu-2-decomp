@@ -29,8 +29,30 @@ enum ActorState {
 
 /* MotionRegistry.action codes, distinct from motion IDs and AI callback phases.
  * The high byte selects ActorState; retain the short action fields and the
- * original subtraction/narrowing in the transition and item dispatchers. */
+ * original subtraction/narrowing in the action dispatchers. */
 enum ActorAction {
+    ACTOR_ACTION_NORMAL_BASE = ACTOR_STATE_NORMAL << 8,
+    ACTOR_ACTION_NORMAL_IDLE = 0x000,
+    ACTOR_ACTION_NORMAL_TURN_RIGHT = 0x001,
+    ACTOR_ACTION_NORMAL_TURN_LEFT = 0x002,
+    ACTOR_ACTION_NORMAL_FORWARD = 0x003,
+    ACTOR_ACTION_NORMAL_BACKWARD = 0x004,
+
+    ACTOR_ACTION_READY_BASE = ACTOR_STATE_READY << 8,
+    ACTOR_ACTION_READY_IDLE = 0x100,
+    ACTOR_ACTION_READY_TURN_RIGHT = 0x101,
+    ACTOR_ACTION_READY_TURN_LEFT = 0x102,
+    ACTOR_ACTION_READY_FORWARD = 0x103,
+    ACTOR_ACTION_READY_BACKWARD = 0x104,
+
+    ACTOR_ACTION_CROUCH_BASE = ACTOR_STATE_CROUCH << 8,
+    ACTOR_ACTION_CROUCH_IDLE = 0x200,
+    ACTOR_ACTION_CROUCH_FORWARD = 0x201,
+    ACTOR_ACTION_CROUCH_BACKWARD = 0x202,
+    /* Directional clips; these do not use the standing yaw-turn path. */
+    ACTOR_ACTION_CROUCH_RIGHT = 0x203,
+    ACTOR_ACTION_CROUCH_LEFT = 0x204,
+
     ACTOR_ACTION_TRANSITION_BASE = ACTOR_STATE_TRANSITION << 8,
     ACTOR_ACTION_DRAW_WEAPON = 0x700,
     ACTOR_ACTION_SHEATHE_WEAPON = 0x701,

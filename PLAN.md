@@ -144,6 +144,12 @@ verified from T2 setters and consumers. Cached AI flags, live actor flags and
 collision-record flags remain distinct accesses; this humanisation adds no
 matching functions.
 
+Normal, ready and crouching movement now have fifteen verified action names
+shared by their handlers, recovery, water/item/damage logic, camera and 804
+motion-registration fields. Direction names describe the selected action;
+actual movement speed remains supplied by its motion clip. The action-state
+bases, signed switch narrowing and unsigned footstep-range checks remain intact.
+
 AI awareness now names the low-two-bit idle, suspicious, combat and search states
 and their callback slots, plus the separate AI-enable flag. These identities
 propagate through main/trial dispatch, wait/pursuit, creation/placement, corpse
@@ -18945,3 +18951,45 @@ emit 1,596 bytes with the same eight register differences. The canonical draft
 is unchanged; negative evidence is in .build/attack-const-tables-20261127/.
 Continue remaining main/trial instruction gaps, standalone/module bodies and
 unresolved names/data ownership. The full matching/humanisation goal stays active.
+
+
+## Physics instruction refinement and locomotion names (2026-11-27)
+
+Starting from 064df12, the shared physics draft closes three instruction
+differences in each image. It retains the full collision-iterator result in an
+int, narrowing the sign test and record index to short while preserving the
+byte-sized hit index. Branch-local wall-yaw stores reproduce the original store
+before the velocity call. GAME still emits 4,416 bytes and TRIAL 4,504; each
+now has 41 differing words rather than 44. The remaining differences are 32
+stack/frame references (80-byte C frame versus 104 original) and nine prop-landing
+schedule/register words. Both functions remain explicitly nonmatching.
+
+Fifteen normal/ready/crouch locomotion actions now have names in include/actor.h,
+bringing the named action total to 36. The names propagate through the complete
+movement handlers, recovery, draw/sheath transitions, water conversion, item
+overlay, damage, AI sleep, camera, resurrection and training consumers. They also
+replace 804 numeric action fields in 31 motion-registration source files. Normal
+and ready right/left actions turn yaw; crouch right/left retain their directional
+clip handlers. No walk/run speed is inferred from the action code. Clip IDs,
+unsigned range arithmetic, short switches, input priority and fallthrough stay
+unchanged.
+
+Static before/after comparisons prove that only the three documented physics
+instructions change per image, each becoming exact. The subsequent naming step
+leaves all four affected complete draft objects identical. Required
+./dev.sh ./Build check-all passes all thirteen exact images; ./dev.sh ./Build test
+passes 37 build-tool tests and Python lint/format for 297 files. Evidence remains
+ignored under .build/physics-scalar-types-20261127/ and
+.build/locomotion-action-names-20261127/. No game runtime checks or SDK work run.
+
+This adds no complete function matches or data ownership. Counts remain 1,386
+game plus 36 retained SDK instances, 638,488 C text bytes / 1,052 units, 9,027
+rodata, 1,396 sdata and 123,068 data bytes / 198 data-only units. GAME remains
+489 matches / 25 drafts, TRIAL 481 / 42 and trial AI 46 / 4.
+
+Corpse-reaction value/operand lifetime probes do not match and are not adopted;
+the canonical drafts retain their 22/21 register differences. Negative evidence
+is in .build/corpse-value-lifetimes-20261127/. Physics short-yaw/turn and alternate
+prop-top pointer forms also fail to close the remaining gaps. Continue those
+instruction gaps, the other main/trial and standalone/module bodies, and unresolved
+semantic/data ownership. Full matching and humanisation remain incomplete.

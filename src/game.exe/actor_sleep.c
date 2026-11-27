@@ -10,11 +10,13 @@ short ThinkActorSleep(void)
         abs(CurrentActorPosition->vz - CurrentActor->home.vz) < 5000 &&
         !(CurrentActor->flags & ACTOR_POISONED))
     {
-        if ((CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100) &&
+        if ((CurrentActorMotion->action == ACTOR_ACTION_NORMAL_IDLE ||
+             CurrentActorMotion->action == ACTOR_ACTION_READY_IDLE) &&
             CurrentActorMotion->loop > 0 && !ActorAlertTimer)
             ChangeCurrentActorAction(ACTOR_ACTION_SLEEP, 1);
     }
-    else if (CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100)
+    else if (CurrentActorMotion->action == ACTOR_ACTION_NORMAL_IDLE ||
+             CurrentActorMotion->action == ACTOR_ACTION_READY_IDLE)
     {
         if (CurrentActor->flags & ACTOR_POISONED)
             CurrentActorThinking->idle_wait = 0;

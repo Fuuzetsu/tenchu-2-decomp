@@ -5,11 +5,11 @@
 
 /* Main-game actor kinds: 0xe3. */
 MotionRegistry ActorMotions_syaohai_e3[22] = {
-    {0x0100, 962, 0},
-    {0x0103, 963, 0},
-    {0x0104, 964, 0},
-    {0x0101, 965, 0},
-    {0x0102, 966, 0},
+    {ACTOR_ACTION_READY_IDLE, 962, 0},
+    {ACTOR_ACTION_READY_FORWARD, 963, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 964, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 965, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 966, 0},
     {0x0111, 967, 0},
     {0x0112, 968, 0},
     {0x0113, 969, 0},
@@ -31,11 +31,11 @@ MotionRegistry ActorMotions_syaohai_e3[22] = {
 
 /* Main-game actor kinds: 0xee. */
 MotionRegistry ActorMotions_urano_ee[19] = {
-    {0x0100, 383, 0},
-    {0x0103, 384, 0},
-    {0x0104, 385, 0},
-    {0x0101, 386, 0},
-    {0x0102, 387, 0},
+    {ACTOR_ACTION_READY_IDLE, 383, 0},
+    {ACTOR_ACTION_READY_FORWARD, 384, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 385, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 386, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 387, 0},
     {0x0111, 1321, 0},
     {0x0600, 388, 0},
     {ACTOR_ACTION_LAND, 389, 0},
@@ -54,11 +54,11 @@ MotionRegistry ActorMotions_urano_ee[19] = {
 
 /* Main-game actor kinds: 0xea. */
 MotionRegistry ActorMotions_namekuzi_ea[17] = {
-    {0x0100, 399, 0},
-    {0x0103, 400, 0},
-    {0x0104, 401, 0},
-    {0x0101, 402, 0},
-    {0x0102, 403, 0},
+    {ACTOR_ACTION_READY_IDLE, 399, 0},
+    {ACTOR_ACTION_READY_FORWARD, 400, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 401, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 402, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 403, 0},
     {0x0111, 840, 0},
     {0x0112, 841, 0},
     {0x0113, 842, 0},
@@ -75,11 +75,11 @@ MotionRegistry ActorMotions_namekuzi_ea[17] = {
 
 /* Main-game actor kinds: 0xeb. */
 MotionRegistry ActorMotions_kutinawa_eb[17] = {
-    {0x0100, 409, 0},
-    {0x0103, 410, 0},
-    {0x0104, 411, 0},
-    {0x0101, 412, 0},
-    {0x0102, 1294, 0},
+    {ACTOR_ACTION_READY_IDLE, 409, 0},
+    {ACTOR_ACTION_READY_FORWARD, 410, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 411, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 412, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1294, 0},
     {0x0111, 413, 0},
     {0x0112, 414, 0},
     {0x0113, 415, 0},
@@ -96,11 +96,11 @@ MotionRegistry ActorMotions_kutinawa_eb[17] = {
 
 /* Main-game actor kinds: 0xec. */
 MotionRegistry ActorMotions_kaeru_ec[17] = {
-    {0x0100, 425, 0},
-    {0x0103, 426, 0},
-    {0x0104, 427, 0},
-    {0x0101, 428, 0},
-    {0x0102, 1295, 0},
+    {ACTOR_ACTION_READY_IDLE, 425, 0},
+    {ACTOR_ACTION_READY_FORWARD, 426, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 427, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 428, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1295, 0},
     {0x0111, 426, 0},
     {0x0112, 427, 0},
     {0x0113, 429, 0},
@@ -117,11 +117,11 @@ MotionRegistry ActorMotions_kaeru_ec[17] = {
 
 /* Main-game actor kinds: 0xe5. */
 MotionRegistry ActorMotions_tora_e5[15] = {
-    {0x0100, 1054, 0},
-    {0x0103, 1055, 0},
-    {0x0104, 1056, 0},
-    {0x0101, 1057, 0},
-    {0x0102, 1058, 0},
+    {ACTOR_ACTION_READY_IDLE, 1054, 0},
+    {ACTOR_ACTION_READY_FORWARD, 1055, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 1056, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 1057, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1058, 0},
     {0x0111, 1304, 0},
     {ACTOR_ACTION_TAUNT, 1061, 0},
     {0x0900, 1062, 0},

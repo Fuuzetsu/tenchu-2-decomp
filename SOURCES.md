@@ -22393,3 +22393,79 @@ Separate static attack-starter probes are retained under
 short/int/unsigned character-index locals all emit the original 1,596-byte body
 length with the same eight register differences. No variant is adopted and the
 canonical attack draft and public types remain unchanged.
+
+
+## Physics scalar lifetimes and locomotion action identities (2026-11-27)
+
+Starting from 064df12, primary evidence is the original JP GAME.EXE and TRIAL.EXE,
+checked against config/images.json hashes by tools/match.py and Build check-all.
+The existing matching input, action, motion and collision helpers establish
+the types and action identities; no SDK implementation is changed.
+
+UpdateCurrentActorPhysics is bounded at GAME 8001d1d8 / 4,416 and TRIAL
+8001d4dc / 4,504. NextModelCollision's matching source returns an int, preserving
+its short cursor and original negative sentinel. The physics loop now retains
+that full result, uses short casts for the sign test and collision-record accesses,
+and still stores the low byte in Actor.hit_collision. This closes the shift-source
+difference at GAME 8001dd58 and TRIAL 8001e0b4. CollisionTop still accepts a short;
+the other collision consumers and unchecked accesses are unchanged.
+
+Writing wall_rotation->vy within each sign branch removes the unnecessary
+intermediate turned value. The two resulting instruction changes close the
+yaw-store/argument-load scheduling pair at GAME 8001db8c/8001db94 and TRIAL
+8001de08/8001de10. Independent complete-body comparisons prove exactly these
+three instruction words change per image, and all three become original bytes.
+Each draft retains 41 mismatches: 32 stack references and nine prop-landing
+schedule/register words. The C frame is still 80 rather than 104 bytes. No padding,
+register constraints or compiler-profile changes are introduced.
+
+The new action names follow these matching T2 control bodies:
+
+| Function | GAME address / bytes | TRIAL address / bytes |
+| --- | --- | --- |
+| ControlCurrentActorNormal | 800238a4 / 1,780 | 800238a0 / 1,464 |
+| ControlCurrentActorReady | 80023f98 / 2,984 | 80023e58 / 2,648 |
+| ControlCurrentActorCrouch | 80024b40 / 2,304 | 800248b0 / 1,524 |
+| RecoverCurrentActor | 8001f628 / 256 | 8001fa7c / 256 |
+| ControlCurrentActorWater | 80022998 / 1,100 | 800229e8 / 1,204 |
+| StartCurrentActorItem | 8002364c / 600 | 8002368c / 532 |
+
+Actions 000..004 are idle, right turn, left turn, forward and backward; 100..104
+repeat those roles in ready state. Right/left input adjusts yaw in the corresponding
+normal/ready branches, while forward/back input selects the other two motions.
+Actions 200..204 are crouch idle, forward, backward, right and left. The last two
+use their directional clips without the standing yaw-turn path. Actual speeds
+remain clip-derived through UpdateActorVelocity; the names do not assert walk
+versus run. Recovery independently selects 200, 100 or 000 from crouch clearance
+and weapon state. Water conversion recognizes 003/103 and 004/104 as forward/back
+pairs; moving item overlay recognizes 003/103.
+
+The names propagate through 48 code/header files, including 804 action fields
+in 31 main/trial motion-registry sources. Clip identifiers, resolved caches and
+terminators stay numeric and unchanged. The ready/crouch switch expressions retain
+their short subtraction casts. Footstep checks retain unsigned subtraction through
+an explicit unsigned enum conversion. Camera high-byte dispatch names state bases
+separately from idle actions; weapon-kind masks are not action codes.
+
+The four affected complete nonmatching objects (main/trial physics and camera
+update) are identical before/after the naming step. Required
+./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. Evidence stays ignored under .build/physics-scalar-types-20261127/
+(results.json, contacts.json, verified.json and individual comparison logs) and
+.build/locomotion-action-names-20261127/ (before_sources/, changed.json,
+registry_fields.json, draft object hashes, verification.json and build logs).
+No new function match or data span is claimed; no game runtime checks run.
+
+Read-only T1 context was ../tenchu-decomp/src/main.exe/HUMAN.C::DefaultActionHumanoid
+and src/main.exe/THINK.C at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8.
+Its different physics frame and alarm-reaction implementation do not establish
+T2's missing locals or corpse register allocation; no implementation or action
+identity is imported from them. No sibling repository was modified.
+
+Separate corpse-reaction probes in .build/corpse-value-lifetimes-20261127/ remain
+unadopted: named movement/distance/held-input/turn values and equivalent operand
+width forms retain the 22 register differences or introduce more differences.
+Narrow-distance forms also change the instruction sequence and are rejected.
+Physics short-turn/yaw, alternate top-pointer and landing-actor forms likewise
+remain nonmatching; only the independently verified improvements above are adopted.

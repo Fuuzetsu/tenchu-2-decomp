@@ -26,12 +26,12 @@ short ControlCurrentActorWater(void)
     case WATER_WADING:
         switch (CurrentAction)
         {
-        case 3:
-        case 0x103:
+        case ACTOR_ACTION_NORMAL_FORWARD:
+        case ACTOR_ACTION_READY_FORWARD:
             CurrentAction = 0x500;
             break;
-        case 4:
-        case 0x104:
+        case ACTOR_ACTION_NORMAL_BACKWARD:
+        case ACTOR_ACTION_READY_BACKWARD:
             CurrentAction = 0x501;
             break;
         case 0x530:

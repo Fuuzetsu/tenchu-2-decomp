@@ -134,11 +134,12 @@ void UpdateCamera(void)
             if ((CameraActor->motion.action & 0xff00) == 0x900) {
                 CameraHeldAction = CameraActor->motion.action;
                 CameraHoldTicks = 1;
-            } else if (CameraActor->motion.action != 0 &&
-                CameraActor->motion.action != 0x100 && CameraActor->motion.action != 0x110 &&
+            } else if (CameraActor->motion.action != ACTOR_ACTION_NORMAL_IDLE &&
+                CameraActor->motion.action != ACTOR_ACTION_READY_IDLE &&
+                CameraActor->motion.action != 0x110 &&
                 CameraActor->motion.action != ACTOR_ACTION_FALL && CameraActor->motion.action != ACTOR_ACTION_LAND &&
                 CameraActor->motion.action != 0x605 && CameraActor->motion.action != ACTOR_ACTION_TELEPORT &&
-                CameraActor->motion.action != 0x200)
+                CameraActor->motion.action != ACTOR_ACTION_CROUCH_IDLE)
                 CameraHoldTicks = 0;
             if (CameraActor->motion.action != ACTOR_ACTION_FALL)
                 CameraHoldTicks--;
@@ -228,16 +229,16 @@ stationary:
     CameraAimPitch = CameraAimYaw = 0;
     action = CameraActor->motion.action;
     switch (action & 0xff00) {
-    case 0:
+    case ACTOR_ACTION_NORMAL_BASE:
         CameraOrbitAngle = 0;
         CameraMode = CameraIdleModes[CameraActor->motion.action & 15];
         break;
-    case 0x100:
+    case ACTOR_ACTION_READY_BASE:
         if (CameraLastMode == CAMERA_STEALTH)
             CameraSnap = 1;
         CameraMode = CameraReadyModes[CameraActor->motion.action & 31];
         break;
-    case 0x200:
+    case ACTOR_ACTION_CROUCH_BASE:
         CameraMode = CAMERA_CROUCH;
         if (CameraActor->motion.action == 0x220) {
             CameraMode = CAMERA_HOLD;

@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe7. */
 MotionRegistry ActorMotions_motosei_e7[18] = {
-    {0x0100, 239, 0},
-    {0x0103, 240, 0},
-    {0x0104, 241, 0},
-    {0x0101, 242, 0},
-    {0x0102, 243, 0},
+    {ACTOR_ACTION_READY_IDLE, 239, 0},
+    {ACTOR_ACTION_READY_FORWARD, 240, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 241, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 242, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 243, 0},
     {0x0111, 244, 0},
     {0x0112, 245, 0},
     {0x0113, 246, 0},
@@ -27,11 +27,11 @@ MotionRegistry ActorMotions_motosei_e7[18] = {
 
 /* Actor kinds: 0xed. */
 MotionRegistry ActorMotions_siun_ed[19] = {
-    {0x0100, 256, 0},
-    {0x0103, 257, 0},
-    {0x0104, 258, 0},
-    {0x0101, 259, 0},
-    {0x0102, 260, 0},
+    {ACTOR_ACTION_READY_IDLE, 256, 0},
+    {ACTOR_ACTION_READY_FORWARD, 257, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 258, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 259, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 260, 0},
     {0x0111, 261, 0},
     {0x0112, 262, 0},
     {0x0113, 263, 0},

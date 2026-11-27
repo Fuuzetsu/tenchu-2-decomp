@@ -12,9 +12,9 @@ void ControlCurrentActorCrouch(void)
 #endif
     int value, result;
 
-    switch ((short)(CurrentActorMotion->action - 0x200))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_CROUCH_BASE))
     {
-    case 0:
+    case ACTOR_ACTION_CROUCH_IDLE - ACTOR_ACTION_CROUCH_BASE:
 #if !TRIAL_ACTOR_CONTROLS
         if (CurrentActorMotion->count == 1 - CurrentActorMotion->motion->blend &&
             (body = FindActor(CurrentActor, 1000)) && !body->health &&
@@ -67,12 +67,12 @@ void ControlCurrentActorCrouch(void)
             }
             if (CurrentInput & PAD_RIGHT)
             {
-                CurrentAction = 0x203;
+                CurrentAction = ACTOR_ACTION_CROUCH_RIGHT;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_LEFT)
             {
-                CurrentAction = 0x204;
+                CurrentAction = ACTOR_ACTION_CROUCH_LEFT;
                 CurrentActionSpeed = 1;
             }
             else if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
@@ -82,10 +82,10 @@ void ControlCurrentActorCrouch(void)
             }
         }
         break;
-    case 1:
+    case ACTOR_ACTION_CROUCH_FORWARD - ACTOR_ACTION_CROUCH_BASE:
         if (!(CurrentInput & PAD_UP))
         {
-            CurrentAction = 0x200;
+            CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_HORIZONTAL)
@@ -98,10 +98,10 @@ void ControlCurrentActorCrouch(void)
             UpdateActorVelocity(1);
         }
         break;
-    case 2:
+    case ACTOR_ACTION_CROUCH_BACKWARD - ACTOR_ACTION_CROUCH_BASE:
         if (!(CurrentInput & PAD_DOWN))
         {
-            CurrentAction = 0x200;
+            CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_HORIZONTAL)
@@ -114,17 +114,17 @@ void ControlCurrentActorCrouch(void)
             UpdateActorVelocity(1);
         }
         break;
-    case 3:
+    case ACTOR_ACTION_CROUCH_RIGHT - ACTOR_ACTION_CROUCH_BASE:
         if (!(CurrentInput & PAD_RIGHT))
         {
-            CurrentAction = 0x200;
+            CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
             CurrentActionSpeed = 1;
         }
         break;
-    case 4:
+    case ACTOR_ACTION_CROUCH_LEFT - ACTOR_ACTION_CROUCH_BASE:
         if (!(CurrentInput & PAD_LEFT))
         {
-            CurrentAction = 0x200;
+            CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
             CurrentActionSpeed = 1;
         }
         break;
@@ -169,13 +169,14 @@ void ControlCurrentActorCrouch(void)
                 StartCurrentActorAttack();
             else
             {
-                CurrentAction = 0x200;
+                CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
                 CurrentActionSpeed = 1;
             }
         }
         break;
     }
-    if (CurrentActorMotion->count == 1 && CurrentActorMotion->action != 0x200)
+    if (CurrentActorMotion->count == 1 &&
+        CurrentActorMotion->action != ACTOR_ACTION_CROUCH_IDLE)
     {
         if (CurrentWaterDepth != -1 &&
             CurrentActor->terrain.height <= (short)CurrentActor->height)
@@ -242,12 +243,12 @@ void ControlCurrentActorCrouch(void)
             StartCurrentActorItem();
         else if (CurrentInput & PAD_UP)
         {
-            CurrentAction = 0x201;
+            CurrentAction = ACTOR_ACTION_CROUCH_FORWARD;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_DOWN)
         {
-            CurrentAction = 0x202;
+            CurrentAction = ACTOR_ACTION_CROUCH_BACKWARD;
             CurrentActionSpeed = 1;
         }
     }

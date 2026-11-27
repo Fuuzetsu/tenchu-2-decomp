@@ -30,7 +30,7 @@ void ControlCurrentActorTransitions(void)
         }
         if (CurrentActorMotion->loop)
         {
-            CurrentAction = 0x100;
+            CurrentAction = ACTOR_ACTION_READY_IDLE;
             CurrentActionSpeed = 1;
         }
         break;
@@ -53,7 +53,7 @@ void ControlCurrentActorTransitions(void)
         }
         if (CurrentActorMotion->loop)
         {
-            CurrentAction = 0;
+            CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
             CurrentActionSpeed = 1;
         }
         break;

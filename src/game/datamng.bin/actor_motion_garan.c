@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe0. */
 MotionRegistry ActorMotions_garan_e0[19] = {
-    {0x0100, 277, 0},
-    {0x0103, 278, 0},
-    {0x0104, 279, 0},
-    {0x0101, 280, 0},
-    {0x0102, 280, 0},
+    {ACTOR_ACTION_READY_IDLE, 277, 0},
+    {ACTOR_ACTION_READY_FORWARD, 278, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 279, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 280, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 280, 0},
     {0x0111, 281, 0},
     {0x0112, 282, 0},
     {0x0113, 283, 0},

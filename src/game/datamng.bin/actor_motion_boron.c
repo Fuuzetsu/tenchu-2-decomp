@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe1. */
 MotionRegistry ActorMotions_boron_e1[18] = {
-    {0x0100, 299, 0},
-    {0x0103, 300, 0},
-    {0x0104, 900, 0},
-    {0x0101, 901, 0},
-    {0x0102, 902, 0},
+    {ACTOR_ACTION_READY_IDLE, 299, 0},
+    {ACTOR_ACTION_READY_FORWARD, 300, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 900, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 901, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 902, 0},
     {0x0111, 301, 0},
     {0x0112, 903, 0},
     {0x0113, 302, 0},

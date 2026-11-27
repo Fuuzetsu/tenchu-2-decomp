@@ -300,7 +300,8 @@ void ControlCurrentActorDamage(void)
         point.vx = ActorCollisions[hit].position.vx;
         point.vy = ActorCollisions[CurrentActor->hit_collision].position.vy;
         point.vz = ActorCollisions[hit].position.vz;
-        value = CurrentAction == 0x916 || CurrentAction == 0x104 || CurrentAction == 0x501;
+        value = CurrentAction == 0x916 ||
+            CurrentAction == ACTOR_ACTION_READY_BACKWARD || CurrentAction == 0x501;
         if (!value && (CurrentActor->flags & ACTOR_WEAPON_DRAWN) &&
             (CurrentAction == 0x110 || (CurrentActor != PlayerActor && (CurrentInput & PAD_DOWN)) ||
              (CurrentActor->skill > 4 && rand() % 5 == 0)))

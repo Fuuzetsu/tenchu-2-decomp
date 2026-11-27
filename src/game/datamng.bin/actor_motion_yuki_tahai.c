@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe9. */
 MotionRegistry ActorMotions_yuki_e9[20] = {
-    {0x0100, 361, 0},
-    {0x0103, 362, 0},
-    {0x0104, 363, 0},
-    {0x0101, 364, 0},
-    {0x0102, 364, 0},
+    {ACTOR_ACTION_READY_IDLE, 361, 0},
+    {ACTOR_ACTION_READY_FORWARD, 362, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 363, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 364, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 364, 0},
     {0x0111, 365, 0},
     {0x0112, 366, 0},
     {0x0113, 367, 0},
@@ -29,11 +29,11 @@ MotionRegistry ActorMotions_yuki_e9[20] = {
 
 /* Actor kinds: 0xe2. */
 MotionRegistry ActorMotions_tahai_e2[21] = {
-    {0x0100, 992, 0},
-    {0x0103, 993, 0},
-    {0x0104, 994, 0},
-    {0x0101, 995, 0},
-    {0x0102, 996, 0},
+    {ACTOR_ACTION_READY_IDLE, 992, 0},
+    {ACTOR_ACTION_READY_FORWARD, 993, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 994, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 995, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 996, 0},
     {0x0111, 997, 0},
     {0x0112, 998, 0},
     {0x0113, 999, 0},

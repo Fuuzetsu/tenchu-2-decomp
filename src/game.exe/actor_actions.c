@@ -10,15 +10,15 @@ short ChangeCurrentActorAction(short action, short speed_mode)
         {
             if (action != 0x110)
                 return -1;
-            action = 0x100;
+            action = ACTOR_ACTION_READY_IDLE;
             if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             {
-                action = 0;
-                if (UpdateMotion(CurrentActorMotion, 0) < 0)
+                action = ACTOR_ACTION_NORMAL_IDLE;
+                if (UpdateMotion(CurrentActorMotion, ACTOR_ACTION_NORMAL_IDLE) < 0)
                     return -1;
             }
             else
-                UpdateMotion(CurrentActorMotion, 0x100);
+                UpdateMotion(CurrentActorMotion, ACTOR_ACTION_READY_IDLE);
         }
         if (CurrentActor == PlayerActor)
             MissionStats->effort++;

@@ -11,7 +11,8 @@ void StartCurrentActorItem(void)
             PlayActorSound(0, 6);
         return;
     }
-    if (CurrentAction == 3 || CurrentAction == 0x103)
+    if (CurrentAction == ACTOR_ACTION_NORMAL_FORWARD ||
+        CurrentAction == ACTOR_ACTION_READY_FORWARD)
     {
         if (CurrentActor->selected == ITEM_SHURIKEN)
             action = ACTOR_ACTION_RELEASE_THROW;

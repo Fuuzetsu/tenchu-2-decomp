@@ -10,11 +10,11 @@ MotionRegistry ActorMotions_seki_13[1] = {
 
 /* Actor kinds: 0xf5. */
 MotionRegistry ActorMotions_kagami_f5[19] = {
-    {0x0100, 1236, 0},
-    {0x0103, 1237, 0},
-    {0x0104, 1238, 0},
-    {0x0101, 1239, 0},
-    {0x0102, 1240, 0},
+    {ACTOR_ACTION_READY_IDLE, 1236, 0},
+    {ACTOR_ACTION_READY_FORWARD, 1237, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 1238, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 1239, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1240, 0},
     {0x0111, 1241, 0},
     {0x0112, 1242, 0},
     {0x0113, 1243, 0},
@@ -33,11 +33,11 @@ MotionRegistry ActorMotions_kagami_f5[19] = {
 
 /* Actor kinds: 0xf2. */
 MotionRegistry ActorMotions_kagami_f2[21] = {
-    {0x0100, 1124, 0},
-    {0x0103, 1125, 0},
-    {0x0104, 1126, 0},
-    {0x0101, 1127, 0},
-    {0x0102, 1128, 0},
+    {ACTOR_ACTION_READY_IDLE, 1124, 0},
+    {ACTOR_ACTION_READY_FORWARD, 1125, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 1126, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 1127, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1128, 0},
     {0x0111, 1129, 0},
     {0x0112, 1130, 0},
     {0x0113, 1131, 0},

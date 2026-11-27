@@ -29,7 +29,8 @@ void UpdateCurrentActorPhysics(void)
     VECTOR *query;
     Actor *other;
     VECTOR previous;
-    short result, index, wall_angle;
+    short result, wall_angle;
+    int index;
 #if TRIAL_ACTOR_CONTROLS
     short effect = 0;
 #endif
@@ -231,7 +232,7 @@ death:
                 if (abs(result) < 1800 || CurrentActor != PlayerActor || terrain->height != 0)
                 {
                     SVECTOR *wall_rotation = CurrentActorRotation;
-                    int wall_turn, wall_yaw, turned;
+                    int wall_turn, wall_yaw;
 
                     wall_turn = CurrentActor->turn;
                     if (CurrentActor->state == ACTOR_STATE_JUMP ||
@@ -239,10 +240,9 @@ death:
                         wall_turn /= 4;
                     wall_yaw = CurrentActorRotation->vy;
                     if (result > 0)
-                        turned = wall_yaw - wall_turn;
+                        wall_rotation->vy = wall_yaw - wall_turn;
                     else
-                        turned = wall_yaw + wall_turn;
-                    wall_rotation->vy = turned;
+                        wall_rotation->vy = wall_yaw + wall_turn;
                     UpdateActorVelocity(1);
                     if (CurrentActor->state == ACTOR_STATE_JUMP ||
                         CurrentActor->state == ACTOR_STATE_CROUCH)
@@ -270,13 +270,13 @@ death:
     {
         switch (CurrentActorMotion->action)
         {
-        case 0:
-        case 0x100:
-        case 0x200:
-        case 0x201:
-        case 0x202:
-        case 0x203:
-        case 0x204:
+        case ACTOR_ACTION_NORMAL_IDLE:
+        case ACTOR_ACTION_READY_IDLE:
+        case ACTOR_ACTION_CROUCH_IDLE:
+        case ACTOR_ACTION_CROUCH_FORWARD:
+        case ACTOR_ACTION_CROUCH_BACKWARD:
+        case ACTOR_ACTION_CROUCH_RIGHT:
+        case ACTOR_ACTION_CROUCH_LEFT:
             result = ProbeTerrain(CurrentActorPosition->vx,
                                   CurrentActorPosition->vy - 490,
                                   CurrentActorPosition->vz,
@@ -303,9 +303,11 @@ death:
     }
     NextModelCollision(0, 0);
     result = 1;
-    while ((index = NextModelCollision(body, -1)) >= 0)
+    /* Keep the iterator's full result; sign tests and record indexing narrow
+     * to short, while hit_collision receives its original low byte. */
+    while ((short)(index = NextModelCollision(body, -1)) >= 0)
     {
-        flags = ActorCollisions[index].offset.flags;
+        flags = ActorCollisions[(short)index].offset.flags;
         if (flags & COLLISION_WEAPON)
         {
             if (!(CurrentActor->flags & ACTOR_ATTACK_CONTACT) || !(flags & COLLISION_OBJECT))
@@ -316,7 +318,7 @@ death:
         }
         else if (flags & COLLISION_BODY)
         {
-            other = ActorCollisions[index].owner;
+            other = ActorCollisions[(short)index].owner;
             if (CurrentActorMotion->action == 0xb09)
                 continue;
             CurrentActor->flags |= ACTOR_SOLID_CONTACT;
@@ -360,7 +362,7 @@ death:
             SVECTOR *extent;
 
             if (CurrentCollisionDistance.vy > 0 &&
-                abs(CurrentCollisionDistance.vx) < (extent = &ActorCollisions[index].size)->vx &&
+                abs(CurrentCollisionDistance.vx) < (extent = &ActorCollisions[(short)index].size)->vx &&
                 abs(CurrentCollisionDistance.vz) < extent->vz)
             {
                 if ((CurrentActor->state != ACTOR_STATE_JUMP && CurrentActorMotion->action != ACTOR_ACTION_GRAPPLE_PULL) ||

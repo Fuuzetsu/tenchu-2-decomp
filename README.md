@@ -22,12 +22,12 @@ for drafts. Historical fixture results and commands below are retained as record
 they are not a verification queue. Build-tool tests/lint and byte comparisons
 remain the checks used for implementation commits.
 
-Twenty-one verified actor action codes now have names shared by AI, actor/item
-controls, camera and training consumers. They distinguish motion actions from
-motion IDs, callback phases and inventory kinds. These names also replace 399
-numeric action fields in main/trial motion registrations. This humanisation
-preserves the existing matching coverage; the remaining drafts still need exact
-matches.
+Thirty-six verified actor action codes now have names shared by movement,
+AI, actor/item controls, camera and training consumers. Normal/ready movement
+and crouching names connect their input handlers to 804 motion-registration
+fields, alongside the earlier transition/item names. Motion actions remain
+distinct from motion IDs, callback phases and inventory kinds. This humanisation
+preserves existing matching coverage; the remaining drafts still need exact matches.
 
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.

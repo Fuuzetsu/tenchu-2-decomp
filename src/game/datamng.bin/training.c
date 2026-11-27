@@ -77,7 +77,7 @@ void UpdateMissionTraining(short updating)
                             actor->rotation->vx = 0;
                             actor->motion.mask = -1;
                             actor->target = PlayerActor;
-                            SetActorAction(actor, 0, 1);
+                            SetActorAction(actor, ACTOR_ACTION_NORMAL_IDLE, 1);
                             SetActorWeapon(actor, WEAPON_SHEATHE);
                             actor->width = 400;
                             actor->height = 1700;

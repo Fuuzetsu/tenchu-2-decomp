@@ -19,7 +19,7 @@ void ControlCurrentActorNormal(void)
     }
     switch (CurrentActorMotion->action)
     {
-    case 0:
+    case ACTOR_ACTION_NORMAL_IDLE:
         PadCommands = ActorStandingCommands;
         command = GetCommand(&CurrentActor->pad);
         if (command != -1)
@@ -30,12 +30,12 @@ void ControlCurrentActorNormal(void)
         }
         if (CurrentInput & PAD_RIGHT)
         {
-            CurrentAction = 1;
+            CurrentAction = ACTOR_ACTION_NORMAL_TURN_RIGHT;
             CurrentActionSpeed = -1;
         }
         else if (CurrentInput & PAD_LEFT)
         {
-            CurrentAction = 2;
+            CurrentAction = ACTOR_ACTION_NORMAL_TURN_LEFT;
             CurrentActionSpeed = -1;
         }
 #if !TRIAL_ACTOR_CONTROLS
@@ -50,17 +50,17 @@ void ControlCurrentActorNormal(void)
         }
 #endif
         break;
-    case 1:
+    case ACTOR_ACTION_NORMAL_TURN_RIGHT:
         if (CurrentInput & PAD_RIGHT)
             CurrentActorRotation->vy += CurrentActor->turn;
         else
             goto stop_turning;
         goto turning_sound;
-    case 2:
+    case ACTOR_ACTION_NORMAL_TURN_LEFT:
         if (!(CurrentInput & PAD_LEFT))
         {
         stop_turning:
-            CurrentAction = 0;
+            CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
             CurrentActionSpeed = 1;
         }
         else
@@ -69,10 +69,10 @@ void ControlCurrentActorNormal(void)
         if (CurrentActorMotion->count == 1)
             PlayActorVoice(CurrentActor, 0x10);
         break;
-    case 3:
+    case ACTOR_ACTION_NORMAL_FORWARD:
         if (!(CurrentInput & PAD_UP))
         {
-            CurrentAction = 0;
+            CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_HORIZONTAL)
@@ -102,10 +102,10 @@ void ControlCurrentActorNormal(void)
             CurrentActor->terrain.height = height;
         }
         break;
-    case 4:
+    case ACTOR_ACTION_NORMAL_BACKWARD:
         if (!(CurrentInput & PAD_DOWN))
         {
-            CurrentAction = 0;
+            CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_HORIZONTAL)
@@ -120,7 +120,7 @@ void ControlCurrentActorNormal(void)
         break;
     }
     if (CurrentActor->terrain.height <= (short)CurrentActor->height + 300 &&
-        (unsigned short)CurrentActorMotion->action - 3U < 2 &&
+        (unsigned short)CurrentActorMotion->action - (unsigned)ACTOR_ACTION_NORMAL_FORWARD < 2 &&
         (!CurrentActorMotion->count || CurrentActorMotion->count == CurrentActorMotion->motion->time / 2))
     {
         material = CurrentActor->terrain.material & TERRAIN_CLASS_MASK;
@@ -168,7 +168,7 @@ void ControlCurrentActorNormal(void)
     }
     else if (CurrentInput & PAD_CROUCH)
     {
-        CurrentAction = 0x200;
+        CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
         CurrentActionSpeed = 1;
     }
     else if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
@@ -177,12 +177,12 @@ void ControlCurrentActorNormal(void)
         StartCurrentActorItem();
     else if (CurrentInput & PAD_UP)
     {
-        CurrentAction = 3;
+        CurrentAction = ACTOR_ACTION_NORMAL_FORWARD;
         CurrentActionSpeed = 1;
     }
     else if (CurrentInput & PAD_DOWN)
     {
-        CurrentAction = 4;
+        CurrentAction = ACTOR_ACTION_NORMAL_BACKWARD;
         CurrentActionSpeed = 1;
     }
     if (!CurrentActorMotion->count && CurrentWaterDepth != -1)

@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xef. */
 MotionRegistry ActorMotions_yorojyu_ef[22] = {
-    {0x0100, 311, 0},
-    {0x0103, 312, 0},
-    {0x0104, 313, 0},
-    {0x0101, 314, 0},
-    {0x0102, 315, 0},
+    {ACTOR_ACTION_READY_IDLE, 311, 0},
+    {ACTOR_ACTION_READY_FORWARD, 312, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 313, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 314, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 315, 0},
     {0x0111, 316, 0},
     {0x0112, 317, 0},
     {0x0113, 318, 0},
@@ -31,11 +31,11 @@ MotionRegistry ActorMotions_yorojyu_ef[22] = {
 
 /* Actor kinds: 0xf0. */
 MotionRegistry ActorMotions_toda_f0[20] = {
-    {0x0100, 906, 0},
-    {0x0103, 907, 0},
-    {0x0104, 908, 0},
-    {0x0101, 954, 0},
-    {0x0102, 955, 0},
+    {ACTOR_ACTION_READY_IDLE, 906, 0},
+    {ACTOR_ACTION_READY_FORWARD, 907, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 908, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 954, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 955, 0},
     {0x0111, 956, 0},
     {0x0112, 957, 0},
     {0x0113, 958, 0},

@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe6. */
 MotionRegistry ActorMotions_genbu_e6[18] = {
-    {0x0100, 196, 0},
-    {0x0103, 197, 0},
-    {0x0104, 198, 0},
-    {0x0101, 199, 0},
-    {0x0102, 200, 0},
+    {ACTOR_ACTION_READY_IDLE, 196, 0},
+    {ACTOR_ACTION_READY_FORWARD, 197, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 198, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 199, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 200, 0},
     {0x0111, 201, 0},
     {0x0112, 202, 0},
     {0x0113, 203, 0},
@@ -27,11 +27,11 @@ MotionRegistry ActorMotions_genbu_e6[18] = {
 
 /* Actor kinds: 0xfa. */
 MotionRegistry ActorMotions_genbu_fa[20] = {
-    {0x0100, 196, 0},
-    {0x0103, 197, 0},
-    {0x0104, 198, 0},
-    {0x0101, 199, 0},
-    {0x0102, 200, 0},
+    {ACTOR_ACTION_READY_IDLE, 196, 0},
+    {ACTOR_ACTION_READY_FORWARD, 197, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 198, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 199, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 200, 0},
     {0x0111, 201, 0},
     {0x0112, 202, 0},
     {0x0113, 203, 0},

@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xe4. */
 MotionRegistry ActorMotions_byakko_e4[20] = {
-    {0x0100, 219, 0},
-    {0x0103, 220, 0},
-    {0x0104, 221, 0},
-    {0x0101, 222, 0},
-    {0x0102, 223, 0},
+    {ACTOR_ACTION_READY_IDLE, 219, 0},
+    {ACTOR_ACTION_READY_FORWARD, 220, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 221, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 222, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 223, 0},
     {0x0111, 224, 0},
     {0x0112, 225, 0},
     {0x0113, 226, 0},

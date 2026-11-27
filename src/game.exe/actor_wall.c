@@ -22,7 +22,7 @@ void ControlCurrentActorWall(void)
             wall = TryEnterCurrentActorWall();
             if (!wall)
             {
-                CurrentAction = 0x200;
+                CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -1;
                 return;

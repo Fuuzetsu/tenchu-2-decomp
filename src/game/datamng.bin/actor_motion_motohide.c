@@ -5,11 +5,11 @@
 
 /* Actor kinds: 0xf1. */
 MotionRegistry ActorMotions_motohide_f1[17] = {
-    {0x0100, 1146, 0},
-    {0x0103, 1147, 0},
-    {0x0104, 1148, 0},
-    {0x0101, 1149, 0},
-    {0x0102, 1150, 0},
+    {ACTOR_ACTION_READY_IDLE, 1146, 0},
+    {ACTOR_ACTION_READY_FORWARD, 1147, 0},
+    {ACTOR_ACTION_READY_BACKWARD, 1148, 0},
+    {ACTOR_ACTION_READY_TURN_RIGHT, 1149, 0},
+    {ACTOR_ACTION_READY_TURN_LEFT, 1150, 0},
     {0x0111, 1267, 0},
     {0x0112, 1265, 0},
     {0x0113, 1268, 0},
