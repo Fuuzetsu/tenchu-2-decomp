@@ -20557,3 +20557,67 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 ./dev.sh ./Build test passes 37 build-tool tests and Ruff for 297 files. No SDK
 recovery or runtime validation was added. Complete source/data ownership and
 humanisation remain unfinished; the overall goal stays active.
+
+
+## Remaining-code comparison refresh (2026-11-28)
+
+Starting from 162553e, matching remains ahead of humanisation. No new complete
+function match is claimed in this increment. Counts stay at 1,417 matching game
+instances plus 36 retained SDK instances, with 83 tracked game drafts. All
+implementation candidates below remain ignored; no runtime work, SDK recovery,
+register constraints, padding locals or compiler-profile changes were added.
+
+A fresh ordinary-profile comparison of UpdateTrialCardFormat now emits the
+original 1,376-byte length, with exactly two differing words: the text load and
+Y-coordinate setup at 80055a38/80055a3c exchange order. The earlier 1,372-byte
+comparison is stale; the source comment and reference entry now describe the
+current result. The other 342 words, original 56-byte frame and branch targets
+agree. Catalog accessors, message-selection forms, inline rendering helpers and
+notice control-flow alternatives do not close those two words. Preserve the
+simple canonical draft. Evidence: .build/trial-format-catalog-20261128/.
+
+.build/draft-refresh-20261128/ records 42 fresh comparisons of current game
+sources, using each retained comparison's image, span, declared data and actual
+GP-relative symbols. It is not a complete draft census: twenty source paths
+have missing or differently targeted previous comparison metadata and are
+listed separately. All 42 remain nonmatching. The discarded initial discovery
+attempt incorrectly treated every assembler extern as GP-relative; the retained
+results instead extract only actual %gp_rel uses. In particular, LoadTrialActorModel
+still has nine saved-register differences, UpdateTrialMissionPlayList sixteen
+request-publication differences, and DrawDynamicMapObjects twenty-eight index/
+model-table register differences. The existing unexplained frame extents remain
+unresolved. This refresh adds no matching or humanisation credit.
+
+Further bounded source probes record the following remaining gaps:
+
+- .build/dynamic-iteration-20261128/: equivalent loop tests, increments, object
+  addressing and kind predicates retain the 28-word swap; distance helpers alter
+  additional instructions. .build/trial-model-lifetimes-20261128/ likewise leaves
+  the actor loader's nine-word gap unresolved.
+- .build/attack-table-offset-20261128/: explicit row/column byte offsets and
+  lookup helpers do not improve the attack-entry draft's eight register words.
+- .build/editor-predicates-20261128/: signed height comparisons and return-path
+  alternatives for terrain placement and patrol stepping remain nonmatching.
+  .build/placement-search-exit-20261128/ also leaves the search's redundant
+  failure-return extension unexplained.
+- .build/record-copy-offset-20261128/: byte offsets, real owner-relative cursors
+  and copy forms do not close the best record-update candidate's nine address
+  words. No fictitious record layout or biased structure pointer is adopted.
+- .build/map-arithmetic-20261128/ and .build/trap-cell-offset-20261128/: coordinate
+  grouping, projection helpers and expanded-map byte offsets remain nonmatching;
+  the earlier 77-word mission-map candidate remains the best retained comparison.
+- .build/card-save-operations-20261128/ and .build/play-list-port-20261128/:
+  payload/request helpers and port lifetimes do not resolve the menu save or
+  trial mission-list publication gaps.
+
+Continue remaining game/engine and standalone/module matching, beginning with
+the current two-word format-dialog gap and the saved-register/address gaps above.
+Do not repeat the recorded source families or treat matching lengths as matching
+instructions. Whole-image game source/data ownership and later humanisation
+remain unfinished; the goal stays active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
+files. Logs, verification.json and unchanged totals are retained in
+.build/draft-refresh-20261128/. The separately recompiled canonical format draft
+still differs only at the two recorded words and remains outside exact coverage.

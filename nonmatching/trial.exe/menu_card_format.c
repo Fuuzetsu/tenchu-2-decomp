@@ -10,8 +10,8 @@ static inline void SetFormatTextColor(int red, int green, int blue)
     MenuFontSprite->b = blue;
 }
 
-/* Complete draft: 1,372 bytes versus retail 1,376; remaining differences are
- * catalog/address registers and instruction scheduling. */
+/* Complete 1,376-byte draft. Only the unformatted notice's text load and
+ * Y-coordinate setup exchange order at 80055a38/80055a3c. */
 int UpdateTrialCardFormat(int copy_destination)
 {
     char *choices[2] = {MenuCardChoices[0], MenuCardChoices[1]};

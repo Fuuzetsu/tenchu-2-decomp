@@ -24258,3 +24258,16 @@ check-all passes thirteen exact images; test passes 37 build-tool tests and
 Python lint/format for 297 files. The two legacy checker references follow the
 source move without executing either checker. No sibling source or names were
 imported and no runtime validation or SDK recovery ran.
+
+
+### Current trial format-dialog comparison (2026-11-28)
+
+A fresh ordinary pinned-toolchain build of
+nonmatching/trial.exe/menu_card_format.c against JP TRIAL 80055578..80055ad8
+emits 1,376 bytes. Exactly two instruction words differ: at 80055a38 retail sets
+A2 to -30 before loading the unformatted-card text into A0 at 80055a3c; C emits
+those independent instructions in the opposite order. All other 342 words and
+the 56-byte frame agree. This supersedes the older 1,372-byte draft measurement
+above without claiming a new match. .build/trial-format-catalog-20261128/ retains
+source alternatives, exact-span comparisons and the rejected scheduling probes.
+No external code or names were imported, and no game runtime check was used.
