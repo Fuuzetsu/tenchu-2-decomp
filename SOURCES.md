@@ -24866,3 +24866,10 @@ No game runtime checker is imported or run.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+The post-commit progress-save investigation uses only the original
+trial/menulay.bin span at 800d13fc/5,144 and its existing 236-byte switch-table
+span at 800cc3c8, through tools/match.py. Ignored evidence is in
+.build/progress-save-owners-20261128/. Payload-owner/helper and entry-structure
+variants remain nonmatching; no source identity, coverage increase or compiler
+exception is inferred. No sibling code is imported for these probes.

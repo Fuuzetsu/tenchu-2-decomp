@@ -21343,3 +21343,13 @@ The full goal stays active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+Follow-up after 5fe0d48: .build/progress-save-owners-20261128/ reproduces the
+5,148-byte progress-save draft against the 5,144-byte original. Full saved-state
+owner accessors, byte-layout card-block views, payload-copy return helpers and
+initialization block scopes leave the existing entry/copy register differences
+unchanged. Duplicated or reordered entry resets change the output but do not
+match. The canonical source, manifest, compiler profile and matching counts are
+unchanged; this is static negative evidence for the next matching pass. The
+verified implementation state remains the thirteen exact builds and 37 passing
+build-tool tests from 5fe0d48. No game runtime checks ran.
