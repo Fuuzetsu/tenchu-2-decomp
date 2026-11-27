@@ -369,7 +369,7 @@ instance's original read-after-free and slot-dependent palette/UV patching.
 The 664-byte caption renderer and 24 bytes of caption buffer state now match too.
 The per-page counters are named as glyph counts through packing, placement and
 presentation; the overlapping VRAM regions and unchecked cursor are preserved.
-There are 88 remaining nonmatching draft instances across the game-code scope.
+There are 83 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -20621,3 +20621,41 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 files. Logs, verification.json and unchanged totals are retained in
 .build/draft-refresh-20261128/. The separately recompiled canonical format draft
 still differs only at the two recorded words and remains outside exact coverage.
+
+## Record-code matching increment (2026-11-28)
+
+Starting from a2a1d3d, BuildTrialRecordCode now computes each six-bit symbol in a
+byte temporary before storing it. This reproduces the original invariant setup
+and register allocation in the second and third encoding loops. The complete
+800d0b38..800d0e88 span (848 bytes) now agrees, including the encoding loops,
+checksum, alphabet lookup and final terminator. The ordinary G0 build still
+emits 1,264 bytes with the original 128-byte frame. Positional instruction-word
+differences fall from 90 to 78; this is a draft improvement, not a complete match.
+Input collection, name-buffer/seed spills and the final returned-seed load remain
+nonmatching. The source stays under nonmatching/ and receives no matching credit.
+
+.build/record-code-lifetimes-20261128/ retains the before/after comparisons,
+canonical source, hashes, instruction listings and rejected name-cursor, seed,
+helper, declaration and signature alternatives. A cursor-based alternative has
+307 aligned equal words but a different length and name-buffer sequence; it is
+not adopted. Preserve the canonical source's interface and storage layout.
+
+Additional static probes leave the format dialog's two-word gap, actor-model
+loader's nine-word gap, placement search and trial input dispatcher unresolved.
+Evidence is in .build/trial-format-catalog-20261128/notice-expression-results.json,
+.build/trial-model-remap-20261128/, .build/placement-search-termination-20261128/
+and .build/trial-input-predicates-20261128/. The earlier component/width probes
+are retained in .build/model-color-components-20261128/ and
+.build/attack-character-width-20261128/. None adds coverage. The existing bounded
+main/trial/menu/save/boot inventories have no uncovered game-text gaps; this
+read-only review does not establish whole-image ownership or a final census.
+
+Continue matching the remaining game/engine and standalone/module code before
+humanisation. There are still 1,417 matching game instances, 36 retained SDK
+instances and 83 game drafts. No SDK recovery, runtime validation, register
+constraints, padding locals or compiler-profile changes were added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
+files. Logs, the verification snapshot and unchanged totals are retained beside
+the static comparison evidence. The active goal remains incomplete.

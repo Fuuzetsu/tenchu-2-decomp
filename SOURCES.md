@@ -24271,3 +24271,25 @@ the 56-byte frame agree. This supersedes the older 1,372-byte draft measurement
 above without claiming a new match. .build/trial-format-catalog-20261128/ retains
 source alternatives, exact-span comparisons and the rejected scheduling probes.
 No external code or names were imported, and no game runtime check was used.
+
+### Trial record-code loop comparison (2026-11-28)
+
+Primary evidence is Japanese trial/menulay.bin, SHA256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266,
+and the complete BuildTrialRecordCode span at 800d09c8..800d0eb8 / 1,264 bytes.
+Its original text SHA256 is
+3909bfb5a11bb48dc74e4aa58d47ca4a4392f1f28b79ddfde74ab511afce525a.
+Computing each symbol before publishing it to the output array reproduces the
+second/third loop setup and the complete 800d0b38..800d0e88 instruction span.
+The six one-bit terms already constrain every symbol to 0..63; the byte temporary
+preserves the original expression order, narrowing and output bytes.
+
+The updated nonmatching/trial/menulay.bin/record_code.c still differs in 78
+instruction words at the original 1,264-byte length and 128-byte frame. Name/input
+and seed storage remain unresolved; it is not an exact function or source-promotion
+claim. .build/record-code-lifetimes-20261128/evidence.json records source and code
+hashes, with canonical listings and rejected alternatives alongside it. No sibling
+code or names were imported and no game runtime checks were used.
+
+Required check-all passes all thirteen image comparisons; test passes 37
+tooling tests and Ruff for 297 files. These do not promote the nonmatching draft.

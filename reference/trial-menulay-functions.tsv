@@ -1,6 +1,6 @@
 # address	size	name	identity evidence
 # Provisional code census: 27 bodies / 30664 bytes at 800cc550..800d3d18.
-# Twenty-two matching C functions and five complete nonmatching drafts.
+# Twenty-three matching C functions and four complete nonmatching drafts.
 800cc550	1452	InitTrialMenuPreviews	Exact C and 169 rodata bytes; all three preview models/motions, original view reset, saved/default/record-based preset unlocks and available-list rebuild; live view Y and inclusive motion-key termination preserved
 800ccafc	184	FreeTrialMenuPreviews	Exact C; frees preset buffers, three preview models and their motion managers, clears model tables, releases demo motion library; verified main resource/session callers
 800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
@@ -16,7 +16,7 @@
 800d081c	220	DrawTrialCopyCardMissing	Exact C; port-number formatting, optional detail line, acknowledge prompt and panel; transfer missing-card state caller
 800d08f8	104	DrawTrialCardCopyFailure	Exact C; Japanese copy-failed message, acknowledge prompt and panel; transfer failure-state caller
 800d0960	104	DrawTrialCardCopyComplete	Exact C; Japanese copy-complete message, acknowledge prompt and panel; transfer success-state caller
-800d09c8	1264	BuildTrialRecordCode	Complete 1264-byte draft with original 128-byte frame; separate encoded seed and byte narrowing recovered; register allocation, spills and scheduling differ; exact 64-byte alphabet and 32-byte output buffer
+800d09c8	1264	BuildTrialRecordCode	Complete 1264-byte draft with original 128-byte frame; computing each symbol before storing it matches 800d0b38..800d0e88; 78 instruction words still differ in input/name/seed handling and the return load; exact 64-byte alphabet and 32-byte output buffer
 800d0eb8	424	DrawTrialRecordCode	Exact C; six-bit glyph atlas, original lowercase-a classification and single wrap after thirteen glyphs
 800d1060	396	CheckTrialPresetUnlockCode	Exact C; held/pressed sequence unlocks presets 0..13 in save and working flags, rebuilds the available preset list and plays confirmation; exact sequence data
 800d11ec	316	CheckTrialOfficePresetUnlockCode	Exact C; second sequence sets preset 15, verified as office-map mission in default.mhd, rebuilds available list and plays confirmation; exact sequence data

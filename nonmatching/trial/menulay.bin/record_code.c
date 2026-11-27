@@ -56,22 +56,25 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
 
     count = 0;
     for (i = 0; i < 8; i++) {
-        symbols[count++] = RECORD_BIT(stage ^ low, i, 0) |
+        unsigned char symbol = RECORD_BIT(stage ^ low, i, 0) |
             RECORD_BIT(name[0] ^ high, i, 1) | RECORD_BIT(low, i, 2) |
             RECORD_BIT(name[2] ^ low, i, 3) | RECORD_BIT(name[6] ^ high, i, 4) |
             RECORD_BIT(effort_bytes[0] ^ low, i, 5);
+        symbols[count++] = symbol;
     }
     for (i = 0; i < 8; i++) {
-        symbols[count++] = RECORD_BIT(name[1] ^ high, i, 0) |
+        unsigned char symbol = RECORD_BIT(name[1] ^ high, i, 0) |
             RECORD_BIT(character ^ low, i, 1) | RECORD_BIT(high, i, 2) |
             RECORD_BIT(name[4] ^ low, i, 3) | RECORD_BIT(time_bytes[1] ^ low, i, 4) |
             RECORD_BIT(name[3] ^ high, i, 5);
+        symbols[count++] = symbol;
     }
     for (i = 0; i < 8; i++) {
-        symbols[count++] = RECORD_BIT(time_bytes[2] ^ low, i, 0) |
+        unsigned char symbol = RECORD_BIT(time_bytes[2] ^ low, i, 0) |
             RECORD_BIT(effort_bytes[1] ^ high, i, 1) | RECORD_BIT(length ^ high, i, 2) |
             RECORD_BIT(time_bytes[0] ^ high, i, 3) | RECORD_BIT(name[5] ^ low, i, 4) |
             RECORD_BIT(name[7] ^ high, i, 5);
+        symbols[count++] = symbol;
     }
     count = 0;
     for (i = 0; i < 24; i++)
