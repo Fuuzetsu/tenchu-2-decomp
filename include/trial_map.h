@@ -93,7 +93,8 @@ extern TerrainMap TrialCollisionMap;
 extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
 extern unsigned char TrialTerrainLightBase[11];
 extern short TrialTerrainSlopeShadeCorners[2][4][3];
-extern short TrialTerrainShadeCorners[][4], TrialTerrainShadeLevels[2][8];
+extern short TrialTerrainShadeCorners[2][6][4]; /* Bank, face kind, corner. */
+extern short TrialTerrainShadeLevels[2][8];
 extern char TrialMapResourcePath[];
 extern const char TrialMapPackFormat[], TrialMapPackDirectory[];
 extern const char TrialMapListFormat[], TrialMapStageDirectory[];

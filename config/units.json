@@ -8378,6 +8378,22 @@
       ]
     },
     {
+      "source": "src/trial.exe/terrain_face_shade.c",
+      "start": "0x3e568",
+      "size": 1584,
+      "functions": [
+        "ShadeTrialTerrainFace"
+      ]
+    },
+    {
+      "source": "src/trial.exe/terrain_lighting_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x689ac",
+        "size": 244
+      }
+    },
+    {
       "source": "src/trial.exe/terrain_node_count.c",
       "start": "0x3eb98",
       "size": 212,

@@ -23587,3 +23587,44 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored terrain-node-arithmetic evidence directory. No game runtime checks
 or SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 trial terrain face shader and lighting-table ownership (2026-11-27)
+
+Starting from a01df12, two source units recover exact spans from the hash-pinned
+JP TRIAL.EXE (SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e):
+
+| Source | Address | File offset | Bytes | Original/linked SHA-256 |
+| --- | --- | --- | ---: | --- |
+| src/trial.exe/terrain_face_shade.c | 8004fd68 | 0x3e568 | 1,584 text | 1527cc3616102af94b10bf225bb57bf66d9f1d85c1cd1cb6db6a897dd7ba1df1 |
+| src/trial.exe/terrain_lighting_data.c | 8007a1ac | 0x689ac | 244 data | 9e7cecead9e2aaa1adf6d20dee54a64bb65d15cbae87dd8e1a0eda0c4292a176 |
+
+Both use the ordinary G8 profile without GP externs. The complete shader, its
+mesh caller at 8004da84, existing ModelFace/TrialMapCell declarations and the
+lighting-cache builder's original accesses establish metadata and sample layout.
+The bank/kind/corner table has dimensions [2][6][4]; it is the only live C consumer
+of TrialTerrainShadeCorners. The prior flat declaration and pointer-cast variants
+do not reproduce the original arithmetic. Short metadata, a named slope-set
+selection and the separate offset branches produce the complete instruction match.
+
+The six data symbols retain their addresses: TrialTerrainLightHeights 8007a1ac,
+TrialTerrainLightMaskOffsets 8007a1c4, TrialTerrainLightBase 8007a1e4,
+TrialTerrainSlopeShadeCorners 8007a1f0, TrialTerrainShadeCorners 8007a220 and
+TrialTerrainShadeLevels 8007a280. Values 0/1/33/34 address the four neighboring
+records in the 33-column cache. The complete span ends at 8007a2a0 and preserves
+two alignment bytes before the mask table and one before the slope table. Arrays
+remain writable, as in the original. No source is imported from T1 or the SDK.
+
+The source preserves live rotation/sample reads between shade stores, negative
+channel indices, the unmasked first kind-4/5 rotation and the three-vertex slope
+path. Paired shade bytes and the fourth slope vertex retain their previous values.
+Ignored .build/terrain-face-metadata-20261127/ records all comparisons and canonical
+hashes. Separate lighting-cache alternatives under .build/terrain-light-loads-20261127/
+remain nonmatching and unadopted; no game runtime checks were run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored terrain-face-metadata evidence directory. No game runtime checks
+or SDK recovery ran; the full matching/humanisation goal remains incomplete.

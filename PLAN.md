@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 487 |
+| TRIAL.EXE | 488 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,406 |
+| Total, counting shared functions once per image | 1,407 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,9 +72,9 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 36 game/engine
+complete game source/data ownership or humanisation. TRIAL has 35 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 487 matching C, 36 drafts and six handwritten functions. Twenty-seven
+entries: 488 matching C, 35 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -297,10 +297,10 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,442 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,406 game-code total.
-Matching C owns 657,300 text bytes in 1,072 units, plus 11,949 rodata, 1,405 sdata
-and 125,023 data bytes with 208 data-only units. All thirteen images pass exact
+The total of 1,443 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,407 game-code total.
+Matching C owns 658,884 text bytes in 1,073 units, plus 11,949 rodata, 1,405 sdata
+and 125,267 data bytes with 209 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -325,8 +325,10 @@ score components, record/reward phases and campaign choices. Its grayscale
 conversion, RNG order, inventory sentinels, special ranks and uninitialized
 initial input latch retain the original instructions. The complete trial terrain
 collision builder now also matches all 1,832 bytes, retaining its ordered layers,
-short coordinate arithmetic and object-dependent ground suppression. There are
-94 remaining nonmatching draft instances across the game-code scope.
+short coordinate arithmetic and object-dependent ground suppression. The trial
+terrain face shader also matches all 1,584 bytes, with explicit bank/kind/corner
+table dimensions and matching source for 244 bytes of lighting/corner data.
+There are 93 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -19900,4 +19902,50 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored terrain-node-arithmetic evidence directory. No game runtime checks
+or SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Complete trial terrain face shader and lighting tables (2026-11-27)
+
+Starting from a01df12, ShadeTrialTerrainFace now matches all 1,584 TRIAL bytes at
+8004fd68. src/trial.exe/terrain_face_shade.c replaces its nonmatching draft in the
+build and inventory. The original 40-byte frame and all instructions match under
+the normal G8 profile, without GP externs or a compiler exception.
+
+The bank, height and face-kind fields are short locals. A real slope-set value
+selects the three-corner table, and separate offset branches preserve the original
+stores/reloads. Declaring TrialTerrainShadeCorners as [2][6][4] restores the bank,
+face-kind and corner address arithmetic. A flat twelve-row declaration hid that
+structure and produced a different addition/shift order. These dimensions are
+now shared by the header, shader and explicit C initializers.
+
+All six lighting/corner tables now have readable ownership in
+src/trial.exe/terrain_lighting_data.c: eleven height levels, sixteen neighbor-mask
+corrections, eleven base brightnesses, the two four-rotation slope corner sets,
+two banks of six four-corner rows and both eight-entry height/channel maps. Their
+244-byte span includes the original three bytes of internal compiler alignment.
+The shader retains kind-4/5's unmasked first rotation, wrapped remaining rotations,
+unchecked channel indices, repeated live cell reads, unchanged paired shade bytes
+and the slope path's untouched fourth vertex. No bounds or lighting repair is added.
+
+TRIAL becomes 488 game matches / 35 drafts and 209,824 C text bytes / 364 units,
+with 29,906 initialized data bytes / 41 data-only units. Overall coverage is 1,407
+game plus 36 retained SDK instances, 658,884 text bytes / 1,073 units, 11,949 rodata,
+1,405 sdata and 125,267 data bytes / 209 data-only units. There are 93 remaining
+draft instances. The 142 actor action names and handwritten assembly counts are
+unchanged; game-code/data ownership and humanisation remain incomplete.
+
+Ignored .build/terrain-face-metadata-20261127/ retains candidate sources, full
+comparisons and canonical code/data hashes. The separate lighting-cache builder
+still differs. Its original reloads the level table before each corner test and
+keeps the below-center/center/above-center bank selection separate. Direct-load,
+short-level and bank-selection alternatives do not yet restore its register/frame
+layout; they remain unadopted under .build/terrain-light-loads-20261127/. Continue
+that engine work alongside the remaining main/trial, standalone/module matches,
+readable names and game-code/data boundaries. The full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored terrain-face-metadata evidence directory. No game runtime checks
 or SDK recovery ran; the full matching/humanisation goal remains incomplete.
