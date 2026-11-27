@@ -9,16 +9,18 @@ void DrawTrialEditorTerrainPalette(void)
     ModelInstance preview;
     ModelInstance *model = (ModelInstance *)0x1f800000;
     ModelPartHeader *part;
+    ModelInstance *draw;
     TrialTerrainGroup *group;
     TrialMapCell *brush;
     int first, index, i;
     int lift = 0;
 
-    first = TrialEditorTerrainGroupIndex - TrialEditorTerrainColumn;
     TrialEditorPaletteRotation += 32;
+    first = TrialEditorTerrainGroupIndex - TrialEditorTerrainColumn;
     if (first < 0)
         first += TrialTerrainGroupCount;
     for (i = 0; i < 5; i++) {
+        draw = &TrialEditorDrawModel;
         index = (first + i) % TrialTerrainGroupCount;
         group = &TrialTerrainGroups[index];
         if (group->kind == 64)
@@ -34,8 +36,8 @@ void DrawTrialEditorTerrainPalette(void)
         TrialEditorDrawModel = *model;
         ModelVertexBuffer = (ProjectedVertex *)0x1f800000;
         part = &TrialEditorDrawModel.header->parts[0];
-        SdkBuildEulerMatrix(&TrialEditorDrawModel.parts[0].rotation, &matrix);
-        TransMatrix(&matrix, (VECTOR *)TrialEditorDrawModel.parts[0].coord.coord.t);
+        SdkBuildEulerMatrix(&draw->parts[0].rotation, &matrix);
+        TransMatrix(&matrix, (VECTOR *)draw->parts[0].coord.coord.t);
         if (group->kind == 64)
             ScaleMatrix(&matrix, &TrialEditorPreviewScale);
         else
@@ -80,9 +82,9 @@ void DrawTrialEditorTerrainPalette(void)
                 TrialEditorHeightIcons[index]->y = -53 + i * 11;
                 TrialEditorHeightBackdrop->y = -53 + i * 11;
             } else {
-                int next = i + 1;
+                int next;
                 TrialEditorHeightIcons[index]->y =
-                    (TrialTerrainGroups[brush->terrain_model].count - next) * 11 - 53;
+                    (TrialTerrainGroups[brush->terrain_model].count - (next = i + 1)) * 11 - 53;
                 TrialEditorHeightBackdrop->r = 80;
                 TrialEditorHeightBackdrop->g = 72;
                 TrialEditorHeightBackdrop->b = 40;

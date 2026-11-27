@@ -25007,3 +25007,39 @@ remains absent. No SDK source, runtime check or humanisation pass is added.
 
 The tracked implementation remains identical to b6101c8, whose thirteen exact
 images and 37 build-tool tests / 297-file Python checks are the latest validation.
+
+
+## Editor terrain-palette exact source (2026-11-28)
+
+Primary evidence is Japanese trial/mapmake.bin, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+DrawTrialEditorTerrainPalette at 800cf5e4..800cfe9c now matches all 2,232 bytes
+from src/trial/mapmake.bin/terrain_palette.c with the ordinary pinned compiler
+profile. Its scene call remains at 800ce810. No new data, library source or
+handwritten assembly is introduced.
+
+The original keeps the transform address 800d4a30 in S7 across the five-entry
+strip, separate from its model-copy destination. A retained model pointer for
+the two transform calls reproduces this lifetime. Rotation address setup at
+800cf5f4 follows from the rotation update preceding visible-index calculation.
+The next-icon index is formed at 800cfc10, after the first height-count load;
+assigning it in that expression reproduces the ordering and its later reuse.
+All 558 instruction words and the original 272-byte frame match. This establishes
+a recovered implementation without claiming the developers' exact source spelling.
+
+Ignored evidence is .build/terrain-palette-addresses-20261128/, including full
+static comparisons and canonical hashes:
+source 2f1436e0cbb2c839968ebdf46964771d20c116a63cf16f444fbe5b66c671ba04;
+text b113c7121efefe7ddb793c5db46e5a7e7d23cf2f43e01c23d0ec7b5f47b87ce1.
+Five probes rejected for the nonexistent MenuSprite type are invalid evidence.
+
+Context reads of src/main.exe/THINK.C, HUMAN.C, CAMERA.C and FILEIO.C in
+read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8
+import no code and do not justify unrelated T2 stack storage. No sibling
+repository is modified; ../tenchu-shinobi-gaisen-pc remains absent. The separate
+patrol-step structured-exit probes recorded in PLAN.md add no matching coverage.
+No new humanisation pass or game runtime check is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.

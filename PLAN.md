@@ -48,14 +48,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 35 |
+| trial/mapmake.bin | 36 |
 | MENU.EXE | 125 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,435 |
+| Total, counting shared functions once per image | 1,436 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -150,8 +150,8 @@ retaining each image's alert filter and random versus fixed idle callback.
 Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
 including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
-game data-module bodies also match. The trial map editor has seven drafts and
-35 matching functions / 21,888 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+game data-module bodies also match. The trial map editor has six drafts and
+36 matching functions / 24,120 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source. The main
@@ -161,9 +161,10 @@ register allocation remain different. The actor-choice builder now matches all
 signed-short placement indexing.
 The scene now matches all original
 2,108 bytes and its 136-byte frame, including cursor base-height/lift arithmetic;
-the terrain palette draft emits the original 2,232 bytes and 272-byte frame. Patrol
-drawing emits 1,948 against 1,968 bytes with its original 120-byte frame. These
-two renderers remain nonmatching, and complete data ownership is still open.
+the terrain palette now also matches all 2,232 bytes and its 272-byte frame,
+including the retained model-transform pointer and paired height-icon index.
+Patrol drawing remains a 1,948-byte draft against 1,968 original bytes, with
+its original 120-byte frame. Complete data ownership is still open.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now match as C data.
 The last direction row can read the following command-mode flag; the named actor
@@ -360,9 +361,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,471 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,435 game-code total.
-Matching C owns 714,208 text bytes in 1,101 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,472 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,436 game-code total.
+Matching C owns 716,440 text bytes in 1,102 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21568,3 +21569,41 @@ This is an evidence-only increment. The implementation is identical to b6101c8;
 its thirteen exact image builds, 37 build-tool tests and 297-file Python checks
 remain the latest implementation validation. This pass runs pinned compilation
 and static complete-function comparisons only, with no game runtime checks.
+
+
+## Complete editor terrain-palette match (2026-11-28)
+
+Starting from bae4a8e, DrawTrialEditorTerrainPalette now matches all 2,232 bytes
+at 800cf5e4..800cfe9c and the original 272-byte frame. Source moves into
+src/trial/mapmake.bin/terrain_palette.c and the module manifest. Keeping the
+published model's transform pointer across the strip loop recovers the original
+saved registers. Updating the rotation before calculating the first visible
+entry restores the initial address scheduling. Assigning the shared next-icon
+index in the first height expression restores the final three instruction words.
+All changes serve the exact match; no padding, compiler exceptions or separate
+humanisation pass is included.
+
+The complete source retains the five cyclic previews, selected-model spin,
+label delimiters, live icon/backdrop accesses, terrain/object preview selection,
+rotation, lift and scale choices. The renderer's caller and data are unchanged.
+Ignored evidence is .build/terrain-palette-addresses-20261128/, including the
+complete comparisons, original-span hashes and canonical match. The five
+MenuSprite probe compile failures use a nonexistent type and are invalid
+comparisons; none is adopted.
+
+Current coverage is 1,436 matching game-function instances plus 36 retained SDK
+instances, with 64 tracked game drafts. The editor has 36 matches / 24,120 text
+bytes and six drafts. Aggregate C text is 716,440 bytes / 1,102 units. Data totals
+remain 12,680 rodata, 1,421 sdata and 125,347 initialized bytes / 213 data-only
+units. Whole-image game-code/data ownership and the broader goal remain open.
+
+The preceding patrol-step whole-predicate helper and structured-exit probes
+under .build/patrol-step-structured-exits-20261128/ produced no complete match.
+Its canonical source remains unchanged. T1 sight/camera/file context does not
+justify the unresolved T2 stack gaps. Continue the remaining game/engine,
+standalone and module matches before humanisation; SDK recovery and game runtime
+checks remain outside this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.

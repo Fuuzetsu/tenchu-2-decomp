@@ -10975,6 +10975,14 @@
       ]
     },
     {
+      "start": "0x331c",
+      "size": 2232,
+      "source": "src/trial/mapmake.bin/terrain_palette.c",
+      "functions": [
+        "DrawTrialEditorTerrainPalette"
+      ]
+    },
+    {
       "start": "0x3bd4",
       "size": 684,
       "source": "src/trial/mapmake.bin/actor_palette.c",
