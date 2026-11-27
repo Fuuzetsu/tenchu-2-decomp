@@ -835,6 +835,18 @@
       ]
     },
     {
+      "start": "0x1075c",
+      "size": 2172,
+      "source": "src/game.exe/actor_ledge_entry.c",
+      "functions": [
+        "ControlCurrentActorLedge"
+      ],
+      "gp_externs": [
+        "CurrentAction",
+        "CurrentActionSpeed"
+      ]
+    },
+    {
       "start": "0x10fd8",
       "size": 448,
       "source": "src/game.exe/actor_wall_enter.c",

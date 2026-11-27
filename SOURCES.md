@@ -24465,3 +24465,39 @@ evidence.json, verification.json, totals.json and required check logs. All
 thirteen images compare exactly; 37 build-tool tests and Ruff checks for 297
 files pass. The historical checker only drops its redundant draft compilation;
 no game runtime checks, SDK recovery or separate humanisation pass were run.
+
+## Matching shared main/trial ledge entry (2026-11-28)
+
+ControlCurrentActorLedge now comes from src/shared/actor_ledge_entry.inc, selected
+by src/game.exe/actor_ledge_entry.c and src/trial.exe/actor_ledge_entry.c. The main
+source moves from nonmatching/ into an ordinary G8 unit. The source branches and
+the actual TerrainProbe local come from the two implementations at this
+repository's 4988137; no sibling implementation or symbols are imported. Trial
+initializes the sixteen-byte probe and passes it to GetTerrainEffect during an
+existing hang. Retaining the declaration across the shared main build recovers
+its 120-byte frame and all 54 local/spill/save offset differences. Trial keeps
+its 112-byte frame and full existing match. Original file organization and
+local names remain unproven; both compiled bodies match every byte.
+
+| Image | Complete span | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| GAME.EXE | 80021f5c..800227d8 | 2,172 | e88266ec5aae20b9f871ead844b73e40a303d3fd0914bfb45d2bb3e798955707 |
+| TRIAL.EXE | 800221b8..80022828 | 1,648 | 37d8589c85291a64974900028a3e35421fb8f50c09215f466fa0f81d19b911a3 |
+
+Shared-source SHA-256 is
+fe87d8e262b970fbdf00c7749c5d3aa1996143eb48a30dd2c0f634adb1f8b116.
+The ordinary pinned GCC 2.8.1 / maspsx G8 profiles and input hashes in
+config/images.json remain unchanged. Main's diagonal/permissive fan paths and
+map-specific reward remain separate from trial's effect reporting, cardinal
+fan and farther-edge test.
+
+.build/shared-ledge-entry-20261128/ retains canonical source/listings, both
+static comparisons, evidence.json, verification.json, totals.json and required
+logs. All thirteen images compare exactly; 37 build-tool tests and Ruff checks
+for 297 files pass. The historical ledge-check source path/status follows the
+move; no game runtime checks or SDK recovery were run.
+
+For the still-unresolved camera local extents,
+../tenchu-decomp/src/main.exe/CAMERA.C::MakeCameraPosition and CameraType1 were
+consulted read-only at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Their T1 demo
+local notes are not treated as T2 layout proof and no implementation was adopted.

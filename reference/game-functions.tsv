@@ -115,7 +115,7 @@
 80020150	364	StartCurrentActorCarry	Descriptive name; JP player-only body pickup, terrain/weapon/model-part/death gates and paired target links; exact C
 800202bc	6956	ControlCurrentActorDamage	Descriptive name; exact JP C in src/game.exe/actor_damage.c; instruction/oracle provenance in SOURCES.md
 80021de8	372	ControlCurrentActorFalling	Descriptive name; JP ledge/action exceptions, signed-height threshold and wall fall pose; exact C
-80021f5c	2172	ControlCurrentActorLedge	Complete nonmatching C draft in nonmatching/game.exe/actor_ledge_entry.c emits 2172 bytes; all 54 differences are stack-related immediates from a 104-byte versus 120-byte frame; opcode/register fields and branch targets match; missing sixteen-byte local region unresolved
+80021f5c	2172	ControlCurrentActorLedge	Exact shared main/trial C; the trial terrain-probe declaration recovers main's 120-byte frame and all local offsets, preserving its diagonal retry, discarded center, permissive fan rule and map-23 reward
 800227d8	448	TryEnterCurrentActorWall	Descriptive name; JP wall-probe pointer, material/angle/state gates and signed-width clearance query; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
 80022de4	556	StartCurrentActorJump	Descriptive name; JP jump command/input priority, motion fallback and velocity/effect order; exact C

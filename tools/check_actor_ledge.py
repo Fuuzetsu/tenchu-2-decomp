@@ -799,15 +799,15 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before ledge checks")
-    draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/actor_ledge_entry.c",
+    compiled = compile_fixture(
+        ROOT / "src/game.exe/actor_ledge_entry.c",
         DRAFT,
         ("CurrentAction", "CurrentActionSpeed"),
     )
     machines = [LedgeMachine(original), LedgeMachine(rebuilt, DRAFT)]
-    put(machines[1], DRAFT, draft)
+    put(machines[1], DRAFT, compiled)
     print(
-        f"Ledge entry: {check_entry(machines)} gate, terrain, retry, arithmetic and unlock cases pass original/draft instructions",
+        f"Ledge entry: {check_entry(machines)} gate, terrain, retry, arithmetic and unlock cases pass original/matching C instructions",
         flush=True,
     )
     print(
@@ -817,7 +817,7 @@ def main():
     if args.private:
         counts = replay_ledge(machines, args.private, args.volume)
         print(
-            f"Existing JP ledge oracle: {dict(counts)} cases pass original/rebuilt/draft instructions",
+            f"Existing JP ledge oracle: {dict(counts)} cases pass original/rebuilt/matching C instructions",
             flush=True,
         )
 

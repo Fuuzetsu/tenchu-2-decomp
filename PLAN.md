@@ -42,7 +42,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 494 |
+| GAME.EXE | 495 |
 | TRIAL.EXE | 498 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,423 |
+| Total, counting shared functions once per image | 1,424 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -76,6 +76,9 @@ addressing, grouped rotated probe coordinates and strict bounds/height tests.
 Trial's 1,128-byte item initializer also matches through shared campaign/trial
 source. The campaign pathname declaration remains in both builds, recovering
 trial's original 296-byte frame without a separate padding local.
+The complete 2,172-byte main ledge-entry controller now matches through shared
+main/trial source too. Trial's terrain-probe declaration remains in both builds,
+recovering main's 120-byte frame while retaining its distinct diagonal rules.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -110,7 +113,7 @@ their setup, contact, terrain and actor-physics consumers. Paired trap IDs retai
 ALT labels where their layout distinction remains unresolved. Both four-direction
 trial trap-offset tables now have matching C initializers (32 bytes).
 
-GAME.EXE also has 20 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 19 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 25 game/engine
@@ -339,9 +342,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,459 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,423 game-code total.
-Matching C owns 689,840 text bytes in 1,089 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,460 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,424 game-code total.
+Matching C owns 692,012 text bytes in 1,090 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -350,7 +353,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 20 main game/engine matching gaps and the remaining game module,
+Prioritize the 19 main game/engine matching gaps and the remaining game module,
 menu/save/boot and trial/editor code, then return to humanisation, game data
 ownership and indirect-call boundaries. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -20892,3 +20895,47 @@ dump identifies the short-lived column-division temporary competing with the
 initial footprint; no artificial reference or register constraint is adopted.
 Continue the remaining game/engine and standalone/module matches before later
 humanisation and the whole-image game source/data audit. The goal stays active.
+
+## Matching main ledge entry through shared source (2026-11-28)
+
+Starting from 4988137, ControlCurrentActorLedge now matches all 2,172 bytes at
+GAME 80021f5c..800227d8. Trial's existing 1,648-byte body at
+800221b8..80022828 remains exact. The two wrappers compile
+src/shared/actor_ledge_entry.inc under their ordinary G8 profiles. Main's source
+moves from nonmatching/ into the manifest.
+
+Trial's real TerrainProbe local is used for existing-hang effect reporting.
+Keeping that declaration in the shared function recovers main's original
+120-byte frame and its sixteen-byte region before the offset vector; trial
+retains its original 112-byte frame. All 54 previously different main stack
+immediates now match. This is a reconstruction consistent with shared original
+source, not a claim that the original author's file organization is known.
+There is no separate padding object, register constraint or compiler exception.
+
+Main retains diagonal snapping/retry, the deliberately discarded retry center,
+its permissive two-hit fan rule, the center-floor guard, ordinary material gates
+and map-23 reward. Trial retains cardinal-only probes, effect-surface eligibility,
+effect reporting before eligibility tests and its farther-floor rejection.
+Both keep their exact slope checks, strict height thresholds, root placement,
+action handoff, voice and rumble calls. The historical ledge checker only
+follows the moved source path and matching status; it is not executed.
+
+Ignored .build/shared-ledge-entry-20261128/ retains the combined-source probe,
+canonical shared source, both exact instruction comparisons, hashes, verification
+snapshot, totals and required check logs. ./dev.sh ./Build check-all passes all
+thirteen exact images; ./dev.sh ./Build test passes 37 build-tool tests and Ruff
+lint/format for 297 files.
+
+There are now 1,424 matching game instances plus 36 retained SDK instances and
+76 tracked game drafts. GAME has 495 game matches / 19 drafts / six handwritten
+game functions, with 299,028 C text bytes in 391 units. TRIAL remains 498 game
+matches / 25 drafts, with 226,936 C text bytes in 374 units. Overall C text is
+692,012 bytes / 1,090 units; rodata/sdata/data remain 12,612 / 1,421 / 125,347
+bytes with 213 data-only units.
+
+The mission-map centering probes in .build/mission-map-centering-20261128/ do
+not improve the existing best projection comparison and are not adopted. The
+other camera/mission-loader frame gaps remain unresolved: no inactive local is
+inferred merely from a matching size. Continue remaining game/engine and
+standalone/module matches before later humanisation and full game source/data
+ownership review. The goal stays active.

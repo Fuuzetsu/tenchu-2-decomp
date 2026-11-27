@@ -86,9 +86,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,423 matching game C functions across thirteen images**, counting shared
+There are **1,424 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 494 matching game C functions, 20 complete nonmatching
+separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 498 matching game
 functions, 25 complete nonmatching game drafts and six reviewed handwritten
@@ -321,8 +321,8 @@ character unlocks. Its first input test still consumes an uninitialized full
 word; subsequent pad values are signed shorts.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **494 matching game C functions** and eighteen
-retained SDK functions. Together they account for 296,856 text bytes. It also has
+GAME.EXE currently contains **495 matching game C functions** and eighteen
+retained SDK functions. Together they account for 299,028 text bytes. It also has
 2,430 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -335,7 +335,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 20 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 19 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -1971,13 +1971,12 @@ fixtures, not ordinary-play evidence.
 `src/game.exe/actor_ledge.c` matches the hanging controller's 1,252 text bytes
 and 68-byte jump table. It preserves lateral input filtering, periodic ledge
 checks, release/climb/shimmy priority, camera reset, voice timing and velocity
-changes. `nonmatching/game.exe/actor_ledge_entry.c` reconstructs the grab check,
-three-point fan, diagonal retry, material gates, existing-hang adjustment and
-map-23 unlock. The entry draft now emits the original 2,172 bytes, with identical
-branch targets and opcode/register fields. Its 54 remaining differences are
-stack-related immediates: a 104-byte frame against 120 and local offsets shifted
-by sixteen bytes. The missing local region remains unresolved, so this is still
-outside matching coverage.
+changes. `src/game.exe/actor_ledge_entry.c` now matches all 2,172 grab-check bytes,
+including the three-point fan, diagonal retry, material gates, existing-hang
+adjustment and map-23 unlock. It shares source with trial's matching 1,648-byte
+variant. Trial uses a terrain-probe local for existing-hang effects; keeping
+that declaration in the common function reproduces main's original 120-byte
+frame and all 54 previously different stack instructions.
 
 The ledge fixture passes 188 owned entry cases, 312 controller cases and all
 32,200 existing JP ledge records (23,000 entry, 9,200 control). Private replay

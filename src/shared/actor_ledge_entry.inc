@@ -1,10 +1,16 @@
 #include "actor_control.h"
+#if !TRIAL_LEDGE_ENTRY
 #include "save_state.h"
+#endif
 
 int abs(int value);
+void *memset(void *destination, int value, unsigned int size);
 
 short ControlCurrentActorLedge(void)
 {
+    /* Trial uses this record for existing-hang terrain effects. Both builds
+     * retain its declaration and the original stack layout. */
+    TerrainProbe probe;
     SVECTOR offset;
     int floors[3];
     int width = (short)CurrentActor->width / 4;
@@ -27,7 +33,12 @@ short ControlCurrentActorLedge(void)
     if (floor == TERRAIN_MISSING || floor <= CurrentActorPosition->vy)
         return 0;
     reach = 2000;
+#if TRIAL_LEDGE_ENTRY
+    /* Trial only grabs cardinal ledges; there is no diagonal retry. */
+    angle = (CurrentActorRotation->vy + 512) & 0xc00;
+#else
     angle = (CurrentActorRotation->vy + 256) & 0xe00;
+#endif
     if ((short)CurrentActor->height < 1600)
         reach = 1800;
     valid = 0;
@@ -36,22 +47,36 @@ short ControlCurrentActorLedge(void)
     {
         for (i = 0; i < 3; i++)
         {
+#if TRIAL_LEDGE_ENTRY
+            GetMoveSpeed(&offset, width * (i == 1 ? 7 : 9), 0,
+                         angle + (i - 1) * 448);
+#else
             SVECTOR *sample_offset = &offset;
 
             GetMoveSpeed(sample_offset, width * (i == 1 ? 7 : 9), 0,
                          angle + (i - 1) * 448);
+#endif
             floors[i] = GetTerrainHeight(CurrentActorPosition->vx + offset.vx, sample_y,
                                          CurrentActorPosition->vz + offset.vz,
                                          TERRAIN_HEIGHT_UNCACHED);
             if (floors[i] != TERRAIN_MISSING &&
                 abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
+#if TRIAL_LEDGE_ENTRY
+                (!(TerrainMaterial & TERRAIN_CLASS_MASK) ||
+                 (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT) &&
+#else
                 !(TerrainMaterial & TERRAIN_CLASS_MASK) &&
+#endif
                 !TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                          ((CurrentActor->terrain.material >> 10) & 12)])
                 valid++;
             if (i == 1)
                 center = TerrainCurrentNode;
         }
+#if TRIAL_LEDGE_ENTRY
+        if (valid != 3)
+            return 0;
+#else
         if (valid != 3 && (angle & 0x200))
         {
             center = 0;
@@ -83,6 +108,7 @@ short ControlCurrentActorLedge(void)
 
         if (floors[1] == TERRAIN_MISSING || valid != 3)
             return 0;
+#endif
         if (center)
         {
             valid = angle & 0x400;
@@ -107,6 +133,23 @@ short ControlCurrentActorLedge(void)
         floor = GetTerrainHeight(CurrentActorPosition->vx + offset.vx, sample_y,
                                  CurrentActorPosition->vz + offset.vz,
                                  TERRAIN_HEIGHT_UNCACHED);
+#if TRIAL_LEDGE_ENTRY
+        if (floor == TERRAIN_MISSING)
+            return 0;
+        memset(&probe, 0, sizeof(probe));
+        probe.floor = CurrentActorPosition->vy;
+        probe.height = (short)CurrentActor->height;
+        probe.material = TerrainMaterial;
+        /* Existing hangs report an effect before testing material eligibility. */
+        valid = GetTerrainEffect(&probe) >= 0 ? 2 : 1;
+        if (abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
+            ((TerrainMaterial & TERRAIN_CLASS_MASK) && (TerrainMaterial & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT) ||
+            TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
+                                    ((CurrentActor->terrain.material >> 10) & 12)])
+            return 0;
+        CurrentActorPosition->vy = floor + (short)CurrentActor->height;
+        return valid;
+#else
         if (floor == TERRAIN_MISSING ||
             abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
             (TerrainMaterial & TERRAIN_CLASS_MASK) ||
@@ -115,6 +158,7 @@ short ControlCurrentActorLedge(void)
             return 0;
         CurrentActorPosition->vy = floor + (short)CurrentActor->height;
         return 1;
+#endif
     }
 
     for (i = 0; i < 15; i++)
@@ -130,6 +174,14 @@ short ControlCurrentActorLedge(void)
         floor + (short)CurrentActor->height >= CurrentActorPosition->vy)
         return 0;
 
+#if TRIAL_LEDGE_ENTRY
+    /* A farther probe must be present and no lower than the first edge. */
+    sample_y = GetTerrainHeight(CurrentActorPosition->vx + offset.vx * 2, sample_y,
+                                CurrentActorPosition->vz + offset.vz * 2,
+                                TERRAIN_HEIGHT_UNCACHED);
+    if (sample_y == TERRAIN_MISSING || sample_y > floor)
+        return 0;
+#endif
     CurrentActorRotation->vy = angle;
     GetMoveSpeed(&offset, width * (i - 2), 0, angle);
     CurrentAction = ACTOR_ACTION_LEDGE_CATCH;
@@ -140,6 +192,7 @@ short ControlCurrentActorLedge(void)
     ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
     PlayActorVoice(CurrentActor, ACTOR_SOUND_LEDGE);
     RumbleActor(CurrentActor, 2, 1);
+#if !TRIAL_LEDGE_ENTRY
     if (StoryState == 0 && CurrentMap == 23 && CurrentActorPosition->vx / 1000 == 0 &&
         CurrentActorPosition->vz / 1000 == -112)
     {
@@ -147,5 +200,6 @@ short ControlCurrentActorLedge(void)
         SaveState->game_flags |= GAME_FLAG_POWER_ATTACK;
         PlayActorSound(0, 1);
     }
+#endif
     return 1;
 }
