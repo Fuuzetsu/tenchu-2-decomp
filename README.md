@@ -70,12 +70,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,400 matching game C functions across thirteen images**, counting shared
+There are **1,401 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 491 matching game C functions, 23 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 485 matching game
-functions, 38 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 486 matching game
+functions, 37 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -535,9 +535,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **485 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 206,116 text bytes in
-361 units, 3,650 read-only switch/initializer bytes, 29,662 initialized data bytes
+TRIAL.EXE contains **486 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 206,408 text bytes in
+362 units, 3,650 read-only switch/initializer bytes, 29,662 initialized data bytes
 and 468 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,

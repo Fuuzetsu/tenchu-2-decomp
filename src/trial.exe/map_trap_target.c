@@ -18,10 +18,17 @@ short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
         target_row = targets[i].cell >> 8;
         target_column = targets[i].cell & 255;
         distance = abs(column - target_column) + abs(row - target_row);
-        if ((count < switches || used == count || !(targets[i].flags & 1)) &&
-            distance < nearest) {
-            nearest = distance;
-            selected = i;
+        /* Reuse targets when switches outnumber them, or all were chosen. */
+        if (count < switches || used == count) {
+            if (distance < nearest) {
+                nearest = distance;
+                selected = i;
+            }
+        } else if (!(targets[i].flags & 1)) {
+            if (distance < nearest) {
+                nearest = distance;
+                selected = i;
+            }
         }
     }
     if (selected >= 0)

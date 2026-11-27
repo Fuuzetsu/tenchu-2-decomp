@@ -8089,6 +8089,14 @@
       ]
     },
     {
+      "start": "0x33df8",
+      "size": 292,
+      "source": "src/trial.exe/map_trap_target.c",
+      "functions": [
+        "FindTrialTrapTarget"
+      ]
+    },
+    {
       "start": "0x33f1c",
       "size": 236,
       "source": "src/trial.exe/map_action_surface.c",

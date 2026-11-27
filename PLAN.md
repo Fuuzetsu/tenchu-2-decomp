@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 491 |
-| TRIAL.EXE | 485 |
+| TRIAL.EXE | 486 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,400 |
+| Total, counting shared functions once per image | 1,401 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,15 +72,17 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 38 game/engine
+complete game source/data ownership or humanisation. TRIAL has 37 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 485 matching C, 38 drafts and six handwritten functions. Twenty-seven
+entries: 486 matching C, 37 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
 whole-image source/data ownership. Four null-returning item
 creators, fifteen inert dispatch handlers and the complete 29-entry item table
-now match. The census includes existing shared bodies omitted from
+now match. Trial's trap-target selector also matches, including its separate
+reuse/unused-target branches and strict Manhattan-distance tie handling.
+The census includes existing shared bodies omitted from
 earlier reference counts; source matching has not regressed. The complete
 1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
 one-based face thresholds, strict comparison and original RNG/UV behavior intact.
@@ -19687,3 +19689,39 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored confirmation-branches evidence directory. No game runtime checks
 or SDK recovery ran. The full matching/humanisation goal remains incomplete.
+
+
+## Trial trap-target selector match (2026-11-27)
+
+Starting from 5c0562e, FindTrialTrapTarget now matches all 292 bytes at TRIAL
+800455f8. The source moves to src/trial.exe/map_trap_target.c and the bounded
+inventory records exact C. Keeping the nearest-target update within separate
+reuse-allowed and unused-target branches resolves the seven t2/t3 register
+differences. Both branches perform the same strict distance comparison; the
+compiler shares their final instructions. No extra operation, type workaround,
+artificial local or compiler exception is introduced.
+
+The selector counts already assigned targets, allows reuse when switches
+outnumber targets or every target was chosen, and otherwise selects an unused
+target. Manhattan distance, first-entry ties, the original 32767 distance cap,
+signed-short counters/index and final low-bit flag update remain exact. The
+caller still consumes the result without an added negative-index guard.
+
+This adds one trial game-function match and 292 C text bytes / one unit. TRIAL
+becomes 486 game matches / 37 drafts and 206,408 text bytes / 362 units including
+retained SDK source. Overall matching source is 1,401 game plus 36 retained SDK
+instances, 649,448 text bytes / 1,067 units, 11,949 rodata, 1,405 sdata and
+125,023 data bytes / 208 data-only units. There are 99 remaining draft instances;
+data ownership, handwritten assembly and the 142 named actions do not change.
+
+Ignored .build/trap-eligibility-branches-20261127/ retains source alternatives,
+complete comparisons and original/canonical span hashes. Main projectile
+controllers remain eight frame bytes short; their extra original storage is
+still unexplained. Continue game/engine and standalone/module matching,
+humanisation and source/data boundaries. The full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored trap-eligibility evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.

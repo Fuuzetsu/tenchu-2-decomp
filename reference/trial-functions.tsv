@@ -389,7 +389,7 @@
 80045244	392	DrawHudNumber	Exact shared main C include; item/HUD callers, signed division including INT_MIN, wrapped coordinates/atlas row, packed color/padding writes and shadow offsets verified
 800453cc	136	ShowActorHealth	Exact trial C; four actor-controller callers, five-slot first-free ownership, duplicate/null/full behavior and unconditional 300-frame lifetime verified
 80045454	420	RunTrialSession	Exact trial C; startup caller 80059748, full-width menu versus narrowed editor/mission replies, repeated playtests/retries, live map/character overrides and resource handoffs verified
-800455f8	292	FindTrialTrapTarget	Complete trial C draft; seven T2/T3 allocation words differ; caller 800476d4, strict distance ties, used-target reuse and signed-short selection verified
+800455f8	292	FindTrialTrapTarget	Exact C; separate reuse/unused-target selection branches retain strict Manhattan-distance ties, signed-short indices and selected-target flag publication; caller 800476d4
 8004571c	236	TagTrialActionSurface	Exact trial C; callers 80046e4c/80046f64/8004785c, strict terrain rectangle and full-width height/action inputs verified
 80045808	680	ApplyTrialObjectFootprint	Exact trial C; callers 80047274/80047508, 4-by-4 masks, -600 height cutoff, strict rectangles and inherited T3 on unsupported kinds verified
 80045ab0	344	GetTrialObjectFootprint	Exact complete C; signed-short footprint kind and explicit rotation branches retain height rejection, empty-cell sentinel and uncovered 4-by-4 subdivision masks

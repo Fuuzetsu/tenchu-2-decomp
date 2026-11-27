@@ -23400,3 +23400,35 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored confirmation-branches evidence directory. No game runtime checks
 or SDK recovery ran. The full matching/humanisation goal remains incomplete.
+
+
+## T2 trial trap-target selector exact source (2026-11-27)
+
+Primary evidence is JP TRIAL.EXE pinned in config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+Starting from 5c0562e, src/trial.exe/map_trap_target.c matches the complete
+FindTrialTrapTarget at 800455f8 / 292 bytes, file offset 0x33df8. The original
+and linked C span share SHA-256
+4aa78f896913d957795a68033fdbd49e7509e6e39c7c1ddf73aeedc9d1d81bf3.
+The ordinary compiler profile uses no GP extern or secondary data span.
+
+The caller at 800476d4 builds four-byte TrialTrapTarget records, with action
+group flags followed by packed row/column coordinates, then associates switches
+with the chosen records. The selector retains its signed-short indices, integer
+distance cap, strict Manhattan-distance comparison, reuse conditions and final
+low-bit publication. Negative results remain possible for empty/unselectable
+lists; the caller's unchecked consumption is not repaired.
+
+The combined eligibility expression gave nearest distance t3 and selected index
+t2. Keeping each nearest-target update inside the reuse-allowed or unused-target
+branch produces the original t2/t3 assignment and exact complete text. The two
+updates merge into the original instructions without extra loads or operations.
+Other natural branch splits also match; the shortest clear two-branch form is
+retained. No debug identity, T1 implementation, SDK code or compiler exception
+is imported. Evidence is ignored under .build/trap-eligibility-branches-20261127/.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored trap-eligibility evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.
