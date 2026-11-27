@@ -14,7 +14,7 @@ void LoadMissionActors(short character, short map)
     start.pad = 0;
     GameDifficulty = 2;
     PlayerActor = CreateActor(character, &start);
-    SetupActorThinking(&PlayerActor->thinking, 1);
+    SetupActorThinking(&PlayerActor->thinking, ACTOR_THINK_PAD1);
     PlayerActor->thinking.id = 0;
     distance = ModelDepthLimit * 16;
     ActorNoticePosition.pad = 0;

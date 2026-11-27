@@ -2,7 +2,7 @@
 # Reviewed trial data-overlay boundaries; four semantic names remain unresolved.
 800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C and initial AttackDefinitions pointer at 800d8a2c
 800cc53c	312	LoadMissionActors	Reviewed trial player/AI initialization and sight-range arithmetic; complete C draft differs only in stack offsets
-800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cc674	248	SetupActorThinking	Exact C; named direct-input and four-field AI selectors; exact 17-entry registration table at 800d9980 and initial CurrentActorThinking pointer at 800d9a60
 800cc76c	6292	UpdateCurrentActorInput	Reviewed complete trial dispatcher and copied-actor perception; behavior-checked C draft, radar branch differs
 800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce04c	192	SetActorAlert	Verified shared GAME C compiled with G0; named duration choices and matching six-byte table at 800d9970; original signed narrowing and unchecked difficulty index retained
@@ -13,7 +13,7 @@
 800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ceaf4	432	GetActorChaseInput	Reviewed shared main C draft; only stack offsets differ in trial
 800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800ced4c	1508	GetActorPatrolInput	Reviewed trial route reversal, animation waits, hazard selection and retained distance calls; exact C
+800ced4c	1508	GetActorPatrolInput	Reviewed trial route reversal, animation waits, hazard selection and retained distance calls; exact C and original four facing angles at 800d9a0c
 800cf330	104	GetActorCommandInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf398	184	GetActorPlayerDistance	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf450	8	IgnoreActorInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -36,7 +36,7 @@
 800d0a30	388	ThinkActorFlee	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0bb4	8	ThinkActorConfusion	Verified direct input-dispatch call and original empty body; exact C
 800d0bbc	8	func_800d0bbc	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
-800d0bc4	312	ThinkActorCombat	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800d0bc4	312	ThinkActorCombat	Exact shared GAME C compiled with G0; six callback slots at 800d9a18 and initial phase at 800d9a40 now have matching C data
 800d0cfc	8	ThinkActorApproach	Reviewed trial instructions and behavior-table/caller identity; exact C
 800d0d04	8	ThinkActorGuardHome	Reviewed trial instructions and behavior-table/caller identity; exact C
 800d0d0c	8	ThinkActorFlank	Reviewed trial instructions and behavior-table/caller identity; exact C

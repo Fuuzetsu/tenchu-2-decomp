@@ -125,7 +125,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     actor->voice_bank = cast[index] != -1 ? index + 5 : 4;
     if (actor->voice_bank == 16)
         actor->voice_bank = 8;
-    SetupActorThinking(&actor->thinking, 1);
+    SetupActorThinking(&actor->thinking, ACTOR_THINK_PAD1);
     SetupMotionManager(&actor->motion, definition->motions, actor->model);
     UpdateMotion(&actor->motion, 0);
     SetActorCollision(actor, 1);

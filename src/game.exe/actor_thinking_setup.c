@@ -1,5 +1,8 @@
 #include "actor_ai.h"
 
+/* Input dispatch selects the current actor's context before invoking callbacks. */
+ActorThinking *CurrentActorThinking = 0;
+
 int rand(void);
 
 short SetupActorThinking(ActorThinking *thinking, short code)
@@ -8,13 +11,14 @@ short SetupActorThinking(ActorThinking *thinking, short code)
     unsigned short flags = 0;
     short slot, index;
 
-    if (mode < 3)
+    if (mode < ACTOR_THINK_FIRST_AI)
         thinking->functions[0] = ActorThinkingRegistrations[(short)mode].function;
     else
     {
         for (slot = 0; slot < ACTOR_AWARENESS_COUNT; slot++)
         {
-            for (index = 0; ((short)mode & (0xf << (slot * 4))) !=
+            for (index = 0; ((short)mode &
+                            (ACTOR_THINK_FIELD_MASK << (slot * ACTOR_THINK_FIELD_BITS))) !=
                             ActorThinkingRegistrations[index].code; index++)
                 ;
             thinking->functions[slot] = ActorThinkingRegistrations[index].function;
@@ -30,14 +34,15 @@ short SetupActorThinking(ActorThinking *thinking, short code)
         case 16:
         case 18:
         case 19:
-            if (GameDifficulty == 3 && (mode & 0xf) == 3 && (rand() & 1))
+            if (GameDifficulty == 3 &&
+                (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_LOOK_AROUND && (rand() & 1))
                 thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorSleep;
-            if (GameDifficulty == 1 && (mode & 0xf) == 6)
+            if (GameDifficulty == 1 && (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_SLEEP)
                 thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorLookAround;
             break;
         }
     }
-    if (mode >= 3)
+    if (mode >= ACTOR_THINK_FIRST_AI)
         flags = ACTOR_AI_ENABLED;
     return flags;
 }

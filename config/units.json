@@ -1307,6 +1307,10 @@
       "rodata": {
         "start": "0x119c",
         "size": 72
+      },
+      "sdata": {
+        "start": "0x7d308",
+        "size": 4
       }
     },
     {
@@ -4111,7 +4115,7 @@
       "functions": [],
       "data": {
         "start": "0x71dfc",
-        "size": 196
+        "size": 136
       }
     },
     {
@@ -4692,6 +4696,30 @@
       "data": {
         "start": "0x10e4",
         "size": 72
+      }
+    },
+    {
+      "source": "src/game.exe/actor_combat_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71e84",
+        "size": 40
+      }
+    },
+    {
+      "source": "src/game.exe/actor_combat_ranges.c",
+      "functions": [],
+      "data": {
+        "start": "0x71eac",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/actor_thinking_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d058",
+        "size": 10
       }
     }
   ],
@@ -9349,7 +9377,11 @@
       "size": 248,
       "functions": [
         "SetupActorThinking"
-      ]
+      ],
+      "data": {
+        "start": "0xd798",
+        "size": 4
+      }
     },
     {
       "source": "src/game.exe/actor_alert_damage.c",
@@ -9830,6 +9862,54 @@
       "data": {
         "start": "0xc708",
         "size": 92
+      }
+    },
+    {
+      "source": "src/game.exe/actor_thinking_data.c",
+      "functions": [],
+      "data": {
+        "start": "0xd6b8",
+        "size": 136
+      }
+    },
+    {
+      "source": "src/game.exe/actor_combat_data.c",
+      "functions": [],
+      "data": {
+        "start": "0xd750",
+        "size": 40
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_combat_state.c",
+      "functions": [],
+      "data": {
+        "start": "0xd778",
+        "size": 30
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_input_state.c",
+      "functions": [],
+      "data": {
+        "start": "0xd688",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_patrol_angles.c",
+      "functions": [],
+      "data": {
+        "start": "0xd744",
+        "size": 10
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_perception_state.c",
+      "functions": [],
+      "data": {
+        "start": "0xd7a8",
+        "size": 40
       }
     }
   ],

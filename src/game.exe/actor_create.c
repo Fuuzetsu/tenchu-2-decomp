@@ -113,7 +113,7 @@ Actor *CreateActor(short kind, VECTOR *position)
         if (cast[index] == kind)
             break;
     actor->voice_bank = cast[index] != -1 ? index + 5 : 4;
-    SetupActorThinking(&actor->thinking, 1);
+    SetupActorThinking(&actor->thinking, ACTOR_THINK_PAD1);
     SetupMotionManager(&actor->motion, definition->motions, actor->model);
     UpdateMotion(&actor->motion, 0);
     SetActorCollision(actor, 1);

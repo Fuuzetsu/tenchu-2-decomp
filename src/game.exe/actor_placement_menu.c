@@ -39,8 +39,8 @@ void SetActorPlacementMenuText(int index, DebugMenuEntry *entries)
     name = definition->model_name;
     entries[1].text = ActorPlacementSeparator;
     entries[0].text = name;
-    entries[2].text = ActorIdleMenuLabels[placement->thinking & 15];
-    entries[3].text = ActorNoticeMenuLabels[(placement->thinking & 0xf0) >> 4];
-    entries[4].text = ActorCombatMenuLabels[(placement->thinking & 0xf00) >> 8];
-    entries[5].text = ActorLostTargetMenuLabels[((short)placement->thinking & 0xf000) >> 12];
+    entries[2].text = ActorIdleMenuLabels[placement->thinking & ACTOR_THINK_IDLE_MASK];
+    entries[3].text = ActorNoticeMenuLabels[(placement->thinking & ACTOR_THINK_SUSPICIOUS_MASK) >> 4];
+    entries[4].text = ActorCombatMenuLabels[(placement->thinking & ACTOR_THINK_COMBAT_MASK) >> 8];
+    entries[5].text = ActorLostTargetMenuLabels[((short)placement->thinking & ACTOR_THINK_SEARCH_MASK) >> 12];
 }

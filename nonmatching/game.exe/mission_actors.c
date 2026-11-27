@@ -29,7 +29,7 @@ void LoadMissionActors(short character, short map)
             ActorRoutes[ActorPlacements[i].route].owner = i;
     vfree(layout);
     PlayerActor = CreateActor(character, &start);
-    SetupActorThinking(&PlayerActor->thinking, 1);
+    SetupActorThinking(&PlayerActor->thinking, ACTOR_THINK_PAD1);
     PlayerActor->thinking.id = 0;
     for (i = 0; i < 40; i++) {
         placement = &ActorPlacements[i];

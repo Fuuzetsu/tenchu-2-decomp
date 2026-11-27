@@ -17,7 +17,7 @@ int RestoreActorIdleThinking(Actor *actor)
     ActorPlacement *placement = &ActorPlacements[actor->thinking.id];
     int index;
 
-    for (index = 0; (placement->thinking & 15) != ActorThinkingRegistrations[index].code; index++)
+    for (index = 0; (placement->thinking & ACTOR_THINK_IDLE_MASK) != ActorThinkingRegistrations[index].code; index++)
         ;
     actor->thinking.functions[0] = ActorThinkingRegistrations[index].function;
     actor->thinking.bait = 0;

@@ -26,7 +26,7 @@ Actor *CreatePlacedActor(int index, short thinking)
     if (thinking)
         actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
     else
-        actor->flags |= SetupActorThinking(&actor->thinking, 0);
+        actor->flags |= SetupActorThinking(&actor->thinking, ACTOR_THINK_IGNORE);
     actor->rotation->vy = placement->yaw;
     actor->thinking.patrol.wait = 0;
     actor->thinking.patrol.index = 0;

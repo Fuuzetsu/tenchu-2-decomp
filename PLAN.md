@@ -188,12 +188,20 @@ strings, globals and complete source/data ownership remain outstanding.
 
 The trial AI module now owns matching data for 112 actor definitions plus sentinel,
 63 model names and 84 motion-registration tables, alongside shared stealth events
-and weapon timing. Its data coverage is 20,583 bytes in 23 data-only units and the
-existing equipment initializer. Main/trial attack-table pointers now have source
+and weapon timing. Its data coverage is 20,875 bytes in 29 data-only units and the
+existing equipment/thinking setup units. Main/trial attack-table pointers now have source
 ownership too. Trial-specific settings, model choices and registration pointers
 remain intact. The motion-table region still has 424 unowned bytes: eleven runs
 of empty registrations and two unassigned tables. These data additions do not
 increase function counts or complete the module.
+
+The 17 thinking selectors now have names shared by callback tables, setup,
+constructors, placement menus and idle restoration. Direct pad input codes remain
+distinct from the four AI fields and live awareness flags. Trial also owns its
+combat callback/probability tables, retained approach/item settings, radar state,
+patrol angles, corpse cursor and initial perception data. Main/trial thinking
+context pointers and main combat/corpse/item initial state now have matching
+source ownership. No callback, RNG call, unchecked search or narrowing changes.
 
 TRIAL also shares the exact image-archive controller, image-layout renderer,
 horizontal/vertical sprite slicers, centered screen fade and button prompts.
@@ -229,8 +237,8 @@ original refresh/accept flag writes.
 
 The total of 1,389 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,353 game-code total.
-Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,265 sdata
-and 119,480 data bytes with 173 data-only units. All thirteen images pass exact
+Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,279 sdata
+and 119,772 data bytes with 182 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18496,3 +18504,46 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Evidence stays ignored under .build/trial-actor-data-20261127/.
 No game runtime checks were added or run.
+
+
+## AI configuration selectors and initial state (2026-11-27)
+
+Starting from 2ae6260, the 17 ActorThinkingRegistrations codes have descriptive
+names shared by the main/trial tables, setup, constructors, mission loaders,
+placement menus and idle restoration. Codes zero through two select direct input;
+larger configurations select four callbacks using the original packed nibbles.
+Those selectors remain distinct from live awareness flags and callback-local
+phases. Registration fields and setup arguments retain their original short types,
+the searches remain unchecked, and main map/difficulty overrides keep their RNG
+calls. Trial's inert callback slots keep their original functions.
+
+Six new trial data-only units recover 288 bytes: the 17 registration records,
+six combat callbacks and four probability thresholds, initial radar/AI state,
+four patrol angles and corpse cursor, retained approach/item tables and combat
+phase, and notice-position/sight-range initial values. Main's previous 196-byte
+table unit is split into three reusable arrays without increasing byte coverage.
+A new main state unit owns ten sdata bytes for the corpse cursor, combat phase
+and item-choice divisors. The existing main/trial setup units each gain their
+four-byte initial current-thinking pointer. Net new ownership is 306 bytes:
+292 data and fourteen sdata. No new matching functions are claimed.
+
+Map-renderer channel-local probes and clamp helpers do not close their known
+gaps. Trial input's category/conditional variants retain allocation/control-flow
+differences; extracting a returning combat-radar helper still produces 6,276
+bytes against 6,292. The unused original radar load remains unresolved. Canonical
+drafts are unchanged except for the named pad-input selector in both mission
+loaders; their complete objects are byte-identical before/after.
+
+Global matching coverage remains 1,353 game plus 36 retained SDK functions,
+634,348 text bytes in 1,028 units and 9,027 rodata bytes. Initialized coverage is
+119,772 data and 1,279 sdata bytes with 182 data-only units. The trial AI module
+now owns 20,875 data bytes in 29 data-only units and two mixed code/data units.
+GAME remains at 486 matches / 28 drafts, TRIAL at 454 / 42, and the trial AI
+module at 43 / seven. Remaining matching, humanisation and boundary/data recovery
+are still required; the full goal stays active.
+
+All ten affected data-only spans match independently. Required
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Evidence is ignored under .build/actor-thinking-config-20261127/.
+No game runtime checks or SDK recovery were added.

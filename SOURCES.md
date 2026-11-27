@@ -21602,3 +21602,98 @@ The confirmation controller still emits 884 versus 888 bytes because its final
 blue store moves into the sprite call's delay slot. Natural panel/color helpers
 and expression grouping do not restore the original schedule. Existing canonical
 drafts and matching function counts remain unchanged.
+
+
+## AI configuration codes, combat tables and initial state (2026-11-27)
+
+Primary inputs are the existing hash-checked discs/jp/game.exe (SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`) and
+discs/jp/modules/trial/datamng.bin (SHA-256
+`6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`).
+Existing source at this repository's 2ae6260 supplies the previously matching
+main actor_thinking_data.c and both setup bodies. No SDK implementation or sibling
+source is imported for the adopted changes.
+
+The 17 ActorThinkingRegistrations records at GAME 800835fc and trial 800d9980
+each occupy 136 bytes. Both tables contain the same short codes and corresponding
+verified function pointers. Codes 0000/0001/0002 select ignore/pad-one/pad-two
+input directly. Idle selectors 0003/0004/0005/0006/0008 select look-around,+wander, stationary, sleep and patrol. Suspicious selectors 0010/0020 select
+watch/investigate; combat selectors 0100..0500 select combat, approach, home guard,
+flank and flee; search selectors 1000/2000 select wait/pursue. Zero in any field
+selects the first ignore entry. There is no terminal record or bounds check.
+
+Exact SetupActorThinking bodies at GAME 8002fb20 / 452 and trial 800cc674 / 248
+establish direct indexing for values below three and four-bit masked searches
+otherwise. The original short cast, short registration field, AI-enable return
+flag and main-only map/difficulty overrides are unchanged. The names are
+descriptive T2 identities, not debug symbols. SetActorPlacementMenuText confirms
+the same four field masks through its independent label tables; constructors,
+mission loaders, placement reset and RestoreActorIdleThinking confirm selection
+and restoration. The new ActorThinkingCode names do not rename live flags or
+callback-local phases as configuration values.
+
+The following data spans now have shared or new matching source. All addresses
+are virtual, and sizes exclude trailing padding outside the declared objects.
+
+| Source | GAME | Trial module | Size per image |
+| --- | --- | --- | ---: |
+| src/game.exe/actor_thinking_data.c | 800835fc | 800d9980 | 136 |
+| src/game.exe/actor_combat_data.c | 80083684 | 800d9a18 | 40 |
+| src/game.exe/actor_combat_ranges.c | 800836ac | — | 20 |
+| src/game.exe/actor_thinking_state.c | 8008e858 (sdata) | — | 10 |
+| src/trial/datamng.bin/actor_input_state.c | — | 800d9950 | 32 |
+| src/trial/datamng.bin/actor_patrol_angles.c | — | 800d9a0c | 10 |
+| src/trial/datamng.bin/actor_combat_state.c | — | 800d9a40 | 30 |
+| src/trial/datamng.bin/actor_perception_state.c | — | 800d9a70 | 40 |
+
+The main 196-byte data unit is split into registration, combat and range units;
+this is unchanged byte coverage, and the first two now compile for trial too.
+The six combat pointers are unarmed/blade/heavy/heavy/ranged/blade. Matching
+ThinkActorCombat at GAME 80034840 / 308 and trial 800d0bc4 / 312 indexes them by
+weapon-kind high nibble without bounds checks. The following four probabilities
+remain {256,192,96,64}, compared against rand() & 255 at existing combat call sites.
+The trial's two five-short distance rows and {3,6,9} item divisors are identical
+resident main-game tables; its approach and item-choice routines return zero,
+so their presence does not imply active trial consumers. The 30-byte trial state
+unit includes two bytes of natural compiler alignment before the distance array,
+not an invented padding object; its final two padding bytes remain unowned.
+
+The trial patrol consumer at 800ced4c selects {2048,3072,0,1024} through its route
+direction byte, then computes original turn/wait durations. The following short
+is CorpseObserverIndex, used by the complete corpse-notice draft; it starts zero.
+Main's corpse cursor and combat phase are adjacent at 8008e858/8008e85a, followed
+by its three item divisors at 8008e85c. The explicit initializers match all ten
+sdata bytes without claiming the next two bytes.
+
+The 32-byte trial input-state block contains PlayerSpotter, current/previous radar
+values, alert timer, difficulty, facing, cached flags, nearest distance, visibility
+and player input. All start zero except difficulty, which starts at one; the
+existing mission-loader draft later sets it to two. Input dispatch, setup and
+perception callers corroborate the fields and widths. ActorNoticePosition is a
+16-byte zero VECTOR at 800d9a70, followed by two 12-byte standing/crouching sight
+range records. Those records end exactly at the module's 800d9a98 end address.
+The existing setup units additionally own CurrentActorThinking's initial null
+pointer at GAME 8008eb08 (four sdata bytes) and trial 800d9a60 (four data bytes).
+Unknown/reset-only globals at 800d9978/800d997c, the word at 800d9a08, and the
+gap at 800d9a64..800d9a70 remain outside this increment.
+
+Ignored .build/actor-thinking-config-20261127/ records all ten data-only span
+matches, the full-image build and build-tool results. The two affected mission
+loader drafts produce identical complete objects before and after selector
+naming: GAME SHA-256 43ef9187226aedc865dbe852ef18dbd7415630cb367c043b819f14439dac42a1,
+trial SHA-256 913d89eed6ae68ab269f2c78b2efd5810b170148b36d269c6c5b97c6369c5d45.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks run.
+
+Unadopted static probes remain under .build/main-map-store-20261127/,
+.build/clamp-helper-20261127/ and .build/trial-input-branch-20261127/.
+Reusing/typing background blue values does not match DrawMap. Eight natural
+upper-bound helper forms leave ClampInt at 40 rather than 36 bytes. Trial input
+category types and equivalent predicates do not recover the original branch;
+the closest same-length forms still have 21 differing instructions. Returning
+combat-radar helper forms all remain 6,276 versus 6,292 bytes. The original load
+at 800cd650 is overwritten by the 800cd654 jump's delay-slot LUI, so these probes
+do not justify promoting the dispatcher. Read-only T1 context included
+../tenchu-decomp/src/main.exe/FILEIO.C, src/main.exe/MISC.C and
+src/trial.exe/THINK.C at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; none establishes
+the missing T2 source form. No sibling repository was changed.

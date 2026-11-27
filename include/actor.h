@@ -36,6 +36,38 @@ enum ActorAwareness {
     ACTOR_AWARENESS_MASK = 3
 };
 
+/* Placement thinking codes select callbacks, not Actor.flags or animation
+ * states. Codes 0..2 select direct input through the first callback slot.
+ * AI configurations combine one selector from each four-bit awareness field;
+ * zero fields select IgnoreActorInput. Table searches remain unchecked. */
+enum ActorThinkingCode {
+    ACTOR_THINK_IGNORE = 0x0000,
+    ACTOR_THINK_PAD1 = 0x0001,
+    ACTOR_THINK_PAD2 = 0x0002,
+    ACTOR_THINK_LOOK_AROUND = 0x0003,
+    ACTOR_THINK_WANDER = 0x0004,
+    ACTOR_THINK_STATIONARY = 0x0005,
+    ACTOR_THINK_SLEEP = 0x0006,
+    ACTOR_THINK_PATROL = 0x0008,
+    ACTOR_THINK_WATCH = 0x0010,
+    ACTOR_THINK_INVESTIGATE = 0x0020,
+    ACTOR_THINK_COMBAT = 0x0100,
+    ACTOR_THINK_APPROACH = 0x0200,
+    ACTOR_THINK_GUARD_HOME = 0x0300,
+    ACTOR_THINK_FLANK = 0x0400,
+    ACTOR_THINK_FLEE = 0x0500,
+    ACTOR_THINK_WAIT = 0x1000,
+    ACTOR_THINK_PURSUE = 0x2000
+};
+
+#define ACTOR_THINK_FIRST_AI ACTOR_THINK_LOOK_AROUND
+#define ACTOR_THINK_FIELD_BITS 4
+#define ACTOR_THINK_FIELD_MASK 0x000f
+#define ACTOR_THINK_IDLE_MASK 0x000f
+#define ACTOR_THINK_SUSPICIOUS_MASK 0x00f0
+#define ACTOR_THINK_COMBAT_MASK 0x0f00
+#define ACTOR_THINK_SEARCH_MASK 0xf000
+
 enum ActorStatusFlag {
     ACTOR_POISONED = 0x100,
     ACTOR_BURNING = 0x200,

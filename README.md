@@ -72,7 +72,10 @@ accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
 The trial AI module now also owns matching C data for 112 actor definitions,
 63 model names and 84 motion-registration tables, plus shared stealth events
-and weapon timing. Trial-specific settings and table choices are preserved;
+and weapon timing. Its 17 callback selectors and six combat dispatch slots also
+match, with named thinking codes shared through setup, creation and placement.
+Direct pad modes remain separate from the four encoded AI callback fields.
+Trial-specific settings and table choices are preserved;
 424 bytes within the motion-table region still have unresolved ownership.
 The trial map editor now has 32 matching functions / 18,516 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
@@ -1073,10 +1076,12 @@ post-animation distance culling; 1,103 update/module-handoff cases pass. The thr
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
 is called in `trial/datamng.bin`. That overlay now contains **43 matching C
 functions / 21,608 text bytes in 38 units**, plus six read-only initializer bytes.
-Its **20,583 matching data bytes** include 112 actor definitions plus sentinel,
+Its **20,875 matching data bytes** include 112 actor definitions plus sentinel,
 63 model names, 84 motion-registration tables, stealth events and weapon timing.
-Twenty-three data-only units own 20,579 bytes; the existing equipment initializer
-owns the four-byte attack-table pointer. Shared main-game tables are reused only
+They also include the thinking/combat tables, initial radar/perception state,
+patrol angles and combat settings. Twenty-nine data-only units own 20,867 bytes;
+equipment and thinking setup each own a four-byte initial pointer.
+Shared main-game tables are reused only
 where the trial bytes agree. Story and boss registrations, health, equipment
 and model choices retain trial differences; birds deliberately select the shared
 idle table. Within the motion-table region, 136 bytes of additional empty records

@@ -157,7 +157,7 @@
 8002f604	36	ClampInt	Reviewed full JP body/callers and nonmatching/game.exe/clamp_int.c; complete behavior-checked C draft, not matching coverage
 8002f628	204	EvaluateSpline	T1 eval_spline_gte_ context; JP adjacent keys, GTE MAC path and separate fourth term; reviewed handwritten assembly
 8002f6f4	1068	LoadMissionActors	Reviewed full JP body/callers and nonmatching/game.exe/mission_actors.c; complete behavior-checked C draft, not matching coverage
-8002fb20	452	SetupActorThinking	Descriptive name; exact JP C in src/game.exe/actor_thinking_setup.c; instruction/oracle provenance in SOURCES.md
+8002fb20	452	SetupActorThinking	Exact C; named direct-input and four-field AI selectors, original map/difficulty overrides and unchecked registration lookup; initial CurrentActorThinking pointer at 8008eb08
 8002fce4	6288	UpdateCurrentActorInput	Descriptive name; T1 THINK.C algorithm reference; full JP AI dispatcher, exact C in src/game.exe/actor_input.c; provenance in SOURCES.md
 80031574	72	AlertActorDamage	Descriptive name; exact JP C in src/game.exe/actor_alert_damage.c; instruction/oracle provenance in SOURCES.md
 800315bc	200	SetActorAlert	Exact JP C; named half/three-quarter/full duration modes and direct negated-short duration; shared six-byte difficulty table at 8008e840 now owned as C
