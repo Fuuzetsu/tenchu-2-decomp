@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_toda_f0[26] = {
     {0x0112, 957, 0},
     {0x0113, 958, 0},
     {0x0114, 959, 0},
-    {0x0600, 909, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 909, 0},
     {ACTOR_ACTION_LAND, 960, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 331, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 986, 0},

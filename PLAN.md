@@ -51,9 +51,11 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,391 |
 
-Seventy actor action codes now have verified names, including the combat combo
-branches, guard recoil and seven paired stealth actions. Their names connect
-selection/playback, damage, AI, camera and motion tables without adding matches.
+Seventy-eight actor action codes now have verified names, including the combat
+combo branches, guard recoil, seven paired stealth actions and all eight jumps.
+Their names connect selection/playback, damage, AI, camera, training and motion
+tables without adding matches. Jump naming retains the original neutral-clip
+fallback that can leave the requested action code unchanged.
 
 GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -19229,3 +19231,43 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored world-channel evidence directory contains both logs and
 verification.json. Matching coverage is unchanged; no game runtime checks or
 SDK recovery were added or run.
+
+
+## Jump-action humanisation (2026-11-27)
+
+Starting from 423aae5, all eight jump actions 600..607 now have descriptive names:
+neutral, forward, backward, right, left, wall rebound, long jump and turning jump.
+The action family has a separate JUMP_BASE for the camera's high-byte dispatch.
+Names connect the shared main/trial jump selector and controller, command table,
+falling/ledge eligibility, water exit/avoidance, camera poses, training lessons
+and 91 first-column action fields across 25 motion-registration source files.
+The total rises from 70 to 78 named action codes; motion IDs remain unchanged.
+
+The T2 selector establishes directional input priority and signed forward/side
+speeds. Its long jump shares a clip with the swimming exit. The turning command
+moves forward and can rotate actor/model yaw by a half-turn on completion; its
+camera hold and ledge exclusions retain that action identity. A source comment
+also records the existing neutral-clip fallback: the motion selection can succeed
+without replacing CurrentAction with the neutral code. Missing long/turn clips
+still restore the previous action without that fallback. The unsigned-short/
+unsigned-word range comparison, short stores, timing, velocity order and repeated
+loads stay unchanged.
+
+The three affected complete nonmatching objects (main ledge and main/trial
+camera update) are byte-identical before and after. Their matching gaps remain
+open. The remaining affected consumers and data units are covered by the full
+exact-image builds. This adds no matching function or data ownership: totals stay
+1,391 game plus 36 retained SDK instances, 638,668 C text bytes / 1,057 units,
+9,648 rodata, 1,396 sdata and 124,675 data bytes / 207 data-only units.
+
+Ignored .build/jump-action-names-20261127/ contains the pre-edit source snapshots,
+complete changed-file list, exact per-file registry-field counts and three full
+object hashes/comparisons. Continue the 24 main game and 41 trial matching gaps,
+remaining standalone/module functions, humanisation and boundaries. The full goal
+remains active; no SDK recovery or game runtime checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons,
+including every changed matching consumer and data unit. ./dev.sh ./Build test
+passes 37 build-tool tests and Python lint/format for 297 files. The ignored jump
+evidence directory contains both logs and verification.json. No game runtime
+checks or SDK recovery were added or run; the full goal remains incomplete.

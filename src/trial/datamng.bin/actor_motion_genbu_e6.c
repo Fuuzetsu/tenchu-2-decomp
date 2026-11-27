@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_genbu_e6[26] = {
     {0x0112, 202, 0},
     {0x0113, 203, 0},
     {0x0114, 204, 0},
-    {0x0600, 205, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 205, 0},
     {ACTOR_ACTION_LAND, 821, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 206, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 822, 0},

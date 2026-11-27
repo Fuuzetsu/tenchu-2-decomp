@@ -86,7 +86,7 @@ recover:
         case 0x521:
         case 0x522:
         case 0x536:
-        case 0x606:
+        case ACTOR_ACTION_JUMP_LONG:
         case ACTOR_ACTION_GRAPPLE_PULL:
         case 0xa16:
             break;

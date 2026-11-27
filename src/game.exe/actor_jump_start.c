@@ -7,51 +7,52 @@ void StartCurrentActorJump(void)
 
     CommitActorRootPosition();
     PadCommands = ActorJumpingCommands;
-    if (GetCommand(&CurrentActor->pad) == 0x607)
+    if (GetCommand(&CurrentActor->pad) == ACTOR_ACTION_JUMP_TURN)
     {
-        CurrentAction = 0x607;
+        CurrentAction = ACTOR_ACTION_JUMP_TURN;
         forward = 120;
     }
     else if (previous == 0x111)
     {
-        CurrentAction = 0x606;
+        CurrentAction = ACTOR_ACTION_JUMP_LONG;
         forward = 150;
     }
     else if (CurrentInput & PAD_UP)
     {
-        CurrentAction = 0x601;
+        CurrentAction = ACTOR_ACTION_JUMP_FORWARD;
         forward = 100;
     }
     else if (CurrentInput & PAD_DOWN)
     {
-        CurrentAction = 0x602;
+        CurrentAction = ACTOR_ACTION_JUMP_BACKWARD;
         forward = -100;
     }
     else if (CurrentInput & PAD_RIGHT)
     {
-        CurrentAction = 0x603;
+        CurrentAction = ACTOR_ACTION_JUMP_RIGHT;
         side = -100;
     }
     else if (CurrentInput & PAD_LEFT)
     {
-        CurrentAction = 0x604;
+        CurrentAction = ACTOR_ACTION_JUMP_LEFT;
         side = 100;
     }
     else
-        CurrentAction = 0x600;
+        CurrentAction = ACTOR_ACTION_JUMP_NEUTRAL;
+    /* A successful neutral-clip fallback leaves CurrentAction unchanged. */
     if (ChangeCurrentActorAction(CurrentAction, 0) < 0)
     {
-        if ((unsigned short)CurrentAction - 0x606U < 2 ||
-            ChangeCurrentActorAction(0x600, 0) < 0)
+        if ((unsigned short)CurrentAction - (unsigned int)ACTOR_ACTION_JUMP_LONG < 2 ||
+            ChangeCurrentActorAction(ACTOR_ACTION_JUMP_NEUTRAL, 0) < 0)
             CurrentAction = previous;
         if (CurrentAction == previous)
             return;
     }
-    if (CurrentAction == 0x600)
+    if (CurrentAction == ACTOR_ACTION_JUMP_NEUTRAL)
         UpdateActorVelocity(-1);
     else
         GetMoveSpeed(CurrentActorVelocity, forward, side, CurrentActorRotation->vy);
-    if (CurrentAction == 0x606)
+    if (CurrentAction == ACTOR_ACTION_JUMP_LONG)
     {
         PlayActorVoice(CurrentActor, 0x15);
         if (CurrentActor == PlayerActor)

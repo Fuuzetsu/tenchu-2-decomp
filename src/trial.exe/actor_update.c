@@ -22,7 +22,7 @@ void UpdateActor(Actor *actor)
     CurrentActorMotion = &actor->motion;
     model = actor->model;
     if (actor != PlayerActor && actor->health != 0 &&
-        CurrentActorMotion->action != 0x606 &&
+        CurrentActorMotion->action != ACTOR_ACTION_JUMP_LONG &&
         !(CurrentActor->terrain.material & TERRAIN_CLASS_MASK))
         TerrainAvoidWater = 1;
     UpdateCurrentActorPhysics();

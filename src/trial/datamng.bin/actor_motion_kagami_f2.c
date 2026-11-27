@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_kagami_f2[27] = {
     {0x0112, 1130, 0},
     {0x0113, 1131, 0},
     {0x0114, 1132, 0},
-    {0x0600, 1133, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 1133, 0},
     {ACTOR_ACTION_LAND, 1134, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 1135, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 1136, 0},

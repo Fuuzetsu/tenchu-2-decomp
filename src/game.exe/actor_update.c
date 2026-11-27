@@ -30,7 +30,7 @@ void UpdateActor(Actor *actor)
         case 18:
             break;
         default:
-            if (CurrentActorMotion->action != 0x606 &&
+            if (CurrentActorMotion->action != ACTOR_ACTION_JUMP_LONG &&
                 !(CurrentActor->terrain.material & TERRAIN_CLASS_MASK))
                 TerrainAvoidWater = 1;
             break;

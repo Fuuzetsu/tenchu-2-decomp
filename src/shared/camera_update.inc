@@ -126,7 +126,8 @@ void UpdateCamera(void)
         goto apply;
     } else if (CameraMode == CAMERA_HOLD) {
         if (CameraHeldAction != CameraActor->motion.action) {
-            if (CameraHeldAction == 0x607 && CameraHeldYaw == CameraActor->rotation->vy) {
+            if (CameraHeldAction == ACTOR_ACTION_JUMP_TURN &&
+                CameraHeldYaw == CameraActor->rotation->vy) {
                 CameraMode = CAMERA_NORMAL;
                 CameraHoldTicks = 0;
             }
@@ -138,12 +139,13 @@ void UpdateCamera(void)
                 CameraActor->motion.action != ACTOR_ACTION_READY_IDLE &&
                 CameraActor->motion.action != 0x110 &&
                 CameraActor->motion.action != ACTOR_ACTION_FALL && CameraActor->motion.action != ACTOR_ACTION_LAND &&
-                CameraActor->motion.action != 0x605 && CameraActor->motion.action != ACTOR_ACTION_TELEPORT &&
+                CameraActor->motion.action != ACTOR_ACTION_JUMP_WALL_REBOUND &&
+                CameraActor->motion.action != ACTOR_ACTION_TELEPORT &&
                 CameraActor->motion.action != ACTOR_ACTION_CROUCH_IDLE)
                 CameraHoldTicks = 0;
             if (CameraActor->motion.action != ACTOR_ACTION_FALL)
                 CameraHoldTicks--;
-            if (CameraHoldTicks < 0 || CameraActor->motion.action == 0x607 ||
+            if (CameraHoldTicks < 0 || CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN ||
                 CameraActor->motion.action == 0x220 || CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK) {
                 if (CameraMode == CAMERA_NORMAL)
                     return;
@@ -174,7 +176,7 @@ void UpdateCamera(void)
         rotation.vy = held_yaw + 2048;
         rotation.vz = CameraActor->rotation->vz;
         if (CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK ||
-            CameraActor->motion.action == 0x607 ||
+            CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN ||
             CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x532)
             rotation.vy = held_yaw;
         SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
@@ -253,12 +255,12 @@ stationary:
     case 0x400:
         CameraMode = CAMERA_HANG;
         break;
-    case 0x600:
-        if (action == 0x602)
+    case ACTOR_ACTION_JUMP_BASE:
+        if (action == ACTOR_ACTION_JUMP_BACKWARD)
             CameraMode = CAMERA_CLIMB;
         else
             CameraMode = CAMERA_NORMAL;
-        if (CameraActor->motion.action == 0x607) {
+        if (CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN) {
             CameraMode = CAMERA_HOLD;
             CameraHeldAction = CameraActor->motion.action;
             CameraHeldYaw = CameraActor->rotation->vy;

@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_suzaku_f6[26] = {
     {0x0112, 936, 0},
     {0x0113, 937, 0},
     {0x0114, 938, 0},
-    {0x0600, 939, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 939, 0},
     {ACTOR_ACTION_LAND, 940, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 941, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 984, 0},

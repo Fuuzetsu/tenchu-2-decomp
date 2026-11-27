@@ -13,7 +13,8 @@ short ControlCurrentActorLedge(void)
     int sample_y, floor, reach, angle, valid, i;
 
     if (CurrentActor->health <= 0 || CurrentActor->state == ACTOR_STATE_HURT ||
-        CurrentAction == 0x605 || CurrentAction == 0x602)
+        CurrentAction == ACTOR_ACTION_JUMP_WALL_REBOUND ||
+        CurrentAction == ACTOR_ACTION_JUMP_BACKWARD)
         return 0;
     if (CurrentActor->terrain.height < (short)CurrentActor->height)
         return 0;

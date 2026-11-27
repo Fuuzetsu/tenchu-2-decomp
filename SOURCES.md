@@ -22824,3 +22824,67 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored world-channel evidence directory contains both logs and
 verification.json. Matching coverage is unchanged; no game runtime checks or
 SDK recovery were added or run.
+
+
+## T2 jump-action names and retained fallback (2026-11-27)
+
+Starting from 423aae5, include/actor.h names action codes 600..607 from verified
+T2 selectors and consumers. StartCurrentActorJump at GAME 80022de4 / 556 and
+TRIAL 80022e9c / 556 uses shared src/game.exe/actor_jump_start.c. Its ordinary
+priority is up, down, right, left, then neutral, with forward speeds +100/-100
+and side speeds -100/+100 respectively. Neutral action 600 clears horizontal
+velocity through UpdateActorVelocity(-1). The actor's short CurrentAction and
+motion fields remain distinct from motion clip IDs.
+
+Action 605 is selected by the in-air blocked-wall probe; its response either
+reverses both horizontal velocity components or selects the wall normal plus
+2048 and a -120 forward speed. ControlCurrentActorJump at GAME 800280cc / 1592
+and TRIAL 80027c0c / 1592 supplies the corresponding exact common source in
+src/game.exe/actor_jump.c. Both ledge-entry variants reject this wall rebound
+and the backward jump. No visual animation identity is required for these names.
+
+Action 606 uses forward speed 150 when entered from action 111. The same action
+is entered by src/shared/actor_swimming.inc after the water-exit motion, with
+count five, the original height/pitch updates and the same speed. This is named
+JUMP_LONG rather than assigning it solely to a running origin. The water
+controller, actor terrain-avoidance policy and training descriptor retain that
+shared identity. The training action range begins at JUMP_FORWARD, while the
+long jump has its own exact-action lesson.
+
+Action 607 comes from the newest-first jump command at ActorCommandTables
+(GAME 80083410, TRIAL 8007913c): chronological down, up, up+jump. Its initial
+forward speed is 120. The jump controller's later-half/loop completion adds
+2048 to actor/model yaw; early landing can skip the turn. Falling/ledge policy
+and the camera's stored-yaw/hold transitions corroborate the descriptive
+JUMP_TURN name without promising a particular animation pose.
+
+ChangeCurrentActorAction at GAME 8001f304 / 356 and TRIAL 8001f758 / 356 updates
+motion/state and velocity but does not assign the global CurrentAction. Thus a
+successful neutral-clip retry in StartCurrentActorJump retains the requested
+action code. The new comment states this local behavior; no fallback assignment,
+range simplification or safety correction is added. The original unsigned test
+for 606..607 now casts the named lower bound to unsigned int explicitly.
+
+Read-only T1 context is ../tenchu-decomp/src/main.exe/MOTION.C::JumpControl and
+../tenchu-decomp/src/main.exe/game_types.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; those paths
+are clean at that revision. They supply related directional/running/turning
+concepts, but their numeric IDs differ. No T1 implementation, numeric code or
+debug-symbol identity is substituted. The T2 exact bodies, command records,
+controller writes and consumers establish the names used here.
+
+The 38 source/header changes include 91 action fields in 25 actor-motion source
+files. Only registration action fields change to names; clip numbers, mutable
+caches, duplicate rows and terminators retain their original values. The three
+affected nonmatching full objects (main ledge, main/trial camera update) have
+identical instructions, data, symbols and relocations before and after; their
+remaining matching differences are unchanged. Ignored evidence is retained in
+.build/jump-action-names-20261127/ with complete source snapshots, field counts
+and before/after object hashes. No game runtime check or SDK recovery is added
+or run, and no new matching function or data span is claimed.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons,
+including every changed matching consumer and data unit. ./dev.sh ./Build test
+passes 37 build-tool tests and Python lint/format for 297 files. The ignored jump
+evidence directory contains both logs and verification.json. No game runtime
+checks or SDK recovery were added or run; the full goal remains incomplete.

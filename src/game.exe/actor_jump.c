@@ -11,7 +11,7 @@ void ControlCurrentActorJump(void)
     if (CurrentActorMotion->loop > 0 ||
         (CurrentActorMotion->count >= 2 && (CurrentActor->flags & ACTOR_FLOOR_CONTACT)))
     {
-        if (CurrentAction == 0x607 &&
+        if (CurrentAction == ACTOR_ACTION_JUMP_TURN &&
             (CurrentActorMotion->count > CurrentActorMotion->motion->time / 2 ||
                 CurrentActorMotion->loop > 0))
         {
@@ -33,9 +33,9 @@ void ControlCurrentActorJump(void)
     }
     if (CurrentActorMotion->count >= 0)
     {
-        if (CurrentAction == 0x606)
+        if (CurrentAction == ACTOR_ACTION_JUMP_LONG)
             adjustment = 10;
-        else if (CurrentAction == 0x607)
+        else if (CurrentAction == ACTOR_ACTION_JUMP_TURN)
             adjustment = 20;
         else
             adjustment = 15;
@@ -48,16 +48,17 @@ void ControlCurrentActorJump(void)
         CurrentActorPosition->vz -= CurrentActorVelocity->vz;
     }
     if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP) &&
-        CurrentActorVelocity->vy > 0 && CurrentAction != 0x605 && CurrentAction != 0x607)
+        CurrentActorVelocity->vy > 0 &&
+        CurrentAction != ACTOR_ACTION_JUMP_WALL_REBOUND && CurrentAction != ACTOR_ACTION_JUMP_TURN)
     {
         TerrainOptions = 1;
         wall = ProbeTerrain(CurrentActorPosition->vx,
             CurrentActorPosition->vy - (short)CurrentActor->height / 2,
             CurrentActorPosition->vz, (short)(CurrentActor->width + 300), 0);
         TerrainOptions = 0;
-        if (wall->blocked && ChangeCurrentActorAction(0x605, 0) != -1)
+        if (wall->blocked && ChangeCurrentActorAction(ACTOR_ACTION_JUMP_WALL_REBOUND, 0) != -1)
         {
-            CurrentAction = 0x605;
+            CurrentAction = ACTOR_ACTION_JUMP_WALL_REBOUND;
             CurrentActionSpeed = 0;
             PlayActorVoice(CurrentActor, 10);
             RumbleActor(CurrentActor, 2, 1);
@@ -72,7 +73,8 @@ void ControlCurrentActorJump(void)
                     CurrentActorRotation->vy = adjustment + 2048);
         }
     }
-    else if (((short)CurrentInput & PAD_ATTACK) && CurrentActorVelocity->vy > 0 && CurrentAction != 0x607)
+    else if (((short)CurrentInput & PAD_ATTACK) && CurrentActorVelocity->vy > 0 &&
+        CurrentAction != ACTOR_ACTION_JUMP_TURN)
         StartCurrentActorAttack();
     else if (CurrentInput & PAD_DIRECTIONS)
     {

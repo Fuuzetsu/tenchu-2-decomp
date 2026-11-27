@@ -176,7 +176,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->loop > 0)
         {
             CommitActorRootPosition();
-            CurrentAction = 0x606;
+            CurrentAction = ACTOR_ACTION_JUMP_LONG;
             CurrentActorPosition->vy -= 80;
             CurrentActorRotation->vx = 0;
             ChangeCurrentActorAction(CurrentAction, 1);

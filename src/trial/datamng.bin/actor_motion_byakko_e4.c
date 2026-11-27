@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_byakko_e4[26] = {
     {0x0112, 225, 0},
     {0x0113, 226, 0},
     {0x0114, 227, 0},
-    {0x0600, 228, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 228, 0},
     {ACTOR_ACTION_LAND, 229, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 230, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 983, 0},

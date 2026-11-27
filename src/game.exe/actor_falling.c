@@ -16,7 +16,7 @@ void ControlCurrentActorFalling(void)
         }
         break;
     case ACTOR_STATE_JUMP:
-        if (CurrentAction == 0x607)
+        if (CurrentAction == ACTOR_ACTION_JUMP_TURN)
             return;
         ControlCurrentActorLedge();
         return;

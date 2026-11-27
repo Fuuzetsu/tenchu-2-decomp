@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_tahai_e2[27] = {
     {0x0112, 998, 0},
     {0x0113, 999, 0},
     {0x0114, 1000, 0},
-    {0x0600, 1027, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 1027, 0},
     {ACTOR_ACTION_LAND, 1001, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 1002, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 1028, 0},

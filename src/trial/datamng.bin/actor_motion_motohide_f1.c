@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_motohide_f1[25] = {
     {0x0112, 1265, 0},
     {0x0113, 1268, 0},
     {0x0114, 1266, 0},
-    {0x0600, 1154, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 1154, 0},
     {ACTOR_ACTION_LAND, 1155, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 1227, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 1228, 0},

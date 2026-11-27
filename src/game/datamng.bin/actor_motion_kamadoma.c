@@ -14,7 +14,7 @@ MotionRegistry ActorMotions_kamadoma_e8[20] = {
     {0x0112, 349, 0},
     {0x0113, 350, 0},
     {0x0114, 351, 0},
-    {0x0600, 352, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 352, 0},
     {ACTOR_ACTION_LAND, 353, 0},
     {ACTOR_ACTION_TAUNT, 1286, 0},
     {ACTOR_ACTION_ATTACK_START, 355, 0},

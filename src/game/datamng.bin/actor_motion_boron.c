@@ -14,7 +14,7 @@ MotionRegistry ActorMotions_boron_e1[18] = {
     {0x0112, 903, 0},
     {0x0113, 302, 0},
     {0x0114, 303, 0},
-    {0x0600, 304, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 304, 0},
     {ACTOR_ACTION_LAND, 305, 0},
     {ACTOR_ACTION_TAUNT, 307, 0},
     {ACTOR_ACTION_ATTACK_START, 308, 0},

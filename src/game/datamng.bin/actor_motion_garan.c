@@ -14,7 +14,7 @@ MotionRegistry ActorMotions_garan_e0[19] = {
     {0x0112, 282, 0},
     {0x0113, 283, 0},
     {0x0114, 284, 0},
-    {0x0600, 285, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 285, 0},
     {ACTOR_ACTION_LAND, 286, 0},
     {ACTOR_ACTION_TAUNT, 289, 0},
     {ACTOR_ACTION_ATTACK_START, 290, 0},

@@ -17,7 +17,7 @@ MotionRegistry ActorMotions_siun_ed[25] = {
     {0x0112, 262, 0},
     {0x0113, 263, 0},
     {0x0114, 264, 0},
-    {0x0600, 265, 0},
+    {ACTOR_ACTION_JUMP_NEUTRAL, 265, 0},
     {ACTOR_ACTION_LAND, 266, 0},
     {ACTOR_ACTION_DRAW_WEAPON, 827, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 828, 0},
