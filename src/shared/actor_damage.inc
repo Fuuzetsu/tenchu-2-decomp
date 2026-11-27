@@ -18,11 +18,11 @@ void ControlCurrentActorDamage(void)
     VECTOR point;
     SVECTOR delta;
 
-    if (CurrentAction >= 0xa23)
+    if (CurrentAction >= ACTOR_ACTION_HURT_LAND_BACKWARD)
     {
-        if (CurrentAction < 0xa26)
+        if (CurrentAction < ACTOR_ACTION_HURT_GET_UP)
             return;
-        if (CurrentAction == 0xa26 && CurrentActor == PlayerActor)
+        if (CurrentAction == ACTOR_ACTION_HURT_GET_UP && CurrentActor == PlayerActor)
             return;
     }
     if (CurrentActor->health <= 0 || CurrentActor->health == 32767)
@@ -68,7 +68,7 @@ void ControlCurrentActorDamage(void)
 
     if (ActorCollisions[CurrentActor->hit_collision].offset.flags & COLLISION_OBJECT)
     {
-        if (CurrentActor->state == ACTOR_STATE_HURT && CurrentAction != 0xa13 &&
+        if (CurrentActor->state == ACTOR_STATE_HURT && CurrentAction != ACTOR_ACTION_HURT_SLEEP &&
             CurrentActorMotion->count < 4)
             return;
         hit = ActorCollisions[CurrentActor->hit_collision].offset.flags & 0x3f;
@@ -132,7 +132,7 @@ void ControlCurrentActorDamage(void)
 #endif
             break;
         case 5:
-            if (CurrentAction != 0xa12)
+            if (CurrentAction != ACTOR_ACTION_HURT_CALTROPS)
             {
                 damage = 3;
                 blood_part = -1;
@@ -152,14 +152,14 @@ void ControlCurrentActorDamage(void)
             break;
         case 28:
             hit = -1;
-            CurrentAction = 0xa10;
+            CurrentAction = ACTOR_ACTION_HURT_IRRITANT;
             CurrentActionSpeed = 1;
             CurrentActor->flags |= ACTOR_POISONED;
             break;
         case 10:
         case 25:
             hit = -1;
-            CurrentAction = 0xa10;
+            CurrentAction = ACTOR_ACTION_HURT_IRRITANT;
             CurrentActionSpeed = 1;
             CurrentActor->flags |= ACTOR_BURNING;
             break;
@@ -167,7 +167,7 @@ void ControlCurrentActorDamage(void)
             if (CurrentAction == ACTOR_ACTION_SLEEP)
                 return;
             hit = -1;
-            CurrentAction = 0xa13;
+            CurrentAction = ACTOR_ACTION_HURT_SLEEP;
             CurrentActionSpeed = 1;
             CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | ACTOR_SLEEPING;
             break;
@@ -176,7 +176,7 @@ void ControlCurrentActorDamage(void)
                 return;
             if (!(CurrentActor->flags & ACTOR_SLEEPING))
             {
-                CurrentAction = 0xa15;
+                CurrentAction = ACTOR_ACTION_HURT_CONFUSION;
                 CurrentActionSpeed = 1;
                 CurrentActor->flags |= ACTOR_CONFUSED;
             }
@@ -198,7 +198,7 @@ void ControlCurrentActorDamage(void)
             if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
                 CurrentActor->kind == 0x1a)
             {
-                CurrentAction = 0xa00;
+                CurrentAction = ACTOR_ACTION_HURT_FRONT;
                 CurrentActionSpeed = 1;
             }
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
@@ -363,7 +363,8 @@ void ControlCurrentActorDamage(void)
             damage = damage == -1 ? 0 : AttackDefinitions[attacker->attack_index].power;
         RecordActorDefeat(CurrentActor, attacker);
     }
-    if (knockdown || damage > 20 || CurrentAction == ACTOR_ACTION_SLEEP || CurrentAction == 0xa13 ||
+    if (knockdown || damage > 20 || CurrentAction == ACTOR_ACTION_SLEEP ||
+        CurrentAction == ACTOR_ACTION_HURT_SLEEP ||
         CurrentActor->terrain.height > (short)CurrentActor->height)
     {
         if (!CurrentActor->health && CurrentActor->inventory[ITEM_RESURRECTION])
@@ -378,17 +379,17 @@ void ControlCurrentActorDamage(void)
             }
             return;
         }
-        if (CurrentAction != 0xa13)
+        if (CurrentAction != ACTOR_ACTION_HURT_SLEEP)
             PlayActorVoice(CurrentActor, CurrentActor->health ? 14 : 15);
         if (abs(angle) < 1024)
         {
-            CurrentAction = 0xa21;
+            CurrentAction = ACTOR_ACTION_HURT_LAUNCH_BACKWARD;
             CurrentActionSpeed = 0;
             GetMoveSpeed(CurrentActorVelocity, -100, 0, CurrentActorRotation->vy += angle);
         }
         else
         {
-            CurrentAction = 0xa22;
+            CurrentAction = ACTOR_ACTION_HURT_LAUNCH_FORWARD;
             CurrentActionSpeed = 0;
             GetMoveSpeed(CurrentActorVelocity, 100, 0, CurrentActorRotation->vy += angle + 2048);
         }
@@ -418,7 +419,7 @@ void ControlCurrentActorDamage(void)
         }
         else
         {
-            CurrentAction = 0xb00;
+            CurrentAction = ACTOR_ACTION_DEATH_NORMAL;
             CurrentActionSpeed = 1;
             if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) < 0)
             {
@@ -432,19 +433,19 @@ void ControlCurrentActorDamage(void)
     {
         if (abs(angle) < 768)
         {
-            CurrentAction = 0xa00;
+            CurrentAction = ACTOR_ACTION_HURT_FRONT;
             CurrentActionSpeed = 1;
             CurrentActorRotation->vy += angle;
         }
         else if (abs(angle) > 1792)
         {
-            CurrentAction = 0xa01;
+            CurrentAction = ACTOR_ACTION_HURT_BACK;
             CurrentActionSpeed = 1;
             CurrentActorRotation->vy += angle + 2048;
         }
         else
         {
-            CurrentAction = angle > 0 ? 0xa02 : 0xa03;
+            CurrentAction = angle > 0 ? ACTOR_ACTION_HURT_RIGHT : ACTOR_ACTION_HURT_LEFT;
             CurrentActionSpeed = 1;
         }
         if (!(ActorCollisions[CurrentActor->hit_collision].offset.flags & COLLISION_OBJECT))
@@ -454,23 +455,23 @@ void ControlCurrentActorDamage(void)
             CurrentActionSpeed = 0;
             switch (CurrentAction)
             {
-            case 0xa00:
+            case ACTOR_ACTION_HURT_FRONT:
                 GetMoveSpeed(CurrentActorVelocity, -speed, 0, CurrentActorRotation->vy);
                 break;
-            case 0xa01:
+            case ACTOR_ACTION_HURT_BACK:
                 GetMoveSpeed(CurrentActorVelocity, speed, 0, CurrentActorRotation->vy);
                 break;
-            case 0xa02:
+            case ACTOR_ACTION_HURT_RIGHT:
                 GetMoveSpeed(CurrentActorVelocity, 0, speed, CurrentActorRotation->vy);
                 break;
-            case 0xa03:
+            case ACTOR_ACTION_HURT_LEFT:
                 GetMoveSpeed(CurrentActorVelocity, 0, -speed, CurrentActorRotation->vy);
                 break;
             }
         }
         else if (hit == 5)
         {
-            CurrentAction = 0xa12;
+            CurrentAction = ACTOR_ACTION_HURT_CALTROPS;
             CurrentActionSpeed = 1;
         }
         PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
@@ -484,11 +485,11 @@ void ControlCurrentActorDamage(void)
         CurrentActorMotion->action != ACTOR_ACTION_WATER_CLIMB_OUT)
     {
         if (!CurrentActor->health)
-            CurrentAction = 0xb08;
+            CurrentAction = ACTOR_ACTION_DEATH_DROWN;
         else if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
-            CurrentAction = 0xa04;
+            CurrentAction = ACTOR_ACTION_HURT_UNDERWATER;
         else
-            CurrentAction = 0xa16;
+            CurrentAction = ACTOR_ACTION_HURT_WATER_SURFACE;
         CurrentActionSpeed = 1;
     }
     if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
@@ -501,7 +502,7 @@ void ControlCurrentActorDamage(void)
         }
         else
         {
-            CurrentAction = CurrentActor->health ? 0xa00 : 0xb00;
+            CurrentAction = CurrentActor->health ? ACTOR_ACTION_HURT_FRONT : ACTOR_ACTION_DEATH_NORMAL;
             CurrentActionSpeed = 1;
         }
     }

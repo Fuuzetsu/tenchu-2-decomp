@@ -19,7 +19,7 @@ MotionRegistry ActorMotions_kizoku_6b[16] = {
     {ACTOR_ACTION_SHEATHE_WEAPON, 1312, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 1317, 0},
     {0x0708, 1318, 0},
-    {0x0a00, 1319, 0},
-    {0x0b00, 1320, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1319, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 1320, 0},
     {-1, -1, 0},
 };

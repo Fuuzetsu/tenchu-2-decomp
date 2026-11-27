@@ -53,6 +53,9 @@ enum ActorAction {
     ACTOR_ACTION_READY_DODGE_RIGHT = 0x113,
     ACTOR_ACTION_READY_DODGE_LEFT = 0x114,
 
+    /* Special-button control paired with the victim's DEATH_DRAGGED action. */
+    ACTOR_ACTION_READY_DRAG_BODY = 0x120,
+
     ACTOR_ACTION_CROUCH_BASE = ACTOR_STATE_CROUCH << 8,
     ACTOR_ACTION_CROUCH_IDLE = 0x200,
     ACTOR_ACTION_CROUCH_FORWARD = 0x201,
@@ -189,6 +192,37 @@ enum ActorAction {
     ACTOR_ACTION_STEALTH_FALLING = 0x924,
     ACTOR_ACTION_STEALTH_CROUCHING = 0x925,
     ACTOR_ACTION_STEALTH_DRAWING = 0x926,
+
+    ACTOR_ACTION_HURT_BASE = ACTOR_STATE_HURT << 8,
+    /* Direction is the incoming hit's side, before the reaction adjusts yaw. */
+    ACTOR_ACTION_HURT_FRONT = 0xa00,
+    ACTOR_ACTION_HURT_BACK = 0xa01,
+    ACTOR_ACTION_HURT_RIGHT = 0xa02,
+    ACTOR_ACTION_HURT_LEFT = 0xa03,
+    ACTOR_ACTION_HURT_UNDERWATER = 0xa04,
+    /* Shared by burning status and the smoke/poison-cloud contact reactions. */
+    ACTOR_ACTION_HURT_IRRITANT = 0xa10,
+    ACTOR_ACTION_HURT_POISON = 0xa11,
+    ACTOR_ACTION_HURT_CALTROPS = 0xa12,
+    /* Sleeping-bomb hold and recovery; separate from the ordinary sleep clip. */
+    ACTOR_ACTION_HURT_SLEEP = 0xa13,
+    ACTOR_ACTION_HURT_WAKE = 0xa14,
+    ACTOR_ACTION_HURT_CONFUSION = 0xa15,
+    ACTOR_ACTION_HURT_WATER_SURFACE = 0xa16,
+    /* Launch directions follow the actor's facing, unlike the hit-side names. */
+    ACTOR_ACTION_HURT_LAUNCH_BACKWARD = 0xa21,
+    ACTOR_ACTION_HURT_LAUNCH_FORWARD = 0xa22,
+    ACTOR_ACTION_HURT_LAND_BACKWARD = 0xa23,
+    ACTOR_ACTION_HURT_LAND_FORWARD = 0xa24,
+    ACTOR_ACTION_HURT_DOWNED = 0xa25,
+    ACTOR_ACTION_HURT_GET_UP = 0xa26,
+
+    ACTOR_ACTION_DEATH_BASE = ACTOR_STATE_DEATH << 8,
+    /* Damage selection tries this before the five 0xb01..b05 variants. */
+    ACTOR_ACTION_DEATH_NORMAL = 0xb00,
+    ACTOR_ACTION_DEATH_POISON = 0xb07,
+    ACTOR_ACTION_DEATH_DROWN = 0xb08,
+    ACTOR_ACTION_DEATH_DRAGGED = 0xb09,
 
     /* Victim actions paired with the seven StealthActions attacker entries. */
     ACTOR_ACTION_DEATH_STEALTH_FRONT = 0xb10,

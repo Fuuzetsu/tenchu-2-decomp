@@ -37,7 +37,7 @@ MotionRegistry ActorMotions_ol_67[16] = {
     {ACTOR_ACTION_SHEATHE_WEAPON, 720, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 723, 0},
     {0x0708, 724, 0},
-    {0x0a00, 1070, 0},
-    {0x0b00, 725, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1070, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 725, 0},
     {-1, -1, 0},
 };

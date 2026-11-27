@@ -8,9 +8,9 @@ short ControlCurrentActorWater(void)
         return 0;
     if (CurrentActor->health == 0)
     {
-        if (CurrentAction == 0xb08 || CurrentAction == 0xb0a)
+        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN || CurrentAction == 0xb0a)
             return 0;
-        CurrentAction = (CurrentActor->kind & 0xf0) == 0x70 ? 0xb0a : 0xb08;
+        CurrentAction = (CurrentActor->kind & 0xf0) == 0x70 ? 0xb0a : ACTOR_ACTION_DEATH_DROWN;
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
         CurrentActorMotion->count = CurrentActorMotion->motion->time - 1;
@@ -88,7 +88,7 @@ recover:
         case ACTOR_ACTION_WATER_HIDE:
         case ACTOR_ACTION_JUMP_LONG:
         case ACTOR_ACTION_GRAPPLE_PULL:
-        case 0xa16:
+        case ACTOR_ACTION_HURT_WATER_SURFACE:
             break;
         default:
             if (CurrentActor->state == ACTOR_STATE_WATER)
@@ -125,7 +125,7 @@ recover:
         case ACTOR_ACTION_UNDERWATER_PICKUP:
         case ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE:
         case ACTOR_ACTION_WATER_DIVE:
-        case 0xa04:
+        case ACTOR_ACTION_HURT_UNDERWATER:
             break;
         default:
             CurrentAction = ACTOR_ACTION_UNDERWATER_IDLE;
@@ -138,7 +138,7 @@ recover:
     if ((CurrentActor->kind & 0xf0) == 0x10 && CurrentActor->health != 0)
     {
         SpawnCurrentActorSplash(1);
-        CurrentAction = 0xb08;
+        CurrentAction = ACTOR_ACTION_DEATH_DROWN;
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
         CurrentActor->health = 0;

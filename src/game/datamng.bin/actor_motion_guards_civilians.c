@@ -12,7 +12,7 @@ MotionRegistry ActorMotions_ninken_1a[9] = {
     {ACTOR_ACTION_READY_TURN_LEFT, 1278, 0},
     {ACTOR_ACTION_TAUNT, 449, 0},
     {ACTOR_ACTION_ATTACK_START, 450, 0},
-    {0x0a00, 452, 0},
+    {ACTOR_ACTION_HURT_FRONT, 452, 0},
     {-1, -1, 0},
 };
 
@@ -72,7 +72,7 @@ MotionRegistry ActorMotions_busi_15[26] = {
     {ACTOR_ACTION_ATTACK_LEFT, 678, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 679, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 680, 0},
-    {0x0b00, 681, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 681, 0},
     {-1, -1, 0},
 };
 
@@ -126,7 +126,7 @@ MotionRegistry ActorMotions_bannin_30[25] = {
     {ACTOR_ACTION_ATTACK_LEFT, 678, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 679, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 680, 0},
-    {0x0b00, 681, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 681, 0},
     {-1, -1, 0},
 };
 
@@ -357,7 +357,7 @@ MotionRegistry ActorMotions_sanzoku_38[26] = {
     {ACTOR_ACTION_ATTACK_LEFT, 678, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 679, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 680, 0},
-    {0x0b00, 681, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 681, 0},
     {-1, -1, 0},
 };
 
@@ -513,7 +513,7 @@ MotionRegistry ActorMotions_tutigumo_4f[31] = {
     {ACTOR_ACTION_ATTACK_FORWARD, 544, 0},
     {ACTOR_ACTION_ATTACK_SPECIAL, 545, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 546, 0},
-    {0x0b00, 547, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 547, 0},
     {-1, -1, 0},
 };
 
@@ -1117,7 +1117,7 @@ MotionRegistry ActorMotions_zikei_3a[26] = {
     {ACTOR_ACTION_ATTACK_LEFT, 678, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 679, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 680, 0},
-    {0x0b00, 681, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 681, 0},
     {-1, -1, 0},
 };
 
@@ -1152,7 +1152,7 @@ MotionRegistry ActorMotions_kodomo17_6d[14] = {
     {ACTOR_ACTION_DRAW_WEAPON, 1104, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 1105, 0},
     {0x0708, 750, 0},
-    {0x0b00, 752, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 752, 0},
     {-1, -1, 0},
 };
 
@@ -1171,8 +1171,8 @@ MotionRegistry ActorMotions_jochu_61[16] = {
     {ACTOR_ACTION_SHEATHE_WEAPON, 720, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 723, 0},
     {0x0708, 724, 0},
-    {0x0a00, 1070, 0},
-    {0x0b00, 725, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1070, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 725, 0},
     {-1, -1, 0},
 };
 
@@ -1191,7 +1191,7 @@ MotionRegistry ActorMotions_eki1_62[15] = {
     {ACTOR_ACTION_SHEATHE_WEAPON, 1303, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 741, 0},
     {0x0708, 742, 0},
-    {0x0b00, 743, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 743, 0},
     {-1, -1, 0},
 };
 
@@ -1248,7 +1248,7 @@ MotionRegistry ActorMotions_muraa_65[16] = {
     {ACTOR_ACTION_SHEATHE_WEAPON, 720, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 723, 0},
     {0x0708, 724, 0},
-    {0x0a00, 1070, 0},
-    {0x0b00, 725, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1070, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 725, 0},
     {-1, -1, 0},
 };

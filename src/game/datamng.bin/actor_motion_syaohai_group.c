@@ -129,7 +129,7 @@ MotionRegistry ActorMotions_tora_e5[15] = {
     {ACTOR_ACTION_ATTACK_LEFT, 1301, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 1302, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 1063, 0},
-    {0x0a00, 1064, 0},
-    {0x0b00, 1065, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1064, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 1065, 0},
     {-1, -1, 0},
 };

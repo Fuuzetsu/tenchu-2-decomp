@@ -14,7 +14,7 @@ short UpdateCurrentActorStatus(void)
         return ACTOR_STATUS_NONE;
     if (CurrentActor->flags & ACTOR_BURNING)
     {
-        CurrentAction = 0xa10;
+        CurrentAction = ACTOR_ACTION_HURT_IRRITANT;
         CurrentActionSpeed = 1;
         result = ACTOR_STATUS_BURNING;
     }
@@ -27,7 +27,7 @@ short UpdateCurrentActorStatus(void)
         CurrentActor->health -= 5;
         if (CurrentActor->health <= 0)
         {
-            CurrentAction = 0xb07;
+            CurrentAction = ACTOR_ACTION_DEATH_POISON;
             CurrentActor->health = 0;
             CurrentActionSpeed = 1;
             RecordActorDefeat(CurrentActor, 0);
@@ -45,7 +45,7 @@ short UpdateCurrentActorStatus(void)
         }
         else
         {
-            CurrentAction = 0xa11;
+            CurrentAction = ACTOR_ACTION_HURT_POISON;
             CurrentActionSpeed = 1;
         }
         result = ACTOR_STATUS_POISONED;
@@ -58,7 +58,7 @@ short UpdateCurrentActorStatus(void)
             CurrentActor->flags &= ~ACTOR_CONFUSED;
         else
             result = ACTOR_STATUS_CONFUSED;
-        CurrentAction = 0xa15;
+        CurrentAction = ACTOR_ACTION_HURT_CONFUSION;
         CurrentActionSpeed = 1;
     }
     if (previous != CurrentAction)
@@ -78,13 +78,13 @@ short UpdateCurrentActorStatus(void)
                 }
                 else
                 {
-                    CurrentAction = 0xb00;
+                    CurrentAction = ACTOR_ACTION_DEATH_NORMAL;
                     CurrentActionSpeed = 1;
                 }
             }
             else
             {
-                CurrentAction = 0xa00;
+                CurrentAction = ACTOR_ACTION_HURT_FRONT;
                 CurrentActionSpeed = 1;
             }
             CurrentActor->flags &= ~0xf00;

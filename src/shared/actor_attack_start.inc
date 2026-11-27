@@ -18,7 +18,7 @@ void StartCurrentActorAttack(void)
 #endif
         (target->kind & 0xf0) != 0x70 &&
         !(target->flags & 0x2f000) && target->motion.action != ACTOR_ACTION_SLEEP &&
-        target->motion.action != 0xa13 && !CurrentActor->terrain.blocked)
+        target->motion.action != ACTOR_ACTION_HURT_SLEEP && !CurrentActor->terrain.blocked)
     {
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
             EquipCurrentActorWeapon(WEAPON_DRAW);

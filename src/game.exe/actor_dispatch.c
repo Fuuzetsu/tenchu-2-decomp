@@ -19,10 +19,10 @@ int DispatchCurrentActorState(void)
     {
         switch (CurrentActorMotion->action)
         {
-        case 0xb08:
+        case ACTOR_ACTION_DEATH_DROWN:
             break;
-        case 0xa04:
-        case 0xa16:
+        case ACTOR_ACTION_HURT_UNDERWATER:
+        case ACTOR_ACTION_HURT_WATER_SURFACE:
             if (CurrentActor->breath != 0)
                 CurrentActor->breath--;
             /* These hurt actions also perform the periodic underwater drain. */
@@ -49,7 +49,7 @@ int DispatchCurrentActorState(void)
                 {
                     CurrentActor->health = 0;
                     CurrentActor->height = GetModelDimensions(CurrentActor->model)->vy + 200;
-                    ChangeCurrentActorAction(CurrentAction = 0xb08, CurrentActionSpeed = 1);
+                    ChangeCurrentActorAction(CurrentAction = ACTOR_ACTION_DEATH_DROWN, CurrentActionSpeed = 1);
                 }
             }
             break;

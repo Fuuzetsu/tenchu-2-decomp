@@ -51,7 +51,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,395 |
 
-One hundred nineteen actor action codes now have verified names, including the combat
+One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
 wall controls, ledge catch/hang/shimmy/climb, seven paired stealth actions and
 all eight jumps, nineteen water actions and the pickup/body-search clips.
@@ -64,6 +64,10 @@ request that can overwrite a failed-grip fall request.
 Water names retain the shallow-dive fallback overwrite, trial's retained escape
 vector and faster-stroke breath drain. The original motion headers confirm the
 normal/fast stroke distinction without running the game.
+Eighteen hurt actions now distinguish hit direction, status reactions, water
+damage and knockdown/landing/recovery. The body-drag pair and ordinary, poison
+and drowning deaths also have names, connecting another 57 motion-table fields.
+The downed-to-death handoff still changes the state without replacing the action.
 
 GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -19488,3 +19492,50 @@ including the newly integrated renderer. ./dev.sh ./Build test passes all 37
 build-tool tests and Python lint/format for 297 files. The ignored renderer trace
 directory retains both logs, verification.json and verified aggregate totals.
 No game runtime checks or new SDK recovery ran; the full goal remains incomplete.
+
+
+## Hurt, death and body-drag action humanisation (2026-11-27)
+
+Starting from e285d5a, eighteen hurt actions and five death/body-drag actions
+have verified names, raising the named action count from 119 to 142. They connect
+main/trial hit resolution, poison/burning/confusion, sleeping-bomb hold/recovery,
+launch/impact/downed/get-up control, water damage, body dragging, AI, camera,
+physics and 57 motion-registration fields. Hit-side names refer to the incoming
+angle; launch names describe movement relative to the adjusted facing.
+
+The shared irritant action remains shared by burning and smoke/poison-cloud
+contacts. Sleep-bomb recovery remains separate from ordinary sleeping and
+knockdown get-up. Damage immunity during impacts/downed recovery, the player-only
+get-up exclusion, unsigned two-launch range test, original RNG and trial item
+drops remain unchanged. Death processing still begins with the downed action
+selected; the handoff changes the state without forcing a death action. Body
+release retains its half-turn, negative blend count and collision restoration.
+Remaining poorly understood action clips are not given speculative identities.
+
+All seven affected complete draft objects retain their before/after hashes:
+main/trial attack entry, physics and camera update, plus trial/datamng input
+under its G0 profile. Snapshots, field counts and object comparisons are ignored
+under .build/hurt-action-names-20261127/. This is humanisation, adding no matching
+function or data ownership. Coverage remains 1,395 game plus 36 retained SDK
+instances, 644,216 C text bytes / 1,061 units, 9,708 rodata, 1,396 sdata and
+124,675 data bytes / 207 data-only units; 105 draft instances remain.
+
+Compiler dumps also locate the shared attack-entry register gap precisely.
+The table-address local quantity has priority 5,714, above the character index's
+5,000, producing the opposite v1/a0 assignment to retail. The inferred local
+walk reproduces every compiler-printed home. Table/row helper probes do not fix
+it and are unadopted; the eight-word gap remains. Trial trap selection likewise
+has selected-index priority 2,580 above nearest-distance priority 2,000, leaving
+its seven-word t2/t3 swap. Diagnostic objects are byte-identical to their normal
+compiler objects. Evidence is ignored under .build/attack-register-trace-20261127/
+and .build/trap-register-trace-20261127/. No artificial reference, fixed register,
+compiler exception or runtime check is introduced. Continue these matching gaps,
+other game/module drafts, semantic recovery and complete source/data ownership;
+the full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+its verification records and aggregate coverage are unchanged. ./dev.sh ./Build
+test passes 37 build-tool tests and Python lint/format for 297 files. Both logs,
+verification.json and totals are retained in the ignored hurt-action evidence
+directory. No game runtime checks or SDK recovery ran. Matching the remaining
+105 draft instances and completing humanisation/source ownership remain open.

@@ -23,7 +23,7 @@ MotionRegistry ActorMotions_yuki_e9[20] = {
     {ACTOR_ACTION_ATTACK_LEFT, 374, 0},
     {ACTOR_ACTION_ATTACK_SPECIAL, 375, 0},
     {ACTOR_ACTION_GUARD_RECOIL, 376, 0},
-    {0x0a00, 1069, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1069, 0},
     {-1, -1, 0},
 };
 

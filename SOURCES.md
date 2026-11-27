@@ -23168,3 +23168,59 @@ including the newly integrated renderer. ./dev.sh ./Build test passes all 37
 build-tool tests and Python lint/format for 297 files. The ignored renderer trace
 directory retains both logs, verification.json and verified aggregate totals.
 No game runtime checks or new SDK recovery ran; the full goal remains incomplete.
+
+
+## T2 hurt, death and body-drag action identities (2026-11-27)
+
+Primary evidence is the hash-verified Japanese GAME.EXE, TRIAL.EXE and their
+DATAMNG modules recorded in config/images.json. Main/trial paired bodies are
+UpdateCurrentActorStatus at 8001fd24/80020178, StartCurrentActorCarry at
+80020150/80020578, ControlCurrentActorDamage at 800202bc/800206e4,
+ControlCurrentActorReady at 80023f98/80023e58, ControlCurrentActorHurt at
+8002ba28/8002ad28 and ControlCurrentActorDeath at 8002c394/8002b690. Their complete
+matching C and the existing motion data establish the new action names;
+CommonMotionRegistrations is at 800d2f68/800d44d4 in the two data modules.
+
+Damage's direction thresholds select a00..a03, with a04 and a16 selected by
+underwater/surface terrain. Burning and smoke/poison-cloud reactions share a10;
+poison ticks select a11 or the lethal b07, caltrops select a12, sleeping-bomb
+contact selects a13 and its signed countdown exits through a14, and confusion
+selects a15. The a21/a22 launch velocities are -100/+100 after the original yaw
+adjustment; their paired ground contacts select a23/a24, then a25 and a26.
+The zero-health downed handoff still writes ACTOR_STATE_DEATH with the downed
+action selected. All original damage exclusions, timers and fallbacks remain.
+
+Main/trial carry selection sets the 120 player action and both target links.
+Ready control, death playback and collision processing establish its b09 dragged
+body counterpart; release preserves its 180-degree turn, downed action and
+negative blend count. Normal death b00 still has the damage selector's five-clip
+fallback. Water/death paths establish b08 independently of the distinct b0a
+variant. That variant, the five individual death poses, a20 and b06 are not
+assigned speculative names in this increment. The 23 names cover 57 action
+fields in eight registration sources; clip identifiers are unchanged.
+
+Read-only ../tenchu-decomp/src/main.exe/game_types.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies comparison terminology for
+launch, impact, downed, get-up and drowning concepts. T1's numbers and motion
+selection differ; no T1 implementation or debug identity is imported. T2 setters,
+consumers and tables establish these names. Seven complete draft-object pairs
+are unchanged with the correct GP/G0 settings. Source snapshots, name/field
+counts and object hashes are ignored under .build/hurt-action-names-20261127/.
+
+For unresolved matching, read-only ../tenchu-decomp-glitch-research/
+docs/compiler-facts.md and tools/regalloc.py at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 explain the attack-entry and trial trap
+allocation decisions. Intermediate dumps use the pinned compiler with -da and
+produce the same complete objects as ordinary compilation. The attack local
+walk validates against every compiler-printed home; no sibling CLI or build
+runs. Ignored attack-register-trace-20261127 and trap-register-trace-20261127
+directories retain the dumps and allocation reports. Their existing eight- and
+seven-word gaps remain; unsuccessful source probes are not adopted. No compiler
+profile, SDK body or game runtime check is changed or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+its verification records and aggregate coverage are unchanged. ./dev.sh ./Build
+test passes 37 build-tool tests and Python lint/format for 297 files. Both logs,
+verification.json and totals are retained in the ignored hurt-action evidence
+directory. No game runtime checks or SDK recovery ran. Matching the remaining
+105 draft instances and completing humanisation/source ownership remain open.

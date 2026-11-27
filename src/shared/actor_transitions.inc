@@ -98,9 +98,9 @@ void ControlCurrentActorTransitions(void)
                             ShowActorHealth(CurrentActor);
                     }
                     if (!CurrentActor->health && (CurrentActor->kind & 0xf0) == 0x70)
-                        CurrentAction = 0xb00;
+                        CurrentAction = ACTOR_ACTION_DEATH_NORMAL;
                     else
-                        CurrentAction = (rand() & 1) ? 0xa23 : 0xa24;
+                        CurrentAction = (rand() & 1) ? ACTOR_ACTION_HURT_LAND_BACKWARD : ACTOR_ACTION_HURT_LAND_FORWARD;
                     CurrentActionSpeed = 1;
                     ChangeCurrentActorAction(CurrentAction, 1);
                     CurrentActorMotion->count = -5;
@@ -155,7 +155,7 @@ void ControlCurrentActorTransitions(void)
         }
         else if (CurrentInput)
         {
-            CurrentAction = 0xa26;
+            CurrentAction = ACTOR_ACTION_HURT_GET_UP;
             CurrentActionSpeed = 1;
             ChangeCurrentActorAction(CurrentAction, 1);
             CurrentActorMotion->count = -10;

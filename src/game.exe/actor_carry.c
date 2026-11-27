@@ -20,7 +20,7 @@ void StartCurrentActorCarry(void)
     if (!body->health && body->motion.loop == -32768 && body->state == ACTOR_STATE_DEATH)
     {
         RumbleActor(CurrentActor, 2, 1);
-        CurrentAction = 0x120;
+        CurrentAction = ACTOR_ACTION_READY_DRAG_BODY;
         CurrentActionSpeed = 1;
         PlayerActor->target = body;
         body->target = PlayerActor;

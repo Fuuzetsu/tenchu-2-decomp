@@ -320,7 +320,7 @@ death:
         else if (flags & COLLISION_BODY)
         {
             other = ActorCollisions[(short)index].owner;
-            if (CurrentActorMotion->action == 0xb09)
+            if (CurrentActorMotion->action == ACTOR_ACTION_DEATH_DRAGGED)
                 continue;
             CurrentActor->flags |= ACTOR_SOLID_CONTACT;
             CurrentActorPosition->vx -= (CurrentCollisionDistance.vx >= 0
@@ -329,7 +329,7 @@ death:
                                         ? (short)CurrentActor->width : -(short)CurrentActor->width) / 8;
             TurnAwayFromContact(CurrentCollisionDistance.vx, CurrentCollisionDistance.vz);
             if (CurrentActor->state < ACTOR_STATE_CROUCH &&
-                (unsigned short)other->motion.action - 0xa21U < 2)
+                (unsigned short)other->motion.action - (unsigned int)ACTOR_ACTION_HURT_LAUNCH_BACKWARD < 2)
             {
                 PlayActorVoice(CurrentActor, (rand() & 1) + 13);
                 CurrentActorMotion->action = -1;
@@ -339,13 +339,13 @@ death:
                                       CurrentActorRotation->vy);
                 if (abs(result) < 1024)
                 {
-                    ChangeCurrentActorAction(0xa21, 0);
+                    ChangeCurrentActorAction(ACTOR_ACTION_HURT_LAUNCH_BACKWARD, 0);
                     CurrentActorRotation->vy = result + CurrentActorRotation->vy;
                     GetMoveSpeed(CurrentActorVelocity, -100, 0, CurrentActorRotation->vy);
                 }
                 else
                 {
-                    ChangeCurrentActorAction(0xa22, 0);
+                    ChangeCurrentActorAction(ACTOR_ACTION_HURT_LAUNCH_FORWARD, 0);
                     CurrentActorRotation->vy += 2048;
                     CurrentActorRotation->vy = result + CurrentActorRotation->vy;
                     GetMoveSpeed(CurrentActorVelocity, 100, 0, CurrentActorRotation->vy);

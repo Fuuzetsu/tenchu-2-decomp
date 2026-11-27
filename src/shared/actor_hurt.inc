@@ -65,6 +65,7 @@ static inline void UpdateDownedActor(void)
             HideHeldActorItem();
         EquipCurrentActorWeapon(WEAPON_REMOVE_CONTACTS);
         AlignCurrentActorToFloor();
+        /* Death processing starts with the downed action still selected. */
         CurrentActor->state = ACTOR_STATE_DEATH;
         CurrentActorMotion->loop = 1;
         ControlCurrentActorDeath();
@@ -74,7 +75,7 @@ static inline void UpdateDownedActor(void)
         CurrentActorMotion->loop--;
         if (CurrentActorMotion->loop < delay)
         {
-            CurrentAction = 0xa26;
+            CurrentAction = ACTOR_ACTION_HURT_GET_UP;
             CurrentActionSpeed = 1;
             actor->flags &= ~ACTOR_SLEEPING;
         }
@@ -87,24 +88,24 @@ void ControlCurrentActorHurt(void)
 
     if (CurrentActorMotion->count == 1 && CurrentActor == PlayerActor)
         HideHeldActorItem();
-    switch ((short)(CurrentActorMotion->action - 0xa00))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_HURT_BASE))
     {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
+    case ACTOR_ACTION_HURT_FRONT - ACTOR_ACTION_HURT_BASE:
+    case ACTOR_ACTION_HURT_BACK - ACTOR_ACTION_HURT_BASE:
+    case ACTOR_ACTION_HURT_RIGHT - ACTOR_ACTION_HURT_BASE:
+    case ACTOR_ACTION_HURT_LEFT - ACTOR_ACTION_HURT_BASE:
         DampenHurtVelocity();
         if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
             TurnHurtActor();
         break;
-    case 0x10:
+    case ACTOR_ACTION_HURT_IRRITANT - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
             PlayActorVoice(CurrentActor, 13);
             CurrentActor->flags &= ~ACTOR_BURNING;
         }
         break;
-    case 0x11:
+    case ACTOR_ACTION_HURT_POISON - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
             PlayActorVoice(CurrentActor, 14);
@@ -112,7 +113,7 @@ void ControlCurrentActorHurt(void)
                 CurrentActorRotation->vy);
         }
         break;
-    case 0x13:
+    case ACTOR_ACTION_HURT_SLEEP - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
             PlayActorVoice(CurrentActor, 13);
         else if (CurrentActorMotion->loop > 0)
@@ -125,22 +126,23 @@ void ControlCurrentActorHurt(void)
             CurrentActorMotion->loop--;
             if (CurrentActorMotion->loop < -200)
             {
-                CurrentAction = 0xa14;
+                CurrentAction = ACTOR_ACTION_HURT_WAKE;
                 CurrentActionSpeed = 1;
                 CurrentActor->flags &= ~ACTOR_SLEEPING;
             }
             return;
         }
         break;
-    case 0x15:
+    case ACTOR_ACTION_HURT_CONFUSION - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
             PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
         break;
-    case 0x21:
-    case 0x22:
+    case ACTOR_ACTION_HURT_LAUNCH_BACKWARD - ACTOR_ACTION_HURT_BASE:
+    case ACTOR_ACTION_HURT_LAUNCH_FORWARD - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            GetMoveSpeed(CurrentActorVelocity, CurrentAction == 0xa21 ? -100 : 100,
+            GetMoveSpeed(CurrentActorVelocity,
+                CurrentAction == ACTOR_ACTION_HURT_LAUNCH_BACKWARD ? -100 : 100,
                 0, CurrentActorRotation->vy);
 #if TRIAL_ACTOR_CONTROLS
             DropActorTrialItems(CurrentActor);
@@ -162,7 +164,8 @@ void ControlCurrentActorHurt(void)
         if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
             CurrentActor->terrain.height < (short)CurrentActor->height)
         {
-            CurrentAction = CurrentAction == 0xa21 ? 0xa23 : 0xa24;
+            CurrentAction = CurrentAction == ACTOR_ACTION_HURT_LAUNCH_BACKWARD ?
+                ACTOR_ACTION_HURT_LAND_BACKWARD : ACTOR_ACTION_HURT_LAND_FORWARD;
             CurrentActionSpeed = 1;
             ChangeCurrentActorAction(CurrentAction, 1);
         }
@@ -176,8 +179,8 @@ void ControlCurrentActorHurt(void)
             SpawnHitBlood(point, rand());
         }
         return;
-    case 0x23:
-    case 0x24:
+    case ACTOR_ACTION_HURT_LAND_BACKWARD - ACTOR_ACTION_HURT_BASE:
+    case ACTOR_ACTION_HURT_LAND_FORWARD - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
             if (CurrentActor->health != 0)
@@ -197,15 +200,15 @@ void ControlCurrentActorHurt(void)
         }
         else if (CurrentActorMotion->loop > 0)
         {
-            CurrentAction = 0xa25;
+            CurrentAction = ACTOR_ACTION_HURT_DOWNED;
             CurrentActionSpeed = 1;
         }
         return;
-    case 0x25:
+    case ACTOR_ACTION_HURT_DOWNED - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count >= 0)
             UpdateDownedActor();
         return;
-    case 0x16:
+    case ACTOR_ACTION_HURT_WATER_SURFACE - ACTOR_ACTION_HURT_BASE:
         if ((short)(CurrentActorMotion->count % 3) == 0 && (rand() & 1))
         {
             splash.vx = CurrentActorPosition->vx + rand() % 1000 - 500;
@@ -221,7 +224,7 @@ void ControlCurrentActorHurt(void)
             CurrentActionSpeed = 1;
         }
         return;
-    case 4:
+    case ACTOR_ACTION_HURT_UNDERWATER - ACTOR_ACTION_HURT_BASE:
         if ((short)(CurrentActorMotion->count % 5) == 0 && (rand() & 1))
         {
             PlayActorVoice(CurrentActor, 27);

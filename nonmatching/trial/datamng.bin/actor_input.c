@@ -58,7 +58,7 @@ short UpdateCurrentActorInput(void)
                 if (ActorNearestDistance > 0)
                 {
                     if (((CurrentActor->flags & ACTOR_SLEEPING) && CurrentActor->motion.loop < 0) ||
-                        CurrentActor->motion.action == 0xa14)
+                        CurrentActor->motion.action == ACTOR_ACTION_HURT_WAKE)
                     {
                         int distance = GetActorPlayerDistance(CurrentActor);
                         if (distance < ActorNearestDistance)
@@ -87,9 +87,11 @@ short UpdateCurrentActorInput(void)
             if (CurrentActor != PlayerActor)
             {
                 if ((unsigned int)(CurrentActor->kind - 0x10) >= 2 &&
-                    (CurrentActor->motion.action == 0xa26 || CurrentActor->motion.action == 0xa00 ||
-                     CurrentActor->motion.action == 0xa01 || CurrentActor->motion.action == 0xa02 ||
-                     CurrentActor->motion.action == 0xa03))
+                    (CurrentActor->motion.action == ACTOR_ACTION_HURT_GET_UP ||
+                     CurrentActor->motion.action == ACTOR_ACTION_HURT_FRONT ||
+                     CurrentActor->motion.action == ACTOR_ACTION_HURT_BACK ||
+                     CurrentActor->motion.action == ACTOR_ACTION_HURT_RIGHT ||
+                     CurrentActor->motion.action == ACTOR_ACTION_HURT_LEFT))
                 {
                     input = PAD_DOWN;
                     ActorVisibility = CheckActorSight(CurrentActor);
@@ -356,7 +358,7 @@ short UpdateCurrentActorInput(void)
         if (input & PAD_ATTACK)
         {
             ActorThinkingFlags |= ACTOR_ALERT_MARKER;
-            if (PlayerActor->motion.action == 0xa25 ||
+            if (PlayerActor->motion.action == ACTOR_ACTION_HURT_DOWNED ||
                 (CurrentActor->target && CurrentActor->target != PlayerActor &&
                  CurrentActor->target->state == ACTOR_STATE_DEATH))
                 input &= PAD_DIRECTIONS;

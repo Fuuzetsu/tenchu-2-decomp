@@ -11,7 +11,7 @@ static inline void TryCorpseBloodPool(void)
 {
     if (CurrentAction >= 0xb06)
         return;
-    if (CurrentAction <= 0xb00)
+    if (CurrentAction <= ACTOR_ACTION_DEATH_NORMAL)
         return;
     if (CurrentMap != 12 && CurrentMap != 0)
         SpawnCorpseBloodPool(CurrentActor);
@@ -29,7 +29,7 @@ void ControlCurrentActorDeath(void)
     Actor *saved;
     int i, value, mask;
 
-    if (CurrentAction == 0xb09)
+    if (CurrentAction == ACTOR_ACTION_DEATH_DRAGGED)
     {
         int width;
 
@@ -63,14 +63,14 @@ void ControlCurrentActorDeath(void)
         }
         else if (CurrentActorMotion->loop >= 0)
             CurrentActorMotion->loop = -1;
-        if (PlayerActor->motion.action == 0x120 && PlayerActor->target == CurrentActor &&
+        if (PlayerActor->motion.action == ACTOR_ACTION_READY_DRAG_BODY && PlayerActor->target == CurrentActor &&
             abs(PlayerActor->position->vy - CurrentActorPosition->vy) <= 500 &&
             PlayerActor->target->terrain.blocked == 0)
             return;
         CurrentActorRotation->vy = (CurrentActorRotation->vy + 2048) % 4096;
-        CurrentAction = 0xa25;
+        CurrentAction = ACTOR_ACTION_HURT_DOWNED;
         CurrentActionSpeed = 1;
-        ChangeCurrentActorAction(0xa25, 1);
+        ChangeCurrentActorAction(ACTOR_ACTION_HURT_DOWNED, 1);
         CurrentActorMotion->count = -10;
         UpdateActorVelocity(-1);
         AlignCurrentActorToFloor();
@@ -83,7 +83,7 @@ void ControlCurrentActorDeath(void)
     }
     if (CurrentActorMotion->loop == -32768)
     {
-        if (CurrentAction == 0xb08 || CurrentAction == 0xb0a)
+        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN || CurrentAction == 0xb0a)
         {
             if (CurrentWaterDepth == WATER_SUBMERGED)
             {
@@ -93,13 +93,13 @@ void ControlCurrentActorDeath(void)
             else if (GameTick % 10 == 0 && rand() % 3 == 0)
                 SpawnCurrentActorSplash(3);
         }
-        else if (PlayerActor->motion.action == 0x120 && PlayerActor->target == CurrentActor)
+        else if (PlayerActor->motion.action == ACTOR_ACTION_READY_DRAG_BODY && PlayerActor->target == CurrentActor)
         {
-            CurrentAction = 0xb09;
+            CurrentAction = ACTOR_ACTION_DEATH_DRAGGED;
             CurrentActionSpeed = -1;
             CurrentActorRotation->vx = 0;
             CurrentActorRotation->vy = PlayerActor->rotation->vy;
-            ChangeCurrentActorAction(0xb09, -1);
+            ChangeCurrentActorAction(ACTOR_ACTION_DEATH_DRAGGED, -1);
             CurrentActorMotion->count = 0;
             ActorCollisions[model->parts[0].rotation.pad].offset.flags |= COLLISION_DISABLED;
         }
@@ -107,7 +107,7 @@ void ControlCurrentActorDeath(void)
     }
     switch ((short)(CurrentActorMotion->action - 0xb06))
     {
-    case 1:
+    case ACTOR_ACTION_DEATH_POISON - 0xb06:
         if (CurrentActorMotion->count == 1)
             SpawnHitBlood(GetModelWorldPoint(&CurrentActor->model->parts[2].coord, 0),
                 CurrentActorRotation->vy);
@@ -116,7 +116,7 @@ void ControlCurrentActorDeath(void)
         if (CurrentActorMotion->count == 68)
             PlayActorVoice(CurrentActor, 24);
         break;
-    case 2:
+    case ACTOR_ACTION_DEATH_DROWN - 0xb06:
         for (mask = i = 0; i < 4; i++)
         {
             value = GetTerrainHeight(CurrentActorPosition->vx + CorpseProbeCorners[i][0] * 500,

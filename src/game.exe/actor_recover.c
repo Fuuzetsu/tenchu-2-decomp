@@ -12,7 +12,7 @@ void RecoverCurrentActor(void)
     }
     if (CurrentActor->health == 0)
     {
-        CurrentAction = 0xb00;
+        CurrentAction = ACTOR_ACTION_DEATH_NORMAL;
         CurrentActionSpeed = 1;
     }
     else if ((CurrentInput & PAD_CROUCH) &&

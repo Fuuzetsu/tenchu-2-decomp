@@ -21,7 +21,7 @@ void UpdateCamera(void)
         CameraMode != CAMERA_ITEM_AIM && CameraMode != CAMERA_WAIT_RECOVERY &&
         CameraMode != CAMERA_DAMAGE && CameraMode != CAMERA_DEATH &&
         CameraMode != CAMERA_FREEZE && CameraSnap == 0 &&
-        (CameraActor->motion.action & 0xff00) != 0xa00)
+        (CameraActor->motion.action & 0xff00) != ACTOR_ACTION_HURT_BASE)
         CameraMode = CAMERA_LOOK;
 
     if (CameraMode == CAMERA_LOOK || CameraMode == CAMERA_ITEM_AIM) {
@@ -34,9 +34,9 @@ void UpdateCamera(void)
         MakeFirstPersonCameraDifference(&difference);
         if (CameraActor->motion.action == ACTOR_ACTION_FALL)
             CameraMode = CAMERA_FALL;
-        else if ((CameraActor->motion.action & 0xff00) == 0xa00)
+        else if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_HURT_BASE)
             CameraMode = CAMERA_DAMAGE;
-        else if ((CameraActor->motion.action & 0xff00) == 0xb00) {
+        else if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_DEATH_BASE) {
             CameraMode = CAMERA_DEATH;
             CameraDeathStyle = 0;
             CameraHoldTicks = 0;
@@ -87,7 +87,7 @@ void UpdateCamera(void)
         difference.vpx = difference.vpy = difference.vpz =
             difference.vrx = difference.vry = difference.vrz = 0;
         if (CameraActor->health > 0 &&
-            (CameraActor->motion.action == ACTOR_ACTION_FALL || CameraActor->motion.action >= 0xa21))
+            (CameraActor->motion.action == ACTOR_ACTION_FALL || CameraActor->motion.action >= ACTOR_ACTION_HURT_LAUNCH_BACKWARD))
             CameraMode = CAMERA_NORMAL;
         goto apply;
     } else if (CameraMode == CAMERA_DEATH) {
@@ -283,7 +283,7 @@ stationary:
             CameraHeldAction = CameraActor->motion.action;
         }
         break;
-    case 0xb00:
+    case ACTOR_ACTION_DEATH_BASE:
         GetTerrainHeight(CameraActor->position->vx, CameraActor->position->vy - 500,
             CameraActor->position->vz, TERRAIN_HEIGHT_UNCACHED);
         if (TerrainCurrentNode &&
@@ -299,13 +299,13 @@ stationary:
         CameraOrbitAngle = 0;
         CameraHoldTicks = 0;
         break;
-    case 0xa00:
+    case ACTOR_ACTION_HURT_BASE:
         if (CameraActor->health < 1) {
             CameraMode = CAMERA_DEATH;
             CameraOrbitAngle = 0;
             CameraHoldTicks = 0;
             CameraDeathStyle = 0;
-        } else if (action >= 0xa21)
+        } else if (action >= ACTOR_ACTION_HURT_LAUNCH_BACKWARD)
             CameraMode = CAMERA_DAMAGE;
         else
             CameraMode = CAMERA_NORMAL;

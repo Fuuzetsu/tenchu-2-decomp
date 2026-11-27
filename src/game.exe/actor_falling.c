@@ -28,8 +28,8 @@ void ControlCurrentActorFalling(void)
         return;
     case ACTOR_ACTION_GRAPPLE_PULL:
     case ACTOR_ACTION_ATTACK_AIR:
-    case 0xa21:
-    case 0xa22:
+    case ACTOR_ACTION_HURT_LAUNCH_BACKWARD:
+    case ACTOR_ACTION_HURT_LAUNCH_FORWARD:
         return;
     }
     if (CurrentActor->terrain.height > (short)CurrentActor->height * 2)

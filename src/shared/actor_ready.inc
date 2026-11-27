@@ -175,7 +175,7 @@ void ControlCurrentActorReady(void)
             StartCurrentActorAttack();
         }
         return;
-    case 0x20:
+    case ACTOR_ACTION_READY_DRAG_BODY - ACTOR_ACTION_READY_BASE:
         if (CurrentActorMotion->count < 0)
             return;
         if (CurrentInput & (PAD_UP | PAD_HORIZONTAL))
@@ -209,7 +209,7 @@ void ControlCurrentActorReady(void)
             UpdateActorVelocity(-1);
             CurrentActorMotion->loop = -1;
         }
-        if ((CurrentInput & PAD_SPECIAL) && PlayerActor->target->motion.action == 0xb09)
+        if ((CurrentInput & PAD_SPECIAL) && PlayerActor->target->motion.action == ACTOR_ACTION_DEATH_DRAGGED)
             return;
 #if !TRIAL_ACTOR_CONTROLS
         if (!StoryState && CurrentMap == 12 &&

@@ -64,8 +64,8 @@ MotionRegistry ActorMotions_saru_70[26] = {
     {ACTOR_ACTION_TAUNT, 838, 0},
     {ACTOR_ACTION_ATTACK_START, 764, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 839, 0},
-    {0x0a00, 40, 0},
-    {0x0b00, 1072, 0},
+    {ACTOR_ACTION_HURT_FRONT, 40, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 1072, 0},
     {-1, -1, 0},
 };
 
@@ -91,8 +91,8 @@ MotionRegistry ActorMotions_wolf_79[23] = {
     {ACTOR_ACTION_TAUNT, 1021, 0},
     {ACTOR_ACTION_ATTACK_START, 1022, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 1023, 0},
-    {0x0a00, 1025, 0},
-    {0x0b00, 1026, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1025, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 1026, 0},
     {-1, -1, 0},
 };
 
@@ -115,8 +115,8 @@ MotionRegistry ActorMotions_inu_7a[20] = {
     {0x0708, 448, 0},
     {ACTOR_ACTION_TAUNT, 449, 0},
     {ACTOR_ACTION_ATTACK_START, 450, 0},
-    {0x0a00, 452, 0},
-    {0x0b00, 453, 0},
+    {ACTOR_ACTION_HURT_FRONT, 452, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 453, 0},
     {-1, -1, 0},
 };
 
@@ -139,8 +139,8 @@ MotionRegistry ActorMotions_kuma_71[20] = {
     {ACTOR_ACTION_ATTACK_START, 922, 0},
     {ACTOR_ACTION_ATTACK_COMBO_2, 1297, 0},
     {ACTOR_ACTION_ATTACK_FORWARD, 1298, 0},
-    {0x0a00, 1068, 0},
-    {0x0b00, 924, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1068, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 924, 0},
     {-1, -1, 0},
 };
 
@@ -176,8 +176,8 @@ MotionRegistry ActorMotions_taka_73[17] = {
     {0x0708, 1195, 0},
     {ACTOR_ACTION_COMBAT_ALERT, 1196, 0},
     {ACTOR_ACTION_ATTACK_START, 1197, 0},
-    {0x0a00, 1205, 0},
-    {0x0b00, 1198, 0},
+    {ACTOR_ACTION_HURT_FRONT, 1205, 0},
+    {ACTOR_ACTION_DEATH_NORMAL, 1198, 0},
     {-1, -1, 0},
 };
 
