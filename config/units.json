@@ -8076,6 +8076,19 @@
       }
     },
     {
+      "start": "0x32a04",
+      "size": 956,
+      "source": "src/trial.exe/hud_init.c",
+      "functions": [
+        "InitTrialMissionHud"
+      ],
+      "gp_externs": [
+        "TrialTimeNoticeTicks",
+        "TrialFailurePromptTicks",
+        "TrialDisplayedTicks"
+      ]
+    },
+    {
       "start": "0x32dc0",
       "size": 504,
       "source": "src/trial.exe/hud_failure.c",

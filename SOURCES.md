@@ -24181,3 +24181,25 @@ under .build/mission-cache-lifetimes-20261127/. All thirteen images match and al
 remain outside matching coverage. This increment imports no sibling source or
 names and runs no game runtime checks. The user's matching-first priority is
 recorded in AGENTS.md and PLAN.md; remaining code matches precede humanisation.
+
+
+## T2 trial HUD initializer match (2026-11-27)
+
+At de456f7, nonmatching/trial.exe/hud_init.c lacked the unsigned-halfword mask
+at original 80044434. The complete original TRIAL initializer is 80044204..800445c0
+(956 bytes); its original and final compiled text SHA256 is
+6ea8730f58474399e6c781c1b5865940def2bf00f2d4f21635593bbf9606cf30.
+The three atlas heights divide by 12, 8 and 5 before their centres are derived.
+The scalar SpriteVerticalCenter helper accepts a wide height, narrows to the
+stored unsigned 16-bit dimension, then halves it. All three calls inline and
+reproduce the original instructions under ordinary GCC 2.8.1/G8, with the three
+existing HUD timer GP externs. No compiler override or register/frame workaround
+is used. The full template copy retains its original padding bytes.
+
+src/trial.exe/hud_init.c and its declared text unit now own the entire span.
+.build/trial-hud-height-20261127/ contains canonical source/disassembly, hashes,
+alternative scalar forms, full-image verification and required check-all/test
+logs. All thirteen images match; 37 build-tool tests and Python lint/format for
+297 files pass. No sibling code or names were imported and no runtime checker
+was run. The legacy checker's draft-unit declaration was removed solely to keep
+its source references consistent with the manifest.

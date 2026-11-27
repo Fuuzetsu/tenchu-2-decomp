@@ -79,15 +79,6 @@ def sources(symbols):
             "DrawPickupNotifications",
         }.intersection(u.get("functions", ()))
     ]
-    selected += [
-        dict(
-            source="nonmatching/trial.exe/hud_init.c",
-            start="0x32a04",
-            size=952,
-            functions=["InitTrialMissionHud"],
-            gp_externs=list(TIMERS),
-        ),
-    ]
     result, at = [], SOURCE_ARENA
     for unit in selected:
         code = compile_fixture(

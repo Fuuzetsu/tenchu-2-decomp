@@ -378,7 +378,7 @@
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
 80043d00	1284	GetTerrainEffect	Exact trial variant plus 64-byte dispatch table; four actor-controller callers, kind-16/17 death-camera exclusion, yaw-directed arrows, surface gates and actual trap cooldown/retrigger verified
-80044204	956	InitTrialMissionHud	Complete 952-byte C draft; one redundant halfword mask missing; caller 80049a90, eleven-entry archive relocation/template setup, retained padding and timer/health ownership checked
+80044204	956	InitTrialMissionHud	Exact C src/trial.exe/hud_init.c; eleven-entry archive/template setup, sprite centres narrowed to stored 16-bit height, complete retained template copy and original timer/health initialization
 800445c0	44	ResetTrialFailurePrompt	Exact trial C; caller 8004a130, intro color reset, 180-frame prompt and notice cancellation verified
 800445ec	460	DrawTrialFailurePrompt	Exact trial C; caller 8004b560, actual mission timer, 32/64-frame fades, cached atlas rows and live prompt width/position reads verified
 800447b8	140	ShowTrialTimeNotice	Exact trial C; caller 8004a16c, positive-time-limit atlas bank, short event shift, 128-frame reset and sound call verified

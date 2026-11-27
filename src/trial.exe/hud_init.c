@@ -2,6 +2,12 @@
 #include "gpu_packets.h"
 #include "memory.h"
 
+/* Centre the stored 16-bit sprite height after atlas-row division. */
+static inline short SpriteVerticalCenter(unsigned int height)
+{
+    return (unsigned short)height >> 1;
+}
+
 void InitTrialMissionHud(void)
 {
     int i;
@@ -34,7 +40,7 @@ void InitTrialMissionHud(void)
     InitEffectSprite(&TrialClockSprite,
                      LoadTimImage((unsigned long *)archive->entries[0]), 0);
     TrialClockSprite.h /= 12;
-    TrialClockSprite.my = TrialClockSprite.h >> 1;
+    TrialClockSprite.my = SpriteVerticalCenter(TrialClockSprite.h);
     InitEffectSprite(&TrialEnemyCountSprites[0],
                      LoadTimImage((unsigned long *)archive->entries[1]), 0);
     InitEffectSprite(&TrialEnemyCountSprites[1],
@@ -48,7 +54,7 @@ void InitTrialMissionHud(void)
     TrialTimeNoticeTemplate.x = 0;
     TrialTimeNoticeTemplate.y = -72;
     TrialTimeNoticeTemplate.h /= 8;
-    TrialTimeNoticeTemplate.my = TrialTimeNoticeTemplate.h >> 1;
+    TrialTimeNoticeTemplate.my = SpriteVerticalCenter(TrialTimeNoticeTemplate.h);
     TrialTimeNoticeSprite = TrialTimeNoticeTemplate;
     InitEffectSprite(&TrialTimeLimitSprite,
                      LoadTimImage((unsigned long *)archive->entries[5]), 0);
@@ -57,7 +63,7 @@ void InitTrialMissionHud(void)
     InitEffectSprite(&TrialPromptLabelSprite,
                      LoadTimImage((unsigned long *)archive->entries[6]), 0);
     TrialPromptLabelSprite.h /= 5;
-    TrialPromptLabelSprite.my = TrialPromptLabelSprite.h >> 1;
+    TrialPromptLabelSprite.my = SpriteVerticalCenter(TrialPromptLabelSprite.h);
     InitEffectSprite(&TrialPromptActionSprite,
                      LoadTimImage((unsigned long *)archive->entries[7]), 0);
     TrialPromptActionSprite.h = 16;

@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 491 |
+| TRIAL.EXE | 492 |
 | game/event.bin | 38 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,413 |
+| Total, counting shared functions once per image | 1,414 |
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -93,9 +93,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 32 game/engine
+complete game source/data ownership or humanisation. TRIAL has 31 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 491 matching C, 32 drafts and six handwritten functions. Twenty-seven
+entries: 492 matching C, 31 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -318,9 +318,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,449 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,413 game-code total.
-Matching C owns 665,280 text bytes in 1,079 units, plus 12,376 rodata, 1,421 sdata
+The total of 1,450 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,414 game-code total.
+Matching C owns 666,236 text bytes in 1,080 units, plus 12,376 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -695,8 +695,8 @@ returning ABI agree across retail/rebuilt/independent C. Fatal checks stop at ex
 with the original 24-byte frame intact. Loading, arbitrary callbacks, CD/Exec,
 font/pad/presentation and terminal exit remain supplied; no executable transfer
 or ordinary-play coverage is added.
-Eight HUD bodies now match, with complete initializer/clock drafts each four
-bytes shorter than retail. Another 947 owned cases and two division traps pass
+All ten HUD bodies now match, including the complete 956-byte initializer and
+496-byte clock. The following checker results are historical. Another 947 owned cases and two division traps pass
 retail/rebuilt/independent C, plus 493 carried calls through 484 HUD/failure frames.
 Pointer relocation, sprite-template arithmetic and all ten HUD bodies execute;
 file/TIM replies, item-strip drawing, final submission and sound remain supplied
@@ -20440,3 +20440,42 @@ inspection at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies no new T2 match 
 local-layout justification. Existing full-build/test results from 3527a9f still
 cover the unchanged implementation. Continue remaining code matches; standalone
 humanisation stays deferred.
+
+
+## Matching trial HUD initialization (2026-11-27)
+
+Starting from de456f7, InitTrialMissionHud now matches all 956 original bytes at
+TRIAL 80044204..800445c0. SpriteVerticalCenter computes the centre from the stored
+16-bit height, and is used by all three divided sprite atlases. Its wide scalar
+argument and explicit unsigned-halfword conversion retain the original mask
+after the notice height's divide by eight. Ordinary narrow-argument and direct
+shift forms omit that instruction. The helper performs the actual centre
+calculation; no forced register, volatile, dummy frame local or compiler flag
+was introduced. The canonical source moves into src/trial.exe/hud_init.c.
+
+All eleven archive entries, original sprite positions/attributes, complete notice
+sprite structure copy, health-slot clears and final timer-store order remain
+unchanged. The legacy HUD checker drops its duplicate draft-unit entry because
+the normal manifest now selects this source. That checker was not run; only
+required build-tool tests/lint and exact image comparisons were used.
+
+All ten bodies in the trial mission-HUD group now match. Counts become 1,414
+matching game instances plus 36 retained SDK instances, with 86 game drafts.
+TRIAL has 492 matching game functions, 31 drafts and six handwritten functions;
+its C text is 213,340 bytes in 368 units. Global C text is 666,236 bytes in 1,080
+units. Ro/data/sdata ownership is unchanged: 12,376 / 125,347 / 1,421 bytes,
+including 213 data-only units. Remaining code matches still precede humanisation.
+
+.build/trial-hud-height-20261127/ retains the fixed-height/centre alternatives,
+canonical source/disassembly, original/compiled span hashes and verification.
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff for 297 files. Logs
+and checked totals are retained in that directory. No game runtime check or SDK
+recovery ran.
+
+Main DrawMissionMap experiments in .build/mission-map-projection-scope-20261127/
+reduce the 2,084-byte draft from 123 to 77 differing words by separating marker
+coordinates and reusing the early tick temporary as the row counter. The frame
+remains 144 bytes. Further projection helpers, centre grouping, colour ordering,
+counter and single-axis lifetimes remain nonmatching; the canonical draft is
+unchanged. Continue from the recorded candidates for that matching gap.
