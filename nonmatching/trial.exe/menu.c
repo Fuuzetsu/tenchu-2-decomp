@@ -83,8 +83,8 @@ int RunTrialMenu(int entry_mode)
         }
         switch (TrialMenuPage) {
         case TRIAL_MENU_TITLE: TrialMenuPageResult = UpdateTrialTitleMenu(); break;
-        case 1: TrialMenuPageResult = UpdateTrialMissionPlayList(); break;
-        case 4: TrialMenuPageResult = UpdateTrialMenuPage4(); break;
+        case TRIAL_MENU_PLAY_LIST: TrialMenuPageResult = UpdateTrialMissionPlayList(); break;
+        case TRIAL_MENU_EDIT_LIST: TrialMenuPageResult = UpdateTrialMissionEditList(); break;
         case TRIAL_MENU_BRIEFING:
             if (TrialMenuNextPage != TRIAL_MENU_START_MISSION)
                 TrialMenuPageResult = UpdateTrialBriefingPage(0);
@@ -125,7 +125,7 @@ int RunTrialMenu(int entry_mode)
                 fade = -248;
                 if (TrialMenuPage == 10)
                     goto cancel;
-                if (TrialMenuPage == 11) {
+                if (TrialMenuPage == TRIAL_MENU_EDIT_SELECTED_MISSION) {
                     if ((TrialMissionSettingsData.flags & TRIAL_MISSION_OBJECTIVE_MASK) != (TrialMenuWorkingSettings.flags & TRIAL_MISSION_OBJECTIVE_MASK))
                         objective_changed = 1;
                     TrialMissionSettingsData = TrialMenuWorkingSettings;

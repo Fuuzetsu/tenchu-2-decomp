@@ -9124,6 +9124,33 @@
         "start": "0x72730",
         "size": 4
       }
+    },
+    {
+      "start": "0x450e0",
+      "size": 2448,
+      "source": "src/trial.exe/menu_file_transfer.c",
+      "functions": [
+        "UpdateTrialFileTransfer"
+      ],
+      "gp_externs": [
+        "TrialMenuCardCachedCount",
+        "TrialMenuCardScanIndex",
+        "TrialMenuSelectedMission",
+        "TrialMenuMissionListTop",
+        "TrialMenuFileSaveMode",
+        "TrialMenuPressedInput",
+        "TrialMenuSelectedSettings",
+        "TrialMenuCopyDestinationPort",
+        "TrialMenuCardActivityTicks"
+      ]
+    },
+    {
+      "source": "src/trial.exe/menu_copy_ports.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72714",
+        "size": 12
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -12048,6 +12075,38 @@
       "rodata": {
         "start": "0xac",
         "size": 42
+      }
+    },
+    {
+      "start": "0x654c",
+      "size": 676,
+      "source": "src/trial/menulay.bin/progress_save_header.c",
+      "functions": [
+        "InitTrialProgressSaveHeader"
+      ]
+    },
+    {
+      "start": "0x685c",
+      "size": 4184,
+      "source": "src/trial/menulay.bin/card_transfer.c",
+      "functions": [
+        "UpdateTrialMenuCardTransfer"
+      ]
+    },
+    {
+      "source": "src/trial/menulay.bin/edit_list_layout.c",
+      "functions": [],
+      "data": {
+        "start": "0x7bcc",
+        "size": 248
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/card_transfer_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1ec",
+        "size": 41
       }
     }
   ],

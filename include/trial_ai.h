@@ -24,7 +24,7 @@ typedef struct TrialMissionHeader {
     MenuCardFileHeader card;
     unsigned int file_id;
     short map;
-    unsigned short flags;
+    short flags;
     short character_option; /* Zero retains the selection; otherwise one-based. */
     short time_limit_seconds;
 } TrialMissionHeader;

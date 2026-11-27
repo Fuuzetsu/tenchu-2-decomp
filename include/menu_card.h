@@ -130,6 +130,7 @@ enum MenuCardMessage {
 enum MenuSaveFileLayout {
     MENU_SAVE_BLOCK_BYTES = 8192,
     MENU_SAVE_PAYLOAD_OFFSET = 512,
+    MENU_SAVE_ICON_ONE_FRAME = 0x11,
     MENU_SAVE_ICON_THREE_FRAMES = 0x13
 };
 

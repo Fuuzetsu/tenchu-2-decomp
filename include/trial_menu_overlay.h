@@ -38,6 +38,21 @@ extern TrialMenuImageLayout TrialMenuPlayListLayout[14];
 extern const char TrialMenuPresetPathFormat[], TrialMenuPresetDirectory[];
 int UpdateTrialMenuCardTransfer(unsigned short *phase);
 
+enum TrialMenuEditListPhase {
+    TRIAL_EDIT_LIST_SELECT = 0,
+    TRIAL_EDIT_LIST_ACTION = 1,
+    TRIAL_EDIT_LIST_DELETE = 2,
+    TRIAL_EDIT_LIST_COPY_PORT = 3,
+    TRIAL_EDIT_LIST_PASSWORD = 5
+};
+extern short TrialMenuEditListIndex, TrialMenuEditListPhase;
+extern short TrialMenuEditListSelection, TrialMenuEditListFirst;
+extern TrialMenuImageLayout TrialMenuEditListLayout[15];
+extern int TrialMenuCopySourcePort;
+extern int TrialMenuCopyNoticePort;
+extern char TrialMenuMissionFilePrefix[], TrialMenuCopyMusicPath[];
+void InitTrialProgressSaveHeader(MenuCardFileHeader *header, const char *title);
+
 enum TrialMenuFileAction {
     TRIAL_FILE_ACTION_NONE,
     TRIAL_FILE_ACTION_EDIT,

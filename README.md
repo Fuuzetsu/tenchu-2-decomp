@@ -45,12 +45,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,312 matching game C functions across thirteen images**, counting shared
+There are **1,315 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 433 matching game
-functions and 42 complete nonmatching game drafts. Its settings reset, two-byte
+currently identified game-region boundaries. TRIAL.EXE has 434 matching game
+functions and 41 complete nonmatching game drafts. Its settings reset, two-byte
 name trimming/cursor helpers and font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
 centered, time/number and full-width renderers also match, together with seven
@@ -64,8 +64,9 @@ Cache removal/publication has a complete draft. The complete name-entry screen
 now matches too, with named keyboard categories, cursor state, editing and rendering.
 The complete mission-settings page, switch table and objective/map/character
 label catalogs also match; its stealth and objective bits are named through
-mission, HUD and AI consumers. The mission save-list and file-transfer controllers
-have complete readable drafts; their dialog catalogs and initial list state match.
+mission, HUD and AI consumers. The file-transfer controller now matches, including its separate refresh and
+accept flag writes. The mission save-list remains a complete readable draft;
+the dialog catalogs and initial list state match.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
@@ -95,16 +96,16 @@ controller, audio helpers and frame presentation now match; the shared handwritt
 spline evaluator is counted separately. Boot's bounded game-text census has four
 remaining shared drafts: file-pack loading, disc lookup, debug menu and integer
 clamping. Further standalone matches and complete data ownership remain open.
-The trial menu-layout module has nineteen matching functions, including title and
+The trial menu-layout module has twenty-one matching functions, including title and
 results screens, record-name submission, record-code drawing, preview cleanup,
 unlock handlers, results-save dispatch, briefing audio and the save checksum.
 Its file-action menu, copy-port selector, delete controller and four copy notices
-also match. Title/play-list/briefing/results layouts, dialog state, motion registry,
-unlock sequences, record-code alphabet/buffer and preset/briefing paths match.
-Preview initialization, the briefing page, record-code encoder and play list have
-complete nonmatching drafts. Four other bodies in the provisional 27-function
-census remain unrecovered: the edit list, progress-save controller, save-header
-helper and card-transfer controller. Saved preset records, code seeds, availability
+also match, together with the complete card-transfer controller and progress-save
+header helper. Title/play-list/edit-list/briefing/results layouts, dialog and copy-port
+state, motion registry, unlock sequences, record-code alphabet/buffer and resource
+paths match. Preview initialization, the briefing page, record-code encoder and
+both play/edit lists have complete nonmatching drafts. The progress-save controller
+is the remaining unrecovered body in the provisional 27-function census. Saved preset records, code seeds, availability
 and editing flags now have verified names and types. All eleven game-side movie functions now match in each of the game, menu
 and opening modules. The opening copy retains its larger acquisition/decoder
 wait limits. Boundary audits, game data ownership and humanisation remain incomplete; preserved library implementations do not count

@@ -554,4 +554,4 @@
 80053e58	3008	UpdateTrialMissionSettings	Exact C; eight settings rows, text return/copy and 24/16/8 edit limits, live map gates, character/stealth/time rules, complete rendering and matching switch table
 # Trial mission save-list and transfer controllers.
 80052e98	4032	UpdateTrialMissionSaveList	Complete nonmatching/trial.exe/menu_save_list.c emits 4016 bytes; eight rows, new-file/overwrite paths, card refresh/scroll state, header/checksum setup and all drawing retained; branching/scheduling/register differences remain
-800568e0	2448	UpdateTrialFileTransfer	Complete nonmatching/trial.exe/menu_file_transfer.c emits 2440 bytes; directory metadata reads, format/accept/create/write and notices retained; two intermediate refresh/accept stores compile as one combined store
+800568e0	2448	UpdateTrialFileTransfer	Exact C in src/trial.exe/menu_file_transfer.c; directory metadata reads, format/accept/create/write and notices; separate refresh/accept flag writes preserved through original statement order

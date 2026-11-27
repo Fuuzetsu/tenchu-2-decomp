@@ -9,7 +9,7 @@
 typedef struct TrialMenuMissionSettings {
     unsigned int file_id;
     short map;
-    unsigned short flags;
+    short flags; /* -1 marks a newly created mission before settings are applied. */
     short character_option, time_limit_seconds;
     char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
@@ -141,6 +141,7 @@ enum TrialMenuPageId {
     TRIAL_MENU_RESULTS_SAVE = 8,
     TRIAL_MENU_RECORD_NAME = 9,
     TRIAL_MENU_EXIT = 10,
+    TRIAL_MENU_EDIT_SELECTED_MISSION = 11,
     TRIAL_MENU_START_MISSION = 13,
     TRIAL_MENU_REPLAY = 14,
     TRIAL_MENU_RETURN_CALLER = 15,
@@ -191,6 +192,9 @@ enum TrialMenuFileTransferPhase {
     TRIAL_TRANSFER_READ_SETTINGS = 0x80,
     TRIAL_TRANSFER_READ_FAILED = 0x90,
     TRIAL_TRANSFER_ACCEPT_READ = 0xa0,
+    TRIAL_TRANSFER_START_READ = 0xb0,
+    TRIAL_TRANSFER_READ_MISSION = 0xc0,
+    TRIAL_TRANSFER_MISSION_READ_FAILED = 0xd0,
     TRIAL_TRANSFER_ACCEPT_OVERWRITE = 0xe0,
     TRIAL_TRANSFER_START_WRITE = 0xf0,
     TRIAL_TRANSFER_WRITE = 0x100,
@@ -200,7 +204,13 @@ enum TrialMenuFileTransferPhase {
     TRIAL_TRANSFER_CREATE_WAIT_FIRST = 0x140,
     TRIAL_TRANSFER_CREATE_WAIT_SECOND = 0x150,
     TRIAL_TRANSFER_CREATE = 0x160,
-    TRIAL_TRANSFER_FULL = 0x170
+    TRIAL_TRANSFER_FULL = 0x170,
+    TRIAL_TRANSFER_COPY_ACCEPT_SOURCE = 0x180,
+    TRIAL_TRANSFER_COPY_START_READ = 0x190,
+    TRIAL_TRANSFER_COPY_READ = 0x1a0,
+    TRIAL_TRANSFER_COPY_COMPLETE = 0x1b0,
+    TRIAL_TRANSFER_COPY_FAILED = 0x1c0,
+    TRIAL_TRANSFER_COPY_MISSING = 0x1d0
 };
 enum TrialMenuFileSaveMode {
     TRIAL_FILE_SAVE_NONE,
@@ -211,8 +221,8 @@ enum TrialMenuFileSaveMode {
 extern short TrialMenuCardCachedCount, TrialMenuCardScanIndex;
 extern short TrialMenuSelectedMission, TrialMenuMissionListTop;
 extern int TrialMenuFileSaveMode;
-/* This controller writes -1 on the full-card notice; other uses unconfirmed. */
-extern int TrialMenuUnknown80083f14;
+/* -1 means no copy destination is selected. */
+extern int TrialMenuCopyDestinationPort;
 
 enum TrialMenuSaveListPhase {
     TRIAL_SAVE_LIST_SELECT = 0,
@@ -249,7 +259,7 @@ int UpdateTrialTitleMenu(void);
 int UpdateTrialMissionPlayList(void);
 int UpdateTrialBriefingPage(int starting_mission);
 int UpdateTrialResults(void);
-int UpdateTrialMenuPage4(void);
+int UpdateTrialMissionEditList(void);
 int UpdateTrialMissionSettings(void);
 int UpdateTrialNameEntry(void);
 int UpdateTrialMissionSaveList(short initial_phase);

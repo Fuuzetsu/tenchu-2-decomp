@@ -20788,3 +20788,63 @@ lists all 27 provisional bodies, including the three matching results/record
 functions from a15488e which were previously missing from that inventory.
 It distinguishes nineteen exact functions, four complete drafts and four
 unrecovered bodies; this census still does not claim complete module data ownership.
+
+## Trial mission transfers and editor-list recovery (2026-11-27)
+
+The pinned Japanese TRIAL.EXE and trial/menulay.bin provide the instructions,
+callers and initializers. Ignored static comparisons are under
+.build/trial-lists-followup-20261127/. Three newly integrated functions match
+every original instruction byte:
+
+- UpdateTrialMenuCardTransfer, 800d2b24/4184: the play/edit list callers supply
+  the state word, whose low nibble survives transfer completion. Directory scans
+  read the 128-byte settings slice and retain the fifteen-byte filename-prefix
+  comparison. Only successful full mission reads return one. Save/copy paths
+  preserve formatting, two creation waits where present, the distinct missing,
+  failed, complete and full notices, checksums, cache updates and port restoration.
+  Preset copying stops XA before loading and restarts archive/track two before
+  copying the aligned 8,192-byte mission. The unformatted-directory branch clears
+  refresh/accept and sets ignored-unformatted; the destination-format branch
+  assigns 0x120 to the last port's flags exactly as the original does.
+- UpdateTrialFileTransfer, 800568e0/2448: promotes the existing host draft to
+  exact source. Publishing the port, setting refresh, publishing the accept
+  operation and then setting accept reproduces the two original flag stores.
+  The same statement-order recovery resolves the overlay controller. No extra
+  call, volatile/register constraint, padding or compiler option is introduced.
+- InitTrialProgressSaveHeader, 800d2814/676: the progression-save callers at
+  800d1b9c and 800d1e90 supply the buffer and title format. It writes SC, icon
+  type 0x11 and one block, formats the title unconditionally, then copies the
+  32-byte palette and three 128-byte icon frames. Reserved bytes remain intact.
+  This reuses the existing T2 MenuCardFileHeader layout and source idiom from
+  src/menu.exe/card_header.c; its single-frame flag, unconditional title and
+  untouched reserved bytes differ from that menu helper. Asset symbols at
+  800d4204/32 and 800d4224/384 are named but remain preserved original bytes.
+
+The editor at 800cdbf0/5072 now has a complete draft named
+UpdateTrialMissionEditList. Its current 5,016-byte output retains register,
+address-materialization and scheduling differences and is not integrated or
+counted. The preset record gate precedes the count test, and a new working
+mission sets flags to -1 before applying settings. The flags field is therefore
+signed in both the mission header and menu-settings view; the existing filename
+generator already narrows it as signed. All integrated image users remain exact.
+The phase sequence is select/action/copy-port/delete/password, preserving dialog
+return widths, the full aligned settings copy, password buffer setup, duplicate
+negative-top correction and two potentially separate card polls. Preset record
+markers and ordinary list rows retain their separate draw paths and colors.
+
+Three data-only units own additional exact bytes:
+
+- 800d3e94/248: four editor state shorts and fifteen image-layout records,
+  including scroll arrows, tab highlight, preset-editing gate and map preview.
+- 800cc4b4/41: the mission-file prefix and copy music archive path; following
+  alignment bytes remain outside the unit.
+- 80083f14/12: destination, notice and source ports, all initially -1. The
+  editor selects destination 0/1 and source list-2; the transfer controller saves
+  the destination for acknowledgement and restores nonnegative source ports.
+
+Read-only T1 context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/UpdateTrialRecordSave.c and the trial source inventory. T1's record
+save dispatch uses a different page/mission protocol; no code or name equivalence
+is inferred from it. T2 callers and exact instruction comparisons establish the
+identities above. Sony library calls remain opaque, with no SDK recovery added.

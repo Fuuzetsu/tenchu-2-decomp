@@ -9,7 +9,7 @@ int strncmp(const char *left, const char *right, unsigned int count);
 
 /* The state word keeps the file page in its low nibble. Directory scans read
  * only the 128-byte settings slice; writes publish the whole 8 KiB mission.
- * Complete draft: the compiler merges the two refresh/accept flag stores. */
+ */
 int UpdateTrialFileTransfer(unsigned short *state)
 {
     int phase = *state & TRIAL_TRANSFER_PHASE_MASK;
@@ -148,9 +148,9 @@ int UpdateTrialFileTransfer(unsigned short *state)
             } else {
                 phase = TRIAL_TRANSFER_CHECK_DIRECTORY;
                 TrialMenuSelectedSettings = 0;
-                MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardPort = MenuCardLastPort;
                 MenuCardFlags[MenuCardLastPort] |= MENU_CARD_CHECK_AGAIN;
+                MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[MenuCardLastPort] |= MENU_CARD_ACCEPT_PENDING;
             }
         }
@@ -198,7 +198,7 @@ int UpdateTrialFileTransfer(unsigned short *state)
         DrawTrialCardFull(MenuCardLastPort);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
-            TrialMenuUnknown80083f14 = -1;
+            TrialMenuCopyDestinationPort = -1;
             phase = 0;
         }
     } else

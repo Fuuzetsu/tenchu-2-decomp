@@ -17983,3 +17983,46 @@ source/data ownership and humanisation. Static evidence is ignored under
 Required check-all passes all thirteen exact images; test passes all 37 build-tool
 tests and Python lint/format for 297 files. The play-list draft still differs in
 sixteen instruction words at 800cd0a0..800cd0e0 and remains uncounted.
+
+## Trial mission transfers, editor list and progress-save header (2026-11-27)
+
+Starting from 2341697, three functions add 7,308 exact text bytes:
+UpdateTrialMenuCardTransfer (4,184), UpdateTrialFileTransfer (2,448) and
+InitTrialProgressSaveHeader (676). The overlay controller covers directory and
+settings refresh, full mission reads with checksums, ordinary saves and copies
+from presets/cards, formatting, creation and acknowledged outcomes. Source,
+destination and notice ports now have verified names. Reordering the original
+refresh/operation/accept statements preserves both flag writes and resolves the
+previous host-controller gap as well. No compiler exceptions or library source
+are added. The header selects one icon frame while copying all three and leaves
+reserved bytes untouched; its palette/icon assets remain preserved spans.
+
+Three data-only units add 248 editor state/layout bytes, 41 transfer path bytes
+and twelve host copy-port sdata bytes. The mission flags are now signed shorts
+in both matching layouts: the editor's new-mission path stores the -1 sentinel,
+and existing filename generation already sign-extends it. All integrated users
+still match exactly after the type correction.
+
+UpdateTrialMissionEditList has a complete readable draft, emitting 5,016 bytes
+against 5,072 original. It preserves the pre-initialization count, four-row
+clamps, preset unlock gate, working-mission creation, settings copies, password
+entry, edit/delete/copy dispatch, both card-poll paths and metadata/record drawing.
+Register allocation, address rematerialization and scheduling still differ;
+the body remains outside matching coverage. Its 248-byte data unit is exact.
+The existing play-list draft retains its sixteen differing words.
+
+The overlay now has twenty-one matching functions / 12,480 text bytes / eighteen
+units, five complete drafts and one unrecovered body: UpdateTrialProgressSave.
+Its data is 1,311 bytes in twelve data-only units and rodata remains 154 bytes.
+TRIAL main text reaches 434 game plus eighteen SDK functions / 201,188 bytes in
+324 units, with 41 complete drafts and six handwritten game bodies. Its sdata
+is 258 bytes and data-only units 28. Overall matching C is 1,315 game plus 36
+retained SDK functions, 617,652 text bytes in 995 units; data is 97,591 bytes in
+133 data-only units, rodata 7,797 and sdata 1,104. GAME remains unchanged.
+
+Static evidence is ignored under .build/trial-lists-followup-20261127/.
+Required check-all passes all thirteen exact images; test passes 37 build-tool
+tests and Python lint/format for 297 files. No game runtime checks are added or
+run. The full goal remains active and incomplete: continue the progress-save
+controller, five overlay drafts, remaining main/trial and standalone matching
+gaps, complete game-code/data ownership and humanisation.
