@@ -23548,3 +23548,42 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored results-local-roles evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 complete trial terrain collision builder exact source (2026-11-27)
+
+Starting from 258691f, src/trial.exe/terrain_nodes.c recovers
+BuildTrialTerrainNodes at 8005046c..80050b94, file offset 0x3ec6c, length 1,832.
+Primary evidence is discs/jp/trial.exe, pinned by config/images.json with SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+Original and linked source span SHA-256 is
+990073eaf615612e2561de1d2c1c1c5bee2b0221e1d5125ccb101b079f10bf85.
+This uses the ordinary G8 compiler profile without GP externs or secondary data.
+
+The existing terrain_collision_build.c caller at 80050c1c supplies an output
+cursor and the sixteen chunk origins. The matching terrain_node_count.c estimates
+capacity separately; terrain_publish.c and terrain_cell.c consume the ordered
+records. Existing TrialMapCell, TrialObjectDefinition and TerrainNode declarations
+establish byte/short fields. Existing include/terrain.h class/slope names now
+replace material literals only; the map-cell action flags remain distinct.
+
+Full original instructions establish short X arithmetic, multiply before negate,
+row/column update order, the separate short shape load/mask and the signed final
+height test. The matching source retains original layer order, height thresholds,
+object variant exclusions, shape-3 ground suppression and exact action tests.
+No temporary padding, fake reference, fixed register or compiler override is used.
+Ignored .build/terrain-node-arithmetic-20261127/ preserves alternatives and the
+canonical source/link evidence. No T1 implementation or SDK source is imported.
+
+A separate read-only filesystem comparison consulted ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/subAfsFindFile.c,
+AfsFindFile.c, AfsOpenVolume.c and filesystem.h. T1's AFS string-name directory
+format differs from T2's hashed-key volume and does not establish a missing local
+layout. The unadopted T2 lookup alternatives are retained under
+.build/disc-key-lifetimes-20261127/; the canonical disc lookup remains a draft.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored terrain-node-arithmetic evidence directory. No game runtime checks
+or SDK recovery ran; the full matching/humanisation goal remains incomplete.

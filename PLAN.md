@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 486 |
+| TRIAL.EXE | 487 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,405 |
+| Total, counting shared functions once per image | 1,406 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,9 +72,9 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 37 game/engine
+complete game source/data ownership or humanisation. TRIAL has 36 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 486 matching C, 37 drafts and six handwritten functions. Twenty-seven
+entries: 487 matching C, 36 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -297,9 +297,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,441 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,405 game-code total.
-Matching C owns 655,468 text bytes in 1,071 units, plus 11,949 rodata, 1,405 sdata
+The total of 1,442 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,406 game-code total.
+Matching C owns 657,300 text bytes in 1,072 units, plus 11,949 rodata, 1,405 sdata
 and 125,023 data bytes with 208 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -323,8 +323,10 @@ in src/game.exe/map_draw.c; the other main game/engine gaps remain open.
 The complete 3,972-byte mission-results controller now matches, with readable
 score components, record/reward phases and campaign choices. Its grayscale
 conversion, RNG order, inventory sentinels, special ranks and uninitialized
-initial input latch retain the original instructions. There are 95 remaining
-nonmatching draft instances across the game-code scope.
+initial input latch retain the original instructions. The complete trial terrain
+collision builder now also matches all 1,832 bytes, retaining its ordered layers,
+short coordinate arithmetic and object-dependent ground suppression. There are
+94 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -19857,3 +19859,45 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored results-local-roles evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Complete trial terrain collision builder match (2026-11-27)
+
+Starting from 258691f, BuildTrialTerrainNodes now matches all 1,832 TRIAL bytes
+at 8005046c. Its readable source moves to src/trial.exe/terrain_nodes.c, replacing
+the nonmatching draft in the build and function inventory. The normal G8 profile
+needs no GP externs, secondary data or compiler exception. The full instruction
+stream, including the original 32-byte frame, now matches.
+
+The source retains a short X coordinate, the original row/column update order,
+multiply-then-negate height arithmetic and separate short object-shape load/mask.
+The final height test and object-top calculation share the original short
+narrowing. Coordinate/shape/height names and existing terrain class/slope names
+make the ordered emission readable. Shape 3 still suppresses ground even if its
+top exceeds 600; variant 50 still skips object-top selection. The original exact
+action comparisons, combined-mask precedence, short chunk-origin wrap, slope
+orientation, 600/-599 thresholds, 1,500/3,000 effect layers and output order are
+unchanged. No bounds check, capacity adjustment or gameplay repair is introduced.
+
+TRIAL becomes 487 game matches / 36 drafts and 208,240 C text bytes / 363 units.
+Overall coverage is 1,406 game plus 36 retained SDK instances, 657,300 text bytes /
+1,072 units, 11,949 rodata, 1,405 sdata and 125,023 data bytes / 208 data-only units.
+There are 94 remaining draft instances. Data ownership, handwritten assembly and
+the 142 named actor actions are unchanged; complete humanisation remains open.
+
+Ignored .build/terrain-node-arithmetic-20261127/ retains the source alternatives,
+full comparisons, canonical hashes and verification evidence. The shared disc
+lookup's header cursor restores its original size, but neither actual hash-array
+storage nor inline aggregate-return helpers resolves its frame/register gap.
+A second key object introduces stores absent from retail and is not adopted.
+Those negative candidates remain under .build/disc-key-lifetimes-20261127/.
+The debug-menu loop alternatives also remain nonmatching and unadopted under
+.build/debug-lifetimes-20261127/. Continue the remaining main/trial engine,
+standalone/module matching, readable names and game-code/data boundaries; the
+full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored terrain-node-arithmetic evidence directory. No game runtime checks
+or SDK recovery ran; the full matching/humanisation goal remains incomplete.

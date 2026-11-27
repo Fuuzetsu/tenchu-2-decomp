@@ -433,7 +433,7 @@
 8004f4ac	2236	UpdateTrialTerrainLighting	Complete trial C draft emits 2176 bytes with matching 184-byte frame; theme/mesh/mapmake callers, corner masks, raw low-RAM neighbors, RNG, clamping and carried resource integration verified
 8004fd68	1584	ShadeTrialTerrainFace	Complete trial C draft emits 1548 bytes with matching 40-byte frame; caller 8004da84, face/page metadata, slope/bank channel selection, three-vertex retention and live aliases verified
 80050398	212	CountTrialTerrainNodes	Exact trial C; caller 80050bc0, all 1024 cells, action-mask capacity precedence and signed object flags verified; count can exceed emitted nodes
-8005046c	1832	BuildTrialTerrainNodes	Complete behavior-checked C draft emits 1792 bytes with 40-byte versus 32-byte frame; caller 80050c1c, 64-cell chunks, slope/water/hazard/object layers, short origins and generated-map queries verified
+8005046c	1832	BuildTrialTerrainNodes	Exact C in src/trial.exe/terrain_nodes.c; complete 32-byte frame and instruction match; ordered 64-cell chunk emission, short origins/X, slope/water/hazard/object layers and original ground-suppression thresholds retained
 80050b94	280	BuildTrialCollisionMap	Exact trial C; caller 80049ac4, capacity-sized allocation/clear, sixteen ordered emissions, actual object setup and map publication with original capacity verified
 80050cac	3700	IsTrialTerrainOnScreen	Exact trial C; caller 80051dd8, 36 short-wrapped sample points, fixed 4000/8000 extents, scratch limits, twelve projection triples and XY-only early exits verified
 80051b20	208	GetMapVectorLength	Exact shared main C; map visibility caller 80051d58 distinguishes separate copy from camera length at 80040cd0

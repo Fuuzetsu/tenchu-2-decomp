@@ -8386,6 +8386,14 @@
       ]
     },
     {
+      "source": "src/trial.exe/terrain_nodes.c",
+      "start": "0x3ec6c",
+      "size": 1832,
+      "functions": [
+        "BuildTrialTerrainNodes"
+      ]
+    },
+    {
       "source": "src/trial.exe/terrain_collision_build.c",
       "start": "0x3f394",
       "size": 280,
