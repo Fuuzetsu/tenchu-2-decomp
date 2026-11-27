@@ -117,7 +117,7 @@ short ControlCurrentActorLedge(void)
 
     CurrentActorRotation->vy = angle;
     GetMoveSpeed(&offset, width * (i - 2), 0, angle);
-    CurrentAction = 0x400;
+    CurrentAction = ACTOR_ACTION_LEDGE_CATCH;
     CurrentActionSpeed = -1;
     CurrentActorPosition->vx += offset.vx;
     CurrentActorPosition->vz += offset.vz;

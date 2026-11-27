@@ -51,13 +51,15 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,391 |
 
-Eighty-eight actor action codes now have verified names, including the combat
+Ninety-eight actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
-seven paired stealth actions and all eight jumps. Their names connect
-selection/playback, damage, AI, camera, training and motion tables without
+wall controls, ledge catch/hang/shimmy/climb, seven paired stealth actions and
+all eight jumps. Their names connect selection/playback, damage, AI, camera,
+training and motion tables without
 adding matches. Guard naming preserves its unchecked drawn-idle fallback;
 jump naming retains the neutral-clip fallback that can leave the requested
-action code unchanged.
+action code unchanged. Ledge naming also retains the released-direction hang
+request that can overwrite a failed-grip fall request.
 
 GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -19310,3 +19312,52 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored guard/dodge evidence directory contains both logs,
 verification.json and verified aggregate totals. Remaining matching and
 humanisation work stays open; no game runtime checks or SDK recovery ran.
+
+
+## Wall and ledge action humanisation (2026-11-27)
+
+Starting from 2100aeb, ten additional action codes now have verified names:
+wall idle/alignment, left/right sliding and item use, plus ledge catch, hang,
+right/left shimmy and climb. The total rises from 88 to 98. Names connect the
+shared wall/ledge controllers, main/trial ledge entry, AI perception, camera,
+five item creators, training and 20 common/player motion-registration fields. Wall
+item dispatch also uses the existing item names. Motion IDs remain separate.
+
+The wall slide directions follow the model's local facing; item sides follow
+the wall/peek camera mode. Shared clip-key mutation, item consumption/refund,
+sequential direction arithmetic and the retained trial null item creators stay
+unchanged. The ledge controller still allows the released shimmy direction to
+overwrite a failed-grip fall request with hang. The main diagonal retry and
+trial hazard/farther-floor checks remain different implementations.
+
+Seven affected complete draft objects remain identical with their applicable
+GP/G0 settings: main ledge entry, bait, main/trial sight, shared first-person
+camera and main/trial camera update. Full-image builds cover the matching
+controllers and data. Coverage stays 1,391 game plus 36 retained SDK instances,
+638,668 text bytes / 1,057 units, 9,648 rodata, 1,396 sdata and 124,675 data
+bytes / 207 data-only units. Six stale main/trial-module reference descriptions
+are corrected to reflect the already-committed chase, victory and corpse-notice
+matches. A review of all thirteen inventories finds no further registered C
+entries described as drafts; this correction does not add new matches.
+
+Camera by-value geometry helpers, renderer channel/index forms and trap-target
+selection helpers do not improve their existing gaps. Main entry remains
+360 bytes with six stack differences (24-byte C frame, 32 original). Main
+ledge fan helpers and short scalar forms remain unadopted; the canonical draft
+still emits 2,164 bytes / a 96-byte frame against 2,172 / 120. These probes
+are ignored under .build/camera-value-helpers-20261127/,
+.build/world-channel-loads-20261127/, .build/trap-selection-helpers-20261127/,
+.build/game-entry-source-20261127/ and .build/ledge-entry-source-20261127/.
+No padding, fixed registers or compiler-profile changes are introduced.
+
+Source snapshots, field counts and complete object comparisons are ignored
+under .build/wall-ledge-names-20261127/. Continue the remaining 109 draft
+instances, wider naming and source/data boundary recovery. The full goal
+remains active; no game runtime checks or SDK recovery are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored wall/ledge evidence directory retains both logs,
+verification.json, unchanged aggregate totals and the six corrected reference
+spans. No new function match, game runtime check or SDK recovery is claimed;
+the full matching/humanisation goal remains incomplete.

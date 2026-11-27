@@ -40,7 +40,8 @@ short ThinkActorBait(void)
             ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;
         }
-        else if (PlayerActor->motion.action == ACTOR_ACTION_GRAPPLE_PULL || PlayerActor->motion.action == 0x400)
+        else if (PlayerActor->motion.action == ACTOR_ACTION_GRAPPLE_PULL ||
+                 PlayerActor->motion.action == ACTOR_ACTION_LEDGE_CATCH)
         {
             ActorVisibility = ACTOR_SIGHT_UNCHANGED;
             skip = 1;

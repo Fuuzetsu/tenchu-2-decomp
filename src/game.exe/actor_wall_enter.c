@@ -27,7 +27,7 @@ TerrainProbe *TryEnterCurrentActorWall(void)
         return 0;
     if (CurrentActor->state != ACTOR_STATE_WALL && (CurrentInput & PAD_CROUCH))
     {
-        CurrentAction = 0x300;
+        CurrentAction = ACTOR_ACTION_WALL_IDLE;
         CurrentActionSpeed = 1;
     }
     return &ActorWallProbe;

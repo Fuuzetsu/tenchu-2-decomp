@@ -49,7 +49,7 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         else
             anchor.vy = CameraActor->position->vy - 1850;
     }
-    if (CameraActor->motion.action != 0x401) {
+    if (CameraActor->motion.action != ACTOR_ACTION_LEDGE_HANG) {
         PushCameraFromWalls(&anchor, 1000);
         anchor.vx -= forward_x;
         anchor.vz -= forward_z;

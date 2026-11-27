@@ -21,8 +21,8 @@ void *SpawnActorCaltrops(Actor *actor)
         RegisterItem(slot);
         object = &slot->object;
         object->part.coord.coord = IdentityMatrix;
-        if ((unsigned int)((unsigned short)actor->motion.action - 0x310) < 2) {
-            if (actor->motion.action == 0x310) {
+        if ((unsigned int)((unsigned short)actor->motion.action - ACTOR_ACTION_WALL_ITEM_LEFT) < 2) {
+            if (actor->motion.action == ACTOR_ACTION_WALL_ITEM_LEFT) {
                 position = GetModelWorldPoint(&actor->model->parts[5].coord, 0);
                 object->velocity.vx = direction.vx - (direction.vz >> 2) * i;
                 object->velocity.vz = direction.vz + (direction.vx >> 2) * i;

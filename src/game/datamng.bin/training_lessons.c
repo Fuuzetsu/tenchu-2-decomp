@@ -24,7 +24,7 @@ TrainingLesson TrainingLessons[27] = {
     {-23, -3, -48, -1, 7, 1, 8, 0,
      TRAINING_WALL_CAMERA, 0},
     {-23, -4, -51, 2, 8, 2, 9, 3,
-     TRAINING_PERFORM_ACTION_RANGE, 0x401},
+     TRAINING_PERFORM_ACTION_RANGE, ACTOR_ACTION_LEDGE_HANG},
     {-23, -12, -41, 2, 10, 2, 10, 0,
      TRAINING_REACH_TARGET, 0},
     {0, 0, 0, 0, 0, 0, 11, 0,

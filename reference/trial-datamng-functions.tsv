@@ -11,7 +11,7 @@
 800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce1d0	1840	CheckActorSight	Reviewed shared main C draft; only stack offsets differ in trial
 800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800ceaf4	432	GetActorChaseInput	Reviewed shared main C draft; only stack offsets differ in trial
+800ceaf4	432	GetActorChaseInput	Exact shared src/game.exe/actor_chase_input.c compiled with G0; signed-short idle result and shared exit preserve the complete trial body
 800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ced4c	1508	GetActorPatrolInput	Reviewed trial route reversal, animation waits, hazard selection and retained distance calls; exact C and original four facing angles at 800d9a0c
 800cf330	104	GetActorCommandInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -19,7 +19,7 @@
 800cf450	8	IgnoreActorInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf458	48	ReadCurrentActorPad1	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf488	48	ReadCurrentActorPad2	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800cf4b8	352	ThinkActorVictory	Reviewed shared main C draft; only stack offsets differ in trial
+800cf4b8	352	ThinkActorVictory	Exact shared src/game.exe/actor_victory.c compiled with G0; signed-short idle result preserves the complete trial body
 800cf618	24	GetActorItemInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cf630	8	func_800cf630	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800cf638	8	func_800cf638	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
@@ -27,7 +27,7 @@
 800cf7f4	1144	ThinkActorWander	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800cfc6c	8	ThinkActorStationary	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cfc74	8	ThinkActorSleep	Reviewed trial instructions and behavior-table/caller identity; exact C
-800cfc7c	1168	NoticeCurrentActorCorpse	Reviewed trial category filters and complete C draft; stack and scheduling differences remain
+800cfc7c	1168	NoticeCurrentActorCorpse	Exact src/trial/datamng.bin/actor_corpse_notice.c and shared controller; trial category filters, vertical-distance weighting and short result preserve the complete body
 800d010c	900	ThinkActorPatrol	Reviewed trial escort/protection patrol instructions and executable mission-state callers; exact C; named protection facing phase
 800d0490	8	func_800d0490	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

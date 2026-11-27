@@ -25,24 +25,24 @@ void UpdateCurrentActorLedge(void)
     }
     switch (CurrentActorMotion->action)
     {
-    case 0x400:
+    case ACTOR_ACTION_LEDGE_CATCH:
         if (CurrentActorMotion->loop > 0)
         {
             if (CurrentActor == PlayerActor)
             {
-                CurrentAction = 0x401;
+                CurrentAction = ACTOR_ACTION_LEDGE_HANG;
                 CurrentActionSpeed = 1;
             }
             else
             {
-                CurrentAction = 0x410;
+                CurrentAction = ACTOR_ACTION_LEDGE_CLIMB;
                 CurrentActionSpeed = 1;
             }
             if (CurrentActor == CameraActor && CameraMode == CAMERA_WAIT_RECOVERY)
                 CameraMode = CAMERA_NORMAL;
         }
         break;
-    case 0x401:
+    case ACTOR_ACTION_LEDGE_HANG:
         step = LedgeCheckResult == 2 ? 5 : 30;
         if (GameTick % step == 0)
         {
@@ -66,21 +66,22 @@ void UpdateCurrentActorLedge(void)
         }
         else if (CurrentInput & PAD_UP)
         {
-            CurrentAction = 0x410;
+            CurrentAction = ACTOR_ACTION_LEDGE_CLIMB;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_RIGHT)
         {
-            CurrentAction = 0x402;
+            CurrentAction = ACTOR_ACTION_LEDGE_SHIMMY_RIGHT;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_LEFT)
         {
-            CurrentAction = 0x403;
+            CurrentAction = ACTOR_ACTION_LEDGE_SHIMMY_LEFT;
             CurrentActionSpeed = 1;
         }
         break;
-    case 0x402:
+    /* Releasing either shimmy direction can overwrite a failed-grip fall. */
+    case ACTOR_ACTION_LEDGE_SHIMMY_RIGHT:
         if (!ControlCurrentActorLedge())
         {
             CurrentAction = ACTOR_ACTION_FALL;
@@ -88,13 +89,13 @@ void UpdateCurrentActorLedge(void)
         }
         if (!(CurrentInput & PAD_RIGHT))
         {
-            CurrentAction = 0x401;
+            CurrentAction = ACTOR_ACTION_LEDGE_HANG;
             CurrentActionSpeed = 1;
         }
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
             PlayActorVoice(CurrentActor, 20);
         break;
-    case 0x403:
+    case ACTOR_ACTION_LEDGE_SHIMMY_LEFT:
         if (!ControlCurrentActorLedge())
         {
             CurrentAction = ACTOR_ACTION_FALL;
@@ -102,13 +103,13 @@ void UpdateCurrentActorLedge(void)
         }
         if (!(CurrentInput & PAD_LEFT))
         {
-            CurrentAction = 0x401;
+            CurrentAction = ACTOR_ACTION_LEDGE_HANG;
             CurrentActionSpeed = 1;
         }
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
             PlayActorVoice(CurrentActor, 20);
         break;
-    case 0x410:
+    case ACTOR_ACTION_LEDGE_CLIMB:
         if (CurrentActorMotion->loop > 0)
             RecoverCurrentActor();
         else if (CurrentActorMotion->count >= 0)

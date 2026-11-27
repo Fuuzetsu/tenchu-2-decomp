@@ -253,7 +253,7 @@ stationary:
                 CameraHoldTicks = 0;
         }
         break;
-    case 0x400:
+    case ACTOR_ACTION_LEDGE_BASE:
         CameraMode = CAMERA_HANG;
         break;
     case ACTOR_ACTION_JUMP_BASE:
@@ -309,7 +309,7 @@ stationary:
         else
             CameraMode = CAMERA_NORMAL;
         break;
-    case 0x300:
+    case ACTOR_ACTION_WALL_BASE:
         RotateVectorS(&left, CameraActor->rotation->vx, CameraActor->rotation->vy, 0);
         RotateVectorS(&right, CameraActor->rotation->vx, CameraActor->rotation->vy, 0);
         front_left = GetTerrainHeight(CameraActor->position->vx + left.vx,

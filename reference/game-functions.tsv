@@ -166,7 +166,7 @@
 80031728	32	IsInsideOpenRange	Descriptive name; exact JP C in src/game.exe/actor_range.c; instruction/oracle provenance in SOURCES.md
 80031748	1836	CheckActorSight	Reviewed full JP body/callers and nonmatching/game.exe/actor_sight.c; complete draft with named sight outcomes; original 120-byte frame still differs from C's 104, outside matching coverage
 80031e74	500	GetActorMovementInput	Descriptive name; exact JP C in src/game.exe/actor_movement_input.c; instruction/oracle provenance in SOURCES.md
-80032068	412	GetActorChaseInput	Reviewed full JP body/callers and nonmatching/game.exe/actor_chase_input.c; complete behavior-checked C draft, not matching coverage
+80032068	412	GetActorChaseInput	Exact src/game.exe/actor_chase_input.c; signed-short idle result and shared exit preserve chasing, no-chase and movement branches
 80032204	168	GetActorRadarValue	Descriptive name; exact JP C in src/game.exe/actor_radar.c; instruction/oracle provenance in SOURCES.md
 800322ac	1276	GetActorPatrolInput	Descriptive name; exact JP C in src/game.exe/actor_patrol_input.c; instruction/oracle provenance in SOURCES.md
 800327a8	100	GetActorCommandInput	Descriptive name; exact JP C in src/game.exe/actor_command_input.c; instruction/oracle provenance in SOURCES.md
@@ -174,7 +174,7 @@
 800328c4	8	IgnoreActorInput	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328cc	48	ReadCurrentActorPad1	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
 800328fc	48	ReadCurrentActorPad2	Descriptive name; exact JP C in src/game.exe/actor_player_input.c; instruction/oracle provenance in SOURCES.md
-8003292c	348	ThinkActorVictory	Reviewed full JP body/callers and nonmatching/game.exe/actor_victory.c; complete behavior-checked C draft, not matching coverage
+8003292c	348	ThinkActorVictory	Exact src/game.exe/actor_victory.c; named delay, animation, sheathing and finished phases retain the signed-short idle result
 80032a88	24	GetActorItemInput	Descriptive name; exact JP C in src/game.exe/actor_item_input.c; instruction/oracle provenance in SOURCES.md
 80032aa0	52	SetActorBait	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
 80032ad4	128	RestoreActorIdleThinking	Descriptive name; exact JP C in src/game.exe/actor_bait_setup.c; instruction/oracle provenance in SOURCES.md
@@ -182,7 +182,7 @@
 80032cfc	1124	ThinkActorWander	Descriptive name; exact JP C in src/game.exe/actor_wander.c; instruction/oracle provenance in SOURCES.md
 80033160	8	ThinkActorStationary	Descriptive name; exact JP C in src/game.exe/actor_stationary.c; instruction/oracle provenance in SOURCES.md
 80033168	556	ThinkActorSleep	Descriptive name; exact JP C in src/game.exe/actor_sleep.c; instruction/oracle provenance in SOURCES.md
-80033394	1212	NoticeCurrentActorCorpse	Reviewed full JP body/callers and nonmatching/game.exe/actor_corpse_notice.c; complete behavior-checked C draft, not matching coverage
+80033394	1212	NoticeCurrentActorCorpse	Exact src/game.exe/actor_corpse_notice.c and shared controller; observer cycling, category filters, vertical-distance weighting and short result preserve the complete body
 80033850	216	ThinkActorPatrol	Descriptive name; exact JP C in src/game.exe/actor_patrol.c; instruction/oracle provenance in SOURCES.md
 80033928	1712	ThinkActorBait	Reviewed full JP body/callers and nonmatching/game.exe/actor_bait.c; complete behavior-checked C draft, not matching coverage
 80033fd8	452	ThinkActorWatch	Descriptive name; exact JP C in src/game.exe/actor_watch.c; instruction/oracle provenance in SOURCES.md

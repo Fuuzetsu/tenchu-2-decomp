@@ -14,9 +14,9 @@ void ControlCurrentActorWall(void)
     MotionKey *rotation;
 
     model = CurrentActor->model;
-    switch ((short)(CurrentActorMotion->action - 0x300))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_WALL_BASE))
     {
-    case 0:
+    case ACTOR_ACTION_WALL_IDLE - ACTOR_ACTION_WALL_BASE:
         if (CurrentActorMotion->count < 0)
         {
             wall = TryEnterCurrentActorWall();
@@ -110,7 +110,8 @@ void ControlCurrentActorWall(void)
                 if (angle != ((direction_index + 2) & 3))
                 {
                     UpdateMotion(CurrentActorMotion,
-                        CurrentAction = angle == ((direction_index + 1) & 3) ? 0x301 : 0x302);
+                        CurrentAction = angle == ((direction_index + 1) & 3) ?
+                            ACTOR_ACTION_WALL_SLIDE_LEFT : ACTOR_ACTION_WALL_SLIDE_RIGHT);
                     CurrentActor->state = ACTOR_STATE_WALL;
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
@@ -129,30 +130,30 @@ void ControlCurrentActorWall(void)
                     return;
                 case CAMERA_WALL_LEFT:
                     if (angle == 2)
-                        action = 0x310;
+                        action = ACTOR_ACTION_WALL_ITEM_LEFT;
                     break;
                 case CAMERA_PEEK_LEFT:
                     if (angle == 3)
-                        action = 0x310;
+                        action = ACTOR_ACTION_WALL_ITEM_LEFT;
                     break;
                 case CAMERA_WALL_RIGHT:
                     if (angle == 2)
-                        action = 0x311;
+                        action = ACTOR_ACTION_WALL_ITEM_RIGHT;
                     break;
                 case CAMERA_PEEK_RIGHT:
                     if (angle == 1)
-                        action = 0x311;
+                        action = ACTOR_ACTION_WALL_ITEM_RIGHT;
                     break;
                 }
                 if (ConsumeActorItem(CurrentActor) == 0)
                 {
                     switch (CurrentActor->active_item)
                     {
-                    case 5:
-                    case 6:
-                    case 18:
-                    case 10:
-                    case 11:
+                    case ITEM_CALTROPS:
+                    case ITEM_GRENADE:
+                    case ITEM_SLEEPING_BOMB:
+                    case ITEM_SMOKE_BOMB:
+                    case ITEM_POISONED_RICE:
                         break;
                     default:
                         action = 0;
@@ -173,8 +174,8 @@ void ControlCurrentActorWall(void)
             }
         }
         break;
-    case 1:
-    case 2:
+    case ACTOR_ACTION_WALL_SLIDE_LEFT - ACTOR_ACTION_WALL_BASE:
+    case ACTOR_ACTION_WALL_SLIDE_RIGHT - ACTOR_ACTION_WALL_BASE:
         PadCommands = ActorCrouchingCommands;
         action = GetCommand(&CurrentActor->pad);
         if (action != -1)
@@ -196,9 +197,9 @@ void ControlCurrentActorWall(void)
                     ;
                 if (angle != ((direction_index + 2) & 3))
                 {
-                    next = 0x302;
+                    next = ACTOR_ACTION_WALL_SLIDE_RIGHT;
                     if (angle == ((direction_index + 1) & 3))
-                        next = 0x301;
+                        next = ACTOR_ACTION_WALL_SLIDE_LEFT;
                     if (CurrentAction != next)
                     {
                         UpdateMotion(CurrentActorMotion, CurrentAction = next);
@@ -227,7 +228,7 @@ void ControlCurrentActorWall(void)
                     {
                         CurrentActorPosition->vx -= CurrentActorVelocity->vx;
                         CurrentActorPosition->vz -= CurrentActorVelocity->vz;
-                        UpdateMotion(CurrentActorMotion, CurrentAction = 0x300);
+                        UpdateMotion(CurrentActorMotion, CurrentAction = ACTOR_ACTION_WALL_IDLE);
                         CurrentActorMotion->loop = -1;
                         CurrentActorMotion->mask = -1;
                     }
@@ -239,17 +240,17 @@ void ControlCurrentActorWall(void)
             }
             else
             {
-                CurrentAction = 0x300;
+                CurrentAction = ACTOR_ACTION_WALL_IDLE;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -1;
             }
         }
         break;
-    case 0x10:
-    case 0x11:
+    case ACTOR_ACTION_WALL_ITEM_LEFT - ACTOR_ACTION_WALL_BASE:
+    case ACTOR_ACTION_WALL_ITEM_RIGHT - ACTOR_ACTION_WALL_BASE:
         if (CurrentActorMotion->loop > 0)
         {
-            CurrentAction = 0x300;
+            CurrentAction = ACTOR_ACTION_WALL_IDLE;
             CurrentActionSpeed = 1;
             CurrentActorMotion->mask = -1;
             return;
@@ -259,19 +260,19 @@ void ControlCurrentActorWall(void)
         GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
         switch (CurrentActor->active_item)
         {
-        case 5:
+        case ITEM_CALTROPS:
             SpawnActorCaltrops(CurrentActor);
             break;
-        case 6:
+        case ITEM_GRENADE:
             ThrowActorGrenade(CurrentActor, &direction);
             break;
-        case 18:
+        case ITEM_SLEEPING_BOMB:
             ThrowActorSleepingBomb(CurrentActor, &direction);
             break;
-        case 10:
+        case ITEM_SMOKE_BOMB:
             ThrowActorSmokeBomb(CurrentActor);
             break;
-        case 11:
+        case ITEM_POISONED_RICE:
             ThrowActorPoisonedRice(CurrentActor);
             break;
         }
@@ -288,21 +289,21 @@ void ControlCurrentActorWall(void)
         if (!(CurrentInput & PAD_UP))
             return;
         angle = CameraMode;
-        if (action == 0x301 && angle == CAMERA_PEEK_RIGHT)
+        if (action == ACTOR_ACTION_WALL_SLIDE_LEFT && angle == CAMERA_PEEK_RIGHT)
         {
             CurrentActor->model->parts[0].rotation.vy += 1024;
             GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
             action = ACTOR_ACTION_READY_DODGE_RIGHT;
             CurrentActorRotation->vy -= 1024;
         }
-        else if (action == 0x302 && angle == CAMERA_PEEK_LEFT)
+        else if (action == ACTOR_ACTION_WALL_SLIDE_RIGHT && angle == CAMERA_PEEK_LEFT)
         {
             CurrentActor->model->parts[0].rotation.vy -= 1024;
             GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
             action = ACTOR_ACTION_READY_DODGE_LEFT;
             CurrentActorRotation->vy += 1024;
         }
-        else if (action == 0x300)
+        else if (action == ACTOR_ACTION_WALL_IDLE)
         {
             if (angle == CAMERA_WALL_RIGHT)
             {

@@ -22942,3 +22942,71 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored guard/dodge evidence directory contains both logs,
 verification.json and verified aggregate totals. Remaining matching and
 humanisation work stays open; no game runtime checks or SDK recovery ran.
+
+
+## T2 wall and ledge action identities (2026-11-27)
+
+Starting from 2100aeb, include/actor.h names wall actions 300/301/302/310/311
+and ledge actions 400/401/402/403/410. The matching shared wall controller at
+GAME 80025440 / 3,264 and TRIAL 80024ea4 / 3,264 supplies the wall transitions.
+Its entry probe at GAME 800227d8 / 448 and TRIAL 80022828 / 448 selects 300.
+During negative blend counts that action changes the shared motion keys in place;
+afterward it holds against the wall. For local model yaw zero, left input
+selects 301 and right selects 302. The same quarter-turn relation holds for
+other model yaws. GetMoveSpeed's forward/side convention confirms these
+model-relative WALL_SLIDE_LEFT/RIGHT names. The nonlateral input fallback
+and camera-relative release choices remain unchanged.
+
+The wall controller selects 310 from CAMERA_WALL_LEFT/CAMERA_PEEK_LEFT and
+311 from their right counterparts, subject to the original model-yaw gates.
+WALL_ITEM_LEFT/RIGHT name this camera-side choice. Existing item IDs 5/6/18/10/11
+now use the caltrops, grenade, sleeping-bomb, smoke-bomb and poisoned-rice enums.
+The consume-before-eligibility check and refund on rejection are unchanged.
+The five creators retain their unsigned action-range tests, part 5/11 origins,
+sequential direction updates, RNG and terrain fallback. Trial's grenade, smoke
+and sleeping-bomb calls still reach their matching null-returning stubs.
+
+UpdateCurrentActorLedge at GAME 80026100 / 1,252 and TRIAL 80025b64 / 1,252
+establishes the ledge names. Catch 400 finishes into hang 401 for the player
+or climb 410 for other actors. Hang checks grip at the original 5/30-tick
+interval, drops on down, climbs on up and selects 402/403 for right/left.
+Climb retains its frame-39 forward threshold, -35 vertical speed and terrain
+response. Each shimmy independently requests falling after grip failure and
+then hang when its direction is released; the second assignment can overwrite
+the first. The new comment records that behavior without adding an else.
+
+Main ledge entry at 80021f5c / 2,172 and matching trial entry at 800221b8 /
+1,648 both request catch, but retain their different fans, effect handling and
+farther-height policy. First-person camera distinguishes hang from catch;
+AI sight/bait consumers keep their catch-specific handling. The training range
+still starts at hang and covers the same three action IDs.
+
+Read-only T1 context is ../tenchu-decomp/src/main.exe/MOTION.C::ActHANG and
+../tenchu-decomp/src/main.exe/game_types.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Related catch/shimmy/pull-up concepts
+have different IDs and controller details. T2 selectors, consumers and matching
+motion registrations establish these descriptive names; no T1 implementation
+or debug-symbol identity is imported.
+
+The 17 source/header changes include 20 action fields in the common/player motion
+registrations reused by main/trial. Seven affected complete objects have equal
+before/after hashes under their recorded small-data/GP settings, including
+both G8 main and G0 trial-module sight. Evidence is ignored in
+.build/wall-ledge-names-20261127/. Six main/trial-module reference rows for chase,
+victory and corpse notice now agree with their existing registered source spans
+and earlier matching commits. All thirteen inventories were reviewed for further
+registered C entries still described as drafts; matching coverage is unchanged.
+
+Separate camera value-helper, renderer channel/index and trap-selection probes
+remain nonmatching and unadopted. A fresh GAME entry comparison confirms only
+six frame/save differences. Ledge fan helpers and short scalar variants do not
+resolve its original frame or instruction sequence. Their ignored evidence
+directories are listed in PLAN.md. No artificial stack storage, compiler
+exceptions, game runtime checks or SDK recovery are introduced.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored wall/ledge evidence directory retains both logs,
+verification.json, unchanged aggregate totals and the six corrected reference
+spans. No new function match, game runtime check or SDK recovery is claimed;
+the full matching/humanisation goal remains incomplete.

@@ -20,10 +20,10 @@ void *ThrowActorSmokeBomb(Actor *actor)
     object->part.rotation.vy = actor->rotation->vy;
     object->owner = actor;
     flags = 0x100a;
-    if ((unsigned int)((unsigned short)actor->motion.action - 0x310) < 2) {
+    if ((unsigned int)((unsigned short)actor->motion.action - ACTOR_ACTION_WALL_ITEM_LEFT) < 2) {
         setVector(&sideways, CameraReferenceView.vrx - CameraReferenceView.vpx,
             0, CameraReferenceView.vrz - CameraReferenceView.vpz);
-        if (actor->motion.action == 0x310) {
+        if (actor->motion.action == ACTOR_ACTION_WALL_ITEM_LEFT) {
             position = GetModelWorldPoint(&actor->model->parts[5].coord, 0);
             sideways.vx -= sideways.vz >> 2;
             sideways.vz += sideways.vx >> 2;

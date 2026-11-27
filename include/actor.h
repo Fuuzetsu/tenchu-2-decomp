@@ -69,6 +69,23 @@ enum ActorAction {
     /* Jump from crouch/landing; completion commits the root and adds half a turn. */
     ACTOR_ACTION_CROUCH_TURN = 0x220,
 
+    ACTOR_ACTION_WALL_BASE = ACTOR_STATE_WALL << 8,
+    /* Aligns shared clip keys during blending, then stays against the wall. */
+    ACTOR_ACTION_WALL_IDLE = 0x300,
+    /* For lateral input, slide directions follow the model's local facing. */
+    ACTOR_ACTION_WALL_SLIDE_LEFT = 0x301,
+    ACTOR_ACTION_WALL_SLIDE_RIGHT = 0x302,
+    /* Item side follows the wall/peek camera mode. */
+    ACTOR_ACTION_WALL_ITEM_LEFT = 0x310,
+    ACTOR_ACTION_WALL_ITEM_RIGHT = 0x311,
+
+    ACTOR_ACTION_LEDGE_BASE = ACTOR_STATE_LEDGE << 8,
+    ACTOR_ACTION_LEDGE_CATCH = 0x400,
+    ACTOR_ACTION_LEDGE_HANG = 0x401,
+    ACTOR_ACTION_LEDGE_SHIMMY_RIGHT = 0x402,
+    ACTOR_ACTION_LEDGE_SHIMMY_LEFT = 0x403,
+    ACTOR_ACTION_LEDGE_CLIMB = 0x410,
+
     ACTOR_ACTION_JUMP_BASE = ACTOR_STATE_JUMP << 8,
     ACTOR_ACTION_JUMP_NEUTRAL = 0x600,
     ACTOR_ACTION_JUMP_FORWARD = 0x601,
