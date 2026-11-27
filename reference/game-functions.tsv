@@ -363,7 +363,7 @@
 8004b53c	1924	UpdateMapVisibility	Descriptive name; JP view windows, map-specific height rules, nearby marking and distance/projection culling; exact C with SDK inline GTE loads
 8004bcc0	340	UpdateMapStreamingAudio	Descriptive name; JP XA fade, signed short wrap and sequence delay/busy policy; exact C
 8004be14	2384	UpdateMapStreaming	Descriptive name; JP cache release, visible-first reads, XA arbitration, signed cursor edge and completion publication; exact C
-8004c764	1744	DrawMap	Complete 1744-byte nonmatching/game.exe/map_draw.c draft; only ten register-allocation words in the two effect-branch map-setting address calculations differ; all other words and frame match
+8004c764	1744	DrawMap	Exact readable C at src/game.exe/map_draw.c; sky/backdrop, resident map slots, object streaming, flickering colours and background effect; original blue+32 threshold with unadjusted blue store retained
 8004ce34	68	FreeMap	Descriptive name; JP background model release and map-object cleanup dispatch; exact C
 8004ce78	4136	InitMapObjects	Descriptive name; JP event/mission archive selection, eight sprite templates, model heights and static/dynamic/action records; exact C
 8004dea0	564	RegisterMapObjectCollision	Exact complete C; separate non-solid branches retain the original halfword mask, square/rotated bounds, collision owner and contact flags

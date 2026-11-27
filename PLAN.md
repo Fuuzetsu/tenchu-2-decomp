@@ -36,7 +36,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 490 |
+| GAME.EXE | 491 |
 | TRIAL.EXE | 483 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,394 |
+| Total, counting shared functions once per image | 1,395 |
 
 One hundred nineteen actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -65,7 +65,7 @@ Water names retain the shallow-dive fallback overwrite, trial's retained escape
 vector and faster-stroke breath drain. The original motion headers confirm the
 normal/fast stroke distinction without running the game.
 
-GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 40 game/engine
@@ -284,9 +284,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,430 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,394 game-code total.
-Matching C owns 642,472 text bytes in 1,060 units, plus 9,708 rodata, 1,396 sdata
+The total of 1,431 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,395 game-code total.
+Matching C owns 644,216 text bytes in 1,061 units, plus 9,708 rodata, 1,396 sdata
 and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -295,17 +295,17 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 24 main game/engine matching gaps, readability,
+Prioritize the 23 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
 the game-code/data boundary audit so preserved spans cannot hide missing source.
 
-The main world-renderer draft now has the original 1,744-byte length and frame.
-Only ten register-allocation words remain in its two effect-background map-setting
-address calculations. The original byte colour loads, blue threshold, stores,
-instruction scheduling and all other words match; the function remains outside
-matching coverage until those final words agree too.
+The main world renderer now matches all 1,744 bytes, including its original
+80-byte frame, sky/backdrop rendering, resident cells, object/streaming updates
+and background colours. The colour-effect path still tests blue + 32 but stores
+unadjusted blue below the limit, or 247 otherwise. Its exact source is registered
+in src/game.exe/map_draw.c; the other main game/engine gaps remain open.
 
 ## Discovery (2026-11-15)
 
@@ -19443,3 +19443,48 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored water-action evidence directory retains both logs,
 verification.json and unchanged aggregate totals. Remaining matching and
 humanisation stay open; no game runtime checks or SDK recovery ran.
+
+
+## Main world renderer match (2026-11-27)
+
+Starting from 4b0b362, DrawMap now matches all 1,744 text bytes at GAME
+8004c764, including its original 80-byte frame. Source moves from nonmatching/
+game.exe/map_draw.c to src/game.exe/map_draw.c and is registered with its eight
+used GP globals. The main function inventory now records exact C. Legacy map
+fixture scripts receive only the new source path; neither fixture is run.
+
+Compiler intermediate dumps identified the remaining address-register swaps.
+The default source left three local allocation quantities in each effect branch;
+GCC 2.8.1's small-count ordering assigned the lower-priority map index before
+its scaled offset. The read-only sibling allocation analysis reproduces every
+printed local register assignment without discrepancies. Separating red from
+the green/blue channel temporary fixes those local choices, and keeping the
+signed blue result within each branch resolves the remaining pointer/result
+allocation. The final source uses ordinary scalar locals and default flags.
+
+Sky and rotating-background behavior, backdrop drawing, resident-slot counting,
+the original RNG colour flicker, map objects, contacts/actions/streaming audio,
+camera-pitch selection and special-sequence blackouts retain their exact words.
+The effect still tests blue + 32 against 247 while storing unadjusted blue
+below the threshold. No arithmetic, scheduling, load/store or scratchpad-stack
+instruction differs.
+
+This adds one main game-function match and 1,744 C text bytes / one unit.
+GAME becomes 491 game matches / 23 drafts; the total is 1,395 game plus 36
+retained SDK instances, with 105 draft instances remaining. Matching C owns
+644,216 text bytes / 1,061 units, 9,708 rodata, 1,396 sdata and 124,675 data
+bytes / 207 data-only units. Data and handwritten-assembly coverage are unchanged.
+Other main/trial, standalone/module gaps, humanisation and source/data boundaries
+remain required; the full goal remains active.
+
+Evidence is ignored under .build/world-register-trace-20261127/: default and
+instrumented compiler objects, all intermediate dumps, the self-validated local
+allocation report, source candidates, exact canonical comparison and original/
+span hashes. No compiler profile, artificial storage, fixed register, SDK body
+or game runtime check is added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons,
+including the newly integrated renderer. ./dev.sh ./Build test passes all 37
+build-tool tests and Python lint/format for 297 files. The ignored renderer trace
+directory retains both logs, verification.json and verified aggregate totals.
+No game runtime checks or new SDK recovery ran; the full goal remains incomplete.

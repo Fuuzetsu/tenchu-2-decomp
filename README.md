@@ -66,9 +66,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,394 matching game C functions across thirteen images**, counting shared
+There are **1,395 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 490 matching game C functions, 24 complete nonmatching
+separately. GAME.EXE has 491 matching game C functions, 23 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 483 matching game
 functions, 40 complete nonmatching game drafts and six reviewed handwritten
@@ -274,9 +274,14 @@ bytes or direct-call targets lacking reviewed entries. Fourteen unresolved data
 pointer targets belong to the drafted attack controller's switch table; this
 does not complete the whole-image code/data audit.
 
+The main world renderer now matches all 1,744 bytes as readable C, including
+sky/backdrop drawing, resident cells, object/streaming updates and effect colours.
+Its blue effect still tests blue + 32 and keeps unadjusted blue when that sum
+is below 247.
+
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **490 matching game C functions** and eighteen
-retained SDK functions. Together they account for 284,788 text bytes. It also has
+GAME.EXE currently contains **491 matching game C functions** and eighteen
+retained SDK functions. Together they account for 286,532 text bytes. It also has
 2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -289,7 +294,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 24 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 23 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -1672,7 +1677,7 @@ overlap and exact size; unowned code/data and runtime relocations are rejected.
 ./dev.sh python3 tools/check_item_update.py # item dispatch, held models, aim feedback and explored-map marking
 ./dev.sh python3 tools/check_item_unlock.py # mission unlock placement, player collection, saved stock and recycling
 ./dev.sh python3 tools/check_mission_item_data.py # all 72 map/character selections and carried unlock lifecycles with relocated C tables
-./dev.sh python3 tools/check_map_draw.py          # complete renderer draft, stack/dispatch/color state and actual cleanup
+./dev.sh python3 tools/check_map_draw.py          # world renderer, stack/dispatch/color state and actual cleanup
 ./dev.sh python3 tools/check_map_screen.py        # 36 samples, screen acceptance and complete culling handoffs
 ./dev.sh python3 tools/check_map_culling.py       # full view windows, distance gates and projection dispatch
 ./dev.sh python3 tools/check_map_visibility.py    # nearby-model marking, grid rounding and neighbor fallback

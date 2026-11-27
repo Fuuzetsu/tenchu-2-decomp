@@ -23118,3 +23118,53 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored water-action evidence directory retains both logs,
 verification.json and unchanged aggregate totals. Remaining matching and
 humanisation stay open; no game runtime checks or SDK recovery ran.
+
+
+## T2 main world renderer exact source (2026-11-27)
+
+Primary evidence is hash-verified JP GAME.EXE in config/images.json. The complete
+DrawMap body at 8004c764..8004ce34 (1,744 bytes) now matches from
+src/game.exe/map_draw.c under the default pinned GCC 2.8.1/maspsx profile.
+config/units.json owns its original span and eight used GP externs. Existing
+renderer reconstruction and source-transfer provenance above remains applicable;
+no external game implementation or new T1 identity is imported in this increment.
+
+Compiler diagnosis consulted read-only ../tenchu-decomp-glitch-research/
+docs/compiler-facts.md, tools/rtldump.py and tools/regalloc.py at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511, with those files clean. The diagnostic
+runs our pinned flags with only the -da intermediate-dump option; the resulting
+complete object is identical to the ordinary compiler object. Pure local-allocation
+analysis definitions from regalloc.py are read into an ignored local script;
+no sibling CLI, build or mutation runs. The analysis self-validates against all
+local-register homes printed by this T2 compiler dump, with zero discrepancies.
+
+In the former draft's effect blocks 53 and 56, the local quantities are the
+ResidentMap index, its three-step scale-by-twenty chain and the blue comparison.
+Their priorities are 7,500, 20,000 and 10,000. The compiler's three-quantity
+compare/exchange shortcut retains index-first allocation here, giving index v0
+and scaled offset v1 instead of the original v1/v0. A separate red temporary
+corrects that local ordering. Moving the signed blue result into each branch
+then produces the original pointer/result registers as well. All 436 instruction
+words now match, without a compiler exception, invented control flow or unused
+storage. The exact canonical source comparison includes its original 80-byte
+frame and every branch target.
+
+The final source retains the first-pass sky view, optional backdrop, original
+map-cell drawing/counting and map-object/streaming work. Its 248..255 colour
+flicker keeps the single RNG call and original signed arithmetic. In each final
+colour-effect branch, red/green keep their low-byte loads; blue remains a signed
+halfword for the +32 threshold, with the original low-byte reload below the
+limit and 247 otherwise. The scratchpad-stack macros, view restoration and
+special-sequence black backgrounds are unchanged.
+
+The ignored .build/world-register-trace-20261127/ directory contains candidate
+sources, matching logs, verified image/span hashes, diagnostic dumps and the
+allocation report. The two old map fixture files only update their source paths;
+no game runtime check is run. This adds one game match, 1,744 C text bytes and
+one compilation unit; no data ownership or SDK recovery is added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons,
+including the newly integrated renderer. ./dev.sh ./Build test passes all 37
+build-tool tests and Python lint/format for 297 files. The ignored renderer trace
+directory retains both logs, verification.json and verified aggregate totals.
+No game runtime checks or new SDK recovery ran; the full goal remains incomplete.

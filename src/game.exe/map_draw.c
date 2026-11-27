@@ -4,8 +4,6 @@
 #include "model_draw.h"
 #include "scratchpad.h"
 
-/* Complete 1,744-byte draft; only the two effect-branch map-setting address
- * calculations still differ in register allocation. */
 int rand(void);
 
 void DrawMap(void)
@@ -14,7 +12,6 @@ void DrawMap(void)
     short i;
     int depth, horizontal, vertical;
     int value, blue, green;
-    signed char background_blue;
 
     if (MapSettings[ResidentMap].flags & MAP_SKY) {
         background_view.vpx = background_view.vpy = background_view.vpz = 0;
@@ -105,10 +102,11 @@ void DrawMap(void)
             BackgroundBlue = MapSettings[ResidentMap].background_colors[0][2];
         }
     } else if (depth < 224) {
-        int channel;
+        int red_channel, channel;
+        signed char background_blue;
 
-        channel = (unsigned char)MapSettings[ResidentMap].background_colors[1][0];
-        BackgroundRed = channel;
+        red_channel = (unsigned char)MapSettings[ResidentMap].background_colors[1][0];
+        BackgroundRed = red_channel;
         channel = (unsigned char)MapSettings[ResidentMap].background_colors[1][1];
         BackgroundGreen = channel;
         channel = MapSettings[ResidentMap].background_colors[1][2];
@@ -120,10 +118,11 @@ void DrawMap(void)
             background_blue = 247;
         BackgroundBlue = background_blue;
     } else {
-        int channel;
+        int red_channel, channel;
+        signed char background_blue;
 
-        channel = (unsigned char)MapSettings[ResidentMap].background_colors[0][0];
-        BackgroundRed = channel;
+        red_channel = (unsigned char)MapSettings[ResidentMap].background_colors[0][0];
+        BackgroundRed = red_channel;
         channel = (unsigned char)MapSettings[ResidentMap].background_colors[0][1];
         BackgroundGreen = channel;
         channel = MapSettings[ResidentMap].background_colors[0][2];
