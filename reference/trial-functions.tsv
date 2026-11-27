@@ -605,4 +605,4 @@
 80040660	8	ControlItemUnlock	Exact src/trial.exe/item_unlock.c; ItemHandlers[27] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
 8002ec28	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 # Existing shared draft omitted from earlier trial reference counts.
-80015bc4	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c; all original differences from GAME are verified code/data relocations; independently linked trial draft emits 1384 bytes with a 56-byte rather than 64-byte frame; original retry/cache/LRU behavior retained
+80015bc4	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding

@@ -3,11 +3,13 @@
 unsigned int strlen(const char *string);
 void *memcpy(void *destination, const void *source, unsigned int size);
 
+/* Complete 1380-byte body; only the 56/64-byte frame still differs. */
 int FindDiscFile(char *name)
 {
     FileKey key;
     int index = CdlModeSpeed;
     int first_file;
+    int *header;
 
     if (CdDiskReady(1) != CdlComplete)
         return -1;
@@ -31,8 +33,9 @@ int FindDiscFile(char *name)
         VolumeSector = CdPosToInt(&VolumeDiscFile.pos);
         VolumeCacheSectors[VolumeCacheSlot] = VolumeSector;
         VolumeFileCount = ((VolumeHeader *)VolumePage)->file_count;
-        VolumeDirectoryCount = ((VolumeHeader *)VolumePage)->directory_count;
-        memcpy(VolumeDirectories, ((VolumeHeader *)VolumePage)->directories,
+        header = (int *)VolumePage + 3;
+        VolumeDirectoryCount = *header++;
+        memcpy(VolumeDirectories, header,
                VolumeDirectoryCount * sizeof(VolumeDirectory));
     }
     for (index = strlen(name) - 1; index != 0; index--)

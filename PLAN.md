@@ -175,6 +175,10 @@ The last direction row can read the following command-mode flag; the named actor
 catalog has no kind-255 terminator despite the placement renderer testing for one.
 Both original unchecked accesses remain intact. These data additions do not
 increase the matching function counts.
+Shared disc lookup now emits all 1,380 bytes in GAME, TRIAL, MENU, SAVE and boot.
+All non-stack instructions agree; the 37 remaining words in each copy concern
+its 56-byte versus 64-byte frame. The unexplained eight-byte local interval is
+still unresolved, so the five instances remain drafts.
 Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
@@ -21756,3 +21760,30 @@ Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. The encoder remains a nonmatching draft at the twenty documented
 words. No game runtime checks were added or run.
+
+## Shared disc lookup reduced to frame differences (2026-11-28)
+
+Starting from b053e71, FindDiscFile now emits the original 1,380-byte length in
+all five executables. Loading the file count through the typed header, then
+advancing a word cursor from the directory count to the directory table, recovers
+the exact original header instructions. Every non-stack instruction now matches.
+Each copy still differs at 37 words, all explained by the 56-byte versus 64-byte
+frame and eight-byte offsets for the address-taken index and saved registers.
+
+The original unused SP+0x18..0x1f interval remains unexplained. A second key
+object gives the original frame but emits two stores absent from the binary and
+changes cache registers; aggregate-return helpers also remain nonmatching. These
+alternatives are not adopted. The retained source adds only the actual header
+cursor and remains outside the manifest. No matching coverage is added.
+
+Ignored evidence is .build/disc-cache-layout-20261128/, including five independent
+complete comparisons, hashes and rejected header/cache/key lifetime alternatives.
+Coverage remains 1,438 matching game-function instances plus 36 retained SDK
+instances, 62 drafts and 719,916 C text bytes / 1,104 units. Continue remaining
+game/engine, standalone and module matches before humanisation. SDK recovery and
+game runtime checks remain excluded; the full source/data scope stays open.
+
+Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. All five complete lookup comparisons retain the 37 documented
+stack words; no draft is promoted and no game runtime checks were run.

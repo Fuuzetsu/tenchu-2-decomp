@@ -21,7 +21,7 @@
 800152d0	196	BeginFileRead	Descriptive name; JP busy/retry states, sector policy and buffer setup; exact C
 80015394	372	PollFileRead	Descriptive name; JP seek/read/retry/completion states and exact C
 80015508	184	HashFileName	Descriptive name; PC volume hashing and JP SDK toupper/nibble-position sum; exact C
-800155c0	1380	FindDiscFile	Reviewed full JP body/callers and nonmatching/game.exe/file_disc.c; complete behavior-checked C draft, not matching coverage
+800155c0	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
 80015b24	104	RelocatePointerBundle	Descriptive name; JP offset-table relocation, signed count marker and asset callers; exact C
 80015b8c	48	FreePointerBundle	Descriptive name; JP relocated-marker gate and allocator handoff; exact C
 80015bbc	216	InitPadControl	T1 naming reference; JP direct buffers, actuator registration and mode retry; exact C

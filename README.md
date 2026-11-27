@@ -199,8 +199,9 @@ Its initial state, file/title and choice data match, together with the shared
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten
 spline evaluator is counted separately. Boot's bounded game-text census has three
-remaining shared drafts: file-pack loading, disc lookup and debug menu. The
-36-byte integer clamp now matches in all five executables, preserving its
+remaining shared drafts: file-pack loading, disc lookup and debug menu. Disc
+lookup now emits the original 1,380 bytes in all five executables; only its
+56-byte versus 64-byte frame remains different. The 36-byte integer clamp now matches in all five executables, preserving its
 lower-first signed tests of wrapped 32-bit differences. Further standalone matches
 and complete data ownership remain open.
 The trial menu-layout module has twenty-three matching functions, including title and

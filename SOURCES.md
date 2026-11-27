@@ -25184,3 +25184,39 @@ Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. The encoder remains a nonmatching draft at the twenty documented
 words. No game runtime checks were added or run.
+
+## Shared disc lookup header instruction recovery (2026-11-28)
+
+Primary evidence is the complete 1,380-byte FindDiscFile body in each JP image:
+GAME 800155c0, TRIAL 80015bc4, MENU 80103708, SAVE 801901c8 and boot 80013b28.
+The current nonmatching/game.exe/file_disc.c source SHA-256 is
+0e74be435d1a4b1c788f1076da42399140267a5d9d9232e2960297d02c3330fa.
+
+The original header reads at GAME 800156f0..8001570c use a typed file-count load,
+then advance a word cursor from the directory count to the directory entries.
+That source form recovers the original register allocation, delay slot and
+complete 1,380-byte size. Independent static comparisons against all five images
+find exactly 37 differing words each: stack adjustment or index/saved-register
+offsets, with no other opcode, register, branch or address difference. Each frame
+is still 56 bytes against the original 64, so these remain nonmatching drafts.
+
+The unknown SP+0x18..0x1f interval is not filled with fabricated storage. A second
+FileKey object introduces two writes absent from the original; different key
+scopes/storage and aggregate-return helpers do not close that gap. Cache-pointer
+variants add differences and are rejected. Ignored evidence and all five image,
+source and text hashes are in
+.build/disc-cache-layout-20261128/canonical-evidence.json and adjacent comparisons.
+
+Read-only ../tenchu-decomp/src/main.exe/AfsFindFile.c and filesystem.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 describe a different AFS pathname lookup
+and do not identify this local layout. Searches of the corresponding research
+source at ../tenchu-decomp-glitch-research revision
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and ../tenchu-viewer revision
+677cdc1f37710eec17b0479e7714dc3be09f2003 supplied no transferable disc-lookup
+implementation. ../tenchu-shinobi-gaisen-pc remains absent. No sibling source,
+compiler exception, runtime check or humanisation pass is imported.
+
+Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. All five complete lookup comparisons retain the 37 documented
+stack words; no draft is promoted and no game runtime checks were run.

@@ -151,7 +151,7 @@
 # Complete shared engine drafts; all changed original words are address relocations.
 80102c38	1012	DebugMenu	Complete nonmatching/game.exe/debug_menu.c shared draft; 48 changed original reference words; compiles to 1064 bytes
 801032a4	240	LoadFilePack	Complete nonmatching/game.exe/file_pack_load.c shared draft; seven changed original reference words; original 112-byte frame versus 32 in C
-80103708	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c shared draft; 85 changed original reference words; compiles to 1384 bytes
+80103708	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
 
 # Reviewed menu-specific boundaries; individual source status follows.
 8010a62c	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
