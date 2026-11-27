@@ -73,7 +73,7 @@ short UpdateCurrentActorStatus(void)
             {
                 if (CurrentActor->terrain.material & TERRAIN_CLASS_MASK)
                 {
-                    CurrentAction = 0xb0a;
+                    CurrentAction = ACTOR_ACTION_DEATH_ANIMAL_WATER;
                     CurrentActionSpeed = 1;
                 }
                 else

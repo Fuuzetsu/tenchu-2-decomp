@@ -151,7 +151,8 @@ void ControlPoisonedRice(ItemSlot *slot)
                     CurrentActorMotion = &CurrentActor->motion;
                     if (!(CurrentActor->flags & ACTOR_AIRBORNE) &&
                         (unsigned int)(CurrentActor->kind - 0x72) > 3)
-                        ChangeCurrentActorAction((CurrentActor->kind & 0xf8) == 0x78 ? 0x70f :
+                        ChangeCurrentActorAction((CurrentActor->kind & 0xf8) == 0x78 ?
+                            ACTOR_ACTION_QUADRUPED_RICE_PICKUP :
                             (unsigned int)((unsigned short)CurrentActor->motion.action -
                                 ACTOR_ACTION_UNDERWATER_STROKE) < 3 ?
                             ACTOR_ACTION_UNDERWATER_PICKUP : ACTOR_ACTION_PICKUP_ITEM, 1);

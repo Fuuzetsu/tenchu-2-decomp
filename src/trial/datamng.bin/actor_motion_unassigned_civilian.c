@@ -17,7 +17,7 @@ MotionRegistry UnassignedCivilianMotions[15] = {
     {ACTOR_ACTION_DRAW_WEAPON, 710, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 711, 0},
     {ACTOR_ACTION_IDLE_GESTURE, 712, 0},
-    {0x0708, 713, 0},
+    {ACTOR_ACTION_SUSPICIOUS_NOTICE, 713, 0},
     {ACTOR_ACTION_COMBAT_ALERT, 714, 0},
     {-1, -1, 0},
 };

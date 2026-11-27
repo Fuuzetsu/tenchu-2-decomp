@@ -51,7 +51,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,409 |
 
-One hundred forty-two actor action codes now have verified names, including the combat
+One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
 wall controls, ledge catch/hang/shimmy/climb, seven paired stealth actions and
 all eight jumps, nineteen water actions and the pickup/body-search clips.
@@ -68,6 +68,9 @@ Eighteen hurt actions now distinguish hit direction, status reactions, water
 damage and knockdown/landing/recovery. The body-drag pair and ordinary, poison
 and drowning deaths also have names, connecting another 57 motion-table fields.
 The downed-to-death handoff still changes the state without replacing the action.
+Four further names connect suspicious noticing, quadruped rice pickup, lethal
+poison-dart reaction and animal water death to 59 registration fields. The
+contact-time rice effect and drowning path without shoreline probes are retained.
 
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -20144,3 +20147,45 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Logs, verification.json and unchanged totals are retained under
 .build/trial-footprint-coordinates-20261127/. No game runtime check or SDK
 recovery ran.
+
+
+## Actor notice, rice pickup and exceptional death names (2026-11-27)
+
+Starting from f796ea4, four more T2 action codes have descriptive names, raising
+named-action coverage from 142 to 146. Suspicious noticing (0708) connects both
+main/trial input dispatchers to transition playback and 56 registration fields.
+The quadruped rice-pickup action (070f) connects the rice contact controller and
+its recovery path. The poison-dart fatal reaction (0b06) and animal water death
+(0b0a) distinguish two special death paths from poison ticks and ordinary drowning.
+The existing common registrations supply clips 1287, 57 and 1288 respectively.
+
+The edits name 59 motion-registration fields across seven source files and keep
+all action values, original short narrowing, kind gates, RNG, collision-time item
+effects and source arithmetic intact. Animal water death enters drowning
+playback after the shoreline probes; neither path is combined or corrected.
+The death dispatch's existing 0b06 lower bound now has a name distinct from the
+ordinary-death base. These are role names established from T2 callers/data, not
+imported debug symbols. Other unnamed actions and overall humanisation remain
+open.
+
+The complete trial actor-input draft compiles to an identical ordinary-G0 object
+before/after these names. It remains nonmatching. Original-image action-load
+sites, common-registration records, source hashes and comparison evidence are
+retained in .build/actor-notice-death-names-20261127/. Matching function, C byte,
+assembly and data-ownership totals do not change: 1,409 game plus 36 retained SDK
+instances and 91 game drafts remain.
+
+Further editor comparisons leave both canonical drafts unchanged. A defaulted
+search result yields FindTrialPlacementKind's original 72-byte length but
+changes sixteen words; inline lookup helpers retain a shorter 64-byte body.
+Actor-preview switch, expression and variable-lifetime forms do not resolve its
+ten register words. Evidence is in .build/editor-kind-return-20261127/ and
+.build/editor-preview-selection-20261127/. Continue the main/trial engine and
+standalone matches, remaining semantic names and game-code/data ownership. The
+full goal stays active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged totals are retained under
+.build/actor-notice-death-names-20261127/. No game runtime check or SDK recovery
+ran.

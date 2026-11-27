@@ -176,7 +176,7 @@ void ControlCurrentActorTransitions(void)
         }
         /* fall through */
     case ACTOR_ACTION_IDLE_GESTURE - ACTOR_ACTION_TRANSITION_BASE:
-    case 8:
+    case ACTOR_ACTION_SUSPICIOUS_NOTICE - ACTOR_ACTION_TRANSITION_BASE:
     case ACTOR_ACTION_COMBAT_ALERT - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActorMotion->count == 1)
         {
@@ -210,7 +210,7 @@ void ControlCurrentActorTransitions(void)
         }
         break;
     case 10:
-    case 15:
+    case ACTOR_ACTION_QUADRUPED_RICE_PICKUP - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActorMotion->count == 1)
             UpdateActorVelocity(-1);
         else if (CurrentActorMotion->loop > 0)

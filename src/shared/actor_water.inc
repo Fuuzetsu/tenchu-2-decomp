@@ -8,9 +8,11 @@ short ControlCurrentActorWater(void)
         return 0;
     if (CurrentActor->health == 0)
     {
-        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN || CurrentAction == 0xb0a)
+        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN ||
+            CurrentAction == ACTOR_ACTION_DEATH_ANIMAL_WATER)
             return 0;
-        CurrentAction = (CurrentActor->kind & 0xf0) == 0x70 ? 0xb0a : ACTOR_ACTION_DEATH_DROWN;
+        CurrentAction = (CurrentActor->kind & 0xf0) == 0x70 ?
+            ACTOR_ACTION_DEATH_ANIMAL_WATER : ACTOR_ACTION_DEATH_DROWN;
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
         CurrentActorMotion->count = CurrentActorMotion->motion->time - 1;

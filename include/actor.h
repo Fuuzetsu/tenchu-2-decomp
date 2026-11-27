@@ -133,10 +133,14 @@ enum ActorAction {
     ACTOR_ACTION_FALL = 0x702,
     ACTOR_ACTION_LAND = 0x703,
     ACTOR_ACTION_IDLE_GESTURE = 0x707,
+    /* Notice without full detection; its caller enters suspicious awareness. */
+    ACTOR_ACTION_SUSPICIOUS_NOTICE = 0x708,
     ACTOR_ACTION_COMBAT_ALERT = 0x709,
     ACTOR_ACTION_SLEEP = 0x70c,
     /* Also used for victory; one motion spits at frame 20. */
     ACTOR_ACTION_TAUNT = 0x70d,
+    /* Rice contact selects this for the horse/wolf/dog/cat kind family. */
+    ACTOR_ACTION_QUADRUPED_RICE_PICKUP = 0x70f,
 
     ACTOR_ACTION_ITEM_BASE = ACTOR_STATE_ITEM << 8,
     ACTOR_ACTION_PICKUP_ITEM = 0x800,
@@ -220,9 +224,15 @@ enum ActorAction {
     ACTOR_ACTION_DEATH_BASE = ACTOR_STATE_DEATH << 8,
     /* Damage selection tries this before the five 0xb01..b05 variants. */
     ACTOR_ACTION_DEATH_NORMAL = 0xb00,
+    /* Earlier death variants use the controller's ordinary-death path. */
+    ACTOR_ACTION_DEATH_SPECIAL_BASE = 0xb06,
+    /* Fatal zero-damage reaction after a lethal poison-dart hit. */
+    ACTOR_ACTION_DEATH_POISON_DART = 0xb06,
     ACTOR_ACTION_DEATH_POISON = 0xb07,
     ACTOR_ACTION_DEATH_DROWN = 0xb08,
     ACTOR_ACTION_DEATH_DRAGGED = 0xb09,
+    /* Shares drowning playback, but skips its shoreline terrain probes. */
+    ACTOR_ACTION_DEATH_ANIMAL_WATER = 0xb0a,
 
     /* Victim actions paired with the seven StealthActions attacker entries. */
     ACTOR_ACTION_DEATH_STEALTH_FRONT = 0xb10,

@@ -22,7 +22,7 @@ for drafts. Historical fixture results and commands below are retained as record
 they are not a verification queue. Build-tool tests/lint and byte comparisons
 remain the checks used for implementation commits.
 
-One hundred forty-two verified actor action codes now have names shared by movement,
+One hundred forty-six verified actor action codes now have names shared by movement,
 AI, actor/item controls, camera and training consumers. Normal/ready movement
 and crouching names connect their input handlers to 804 motion-registration
 fields. Combat names cover combo branches, airborne attacks, guard recoil and
@@ -46,6 +46,10 @@ Eighteen hurt actions now name directional hits, status reactions, water damage
 and knockdown/recovery. Body dragging and ordinary, poison and drowning deaths
 add five more names, connecting 57 motion-table fields. The original downed-to-death
 handoff retains its action while changing the actor state.
+Suspicious noticing, quadruped rice pickup, lethal poison-dart reaction and
+animal water death now connect another 59 registration fields to their callers
+and playback. Rice effects still occur on contact, and animal water-death
+playback still skips the ordinary drowning path's shoreline probes.
 
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.

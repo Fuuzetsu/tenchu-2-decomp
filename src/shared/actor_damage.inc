@@ -413,7 +413,7 @@ void ControlCurrentActorDamage(void)
         }
         if (!damage)
         {
-            CurrentAction = 0xb06;
+            CurrentAction = ACTOR_ACTION_DEATH_POISON_DART;
             CurrentActionSpeed = 1;
             PlayActorVoice(CurrentActor, 13);
         }
@@ -497,7 +497,7 @@ void ControlCurrentActorDamage(void)
     {
         if (!CurrentActor->health && CurrentActor->kind == 0x75)
         {
-            CurrentAction = 0xb0a;
+            CurrentAction = ACTOR_ACTION_DEATH_ANIMAL_WATER;
             CurrentActionSpeed = 1;
         }
         else

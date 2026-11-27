@@ -23873,3 +23873,74 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Logs, verification.json and unchanged totals are retained under
 .build/trial-footprint-coordinates-20261127/. No game runtime check or SDK
 recovery ran.
+
+
+## T2 notice, quadruped pickup and special death action names (2026-11-27)
+
+Starting from f796ea4, include/actor.h names four more action codes and the
+existing death-controller dispatch lower bound. The original Japanese images
+pinned in config/images.json remain the authority. This increment adds no code
+or data coverage; it preserves all existing matching spans and humanises their
+callers and registration fields.
+
+- ACTOR_ACTION_SUSPICIOUS_NOTICE (0708): the exact main input dispatcher at
+  8002fce4/6288 loads the action at 80030808 when sight reports NOTICED, before
+  entering suspicious awareness and resetting AI phase counters. The trial
+  dispatcher at 800cc76c/6292 contains the same action loads at 800cd2b8/cd2e4;
+  its complete C draft remains nonmatching. Shared transition playback at
+  GAME 80028704/2512 and TRIAL 80028244/2532 recovers when the clip loops, while
+  the caller retains the random voice-7 cue. This is distinct from combat alert.
+- ACTOR_ACTION_QUADRUPED_RICE_PICKUP (070f): ControlPoisonedRice at
+  80057fe4/1032 loads the action at 800582fc for kind & f8 == 78. The exact
+  actor catalog identifies horse, wolf, dog and cat at 78..7b. Existing airborne,
+  72..75 exclusion, underwater and owner checks remain unchanged. The handler
+  clears horizontal velocity at count one and recovers after looping. Poison/inventory effects
+  still happen during contact processing, not at animation completion.
+- ACTOR_ACTION_DEATH_POISON_DART (0b06): FireActorPoisonDart at 800566ec/428
+  writes collision flags 5008. The damage resolver's low-six-bit type 8 can
+  produce damage -1; its lethal normalization becomes zero and selects this
+  action at GAME 8002186c / TRIAL 80021af0. The name describes that verified
+  caller path; the original zero-damage predicate also remains available after
+  other damage normalization. This is distinct from poison-tick death 0b07.
+  Death playback retains its count-68 voice-24 cue.
+- ACTOR_ACTION_DEATH_ANIMAL_WATER (0b0a): water controls at GAME 80022998/1100
+  and TRIAL 800229e8/1204 choose it for the animal kind family, while the damage
+  and status controllers retain their distinct shark/animal special cases.
+  Death control at GAME 8002c394/4032 and TRIAL 8002b690/3780 shares the vertical
+  motion, pitch, bubble/splash and settled-corpse behavior with drowning, entering
+  after the latter's four shoreline probes. No terrain test is added or removed.
+
+Both original common-motion tables confirm 070f -> clip 1287, 0b06 -> clip 57
+and 0b0a -> clip 1288, with zero cache fields. Their records are at GAME module
+800d2fb8/800d3180/800d3198 and trial module 800d4524/800d46ec/800d4704.
+Fifty-six notice rows and these three common rows give 59 named source fields
+across seven actor-motion files; shared source includes do not create new action
+identities. No clip identifier or model catalog entry is renamed.
+
+Ignored .build/actor-notice-death-names-20261127/evidence.json records fourteen
+original constant-load sites, original function/table hashes and changed source
+hashes. before.json/after.json establish an identical compiled trial-input draft
+object under ordinary G0. The four additions bring named actions to 146;
+*_BASE aliases are excluded from that count.
+
+Read-only T1 src/main.exe/game_types.h, MOTION.C and THINK.C at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied
+comparison context only. T1 uses different action identities; none is transferred
+as a T2 debug-symbol claim. The original T2 code, exact registration data and
+existing actor catalog establish the new names.
+
+Separate editor compile comparisons remain unadopted under
+.build/editor-kind-return-20261127/ and .build/editor-preview-selection-20261127/.
+The placement lookup's default-result form emits 72 bytes with different control
+flow; its inline-helper forms emit 64. Palette mode switches, scoped locals and
+actual preview-variable reuse retain or increase its register gap. Existing
+compiler-analysis context in read-only
+../tenchu-decomp-glitch-research/docs/compiler-facts.md and tools/regalloc.py at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 informs those comparisons; no source
+from that sibling is imported. Neither editor draft receives matching credit.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged totals are retained under
+.build/actor-notice-death-names-20261127/. No game runtime check or SDK recovery
+ran.

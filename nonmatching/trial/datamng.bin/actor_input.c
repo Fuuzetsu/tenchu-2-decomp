@@ -268,7 +268,7 @@ short UpdateCurrentActorInput(void)
                 }
             }
             else
-                ChangeCurrentActorAction(0x708, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_SUSPICIOUS_NOTICE, 1);
             ActorThinkingFlags = flags | ACTOR_AWARENESS_SUSPICIOUS;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;

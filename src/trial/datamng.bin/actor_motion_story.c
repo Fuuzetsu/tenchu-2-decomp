@@ -10,7 +10,7 @@ MotionRegistry ActorMotions_matushin_10[7] = {
     {ACTOR_ACTION_NORMAL_TURN_RIGHT, 662, 0},
     {ACTOR_ACTION_NORMAL_TURN_LEFT, 662, 0},
     {ACTOR_ACTION_READY_IDLE, 637, 0},
-    {0x0708, 1350, 0},
+    {ACTOR_ACTION_SUSPICIOUS_NOTICE, 1350, 0},
     {-1, -1, 0},
 };
 

@@ -9,7 +9,7 @@ int rand(void);
 #if !TRIAL_ACTOR_CONTROLS
 static inline void TryCorpseBloodPool(void)
 {
-    if (CurrentAction >= 0xb06)
+    if (CurrentAction >= ACTOR_ACTION_DEATH_SPECIAL_BASE)
         return;
     if (CurrentAction <= ACTOR_ACTION_DEATH_NORMAL)
         return;
@@ -83,7 +83,8 @@ void ControlCurrentActorDeath(void)
     }
     if (CurrentActorMotion->loop == -32768)
     {
-        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN || CurrentAction == 0xb0a)
+        if (CurrentAction == ACTOR_ACTION_DEATH_DROWN ||
+            CurrentAction == ACTOR_ACTION_DEATH_ANIMAL_WATER)
         {
             if (CurrentWaterDepth == WATER_SUBMERGED)
             {
@@ -105,18 +106,18 @@ void ControlCurrentActorDeath(void)
         }
         return;
     }
-    switch ((short)(CurrentActorMotion->action - 0xb06))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_DEATH_SPECIAL_BASE))
     {
-    case ACTOR_ACTION_DEATH_POISON - 0xb06:
+    case ACTOR_ACTION_DEATH_POISON - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         if (CurrentActorMotion->count == 1)
             SpawnHitBlood(GetModelWorldPoint(&CurrentActor->model->parts[2].coord, 0),
                 CurrentActorRotation->vy);
         break;
-    case 0:
+    case ACTOR_ACTION_DEATH_POISON_DART - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         if (CurrentActorMotion->count == 68)
             PlayActorVoice(CurrentActor, 24);
         break;
-    case ACTOR_ACTION_DEATH_DROWN - 0xb06:
+    case ACTOR_ACTION_DEATH_DROWN - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         for (mask = i = 0; i < 4; i++)
         {
             value = GetTerrainHeight(CurrentActorPosition->vx + CorpseProbeCorners[i][0] * 500,
@@ -132,7 +133,7 @@ void ControlCurrentActorDeath(void)
         CurrentActorPosition->vx += TerrainEscapeDirections[mask][0] * 500;
         CurrentActorPosition->vz += TerrainEscapeDirections[mask][1] * 500;
         /* Fall through to drowning playback after the shoreline probes. */
-    case 4:
+    case ACTOR_ACTION_DEATH_ANIMAL_WATER - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         CurrentActorVelocity->vy = 0;
         i = CurrentActor->turn / 2;
         if (CurrentActorRotation->vx > i)
@@ -158,13 +159,13 @@ void ControlCurrentActorDeath(void)
                 SpawnCurrentActorSplash(2);
         }
         break;
-    case ACTOR_ACTION_DEATH_STEALTH_FRONT - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_BACK - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_RIGHT - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_LEFT - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_FALLING - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_CROUCHING - 0xb06:
-    case ACTOR_ACTION_DEATH_STEALTH_DRAWING - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_FRONT - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_BACK - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_RIGHT - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_LEFT - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_FALLING - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_CROUCHING - ACTOR_ACTION_DEATH_SPECIAL_BASE:
+    case ACTOR_ACTION_DEATH_STEALTH_DRAWING - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         if (!PlayerActor->target ||
             (CurrentActorPosition->vy != PlayerActor->position->vy &&
              CurrentActorMotion->action != ACTOR_ACTION_DEATH_STEALTH_FALLING) ||
