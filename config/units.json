@@ -9456,6 +9456,20 @@
       ]
     },
     {
+      "start": "0x43d78",
+      "size": 1376,
+      "source": "src/trial.exe/menu_card_format.c",
+      "functions": [
+        "UpdateTrialCardFormat"
+      ],
+      "gp_externs": [
+        "TrialMenuRepeatTicks",
+        "TrialMenuFormatPhase",
+        "TrialMenuConfirmationChoice",
+        "TrialMenuPressedInput"
+      ]
+    },
+    {
       "start": "0x461c0",
       "size": 292,
       "source": "src/trial.exe/menu_text.c",

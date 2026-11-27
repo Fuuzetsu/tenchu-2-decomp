@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 496 |
-| TRIAL.EXE | 501 |
+| TRIAL.EXE | 502 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,430 |
+| Total, counting shared functions once per image | 1,431 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -84,6 +84,8 @@ Using the loaded resource pointer for each archive entry recovers the remaining
 model/header registers without changing upload, remapping or resource lifetimes.
 The trial menu dispatcher now matches all 2,204 text bytes and its 40-byte
 switch table, including settings commit/rollback and mission-launch exits.
+The complete 1,376-byte trial card-format controller also matches, including
+both two-line unformatted notices and its original 56-byte frame.
 The complete trial mission controller also matches all 7,720 text bytes and its
 28-byte objective table, from resource setup through all objectives and cleanup.
 The related story character loader also matches all 940 bytes. Shared resource
@@ -126,9 +128,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 18 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 22 game/engine
+complete game source/data ownership or humanisation. TRIAL has 21 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 501 matching C, 22 drafts and six handwritten functions. Twenty-seven
+entries: 502 matching C, 21 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -354,9 +356,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,466 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,430 game-code total.
-Matching C owns 706,752 text bytes in 1,096 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,467 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,431 game-code total.
+Matching C owns 708,128 text bytes in 1,097 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21239,3 +21241,57 @@ humanisation. SDK recovery and game runtime verification remain outside the work
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks are added or run.
+
+
+## Complete trial card-format controller match (2026-11-28)
+
+Starting from 2d1637f, UpdateTrialCardFormat now matches all 1,376 bytes at
+80055578..80055ad8, including its 56-byte frame. Source moves from nonmatching/
+trial.exe/menu_card_format.c to src/trial.exe/menu_card_format.c. Each unformatted
+notice renders both its heading and detail through an ordinary inline helper.
+Keeping those two calls together in each branch recovers the original shared
+call tail and the last two differing instruction words. The existing compiler
+profile, ABI, state transitions, card flags, input priority and drawing remain
+unchanged. No artificial storage, register constraints or runtime checks are used.
+
+Current coverage is 1,431 matching game-function instances plus 36 retained SDK
+instances, with 69 tracked game drafts. TRIAL has 502 game matches, 21 drafts and
+six handwritten game functions. Its C text is 239,132 bytes / 378 units.
+Aggregate C text is 708,128 bytes / 1,097 units. Data totals remain 12,680 rodata,
+1,421 sdata and 125,347 data bytes / 213 data-only units.
+
+Ignored .build/format-source-order-20261128/ contains direct and helper forms
+with complete byte matches, the canonical source/listings and span hashes.
+.build/format-scheduler-20261128/ retains compiler intermediate dumps whose
+assembled object is identical to the ordinary baseline. The separate-call
+branch/join structure, rather than argument spelling, caused the scheduling gap.
+The sibling matching cookbook's shared-tail guidance supplied the diagnostic
+lead; SOURCES.md records its path and revision.
+
+Other static investigations remain outside coverage and leave canonical drafts
+unchanged:
+
+- Story-map loading: separate region cursors, cached minimum-X tests and paired
+  bounds declarations do not reproduce the original spilled traversal state.
+  Evidence: .build/story-map-matching-20261128/.
+- Actor sight: the complete 1,836-byte main draft has 37 differing words, all
+  stack-related, with a 104-byte versus 120-byte frame. Vector-value helpers do
+  not close the gap. Evidence: .build/sight-value-matching-20261128/.
+- Patrol stepping: named return paths and result locals do not recover the
+  original shared return blocks. Evidence: .build/patrol-outcome-matching-20261128/.
+- Terrain placement: neighbor-loop forms, signed height comparisons, category
+  tests, shared returns and ordinary parameter copies remain nonmatching.
+  Evidence: .build/terrain-place-matching-20261128/.
+- Mission play-list: complete card-request helpers retain its sixteen-word
+  publication/register gap. Evidence: .build/play-request-helper-20261128/.
+- Placement-kind lookup: inline search/conversion helpers, return locals and
+  sentinel forms do not reproduce the original failure-return narrowing.
+  Evidence: .build/placement-search-inline-20261128/.
+
+Continue remaining game/trial, standalone and module matches before humanisation.
+SDK recovery and game runtime verification remain outside the work; the full
+source-matching goal stays active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

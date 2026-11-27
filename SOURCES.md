@@ -24783,3 +24783,49 @@ remain unchanged. These diagnostics use only compilation and static comparisons.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks are added or run.
+
+
+## Trial card-format controller exact source (2026-11-28)
+
+Primary evidence is Japanese TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+UpdateTrialCardFormat at 80055578..80055ad8 now matches all 1,376 bytes from
+src/trial.exe/menu_card_format.c with pinned GCC 2.8.1 / maspsx and its existing
+four GP-relative globals. The original frame is 56 bytes; no data section is
+added. Both the input image hash and the complete compiled span are compared.
+
+The prior draft differed only at 80055a38/80055a3c: the normal unformatted
+notice's Y-coordinate setup and text load exchanged order. Diagnostic compiler
+dumps reproduce the baseline object exactly. They show separate first-line
+call blocks before a shared detail-line block, followed by late call-tail merging.
+Placing both text calls within each real notice branch reproduces the original
+words. Direct duplicated paragraphs and the ordinary inline two-line helper both
+match; the helper retains the existing catalog reload after the heading call.
+This is source-structure evidence, not proof of the original spelling or helper
+name. No additional loads/stores, fake parameters, padding, fixed registers,
+compiler flags or runtime validation are introduced.
+
+Read-only diagnostic knowledge comes from ../tenchu-decomp-glitch-research at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511:
+docs/matching-cookbook.md, especially section 3.2 on shared return/call tails,
+and docs/compiler-facts.md's jump/cross-jump discussion. The notes establish
+why final shared assembly does not uniquely imply shared source statements;
+T2's complete byte match is the acceptance evidence. No sibling implementation
+is imported. Context review in ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 includes src/main.exe/HUMAN.C,
+src/main.exe/THINK.C and docs/toolchain.md. T1 SearchTarget has different sight
+logic and does not justify filling T2's unexplained frame interval.
+
+Ignored evidence is .build/format-source-order-20261128/ and
+.build/format-scheduler-20261128/. Canonical hashes:
+source 9dc93d017acf6881a14e3512c35e64e536e91c697d83a71dc3dbf4bb2bf63f76;
+text 2e28a6f8d21794e0cc34339ef89a857ad039a80b00c0de80bb519e8cc7c9a05b.
+
+Negative story-map, sight, patrol, terrain-placement, play-list and placement-kind
+investigations are listed in PLAN.md with their ignored evidence directories.
+No canonical draft, matching count or compiler profile changes on their behalf.
+Their source/disassembly comparisons are static; no game runtime checks run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

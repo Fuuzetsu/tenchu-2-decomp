@@ -10,8 +10,13 @@ static inline void SetFormatTextColor(int red, int green, int blue)
     MenuFontSprite->b = blue;
 }
 
-/* Complete 1,376-byte draft. Only the unformatted notice's text load and
- * Y-coordinate setup exchange order at 80055a38/80055a3c. */
+static inline void DrawUnformattedCardNotice(char **messages, char *text)
+{
+    DrawCenteredTrialMenuText(text, 0, -30, -1);
+    DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL],
+                             0, -10, -1);
+}
+
 int UpdateTrialCardFormat(int copy_destination)
 {
     char *choices[2] = {MenuCardChoices[0], MenuCardChoices[1]};
@@ -111,13 +116,11 @@ int UpdateTrialCardFormat(int copy_destination)
         }
     } else if (TrialMenuFormatPhase == TRIAL_FORMAT_UNFORMATTED_NOTICE) {
         if (copy_destination)
-            DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_COPY_DESTINATION],
-                                     0, -30, -1);
+            DrawUnformattedCardNotice(messages,
+                                      messages[TRIAL_CARD_MESSAGE_COPY_DESTINATION]);
         else
-            DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_UNFORMATTED],
-                                     0, -30, -1);
-        DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL],
-                                 0, -10, -1);
+            DrawUnformattedCardNotice(messages,
+                                      messages[TRIAL_CARD_MESSAGE_UNFORMATTED]);
         DrawMenuButtonPrompts(0xb1, -1, -1);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
