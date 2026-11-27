@@ -8340,6 +8340,18 @@
       ]
     },
     {
+      "start": "0x3b614",
+      "size": 612,
+      "source": "src/trial.exe/map_decode.c",
+      "functions": [
+        "DecodeTrialMap"
+      ],
+      "gp_externs": [
+        "TrialLayoutObjectCount",
+        "TrialPlacementCount"
+      ]
+    },
+    {
       "start": "0x3d950",
       "size": 444,
       "source": "src/trial.exe/terrain_build.c",

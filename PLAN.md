@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 488 |
+| TRIAL.EXE | 489 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,407 |
+| Total, counting shared functions once per image | 1,408 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,9 +72,9 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 35 game/engine
+complete game source/data ownership or humanisation. TRIAL has 34 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 488 matching C, 35 drafts and six handwritten functions. Twenty-seven
+entries: 489 matching C, 34 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -297,9 +297,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,443 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,407 game-code total.
-Matching C owns 658,884 text bytes in 1,073 units, plus 12,224 rodata, 1,421 sdata
+The total of 1,444 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,408 game-code total.
+Matching C owns 659,496 text bytes in 1,074 units, plus 12,224 rodata, 1,421 sdata
 and 125,291 data bytes with 211 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -335,7 +335,9 @@ terrain face shader also matches all 1,584 bytes, with explicit bank/kind/corner
 table dimensions and matching source for 244 bytes of lighting/corner data.
 The chunk bounds, rotation corners, six visibility-limit rows and ten theme
 resource paths now have matching C ownership too, adding 315 initialized bytes.
-There are 93 remaining nonmatching draft instances across the game-code scope.
+The packed trial-map decoder now matches all 612 bytes, including its 48-byte
+frame, mission-record placement accesses and signed object-height comparison.
+There are 92 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -20031,3 +20033,38 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and unchanged totals are in the ignored ledge
 comparison directory. No game runtime check or SDK recovery ran.
+
+
+## Packed trial-map decoder matching (2026-11-27)
+
+Starting from 04440f5, DecodeTrialMap at 8004ce14 now matches all 612 original
+bytes and its 48-byte frame in src/trial.exe/map_decode.c. The complete draft is
+promoted into the build manifest. Advancing the two-byte input-cell pointer,
+initializing the expanded-cell pointer before clearing, and retaining the
+original loop-update order recover both input cursors and register allocation.
+The existing TrialEditorMission type establishes placement offset 0x1280;
+accessing its placements restores the original mission-base addressing. A real
+signed-short object-height local recovers the final signed comparison.
+
+The decoder expands all 1,024 cells and applies twenty placement slots. Preserve
+the two six-bit indices and two-bit rotations, live terrain-definition reads,
+variant lookup, unknown-byte clearing and empty-placement sentinel. Duplicate
+placements still count separately, with the last slot replacing a cell's tag;
+the object count falls only while that cell contains an object. The original
+height/action predicates and first-group terrain replacement remain intact.
+No padding local, register constraint, custom compiler profile or SDK source is
+introduced. Whole-image ownership and other semantic questions remain open.
+
+TRIAL now has 489 matching game C functions, 34 nonmatching drafts and six
+handwritten game functions among its 529 bounded entries. Matching totals are
+1,408 game plus 36 retained SDK instances, with 92 game-code drafts remaining.
+TRIAL C text is 210,436 bytes / 365 units; overall C text is 659,496 bytes / 1,074
+units. All data, assembly and named-action coverage totals stay unchanged.
+Ignored .build/trial-map-decode-20261127/ retains source alternatives and the
+canonical exact-span hash. Continue the other main/trial engine and standalone
+matches, humanisation and code/data ownership; the complete goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/trial-map-decode-20261127/. No game runtime check or SDK recovery ran.

@@ -23726,3 +23726,51 @@ pairs. Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. Logs and unchanged coverage totals are retained in that directory.
 No game runtime checks or SDK recovery ran; exact matching and the full goal
 remain incomplete.
+
+
+## T2 packed trial-map decoder exact source (2026-11-27)
+
+Starting from 04440f5, src/trial.exe/map_decode.c recovers DecodeTrialMap at
+8004ce14..8004d078, file offset 0x3b614, length 612. Primary evidence is the
+TRIAL.EXE pinned by config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The ordinary G8 profile with TrialLayoutObjectCount / TrialPlacementCount GP
+externs reproduces all 153 instruction words and the 48-byte frame exactly.
+Original and linked span SHA-256:
+5204237851779e414df4292f8f61ce9f5010b05d940e9f65a712ffa640b3cdd7.
+
+The existing include/trial_editor.h defines the 8 KiB mission record at
+800bab18, with twenty 164-byte placements at offset 0x1280 / 800bbd98. The
+original loads their kind, row and column from base-relative offsets
+0x1280 / 0x1282 / 0x1281. Using this already-recovered record instead of its
+standalone placement alias reproduces that addressing without changing types.
+No sibling source or new debug-symbol identity is imported in this increment.
+
+The first loop expands 1,024 two-byte packed cells into the twelve-byte cells at
+800bccb0. Explicitly advancing its actual packed-cell pointer reproduces the
+separate terrain/object address induction. The expanded-cell pointer is already
+initialized for the preceding clear; the loop increments index, input and output
+in that order. The saved registers and frame follow without unused locals or
+manual assembly. A signed-short object_height local preserves the original
+signed slti comparison after extracting the packed height's high byte. All
+reloads around FindTrialTerrainVariant at 8004cd90 remain in the exact code.
+
+The second loop retains duplicate-placement behavior: every used slot increments
+the placement count and overwrites the cell's tag; only a still-present object
+decrements the object count. Its height >= 6, action high nibble 0x5000 and absent
+0x431 action-bit predicates remain unchanged. Replacement clears model/variant,
+takes the first terrain group's first tile and reloads its height/action metadata.
+Terrain/object rotations, the placement sentinel and unknown byte +9 are retained.
+These conclusions come from original instructions and the matching source;
+no game runtime check is added or run.
+
+Ignored .build/trial-map-decode-20261127/canonical-match.json records source and
+span hashes, the 612-byte size and ordinary GP bindings. Source alternatives and
+their compile logs remain ignored. Matching coverage rises by one game function
+and 612 text bytes; no data or SDK ownership changes. The other matching,
+humanisation and code/data-boundary work remains incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/trial-map-decode-20261127/. No game runtime check or SDK recovery ran.
