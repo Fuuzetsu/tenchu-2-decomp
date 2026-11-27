@@ -75,7 +75,7 @@ void ControlColoredRice(ItemSlot *slot)
             if (ActorCollisions[collision].offset.flags & COLLISION_BODY) {
                 CurrentActor = ActorCollisions[collision].owner;
                 if (CurrentActor == object->owner && CurrentActor->state < 6 &&
-                    CurrentActor->motion.action != 0x513) {
+                    CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT) {
                     ItemMarkerPositions[object->state] = 0;
                     if (!(CurrentActor->flags & 0xf00) && CurrentActor->state != 10 &&
                         CurrentActor->state != 11) {
@@ -83,7 +83,7 @@ void ControlColoredRice(ItemSlot *slot)
                         CurrentActorMotion = &CurrentActor->motion;
                         if (CameraMode != CAMERA_WAIT_RECOVERY && CameraMode != CAMERA_HOLD &&
                             !(CurrentActor->flags & 0x7000))
-                            ChangeCurrentActorAction(0x800, 1);
+                            ChangeCurrentActorAction(ACTOR_ACTION_PICKUP_ITEM, 1);
                         CurrentActor->inventory[slot->item]++;
                         NotifyItemPickup(slot->item);
                         RefreshActorItemSelection(CurrentActor);

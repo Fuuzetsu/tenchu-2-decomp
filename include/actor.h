@@ -86,6 +86,32 @@ enum ActorAction {
     ACTOR_ACTION_LEDGE_SHIMMY_LEFT = 0x403,
     ACTOR_ACTION_LEDGE_CLIMB = 0x410,
 
+    ACTOR_ACTION_WATER_BASE = ACTOR_STATE_WATER << 8,
+    ACTOR_ACTION_WATER_WADE_FORWARD = 0x500,
+    ACTOR_ACTION_WATER_WADE_BACKWARD = 0x501,
+    /* Surfacing and surface-hurt recovery share this transition to water idle. */
+    ACTOR_ACTION_WATER_SURFACE = 0x510,
+    ACTOR_ACTION_WATER_SWIM_FORWARD = 0x511,
+    ACTOR_ACTION_WATER_IDLE = 0x512,
+    /* Fast underwater strokes can breach into the long-jump action. */
+    ACTOR_ACTION_WATER_JUMP_OUT = 0x513,
+    ACTOR_ACTION_WATER_GRAPPLE_AIM = 0x514,
+    ACTOR_ACTION_WATER_GRAPPLE_RELEASE = 0x515,
+    ACTOR_ACTION_WATER_CLIMB_OUT = 0x520,
+    ACTOR_ACTION_WATER_DIVE = 0x521,
+    ACTOR_ACTION_WATER_ENTER = 0x522,
+    ACTOR_ACTION_UNDERWATER_IDLE = 0x530,
+    /* Direction-only steering halves velocity; jump selects a stroke. */
+    ACTOR_ACTION_UNDERWATER_STEER = 0x531,
+    ACTOR_ACTION_UNDERWATER_TURN = 0x532,
+    ACTOR_ACTION_UNDERWATER_STROKE = 0x533,
+    /* Repeated jump input selects the clip and the faster breath drain. */
+    ACTOR_ACTION_UNDERWATER_FAST_STROKE = 0x534,
+    ACTOR_ACTION_UNDERWATER_PICKUP = 0x535,
+    /* Held crouch at the surface displays the pipe and restores breath. */
+    ACTOR_ACTION_WATER_HIDE = 0x536,
+    ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE = 0x537,
+
     ACTOR_ACTION_JUMP_BASE = ACTOR_STATE_JUMP << 8,
     ACTOR_ACTION_JUMP_NEUTRAL = 0x600,
     ACTOR_ACTION_JUMP_FORWARD = 0x601,
@@ -110,6 +136,9 @@ enum ActorAction {
     ACTOR_ACTION_TAUNT = 0x70d,
 
     ACTOR_ACTION_ITEM_BASE = ACTOR_STATE_ITEM << 8,
+    ACTOR_ACTION_PICKUP_ITEM = 0x800,
+    /* Main-game crouching selects this after collecting a body's inventory. */
+    ACTOR_ACTION_SEARCH_BODY = 0x801,
     /* The same aim/release pair serves both the grapple and shuriken. */
     ACTOR_ACTION_AIM_THROW = 0x802,
     ACTOR_ACTION_RELEASE_THROW = 0x803,

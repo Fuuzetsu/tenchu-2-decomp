@@ -28,24 +28,24 @@ short ControlCurrentActorWater(void)
         {
         case ACTOR_ACTION_NORMAL_FORWARD:
         case ACTOR_ACTION_READY_FORWARD:
-            CurrentAction = 0x500;
+            CurrentAction = ACTOR_ACTION_WATER_WADE_FORWARD;
             break;
         case ACTOR_ACTION_NORMAL_BACKWARD:
         case ACTOR_ACTION_READY_BACKWARD:
-            CurrentAction = 0x501;
+            CurrentAction = ACTOR_ACTION_WATER_WADE_BACKWARD;
             break;
-        case 0x530:
-        case 0x531:
-        case 0x532:
-        case 0x533:
-        case 0x534:
-        case 0x535:
-        case 0x536:
-        case 0x537:
+        case ACTOR_ACTION_UNDERWATER_IDLE:
+        case ACTOR_ACTION_UNDERWATER_STEER:
+        case ACTOR_ACTION_UNDERWATER_TURN:
+        case ACTOR_ACTION_UNDERWATER_STROKE:
+        case ACTOR_ACTION_UNDERWATER_FAST_STROKE:
+        case ACTOR_ACTION_UNDERWATER_PICKUP:
+        case ACTOR_ACTION_WATER_HIDE:
+        case ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE:
             CurrentActorRotation->vx = 0;
-        case 0x510:
-        case 0x511:
-        case 0x512:
+        case ACTOR_ACTION_WATER_SURFACE:
+        case ACTOR_ACTION_WATER_SWIM_FORWARD:
+        case ACTOR_ACTION_WATER_IDLE:
 recover:
             RecoverCurrentActor();
             restart = 1;
@@ -56,36 +56,36 @@ recover:
     case WATER_SWIMMING:
         switch (CurrentAction)
         {
-        case 0x534:
+        case ACTOR_ACTION_UNDERWATER_FAST_STROKE:
             if (!(CurrentInput & PAD_CROUCH))
             {
-                CurrentAction = 0x513;
+                CurrentAction = ACTOR_ACTION_WATER_JUMP_OUT;
                 break;
             }
-        case 0x533:
+        case ACTOR_ACTION_UNDERWATER_STROKE:
             if (CurrentInput & PAD_CROUCH)
             {
-                CurrentAction = 0x536;
+                CurrentAction = ACTOR_ACTION_WATER_HIDE;
                 CurrentActorRotation->vx = 0;
                 break;
             }
-        case 0x530:
-        case 0x531:
-        case 0x532:
-        case 0x535:
-        case 0x537:
-            CurrentAction = 0x510;
+        case ACTOR_ACTION_UNDERWATER_IDLE:
+        case ACTOR_ACTION_UNDERWATER_STEER:
+        case ACTOR_ACTION_UNDERWATER_TURN:
+        case ACTOR_ACTION_UNDERWATER_PICKUP:
+        case ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE:
+            CurrentAction = ACTOR_ACTION_WATER_SURFACE;
             break;
-        case 0x510:
-        case 0x511:
-        case 0x512:
-        case 0x513:
-        case 0x514:
-        case 0x515:
-        case 0x520:
-        case 0x521:
-        case 0x522:
-        case 0x536:
+        case ACTOR_ACTION_WATER_SURFACE:
+        case ACTOR_ACTION_WATER_SWIM_FORWARD:
+        case ACTOR_ACTION_WATER_IDLE:
+        case ACTOR_ACTION_WATER_JUMP_OUT:
+        case ACTOR_ACTION_WATER_GRAPPLE_AIM:
+        case ACTOR_ACTION_WATER_GRAPPLE_RELEASE:
+        case ACTOR_ACTION_WATER_CLIMB_OUT:
+        case ACTOR_ACTION_WATER_DIVE:
+        case ACTOR_ACTION_WATER_ENTER:
+        case ACTOR_ACTION_WATER_HIDE:
         case ACTOR_ACTION_JUMP_LONG:
         case ACTOR_ACTION_GRAPPLE_PULL:
         case 0xa16:
@@ -93,19 +93,19 @@ recover:
         default:
             if (CurrentActor->state == ACTOR_STATE_WATER)
             {
-                CurrentAction = 0x512;
+                CurrentAction = ACTOR_ACTION_WATER_IDLE;
                 restart = 1;
             }
             else if (CurrentActor->state == ACTOR_STATE_CROUCH)
             {
                 PlayActorVoice(CurrentActor, 26);
-                CurrentAction = 0x536;
+                CurrentAction = ACTOR_ACTION_WATER_HIDE;
             }
             else
             {
                 CurrentActorPosition->vx += CurrentActorVelocity->vx * 2;
                 CurrentActorPosition->vz += CurrentActorVelocity->vz * 2;
-                CurrentAction = 0x522;
+                CurrentAction = ACTOR_ACTION_WATER_ENTER;
                 if (CurrentActor == PlayerActor)
                     CameraMode = CAMERA_NORMAL;
             }
@@ -117,18 +117,18 @@ recover:
     case WATER_SUBMERGED:
         switch (CurrentAction)
         {
-        case 0x530:
-        case 0x531:
-        case 0x532:
-        case 0x533:
-        case 0x534:
-        case 0x535:
-        case 0x537:
-        case 0x521:
+        case ACTOR_ACTION_UNDERWATER_IDLE:
+        case ACTOR_ACTION_UNDERWATER_STEER:
+        case ACTOR_ACTION_UNDERWATER_TURN:
+        case ACTOR_ACTION_UNDERWATER_STROKE:
+        case ACTOR_ACTION_UNDERWATER_FAST_STROKE:
+        case ACTOR_ACTION_UNDERWATER_PICKUP:
+        case ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE:
+        case ACTOR_ACTION_WATER_DIVE:
         case 0xa04:
             break;
         default:
-            CurrentAction = 0x530;
+            CurrentAction = ACTOR_ACTION_UNDERWATER_IDLE;
             break;
         }
         break;

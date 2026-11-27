@@ -23051,3 +23051,70 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored card-poll evidence directory retains both logs,
 verification.json and verified aggregate totals. No game runtime checks or new
 SDK recovery are added or run; remaining matching and humanisation stay open.
+
+
+## T2 water, pickup and body-search action identities (2026-11-27)
+
+Starting from c6d225e, the matching water selectors at GAME 80022998 / 1,100
+and TRIAL 800229e8 / 1,204, plus their swimming handlers at GAME 800265e4 /
+6,888 and TRIAL 80026048 / 7,108, establish all nineteen actions in the water
+family. Normal/ready forward and backward become 500/501 wading. Surfacing
+and surface-hurt recovery use 510 before 512 water idle; up selects 511 surface
+swimming. The bank test selects 520 climbing out, jump in sufficiently deep
+water selects 521 diving, and entry from other states selects 522. Fast strokes
+at the surface without crouch select 513, whose completion enters long jump.
+514/515 aim and release the grapple, including their original failure recovery.
+
+Underwater idle 530 selects 531 direction-only steering, 533 strokes or 537
+breath-item use. Steering halves velocity; the turn action 532, selected by
+jump+crouch during a stroke, adds 2048 to yaw on completion. The seven-entry
+logical input history is filled by src/game.exe/pad_history.c; at least three
+jump-bearing entries promote 533 to 534. The matching actor dispatcher at GAME
+8001ee58 / 1,196 and TRIAL 8001f2ac / 1,196 drains breath every ten ticks for
+normal underwater actions and every six for 534. No RNG, history age or motion
+loop convention changes.
+
+CommonMotionRegistrations maps 533/534 to clip IDs 16/17. A static read of all
+72 R/A/T_00..23.mot members in their corresponding game CAB files finds clip 16
+with duration 28, forward speed 52 and side speed zero; clip 17 has duration 14,
+forward speed 89 and side speed zero. This directly supports STROKE and
+FAST_STROKE. The reader follows LoadMotion's offset table and MotionData's six
+signed halfword header fields. It checks the existing JP volume SHA-256
+(e7101bc7aedf9369981626fcd4c08c709a66350329da9cea55ced3002e45c770)
+and GAME identity before reading. The script and per-member hashes are ignored
+under .build/water-action-names-20261127/; no asset enters source control.
+
+Held crouch selects 536 water hiding, showing model 23 (ITEM_PIPE_MODEL),
+restoring breath through the dispatcher's default path and hiding from observers
+outside the water state. It retains its own camera pose and damage cleanup.
+537 consumes ITEM_BREATH_RESTORE at frame one and invokes RestoreActorBreath at
+half duration. These actions remain distinct from ordinary underwater swimming.
+The four swimming training lessons retain their exact action checks.
+
+Main/trial item-pickup controllers, main poisoned/colored rice and unlock-item
+callers establish 800 PICKUP_ITEM and 535 UNDERWATER_PICKUP. The unsigned-short
+range for the latter still accepts only 533..535; other underwater actions retain
+the original land-pickup request. The main crouching controller at 80024b40 /
+2,304 selects 801 SEARCH_BODY only after collecting nonzero inventory from the
+body. Inventory halving, the reused resurrection-slot searched marker and the
+trial omission remain unchanged. The common/player registrations name 23 action
+fields without changing clip identifiers, cache pointers or sentinels.
+
+Read-only T1 comparison used ../tenchu-decomp/src/main.exe/MOTION.C::ActSWIM
+and src/main.exe/game_types.h at 78c1d9725eb5bd7da87b974ab87a3395f36619d8;
+those files were clean. T1 has related surface-swim/exit concepts but different
+IDs and control logic. T2 selectors, callers and motion headers establish the
+names here; no T1 debug identity or implementation is asserted for these actions.
+
+The source preserves the dive's shallow-water fallback overwrite and TRIAL's
+retained initial escape vector. Five affected complete draft objects have equal
+before/after hashes under their proper GP/G0 settings. The snapshot, field-count
+and object evidence is ignored in .build/water-action-names-20261127/.
+This adds 21 names, no function match and no data ownership. No SDK recovery or
+game runtime check is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored water-action evidence directory retains both logs,
+verification.json and unchanged aggregate totals. Remaining matching and
+humanisation stay open; no game runtime checks or SDK recovery ran.

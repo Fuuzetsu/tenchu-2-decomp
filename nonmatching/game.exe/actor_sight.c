@@ -57,7 +57,7 @@ int CheckActorSight(Actor *actor)
     {
         if (ActorFacingAngle >= 350 && crouched)
             return ACTOR_SIGHT_UNSEEN;
-        if (target->motion.action == 0x536 && actor->state != ACTOR_STATE_WATER)
+        if (target->motion.action == ACTOR_ACTION_WATER_HIDE && actor->state != ACTOR_STATE_WATER)
             return ACTOR_SIGHT_LOST;
         ActorSightRanges[0].notice = actor->sight_range;
         ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
@@ -72,8 +72,8 @@ int CheckActorSight(Actor *actor)
         position.vy -= (short)actor->height;
         if (target->flags & ACTOR_IN_WATER)
         {
-            if (target->state != ACTOR_STATE_WATER || target->motion.action == 0x500 ||
-                target->motion.action == 0x501)
+            if (target->state != ACTOR_STATE_WATER || target->motion.action == ACTOR_ACTION_WATER_WADE_FORWARD ||
+                target->motion.action == ACTOR_ACTION_WATER_WADE_BACKWARD)
                 height = 1300;
             else
                 height = 0;

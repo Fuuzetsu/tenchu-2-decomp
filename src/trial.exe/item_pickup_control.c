@@ -59,14 +59,15 @@ void ControlItemPickup(ItemSlot *slot)
                         CurrentActor->kind != 0xe5 && CurrentActor->kind != 0x1a &&
                         (slot->item != TRIAL_ITEM_DOCUMENT || CurrentActor == PlayerActor) &&
                         !(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
-                        CurrentActor->motion.action != 0x513) {
+                        CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT) {
                         CurrentActorRotation = CurrentActor->rotation;
                         CurrentActorMotion = &CurrentActor->motion;
                         if (CameraMode != CAMERA_WAIT_RECOVERY && CameraMode != CAMERA_HOLD &&
                             !(CurrentActor->flags & ACTOR_AIRBORNE))
                             ChangeCurrentActorAction(
-                                (unsigned int)((unsigned short)CurrentActor->motion.action - 0x533) < 3 ?
-                                0x535 : 0x800, 1);
+                                (unsigned int)((unsigned short)CurrentActor->motion.action -
+                                    ACTOR_ACTION_UNDERWATER_STROKE) < 3 ?
+                                ACTOR_ACTION_UNDERWATER_PICKUP : ACTOR_ACTION_PICKUP_ITEM, 1);
                         switch (slot->item) {
                         case TRIAL_ITEM_DOCUMENT:
                             TrialItemCarriers[0] = CurrentActor;

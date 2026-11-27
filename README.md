@@ -22,7 +22,7 @@ for drafts. Historical fixture results and commands below are retained as record
 they are not a verification queue. Build-tool tests/lint and byte comparisons
 remain the checks used for implementation commits.
 
-Ninety-eight verified actor action codes now have names shared by movement,
+One hundred nineteen verified actor action codes now have names shared by movement,
 AI, actor/item controls, camera and training consumers. Normal/ready movement
 and crouching names connect their input handlers to 804 motion-registration
 fields. Combat names cover combo branches, airborne attacks, guard recoil and
@@ -37,6 +37,11 @@ drawn-idle guard fallback, jump's neutral-clip fallback and ledge controller's
 failed-grip request overwrite retain their original behavior. Motion actions remain
 distinct from motion IDs, callback phases and inventory kinds. This humanisation
 preserves existing matching coverage; the remaining drafts still need exact matches.
+Nineteen water actions now connect wading, surfacing, strokes, diving, hiding,
+grappling and the breath item to their control, damage, AI, camera and training
+consumers. Pickup and body-search actions are named too, completing another 23
+motion-registration fields. The original clip headers distinguish the normal
+and fast strokes; dive completion can still overwrite the shallow-water fallback.
 
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.

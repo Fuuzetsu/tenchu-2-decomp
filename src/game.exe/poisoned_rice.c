@@ -145,14 +145,16 @@ void ControlPoisonedRice(ItemSlot *slot)
                     RestoreActorIdleThinking(object->target.actor);
                 CurrentActor = ActorCollisions[collision].owner;
                 if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
-                    CurrentActor->motion.action != 0x513 &&
+                    CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT &&
                     (!(CurrentActor->flags & ACTOR_AWARENESS_MASK) || CurrentActor == object->owner)) {
                     CurrentActorRotation = CurrentActor->rotation;
                     CurrentActorMotion = &CurrentActor->motion;
                     if (!(CurrentActor->flags & ACTOR_AIRBORNE) &&
                         (unsigned int)(CurrentActor->kind - 0x72) > 3)
                         ChangeCurrentActorAction((CurrentActor->kind & 0xf8) == 0x78 ? 0x70f :
-                            (unsigned int)((unsigned short)CurrentActor->motion.action - 0x533) < 3 ? 0x535 : 0x800, 1);
+                            (unsigned int)((unsigned short)CurrentActor->motion.action -
+                                ACTOR_ACTION_UNDERWATER_STROKE) < 3 ?
+                            ACTOR_ACTION_UNDERWATER_PICKUP : ACTOR_ACTION_PICKUP_ITEM, 1);
                     if (CurrentActor != object->owner) {
                         CurrentActor->flags |= CurrentMap == 12 ? ACTOR_BURNING : ACTOR_POISONED;
                     } else {

@@ -26,14 +26,14 @@ int DispatchCurrentActorState(void)
             if (CurrentActor->breath != 0)
                 CurrentActor->breath--;
             /* These hurt actions also perform the periodic underwater drain. */
-        case 0x530:
-        case 0x531:
-        case 0x532:
-        case 0x533:
-        case 0x534:
-        case 0x535:
+        case ACTOR_ACTION_UNDERWATER_IDLE:
+        case ACTOR_ACTION_UNDERWATER_STEER:
+        case ACTOR_ACTION_UNDERWATER_TURN:
+        case ACTOR_ACTION_UNDERWATER_STROKE:
+        case ACTOR_ACTION_UNDERWATER_FAST_STROKE:
+        case ACTOR_ACTION_UNDERWATER_PICKUP:
             interval = 10;
-            if (CurrentActorMotion->action == 0x534)
+            if (CurrentActorMotion->action == ACTOR_ACTION_UNDERWATER_FAST_STROKE)
                 interval = 6;
             if (CurrentActor->breath != 0)
             {
@@ -68,7 +68,7 @@ int DispatchCurrentActorState(void)
         if ((((CurrentInput & PAD_NEXT_ITEM) && (~CurrentActor->pad.previous & PAD_NEXT_ITEM)) ||
              ((CurrentInput & PAD_PREVIOUS_ITEM) && (~CurrentActor->pad.previous & PAD_PREVIOUS_ITEM))) &&
             CurrentActor->state != ACTOR_STATE_DEATH && CurrentActor->state != ACTOR_STATE_HURT &&
-            CurrentActor->state != ACTOR_STATE_ITEM && CurrentActorMotion->action != 0x514)
+            CurrentActor->state != ACTOR_STATE_ITEM && CurrentActorMotion->action != ACTOR_ACTION_WATER_GRAPPLE_AIM)
         {
             SelectActorItem(CurrentActor, (((unsigned short)CurrentInput >> 8) ^ 1) & 1);
             PlayActorSound(0, 5);

@@ -38,7 +38,7 @@ void ControlCurrentActorDamage(void)
         case ACTOR_ACTION_USE_RESTORATIVE:
             if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
                 DropHeldActorItem(CurrentActor, 0, CurrentActor->active_item);
-        case 0x536:
+        case ACTOR_ACTION_WATER_HIDE:
         case ACTOR_ACTION_BLOW_ITEM:
             HideHeldActorItem();
             break;
@@ -186,7 +186,7 @@ void ControlCurrentActorDamage(void)
             return;
         }
         if (damage == 0 && (CurrentActor->state == ACTOR_STATE_HURT ||
-            (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action > 0x50f)))
+            (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action >= ACTOR_ACTION_WATER_SURFACE)))
         {
             CurrentAction = CurrentActorMotion->action;
             CurrentActionSpeed = 0;
@@ -301,7 +301,7 @@ void ControlCurrentActorDamage(void)
         point.vy = ActorCollisions[CurrentActor->hit_collision].position.vy;
         point.vz = ActorCollisions[hit].position.vz;
         value = CurrentAction == ACTOR_ACTION_GUARD_RECOIL ||
-            CurrentAction == ACTOR_ACTION_READY_BACKWARD || CurrentAction == 0x501;
+            CurrentAction == ACTOR_ACTION_READY_BACKWARD || CurrentAction == ACTOR_ACTION_WATER_WADE_BACKWARD;
         if (!value && (CurrentActor->flags & ACTOR_WEAPON_DRAWN) &&
             (CurrentAction == ACTOR_ACTION_READY_GUARD ||
              (CurrentActor != PlayerActor && (CurrentInput & PAD_DOWN)) ||
@@ -480,8 +480,8 @@ void ControlCurrentActorDamage(void)
         ShowActorHealth(CurrentActor);
         StoryDamage += damage < 1 ? 1000 : damage * 10;
     }
-    if (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action > 0x50f &&
-        CurrentActorMotion->action != 0x520)
+    if (CurrentActor->state == ACTOR_STATE_WATER && CurrentActorMotion->action >= ACTOR_ACTION_WATER_SURFACE &&
+        CurrentActorMotion->action != ACTOR_ACTION_WATER_CLIMB_OUT)
     {
         if (!CurrentActor->health)
             CurrentAction = 0xb08;

@@ -17,7 +17,7 @@ void UpdateAndDrawActors(void)
     for (i = 0; i < VisibleActorCount; i++) {
         actor = VisibleActors[i];
         if (actor == PlayerActor) {
-            if (actor->state == ACTOR_STATE_LEDGE || actor->motion.action == 0x520)
+            if (actor->state == ACTOR_STATE_LEDGE || actor->motion.action == ACTOR_ACTION_WATER_CLIMB_OUT)
                 ModelOrderingBias = -10;
             ModelDrawMode = 0x8000;
         } else

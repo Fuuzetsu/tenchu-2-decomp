@@ -178,7 +178,8 @@ void UpdateCamera(void)
         rotation.vz = CameraActor->rotation->vz;
         if (CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK ||
             CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN ||
-            CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN || CameraActor->motion.action == 0x532)
+            CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN ||
+            CameraActor->motion.action == ACTOR_ACTION_UNDERWATER_TURN)
             rotation.vy = held_yaw;
         SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
         goto apply;
@@ -206,22 +207,22 @@ stationary:
         difference.vrx = difference.vry = difference.vrz = 0;
         goto apply;
     }
-    if ((CameraActor->motion.action & 0xff00) == 0x500) {
+    if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_WATER_BASE) {
         CameraAimPitch = CameraAimYaw = 0;
-        if (CameraActor->motion.action == 0x536) {
+        if (CameraActor->motion.action == ACTOR_ACTION_WATER_HIDE) {
             pose_index = 15;
             CameraMode = CAMERA_SWIM;
             SolveCameraPlacement(CameraActor->rotation, CameraPoses[pose_index][0].points, &difference);
-        } else if (CameraActor->motion.action < 0x502) {
+        } else if (CameraActor->motion.action <= ACTOR_ACTION_WATER_WADE_BACKWARD) {
             CameraMode = CAMERA_NORMAL;
             SolveCameraPlacement(CameraActor->rotation, CameraPoses[0][drawn].points, &difference);
         } else {
             CameraMode = CAMERA_SWIM;
-            selection = CameraActor->motion.action >= 0x521;
+            selection = CameraActor->motion.action >= ACTOR_ACTION_WATER_DIVE;
             SolveCameraPlacement(CameraActor->rotation, CameraPoses[CameraMode][selection].points,
                 &difference);
             CameraSnap = 0;
-            if (CameraActor->motion.action == 0x532) {
+            if (CameraActor->motion.action == ACTOR_ACTION_UNDERWATER_TURN) {
                 CameraMode = CAMERA_HOLD;
                 CameraHoldTicks = 1;
                 CameraHeldAction = CameraActor->motion.action;
@@ -345,7 +346,7 @@ stationary:
                 CameraMode = CAMERA_NORMAL;
         }
         break;
-    case 0x800:
+    case ACTOR_ACTION_ITEM_BASE:
     default:
         CameraMode = CAMERA_NORMAL;
         break;
@@ -367,9 +368,10 @@ apply:
         TERRAIN_HEIGHT_UNCACHED);
     if ((TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED) {
         underwater = CameraActor->motion.action;
-        if ((underwater & 0xff00) == 0x500) {
-            if (underwater >= 0x530 || underwater == 0x510 ||
-                underwater == 0x512 || underwater > 0x512)
+        if ((underwater & 0xff00) == ACTOR_ACTION_WATER_BASE) {
+            if (underwater >= ACTOR_ACTION_UNDERWATER_IDLE ||
+                underwater == ACTOR_ACTION_WATER_SURFACE ||
+                underwater == ACTOR_ACTION_WATER_IDLE || underwater > ACTOR_ACTION_WATER_IDLE)
                 underwater = 1;
             else
                 underwater = 0;

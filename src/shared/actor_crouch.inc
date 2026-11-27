@@ -46,7 +46,7 @@ void ControlCurrentActorCrouch(void)
                 if (result)
                 {
                     PlayActorSound(CurrentActorPosition, 7);
-                    CurrentAction = 0x801;
+                    CurrentAction = ACTOR_ACTION_SEARCH_BODY;
                     CurrentActionSpeed = 1;
                 }
                 else

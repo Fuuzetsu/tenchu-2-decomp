@@ -55,7 +55,7 @@ short ThinkActorBait(void)
                  abs(y) >= vertical_limit || abs(y) > 4999 ||
                  distance >= ActorSightRanges[crouched].forget ||
                  ActorFacingAngle >= 700 || (ActorFacingAngle >= 350 && crouched) ||
-                 (PlayerActor->motion.action == 0x536 && CurrentActor->state != ACTOR_STATE_WATER))
+                 (PlayerActor->motion.action == ACTOR_ACTION_WATER_HIDE && CurrentActor->state != ACTOR_STATE_WATER))
         {
             ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;

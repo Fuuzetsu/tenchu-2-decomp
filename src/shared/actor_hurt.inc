@@ -217,7 +217,7 @@ void ControlCurrentActorHurt(void)
         }
         if (CurrentActorMotion->loop > 0)
         {
-            CurrentAction = 0x510;
+            CurrentAction = ACTOR_ACTION_WATER_SURFACE;
             CurrentActionSpeed = 1;
         }
         return;
@@ -229,7 +229,7 @@ void ControlCurrentActorHurt(void)
         }
         if (CurrentActorMotion->loop > 0)
         {
-            CurrentAction = 0x530;
+            CurrentAction = ACTOR_ACTION_UNDERWATER_IDLE;
             CurrentActionSpeed = 1;
         }
         return;

@@ -187,7 +187,7 @@ void UpdateMissionTraining(short updating)
             CurrentTrainingLesson++;
         break;
     case TRAINING_LEAVE_UNDERWATER_ACTIONS - TRAINING_REACH_TARGET:
-        if ((unsigned int)((unsigned short)motion->action - 0x530) >= 8)
+        if ((unsigned int)((unsigned short)motion->action - ACTOR_ACTION_UNDERWATER_IDLE) >= 8)
             CurrentTrainingLesson++;
         break;
     case TRAINING_SELECT_SHURIKEN - TRAINING_REACH_TARGET:

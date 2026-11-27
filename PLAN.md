@@ -51,15 +51,19 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,394 |
 
-Ninety-eight actor action codes now have verified names, including the combat
+One hundred nineteen actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
 wall controls, ledge catch/hang/shimmy/climb, seven paired stealth actions and
-all eight jumps. Their names connect selection/playback, damage, AI, camera,
+all eight jumps, nineteen water actions and the pickup/body-search clips.
+Their names connect selection/playback, damage, AI, camera,
 training and motion tables without
 adding matches. Guard naming preserves its unchecked drawn-idle fallback;
 jump naming retains the neutral-clip fallback that can leave the requested
 action code unchanged. Ledge naming also retains the released-direction hang
 request that can overwrite a failed-grip fall request.
+Water names retain the shallow-dive fallback overwrite, trial's retained escape
+vector and faster-stroke breath drain. The original motion headers confirm the
+normal/fast stroke distinction without running the game.
 
 GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -19394,3 +19398,48 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored card-poll evidence directory retains both logs,
 verification.json and verified aggregate totals. No game runtime checks or new
 SDK recovery are added or run; remaining matching and humanisation stay open.
+
+
+## Water and pickup action humanisation (2026-11-27)
+
+Starting from c6d225e, nineteen water actions and the land pickup/body-search
+clips now have verified names, bringing the named action total from 98 to 119.
+They connect main/trial water entry and swimming, breath drain, damage/hurt,
+AI sight/bait, camera, item pickups, training and 23 common/player motion-table
+fields. The pipe model and jump-history masks use their existing names too.
+Motion IDs, action dispatch narrowing, unsigned pickup/training range tests,
+request ordering and all original game/trial differences are retained.
+
+The full disc motion headers for all 72 R/A/T campaign archives establish
+normal stroke clip 16 (duration 28, forward speed 52) and fast stroke clip 17
+(duration 14, forward speed 89). This is static asset interpretation, with no
+asset committed or game runtime check. The original 10/6-tick breath drain and
+jump-history promotion between those clips remain unchanged. Water hiding uses
+the pipe and the ordinary breath-restoration path; its action is distinct from
+the underwater breath-item action.
+
+Source comments preserve the dive controller's independent shallow-water and
+completion branches: completion can overwrite the preceding idle request.
+TRIAL still retains its first escape vector after the later bank probes, and
+main still recomputes it. Pickup still selects the underwater clip only for the
+original three-action range; the main crouching search retains inventory halving,
+the corpse marker and its successful-loot gate.
+
+All five affected complete draft objects are unchanged under their GP/G0
+settings: main bait, main/trial sight and main/trial camera update. The matching
+consumers and registration fields are covered by the exact-image build. This is
+humanisation, adding no function match or data ownership. Coverage remains
+1,394 game plus 36 retained SDK instances, 642,472 C text bytes / 1,060 units,
+9,708 rodata, 1,396 sdata and 124,675 data bytes / 207 data-only units.
+
+Evidence is ignored under .build/water-action-names-20261127/: source snapshots,
+field counts, complete before/after object hashes and the bounded motion-header
+reader with per-archive hashes. Continue the remaining 106 draft instances,
+source/data boundaries and humanisation. The full goal remains active; no SDK
+recovery or game runtime checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored water-action evidence directory retains both logs,
+verification.json and unchanged aggregate totals. Remaining matching and
+humanisation stay open; no game runtime checks or SDK recovery ran.

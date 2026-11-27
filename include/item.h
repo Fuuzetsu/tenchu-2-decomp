@@ -4,8 +4,8 @@
 #include "actor.h"
 
 /* Additional ItemSlot/model-table identities, outside carried inventory.
- * The pipe model is held while firing a poison dart; gunshots use their own
- * identity. These are not indices in ItemHandlers. */
+ * The pipe model is held for poison darts and hiding in water; gunshots use
+ * their own identity. These are not indices in ItemHandlers. */
 enum ItemObjectKind {
     ITEM_ARROW = 22,
     ITEM_PIPE_MODEL = 23,
