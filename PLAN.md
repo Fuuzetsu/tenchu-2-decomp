@@ -42,14 +42,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
-| trial/mapmake.bin | 25 |
+| trial/mapmake.bin | 31 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,344 |
+| Total, counting shared functions once per image | 1,350 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -61,12 +61,15 @@ creators, fifteen inert dispatch handlers and the complete 29-entry item table
 now match. The count of drafts includes two existing shared bodies omitted from
 earlier reference counts; source matching has not regressed.
 The event module has four drafts, the game data module one, and the trial map
-editor six. The map editor has 25 matching functions / 11,644 text bytes, 12
-rodata bytes and 32 data bytes. Its full HUD, help screen, tool-update wrapper,
-visible bounds, height-image index, borders, patrol lines and actor markers now
-match. The actor-choice builder and palette have complete drafts with only
-register-allocation differences. Eleven of its 42 proposed bodies remain
-unrecovered. Shared engine C now builds in menu, save and boot. MENU's startup
+editor seven. The map editor has 31 matching functions / 17,824 text bytes,
+221 rodata bytes and 56 data bytes. Its resource initialization/shutdown,
+command menu, save-before-exit prompt, cursor projection and panels now match,
+as do the previously recovered HUD and smaller drawing/control functions.
+The main editor loop has a complete 1,496-byte draft against 1,508 original;
+address reuse and register allocation remain different. The actor-choice builder
+and palette have complete drafts with only register-allocation differences.
+Four of its 42 proposed bodies remain unrecovered: the scene, terrain palette,
+placement-model and patrol rendering. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
@@ -18199,3 +18202,46 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
 No game runtime checks were added or run. Continue the remaining game/engine,
 editor and standalone matches and readable data ownership; the full goal remains
 active and incomplete.
+
+
+## Trial editor resources, commands and cursor (2026-11-27)
+
+Starting from 7b6d231, six newly recovered functions add 6,180 matching text
+bytes: InitTrialEditor, FreeTrialEditor, ConfirmTrialEditorSave,
+UpdateTrialEditorCommands, DrawTrialEditorCursor and DrawTrialEditorPanels.
+The initialization resource strings add 197 rodata bytes; the panel's original
+unused RECT/color initialization adds twelve more. The three four-corner slope
+rows add 24 data bytes. Three alignment bytes after the initializer's last
+string remain preserved, outside its source span.
+
+The resource lifecycle retains fresh-entry versus playtest-resume state and
+frees the loaded map theme only when returning to the menu. Sprite slices,
+unsigned atlas division, unchecked archive counts and label delimiter scanning
+retain their original operations. Command handling keeps exact button equality,
+mode-specific labels and patrol previews. The save prompt always exits afterward;
+zero selects saving first. Cursor drawing retains the six-height sentinel,
+short Y narrowing, slope flags, unchecked projected depth and four-entry bias.
+Panel rendering keeps both blend modes and the patrol-mode omission.
+
+RunTrialMapEditor at 800cd290/1508 has a complete readable 1,496-byte draft with
+the original 56-byte frame. It covers fade/input, tool and command dispatch,
+settings changes and placement-map reconstruction, lighting refresh, help,
+saving, playtesting, exit/reset and the retained resume flag. Remaining global
+address reuse and register-allocation differences keep it outside matching
+coverage; no runtime checks or compiler-specific padding are used.
+
+Map-editor coverage is now 31 matching C functions / 17,824 text bytes in
+31 units, 221 rodata bytes and 56 data bytes in three data-only units. Its bounded
+census has 38 reviewed entries: 31 matches and seven drafts. Four proposed bodies
+remain unrecovered. Overall coverage becomes 1,350 game plus 36 retained SDK
+functions / 630,216 C text bytes in 1,025 units, 8,222 rodata, 1,104 sdata and
+97,779 data bytes in 139 data-only units. Other image counts are unchanged.
+
+Static evidence is ignored under .build/trial-editor-resources-20261127/.
+Continue the remaining game/engine and standalone matches, these editor drafts
+and renderers, and complete readable data ownership. The full goal remains
+active and incomplete; matching and humanisation are the completion criteria.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. No game runtime verification is added or performed.

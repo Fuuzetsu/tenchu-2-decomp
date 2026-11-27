@@ -11,6 +11,17 @@ enum TrialEditorMode {
     TRIAL_EDITOR_PATROLS
 };
 
+enum TrialEditorCommand {
+    TRIAL_EDITOR_COMMAND_CANCEL = -1,
+    TRIAL_EDITOR_COMMAND_PENDING = 0,
+    TRIAL_EDITOR_COMMAND_SWITCH_TOOL,
+    TRIAL_EDITOR_COMMAND_SETTINGS,
+    TRIAL_EDITOR_COMMAND_PLAYTEST,
+    TRIAL_EDITOR_COMMAND_HELP,
+    TRIAL_EDITOR_COMMAND_SAVE,
+    TRIAL_EDITOR_COMMAND_EXIT
+};
+
 /* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
  * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
@@ -74,12 +85,36 @@ extern short TrialEditorHeightBarCounts[8];
 extern GsSPRITE *TrialEditorHeightSprites[2], *TrialEditorModeSprites[2];
 extern GsSPRITE *TrialEditorPaletteBackground, *TrialEditorButtonHints[10];
 extern GsSPRITE *TrialEditorActorThumbnails[20], *TrialEditorPaletteCursor;
+extern GsSPRITE *TrialEditorCommandHighlight, *TrialEditorCommandLabels[7];
+extern GsSPRITE *TrialEditorHeightIcons[11], *TrialEditorHeightBackdrop;
+extern ModelInstance *TrialEditorPatrolMarkerModel, *TrialEditorRouteModels[7];
+extern ModelInstance *TrialEditorPlacementModels[18];
+extern PointerBundle *TrialEditorRouteModelArchive, *TrialEditorPlacementModelArchive;
+extern char *TrialEditorTerrainLabels;
+extern void *TrialEditorFogImageData;
+extern char TrialEditorResourcePath[64];
+extern short TrialEditorResume, TrialEditorCommandSelection;
+/* Written by the command menu; no direct reads found in this overlay. */
+extern short TrialEditorCommandTerrainMode;
+/* Initialized on a fresh editor entry; no other direct overlay accesses found. */
+extern VECTOR TrialEditorAuxiliaryVector0, TrialEditorAuxiliaryVector1;
+extern SVECTOR TrialEditorAuxiliaryRotation;
+extern POLY_F4 TrialEditorCursorQuad;
+extern SVECTOR TrialEditorCursorCorners[4];
+extern VECTOR TrialEditorCursorWorldPosition;
+extern short TrialEditorCursorSlopeHeights[3][4];
 
 void PackTrialMap(void);
+void InitTrialEditor(short map);
+void FreeTrialEditor(short result);
 void BuildTrialEditorActorChoices(void);
 void ShowTrialEditorHelp(void);
+short ConfirmTrialEditorSave(void);
+short UpdateTrialEditorCommands(void);
 short UpdateTrialEditorTools(void);
 void DrawTrialEditorScene(void);
+void DrawTrialEditorCursor(void);
+void DrawTrialEditorPanels(void);
 void DrawTrialEditorPatrol(short editing);
 void UpdateTrialEditorVisibleOrigin(void);
 int GetTrialEditorHeightIndex(short heights);

@@ -1,6 +1,35 @@
 /* JP trial map-building overlay; inherited main-image symbols and GP. */
 INCLUDE "config/trial.exe.symbols.ld"
 
+PROVIDE(InitTrialEditor = 0x800cc6e0);
+PROVIDE(FreeTrialEditor = 0x800cd874);
+PROVIDE(ConfirmTrialEditorSave = 0x800cdb54);
+PROVIDE(UpdateTrialEditorCommands = 0x800cdeac);
+PROVIDE(TrialEditorCommandTerrainMode = 0x800d40e8);
+PROVIDE(DrawTrialEditorCursor = 0x800ceffc);
+PROVIDE(DrawTrialEditorPanels = 0x800cf268);
+PROVIDE(TrialEditorCursorSlopeHeights = 0x800d40f4);
+PROVIDE(TrialEditorResume = 0x80083e8e);
+PROVIDE(TrialEditorAuxiliaryVector0 = 0x800bcc30);
+PROVIDE(TrialEditorAuxiliaryVector1 = 0x800bcc40);
+PROVIDE(TrialEditorAuxiliaryRotation = 0x80084310);
+PROVIDE(TrialEditorCommandSelection = 0x800d406c);
+PROVIDE(TrialEditorResourcePath = 0x800d4170);
+PROVIDE(TrialEditorCursorQuad = 0x800d4220);
+PROVIDE(TrialEditorCursorCorners = 0x800d4240);
+PROVIDE(TrialEditorCursorWorldPosition = 0x800d4260);
+PROVIDE(TrialEditorPatrolMarkerModel = 0x800d4280);
+PROVIDE(TrialEditorPlacementModels = 0x800d4290);
+PROVIDE(TrialEditorRouteModels = 0x800d42e0);
+PROVIDE(TrialEditorCommandHighlight = 0x800d4318);
+PROVIDE(TrialEditorCommandLabels = 0x800d4320);
+PROVIDE(TrialEditorHeightIcons = 0x800d4390);
+PROVIDE(TrialEditorHeightBackdrop = 0x800d43bc);
+PROVIDE(TrialEditorFogImageData = 0x800d43ec);
+PROVIDE(TrialEditorTerrainLabels = 0x800d43f0);
+PROVIDE(TrialEditorRouteModelArchive = 0x800d4558);
+PROVIDE(TrialEditorPlacementModelArchive = 0x800d455c);
+
 PROVIDE(BuildTrialEditorActorChoices = 0x800cc49c);
 PROVIDE(ShowTrialEditorHelp = 0x800cda88);
 PROVIDE(UpdateTrialEditorTools = 0x800cdda0);

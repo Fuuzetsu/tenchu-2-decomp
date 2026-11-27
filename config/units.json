@@ -9611,6 +9611,26 @@
       ]
     },
     {
+      "start": "0x418",
+      "size": 2992,
+      "source": "src/trial/mapmake.bin/editor_init.c",
+      "functions": [
+        "InitTrialEditor"
+      ],
+      "rodata": {
+        "start": "0x0",
+        "size": 197
+      }
+    },
+    {
+      "start": "0x15ac",
+      "size": 532,
+      "source": "src/trial/mapmake.bin/editor_free.c",
+      "functions": [
+        "FreeTrialEditor"
+      ]
+    },
+    {
       "start": "0x17c0",
       "size": 204,
       "source": "src/trial/mapmake.bin/help.c",
@@ -9619,11 +9639,27 @@
       ]
     },
     {
+      "start": "0x188c",
+      "size": 588,
+      "source": "src/trial/mapmake.bin/save_prompt.c",
+      "functions": [
+        "ConfirmTrialEditorSave"
+      ]
+    },
+    {
       "start": "0x1ad8",
       "size": 268,
       "source": "src/trial/mapmake.bin/tools_update.c",
       "functions": [
         "UpdateTrialEditorTools"
+      ]
+    },
+    {
+      "start": "0x1be4",
+      "size": 768,
+      "source": "src/trial/mapmake.bin/command_menu.c",
+      "functions": [
+        "UpdateTrialEditorCommands"
       ]
     },
     {
@@ -9641,6 +9677,26 @@
       "functions": [
         "ValidateTrialPatrols"
       ]
+    },
+    {
+      "start": "0x2d34",
+      "size": 620,
+      "source": "src/trial/mapmake.bin/cursor_draw.c",
+      "functions": [
+        "DrawTrialEditorCursor"
+      ]
+    },
+    {
+      "start": "0x2fa0",
+      "size": 680,
+      "source": "src/trial/mapmake.bin/panels.c",
+      "functions": [
+        "DrawTrialEditorPanels"
+      ],
+      "rodata": {
+        "start": "0xdc",
+        "size": 12
+      }
     },
     {
       "start": "0x3248",
@@ -9797,6 +9853,14 @@
       "functions": [
         "GetTrialPatrolPosition"
       ]
+    },
+    {
+      "source": "src/trial/mapmake.bin/cursor_slopes.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e2c",
+        "size": 24
+      }
     },
     {
       "source": "src/trial/mapmake.bin/height_levels.c",

@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,344 matching game C functions across thirteen images**, counting shared
+There are **1,350 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -70,12 +70,15 @@ label catalogs also match; its stealth and objective bits are named through
 mission, HUD and AI consumers. The file-transfer controller now matches, including its separate refresh and
 accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
-The trial map editor now has 25 matching functions / 11,644 text bytes,
-including its full HUD, help screen, tool-update wrapper, visible bounds, height
-index, borders, patrol lines and actor markers. Its height tables and HUD
-initializers also match. Six complete drafts and eleven unrecovered bodies
-remain in the 42-function provisional census; the new actor-choice builder and
-actor palette differ only in register allocation.
+The trial map editor now has 31 matching functions / 17,824 text bytes,
+including resource initialization/shutdown, its command menu, save-before-exit
+prompt, cursor projection, panels, HUD and smaller drawing/control helpers.
+Its resource strings, panel/HUD initializers and height/slope tables also match.
+Seven complete drafts and four unrecovered bodies remain in the 42-function
+provisional census. The main loop draft is 1,496 bytes against the original
+1,508; the actor-choice builder and actor palette differ only in register
+allocation. The scene, terrain palette, placement-model and patrol rendering
+remain to recover.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and

@@ -21097,3 +21097,60 @@ Individual static comparisons and required check-all/test logs are ignored under
 .build/trial-mapmake-20261127/. All thirteen images rebuild exactly and all
 37 build-tool tests plus Python lint/format pass. Game runtime verification is
 neither performed nor required. Preserved spans remain outside source coverage.
+
+
+## Trial editor lifecycle, command dialogs and cursor (2026-11-27)
+
+Recovered from the hash-verified Japanese trial/mapmake.bin at repository
+revision 7b6d231. Its load address is 800cc2c8 and SHA-256 is
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+Original function listings remain ignored under
+.build/disasm/trial/mapmake.bin/functions/. The following sources are under
+src/trial/mapmake.bin/ and match their full original spans:
+
+| Source / function | Original span | Identity evidence |
+| --- | --- | --- |
+| editor_init.c / InitTrialEditor | 800cc6e0, 2992 bytes | Main loop call 800cd2e4; fresh/resumed camera state, stage text and character images, mapedit/layimg/enemymdl/tracemdl archives, help/fog and cursor setup |
+| editor_free.c / FreeTrialEditor | 800cd874, 532 bytes | Main loop call 800cd838; counterpart frees for sprites, model instances and bundles; loaded theme retained for playtest |
+| save_prompt.c / ConfirmTrialEditorSave | 800cdb54, 588 bytes | Exit command call 800cd704; host message 47 at catalog 8007a80c reads 保存しますか？; return zero selects the subsequent save-list call |
+| command_menu.c / UpdateTrialEditorCommands | 800cdeac, 768 bytes | Main loop call 800cd440; six one-based commands and cancel, alternate first label, selection colours and current-cell patrol preview |
+| cursor_draw.c / DrawTrialEditorCursor | 800ceffc, 620 bytes | Scene call 800cefbc; four cursor-corner heights, RotTransPers4, copied POLY_F4, unchecked depth plus four and texture-page packet |
+| panels.c / DrawTrialEditorPanels | 800cf268, 680 bytes | Scene call 800cefc4; blue gradient height panel, palette panel omitted in patrol mode, ordering depth 80 and original two blend modes |
+
+The initializer owns 197 resource-string bytes at 800cc2c8..800cc38d. Its final
+three alignment bytes remain preserved; the menu executable path at 800cc390
+is still unowned source data. The panel renderer owns the twelve-byte RECT
+{-151,49,41,71} and CVECTOR {176,32,32,0} at 800cc3a4..800cc3b0. Those locals
+are copied but never consumed in the original; the C retains the initialization.
+cursor_slopes.c owns all 24 bytes of the three four-short rows at 800d40f4.
+
+T2 accesses establish each resource binding in trial_editor.h and
+config/trial_mapmake.bin.symbols.ld. The fresh-entry auxiliary vectors at
+800bcc30/800bcc40 and rotation at 80084310 have no other direct references in
+this overlay; their wider roles remain unresolved. They are separate global
+accesses in the original. The command terrain-mode flag at 800d40e8 is written
+but has no direct overlay reader. The sprite/image APIs and packet macros are
+existing dependencies; this increment recovers no SDK implementations.
+
+nonmatching/trial/mapmake.bin/editor_loop.c is the complete RunTrialMapEditor
+draft at 800cd290/1508, called by the resident RunTrialSession at 80045518.
+It preserves raw/remapped input, all six commands, required-placement rebuilds,
+object removal counts, terrain replacement and whole-grid lighting after settings
+changes, help, save/exit, playtest and reset handling. The original selected
+character store is SaveState->selected_character at 800107bc. Its final result
+controls the resume flag at 80083e8e and the shutdown theme lifetime. The C emits
+1,496 bytes with the original 56-byte frame. Global-address reuse and register
+allocation still differ, so it is not integrated or counted as matching C.
+
+Read-only T1 context consulted: ../tenchu-decomp/src/trial.exe/LoadTrialEditorGraphics.c,
+../tenchu-decomp/src/trial.exe/RunMissionEditor.c and mission_editor.h at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. These describe related editor concepts;
+no instruction identity or direct source import is claimed. T2 names and behavior
+above follow its own bytes, catalog, callers and resident declarations.
+
+Static byte comparisons and required build/test logs are ignored under
+.build/trial-editor-resources-20261127/. All thirteen images rebuild exactly;
+all 37 build-tool tests and Python lint/format pass. No game runtime checks,
+emulation or fixtures were added or run. Four editor bodies remain unrecovered:
+the scene, terrain palette, placement-model drawing and patrol drawing; source
+and data recovery across the full project are incomplete.
