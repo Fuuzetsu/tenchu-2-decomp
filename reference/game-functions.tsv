@@ -187,7 +187,7 @@
 80033928	1712	ThinkActorBait	Reviewed full JP body/callers and nonmatching/game.exe/actor_bait.c; complete behavior-checked C draft, not matching coverage
 80033fd8	452	ThinkActorWatch	Descriptive name; exact JP C in src/game.exe/actor_watch.c; instruction/oracle provenance in SOURCES.md
 8003419c	252	ThinkActorInvestigate	Descriptive name; exact JP C in src/game.exe/actor_investigate.c; instruction/oracle provenance in SOURCES.md
-80034298	760	ThinkActorCorpse	Reviewed full JP body/callers and nonmatching/game.exe/actor_corpse.c; complete behavior-checked C draft, not matching coverage
+80034298	760	ThinkActorCorpse	Exact shared C; corpse-position approach, contact/facing steering branches, kind-filtered alert, voice and home publication, random idle callback and held/random turning input
 80034590	352	ThinkActorFlee	Descriptive name; exact JP C in src/game.exe/actor_flee.c; instruction/oracle provenance in SOURCES.md
 800346f0	328	ThinkActorConfusion	Descriptive name; exact JP C in src/game.exe/actor_confusion.c; instruction/oracle provenance in SOURCES.md
 80034838	8	func_80034838	Retained zero-return entry; no identified main/game-overlay caller or pointer reference, semantic name unresolved; exact C

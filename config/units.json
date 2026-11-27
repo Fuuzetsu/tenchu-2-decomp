@@ -1559,6 +1559,19 @@
       ]
     },
     {
+      "start": "0x22a98",
+      "size": 760,
+      "source": "src/game.exe/actor_corpse.c",
+      "functions": [
+        "ThinkActorCorpse"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorThinkingFlags",
+        "ActorFacingAngle"
+      ]
+    },
+    {
       "start": "0x22d90",
       "size": 352,
       "source": "src/game.exe/actor_flee.c",
@@ -10024,6 +10037,14 @@
       "size": 260,
       "functions": [
         "ThinkActorInvestigate"
+      ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_corpse.c",
+      "start": "0x44a4",
+      "size": 708,
+      "functions": [
+        "ThinkActorCorpse"
       ]
     },
     {

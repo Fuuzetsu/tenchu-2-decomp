@@ -70,9 +70,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,402 matching game C functions across thirteen images**, counting shared
+There are **1,404 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 491 matching game C functions, 23 complete nonmatching
+separately. GAME.EXE has 492 matching game C functions, 22 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 486 matching game
 functions, 37 complete nonmatching game drafts and six reviewed handwritten
@@ -109,6 +109,9 @@ Direct pad modes remain separate from the four encoded AI callback fields.
 Trial-specific settings and table choices are preserved. The complete 16,840-byte
 motion-table region now has matching C ownership; the intended actor assignments
 of the two unassigned tables and empty registrations remain unknown.
+Corpse-investigation AI now matches in GAME and the trial AI module, sharing
+named approach/look-around phases while preserving their different alert filters
+and idle-callback choices.
 The trial map editor now has 34 matching functions / 21,204 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
 prompt, the complete scene renderer, cursor projection, panels, HUD,
@@ -289,8 +292,8 @@ Its blue effect still tests blue + 32 and keeps unadjusted blue when that sum
 is below 247.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **491 matching game C functions** and eighteen
-retained SDK functions. Together they account for 286,532 text bytes. It also has
+GAME.EXE currently contains **492 matching game C functions** and eighteen
+retained SDK functions. Together they account for 287,292 text bytes. It also has
 2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -303,7 +306,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 23 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 22 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -1168,8 +1171,8 @@ ordinary-play or rendered-output evidence.
 Its separate actor-update source preserves trial-specific water avoidance and
 post-animation distance culling; 1,103 update/module-handoff cases pass. The three
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
-is called in `trial/datamng.bin`. That overlay now contains **46 matching C
-functions / 23,560 text bytes in 41 units**, plus six read-only initializer bytes.
+is called in `trial/datamng.bin`. That overlay now contains **47 matching C
+functions / 24,268 text bytes in 42 units**, plus six read-only initializer bytes.
 Its **21,299 matching data bytes** include 112 actor definitions plus sentinel,
 63 model names, 84 previously catalogued motion-registration tables, two
 unassigned tables, seventeen empty registrations, stealth events and weapon timing.
@@ -1193,14 +1196,15 @@ bodies. The separate trial patrol routine preserves escort following, alert turn
 distant-player calls and ledge avoidance. Route input preserves reverse traversal,
 animation-loop waits, retained distance calls and left-first hazard avoidance;
 lost-target waiting retains trial mission retargeting. Its inventory has fifty
-identified boundaries, all reviewed: 46 exact C and four complete drafts.
+identified boundaries, all reviewed: 47 exact C and three complete drafts.
 Four retained return-zero entries still have unresolved semantic names.
 The input draft is 16 bytes shorter than the 6,292-byte original, with the remaining
 difference confined to an unused radar read and its branch. The 312-byte player
 initializer differs only in eleven stack-offset instructions (40-byte frame
 versus the original 232). Sight reuses the main draft and
 differs only in stack offsets; chase and victory share the exact main C source.
-Corpse reaction has 21 register differences. Corpse discovery now matches all
+Corpse reaction now matches all 708 bytes, including its saved registers.
+Corpse discovery now matches all
 1,168 trial bytes, including the original 96-byte frame and complete epilogue.
 Trial corpse behavior removes the main kind-6a..6e exemptions and resumes
 looking around without the main random idle selection.

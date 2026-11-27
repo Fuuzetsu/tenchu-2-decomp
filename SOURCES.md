@@ -23466,3 +23466,43 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored editor-selection evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 shared corpse-investigation AI exact source (2026-11-27)
+
+Starting from 7fd689b, src/shared/actor_corpse.inc and its main/trial wrappers
+recover the complete ThinkActorCorpse bodies from the hash-pinned JP images:
+
+| Image | Address | Bytes | File offset | Original/linked span SHA-256 |
+| --- | --- | ---: | --- | --- |
+| GAME.EXE | 80034298 | 760 | 0x22a98 | 8bb71fc56e0221565c073a4bc3579fafb307a8a9ade08e15f45fafc91695c34a |
+| trial/datamng.bin | 800d076c | 708 | 0x44a4 | a4c81e88e576b4adec10061ccb16dd6e508d329be75fd464da144fa8029cfc03 |
+
+Image SHA-256 values remain
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b and
+6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674.
+The main unit uses its original three GP globals: CurrentActorThinking,
+ActorThinkingFlags and ActorFacingAngle. The trial module uses its ordinary G0
+profile. Neither function owns secondary data or requires a compiler exception.
+
+Actor input dispatch selects this routine for the suspicious observer carrying
+ACTOR_ALERT_MARKER; the matching corpse-discovery routine sets that marker and
+the stored chase position. The recovered controller keeps separate contact and
+facing-angle branches before the distance test. This preserves the same final
+instructions while placing input, Z and X in the original s0/s1/s2 registers.
+Local phase names and the idle-slot enum do not change code generation.
+
+Main excludes kinds 6a..6e and 10..1f from its arrival alert and randomly chooses
+an idle wander or look-around callback after arrival/timeout. Trial excludes
+only 10..1f and chooses look-around without those random calls. Both retain the
+initial coordinate reads, strict thresholds, voice/phase/home publication,
+unchanged phase on timeout, held-input countdown and random turn duration.
+No missing guard or arithmetic edge is repaired. No T1 implementation, debug
+identity or SDK source is imported. Source alternatives, complete comparisons
+and canonical hashes are ignored under .build/corpse-steering-branches-20261127/.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored corpse-steering evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.

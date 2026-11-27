@@ -1,11 +1,10 @@
 #include "actor_ai.h"
 
-/* Only 22 register-allocation instructions differ; see PLAN.md. */
-
 int rand(void);
 
 short ThinkActorCorpse(void)
 {
+    enum { CORPSE_APPROACH, CORPSE_LOOK_AROUND };
     int x, z;
     short input;
 
@@ -13,33 +12,48 @@ short ThinkActorCorpse(void)
     x = CurrentActorThinking->chase_offset.vx - CurrentActorPosition->vx;
     z = CurrentActorThinking->chase_offset.vz - CurrentActorPosition->vz;
 
-    if (!CurrentActorThinking->phase)
+    if (CurrentActorThinking->phase == CORPSE_APPROACH)
     {
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
         input = GetActorMovementInput(x, z);
-        if (((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) &&
-             (input & PAD_HORIZONTAL)) || ActorFacingAngle < 300)
+        if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) &&
+            (input & PAD_HORIZONTAL))
+            input |= PAD_UP;
+        else if (ActorFacingAngle < 300)
             input |= PAD_UP;
         if (SquareRoot0(x * x + z * z) < 2000)
         {
-            if ((unsigned)(CurrentActor->kind - 0x6a) >= 5 &&
+            if (
+#if !TRIAL_ACTOR_CONTROLS
+                (unsigned)(CurrentActor->kind - 0x6a) >= 5 &&
+#endif
                 (CurrentActor->kind & 0xf0) != 0x10)
                 SetActorAlert(ACTOR_ALERT_FULL_DURATION);
             PlayActorVoice(CurrentActor, 9);
-            CurrentActorThinking->phase = 1;
+            CurrentActorThinking->phase = CORPSE_LOOK_AROUND;
             CurrentActor->home = *CurrentActorPosition;
-            CurrentActorThinking->functions[0] = (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+#if TRIAL_ACTOR_CONTROLS
+            CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorLookAround;
+#else
+            CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE] =
+                (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+#endif
         }
         else if (CurrentActorThinking->idle_wait >= 300)
         {
             CurrentActor->home = *CurrentActorPosition;
-            CurrentActorThinking->functions[0] = (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+#if TRIAL_ACTOR_CONTROLS
+            CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorLookAround;
+#else
+            CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE] =
+                (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
+#endif
         }
         else
             CurrentActorThinking->idle_wait++;
     }
-    else if (CurrentActorThinking->phase == 1)
+    else if (CurrentActorThinking->phase == CORPSE_LOOK_AROUND)
     {
         if (CurrentActorThinking->input_ticks)
         {

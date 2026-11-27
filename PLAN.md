@@ -36,12 +36,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 491 |
+| GAME.EXE | 492 |
 | TRIAL.EXE | 486 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
-| trial/datamng.bin | 46 |
+| trial/datamng.bin | 47 |
 | trial/mapmake.bin | 34 |
 | MENU.EXE | 123 |
 | SAVE.EXE | 75 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,402 |
+| Total, counting shared functions once per image | 1,404 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -69,7 +69,7 @@ damage and knockdown/landing/recovery. The body-drag pair and ordinary, poison
 and drowning deaths also have names, connecting another 57 motion-table fields.
 The downed-to-death handoff still changes the state without replacing the action.
 
-GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 22 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 37 game/engine
@@ -86,6 +86,9 @@ The census includes existing shared bodies omitted from
 earlier reference counts; source matching has not regressed. The complete
 1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
 one-based face thresholds, strict comparison and original RNG/UV behavior intact.
+Corpse-investigation AI now matches all 760 GAME and 708 trial-module bytes.
+Its shared source names the approach/look-around phases and idle callback slot,
+retaining each image's alert filter and random versus fixed idle callback.
 The event module has four drafts, the game data module one, and the trial map
 editor eight. The map editor has 34 matching functions / 21,204 text bytes,
 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
@@ -294,9 +297,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,438 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,402 game-code total.
-Matching C owns 650,028 text bytes in 1,068 units, plus 11,949 rodata, 1,405 sdata
+The total of 1,440 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,404 game-code total.
+Matching C owns 651,496 text bytes in 1,070 units, plus 11,949 rodata, 1,405 sdata
 and 125,023 data bytes with 208 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -305,7 +308,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 23 main game/engine matching gaps, readability,
+Prioritize the 22 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -19763,4 +19766,43 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored editor-selection evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Shared main/trial corpse-investigation AI match (2026-11-27)
+
+Starting from 7fd689b, ThinkActorCorpse now matches all 760 GAME bytes at 80034298
+and 708 trial/datamng.bin bytes at 800d076c. The shared readable implementation
+is src/shared/actor_corpse.inc, with matching main and trial wrappers replacing
+both drafts. Separating contact-based forward steering from the facing-angle
+case resolves all 22/21 saved-register differences. Both assignments merge to
+the original instruction sequence; no artificial use, padding or compiler
+exception is introduced.
+
+Local names distinguish approach from look-around phases, and the changed
+callback is explicitly the idle slot. Main retains the kind-6a..6e alert filter
+and random wander/look-around selection; trial omits that filter and always
+selects look-around. Both retain the corpse-position snapshot, weapon draw,
+strict 2,000-unit arrival test, 300-tick timeout, alert/voice/home write order,
+held-input decrement, random left/right turn and original division by turn rate.
+The timeout still changes the idle callback without forcing the phase forward.
+
+GAME becomes 492 game matches / 22 drafts and 287,292 C text bytes / 388 units.
+The trial AI module becomes 47 matches / three drafts and 24,268 text bytes /
+42 units. Overall source is 1,404 game plus 36 retained SDK instances, 651,496
+text bytes / 1,070 units, 11,949 rodata, 1,405 sdata and 125,023 data bytes /
+208 data-only units. There are 96 remaining draft instances; the 142 actor
+action names, data ownership and handwritten assembly counts are unchanged.
+
+Ignored .build/corpse-steering-branches-20261127/ retains the source comparisons,
+canonical wrapper comparisons and original span hashes. The separate attack
+detection-branch probes do not resolve its eight table-register differences;
+they remain unadopted under .build/attack-detection-branches-20261127/. Continue
+main/trial engine and standalone/module matching, humanisation and source/data
+boundaries. The full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored corpse-steering evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.

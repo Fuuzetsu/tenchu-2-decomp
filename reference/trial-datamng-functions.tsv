@@ -32,7 +32,7 @@
 800d0490	8	func_800d0490	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0668	260	ThinkActorInvestigate	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800d076c	708	ThinkActorCorpse	Reviewed trial alert filter and deterministic idle callback; complete C draft has register differences
+800d076c	708	ThinkActorCorpse	Exact shared C; trial alert filter and deterministic idle callback, separate contact/facing steering cases and original held/random turning input
 800d0a30	388	ThinkActorFlee	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0bb4	8	ThinkActorConfusion	Verified direct input-dispatch call and original empty body; exact C
 800d0bbc	8	func_800d0bbc	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
