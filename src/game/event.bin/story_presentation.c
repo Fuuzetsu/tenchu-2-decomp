@@ -102,8 +102,8 @@ void DrawStoryPresentation(int frame)
     }
     if (StoryCaptionRemaining && !StoryPaused && StoryFrame < StoryScript->duration) {
         StoryCaptionRemaining--;
-        DrawStoryCaption(-StoryCaptionWidths[StoryCaptionPage] * 8, 90, 0x5606060);
-        DrawStoryCaption(-StoryCaptionWidths[StoryCaptionPage] * 8 + 1, 90, 0x5202020);
-        DrawStoryCaption(-StoryCaptionWidths[StoryCaptionPage] * 8, 91, 0x5202020);
+        DrawStoryCaption(-StoryCaptionGlyphCounts[StoryCaptionPage] * 8, 90, 0x5606060);
+        DrawStoryCaption(-StoryCaptionGlyphCounts[StoryCaptionPage] * 8 + 1, 90, 0x5202020);
+        DrawStoryCaption(-StoryCaptionGlyphCounts[StoryCaptionPage] * 8, 91, 0x5202020);
     }
 }

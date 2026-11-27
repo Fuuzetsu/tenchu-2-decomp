@@ -38,7 +38,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | --- | ---: |
 | GAME.EXE | 493 |
 | TRIAL.EXE | 490 |
-| game/event.bin | 37 |
+| game/event.bin | 38 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,411 |
+| Total, counting shared functions once per image | 1,412 |
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -92,7 +92,7 @@ one-based face thresholds, strict comparison and original RNG/UV behavior intact
 Corpse-investigation AI now matches all 760 GAME and 708 trial-module bytes.
 Its shared source names the approach/look-around phases and idle callback slot,
 retaining each image's alert filter and random versus fixed idle callback.
-The event module has two drafts, the game data module one, and the trial map
+The event module has one draft, the game data module one, and the trial map
 editor eight. The map editor has 34 matching functions / 21,204 text bytes,
 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
@@ -300,10 +300,10 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,447 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,411 game-code total.
-Matching C owns 664,064 text bytes in 1,077 units, plus 12,376 rodata, 1,421 sdata
-and 125,291 data bytes with 211 data-only units. All thirteen images pass exact
+The total of 1,448 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,412 game-code total.
+Matching C owns 664,728 text bytes in 1,078 units, plus 12,376 rodata, 1,421 sdata
+and 125,315 data bytes with 212 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -347,7 +347,10 @@ switch table. Its effects, two expression channels and animation-control tags
 have readable source, retaining exact-frame effects and one-frame-ahead expressions.
 The 760-byte story-object loader also matches, including its temporary model
 instance's original read-after-free and slot-dependent palette/UV patching.
-There are 89 remaining nonmatching draft instances across the game-code scope.
+The 664-byte caption renderer and 24 bytes of caption buffer state now match too.
+The per-page counters are named as glyph counts through packing, placement and
+presentation; the overlapping VRAM regions and unchecked cursor are preserved.
+There are 88 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -20232,3 +20235,42 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/story-event-source-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Matching caption rendering and buffer state (2026-11-27)
+
+Starting from 58543fb, DrawStoryCaption at 800d6a00 now matches all 664 code
+bytes and its 32-byte frame. Setting the texture page before the palette index
+resolves the 29 instruction differences without changing packet values or
+arithmetic. Source comments identify the colour-byte control bits and inclusive
+right edge. Existing glyph packing, position and presentation consumers use
+StoryCaptionGlyphCounts, replacing the misleading width-counter name.
+
+The caption counters, active page, remaining duration and two VRAM regions now
+have matching C initializers for 24 bytes at 800d6f78. The regions begin 128
+VRAM words apart but declare widths of 256 words; their overlap and the
+unclipped glyph cursor are preserved. No bitmap or other asset data is added.
+The event module reaches 38 of 39 identified functions, 23,016 text bytes in
+36 C units, 200 switch-table bytes and 656 data bytes in three data-only units.
+Character loading is its sole remaining draft; ownership of other module data
+and overall humanisation still require work.
+
+Character-loader region-pointer, rectangle-pointer, loop-index and coordinate
+alternatives do not match and leave its canonical source unchanged. Its normal
+compiler dump reproduces the ordinary object exactly and exposes the hoisted
+texture-region high-address value; the original instead constructs that value
+inside the shifted-upload branch. This changes register pressure, while other
+scheduling differences remain. Evidence and rejected candidates are retained
+under .build/story-event-layout-20261127/.
+
+Global coverage becomes 1,412 game plus 36 retained SDK instances, with 88
+nonmatching game drafts. Matching C owns 664,728 text bytes in 1,078 units,
+12,376 rodata bytes, 1,421 sdata bytes and 125,315 data bytes in 212 data-only
+units. Main/trial function totals and actor-action naming are unchanged. Return
+to the remaining main/trial engine functions alongside this event gap,
+standalone matching, humanisation and code/data ownership. The goal stays active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/story-event-layout-20261127/. No game runtime check or SDK recovery ran.

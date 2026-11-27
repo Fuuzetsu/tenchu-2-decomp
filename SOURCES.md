@@ -23995,3 +23995,51 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/story-event-source-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Caption renderer and initial buffer layout (2026-11-27)
+
+At base commit 58543fb845ffe41a81d22c091b14423e89335497, the caption renderer
+still had 29 differing words. src/game/event.bin/story_caption_draw.c now
+matches the user's JP event module at 800d6a00..800d6c98: 664 bytes / 166
+instructions, with the original 32-byte frame. The module SHA-256 remains
+2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a;
+the exact text SHA-256 is
+dd83a147aa4b83c5759906f5b8cfd7e5dc058a1cb0784a75c8e0bc4b9ee7a21d.
+Moving the texture-page assignment ahead of the palette assignment produces
+the original allocation and schedule. Colour-byte blend/semitransparency bits,
+RGB order, repeated glyph-count reads, signed rectangle fields, UV wrapping,
+inclusive right edge and ordering-table/work-buffer publication remain exact.
+The existing normal G0 GCC 2.8.1 profile is unchanged.
+
+src/game/event.bin/story_caption_data.c defines the two zeroed glyph counts,
+zeroed active page and remaining duration, then the rectangles {0,480,256,16}
+and {128,480,256,16}. Its 24-byte data span at 800d6f78..800d6f90 has SHA-256
+460de5b16a088c2a71a6466224c82fb92800e3a69996dc329ef320fda7a9ca18.
+PackStoryCaption toggles the active page and resets its count; GetStoryGlyphPosition
+uses each count to place four-word by sixteen-row glyph uploads and increments
+it; DrawStoryPresentation multiplies that count by eight to centre the caption.
+These T2 consumers establish the name StoryCaptionGlyphCounts and the region
+field meanings. The two declared regions overlap by 128 VRAM words. The original
+cursor has no capacity guard, and none is added. These are code-owned state and
+geometry initializers, not imported font bitmap data.
+
+Read-only T1 comparison used src/main.exe/{CHRANIM.C,draw_telop_line_.c} at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its prebuilt
+TelopP and per-glyph fallback differ from this T2 packet builder; no T1
+implementation or symbol identity is imported. Existing SDK packet macros keep
+their previously recorded provenance. The retired caption-check script's source
+path follows the move; no game runtime script is executed.
+
+Ignored .build/story-event-layout-20261127/canonical-evidence.json records the
+source/image/span hashes and exact comparisons. Character-loader alternatives
+are retained separately, with a compiler diagnostic dump whose object is
+identical to the canonical ordinary compile. The canonical character loader
+remains 928 bytes against 940 original, with its 128-byte frame; no alternative
+is adopted or counted. Main/trial, standalone and remaining data ownership are
+still incomplete. No SDK recovery or game runtime check is part of this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/story-event-layout-20261127/. No game runtime check or SDK recovery ran.

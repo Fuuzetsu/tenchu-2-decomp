@@ -41,7 +41,7 @@ extern unsigned int StoryTintColor;
 extern short StoryMapVisible, StoryResetHold;
 extern unsigned short StoryPictureDuration, StoryPictureRemaining;
 extern short StoryCaptionRemaining;
-extern short StoryCaptionWidths[2], StoryCaptionPage;
+extern short StoryCaptionGlyphCounts[2], StoryCaptionPage;
 extern short StoryResultsFadeDurations[];
 extern GsSPRITE StoryPictureSprite;
 extern GsSPRITE StoryPortraitSprites[7];

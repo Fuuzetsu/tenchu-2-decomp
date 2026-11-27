@@ -5097,6 +5097,14 @@
       ]
     },
     {
+      "start": "0x63f0",
+      "size": 664,
+      "source": "src/game/event.bin/story_caption_draw.c",
+      "functions": [
+        "DrawStoryCaption"
+      ]
+    },
+    {
       "start": "0x6688",
       "size": 72,
       "source": "src/game/event.bin/story_glyph_find.c",
@@ -5149,6 +5157,13 @@
       "data": {
         "start": "0x6920",
         "size": 64
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_caption_data.c",
+      "data": {
+        "start": "0x6968",
+        "size": 24
       }
     },
     {

@@ -327,10 +327,7 @@ def check():
             entry,
             CODE + i * 0x1000,
             compile_fixture(
-                ROOT
-                / ("nonmatching" if entry == DRAW else "src")
-                / "game/event.bin"
-                / source,
+                ROOT / "src" / "game/event.bin" / source,
                 CODE + i * 0x1000,
                 target="game/event.bin",
             ),

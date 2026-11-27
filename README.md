@@ -74,7 +74,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,411 matching game C functions across thirteen images**, counting shared
+There are **1,412 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -484,7 +484,7 @@ table changes, detection-byte wraparound and repeated pauses. Named save flags
 now describe character unlock, all-Grand-Master progression, gameplay handoff,
 damage display and the power attack's five-health cost / 1,000 damage. No new
 matching function or ordinary-play evidence is claimed by this data/naming work.
-`game/event.bin` adds **37 matching C functions / 22,352 text bytes** and
+`game/event.bin` adds **38 matching C functions / 23,016 text bytes** and
 200 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
 dispatch, camera updates, retained control reset, drawn/skipped presentation,
@@ -492,22 +492,25 @@ facial animation, image/palette helpers, actor flames, caption preparation/
 glyph conversion, placement and upload, sprite/portrait loading and clothing
 texture assignment and nested texture archive upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-All 39 identified event functions now have reviewed C bodies; 37 match exactly.
+All 39 identified event functions now have reviewed C bodies; 38 match exactly.
 The command dispatcher matches all 2,412 text bytes and its 152-byte switch table.
 Named expression tags distinguish animation start/stop, flames and unchanged
 channels. Effects require an exact frame; expressions can run one frame ahead,
 and each channel can independently dispatch flames.
-The 664-byte caption drawing draft retains 29 instruction differences outside
-matching coverage.
+The 664-byte caption renderer matches, including colour/blend packing and the
+inclusive right edge. Its per-page counters are named as glyph counts through
+packing, placement and presentation. The caption state and both VRAM regions
+have matching C initializers, retaining their overlap and the unchecked cursor.
 The 760-byte object loader now matches, retaining its read-after-free of a
 temporary model instance and slot-dependent palette/UV patching. The 940-byte
 character loader remains a complete draft that compiles to 928 bytes.
 The 608-byte texture archive uploader matches;
 resource checks retain 719 cases and a twelve-call carried sequence with actual
 bundle, TIM, model and allocator code. File acquisition and GPU calls are supplied.
-Two event data units now own **632 bytes**: six character texture regions with
-four adjacent sprite origins, and all 142 event/map pairs in their original
-order. Clothing slot six deliberately overlaps the sprite origins. Independently
+Three event data units now own **656 bytes**: six character texture regions with
+four adjacent sprite origins, the caption state and regions, and all 142 event/map
+pairs in their original order. Clothing slot six deliberately overlaps the sprite
+origins. Independently
 relocated C data and eleven complete consumers pass the existing resource suite,
 1,140 map lookups, 150 retail-layout resource cases and 1,408 face-decoder/alias
 cases. Exact table reads/values, guards and returning ABI agree; original table
