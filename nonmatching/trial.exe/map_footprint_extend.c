@@ -9,18 +9,19 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
     int row = abs(ground->z2 - 3200) / 200;
     int column = (ground->x1 + 3200) / 200;
     unsigned short footprint = ~ground->division;
-    short edges = 0;
+    short mask = 0;
     int first_row, last_row, first_column, last_column;
-    int r, c, neighbor;
-    short mask, *rectangle;
+    int r, c, neighbor, rectangle_index;
+    unsigned short divisions;
     short i, left, right, bottom, top;
 
+    /* The first mask records which of the four map edges clip the cutout. */
     first_row = row - 1;
     if (first_row < 0) {
         first_row = row;
         if (footprint == 0x0660) {
             ground->division &= 0x9fff;
-            edges = 1;
+            mask = 1;
         } else if (footprint == 0x0ff0)
             ground->division &= 0x000f;
     }
@@ -29,7 +30,7 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         last_row = row;
         if (footprint == 0x0660) {
             ground->division &= 0xfff9;
-            edges |= 2;
+            mask |= 2;
         } else if (footprint == 0x0ff0)
             ground->division &= 0xf000;
     }
@@ -38,7 +39,7 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         first_column = column;
         if (footprint == 0x0660) {
             ground->division &= 0xfeef;
-            edges |= 4;
+            mask |= 4;
         } else if (footprint == 0x6666)
             ground->division &= 0x8888;
     }
@@ -47,18 +48,18 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         last_column = column;
         if (footprint == 0x0660) {
             ground->division &= 0xf77f;
-            edges |= 8;
+            mask |= 8;
         } else if (footprint == 0x6666)
             ground->division &= 0x1111;
     }
     if (footprint == 0x0660) {
-        if (edges == 5)
+        if (mask == 5)
             ground->division &= 0x8eef;
-        if (edges == 9)
+        if (mask == 9)
             ground->division &= 0x177f;
-        if (edges == 6)
+        if (mask == 6)
             ground->division &= 0xfee8;
-        if (edges == 10)
+        if (mask == 10)
             ground->division &= 0xf771;
     }
     for (r = first_row; r <= last_row; r++) {
@@ -95,28 +96,30 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
     }
     if (!raised)
         return;
-    left = right = bottom = top = 4;
+    left = bottom = right = top = 4;
     raised->division = ~ground->division;
-    for (rectangle = TrialRectangularFootprints; *rectangle; rectangle++) {
-        if (*rectangle != raised->division)
+    for (rectangle_index = 0; TrialRectangularFootprints[rectangle_index];
+         rectangle_index++) {
+        if (TrialRectangularFootprints[rectangle_index] != raised->division)
             continue;
-        mask = *rectangle;
+        mask = TrialRectangularFootprints[rectangle_index];
         for (i = 0; i < 4; i++) {
             if (mask & (15 << (i * 4))) {
-                if (i < bottom)
+                if (bottom > i)
                     bottom = i;
-                if (3 - i < top)
+                if (top > 3 - i)
                     top = 3 - i;
             }
         }
-        mask = raised->division;
-        mask = (mask & 15) | ((mask & 0xf0) >> 4) |
-               ((mask & 0xf00) >> 8) | ((unsigned short)mask >> 12);
+        /* Fold the four rows together to locate the occupied columns. */
+        divisions = raised->division;
+        mask = (divisions & 15) | ((divisions & 0xf0) >> 4) |
+               ((divisions & 0xf00) >> 8) | (divisions >> 12);
         for (i = 0; i < 4; i++) {
             if ((mask >> i) & 1) {
-                if (i < left)
+                if (left > i)
                     left = i;
-                if (3 - i < right)
+                if (right > 3 - i)
                     right = 3 - i;
             }
         }

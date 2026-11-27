@@ -20109,3 +20109,38 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/trial-theme-copies-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Trial object-footprint instruction recovery (2026-11-27)
+
+Starting from 4469ad0, the complete ExtendTrialObjectFootprint draft at 80045c08
+still emits 1,608 bytes and its original 80-byte frame, but its differing words
+fall from 152 to nineteen. The source reuses the actual short mask for edge,
+neighbor and rectangle operations, indexes the existing ordered rectangle table,
+initializes the four crop limits in original order and preserves comparison
+operand order. A separate unsigned-short division value names the four-row fold.
+
+Every instruction position now agrees except for A3/T0 register allocation in the
+initial footprint, column-division temporary, last-row bound and hoisted 0xcccc
+constant. Branch targets, stack accesses and arithmetic match. This is still a
+nonmatching draft, not additional matching coverage. The signed table comparison,
+seven shape cases, clipped neighbor traversal, optional raised node and 50-unit
+rectangle crop retain their original behavior. No unused locals or compiler
+exceptions are introduced.
+
+Ignored .build/trial-footprint-coordinates-20261127/ records the canonical span,
+all nineteen differences and the compiler allocation dump. A wider footprint
+alternative moves the gap to twelve words in initialization scheduling but is
+not adopted. Other real mask lifetimes, coordinate temporaries and edge-switch
+forms do not resolve the exact match. Main mission-map projection and trial
+trap-cover addressing alternatives also remain unadopted; their existing drafts
+are unchanged. Continue the remaining main/trial engine matches, standalone
+flows, humanisation and code/data ownership. Matching totals stay at 1,409 game
+plus 36 retained SDK instances, with 91 nonmatching game drafts; all source/data
+coverage totals are unchanged. The complete goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged totals are retained under
+.build/trial-footprint-coordinates-20261127/. No game runtime check or SDK
+recovery ran.

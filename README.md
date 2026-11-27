@@ -199,8 +199,8 @@ save-header construction also match in all three images. The shared polling
 controller and 20-byte switch table now match too, preserving the separate
 refresh/accept flag writes around the source's request assignment. Trial footprint
 neighbor and rectangle tables now match as C data. The footprint-extension
-controller remains a draft despite
-matching the original body length and stack-frame size.
+draft now emits the original 1,608 bytes and 80-byte frame, with only nineteen
+instruction words differing in A3/T0 allocation. It remains nonmatching.
 TRIAL's image archive, image-layout renderer, both sprite slicers, centered fade
 and button prompts now match shared menu source. Its archive retains the larger
 68-image cache. The button-image paths also match in MENU/SAVE/TRIAL.

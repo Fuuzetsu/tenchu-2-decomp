@@ -23826,3 +23826,50 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/trial-theme-copies-20261127/. No game runtime check or SDK recovery ran.
+
+
+## T2 trial object-footprint draft refinement (2026-11-27)
+
+Starting from 4469ad0, nonmatching/trial.exe/map_footprint_extend.c refines
+ExtendTrialObjectFootprint at 80045c08..80046250, file offset 0x34408, length
+1,608. Primary evidence is the pinned TRIAL.EXE with SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The ordinary G8 compiler profile, without GP externs, emits all 402 instruction
+positions and the original 80-byte frame. Nineteen words remain nonmatching;
+each differs only by exchanging A3 and T0. Original span SHA-256:
+4a012019fb1824880af072e69d0e243e48319061c845124d5e162a5e353cc7ff.
+Current linked draft SHA-256:
+92b4cb1a8b267ba0470934cf73ee3912f14f9e2966207f79f0690af9094ad4cf.
+
+The neighboring exact GetTrialObjectFootprint, ApplyTrialObjectFootprint and
+src/trial.exe/map_footprint_data.c establish the 4-by-4 masks, three-by-three
+neighbor order and signed, zero-terminated rectangle catalog. The existing
+callers at 80046374/800463ac and include/trial_map.h remain the ABI evidence.
+Explicit rectangle indexing, short-mask reuse, crop-limit initialization and
+comparison order recover the instruction schedule without changing the table,
+clamping, half-cell cases, signed equality or final break. Each crop unit is
+50 world units, one quarter of a 200-unit map cell.
+
+The compiler's diagnostic -da output produces an object identical to the normal
+compile. Its allocation census identifies the remaining footprint and division
+register lifetimes; no compiler flag or manual allocation is used in the source.
+The global/local-allocation documentation in the read-only sibling
+../tenchu-decomp-glitch-research/tools/regalloc.py at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 was consulted as compiler-analysis
+context. No sibling implementation or symbol identity is imported.
+Ignored .build/trial-footprint-coordinates-20261127/canonical-evidence.json
+records the source hash, both span hashes and every remaining instruction pair.
+
+Negative compile comparisons for main nonmatching/game.exe/mission_map.c remain
+in .build/mission-map-coordinate-order-20261127/: known item-marker coordinate
+projection, origin widths, loop-variable reuse and center grouping do not match
+the original schedule. Trial nonmatching/trial.exe/map_trap_covered.c retains its
+original draft after address-grouping and coordinate-width alternatives. These
+investigations use existing T2 types/data and instruction listings only. No game
+runtime checker, emulation, capture or SDK recovery is run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged totals are retained under
+.build/trial-footprint-coordinates-20261127/. No game runtime check or SDK
+recovery ran.
