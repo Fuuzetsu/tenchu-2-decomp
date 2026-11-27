@@ -23306,3 +23306,56 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored editor-cursor evidence directory. No game runtime checks or new
 SDK recovery ran; the remaining matching/humanisation goal stays active.
+
+
+## T2 mission briefing source and table-boundary correction (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8,
+starting from repository d7ac082. src/menu.exe/mission_briefings.c now matches
+these complete spans using the default compiler:
+
+| Section | Address | Bytes | Contents |
+| --- | --- | ---: | --- |
+| data | 80130cb0 | 348 | 29 records, each containing three string pointers |
+| rodata | 8010081c | 2,241 | 72 pooled Japanese literals with original inter-string alignment |
+| sdata | 801394d0 | 9 | The short final line 進む。 and shared empty line |
+
+The 87 pointer entries preserve all sharing. The table contains eleven Rikimaru,
+eleven Ayame and seven Tatsumaru briefings, matching RecordStageOrder at 80130800.
+RunMissionMenu at 8010ff30 indexes character * 11 + selected, draws its three
+lines at Y 52/68/84 and stops downward selection at the 255 stage sentinel.
+The actual table ends at 80130e0c, exactly where the independently owned
+TitleImageLayout starts. The previous 33-entry declaration was an inferred
+rectangular extent, not supported by these original pointers; its last four
+records overlaid title-layout fields. include/mission_menu.h now declares the
+actual 29 entries without changing the selector's unchecked lookup or behavior.
+The complete selector draft object is byte-identical before and after this
+correction. Text is retained as Shift-JIS literals with decoded Japanese comments,
+not translated or normalized. Following section padding is not claimed.
+
+No cross-game implementation or text is imported. The ignored
+.build/menu-briefing-catalog-20261127/ records bounded pointer/string decoding,
+span hashes, matching comparisons and the unchanged selector-object hash.
+Read-only ../tenchu-decomp/src/main.exe/FILEIO.C, initialise_font.c,
+load_font_image_into_global.c and filesystem.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied separate file/font comparison
+context only; they do not explain T2's unused stack intervals. The model-colour
+cursor/aggregate probes are negative evidence and introduce no canonical change.
+
+The editor actor analysis uses read-only ../tenchu-decomp-glitch-research/
+docs/compiler-facts.md and tools/regalloc.py at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511. Ordinary and diagnostic compiler
+objects agree, and both inferred local-allocation walks reproduce every printed
+home. The palette's local mission base takes v1 before the global placement
+index receives a0; retail reverses them. Choice building promotes its required
+count ahead of the extra-choice offset, producing the three saved-register
+rotation. No probed pointer/index formulation fixes either gap. Evidence stays
+ignored under .build/editor-actor-trace-20261127/; no sibling CLI/build, compiler
+exception, artificial local or SDK implementation is introduced.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored briefing-catalog evidence directory. No game runtime checks or
+SDK recovery ran. The full matching/humanisation goal remains incomplete.

@@ -142,7 +142,10 @@ handwritten functions and ten complete drafts. The separate narrated
 prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
-motion registry, unlock sequences and resource paths. Font selection now has
+motion registry, unlock sequences, resource paths and all 29 three-line Japanese
+briefings. The catalog's eleven/eleven/seven character split ends immediately
+before the title layout, correcting the previous oversized declaration.
+Font selection now has
 a shared complete draft in MENU/SAVE/TRIAL; its original 144-byte frame remains
 80 bytes larger than the C output. Music/narration catalogs and the prologue resource paths match; data ownership
 and the whole-image audit remain open.
@@ -19613,3 +19616,39 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored editor-cursor evidence directory. No game runtime checks or new
 SDK recovery ran; the remaining matching/humanisation goal stays active.
+
+
+## Mission briefing catalog and corrected boundary (2026-11-27)
+
+Starting from d7ac082, MENU's complete Japanese mission-briefing catalog now has
+matching readable C ownership. It contains 29 three-line records: eleven each
+for Rikimaru and Ayame, followed by seven for Tatsumaru. The old 33-entry extern
+incorrectly extended 48 bytes into TitleImageLayout. The table ends exactly at
+80130e0c, where that independently matching layout begins. RecordStageOrder's
+11/11/7 lists and the selector's character * 11 + selected access establish the
+actual extent. Correcting the declaration leaves the complete mission-selector
+draft object byte-identical; no access, input check or selection rule changes.
+
+src/menu.exe/mission_briefings.c owns 348 pointer-table bytes, 2,241 rodata bytes
+and nine sdata bytes. All 87 pointers, 74 unique literals, Japanese punctuation,
+line breaks, duplicate/empty-string sharing and original section placement match.
+Readable Japanese comments accompany the Shift-JIS literals. MENU now owns
+3,008 data bytes / 26 data-only units, 3,606 rodata and 55 sdata bytes. Overall
+coverage is 648,268 C text bytes / 1,065 units, 11,949 rodata, 1,405 sdata and
+125,023 data bytes / 208 data-only units. Function counts remain 1,399 game plus
+36 retained SDK instances, with 101 nonmatching drafts and 142 named actions.
+
+Ignored .build/menu-briefing-catalog-20261127/ retains the bounded table/string
+audit, original/compiled span hashes and complete before/after draft objects.
+The editor actor-allocation analysis remains unresolved at ten/seventeen words,
+with self-validated local walks under .build/editor-actor-trace-20261127/.
+T1's file/font implementation does not explain the shared loaders' spare frames;
+new model-colour cursor/aggregate probes likewise do not match and are unadopted
+under .build/model-rgb-cursor-20261127/. Continue game/engine and standalone/module
+matching, naming and full source/data boundaries; the goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored briefing-catalog evidence directory. No game runtime checks or
+SDK recovery ran. The full matching/humanisation goal remains incomplete.

@@ -12001,6 +12001,22 @@
       }
     },
     {
+      "source": "src/menu.exe/mission_briefings.c",
+      "functions": [],
+      "data": {
+        "start": "0x314b0",
+        "size": 348
+      },
+      "rodata": {
+        "start": "0x101c",
+        "size": 2241
+      },
+      "sdata": {
+        "start": "0x39cd0",
+        "size": 9
+      }
+    },
+    {
       "source": "src/menu.exe/mission_paths.c",
       "functions": [],
       "data": {

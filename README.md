@@ -141,7 +141,9 @@ also match.
 Its bounded game-text census has 139 entries: 123 matching C, six handwritten
 functions and ten complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
-sequences and resource paths match.
+sequences, resource paths and complete Japanese briefing catalog match. The
+catalog has 29 three-line entries: eleven each for Rikimaru/Ayame and seven
+for Tatsumaru. Its corrected extent ends where the title layout begins.
 Its music/narration catalogs and prologue paths also match. The full save dialog
 has a readable draft; its memory-card title and yes/no labels and pointer table match.
 SAVE.EXE has 75 matching C functions / 17,548 text bytes. Its startup, executable
