@@ -9153,6 +9153,14 @@
       }
     },
     {
+      "source": "src/trial.exe/map_trap_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x68964",
+        "size": 32
+      }
+    },
+    {
       "start": "0x479c0",
       "size": 432,
       "source": "src/menu.exe/font_allocate.c",

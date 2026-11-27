@@ -16,16 +16,16 @@ void UpdateMapObjectActions(void)
     memset(&secondary_velocity, 0, sizeof(secondary_velocity));
     secondary_velocity.vy = -128;
     for (i = 0; i < MapObjectActionCount; i++) {
-        if (!(MapObjectActions[i].state & 0x8000))
+        if (!(MapObjectActions[i].state & MAP_ACTION_TRIGGERED))
             continue;
         switch (MapObjectActions[i].kind) {
-        case 5:
+        case MAP_ACTION_ALARM:
             MapObjectActions[i].state++;
-            if ((MapObjectActions[i].state & 0x7fff) > 60)
+            if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 60)
                 MapObjectActions[i].state = 0;
             break;
-        case 6:
-            MapObjectActions[i].state = (MapObjectActions[i].state + 1) & 0x7fff;
+        case MAP_ACTION_BREAKING_FLOOR:
+            MapObjectActions[i].state = (MapObjectActions[i].state + 1) & MAP_ACTION_TICK_MASK;
             target = MapObjectActions[i].target;
             RumbleActor(MapDynamicObjects[target].breakage.attacker, 2, 1);
             PlayActorSound(&MapDynamicObjects[target].position, 0x3c);
@@ -53,8 +53,8 @@ void UpdateMapObjectActions(void)
                 MapDynamicObjects[target].kind = -1;
             }
             break;
-        case 7:
-            MapObjectActions[i].state = (MapObjectActions[i].state + 1) & 0x7fff;
+        case MAP_ACTION_SINKING_FLOOR:
+            MapObjectActions[i].state = (MapObjectActions[i].state + 1) & MAP_ACTION_TICK_MASK;
             target = MapObjectActions[i].target;
             RumbleActor(MapDynamicObjects[target].breakage.attacker, 2, 1);
             GetTerrainHeight(MapDynamicObjects[target].position.vx,
@@ -86,31 +86,31 @@ void UpdateMapObjectActions(void)
                 MapDynamicObjects[target].kind = -1;
             }
             break;
-        case 10:
-        case 11:
+        case MAP_ACTION_SPEAR_TRAP:
+        case MAP_ACTION_SPEAR_TRAP_ALT:
             MapObjectActions[i].state++;
-            if ((MapObjectActions[i].state & 0x7fff) > 150)
+            if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 150)
                 MapObjectActions[i].state = 0;
             break;
-        case 12:
-        case 13:
+        case MAP_ACTION_ARROW_TRAP:
+        case MAP_ACTION_ARROW_TRAP_ALT:
             MapObjectActions[i].state++;
-            if ((MapObjectActions[i].state & 0x7fff) > 150)
+            if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 150)
                 MapObjectActions[i].state = 0;
             break;
-        case 14:
-        case 15:
+        case MAP_ACTION_SMOKE_TRAP:
+        case MAP_ACTION_SMOKE_TRAP_ALT:
             MapObjectActions[i].state++;
-            if ((MapObjectActions[i].state & 0x7fff) > 300)
+            if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 300)
                 MapObjectActions[i].state = 0;
             break;
         case 4:
         case 8:
-        case 9:
+        case MAP_ACTION_ROLLING_OBJECT:
         case 16:
         case 17:
         case 18:
-        case 19:
+        case MAP_ACTION_FATAL_FALL:
             break;
         }
     }

@@ -14,16 +14,16 @@ short GetTerrainEffect(TerrainProbe *probe)
     short kind, index, target;
 
     if (TerrainEffectsDisabled)
-        return -1;
+        return MAP_ACTION_NONE;
     if ((probe->material & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT)
-        return -1;
+        return MAP_ACTION_NONE;
     index = probe->material & 255;
     if (index >= MapObjectActionCount)
-        return -1;
+        return MAP_ACTION_NONE;
     kind = MapObjectActions[index].kind;
-    if (kind == -1)
-        return -1;
-    if (kind == 19) {
+    if (kind == MAP_ACTION_NONE)
+        return MAP_ACTION_NONE;
+    if (kind == MAP_ACTION_FATAL_FALL) {
         if (CurrentActor == CameraActor && CurrentActor->health < 1) {
             CameraMode = CAMERA_WAIT_RECOVERY;
             MapAlternateLayout = 1;
@@ -31,12 +31,12 @@ short GetTerrainEffect(TerrainProbe *probe)
         return kind;
     }
     if (CurrentActor->health < 1)
-        return -1;
+        return MAP_ACTION_NONE;
     if (CurrentActor != CameraActor && !(CurrentActor->flags & ACTOR_VISIBLE))
-        return -1;
+        return MAP_ACTION_NONE;
     if (!((short)probe->material & TERRAIN_SHAPE_MASK)) {
         if (CurrentActor->position->vy != probe->floor)
-            return -1;
+            return MAP_ACTION_NONE;
     } else {
         lower = probe->floor;
         upper = lower + probe->height;
@@ -45,23 +45,23 @@ short GetTerrainEffect(TerrainProbe *probe)
             lower += probe->height;
         }
         if (CurrentActor->position->vy > upper || CurrentActor->position->vy < lower)
-            return -1;
+            return MAP_ACTION_NONE;
     }
     switch (kind) {
-    case 6:
-    case 7:
-        if (!(MapObjectActions[index].state & 0x8000)) {
-            MapObjectActions[index].state |= 0x8000;
+    case MAP_ACTION_BREAKING_FLOOR:
+    case MAP_ACTION_SINKING_FLOOR:
+        if (!(MapObjectActions[index].state & MAP_ACTION_TRIGGERED)) {
+            MapObjectActions[index].state |= MAP_ACTION_TRIGGERED;
             MapDynamicObjects[MapObjectActions[index].target].breakage.attacker = CurrentActor;
         } else if (CurrentActor == CameraActor) {
             MapDynamicObjects[MapObjectActions[index].target].breakage.attacker = CurrentActor;
         }
         break;
-    case 12:
-    case 13:
-        if (!(MapObjectActions[index].state & 0x8000)) {
+    case MAP_ACTION_ARROW_TRAP:
+    case MAP_ACTION_ARROW_TRAP_ALT:
+        if (!(MapObjectActions[index].state & MAP_ACTION_TRIGGERED)) {
             actor = CurrentActor;
-            MapObjectActions[index].state = 0x8000;
+            MapObjectActions[index].state = MAP_ACTION_TRIGGERED;
             direction.vx = actor->position->vx - MapObjectActions[index].position.vx;
             direction.vy = actor->position->vy - (short)actor->height / 2 -
                 MapObjectActions[index].position.vy;
@@ -69,67 +69,67 @@ short GetTerrainEffect(TerrainProbe *probe)
             PlayActorSound(&MapObjectActions[index].position, 61);
             SpawnArrow(&MapObjectActions[index].position, &direction);
         } else {
-            kind = -1;
+            kind = MAP_ACTION_NONE;
         }
         break;
-    case 10:
-    case 11:
-        if (!(MapObjectActions[index].state & 0x8000)) {
-            MapObjectActions[index].state = 0x8000;
+    case MAP_ACTION_SPEAR_TRAP:
+    case MAP_ACTION_SPEAR_TRAP_ALT:
+        if (!(MapObjectActions[index].state & MAP_ACTION_TRIGGERED)) {
+            MapObjectActions[index].state = MAP_ACTION_TRIGGERED;
             direction.vy = 0;
             direction.vx = ((-rsin(MapObjectActions[index].position.pad << 4) >> 7) * 1000) >> 5;
             direction.vz = ((-rcos(MapObjectActions[index].position.pad << 4) >> 7) * 1000) >> 5;
             PlayActorSound(&MapObjectActions[index].position, 63);
             SpawnSpearTrap(&MapObjectActions[index].position, &direction);
         } else {
-            kind = -1;
+            kind = MAP_ACTION_NONE;
         }
         break;
-    case 14:
-    case 15:
-        if (!(MapObjectActions[index].state & 0x8000)) {
-            MapObjectActions[index].state = 0x8000;
+    case MAP_ACTION_SMOKE_TRAP:
+    case MAP_ACTION_SMOKE_TRAP_ALT:
+        if (!(MapObjectActions[index].state & MAP_ACTION_TRIGGERED)) {
+            MapObjectActions[index].state = MAP_ACTION_TRIGGERED;
             direction.vy = 0;
             direction.vx = ((rsin(MapObjectActions[index].position.pad << 4) >> 7) * 5) >> 4;
             direction.vz = ((rcos(MapObjectActions[index].position.pad << 4) >> 7) * 5) >> 4;
             SpawnSmokeTrap(&MapObjectActions[index].position, &direction);
         } else {
-            kind = -1;
+            kind = MAP_ACTION_NONE;
         }
         break;
     case 0:
     case 1:
     case 2:
     case 3:
-        if ((MapObjectActions[index].state & 0x8000) ||
+        if ((MapObjectActions[index].state & MAP_ACTION_TRIGGERED) ||
             MapDynamicObjects[MapObjectActions[index].target].model == -1) {
-            kind = -1;
+            kind = MAP_ACTION_NONE;
         } else {
-            MapObjectActions[index].state = 0x8000;
+            MapObjectActions[index].state = MAP_ACTION_TRIGGERED;
         }
         break;
-    case 9:
-        if (!(MapObjectActions[index].state & 0x8000) &&
+    case MAP_ACTION_ROLLING_OBJECT:
+        if (!(MapObjectActions[index].state & MAP_ACTION_TRIGGERED) &&
             MapDynamicObjects[MapObjectActions[index].target].model != -1) {
             GetTerrainHeight(MapObjectActions[index].position.vx,
                 MapObjectActions[index].position.vy, MapObjectActions[index].position.vz, 2);
             if (TerrainCurrentNode)
                 TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | TERRAIN_EFFECT;
             target = MapObjectActions[index].target;
-            MapObjectActions[index].state = 0x8000;
+            MapObjectActions[index].state = MAP_ACTION_TRIGGERED;
             MapObjectActions[index].position.vx = -(rsin(MapDynamicObjects[target].yaw) >> 12) * 200;
             MapObjectActions[index].position.vz = -(rcos(MapDynamicObjects[target].yaw) >> 12) * 200;
             break;
         }
-        kind = -1;
+        kind = MAP_ACTION_NONE;
         break;
     case 4:
-    case 5:
+    case MAP_ACTION_ALARM:
     case 8:
     case 16:
     case 17:
     case 18:
-    case 19:
+    case MAP_ACTION_FATAL_FALL:
     case 20:
     case 21:
         break;

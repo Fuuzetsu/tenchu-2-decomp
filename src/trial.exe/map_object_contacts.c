@@ -30,8 +30,8 @@ void UpdateMapObjectContacts(void)
                         (ActorCollisions[contact].offset.flags & 0x12) != 0x12 &&
                         (ActorCollisions[contact].offset.flags & 0x19) != 0x19 &&
                         (ActorCollisions[contact].offset.flags & 0x1c) != 0x1c &&
-                        !(MapObjectActions[MapDynamicObjects[i].action].state & 0x8000)) {
-                        MapObjectActions[MapDynamicObjects[i].action].state = 0x8000;
+                        !(MapObjectActions[MapDynamicObjects[i].action].state & MAP_ACTION_TRIGGERED)) {
+                        MapObjectActions[MapDynamicObjects[i].action].state = MAP_ACTION_TRIGGERED;
                         RumbleActor(ActorCollisions[contact].owner, 1, 3);
                         PlayActorSound(PlayerActor->position, 0x3e);
                         SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, PlayerActor->position);
@@ -48,7 +48,7 @@ void UpdateMapObjectContacts(void)
                                              MapObjectFragmentBounds, &velocity, 180, 10);
                         value = (short)FindMapObjectAction(MapDynamicObjects[i].kind, i);
                         if (value >= 0)
-                            MapObjectActions[value].state = 0x8032;
+                            MapObjectActions[value].state = MAP_ACTION_TRIGGERED | 50;
                         else {
                             MapDynamicObjects[i].model = -1;
                             MapDynamicObjects[i].kind = -1;

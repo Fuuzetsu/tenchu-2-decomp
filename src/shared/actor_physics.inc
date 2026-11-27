@@ -58,7 +58,7 @@ void UpdateCurrentActorPhysics(void)
                  query->vz, (short)CurrentActor->width, terrain);
 #if TRIAL_ACTOR_CONTROLS
     if ((terrain->material & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT &&
-        (effect = GetTerrainEffect(terrain)) == 19 &&
+        (effect = GetTerrainEffect(terrain)) == MAP_ACTION_FATAL_FALL &&
         terrain->height < 20000 && CurrentActor->health != 0)
 #else
     if (CurrentActor->health != 0 && CurrentActorMotion->action == ACTOR_ACTION_FALL &&
@@ -69,7 +69,8 @@ void UpdateCurrentActorPhysics(void)
         goto death;
     }
     else if ((terrain->material & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT &&
-             GetTerrainEffect(terrain) == 19 && terrain->height < 20000 && CurrentActor->health != 0)
+             GetTerrainEffect(terrain) == MAP_ACTION_FATAL_FALL &&
+             terrain->height < 20000 && CurrentActor->health != 0)
 #endif
     {
 #if !TRIAL_ACTOR_CONTROLS

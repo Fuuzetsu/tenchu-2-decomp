@@ -78,6 +78,12 @@ ledge and item consumers retain their frame gates, RNG and playback routes.
 The signed voice-bank test, bitwise OR and direct player-footstep volume remain
 unchanged. Other audio identities and overall humanisation remain open.
 
+Eleven map-action IDs now name traps, breaking/sinking floors, alarms, rolling
+objects and fatal falls. Trigger/timer bits and trial switch/emitter tags connect
+their setup, contact, terrain and actor-physics consumers. Paired trap IDs retain
+ALT labels where their layout distinction remains unresolved. Both four-direction
+trial trap-offset tables now have matching C initializers (32 bytes).
+
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
@@ -309,7 +315,7 @@ stack/register differences remain outside matching coverage.
 The total of 1,448 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,412 game-code total.
 Matching C owns 664,728 text bytes in 1,078 units, plus 12,376 rodata, 1,421 sdata
-and 125,315 data bytes with 212 data-only units. All thirteen images pass exact
+and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -20319,3 +20325,46 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and unchanged coverage totals are retained
 under .build/actor-audio-cues-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Map trap actions, timers and placement tables (2026-11-27)
+
+Starting from 157c224, eleven map-action IDs now name the alarm, breaking and
+sinking floors, rolling object, three paired projectile/status traps and fatal
+falls. The no-action sentinel, trigger bit and timer mask also have names.
+Fifty-six action references, 26 sentinel uses and 47 state-bit references connect
+GAME/TRIAL terrain effects, contact handlers, action updates and actor physics.
+Paired trap IDs keep ALT names: their emission and cooldown roles are established,
+but their original layout distinction is not. Dynamic object kinds remain a
+separate namespace; equal numeric values are not assumed to share a role.
+
+Four trial terrain tags and their mask connect switches and remote arrow,
+spear and smoke emitters through 21 references in map setup, decoding and editor
+placement. The smoke-tag comparison retains its signed-short cast. Floor actions
+still clear the trigger bit while advancing and require contact to re-arm;
+projectile traps retain their original cooldowns. Main arrows retain their
+uninitialized fourth direction word; trial arrows retain their fixed orientation
+and initialized mode. No runtime validation or SDK recovery is added.
+
+The two four-direction offset tables at TRIAL 8007a164..8007a184 now own 32 exact
+C data bytes. Probe offsets are one cell width in collision coordinates; spawned
+trap offsets are half a cell width in world coordinates. Both arrays retain their
+original values and unchecked rotation indexing. TRIAL data becomes 29,962 bytes
+in 44 data-only units; global data becomes 125,347 bytes in 213 data-only units.
+Text, rodata and sdata totals remain 664,728 / 12,376 / 1,421 bytes. Function
+coverage stays 1,412 game plus 36 retained SDK instances, with 88 game drafts.
+
+The six affected complete draft objects are unchanged under ordinary image/GP
+profiles. Evidence is retained in .build/map-trap-humanisation-20261127/.
+Trap-coverage axis helpers, coordinate accumulators, grid-addressing and local
+vector alternatives remain nonmatching. The canonical 324-byte draft retains
+41 differing words; a less clear cursor form reduces that to 38 but is not
+adopted. Ignored probe evidence is .build/trap-coordinate-setup-20261127/.
+Continue remaining game/engine and standalone matches, data ownership and
+humanisation, including unresolved action variants. The full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. Final logs, verification.json and checked aggregate totals are retained
+under .build/map-trap-humanisation-20261127/. No game runtime check or new SDK
+recovery ran.

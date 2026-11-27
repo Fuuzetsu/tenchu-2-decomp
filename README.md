@@ -57,6 +57,12 @@ item controls. The routing retains its signed bank test and bitwise OR. Player
 footsteps keep their direct fixed-volume call; ready nonplayers use the same cue
 through positional playback. Other cue identities remain to be recovered.
 
+Eleven map-action IDs now name traps, breaking/sinking floors, alarms, rolling
+objects and fatal falls. Trigger/timer bits and trial switch/emitter tags connect
+their setup, contact, terrain and actor-physics consumers. Paired trap IDs retain
+ALT labels where their layout distinction remains unresolved. Both four-direction
+trial trap-offset tables now have matching C initializers (32 bytes).
+
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
 Source provenance is recorded in [SOURCES.md](SOURCES.md).
@@ -569,7 +575,7 @@ raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
 TRIAL.EXE contains **490 matching game C functions**, with eighteen retained SDK
 functions tracked separately. Together they account for 211,832 text bytes in
-366 units, 3,925 read-only switch/initializer bytes, 29,930 initialized data bytes
+366 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,

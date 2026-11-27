@@ -13,7 +13,8 @@ void EditTrialActors(TrialMapCell *cell)
         if (cell->placement != 255) {
             PlaySoundEffect(6, 127);
         } else if ((cell->action & 0x431) && (cell->heights >> 8) != 6 &&
-                   (cell->action & 0xf000) != 0x5000 && cell->object == 63) {
+                   (cell->action & TRIAL_TERRAIN_TRAP_MASK) != TRIAL_TERRAIN_TRAP_SWITCH &&
+                   cell->object == 63) {
             kind = TrialEditorActorChoices[TrialEditorActorChoiceIndex].kind & 0xf0;
             if ((kind == 0 || kind == 0x10) && (cell->action & 0x400)) {
                 PlaySoundEffect(6, 127);

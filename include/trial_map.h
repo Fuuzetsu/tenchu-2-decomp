@@ -13,6 +13,16 @@ typedef struct TrialMapCell {
     unsigned char terrain_variant, unknown9, terrain_model, placement;
 } TrialMapCell;
 
+/* High-nibble tags in TrialMapCell.action identify a switch or its remote
+ * trap emitter. They are separate from TrialObjectDefinition.flags. */
+enum TrialTerrainTrapKind {
+    TRIAL_TERRAIN_TRAP_MASK = 0xf000,
+    TRIAL_TERRAIN_ARROW_TRAP = 0x4000,
+    TRIAL_TERRAIN_TRAP_SWITCH = 0x5000,
+    TRIAL_TERRAIN_SPEAR_TRAP = 0x6000,
+    TRIAL_TERRAIN_SMOKE_TRAP = 0x8000
+};
+
 /* Two on-disc bytes expand into the twelve-byte working cell above. */
 typedef struct TrialPackedCell {
     unsigned char terrain, object; /* Six-bit index, then two-bit rotation. */
@@ -71,7 +81,8 @@ typedef struct TrialTrapTarget {
 
 extern TrialMapCell TrialMapLayout[32][32];
 extern TrialObjectDefinition TrialObjectDefinitions[];
-extern short TrialTrapProbeOffsets[][2], TrialTrapActionOffsets[][2];
+/* Rotation-indexed X/Z offsets: collision units and world units, respectively. */
+extern short TrialTrapProbeOffsets[4][2], TrialTrapActionOffsets[4][2];
 extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];
 extern short TrialRectangularFootprints[];
 extern ModelInstance *TrialTerrainModels[16];

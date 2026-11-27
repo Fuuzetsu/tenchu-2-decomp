@@ -75,7 +75,7 @@ short CanPlaceTrialTerrain(short column, short row, short kind)
         if (cell->placement == 255 && cell->object == 63)
             return 1;
         if ((TrialEditorTerrainBrush.heights >> 8) >= 6 ||
-            (TrialEditorTerrainBrush.action & 0xf000) == 0x5000)
+            (TrialEditorTerrainBrush.action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH)
             return 0;
         return (TrialEditorTerrainBrush.action & 0x431) != 0;
     }

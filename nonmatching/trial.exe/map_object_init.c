@@ -54,11 +54,12 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         MapStaticObjectCount++;
                 }
             }
-            group = cell->action & 0xf000;
-            if (group == 0x4000 || group == 0x6000 || group == 0x8000) {
+            group = cell->action & TRIAL_TERRAIN_TRAP_MASK;
+            if (group == TRIAL_TERRAIN_ARROW_TRAP || group == TRIAL_TERRAIN_SPEAR_TRAP ||
+                group == TRIAL_TERRAIN_SMOKE_TRAP) {
                 if (!IsTrialTrapCovered(nodes, count, row, column))
                     targets_count++;
-            } else if (group == 0x5000 && MapObjectActionCount < 125) {
+            } else if (group == TRIAL_TERRAIN_TRAP_SWITCH && MapObjectActionCount < 125) {
                 MapObjectActionCount++;
                 switches++;
             }
@@ -73,7 +74,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     memset(MapObjectActions, 0, MapObjectActionCount * sizeof(*MapObjectActions));
     targets = valloc(targets_count * sizeof(*targets));
     memset(targets, 0, targets_count * sizeof(*targets));
-    MapObjectActions[0].kind = 19;
+    MapObjectActions[0].kind = MAP_ACTION_FATAL_FALL;
 
     /* Counting includes switches in grid order; filling gives object actions
      * priority. Keep both passes, including their different cap behavior. */
@@ -85,7 +86,8 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                 group = TrialObjectDefinitions[model].flags & 0xf000;
                 if ((group == 0x1000 || group == 0x2000) &&
                     action_index < MapObjectActionCount) {
-                    variant = group == 0x1000 ? 7 : 6;
+                    variant = group == 0x1000 ?
+                        MAP_ACTION_SINKING_FLOOR : MAP_ACTION_BREAKING_FLOOR;
                     action = &MapObjectActions[action_index];
                     action->kind = variant;
                     action->target = dynamic_index;
@@ -101,7 +103,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     SetObjectPart(object);
                     action_index++;
                 } else if (group == 0x3000 && action_index < MapObjectActionCount) {
-                    MapObjectActions[action_index].kind = 5;
+                    MapObjectActions[action_index].kind = MAP_ACTION_ALARM;
                     object = &MapDynamicObjects[dynamic_index++];
                     object->kind = 5;
                     object->model = model;
@@ -173,8 +175,9 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     }
                 }
             }
-            group = cell->action & 0xf000;
-            if ((group == 0x4000 || group == 0x6000 || group == 0x8000) &&
+            group = cell->action & TRIAL_TERRAIN_TRAP_MASK;
+            if ((group == TRIAL_TERRAIN_ARROW_TRAP || group == TRIAL_TERRAIN_SPEAR_TRAP ||
+                 group == TRIAL_TERRAIN_SMOKE_TRAP) &&
                 !IsTrialTrapCovered(nodes, count, row, column)) {
                 targets[target_index].flags = group;
                 targets[target_index++].cell = (row << 8) | (column & 255);
@@ -185,18 +188,18 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     for (row = 0; row < 32; row++) {
         for (column = 0; column < 32; column++) {
             cell = &TrialMapLayout[row][column];
-            if ((cell->action & 0xf000) == 0x5000 && targets_count > 0 &&
-                action_index < MapObjectActionCount) {
+            if ((cell->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH &&
+                targets_count > 0 && action_index < MapObjectActionCount) {
                 height = -(cell->heights >> 8) * 100;
                 target = FindTrialTrapTarget(row, column, targets, targets_count, switches);
-                group = (short)(targets[target].flags & 0xf000);
+                group = (short)(targets[target].flags & TRIAL_TERRAIN_TRAP_MASK);
                 action = &MapObjectActions[action_index];
-                if (group == 0x4000)
-                    action->kind = 12;
-                else if (group == 0x6000)
-                    action->kind = 10;
-                else if (group == (short)0x8000)
-                    action->kind = 14;
+                if (group == TRIAL_TERRAIN_ARROW_TRAP)
+                    action->kind = MAP_ACTION_ARROW_TRAP;
+                else if (group == TRIAL_TERRAIN_SPEAR_TRAP)
+                    action->kind = MAP_ACTION_SPEAR_TRAP;
+                else if (group == (short)TRIAL_TERRAIN_SMOKE_TRAP)
+                    action->kind = MAP_ACTION_SMOKE_TRAP;
                 target_row = targets[target].cell >> 8;
                 target_column = targets[target].cell & 255;
                 cell = &TrialMapLayout[target_row][target_column];
@@ -205,7 +208,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                                       1000 - (16 - target_column) * 2000;
                 action->position.vz = (16 - target_row) * 2000 +
                                       TrialTrapActionOffsets[cell->terrain_rotation][1] - 1000;
-                if (action->kind == 10)
+                if (action->kind == MAP_ACTION_SPEAR_TRAP)
                     action->position.pad = ((cell->terrain_rotation + 2) & 3) << 6;
                 else
                     action->position.pad = (cell->terrain_rotation << 6) & 0xc0;

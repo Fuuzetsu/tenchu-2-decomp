@@ -39,7 +39,8 @@ void DecodeTrialMap(const TrialPackedCell *packed)
             }
             object_height = cell->heights >> 8;
             if (object_height >= 6 ||
-                (cell->action & 0xf000) == 0x5000 || !(cell->action & 0x431)) {
+                (cell->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH ||
+                !(cell->action & 0x431)) {
                 cell->terrain_model = 0;
                 cell->terrain_variant = 0;
                 cell->terrain = TrialTerrainGroups[0].tiles[0];

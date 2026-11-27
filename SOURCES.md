@@ -24099,3 +24099,63 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and unchanged coverage totals are retained
 under .build/actor-audio-cues-20261127/. No game runtime check or SDK recovery ran.
+
+
+## T2 map actions and trial trap offsets (2026-11-27)
+
+Starting from 157c224, include/map_object.h records T2 caller-derived action
+roles: alarm 5, breaking floor 6, sinking floor 7, rolling object 9, spear 10/11,
+arrow 12/13, smoke 14/15 and fatal fall 19. These names are established by
+src/{game.exe,trial.exe}/{terrain_effect,map_object_actions,map_object_contacts}.c,
+src/shared/actor_physics.inc and trial map setup. They describe MapObjectAction
+kinds, not an imported identification of the separate dynamic-object kinds.
+The three paired ALT identities are intentionally unresolved beyond the shared
+emission and cooldown behavior; no debug symbols are claimed.
+
+The terrain handlers call SpawnSpearTrap, SpawnArrow and SpawnSmokeTrap for the
+respective pairs. Original action updates keep counter limits of 150 for spear/arrow and 300
+for smoke, using strict greater-than tests. Floor actions mask off 8000 after
+each increment; subsequent terrain contact ORs that bit back in while retaining
+the timer. Explosion contacts still publish 8032 (trigger plus 50), and both
+floor variants retain their original thresholds and terrain rewrites. Fatal-fall
+19 feeds the physics defeat/health-zero path. Main arrows retain the untouched
+fourth direction word; trial sets that word to one and aims from stored rotation.
+
+Trial map initialization's original 800476f8..80047748 sequence masks and narrows
+the target flags, maps 4000 to arrow 12, 6000 to spear 10 and signed 8000 to smoke
+14, then stores the action kind. The 5000 switch and the three target tags also
+connect counting/filling, DecodeTrialMap and editor placement exclusions. The
+signed smoke comparison, different allocation/filling caps and target selection
+remain unchanged. TrialObjectDefinition flags use their existing separate roles.
+
+src/trial.exe/map_trap_data.c owns the original 32 bytes at 8007a164..8007a184,
+following TrialRectangularFootprints. The combined span SHA256 is
+3de336bf842b892f2cb3b78f73ede6cec76448a9c2cab206b4fa700e36be6c87.
+The first four short X/Z pairs are
+(0,200),(200,0),(0,-200),(-200,0); the second use 1000 instead of 200. Original
+IsTrialTrapCovered at 800463e0..80046524 combines the first table with a 200-unit
+grid; InitTrialMapObjects combines the second with a 2000-unit grid. Thus the
+coverage probe is displaced a full cell and the emitter half a cell. Their
+relative scales are preserved, not replaced by a derived shared table. The
+fixed [4][2] declarations add no bounds checks.
+
+.build/map-trap-humanisation-20261127/ retains source snapshots, reference counts,
+original span/table hashes and six identical before/after complete draft objects:
+GAME/TRIAL physics (G8 with its eight existing GP externs), trial object setup
+(G8 with its seven existing GP externs), trial coverage (G8 without GP externs)
+and editor actor/terrain placement (G0). No matching credit is added for drafts.
+The independent trap-coverage coordinate/address/vector probes in
+.build/trap-coordinate-setup-20261127/ do not produce a match and are unadopted.
+
+Read-only searches of ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and
+../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003 did not establish these
+T2 identities; no sibling code or names were imported. The configured
+../tenchu-shinobi-gaisen-pc sibling is absent. Matching, data ownership and
+humanisation remain incomplete; SDK implementations remain outside the goal.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. Final logs, verification.json and checked aggregate totals are retained
+under .build/map-trap-humanisation-20261127/. No game runtime check or new SDK
+recovery ran.

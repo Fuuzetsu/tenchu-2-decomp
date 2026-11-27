@@ -21,6 +21,32 @@ typedef struct MapDynamicObject {
     short model, yaw, kind, cell;
 } MapDynamicObject;
 
+/* Action kinds describe terrain triggers and their update handlers. Dynamic
+ * object kinds use a separate numbering scheme with some shared values.
+ * Paired trap IDs share emission and cooldown; ALT keeps their distinct IDs
+ * without assuming how the original layouts distinguish the pair. */
+enum MapActionKind {
+    MAP_ACTION_NONE = -1,
+    MAP_ACTION_ALARM = 5,
+    MAP_ACTION_BREAKING_FLOOR = 6,
+    MAP_ACTION_SINKING_FLOOR = 7,
+    MAP_ACTION_ROLLING_OBJECT = 9,
+    MAP_ACTION_SPEAR_TRAP = 10,
+    MAP_ACTION_SPEAR_TRAP_ALT = 11,
+    MAP_ACTION_ARROW_TRAP = 12,
+    MAP_ACTION_ARROW_TRAP_ALT = 13,
+    MAP_ACTION_SMOKE_TRAP = 14,
+    MAP_ACTION_SMOKE_TRAP_ALT = 15,
+    MAP_ACTION_FATAL_FALL = 19
+};
+
+/* Floor actions clear the trigger bit when advancing their timer; terrain
+ * contact re-arms them. Trap and alarm actions retain it through cooldown. */
+enum MapActionState {
+    MAP_ACTION_TRIGGERED = 0x8000,
+    MAP_ACTION_TICK_MASK = 0x7fff
+};
+
 typedef struct MapObjectAction {
     ModelPart part;
     VECTOR position; /* pad retains the layout's signed angle */
