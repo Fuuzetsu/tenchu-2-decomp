@@ -36,7 +36,9 @@ short ControlCurrentActorLedge(void)
     {
         for (i = 0; i < 3; i++)
         {
-            GetMoveSpeed(&offset, width * (i == 1 ? 7 : 9), 0,
+            SVECTOR *sample_offset = &offset;
+
+            GetMoveSpeed(sample_offset, width * (i == 1 ? 7 : 9), 0,
                          angle + (i - 1) * 448);
             floors[i] = GetTerrainHeight(CurrentActorPosition->vx + offset.vx, sample_y,
                                          CurrentActorPosition->vz + offset.vz,
@@ -58,7 +60,9 @@ short ControlCurrentActorLedge(void)
             /* The cardinal retry deliberately discards the centre node. */
             for (i = 0; i < 3; i++)
             {
-                GetMoveSpeed(&offset, width * (i == 1 ? 7 : 9), 0,
+                SVECTOR *sample_offset = &offset;
+
+                GetMoveSpeed(sample_offset, width * (i == 1 ? 7 : 9), 0,
                              angle + (i - 1) * 448);
                 floors[i] = GetTerrainHeight(CurrentActorPosition->vx + offset.vx, sample_y,
                                              CurrentActorPosition->vz + offset.vz,
@@ -72,7 +76,7 @@ short ControlCurrentActorLedge(void)
             }
         }
         else if (valid == 2 && !(angle & 0x200) && center &&
-                 (CurrentActorPosition->vy < floors[0] || CurrentActorPosition->vy < floors[2]) &&
+                 (floors[0] > CurrentActorPosition->vy || floors[2] > CurrentActorPosition->vy) &&
                  center->division == -1 && center->x2 - center->x1 >= 200 &&
                  center->z2 - center->z1 >= 200)
             valid = 3;
@@ -81,14 +85,15 @@ short ControlCurrentActorLedge(void)
             return 0;
         if (center)
         {
+            valid = angle & 0x400;
             switch (center->material & TERRAIN_SHAPE_MASK)
             {
             case TERRAIN_SLOPE_X:
-                if (!(angle & 0x400))
+                if (!valid)
                     return 0;
                 break;
             case TERRAIN_SLOPE_Z:
-                if (angle & 0x400)
+                if (valid)
                     return 0;
                 break;
             }
@@ -121,7 +126,7 @@ short ControlCurrentActorLedge(void)
         if (floor == TERRAIN_MISSING || floor < CurrentActorPosition->vy)
             break;
     }
-    if (i == 15 || floor == TERRAIN_MISSING ||
+    if (i >= 15 || floor == TERRAIN_MISSING ||
         floor + (short)CurrentActor->height >= CurrentActorPosition->vy)
         return 0;
 

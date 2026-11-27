@@ -314,6 +314,11 @@ menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
 the game-code/data boundary audit so preserved spans cannot hide missing source.
 
+The main ledge-entry draft now emits the original 2,172 bytes with identical
+opcode/register fields and branch targets. Its 54 remaining instruction
+differences are stack-related immediates from a sixteen-byte local-layout gap
+(104-byte C frame, 120 original); it remains outside matching coverage.
+
 The main world renderer now matches all 1,744 bytes, including its original
 80-byte frame, sky/backdrop rendering, resident cells, object/streaming updates
 and background colours. The colour-effect path still tests blue + 32 but stores
@@ -19994,3 +19999,35 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. No game runtime check or SDK recovery ran. All logs and aggregate
 totals are in the ignored terrain-definition-data evidence directory.
+
+
+## Main ledge-entry instruction recovery (2026-11-27)
+
+Starting from 7645006, nonmatching/game.exe/actor_ledge_entry.c now emits the
+original 2,172 bytes. Each fan names its actual output pointer, the slope switch
+reuses the direction-bit result, the side-height comparisons follow the original
+load order, and the search-end test uses >= 15. The matching trial counterpart
+supplies useful control-flow context while retaining its distinct cardinal-only,
+terrain-effect and farther-floor behavior.
+
+All 543 instruction positions now agree in opcode/register fields and branch
+targets. Exactly 54 words still differ: the frame is 104 bytes rather than 120,
+and all local/spill/save offsets are sixteen bytes lower. This is not an exact
+match. The untouched region before the original offset vector is unresolved;
+trial's sixteen-byte TerrainProbe is a candidate, not evidence that main had
+that local. No unused record, dummy padding or manual instruction adjustment
+is added. The main diagonal retry, discarded center pointer, material gates,
+existing-hang adjustment and map-23 reward condition remain intact.
+
+The canonical compile comparison and every differing word are recorded under
+.build/ledge-trial-comparison-20261127/. README and the main function inventory
+now report the current output and remaining gap. Matching coverage stays at
+1,407 game plus 36 retained SDK instances; 93 drafts remain. All source/data
+coverage totals are unchanged from 7645006. Continue resolving the main engine
+frames, other main/trial and standalone matches, semantic names and ownership;
+the full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged totals are in the ignored ledge
+comparison directory. No game runtime check or SDK recovery ran.

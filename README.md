@@ -1943,8 +1943,11 @@ and 68-byte jump table. It preserves lateral input filtering, periodic ledge
 checks, release/climb/shimmy priority, camera reset, voice timing and velocity
 changes. `nonmatching/game.exe/actor_ledge_entry.c` reconstructs the grab check,
 three-point fan, diagonal retry, material gates, existing-hang adjustment and
-map-23 unlock. The entry draft emits 2,164 bytes against 2,172 with a 96-byte
-frame against 120; it remains outside matching coverage.
+map-23 unlock. The entry draft now emits the original 2,172 bytes, with identical
+branch targets and opcode/register fields. Its 54 remaining differences are
+stack-related immediates: a 104-byte frame against 120 and local offsets shifted
+by sixteen bytes. The missing local region remains unresolved, so this is still
+outside matching coverage.
 
 The ledge fixture passes 188 owned entry cases, 312 controller cases and all
 32,200 existing JP ledge records (23,000 entry, 9,200 control). Private replay

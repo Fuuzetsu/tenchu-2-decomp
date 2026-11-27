@@ -23681,3 +23681,48 @@ these original/linked hashes and the unchanged chunk draft. Required
 297 files. Logs, verification.json and totals.json are in the same ignored
 evidence directory. No game runtime checks or SDK recovery ran; remaining
 matching, humanisation and game-code/data ownership are still incomplete.
+
+
+## T2 main ledge-entry opcode recovery and remaining stack gap (2026-11-27)
+
+Starting from 7645006, nonmatching/game.exe/actor_ledge_entry.c recovers the
+instruction order/register allocation of ControlCurrentActorLedge at
+80021f5c..800227d8, file offset 0x1075c, length 2,172. Primary evidence is the
+GAME.EXE pinned by config/images.json, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b.
+It remains a nonmatching draft, using the ordinary G8 profile and CurrentAction /
+CurrentActionSpeed GP externs.
+
+The original span SHA-256 is
+e88266ec5aae20b9f871ead844b73e40a303d3fd0914bfb45d2bb3e798955707;
+the canonical linked draft SHA-256 is
+8188634105818d8d6815b00ec34e0e6f67da37f4c55da06aa37001a879cf6825.
+Both contain 543 instructions. Of those, 489 words are identical; the remaining
+54 have identical upper sixteen opcode/register bits. Their signed immediate
+changes are exactly sixteen bytes: original frame allocation -120 versus -104,
+all local/spill/save addresses +16, and frame release +120 versus +104. The two
+indexed floor stores use the immediately preceding stack-base addition. Thus
+these are stack-layout differences, not normalized-away branch or register gaps.
+The comparison does not establish exact matching coverage.
+
+The already matching T2 src/trial.exe/actor_ledge_entry.c at 800221b8 / 1,648
+supplies the reused slope-bit value and >= 15 control-flow forms. Main's original
+instructions independently confirm them, its side-height load order, and separate
+fan output-pointer spills. Both output pointers address the real SVECTOR written
+by GetMoveSpeed; no fake reference or unused storage is introduced. Trial's actual
+TerrainProbe occupies sixteen bytes, but main has no access identifying the
+corresponding untouched region before its offset vector. Its type remains unknown.
+
+Read-only comparison also consulted ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, src/main.exe/MOTION.C, HangCheck and its
+embedded demo symbol notes. T1 uses a different terrain-query sequence; neither
+its locals nor debug frame establishes T2's missing local. No T1 implementation
+or symbol identity is imported.
+
+Ignored .build/ledge-trial-comparison-20261127/canonical-evidence.json records the
+source hash, original/compiled hashes and all 54 original/compiled instruction
+pairs. Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs and unchanged coverage totals are retained in that directory.
+No game runtime checks or SDK recovery ran; exact matching and the full goal
+remain incomplete.
