@@ -33,7 +33,7 @@ short ThinkActorVictory(void)
         else if (CurrentActorThinking->phase == VICTORY_ANIMATE)
         {
             if ((int)(CurrentActor->flags & ACTOR_AWARENESS_MASK) > ACTOR_AWARENESS_SUSPICIOUS)
-                ChangeCurrentActorAction(0x70d, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
             CurrentActorThinking->phase = VICTORY_SHEATHE;
         }
         else if (CurrentActorThinking->phase == VICTORY_SHEATHE)
@@ -42,7 +42,7 @@ short ThinkActorVictory(void)
                 return input;
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
             {
-                ChangeCurrentActorAction(0x701, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
                 CurrentActorThinking->phase = VICTORY_FINISHED;
             }
         }

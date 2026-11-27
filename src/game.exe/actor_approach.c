@@ -79,7 +79,7 @@ short ThinkActorApproach(void)
                 {
                     if (CurrentActor->kind == 0xe0 && !(rand() & 3))
                     {
-                        ChangeCurrentActorAction(0x70d, 1);
+                        ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                         input &= PAD_HORIZONTAL;
                     }
                     else
@@ -136,7 +136,7 @@ short ThinkActorApproach(void)
         CurrentActorThinking->target_angle = 0;
     }
     if ((!CurrentActor->motion.count && !(rand() & 31) && !input) || CurrentActor->motion.loop > 5)
-        ChangeCurrentActorAction(0x70d, 1);
+        ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
     if (CurrentActor->pad.buttons & PAD_ATTACK)
         input &= (0xffff & ~PAD_ATTACK);
     return input;

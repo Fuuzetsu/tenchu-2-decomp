@@ -19,15 +19,15 @@ void ControlCurrentActorJump(void)
             CurrentActor->model->parts[0].rotation.vy += 2048;
         }
         if (CurrentActor->terrain.height > (short)CurrentActor->height)
-            CurrentAction = 0x702;
+            CurrentAction = ACTOR_ACTION_FALL;
         else
-            CurrentAction = 0x703;
+            CurrentAction = ACTOR_ACTION_LAND;
         CurrentActionSpeed = 0;
         return;
     }
     if (CurrentActor->flags & ACTOR_BLOCKER_CONTACT)
     {
-        CurrentAction = 0x702;
+        CurrentAction = ACTOR_ACTION_FALL;
         CurrentActionSpeed = 0;
         return;
     }

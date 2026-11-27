@@ -22,6 +22,11 @@ for drafts. Historical fixture results and commands below are retained as record
 they are not a verification queue. Build-tool tests/lint and byte comparisons
 remain the checks used for implementation commits.
 
+Twenty-one verified actor action codes now have names shared by AI, actor/item
+controls, camera and training consumers. They distinguish motion actions from
+motion IDs, callback phases and inventory kinds. This humanisation preserves
+the existing matching coverage; the remaining drafts still need exact matches.
+
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
 Source provenance is recorded in [SOURCES.md](SOURCES.md).

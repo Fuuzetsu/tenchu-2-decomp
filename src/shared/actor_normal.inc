@@ -13,7 +13,7 @@ void ControlCurrentActorNormal(void)
         return;
     if (CurrentActor->previous.vy - CurrentActorPosition->vy > 1000)
     {
-        CurrentAction = 0x703;
+        CurrentAction = ACTOR_ACTION_LAND;
         CurrentActionSpeed = 0;
         return;
     }

@@ -150,7 +150,7 @@ void ControlCurrentActorHurt(void)
         {
             if (CurrentActor->terrain.height > 20000)
             {
-                CurrentAction = 0x702;
+                CurrentAction = ACTOR_ACTION_FALL;
                 CurrentActionSpeed = 0;
             }
             else

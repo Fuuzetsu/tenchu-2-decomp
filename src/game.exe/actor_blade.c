@@ -155,7 +155,7 @@ short ThinkActorBlade(void)
                         goto finish;
                     if (CurrentActor->kind == 0xe0 && !(rand() & 3))
                     {
-                        ChangeCurrentActorAction(0x70d, 1);
+                        ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                         input &= PAD_HORIZONTAL;
                     }
                     else
@@ -216,7 +216,7 @@ short ThinkActorBlade(void)
         {
             if (CurrentActor->kind == 0xe0 && ActorFacingAngle < 512 && !(rand() & 3))
             {
-                ChangeCurrentActorAction(0x70d, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                 return input;
             }
             if (CurrentActor->kind == 0xf1 && ActorFacingAngle < 512 && !(rand() & 3))
@@ -224,7 +224,7 @@ short ThinkActorBlade(void)
             else if (CurrentActorThinking->target_distance > 3900 && ActorFacingAngle < 500)
             {
                 if (abs(CurrentActorThinking->player_angle) < 200 && !(rand() & 3))
-                    ChangeCurrentActorAction(0x70d, 1);
+                    ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                 else if (rand() & 1)
                 {
                     if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&

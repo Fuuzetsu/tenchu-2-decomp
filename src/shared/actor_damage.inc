@@ -35,11 +35,11 @@ void ControlCurrentActorDamage(void)
         CameraMode = CAMERA_NORMAL;
         switch (CurrentAction)
         {
-        case 0x809:
+        case ACTOR_ACTION_USE_RESTORATIVE:
             if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
                 DropHeldActorItem(CurrentActor, 0, CurrentActor->active_item);
         case 0x536:
-        case 0x80b:
+        case ACTOR_ACTION_BLOW_ITEM:
             HideHeldActorItem();
             break;
         }
@@ -164,7 +164,7 @@ void ControlCurrentActorDamage(void)
             CurrentActor->flags |= ACTOR_BURNING;
             break;
         case 18:
-            if (CurrentAction == 0x70c)
+            if (CurrentAction == ACTOR_ACTION_SLEEP)
                 return;
             hit = -1;
             CurrentAction = 0xa13;
@@ -172,7 +172,7 @@ void ControlCurrentActorDamage(void)
             CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | ACTOR_SLEEPING;
             break;
         case 14:
-            if (CurrentAction == 0x70c)
+            if (CurrentAction == ACTOR_ACTION_SLEEP)
                 return;
             if (!(CurrentActor->flags & ACTOR_SLEEPING))
             {
@@ -361,7 +361,7 @@ void ControlCurrentActorDamage(void)
             damage = damage == -1 ? 0 : AttackDefinitions[attacker->attack_index].power;
         RecordActorDefeat(CurrentActor, attacker);
     }
-    if (knockdown || damage > 20 || CurrentAction == 0x70c || CurrentAction == 0xa13 ||
+    if (knockdown || damage > 20 || CurrentAction == ACTOR_ACTION_SLEEP || CurrentAction == 0xa13 ||
         CurrentActor->terrain.height > (short)CurrentActor->height)
     {
         if (!CurrentActor->health && CurrentActor->inventory[ITEM_RESURRECTION])

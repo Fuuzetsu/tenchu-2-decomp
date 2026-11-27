@@ -331,7 +331,7 @@ void ControlCurrentActorWall(void)
     else if ((CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK) &&
         !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
     {
-        CurrentAction = 0x700;
+        CurrentAction = ACTOR_ACTION_DRAW_WEAPON;
         CurrentActionSpeed = 1;
         if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) >= 0)
         {

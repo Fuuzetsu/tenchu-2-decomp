@@ -6,7 +6,7 @@ short ThinkActorLookAround(void)
 {
     short input = 0;
 
-    if (CurrentActor->motion.action == 0x707)
+    if (CurrentActor->motion.action == ACTOR_ACTION_IDLE_GESTURE)
         return 0;
     if (CurrentActorThinking->input_ticks)
     {
@@ -28,7 +28,7 @@ short ThinkActorLookAround(void)
             CurrentActorThinking->phase = 0;
         else if (CurrentActorThinking->pause_ticks == 92 && CurrentActor->health > 0 &&
                  !(rand() & 31))
-            ChangeCurrentActorAction(0x707, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_IDLE_GESTURE, 1);
     }
     return input;
 }

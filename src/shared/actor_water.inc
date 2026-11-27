@@ -87,7 +87,7 @@ recover:
         case 0x522:
         case 0x536:
         case 0x606:
-        case 0x804:
+        case ACTOR_ACTION_GRAPPLE_PULL:
         case 0xa16:
             break;
         default:

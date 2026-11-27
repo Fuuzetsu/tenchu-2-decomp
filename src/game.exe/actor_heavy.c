@@ -188,7 +188,7 @@ short ThinkActorHeavy(void)
                          CurrentActor->health < (CurrentActor->max_health >> 1))
                     input = GetActorItemInput(ITEM_HEALING_POTION);
                 else if (!(rand() & 3))
-                    ChangeCurrentActorAction(0x70d, 1);
+                    ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                 CurrentActorThinking->decision_code = 31;
             }
             else

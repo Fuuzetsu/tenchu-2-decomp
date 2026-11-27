@@ -54,7 +54,7 @@ short UpdateCurrentActorInput(void)
             else if (!target && CurrentActor->target)
             {
                 if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
-                    ChangeCurrentActorAction(0x701, 1);
+                    ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
                 ActorThinkingFlags = flags;
                 CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                     CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -238,7 +238,7 @@ short UpdateCurrentActorInput(void)
         if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))
         {
-            if (CurrentActor->motion.action != 0x70c && ChangeCurrentActorAction(0x709, 1) == -1)
+            if (CurrentActor->motion.action != ACTOR_ACTION_SLEEP && ChangeCurrentActorAction(ACTOR_ACTION_COMBAT_ALERT, 1) == -1)
                 PlayActorVoice(CurrentActor, 8);
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
@@ -270,7 +270,7 @@ short UpdateCurrentActorInput(void)
         {
             if (ActorAlertTimer && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             {
-                ChangeCurrentActorAction(0x700, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
                 {
                     ActorThinking *thinking = CurrentActorThinking;
                     thinking->chase_offset.vx = 0;
@@ -288,7 +288,7 @@ short UpdateCurrentActorInput(void)
                 PlayActorVoice(CurrentActor, 7);
         }
         else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
-            ChangeCurrentActorAction(0x701, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
         break;
     case ACTOR_AWARENESS_SUSPICIOUS:
         if (ActorAlertTimer || (ActorThinkingFlags & ACTOR_ALERT_MARKER))
@@ -312,7 +312,7 @@ short UpdateCurrentActorInput(void)
         {
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             if (!(ActorThinkingFlags & ACTOR_WEAPON_DRAWN))
-                ChangeCurrentActorAction(0x700, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
             {
                 ActorThinking *thinking = CurrentActorThinking;
                 thinking->input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;
@@ -343,7 +343,7 @@ short UpdateCurrentActorInput(void)
                  (ActorVisibility == ACTOR_SIGHT_LOST || ActorVisibility == ACTOR_SIGHT_UNSEEN))
         {
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
-                ChangeCurrentActorAction(0x701, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
             ActorThinkingFlags = flags;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -358,8 +358,8 @@ short UpdateCurrentActorInput(void)
             else if (ActorNearestDistance > 0)
                 ActorNearestDistance = -32768;
         }
-        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != 0x709)
-            ChangeCurrentActorAction(0x700, 1);
+        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != ACTOR_ACTION_COMBAT_ALERT)
+            ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
         if (CurrentActorThinking->behavior == 50)
         {
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
@@ -399,7 +399,7 @@ short UpdateCurrentActorInput(void)
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
             input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
         if (CurrentActor->target &&
-            (CurrentActor->target->motion.action == 0x803 || CurrentActor->target->motion.action == 0x805) &&
+            (CurrentActor->target->motion.action == ACTOR_ACTION_RELEASE_THROW || CurrentActor->target->motion.action == ACTOR_ACTION_THROW_BOMB) &&
             GameDifficulty != 3 && !(rand() % (GameDifficulty + 1)))
         {
             short direction = rand() % 3;

@@ -153,7 +153,7 @@ void UpdateMissionTraining(short updating)
         }
         break;
     case 5: /* Throw shuriken, with a reminder between repetitions. */
-        if (motion->action == 0x803 && PlayerActor->active_item == 4 &&
+        if (motion->action == ACTOR_ACTION_RELEASE_THROW && PlayerActor->active_item == 4 &&
             motion->count == motion->motion->time / 2) {
             TrainingRepetitions++;
             if (TrainingRepetitions >= CurrentTrainingLesson->repetitions)

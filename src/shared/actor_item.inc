@@ -14,12 +14,12 @@ void ControlCurrentActorItem(void)
     short turn;
 #endif
 
-    switch ((short)(CurrentActorMotion->action - 0x800))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_ITEM_BASE))
     {
-    case 2:
+    case ACTOR_ACTION_AIM_THROW - ACTOR_ACTION_ITEM_BASE:
         if (!(CurrentInput & PAD_USE_ITEM))
         {
-            CurrentAction = 0x803;
+            CurrentAction = ACTOR_ACTION_RELEASE_THROW;
             CurrentActionSpeed = 1;
         }
         else if (CurrentActorMotion->count == 1)
@@ -35,7 +35,7 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 3:
+    case ACTOR_ACTION_RELEASE_THROW - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->loop == 0 && CurrentActorMotion->count <= 4)
         {
             if (CurrentActorMotion->count >= 4)
@@ -107,7 +107,7 @@ void ControlCurrentActorItem(void)
                 part->coord.coord.t[1] = 0;
                 part->coord.coord.t[2] = 0;
                 UpdateModelPart(part);
-                CurrentAction = 0x804;
+                CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -2;
                 PlayActorVoice(CurrentActor, 22);
@@ -118,7 +118,7 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 4:
+    case ACTOR_ACTION_GRAPPLE_PULL - ACTOR_ACTION_ITEM_BASE:
         if (GetGrappleStatus() != 1 || (CurrentActor->flags & 0x5c000))
         {
             ReleaseGrapple();
@@ -134,7 +134,7 @@ void ControlCurrentActorItem(void)
             *CurrentActorVelocity = ProjectionOrigin;
             if (abs(direction.vy) > abs(direction.vx) && abs(direction.vy) > abs(direction.vz))
                 CurrentActorVelocity->vy = -100;
-            CurrentAction = 0x702;
+            CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 0;
             CurrentActorMotion->mask = -1;
             ChangeCurrentActorAction(CurrentAction, 0);
@@ -146,7 +146,7 @@ void ControlCurrentActorItem(void)
         *CurrentActorPosition = *GetGrapplePosition();
         CurrentActorPosition->vy += (short)CurrentActor->height / 4;
         return;
-    case 8:
+    case ACTOR_ACTION_PLACE_ITEM - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
             PlayActorVoice(CurrentActor, 34);
         if (CurrentActorMotion->loop > 0)
@@ -162,7 +162,7 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 9:
+    case ACTOR_ACTION_USE_RESTORATIVE - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActor == PlayerActor && CurrentActorMotion->count == 1)
             ShowHeldActorItem(CurrentActor->active_item);
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time * 2 / 3)
@@ -189,12 +189,12 @@ void ControlCurrentActorItem(void)
                 ShowActorHealth(CurrentActor);
         }
         break;
-    case 6:
+    case ACTOR_ACTION_DROP_CALTROPS - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == ITEM_CALTROPS)
             SpawnActorCaltrops(CurrentActor);
         break;
 #if !TRIAL_ACTOR_CONTROLS
-    case 5:
+    case ACTOR_ACTION_THROW_BOMB - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
         {
             PlayActorVoice(CurrentActor, 10);
@@ -222,7 +222,7 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 7:
+    case ACTOR_ACTION_THROW_RICE - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == ITEM_POISONED_RICE)
         {
             ThrowActorPoisonedRice(CurrentActor);
@@ -238,7 +238,7 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 10:
+    case ACTOR_ACTION_USE_INVISIBILITY - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == 1)
         {
             PlayActorVoice(CurrentActor, 36);
@@ -246,7 +246,7 @@ void ControlCurrentActorItem(void)
                 UseActorInvisibility(CurrentActor);
         }
         break;
-    case 11:
+    case ACTOR_ACTION_BLOW_ITEM - ACTOR_ACTION_ITEM_BASE:
         switch (CurrentActor->active_item)
         {
         case ITEM_CONFUSION_POWDER:
@@ -302,7 +302,7 @@ void ControlCurrentActorItem(void)
             break;
         }
         break;
-    case 12:
+    case ACTOR_ACTION_FIRE_ARROW - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActor->active_item == ITEM_FIRE_ARROW)
         {
             if (CurrentActorMotion->count == 17 && (CurrentInput & PAD_USE_ITEM))
@@ -342,8 +342,8 @@ void ControlCurrentActorItem(void)
             }
         }
         break;
-    case 13:
-    case 14:
+    case ACTOR_ACTION_TELEPORT - ACTOR_ACTION_ITEM_BASE:
+    case ACTOR_ACTION_FIRE_BREATH - ACTOR_ACTION_ITEM_BASE:
         switch (CurrentActor->active_item)
         {
         case ITEM_TELEPORT:
@@ -370,9 +370,9 @@ void ControlCurrentActorItem(void)
     }
     switch (CurrentAction)
     {
-    case 0x802:
-    case 0x80b:
-    case 0x80c:
+    case ACTOR_ACTION_AIM_THROW:
+    case ACTOR_ACTION_BLOW_ITEM:
+    case ACTOR_ACTION_FIRE_ARROW:
         if (CurrentActorMotion->loop == -1 && (CurrentInput & PAD_ATTACK))
         {
             CurrentActor->inventory[CurrentActor->active_item]++;

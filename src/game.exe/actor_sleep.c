@@ -12,7 +12,7 @@ short ThinkActorSleep(void)
     {
         if ((CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100) &&
             CurrentActorMotion->loop > 0 && !ActorAlertTimer)
-            ChangeCurrentActorAction(0x70c, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_SLEEP, 1);
     }
     else if (CurrentActorMotion->action == 0 || CurrentActorMotion->action == 0x100)
     {
@@ -20,14 +20,14 @@ short ThinkActorSleep(void)
             CurrentActorThinking->idle_wait = 0;
         else if (CurrentActorThinking->idle_wait > 450 && !ActorAlertTimer)
         {
-            ChangeCurrentActorAction(0x70c, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_SLEEP, 1);
             CurrentActorThinking->idle_wait = 0;
         }
         else
             CurrentActorThinking->idle_wait++;
     }
 
-    if (CurrentActorMotion->action == 0x70c)
+    if (CurrentActorMotion->action == ACTOR_ACTION_SLEEP)
     {
         if (ActorAlertTimer || (CurrentActor->flags & ACTOR_SOLID_CONTACT))
         {

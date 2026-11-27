@@ -63,7 +63,7 @@ void SetupTrialMissionActors(void)
             actor->target = Actors[1];
         else
             actor->target = PlayerActor;
-        if (group != 1 && UpdateMotion(&actor->motion, 0x700) < 0) {
+        if (group != 1 && UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
             UpdateMotion(&actor->motion, 0x100);
             actor->state = ACTOR_STATE_READY;
             actor->flags |= ACTOR_AWARENESS_COMBAT;

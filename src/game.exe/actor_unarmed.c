@@ -208,7 +208,7 @@ short ThinkActorUnarmed(void)
                 else if (ActorFacingAngle < 500 && CurrentActorThinking->target_distance > 3500)
                 {
                     if (abs(CurrentActorThinking->player_angle) < 200 && !(rand() & 3))
-                        ChangeCurrentActorAction(0x70d, 1);
+                        ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                     else if (rand() & 1)
                     {
                         if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&

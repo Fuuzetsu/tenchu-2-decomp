@@ -61,7 +61,7 @@ void UpdateCurrentActorLedge(void)
                 step += 100;
                 CurrentActorPosition->vy = step;
             } while (ControlCurrentActorLedge());
-            CurrentAction = 0x702;
+            CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 1;
         }
         else if (CurrentInput & PAD_UP)
@@ -83,7 +83,7 @@ void UpdateCurrentActorLedge(void)
     case 0x402:
         if (!ControlCurrentActorLedge())
         {
-            CurrentAction = 0x702;
+            CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 1;
         }
         if (!(CurrentInput & PAD_RIGHT))
@@ -97,7 +97,7 @@ void UpdateCurrentActorLedge(void)
     case 0x403:
         if (!ControlCurrentActorLedge())
         {
-            CurrentAction = 0x702;
+            CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 1;
         }
         if (!(CurrentInput & PAD_LEFT))

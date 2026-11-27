@@ -12,7 +12,7 @@ void ControlCurrentActorReady(void)
         return;
     if (CurrentActor->previous.vy - CurrentActorPosition->vy > 1000)
     {
-        CurrentAction = 0x703;
+        CurrentAction = ACTOR_ACTION_LAND;
         CurrentActionSpeed = 0;
         return;
     }
@@ -92,7 +92,7 @@ void ControlCurrentActorReady(void)
         if (!CurrentActorMotion->count && CurrentActor != PlayerActor &&
             !(CurrentActor->flags & ACTOR_AWARENESS_MASK))
         {
-            CurrentAction = 0x701;
+            CurrentAction = ACTOR_ACTION_SHEATHE_WEAPON;
             CurrentActionSpeed = 1;
         }
         break;
@@ -281,7 +281,7 @@ void ControlCurrentActorReady(void)
         if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
             if (*(unsigned int *)CurrentActor->pad.history == ((PAD_SPECIAL << 16) | PAD_SPECIAL))
-                CurrentAction = 0x701;
+                CurrentAction = ACTOR_ACTION_SHEATHE_WEAPON;
             else
                 CurrentAction = 0x110;
         }
@@ -291,7 +291,7 @@ void ControlCurrentActorReady(void)
     }
     else if ((CurrentInput & PAD_ATTACK) && CurrentActorMotion->loop)
     {
-        CurrentAction = 0x701;
+        CurrentAction = ACTOR_ACTION_SHEATHE_WEAPON;
         CurrentActionSpeed = 1;
     }
     else if (CurrentInput & PAD_CROUCH)
@@ -313,7 +313,7 @@ void ControlCurrentActorReady(void)
         CurrentAction = 0x104;
         CurrentActionSpeed = 1;
     }
-    if (CurrentAction == 0x701 &&
+    if (CurrentAction == ACTOR_ACTION_SHEATHE_WEAPON &&
         (CurrentActor->kind == 2
 #if !TRIAL_ACTOR_CONTROLS
          || (CurrentActor->kind == 0 && CurrentSequence > 93)

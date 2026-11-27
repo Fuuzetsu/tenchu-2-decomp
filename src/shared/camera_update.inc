@@ -32,7 +32,7 @@ void UpdateCamera(void)
         else if (CameraMode == CAMERA_LOOK && CameraLastMode != CAMERA_LOOK)
             CameraAimYaw = 0;
         MakeFirstPersonCameraDifference(&difference);
-        if (CameraActor->motion.action == 0x702)
+        if (CameraActor->motion.action == ACTOR_ACTION_FALL)
             CameraMode = CAMERA_FALL;
         else if ((CameraActor->motion.action & 0xff00) == 0xa00)
             CameraMode = CAMERA_DAMAGE;
@@ -87,7 +87,7 @@ void UpdateCamera(void)
         difference.vpx = difference.vpy = difference.vpz =
             difference.vrx = difference.vry = difference.vrz = 0;
         if (CameraActor->health > 0 &&
-            (CameraActor->motion.action == 0x702 || CameraActor->motion.action >= 0xa21))
+            (CameraActor->motion.action == ACTOR_ACTION_FALL || CameraActor->motion.action >= 0xa21))
             CameraMode = CAMERA_NORMAL;
         goto apply;
     } else if (CameraMode == CAMERA_DEATH) {
@@ -136,11 +136,11 @@ void UpdateCamera(void)
                 CameraHoldTicks = 1;
             } else if (CameraActor->motion.action != 0 &&
                 CameraActor->motion.action != 0x100 && CameraActor->motion.action != 0x110 &&
-                CameraActor->motion.action != 0x702 && CameraActor->motion.action != 0x703 &&
-                CameraActor->motion.action != 0x605 && CameraActor->motion.action != 0x80d &&
+                CameraActor->motion.action != ACTOR_ACTION_FALL && CameraActor->motion.action != ACTOR_ACTION_LAND &&
+                CameraActor->motion.action != 0x605 && CameraActor->motion.action != ACTOR_ACTION_TELEPORT &&
                 CameraActor->motion.action != 0x200)
                 CameraHoldTicks = 0;
-            if (CameraActor->motion.action != 0x702)
+            if (CameraActor->motion.action != ACTOR_ACTION_FALL)
                 CameraHoldTicks--;
             if (CameraHoldTicks < 0 || CameraActor->motion.action == 0x607 ||
                 CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x913) {
@@ -263,8 +263,8 @@ stationary:
             CameraHoldTicks = 18;
         }
         break;
-    case 0x700:
-        if (action == 0x702 && CameraActor->motion.count < -9)
+    case ACTOR_ACTION_TRANSITION_BASE:
+        if (action == ACTOR_ACTION_FALL && CameraActor->motion.count < -9)
             CameraMode = CAMERA_FALL;
         else
             CameraMode = CAMERA_NORMAL;

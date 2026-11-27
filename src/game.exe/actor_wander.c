@@ -8,7 +8,7 @@ short ThinkActorWander(void)
     short input = 0;
     int x, z;
 
-    if (CurrentActorThinking->forced_input || CurrentActor->motion.action == 0x707)
+    if (CurrentActorThinking->forced_input || CurrentActor->motion.action == ACTOR_ACTION_IDLE_GESTURE)
         return 0;
     CurrentActorThinking->decision_code = 0;
     if (!CurrentActorThinking->phase)
@@ -73,7 +73,7 @@ short ThinkActorWander(void)
             CurrentActorThinking->phase = 0;
         else if (CurrentActorThinking->input_ticks == 62 && CurrentActor->health > 0 &&
                  !(rand() & 31))
-            ChangeCurrentActorAction(0x707, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_IDLE_GESTURE, 1);
         CurrentActorThinking->decision_code = 30;
     }
     return input;

@@ -18880,3 +18880,32 @@ not adopted. Its canonical 1,836-byte main / 1,840-byte trial draft retains the
 sixteen-byte frame gap. Continue the remaining game/engine instruction gaps,
 standalone/module bodies and game-code/data ownership. Full matching and
 humanisation remain incomplete; the goal stays active.
+
+
+## Actor transition and item-action names (2026-11-27)
+
+Starting from 2148a8b, twenty-one verified action codes now have names in
+include/actor.h and 43 source consumers. Draw/sheath, fall/land, idle gesture,
+combat alert, sleep and taunt names follow T2 handlers and AI callers. Thirteen
+item actions connect selection to aiming, release, grapple movement, item effects,
+damage interruption and camera recovery. Motion IDs, inventory kinds, callback
+phases and action-state bases remain distinct. Original short fields, switch
+subtraction/narrowing, fallthrough and trial exclusions are unchanged.
+
+All fifteen affected complete draft objects remain byte-identical, including
+the main sight body's G8 and trial-module G0 profiles. Required
+./dev.sh ./Build check-all passes all thirteen exact images; ./dev.sh ./Build test
+passes 37 build-tool tests and Python lint/format for 297 files. Evidence stays
+ignored under .build/actor-action-names-20261127/. No game runtime checks or SDK
+recovery were added or run. Matching counts and data ownership are unchanged:
+1,386 game function instances plus 36 retained SDK instances, 638,488 C text
+bytes / 1,052 units, 9,027 rodata, 1,396 sdata and 122,644 data bytes / 196
+data-only units. GAME remains 489 matches / 25 drafts; TRIAL 481 / 42 and the
+trial AI module 46 / 4.
+
+Further sight return-signature and height/count/crouch-width probes do not match.
+Bait idle-input locals and corpse input-accumulation forms also remain nonmatching;
+their canonical drafts only receive the action names above. Negative static
+evidence is in .build/perception-return-types-20261127/. Continue the main/trial
+instruction gaps, standalone/module bodies and remaining names/data ownership.
+The full readable matching-source goal remains active and incomplete.

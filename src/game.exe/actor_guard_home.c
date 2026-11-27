@@ -32,7 +32,7 @@ short ThinkActorGuardHome(void)
                 input = PAD_LEFT;
             else if (!(rand() % 20))
             {
-                ChangeCurrentActorAction(0x70d, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                 CurrentActorThinking->behavior = 1;
                 return input;
             }

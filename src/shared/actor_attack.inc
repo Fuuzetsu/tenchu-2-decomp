@@ -317,7 +317,7 @@ void ControlCurrentActorAttack(void)
         {
             if (CurrentActor->health == 0)
             {
-                CurrentActorMotion->action = 0x702;
+                CurrentActorMotion->action = ACTOR_ACTION_FALL;
                 ControlCurrentActorTransitions();
                 return;
             }

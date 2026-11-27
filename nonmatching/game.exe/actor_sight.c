@@ -35,9 +35,9 @@ int CheckActorSight(Actor *actor)
     thinking->player_angle = GetDirection(player_delta.vx, player_delta.vz, PlayerActor->rotation->vy);
     if ((GameTick + thinking->id) & 31)
         return ACTOR_SIGHT_UNCHANGED;
-    if (CurrentActor->state == ACTOR_STATE_LEDGE || target->motion.action == 0x804 ||
+    if (CurrentActor->state == ACTOR_STATE_LEDGE || target->motion.action == ACTOR_ACTION_GRAPPLE_PULL ||
         target->motion.action == 0x400 ||
-        (target->motion.action == 0x702 && delta.vy > 0))
+        (target->motion.action == ACTOR_ACTION_FALL && delta.vy > 0))
         return ACTOR_SIGHT_UNCHANGED;
 
     crouched = target->state == ACTOR_STATE_CROUCH || target->state == ACTOR_STATE_WALL;

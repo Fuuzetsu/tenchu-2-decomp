@@ -26,7 +26,7 @@ int NoticeCurrentActorCorpse(void)
     CorpseObserverIndex %= ActorCount;
     if ((observer->flags & (ACTOR_AWARENESS_MASK | ACTOR_SUSPENDED)) || observer->state == ACTOR_STATE_DEATH ||
         observer->state == ACTOR_STATE_HURT ||
-        observer->motion.action == 0x70c || observer == CurrentActor || observer == PlayerActor ||
+        observer->motion.action == ACTOR_ACTION_SLEEP || observer == CurrentActor || observer == PlayerActor ||
 #if !TRIAL_ACTOR_CONTROLS
         (unsigned)(observer->kind - 0x6a) < 5 ||
 #endif

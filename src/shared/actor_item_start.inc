@@ -14,9 +14,9 @@ void StartCurrentActorItem(void)
     if (CurrentAction == 3 || CurrentAction == 0x103)
     {
         if (CurrentActor->selected == ITEM_SHURIKEN)
-            action = 0x803;
+            action = ACTOR_ACTION_RELEASE_THROW;
         else if (CurrentActor->selected == ITEM_CALTROPS)
-            action = 0x806;
+            action = ACTOR_ACTION_DROP_CALTROPS;
         if (action != -1 && CurrentActor->inventory[CurrentActor->selected])
         {
             if (OverlayCurrentActorAction(action) < 0)
@@ -32,46 +32,46 @@ void StartCurrentActorItem(void)
         {
         case ITEM_GRAPPLE:
         case ITEM_SHURIKEN:
-            action = 0x802;
+            action = ACTOR_ACTION_AIM_THROW;
             break;
         case ITEM_CALTROPS:
-            action = 0x806;
+            action = ACTOR_ACTION_DROP_CALTROPS;
             break;
 #if !TRIAL_ACTOR_CONTROLS
         case ITEM_GRENADE:
         case ITEM_SMOKE_BOMB:
         case ITEM_SLEEPING_BOMB:
-            action = 0x805;
+            action = ACTOR_ACTION_THROW_BOMB;
             break;
         case ITEM_POISONED_RICE:
-            action = 0x807;
+            action = ACTOR_ACTION_THROW_RICE;
             break;
         case ITEM_MINE:
 #endif
         case ITEM_COLORED_RICE:
-            action = 0x808;
+            action = ACTOR_ACTION_PLACE_ITEM;
             break;
 #if !TRIAL_ACTOR_CONTROLS
         case ITEM_HEALING_POTION:
         case ITEM_ANTIDOTE:
         case ITEM_HEALING_RICE:
-            action = 0x809;
+            action = ACTOR_ACTION_USE_RESTORATIVE;
             break;
         case ITEM_INVISIBILITY:
-            action = 0x80a;
+            action = ACTOR_ACTION_USE_INVISIBILITY;
             break;
         case ITEM_POISON_DART:
         case ITEM_CONFUSION_POWDER:
-            action = 0x80b;
+            action = ACTOR_ACTION_BLOW_ITEM;
             break;
         case ITEM_FIRE_ARROW:
-            action = 0x80c;
+            action = ACTOR_ACTION_FIRE_ARROW;
             break;
         case ITEM_TELEPORT:
-            action = 0x80d;
+            action = ACTOR_ACTION_TELEPORT;
             break;
         case ITEM_FIRE_BREATH:
-            action = 0x80e;
+            action = ACTOR_ACTION_FIRE_BREATH;
             break;
         case ITEM_RESURRECTION:
             PlayActorSound(0, 6);

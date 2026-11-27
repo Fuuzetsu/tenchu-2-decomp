@@ -22266,3 +22266,74 @@ function instances plus 36 retained SDK instances and 638,488 text bytes in
 1,052 units. GAME has 489 matches / 25 drafts; trial/datamng.bin has 46 / 4,
 23,560 text bytes / 41 units. Data totals remain unchanged. The complete
 matching/humanisation and game-code/data ownership goal remains unfinished.
+
+
+## Actor transition and item-action identities (2026-11-27)
+
+Starting from revision 2148a8b, include/actor.h names twenty-one action values
+and the transition/item high-byte bases. These are T2 MotionRegistry.action
+identities; they do not rename motion IDs or alter the short storage fields.
+The primary inputs are the existing hash-verified discs/jp/game.exe,
+discs/jp/trial.exe, discs/jp/trial/datamng.bin and discs/jp/game/datamng.bin
+recorded above. The principal matching producers/consumers are:
+
+| Body | GAME address / bytes | TRIAL address / bytes |
+| --- | --- | --- |
+| ControlCurrentActorTransitions | 80028704 / 2,512 | 80028244 / 2,532 |
+| StartCurrentActorItem | 8002364c / 600 | 8002368c / 532 |
+| ControlCurrentActorItem | 800290d4 / 4,988 | 80028c28 / 3,036 |
+| ThinkActorLookAround | 80032b54 / 424 | trial/datamng.bin 800cf640 / 436 |
+| ThinkActorSleep | 80033168 / 556 | Trial retains its separate eight-byte stub |
+| ThinkActorVictory | 8003292c / 348 | trial/datamng.bin 800cf4b8 / 352 |
+
+The transition handler's 700/701 branches equip/sheath at their motion frame,
+702 enters falling/landing handling and 703 performs landing recovery. Idle AI
+selects 707 and waits for its gesture; 709 is selected when recognizing combat
+and leads to drawing the weapon. Sleep AI selects 70c; input wakes its transition
+handler. Combat and victory AI select 70d; the handler also owns the motion-121
+spit at frame 20. The generic idle-gesture and taunt names do not assert a specific
+animation for every actor model. Unresolved transition slots remain numeric.
+
+StartCurrentActorItem and ControlCurrentActorItem establish these exact groups:
+
+| Actions | Identity and shared-item boundary |
+| --- | --- |
+| 802 / 803 / 804 | Aim/release for grapple or shuriken, then grapple pull |
+| 805 / 806 / 807 | Throw grenade/smoke/sleeping bomb, drop caltrops, throw poisoned rice |
+| 808 / 809 | Place mine/colored rice; use potion/antidote/healing rice |
+| 80a / 80b | Invisibility; blow poison dart or confusion powder |
+| 80c / 80d / 80e | Fire arrow, teleport and fire breath |
+
+The names propagate through 43 source files, including the matching training
+controller at game/datamng.bin 800d202c/3,336 and main/trial attack, damage,
+physics, perception, placement and camera consumers. The camera's masked 700
+case names the transition base rather than the individual draw action. Both
+control dispatchers retain their original subtract-then-short-cast expression;
+named case offsets fold to the same values. Original side effects, fallthrough,
+trial item exclusions and all instruction ordering are retained.
+
+Static before/after comparison finds all fifteen affected complete draft ELF
+objects identical, including symbols and relocations. This includes both sight
+compiler profiles; it executes no game code. Ignored evidence is under
+.build/actor-action-names-20261127/: sources_before/, changed.json, drafts.json,
+before.json, after.json, verification.json and both required-check logs.
+./dev.sh ./Build check-all passes all thirteen exact comparisons;
+./dev.sh ./Build test passes 37 build-tool tests plus Python lint/format for
+297 files. This adds no matching functions or owned data: totals remain 1,386
+game plus 36 retained SDK instances and 638,488 C text bytes in 1,052 units.
+No SDK implementation or game runtime checks were added or run.
+
+Separate static probes in .build/perception-return-types-20261127/ remain
+unadopted. Short, signed-char, enum and long sight return signatures retain the
+104-byte frame and 37 differing words; adding outcome locals changes code rather
+than closing the gap. Height/count/crouch-width combinations also do not match.
+Bait idle-input forms emit 1,692 or 1,696 bytes against 1,712 original bytes;
+corpse input accumulation still emits its 760 bytes with 22 register differences.
+Canonical drafts retain their previous instructions after action naming.
+
+Read-only comparison with ../tenchu-decomp/src/main.exe/HUMAN.C and
+src/trial.exe/HUMAN.C, SearchTarget, at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides no proof of the missing T2
+sight local/frame layout. No T1 implementation or action identity was imported,
+and no sibling repository was modified. Remaining instruction gaps, semantic
+names and full game-code/data ownership are still open.

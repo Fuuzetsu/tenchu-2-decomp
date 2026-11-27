@@ -67,7 +67,7 @@ short ThinkActorPatrol(void)
     if (!CurrentActorThinking->forced_input)
     {
         if ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->health > 0)
-            ChangeCurrentActorAction(0x701, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
         input = GetActorPatrolInput(CurrentActor);
     }
     return input;

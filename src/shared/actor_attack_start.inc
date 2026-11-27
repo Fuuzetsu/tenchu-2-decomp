@@ -17,14 +17,14 @@ void StartCurrentActorAttack(void)
         (target->kind & 0xe0) != 0xe0 &&
 #endif
         (target->kind & 0xf0) != 0x70 &&
-        !(target->flags & 0x2f000) && target->motion.action != 0x70c &&
+        !(target->flags & 0x2f000) && target->motion.action != ACTOR_ACTION_SLEEP &&
         target->motion.action != 0xa13 && !CurrentActor->terrain.blocked)
     {
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
             EquipCurrentActorWeapon(WEAPON_DRAW);
         direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
             CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
-        if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == 0x702) &&
+        if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == ACTOR_ACTION_FALL) &&
             CurrentActorPosition->vy < target->position->vy)
             style = STEALTH_FALLING;
         else
@@ -32,7 +32,7 @@ void StartCurrentActorAttack(void)
             if (CurrentActorPosition->vy != target->position->vy ||
                 (CurrentActor->flags & ACTOR_AIRBORNE))
                 goto normal;
-            if (target->motion.action == 0x700)
+            if (target->motion.action == ACTOR_ACTION_DRAW_WEAPON)
                 style = STEALTH_DRAWING;
             else if (CurrentActor->state == ACTOR_STATE_CROUCH)
                 style = STEALTH_CROUCHING;
@@ -100,9 +100,9 @@ normal:
     {
         if (CurrentActor->flags & ACTOR_AIRBORNE)
             return;
-        CurrentAction = 0x700;
+        CurrentAction = ACTOR_ACTION_DRAW_WEAPON;
         CurrentActionSpeed = 1;
-        if (CurrentActor->state == ACTOR_STATE_CROUCH && ChangeCurrentActorAction(0x700, 1) >= 0)
+        if (CurrentActor->state == ACTOR_STATE_CROUCH && ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1) >= 0)
             CurrentActorMotion->count = -10;
         return;
     }
@@ -110,7 +110,7 @@ normal:
         return;
     speed_mode = 1;
     motion_action = CurrentActorMotion->action;
-    if (CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == 0x702)
+    if (CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == ACTOR_ACTION_FALL)
     {
         CurrentAction = 0x911;
         speed_mode = 0;

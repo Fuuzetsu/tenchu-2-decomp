@@ -27,6 +27,38 @@ enum ActorState {
     ACTOR_STATE_DEATH
 };
 
+/* MotionRegistry.action codes, distinct from motion IDs and AI callback phases.
+ * The high byte selects ActorState; retain the short action fields and the
+ * original subtraction/narrowing in the transition and item dispatchers. */
+enum ActorAction {
+    ACTOR_ACTION_TRANSITION_BASE = ACTOR_STATE_TRANSITION << 8,
+    ACTOR_ACTION_DRAW_WEAPON = 0x700,
+    ACTOR_ACTION_SHEATHE_WEAPON = 0x701,
+    ACTOR_ACTION_FALL = 0x702,
+    ACTOR_ACTION_LAND = 0x703,
+    ACTOR_ACTION_IDLE_GESTURE = 0x707,
+    ACTOR_ACTION_COMBAT_ALERT = 0x709,
+    ACTOR_ACTION_SLEEP = 0x70c,
+    /* Also used for victory; one motion spits at frame 20. */
+    ACTOR_ACTION_TAUNT = 0x70d,
+
+    ACTOR_ACTION_ITEM_BASE = ACTOR_STATE_ITEM << 8,
+    /* The same aim/release pair serves both the grapple and shuriken. */
+    ACTOR_ACTION_AIM_THROW = 0x802,
+    ACTOR_ACTION_RELEASE_THROW = 0x803,
+    ACTOR_ACTION_GRAPPLE_PULL = 0x804,
+    ACTOR_ACTION_THROW_BOMB = 0x805,
+    ACTOR_ACTION_DROP_CALTROPS = 0x806,
+    ACTOR_ACTION_THROW_RICE = 0x807,
+    ACTOR_ACTION_PLACE_ITEM = 0x808, /* Mine or colored rice. */
+    ACTOR_ACTION_USE_RESTORATIVE = 0x809, /* Potion, antidote or healing rice. */
+    ACTOR_ACTION_USE_INVISIBILITY = 0x80a,
+    ACTOR_ACTION_BLOW_ITEM = 0x80b, /* Poison dart or confusion powder. */
+    ACTOR_ACTION_FIRE_ARROW = 0x80c,
+    ACTOR_ACTION_TELEPORT = 0x80d,
+    ACTOR_ACTION_FIRE_BREATH = 0x80e
+};
+
 /* Low two Actor.flags bits select a callback when AI is enabled.
  * ActorThinking.phase is a separate, callback-local state. */
 enum ActorAwareness {

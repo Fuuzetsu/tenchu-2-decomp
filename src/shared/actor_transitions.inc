@@ -9,9 +9,9 @@ void ControlCurrentActorTransitions(void)
     VECTOR direction, *position;
     ItemObject *projectile;
 
-    switch ((short)(CurrentActorMotion->action - 0x700))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_TRANSITION_BASE))
     {
-    case 0:
+    case ACTOR_ACTION_DRAW_WEAPON - ACTOR_ACTION_TRANSITION_BASE:
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
         {
             for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
@@ -34,7 +34,7 @@ void ControlCurrentActorTransitions(void)
             CurrentActionSpeed = 1;
         }
         break;
-    case 1:
+    case ACTOR_ACTION_SHEATHE_WEAPON - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
             for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
@@ -57,13 +57,13 @@ void ControlCurrentActorTransitions(void)
             CurrentActionSpeed = 1;
         }
         break;
-    case 2:
+    case ACTOR_ACTION_FALL - ACTOR_ACTION_TRANSITION_BASE:
         CurrentActorVelocity->vx -= CurrentActorVelocity->vx >> 3;
         CurrentActorVelocity->vz -= CurrentActorVelocity->vz >> 3;
         if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
             CurrentActor->terrain.height <= (short)CurrentActor->height)
         {
-            CurrentAction = 0x703;
+            CurrentAction = ACTOR_ACTION_LAND;
             CurrentActionSpeed = 0;
             value = 1;
             switch (CurrentActor->kind & 0xf0)
@@ -110,7 +110,7 @@ void ControlCurrentActorTransitions(void)
         else if ((short)CurrentInput & PAD_ATTACK)
             StartCurrentActorAttack();
         break;
-    case 3:
+    case ACTOR_ACTION_LAND - ACTOR_ACTION_TRANSITION_BASE:
         if ((value = CurrentActor->terrain.blocked))
         {
             CurrentActorPosition->vx += TerrainEscapeDirections[value][0] * 100;
@@ -147,7 +147,7 @@ void ControlCurrentActorTransitions(void)
             CurrentActionSpeed = 1;
         }
         break;
-    case 12:
+    case ACTOR_ACTION_SLEEP - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActorMotion->loop > 0)
         {
             UpdateActorVelocity(-1);
@@ -161,7 +161,7 @@ void ControlCurrentActorTransitions(void)
             CurrentActorMotion->count = -10;
         }
         break;
-    case 13:
+    case ACTOR_ACTION_TAUNT - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActorMotion->motion->id == 0x121 && CurrentActorMotion->count == 20)
         {
             position = GetModelWorldPoint(
@@ -175,20 +175,20 @@ void ControlCurrentActorTransitions(void)
             ActorCollisions[projectile->part.rotation.pad].owner = CurrentActor;
         }
         /* fall through */
-    case 7:
+    case ACTOR_ACTION_IDLE_GESTURE - ACTOR_ACTION_TRANSITION_BASE:
     case 8:
-    case 9:
+    case ACTOR_ACTION_COMBAT_ALERT - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActorMotion->count == 1)
         {
             switch (CurrentAction)
             {
-            case 0x70d:
+            case ACTOR_ACTION_TAUNT:
                 value = PlayerActor->health ? 12 : ((rand() & 1) ? 10 : 11);
                 break;
-            case 0x707:
+            case ACTOR_ACTION_IDLE_GESTURE:
                 value = 6;
                 break;
-            case 0x709:
+            case ACTOR_ACTION_COMBAT_ALERT:
                 value = 8;
                 break;
             default:
@@ -200,9 +200,9 @@ void ControlCurrentActorTransitions(void)
         }
         else if (CurrentActorMotion->loop > 0)
         {
-            if (CurrentAction == 0x709)
+            if (CurrentAction == ACTOR_ACTION_COMBAT_ALERT)
             {
-                CurrentAction = 0x700;
+                CurrentAction = ACTOR_ACTION_DRAW_WEAPON;
                 CurrentActionSpeed = 1;
             }
             else

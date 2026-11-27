@@ -59,7 +59,7 @@ void UpdateCurrentActorPhysics(void)
         (effect = GetTerrainEffect(terrain)) == 19 &&
         terrain->height < 20000 && CurrentActor->health != 0)
 #else
-    if (CurrentActor->health != 0 && CurrentActorMotion->action == 0x702 &&
+    if (CurrentActor->health != 0 && CurrentActorMotion->action == ACTOR_ACTION_FALL &&
         terrain->height / 1000 == 25 && CurrentActorVelocity->vy >= 380)
     {
         if (CurrentActor == PlayerActor)
@@ -363,7 +363,7 @@ death:
                 abs(CurrentCollisionDistance.vx) < (extent = &ActorCollisions[index].size)->vx &&
                 abs(CurrentCollisionDistance.vz) < extent->vz)
             {
-                if ((CurrentActor->state != ACTOR_STATE_JUMP && CurrentActorMotion->action != 0x804) ||
+                if ((CurrentActor->state != ACTOR_STATE_JUMP && CurrentActorMotion->action != ACTOR_ACTION_GRAPPLE_PULL) ||
                     (CurrentActorMotion->count > 5 && abs(CurrentCollisionDistance.vy) <= (short)CurrentActor->height / 2))
                 {
                     CurrentActor->flags = (CurrentActor->flags & ~ACTOR_AIRBORNE) | ACTOR_FLOOR_CONTACT;

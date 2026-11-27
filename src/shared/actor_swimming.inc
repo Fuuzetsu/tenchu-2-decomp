@@ -253,7 +253,7 @@ void ControlCurrentActorSwimming(void)
                 part->coord.coord.t[1] = 0;
                 part->coord.coord.t[2] = 0;
                 UpdateModelPart(part);
-                CurrentAction = 0x804;
+                CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -2;
                 PlayActorVoice(CurrentActor, 22);

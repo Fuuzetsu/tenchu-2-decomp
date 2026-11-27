@@ -32,7 +32,7 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     SetActorWeapon(actor, WEAPON_SHEATHE);
     actor->flags = 0;
     actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
-    if (UpdateMotion(&actor->motion, 0x700) < 0) {
+    if (UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
         UpdateMotion(&actor->motion, 0x100);
         actor->state = ACTOR_STATE_READY;
         actor->flags |= ACTOR_AWARENESS_COMBAT;

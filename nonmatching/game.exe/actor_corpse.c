@@ -16,7 +16,7 @@ short ThinkActorCorpse(void)
     if (!CurrentActorThinking->phase)
     {
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
-            ChangeCurrentActorAction(0x700, 1);
+            ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
         input = GetActorMovementInput(x, z);
         if (((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) &&
              (input & PAD_HORIZONTAL)) || ActorFacingAngle < 300)

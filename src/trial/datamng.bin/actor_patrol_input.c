@@ -16,11 +16,11 @@ short GetActorPatrolInput(Actor *actor)
         return 0;
     if (actor->thinking.forced_input)
         return 0;
-    if (actor->motion.action == 0x707)
+    if (actor->motion.action == ACTOR_ACTION_IDLE_GESTURE)
         return 0;
     if (!(rand() % 18000) && actor->health > 0)
     {
-        ChangeCurrentActorAction(0x707, 1);
+        ChangeCurrentActorAction(ACTOR_ACTION_IDLE_GESTURE, 1);
         return 0;
     }
 

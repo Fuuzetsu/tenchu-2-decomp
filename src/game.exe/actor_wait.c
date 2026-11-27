@@ -79,7 +79,7 @@ short ThinkActorWait(void)
         case ACTOR_SIGHT_UNSEEN:
             ActorThinkingFlags = flags;
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
-                ChangeCurrentActorAction(0x701, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
             goto forget;
         case ACTOR_SIGHT_RECOGNIZED:
             ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_COMBAT);
@@ -87,7 +87,7 @@ short ThinkActorWait(void)
         case ACTOR_SIGHT_NOTICED:
             ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_SUSPICIOUS);
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
-                ChangeCurrentActorAction(0x701, 1);
+                ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
         forget:
             thinking = CurrentActorThinking;
             thinking->input_ticks = thinking->pause_ticks = thinking->behavior = thinking->phase = 0;

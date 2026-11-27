@@ -23,10 +23,10 @@ void ControlCurrentActorFalling(void)
     }
     switch (CurrentAction)
     {
-    case 0x702:
+    case ACTOR_ACTION_FALL:
         ControlCurrentActorLedge();
         return;
-    case 0x804:
+    case ACTOR_ACTION_GRAPPLE_PULL:
     case 0x911:
     case 0xa21:
     case 0xa22:
@@ -38,7 +38,7 @@ void ControlCurrentActorFalling(void)
             CurrentActorVelocity->vy = 0;
         else
         {
-            ChangeCurrentActorAction(CurrentAction = 0x702, CurrentActionSpeed = 0);
+            ChangeCurrentActorAction(CurrentAction = ACTOR_ACTION_FALL, CurrentActionSpeed = 0);
             if (state == ACTOR_STATE_WALL)
             {
                 CurrentActorMotion->mask = -1;
