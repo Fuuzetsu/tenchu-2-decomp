@@ -89,8 +89,14 @@ void DrawTrialEditorScene(void)
                 *model = *TrialEditorPlacementModels[17];
                 model->parts[0].coord.coord.t[0] =
                     ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
-                model->parts[0].coord.coord.t[1] = -(height * 500) -
-                    (((rcos(GameTick << 6) * 110) >> 12) + 1500);
+                {
+                    int cosine, cursor_lift, base_y;
+
+                    cosine = rcos(GameTick << 6);
+                    base_y = -(height * 500);
+                    cursor_lift = ((cosine * 110) >> 12) + 1500;
+                    model->parts[0].coord.coord.t[1] = base_y - cursor_lift;
+                }
                 model->parts[0].coord.coord.t[2] =
                     (31000 - (row + TrialEditorVisibleOrigin[1]) * 2000) >> 1;
                 model->parts[0].rotation.vy = (GameTick << 7) & 4095;

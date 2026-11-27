@@ -10478,6 +10478,14 @@
       ]
     },
     {
+      "start": "0x24f8",
+      "size": 2108,
+      "source": "src/trial/mapmake.bin/scene.c",
+      "functions": [
+        "DrawTrialEditorScene"
+      ]
+    },
+    {
       "start": "0x2d34",
       "size": 620,
       "source": "src/trial/mapmake.bin/cursor_draw.c",

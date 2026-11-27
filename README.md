@@ -70,7 +70,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,398 matching game C functions across thirteen images**, counting shared
+There are **1,399 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 491 matching game C functions, 23 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -109,20 +109,22 @@ Direct pad modes remain separate from the four encoded AI callback fields.
 Trial-specific settings and table choices are preserved. The complete 16,840-byte
 motion-table region now has matching C ownership; the intended actor assignments
 of the two unassigned tables and empty registrations remain unknown.
-The trial map editor now has 32 matching functions / 18,516 text bytes,
+The trial map editor now has 33 matching functions / 20,624 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
-prompt, cursor projection, panels, HUD, placement-model drawing and smaller
-control helpers. Its resource strings, panel/HUD initializers, height/slope
+prompt, the complete scene renderer, cursor projection, panels, HUD,
+placement-model drawing and smaller control helpers. Its resource strings,
+panel/HUD initializers, height/slope
 tables, placement/preview scales and route-icon offsets also match.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now have matching
 C ownership too. The direction table's last-row overread and the catalog search's
 missing kind-255 terminator are documented without changing their instructions.
-All 42 functions in the provisional census now have complete source: 32 matches
-and ten nonmatching drafts. The main loop draft is 1,496 bytes against the
+All 42 functions in the provisional census now have complete source: 33 matches
+and nine nonmatching drafts. The main loop draft is 1,496 bytes against the
 original 1,508; the actor-choice builder and actor palette differ only in register
-allocation. The new scene and terrain palette drafts have their original body
-lengths and stack sizes; the scene retains seven arithmetic-scheduling differences.
+allocation. The 2,108-byte scene renderer now matches its full original body
+and 136-byte frame; the terrain palette draft retains its original body length
+and stack size with address/register/scheduling differences.
 Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
 MENU.EXE has 123 matching game

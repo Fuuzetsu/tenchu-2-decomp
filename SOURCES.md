@@ -23269,3 +23269,40 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored glyph-register evidence directory retains both logs,
 verification.json and verified aggregate totals. No game runtime checks or
 SDK recovery ran; the remaining matching/humanisation goal is incomplete.
+
+
+## T2 trial editor scene exact source (2026-11-27)
+
+Starting from ab1ab3f, src/trial/mapmake.bin/scene.c matches the complete
+DrawTrialEditorScene at 800ce7c0 / 2,108 bytes. Primary evidence is the JP module
+pinned in config/images.json (SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528).
+The function span has SHA-256
+5fe43c43eb9728bbcf4f53f642047429f3e7ba69448372705efdfe6810dc1ce1.
+Existing T2 callers at 800cdba0/800cde18/800ce10c and the prior renderer recovery
+establish its identity and model/terrain bindings.
+
+The final seven differences came from folding the cursor's 1,500-unit lift into
+the height calculation. Three meaningful scalar locals now retain the original
+call and arithmetic order: cosine first, negated cell/object height scaled by
+500 next, then cosine times 110, arithmetic shift by twelve and lift addition.
+The original subtraction, instruction order and register choices all match,
+including the complete 136-byte frame and remaining renderer body. No volatile
+qualifier, dummy operation, fixed register, padding local or compiler exception
+is used. config/units.json owns the full span under the module's existing G0
+profile, with no new data span or GP extern.
+
+The compiler reassociation discussion in read-only
+../tenchu-decomp-glitch-research/docs/compiler-facts.md at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 supplied diagnostic context.
+The earlier T1 editor comparison remains context only; no new T1 implementation
+or debug identity is imported. Opaque rcos and other library calls remain
+unchanged. Ignored .build/editor-cursor-expression-20261127/ retains the ordinary
+source comparisons, unsuccessful alternatives and canonical image/span hashes.
+No game runtime check or SDK source recovery is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored editor-cursor evidence directory. No game runtime checks or new
+SDK recovery ran; the remaining matching/humanisation goal stays active.

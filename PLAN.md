@@ -42,14 +42,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 46 |
-| trial/mapmake.bin | 32 |
+| trial/mapmake.bin | 33 |
 | MENU.EXE | 123 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,398 |
+| Total, counting shared functions once per image | 1,399 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -85,18 +85,18 @@ earlier reference counts; source matching has not regressed. The complete
 1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
 one-based face thresholds, strict comparison and original RNG/UV behavior intact.
 The event module has four drafts, the game data module one, and the trial map
-editor ten. The map editor has 32 matching functions / 18,516 text bytes,
+editor nine. The map editor has 33 matching functions / 20,624 text bytes,
 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
-renderer now match, as do the previously recovered HUD and smaller drawing/control
-functions. All 42 proposed editor bodies now have complete source. The main
+renderer now match, together with its complete scene renderer, HUD and smaller
+drawing/control functions. All 42 proposed editor bodies now have complete source. The main
 editor loop has a 1,496-byte draft against 1,508 original; address reuse and
 register allocation remain different. The actor-choice builder and palette
-have only register-allocation differences. The scene draft emits the original
-2,108 bytes and 136-byte frame, with seven arithmetic-scheduling differences;
-the terrain palette emits the original 2,232 bytes and 272-byte frame. Patrol
+have only register-allocation differences. The scene now matches all original
+2,108 bytes and its 136-byte frame, including cursor base-height/lift arithmetic;
+the terrain palette draft emits the original 2,232 bytes and 272-byte frame. Patrol
 drawing emits 1,948 against 1,968 bytes with its original 120-byte frame. These
-three renderers remain nonmatching, and complete data ownership is still open.
+two renderers remain nonmatching, and complete data ownership is still open.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now match as C data.
 The last direction row can read the following command-mode flag; the named actor
@@ -19581,3 +19581,35 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. The ignored glyph-register evidence directory retains both logs,
 verification.json and verified aggregate totals. No game runtime checks or
 SDK recovery ran; the remaining matching/humanisation goal is incomplete.
+
+
+## Trial editor scene renderer match (2026-11-27)
+
+Starting from ab1ab3f, DrawTrialEditorScene now matches all 2,108 bytes at
+trial/mapmake.bin 800ce7c0, including its original 136-byte frame. The source
+moves to src/trial/mapmake.bin/scene.c and the module inventory records exact C.
+Separate cosine, base-height and cursor-lift locals retain the original order:
+call rcos, negate the height scaled by 500, then scale/shift the cosine and add
+1,500 before subtraction. Keeping that calculation in ordinary scalar statements
+resolves the seven instruction differences without changing flags or types.
+
+The complete 11x11 terrain/object renderer, selected colour banks, model copies,
+face preparation, spinning/bobbing marker, placement models, deferred projected
+cursor and panels now compile exactly. This adds one matching game function and
+2,108 C text bytes / one unit. The editor becomes 33 matches / nine drafts and
+20,624 C text bytes. Totals become 1,399 game plus 36 retained SDK instances,
+648,268 text bytes / 1,065 C units, 9,708 rodata, 1,396 sdata and 124,675 data
+bytes / 207 data-only units. The remaining draft count is 101; data ownership,
+142 verified action names and handwritten assembly coverage are unchanged.
+
+Ignored evidence under .build/editor-cursor-expression-20261127/ includes the
+source candidates, individual comparisons and canonical image/span hashes.
+Continue the other game/engine and standalone/module drafts, semantic recovery
+and complete source/data boundaries. The full goal is incomplete; no runtime
+check, compiler exception, artificial storage or SDK implementation is added.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored editor-cursor evidence directory. No game runtime checks or new
+SDK recovery ran; the remaining matching/humanisation goal stays active.
