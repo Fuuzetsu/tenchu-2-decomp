@@ -18837,3 +18837,10 @@ Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
 coverage manifest remain ignored under .build/scalar-matching-20261127/.
 Continue the remaining main/trial bodies, standalone/module matching and data
 ownership. Full readable source recovery remains incomplete; the goal stays active.
+
+A subsequent projectile collision-type probe did not produce further matches.
+Using a short collision index (with or without the existing result cast) emits
+1,536 shuriken and 1,188 kunai bytes, twelve more than each original, while poison
+dart keeps its twelve stack differences. All three canonical drafts are unchanged.
+Evidence is ignored under .build/projectile-collision-types-20261127/; do not
+repeat these forms without new evidence.

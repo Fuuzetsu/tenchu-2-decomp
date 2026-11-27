@@ -22199,3 +22199,11 @@ game function instances plus 36 retained SDK instances, 636,108 C text bytes in
 1,050 units. GAME has 488 matches / 26 drafts; trial/datamng.bin has 45 / 5
 with 22,392 text bytes in 40 units. Data coverage is unchanged, and the full
 matching/humanisation goal remains incomplete.
+
+Follow-up static projectile comparisons are retained under
+.build/projectile-collision-types-20261127/. The existing explicit short cast on
+NextModelCollision motivated testing a short collision local in each controller.
+Both explicit/implicit narrowing forms emit 1,536 shuriken and 1,188 kunai bytes
+against 1,524/1,176 originals. Poison dart remains 632 bytes with its twelve
+stack differences. None is adopted; canonical code, coverage and required-check
+results are unchanged. No game runtime checks were executed.
