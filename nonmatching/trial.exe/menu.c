@@ -157,11 +157,11 @@ int RunTrialMenu(int entry_mode)
                         ResetTrialMissionPlacements(1);
                     if (TrialMenuSelectedPath)
                         strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
-                    TrialMissionMode = 1;
+                    TrialMissionMode = TRIAL_MISSION_FROM_MENU;
                     goto accepted;
                 }
                 if (TrialMenuPage == 14) {
-                    TrialMissionMode = 1;
+                    TrialMissionMode = TRIAL_MISSION_FROM_MENU;
                     goto accepted;
                 }
                 if (TrialMenuPage == 15) {

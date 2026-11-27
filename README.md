@@ -207,6 +207,14 @@ map initial state also have matching source ownership. Campaign objectives and
 signed outcomes have names, while trial record suppression remains a separate
 byte value. The original objective fallthrough and outcome narrowing are preserved.
 
+Trial's seven objectives now have separate names shared by settings, briefing,
+placement selection, AI, HUD and mission completion. The protection mission's
+introduction, player approach, facing and destination phases are named, as are
+the mission loop's completion/failure/fade phases and editor/menu entry modes.
+Its original timer, enemy count, mode, protection phase and character pack
+prefixes also have matching C initializers. These readability/data changes add
+no matching functions; the mission and editor drafts still need instruction matching.
+
 The complete 1,720-byte model-fragment initializer now matches in GAME and TRIAL.
 Its one-based face thresholds retain the fixed 64-fragment pool, strict division
 comparison, original RNG order and repeated writes to the first texture coordinate.

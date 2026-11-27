@@ -9,10 +9,11 @@ void PlayTrialMissionBriefing(TrialMenuMissionSettings *settings)
     LoadXaArchive("\\TENCHU2\\XA\\NARAT_J.XA;1", TrialNarrationTracks);
     /* Retail leaves track unset for objective values outside the seven choices. */
     switch (settings->flags & TRIAL_MISSION_OBJECTIVE_MASK) {
-    case 0: /* Reach the destination. */
+    case TRIAL_OBJECTIVE_REACH:
         track = 35;
         break;
-    case 1: /* Assassination: the target narration depends on the map. */
+    case TRIAL_OBJECTIVE_ASSASSINATE:
+        /* The target narration depends on the map. */
         track = 42;
         switch (settings->map) {
         case 0: track += 36; break; /* Dojo. */
@@ -28,11 +29,11 @@ void PlayTrialMissionBriefing(TrialMenuMissionSettings *settings)
         case 11: track += 40; break; /* Western castle and office. */
         }
         break;
-    case 2: track = 87; break; /* Eliminate all enemies. */
-    case 3: track = 92; break; /* Escort. */
-    case 4: track = 97; break; /* Protect. */
-    case 5: track = 103; break; /* Espionage. */
-    case 6: track = 110; break; /* Recovery. */
+    case TRIAL_OBJECTIVE_ELIMINATE_ALL: track = 87; break;
+    case TRIAL_OBJECTIVE_ESCORT: track = 92; break;
+    case TRIAL_OBJECTIVE_PROTECT: track = 97; break;
+    case TRIAL_OBJECTIVE_ESPIONAGE: track = 103; break;
+    case TRIAL_OBJECTIVE_RECOVER: track = 110; break;
     }
     if (settings->flags & TRIAL_MISSION_REQUIRE_STEALTH)
         track++;

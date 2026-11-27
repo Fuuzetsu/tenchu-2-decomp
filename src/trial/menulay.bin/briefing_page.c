@@ -71,7 +71,7 @@ int UpdateTrialBriefingPage(int starting_mission)
                (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)) {
         TrialMenuBriefingCharacter = 0;
     }
-    if ((TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == 1) {
+    if ((TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ASSASSINATE) {
         TrialMenuBriefingLayout[10].flags = MENU_IMAGE_SPRITE;
         TrialMenuBriefingLayout[10].image = TrialEditorMissionData.header.map + 42;
     } else

@@ -246,10 +246,18 @@ map initial state also have matching source ownership. Campaign objectives and
 signed outcomes have names, while trial record suppression remains a separate
 byte value. The original objective fallthrough and outcome narrowing are preserved.
 
+Trial's seven objectives now have separate names shared by settings, briefing,
+placement selection, AI, HUD and mission completion. The protection mission's
+introduction, player approach, facing and destination phases are named, as are
+the mission loop's completion/failure/fade phases and editor/menu entry modes.
+Its original timer, enemy count, mode, protection phase and character pack
+prefixes also have matching C initializers. These readability/data changes add
+no matching functions; the mission and editor drafts still need instruction matching.
+
 The total of 1,416 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,380 game-code total.
-Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,307 sdata
-and 119,772 data bytes with 185 data-only units. All thirteen images pass exact
+Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,320 sdata
+and 119,772 data bytes with 187 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18639,3 +18647,42 @@ Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
 symbols and relocations. Retained-layout and original-pointer evidence is under
 .build/mission-retained-state-20261127/. No game runtime checks or SDK recovery
 were added.
+
+
+## Trial objective and mission-phase humanisation (2026-11-27)
+
+Starting from 2c11169, seven trial objectives now have named identities through
+settings, narration/briefing, placement reset/choice/deletion, actor targeting,
+HUD and mission completion. They use the T2 menu labels and retain their own
+numbering, separate from campaign objectives. The protection objective's shared
+short is now TrialProtectionPhase, with introduction, player-approach, facing
+and destination phases verified against its mission setter and patrol consumer.
+Mission completion/failure/fade phases and editor/menu entry modes are named too.
+All predicates, original timer resets, unchecked selections and AI writes remain.
+
+Two new data-only units own thirteen sdata bytes: the trial timer, original -1
+enemy-count initializer, entry mode, protection phase and three character pack
+prefixes. Adjacent alignment bytes remain preserved rather than represented as
+invented variables. Global source coverage is now 1,380 game plus 36 retained SDK
+function instances, 634,564 text bytes in 1,046 units, 9,027 rodata, 1,320 sdata
+and 119,772 data bytes with 187 data-only units. Function counts are unchanged:
+GAME remains 486 game matches / 28 drafts and TRIAL 481 / 42.
+
+All seven affected complete draft objects remain identical after normalization
+of the renamed symbol only. Both new initialized spans match independently.
+Evidence stays ignored under .build/trial-objectives-20261127/. No game runtime
+checks or SDK recovery were added or run.
+
+Static world-renderer and editor-register probes did not yield new matches.
+Their canonical instruction gaps remain unchanged; corrected initialization
+probes supersede two older malformed scratch variants. Record the new negative
+evidence in .build/world-background-flow-20261127/ and
+.build/editor-actor-registers-20261127/ before revisiting those forms.
+Continue the remaining main/trial instruction gaps and readable data ownership,
+then finish standalone and module code. Full matching/humanisation and the
+whole-image boundary/data audits remain incomplete; the goal stays active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs and the resulting coverage manifest are retained with the static
+evidence above. No additional runtime gate is part of completion.

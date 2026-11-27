@@ -21844,3 +21844,100 @@ Trial record tests of inline/ordinary copies, pointer forms and an external
 save-state base all remain nonmatching at 328..348 bytes. None establishes a
 reason to change the canonical draft or compiler profile. Original function
 roles, source gaps and SDK boundaries are unchanged by these probes.
+
+
+## Trial objectives, protection phases and mission initializers (2026-11-27)
+
+Primary inputs remain the hash-checked Japanese images:
+
+- discs/jp/trial.exe: `68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`.
+- discs/jp/modules/trial/datamng.bin: `6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`.
+- discs/jp/modules/trial/mapmake.bin: `6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528`.
+- discs/jp/modules/trial/menulay.bin: `24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266`.
+
+The previously matched menu_objective_names.c catalog identifies the seven
+stored low-nibble values as 到達, 暗殺, 全滅, 護衛, 保護, 諜報 and 回収.
+TrialMissionObjective gives them names separate from campaign objectives.
+The settings controller at 80053e58/3008 cycles exactly seven entries; the eighth
+pointer in the label catalog still aliases the separate stealth label. Flags
+retain their short representation and original unchecked low-nibble access.
+No validation or fallback for values seven through fifteen is added.
+
+RunTrialMission at 80049940/7720, SetupTrialMissionActors at 8004b768/1492 and
+ResetTrialMissionPlacements at 80051ee4/1052 establish the following associations.
+Their complete drafts still have the previously recorded instruction differences.
+
+| Value | Objective | Placement/completion evidence |
+| --- | --- | --- |
+| 0 | Reach | Shiun-sai placement, actor-one proximity and equal vertical cell |
+| 1 | Assassinate | Per-map target in placement one; target death/zero health |
+| 2 | Eliminate all | Required first opponent plus optional placements; remaining-enemy count reaches zero |
+| 3 | Escort | Kiku and Kei placements; Kiku reaches actor two alive |
+| 4 | Protect | Matsunoshin and Sekiya placements; introduction, player approach, facing and destination stages |
+| 5 | Espionage | Matsunoshin plus document; player brings item carrier zero to actor one |
+| 6 | Recover | Three secret-scroll placements; carriers one through three all reference the player |
+
+The already matched actor catalog and twelve map lists provide the character
+identities; these are T2 labels, not assumed T1 symbols. Objective names propagate
+through the editor's required-choice and deletion logic, actor setup/counting,
+HUD enemy display, AI retargeting, briefing narration and target preview. The
+unsigned-subtraction range test for objectives three/four remains unchanged.
+The objective-two refresh still leaves the opponent kind unchanged unless reset
+is requested, and required actor deletion restrictions retain their original cases.
+
+The short at 80083e68 is now TrialProtectionPhase, replacing TrialEscortState.
+It is consumed by protection objective four rather than escort objective three.
+Its original phases are introduction (0), waiting for player proximity (1), facing
+the player (2), and waiting for arrival at actor two (3). ThinkActorPatrol at
+trial/datamng.bin 800d010c/900 consumes phase two; ThinkActorWait at
+800d3774/1224 retains the escort/protection target selection. The mission's clock
+reset during the introduction, its pause/quit restrictions, the 301-angle and
+60-tick transition test, and its live callback selection remain unchanged.
+The mission's separate active/success-delay/failure/fade/finished local phases
+are named without merging them with protection state or the return result.
+
+TrialMissionMode zero is written by the map editor's playtest path; one is
+written by the menu's mission/retry paths. The named entry modes retain the
+menu-only retry prompt and original sound-cleanup predicate. Shared actor AI
+flag writes in the mission and stopping helper now use ACTOR_AI_ENABLED.
+
+src/trial.exe/mission_state.c owns ten initialized sdata bytes at 80083e60:
+32-bit TrialElapsedTicks=0, short TrialRemainingEnemies=-1, short
+TrialMissionMode=0 and short TrialProtectionPhase=0. The following two bytes
+at 80083e6a remain preserved alignment, outside the source span.
+mission_pack_prefixes.c owns the three character-indexed bytes R/A/T at
+80083e6c..80083e6f. Its following zero byte remains preserved outside the span;
+no null-terminated string contract is inferred from an indexed-char consumer.
+These two integrations add thirteen sdata bytes and no function matches.
+
+Static before/after comparison covers all seven affected complete drafts.
+Their complete objects are identical after renaming the old protection-state
+symbol in the before object; this includes instructions, data and relocations.
+Only that symbol name is normalized. Two dormant fixture files receive the same
+mechanical binding rename for consistency; no fixture is added or executed.
+Ignored .build/trial-objectives-20261127/ contains the comparison objects/hashes,
+original initializer values and independent exact data comparisons.
+
+The preceding world-renderer and editor matching experiments remain unadopted.
+Seven background-channel control-flow forms still emit 1,736 bytes against
+DrawMap's 1,744, with 48 or 49 differing words. Editor pointer, index-reuse,
+initialization, expression and preview-helper forms do not match; the canonical
+actor-choice and actor-palette drafts retain their original seventeen and ten
+register-word differences. Corrected extra-variable initialization probes
+preserve the later map-specific reset; two older scratch probes accidentally
+removed that reset and are not evidence against the correct source form.
+Evidence is under .build/world-background-flow-20261127/ and
+.build/editor-actor-registers-20261127/. No register pinning, padding locals,
+volatile accesses or compiler-profile changes are adopted.
+
+Read-only related context consulted for these probes: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, src/main.exe/WORLD.C,
+src/trial.exe/mission_editor.h and src/trial.exe/DrawTrialEditorCharacters.c.
+No instruction identity or implementation import is claimed. The committed
+objective/state changes derive from the T2 instructions and data above.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. This increment leaves 1,380 matching game function instances and
+36 retained SDK instances unchanged. Matching data coverage becomes 1,320 sdata
+bytes with 187 data-only units; text, rodata and data totals are unchanged.

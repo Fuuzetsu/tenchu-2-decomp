@@ -124,10 +124,12 @@ int UpdateTrialMissionSettings(void)
             case 1: /* Objective. */
                 if (!(TrialMenuPressedInput & PAD_LEFT))
                     settings->flags = (settings->flags & ~TRIAL_MISSION_OBJECTIVE_MASK)
-                        | (((settings->flags & TRIAL_MISSION_OBJECTIVE_MASK) + 1) % 7);
+                        | (((settings->flags & TRIAL_MISSION_OBJECTIVE_MASK) + 1)
+                           % TRIAL_OBJECTIVE_COUNT);
                 else
                     settings->flags = (settings->flags & ~TRIAL_MISSION_OBJECTIVE_MASK)
-                        | (((settings->flags & TRIAL_MISSION_OBJECTIVE_MASK) + 6) % 7);
+                        | (((settings->flags & TRIAL_MISSION_OBJECTIVE_MASK)
+                            + (TRIAL_OBJECTIVE_COUNT - 1)) % TRIAL_OBJECTIVE_COUNT);
                 break;
             case 2: /* Character restriction; zero permits every character. */
                 if (!(TrialMenuPressedInput & PAD_LEFT)) {
@@ -197,7 +199,7 @@ int UpdateTrialMissionSettings(void)
 
     widths[3] = DrawMenuText(TrialMenuMapNames[11], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
     widths[4] = 0;
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < TRIAL_OBJECTIVE_COUNT; i++) {
         widths[5] = DrawMenuText(TrialMenuObjectiveNames[i], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
         if (widths[4] < widths[5])
             widths[4] = widths[5];

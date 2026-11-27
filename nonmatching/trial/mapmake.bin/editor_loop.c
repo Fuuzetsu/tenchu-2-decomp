@@ -119,7 +119,7 @@ short RunTrialMapEditor(void)
                 phase = EDITOR_FADE_OUT;
                 PackTrialMap();
                 SaveState->selected_character = 0;
-                TrialMissionMode = 0;
+                TrialMissionMode = TRIAL_MISSION_FROM_EDITOR;
             } else if (result == TRIAL_EDITOR_COMMAND_HELP) {
                 ShowTrialEditorHelp();
                 result = 0;

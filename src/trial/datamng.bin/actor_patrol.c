@@ -9,9 +9,10 @@ short ThinkActorPatrol(void)
     z = PlayerActor->position->vz - CurrentActor->position->vz;
     distance = SquareRoot0(x * x + z * z);
     if (CurrentActor->kind == 0x11 ||
-        (CurrentActor->kind == 0x10 && (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 4))
+        (CurrentActor->kind == 0x10 &&
+         (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT))
     {
-        if (CurrentActor->kind == 0x10 && TrialEscortState == 2)
+        if (CurrentActor->kind == 0x10 && TrialProtectionPhase == TRIAL_PROTECT_FACE_PLAYER)
         {
             CurrentActor->thinking.target_angle =
                 GetDirection(x, z, CurrentActor->rotation->vy);

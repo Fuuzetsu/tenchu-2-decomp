@@ -66,17 +66,17 @@ void EditTrialActors(TrialMapCell *cell)
         if (cell->placement != 255 && category != 0 &&
             category != 0x10 && category != 0x90) {
             switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
-            case 0:
+            case TRIAL_OBJECTIVE_REACH:
                 if (kind == 0xed)
                     break;
                 remove = 1;
                 break;
-            case 1:
+            case TRIAL_OBJECTIVE_ASSASSINATE:
                 if (category == 0xf0 || category == 0xe0)
                     break;
                 remove = 1;
                 break;
-            case 2:
+            case TRIAL_OBJECTIVE_ELIMINATE_ALL:
                 if (category == 0xf0 || category == 0xe0)
                     break;
                 remove = 1;

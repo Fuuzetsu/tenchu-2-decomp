@@ -29,7 +29,7 @@ int ResetTrialMissionPlacements(short reset)
         placements[0].route[0] = 0x88;
     }
     switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
-    case 0:
+    case TRIAL_OBJECTIVE_REACH:
         placements[1].kind = 0xed;
         count = 1;
         if (reset) {
@@ -39,7 +39,7 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].route[0] = 0x88;
         }
         break;
-    case 1:
+    case TRIAL_OBJECTIVE_ASSASSINATE:
         placements[1].kind =
             TrialEditorActorKinds[TrialEditorMissionData.header.map][9];
         count = 1;
@@ -50,9 +50,9 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].route[0] = 0x88;
         }
         break;
-    case 2:
+    case TRIAL_OBJECTIVE_ELIMINATE_ALL:
         count = 1;
-        /* Unlike objective 1, a kind refresh alone leaves this slot untouched. */
+        /* Unlike assassination, a kind refresh alone leaves this slot untouched. */
         if (reset) {
             kind = TrialEditorActorKinds[TrialEditorMissionData.header.map][9];
             placements[1].column = 4;
@@ -62,7 +62,7 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].kind = kind;
         }
         break;
-    case 3:
+    case TRIAL_OBJECTIVE_ESCORT:
         placements[1].kind =
             TrialEditorActorKinds[TrialEditorMissionData.header.map][1];
         placements[2].kind =
@@ -79,7 +79,7 @@ int ResetTrialMissionPlacements(short reset)
             placements[2].route[0] = 0x88;
         }
         break;
-    case 4:
+    case TRIAL_OBJECTIVE_PROTECT:
         placements[1].kind =
             TrialEditorActorKinds[TrialEditorMissionData.header.map][0];
         placements[2].kind =
@@ -96,7 +96,7 @@ int ResetTrialMissionPlacements(short reset)
             placements[2].route[0] = 0x88;
         }
         break;
-    case 5:
+    case TRIAL_OBJECTIVE_ESPIONAGE:
         placements[1].kind =
             TrialEditorActorKinds[TrialEditorMissionData.header.map][0];
         placements[2].kind =
@@ -113,7 +113,7 @@ int ResetTrialMissionPlacements(short reset)
             placements[2].route[0] = 0x88;
         }
         break;
-    case 6:
+    case TRIAL_OBJECTIVE_RECOVER:
         placements[1].kind =
             TrialEditorActorKinds[TrialEditorMissionData.header.map][6];
         placements[2].kind =

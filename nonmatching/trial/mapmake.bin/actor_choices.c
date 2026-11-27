@@ -13,7 +13,7 @@ void BuildTrialEditorActorChoices(void)
 
     memset(TrialEditorActorChoices, 255, 40);
     extra = 0;
-    if ((mission->header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == 2) {
+    if ((mission->header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ELIMINATE_ALL) {
         TrialEditorActorChoices[0].kind = placements[0].kind;
         TrialEditorActorChoices[0].thumbnail =
             FindTrialEditorActorKind(placements[0].kind);
@@ -28,14 +28,14 @@ void BuildTrialEditorActorChoices(void)
                 FindTrialEditorActorKind(placements[i].kind);
         }
     }
-    if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 3 ||
-        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 0 ||
-        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 4 ||
-        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 5 ||
-        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 6)
+    if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ESCORT ||
+        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_REACH ||
+        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT ||
+        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ESPIONAGE ||
+        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_RECOVER)
         extra = -1;
     if (TrialMissionHeaderData.map >= 10 &&
-        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 0)
+        (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_REACH)
         extra = 0;
 
     /* Certain objectives also offer the entry at index nine. Thumbnail zero

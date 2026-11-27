@@ -34,7 +34,7 @@ GP = (
     "TrialElapsedTicks",
     "TrialRemainingEnemies",
     "TrialMissionMode",
-    "TrialEscortState",
+    "TrialProtectionPhase",
 )
 CALLS = {
     "LoadModule": 1,
@@ -610,13 +610,13 @@ def edge_cases(machines):
 
         def escort(machine, name, index):
             if name == "ComputeActorCollisions" and index == 0:
-                store(machine, s["TrialEscortState"], 2, "<H")
+                store(machine, s["TrialProtectionPhase"], 2, "<H")
                 store(machine, s["GameTick"], tick)
 
         record = run_case(machines, state, callback=escort, stop=stop, result=stop)
         # Negative tick is clamped before the escort state is evaluated.
         expected = 3 if abs(angle) < 301 and max(tick, 0) % 60 == 0 else 2
-        if field(record, s["TrialEscortState"], "<h") != expected:
+        if field(record, s["TrialProtectionPhase"], "<h") != expected:
             raise ValueError("escort orientation/tick transition changed")
         cases += 1
     for wait in (0, 1, -1, 32767):
@@ -625,14 +625,14 @@ def edge_cases(machines):
 
         def escort_start(machine, name, index):
             if name == "ComputeActorCollisions" and index == 0:
-                store(machine, s["TrialEscortState"], 1, "<H")
+                store(machine, s["TrialProtectionPhase"], 1, "<H")
 
         record = run_case(
             machines, state, callback=escort_start, stop=stop, result=stop
         )
         expected = s["IgnoreActorInput"] if wait == 0 else s["ThinkActorPatrol"]
         if (
-            field(record, s["TrialEscortState"], "<h") != 2
+            field(record, s["TrialProtectionPhase"], "<h") != 2
             or field(record, ACTOR + STRIDE + 224, "<I") != expected
         ):
             raise ValueError("escort patrol wait did not select its retained handler")
@@ -726,7 +726,7 @@ def edge_cases(machines):
 
             def mutate(machine, name, index):
                 if objective == 4 and name == "ComputeActorCollisions" and index == 0:
-                    store(machine, s["TrialEscortState"], 3, "<H")
+                    store(machine, s["TrialProtectionPhase"], 3, "<H")
                 if name == "GetDirection" and index == 0:
                     if altered == "player":
                         store(machine, s["PlayerActor"], ACTOR + 3 * STRIDE)
@@ -756,7 +756,7 @@ def edge_cases(machines):
         def objective_lost(machine, name, index):
             if name == "ComputeActorCollisions":
                 if index == 0 and objective == 4:
-                    store(machine, s["TrialEscortState"], 1, "<H")
+                    store(machine, s["TrialProtectionPhase"], 1, "<H")
                 if index == delay:
                     store(machine, ACTOR + STRIDE + 124, -32768, "<H")
 

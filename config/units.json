@@ -9530,6 +9530,22 @@
         "start": "0x7224c",
         "size": 4
       }
+    },
+    {
+      "source": "src/trial.exe/mission_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72660",
+        "size": 10
+      }
+    },
+    {
+      "source": "src/trial.exe/mission_pack_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7266c",
+        "size": 3
+      }
     }
   ],
   "trial/datamng.bin": [

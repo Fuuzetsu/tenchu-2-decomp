@@ -85,7 +85,8 @@ short ThinkActorWait(void)
                 thinking->chase_offset.vy = 0;
                 thinking->chase_offset.vz = 0;
             }
-            if (((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 3 || (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == 4) &&
+            if (((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ESCORT ||
+                 (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT) &&
                 (CurrentActor->kind & 0xf0) != 0x60)
                 CurrentActor->target = Actors[1];
             break;

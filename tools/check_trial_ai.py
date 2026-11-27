@@ -510,7 +510,7 @@ def check_patrol(machines):
             initialize(machine, row)
             s = machine.symbols
             write(machine, s["TrialMissionFlags"], "<H", row.get("mission", 0))
-            write(machine, s["TrialEscortState"], "<h", row.get("escort", 0))
+            write(machine, s["TrialProtectionPhase"], "<h", row.get("escort", 0))
             write(machine, s["ActorAlertTimer"], "<h", row.get("alert", 0))
             if row.get("alias"):
                 put(machine, A + 0x94, get(machine, B, 92))

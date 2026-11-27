@@ -28,7 +28,7 @@
 800cfc6c	8	ThinkActorStationary	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cfc74	8	ThinkActorSleep	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cfc7c	1168	NoticeCurrentActorCorpse	Reviewed trial category filters and complete C draft; stack and scheduling differences remain
-800d010c	900	ThinkActorPatrol	Reviewed trial escort/patrol instructions and executable mission-state callers; exact C
+800d010c	900	ThinkActorPatrol	Reviewed trial escort/protection patrol instructions and executable mission-state callers; exact C; named protection facing phase
 800d0490	8	func_800d0490	Retained zero-return entry; no identified trial-image caller or pointer, semantic name unresolved; exact C
 800d0498	464	ThinkActorWatch	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800d0668	260	ThinkActorInvestigate	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

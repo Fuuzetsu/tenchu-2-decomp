@@ -13,6 +13,12 @@ enum {
     TRIAL_TICKS_PER_SECOND = 30
 };
 
+/* The editor playtest skips the menu's retry prompt. */
+enum TrialMissionEntryMode {
+    TRIAL_MISSION_FROM_EDITOR = 0,
+    TRIAL_MISSION_FROM_MENU = 1
+};
+
 /* Numeric values select the four time-adjustment notice atlas rows. */
 enum TrialTimeNoticeKind {
     TRIAL_NOTICE_STEALTH_KILL = 0,

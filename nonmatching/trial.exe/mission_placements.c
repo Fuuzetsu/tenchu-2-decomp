@@ -52,14 +52,14 @@ void SetupTrialMissionActors(void)
         if ((actor->kind & 0xf0) == 0x10) {
             actor->target = 0;
             group = 1;
-        } else if (objective == 0 && actor->kind == 0xed) {
+        } else if (objective == TRIAL_OBJECTIVE_REACH && actor->kind == 0xed) {
             group = 1;
             actor->target = 0;
             actor->health = -1;
         } else if ((actor->kind & 0xf0) == 0x60) {
             actor->target = PlayerActor;
             group = 2;
-        } else if ((unsigned int)((unsigned short)objective - 3) < 2)
+        } else if ((unsigned int)((unsigned short)objective - TRIAL_OBJECTIVE_ESCORT) < 2)
             actor->target = Actors[1];
         else
             actor->target = PlayerActor;
@@ -84,7 +84,7 @@ void SetupTrialMissionActors(void)
         else
             thinking = i & 1 ? 0x2113 : 0x2123;
         actor->flags |= SetupActorThinking(&actor->thinking, thinking);
-        if (objective == 4) {
+        if (objective == TRIAL_OBJECTIVE_PROTECT) {
             if (actor->kind == 0x10) {
                 actor->health = actor->max_health = 50;
                 actor->thinking.functions[0] = IgnoreActorInput;
