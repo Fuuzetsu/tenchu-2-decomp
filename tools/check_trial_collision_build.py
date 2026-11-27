@@ -599,7 +599,6 @@ def main():
         ("terrain_nodes", "BuildTrialTerrainNodes", ()),
         ("map_trap_target", "FindTrialTrapTarget", ()),
         ("map_footprint_extend", "ExtendTrialObjectFootprint", ()),
-        ("map_terrain_shade", "ShadeTrialTerrainModel", ()),
     ):
         code = compile_fixture(
             ROOT / f"nonmatching/trial.exe/{stem}.c", at, gp, target="trial.exe"

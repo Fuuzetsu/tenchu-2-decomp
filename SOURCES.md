@@ -24949,3 +24949,35 @@ No game runtime checker is imported or run and no new humanisation pass is inclu
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+
+## Trial terrain-model shading exact source (2026-11-28)
+
+Primary evidence is Japanese TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+ShadeTrialTerrainModel at 80046524..800467ec now matches all 712 bytes from
+src/trial.exe/map_terrain_shade.c with the ordinary pinned GCC 2.8.1 / maspsx
+profile. The established ShadeTrialObjectTerrain call at 800469bc supplies the
+consumer; its existing integer callee interface and signed-short caller rotation
+remain unchanged. A local unsigned-short view supplies the packed rotation.
+
+The original entry copy and high-bit test are at 80046578/8004657c. The low-bit
+facing mask is at 800465c8. The material branch reloads the 0x800 selector at
+80046640 and compares at 80046648, whereas a separate literal comparison in the
+draft hoists the shared constant across the loop. Reusing the actual selector
+local for facing and material tests recovers the original instructions and
+register allocation. The common shade store retains 1-distance narrowing into
+both bytes at 800467a0/800467a4. Complete byte matching establishes the recovered
+implementation without asserting the developers' exact original source spelling.
+
+Ignored evidence is .build/terrain-shade-parameter-20261128/, including canonical
+comparisons, matching source candidates and hashes:
+source 4810d19e5bf672082de5bce7efb1d36af8fe82555f1bea4fe8d1140736da8bb4;
+text 7d24c34b3585bf25747e3b1162dd0bc9c2d79cf0cdfcafb9f9fc28dc17833762.
+No additional data span, sibling implementation or SDK source is imported.
+Three historical draft lists drop the moved source now present in the manifest;
+no game runtime checker is imported or run. No new humanisation pass is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

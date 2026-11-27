@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 496 |
-| TRIAL.EXE | 504 |
+| TRIAL.EXE | 505 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,434 |
+| Total, counting shared functions once per image | 1,435 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -86,6 +86,8 @@ The trial menu dispatcher now matches all 2,204 text bytes and its 40-byte
 switch table, including settings commit/rollback and mission-launch exits.
 The complete 1,376-byte trial card-format controller also matches, including
 both two-line unformatted notices and its original 56-byte frame.
+The complete 712-byte trial terrain-model shader also matches, preserving
+packed rotation cuts, material-dependent distance bands and paired shade writes.
 The complete trial mission controller also matches all 7,720 text bytes and its
 28-byte objective table, from resource setup through all objectives and cleanup.
 The related story character loader also matches all 940 bytes. Shared resource
@@ -128,9 +130,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 18 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 19 game/engine
+complete game source/data ownership or humanisation. TRIAL has 18 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 504 matching C, 19 drafts and six handwritten functions. Twenty-seven
+entries: 505 matching C, 18 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -358,9 +360,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,470 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,434 game-code total.
-Matching C owns 713,496 text bytes in 1,100 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,471 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,435 game-code total.
+Matching C owns 714,208 text bytes in 1,101 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21473,6 +21475,50 @@ Continue the remaining main/trial engine, standalone and module matches before
 humanisation. Whole-image game-code/data ownership remains open. The full goal
 stays active and incomplete; SDK recovery and game runtime checks remain outside
 this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.
+
+
+## Complete trial terrain-model shading match (2026-11-28)
+
+Starting from 7b2812c, ShadeTrialTerrainModel now matches all 712 bytes at
+80046524..800467ec and the original 16-byte frame. Source moves from
+nonmatching/trial.exe/map_terrain_shade.c to src/trial.exe/map_terrain_shade.c
+and enters the TRIAL manifest. An unsigned-short local retains the packed
+rotation while the existing integer function interface and caller remain intact.
+The directional high-bit test, unsigned low-bit facing mask, indexed face
+traversal and shared shade publication recover the original setup and body.
+Reusing the facing selector for the material comparison prevents an extra
+loop-wide constant and closes the final differences. Both selector uses carry
+real values; no padding, fixed registers or compiler exceptions are introduced.
+
+The complete source preserves the four vertex offsets, exact -1 exclusion,
+positive-Y rejection, strict directional cuts, two material distance rules,
+minimum distance of two, horizontal exclusion and wrapping paired shade bytes.
+Face counts stay live across writes. The public caller's source is unchanged.
+Three historical fixture draft lists only drop the moved source; no game runtime
+checker is imported or run.
+
+Current coverage is 1,435 matching game-function instances plus 36 retained SDK
+instances, with 65 tracked game drafts. TRIAL has 505 game matches, 18 drafts
+and six handwritten functions. Its C text is 244,044 bytes / 381 units;
+aggregate C text is 714,208 bytes / 1,101 units. Data totals remain 12,680 rodata,
+1,421 sdata and 125,347 initialized bytes in 213 data-only units.
+
+Ignored evidence in .build/terrain-shade-parameter-20261128/ retains complete
+static comparisons, parameter/promotion and material-lifetime investigations,
+the matching ordinary-interface candidate and canonical source/text hashes.
+Early predicate-generator variants with unintended recursive substitutions are
+invalid and superseded by material_predicate_fixed.json; they supply no evidence
+or coverage. Ordinary boolean/bitfield helpers remain nonmatching. The final
+source uses direct scalar C and the unchanged ordinary compiler profile.
+
+Continue the remaining main/trial engine, standalone and module matches before
+humanisation. The other terrain builders, lighting, whole-image game-code/data
+ownership and the broader readable-source goal remain unfinished. SDK recovery
+and game runtime checks remain outside the work; the full goal remains active.
 
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format

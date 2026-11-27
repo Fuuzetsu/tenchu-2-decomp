@@ -8314,6 +8314,14 @@
       ]
     },
     {
+      "start": "0x34d24",
+      "size": 712,
+      "source": "src/trial.exe/map_terrain_shade.c",
+      "functions": [
+        "ShadeTrialTerrainModel"
+      ]
+    },
+    {
       "start": "0x34fec",
       "size": 520,
       "source": "src/trial.exe/map_object_shade.c",
