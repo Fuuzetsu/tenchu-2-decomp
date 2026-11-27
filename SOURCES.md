@@ -23774,3 +23774,55 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/trial-map-decode-20261127/. No game runtime check or SDK recovery ran.
+
+
+## T2 trial theme-loader exact source (2026-11-27)
+
+Starting from a317429, src/trial.exe/map_theme.c recovers LoadTrialMapTheme at
+8004c66c..8004cbe0, file offset 0x3ae6c, length 1,396. Primary evidence is the
+TRIAL.EXE pinned by config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+All 349 instruction words and the original 56-byte frame now match.
+Original and linked span SHA-256:
+b39d2c3b2c1fadcbd76b0ba74e5c3c09f0e5869c350510abc1a7362c3614bf6b.
+
+The ordinary G8 build uses the existing GP bindings TrialTerrainGroupCount,
+TrialTerrainModelCount, MapObjectModelCount, TrialTerrainModelArchive,
+TrialObjectModelArchive, TrialTerrainWorkspace and TrialLayoutObjectCount.
+No compiler-profile exception, new SDK source or sibling implementation is used.
+
+The previous 1,384-byte draft differed only in the update scheduling of its
+three metadata-copy loops. The original increments the destination, then the
+index, reloads the signed live count, and advances the source pointer in the
+branch delay slot. Moving the source post-increments out of the assignments
+and into the for-loop updates produces precisely that sequence, including the
+three original count-load delay nops. Group records remain twenty bytes;
+terrain/object records remain four, with all unaligned copy instructions intact.
+
+The list's count loads use offsets 0, 4 and 8; records begin at +12. Definition
+files skip their initial four bytes. Existing include/trial_map.h types and
+src/trial.exe/terrain_resource_paths.c supply the established metadata and path
+identities. The body retains theme+1 names, per-iteration archive count/pointer
+loads, texture uploads, source-model creation and the conditional template/map
+reset. The template is still uninitialized state, not recovered asset data.
+Both layout modes allocate and clear 33*33*12 lighting bytes and request all
+32*32 cell updates in the original order. Earlier caller evidence at resident
+80045594 and mapmake 800cc9fc remains unchanged.
+
+Ignored .build/trial-theme-copies-20261127/canonical-match.json records the source
+hash, exact linked span and frame. Matching coverage rises by one game function
+and 1,396 text bytes; data and SDK coverage are unchanged.
+
+Separate main-game analysis used the pinned GAME.EXE and current
+nonmatching/game.exe/map_story.c, src/game.exe/map_load.c, include/map_model.h,
+include/story.h and src/game/event.bin/story_load.c. Its six-word EVT region
+records are established, but normal loop forms and actual metadata-cursor reuse
+do not explain LoadStoryMap's remaining code/frame differences. No alternative
+is adopted; results remain in .build/story-map-regions-20261127/. T1 STAGE.C
+symbol/name searches at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 did not supply an
+implementation or type used here. No runtime checker was imported or executed.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/trial-theme-copies-20261127/. No game runtime check or SDK recovery ran.

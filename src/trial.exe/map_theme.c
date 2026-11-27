@@ -20,23 +20,24 @@ void LoadTrialMapTheme(short theme, short keep_layout)
     sprintf(TrialMapResourcePath, TrialMapListFormat, TrialMapStageDirectory,
             theme + 1, theme + 1);
     counts = LoadFile(TrialMapResourcePath);
+    /* Three four-byte header records store their counts in the low halfwords. */
     groups = (TrialTerrainGroup *)(counts + 6);
     TrialTerrainModelCount = counts[0];
     MapObjectModelCount = counts[2];
     TrialTerrainGroupCount = counts[4];
-    for (i = 0; i < TrialTerrainGroupCount; i++)
-        TrialTerrainGroups[i] = *groups++;
+    for (i = 0; i < TrialTerrainGroupCount; i++, groups++)
+        TrialTerrainGroups[i] = *groups;
 
     sprintf(TrialMapResourcePath, TrialTerrainDefinitionFormat,
             TrialMapStageDirectory, theme + 1, theme + 1);
     terrain = (TrialTerrainDefinition *)LoadFile(TrialMapResourcePath) + 1;
-    for (i = 0; i < TrialTerrainModelCount; i++)
-        TrialTerrainDefinitions[i] = *terrain++;
+    for (i = 0; i < TrialTerrainModelCount; i++, terrain++)
+        TrialTerrainDefinitions[i] = *terrain;
     sprintf(TrialMapResourcePath, TrialObjectDefinitionFormat,
             TrialMapStageDirectory, theme + 1, theme + 1);
     objects = (TrialObjectDefinition *)LoadFile(TrialMapResourcePath) + 1;
-    for (i = 0; i < MapObjectModelCount; i++)
-        TrialObjectDefinitions[i] = *objects++;
+    for (i = 0; i < MapObjectModelCount; i++, objects++)
+        TrialObjectDefinitions[i] = *objects;
 
     sprintf(TrialMapResourcePath, TrialTerrainTextureFormat,
             TrialMapStageDirectory, theme + 1, theme + 1);

@@ -419,7 +419,7 @@
 8004c0bc	112	StopTrialActorThinking	Exact trial C; callers 8004a218/8004a278; first player input handler, then flag 16 and first handler of every counted actor; other thinking slots preserved
 8004c12c	996	ShowMissionLoading	Exact shared main C; executable and menulay callers, original KUJI path, trial cache/page and allocator/SDK bindings verified
 8004c510	348	DrawTrialPauseImage	Exact trial C; mission callers 80049de8/80049df8, four-bit palette expansion, transparent zero, live dimensions/page and cached pixel/palette pointers verified
-8004c66c	1396	LoadTrialMapTheme	Complete trial C draft compiles to 1384 bytes; callers 80045594 and mapmake 800cc9fc, metadata copies, textures, source models, layout retention and ordered terrain-cell requests verified
+8004c66c	1396	LoadTrialMapTheme	Exact C in src/trial.exe/map_theme.c; complete 56-byte frame and instruction match; ordered metadata-copy cursors, live counts, texture/model archives, conditional layout/template reset and 1024 ordered lighting requests retained
 8004cbe0	240	FreeTrialMap	Exact trial C; caller 8004b6c0, live model counts, separate archives, guarded workspace/scratch and actual generated-chunk cleanup verified
 8004ccd0	192	FreeTrialMapTheme	Exact trial C; mapmake caller 800cda64, shared source-model ownership and unconditional workspace free, retained scratch/chunks verified
 8004cd90	132	FindTrialTerrainVariant	Exact trial C; decoder caller 8004cee4, signed model/entry counts, first matching tile, aliased outputs and default zero pair verified

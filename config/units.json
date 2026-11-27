@@ -8298,6 +8298,23 @@
       ]
     },
     {
+      "start": "0x3ae6c",
+      "size": 1396,
+      "source": "src/trial.exe/map_theme.c",
+      "functions": [
+        "LoadTrialMapTheme"
+      ],
+      "gp_externs": [
+        "TrialTerrainGroupCount",
+        "TrialTerrainModelCount",
+        "MapObjectModelCount",
+        "TrialTerrainModelArchive",
+        "TrialObjectModelArchive",
+        "TrialTerrainWorkspace",
+        "TrialLayoutObjectCount"
+      ]
+    },
+    {
       "start": "0x3b3e0",
       "size": 240,
       "source": "src/trial.exe/map_free.c",
