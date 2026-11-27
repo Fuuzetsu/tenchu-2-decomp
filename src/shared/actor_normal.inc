@@ -163,7 +163,7 @@ void ControlCurrentActorNormal(void)
         StartCurrentActorAttack();
     else if (CurrentInput & PAD_SPECIAL)
     {
-        CurrentAction = 0x110;
+        CurrentAction = ACTOR_ACTION_READY_GUARD;
         CurrentActionSpeed = 1;
     }
     else if (CurrentInput & PAD_CROUCH)

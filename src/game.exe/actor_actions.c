@@ -8,7 +8,8 @@ short ChangeCurrentActorAction(short action, short speed_mode)
             SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_STOP_TRAILS);
         if (UpdateMotion(CurrentActorMotion, action) < 0)
         {
-            if (action != 0x110)
+            /* Guard alone falls back to idle; the drawn fallback is unchecked. */
+            if (action != ACTOR_ACTION_READY_GUARD)
                 return -1;
             action = ACTOR_ACTION_READY_IDLE;
             if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))

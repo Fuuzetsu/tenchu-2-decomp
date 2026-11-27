@@ -12,7 +12,7 @@ void StartCurrentActorJump(void)
         CurrentAction = ACTOR_ACTION_JUMP_TURN;
         forward = 120;
     }
-    else if (previous == 0x111)
+    else if (previous == ACTOR_ACTION_READY_DODGE_FORWARD)
     {
         CurrentAction = ACTOR_ACTION_JUMP_LONG;
         forward = 150;

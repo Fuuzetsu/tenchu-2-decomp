@@ -32,7 +32,8 @@ short ThinkActorBlade(void)
     }
     if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
         return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
-    if (CurrentActor->motion.action == 0x111 && CurrentActorThinking->target_distance > 3500)
+    if (CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_FORWARD &&
+        CurrentActorThinking->target_distance > 3500)
     {
         CurrentActorThinking->decision_code = -11;
         return PAD_JUMP;
@@ -59,7 +60,7 @@ short ThinkActorBlade(void)
             {
                 if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
                     CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
-                    input = GetActorCommandInput(0x111);
+                    input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_FORWARD);
                 CurrentActorThinking->decision_code = 204;
             }
         }
@@ -229,7 +230,7 @@ short ThinkActorBlade(void)
                 {
                     if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
                         CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
-                        input = GetActorCommandInput(0x111);
+                        input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_FORWARD);
                 }
                 else if (rand() & 1)
                     input = GetActorCommandInput(ACTOR_ACTION_ATTACK_FORWARD);

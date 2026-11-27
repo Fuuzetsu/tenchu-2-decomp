@@ -45,6 +45,14 @@ enum ActorAction {
     ACTOR_ACTION_READY_FORWARD = 0x103,
     ACTOR_ACTION_READY_BACKWARD = 0x104,
 
+    /* Special-button stance; blocking also requires the drawn weapon flag. */
+    ACTOR_ACTION_READY_GUARD = 0x110,
+    /* Double-tap or guard + direction; motion clips supply movement speed. */
+    ACTOR_ACTION_READY_DODGE_FORWARD = 0x111,
+    ACTOR_ACTION_READY_DODGE_BACKWARD = 0x112,
+    ACTOR_ACTION_READY_DODGE_RIGHT = 0x113,
+    ACTOR_ACTION_READY_DODGE_LEFT = 0x114,
+
     ACTOR_ACTION_CROUCH_BASE = ACTOR_STATE_CROUCH << 8,
     ACTOR_ACTION_CROUCH_IDLE = 0x200,
     ACTOR_ACTION_CROUCH_FORWARD = 0x201,
@@ -52,6 +60,14 @@ enum ActorAction {
     /* Directional clips; these do not use the standing yaw-turn path. */
     ACTOR_ACTION_CROUCH_RIGHT = 0x203,
     ACTOR_ACTION_CROUCH_LEFT = 0x204,
+
+    /* Crouching double-tap or held special + direction, also used from cover. */
+    ACTOR_ACTION_CROUCH_DODGE_FORWARD = 0x210,
+    ACTOR_ACTION_CROUCH_DODGE_BACKWARD = 0x211,
+    ACTOR_ACTION_CROUCH_DODGE_RIGHT = 0x212,
+    ACTOR_ACTION_CROUCH_DODGE_LEFT = 0x213,
+    /* Jump from crouch/landing; completion commits the root and adds half a turn. */
+    ACTOR_ACTION_CROUCH_TURN = 0x220,
 
     ACTOR_ACTION_JUMP_BASE = ACTOR_STATE_JUMP << 8,
     ACTOR_ACTION_JUMP_NEUTRAL = 0x600,

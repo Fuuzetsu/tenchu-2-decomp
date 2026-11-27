@@ -22888,3 +22888,57 @@ including every changed matching consumer and data unit. ./dev.sh ./Build test
 passes 37 build-tool tests and Python lint/format for 297 files. The ignored jump
 evidence directory contains both logs and verification.json. No game runtime
 checks or SDK recovery were added or run; the full goal remains incomplete.
+
+
+## T2 guard, dodge and crouching-turn action names (2026-11-27)
+
+Starting from 8f82d64, include/actor.h names 110..114, 210..213 and 220 from
+T2's input selectors and action consumers. ControlCurrentActorReady at
+GAME 80023f98 / 2,984 and TRIAL 80023e58 / 2,648 selects guard 110 with the
+special button; guard plus up/down/right/left selects 111/112/113/114.
+ActorCommandTables at GAME 80083410 and TRIAL 8007913c selects those same
+four actions from standing double-taps. Motion clips, not these names, supply
+movement speed. The ready controller retains forward/backward jump cancellation
+and its subsequent fallthrough into the common dodge completion path.
+
+ControlCurrentActorDamage uses 110 as a drawn-weapon guard candidate, with the
+existing angle, skill, RNG and recoil rules unchanged. ChangeCurrentActorAction
+at GAME 8001f304 / 356 and TRIAL 8001f758 / 356 treats a missing guard clip
+specially: it retries normal idle without a drawn weapon and checks that retry;
+with a drawn weapon it retries ready idle without checking the result. The new
+source comment describes that asymmetry without correcting it. Attack selection
+maps forward dodge to the forward attack and backward dodge to the turning
+attack. Jump selection maps forward dodge to the existing long jump.
+
+ControlCurrentActorCrouch at GAME 80024b40 / 2,304 and TRIAL 800248b0 / 1,524,
+the crouching command table and the shared wall controller establish directional
+210..213. These are named CROUCH_DODGE_* without assigning a visual pose or
+invulnerability. The main-only steep-slope stopping code is unchanged. Action
+220 is selected by a fresh jump press from crouch or landing; on completion
+it commits the root, adds 2048 to actor yaw and restores the clip's initial model
+yaw before falling through to dodge completion. CROUCH_TURN names that verified
+half-turn. Camera update preserves its hold policy, and MakeCameraDifference
+at GAME 8005f294 / 676 and TRIAL 800410a4 / 676 retains the faster eye smoothing
+for the backward crouching dodge. The three corresponding training lessons
+retain their exact action/range checks and repeat counts.
+
+Read-only comparison used ../tenchu-decomp/src/main.exe/MOTION.C::ActCHASE,
+MOTION.C::ActSQUAT and ../tenchu-decomp/src/main.exe/game_types.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, with those files clean at that revision.
+T1 has related dash, roll and backflip concepts but different action IDs and
+controller bodies. The T2 selectors and consumers establish these descriptive
+names; no T1 implementation, numeric ID or debug-symbol identity is imported.
+
+The 46 source/header changes include 311 action fields in 27 motion-registration
+files. Clip IDs, caches, duplicate rows and terminators remain unchanged. All
+five affected nonmatching full objects have identical bytes before and after;
+their matching gaps remain open. The ignored evidence directory
+.build/guard-dodge-names-20261127/ retains source snapshots, exact field counts,
+object hashes and the comparison script. This adds no matching function or data
+span. No game runtime check or SDK recovery is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored guard/dodge evidence directory contains both logs,
+verification.json and verified aggregate totals. Remaining matching and
+humanisation work stays open; no game runtime checks or SDK recovery ran.

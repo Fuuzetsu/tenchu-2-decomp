@@ -80,22 +80,22 @@ void ControlCurrentActorWall(void)
                 {
                     if (CurrentInput & PAD_UP)
                     {
-                        CurrentAction = 0x210;
+                        CurrentAction = ACTOR_ACTION_CROUCH_DODGE_FORWARD;
                         CurrentActionSpeed = 1;
                     }
                     else if (CurrentInput & PAD_DOWN)
                     {
-                        CurrentAction = 0x211;
+                        CurrentAction = ACTOR_ACTION_CROUCH_DODGE_BACKWARD;
                         CurrentActionSpeed = 1;
                     }
                     else if (CurrentInput & PAD_RIGHT)
                     {
-                        CurrentAction = 0x212;
+                        CurrentAction = ACTOR_ACTION_CROUCH_DODGE_RIGHT;
                         CurrentActionSpeed = 1;
                     }
                     else if (CurrentInput & PAD_LEFT)
                     {
-                        CurrentAction = 0x213;
+                        CurrentAction = ACTOR_ACTION_CROUCH_DODGE_LEFT;
                         CurrentActionSpeed = 1;
                     }
                     CurrentActorMotion->mask = -1;
@@ -292,14 +292,14 @@ void ControlCurrentActorWall(void)
         {
             CurrentActor->model->parts[0].rotation.vy += 1024;
             GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
-            action = 0x113;
+            action = ACTOR_ACTION_READY_DODGE_RIGHT;
             CurrentActorRotation->vy -= 1024;
         }
         else if (action == 0x302 && angle == CAMERA_PEEK_LEFT)
         {
             CurrentActor->model->parts[0].rotation.vy -= 1024;
             GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
-            action = 0x114;
+            action = ACTOR_ACTION_READY_DODGE_LEFT;
             CurrentActorRotation->vy += 1024;
         }
         else if (action == 0x300)
@@ -307,12 +307,12 @@ void ControlCurrentActorWall(void)
             if (angle == CAMERA_WALL_RIGHT)
             {
                 GetMoveSpeed(CurrentActorVelocity, 0, -50, CurrentActorRotation->vy);
-                action = 0x113;
+                action = ACTOR_ACTION_READY_DODGE_RIGHT;
             }
             else if (angle == CAMERA_WALL_LEFT)
             {
                 GetMoveSpeed(CurrentActorVelocity, 0, 50, CurrentActorRotation->vy);
-                action = 0x114;
+                action = ACTOR_ACTION_READY_DODGE_LEFT;
             }
         }
         if ((action >> 8) != 3)

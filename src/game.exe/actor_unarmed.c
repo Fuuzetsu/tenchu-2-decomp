@@ -25,7 +25,8 @@ short ThinkActorUnarmed(void)
     }
     if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
         return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
-    if ((CurrentActor->motion.action == 0x113 || CurrentActor->motion.action == 0x114) &&
+    if ((CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_RIGHT ||
+         CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_LEFT) &&
         ActorFacingAngle < 200)
     {
         ActorFacingAngle = 0;
@@ -213,7 +214,7 @@ short ThinkActorUnarmed(void)
                     {
                         if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
                             CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
-                            input = GetActorCommandInput(0x111);
+                            input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_FORWARD);
                     }
                     else if (rand() & 1)
                         input = GetActorCommandInput(ACTOR_ACTION_ATTACK_FORWARD);

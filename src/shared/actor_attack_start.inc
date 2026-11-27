@@ -117,9 +117,9 @@ normal:
     }
     else if (CurrentActor->state == ACTOR_STATE_CROUCH)
         CurrentAction = ACTOR_ACTION_ATTACK_CROUCH;
-    else if (CurrentAction == 0x111)
+    else if (CurrentAction == ACTOR_ACTION_READY_DODGE_FORWARD)
         CurrentAction = ACTOR_ACTION_ATTACK_FORWARD;
-    else if (CurrentAction == 0x112)
+    else if (CurrentAction == ACTOR_ACTION_READY_DODGE_BACKWARD)
         CurrentAction = ACTOR_ACTION_ATTACK_TURN_BACK;
     else if (CurrentInput & PAD_UP)
         CurrentAction = CurrentInput & PAD_DOWN ?

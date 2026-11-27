@@ -114,7 +114,7 @@ void ControlCurrentActorReady(void)
         if (CurrentActorMotion->count == 1)
             PlayActorVoice(CurrentActor, 0x13);
         break;
-    case 0x10:
+    case ACTOR_ACTION_READY_GUARD - ACTOR_ACTION_READY_BASE:
         if (!(CurrentInput & PAD_SPECIAL))
 #if TRIAL_ACTOR_CONTROLS
             goto recover;
@@ -128,28 +128,29 @@ void ControlCurrentActorReady(void)
         if (CurrentInput & PAD_CROUCH)
             CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
         else if (CurrentInput & PAD_UP)
-            CurrentAction = 0x111;
+            CurrentAction = ACTOR_ACTION_READY_DODGE_FORWARD;
         else if (CurrentInput & PAD_DOWN)
-            CurrentAction = 0x112;
+            CurrentAction = ACTOR_ACTION_READY_DODGE_BACKWARD;
         else if (CurrentInput & PAD_RIGHT)
-            CurrentAction = 0x113;
+            CurrentAction = ACTOR_ACTION_READY_DODGE_RIGHT;
         else if (CurrentInput & PAD_LEFT)
-            CurrentAction = 0x114;
+            CurrentAction = ACTOR_ACTION_READY_DODGE_LEFT;
         else
             return;
         CurrentActionSpeed = 1;
         return;
-    case 0x11:
-    case 0x12:
+    case ACTOR_ACTION_READY_DODGE_FORWARD - ACTOR_ACTION_READY_BASE:
+    case ACTOR_ACTION_READY_DODGE_BACKWARD - ACTOR_ACTION_READY_BASE:
         if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
             StartCurrentActorJump();
-    case 0x13:
-    case 0x14:
+        /* Fall through even after a successful jump attempt. */
+    case ACTOR_ACTION_READY_DODGE_RIGHT - ACTOR_ACTION_READY_BASE:
+    case ACTOR_ACTION_READY_DODGE_LEFT - ACTOR_ACTION_READY_BASE:
         if (CurrentActorMotion->loop > 0)
         {
             if (CurrentInput & PAD_SPECIAL)
             {
-                CurrentAction = 0x110;
+                CurrentAction = ACTOR_ACTION_READY_GUARD;
                 CurrentActionSpeed = 1;
             }
             else
@@ -283,10 +284,10 @@ void ControlCurrentActorReady(void)
             if (*(unsigned int *)CurrentActor->pad.history == ((PAD_SPECIAL << 16) | PAD_SPECIAL))
                 CurrentAction = ACTOR_ACTION_SHEATHE_WEAPON;
             else
-                CurrentAction = 0x110;
+                CurrentAction = ACTOR_ACTION_READY_GUARD;
         }
         else
-            CurrentAction = 0x110;
+            CurrentAction = ACTOR_ACTION_READY_GUARD;
         CurrentActionSpeed = 1;
     }
     else if ((CurrentInput & PAD_ATTACK) && CurrentActorMotion->loop)

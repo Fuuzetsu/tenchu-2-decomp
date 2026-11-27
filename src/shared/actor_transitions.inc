@@ -143,7 +143,7 @@ void ControlCurrentActorTransitions(void)
         if ((CurrentInput & PAD_CROUCH) && ((CurrentInput & PAD_JUMP) &&
             (~CurrentActor->pad.previous & PAD_JUMP)))
         {
-            CurrentAction = 0x220;
+            CurrentAction = ACTOR_ACTION_CROUCH_TURN;
             CurrentActionSpeed = 1;
         }
         break;

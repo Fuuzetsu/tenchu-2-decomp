@@ -22,15 +22,17 @@ for drafts. Historical fixture results and commands below are retained as record
 they are not a verification queue. Build-tool tests/lint and byte comparisons
 remain the checks used for implementation commits.
 
-Seventy-eight verified actor action codes now have names shared by movement,
+Eighty-eight verified actor action codes now have names shared by movement,
 AI, actor/item controls, camera and training consumers. Normal/ready movement
 and crouching names connect their input handlers to 804 motion-registration
 fields. Combat names cover combo branches, airborne attacks, guard recoil and
 the seven attacker/victim stealth pairs, including another 537 registration
 fields, alongside the earlier transition/item names. All eight jump actions now
 connect selection, steering, wall rebound, water exit, camera, training and 91
-registration fields. The original neutral-clip fallback can retain the requested
-action code; this behavior remains intact. Motion actions remain
+registration fields. Guard, standing/crouching dodges and the crouching turn
+connect another 311 registration fields to their controls, AI, camera and
+training consumers. The unchecked drawn-idle guard fallback and jump's
+neutral-clip fallback retain their original behavior. Motion actions remain
 distinct from motion IDs, callback phases and inventory kinds. This humanisation
 preserves existing matching coverage; the remaining drafts still need exact matches.
 

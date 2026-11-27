@@ -303,7 +303,8 @@ void ControlCurrentActorDamage(void)
         value = CurrentAction == ACTOR_ACTION_GUARD_RECOIL ||
             CurrentAction == ACTOR_ACTION_READY_BACKWARD || CurrentAction == 0x501;
         if (!value && (CurrentActor->flags & ACTOR_WEAPON_DRAWN) &&
-            (CurrentAction == 0x110 || (CurrentActor != PlayerActor && (CurrentInput & PAD_DOWN)) ||
+            (CurrentAction == ACTOR_ACTION_READY_GUARD ||
+             (CurrentActor != PlayerActor && (CurrentInput & PAD_DOWN)) ||
              (CurrentActor->skill > 4 && rand() % 5 == 0)))
             value = 1;
         if (CurrentActor != PlayerActor && (rand() & 3) == 0)

@@ -51,11 +51,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,391 |
 
-Seventy-eight actor action codes now have verified names, including the combat
-combo branches, guard recoil, seven paired stealth actions and all eight jumps.
-Their names connect selection/playback, damage, AI, camera, training and motion
-tables without adding matches. Jump naming retains the original neutral-clip
-fallback that can leave the requested action code unchanged.
+Eighty-eight actor action codes now have verified names, including the combat
+combo branches, guard/recoil, standing and crouching dodges, crouching turn,
+seven paired stealth actions and all eight jumps. Their names connect
+selection/playback, damage, AI, camera, training and motion tables without
+adding matches. Guard naming preserves its unchecked drawn-idle fallback;
+jump naming retains the neutral-clip fallback that can leave the requested
+action code unchanged.
 
 GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -19271,3 +19273,40 @@ including every changed matching consumer and data unit. ./dev.sh ./Build test
 passes 37 build-tool tests and Python lint/format for 297 files. The ignored jump
 evidence directory contains both logs and verification.json. No game runtime
 checks or SDK recovery were added or run; the full goal remains incomplete.
+
+
+## Guard and dodge action humanisation (2026-11-27)
+
+Starting from 8f82d64, ten additional action codes now have names: guard,
+four standing dodges, four crouching dodges and the crouching half-turn. These
+connect main/trial controls, damage, attack/jump transitions, AI commands, wall
+release, camera policy and training lessons to 311 action fields in 27 motion
+registration files. The named action total rises from 78 to 88. Direction names
+come from T2 input selectors; movement speeds still come from the original clips.
+
+The guard fallback keeps its asymmetric error handling: the unarmed idle retry
+is checked, while the drawn idle retry is not. The standing forward/backward
+dodge cases retain their fallthrough after a jump attempt. The crouching turn
+still commits root motion, adds 2048 to yaw and shares dodge completion logic.
+No action numbers, motion IDs, speeds, dispatch narrowing or table rows change.
+
+All five affected complete nonmatching objects are identical before and after:
+main/trial attack start, main/trial camera update and trial AI input. This is
+humanisation, with no new matching function or data ownership. Totals remain
+1,391 game plus 36 retained SDK instances, 638,668 text bytes / 1,057 units,
+9,648 rodata, 1,396 sdata and 124,675 data bytes / 207 data-only units.
+Evidence and original source snapshots are ignored under
+.build/guard-dodge-names-20261127/.
+
+Separate renderer field-type variants remain at ten register differences;
+trial trap-target return-type variants retain seven. Their probes are unadopted
+under .build/world-setting-types-20261127/ and
+.build/trap-target-return-20261127/. Continue the remaining 109 draft instances,
+source/data boundary work and humanisation. The full goal remains active;
+no SDK recovery or game runtime checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored guard/dodge evidence directory contains both logs,
+verification.json and verified aggregate totals. Remaining matching and
+humanisation work stays open; no game runtime checks or SDK recovery ran.

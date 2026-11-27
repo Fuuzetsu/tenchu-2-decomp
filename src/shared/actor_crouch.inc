@@ -77,7 +77,7 @@ void ControlCurrentActorCrouch(void)
             }
             else if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
             {
-                CurrentAction = 0x220;
+                CurrentAction = ACTOR_ACTION_CROUCH_TURN;
                 CurrentActionSpeed = 1;
             }
         }
@@ -128,7 +128,7 @@ void ControlCurrentActorCrouch(void)
             CurrentActionSpeed = 1;
         }
         break;
-    case 0x20:
+    case ACTOR_ACTION_CROUCH_TURN - ACTOR_ACTION_CROUCH_BASE:
         if (CurrentActorMotion->loop > 0)
         {
             CommitActorRootPosition();
@@ -136,10 +136,10 @@ void ControlCurrentActorCrouch(void)
             CurrentActor->model->parts[0].rotation.vy =
                 CurrentActorMotion->motion->rotation[0][0].y;
         }
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
+    case ACTOR_ACTION_CROUCH_DODGE_FORWARD - ACTOR_ACTION_CROUCH_BASE:
+    case ACTOR_ACTION_CROUCH_DODGE_BACKWARD - ACTOR_ACTION_CROUCH_BASE:
+    case ACTOR_ACTION_CROUCH_DODGE_RIGHT - ACTOR_ACTION_CROUCH_BASE:
+    case ACTOR_ACTION_CROUCH_DODGE_LEFT - ACTOR_ACTION_CROUCH_BASE:
 #if !TRIAL_ACTOR_CONTROLS
         if ((CurrentActor->flags & ACTOR_TERRAIN_STEPS) &&
             (CurrentActorVelocity->vx || CurrentActorVelocity->vz) &&
@@ -184,7 +184,7 @@ void ControlCurrentActorCrouch(void)
         else
             PlayActorVoice(CurrentActor, 0x13);
     }
-    if (CurrentActorMotion->action > 0x20f)
+    if (CurrentActorMotion->action >= ACTOR_ACTION_CROUCH_DODGE_FORWARD)
         return;
     GetMoveSpeed(&move, CurrentActorMotion->motion->forward_speed,
         CurrentActorMotion->motion->side_speed, CurrentActorRotation->vy);
@@ -212,22 +212,22 @@ void ControlCurrentActorCrouch(void)
         {
             if (CurrentInput & PAD_UP)
             {
-                CurrentAction = 0x210;
+                CurrentAction = ACTOR_ACTION_CROUCH_DODGE_FORWARD;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_DOWN)
             {
-                CurrentAction = 0x211;
+                CurrentAction = ACTOR_ACTION_CROUCH_DODGE_BACKWARD;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_RIGHT)
             {
-                CurrentAction = 0x212;
+                CurrentAction = ACTOR_ACTION_CROUCH_DODGE_RIGHT;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_LEFT)
             {
-                CurrentAction = 0x213;
+                CurrentAction = ACTOR_ACTION_CROUCH_DODGE_LEFT;
                 CurrentActionSpeed = 1;
             }
         }

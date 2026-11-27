@@ -48,7 +48,8 @@ void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *differen
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
         CameraEyeSmoothing.shift = 4;
-    } else if (CameraMode == CAMERA_CROUCH && CameraActor->motion.action == 0x211) {
+    } else if (CameraMode == CAMERA_CROUCH &&
+        CameraActor->motion.action == ACTOR_ACTION_CROUCH_DODGE_BACKWARD) {
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
             VIEW_LOOK(difference), &CameraLookSmoothing);
         CameraEyeSmoothing.shift = 1;

@@ -137,7 +137,7 @@ void UpdateCamera(void)
                 CameraHoldTicks = 1;
             } else if (CameraActor->motion.action != ACTOR_ACTION_NORMAL_IDLE &&
                 CameraActor->motion.action != ACTOR_ACTION_READY_IDLE &&
-                CameraActor->motion.action != 0x110 &&
+                CameraActor->motion.action != ACTOR_ACTION_READY_GUARD &&
                 CameraActor->motion.action != ACTOR_ACTION_FALL && CameraActor->motion.action != ACTOR_ACTION_LAND &&
                 CameraActor->motion.action != ACTOR_ACTION_JUMP_WALL_REBOUND &&
                 CameraActor->motion.action != ACTOR_ACTION_TELEPORT &&
@@ -146,7 +146,8 @@ void UpdateCamera(void)
             if (CameraActor->motion.action != ACTOR_ACTION_FALL)
                 CameraHoldTicks--;
             if (CameraHoldTicks < 0 || CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN ||
-                CameraActor->motion.action == 0x220 || CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK) {
+                CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN ||
+                CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK) {
                 if (CameraMode == CAMERA_NORMAL)
                     return;
                 CameraMode = CAMERA_NORMAL;
@@ -177,7 +178,7 @@ void UpdateCamera(void)
         rotation.vz = CameraActor->rotation->vz;
         if (CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK ||
             CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN ||
-            CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x532)
+            CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN || CameraActor->motion.action == 0x532)
             rotation.vy = held_yaw;
         SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
         goto apply;
@@ -243,7 +244,7 @@ stationary:
         break;
     case ACTOR_ACTION_CROUCH_BASE:
         CameraMode = CAMERA_CROUCH;
-        if (CameraActor->motion.action == 0x220) {
+        if (CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN) {
             CameraMode = CAMERA_HOLD;
             CameraHeldAction = CameraActor->motion.action;
             if (drawn)

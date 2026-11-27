@@ -405,10 +405,10 @@ short UpdateCurrentActorInput(void)
             short direction = rand() % 3;
             if (!direction && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != TERRAIN_MISSING &&
                 CurrentActorThinking->floor_heights[ACTOR_RIGHT] < 2000)
-                input = GetActorCommandInput(0x113);
+                input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_RIGHT);
             else if (direction == 1 && CurrentActorThinking->floor_heights[ACTOR_LEFT] != TERRAIN_MISSING &&
                      CurrentActorThinking->floor_heights[ACTOR_LEFT] < 2000)
-                input = GetActorCommandInput(0x114);
+                input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_LEFT);
             else
                 input = PAD_JUMP;
         }
