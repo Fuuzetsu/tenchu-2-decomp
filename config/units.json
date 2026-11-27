@@ -9151,6 +9151,19 @@
       }
     },
     {
+      "start": "0x442d8",
+      "size": 888,
+      "source": "src/trial.exe/menu_confirmation.c",
+      "functions": [
+        "UpdateTrialConfirmation"
+      ],
+      "gp_externs": [
+        "TrialMenuRepeatTicks",
+        "TrialMenuConfirmationInputDisabled",
+        "TrialMenuPressedInput"
+      ]
+    },
+    {
       "start": "0x44650",
       "size": 292,
       "source": "src/trial.exe/menu_confirm_prompts.c",

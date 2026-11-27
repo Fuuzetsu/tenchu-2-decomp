@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 491 |
-| TRIAL.EXE | 484 |
+| TRIAL.EXE | 485 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,399 |
+| Total, counting shared functions once per image | 1,400 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,9 +72,9 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 39 game/engine
+complete game source/data ownership or humanisation. TRIAL has 38 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 484 matching C, 39 drafts and six handwritten functions. Twenty-seven
+entries: 485 matching C, 38 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -247,8 +247,8 @@ also match. Mission-record insertion is a complete draft; its sixteen-byte
 records now have verified time, effort, character, stealth-kill and name fields.
 Its text-span, centered, time/number and full-width renderers match, as do seven
 card-status notices and their VBlank-driven activity indicator. Three confirmation
-wrappers and yes/no label data also match; the shared confirmation controller is
-a complete draft with one remaining four-byte scheduling difference. The extended
+wrappers and yes/no label data also match, together with the complete confirmation
+controller and its per-layout font-colour restoration. The extended
 colour/blend layout renderer and its three page tables match. Card formatting is
 a complete draft, with the original two confirmations and delayed call retained.
 Mission filename generation, title preparation, card-title copying and the sampled
@@ -19652,3 +19652,38 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored briefing-catalog evidence directory. No game runtime checks or
 SDK recovery ran. The full matching/humanisation goal remains incomplete.
+
+
+## Trial confirmation controller match (2026-11-27)
+
+Starting from 2e44745, UpdateTrialConfirmation now matches all 888 bytes at
+TRIAL 80055ad8, including its original 56-byte frame. The source moves from
+nonmatching/trial.exe/menu_confirmation.c to src/trial.exe/menu_confirmation.c.
+Each text-layout branch now restores the font tint after drawing its choices,
+before the shared panel draw. That source grouping preserves the original final
+blue store, load-delay nop and sprite-call argument scheduling. No extra
+operation, volatile access, dummy condition or compiler exception is introduced.
+
+The initial label snapshot, cancel/confirm/direction priority, choice toggle,
+sounds, two text layouts, colour stores and panel transform all retain their
+original instructions. This adds one trial game-function match and 888 C text
+bytes / one unit. TRIAL becomes 485 game matches / 38 drafts, with 206,116 text
+bytes / 361 units including its retained SDK source. Overall matching source is
+1,400 game plus 36 retained SDK instances, 649,156 text bytes / 1,066 units,
+11,949 rodata, 1,405 sdata and 125,023 data bytes / 208 data-only units. There
+are 100 remaining draft instances; data ownership and humanisation counts do
+not change in this increment.
+
+Ignored .build/trial-confirmation-branches-20261127/ retains the source comparisons
+and exact canonical image/span hashes. The equipment selector still differs at
+its signed highlight immediate; tint helpers and algebraic source forms do not
+fix it and are unadopted under .build/equipment-tint-source-20261127/. Continue
+game/engine, standalone/module matching, humanisation and complete source/data
+boundaries. The full goal remains active; no SDK implementation or runtime
+check is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored confirmation-branches evidence directory. No game runtime checks
+or SDK recovery ran. The full matching/humanisation goal remains incomplete.

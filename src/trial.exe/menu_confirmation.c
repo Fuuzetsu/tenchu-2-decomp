@@ -11,8 +11,7 @@ static inline void SetConfirmationTextColor(int red, int green, int blue)
 }
 
 /* The choices are snapshotted before input and rendering callbacks.
- * Complete draft: 884 bytes versus retail 888; the final blue store moves
- * into GetTrialMenuSprite's delay slot, removing one load-delay nop. */
+ * Each layout restores the text colour before the common panel draw. */
 int UpdateTrialConfirmation(char *message, char *detail, short *choice)
 {
     char *choices[2] = {MenuCardChoices[0], MenuCardChoices[1]};
@@ -43,6 +42,7 @@ int UpdateTrialConfirmation(char *message, char *detail, short *choice)
         SetConfirmationTextColor(0, 0, 0);
         for (i = 0; i < 2; i++)
             DrawCenteredTrialMenuText(choices[i], 0, i * 14 - 10, -1);
+        SetConfirmationTextColor(128, 128, 128);
     } else {
         SetConfirmationTextColor(0, 0, 0);
         DrawCenteredTrialMenuText(message, 0, -35, -1);
@@ -51,8 +51,8 @@ int UpdateTrialConfirmation(char *message, char *detail, short *choice)
         SetConfirmationTextColor(0, 0, 0);
         for (i = 0; i < 2; i++)
             DrawCenteredTrialMenuText(choices[i], 0, i * 14 - 18, -1);
+        SetConfirmationTextColor(128, 128, 128);
     }
-    SetConfirmationTextColor(128, 128, 128);
     sprite = GetTrialMenuSprite(13);
     sprite->x = 0;
     sprite->y = -25;

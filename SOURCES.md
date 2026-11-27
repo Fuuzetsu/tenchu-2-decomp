@@ -23359,3 +23359,44 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored briefing-catalog evidence directory. No game runtime checks or
 SDK recovery ran. The full matching/humanisation goal remains incomplete.
+
+
+## T2 trial confirmation controller exact source (2026-11-27)
+
+Primary evidence is JP TRIAL.EXE pinned in config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+Starting from 2e44745, src/trial.exe/menu_confirmation.c matches the complete
+UpdateTrialConfirmation at 80055ad8 / 888 bytes, with its original 56-byte
+frame. Its existing PollTrialConfirmation, overwrite/default wrappers and menu
+callers establish the choices, result codes, input globals and text layouts.
+The registered unit uses only the three original GP globals: repeat ticks,
+confirmation-input disable and pressed input.
+
+Both detail/no-detail branches now restore RGB 128 after their two-choice text
+loop. Sharing that reset after the branches had let the compiler move the final
+blue store into GetTrialMenuSprite's delay slot and eliminate the preceding
+load-delay nop. Restoring it within each layout yields the exact original order
+at 80055df8..80055e0c: font pointer load, load-delay nop, blue store, sprite call
+and argument 13 in the call delay slot. The rest of the complete function also
+matches, including independent live font-pointer loads and snapshotted choices.
+There is no added runtime operation or compiler-only storage/control flow.
+
+Read-only ../tenchu-decomp-glitch-research/docs/compiler-facts.md at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 supplies scheduling and delayed-branch
+analysis context. No T1 implementation, debug identity or library source is
+imported. Original/canonical span hashes, readable alternatives and exact linked
+comparison are ignored under .build/trial-confirmation-branches-20261127/.
+
+The separate equipment-selector tint probes remain negative evidence: simple
+algebraic forms retain the single 240/-16 immediate mismatch, and helpers lose
+eight original bytes. Read-only ../tenchu-decomp/src/main.exe/game_over_screen_.c
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied a signed-intensity comparison
+only; no code or field type is imported or changed. The original SDK sprite
+types, compiler profile and selector draft remain unchanged. No game runtime
+checks or SDK recovery are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored confirmation-branches evidence directory. No game runtime checks
+or SDK recovery ran. The full matching/humanisation goal remains incomplete.
