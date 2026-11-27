@@ -24657,3 +24657,49 @@ All text and all ten switch-table entries match, with no ignored differences.
 Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime validation is added or required.
+
+
+## Trial mission controller exact source (2026-11-28)
+
+Primary evidence is the pinned Japanese TRIAL.EXE revision in config/images.json,
+SHA-256 68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+RunTrialMission spans 80049940..8004b768 (7,720 bytes), with the seven-entry
+objective table at 80012cf4..80012d10 (28 bytes). Both are now exact from
+src/trial.exe/mission.c under the unchanged GCC 2.8.1 / maspsx profile. The
+original 136-byte stack frame and all returning/handoff paths are included.
+
+Signed-short phase and dying locals recover the original promoted comparisons,
+including phase's copy to A0 at 80049f84 and dying's copy at 8004a184. Their
+constant assignments remain narrowed; this is not a change to the phase encoding.
+The initial source assignment order is fade, phase, countdown, dying, held-reset
+counter, alarm. HUD/pause/button initialization remains with the existing final
+loading, camera/item and save-state setup stages; the compiler schedules their
+original instructions without extra barriers or unused locals.
+
+The event counters use the existing GameSaveState owner at 80010000, retaining
+LBU offsets 0x7e6..0x7e9 rather than a separately materialized statistics pointer.
+The timeout condition starts with the current player pointer; only its live
+branch reaches the shared timeout check. Death handling continues to reload
+PlayerActor after StopTrialActorThinking. Explicit guards reproduce timeout
+code at 8004a254 and the objective/counting split at 8004a33c..8004a390. Common
+pause clearing and separate escort callback assignments retain their original
+store/call and branch order. All RNG, short arithmetic, thresholds, callbacks
+and resource operations are established by full text equality.
+
+No new sibling code, names or types are imported. The prior T1 comparison and
+T2 boundary/caller evidence remain in the earlier mission-loop entry above.
+Only source paths change in historical check_trial_mission.py,
+check_trial_actor_setup.py and check_trial_placements.py; none is executed.
+No game runtime checks, SDK recovery or standalone humanisation pass is included.
+
+Ignored .build/trial-mission-matching-20261128/ holds the investigations and
+canonical source/listings plus verification logs. Canonical hashes are:
+source 027a22d71595ac8ca3da05bac6ef9dc8be2565fbe3864ed9722683da9b85153d;
+text 29e14820248d43a7c7c7f1423f1baa00031449c556e0d7e5707c9810fd0bd9df;
+rodata 6b0deae06a1737d5efff167671df3c1c49d2deceeb06edf0dfd5c6d7beccf95e.
+No instruction or table entry is omitted from the byte comparison.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. Matching text/table bytes are the implementation evidence;
+no game runtime checks were added or run.

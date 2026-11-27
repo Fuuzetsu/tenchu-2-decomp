@@ -408,7 +408,7 @@ def sources(symbols, extra_functions=()):
         ("mission", "RunTrialMission", GP, address + 0xC000),
     ):
         code = compile_fixture(
-            ROOT / f"nonmatching/trial.exe/{file}.c",
+            ROOT / f"src/trial.exe/{file}.c",
             address,
             gp,
             target="trial.exe",

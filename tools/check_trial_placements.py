@@ -455,7 +455,7 @@ def sources(symbols):
             None,
         ),
         ("src/trial.exe/mission_patrol.c", "CreateTrialActorPatrol", (), None),
-        ("nonmatching/trial.exe/mission.c", "RunTrialMission", GP, at + 0xC000),
+        ("src/trial.exe/mission.c", "RunTrialMission", GP, at + 0xC000),
     ):
         code = compile_fixture(
             ROOT / file, at, gp, target="trial.exe", rodata_address=rodata

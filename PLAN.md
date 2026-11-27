@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 495 |
-| TRIAL.EXE | 500 |
+| TRIAL.EXE | 501 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,427 |
+| Total, counting shared functions once per image | 1,428 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -84,6 +84,8 @@ Using the loaded resource pointer for each archive entry recovers the remaining
 model/header registers without changing upload, remapping or resource lifetimes.
 The trial menu dispatcher now matches all 2,204 text bytes and its 40-byte
 switch table, including settings commit/rollback and mission-launch exits.
+The complete trial mission controller also matches all 7,720 text bytes and its
+28-byte objective table, from resource setup through all objectives and cleanup.
 The related story character loader also matches all 940 bytes. Shared resource
 and loop-index lifetimes, complete upload branches and the existing texture
 owner/region views recover its original instructions and 128-byte frame.
@@ -124,9 +126,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 19 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 23 game/engine
+complete game source/data ownership or humanisation. TRIAL has 22 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 500 matching C, 23 drafts and six handwritten functions. Twenty-seven
+entries: 501 matching C, 22 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -350,9 +352,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,463 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,427 game-code total.
-Matching C owns 696,052 text bytes in 1,093 units, plus 12,652 rodata, 1,421 sdata
+The total of 1,464 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,428 game-code total.
+Matching C owns 703,772 text bytes in 1,094 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21124,3 +21126,42 @@ and module drafts before a humanisation pass. SDK source recovery stays excluded
 Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime validation is added or required.
+
+
+## Complete trial mission controller match (2026-11-28)
+
+Starting from 4c9972a, RunTrialMission now matches all 7,720 original text bytes
+at 80049940..8004b768 and its 28-byte objective table at 80012cf4..80012d10.
+The entire function moves to src/trial.exe/mission.c: resource loading, all
+seven objectives, escort stages, input/pause/reset, event/time adjustments,
+success/death/failure and retry flow, fading and teardown. Its frame remains
+136 bytes. No partial-body wrapper or preserved-code call substitutes for its C.
+
+Phase and dying are signed shorts. This recovers the original promotions,
+register allocation and local copies. Fade/phase/countdown/dying/reset/alarm
+initialization retains its original order; HUD, pause and input state initialize
+at their existing setup stages. Texture-scroll X/Y and the two tick publications
+retain their original order. The save-owner accessor retains the event-counter
+base; the timeout branch uses the current player pointer while the death path
+still reloads after callbacks. Explicit timeout/objective guards, the common
+pause-clear and separate patrol callback assignments recover the remaining
+branch/store sequences. These are ordinary scalar C constructs with the existing
+compiler profile, without fixed registers, artificial locals or padding.
+
+Coverage becomes 1,428 matching game instances plus 36 retained SDK instances,
+with 72 tracked game drafts. TRIAL has 501 game matches, 22 drafts and six
+handwritten game functions. Its C text is 237,756 bytes / 377 units, with
+4,085 rodata bytes. Aggregate C text is 703,772 bytes / 1,094 units;
+rodata/sdata/data are 12,680 / 1,421 / 125,347 bytes, with 213 data-only units.
+
+Ignored source/type/control-flow investigations, original/compiled listings and
+canonical code/table hashes are in .build/trial-mission-matching-20261128/.
+Historical mission/setup/placement tools only follow the moved path and are not
+run. No game runtime checks or SDK recovery are included. Continue matching the
+remaining game/trial engine, standalone and module drafts; humanisation remains
+later work and the full goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. Matching text/table bytes are the implementation evidence;
+no game runtime checks were added or run.

@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,427 matching game C functions across thirteen images**, counting shared
+There are **1,428 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 500 matching game
-functions, 23 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 501 matching game
+functions, 22 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -573,9 +573,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **500 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 230,036 text bytes in
-376 units, 4,057 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **501 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 237,756 text bytes in
+377 units, 4,085 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -1154,14 +1154,16 @@ published maps through 360 actual height queries, probes, trigger activation,
 trap construction and cleanup. The checker links 227 independent executable
 units; sound is supplied. These owned CPU fixtures do not establish ordinary play.
 
-The complete 7,720-byte trial mission loop now has a readable C draft, including
-resource setup, all seven objectives, escort stages, pause/reset, time bonuses and
-penalties, failure/retry, fades and cleanup. It compiles to 7,692 bytes with the
-original 136-byte frame; its 28-byte dispatch table also remains nonmatching.
+The complete trial mission loop now matches all 7,720 text bytes and its 28-byte
+objective table, including resource setup, all seven objectives, escort stages,
+pause/reset, time bonuses and penalties, failure/retry, fades and cleanup.
+Signed-short phase/dying state, staged local initialization, full save-owner
+access and explicit timeout/objective branches retain the original 136-byte frame.
+The matching increment uses static comparisons only; no game runtime checks run.
 Three actor-lifecycle helpers add 480 exact text bytes: patrol cleanup, remaining
 enemy counting and thinking suspension. Enemy counting retains the original
 divisible-by-ten skip, and the mission consumes only one changed event counter
-per frame. The checker runs the complete loop from entry and executes those
+per frame. Historical checks ran the complete loop from entry and executed those
 helpers plus SDK formatting, clearing, direction arithmetic and RNG. Resource,
 simulation, HUD, presentation and device calls remain supplied boundaries;
 this does not establish resource ownership through the loop or ordinary play.

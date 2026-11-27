@@ -8440,6 +8440,24 @@
       ]
     },
     {
+      "start": "0x38140",
+      "size": 7720,
+      "source": "src/trial.exe/mission.c",
+      "functions": [
+        "RunTrialMission"
+      ],
+      "gp_externs": [
+        "TrialElapsedTicks",
+        "TrialRemainingEnemies",
+        "TrialMissionMode",
+        "TrialProtectionPhase"
+      ],
+      "rodata": {
+        "start": "0x14f4",
+        "size": 28
+      }
+    },
+    {
       "start": "0x39f68",
       "size": 1492,
       "source": "src/trial.exe/mission_placements.c",

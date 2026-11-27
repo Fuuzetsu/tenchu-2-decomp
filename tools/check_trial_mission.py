@@ -827,7 +827,7 @@ def independent_sources():
         target="trial.exe",
     )
     mission = compile_fixture(
-        ROOT / "nonmatching/trial.exe/mission.c",
+        ROOT / "src/trial.exe/mission.c",
         CODE,
         GP,
         target="trial.exe",
