@@ -22469,3 +22469,42 @@ width forms retain the 22 register differences or introduce more differences.
 Narrow-distance forms also change the instruction sequence and are rejected.
 Physics short-turn/yaw, alternate top-pointer and landing-actor forms likewise
 remain nonmatching; only the independently verified improvements above are adopted.
+
+
+## Exact non-stack physics instructions (2026-11-27)
+
+Starting from 19922bf, primary evidence is the hash-verified JP GAME.EXE
+8001d1d8 / 4,416 and TRIAL.EXE 8001d4dc / 4,504. Both use the unchanged pinned
+compiler profile and eight existing current-actor/water GP imports. The shared
+CollisionTop helper now declares ActorCollision *record before the separate
+SVECTOR *extent view, then evaluates record->position.vy - extent->vy + 200.
+Both views retain the original signed-short index. No sibling code is imported.
+
+Independent complete-body comparisons show exactly nine changed instruction words
+per image, all closing existing mismatches. The changed regions are GAME
+8001e0f0..8001e1a0 and TRIAL 8001e44c..8001e4fc: the landing branch can reuse the
+cached actor pointer, and the record/extent address calculations and loads now
+have the original register order. Every other instruction stays unchanged. The
+unchanged flags, original Y subtraction then +200, position/floor stores and
+post-landing height/velocity/gate updates retain their original sequence.
+
+All non-stack instruction bytes now match. Each body still has 32 differing
+stack/frame words: C reserves 80 bytes and places previous at +24, while the
+original reserves 104 and places it at +40. Saved registers differ by 24 bytes.
+No unused storage or exceptional compiler flags are introduced, and neither
+function is promoted to matching source coverage.
+
+Ignored evidence is .build/physics-prop-top-20261127/: probe.py, results.json,
+frame.py, frames.json, verify_final.py, verified.json and individual comparison
+logs/listings. Record-first and in-expression extent-assignment variants both
+close the nine non-stack words; the adopted record-first form keeps the access
+readable. Extent-first retains the prior differences. Deriving extent from record
+or reusing the preceding extent emits fewer bytes. By-value geometry and previous
+position helpers recover some larger frames but add argument-copy instructions;
+these variants remain unadopted. The complete decompilation goal is still open.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored evidence directory also retains verification.json and
+both check logs. No game runtime tests or SDK recovery were added or run, and
+matching-function/data coverage is unchanged.

@@ -665,9 +665,10 @@ Trial activation now matches all 2,340 bytes through shared main/trial source,
 preserving corpse-driven quotas, kind-0x10 exemptions, 6,000-unit retirement and
 small-population resume rules. Another 1,512 cases cover policy, boundaries and
 nine actual collision-body lifecycle steps. Trial physics is a complete shared
-4,504-byte draft with 44 instruction differences, including the same frame
-mismatch as main. Another 1,161 cases cover terrain recovery, water/hazards,
-low player probes and ordered contacts. Three carried sequences execute 161
+4,504-byte draft with 32 stack/frame instruction differences; all non-stack
+instructions now match, as in main. Historical fixtures covered 1,161 cases for
+terrain recovery, water/hazards, low player probes and ordered contacts.
+Three carried sequences execute 161
 physics calls with actual terrain queries, plus 64 actor and 64 item ticks,
 four real drops and 256 supplied draws. Contact generation, poses, motion
 selection/timing, equipment and presentation remain supplied. No ordinary-play
@@ -18993,3 +18994,35 @@ is in .build/corpse-value-lifetimes-20261127/. Physics short-yaw/turn and altern
 prop-top pointer forms also fail to close the remaining gaps. Continue those
 instruction gaps, the other main/trial and standalone/module bodies, and unresolved
 semantic/data ownership. Full matching and humanisation remain incomplete.
+
+
+## Physics prop-landing instruction match (2026-11-27)
+
+Starting from 19922bf, CollisionTop now names the collision record before its
+extent pointer. This reproduces the original prop-top address calculation,
+register allocation and cached actor-pointer branch. Exactly nine instruction
+words change in each physics body and all nine become original bytes. GAME
+still emits 4,416 bytes and TRIAL 4,504; both now match every non-stack instruction.
+
+The remaining 32 differences are stack/frame references. The C frame is 80 bytes
+against 104 original; its previous-position vector starts at stack +24 rather than
++40, and the saved registers are 24 bytes lower. Both physics functions remain
+nonmatching and outside source coverage. Naming the record does not change
+collision ordering, height arithmetic, flags, narrowing or the reused prop gate.
+
+By-value geometry/previous-position/contact helpers increase the frame but also
+emit extra copies, so none is adopted. Deriving the extent pointer from the record
+instead of its array expression emits 4,412 rather than 4,416 bytes and is also
+unadopted. Evidence remains ignored under .build/physics-prop-top-20261127/:
+results.json, frames.json, verified.json and complete instruction comparisons.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The coverage manifest and logs are saved with the ignored evidence.
+Only static comparison and build-tool checks are used for this increment.
+
+No complete function match or data span is added. The totals remain 1,386 game
+and 36 retained SDK instances, 638,488 C text bytes / 1,052 units, 9,027 rodata,
+1,396 sdata and 123,068 data bytes / 198 data-only units. Continue the unresolved
+physics frame and remaining game/trial, standalone and module matches and names.
+The full goal remains active; no runtime work or SDK recovery is added.

@@ -17,9 +17,10 @@ static inline void TurnAwayFromContact(int dx, int dz)
 
 static inline int CollisionTop(short index)
 {
+    ActorCollision *record = &ActorCollisions[index];
     SVECTOR *extent = &ActorCollisions[index].size;
 
-    return ActorCollisions[index].position.vy - extent->vy + 200;
+    return record->position.vy - extent->vy + 200;
 }
 
 void UpdateCurrentActorPhysics(void)

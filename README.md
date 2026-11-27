@@ -724,11 +724,13 @@ Trial actor activation now matches all 2,340 bytes, sharing main's exact source
 with trial corpse-priority quotas, kind-0x10 exemptions, 6,000-unit retirement and
 small-population resume rules. Another 1,512 cases pass retail/rebuilt/independent
 C, including nine actual body-collision allocation/retirement/reactivation steps.
-The complete trial physics draft covers 4,504 retail bytes and passes 1,161 cases
-for terrain recovery, water, hazards, low player probes and ordered contacts.
-It retains 44 instruction differences, principally the same frame mismatch as
-the main draft. Carried sequences execute 161 physics calls with real terrain
-queries, including lethal damage through 64 actor and 64 item ticks, four real
+The complete trial physics draft covers 4,504 retail bytes. Historical fixtures
+passed 1,161 cases for terrain recovery, water, hazards, low player probes and
+ordered contacts.
+Its current static comparison retains 32 stack/frame differences; all non-stack
+instructions match, as in the main draft. Historical carried sequences executed
+161 physics calls with real terrain queries, including lethal damage through
+64 actor and 64 item ticks, four real
 drops and 256 supplied draws. Contact generation, poses, motion selection/timing,
 equipment and presentation remain supplied; ordinary-play coverage is unchanged.
 Another 1,397 geometry cases check line history/color clamping, projected quads,
@@ -1805,15 +1807,15 @@ caches, pack ownership, six-slot placement and complete GPU-upload call data wit
 real allocation, model creation, palette parsing and pack relocation.
 
 `nonmatching/game.exe/actor_physics.c` reconstructs integration, terrain/water
-responses, fatal falls and ordered actor/prop contacts. Its instruction fixture
-compares retail, rebuilt and independent C, executing the draft together with
+responses, fatal falls and ordered actor/prop contacts. Earlier instruction fixtures
+compared retail, rebuilt and independent C, executing the draft together with
 independently compiled matching terrain height, probe and collision iteration.
 All 331 owned edge cases, 17,250 existing JP terrain records and 20,000 existing
-JP contact records pass. RNG, direction and velocity execute normally; transforms,
-defeat statistics/audio and knockback motion selection are supplied boundaries.
-The draft emits the correct 4,416 bytes with 44 differing instructions: 32 stack
-references and twelve scheduling/register differences. Its 80-byte frame still
-differs from retail's 104. It remains outside matching coverage and is not
+JP contact records passed. RNG, direction and velocity executed normally; transforms,
+defeat statistics/audio and knockback motion selection were supplied boundaries.
+The draft emits the correct 4,416 bytes with 32 differing stack/frame instructions.
+Every non-stack instruction now matches. Its 80-byte frame still differs from
+retail's 104. It remains outside matching coverage and is not
 ordinary-play evidence.
 
 `src/game.exe/collision_iterator.c` matches all 320 bytes of ordered contact-bit
