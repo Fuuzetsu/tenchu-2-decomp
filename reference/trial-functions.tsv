@@ -408,7 +408,7 @@
 800489b8	1148	CreateMapObjectRemnant	Exact trial static-table variant; four allocations, full model/header copies, three-face truncation, vertex/UV edits and attacker yaw
 80048e34	96	FreeMapObjectRemnant	Exact null-guarded four-allocation cleanup; trial heap coalescing and alias cases verified
 80048e94	1004	DrawBreakingMapObject	Exact trial kind-14 lifecycle; static models, absent state-30 sound, wrapped falling/tilting and final cleanup
-80049280	1420	DrawDynamicMapObjects	Complete behavior-checked trial C draft; loop/model-table registers differ; no cell gate, trial flame variants and actual remnant/flame lifetimes verified
+80049280	1420	DrawDynamicMapObjects	Complete matching C; separate model/height/range/screen exclusions recover original index/model-table registers and 64-byte frame; trial collision, breakage and flame variants retained
 8004980c	248	DrawMapObjects	Exact trial variant; unfiltered flame body contacts, ordered drawing then actual contacts/actions, removal and previous-slot retention
 80049904	60	FreeMapObjects	Exact trial cleanup; free static/dynamic/action arrays in order, preserve stored pointers and separate static model-table ownership
 80049940	7720	RunTrialMission	Complete C draft; 7692 bytes versus retail 7720, matching 136-byte frame; setup, seven objectives, pause/reset, time penalties, protection phases, failure/retry, fade and cleanup checked from entry; dependencies supplied except actor helpers and SDK arithmetic

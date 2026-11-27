@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 494 |
-| TRIAL.EXE | 494 |
+| TRIAL.EXE | 495 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,13 +55,17 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,419 |
+| Total, counting shared functions once per image | 1,420 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
 stealth bounds, a dedicated projectile counter and explicit collision retries
 recover the original 88-byte frames and saved-register allocation. Attack entry
 remains nonmatching; no new humanisation pass is included.
+
+Trial's complete 1,420-byte dynamic-object renderer now also matches. Separate
+model, height, range and screen exclusions retain collision removal and the
+original loop/table registers, with trial breakage and placed-flame behavior.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -99,9 +103,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 20 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 29 game/engine
+complete game source/data ownership or humanisation. TRIAL has 28 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 494 matching C, 29 drafts and six handwritten functions. Twenty-seven
+entries: 495 matching C, 28 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -325,9 +329,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,455 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,419 game-code total.
-Matching C owns 683,148 text bytes in 1,085 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,456 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,420 game-code total.
+Matching C owns 684,568 text bytes in 1,086 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -375,7 +379,7 @@ instance's original read-after-free and slot-dependent palette/UV patching.
 The 664-byte caption renderer and 24 bytes of caption buffer state now match too.
 The per-page counters are named as glyph counts through packing, placement and
 presentation; the overlapping VRAM regions and unchecked cursor are preserved.
-There are 81 remaining nonmatching draft instances across the game-code scope.
+There are 80 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -20709,3 +20713,46 @@ and humanisation passes remain deferred. Continue with the remaining game/engine
 matching gaps, including the separate attack-entry controller's eight register
 words in each image. Whole-image game source/data ownership and later readability
 work remain incomplete; the goal stays active.
+
+## Matching trial dynamic-object drawing (2026-11-28)
+
+Starting from 2e5c1a9, DrawDynamicMapObjects now matches all 1,420 bytes at
+TRIAL 80049280..8004980c with the original 64-byte frame. Model rejection, both
+height exclusions, distance rejection and screen rejection keep their own
+collision-removal/continue paths. These genuine early exits recover the original
+s1 loop index and s2 model table while retaining the original increment/result
+move. Collapsing the operations behind a shared hidden label had produced the
+28-word register swap; moving the increment into the body recovered the registers
+but omitted an instruction. Direct goto loops and per-object inline helpers also
+failed. The complete matched source moves to src/trial.exe/map_object_dynamic.c
+and its ordinary G8 manifest entry uses only the two existing dynamic-object GP
+bindings.
+
+Trial's model-kind draw modes, incrementing action state, signed distance tests,
+post-projection model reload, collision registration, breaking-object path and
+all placed-flame variants remain exact. There is no campaign cell/pitch exception
+added. The historical renderer checker drops its now-redundant separate draft
+loader; the manifest already supplies this source. No runtime checker is run.
+
+.build/dynamic-loop-boundaries-20261128/ retains canonical source/disassembly,
+source/text hashes, rejected loop/helper forms, the successful separate-exit
+forms, totals, verification snapshot and required check logs. Required
+./dev.sh ./Build check-all passes all thirteen exact images; ./dev.sh ./Build test
+passes 37 build-tool tests and Ruff lint/format for 297 files.
+
+There are now 1,420 matching game instances plus 36 retained SDK instances and
+80 tracked game drafts. TRIAL has 495 game matches / 28 drafts / six handwritten
+game functions, with 221,664 C text bytes in 371 units. GAME remains 494 matches /
+20 drafts. Overall C text is 684,568 bytes / 1,086 units; rodata/sdata/data remain
+12,612 / 1,421 / 125,347 bytes with 213 data-only units. This increment adds one
+complete game function and 1,420 code bytes, with no separate humanisation work.
+
+Further ignored probes are .build/attack-row-shape-20261128/ and
+.build/camera-reflected-value-20261128/. Attack-entry local qualifiers and row
+representations do not close its eight register words. A real reflected-eye
+coordinate local gives the camera its 160-byte frame, but introduces extra stack
+stores and emits 3,920 bytes against 3,916; return-by-value variants are farther
+away. None is adopted or explains the original unused frame extent. Continue
+remaining game/engine and standalone/module matches, using the retained evidence
+to avoid repeating those forms. Humanisation and whole-image game source/data
+ownership remain unfinished; the active goal is not complete.

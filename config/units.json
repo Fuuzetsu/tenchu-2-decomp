@@ -8345,6 +8345,18 @@
       ]
     },
     {
+      "start": "0x37a80",
+      "size": 1420,
+      "source": "src/trial.exe/map_object_dynamic.c",
+      "functions": [
+        "DrawDynamicMapObjects"
+      ],
+      "gp_externs": [
+        "MapDynamicObjects",
+        "MapDynamicObjectCount"
+      ]
+    },
+    {
       "start": "0x3800c",
       "size": 308,
       "source": "src/trial.exe/map_object_dispatch.c",

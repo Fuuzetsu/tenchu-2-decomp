@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,419 matching game C functions across thirteen images**, counting shared
+There are **1,420 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 494 matching game C functions, 20 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 494 matching game
-functions, 29 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 495 matching game
+functions, 28 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -571,9 +571,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **494 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 220,244 text bytes in
-370 units, 4,017 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **495 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 221,664 text bytes in
+371 units, 4,017 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -1016,9 +1016,9 @@ The prior 96 contact frames now execute actual action updates too. No new trial
 capture or ordinary-play evidence is claimed.
 
 Trial flame drawing and broken-object creation/free/animation add four exact C
-functions / 2,952 text bytes. Complete static/dynamic drawing drafts add reviewed
-source for another 2,452 bytes; eight projection scheduling words and 28 register
-allocation/save words respectively remain nonmatching. Trial skips static effect
+functions / 2,952 text bytes. Static and dynamic object drawing now both match:
+1,032 and 1,420 bytes respectively. Dynamic drawing's separate exclusion paths
+restore the original index/table registers and 64-byte frame. Trial skips static effect
 records, gives tall models a separate distance rule, preserves static X rotation,
 and omits campaign cell/near-pitch gates and the breakage sound at state 30.
 Placed flames retain trial offsets, scale overrides and invisible-phase reset.

@@ -15,7 +15,6 @@ import struct
 import unicorn
 from unicorn import mips_const as mips
 
-from build import compile_fixture
 from check_actor_thinking import SAVED, ThinkingMachine
 from check_effect_pool import patch, verify, word
 from check_geometry import ROOT, short, signed
@@ -1173,22 +1172,6 @@ def main():
     symbols = bindings()
     symbols["MemoryBase"] = 0x800DB000
     sources = independent_sources(symbols)
-    start = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
-    for name, function, size, gp in (
-        (
-            "map_object_dynamic",
-            "DrawDynamicMapObjects",
-            1420,
-            ("MapDynamicObjectCount", "MapDynamicObjects"),
-        ),
-    ):
-        code = compile_fixture(
-            ROOT / f"nonmatching/trial.exe/{name}.c", start, gp, target="trial.exe"
-        )
-        if len(code) != size:
-            raise ValueError(f"trial rendering draft extent changed: {name}")
-        sources.append((start, code, [(symbols[function], 0)]))
-        start = (start + len(code) + 15) & ~15
     gp = int(specs["trial.exe"]["gp"], 0)
     machines = [RenderingMachine(image, symbols, gp) for image in (original, rebuilt)]
     machines.append(RenderingMachine(rebuilt, symbols, gp, sources))

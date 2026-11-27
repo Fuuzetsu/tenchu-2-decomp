@@ -24338,3 +24338,32 @@ check-all/test logs. All thirteen images match; 37 build-tool tests and 297-file
 Ruff checks pass. Historical checker paths/lists only follow the source moves;
 no runtime checks were added or executed. These are two new matching game
 instances, with no SDK or separate humanisation increment.
+
+## Complete matching trial dynamic-object drawing (2026-11-28)
+
+DrawDynamicMapObjects at TRIAL 80049280..8004980c now matches all 1,420 text bytes
+under the ordinary pinned GCC 2.8.1 / maspsx G8 profile. The 64-byte frame,
+s1 index, s2 model table, increment/result move, branches, call targets and delay
+slots all agree. Separate negative-model, height, distance and screen exclusions
+perform the original collision removal before advancing the index. Trial's
+model modes, action-state update, breaking-object handling and four placed-flame
+variants remain unchanged. The source is src/trial.exe/map_object_dynamic.c;
+config/units.json binds only MapDynamicObjects and MapDynamicObjectCount through
+GP, as before.
+
+The prior source and main counterpart src/game.exe/map_object_dynamic.c were
+reviewed at this repository's 2e5c1a9. No new sibling code or symbols were imported.
+T2's complete instruction comparison establishes this match independently of
+T1 names. Trial input SHA-256 remains
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e;
+the function text SHA-256 is
+152453df8418e902eb8854c3c9f41290a3d59d803e73342274325cd8cf414729.
+Final source SHA-256 is
+7e8bce08f240e1972c17fd8f672ff2816c2356ff2baadc3b97439cc937563d50.
+
+.build/dynamic-loop-boundaries-20261128/ retains the static comparison evidence,
+canonical source, loop/helper/exit alternatives and required verification logs.
+All thirteen images compare exactly; 37 build-tool tests and Ruff checks for
+297 files pass. The historical renderer checker only loses its redundant draft
+loader now that the source is in the manifest. No runtime checks, SDK recovery,
+compiler exceptions or standalone humanisation pass were added or run.

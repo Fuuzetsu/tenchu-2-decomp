@@ -24,8 +24,10 @@ void DrawDynamicMapObjects(int distance)
         y = object->position.vy - CameraActor->position->vy;
         if (object->kind > 9 && object->kind != 18 && object->action != 0)
             object->state++;
-        if (object->model < 0)
-            goto hidden;
+        if (object->model < 0) {
+            UnregisterMapObjectCollision(i);
+            continue;
+        }
         if ((int)TrialMapObjectModels[object->model]->header->signature >= 700)
             ModelDrawMode |= 0x8000;
         else {
@@ -35,21 +37,28 @@ void DrawDynamicMapObjects(int distance)
                     continue;
                 }
             } else if (view_y < -1500) {
-                if (CameraReferenceView.vpy < object->position.vy)
-                    goto hidden;
+                if (CameraReferenceView.vpy < object->position.vy) {
+                    UnregisterMapObjectCollision(i);
+                    continue;
+                }
             }
         }
         x = object->position.vx - CameraActor->position->vx;
         z = object->position.vz - CameraActor->position->vz;
         range = Maximum3(abs(x), abs(y), abs(z));
-        if (range > distance * 3 / 4 ||
-            (range > 3000 && !IsMapObjectOnScreen(
+        if (range > distance * 3 / 4) {
+            UnregisterMapObjectCollision(i);
+            continue;
+        }
+        if (range > 3000 && !IsMapObjectOnScreen(
                 object->position.vx - CameraReferenceView.vpx,
                 object->position.vy - TrialMapObjectModels[object->model]->header->signature -
                     CameraReferenceView.vpy,
-                object->position.vz - CameraReferenceView.vpz)) ||
-            object->model < 0) {
-hidden:
+                object->position.vz - CameraReferenceView.vpz)) {
+            UnregisterMapObjectCollision(i);
+            continue;
+        }
+        if (object->model < 0) {
             UnregisterMapObjectCollision(i);
         } else {
             if (object->kind != -1)
