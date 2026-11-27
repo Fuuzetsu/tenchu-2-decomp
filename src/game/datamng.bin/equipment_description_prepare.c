@@ -15,7 +15,7 @@ enum {
 };
 
 /* Adapted from T1 SetupTelop; T2 uses its own VRAM strip and no custom star. */
-void PrepareEquipmentDescription(unsigned char *text, short line)
+void PrepareEquipmentDescription(const unsigned char *text, short line)
 {
     short bitmap[DESCRIPTION_CELL_SIZE][DESCRIPTION_CELL_SIZE];
     RECT rect;

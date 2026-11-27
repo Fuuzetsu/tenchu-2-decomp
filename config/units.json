@@ -5319,6 +5319,59 @@
         "start": "0x7b1c",
         "size": 384
       }
+    },
+    {
+      "source": "src/game/datamng.bin/equipment_descriptions.c",
+      "data": {
+        "start": "0x859c",
+        "size": 88
+      },
+      "rodata": {
+        "start": "0x294",
+        "size": 621
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/equipment_grid.c",
+      "data": {
+        "start": "0x85f4",
+        "size": 354
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/equipment_paths.c",
+      "data": {
+        "start": "0x504",
+        "size": 68
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/training_paths.c",
+      "data": {
+        "start": "0x57c",
+        "size": 165
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/training_lessons.c",
+      "data": {
+        "start": "0x8758",
+        "size": 488
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/training_presentation_state.c",
+      "data": {
+        "start": "0x8944",
+        "size": 36
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/equipment_description_state.c",
+      "data": {
+        "start": "0x8974",
+        "size": 40
+      }
     }
   ],
   "game/movie.bin": [

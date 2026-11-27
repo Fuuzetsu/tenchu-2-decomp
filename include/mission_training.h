@@ -3,6 +3,29 @@
 
 #include "mission_scenario.h"
 
+/* Table commands remain signed shorts; completed courses retain command -1
+ * until the player leaves the course bounds. */
+enum TrainingCommand {
+    TRAINING_COMPLETE = -1,
+    TRAINING_REACH_TARGET = 1,
+    TRAINING_REACH_NEXT_TARGET,
+    TRAINING_PERFORM_ACTION,
+    TRAINING_PERFORM_ACTION_RANGE,
+    TRAINING_DEFEAT_GUARDS,
+    TRAINING_THROW_SHURIKEN,
+    TRAINING_WALL_CAMERA,
+    TRAINING_LEAVE_UNDERWATER_ACTIONS,
+    TRAINING_SELECT_SHURIKEN,
+    TRAINING_LOOK_AND_LISTEN
+};
+
+enum TrainingCourseKind {
+    TRAINING_MOVEMENT_COURSE,
+    TRAINING_SWIMMING_COURSE,
+    TRAINING_SHURIKEN_COURSE,
+    TRAINING_COMBAT_COURSE
+};
+
 typedef struct TrainingLesson {
     short x, y, z, radius;
     unsigned char image, lines, voice, repetitions;

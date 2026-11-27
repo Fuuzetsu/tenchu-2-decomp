@@ -22590,3 +22590,89 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. The ignored combat-action evidence directory retains verification.json
 and both logs. Existing source/data coverage is unchanged. Only static compilation,
 byte comparisons and build-tool checks were used; no game runtime checks ran.
+
+
+## Equipment descriptions, selection grid and training lessons (2026-11-27)
+
+Starting from b72ebf2, primary evidence is the JP game/datamng.bin input, SHA-256
+e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b,
+loaded at 800d0610. Consumers are the complete SelectMissionEquipment draft
+800d0c90 / 3,732 with table 800d0b58 / 52, exact description preparation/drawing
+800d1b24 / 1,020 and 800d1f20 / 136, and exact UpdateMissionTraining
+800d202c / 3,336 with table 800d0c38 / 40. No sibling implementation or data is
+imported; existing T1 comparison provenance for these consumers remains above.
+
+| New C source in src/game/datamng.bin | Data address / bytes | Rodata address / bytes |
+| --- | --- | --- |
+| equipment_descriptions.c | 800d8bac / 88 | 800d08a4 / 621 |
+| equipment_grid.c | 800d8c04 / 354 | — |
+| equipment_paths.c | 800d0b14 / 68 | — |
+| training_paths.c | 800d0b8c / 165 | — |
+| training_lessons.c | 800d8d68 / 488 | — |
+| training_presentation_state.c | 800d8f54 / 36 | — |
+| equipment_description_state.c | 800d8f84 / 40 | — |
+
+The message table contains three selection errors followed by one description
+for each of the nineteen equipment cells. The text objects occur in reverse
+table order, retain their original Shift-JIS bytes and distinct addresses, and
+have decoded Japanese comments. Description preparation reads without modifying
+them, so the pointer targets and renderer input are const. The 16-byte cells
+retain screen coordinates, four signed neighbor indices, inventory identities
+and independent image-name indices; neighbor -1 remains the unavailable route.
+GetPadInput supplies physical button snapshots to the two command histories,
+so their held-button combinations are not renamed as mapped gameplay actions.
+The 17- and 7-short arrays include the original release states and signed 9400
+snapshot; compiler alignment between the arrays is verified as part of the span.
+
+All seven paths retain original case, repeated backslashes and disc version
+suffix. The 27 training records preserve four signed grid/radius values, four
+byte caption/voice/repeat fields, and signed-short command/action values. Starts
+0, 12, 19 and 22 select movement, swimming, shuriken and combat courses. The
+four rectangular grid bounds are inclusive at the controller's outer tests;
+lesson reach tests remain strict abs(delta) < radius and require floor contact.
+Negative radii in action lessons keep the marker enabled without adding a reach
+condition. A completed record has command -1, no caption height and no marker;
+the pointer remains on it until leaving the course bounds.
+
+Training command identities follow the original handler branches: 1/2 target the
+current/next lesson, 3 requires the exact action before falling through to 4's
+four-action range/two-thirds-frame test, 5 waits for both practice guards, 6 counts
+shuriken throws, 7 counts wall/peek transitions, 8 exits the 530..537 underwater
+range, 9 selects grapple then shuriken, and 10 waits for look mode and narration
+completion. The table's swimming rows and src/shared/actor_water.inc establish
+command 8's interpretation; the old wall-action comment was incorrect. The
+new enums retain the table's signed-short fields and the switch's short cast.
+Practice inventory references and camera modes reuse existing verified enums.
+
+The retained quad, sprite/caption/marker pointers, five two-short pulse records,
+lesson pointers and scalar state have explicit original initializers. Voice and
+course start at -1; the other recovered state starts at zero. No spare fields
+are added to absorb unknown bytes: 800d8f50 / 4 and 800d8f78 / 12 remain unowned.
+The three bytes after model names, three after description text, seven before
+the training switch table and two after the command arrays also remain outside
+these spans. The selector's own 52-byte table is still part of its nonmatching
+body, not newly claimed data ownership.
+
+Every new data/rodata span independently matches with the default pinned GCC
+2.8.1 / maspsx profile. The selector still emits exactly 3,732 bytes and its exact
+52-byte table with only the existing 800d17c4 load (240 rather than -16) differing.
+No new function match is counted. Ignored .build/equipment-training-data-20261127/
+contains input/span hashes, independent match logs, selector comparison, unresolved
+boundaries and the whole-image verification manifest. Net new ownership is 1,860
+bytes across seven data-only units.
+
+Negative matching investigations are also retained. Grouping glyph coordinates
+as an array/pair emits 668 instead of 648 bytes; five inline emitter parameter
+orders and two upload helper orders retain 648 bytes with the same eight S4/S5
+differences. Results are in .build/glyph-coordinate-lifetimes-20261127/. Diagnostic
+GCC 2.7.2 comparisons in .build/game-object-compilers-20261127/ reject a compiler
+profile change: all six already-matching main-module bodies differ, selector
+grows to 3,756 bytes, glyph emits 644 and font selection 288. All six nontrivial
+matching font neighbors differ too; only the eight-byte no-op remains exact.
+Committed compiler profiles, canonical glyph drafts and SDK scope are unchanged.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images, including
+both changed matching consumers. ./dev.sh ./Build test passes 37 build-tool tests
+and Python lint/format for 297 files. The complete verification manifest and logs
+are saved with the ignored evidence. No game runtime checks or SDK recovery were
+added or run; the full matching/humanisation goal remains incomplete.

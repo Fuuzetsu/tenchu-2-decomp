@@ -272,10 +272,10 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,416 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,380 game-code total.
-Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,396 sdata
-and 122,620 data bytes with 194 data-only units. All thirteen images pass exact
+The total of 1,422 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,386 game-code total.
+Matching C owns 638,488 text bytes in 1,052 units, plus 9,648 rodata, 1,396 sdata
+and 124,307 data bytes with 205 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -283,7 +283,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 28 main game/engine matching gaps, readability,
+Prioritize the 25 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -19067,3 +19067,47 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. The ignored combat-action evidence directory retains verification.json
 and both logs. Existing source/data coverage is unchanged. Only static compilation,
 byte comparisons and build-tool checks were used; no game runtime checks ran.
+
+
+## Equipment and training data recovery (2026-11-27)
+
+Starting from b72ebf2, seven new main data-module source units recover 1,239 data
+and 621 rodata bytes. They own 22 Japanese equipment messages and their pointer
+table, the 19-cell selection grid, both raw pad command sequences, seven resource
+paths, all 27 training lessons, four course starts/bounds and known initial
+training/presentation state. All eight compiled data/rodata spans match separately.
+
+The ten training commands and completed-course marker now have names shared by
+the table and its existing matching controller. Four course identities, item
+references and wall/peek camera transitions are named too. The earlier comment
+calling 530..537 wall actions is corrected to underwater actions using the water
+handler and swimming-course rows. Dispatch narrowing, inclusive/exclusive bounds,
+repeat counts, narration, negative target radii, RNG and the retained completed
+record remain unchanged. Equipment text is const at the rendering interface;
+the complete selector still has precisely its existing single color-load mismatch.
+
+Main module coverage becomes 25,148 data bytes / 29 data-only units and 661
+rodata bytes. Aggregate coverage becomes 124,307 data bytes / 205 data-only units,
+9,648 rodata and 1,396 sdata bytes. Function/text coverage stays 1,386 game plus
+36 retained SDK instances, 638,488 text bytes / 1,052 units. Current summary
+figures above are reconciled with the latest committed function counts.
+
+The unknown words at 800d8f50..800d8f54 and 800d8f78..800d8f84 remain unowned;
+string/array alignment gaps and the selector switch table also remain explicit.
+The module's extra motion registrations, remaining game/trial instruction gaps,
+standalone controllers and wider humanisation remain outstanding. The full goal
+stays active. Evidence is ignored under .build/equipment-training-data-20261127/.
+
+Separate glyph coordinate aggregates and inline-emission/upload helpers do not
+resolve its eight S4/S5 differences. A diagnostic comparison with pinned GCC
+2.7.2 makes the selector, all six matching main-module neighbors and every
+nontrivial font neighbor less accurate. Only the already-matching no-op remains
+exact. No compiler profile or glyph draft is changed. Evidence is retained in
+.build/glyph-coordinate-lifetimes-20261127/ and
+.build/game-object-compilers-20261127/. No SDK recovery or game runtime checks run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images, including
+both changed matching consumers. ./dev.sh ./Build test passes 37 build-tool tests
+and Python lint/format for 297 files. The complete verification manifest and logs
+are saved with the ignored evidence. No game runtime checks or SDK recovery were
+added or run; the full matching/humanisation goal remains incomplete.

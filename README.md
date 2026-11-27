@@ -469,17 +469,22 @@ training controller. Its seven
 provisional function boundaries also include equipment selection and training.
 The complete 3,732-byte equipment selector now has a behavior-checked C draft,
 with one differing highlight-color instruction and an exact 52-byte switch table.
-All 88 existing JP equipment traces / 26,100 updates pass alongside 53 owned
-edge cases. All seven module bodies are reviewed; only the selector remains
-nonmatching. Training passes 886 owned initialization, lesson, arithmetic,
-presentation and live-callback cases.
+Historical fixtures covered 88 JP equipment traces / 26,100 updates and 53
+supplied edge cases. All seven module bodies are reviewed; only the selector
+remains nonmatching. Historical training fixtures covered 886 supplied cases;
+runtime checks are no longer part of the work.
 Twenty-two data-only units recover **23,905 initialized bytes** in this
 module: 130 actor definitions plus sentinel, 78 model names, 86 motion registries
 and 72 mission/character cast lists, alongside stealth-event sequences, weapon
 timing overrides and loot definitions. Their 1,977 action-to-clip mappings retain
 shared tables and mutable caches. The equipment initializer also owns the
-four-byte initial attack-table pointer, bringing module data coverage to 23,909
-bytes. All registries pass two library bindings,
+four-byte initial attack-table pointer. Seven further units recover the equipment
+description pointers and 22 Shift-JIS messages, 19 selection cells, raw pad
+command sequences, resource paths, all 27 training lessons and their course/state
+data. Named training commands retain the signed-short dispatch and identify the
+underwater-action exit correctly. Module coverage is now 25,148 data bytes /
+29 data-only units and 661 rodata bytes. Unknown storage gaps and the selector's
+single color-load difference remain open. Historical registry fixtures covered two library bindings,
 2,404 selections and 2,560 carried playback frames with original/rebuilt code
 and independently relocated C data. Clips are authored fixtures; actual model
 assets, matrix publication and ordinary play remain outside these checks.

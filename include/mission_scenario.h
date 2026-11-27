@@ -17,10 +17,10 @@ extern char MissionAttackTablePath[];
 extern POLY_FT4 EquipmentDescriptionQuad;
 extern char EquipmentImageArchivePath[];
 extern EquipmentCell EquipmentCells[19];
-extern unsigned char *EquipmentDescriptions[22];
+extern const unsigned char *EquipmentDescriptions[22];
 extern short EquipmentUnlockCommand[17], EquipmentRefillCommand[7];
 
-void PrepareEquipmentDescription(unsigned char *text, short line);
+void PrepareEquipmentDescription(const unsigned char *text, short line);
 void DrawEquipmentDescription(short x, short y);
 void UpdateMissionTraining(short updating);
 void SpawnMissionArrow(short updating);

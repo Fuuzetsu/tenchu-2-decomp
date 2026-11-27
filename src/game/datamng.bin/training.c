@@ -59,14 +59,14 @@ void UpdateMissionTraining(short updating)
                 TrainingVoice = -1;
                 CurrentTrainingLesson = TrainingTarget;
                 TrainingCourse = i;
-                if (TrainingCourse == 2) {
-                    for (i = 3 - PlayerActor->inventory[4]; i > 0; i--) {
+                if (TrainingCourse == TRAINING_SHURIKEN_COURSE) {
+                    for (i = 3 - PlayerActor->inventory[ITEM_SHURIKEN]; i > 0; i--) {
                         drop.vx = rand() % 2000 - 41000;
                         drop.vy = -4000;
                         drop.vz = rand() % 2000 - 9000;
-                        PlaceItemPickup(&drop, 4);
+                        PlaceItemPickup(&drop, ITEM_SHURIKEN);
                     }
-                } else if (TrainingCourse == 3) {
+                } else if (TrainingCourse == TRAINING_COMBAT_COURSE) {
                     for (i = 0; i < ActorCount; i++) {
                         actor = Actors[i];
                         if (actor->kind == 0x5f) {
@@ -82,7 +82,7 @@ void UpdateMissionTraining(short updating)
                             actor->width = 400;
                             actor->height = 1700;
                             SetActorCollision(actor, 1);
-                            actor->inventory[20] = 0;
+                            actor->inventory[ITEM_RESURRECTION] = 0;
                         }
                     }
                 }
@@ -111,28 +111,30 @@ void UpdateMissionTraining(short updating)
             (unsigned char)(CurrentTrainingLesson->image % 18);
         TrainingCaption->h *= CurrentTrainingLesson->lines;
         TrainingRepetitions = 0;
-        TrainingTarget = CurrentTrainingLesson->command == 2 ?
+        TrainingTarget = CurrentTrainingLesson->command == TRAINING_REACH_NEXT_TARGET ?
             CurrentTrainingLesson + 1 : CurrentTrainingLesson;
         marker_position->vx = TrainingTarget->x * 1000;
         marker_position->vy = TrainingTarget->y * 1000 - 2500;
         marker_position->vz = TrainingTarget->z * 1000;
     }
 
-    switch ((short)(CurrentTrainingLesson->command - 1)) {
-    case 0: /* Reach this lesson's target. */
-    case 1: /* Reach the next lesson's target. */
-        TrainingTarget = CurrentTrainingLesson + (CurrentTrainingLesson->command - 1);
+    switch ((short)(CurrentTrainingLesson->command - TRAINING_REACH_TARGET)) {
+    case TRAINING_REACH_TARGET - TRAINING_REACH_TARGET:
+    case TRAINING_REACH_NEXT_TARGET - TRAINING_REACH_TARGET:
+        TrainingTarget = CurrentTrainingLesson +
+            (CurrentTrainingLesson->command - TRAINING_REACH_TARGET);
         if (grid.vy == TrainingTarget->y &&
             abs(grid.vx - TrainingTarget->x) < TrainingTarget->radius &&
             abs(grid.vz - TrainingTarget->z) < TrainingTarget->radius &&
             PlayerActor->terrain.height == (short)PlayerActor->height)
             CurrentTrainingLesson++;
         break;
-    case 2: /* Perform this action at two thirds of its first loop. */
+    case TRAINING_PERFORM_ACTION - TRAINING_REACH_TARGET:
         if (motion->action != CurrentTrainingLesson->action)
             break;
         /* fall through */
-    case 3: /* Also accept the next three actions. */
+    case TRAINING_PERFORM_ACTION_RANGE - TRAINING_REACH_TARGET:
+        /* The first loop's two-thirds point accepts the next three actions too. */
         if (!motion->loop && motion->count == motion->motion->time * 2 / 3 &&
             motion->action >= CurrentTrainingLesson->action &&
             motion->action <= CurrentTrainingLesson->action + 3) {
@@ -141,7 +143,7 @@ void UpdateMissionTraining(short updating)
                 CurrentTrainingLesson++;
         }
         break;
-    case 4: /* Defeat both practice guards. */
+    case TRAINING_DEFEAT_GUARDS - TRAINING_REACH_TARGET:
         j = 0;
         for (i = 0; i < ActorCount; i++) {
             if (*(unsigned short *)&Actors[i]->kind == 0x0b5f)
@@ -152,8 +154,9 @@ void UpdateMissionTraining(short updating)
             CurrentTrainingLesson++;
         }
         break;
-    case 5: /* Throw shuriken, with a reminder between repetitions. */
-        if (motion->action == ACTOR_ACTION_RELEASE_THROW && PlayerActor->active_item == 4 &&
+    case TRAINING_THROW_SHURIKEN - TRAINING_REACH_TARGET:
+        /* Replay the reminder between throws if the narration has ended. */
+        if (motion->action == ACTOR_ACTION_RELEASE_THROW && PlayerActor->active_item == ITEM_SHURIKEN &&
             motion->count == motion->motion->time / 2) {
             TrainingRepetitions++;
             if (TrainingRepetitions >= CurrentTrainingLesson->repetitions)
@@ -162,20 +165,20 @@ void UpdateMissionTraining(short updating)
                 PlayXaTrack(19);
         }
         break;
-    case 6: /* Enter wall/peek views twice. */
+    case TRAINING_WALL_CAMERA - TRAINING_REACH_TARGET:
         i = CameraMode;
         switch (i) {
-        case 9:
-        case 10:
-            if (TrainingPreviousCamera == 0)
+        case CAMERA_WALL_LEFT:
+        case CAMERA_WALL_RIGHT:
+            if (TrainingPreviousCamera == CAMERA_NORMAL)
                 TrainingRepetitions++;
             break;
-        case 11:
-            if (TrainingPreviousCamera == 9)
+        case CAMERA_PEEK_LEFT:
+            if (TrainingPreviousCamera == CAMERA_WALL_LEFT)
                 TrainingRepetitions++;
             break;
-        case 12:
-            if (TrainingPreviousCamera == 10)
+        case CAMERA_PEEK_RIGHT:
+            if (TrainingPreviousCamera == CAMERA_WALL_RIGHT)
                 TrainingRepetitions++;
             break;
         }
@@ -183,17 +186,18 @@ void UpdateMissionTraining(short updating)
         if (TrainingRepetitions >= 2)
             CurrentTrainingLesson++;
         break;
-    case 7: /* Leave a wall action. */
+    case TRAINING_LEAVE_UNDERWATER_ACTIONS - TRAINING_REACH_TARGET:
         if ((unsigned int)((unsigned short)motion->action - 0x530) >= 8)
             CurrentTrainingLesson++;
         break;
-    case 8: /* Select grapple before selecting shuriken. */
-        if (TrainingRepetitions == -1 && PlayerActor->selected == 4)
+    case TRAINING_SELECT_SHURIKEN - TRAINING_REACH_TARGET:
+        /* Select the grapple before selecting shuriken. */
+        if (TrainingRepetitions == -1 && PlayerActor->selected == ITEM_SHURIKEN)
             CurrentTrainingLesson++;
-        else if (PlayerActor->selected == 0)
+        else if (PlayerActor->selected == ITEM_GRAPPLE)
             TrainingRepetitions = -1;
         break;
-    case 9: /* Look, then wait for narration to finish. */
+    case TRAINING_LOOK_AND_LISTEN - TRAINING_REACH_TARGET:
         if (CameraMode == CAMERA_LOOK)
             TrainingRepetitions = 1;
         if (TrainingRepetitions && XaPlaybackState == -1)
