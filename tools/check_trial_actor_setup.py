@@ -356,6 +356,7 @@ def sources(symbols, extra_functions=()):
     wanted = {
         "SetupTrialMissionActors",
         "CreateActor",
+        "LoadTrialActorModel",
         "LoadMotion",
         "valloc",
         "FreeTrialActorPatrols",
@@ -404,7 +405,6 @@ def sources(symbols, extra_functions=()):
             )
             address = (address + len(code) + 15) & ~15
     for file, name, gp, rodata in (
-        ("actor_model", "LoadTrialActorModel", ("TrialActorTextureSlot",), None),
         ("mission", "RunTrialMission", GP, address + 0xC000),
     ):
         code = compile_fixture(

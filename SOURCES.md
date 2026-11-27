@@ -24501,3 +24501,37 @@ For the still-unresolved camera local extents,
 ../tenchu-decomp/src/main.exe/CAMERA.C::MakeCameraPosition and CameraType1 were
 consulted read-only at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Their T1 demo
 local notes are not treated as T2 layout proof and no implementation was adopted.
+
+
+## Trial actor model-loader exact source (2026-11-28)
+
+At base revision ee8f0f7, src/trial.exe/actor_model.c recovers LoadTrialActorModel
+at 8001c448..8001c7c8 / 896 bytes in the Japanese trial executable. The existing
+constructor call at 8001be60, bundle/TIM operations and retained model-header
+reads establish the resource roles. No new T1 implementation is imported.
+
+The existing generic data pointer now receives each bundle entry before
+LoadTimImage. Its later model-file use obtains the original s2 register while
+the temporary model obtains s3, closing all nine former differences. Complete
+bytes and the 128-byte frame match with pinned GCC 2.8.1 / maspsx and ordinary G8.
+The code retains fixed-kind exemptions, live descending texture slots, negative
+slot behavior, the freed-instance header read, palette signed narrowing, page
+masks and odd-slot UV adjustment. Source organisation remains a reconstruction,
+not a claim to recovered T2 debug symbols.
+
+Ignored .build/trial-model-resources-20261128/evidence.json records source SHA-256
+f1f304be52e6f068e83906efc5949e30fca8eb4edb15ecef7c9e827838e28031
+and text SHA-256
+c184e1546a7cde61ad0a9b0f6099bca9e71bf9311754b2ffc30c520559c1b204.
+It retains original/compiled instruction listings, the canonical source and
+normal-profile comparison results. The manifest and reference census now count
+this function. The historical checker follows the manifest instead of compiling
+a duplicate draft; it was not executed.
+
+Read-only ../tenchu-decomp/src/main.exe/ITEM.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was also consulted for projectile
+local-layout context. No T1 source or type was imported: its item architecture
+does not establish T2's unresolved eight-byte intervals. Legitimate edge-value
+helper comparisons and placement-search return comparisons remain negative,
+with results under .build/projectile-value-layout-20261128/ and
+.build/editor-kind-exit-20261128/. No game runtime checks were added or run.

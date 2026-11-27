@@ -6141,6 +6141,17 @@
       ]
     },
     {
+      "start": "0xac48",
+      "size": 896,
+      "source": "src/trial.exe/actor_model.c",
+      "functions": [
+        "LoadTrialActorModel"
+      ],
+      "gp_externs": [
+        "TrialActorTextureSlot"
+      ]
+    },
+    {
       "start": "0xafc8",
       "size": 624,
       "source": "src/game.exe/actor_find.c",

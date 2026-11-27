@@ -87,7 +87,7 @@
 8001bb08	324	GetSpline	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001bc4c	2036	CreateActor	Exact trial C; mission reset/placement and datamng player-initializer callers; lazy model cache propagation, dimensions, voice-bank remap, motion/AI/collision setup and retained-heap reset; exact 112-entry ActorDefinitions catalog plus sentinel at 800d8a30
 8001c440	8	SetupActorInventory	Exact empty trial body; placement caller 8004bcd8 retains all actor/inventory bytes; main inventory implementation does not apply
-8001c448	896	LoadTrialActorModel	Complete C draft has original size/frame with nine register differences; constructor caller 8001be60; texture slot, archive/TIM uploads, model relocation, freed-temporary reads, palette/page/UV changes and actual allocation lifetimes checked
+8001c448	896	LoadTrialActorModel	Exact src/trial.exe/actor_model.c; all 896 bytes and 128-byte frame; archive-entry resource reuse recovers final model/header registers; retains live texture slots, freed-temporary header reads and palette/page/UV remapping
 8001c7c8	624	FindActor	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001ca38	440	FindAimTarget	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001cbf0	712	UpdateAndDrawActors	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

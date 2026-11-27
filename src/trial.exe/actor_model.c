@@ -41,7 +41,8 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         archive = RelocatePointerBundle(data);
         for (i = 0; i < (int)(archive->count & 0x7fffffff); i++)
         {
-            image = LoadTimImage((unsigned long *)archive->entries[i]);
+            data = archive->entries[i];
+            image = LoadTimImage(data);
             if (!fixed)
             {
                 rectangle.x = ActorTexturePlacements[TrialActorTextureSlot].image_x +
