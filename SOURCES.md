@@ -24367,3 +24367,36 @@ All thirteen images compare exactly; 37 build-tool tests and Ruff checks for
 297 files pass. The historical renderer checker only loses its redundant draft
 loader now that the source is in the manifest. No runtime checks, SDK recovery,
 compiler exceptions or standalone humanisation pass were added or run.
+
+## Complete matching trial map-object initialization (2026-11-28)
+
+InitTrialMapObjects at TRIAL 800469f4..800478e0 now matches all 3,820 text bytes
+under the ordinary pinned GCC 2.8.1 / maspsx G8 profile. The complete comparison
+includes the 112-byte frame, saved registers, spills, branches, delay slots and
+call targets. Source is src/trial.exe/map_object_init.c, with its ordinary unit
+and seven pre-existing GP externs declared in config/units.json.
+
+The previous draft and campaign counterpart src/game.exe/map_object_load.c were
+reviewed at this repository's 4a12702. The matching branch structure, record
+accesses, short conversions and arithmetic order come from T2 instructions; no
+sibling implementation or debug symbols were imported. Counting and filling
+retain their different action-cap ordering, including the allocation mismatch.
+Footprint calls retain subsequent live metadata reloads, and trap placement
+retains target lookup, signed-short height, rotation offsets and yaw.
+
+Trial input SHA-256 remains
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The function text SHA-256 is
+d5f07be17da8dd4cbe9f6a16f943403d8c6dafb208a6faca059cf46848a629db;
+final source SHA-256 is
+7be91b94f281a29aafa418d360e8b7835842902363efffa30349748e6e5a4cf4.
+.build/trial-object-branches-20261128/ holds the ignored static probes, canonical
+source/disassembly, evidence.json, verification.json, totals.json and required
+check logs. All thirteen images compare exactly; 37 build-tool tests and Ruff
+checks for 297 files pass. No game runtime checks or SDK recovery were run.
+
+Unadopted actor-model allocation diagnostics also consulted
+../tenchu-decomp-glitch-research/tools/regalloc.py read-only at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511. No code from it was imported. Previously
+recorded T1/viewer revisions remain 78c1d9725eb5bd7da87b974ab87a3395f36619d8 and
+677cdc1f37710eec17b0479e7714dc3be09f2003; the PC sibling is absent locally.

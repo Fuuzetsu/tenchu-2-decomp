@@ -8257,6 +8257,23 @@
       ]
     },
     {
+      "start": "0x351f4",
+      "size": 3820,
+      "source": "src/trial.exe/map_object_init.c",
+      "functions": [
+        "InitTrialMapObjects"
+      ],
+      "gp_externs": [
+        "MapDynamicObjectCount",
+        "MapDynamicObjects",
+        "MapObjectActionCount",
+        "MapObjectActions",
+        "MapStaticObjectCount",
+        "MapStaticObjects",
+        "PreviousMapFlameCollision"
+      ]
+    },
+    {
       "start": "0x360e0",
       "size": 600,
       "source": "src/trial.exe/map_object_collision.c",

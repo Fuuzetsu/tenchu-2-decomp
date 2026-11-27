@@ -926,7 +926,6 @@ def main():
     for stem, function, gp in (
         ("map_trap_target", "FindTrialTrapTarget", ()),
         ("map_trap_covered", "IsTrialTrapCovered", ()),
-        ("map_object_init", "InitTrialMapObjects", GP),
     ):
         code = compile_fixture(
             ROOT / f"nonmatching/trial.exe/{stem}.c", start, gp, target="trial.exe"

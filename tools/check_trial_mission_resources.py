@@ -31,7 +31,6 @@ from check_trial_mission import read, store
 from check_water_effects import peek
 from disc import name_hash
 import check_trial_actor_setup as actors
-import check_trial_map_loading as loading
 import check_trial_map_resources as resources
 import check_trial_terrain_mesh as mesh
 from check_trial_terrain_visibility import CONTROL, projection_batches
@@ -108,7 +107,6 @@ DRAFTS = (
     ),
     ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
     ("trial.exe/terrain_nodes", "BuildTrialTerrainNodes", ()),
-    ("trial.exe/map_object_init", "InitTrialMapObjects", loading.GP),
     ("trial.exe/map_trap_target", "FindTrialTrapTarget", ()),
     ("trial.exe/map_trap_covered", "IsTrialTrapCovered", ()),
     ("trial.exe/map_footprint_extend", "ExtendTrialObjectFootprint", ()),
