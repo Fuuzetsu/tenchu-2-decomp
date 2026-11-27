@@ -8326,6 +8326,17 @@
       ]
     },
     {
+      "start": "0x39f68",
+      "size": 1492,
+      "source": "src/trial.exe/mission_placements.c",
+      "functions": [
+        "SetupTrialMissionActors"
+      ],
+      "gp_externs": [
+        "TrialRemainingEnemies"
+      ]
+    },
+    {
       "start": "0x3a53c",
       "size": 528,
       "source": "src/trial.exe/mission_patrol.c",

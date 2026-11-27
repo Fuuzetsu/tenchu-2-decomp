@@ -24231,3 +24231,30 @@ span hashes, the 13-image verification snapshot and required build-tool logs.
 All thirteen images match; 37 tests and Python lint/format for 297 files pass.
 These matches use existing T2 types and original instructions; no sibling code
 or names were imported. No game runtime checks were added or run.
+
+
+## T2 trial mission actor-setup match (2026-11-28)
+
+SetupTrialMissionActors at TRIAL 8004b768..8004bd3c now has exact C in
+src/trial.exe/mission_placements.c. The original and compiled 1,492-byte text
+SHA256 is 12ff6a4e027a7beff7e4c3a51d98ff947f8cb2c918af250c2129443f4b669d66.
+The ordinary GCC 2.8.1/G8 profile and TrialRemainingEnemies GP declaration
+produce the original 80-byte frame without additional storage or constraints.
+
+Existing config/trial.exe.symbols.ld places TrialEditorMissionData and its
+TrialMissionHeaderData prefix at 800bab18, with TrialMapPlacements at 800bbd98.
+The 1280 placement offset in include/trial_editor.h accounts for both addresses.
+Using that complete owner recovers the original flags read at placement-base
+minus 107a. The separate expanded grid remains at 800bccb0: 12 bytes per cell,
+32 cells per row. Explicit column/row byte offsets recover the original address
+operation order without changing coordinates or adding bounds checks. The
+signed-short group, idle-first motion switch and X/Z/Y pickup stores resolve the
+remaining control-flow, register and scheduling differences. The pickup vector's
+fourth word remains unwritten, and all caller/callee handoff values are unchanged.
+
+.build/trial-placement-structure-20261127/ holds canonical source/disassembly,
+hashes, rejected alternatives and the full verification snapshot. Required
+check-all passes thirteen exact images; test passes 37 build-tool tests and
+Python lint/format for 297 files. The two legacy checker references follow the
+source move without executing either checker. No sibling source or names were
+imported and no runtime validation or SDK recovery ran.

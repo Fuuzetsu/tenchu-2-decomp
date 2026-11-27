@@ -1,15 +1,17 @@
 #include "trial_mission.h"
+#include "trial_editor.h"
 #include "item.h"
 
 void SetupTrialMissionActors(void)
 {
     VECTOR position;
-    TrialMapPlacement *placement = TrialMapPlacements;
+    TrialMapPlacement *placement = TrialEditorMissionData.placements;
     TrialMapCell *cell;
+    TrialMapCell (*map)[32];
     Actor *actor;
     short objective;
-    int i, height, group;
-    short thinking;
+    int i, height, cell_offset;
+    short group, thinking;
 
     TrialRemainingEnemies = 0;
     PlayerActor->position->vx = placement->column * 2000 - 31000;
@@ -19,13 +21,17 @@ void SetupTrialMissionActors(void)
     PlayerActor->position->pad = ((placement->route[0] & 12) << 8) + 2048;
     PlayerActor->rotation->vy = PlayerActor->position->pad;
     PlayerActor->home = *PlayerActor->position;
-    objective = TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK;
+    objective = TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK;
     ReadPadPorts();
     for (i = 1; i < 20; i++) {
-        placement = &TrialMapPlacements[i];
+        placement = &TrialEditorMissionData.placements[i];
         if (placement->kind == 255)
             continue;
-        cell = &TrialMapLayout[placement->row][placement->column];
+        map = TrialMapLayout;
+        /* Form both grid offsets before adding the expanded-map base. */
+        cell_offset = placement->column * sizeof(*cell) +
+                      placement->row * sizeof(*map);
+        cell = (TrialMapCell *)((unsigned char *)map + cell_offset);
         if (cell->action & 0x400)
             height = (unsigned char)cell->heights;
         else
@@ -33,8 +39,8 @@ void SetupTrialMissionActors(void)
         height *= 1000;
         if ((unsigned char)(placement->kind + 0x70) < 4) {
             position.vx = placement->column * 2000 - 31000;
-            position.vy = height;
             position.vz = 31000 - placement->row * 2000;
+            position.vy = height;
             /* Retail retains the fourth vector word from the caller's stack. */
             PlaceItemPickup(&position, TrialPlacementItems[placement->kind & 15]);
             continue;
@@ -63,13 +69,20 @@ void SetupTrialMissionActors(void)
             actor->target = Actors[1];
         else
             actor->target = PlayerActor;
-        if (group != 1 && UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
-            UpdateMotion(&actor->motion, 0x100);
-            actor->state = ACTOR_STATE_READY;
-            actor->flags |= ACTOR_AWARENESS_COMBAT;
-            SetActorWeapon(actor, WEAPON_DRAW);
-        } else
+        switch (group) {
+        case 1:
             UpdateMotion(&actor->motion, 0);
+            break;
+        default:
+            if (UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
+                UpdateMotion(&actor->motion, 0x100);
+                actor->state = ACTOR_STATE_READY;
+                actor->flags |= ACTOR_AWARENESS_COMBAT;
+                SetActorWeapon(actor, WEAPON_DRAW);
+            } else
+                UpdateMotion(&actor->motion, 0);
+            break;
+        }
         if (placement->route_count >= 2 || actor->kind == 0x11) {
             if (group == 2)
                 thinking = 0x1518;

@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 493 |
-| TRIAL.EXE | 492 |
+| TRIAL.EXE | 493 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,416 |
+| Total, counting shared functions once per image | 1,417 |
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -93,9 +93,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 31 game/engine
+complete game source/data ownership or humanisation. TRIAL has 30 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 492 matching C, 31 drafts and six handwritten functions. Twenty-seven
+entries: 493 matching C, 30 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -319,9 +319,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,452 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,416 game-code total.
-Matching C owns 670,652 text bytes in 1,082 units, plus 12,428 rodata, 1,421 sdata
+The total of 1,453 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,417 game-code total.
+Matching C owns 672,144 text bytes in 1,083 units, plus 12,428 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -20522,3 +20522,38 @@ parameterized placement-search helpers still omit the redundant failure-return
 extension. These ignored probes add no matching credit. Continue remaining game,
 trial and standalone/module matches before returning to humanisation; the full
 source/data boundary audit and overall goal remain unfinished.
+
+
+## Matching trial mission actor setup (2026-11-28)
+
+Starting from d07d5f2, SetupTrialMissionActors now matches all 1,492 bytes at
+TRIAL 8004b768..8004bd3c and the original 80-byte frame. Header and placement
+accesses use their shared TrialEditorMissionData owner, allowing the original
+header load relative to the placement base. The expanded map uses its declared
+cell/row sizes to calculate column and row byte offsets before adding the base.
+A signed-short group preserves the AI-selection temporary; the group switch
+retains the original idle/draw-weapon/fallback control flow. Pickup-vector stores
+follow X/Z/Y order, retaining the original unwritten fourth word.
+
+Player and actor positions/facing, cached objective and height, live placement
+reloads, all four pickups, target selection, motion/weapon calls, AI policies,
+protection exceptions, patrol initialization and enemy counting remain exact.
+No compiler profile, register constraint, unused local or artificial stack space
+was added. Source moves into src/trial.exe/mission_placements.c with its normal
+G8 unit and TrialRemainingEnemies GP declaration. Legacy checker references
+follow that source/manifest move; no game runtime checker was run.
+
+TRIAL reaches 493 matching game functions, 30 drafts and six handwritten game
+bodies, with 214,832 C text bytes in 369 units including the eighteen retained
+SDK functions. Overall there are 1,417 matching game instances plus 36 retained
+SDK instances and 83 tracked game drafts. C text is 672,144 bytes in 1,083 units;
+rodata/sdata/data remain 12,428 / 1,421 / 125,347 bytes, with 213 data-only units.
+Remaining game, trial and standalone/module matches still precede humanisation.
+
+.build/trial-placement-structure-20261127/ retains the structure, scope, group,
+control-flow and offset alternatives, canonical source/disassembly, original and
+compiled span hashes, final verification snapshot and checked totals.
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff for 297 files. No SDK
+recovery or runtime validation was added. Complete source/data ownership and
+humanisation remain unfinished; the overall goal stays active.

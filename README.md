@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,416 matching game C functions across thirteen images**, counting shared
+There are **1,417 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 492 matching game
-functions, 31 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 493 matching game
+functions, 30 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -571,9 +571,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **492 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 213,340 text bytes in
-368 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **493 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 214,832 text bytes in
+369 units, 3,925 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -1161,8 +1161,8 @@ It passes 330 actor-helper cases, 94 complete mission scenarios over 26,356
 frames, and 154 further threshold, handoff and lifecycle cases. The latter
 include 26 additional complete returns and three executable-reset handoffs.
 
-The mission's placement dependency is now a complete 1,500-byte C draft versus
-the original 1,492 bytes, with the same 80-byte frame. It preserves player and
+The mission's placement setup now matches all 1,492 bytes and its original
+80-byte frame. It preserves player and
 actor positioning, terrain-height selection, objective-specific targeting,
 motion fallback, AI assignment, pickups and enemy counting. Its separate packed
 patrol decoder matches all 528 bytes, and the retained empty inventory initializer

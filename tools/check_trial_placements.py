@@ -449,7 +449,7 @@ def sources(symbols):
     for file, name, gp, rodata in (
         ("src/trial.exe/actor_inventory.c", "SetupActorInventory", (), None),
         (
-            "nonmatching/trial.exe/mission_placements.c",
+            "src/trial.exe/mission_placements.c",
             "SetupTrialMissionActors",
             ("TrialRemainingEnemies",),
             None,
