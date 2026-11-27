@@ -72,6 +72,12 @@ Four further names connect suspicious noticing, quadruped rice pickup, lethal
 poison-dart reaction and animal water death to 59 registration fields. The
 contact-time rice effect and drowning path without shoreline probes are retained.
 
+Twenty-four actor audio cue IDs now have names through 60 code references:
+four banked voices and twenty shared effects. The movement, combat, water,
+ledge and item consumers retain their frame gates, RNG and playback routes.
+The signed voice-bank test, bitwise OR and direct player-footstep volume remain
+unchanged. Other audio identities and overall humanisation remain open.
+
 GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
@@ -20274,3 +20280,42 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/story-event-layout-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Actor voice-bank and shared-effect cue names (2026-11-27)
+
+Starting from 028f0c0, twenty-four T2 audio cue IDs now have descriptive names
+in actor.h: four actor-banked voices and twenty absolute shared effects. Sixty
+references across twenty consumer files connect weapon handling, alert/idle
+motions, turns/steps, crouching/backpedaling/dodges, ledges, long jumps, grapples,
+landings, water/bubbles, weapon clashes and item use. Two audio wrappers also
+name their bank size and shift. This is humanisation, not new matching coverage.
+
+Caller roles establish the distinction between ordinary footsteps and the
+alternate player/ready cue. Players retain the direct PlaySoundEffect call with
+volume 42; nonplayers keep positional playback. Crouching movement, ready
+backpedaling and dodges share the frame-one movement-start cue. The signed
+below-16 test still admits negative values, and voice-bank selection still uses
+bitwise OR. No bounds checks, call reordering, RNG changes or type widening
+are introduced. Other unnamed cues remain open.
+
+The four affected nonmatching draft objects (main/trial attack playback, main
+ledge control and trial input) are byte-identical before and after naming under
+their ordinary compiler/GP profiles. Original-image static scans record 92
+direct cue argument sites across 39 function spans; the idle-gesture cue is
+selected through the transition handler's retained local-value dispatch.
+Source snapshots, reference counts, span hashes and object comparisons are
+retained in .build/actor-audio-cues-20261127/.
+
+Further shared attack-start event-pointer lifetime forms leave its eight
+lookup-register words unchanged and are not adopted. The ignored comparisons
+are in .build/attack-event-pointer-20261127/. Continue the 21 main-engine gaps,
+remaining trial/standalone/module matches, humanisation and code/data ownership.
+The full goal remains active. Counts remain 1,412 matching game plus 36 retained
+SDK instances, 88 nonmatching game drafts and 146 named actor actions; source
+text/data coverage does not change.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged coverage totals are retained
+under .build/actor-audio-cues-20261127/. No game runtime check or SDK recovery ran.

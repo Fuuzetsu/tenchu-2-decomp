@@ -6,8 +6,9 @@ int abs(int value);
 
 void PlayActorVoice(Actor *actor, short voice)
 {
-    if (voice < 16)
-        voice |= actor->voice_bank << 4;
+    /* Keep the signed test and OR, including their handling of negative cues. */
+    if (voice < ACTOR_VOICE_BANK_SIZE)
+        voice |= actor->voice_bank << ACTOR_VOICE_BANK_SHIFT;
     PlayActorSound(actor->position, voice);
 }
 

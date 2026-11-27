@@ -241,7 +241,7 @@ short UpdateCurrentActorInput(void)
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))
         {
             if (CurrentActor->motion.action != ACTOR_ACTION_SLEEP && ChangeCurrentActorAction(ACTOR_ACTION_COMBAT_ALERT, 1) == -1)
-                PlayActorVoice(CurrentActor, 8);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -326,7 +326,7 @@ short UpdateCurrentActorInput(void)
             if (CurrentActor->health > 0)
             {
                 if (rand() & 1)
-                    PlayActorVoice(CurrentActor, 8);
+                    PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
                 if (!LOCAL_ALERT_ACTOR(CurrentActor))
                     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
                 if ((CurrentActor->kind & 0xf0) != 0 &&
@@ -435,7 +435,7 @@ short UpdateCurrentActorInput(void)
                 thinking->chase_offset.vz = 0;
             }
             if ((rand() & 1) && !ConcealmentMode)
-                PlayActorVoice(CurrentActor, 8);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
         }
         break;
     }

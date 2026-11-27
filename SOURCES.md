@@ -24043,3 +24043,59 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs, verification.json and totals.json are retained under
 .build/story-event-layout-20261127/. No game runtime check or SDK recovery ran.
+
+
+## Actor audio cue roles and bank routing (2026-11-27)
+
+Starting from 028f0c0, include/actor.h names 24 distinct cue IDs used by existing
+T2 actor controls. Four banked roles are draw weapon (0), sheathe weapon (1),
+idle gesture (6) and alert (8). Twenty shared effects cover turn (16), footsteps
+(17/18), movement start (19), ledges (20), long jump (21), grapple pull (22),
+landing (23), body landing (24), water steps/movement/bubbles/splash (25..28),
+weapon clash (31), item aim/projectile release/placement (32..34), invisibility
+(36), teleport (37) and blown items (38). These are descriptive T2 caller-role
+names, not imported debug symbols or claims about spoken words.
+
+The matching src/game.exe/{actor_audio,actor_audio_relative}.c wrappers establish
+the routing: a signed short cue below 16 is ORed with actor->voice_bank << 4;
+larger cues remain absolute shared-effect indices. The named bank constants keep
+that signed comparison, short conversion, OR and original positional/explicit-
+reference playback. Negative cue handling is not changed or clamped.
+
+Primary role evidence is src/shared/actor_{normal,ready,crouch,transitions,
+swimming,water,item,attack,hurt,death}.inc, src/game.exe/actor_{input,equipment,
+jump_start,ledge,splash,wall}.c and the corresponding trial consumers. The
+transition switch supplies idle/alert values before its existing short-cast call.
+The footstep alternate has two different call routes: players use fixed-volume
+PlaySoundEffect(...,42), while nonplayers in ready stance use PlayActorVoice.
+Cue 19 also serves ready backpedaling and ordinary crouching movement; it is
+not restricted to dodges. Ledge catch/shimmy consumers identify cue 20; water
+exit also selects the long-jump cue. Grapple, shuriken and kunai releases share
+33, while mine/coloured-rice placement uses 34. Powder and poison darts share
+38. Both disabled weapon contacts plus the spark spawn establish cue 31.
+The bubble association is also corroborated by movement_trail.c's kind-two
+path selecting BubbleSprite with upward velocity. All frame thresholds, RNG,
+terrain/item gates, state writes and call order are unchanged.
+
+Ignored .build/actor-audio-cues-20261127/ contains the 23-file source snapshot,
+24-ID map and 60 changed code-reference counts. evidence.json retains original
+JP image-span hashes and 92 statically identified immediate cue arguments across
+39 spans. Its direct scan covers 23 of the named IDs; cue 6 is established by
+the matched transition switch's local-value dispatch. The four affected complete
+nonmatching objects are identical before/after under ordinary profiles: GAME
+and TRIAL attack playback use G8 with CurrentAction/CurrentActionSpeed/CurrentInput
+GP externs; GAME ledge control uses G8 with CurrentAction/CurrentActionSpeed;
+trial-module input uses G0 with no GP externs. They remain nonmatching and are
+not credited as recovered C. The action-name count stays at 146; these 24 audio
+IDs are a separate humanisation measure.
+
+No sibling source, SDK implementation, asset or symbol identity is imported.
+The independent attack-starter pointer-lifetime comparisons in
+.build/attack-event-pointer-20261127/ retain its original eight A0/V1 differences
+and do not change either canonical draft. Overall matching, naming and data
+ownership remain incomplete. No game runtime check is added or executed.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and unchanged coverage totals are retained
+under .build/actor-audio-cues-20261127/. No game runtime check or SDK recovery ran.

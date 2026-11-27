@@ -93,7 +93,7 @@ void UpdateCurrentActorLedge(void)
             CurrentActionSpeed = 1;
         }
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
-            PlayActorVoice(CurrentActor, 20);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_LEDGE);
         break;
     case ACTOR_ACTION_LEDGE_SHIMMY_LEFT:
         if (!ControlCurrentActorLedge())
@@ -107,7 +107,7 @@ void UpdateCurrentActorLedge(void)
             CurrentActionSpeed = 1;
         }
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
-            PlayActorVoice(CurrentActor, 20);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_LEDGE);
         break;
     case ACTOR_ACTION_LEDGE_CLIMB:
         if (CurrentActorMotion->loop > 0)

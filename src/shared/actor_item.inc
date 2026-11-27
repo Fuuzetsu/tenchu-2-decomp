@@ -23,7 +23,7 @@ void ControlCurrentActorItem(void)
             CurrentActionSpeed = 1;
         }
         else if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 32);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_ITEM_AIM);
         else if (CurrentActorMotion->loop > 0)
         {
             CurrentActorMotion->loop = -1;
@@ -81,7 +81,7 @@ void ControlCurrentActorItem(void)
                         CurrentActorMotion->count = 0;
                     break;
                 }
-                PlayActorVoice(CurrentActor, 33);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
         }
         else if (CurrentActor->active_item == ITEM_GRAPPLE)
@@ -110,7 +110,7 @@ void ControlCurrentActorItem(void)
                 CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -2;
-                PlayActorVoice(CurrentActor, 22);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_GRAPPLE_PULL);
                 break;
             default:
                 CurrentActorMotion->loop = 1;
@@ -148,7 +148,7 @@ void ControlCurrentActorItem(void)
         return;
     case ACTOR_ACTION_PLACE_ITEM - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
-            PlayActorVoice(CurrentActor, 34);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_ITEM_PLACE);
         if (CurrentActorMotion->loop > 0)
         {
             switch (CurrentActor->active_item)
@@ -241,7 +241,7 @@ void ControlCurrentActorItem(void)
     case ACTOR_ACTION_USE_INVISIBILITY - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            PlayActorVoice(CurrentActor, 36);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_INVISIBILITY);
             if (CurrentActor->active_item == ITEM_INVISIBILITY)
                 UseActorInvisibility(CurrentActor);
         }
@@ -253,7 +253,7 @@ void ControlCurrentActorItem(void)
             if (CurrentActorMotion->count == 15)
             {
                 UseActorConfusionPowder(CurrentActor);
-                PlayActorVoice(CurrentActor, 38);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_BLOW_ITEM);
             }
             break;
         case ITEM_POISON_DART:
@@ -297,7 +297,7 @@ void ControlCurrentActorItem(void)
                 else
                     VectorNormal(GetVectorDifference(CurrentActorPosition, CurrentActor->target->position), &direction);
                 FireActorPoisonDart(CurrentActor, &direction);
-                PlayActorVoice(CurrentActor, 38);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_BLOW_ITEM);
             }
             break;
         }
@@ -350,7 +350,7 @@ void ControlCurrentActorItem(void)
             if (CurrentActorMotion->count == 1)
             {
                 UseActorTeleport(CurrentActor);
-                PlayActorVoice(CurrentActor, 37);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_TELEPORT);
             }
             else if (CurrentActorMotion->count >= 110)
                 RecoverCurrentActor();

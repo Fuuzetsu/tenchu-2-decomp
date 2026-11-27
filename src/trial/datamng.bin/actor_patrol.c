@@ -46,7 +46,7 @@ short ThinkActorPatrol(void)
             if (CurrentActor->kind == 0x11)
             {
                 if (!(GameTick % 120))
-                    PlayActorVoice(CurrentActor, 8);
+                    PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
             }
             else
                 input = GetActorMovementInput(

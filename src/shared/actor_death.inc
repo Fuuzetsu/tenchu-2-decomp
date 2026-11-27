@@ -115,7 +115,7 @@ void ControlCurrentActorDeath(void)
         break;
     case ACTOR_ACTION_DEATH_POISON_DART - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         if (CurrentActorMotion->count == 68)
-            PlayActorVoice(CurrentActor, 24);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_BODY_LAND);
         break;
     case ACTOR_ACTION_DEATH_DROWN - ACTOR_ACTION_DEATH_SPECIAL_BASE:
         for (mask = i = 0; i < 4; i++)
@@ -145,7 +145,7 @@ void ControlCurrentActorDeath(void)
             CurrentActorPosition->vy -= 50;
             if ((short)(CurrentActorMotion->count % 5) == 0 && (rand() & 1))
             {
-                PlayActorVoice(CurrentActor, 27);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_UNDERWATER_BUBBLES);
                 SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 2);
             }
         }

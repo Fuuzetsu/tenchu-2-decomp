@@ -54,7 +54,7 @@ void StartCurrentActorJump(void)
         GetMoveSpeed(CurrentActorVelocity, forward, side, CurrentActorRotation->vy);
     if (CurrentAction == ACTOR_ACTION_JUMP_LONG)
     {
-        PlayActorVoice(CurrentActor, 0x15);
+        PlayActorVoice(CurrentActor, ACTOR_SOUND_LONG_JUMP);
         if (CurrentActor == PlayerActor)
             PlayActorVoice(CurrentActor, 0xc);
     }

@@ -183,7 +183,7 @@ void ControlCurrentActorSwimming(void)
             ChangeCurrentActorAction(CurrentAction, 1);
             CurrentActorMotion->count = 5;
             GetMoveSpeed(CurrentActorVelocity, 150, 0, CurrentActorRotation->vy);
-            PlayActorVoice(CurrentActor, 21);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_LONG_JUMP);
             PlayActorVoice(CurrentActor, 11);
         }
         break;
@@ -192,7 +192,7 @@ void ControlCurrentActorSwimming(void)
         {
             PreviousCameraMode = CameraMode;
             CameraMode = CAMERA_ITEM_AIM;
-            PlayActorVoice(CurrentActor, 32);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_ITEM_AIM);
         }
         else if (CurrentActorMotion->loop > 0)
             CurrentActorMotion->loop = -1;
@@ -229,7 +229,7 @@ void ControlCurrentActorSwimming(void)
                 CameraMode = PreviousCameraMode;
                 return;
             }
-            PlayActorVoice(CurrentActor, 33);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
         }
         else
         {
@@ -257,7 +257,7 @@ void ControlCurrentActorSwimming(void)
                 CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = -2;
-                PlayActorVoice(CurrentActor, 22);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_GRAPPLE_PULL);
                 SpawnCurrentActorSplash(1);
                 break;
             default:
@@ -421,7 +421,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorRotation->vx)
             CurrentActorRotation->vx /= 2;
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 26);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_MOVE);
         else if (CurrentActorMotion->loop > 0)
         {
             CurrentAction = ACTOR_ACTION_UNDERWATER_IDLE;

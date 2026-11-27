@@ -190,12 +190,12 @@ void ControlCurrentActorHurt(void)
             if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             {
                 SpawnWaterSplash(CurrentActorPosition, 0x800);
-                PlayActorVoice(CurrentActor, 28);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_SPLASH);
             }
             else if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_GROUND)
             {
                 SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
-                PlayActorVoice(CurrentActor, 24);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_BODY_LAND);
             }
         }
         else if (CurrentActorMotion->loop > 0)
@@ -227,7 +227,7 @@ void ControlCurrentActorHurt(void)
     case ACTOR_ACTION_HURT_UNDERWATER - ACTOR_ACTION_HURT_BASE:
         if ((short)(CurrentActorMotion->count % 5) == 0 && (rand() & 1))
         {
-            PlayActorVoice(CurrentActor, 27);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_UNDERWATER_BUBBLES);
             SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 2);
         }
         if (CurrentActorMotion->loop > 0)

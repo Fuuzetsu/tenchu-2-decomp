@@ -25,7 +25,7 @@ void ControlCurrentActorTransitions(void)
             {
                 EquipCurrentActorWeapon(WEAPON_DRAW);
                 if (CurrentActor->weapon->model_name)
-                    PlayActorVoice(CurrentActor, 0);
+                    PlayActorVoice(CurrentActor, ACTOR_VOICE_DRAW_WEAPON);
             }
         }
         if (CurrentActorMotion->loop)
@@ -48,7 +48,7 @@ void ControlCurrentActorTransitions(void)
             {
                 EquipCurrentActorWeapon(WEAPON_SHEATHE);
                 if (CurrentActor->weapon->model_name)
-                    PlayActorVoice(CurrentActor, 1);
+                    PlayActorVoice(CurrentActor, ACTOR_VOICE_SHEATHE_WEAPON);
             }
         }
         if (CurrentActorMotion->loop)
@@ -131,7 +131,7 @@ void ControlCurrentActorTransitions(void)
             else if (CurrentActorMotion->count == 1)
             {
                 SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
-                PlayActorVoice(CurrentActor, 23);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_LAND);
             }
         }
         else if (CurrentActorMotion->loop > 0)
@@ -186,10 +186,10 @@ void ControlCurrentActorTransitions(void)
                 value = PlayerActor->health ? 12 : ((rand() & 1) ? 10 : 11);
                 break;
             case ACTOR_ACTION_IDLE_GESTURE:
-                value = 6;
+                value = ACTOR_VOICE_IDLE_GESTURE;
                 break;
             case ACTOR_ACTION_COMBAT_ALERT:
-                value = 8;
+                value = ACTOR_VOICE_ALERT;
                 break;
             default:
                 value = -1;

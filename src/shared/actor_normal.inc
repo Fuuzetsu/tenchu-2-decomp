@@ -67,7 +67,7 @@ void ControlCurrentActorNormal(void)
             CurrentActorRotation->vy -= CurrentActor->turn;
     turning_sound:
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 0x10);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_TURN);
         break;
     case ACTOR_ACTION_NORMAL_FORWARD:
         if (!(CurrentInput & PAD_UP))
@@ -130,7 +130,7 @@ void ControlCurrentActorNormal(void)
             if (!(rand() & 3))
                 material = TERRAIN_WATER;
             else
-                PlayActorVoice(CurrentActor, 0x19);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_STEP);
         }
 #endif
         switch (material)
@@ -153,9 +153,9 @@ void ControlCurrentActorNormal(void)
         default:
         footstep:
             if (CurrentActor == PlayerActor)
-                PlaySoundEffect(18, 42);
+                PlaySoundEffect(ACTOR_SOUND_FOOTSTEP_ALT, 42);
             else
-                PlayActorVoice(CurrentActor, 0x11);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_FOOTSTEP);
             break;
         }
     }

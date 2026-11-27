@@ -14,13 +14,13 @@ void SpawnCurrentActorSplash(short mode)
     {
     case 0:
     case 1:
-        PlayActorVoice(CurrentActor, 28);
+        PlayActorVoice(CurrentActor, ACTOR_SOUND_SPLASH);
         SpawnWaterSplash(&position, mode == 0 ? 1024 : 2048);
         if (CurrentActor == PlayerActor && CurrentActorMotion->action != ACTOR_ACTION_WATER_JUMP_OUT)
             SetActorAlert(ACTOR_ALERT_HALF_DURATION);
         break;
     case 2:
-        PlayActorVoice(CurrentActor, 26);
+        PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_MOVE);
         /* Fall through to the surface ripple. */
     case 3:
         SpawnWaterRipple(&position, rand() % 20 + 40);
@@ -29,12 +29,12 @@ void SpawnCurrentActorSplash(short mode)
         SpawnWaterSplash(&position, 0);
         if (rand() % 10 == 0)
             SpawnCurrentActorSplash(3);
-        PlayActorVoice(CurrentActor, 25);
+        PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_STEP);
         break;
     case 5:
         position = *GetModelWorldPoint(&CurrentActor->model->parts[2].coord, 0);
         SpawnMovementTrail(&position, 0, 2);
-        PlayActorVoice(CurrentActor, 27);
+        PlayActorVoice(CurrentActor, ACTOR_SOUND_UNDERWATER_BUBBLES);
         break;
     }
 }

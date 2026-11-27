@@ -60,7 +60,7 @@ void ControlCurrentActorReady(void)
             CurrentActorRotation->vy -= CurrentActor->turn;
     turning_sound:
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 0x10);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_TURN);
         break;
     case ACTOR_ACTION_READY_FORWARD - ACTOR_ACTION_READY_BASE:
         if (!(CurrentInput & PAD_UP))
@@ -112,7 +112,7 @@ void ControlCurrentActorReady(void)
             UpdateActorVelocity(1);
         }
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 0x13);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_MOVEMENT_START);
         break;
     case ACTOR_ACTION_READY_GUARD - ACTOR_ACTION_READY_BASE:
         if (!(CurrentInput & PAD_SPECIAL))
@@ -166,7 +166,7 @@ void ControlCurrentActorReady(void)
             else
             {
                 SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 0);
-                PlayActorVoice(CurrentActor, 0x13);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_MOVEMENT_START);
             }
         }
         if (((short)CurrentInput & PAD_ATTACK) &&
@@ -243,7 +243,7 @@ void ControlCurrentActorReady(void)
             if (!(rand() & 3))
                 code = TERRAIN_WATER;
             else
-                PlayActorVoice(CurrentActor, 0x19);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_STEP);
         }
 #endif
         switch (code)
@@ -266,9 +266,9 @@ void ControlCurrentActorReady(void)
         default:
         footstep:
             if (CurrentActor == PlayerActor)
-                PlaySoundEffect(18, 42);
+                PlaySoundEffect(ACTOR_SOUND_FOOTSTEP_ALT, 42);
             else
-                PlayActorVoice(CurrentActor, 0x12);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_FOOTSTEP_ALT);
             break;
         }
     }

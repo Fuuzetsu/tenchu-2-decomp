@@ -123,7 +123,7 @@ short ControlCurrentActorLedge(void)
     CurrentActorPosition->vz += offset.vz;
     CurrentActorPosition->vy = floor + (short)CurrentActor->height;
     ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-    PlayActorVoice(CurrentActor, 20);
+    PlayActorVoice(CurrentActor, ACTOR_SOUND_LEDGE);
     RumbleActor(CurrentActor, 2, 1);
     return 1;
 }

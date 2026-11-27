@@ -4,8 +4,9 @@
 
 void PlayActorVoiceRelativeTo(Actor *actor, VECTOR *reference, short voice)
 {
-    if (voice < 16)
-        voice |= actor->voice_bank << 4;
+    /* Keep the signed test and OR, including their handling of negative cues. */
+    if (voice < ACTOR_VOICE_BANK_SIZE)
+        voice |= actor->voice_bank << ACTOR_VOICE_BANK_SHIFT;
     PlayActorSoundRelativeTo(actor->position, reference, voice);
 }
 

@@ -342,6 +342,45 @@ enum ActorWeaponSwapMode {
     WEAPON_SWAP_APPLY
 };
 
+/* Low cue indices select an actor-specific voice bank. Shared effects keep
+ * their absolute indices when passed through PlayActorVoice. */
+enum {
+    ACTOR_VOICE_BANK_SHIFT = 4,
+    ACTOR_VOICE_BANK_SIZE = 16
+};
+
+enum ActorVoiceCue {
+    ACTOR_VOICE_DRAW_WEAPON = 0,
+    ACTOR_VOICE_SHEATHE_WEAPON = 1,
+    ACTOR_VOICE_IDLE_GESTURE = 6,
+    ACTOR_VOICE_ALERT = 8
+};
+
+enum ActorSoundCue {
+    ACTOR_SOUND_TURN = 16,
+    ACTOR_SOUND_FOOTSTEP = 17,
+    /* Players use the alternate step in both stances; other actors use it ready. */
+    ACTOR_SOUND_FOOTSTEP_ALT = 18,
+    /* Backpedaling, crouching movement and dodges share this frame-one cue. */
+    ACTOR_SOUND_MOVEMENT_START = 19,
+    ACTOR_SOUND_LEDGE = 20,
+    ACTOR_SOUND_LONG_JUMP = 21,
+    ACTOR_SOUND_GRAPPLE_PULL = 22,
+    ACTOR_SOUND_LAND = 23,
+    ACTOR_SOUND_BODY_LAND = 24,
+    ACTOR_SOUND_WATER_STEP = 25,
+    ACTOR_SOUND_WATER_MOVE = 26,
+    ACTOR_SOUND_UNDERWATER_BUBBLES = 27,
+    ACTOR_SOUND_SPLASH = 28,
+    ACTOR_SOUND_WEAPON_CLASH = 31,
+    ACTOR_SOUND_ITEM_AIM = 32,
+    ACTOR_SOUND_PROJECTILE_RELEASE = 33,
+    ACTOR_SOUND_ITEM_PLACE = 34,
+    ACTOR_SOUND_INVISIBILITY = 36,
+    ACTOR_SOUND_TELEPORT = 37,
+    ACTOR_SOUND_BLOW_ITEM = 38
+};
+
 typedef struct AttackDefinition {
     short motion;
     unsigned char power, steering, combo_frame, contact_start, contact_end;

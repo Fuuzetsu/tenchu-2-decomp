@@ -51,6 +51,12 @@ animal water death now connect another 59 registration fields to their callers
 and playback. Rice effects still occur on contact, and animal water-death
 playback still skips the ordinary drowning path's shoreline probes.
 
+Twenty-four actor audio cues now have names: four banked voice cues and twenty
+shared effects, used by 60 references across movement, combat, water, ledges and
+item controls. The routing retains its signed bank test and bitwise OR. Player
+footsteps keep their direct fixed-volume call; ready nonplayers use the same cue
+through positional playback. Other cue identities remain to be recovered.
+
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
 Source provenance is recorded in [SOURCES.md](SOURCES.md).

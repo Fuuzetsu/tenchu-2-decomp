@@ -235,7 +235,7 @@ void ControlCurrentActorWall(void)
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
                     if (CurrentActorMotion->count == 1)
-                        PlayActorVoice(CurrentActor, 17);
+                        PlayActorVoice(CurrentActor, ACTOR_SOUND_FOOTSTEP);
                 }
             }
             else

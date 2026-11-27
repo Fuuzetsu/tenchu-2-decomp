@@ -93,13 +93,13 @@ void SwapCurrentActorWeapons(short first, short second, short mode)
     case WEAPON_SWAP_RESTORE:
         if (!(CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE))
             return;
-        PlayActorVoice(CurrentActor, 1);
+        PlayActorVoice(CurrentActor, ACTOR_VOICE_SHEATHE_WEAPON);
         CurrentActor->flags &= ~ACTOR_WEAPON_SWAP_ACTIVE;
         break;
     case WEAPON_SWAP_APPLY:
         if (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE)
             return;
-        PlayActorVoice(CurrentActor, 0);
+        PlayActorVoice(CurrentActor, ACTOR_VOICE_DRAW_WEAPON);
         CurrentActor->flags |= ACTOR_WEAPON_SWAP_ACTIVE;
         break;
     }

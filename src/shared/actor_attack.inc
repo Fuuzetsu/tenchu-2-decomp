@@ -196,7 +196,7 @@ void ControlCurrentActorAttack(void)
                     direction.vy = delta->vy;
                     ThrowActorKunai(CurrentActor, &direction);
                 }
-                PlayActorVoice(CurrentActor, 33);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
         case 0x110:
@@ -239,7 +239,7 @@ void ControlCurrentActorAttack(void)
             {
                 VECTOR *delta = GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
                 ThrowActorKunai(CurrentActor, delta);
-                PlayActorVoice(CurrentActor, 33);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
         case 0x10d:
@@ -271,7 +271,7 @@ void ControlCurrentActorAttack(void)
             {
                 VECTOR *delta = GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
                 ThrowActorKunai(CurrentActor, delta);
-                PlayActorVoice(CurrentActor, 33);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
         case 0xbc:
@@ -338,14 +338,14 @@ void ControlCurrentActorAttack(void)
             if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             {
                 SpawnWaterSplash(CurrentActorPosition, 0x400);
-                PlayActorVoice(CurrentActor, 28);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_SPLASH);
                 if (CurrentActor == PlayerActor)
                     SetActorAlert(ACTOR_ALERT_HALF_DURATION);
             }
             else
             {
                 SpawnSmoke(CurrentActorPosition, SMOKE_DUST);
-                PlayActorVoice(CurrentActor, 23);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_LAND);
             }
         }
         else if (CurrentActorMotion->motion->id == 0x4c3 && CurrentActorMotion->count == 18)
@@ -426,7 +426,7 @@ void ControlCurrentActorAttack(void)
                     continue;
                 contact->offset.flags |= COLLISION_DISABLED;
                 other->offset.flags |= COLLISION_DISABLED;
-                PlayActorVoice(CurrentActor, 31);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_WEAPON_CLASH);
                 midpoint.vx = (contact->position.vx + other->position.vx) / 2;
                 midpoint.vy = (contact->position.vy + other->position.vy) / 2;
                 midpoint.vz = (contact->position.vz + other->position.vz) / 2;

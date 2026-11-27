@@ -182,7 +182,7 @@ void ControlCurrentActorCrouch(void)
             CurrentActor->terrain.height <= (short)CurrentActor->height)
             SpawnCurrentActorSplash(2);
         else
-            PlayActorVoice(CurrentActor, 0x13);
+            PlayActorVoice(CurrentActor, ACTOR_SOUND_MOVEMENT_START);
     }
     if (CurrentActorMotion->action >= ACTOR_ACTION_CROUCH_DODGE_FORWARD)
         return;

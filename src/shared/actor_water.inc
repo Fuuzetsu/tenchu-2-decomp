@@ -100,7 +100,7 @@ recover:
             }
             else if (CurrentActor->state == ACTOR_STATE_CROUCH)
             {
-                PlayActorVoice(CurrentActor, 26);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_WATER_MOVE);
                 CurrentAction = ACTOR_ACTION_WATER_HIDE;
             }
             else
