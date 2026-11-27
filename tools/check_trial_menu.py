@@ -88,7 +88,7 @@ def source_pack(symbols):
     wrapper = ROOT / ".build/fixtures/trial_menu_source.c"
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        '#include "../../nonmatching/trial.exe/menu.c"\n'
+        '#include "../../src/trial.exe/menu.c"\n'
         '#include "../../nonmatching/trial.exe/mission_placement_reset.c"\n'
         + "".join(f'#include "../../{u["source"]}"\n' for u in selected)
     )

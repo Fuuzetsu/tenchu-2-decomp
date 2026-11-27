@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 495 |
-| TRIAL.EXE | 499 |
+| TRIAL.EXE | 500 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,426 |
+| Total, counting shared functions once per image | 1,427 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -82,6 +82,8 @@ recovering main's 120-byte frame while retaining its distinct diagonal rules.
 Trial actor model loading now matches all 896 bytes and its 128-byte frame.
 Using the loaded resource pointer for each archive entry recovers the remaining
 model/header registers without changing upload, remapping or resource lifetimes.
+The trial menu dispatcher now matches all 2,204 text bytes and its 40-byte
+switch table, including settings commit/rollback and mission-launch exits.
 The related story character loader also matches all 940 bytes. Shared resource
 and loop-index lifetimes, complete upload branches and the existing texture
 owner/region views recover its original instructions and 128-byte frame.
@@ -122,9 +124,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 19 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 24 game/engine
+complete game source/data ownership or humanisation. TRIAL has 23 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 499 matching C, 24 drafts and six handwritten functions. Twenty-seven
+entries: 500 matching C, 23 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -348,9 +350,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,462 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,426 game-code total.
-Matching C owns 693,848 text bytes in 1,092 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,463 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,427 game-code total.
+Matching C owns 696,052 text bytes in 1,093 units, plus 12,652 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -704,9 +706,9 @@ scenarios, seven live handoffs, 45 resource/font cases and six actual mission
 sessions / 1,962 presentation calls pass; menu/editor, acquisition and image/preview boundaries
 remain supplied.
 Five menu helpers match 352 text bytes and a 28-byte page table. The complete
-dispatcher draft emits 2,208 bytes against 2,204 retail bytes, retaining its
-120-byte frame. It passes 462 complete CPU sessions / 29,556 supplied page calls /
-30,306 supplied presentations, plus 53 helper cases and 21 actual placement resets
+dispatcher now matches 2,204 text bytes and its 40-byte switch table, retaining
+the 120-byte frame. Historical evidence covered 462 complete CPU sessions /
+29,556 supplied page calls / 30,306 supplied presentations, plus 53 helper cases and 21 actual placement resets
 within those sessions. All three source switch tables relocate independently;
 original-table reads are rejected. Page bodies, acquisition/allocation, drawing
 and devices remain supplied, with no ordinary-play or card-transfer claim.
@@ -21086,3 +21088,39 @@ for these documentation-only updates.
 Continue the remaining main/trial engine, standalone and module matches. Preserve
 the canonical drafts until complete spans match. Humanisation and the final
 game source/data ownership review remain later work; the goal stays active.
+
+
+## Complete trial menu dispatcher match (2026-11-28)
+
+Starting from a6e910f, RunTrialMenu now matches its complete 2,204-byte span at
+80052300..80052b9c and its ten-entry, 40-byte switch table at
+80012f44..80012f6c. The source moves from nonmatching/trial.exe/menu.c to
+src/trial.exe/menu.c, retaining the original 120-byte frame.
+
+The menu accesses the complete TrialEditorMissionData owner for flags, record
+sentinels and the placement field. A small inline accessor describes its existing
+128-byte settings slice at offset 0x200 and recovers the original structure-copy
+registers. Signed input comparison recovers the original retained-button loads;
+a switch recovers the two prior-page background branches. Direct cancel and
+launch exits, assigning the result before stopping music, let the compiler share
+and place the original exit blocks. There are no fixed registers, padding,
+compiler-option changes or new runtime checks.
+
+Current coverage is 1,427 matching game-function instances plus 36 retained SDK
+instances, with 73 tracked game drafts. TRIAL has 500 game matches, 23 drafts and
+six handwritten game functions; its C text is 230,036 bytes in 376 units with
+4,057 rodata bytes. Aggregate C text is 696,052 bytes / 1,093 units, with
+12,652 rodata, 1,421 sdata and 125,347 data bytes / 213 data-only units.
+
+Static probe sources, comparisons and canonical code/table hashes are ignored
+under .build/trial-menu-dispatch-20261128/. The fresh pre-change canonical build
+emits 2,188 bytes with today's headers, correcting the stale 2,208-byte draft
+size in the current reference. Partial instruction alignment was used only to
+locate differences; adoption requires exact complete text and table bytes.
+The historical menu checker only follows the moved source path and is not run.
+Matching remains first; continue the remaining game/trial engine, standalone
+and module drafts before a humanisation pass. SDK source recovery stays excluded.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime validation is added or required.

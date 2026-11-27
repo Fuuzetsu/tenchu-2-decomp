@@ -8930,6 +8930,38 @@
       ]
     },
     {
+      "start": "0x40b00",
+      "size": 2204,
+      "source": "src/trial.exe/menu.c",
+      "functions": [
+        "RunTrialMenu"
+      ],
+      "gp_externs": [
+        "TrialMenuPage",
+        "TrialMenuPageResult",
+        "TrialMenuNextPage",
+        "TrialMenuPreviousPage",
+        "TrialMenuEntryMode",
+        "TrialMenuRepeatTicks",
+        "TrialMenuInitializePage",
+        "TrialMenuNameLength",
+        "TrialMenuExitHeldTicks",
+        "TrialMenuSelectedSettings",
+        "TrialMenuSelectedPath",
+        "TrialMenuSettingsChanged",
+        "TrialMenuRecordIndex",
+        "TrialMenuRestoreStatus",
+        "TrialMenuSwitchPending",
+        "TrialMenuInput",
+        "TrialMenuPressedInput",
+        "TrialMenuPreviousInput"
+      ],
+      "rodata": {
+        "start": "0x1744",
+        "size": 40
+      }
+    },
+    {
       "start": "0x4139c",
       "size": 636,
       "source": "src/trial.exe/menu_resources.c",

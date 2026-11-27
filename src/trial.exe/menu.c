@@ -10,6 +10,12 @@ char *strcpy(char *destination, const char *source);
 char *strncpy(char *destination, const char *source, unsigned int count);
 extern char DeathMusicTracks[];
 
+/* The menu edits the 128-byte settings slice inside the complete mission. */
+static inline TrialMenuMissionSettings *MissionSettings(TrialEditorMission *mission)
+{
+    return (TrialMenuMissionSettings *)&mission->header.file_id;
+}
+
 /* This complete menu dispatcher also commits settings and launches missions.
  * Page bodies, presentation and card/device work have their own boundaries. */
 int RunTrialMenu(int entry_mode)
@@ -63,10 +69,13 @@ int RunTrialMenu(int entry_mode)
             if ((TrialMenuInput & 8) &&
                 !(MenuCardFlags[0] & (MENU_CARD_ACCEPT_PENDING | MENU_CARD_READ_PENDING | MENU_CARD_WRITE_PENDING)) &&
                 !(MenuCardFlags[1] & (MENU_CARD_ACCEPT_PENDING | MENU_CARD_READ_PENDING | MENU_CARD_WRITE_PENDING)) &&
-                TrialMenuExitHeldTicks++ >= 61)
-                goto cancel;
+                TrialMenuExitHeldTicks++ >= 61) {
+                result = -1;
+                StopXaTrack();
+                break;
+            }
             TrialMenuInput &= ~8;
-        } else if (TrialMenuPreviousInput == TrialMenuInput) {
+        } else if ((short)TrialMenuPreviousInput == (short)TrialMenuInput) {
             TrialMenuExitHeldTicks = 0;
             TrialMenuRepeatTicks++;
         } else {
@@ -123,16 +132,19 @@ int RunTrialMenu(int entry_mode)
                 TrialMenuPreviousPage = TrialMenuPage;
                 TrialMenuPage = TrialMenuNextPage;
                 fade = -248;
-                if (TrialMenuPage == 10)
-                    goto cancel;
+                if (TrialMenuPage == 10) {
+                    result = -1;
+                    StopXaTrack();
+                    break;
+                }
                 if (TrialMenuPage == TRIAL_MENU_EDIT_SELECTED_MISSION) {
-                    if ((TrialMissionSettingsData.flags & TRIAL_MISSION_OBJECTIVE_MASK) != (TrialMenuWorkingSettings.flags & TRIAL_MISSION_OBJECTIVE_MASK))
+                    if ((TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) != (TrialMenuWorkingSettings.flags & TRIAL_MISSION_OBJECTIVE_MASK))
                         objective_changed = 1;
-                    TrialMissionSettingsData = TrialMenuWorkingSettings;
-                    TrialMissionSettingsData.records[0].time_ticks = -1;
-                    TrialMissionSettingsData.records[1].time_ticks = -1;
-                    TrialMissionSettingsData.records[2].time_ticks = -1;
-                    if (objective_changed || TrialMissionSettingsData.unknown74 < 3)
+                    *MissionSettings(&TrialEditorMissionData) = TrialMenuWorkingSettings;
+                    TrialEditorMissionData.records[0].time_ticks = -1;
+                    TrialEditorMissionData.records[1].time_ticks = -1;
+                    TrialEditorMissionData.records[2].time_ticks = -1;
+                    if (objective_changed || TrialEditorMissionData.unknown0274 < 3)
                         ResetTrialMissionPlacements(1);
                     TrialMenuSettingsChanged = 1;
                     if (TrialMenuSelectedPath)
@@ -142,27 +154,33 @@ int RunTrialMenu(int entry_mode)
                     break;
                 }
                 if (TrialMenuPage == 12) {
-                    TrialMenuWorkingSettings = TrialMissionSettingsData;
-                    if (objective_changed || TrialMissionSettingsData.unknown74 < 3)
+                    TrialMenuWorkingSettings = *MissionSettings(&TrialEditorMissionData);
+                    if (objective_changed || TrialEditorMissionData.unknown0274 < 3)
                         ResetTrialMissionPlacements(1);
                     TrialMenuSettingsChanged = 1;
                     if (TrialMenuSelectedPath)
                         strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
-                    goto accepted;
+                    result = 0;
+                    StopXaTrack();
+                    break;
                 }
                 if (TrialMenuPage == 13) {
                     if (TrialMenuSelectedSettings)
-                        TrialMissionSettingsData = *TrialMenuSelectedSettings;
-                    if (TrialMissionSettingsData.unknown74 < 3)
+                        *MissionSettings(&TrialEditorMissionData) = *TrialMenuSelectedSettings;
+                    if (TrialEditorMissionData.unknown0274 < 3)
                         ResetTrialMissionPlacements(1);
                     if (TrialMenuSelectedPath)
                         strcpy(TrialMenuMissionPath, TrialMenuSelectedPath);
                     TrialMissionMode = TRIAL_MISSION_FROM_MENU;
-                    goto accepted;
+                    result = 0;
+                    StopXaTrack();
+                    break;
                 }
                 if (TrialMenuPage == 14) {
                     TrialMissionMode = TRIAL_MISSION_FROM_MENU;
-                    goto accepted;
+                    result = 0;
+                    StopXaTrack();
+                    break;
                 }
                 if (TrialMenuPage == 15) {
                     result = 0;
@@ -177,14 +195,16 @@ int RunTrialMenu(int entry_mode)
                     vfree(image);
                     PlayTrialMissionBriefing(TrialMenuSelectedSettings);
                 }
-                if (TrialMenuPreviousPage == 2) {
+                switch (TrialMenuPreviousPage) {
+                case 2:
                     StopXaTrack();
                     image = LoadFile(TrialMenuDefaultBackgroundPath);
                     LoadTimImage(image);
                     vfree(image);
                     LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
                     PlayXaTrack(2);
-                } else if (TrialMenuPreviousPage == 8) {
+                    break;
+                case 8:
                     StopXaTrack();
                     if (TrialMenuPage != 13) {
                         if (TrialMenuRestoreStatus)
@@ -198,15 +218,6 @@ int RunTrialMenu(int entry_mode)
         }
         PresentFrame(0);
     }
-    goto finish;
-cancel:
-    StopXaTrack();
-    result = -1;
-    goto finish;
-accepted:
-    StopXaTrack();
-    result = 0;
-finish:
     if (TrialMenuPage != 13 || TrialMenuPreviousPage != 2) {
         PresentFrame(0);
         PresentFrame(0);

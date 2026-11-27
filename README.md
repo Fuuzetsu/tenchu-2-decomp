@@ -86,12 +86,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,426 matching game C functions across thirteen images**, counting shared
+There are **1,427 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 499 matching game
-functions, 24 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 500 matching game
+functions, 23 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
@@ -573,9 +573,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **499 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 227,832 text bytes in
-375 units, 4,017 read-only switch/initializer bytes, 29,962 initialized data bytes
+TRIAL.EXE contains **500 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 230,036 text bytes in
+376 units, 4,057 read-only switch/initializer bytes, 29,962 initialized data bytes
 and 484 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,
@@ -635,17 +635,18 @@ motion/equipment, pickups and pad replies remain supplied; no ordinary-play
 coverage is added.
 Five trial menu helpers now match 352 text bytes and a 28-byte page table:
 whole-character space filling, sprite/background caches, page initialization and
-the deliberately empty entry hook. The complete menu dispatcher has a readable
-2,208-byte C draft against 2,204 retail bytes, retaining the 120-byte frame.
-Its 462 complete CPU sessions execute 29,556 supplied page calls and 30,306 supplied
-presentations, including settings commit/rollback, mission launch, retained pages,
+the deliberately empty entry hook. The complete menu dispatcher now matches all
+2,204 text bytes, its 40-byte switch table and the 120-byte frame. Direct cancel/launch exits, signed input
+comparison and the complete mission owner recover the original code.
+Its historical 462 complete CPU sessions executed 29,556 supplied page calls and
+30,306 supplied presentations, including settings commit/rollback, mission launch, retained pages,
 signed input counters, overlapping settings and 21 actual placement resets.
 Another 53 helper cases check odd-length writes, unchecked indices and cache/flag
 retention. Independent C relocates all three switch tables and rejects original
 table reads; string operations and the selected placement resets execute.
 Page bodies, file acquisition, allocation, drawing and device operations remain
-supplied. These checks add no ordinary menu-play or memory-card evidence, and the
-dispatcher remains outside matching coverage.
+supplied in that historical evidence. The matching increment uses static byte
+comparisons only; no game runtime checks were added or run.
 Executable handoff and fatal-error handling now share exact GAME C. The adjacent
 save initializer and diagnostic menu reuse complete nonmatching drafts. Both
 images pass ten launch cases, three retained cleanup registrations through two

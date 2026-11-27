@@ -24619,3 +24619,41 @@ changing their canonical drafts or crediting their unexplained frame/address gap
 Only documentation changes in this increment. No game runtime checks or SDK
 recovery were performed; e331239's thirteen exact image comparisons and 37 passing
 build-tool tests remain the latest implementation verification.
+
+
+## Trial menu dispatcher exact source (2026-11-28)
+
+Primary evidence is the original Japanese TRIAL.EXE with SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e,
+already pinned in config/images.json. RunTrialMenu at 80052300..80052b9c now
+matches all 2,204 text bytes and the 40-byte dispatch table at
+80012f44..80012f6c using the unchanged pinned GCC 2.8.1 / maspsx profile.
+The source is src/trial.exe/menu.c; frame size remains 120 bytes.
+
+The original uses mission owner 800bab18, not a separately materialized settings
+base, for its flag/record/placement accesses. Its structure copies cover
+800bad18..800bad98, the existing settings view at owner offset 0x200. The local
+MissionSettings accessor expresses that view and recovers the copy registers.
+The retained input comparison at 80052594 uses LH, with the current input already
+sign-extended; explicit short comparisons retain that sequence. Previous-page
+background processing is a two-case switch. Direct per-case exits recover shared
+cancel code at 80052444, the separate mode-setting exit at 80052454 and accepted
+music-stop/result code at 80052a00. The original call/result order is preserved
+by complete-byte equality, including instruction scheduling into delay slots.
+
+No sibling implementation or new symbol identity is imported. Names remain
+previously documented T2 identities. The metadata-only path change in
+check_trial_menu.py keeps historical source references valid; that checker is not
+executed. No game runtime checks, SDK recovery or separate humanisation work are
+included.
+
+Ignored .build/trial-menu-dispatch-20261128/ retains source/control-flow probes,
+canonical original and compiled listings, full-image verification and hashes:
+source d8d3471ab1ca6dd0ece914158e6667315c5367081a47de584eeaa4d4813924fe;
+text c16b87d2706c8e9da85fd2daf5c826506e7a29c580ed81813127a99f045ce5b7;
+rodata 99fe9f5dc12f85aa96426363e54d3f9d34ded018c22ef53f16640f650c69f895.
+All text and all ten switch-table entries match, with no ignored differences.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime validation is added or required.
