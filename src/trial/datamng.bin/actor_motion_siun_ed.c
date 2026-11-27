@@ -18,15 +18,21 @@ MotionRegistry ActorMotions_siun_ed[25] = {
     {0x0113, 263, 0},
     {0x0114, 264, 0},
     {0x0600, 265, 0},
-    {0x0703, 266, 0},
-    {0x0700, 827, 0},
-    {0x0701, 828, 0},
-    {0x070d, 267, 0},
+    {ACTOR_ACTION_LAND, 266, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 827, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 828, 0},
+    {ACTOR_ACTION_TAUNT, 267, 0},
     {0x0900, 268, 0},
     {0x0907, 269, 0},
     {0x090a, 270, 0},
     {0x0910, 271, 0},
     {0x0915, 272, 0},
     {0x0916, 273, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_siun_ed[1] = {
     {-1, -1, 0},
 };

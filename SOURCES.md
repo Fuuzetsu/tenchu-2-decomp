@@ -22337,3 +22337,59 @@ src/trial.exe/HUMAN.C, SearchTarget, at revision
 sight local/frame layout. No T1 implementation or action identity was imported,
 and no sibling repository was modified. Remaining instruction gaps, semantic
 names and full game-code/data ownership are still open.
+
+
+## Trial motion-region ownership and named actions (2026-11-27)
+
+Starting from 5d93072, primary evidence is the hash-verified original JP
+trial/datamng.bin (load 800cc2c8, SHA-256
+6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674),
+game/datamng.bin (load 800d0610, SHA-256
+e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b)
+and TRIAL.EXE (SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e).
+No sibling implementation or symbol identity is imported for this increment.
+
+The seventeen {-1, -1, 0} motion registrations occupy eleven runs beginning at
+800d4fdc, 800d50c4, 800d51a4, 800d527c, 800d535c, 800d5434, 800d5504, 800d55cc,
+800d569c, 800d577c and 800d584c. Their combined length is 136 bytes. They extend
+the preceding source units but remain separately named arrays: adjacency does
+not establish an actor assignment.
+
+The 168-byte table at trial 800d5c8c retains every row of the main-game Tora table
+at 800d4768 in the same order, adding actions 0000, 0003, 0001, 0002, 0700 and
+0701. The main actor catalog associates kind e5/model tora with that main table;
+the trial actor catalog contains no Tora entry. This action/clip correspondence
+supports UnassignedToraMotions, without claiming it is selected in trial.
+The 120-byte table at trial 800d805c is byte-identical to main tables at 800d6828
+(isi), 800d68a0 (mati_o), 800d6a18 (mura1) and an unassigned copy at 800d6b10.
+UnassignedCivilianMotions records this shared identity without choosing an actor.
+
+All 112 original trial ActorDefinitions at 800d8a30..800d94b0 were decoded with
+their existing 24-byte layout. No motion pointer selects any of the thirteen
+recovered spans. An aligned 32-bit pointer scan of TRIAL.EXE and trial/datamng.bin
+also finds no candidates into these spans. This observation does not exclude
+computed references or prove unreachability; intended assignments remain unknown.
+
+The ActorAction names established in the preceding increment replace 399 first
+initializer fields in 28 existing motion-registry source files. Motion clip IDs,
+cache pointers, row order and terminators are unchanged. The two new tables use
+the same names where the action identity is established. All thirteen extended
+or new data spans independently match. The 16,840-byte registration region at
+800d44d4..800d869c now consists of twenty contiguous matching C source spans.
+
+Evidence remains ignored under .build/trial-motion-ownership-20261127/:
+inspect.py, gap-evidence.json, named-actions.json, modified-units.json,
+matches.json, region-ownership.json, verification.json and the required-check
+logs. ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. This adds 424 owned data bytes and two data-only units, with no new
+function matches: aggregate data is 123,068 bytes / 198 data-only units and the
+trial AI module has 21,299 data bytes / 31 data-only units. No SDK or game runtime
+work was performed. Full source matching and humanisation remain incomplete.
+
+Separate static attack-starter probes are retained under
+.build/attack-const-tables-20261127/. Const table/event qualifications and explicit
+short/int/unsigned character-index locals all emit the original 1,596-byte body
+length with the same eight register differences. No variant is adopted and the
+canonical attack draft and public types remain unchanged.

@@ -18,10 +18,10 @@ MotionRegistry ActorMotions_toda_f0[26] = {
     {0x0113, 958, 0},
     {0x0114, 959, 0},
     {0x0600, 909, 0},
-    {0x0703, 960, 0},
-    {0x0700, 331, 0},
-    {0x0701, 986, 0},
-    {0x070d, 332, 0},
+    {ACTOR_ACTION_LAND, 960, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 331, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 986, 0},
+    {ACTOR_ACTION_TAUNT, 332, 0},
     {0x0900, 333, 0},
     {0x0901, 334, 0},
     {0x0904, 961, 0},
@@ -29,5 +29,11 @@ MotionRegistry ActorMotions_toda_f0[26] = {
     {0x090a, 336, 0},
     {0x0910, 337, 0},
     {0x0916, 338, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_toda_f0[1] = {
     {-1, -1, 0},
 };

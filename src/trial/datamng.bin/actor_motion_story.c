@@ -39,3 +39,10 @@ MotionRegistry ActorMotions_seki_13[2] = {
     {0x0000, 637, 0},
     {-1, -1, 0},
 };
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_story[2] = {
+    {-1, -1, 0},
+    {-1, -1, 0},
+};

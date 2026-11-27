@@ -24,8 +24,10 @@ remain the checks used for implementation commits.
 
 Twenty-one verified actor action codes now have names shared by AI, actor/item
 controls, camera and training consumers. They distinguish motion actions from
-motion IDs, callback phases and inventory kinds. This humanisation preserves
-the existing matching coverage; the remaining drafts still need exact matches.
+motion IDs, callback phases and inventory kinds. These names also replace 399
+numeric action fields in main/trial motion registrations. This humanisation
+preserves the existing matching coverage; the remaining drafts still need exact
+matches.
 
 Use the user's original disc; no game content is supplied by this repository.
 The build uses the pinned Nix toolchain adapted from `tenchu-decomp`.
@@ -81,12 +83,14 @@ mission, HUD and AI consumers. The file-transfer controller now matches, includi
 accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
 The trial AI module now also owns matching C data for 112 actor definitions,
-63 model names and 84 motion-registration tables, plus shared stealth events
+63 model names, 84 previously catalogued motion-registration tables, two
+unassigned tables and seventeen empty registrations, plus shared stealth events
 and weapon timing. Its 17 callback selectors and six combat dispatch slots also
 match, with named thinking codes shared through setup, creation and placement.
 Direct pad modes remain separate from the four encoded AI callback fields.
-Trial-specific settings and table choices are preserved;
-424 bytes within the motion-table region still have unresolved ownership.
+Trial-specific settings and table choices are preserved. The complete 16,840-byte
+motion-table region now has matching C ownership; the intended actor assignments
+of the two unassigned tables and empty registrations remain unknown.
 The trial map editor now has 32 matching functions / 18,516 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
 prompt, cursor projection, panels, HUD, placement-model drawing and smaller
@@ -1122,16 +1126,20 @@ post-animation distance culling; 1,103 update/module-handoff cases pass. The thr
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
 is called in `trial/datamng.bin`. That overlay now contains **46 matching C
 functions / 23,560 text bytes in 41 units**, plus six read-only initializer bytes.
-Its **20,875 matching data bytes** include 112 actor definitions plus sentinel,
-63 model names, 84 motion-registration tables, stealth events and weapon timing.
+Its **21,299 matching data bytes** include 112 actor definitions plus sentinel,
+63 model names, 84 previously catalogued motion-registration tables, two
+unassigned tables, seventeen empty registrations, stealth events and weapon timing.
 They also include the thinking/combat tables, initial radar/perception state,
-patrol angles and combat settings. Twenty-nine data-only units own 20,867 bytes;
+patrol angles and combat settings. Thirty-one data-only units own 21,291 bytes;
 equipment and thinking setup each own a four-byte initial pointer.
 Shared main-game tables are reused only
 where the trial bytes agree. Story and boss registrations, health, equipment
 and model choices retain trial differences; birds deliberately select the shared
-idle table. Within the motion-table region, 136 bytes of additional empty records
-and two unassigned tables totaling 288 bytes remain outside claimed ownership.
+idle table. The bounded motion-table region at 800d44d4..800d869c now has complete
+matching C ownership. The unassigned tables retain a main-game Tora registration
+with six additional actions and a duplicate civilian registration. No actor-catalog
+entry selects either table or the additional empty records; their intended actor
+assignments remain unresolved.
 The matching functions cover AI assignment, controller wrappers, alert/radar
 helpers, steering, wandering, watch/investigation/fleeing, combat dispatch,
 blade/unarmed/heavy and ranged/dog combat,

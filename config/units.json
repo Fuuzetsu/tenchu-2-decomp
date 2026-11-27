@@ -10031,7 +10031,7 @@
       "functions": [],
       "data": {
         "start": "0x8c6c",
-        "size": 168
+        "size": 184
       }
     },
     {
@@ -10039,7 +10039,7 @@
       "functions": [],
       "data": {
         "start": "0x8d24",
-        "size": 216
+        "size": 232
       }
     },
     {
@@ -10047,7 +10047,7 @@
       "functions": [],
       "data": {
         "start": "0x8e0c",
-        "size": 208
+        "size": 216
       }
     },
     {
@@ -10055,7 +10055,7 @@
       "functions": [],
       "data": {
         "start": "0x8ee4",
-        "size": 208
+        "size": 224
       }
     },
     {
@@ -10063,7 +10063,7 @@
       "functions": [],
       "data": {
         "start": "0x8fc4",
-        "size": 208
+        "size": 224
       }
     },
     {
@@ -10071,7 +10071,7 @@
       "functions": [],
       "data": {
         "start": "0x90a4",
-        "size": 200
+        "size": 208
       }
     },
     {
@@ -10079,7 +10079,7 @@
       "functions": [],
       "data": {
         "start": "0x9174",
-        "size": 200
+        "size": 208
       }
     },
     {
@@ -10087,7 +10087,7 @@
       "functions": [],
       "data": {
         "start": "0x9244",
-        "size": 192
+        "size": 200
       }
     },
     {
@@ -10095,7 +10095,7 @@
       "functions": [],
       "data": {
         "start": "0x930c",
-        "size": 200
+        "size": 216
       }
     },
     {
@@ -10103,7 +10103,7 @@
       "functions": [],
       "data": {
         "start": "0x93e4",
-        "size": 208
+        "size": 216
       }
     },
     {
@@ -10111,7 +10111,7 @@
       "functions": [],
       "data": {
         "start": "0x94bc",
-        "size": 200
+        "size": 216
       }
     },
     {
@@ -10233,6 +10233,22 @@
       "functions": [
         "NoticeCurrentActorCorpse"
       ]
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_unassigned_tora.c",
+      "functions": [],
+      "data": {
+        "start": "0x99c4",
+        "size": 168
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_unassigned_civilian.c",
+      "functions": [],
+      "data": {
+        "start": "0xbd94",
+        "size": 120
+      }
     }
   ],
   "trial/mapmake.bin": [

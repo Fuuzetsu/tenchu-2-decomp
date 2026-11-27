@@ -191,13 +191,15 @@ match TRIAL. This recovers 2,269 initialized data bytes, while other resource
 strings, globals and complete source/data ownership remain outstanding.
 
 The trial AI module now owns matching data for 112 actor definitions plus sentinel,
-63 model names and 84 motion-registration tables, alongside shared stealth events
-and weapon timing. Its data coverage is 20,875 bytes in 29 data-only units and the
+63 model names, 84 previously catalogued motion-registration tables, two unassigned
+tables and seventeen empty registrations, alongside shared stealth events and
+weapon timing. Its data coverage is 21,299 bytes in 31 data-only units and the
 existing equipment/thinking setup units. Main/trial attack-table pointers now have source
 ownership too. Trial-specific settings, model choices and registration pointers
-remain intact. The motion-table region still has 424 unowned bytes: eleven runs
-of empty registrations and two unassigned tables. These data additions do not
-increase function counts or complete the module.
+remain intact. The complete 16,840-byte motion-table region now has matching C
+ownership. The intended actor assignments of the empty registrations and two
+unassigned tables remain unknown. These data additions do not increase function
+counts or complete the module.
 
 The 17 thinking selectors now have names shared by callback tables, setup,
 constructors, placement menus and idle restoration. Direct pad input codes remain
@@ -18909,3 +18911,37 @@ their canonical drafts only receive the action names above. Negative static
 evidence is in .build/perception-return-types-20261127/. Continue the main/trial
 instruction gaps, standalone/module bodies and remaining names/data ownership.
 The full readable matching-source goal remains active and incomplete.
+
+
+## Trial motion registrations and action names (2026-11-27)
+
+Starting from 5d93072, the last 424 unowned initialized bytes in the bounded trial
+motion-registration region now have matching C source. Eleven runs contain
+seventeen negative empty registrations (136 bytes). The two remaining tables are
+a 168-byte registration retaining every main-game Tora row plus six actions and
+a 120-byte duplicate of several main-game civilian registrations. None is selected
+by the trial actor catalog; their intended assignments remain unresolved. The
+complete 800d44d4..800d869c region is now owned by twenty contiguous source spans,
+totaling 16,840 bytes. This does not complete the module or establish reachability.
+
+Existing verified action names replace 399 numeric action fields in 28 main/trial
+motion-registration source files. Clip IDs, cache fields, row order and negative
+terminators remain unchanged. Eleven existing units extend over the empty records
+and two new data-only units own the unassigned tables. The trial AI module now has
+21,299 data bytes / 31 data-only units; aggregate data coverage is 123,068 bytes /
+198 data-only units. Function counts remain 1,386 game plus 36 retained SDK
+instances, with 638,488 C text bytes / 1,052 units, 9,027 rodata and 1,396 sdata
+bytes. GAME remains 489 matches / 25 drafts, TRIAL 481 / 42 and trial AI 46 / 4.
+
+All thirteen changed or added source spans match independently. Required
+./dev.sh ./Build check-all passes all thirteen exact images; ./dev.sh ./Build test
+passes 37 build-tool tests and Python lint/format for 297 files. Input hashes,
+catalog/pointer observations, span comparisons, contiguous ownership evidence and
+build logs remain ignored under .build/trial-motion-ownership-20261127/. No game
+runtime checks or SDK recovery were added or run.
+
+Separate attack-starter table-qualification and character-index type probes still
+emit 1,596 bytes with the same eight register differences. The canonical draft
+is unchanged; negative evidence is in .build/attack-const-tables-20261127/.
+Continue remaining main/trial instruction gaps, standalone/module bodies and
+unresolved names/data ownership. The full matching/humanisation goal stays active.

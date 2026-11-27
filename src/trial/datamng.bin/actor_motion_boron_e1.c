@@ -18,14 +18,20 @@ MotionRegistry ActorMotions_boron_e1[24] = {
     {0x0113, 302, 0},
     {0x0114, 303, 0},
     {0x0600, 304, 0},
-    {0x0703, 305, 0},
-    {0x0700, 306, 0},
-    {0x0701, 985, 0},
-    {0x070d, 307, 0},
+    {ACTOR_ACTION_LAND, 305, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 306, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 985, 0},
+    {ACTOR_ACTION_TAUNT, 307, 0},
     {0x0900, 308, 0},
     {0x0901, 309, 0},
     {0x0904, 904, 0},
     {0x0915, 905, 0},
     {0x0916, 310, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_boron_e1[1] = {
     {-1, -1, 0},
 };

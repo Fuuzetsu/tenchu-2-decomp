@@ -18,15 +18,21 @@ MotionRegistry ActorMotions_garan_e0[25] = {
     {0x0113, 283, 0},
     {0x0114, 284, 0},
     {0x0600, 285, 0},
-    {0x0703, 286, 0},
-    {0x0700, 287, 0},
-    {0x0701, 288, 0},
-    {0x070d, 289, 0},
+    {ACTOR_ACTION_LAND, 286, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 287, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 288, 0},
+    {ACTOR_ACTION_TAUNT, 289, 0},
     {0x0900, 290, 0},
     {0x0907, 291, 0},
     {0x090a, 292, 0},
     {0x0910, 293, 0},
     {0x0915, 294, 0},
     {0x0916, 295, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_garan_e0[1] = {
     {-1, -1, 0},
 };

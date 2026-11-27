@@ -18,10 +18,10 @@ MotionRegistry ActorMotions_genbu_e6[26] = {
     {0x0113, 203, 0},
     {0x0114, 204, 0},
     {0x0600, 205, 0},
-    {0x0703, 821, 0},
-    {0x0700, 206, 0},
-    {0x0701, 822, 0},
-    {0x070d, 207, 0},
+    {ACTOR_ACTION_LAND, 821, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 206, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 822, 0},
+    {ACTOR_ACTION_TAUNT, 207, 0},
     {0x0900, 208, 0},
     {0x0901, 209, 0},
     {0x0904, 210, 0},
@@ -29,5 +29,11 @@ MotionRegistry ActorMotions_genbu_e6[26] = {
     {0x090a, 212, 0},
     {0x0910, 213, 0},
     {0x0916, 214, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_genbu_e6[1] = {
     {-1, -1, 0},
 };

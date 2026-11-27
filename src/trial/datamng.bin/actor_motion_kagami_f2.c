@@ -18,10 +18,10 @@ MotionRegistry ActorMotions_kagami_f2[27] = {
     {0x0113, 1131, 0},
     {0x0114, 1132, 0},
     {0x0600, 1133, 0},
-    {0x0703, 1134, 0},
-    {0x0700, 1135, 0},
-    {0x0701, 1136, 0},
-    {0x070d, 1137, 0},
+    {ACTOR_ACTION_LAND, 1134, 0},
+    {ACTOR_ACTION_DRAW_WEAPON, 1135, 0},
+    {ACTOR_ACTION_SHEATHE_WEAPON, 1136, 0},
+    {ACTOR_ACTION_TAUNT, 1137, 0},
     {0x0900, 1138, 0},
     {0x0901, 1139, 0},
     {0x0904, 1140, 0},
@@ -30,5 +30,12 @@ MotionRegistry ActorMotions_kagami_f2[27] = {
     {0x0910, 1143, 0},
     {0x0915, 1144, 0},
     {0x0916, 1166, 0},
+    {-1, -1, 0},
+};
+
+/* Negative registrations between catalog-selected tables. No trial actor
+ * definition points into these records; their intended assignments are unknown. */
+MotionRegistry ActorMotionTerminators_kagami_f2[2] = {
+    {-1, -1, 0},
     {-1, -1, 0},
 };

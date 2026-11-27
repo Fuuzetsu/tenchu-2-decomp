@@ -228,3 +228,18 @@ PROVIDE(ActorMotions_taka_73 = 0x800d84dc);
 PROVIDE(ActorMotions_horse_78 = 0x800d8564);
 PROVIDE(ActorMotions_cat_7b = 0x800d859c);
 PROVIDE(ActorMotions_niwatori_72 = 0x800d861c);
+
+/* Remaining motion records without an actor-catalog assignment. */
+PROVIDE(ActorMotionTerminators_story = 0x800d4fdc);
+PROVIDE(ActorMotionTerminators_kagami_f2 = 0x800d50c4);
+PROVIDE(ActorMotionTerminators_genbu_e6 = 0x800d51a4);
+PROVIDE(ActorMotionTerminators_byakko_e4 = 0x800d527c);
+PROVIDE(ActorMotionTerminators_suzaku_f6 = 0x800d535c);
+PROVIDE(ActorMotionTerminators_siun_ed = 0x800d5434);
+PROVIDE(ActorMotionTerminators_garan_e0 = 0x800d5504);
+PROVIDE(ActorMotionTerminators_boron_e1 = 0x800d55cc);
+PROVIDE(ActorMotionTerminators_motohide_f1 = 0x800d569c);
+PROVIDE(ActorMotionTerminators_toda_f0 = 0x800d577c);
+PROVIDE(ActorMotionTerminators_kamadoma_e8 = 0x800d584c);
+PROVIDE(UnassignedToraMotions = 0x800d5c8c);
+PROVIDE(UnassignedCivilianMotions = 0x800d805c);
