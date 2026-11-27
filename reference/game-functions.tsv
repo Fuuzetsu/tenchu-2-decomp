@@ -154,7 +154,7 @@
 8002f4ac	96	GetDirection	T1 HUMAN.C similarity and PC evidence; JP half-turn addition and one-fold signed result; exact C
 8002f50c	184	GetHorizontalDistanceAndDirection	Descriptive name; JP signed rotation, output-before-saturation and wrapped X/Z distance; exact C
 8002f5c4	64	GetVectorDifference	Descriptive name; JP static end-minus-start VECTOR, component order and untouched padding; exact C
-8002f604	36	ClampInt	Reviewed full JP body/callers and nonmatching/game.exe/clamp_int.c; complete behavior-checked C draft, not matching coverage
+8002f604	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 8002f628	204	EvaluateSpline	T1 eval_spline_gte_ context; JP adjacent keys, GTE MAC path and separate fourth term; reviewed handwritten assembly
 8002f6f4	1068	LoadMissionActors	Reviewed full JP body/callers and nonmatching/game.exe/mission_actors.c; complete behavior-checked C draft, not matching coverage
 8002fb20	452	SetupActorThinking	Exact C; named direct-input and four-field AI selectors, original map/difficulty overrides and unchecked registration lookup; initial CurrentActorThinking pointer at 8008eb08

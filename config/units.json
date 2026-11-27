@@ -1286,6 +1286,14 @@
       ]
     },
     {
+      "start": "0x1de04",
+      "size": 36,
+      "source": "src/game.exe/clamp_int.c",
+      "functions": [
+        "ClampInt"
+      ]
+    },
+    {
       "kind": "asm",
       "start": "0x1de28",
       "size": 204,
@@ -6702,6 +6710,14 @@
       ]
     },
     {
+      "start": "0x1d428",
+      "size": 36,
+      "source": "src/game.exe/clamp_int.c",
+      "functions": [
+        "ClampInt"
+      ]
+    },
+    {
       "kind": "asm",
       "start": "0x1d44c",
       "size": 204,
@@ -11167,6 +11183,14 @@
       ]
     },
     {
+      "start": "0xa708",
+      "size": 36,
+      "source": "src/game.exe/clamp_int.c",
+      "functions": [
+        "ClampInt"
+      ]
+    },
+    {
       "start": "0xa7f8",
       "size": 324,
       "source": "src/menu.exe/image_archive.c",
@@ -12006,6 +12030,14 @@
       ]
     },
     {
+      "start": "0x30fc",
+      "size": 36,
+      "source": "src/game.exe/clamp_int.c",
+      "functions": [
+        "ClampInt"
+      ]
+    },
+    {
       "start": "0x31ec",
       "size": 292,
       "source": "src/game.exe/graphics_init.c",
@@ -12838,6 +12870,14 @@
       ],
       "gp_externs": [
         "CurrentOrderingTable"
+      ]
+    },
+    {
+      "start": "0x4748",
+      "size": 36,
+      "source": "src/game.exe/clamp_int.c",
+      "functions": [
+        "ClampInt"
       ]
     },
     {

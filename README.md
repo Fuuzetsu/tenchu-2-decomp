@@ -54,14 +54,14 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,386 matching game C functions across thirteen images**, counting shared
+There are **1,391 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 489 matching game C functions, 25 complete nonmatching
+separately. GAME.EXE has 490 matching game C functions, 24 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 481 matching game
-functions, 42 complete nonmatching game drafts and six reviewed handwritten
-functions, covering all 529 entries in its bounded game-region census. The latest
-27 matches are complete original eight-byte stubs: fifteen empty returns and
+currently identified game-region boundaries. TRIAL.EXE has 482 matching game
+functions, 41 complete nonmatching game drafts and six reviewed handwritten
+functions, covering all 529 entries in its bounded game-region census. Twenty-seven
+matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
 matching those bodies does not complete humanisation or the whole-image audit.
 Its four null-returning item
@@ -109,7 +109,7 @@ allocation. The new scene and terrain palette drafts have their original body
 lengths and stack sizes; the scene retains seven arithmetic-scheduling differences.
 Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
-MENU.EXE has 120 matching game
+MENU.EXE has 121 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -120,24 +120,26 @@ tables also match. MENU and SAVE share all five matching Tenchu heap routines.
 The title, records and separate narrated prologue controllers remain complete
 nonmatching drafts. MENU's startup memory-card controller and both switch tables
 also match.
-Its bounded game-text census has 139 entries: 120 matching C, six handwritten
-functions and thirteen complete drafts, including shared font selection.
+Its bounded game-text census has 139 entries: 121 matching C, six handwritten
+functions and twelve complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
 sequences and resource paths match.
 Its music/narration catalogs and prologue paths also match. The full save dialog
 has a readable draft; its memory-card title and yes/no labels and pointer table match.
-SAVE.EXE has 72 matching C functions / 15,596 text bytes. Its startup, executable
+SAVE.EXE has 73 matching C functions / 15,632 text bytes. Its startup, executable
 handoff, screen clearing, shared image/prompt helpers and audio now match. The
-bounded save region has 80 entries: 72 matching C, one handwritten spline,
-seven complete drafts. The save-screen
+bounded save region has 80 entries: 73 matching C, one handwritten spline,
+six complete drafts. The save-screen
 controller now has a readable 5,240-byte draft against the original 5,288 bytes.
 Its initial state, file/title and choice data match, together with the shared
-48-message card catalog in MENU/SAVE. Boot has 49 matching C functions. Boot startup, screen
+48-message card catalog in MENU/SAVE. Boot has 50 matching C functions. Boot startup, screen
 clearing, movie playback, its logo
 controller, audio helpers and frame presentation now match; the shared handwritten
-spline evaluator is counted separately. Boot's bounded game-text census has four
-remaining shared drafts: file-pack loading, disc lookup, debug menu and integer
-clamping. Further standalone matches and complete data ownership remain open.
+spline evaluator is counted separately. Boot's bounded game-text census has three
+remaining shared drafts: file-pack loading, disc lookup and debug menu. The
+36-byte integer clamp now matches in all five executables, preserving its
+lower-first signed tests of wrapped 32-bit differences. Further standalone matches
+and complete data ownership remain open.
 The trial menu-layout module has twenty-three matching functions, including title and
 results screens, record-name submission, record-code drawing, preview cleanup,
 unlock handlers, results-save dispatch, briefing audio and the save checksum.
@@ -259,8 +261,8 @@ pointer targets belong to the drafted attack controller's switch table; this
 does not complete the whole-image code/data audit.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **489 matching game C functions** and eighteen
-retained SDK functions. Together they account for 284,752 text bytes. It also has
+GAME.EXE currently contains **490 matching game C functions** and eighteen
+retained SDK functions. Together they account for 284,788 text bytes. It also has
 2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -273,7 +275,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 25 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 24 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -506,9 +508,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **481 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 203,276 text bytes in
-357 units, 3,630 read-only switch/initializer bytes, 29,662 initialized data bytes
+TRIAL.EXE contains **482 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 203,312 text bytes in
+358 units, 3,630 read-only switch/initializer bytes, 29,662 initialized data bytes
 and 468 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,

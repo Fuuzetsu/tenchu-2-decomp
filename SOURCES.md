@@ -22737,3 +22737,47 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. The ignored main-motion evidence directory contains both logs and
 verification.json. No runtime checks or SDK recovery were added or run. Source
 matching and humanisation of the remaining functions and boundaries stay open.
+
+
+## Shared integer-clamp source match (2026-11-27)
+
+Starting from 034a605, src/game.exe/clamp_int.c promotes the previously reviewed
+shared draft to exact source. The complete original spans are GAME 8002f604 / 36,
+TRIAL 8002ec28 / 36, MENU 80109f08 / 36, SAVE 801908fc / 36 and
+SLPS_030.40 80015f48 / 36. Each input hash is checked against config/images.json;
+all five spans have SHA-256
+1fdce2b987de85e89665b2fa6b10fa62efd2f91a48a17cd545c0f9df48d0c26f.
+The original bytes are identical without relocation normalization.
+
+The original first subtraction is value-minus-minimum; its signed nonpositive
+branch returns minimum before testing maximum-minus-value. The latter signed
+nonpositive branch returns maximum; otherwise the helper returns value. Both
+subtractions wrap at 32 bits. Existing callers include particle colours, screen
+effects, grapple-rope shading, arrow recoil and trial editor camera controls.
+The new unsigned accumulator expresses those wrapped differences explicitly,
+with each selected bound assigned after its subtraction. This gives the exact
+original result register and both branch delay slots under the unchanged GCC
+2.8.1 / maspsx 2.77 profile. The source retains the existing descriptive name and
+ABI. For example, the original overflow case ClampInt(-512, 512, 2147483647)
+returns -512; a conventional ordered-comparison clamp would change it.
+
+Five independent compilations/link placements compare all 36 bytes to their
+verified inputs. config/units.json now registers each body, and the original
+nonmatching source is removed. tools/check_geometry.py receives only the source
+path change for consistency; no fixture or other runtime check is executed.
+Ignored .build/clamp-result-difference-20261127/ contains the probing sources,
+verify.py, individual comparison logs and matches.json with all input/span hashes.
+The required full-build/test logs are stored in the same evidence directory.
+
+The existing T2 draft, original instructions and verified T2 callers supply the
+implementation evidence. ../tenchu-decomp/src and include were searched read-only
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 for related helper names; no sibling
+implementation or function identity is imported in this increment. Separate
+DrawMap background storage-type/channel-helper probes remain nonmatching and
+unadopted under .build/background-signed-storage-20261127/.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored clamp evidence directory retains both logs, verification.json
+and verified aggregate totals. No game runtime checks or SDK recovery were added
+or run; remaining matching and humanisation work stays open.

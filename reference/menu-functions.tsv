@@ -134,7 +134,7 @@
 80106ea0	5832	DrawModelFaces	Shared reviewed handwritten GAME assembly; 45 relocated global/jump/table words, complete non-ABI handlers and unchecked seven-mode table retained
 80109f2c	204	EvaluateSpline	Shared reviewed handwritten GAME assembly; all 204 bytes identical, including GTE command and scheduling
 80105e6c	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c draft; ten relocated words in original GAME/MENU comparison, no matching credit
-80109f08	36	ClampInt	Complete shared nonmatching/game.exe/clamp_int.c draft; original body byte-identical to GAME, remains nonmatching
+80109f08	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 
 # Records screen, atlas renderer and data.
 8010b8c0	640	DrawRecordNumbers	Exact C; atlas allocation/free toggle, original null-text fallthrough read, 16-by-16 quad geometry, repeated UV loads and seven-pixel advance retained

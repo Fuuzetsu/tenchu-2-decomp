@@ -42,7 +42,7 @@
 80015eec	92	FreeBackground	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 
 # Standalone boot flow and shared game math.
-80015f48	36	ClampInt	Complete shared draft in nonmatching/game.exe/clamp_int.c; identical original body to GAME; wrapping-subtraction boundary test still compiles to 40 bytes
+80015f48	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 80015f6c	204	EvaluateSpline	Complete body byte-identical to GAME; shared reviewed handwritten GTE source, counted separately from C
 80016038	172	main	Exact C; startup delay, save/files/graphics/pad/audio initialization, two movie sequences and menu handoff; CRT caller confirms entry
 800160e4	92	ClearBootScreen	Exact C; display disable, full 1024-by-512 VRAM clear, synchronization and display enable

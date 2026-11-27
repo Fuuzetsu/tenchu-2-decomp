@@ -36,32 +36,32 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 489 |
-| TRIAL.EXE | 481 |
+| GAME.EXE | 490 |
+| TRIAL.EXE | 482 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 46 |
 | trial/mapmake.bin | 32 |
-| MENU.EXE | 120 |
-| SAVE.EXE | 72 |
-| SLPS_030.40 | 49 |
+| MENU.EXE | 121 |
+| SAVE.EXE | 73 |
+| SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,386 |
+| Total, counting shared functions once per image | 1,391 |
 
 Seventy actor action codes now have verified names, including the combat combo
 branches, guard recoil and seven paired stealth actions. Their names connect
 selection/playback, damage, AI, camera and motion tables without adding matches.
 
-GAME.EXE also has 25 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 42 game/engine
+complete game source/data ownership or humanisation. TRIAL has 41 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 481 matching C, 42 drafts and six handwritten functions. The latest
-27 matches recover complete original eight-byte bodies, fifteen empty returns
+entries: 482 matching C, 41 drafts and six handwritten functions. Twenty-seven
+matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
 whole-image source/data ownership. Four null-returning item
@@ -112,17 +112,19 @@ its three larger wait limits; the MDEC/VLC library remains opaque. Boot startup,
 screen clearing, movie playback and the logo controller now match, with the
 shared handwritten spline evaluator counted separately. Boot audio lifecycle,
 sound-effect playback and frame presentation also match. Its bounded game-text
-census has 54 entries: 49 matching C functions, four shared nonmatching drafts
+census has 54 entries: 50 matching C functions, three shared nonmatching drafts
 and one handwritten function. Data ownership and the whole-image audit remain
 outstanding. MENU also has matching model cleanup and motion loading/management,
 plus the six shared handwritten renderer/spline functions. Its shared model-colour
-and clamp drafts remain nonmatching. The records-number renderer and its screen
+draft remains nonmatching. The 36-byte integer clamp now matches in all five
+executables, retaining its signed tests of wrapped subtraction and lower-first
+order. The records-number renderer and its screen
 layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 120 matching C, six
-handwritten functions and thirteen complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 121 matching C, six
+handwritten functions and twelve complete drafts. The separate narrated
 prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
@@ -134,7 +136,7 @@ and the whole-image audit remain open.
 SAVE's startup, executable handoff, 960-column screen clear and original empty
 ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
 lifecycle/bank/playback reuse exact existing source. The bounded save region
-has 80 reviewed entries: 72 matching C, one handwritten spline and seven complete
+has 80 reviewed entries: 73 matching C, one handwritten spline and six complete
 drafts. The 5,288-byte save
 controller has a readable 5,240-byte draft covering creation, overwrite, format,
 continuation without saving and card-insertion retries. Full data ownership and
@@ -272,9 +274,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,422 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,386 game-code total.
-Matching C owns 638,488 text bytes in 1,052 units, plus 9,648 rodata, 1,396 sdata
+The total of 1,427 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,391 game-code total.
+Matching C owns 638,668 text bytes in 1,057 units, plus 9,648 rodata, 1,396 sdata
 and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -283,7 +285,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 25 main game/engine matching gaps, readability,
+Prioritize the 24 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -324,7 +326,7 @@ the game-code/data boundary audit so preserved spans cannot hide missing source.
 4. MENU/SAVE/boot and TRIAL with their modules, reusing verified shared code.
 5. Humanisation, complete game-code/data boundary audit and exact clean builds.
 
-## Current work
+## Implementation journal (historical entries)
 
 Bootstrap committed as `b616f1a` (Codex). CUE/BIN and ZIP imports independently
 produce the same thirteen image identities. All three movie modules differ in
@@ -19151,3 +19153,40 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. The ignored main-motion evidence directory contains both logs and
 verification.json. No runtime checks or SDK recovery were added or run. Source
 matching and humanisation of the remaining functions and boundaries stay open.
+
+
+## Shared integer-clamp match in all five executables (2026-11-27)
+
+Starting from 034a605, ClampInt now matches its complete nine-instruction,
+36-byte body in GAME, TRIAL, MENU, SAVE and boot. The readable shared source is
+src/game.exe/clamp_int.c. A single unsigned difference accumulator retains
+32-bit subtraction wrap; each result assignment follows its bound subtraction,
+and the signed lower-bound test remains first. Equal/reversed bounds and overflow
+retain the original behavior. No conventional min/max replacement, padding,
+register constraint or compiler-profile change is involved.
+
+Five separately linked copies match at GAME 8002f604, TRIAL 8002ec28,
+MENU 80109f08, SAVE 801908fc and boot 80015f48. All five original spans have
+identical bytes. They now build from the same source through config/units.json;
+the five reference inventories and current coverage summaries are updated.
+The old geometry fixture receives only the moved source path; it is not run.
+
+This adds five image-local game-function matches and 180 C text bytes in five
+units. Totals become 1,391 game plus 36 retained SDK instances, 638,668 C text
+bytes / 1,057 units. GAME has 490 game matches / 24 drafts, TRIAL 482 / 41,
+MENU 121 / 12, SAVE 73 / six and boot 50 / three. Handwritten assembly and data
+ownership are unchanged. The remaining game/engine matching gaps, humanisation
+and source/data boundaries remain required; the full goal stays active.
+
+Evidence is ignored under .build/clamp-result-difference-20261127/: source
+probes, five independent match logs, input/span hashes and matches.json.
+Background-colour storage signedness and a channel helper did not resolve
+DrawMap's final branch mismatch; those probes remain unadopted under
+.build/background-signed-storage-20261127/. No SDK recovery or game runtime
+checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored clamp evidence directory retains both logs, verification.json
+and verified aggregate totals. No game runtime checks or SDK recovery were added
+or run; remaining matching and humanisation work stays open.

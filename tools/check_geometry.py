@@ -69,7 +69,7 @@ def check_clamp(original, rebuilt):
     from build import compile_fixture
 
     entry, source = 0x8002F604, 0x801F0000
-    code = compile_fixture(ROOT / "nonmatching/game.exe/clamp_int.c", source)
+    code = compile_fixture(ROOT / "src/game.exe/clamp_int.c", source)
     machines = [Machine(original), Machine(rebuilt), Machine(original)]
     machines[2].cpu.mem_write(source & 0x1FFFFF, code)
     writes = []
