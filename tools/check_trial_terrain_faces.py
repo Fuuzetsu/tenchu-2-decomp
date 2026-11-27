@@ -514,11 +514,6 @@ def main():
     at = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     for path, name, gp in (
         (
-            "trial.exe/terrain_faces",
-            "PrepareTrialTerrainFaces",
-            ("TrialTerrainWorkspace", "TrialTerrainMergeFaces"),
-        ),
-        (
             "trial.exe/terrain_lighting",
             "UpdateTrialTerrainLighting",
             ("TrialTerrainWorkspace",),

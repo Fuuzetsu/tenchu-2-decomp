@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 496 |
-| TRIAL.EXE | 503 |
+| TRIAL.EXE | 504 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,432 |
+| Total, counting shared functions once per image | 1,433 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -128,9 +128,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 18 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 20 game/engine
+complete game source/data ownership or humanisation. TRIAL has 19 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 503 matching C, 20 drafts and six handwritten functions. Twenty-seven
+entries: 504 matching C, 19 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -357,9 +357,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,468 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,432 game-code total.
-Matching C owns 708,456 text bytes in 1,098 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,469 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,433 game-code total.
+Matching C owns 712,328 text bytes in 1,099 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21353,3 +21353,65 @@ match. The canonical source, manifest, compiler profile and matching counts are
 unchanged; this is static negative evidence for the next matching pass. The
 verified implementation state remains the thirteen exact builds and 37 passing
 build-tool tests from 5fe0d48. No game runtime checks ran.
+
+
+## Complete trial terrain-face preparation match (2026-11-28)
+
+Starting from 4fd56b4, PrepareTrialTerrainFaces now matches all 3,872 bytes at
+8004d078..8004df98, including the original 136-byte frame. Source moves from
+nonmatching/trial.exe/terrain_faces.c to src/trial.exe/terrain_faces.c. The
+original code writes a two-by-four short occupancy array on the north, south
+and west sides, although it never reads that array; the east-side omission is
+retained. These are recovered original stores, not artificial frame padding.
+
+Advancing the incoming face pointer while retaining the original face-array
+base recovers the original pointer spill and loop registers. Signed metadata,
+mode/edge predicates, chained vertex clears and shade/vertex/UV assignment order
+recover the remaining instructions. Each slope-merge branch computes its own
+neighbor pointer. Sharing that computation before the branch leaves eighteen
+register-encoding differences; the branch-local calculations match completely.
+No per-function compiler options, fixed registers, volatile barriers or padding
+are used. Neighbor limits, parallel-slope cancellation, shading, animated UVs,
+hidden-side removal and unchecked earlier/later-face merges retain their bytes.
+
+Current coverage is 1,433 matching game-function instances plus 36 retained SDK
+instances, with 67 tracked game drafts. TRIAL has 504 game matches, 19 drafts and
+six handwritten game functions. Its C text is 243,332 bytes / 380 units.
+Aggregate C text is 712,328 bytes / 1,099 units. Data totals remain 12,680 rodata,
+1,421 sdata and 125,347 initialized data bytes in 213 data-only units.
+Ignored .build/terrain-face-preparation-20261128/ retains source variants,
+full-span comparisons, compiler diagnostic dumps, hashes and validation logs.
+The diagnostic object is identical to ordinary pinned compilation. Historical
+fixture lists only drop the moved draft, now present in the source manifest;
+no game runtime checker is imported or run.
+
+Other static investigations remain outside matching coverage and leave their
+canonical drafts unchanged:
+
+- Terrain lighting: corner storage/loops, variation branches and table indexing
+  do not close the height-pointer and live-state differences. Evidence:
+  .build/terrain-light-corner-owner-20261128/.
+- Story-map loading: region ownership, traversal/count control flow and bounds
+  storage improve selected spans but do not recover all original spills or the
+  136-byte frame. Evidence: .build/story-map-owner-flow-20261128/.
+- Model RGB locals: meaningful component storage does not explain the original
+  unused 32-byte frame. Evidence: .build/model-rgb-locals-20261128/.
+- Mission play-list: flag access, port-value and publication forms retain the
+  card-request differences. Evidence: .build/play-flags-value-20261128/.
+- Placement-kind search: conditional result/exit forms remain nonmatching.
+  Evidence: .build/placement-search-conditional-20261128/.
+- Object footprint: edge/coordinate lifetimes and ordinary coordinate helpers
+  do not resolve its register allocation. Evidence:
+  .build/footprint-local-storage-20261128/.
+- Patrol stepping: complete directional-predicate helpers do not recover the
+  shared rejection/success layout. Evidence:
+  .build/patrol-step-predicates-20261128/.
+
+Continue matching the remaining main/trial engine, standalone and module code
+before humanisation. Terrain chunk construction and lighting remain drafts;
+whole-image source/data ownership also remains open. SDK recovery and game
+runtime checks remain outside the work. The full goal is active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

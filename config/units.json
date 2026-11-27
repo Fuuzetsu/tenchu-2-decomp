@@ -8586,6 +8586,18 @@
       ]
     },
     {
+      "start": "0x3b878",
+      "size": 3872,
+      "source": "src/trial.exe/terrain_faces.c",
+      "functions": [
+        "PrepareTrialTerrainFaces"
+      ],
+      "gp_externs": [
+        "TrialTerrainMergeFaces",
+        "TrialTerrainWorkspace"
+      ]
+    },
+    {
       "start": "0x3d950",
       "size": 444,
       "source": "src/trial.exe/terrain_build.c",

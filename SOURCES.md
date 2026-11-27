@@ -24873,3 +24873,43 @@ span at 800cc3c8, through tools/match.py. Ignored evidence is in
 .build/progress-save-owners-20261128/. Payload-owner/helper and entry-structure
 variants remain nonmatching; no source identity, coverage increase or compiler
 exception is inferred. No sibling code is imported for these probes.
+
+
+## Trial terrain-face preparation exact source (2026-11-28)
+
+Primary evidence is Japanese TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+PrepareTrialTerrainFaces at 8004d078..8004df98 now matches all 3,872 bytes from
+src/trial.exe/terrain_faces.c with the pinned GCC 2.8.1 / maspsx profile.
+TrialTerrainMergeFaces and TrialTerrainWorkspace retain their GP-relative
+accesses. The existing chunk-builder call at 8004ed30 and editor call at
+800cea6c establish the consumers; no new data span or SDK implementation is added.
+
+Original halfword stores establish an otherwise unread two-by-four occupancy
+array at stack offset 0x20, between the neighbor-limit array and height pairs.
+The north/south/west loops store height!=0; the east loop does not. Recovering
+these stores and the advancing incoming face pointer produces the original
+136-byte frame and the first 2,588 identical bytes. Source assignment order and
+signed metadata recover the complete cull/merge instruction sequence. Separate
+neighbor-pointer calculation in each slope-merge branch closes the final eighteen
+register-encoding differences. The full byte match establishes the implementation;
+it does not prove the developers' exact type names or source spelling.
+
+Ignored evidence is .build/terrain-face-preparation-20261128/, including canonical
+hashes and full-span comparisons. The compiler diagnostic object is identical
+to ordinary pinned compilation. Canonical hashes:
+source 434030cc6976f4af172653d812d4bdcce882691edaae59e810eb4d9ece4d8e6e;
+text 774b462705bb15beb8e986d09767ee0f6654505d0732a7dfd705fa97c65eb571.
+
+The additional negative matching investigations are listed in PLAN.md. Context
+inspection of src/main.exe/STAGE.C and 3DCTRL.C in read-only ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies no imported implementation or
+justification for unexplained local storage. Register-allocation diagnostics also
+consult docs/compiler-facts.md in read-only ../tenchu-decomp-glitch-research at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511. No sibling repository is modified;
+../tenchu-shinobi-gaisen-pc remains absent. No game runtime checker is imported
+or run, and no new humanisation pass is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

@@ -605,11 +605,6 @@ def main():
             ("TrialTerrainMergeFaces",),
         ),
         (
-            "trial.exe/terrain_faces",
-            "PrepareTrialTerrainFaces",
-            ("TrialTerrainWorkspace", "TrialTerrainMergeFaces"),
-        ),
-        (
             "trial.exe/terrain_lighting",
             "UpdateTrialTerrainLighting",
             ("TrialTerrainWorkspace",),
