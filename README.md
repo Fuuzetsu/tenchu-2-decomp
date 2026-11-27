@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,350 matching game C functions across thirteen images**, counting shared
+There are **1,351 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -70,15 +70,18 @@ label catalogs also match; its stealth and objective bits are named through
 mission, HUD and AI consumers. The file-transfer controller now matches, including its separate refresh and
 accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
-The trial map editor now has 31 matching functions / 17,824 text bytes,
+The trial map editor now has 32 matching functions / 18,516 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
-prompt, cursor projection, panels, HUD and smaller drawing/control helpers.
-Its resource strings, panel/HUD initializers and height/slope tables also match.
-Seven complete drafts and four unrecovered bodies remain in the 42-function
-provisional census. The main loop draft is 1,496 bytes against the original
-1,508; the actor-choice builder and actor palette differ only in register
-allocation. The scene, terrain palette, placement-model and patrol rendering
-remain to recover.
+prompt, cursor projection, panels, HUD, placement-model drawing and smaller
+control helpers. Its resource strings, panel/HUD initializers, height/slope
+tables, placement/preview scales and route-icon offsets also match.
+All 42 functions in the provisional census now have complete source: 32 matches
+and ten nonmatching drafts. The main loop draft is 1,496 bytes against the
+original 1,508; the actor-choice builder and actor palette differ only in register
+allocation. The new scene and terrain palette drafts have their original body
+lengths and stack sizes; the scene retains seven arithmetic-scheduling differences.
+Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
+Data ownership, boundary review and matching the remaining drafts are unfinished.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and

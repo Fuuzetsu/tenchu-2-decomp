@@ -21154,3 +21154,77 @@ all 37 build-tool tests and Python lint/format pass. No game runtime checks,
 emulation or fixtures were added or run. Four editor bodies remain unrecovered:
 the scene, terrain palette, placement-model drawing and patrol drawing; source
 and data recovery across the full project are incomplete.
+
+
+## Trial editor placement and remaining renderers (2026-11-27)
+
+Recovered from this repository at c6c6faf using the hash-verified Japanese
+trial/mapmake.bin (load 800cc2c8; SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528) and
+its resident TRIAL.EXE bindings. The original listings remain ignored under
+.build/disasm/trial/mapmake.bin/functions/.
+
+src/trial/mapmake.bin/placement_model.c matches the complete 692-byte
+DrawTrialEditorPlacement at 800d0a9c, called by the scene renderer at 800cef74.
+It copies the original 180-byte model and 88-byte part, applies the cell height,
+uses the first packed route command for facing and publishes the temporary model
+before drawing. Patrol mode retains the selected placement plus kinds 18 and 19.
+Those names are established by the resident eight-byte catalog at 8007b09c:
+18 = 圭, category 3; 19 = 関谷直忠, category 4; 144 = 密書, category 10.
+The catalog search and its sentinel-category fallthrough are preserved.
+The document marker has the original larger scale.
+
+The following three data-only sources match their full original spans:
+
+| Source | Original span | Contents and consumers |
+| --- | --- | --- |
+| placement_scales.c | 800d4038, 32 bytes | VECTOR scales {2048,2048,2048,0} and {6144,6144,6144,0}; scene, placement and patrol drawing |
+| palette_scales.c | 800d4120, 48 bytes | VECTOR scales 40, 29 and 68, each repeated for XYZ with zero pad; terrain/object strip and enlarged brush preview |
+| route_icon_offsets.c | 800d4160, 16 bytes | Four short X/Z offsets {0,1000}, {1000,0}, {0,-1000}, {-1000,0}; route-action icon facing |
+
+All remaining proposed editor renderer bodies now have complete C under
+nonmatching/trial/mapmake.bin:
+
+- scene.c / DrawTrialEditorScene: 800ce7c0, 2,108 bytes, called at
+  800cdba0/800cde18/800ce10c. The source retains the 11x11 view, live face-count
+  copy/shading, selected-cell colour bank changes, terrain/object transforms,
+  cosine cursor animation, placement draw and deferred cursor matrix. It emits
+  2,108 bytes with the original 136-byte frame. Seven instruction differences
+  remain in the placement of the 1,500-unit cursor bias; none are counted as
+  matching coverage. Model-header scratch at 800d4ae8 and face scratch at
+  800d4560 have typed bindings, not claimed initialized-data ownership/capacity.
+- terrain_palette.c / DrawTrialEditorTerrainPalette: 800cf5e4, 2,232 bytes,
+  called at 800ce810. It retains five cyclic models, selected rotation, label
+  delimiters, live height-icon/backdrop accesses, terrain/object brush selection,
+  rotations, lift and scales. It emits the original 2,232 bytes and 272-byte
+  frame, with address-hoisting, register-allocation and scheduling differences.
+  Rotation state at 800d411c remains preserved data. Its SDK call at 80063030
+  reads SVECTOR components and builds a MATRIX; SdkBuildEulerMatrix is a
+  descriptive opaque binding, not a claimed PsyQ name or recovered library
+  implementation. The entry is distinct from the existing RotMatrix binding.
+- patrol_draw.c / DrawTrialEditorPatrol: 800d0d50, 1,968 bytes, called at
+  800cde84/800ce178. It retains packed movement/facing/actions, unchecked map
+  indexing, marker and stacked icon transforms, projection and visible-window
+  gates, line depth, ten-tick preview progression and the 160-command display.
+  It emits 1,948 bytes with the original 120-byte frame; expression reuse and
+  scheduling remain different. The two projected short pairs occupy one
+  eight-byte local record, consistent with original offsets 18/1c.
+
+Read-only T1 context consulted:
+../tenchu-decomp/src/trial.exe/DrawTrialEditorCharacters.c at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its viewport/placement concepts
+provide context only; no direct code import or cross-game instruction identity
+is claimed. The T2 behavior, names and bindings above follow its own instructions,
+callers, catalog and data. No sibling repository was modified.
+
+The 42-entry provisional editor census now has 32 matching functions and ten
+complete nonmatching drafts. Further matching and data/boundary recovery remain
+required. Individual static comparisons and required build-tool verification
+logs stay ignored under .build/trial-editor-renderers-20261127/. No game runtime
+checks, emulation, replay or fixtures were added or run, and no SDK implementation
+was recovered in this increment.
+
+Required ./dev.sh ./Build check-all passes for all thirteen images, and
+./dev.sh ./Build test passes all 37 build-tool tests plus Python lint/format
+for 297 files. The three drafts above are compiled separately for their stated
+sizes/differences and remain excluded from matching coverage.

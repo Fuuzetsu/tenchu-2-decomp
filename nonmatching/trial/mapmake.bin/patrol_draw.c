@@ -1,0 +1,141 @@
+#include "trial_editor.h"
+#include "model_draw.h"
+#include "sdk_sprite.h"
+#include "screen_effect.h"
+#include "hud.h"
+
+void DrawTrialEditorPatrol(short editing)
+{
+    short points[2][2]; /* Current and preceding projected positions. */
+    TrialMapPlacement *placement;
+    TrialMapCell *cell;
+    ModelInstance **icon;
+    int index, column, row, height, step, depth, previous_depth;
+    short facing, action, stationary, stacked = 0;
+    unsigned char direction;
+
+    if (!editing) {
+        cell = &TrialMapLayout[TrialEditorCursor[1]][TrialEditorCursor[0]];
+        index = cell->placement;
+    } else
+        index = TrialEditorPatrolPlacement;
+    placement = &TrialMapPlacements[index];
+    column = placement->column;
+    row = placement->row;
+    cell = &TrialMapLayout[row][column];
+    if (cell->action & 0x400)
+        height = (cell->heights & 255) * 500;
+    else
+        height = -((cell->heights >> 8) * 500);
+    TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[0] =
+        (column * 2000 - 31000) >> 1;
+    TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[2] =
+        (31000 - row * 2000) >> 1;
+    TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
+    TrialEditorPatrolMarkerModel->parts[0].rotation.vy =
+        (placement->route[0] & 12) << 8;
+    TrialEditorPatrolMarkerModel->root.coord.flg = 0;
+    UpdateModelPart(&TrialEditorPatrolMarkerModel->parts[0]);
+    ScaleMatrix(&TrialEditorPatrolMarkerModel->parts[0].coord.coord,
+                &TrialEditorPlacementScale);
+    depth = ProjectModelPoint(&TrialEditorPatrolMarkerModel->parts[0].coord,
+                              (long *)points[0]);
+    ModelDrawMode = 1;
+    if (!editing)
+        DrawModelInstance(TrialEditorPatrolMarkerModel);
+    for (step = 0; step < placement->route_count; step++) {
+        stationary = placement->route[step] >> 7;
+        facing = (placement->route[step] & 12) >> 2;
+        action = (placement->route[step] & 0x70) >> 4;
+        direction = placement->route[step] & 3;
+        if (!stationary) {
+            if (direction == 0)
+                row--;
+            else if (direction == 1)
+                column++;
+            else if (direction == 2)
+                row++;
+            else if (direction == 3)
+                column--;
+            stacked = 0;
+        } else if (editing)
+            stacked++;
+        if (!stationary)
+            facing = direction;
+        if (!editing && step == TrialEditorPatrolPreviewStep)
+            DrawTrialPlacementDot(0, column - 150, row - 98);
+        cell = &TrialMapLayout[row][column];
+        if (cell->action & 0x400)
+            height = (cell->heights & 255) * 500;
+        else
+            height = -((cell->heights >> 8) * 500);
+        TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[0] =
+            (column * 2000 - 31000) >> 1;
+        TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[2] =
+            (31000 - row * 2000) >> 1;
+        TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
+        if (step == placement->route_count - 1) {
+            if (editing)
+                facing = TrialEditorPatrolFacing;
+        } else if (step != 0 && TrialEditorPatrolPreviewDirection <= 0)
+            facing = (facing + 2) & 3;
+        TrialEditorPatrolMarkerModel->parts[0].rotation.vy = facing << 10;
+        TrialEditorPatrolMarkerModel->root.coord.flg = 0;
+        UpdateModelPart(&TrialEditorPatrolMarkerModel->parts[0]);
+        ScaleMatrix(&TrialEditorPatrolMarkerModel->parts[0].coord.coord,
+                    &TrialEditorPlacementScale);
+        points[1][0] = points[0][0];
+        points[1][1] = points[0][1];
+        previous_depth = depth;
+        depth = ProjectModelPoint(&TrialEditorPatrolMarkerModel->parts[0].coord,
+                                  (long *)points[0]);
+        if (column >= TrialEditorVisibleOrigin[0] &&
+            column < TrialEditorVisibleOrigin[0] + 11 &&
+            row >= TrialEditorVisibleOrigin[1] &&
+            row < TrialEditorVisibleOrigin[1] + 11) {
+            if (editing == 1 || (!editing && step == TrialEditorPatrolPreviewStep)) {
+                if (editing == 1 || !stationary)
+                    DrawModelInstance(TrialEditorPatrolMarkerModel);
+                if (action) {
+                    int icon_direction;
+                    short icon_index = action - 1;
+                    icon = &TrialEditorRouteModels[icon_index];
+                    icon_direction = (placement->route[step] & 12) >> 2;
+                    (*icon)->parts[0].coord.coord.t[0] =
+                        (column * 2000 +
+                         (TrialEditorRouteIconOffsets[icon_direction][0] - 31000)) >> 1;
+                    (*icon)->parts[0].coord.coord.t[2] =
+                        ((TrialEditorRouteIconOffsets[icon_direction][1] + 31000) -
+                         row * 2000) >> 1;
+                    (*icon)->parts[0].coord.coord.t[1] = height - (stacked * 40 + 160);
+                    (*icon)->parts[0].rotation.vy = icon_direction << 10;
+                    (*icon)->root.coord.flg = 0;
+                    UpdateModelPart(&(*icon)->parts[0]);
+                    ScaleMatrix(&(*icon)->parts[0].coord.coord, &TrialEditorPlacementScale);
+                    DrawModelInstance(*icon);
+                }
+            }
+            if (depth >= 0 && previous_depth >= 0)
+                DrawTrialPatrolLine(points[0][0], points[0][1], points[1][0], points[1][1],
+                    previous_depth < depth ? previous_depth + 4 : depth + 4);
+        }
+    }
+    if (!editing) {
+        if (GameTick % 10 == 0 && placement->route_count >= 2) {
+            TrialEditorPatrolPreviewStep += TrialEditorPatrolPreviewDirection;
+            if (TrialEditorPatrolPreviewStep > placement->route_count - 1) {
+                TrialEditorPatrolPreviewStep = placement->route_count - 1;
+                if (column == placement->column && row == placement->row) {
+                    TrialEditorPatrolPreviewDirection = 1;
+                    TrialEditorPatrolPreviewStep = 0;
+                } else
+                    TrialEditorPatrolPreviewDirection = -1;
+            } else if (TrialEditorPatrolPreviewStep < 0) {
+                TrialEditorPatrolPreviewDirection = 1;
+                TrialEditorPatrolPreviewStep++;
+            }
+        }
+    }
+    if (editing == 1)
+        DrawHudNumber(160 - placement->route_count, -115, 95, 0);
+}

@@ -9751,6 +9751,14 @@
       }
     },
     {
+      "start": "0x47d4",
+      "size": 692,
+      "source": "src/trial/mapmake.bin/placement_model.c",
+      "functions": [
+        "DrawTrialEditorPlacement"
+      ]
+    },
+    {
       "start": "0x5238",
       "size": 316,
       "source": "src/trial/mapmake.bin/tool_control.c",
@@ -9855,6 +9863,14 @@
       ]
     },
     {
+      "source": "src/trial/mapmake.bin/placement_scales.c",
+      "functions": [],
+      "data": {
+        "start": "0x7d70",
+        "size": 32
+      }
+    },
+    {
       "source": "src/trial/mapmake.bin/cursor_slopes.c",
       "functions": [],
       "data": {
@@ -9871,10 +9887,26 @@
       }
     },
     {
+      "source": "src/trial/mapmake.bin/palette_scales.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e58",
+        "size": 48
+      }
+    },
+    {
       "source": "src/trial/mapmake.bin/height_bar_counts.c",
       "functions": [],
       "data": {
         "start": "0x7e88",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/route_icon_offsets.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e98",
         "size": 16
       }
     }

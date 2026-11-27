@@ -1,6 +1,20 @@
 /* JP trial map-building overlay; inherited main-image symbols and GP. */
 INCLUDE "config/trial.exe.symbols.ld"
 
+PROVIDE(DrawTrialEditorPlacement = 0x800d0a9c);
+PROVIDE(TrialEditorPlacementScale = 0x800d4038);
+PROVIDE(TrialEditorDocumentScale = 0x800d4048);
+PROVIDE(TrialEditorDrawModel = 0x800d4a30);
+PROVIDE(TrialEditorTerrainHeader = 0x800d4ae8);
+PROVIDE(TrialEditorTerrainFaces = 0x800d4560);
+PROVIDE(DrawTrialEditorTerrainPalette = 0x800cf5e4);
+PROVIDE(TrialEditorPaletteRotation = 0x800d411c);
+PROVIDE(TrialEditorPreviewScale = 0x800d4120);
+PROVIDE(TrialEditorTerrainPaletteScale = 0x800d4130);
+PROVIDE(TrialEditorLowObjectPreviewScale = 0x800d4140);
+PROVIDE(TrialEditorRouteIconOffsets = 0x800d4160);
+PROVIDE(SdkBuildEulerMatrix = 0x80063030);
+
 PROVIDE(InitTrialEditor = 0x800cc6e0);
 PROVIDE(FreeTrialEditor = 0x800cd874);
 PROVIDE(ConfirmTrialEditorSave = 0x800cdb54);

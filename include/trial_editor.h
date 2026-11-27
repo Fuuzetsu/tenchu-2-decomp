@@ -22,6 +22,13 @@ enum TrialEditorCommand {
     TRIAL_EDITOR_COMMAND_EXIT
 };
 
+/* IDs and names from the resident trial placement catalog. */
+enum TrialEditorPlacementKind {
+    TRIAL_PLACEMENT_KEI = 18,
+    TRIAL_PLACEMENT_SEKIYA = 19,
+    TRIAL_PLACEMENT_DOCUMENT = 144
+};
+
 /* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
  * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
@@ -103,6 +110,17 @@ extern POLY_F4 TrialEditorCursorQuad;
 extern SVECTOR TrialEditorCursorCorners[4];
 extern VECTOR TrialEditorCursorWorldPosition;
 extern short TrialEditorCursorSlopeHeights[3][4];
+extern VECTOR TrialEditorPlacementScale, TrialEditorDocumentScale;
+extern ModelInstance TrialEditorDrawModel;
+extern ModelHeader TrialEditorTerrainHeader;
+extern ModelFace TrialEditorTerrainFaces[];
+extern short TrialEditorPaletteRotation;
+extern VECTOR TrialEditorPreviewScale, TrialEditorTerrainPaletteScale;
+extern VECTOR TrialEditorLowObjectPreviewScale;
+extern short TrialEditorRouteIconOffsets[4][2];
+/* Opaque resident SDK entry at 80063030, distinct from RotMatrix. Its original
+ * library name/order has not yet been established; this caller uses SVECTOR. */
+MATRIX *SdkBuildEulerMatrix(SVECTOR *rotation, MATRIX *matrix);
 
 void PackTrialMap(void);
 void InitTrialEditor(short map);
@@ -115,6 +133,7 @@ short UpdateTrialEditorTools(void);
 void DrawTrialEditorScene(void);
 void DrawTrialEditorCursor(void);
 void DrawTrialEditorPanels(void);
+void DrawTrialEditorPlacement(ModelPart *part, TrialMapCell *cell);
 void DrawTrialEditorPatrol(short editing);
 void UpdateTrialEditorVisibleOrigin(void);
 int GetTrialEditorHeightIndex(short heights);
@@ -123,6 +142,7 @@ void DrawTrialPatrolLine(short x0, short y0, short x1, short y1, short depth);
 void DrawTrialPlacementDot(TrialMapPlacement *placement, short x, short y);
 void DrawTrialEditorHUD(void);
 void DrawTrialEditorActorPalette(void);
+void DrawTrialEditorTerrainPalette(void);
 void ResetTrialMissionData(void);
 int ResetTrialMissionPlacements(short reset);
 unsigned char FindTrialEditorActorKind(unsigned char kind);

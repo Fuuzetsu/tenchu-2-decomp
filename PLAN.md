@@ -42,14 +42,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
-| trial/mapmake.bin | 31 |
+| trial/mapmake.bin | 32 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,350 |
+| Total, counting shared functions once per image | 1,351 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -61,15 +61,19 @@ creators, fifteen inert dispatch handlers and the complete 29-entry item table
 now match. The count of drafts includes two existing shared bodies omitted from
 earlier reference counts; source matching has not regressed.
 The event module has four drafts, the game data module one, and the trial map
-editor seven. The map editor has 31 matching functions / 17,824 text bytes,
-221 rodata bytes and 56 data bytes. Its resource initialization/shutdown,
-command menu, save-before-exit prompt, cursor projection and panels now match,
-as do the previously recovered HUD and smaller drawing/control functions.
-The main editor loop has a complete 1,496-byte draft against 1,508 original;
-address reuse and register allocation remain different. The actor-choice builder
-and palette have complete drafts with only register-allocation differences.
-Four of its 42 proposed bodies remain unrecovered: the scene, terrain palette,
-placement-model and patrol rendering. Shared engine C now builds in menu, save and boot. MENU's startup
+editor ten. The map editor has 32 matching functions / 18,516 text bytes,
+221 rodata bytes and 152 data bytes. Its resource initialization/shutdown,
+command menu, save-before-exit prompt, cursor projection, panels and placement
+renderer now match, as do the previously recovered HUD and smaller drawing/control
+functions. All 42 proposed editor bodies now have complete source. The main
+editor loop has a 1,496-byte draft against 1,508 original; address reuse and
+register allocation remain different. The actor-choice builder and palette
+have only register-allocation differences. The scene draft emits the original
+2,108 bytes and 136-byte frame, with seven arithmetic-scheduling differences;
+the terrain palette emits the original 2,232 bytes and 272-byte frame. Patrol
+drawing emits 1,948 against 1,968 bytes with its original 120-byte frame. These
+three renderers remain nonmatching, and complete data ownership is still open.
+Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
@@ -197,9 +201,9 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
-The total of 1,380 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,344 game-code total.
-Matching C owns 624,036 text bytes in 1,019 units. All thirteen images pass exact
+The total of 1,387 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,351 game-code total.
+Matching C owns 630,908 text bytes in 1,026 units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18245,3 +18249,42 @@ active and incomplete; matching and humanisation are the completion criteria.
 Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. No game runtime verification is added or performed.
+
+
+## Trial editor placement matching and complete renderer drafts (2026-11-27)
+
+Starting from c6c6faf, DrawTrialEditorPlacement at 800d0a9c now matches all
+692 bytes. It preserves the patrol-only selection gate and Kei/Sekiya exceptions,
+original catalog lookup, half-scale placement position, first-command facing
+and larger document-marker scale. The host catalog supplies the T2 IDs/names;
+no T1 identity is assumed. Three new data-only sources match 96 bytes of
+placement/preview scales and cardinal route-icon offsets.
+
+The remaining three proposed renderer bodies now have complete readable C:
+
+- DrawTrialEditorScene at 800ce7c0 / 2,108 bytes: terrain face copying/shading,
+  selected-cell colour banks, object/model placement, cosine cursor animation,
+  deferred cursor and panels. The C has the original length and 136-byte frame;
+  seven instructions differ where the compiler subtracts the 1,500-unit bobbing
+  bias before the cosine term instead of adding it to that term first.
+- DrawTrialEditorTerrainPalette at 800cf5e4 / 2,232 bytes: cyclic five-model
+  strip, spinning selection, text, terrain/object height icons and brush preview.
+  The C has the original length and 272-byte frame. Address hoisting, register
+  allocation and scheduling still differ. The SDK rotation call at 80063030
+  is an opaque typed binding; its library name/order is deliberately unresolved.
+- DrawTrialEditorPatrol at 800d0d50 / 1,968 bytes: packed movement/facing/action
+  traversal, projected lines, stacked route icons, visibility clipping, preview
+  ping-pong/loop state and remaining-command display. The C emits 1,948 bytes
+  with the original 120-byte frame; expression reuse and scheduling still differ.
+
+The provisional map-editor census is now fully sourced: 32 matching functions
+and ten complete nonmatching drafts, with no proposed body left without source.
+This is not completion: match those ten drafts, recover the remaining initialized
+state/strings and review boundaries. No SDK source or game runtime checks were
+added. Only static compilation/byte comparison and the required build-tool suite
+are used. Global C totals become 1,351 game plus 36 retained SDK functions,
+630,908 text bytes in 1,026 units, 8,222 rodata, 1,104 sdata and 97,875 data bytes
+in 142 data-only units. Required ./dev.sh ./Build check-all passes exact byte
+comparisons for all thirteen images; ./dev.sh ./Build test passes all 37
+build-tool tests and Python lint/format for 297 files. Evidence stays ignored in
+.build/trial-editor-renderers-20261127/.
