@@ -21787,3 +21787,21 @@ Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. All five complete lookup comparisons retain the 37 documented
 stack words; no draft is promoted and no game runtime checks were run.
+
+### Mission-play request ownership comparison (2026-11-28)
+
+The canonical mission-play list remains unchanged at sixteen differing words.
+Explicit request-owner pointers, direct port expressions, declaration scopes and
+signed/unsigned or bounded/unbounded flag declarations do not close the request
+region. A view of the actual adjacent card-request fields, combined with reading
+the flags before port publication and writing them afterward, reduces the
+comparison to thirteen words, with three instructions still different after
+aligning the listings. The remaining differences concern the port-address high
+register and decrement scheduling.
+
+This candidate is not exact and is not adopted. The useful new evidence is the
+flag-load/port-store/flag-store dependency, rather than a new match or a reason
+to introduce a compiler exception. Ignored probes and complete differences are
+in .build/play-request-ownership-20261128/evidence.json and adjacent files.
+Continue from that dependency when revisiting this draft. The preceding shared
+disc-lookup improvement is committed as ad9b6ac; matching coverage is unchanged.

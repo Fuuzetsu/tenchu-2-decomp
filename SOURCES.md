@@ -25220,3 +25220,23 @@ Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. All five complete lookup comparisons retain the 37 documented
 stack words; no draft is promoted and no game runtime checks were run.
+
+### Mission-play request ownership comparison (2026-11-28)
+
+Static evidence is UpdateTrialMissionPlayList in JP trial/menulay.bin at
+800cce18..800cdbf0 / 3,544 bytes, particularly 800cd0a0..800cd0e0. The original
+reads the selected flag word, stores the selected port, then commits the updated
+flags. Canonical source remains unchanged at sixteen differing words.
+
+A candidate uses the established contiguous request fields at resident
+80083fbc/80083fc0/80083fc4 (port, last port, operation), preserving separate flag
+read/write operations around port publication. It emits 3,544 bytes with thirteen
+differing words, reducing the aligned difference to the port-address high value
+and port-decrement placement. It is not a full match and the type view is not
+adopted. The canonical plain source remains the implementation starting point.
+
+Ignored .build/play-request-ownership-20261128/evidence.json records both source
+hashes, the candidate text hash and all remaining instructions. Adjacent probes
+reject declaration bounds/types, direct port expressions, pointer owners and
+inline request helpers as complete fixes. No source, linker alias, compiler
+profile, SDK recovery, runtime check or humanisation change is retained.
