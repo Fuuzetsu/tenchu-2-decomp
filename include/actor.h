@@ -133,7 +133,8 @@ enum ActorProbeDirection { ACTOR_AHEAD, ACTOR_BEHIND, ACTOR_LEFT, ACTOR_RIGHT };
 typedef struct ActorThinking {
     short id, target_angle;
     unsigned char input_ticks, pause_ticks, behavior, phase;
-    short idle_wait, visibility;
+    short idle_wait;
+    short visibility; /* Last nonzero ActorSightResult. */
     short player_angle, decision_code;
     unsigned short floor_materials[4];
     int target_distance;

@@ -37,7 +37,7 @@ void UpdateMapObjectContacts(void)
                         MapObjectActions[MapDynamicObjects[i].action].state = 0x8000;
                         RumbleActor(ActorCollisions[contact].owner, 1, 3);
                         PlayActorSound(PlayerActor->position, 0x3e);
-                        SetActorAlertPosition(3, PlayerActor->position);
+                        SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, PlayerActor->position);
                     }
                     break;
                 case 6:
@@ -206,7 +206,8 @@ void UpdateMapObjectContacts(void)
                         MapDynamicObjects[i].model = -1;
                         MapDynamicObjects[i].kind = -1;
                         ActorCollisions[MapDynamicObjects[i].part.rotation.pad].offset.flags = 0x5007;
-                        SetActorAlertPosition(3, &MapDynamicObjects[i].position);
+                        SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION,
+                            &MapDynamicObjects[i].position);
                     }
                     break;
                 case 0:

@@ -1,12 +1,12 @@
 #include "actor_ai.h"
 
-void SetActorAlert(short cause)
+void SetActorAlert(short duration_mode)
 {
-    if (cause < 0)
-        ActorAlertTimer = -cause;
-    else if (cause == 1)
+    if (duration_mode < 0)
+        ActorAlertTimer = -duration_mode;
+    else if (duration_mode == ACTOR_ALERT_HALF_DURATION)
         ActorAlertTimer = ActorAlertDurations[GameDifficulty - 1] >> 1;
-    else if (cause == 2)
+    else if (duration_mode == ACTOR_ALERT_THREE_QUARTER_DURATION)
         ActorAlertTimer = (ActorAlertDurations[GameDifficulty - 1] * 3) >> 2;
     else
         ActorAlertTimer = ActorAlertDurations[GameDifficulty - 1];

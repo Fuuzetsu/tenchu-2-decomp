@@ -16,7 +16,7 @@ int CheckActorSight(Actor *actor)
     position = *actor->position;
     thinking = &actor->thinking;
     if (!actor->target)
-        return 0;
+        return ACTOR_SIGHT_UNCHANGED;
     target = actor->target;
 
     delta.vx = target->position->vx - position.vx;
@@ -34,31 +34,31 @@ int CheckActorSight(Actor *actor)
     player_delta.vz = actor->position->vz - PlayerActor->position->vz;
     thinking->player_angle = GetDirection(player_delta.vx, player_delta.vz, PlayerActor->rotation->vy);
     if ((GameTick + thinking->id) & 31)
-        return 0;
+        return ACTOR_SIGHT_UNCHANGED;
     if (CurrentActor->state == ACTOR_STATE_LEDGE || target->motion.action == 0x804 ||
         target->motion.action == 0x400 ||
         (target->motion.action == 0x702 && delta.vy > 0))
-        return 0;
+        return ACTOR_SIGHT_UNCHANGED;
 
     crouched = target->state == ACTOR_STATE_CROUCH || target->state == ACTOR_STATE_WALL;
     if (target->state == ACTOR_STATE_LEDGE && delta.vy >= 0)
-        return -2;
+        return ACTOR_SIGHT_LOST;
     vertical_limit = thinking->target_distance * 3 / 5;
     if ((CurrentActor->weapon->kind >> 12) != 4)
     {
         if (abs(delta.vy) >= vertical_limit)
-            return -2;
+            return ACTOR_SIGHT_LOST;
         if (abs(delta.vy) <= vertical_limit && delta.vy < -3500)
-            return -2;
+            return ACTOR_SIGHT_LOST;
     }
     if (thinking->target_distance >= ActorSightRanges[crouched].forget)
-        return -2;
+        return ACTOR_SIGHT_LOST;
     if (ActorFacingAngle < 700)
     {
         if (ActorFacingAngle >= 350 && crouched)
-            return -1;
+            return ACTOR_SIGHT_UNSEEN;
         if (target->motion.action == 0x536 && actor->state != ACTOR_STATE_WATER)
-            return -2;
+            return ACTOR_SIGHT_LOST;
         ActorSightRanges[0].notice = actor->sight_range;
         ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
         if (crouched && (short)FindNearbyCollision(0, 0) != -1)
@@ -67,7 +67,7 @@ int CheckActorSight(Actor *actor)
             ActorSightRanges[1].notice >>= 1;
         }
         if (thinking->target_distance >= ActorSightRanges[crouched].notice)
-            return -1;
+            return ACTOR_SIGHT_UNSEEN;
 
         position.vy -= (short)actor->height;
         if (target->flags & ACTOR_IN_WATER)
@@ -96,19 +96,21 @@ int CheckActorSight(Actor *actor)
         }
         TerrainCurrentNode = 0;
         if (TraceTerrainRay(&position, &step, count))
-            return -2;
+            return ACTOR_SIGHT_LOST;
         if (ConcealmentMode < 3 && (ConcealmentMode < 2 || (CurrentActor->kind & 0xe0) == 0xe0))
             actor->destination = *actor->target->position;
         if ((CurrentActor->weapon->kind >> 12) != 4)
         {
-            result = thinking->target_distance < ActorSightRanges[crouched].recognize ? 1 : 2;
+            result = thinking->target_distance < ActorSightRanges[crouched].recognize ?
+                     ACTOR_SIGHT_RECOGNIZED : ACTOR_SIGHT_NOTICED;
         }
         else
         {
             result = SquareRoot0(delta.vx * delta.vx + delta.vz * delta.vz) <
-                     ActorSightRanges[crouched].recognize - 1500 ? 1 : 2;
+                     ActorSightRanges[crouched].recognize - 1500 ?
+                     ACTOR_SIGHT_RECOGNIZED : ACTOR_SIGHT_NOTICED;
         }
         return result;
     }
-    return -1;
+    return ACTOR_SIGHT_UNSEEN;
 }

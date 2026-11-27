@@ -53,7 +53,7 @@ void ControlShuriken(ItemSlot *slot)
         SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
         if (object->owner == PlayerActor)
-            SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+            SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION, (VECTOR *)object->part.coord.coord.t);
         if (object->trail) {
             UpdateWeaponTrail(object->trail, 0);
             object->trail = 0;
@@ -111,7 +111,8 @@ void ControlShuriken(ItemSlot *slot)
                         (object->part.coord.coord.t[2] + ActorCollisions[collision].part->coord.coord.t[2]) >> 1);
                     SpawnImpactParticles(&direction, &object->velocity);
                     if (object->owner == PlayerActor)
-                        SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+                        SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION,
+                            (VECTOR *)object->part.coord.coord.t);
                     PlayActorSound((VECTOR *)object->part.coord.coord.t, 31);
                 }
                 SetModelPartCollision(&object->part, 0);
@@ -124,7 +125,8 @@ void ControlShuriken(ItemSlot *slot)
                 if (object->state) {
                     SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &object->velocity);
                     if (object->owner == PlayerActor)
-                        SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+                        SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION,
+                            (VECTOR *)object->part.coord.coord.t);
                     PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
                 }
                 object->state = 0;

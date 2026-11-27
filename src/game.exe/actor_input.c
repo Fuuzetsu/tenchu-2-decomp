@@ -179,7 +179,7 @@ short UpdateCurrentActorInput(void)
             ActorNearestDistance = -32768;
             ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
             if (!LOCAL_ALERT_ACTOR(CurrentActor))
-                SetActorAlert(2);
+                SetActorAlert(ACTOR_ALERT_THREE_QUARTER_DURATION);
         }
         input = ThinkActorConfusion();
         UpdatePadHistory(&CurrentActor->pad, input);
@@ -210,15 +210,15 @@ short UpdateCurrentActorInput(void)
     if (!LOCAL_ALERT_ACTOR(CurrentActor))
     {
         if (ConcealmentMode >= 3 || (ConcealmentMode >= 2 && (CurrentActor->kind & 0xe0) != 0xe0))
-            ActorVisibility = -2;
+            ActorVisibility = ACTOR_SIGHT_LOST;
         else if (ActorAlertTimer)
         {
             if (ActorAlertTimer == 1)
-                ActorVisibility = -1;
+                ActorVisibility = ACTOR_SIGHT_UNSEEN;
             else if (!(ActorThinkingFlags & ACTOR_AWARENESS_MASK))
-                ActorVisibility = 2;
-            else if (ActorVisibility == 2)
-                ActorVisibility = 1;
+                ActorVisibility = ACTOR_SIGHT_NOTICED;
+            else if (ActorVisibility == ACTOR_SIGHT_NOTICED)
+                ActorVisibility = ACTOR_SIGHT_RECOGNIZED;
         }
     }
     SampleActorSurroundings(1500);
@@ -235,7 +235,7 @@ short UpdateCurrentActorInput(void)
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE]();
         if (!CurrentMap && (CurrentActor->kind & 0xf0) == 0x60)
             break;
-        if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
+        if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))
         {
             if (CurrentActor->motion.action != 0x70c && ChangeCurrentActorAction(0x709, 1) == -1)
@@ -253,7 +253,7 @@ short UpdateCurrentActorInput(void)
             if (CurrentActor->health > 0)
             {
                 if (!LOCAL_ALERT_ACTOR(CurrentActor))
-                    SetActorAlert(3);
+                    SetActorAlert(ACTOR_ALERT_FULL_DURATION);
                 if ((CurrentActor->kind & 0xf0) != 0 &&
                     (CurrentActor->kind & 0xf0) != 0x10 &&
                     (CurrentActor->kind & 0xf0) != 0xf0 &&
@@ -266,7 +266,7 @@ short UpdateCurrentActorInput(void)
                 }
             }
         }
-        else if (ActorVisibility == 2)
+        else if (ActorVisibility == ACTOR_SIGHT_NOTICED)
         {
             if (ActorAlertTimer && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             {
@@ -307,7 +307,8 @@ short UpdateCurrentActorInput(void)
                 ActorNearestDistance = -player_distance;
             input = CurrentActorThinking->functions[ACTOR_AWARENESS_SUSPICIOUS]();
         }
-        if (ActorVisibility == 1 || ((ActorThinkingFlags & ACTOR_ATTACK_CONTACT) && ActorVisibility > 0))
+        if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED ||
+            ((ActorThinkingFlags & ACTOR_ATTACK_CONTACT) && ActorVisibility > 0))
         {
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
             if (!(ActorThinkingFlags & ACTOR_WEAPON_DRAWN))
@@ -325,7 +326,7 @@ short UpdateCurrentActorInput(void)
                 if (rand() & 1)
                     PlayActorVoice(CurrentActor, 8);
                 if (!LOCAL_ALERT_ACTOR(CurrentActor))
-                    SetActorAlert(3);
+                    SetActorAlert(ACTOR_ALERT_FULL_DURATION);
                 if ((CurrentActor->kind & 0xf0) != 0 &&
                     (CurrentActor->kind & 0xf0) != 0x10 &&
                     (CurrentActor->kind & 0xf0) != 0xf0 &&
@@ -338,7 +339,8 @@ short UpdateCurrentActorInput(void)
                 }
             }
         }
-        else if (ActorAlertTimer < 2 && (ActorVisibility == -2 || ActorVisibility == -1))
+        else if (ActorAlertTimer < 2 &&
+                 (ActorVisibility == ACTOR_SIGHT_LOST || ActorVisibility == ACTOR_SIGHT_UNSEEN))
         {
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
@@ -365,7 +367,7 @@ short UpdateCurrentActorInput(void)
             CurrentActorThinking->idle_wait = 0;
         }
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_COMBAT]();
-        SetActorAlert(3);
+        SetActorAlert(ACTOR_ALERT_FULL_DURATION);
         if (input & PAD_ATTACK)
         {
             ActorThinkingFlags |= ACTOR_ALERT_MARKER;
@@ -374,7 +376,7 @@ short UpdateCurrentActorInput(void)
                  CurrentActor->target->state == ACTOR_STATE_DEATH))
                 input &= PAD_DIRECTIONS;
         }
-        if (ActorVisibility == -2)
+        if (ActorVisibility == ACTOR_SIGHT_LOST)
         {
             ActorThinkingFlags = flags | ACTOR_AWARENESS_SEARCH | ACTOR_ALERT_MARKER;
             CurrentActorThinking->chase_offset = *CurrentActor->target->position;
@@ -415,12 +417,12 @@ short UpdateCurrentActorInput(void)
         if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
             ActorNearestDistance = -32768;
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH]();
-        if (ActorVisibility == 1 || (ActorThinkingFlags & ACTOR_PLAYER_CONTACT))
+        if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED || (ActorThinkingFlags & ACTOR_PLAYER_CONTACT))
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
         if ((ActorThinkingFlags & ACTOR_AWARENESS_MASK) == ACTOR_AWARENESS_COMBAT)
         {
             if (!LOCAL_ALERT_ACTOR(CurrentActor))
-                SetActorAlert(3);
+                SetActorAlert(ACTOR_ALERT_FULL_DURATION);
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             {

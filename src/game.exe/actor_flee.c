@@ -7,9 +7,9 @@ short ThinkActorFlee(void)
     if (CurrentActorThinking->forced_input)
         return 0;
     CurrentActorThinking->decision_code = 0;
-    if (CurrentActorThinking->target_distance < 15000 && ActorVisibility != -2)
+    if (CurrentActorThinking->target_distance < 15000 && ActorVisibility != ACTOR_SIGHT_LOST)
     {
-        ActorVisibility = 0;
+        ActorVisibility = ACTOR_SIGHT_UNCHANGED;
         CurrentActorThinking->decision_code = 2;
     }
     if (CurrentActorThinking->target_angle > 0)

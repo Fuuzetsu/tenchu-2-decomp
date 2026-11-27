@@ -11,7 +11,7 @@ short ThinkActorWait(void)
     if (ActorAlertTimer)
     {
         CurrentActorThinking->pause_ticks = 0;
-        if (ActorVisibility == 1)
+        if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED)
             ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_COMBAT);
         if (CurrentActorThinking->input_ticks)
         {
@@ -71,8 +71,8 @@ short ThinkActorWait(void)
         }
         switch (ActorVisibility)
         {
-        case -2:
-        case -1:
+        case ACTOR_SIGHT_LOST:
+        case ACTOR_SIGHT_UNSEEN:
             ActorThinkingFlags = flags;
             if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
                 ChangeCurrentActorAction(0x701, 1);
@@ -89,10 +89,10 @@ short ThinkActorWait(void)
                 (CurrentActor->kind & 0xf0) != 0x60)
                 CurrentActor->target = Actors[1];
             break;
-        case 1:
+        case ACTOR_SIGHT_RECOGNIZED:
             ActorThinkingFlags = (short)(flags | ACTOR_AWARENESS_COMBAT);
             break;
-        case 2:
+        case ACTOR_SIGHT_NOTICED:
         {
             ActorThinking *thinking;
 

@@ -24,7 +24,7 @@ short ThinkActorCorpse(void)
         if (SquareRoot0(x * x + z * z) < 2000)
         {
             if ((CurrentActor->kind & 0xf0) != 0x10)
-                SetActorAlert(3);
+                SetActorAlert(ACTOR_ALERT_FULL_DURATION);
             PlayActorVoice(CurrentActor, 9);
             CurrentActorThinking->phase = 1;
             CurrentActor->home = *CurrentActorPosition;

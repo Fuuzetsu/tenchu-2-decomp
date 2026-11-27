@@ -33,7 +33,7 @@ remove:
             object->ticks = 1;
             ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
             SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
-            SetActorAlertPosition(3, (VECTOR *)object->part.coord.coord.t);
+            SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, (VECTOR *)object->part.coord.coord.t);
         } else {
             SetModelPartCollision(&object->part, 0);
             RemoveItem(slot);
@@ -81,7 +81,8 @@ remove:
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
                 object->ticks = 1;
-                SetActorAlertPosition(2, (VECTOR *)object->part.coord.coord.t);
+                SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
+                    (VECTOR *)object->part.coord.coord.t);
             }
         }
     }

@@ -10,7 +10,7 @@ short ThinkActorPursue(void)
     int x, z, y, distance;
     SVECTOR step_x, step_z;
 
-    if (ActorVisibility == 1)
+    if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED)
     {
         ActorThinkingFlags = (ActorThinkingFlags & ~ACTOR_AWARENESS_MASK) | ACTOR_AWARENESS_COMBAT;
         return 0;

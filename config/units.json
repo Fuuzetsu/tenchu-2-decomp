@@ -1362,6 +1362,14 @@
       ]
     },
     {
+      "source": "src/game.exe/actor_alert_durations.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d040",
+        "size": 6
+      }
+    },
+    {
       "start": "0x1fe84",
       "size": 100,
       "source": "src/game.exe/actor_notice_position.c",
@@ -9354,6 +9362,14 @@
       "functions": [
         "SetActorAlert"
       ]
+    },
+    {
+      "source": "src/game.exe/actor_alert_durations.c",
+      "functions": [],
+      "data": {
+        "start": "0xd6a8",
+        "size": 6
+      }
     },
     {
       "source": "src/game.exe/actor_notice_position.c",

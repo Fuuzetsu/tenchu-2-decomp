@@ -21,12 +21,12 @@ short ThinkActorApproach(void)
         CurrentActorThinking->decision_code = 10;
         return input;
     }
-    if (ActorVisibility != -2)
+    if (ActorVisibility != ACTOR_SIGHT_LOST)
     {
         if (category == 4 && CurrentActorThinking->target_distance < 14000)
-            ActorVisibility = 0;
+            ActorVisibility = ACTOR_SIGHT_UNCHANGED;
         else if (CurrentActorThinking->target_distance < 10000)
-            ActorVisibility = 0;
+            ActorVisibility = ACTOR_SIGHT_UNCHANGED;
     }
     if (CurrentActor->target->flags & ACTOR_BURNING)
     {

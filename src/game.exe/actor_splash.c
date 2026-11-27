@@ -17,7 +17,7 @@ void SpawnCurrentActorSplash(short mode)
         PlayActorVoice(CurrentActor, 28);
         SpawnWaterSplash(&position, mode == 0 ? 1024 : 2048);
         if (CurrentActor == PlayerActor && CurrentActorMotion->action != 0x513)
-            SetActorAlert(1);
+            SetActorAlert(ACTOR_ALERT_HALF_DURATION);
         break;
     case 2:
         PlayActorVoice(CurrentActor, 26);

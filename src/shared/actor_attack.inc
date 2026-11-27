@@ -339,7 +339,7 @@ void ControlCurrentActorAttack(void)
                 SpawnWaterSplash(CurrentActorPosition, 0x400);
                 PlayActorVoice(CurrentActor, 28);
                 if (CurrentActor == PlayerActor)
-                    SetActorAlert(1);
+                    SetActorAlert(ACTOR_ALERT_HALF_DURATION);
             }
             else
             {

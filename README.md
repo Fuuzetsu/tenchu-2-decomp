@@ -168,6 +168,11 @@ main/trial dispatch, pursuit, placement and combat/item consumers. The AI-enable
 flag and callback-slot layout are documented separately from each callback's
 internal phase and the actor's animation state. These names preserve the original
 instructions and add no matching-function credit.
+Sight outcomes now distinguish unchanged, unseen, lost, noticed and recognized
+results through perception, input dispatch, bait and combat programs. Alert
+callers name the half, three-quarter and full duration choices; the shared
+600/450/300-tick table now matches in GAME and the trial AI module. Signed timer
+narrowing, geometry sampling, cached results and alert overrides remain intact.
 AI direction inputs now use the pad-button names throughout steering, patrol
 and combat. Packed forced-input words expose their button and countdown halves
 while retaining the original timer arithmetic and random transitions.
@@ -193,7 +198,7 @@ does not complete the whole-image code/data audit.
 All thirteen images rebuild exactly, including preserved unrecovered spans.
 GAME.EXE currently contains **504 recovered
 C functions / 282,780 text bytes**: 486 game-region functions and eighteen SDK
-functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
+functions. It also has 2,338 bytes of C-generated read-only data and 749 bytes of
 small data, alongside 42,962 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
 and terrain probe each include another 24. Map visibility includes 64 reviewed

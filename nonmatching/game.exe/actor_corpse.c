@@ -25,7 +25,7 @@ short ThinkActorCorpse(void)
         {
             if ((unsigned)(CurrentActor->kind - 0x6a) >= 5 &&
                 (CurrentActor->kind & 0xf0) != 0x10)
-                SetActorAlert(3);
+                SetActorAlert(ACTOR_ALERT_FULL_DURATION);
             PlayActorVoice(CurrentActor, 9);
             CurrentActorThinking->phase = 1;
             CurrentActor->home = *CurrentActorPosition;

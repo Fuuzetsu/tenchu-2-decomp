@@ -7,8 +7,8 @@ short ThinkActorGuardHome(void)
     short input = 0;
     int x, z, distance;
 
-    if (CurrentActorThinking->target_distance < 10000 && ActorVisibility != -2)
-        ActorVisibility = 0;
+    if (CurrentActorThinking->target_distance < 10000 && ActorVisibility != ACTOR_SIGHT_LOST)
+        ActorVisibility = ACTOR_SIGHT_UNCHANGED;
     if (CurrentActor->state == ACTOR_STATE_ITEM)
         return input;
     if (CurrentActor->state == ACTOR_STATE_ATTACK)

@@ -36,8 +36,8 @@ short ThinkActorSleep(void)
         }
         else
         {
-            ActorVisibility = -1;
-            CurrentActorThinking->visibility = -1;
+            ActorVisibility = ACTOR_SIGHT_UNSEEN;
+            CurrentActorThinking->visibility = ACTOR_SIGHT_UNSEEN;
         }
     }
     else

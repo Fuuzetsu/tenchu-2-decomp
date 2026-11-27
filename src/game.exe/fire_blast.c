@@ -15,7 +15,7 @@ void *SpawnFireBlast(Actor *owner, VECTOR *position)
     object->part.coord.coord = IdentityMatrix;
     *(VECTOR *)object->part.coord.coord.t = *position;
     object->owner = owner;
-    SetActorAlertPosition(2, (VECTOR *)object->part.coord.coord.t);
+    SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION, (VECTOR *)object->part.coord.coord.t);
     SpawnExplosion((VECTOR *)object->part.coord.coord.t, 2);
     object->part.rotation.pad = -1;
     collision = SetModelPartCollision(&object->part, 1);

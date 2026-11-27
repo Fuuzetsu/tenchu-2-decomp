@@ -21344,3 +21344,87 @@ file move; those game runtime checkers were not run or extended.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. No game runtime checks were added or run.
+
+
+## AI sight outcomes, alert-duration names and table (2026-11-27)
+
+Starting from repository revision 8f05571, names in actor_ai.h follow the original
+CheckActorSight at GAME 80031748/1836 and trial/datamng.bin 800ce1d0/1840, plus
+UpdateCurrentActorInput at GAME 8002fce4/6288 and trial module 800cc76c/6292.
+The main dispatcher matches; the sight bodies and trial dispatcher remain drafts.
+The naming change does not promote them into matching coverage.
+
+| Sight value | Name | Static meaning |
+| --- | --- | --- |
+| -2 | ACTOR_SIGHT_LOST | Sight rejected by vertical/forget-range, ledge/swimming or terrain-ray gates; the combat dispatcher switches to search |
+| -1 | ACTOR_SIGHT_UNSEEN | Outside the notice cone/range while short of an earlier rejection; distinct from losing sight |
+| 0 | ACTOR_SIGHT_UNCHANGED | Missing target, skipped 32-tick sample or suppressed pose; dispatch leaves the cached visibility field unchanged |
+| 1 | ACTOR_SIGHT_RECOGNIZED | Inside the recognition threshold; dispatch can enter combat |
+| 2 | ACTOR_SIGHT_NOTICED | Successful sight sample outside the recognition threshold; dispatch can enter suspicion |
+
+The distinction is between decision outcomes, not five persistent actor states.
+Alert/concealment/bait logic can publish the same outcomes without a new geometry
+sample. ActorVisibility retains the current short result, while ActorThinking's
+visibility retains the last nonzero result or its explicit reset. Positive and
+negative range tests stay as signed comparisons. The original current-actor
+versus argument-actor accesses, 32-tick schedule, squared-distance overflow,
+ray-step narrowing, detection accounting and trial copied-actor probe are unchanged.
+Named values propagate through wait/pursuit, guard/flank/ranged/flee programs,
+sleep, bait, mission reset and both dispatchers.
+
+SetActorAlert at GAME 800315bc/200 and trial module 800ce04c/192 establishes the
+three duration modes: one halves the indexed duration, two multiplies by three
+then shifts right two, and the default uses the full value. The named full mode
+is three, as used by existing callers; other default values remain accepted.
+Negative short arguments bypass the table and negate directly before the original
+short store, including the existing -32768 narrowing. Renaming the parameter from
+cause to duration_mode does not change its ABI. SetActorAlertPosition at
+80031684/100 and 800ce10c/100 also preserves the full VECTOR copy and pad=1
+location marker. The damage-alert routine's separate local initializer is retained.
+
+Half-duration names now connect splash, attack and projectile events to the
+selector; three-quarter names cover confusion, explosions and thrown pickups;
+full-duration names cover sight/combat/corpse, actor actions and map-object events.
+These are verified duration choices, not inferred universal event categories.
+The alert timer and cached sight values remain separate from the awareness bits
+and per-callback phases already named in earlier increments.
+
+src/game.exe/actor_alert_durations.c owns the exact three signed shorts
+{600,450,300}: six sdata bytes at GAME 8008e840 (file offset 7d040) and six data
+bytes at trial/datamng.bin 800d9970 (module offset d6a8). The following two padding
+bytes are excluded in both images. The selector uses unchecked GameDifficulty-1;
+no bounds guard or changed fractional arithmetic is introduced. Inputs are
+hash-verified GAME.EXE, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+and trial/datamng.bin, SHA-256
+6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674.
+Individual static comparisons pass for both data spans.
+
+Fourteen affected draft translation-unit/profile combinations produce byte-identical
+ELF objects before and after naming, including both G8 and G0 sight variants and
+both shared attack wrappers. This compares code, data, symbols and relocations;
+it executes no game code. Evidence stays ignored under
+.build/actor-alert-names-20261127/. Existing matching consumers are covered by the
+required whole-image byte comparisons. No game runtime checks, fixture execution
+or SDK implementations are added or run.
+
+Separate static matching work did not promote another function. ThinkActorCorpse
+still emits 760 bytes with twenty-two register-allocation differences; declaration,
+initialization, coordinate-width and squared-distance local forms do not resolve
+them. Prior control-flow probes were reviewed rather than repeated. DrawMap still
+emits 1,736 against 1,744 bytes; its final two effect-background branches retain
+load/store scheduling and register differences. Default-first, typed condition,
+ternary and color-helper forms remain nonmatching. Canonical bodies retain their
+prior structure. Ignored probe evidence is under .build/main-ai-matching-20261127/
+and .build/main-map-matching-20261127/.
+
+Read-only T1 context: ../tenchu-decomp/src/main.exe/THINK.C, including
+think_alarm_reaction_, Think4contact and Think4chase, at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its different reaction logic supplies
+no T2 local-layout proof or imported implementation. New semantic names above
+come from T2 producers and consumers. No sibling repository was modified.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. Both new table spans match, and all fourteen draft object/profile
+comparisons are byte-identical. No game runtime checks were added or run.

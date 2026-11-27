@@ -145,6 +145,11 @@ and their callback slots, plus the separate AI-enable flag. These identities
 propagate through main/trial dispatch, wait/pursuit, creation/placement, corpse
 notice and combat/item consumers without changing their instructions. Callback
 internal phases and actor animation states remain distinct.
+Sight results now have names for unchanged, unseen, lost, noticed and recognized
+outcomes, with geometry results and alert/bait overrides still distinct. Alert
+callers name half, three-quarter and full duration choices, and their shared
+600/450/300-tick table matches in GAME and trial/datamng.bin. These names preserve
+instructions and add no matching functions; the table adds twelve source bytes.
 AI steering, patrol and combat programs also use the shared pad-direction names.
 The forced-input word documents its button/countdown halves without changing
 its original decrement, narrowing or random turn/forward transitions.
@@ -211,8 +216,8 @@ original refresh/accept flag writes.
 
 The total of 1,389 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,353 game-code total.
-Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,259 sdata
-and 98,893 data bytes with 149 data-only units. All thirteen images pass exact
+Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,265 sdata
+and 98,899 data bytes with 151 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18365,3 +18370,41 @@ those gaps. The full goal remains active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. No game runtime checks were added or run.
+
+
+## AI perception and alert humanisation (2026-11-27)
+
+Starting from 8f05571, the five sight outcomes now have names across perception,
+input dispatch, bait, wait/pursuit and combat programs. The zero/no-cache-update
+result remains distinct from both negative results; alert and bait overrides
+remain distinct from geometry samples. Half, three-quarter and full alert-duration
+modes connect their selector to actor, projectile, item and map-object callers.
+The original short argument/store narrowing, unchecked difficulty index, signed
+comparisons, cached fields and copied-actor trial probe remain intact.
+
+The shared {600,450,300} duration table now has matching C ownership in GAME and
+the trial AI module: six sdata bytes and six data bytes, respectively. Fourteen
+affected draft objects retain identical bytes, symbols and relocations after the
+naming changes. No runtime checks or SDK source are added.
+
+Corpse-reaction and world-renderer source probes did not close their matching
+gaps, so no new function match is claimed. The original 760-byte corpse body still
+has twenty-two register-allocation differences. DrawMap still emits 1,736 versus
+1,744 bytes, with differences localized to the two final effect-background colour
+branches. Further matching remains required; avoid repeating the recorded local,
+initialization and colour-selection probes without new evidence.
+
+Global matching coverage remains 1,353 game plus 36 retained SDK functions,
+634,348 C text bytes in 1,028 units. Data ownership becomes 9,027 rodata,
+1,265 sdata and 98,899 data bytes in 151 data-only units. Main GAME retains
+486 matching game functions and 28 drafts; TRIAL retains 454 and 42. The trial
+AI module retains 43 matches and now owns six data bytes in one data-only unit.
+Evidence is ignored under .build/actor-alert-names-20261127/; matching probes are
+under .build/main-ai-matching-20261127/ and .build/main-map-matching-20261127/.
+Continue remaining game/engine matching, humanisation and data/boundary ownership.
+The full goal is active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. Both new table spans match, and all fourteen draft object/profile
+comparisons are byte-identical. No game runtime checks were added or run.

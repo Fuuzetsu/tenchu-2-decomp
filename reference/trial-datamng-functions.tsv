@@ -5,7 +5,7 @@
 800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cc76c	6292	UpdateCurrentActorInput	Reviewed complete trial dispatcher and copied-actor perception; behavior-checked C draft, radar branch differs
 800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800ce04c	192	SetActorAlert	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
+800ce04c	192	SetActorAlert	Verified shared GAME C compiled with G0; named duration choices and matching six-byte table at 800d9970; original signed narrowing and unchecked difficulty index retained
 800ce10c	100	SetActorAlertPosition	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce170	64	GetFlatMoveSpeed	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

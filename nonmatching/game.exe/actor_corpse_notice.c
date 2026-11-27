@@ -54,7 +54,7 @@ int NoticeCurrentActorCorpse(void)
     TerrainCurrentNode = 0;
     if (TraceTerrainRay(&position, &step, count))
         return 0;
-    SetActorAlert(3);
+    SetActorAlert(ACTOR_ALERT_FULL_DURATION);
     PlayActorVoice(observer, 7);
     CurrentActor->flags |= ACTOR_ALERT_MARKER;
     observer->flags = (observer->flags & ~ACTOR_AWARENESS_MASK) |

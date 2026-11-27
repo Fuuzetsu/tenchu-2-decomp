@@ -98,7 +98,8 @@ void ControlItemPickup(ItemSlot *slot)
                 object->ticks = 0x100;
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x4100;
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
-                SetActorAlertPosition(2, (VECTOR *)object->part.coord.coord.t);
+                SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
+                    (VECTOR *)object->part.coord.coord.t);
             }
         }
     }

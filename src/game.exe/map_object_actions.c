@@ -151,7 +151,8 @@ void UpdateMapObjectActions(void)
                 MapObjectActions[i].state = 0;
                 MapDynamicObjects[target].model = -1;
                 MapDynamicObjects[target].kind = -1;
-                SetActorAlertPosition(3, &MapDynamicObjects[target].position);
+                SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION,
+                    &MapDynamicObjects[target].position);
             } else {
                 first = MapDynamicObjects[target].part.rotation.pad;
                 if (first != -1)

@@ -29,6 +29,6 @@ void LoadMissionActors(short character, short map)
     ActorFacingAngle = 0;
     ActorThinkingFlags = 0;
     ActorNearestDistance = 0;
-    ActorVisibility = 0;
+    ActorVisibility = ACTOR_SIGHT_UNCHANGED;
     ActorPlayerInput = 0;
 }

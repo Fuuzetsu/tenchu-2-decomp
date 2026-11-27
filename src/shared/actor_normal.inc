@@ -146,7 +146,7 @@ void ControlCurrentActorNormal(void)
             {
                 if (GetTerrainEffect(&CurrentActor->terrain) != 18)
                     goto footstep;
-                SetActorAlertPosition(3, CurrentActorPosition);
+                SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, CurrentActorPosition);
                 PlayActorSound(CurrentActorPosition, 3);
             }
             break;

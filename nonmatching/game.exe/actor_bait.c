@@ -20,12 +20,12 @@ short ThinkActorBait(void)
         CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
             CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
         CurrentActorThinking->idle_wait = 0;
-        ActorVisibility = 2;
+        ActorVisibility = ACTOR_SIGHT_NOTICED;
         return 0;
     }
     if (!CurrentActor->thinking.bait)
         return ThinkActorLookAround();
-    ActorVisibility = -1;
+    ActorVisibility = ACTOR_SIGHT_UNSEEN;
     if (!((GameTick + CurrentActorThinking->id) & 31))
     {
         x = PlayerActor->position->vx - CurrentActorPosition->vx;
@@ -37,17 +37,17 @@ short ThinkActorBait(void)
         vertical_limit = distance * 3 / 5;
         if (ConcealmentMode)
         {
-            ActorVisibility = -2;
+            ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;
         }
         else if (PlayerActor->motion.action == 0x804 || PlayerActor->motion.action == 0x400)
         {
-            ActorVisibility = 0;
+            ActorVisibility = ACTOR_SIGHT_UNCHANGED;
             skip = 1;
         }
         else if (PlayerActor->motion.action == 0x702 && y > 0)
         {
-            ActorVisibility = 0;
+            ActorVisibility = ACTOR_SIGHT_UNCHANGED;
             skip = 1;
         }
         else if ((PlayerActor->state == ACTOR_STATE_LEDGE && y >= 0) ||
@@ -56,7 +56,7 @@ short ThinkActorBait(void)
                  ActorFacingAngle >= 700 || (ActorFacingAngle >= 350 && crouched) ||
                  (PlayerActor->motion.action == 0x536 && CurrentActor->state != ACTOR_STATE_WATER))
         {
-            ActorVisibility = -2;
+            ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;
         }
         if (!skip)
@@ -83,7 +83,7 @@ short ThinkActorBait(void)
                 TerrainCurrentNode = 0;
                 if (TraceTerrainRay(&position, &step, count))
                 {
-                    ActorVisibility = -2;
+                    ActorVisibility = ACTOR_SIGHT_LOST;
                     return 0;
                 }
                 CurrentActor->destination = *PlayerActor->position;
@@ -98,7 +98,7 @@ short ThinkActorBait(void)
                     CurrentActorThinking->idle_wait = 0;
                     CurrentActorThinking->bait = 0;
                     CurrentActor->target = PlayerActor;
-                    ActorVisibility = 1;
+                    ActorVisibility = ACTOR_SIGHT_RECOGNIZED;
                     return 0;
                 }
             }

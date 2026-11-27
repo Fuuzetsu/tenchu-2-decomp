@@ -4,6 +4,26 @@
 #include "actor_control.h"
 #include "debug_menu.h"
 
+/* Zero leaves the cached sight result unchanged. The two negative outcomes
+ * distinguish losing sight from being outside the notice cone/range. Alert and
+ * bait logic can also select these outcomes without a new geometry sample. */
+enum ActorSightResult {
+    ACTOR_SIGHT_LOST = -2,
+    ACTOR_SIGHT_UNSEEN = -1,
+    ACTOR_SIGHT_UNCHANGED = 0,
+    ACTOR_SIGHT_RECOGNIZED = 1,
+    ACTOR_SIGHT_NOTICED = 2
+};
+
+/* Fractions of the difficulty-indexed duration. Negative short arguments to
+ * SetActorAlert instead supply an explicit, negated tick count. Other values
+ * retain the original full-duration fallback. */
+enum ActorAlertDurationMode {
+    ACTOR_ALERT_HALF_DURATION = 1,
+    ACTOR_ALERT_THREE_QUARTER_DURATION = 2,
+    ACTOR_ALERT_FULL_DURATION = 3
+};
+
 typedef struct ActorThinkingRegistration {
     short code;
     ActorThinkingFunction function;
@@ -37,13 +57,14 @@ typedef struct MissionActorLayout {
 
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
 extern ActorThinking *CurrentActorThinking;
-extern short ActorAlertTimer, ActorVisibility;
+extern short ActorAlertTimer;
+extern short ActorVisibility; /* Current ActorSightResult, including overrides. */
 extern int ActorFacingAngle;
 /* Snapshot of Actor.flags used and eventually published by input dispatch.
  * Its low bits use ActorAwareness. Keep it separate from live actor flags,
  * including the original early exits. */
 extern unsigned int ActorThinkingFlags;
-extern VECTOR ActorNoticePosition;
+extern VECTOR ActorNoticePosition; /* pad marks a supplied alert location. */
 extern short ActorAlertDurations[3];
 extern PadCommand ActorCommandTables[3][5];
 #define ActorStandingCommands ActorCommandTables[0]
@@ -79,10 +100,10 @@ short GetActorMovementInput(int x, int z);
 short GetActorItemInput(unsigned char item);
 short GetActorPatrolInput(Actor *actor);
 void AlertActorDamage(void);
-void SetActorAlert(short cause);
+void SetActorAlert(short duration_mode);
 int GetActorRadarValue(int range, int distance);
 short ThinkActorVictory(void);
-void SetActorAlertPosition(short cause, VECTOR *position);
+void SetActorAlertPosition(short duration_mode, VECTOR *position);
 void GetFlatMoveSpeed(SVECTOR *vector, short rotation, short forward, short side);
 int IsInsideOpenRange(int value, int lower, int upper);
 short GetActorChaseInput(int reach);

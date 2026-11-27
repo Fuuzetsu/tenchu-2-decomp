@@ -25,7 +25,7 @@ void ControlGun(ItemSlot *slot)
             setVector(&direction, -object->velocity.vx, object->velocity.vy, -object->velocity.vz);
             SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
             PlayActorSound((VECTOR *)object->part.coord.coord.t, 59);
-            SetActorAlertPosition(1, (VECTOR *)object->part.coord.coord.t);
+            SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION, (VECTOR *)object->part.coord.coord.t);
         }
         SetModelPartCollision(&object->part, 0);
         RemoveItem(slot);
