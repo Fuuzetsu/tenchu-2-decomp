@@ -112,23 +112,24 @@ normal:
     motion_action = CurrentActorMotion->action;
     if (CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == ACTOR_ACTION_FALL)
     {
-        CurrentAction = 0x911;
+        CurrentAction = ACTOR_ACTION_ATTACK_AIR;
         speed_mode = 0;
     }
     else if (CurrentActor->state == ACTOR_STATE_CROUCH)
-        CurrentAction = 0x914;
+        CurrentAction = ACTOR_ACTION_ATTACK_CROUCH;
     else if (CurrentAction == 0x111)
-        CurrentAction = 0x910;
+        CurrentAction = ACTOR_ACTION_ATTACK_FORWARD;
     else if (CurrentAction == 0x112)
-        CurrentAction = 0x913;
+        CurrentAction = ACTOR_ACTION_ATTACK_TURN_BACK;
     else if (CurrentInput & PAD_UP)
-        CurrentAction = CurrentInput & PAD_DOWN ? 0x915 : 0x900;
+        CurrentAction = CurrentInput & PAD_DOWN ?
+            ACTOR_ACTION_ATTACK_SPECIAL : ACTOR_ACTION_ATTACK_START;
     else if (CurrentInput & PAD_RIGHT)
-        CurrentAction = 0x907;
+        CurrentAction = ACTOR_ACTION_ATTACK_RIGHT;
     else if (CurrentInput & PAD_LEFT)
-        CurrentAction = 0x90a;
+        CurrentAction = ACTOR_ACTION_ATTACK_LEFT;
     else
-        CurrentAction = 0x900;
+        CurrentAction = ACTOR_ACTION_ATTACK_START;
     if (ChangeCurrentActorAction(CurrentAction, speed_mode) < 0)
         CurrentAction = motion_action;
     else

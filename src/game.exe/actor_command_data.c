@@ -18,7 +18,7 @@ PadCommand ActorCommandTables[3][5] = {
     },
     { /* Jump/ready specials; the final two records are unused zero rows. */
         {0x607, {PAD_JUMP | PAD_UP, PAD_UP, PAD_DOWN}},
-        {0x910, {PAD_ATTACK | PAD_UP, PAD_UP}},
+        {ACTOR_ACTION_ATTACK_FORWARD, {PAD_ATTACK | PAD_UP, PAD_UP}},
         {-1, {0}},
         {0, {0}},
         {0, {0}}

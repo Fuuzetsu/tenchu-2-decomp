@@ -51,6 +51,10 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | open/movie.bin | 11 |
 | Total, counting shared functions once per image | 1,386 |
 
+Seventy actor action codes now have verified names, including the combat combo
+branches, guard recoil and seven paired stealth actions. Their names connect
+selection/playback, damage, AI, camera and motion tables without adding matches.
+
 GAME.EXE also has 25 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
@@ -19026,3 +19030,40 @@ and 36 retained SDK instances, 638,488 C text bytes / 1,052 units, 9,027 rodata,
 1,396 sdata and 123,068 data bytes / 198 data-only units. Continue the unresolved
 physics frame and remaining game/trial, standalone and module matches and names.
 The full goal remains active; no runtime work or SDK recovery is added.
+
+
+## Combat action humanisation (2026-11-27)
+
+Starting from cd6b5ea, 34 additional ActorAction names identify the opening and
+combo branches, forward/air/landing/turn-back/crouch/special attacks, guard recoil,
+and seven paired stealth attacker/victim actions. The total is now 70 named action
+codes, excluding family bases. T2 input selection, playback, damage and paired
+StealthActions data establish these roles; the names do not assert a particular
+weapon animation or import T1 identities without T2 evidence.
+
+The names propagate through 43 code/header files, including 537 action fields
+in 27 main/trial motion-registration sources. The short attack/death dispatch
+subtractions, unsigned death-range test, camera masks, clip identifiers, cache
+fields and table order remain intact. All six affected complete draft objects
+(main/trial attack start, attack playback and camera update) are byte-identical
+before/after naming. This increment adds no complete function matches or data
+ownership. Counts remain 1,386 game plus 36 retained SDK instances, 638,488 C
+text bytes / 1,052 units and 123,068 data bytes / 198 data-only units.
+
+Attack-start table-parameter/local-lifetime probes remain nonmatching: selection
+helpers add four bytes, while effect-byte locals retain the same eight differences.
+Keeping an int/long collision-iterator result before short narrowing in attack
+playback emits the identical existing draft and does not resolve its frame/spill.
+None of these probes is adopted. Evidence remains ignored under
+.build/attack-table-lifetimes-20261127/, .build/attack-collision-index-20261127/
+and .build/combat-action-names-20261127/.
+
+Continue the unresolved physics frame, attack-start register allocation, remaining
+main/trial and standalone/module matches, and source/data humanisation. The full
+goal stays active; no SDK recovery or game runtime checks are part of this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored combat-action evidence directory retains verification.json
+and both logs. Existing source/data coverage is unchanged. Only static compilation,
+byte comparisons and build-tool checks were used; no game runtime checks ran.

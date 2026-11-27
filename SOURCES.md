@@ -22508,3 +22508,85 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 297 files. The ignored evidence directory also retains verification.json and
 both check logs. No game runtime tests or SDK recovery were added or run, and
 matching-function/data coverage is unchanged.
+
+
+## Combat action codes and paired stealth registrations (2026-11-27)
+
+Starting from cd6b5ea, primary evidence is the hash-verified JP GAME.EXE and
+TRIAL.EXE already identified above. The unchanged shared drafts cover attack
+selection (GAME 80023010 / 1,596; TRIAL 800230c8 / 1,476) and playback
+(GAME 8002a450 / 5,592; TRIAL 80029804 / 5,412). Matching damage handlers
+(GAME 800202bc / 6,956; TRIAL 800206e4 / 6,496), ready handlers, death handlers
+and dispatch/command tables supply the other action producers and consumers.
+
+T2 selection chooses 900 for ordinary/up openings, 907 for right and 90a for
+left. Playback sends 900 to 901/902/903 according to the next directional input;
+all three join 904, then 905 and 906. The right opening branches to 908/909 and
+the left opening to 90b/90c. These are named by combo stage and input direction,
+without claiming all actors use slashes: the same opening supports bow/gun clips,
+and actor-specific tables also select unarmed and animal motions.
+
+Action 910 is selected from forward dodge 111 or the ready forward/attack command.
+Airborne/falling selection enters 911; its floor-contact branch enters 912 and
+plays the landing effects. Backward dodge selects 913, whose completion adds
+2048 to actor/model yaw. Crouching selects 914. Holding up and down with attack
+selects 915, with character-specific gun/kunai/weapon-swap playback. Damage
+blocking selects 916 with a negative countdown and backward velocity; playback
+damps horizontal velocity and bypasses attack contacts. This establishes the
+forward, air, land, turn-back, crouch, special and guard-recoil names.
+
+StealthStyle and StealthActions link the seven attacker/victim pairs:
+
+| T2 style | Attacker action | Victim action |
+| --- | --- | --- |
+| Front | 920 | b10 |
+| Back | 921 | b11 |
+| Right | 922 | b12 |
+| Left | 923 | b13 |
+| Falling | 924 | b14 |
+| Crouching | 925 | b15 |
+| Drawing | 926 | b16 |
+
+The original 28-byte pair tables are GAME 80083540 and TRIAL 8007926c. Their
+row order remains drawing, falling, crouching, front, back, right, left. The
+falling actions retain the attacker/victim height exceptions. The action values
+are separate from StealthStyle indices, event effect/control codes and motion
+clip IDs. Camera family masks use explicit attack/stealth bases; short switch
+subtractions and the death handler's unsigned short/int range conversions stay
+unchanged.
+
+Thirty-four new names bring ActorAction to 70 named action codes, excluding
+family bases. Changes cover 43 code/header files, including exactly 537 first
+fields in 27 main/trial motion-registration files. Clip fields, resolved pointers,
+negative terminators, table ordering and the unassigned Tora table's ownership
+limitation are unchanged. No new matching function or data span is claimed.
+The six affected complete nonmatching objects are byte-identical before/after
+naming, including their relocations and compiler-generated tables. Ignored
+.build/combat-action-names-20261127/ retains the source snapshots, per-file field
+counts, draft hashes, proposed edits and build logs.
+
+Read-only T1 comparison context is ../tenchu-decomp/src/main.exe/MOTION.C::
+ActATTACK and its attack-selection logic, revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. It has related directional combos but
+different control flow and data; no code or original T2 names are imported.
+The existing research/viewer context remains at revisions
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 and
+677cdc1f37710eec17b0479e7714dc3be09f2003 respectively; this increment imports
+nothing from them. ../tenchu-shinobi-gaisen-pc is currently absent. No sibling
+repository is modified.
+
+Separate ignored attack probes remain unadopted. In
+.build/attack-table-lifetimes-20261127/, six table/character/style helper parameter
+orders, local table/character orderings, whole-array and row-returning pointers
+emit 1,600 bytes instead of 1,596. Effect-value/address locals retain the original
+draft's eight table-index register differences. In
+.build/attack-collision-index-20261127/, keeping the raw iterator result in int,
+long or unsigned int and narrowing only its test/index produces identical
+5,584-byte attack playback, with the unchanged 96-byte versus 88-byte frame.
+These results do not promote either routine to matching coverage.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored combat-action evidence directory retains verification.json
+and both logs. Existing source/data coverage is unchanged. Only static compilation,
+byte comparisons and build-tool checks were used; no game runtime checks ran.

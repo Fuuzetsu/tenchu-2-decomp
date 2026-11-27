@@ -30,7 +30,7 @@ short ThinkActorBlade(void)
         CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;
     }
-    if (CurrentActor->motion.action == 0x916)
+    if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
         return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
     if (CurrentActor->motion.action == 0x111 && CurrentActorThinking->target_distance > 3500)
     {
@@ -232,7 +232,7 @@ short ThinkActorBlade(void)
                         input = GetActorCommandInput(0x111);
                 }
                 else if (rand() & 1)
-                    input = GetActorCommandInput(0x910);
+                    input = GetActorCommandInput(ACTOR_ACTION_ATTACK_FORWARD);
                 else if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                          CurrentActor->health < (CurrentActor->max_health >> 1))
                     input = GetActorItemInput(ITEM_HEALING_POTION);

@@ -23,7 +23,7 @@ void ControlCurrentActorReady(void)
         if ((command = GetCommand(&CurrentActor->pad)) == -1)
         {
             PadCommands = ActorJumpingCommands;
-            if ((command = GetCommand(&CurrentActor->pad)) != 0x910)
+            if ((command = GetCommand(&CurrentActor->pad)) != ACTOR_ACTION_ATTACK_FORWARD)
                 command = -1;
         }
         if (command != -1)

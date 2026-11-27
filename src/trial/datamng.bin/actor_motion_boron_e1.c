@@ -22,11 +22,11 @@ MotionRegistry ActorMotions_boron_e1[24] = {
     {ACTOR_ACTION_DRAW_WEAPON, 306, 0},
     {ACTOR_ACTION_SHEATHE_WEAPON, 985, 0},
     {ACTOR_ACTION_TAUNT, 307, 0},
-    {0x0900, 308, 0},
-    {0x0901, 309, 0},
-    {0x0904, 904, 0},
-    {0x0915, 905, 0},
-    {0x0916, 310, 0},
+    {ACTOR_ACTION_ATTACK_START, 308, 0},
+    {ACTOR_ACTION_ATTACK_COMBO_2, 309, 0},
+    {ACTOR_ACTION_ATTACK_COMBO_3, 904, 0},
+    {ACTOR_ACTION_ATTACK_SPECIAL, 905, 0},
+    {ACTOR_ACTION_GUARD_RECOIL, 310, 0},
     {-1, -1, 0},
 };
 

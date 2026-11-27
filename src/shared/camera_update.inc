@@ -131,7 +131,7 @@ void UpdateCamera(void)
                 CameraHoldTicks = 0;
             }
             CameraHeldAction = -1;
-            if ((CameraActor->motion.action & 0xff00) == 0x900) {
+            if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_ATTACK_BASE) {
                 CameraHeldAction = CameraActor->motion.action;
                 CameraHoldTicks = 1;
             } else if (CameraActor->motion.action != ACTOR_ACTION_NORMAL_IDLE &&
@@ -144,7 +144,7 @@ void UpdateCamera(void)
             if (CameraActor->motion.action != ACTOR_ACTION_FALL)
                 CameraHoldTicks--;
             if (CameraHoldTicks < 0 || CameraActor->motion.action == 0x607 ||
-                CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x913) {
+                CameraActor->motion.action == 0x220 || CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK) {
                 if (CameraMode == CAMERA_NORMAL)
                     return;
                 CameraMode = CAMERA_NORMAL;
@@ -173,14 +173,15 @@ void UpdateCamera(void)
         held_yaw = CameraActor->rotation->vy;
         rotation.vy = held_yaw + 2048;
         rotation.vz = CameraActor->rotation->vz;
-        if (CameraActor->motion.action == 0x913 || CameraActor->motion.action == 0x607 ||
+        if (CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK ||
+            CameraActor->motion.action == 0x607 ||
             CameraActor->motion.action == 0x220 || CameraActor->motion.action == 0x532)
             rotation.vy = held_yaw;
         SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
         goto apply;
     }
 
-    if ((CameraActor->motion.action & 0xfff0) == 0x920) {
+    if ((CameraActor->motion.action & 0xfff0) == ACTOR_ACTION_STEALTH_BASE) {
         if (CameraMode != CAMERA_STEALTH) {
             CameraMode = CAMERA_STEALTH;
             CameraSnap = 1;
@@ -270,9 +271,9 @@ stationary:
         else
             CameraMode = CAMERA_NORMAL;
         break;
-    case 0x900:
+    case ACTOR_ACTION_ATTACK_BASE:
         CameraMode = CAMERA_NORMAL;
-        if (CameraActor->motion.action == 0x913) {
+        if (CameraActor->motion.action == ACTOR_ACTION_ATTACK_TURN_BACK) {
             CameraMode = CAMERA_HOLD;
             CameraHoldTicks = 3;
             CameraHeldAction = CameraActor->motion.action;

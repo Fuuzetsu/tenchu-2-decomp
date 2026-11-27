@@ -27,7 +27,7 @@ void ControlCurrentActorFalling(void)
         ControlCurrentActorLedge();
         return;
     case ACTOR_ACTION_GRAPPLE_PULL:
-    case 0x911:
+    case ACTOR_ACTION_ATTACK_AIR:
     case 0xa21:
     case 0xa22:
         return;

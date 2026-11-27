@@ -17,7 +17,7 @@ short ThinkActorHeavy(void)
             jump_input = 0;
         return jump_input;
     }
-    if (CurrentActor->motion.action == 0x916)
+    if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
         return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
     if ((CurrentActor->motion.action == 0x113 || CurrentActor->motion.action == 0x114) &&
         ActorFacingAngle < 200)
@@ -183,7 +183,7 @@ short ThinkActorHeavy(void)
                         input = GetActorCommandInput(0x111);
                 }
                 else if (rand() & 1)
-                    input = GetActorCommandInput(0x910);
+                    input = GetActorCommandInput(ACTOR_ACTION_ATTACK_FORWARD);
                 else if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                          CurrentActor->health < (CurrentActor->max_health >> 1))
                     input = GetActorItemInput(ITEM_HEALING_POTION);

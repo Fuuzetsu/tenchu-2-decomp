@@ -158,15 +158,16 @@ void ControlCurrentActorDeath(void)
                 SpawnCurrentActorSplash(2);
         }
         break;
-    case 0xa:
-    case 0xb:
-    case 0xc:
-    case 0xd:
-    case 0xe:
-    case 0xf:
-    case 0x10:
+    case ACTOR_ACTION_DEATH_STEALTH_FRONT - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_BACK - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_RIGHT - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_LEFT - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_FALLING - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_CROUCHING - 0xb06:
+    case ACTOR_ACTION_DEATH_STEALTH_DRAWING - 0xb06:
         if (!PlayerActor->target ||
-            (CurrentActorPosition->vy != PlayerActor->position->vy && CurrentActorMotion->action != 0xb14) ||
+            (CurrentActorPosition->vy != PlayerActor->position->vy &&
+             CurrentActorMotion->action != ACTOR_ACTION_DEATH_STEALTH_FALLING) ||
             (CurrentActor->flags & 0x2f000))
         {
             CurrentActor->target = 0;
@@ -281,7 +282,7 @@ void ControlCurrentActorDeath(void)
 #endif
         break;
     }
-    if ((unsigned int)((unsigned short)CurrentActorMotion->action - 0xb10) > 6)
+    if ((unsigned int)((unsigned short)CurrentActorMotion->action - ACTOR_ACTION_DEATH_STEALTH_FRONT) > 6)
     {
         if (CurrentActorMotion->count == 1)
         {

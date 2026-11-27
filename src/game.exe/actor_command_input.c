@@ -2,7 +2,7 @@
 
 short GetActorCommandInput(short command)
 {
-    if (command == 0x910)
+    if (command == ACTOR_ACTION_ATTACK_FORWARD)
         PadCommands = ActorJumpingCommands;
     else
         PadCommands = ActorStandingCommands;

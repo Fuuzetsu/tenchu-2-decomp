@@ -123,7 +123,7 @@ void UpdateActor(Actor *actor)
         case ACTOR_STATE_LEDGE:
             goto track;
         case ACTOR_STATE_ATTACK:
-            if (CurrentActorMotion->action > 0x91f)
+            if (CurrentActorMotion->action > ACTOR_ACTION_STEALTH_BASE - 1)
                 return;
             goto track;
         }

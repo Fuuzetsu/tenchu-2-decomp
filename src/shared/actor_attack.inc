@@ -21,17 +21,18 @@ void ControlCurrentActorAttack(void)
     AttackDefinition *attack;
     WeaponDefinition *weapon = CurrentActor->weapon;
 
-    if (CurrentActorMotion->action <= 0x926 && CurrentActorMotion->action >= 0x920)
+    if (CurrentActorMotion->action <= ACTOR_ACTION_STEALTH_DRAWING &&
+        CurrentActorMotion->action >= ACTOR_ACTION_STEALTH_FRONT)
     {
         i = CurrentActor->flags & 0x2f000;
-        if (CurrentActorMotion->action == 0x924)
+        if (CurrentActorMotion->action == ACTOR_ACTION_STEALTH_FALLING)
             i &= ~0x1000;
         if ((CurrentActorPosition->vy != CurrentActor->target->position->vy &&
-             CurrentActorMotion->action != 0x924) || !CurrentActor->target->target || i)
+             CurrentActorMotion->action != ACTOR_ACTION_STEALTH_FALLING) || !CurrentActor->target->target || i)
         {
             if (CurrentActorMotion->count < CurrentActorMotion->motion->time * 2 / 3)
             {
-                CurrentAction = 0x900;
+                CurrentAction = ACTOR_ACTION_ATTACK_START;
                 CurrentActionSpeed = 1;
                 PlayActorVoice(CurrentActor, 5);
             }
@@ -62,7 +63,7 @@ void ControlCurrentActorAttack(void)
     if (CurrentActorMotion->loop == 0 &&
         CurrentActorMotion->count == 1 - CurrentActorMotion->motion->blend)
     {
-        if ((CurrentActor->flags & ACTOR_POISONED) && CurrentAction != 0x916 &&
+        if ((CurrentActor->flags & ACTOR_POISONED) && CurrentAction != ACTOR_ACTION_GUARD_RECOIL &&
             (rand() & 1) && UpdateCurrentActorStatus())
             return;
         if (CurrentActor == PlayerActor)
@@ -75,7 +76,7 @@ void ControlCurrentActorAttack(void)
     attack = &AttackDefinitions[CurrentActor->attack_index];
     combo = abs(CurrentActorMotion->count - attack->combo_frame) < 4 &&
         (CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK);
-    if (CurrentActor->target && CurrentAction != 0x916 &&
+    if (CurrentActor->target && CurrentAction != ACTOR_ACTION_GUARD_RECOIL &&
         CurrentActorMotion->count >= 0 && CurrentActorMotion->count < attack->steering)
     {
         i = GetDirection(CurrentActor->target->position->vx - CurrentActorPosition->vx,
@@ -87,9 +88,9 @@ void ControlCurrentActorAttack(void)
             CurrentActorRotation->vy -= CurrentActor->turn;
         UpdateActorVelocity(1);
     }
-    switch ((short)(CurrentActorMotion->action - 0x900))
+    switch ((short)(CurrentActorMotion->action - ACTOR_ACTION_ATTACK_BASE))
     {
-    case 0:
+    case ACTOR_ACTION_ATTACK_START - ACTOR_ACTION_ATTACK_BASE:
         i = 0;
         switch (CurrentActorMotion->motion->id)
         {
@@ -157,22 +158,22 @@ void ControlCurrentActorAttack(void)
         {
             if (CurrentInput & PAD_RIGHT)
             {
-                CurrentAction = 0x902;
+                CurrentAction = ACTOR_ACTION_ATTACK_COMBO_2_RIGHT;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_LEFT)
             {
-                CurrentAction = 0x903;
+                CurrentAction = ACTOR_ACTION_ATTACK_COMBO_2_LEFT;
                 CurrentActionSpeed = 1;
             }
             else
             {
-                CurrentAction = 0x901;
+                CurrentAction = ACTOR_ACTION_ATTACK_COMBO_2;
                 CurrentActionSpeed = 1;
             }
         }
         break;
-    case 0x15:
+    case ACTOR_ACTION_ATTACK_SPECIAL - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
         case 0x48f:
@@ -203,34 +204,34 @@ void ControlCurrentActorAttack(void)
             break;
         }
         break;
-    case 1:
+    case ACTOR_ACTION_ATTACK_COMBO_2 - ACTOR_ACTION_ATTACK_BASE:
         if (CurrentActorMotion->motion->id == 0x4e1)
         {
             SWAP_WEAPON_AT(4, 7, 0, 3);
         }
-    case 2:
-    case 3:
+    case ACTOR_ACTION_ATTACK_COMBO_2_RIGHT - ACTOR_ACTION_ATTACK_BASE:
+    case ACTOR_ACTION_ATTACK_COMBO_2_LEFT - ACTOR_ACTION_ATTACK_BASE:
         if (combo)
         {
-            CurrentAction = 0x904;
+            CurrentAction = ACTOR_ACTION_ATTACK_COMBO_3;
             CurrentActionSpeed = 1;
         }
         break;
-    case 4:
+    case ACTOR_ACTION_ATTACK_COMBO_3 - ACTOR_ACTION_ATTACK_BASE:
         if (combo)
         {
-            CurrentAction = 0x905;
+            CurrentAction = ACTOR_ACTION_ATTACK_COMBO_4;
             CurrentActionSpeed = 1;
         }
         break;
-    case 5:
+    case ACTOR_ACTION_ATTACK_COMBO_4 - ACTOR_ACTION_ATTACK_BASE:
         if (combo)
         {
-            CurrentAction = 0x906;
+            CurrentAction = ACTOR_ACTION_ATTACK_COMBO_5;
             CurrentActionSpeed = 1;
         }
         break;
-    case 7:
+    case ACTOR_ACTION_ATTACK_RIGHT - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
         case 0x510:
@@ -252,17 +253,17 @@ void ControlCurrentActorAttack(void)
         {
             if (CurrentInput & PAD_RIGHT)
             {
-                CurrentAction = 0x908;
+                CurrentAction = ACTOR_ACTION_ATTACK_RIGHT_COMBO_RIGHT;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_LEFT)
             {
-                CurrentAction = 0x909;
+                CurrentAction = ACTOR_ACTION_ATTACK_RIGHT_COMBO_LEFT;
                 CurrentActionSpeed = 1;
             }
         }
         break;
-    case 0xa:
+    case ACTOR_ACTION_ATTACK_LEFT - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
         case 0x176:
@@ -287,17 +288,17 @@ void ControlCurrentActorAttack(void)
         {
             if (CurrentInput & PAD_LEFT)
             {
-                CurrentAction = 0x90b;
+                CurrentAction = ACTOR_ACTION_ATTACK_LEFT_COMBO_LEFT;
                 CurrentActionSpeed = 1;
             }
             else if (CurrentInput & PAD_RIGHT)
             {
-                CurrentAction = 0x90c;
+                CurrentAction = ACTOR_ACTION_ATTACK_LEFT_COMBO_RIGHT;
                 CurrentActionSpeed = 1;
             }
         }
         break;
-    case 0x10:
+    case ACTOR_ACTION_ATTACK_FORWARD - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
         case 0xbd:
@@ -311,7 +312,7 @@ void ControlCurrentActorAttack(void)
             break;
         }
         break;
-    case 0x11:
+    case ACTOR_ACTION_ATTACK_AIR - ACTOR_ACTION_ATTACK_BASE:
         if ((CurrentActor->flags & ACTOR_FLOOR_CONTACT) ||
             (short)CurrentActor->height >= CurrentActor->terrain.height)
         {
@@ -321,7 +322,7 @@ void ControlCurrentActorAttack(void)
                 ControlCurrentActorTransitions();
                 return;
             }
-            CurrentAction = 0x912;
+            CurrentAction = ACTOR_ACTION_ATTACK_LAND;
             CurrentActionSpeed = 1;
             CurrentActorMotion->loop = 0;
         }
@@ -330,7 +331,7 @@ void ControlCurrentActorAttack(void)
         else if (CurrentActorMotion->count == 1 && CurrentActorMotion->motion->id == 0x4c2)
             SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
         break;
-    case 0x12:
+    case ACTOR_ACTION_ATTACK_LAND - ACTOR_ACTION_ATTACK_BASE:
         if (CurrentActorMotion->count == 1)
         {
             RumbleActor(CurrentActor, 2, 1);
@@ -350,26 +351,26 @@ void ControlCurrentActorAttack(void)
         else if (CurrentActorMotion->motion->id == 0x4c3 && CurrentActorMotion->count == 18)
             SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
         break;
-    case 0x13:
+    case ACTOR_ACTION_ATTACK_TURN_BACK - ACTOR_ACTION_ATTACK_BASE:
         if (CurrentActorMotion->loop > 0)
         {
             CurrentActorRotation->vy += 2048;
             CurrentActor->model->parts[0].rotation.vy += 2048;
         }
         break;
-    case 0x16:
+    case ACTOR_ACTION_GUARD_RECOIL - ACTOR_ACTION_ATTACK_BASE:
         CurrentActorVelocity->vx -= CurrentActorVelocity->vx >> 4;
         CurrentActorVelocity->vz -= CurrentActorVelocity->vz >> 4;
         break;
     }
-    if (CurrentActorMotion->loop != 0 && CurrentAction != 0x911)
+    if (CurrentActorMotion->loop != 0 && CurrentAction != ACTOR_ACTION_ATTACK_AIR)
     {
         if (++CurrentActorMotion->loop < 0)
             return;
-        if (CurrentAction == 0x916 || CurrentActorMotion->loop > 0)
+        if (CurrentAction == ACTOR_ACTION_GUARD_RECOIL || CurrentActorMotion->loop > 0)
             RecoverCurrentActor();
     }
-    if (CurrentAction == 0x916)
+    if (CurrentAction == ACTOR_ACTION_GUARD_RECOIL)
         return;
     if (CurrentActorMotion->action != CurrentAction)
     {
@@ -378,7 +379,8 @@ void ControlCurrentActorAttack(void)
         if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) != -1)
         {
             CommitActorRootPosition();
-            if ((i >= 0x907 && i <= 0x90c) || i == 0x915)
+            if ((i >= ACTOR_ACTION_ATTACK_RIGHT && i <= ACTOR_ACTION_ATTACK_LEFT_COMBO_RIGHT) ||
+                i == ACTOR_ACTION_ATTACK_SPECIAL)
                 CurrentActorRotation->vy += CurrentActor->model->parts[0].rotation.vy -
                     CurrentActorMotion->motion->rotation[0]->y;
             CurrentActor->model->parts[0].rotation.vy = CurrentActorMotion->motion->rotation[0]->y;
@@ -392,7 +394,7 @@ void ControlCurrentActorAttack(void)
     {
         SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_ENABLE);
         RumbleActor(CurrentActor, 1, 2);
-        if (CurrentAction != 0x912)
+        if (CurrentAction != ACTOR_ACTION_ATTACK_LAND)
         {
             if (CurrentActor->flags & ACTOR_CONFUSED)
                 PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
@@ -400,7 +402,8 @@ void ControlCurrentActorAttack(void)
                 PlayActorVoice(CurrentActor, 2);
         }
     }
-    else if (CurrentActorMotion->count == attack->contact_end && CurrentActorMotion->action != 0x911)
+    else if (CurrentActorMotion->count == attack->contact_end &&
+             CurrentActorMotion->action != ACTOR_ACTION_ATTACK_AIR)
         SetActorWeaponContacts(CurrentActor, WEAPON_CONTACTS_DISABLE);
     if (CurrentActorMotion->count > attack->contact_start && CurrentActorMotion->count < attack->contact_end)
     {
@@ -445,7 +448,7 @@ void ControlCurrentActorAttack(void)
         if (rand() & 1)
             PlayActorVoice(CurrentActor, attack->power < 20 ? 10 : 11);
     }
-    else if (CurrentActorMotion->count == attack->trail_end && CurrentAction != 0x911)
+    else if (CurrentActorMotion->count == attack->trail_end && CurrentAction != ACTOR_ACTION_ATTACK_AIR)
     {
         for (i = 0; i < 4; i++)
             if (CurrentActor->weapon_trails[i])
