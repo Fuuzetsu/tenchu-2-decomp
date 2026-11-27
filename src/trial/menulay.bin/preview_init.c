@@ -10,8 +10,7 @@
 int sprintf(char *destination, const char *format, ...);
 void *memcpy(void *destination, const void *source, unsigned int size);
 
-/* Complete draft: retail 1,452 bytes, C 1,444. View initialization and the
- * descending default-unlock loop still differ. */
+/* Load all three character previews and rebuild the available preset list. */
 void InitTrialMenuPreviews(void)
 {
     char path[64];
@@ -23,7 +22,9 @@ void InitTrialMenuPreviews(void)
         {0, 10, 1, 10}, {2, 6, 2, 6}
     };
     MotionKey *position;
+    VECTOR *look_at;
     int i, count;
+    unsigned char *unlocked;
 
     ModelDrawMode = 1;
     LoadTrialMenuMotion(0, 0);
@@ -40,8 +41,9 @@ void InitTrialMenuPreviews(void)
         TrialMenuPreviewModels[i]->root.coord.coord.t[1] = 800;
     }
     /* View Y is retained; the original clears view Z before setting it again. */
+    look_at = (VECTOR *)&CameraReferenceView.vrx;
     CameraReferenceView.vpx = CameraReferenceView.vpz =
-        CameraReferenceView.vrx = CameraReferenceView.vry = CameraReferenceView.vrz = 0;
+        look_at->vx = look_at->vy = look_at->vz = 0;
     CameraReferenceView.vpz = -5000;
     CameraReferenceView.rz = 0;
     GsSetRefView2(&CameraReferenceView);
@@ -73,8 +75,12 @@ void InitTrialMenuPreviews(void)
         else
             TrialMenuPresetUnlocked[i] = 0;
     }
-    for (i = 4; i >= 0; i--)
-        TrialMenuPresetUnlocked[i] = 1;
+    /* The first five presets are always available, written from 4 down to 0. */
+    {
+        int default_unlocked = 1;
+        for (i = 4, unlocked = &TrialMenuPresetUnlocked[i]; i >= 0; i--, unlocked--)
+            *unlocked = default_unlocked;
+    }
     for (i = 0; i < 10; i++) {
         if ((unsigned int)(SaveState->records[prerequisites[i][0]][prerequisites[i][1]].time_tenths - 1) <=
                 MISSION_RECORD_UNCLEARED - 2 ||

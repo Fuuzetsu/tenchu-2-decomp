@@ -12108,6 +12108,34 @@
         "start": "0x1ec",
         "size": 41
       }
+    },
+    {
+      "start": "0x288",
+      "size": 1452,
+      "source": "src/trial/menulay.bin/preview_init.c",
+      "functions": [
+        "InitTrialMenuPreviews"
+      ],
+      "rodata": {
+        "start": "0x0",
+        "size": 169
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/progress_save_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f2c",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial/menulay.bin/progress_save_paths.c",
+      "functions": [],
+      "rodata": {
+        "start": "0xd8",
+        "size": 35
+      }
     }
   ],
   "menu/movie.bin": [

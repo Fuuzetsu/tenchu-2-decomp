@@ -20848,3 +20848,65 @@ src/trial.exe/UpdateTrialRecordSave.c and the trial source inventory. T1's recor
 save dispatch uses a different page/mission protocol; no code or name equivalence
 is inferred from it. T2 callers and exact instruction comparisons establish the
 identities above. Sony library calls remain opaque, with no SDK recovery added.
+
+## Trial preview initialization and progress-save recovery (2026-11-27)
+
+The pinned Japanese trial/menulay.bin supplies the original instructions and
+initializers. Static compile/disassembly comparisons are ignored under
+.build/trial-progress-save-20261127/. No library implementation is recovered.
+
+InitTrialMenuPreviews, 800cc550/1452, now matches every text byte and its 169-byte
+rodata span at 800cc2c8. It loads all three character archives/models, creates
+motion managers, initializes the reference view, adjusts each motion's position
+keys through the key equal to the current motion time, then starts action zero
+on all three managers. The view target is the three-word vector beginning at
+vrx; treating it as that vector reproduces the original base and store order.
+View Y remains untouched, and view Z is cleared before being set to -5000.
+The first five preset flags are set in descending order with an integer enabled
+value and a descending byte pointer. Saved flags, ten pairs of mission-record
+prerequisites, the available-preset list and the saved editing flag retain their
+original handling. The prerequisites accept time values 1 through 59998 using
+the original unsigned subtraction comparison. The source uses ordinary scalar C;
+no padding, assembly replacement, register constraint or compiler exception is
+introduced. The existing draft and its input/caller evidence were the basis for
+this promotion; no sibling implementation is imported.
+
+UpdateTrialProgressSave, 800d13fc/5144, now has a complete humanised draft. The
+results-save dispatcher at 800d2ab8 selects it for preset progression. It includes
+initial checksum calculation, card presence and directory checks, creation and
+overwrite confirmation, two creation display waits, three formatting display
+waits, saving, acknowledgement, retry and continuation without saving. Missing
+card handling frees an outstanding allocation only in the original permitted
+phases. The controller returns page seven while pending and fifteen when the
+card service has become idle on exit. The checking delay tests the old counter
+value against sixty before incrementing it, even while the card service is busy.
+
+The block preparation retains the 512-byte header offset, 0x828-byte save payload,
+8,192-byte transfer and untouched allocation tail. A shared inline helper expresses
+both identical preparations. The confirmation branches reset the selection in
+each branch; this reproduces their original shared machine-code tails. Setting
+accept-pending before publishing the accept operation reproduces its exact
+loads/stores. The draft emits 5,148 bytes, four more than retail. Differences
+remain in the entry sequence, file-creation result scheduling and the two payload
+copy loops' register allocation. Its two switch tables occupy the original 236
+bytes but are not integrated because target addresses still differ. The entire
+body remains outside matching coverage.
+
+Two data-only units are independently exact: 800d41f4/16 contains phase zero,
+checking ticks zero, initial no-selection one and a null allocation pointer;
+800cc3a0/35 contains the full-width card-slot label, BISLPS-03040 filename and
+full-width Tenchu2 browser title, with their original inter-string alignment.
+Following alignment bytes and icon/palette assets remain preserved spans.
+
+The existing BuildTrialRecordCode draft now separates the input seed from the
+encoded return seed, retaining byte narrowing when packing and returning it.
+It emits the original 1,264 bytes with the original 128-byte frame, replacing the
+previous 1,268-byte/136-byte-frame draft. Name-pointer versus stealth-byte spills,
+register allocation and scheduling still differ; it is not counted as matching.
+
+Read-only T1 context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/UpdateTrialCardSave.c. Its mission/card phase protocol differs and
+is naming/context evidence only. T2's own nonmatching/menu.exe/card_save.c was
+also consulted for the related progression-save flow. T2 instructions and callers
+establish the recovered behavior; no T2 debug symbols or runtime evidence are used.

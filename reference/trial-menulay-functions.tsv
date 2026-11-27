@@ -1,7 +1,7 @@
 # address	size	name	identity evidence
 # Provisional code census: 27 bodies / 30664 bytes at 800cc550..800d3d18.
-# Twenty-one matching C functions, five complete nonmatching drafts, one unrecovered body.
-800cc550	1452	InitTrialMenuPreviews	TRIAL resource caller and full instruction review; complete 1444-byte draft in nonmatching/trial/menulay.bin/preview_init.c; view addressing and descending default-unlock loop differ; embedded initializer/path bytes match but are not integrated
+# Twenty-two matching C functions and five complete nonmatching drafts.
+800cc550	1452	InitTrialMenuPreviews	Exact C and 169 rodata bytes; all three preview models/motions, original view reset, saved/default/record-based preset unlocks and available-list rebuild; live view Y and inclusive motion-key termination preserved
 800ccafc	184	FreeTrialMenuPreviews	Exact C; frees preset buffers, three preview models and their motion managers, clears model tables, releases demo motion library; verified main resource/session callers
 800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
 800cce18	3544	UpdateTrialMissionPlayList	Complete readable draft at original byte length; memory-card read setup differs in register allocation/store scheduling; original count snapshot, input clamps, preset loading, list metadata and notices recovered; exact 232-byte state/layout and 42-byte preset paths
@@ -16,13 +16,13 @@
 800d081c	220	DrawTrialCopyCardMissing	Exact C; port-number formatting, optional detail line, acknowledge prompt and panel; transfer missing-card state caller
 800d08f8	104	DrawTrialCardCopyFailure	Exact C; Japanese copy-failed message, acknowledge prompt and panel; transfer failure-state caller
 800d0960	104	DrawTrialCardCopyComplete	Exact C; Japanese copy-complete message, acknowledge prompt and panel; transfer success-state caller
-800d09c8	1264	BuildTrialRecordCode	Complete 1268-byte draft; 136-byte frame versus 128 original and register/spill differences; field/checksum packing recovered, exact 64-byte alphabet and 32-byte output buffer
+800d09c8	1264	BuildTrialRecordCode	Complete 1264-byte draft with original 128-byte frame; separate encoded seed and byte narrowing recovered; register allocation, spills and scheduling differ; exact 64-byte alphabet and 32-byte output buffer
 800d0eb8	424	DrawTrialRecordCode	Exact C; six-bit glyph atlas, original lowercase-a classification and single wrap after thirteen glyphs
 800d1060	396	CheckTrialPresetUnlockCode	Exact C; held/pressed sequence unlocks presets 0..13 in save and working flags, rebuilds the available preset list and plays confirmation; exact sequence data
 800d11ec	316	CheckTrialOfficePresetUnlockCode	Exact C; second sequence sets preset 15, verified as office-map mission in default.mhd, rebuilds available list and plays confirmation; exact sequence data
 800d1328	164	CheckTrialPresetEditUnlockCode	Exact C; triangle-held sequence enables saved/live preset editing; page-four list cycling skips list one without this flag; exact sequence data
 800d13cc	48	CheckTrialMenuUnlockCodes	Exact C; calls all three handlers from the play-list and edit-list controllers
-800d13fc	5144	UpdateTrialProgressSave	Unrecovered source; verified results-save dispatch target for campaign/preset progress; original instructions preserved
+800d13fc	5144	UpdateTrialProgressSave	Complete 5148-byte readable draft against 5144 original; full progress-save creation/overwrite/format/retry/abandon flow; entry scheduling and payload-copy registers differ; exact 16-byte state and 35-byte filename/title data
 800d2814	676	InitTrialProgressSaveHeader	Exact C; progress-save callers supply header/title format; single-frame flag with all three icon frames copied, reserved bytes untouched; palette/icon asset spans remain preserved
 800d2ab8	108	UpdateTrialResultsSave	Exact C; main page-eight dispatch chooses mission-file or progression saving and returns to play list when finished or saving disabled
 800d2b24	4184	UpdateTrialMenuCardTransfer	Exact C; directory/settings refresh, full mission read/checksum, save/copy/format/create flows, source/destination port restoration and acknowledged notices; original separate refresh/accept writes retained

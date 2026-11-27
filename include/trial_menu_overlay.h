@@ -53,6 +53,39 @@ extern int TrialMenuCopyNoticePort;
 extern char TrialMenuMissionFilePrefix[], TrialMenuCopyMusicPath[];
 void InitTrialProgressSaveHeader(MenuCardFileHeader *header, const char *title);
 
+enum TrialProgressSavePhase {
+    TRIAL_PROGRESS_INIT = 0,
+    TRIAL_PROGRESS_SYNC = 1,
+    TRIAL_PROGRESS_CHECK = 2,
+    TRIAL_PROGRESS_CREATE_WAIT_FIRST = 6,
+    TRIAL_PROGRESS_CREATE_WAIT_SECOND = 7,
+    TRIAL_PROGRESS_CREATE = 8,
+    TRIAL_PROGRESS_WRITE = 10,
+    TRIAL_PROGRESS_COMPLETE = 11,
+    TRIAL_PROGRESS_FAILED = 12,
+    TRIAL_PROGRESS_UNFORMATTED = 13,
+    TRIAL_PROGRESS_CONFIRM_FORMAT = 14,
+    TRIAL_PROGRESS_FORMAT_WAIT_FIRST = 15,
+    TRIAL_PROGRESS_FORMAT_WAIT_SECOND = 16,
+    TRIAL_PROGRESS_FORMAT_WAIT_THIRD = 17,
+    TRIAL_PROGRESS_FORMAT = 18,
+    TRIAL_PROGRESS_FORMAT_FAILED = 19,
+    TRIAL_PROGRESS_FORMAT_COMPLETE = 20,
+    TRIAL_PROGRESS_CONFIRM_OVERWRITE = 21,
+    TRIAL_PROGRESS_FULL = 22,
+    TRIAL_PROGRESS_MISSING = 23,
+    TRIAL_PROGRESS_CONFIRM_CREATE = 24,
+    TRIAL_PROGRESS_CONFIRM_ABANDON = 25,
+    TRIAL_PROGRESS_INSERT_CARD = 26,
+    TRIAL_PROGRESS_WAIT_EXIT = 27,
+    TRIAL_PROGRESS_FINISHED = 28
+};
+extern int TrialProgressSavePhase, TrialProgressSaveTicks, TrialProgressSaveChoice;
+extern unsigned char *TrialProgressSaveBuffer;
+extern const char TrialProgressSavePortLabel[];
+extern const char TrialProgressSaveFileName[13], TrialProgressSaveTitle[];
+int UpdateTrialProgressSave(void);
+
 enum TrialMenuFileAction {
     TRIAL_FILE_ACTION_NONE,
     TRIAL_FILE_ACTION_EDIT,

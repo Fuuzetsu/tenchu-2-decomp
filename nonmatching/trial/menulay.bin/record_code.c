@@ -18,6 +18,7 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     unsigned char symbols[32];
     unsigned char stage, character, stealth_kills, low, high, length;
     int i, count;
+    int encoded_seed;
 
     if (!record) {
         stage = TrialMenuSelectedMission;
@@ -45,7 +46,7 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     /* The code uses three little-endian time bytes and both effort bytes. */
     *(int *)time_bytes = time;
     *(unsigned short *)effort_bytes = effort;
-    seed = low | high << 4;
+    encoded_seed = (unsigned char)(low | high << 4);
     character = stealth_kills | character << 6;
 
     /* Keep the three checksum nibbles and their byte groupings intact. */
@@ -80,5 +81,5 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     for (i = 0; i < 24; i++)
         TrialMenuRecordCode[i + 1] = TrialMenuRecordAlphabet[(symbols[i] + i * 7) & 63];
     TrialMenuRecordCode[26] = 0;
-    return seed;
+    return (unsigned char)encoded_seed;
 }

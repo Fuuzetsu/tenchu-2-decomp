@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 433 |
+| TRIAL.EXE | 434 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -46,15 +46,15 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
-| trial/menulay.bin | 19 |
+| trial/menulay.bin | 22 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,312 |
+| Total, counting shared functions once per image | 1,316 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 42 game/engine
+complete game source/data ownership or humanisation. TRIAL has 41 game/engine
 drafts and six handwritten game functions; its boundary census is still partial.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
@@ -18026,3 +18026,42 @@ tests and Python lint/format for 297 files. No game runtime checks are added or
 run. The full goal remains active and incomplete: continue the progress-save
 controller, five overlay drafts, remaining main/trial and standalone matching
 gaps, complete game-code/data ownership and humanisation.
+
+## Trial previews and complete progress-save draft (2026-11-27)
+
+Starting from 9f70098, InitTrialMenuPreviews adds 1,452 matching text bytes and
+169 matching rodata bytes. The complete three-character resource/motion setup,
+view initialization, saved/default/record-based preset availability and list
+rebuild are now readable matching C. The target-vector view and descending
+five-preset initialization preserve the original addresses and operation order.
+Two progress-save data units add sixteen data bytes and thirty-five rodata bytes.
+
+UpdateTrialProgressSave has a complete readable 5,148-byte draft against 5,144
+original bytes, including creation/overwrite/format/retry/abandonment and idle
+exit. The old-value checking delay, allocation lifetime, original confirmation
+resets and block-copy/transfer sizes are preserved. Entry scheduling, file-create
+result scheduling and copy registers still differ; its text and switch tables
+are not integrated. All 27 bodies in the provisional overlay census now have
+source: twenty-two match and five remain drafts. Full module data ownership
+and humanisation are still incomplete.
+
+The record-code encoder draft now emits the original 1,264-byte length and
+128-byte stack frame after separating input and output seeds with their original
+byte narrowing. Its spills/registers/scheduling still differ. The play/edit lists
+and briefing page remain drafts. No runtime checks are added or run.
+
+Overall matching C reaches 1,316 game plus 36 retained SDK functions, 619,104 text
+bytes in 996 units. Data is 97,607 bytes in 135 data-only units, rodata 8,001 and
+sdata 1,104. The overlay has 13,932 C text bytes in nineteen units, 358 rodata
+bytes and 1,327 data bytes in fourteen data-only units. Main GAME/TRIAL and
+standalone text counts are unchanged. The current summary table also incorporates
+the preceding host transfer-controller match (434 trial game functions, 41 drafts).
+
+Static comparisons are in .build/trial-progress-save-20261127/. The full goal
+remains active and incomplete. Continue the five overlay matches, main game/trial
+and standalone gaps, and complete game-code/data ownership and humanisation.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. The five overlay drafts remain outside matching counts. No runtime
+verification is a work item or completion gate.
