@@ -47,7 +47,7 @@ int RunCampaign(void);
 short RunIntroduction(void);
 short RunMovieSequence(void);
 short RunEventSequence(void);
-short RunResults(short mode);
+short RunResults(short dim_only);
 short RunMissionFailure(void);
 short RunMission(void);
 extern char EventModulePath[];

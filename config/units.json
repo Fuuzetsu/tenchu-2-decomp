@@ -4063,6 +4063,19 @@
       ]
     },
     {
+      "start": "0x51c3c",
+      "size": 3972,
+      "source": "src/game.exe/mission_results.c",
+      "functions": [
+        "RunResults"
+      ],
+      "gp_externs": [
+        "CurrentSequence",
+        "CurrentCharacter",
+        "ResultNumberSprite"
+      ]
+    },
+    {
       "start": "0x52bc0",
       "size": 212,
       "source": "src/game.exe/result_number.c",

@@ -36,7 +36,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 492 |
+| GAME.EXE | 493 |
 | TRIAL.EXE | 486 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
@@ -49,7 +49,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,404 |
+| Total, counting shared functions once per image | 1,405 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -69,7 +69,7 @@ damage and knockdown/landing/recovery. The body-drag pair and ordinary, poison
 and drowning deaths also have names, connecting another 57 motion-table fields.
 The downed-to-death handoff still changes the state without replacing the action.
 
-GAME.EXE also has 22 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 21 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 37 game/engine
@@ -297,9 +297,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,440 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,404 game-code total.
-Matching C owns 651,496 text bytes in 1,070 units, plus 11,949 rodata, 1,405 sdata
+The total of 1,441 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,405 game-code total.
+Matching C owns 655,468 text bytes in 1,071 units, plus 11,949 rodata, 1,405 sdata
 and 125,023 data bytes with 208 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -308,7 +308,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 22 main game/engine matching gaps, readability,
+Prioritize the 21 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -319,6 +319,12 @@ The main world renderer now matches all 1,744 bytes, including its original
 and background colours. The colour-effect path still tests blue + 32 but stores
 unadjusted blue below the limit, or 247 otherwise. Its exact source is registered
 in src/game.exe/map_draw.c; the other main game/engine gaps remain open.
+
+The complete 3,972-byte mission-results controller now matches, with readable
+score components, record/reward phases and campaign choices. Its grayscale
+conversion, RNG order, inventory sentinels, special ranks and uninitialized
+initial input latch retain the original instructions. There are 95 remaining
+nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 
@@ -19805,4 +19811,49 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored corpse-steering evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Complete main mission-results controller match (2026-11-27)
+
+Starting from 96bb375, RunResults now matches all 3,972 GAME bytes at 8006343c.
+The readable source moves to src/game.exe/mission_results.c and replaces its
+complete nonmatching draft in the build and reviewed function inventory. The
+ordinary compiler profile retains the original 736-byte frame and all register,
+branch, instruction and delay-slot bytes; no compiler exception is introduced.
+
+The source uses a signed 320-pixel scanline, the brightest-channel grayscale
+conversion, a for-loop sequence traversal and explicit score components. Reused
+scalar lifetimes preserve the original registers across dimming, records and
+reward phases. Computing the inferred detection count with division retains
+its original reload; separate stealth and combat/base components retain the
+original addition order. The original buffer also serves formatted text, and
+all source temporaries have real uses.
+
+Names and comments distinguish dim-only calls, score/record phases, inventory
+rewards, milestone unlocks and campaign choices. Preserve the two-byte combined
+detection/innocent test, special sequence-207/211 ranks, signed-short total,
+best-rank then best-time comparison, untouched following-record write, RNG order,
+random 1..21 versus replenishment 0..20 ranges, 255 stock sentinels and 99 caps.
+The first input latch remains an uninitialized full word; subsequent inputs are
+signed shorts, and Start/Cross/Start+Select/Circle retain their exact comparisons.
+
+This adds one game-function match and 3,972 text bytes / one unit. GAME is now
+493 game matches / 21 drafts and 291,264 C text bytes / 389 units including its
+retained SDK source. Overall coverage is 1,405 game plus 36 retained SDK instances,
+655,468 text bytes / 1,071 units, 11,949 rodata, 1,405 sdata and 125,023 data bytes /
+208 data-only units. There are 95 remaining draft instances. Data ownership,
+handwritten assembly and the 142 named actor actions do not change.
+
+Ignored .build/results-pixel-source-20261127/ and
+.build/results-local-roles-20261127/ retain candidate sources/comparisons and
+canonical hashes. The main actor loader's unexplained 64 stack bytes remain
+unresolved; no unsupported local storage was added. Continue the 21 main
+engine/game gaps, remaining standalone/trial/module matching, humanisation and
+source/data boundaries. The complete goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored results-local-roles evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.

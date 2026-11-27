@@ -23506,3 +23506,45 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored corpse-steering evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 complete mission-results controller exact source (2026-11-27)
+
+Starting from 96bb375, src/game.exe/mission_results.c recovers the complete
+RunResults body at 8006343c, file offset 0x51c3c, length 3,972 bytes. Primary
+evidence is discs/jp/game.exe pinned by config/images.json, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b.
+Original and linked C span SHA-256 is
+436a3ee993a0fd81837b26e4c9af73720e2a448961de66d162275674dacd3620.
+The unit uses the ordinary G8 profile and CurrentSequence, CurrentCharacter and
+ResultNumberSprite GP externs, with no secondary data span or compiler exception.
+
+The existing src/game.exe/campaign.c calls the full controller at result phases;
+mission_prepare.c passes -1 for dimming alone. Campaign dispatch and main's
+menu handoff establish retry, save/menu, immediate campaign exit and progression
+returns. pad_read.c and pad_button_data.c establish the identity mapping used by
+this campaign screen. Existing campaign_data.c, save_state.h, mission_state.h
+and the result display/reward data establish sequence links, record fields,
+statistics and reward entries. No T1 implementation, debug identity or SDK source
+is imported; all new matching decisions come from the complete T2 instructions.
+
+The matching source retains a signed halfword scanline and RGB maximum, original
+page arithmetic, CLUT entry-15 flags, repeated draws and resource lifetimes. Its
+sequence for-loop, real reused scratch values and separate stealth/combat-base
+score components resolve the remaining instruction and register differences.
+Division by two in the detection estimate retains the original field reload.
+The combined halfword detection/innocent test, rank overrides, next-record write,
+reward sampling/order, unavailable-stock sentinel and unlock conditions remain
+unchanged. The uninitialized initial input is preserved as a full-word test;
+new ReadPadPorts values are signed shorts. No new guard, padding, fake reference,
+fixed-register declaration or game runtime check is introduced.
+
+Ignored .build/results-local-roles-20261127/ contains complete source alternatives,
+canonical comparison, original/linked/source hashes and verification evidence;
+.build/results-pixel-source-20261127/ holds the initial pixel-only probes.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored results-local-roles evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.

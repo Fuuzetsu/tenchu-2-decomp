@@ -70,9 +70,9 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,404 matching game C functions across thirteen images**, counting shared
+There are **1,405 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 492 matching game C functions, 22 complete nonmatching
+separately. GAME.EXE has 493 matching game C functions, 21 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
 currently identified game-region boundaries. TRIAL.EXE has 486 matching game
 functions, 37 complete nonmatching game drafts and six reviewed handwritten
@@ -291,9 +291,14 @@ sky/backdrop drawing, resident cells, object/streaming updates and effect colour
 Its blue effect still tests blue + 32 and keeps unadjusted blue when that sum
 is below 247.
 
+The complete 3,972-byte mission-results controller now matches, including
+background dimming, scoring, best-record selection, inventory rewards and
+character unlocks. Its first input test still consumes an uninitialized full
+word; subsequent pad values are signed shorts.
+
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **492 matching game C functions** and eighteen
-retained SDK functions. Together they account for 287,292 text bytes. It also has
+GAME.EXE currently contains **493 matching game C functions** and eighteen
+retained SDK functions. Together they account for 291,264 text bytes. It also has
 2,338 bytes of C-generated read-only data and 825 bytes of small data, alongside
 42,992 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -306,7 +311,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 22 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 21 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
