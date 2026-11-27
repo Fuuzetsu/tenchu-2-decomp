@@ -25109,3 +25109,45 @@ is included.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. No game runtime checks were added or run.
+
+## Editor actor draft narrowed to nineteen words (2026-11-28)
+
+Primary evidence is Japanese trial/mapmake.bin, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528,
+EditTrialActors 800d1fc8..800d276c and its caller at 800d1564. The canonical draft
+now compiles to 1,956 bytes under the ordinary pinned game profile, with 470 of
+489 instruction words agreeing at their original addresses. This is not complete
+matching coverage or a claim of recovered original source spelling.
+
+The signed-byte 0x88 stores recover the immediates at 800d217c/800d2224 without
+changing the stored commands. The category gate retains the slot-255 kind read
+before the empty-cell check. Signed-short indexing recovers the 800d24b0 reload
+and following placement-stride sequence. Both signed camera deltas are formed
+before applying them to the eye and target, recovering 800d24ec..800d2594 exactly.
+All other calls, data bindings and source behavior are retained.
+
+The remaining differences are the eight frame words at entry/exit and eleven
+words in 800d2280..800d2310: kind/removal use A1/A2 in the opposite order and three
+short tests use moves instead of the original shifts. The original reserves
+64 bytes; C reserves 40. No explanation is assigned to the unused 24-byte gap,
+and no storage is fabricated to fill it. The draft stays outside config/units.json.
+
+Ignored static evidence is .build/editor-actor-flow-20261128/:
+source SHA-256 4d969ddee1113c830f16c45823f6f14984a569561070c36c97169d8b8d4b05e8;
+compiled text SHA-256 c80d3170340537efa3a696500badf0c3b015a3847382ce4386b19421812848ef.
+The read-only T1 source src/trial.exe/EditTrialCharacters.c at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted;
+its different loop/layout supplies no transferable body or frame-local evidence.
+The previously recorded sibling provenance remains background context.
+
+Selected-path return and card-flag-slot helpers do not close the mission-play
+list's sixteen differing request words; evidence is
+.build/play-list-selection-20261128/. The diagnostic older-compiler comparisons
+in .build/editor-scalar-profile-20261128/ match neither the six draft comparisons
+nor the known matching free-placement lookup. No compiler profile, SDK source,
+runtime check or humanisation change is adopted from those experiments.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. The complete actor draft comparison remains nonmatching at the
+nineteen documented words. No game runtime checks were added or run.

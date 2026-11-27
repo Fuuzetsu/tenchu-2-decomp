@@ -166,6 +166,9 @@ including the retained model-transform pointer and paired height-icon index.
 Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
 including route traversal, stacked icons, projected lines and preview progression.
 Complete data ownership and the four remaining editor drafts are still open.
+Actor editing now emits all 1,956 bytes with 19 instruction words still differing:
+eight frame words and eleven deletion-flag words. It remains outside matching
+coverage; the patrol-entry lookup and camera translations now agree.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now match as C data.
 The last direction row can read the following command-mode flag; the named actor
@@ -21681,3 +21684,46 @@ game runtime checks remain outside this work.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. No game runtime checks were added or run.
+
+## Editor actor instruction recovery (2026-11-28)
+
+Starting from d9c6307, EditTrialActors now emits the original 1,956-byte length.
+Its complete comparison has nineteen differing words: eight prologue/epilogue
+words for the 40-byte versus 64-byte frame, and eleven words for the deletion
+flag's A1/A2 allocation and short narrowing. The draft remains in nonmatching;
+this is progress toward a match and adds no matching coverage.
+
+Signed-byte route stores retain the 0x88 command while recovering the original
+negative immediates. Computing the short category after the empty-cell gate
+removes the extra byte mask. A signed-short placement index retains the original
+patrol-entry reload and stride calculation. Computing both narrowed camera
+translations before updating the eye/target recovers their original scheduling.
+The complete patrol-entry region now matches. No helper, dummy local, padding,
+compiler exception or separate humanisation pass is introduced.
+
+Ignored evidence is .build/editor-actor-flow-20261128/, including the canonical
+comparison and all nineteen differing instructions. Deletion condition shapes,
+flag lifetimes/types and smaller helper alternatives do not close its remaining
+words; the unused 24-byte frame interval is still unexplained. Read-only T1
+EditTrialCharacters has a different editor loop and supplies no missing local
+layout. Continue from this closer canonical draft rather than the former
+1,932-byte version.
+
+Related static probes remain nonmatching: .build/play-list-selection-20261128/
+contains selected-path return and flag-slot helper forms for the mission-play
+list, retaining its sixteen-word request-publication difference. A bounded
+comparison with the already pinned older compiler in
+.build/editor-scalar-profile-20261128/ rejects a compiler-version explanation:
+none of the six draft comparisons matches, and the existing free-placement
+lookup control no longer matches either. The ordinary game profile is unchanged.
+
+Coverage remains 1,438 matching game instances plus 36 retained SDK instances,
+62 tracked game drafts and 719,916 C text bytes / 1,104 units. The editor remains
+38 matches and four drafts. Continue remaining game/engine, standalone and module
+matches before humanising already matching source. Whole-image source/data
+ownership remains open; SDK recovery and game runtime checks remain excluded.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. The complete actor draft comparison remains nonmatching at the
+nineteen documented words. No game runtime checks were added or run.

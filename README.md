@@ -156,6 +156,8 @@ missing kind-255 terminator are documented without changing their instructions.
 All 42 functions in the provisional census now have complete source: 38 matches
 and four nonmatching drafts. The main loop matches all 1,508 bytes and its
 original 56-byte frame, including the shared settings/save reset path.
+The actor-editing draft now has the original 1,956-byte length, with 19 instruction
+words still differing in its frame and deletion flags.
 The actor-choice builder now matches all 580 original bytes,
 and the actor palette matches all 684 bytes with signed-short placement indexing.
 The 2,108-byte scene renderer now matches its full original body

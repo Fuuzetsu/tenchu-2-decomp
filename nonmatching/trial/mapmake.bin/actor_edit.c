@@ -1,12 +1,14 @@
 #include "trial_editor.h"
 #include "audio.h"
 
-/* Complete 800d1fc8..800d276c body; compiler/stack differences remain. */
+/* Complete 800d1fc8..800d276c body; 19 instruction words still differ:
+ * the 40/64-byte frame and the deletion flag's registers/narrowing. */
 void EditTrialActors(TrialMapCell *cell)
 {
     TrialMapPlacement *placement;
     short index, remove;
-    unsigned char kind, category;
+    unsigned char kind;
+    short category;
     short column, row, dx, dz;
 
     if (TrialEditorRawPressedInput == 0x2000) {
@@ -32,7 +34,7 @@ void EditTrialActors(TrialMapCell *cell)
                         placement->route_count = 1;
                         placement->column = TrialEditorCursor[0];
                         placement->row = TrialEditorCursor[1];
-                        placement->route[0] = 0x88;
+                        *(signed char *)placement->route = (signed char)0x88;
                         PlaySoundEffect(7, 127);
                         goto repeat;
                     }
@@ -49,7 +51,7 @@ void EditTrialActors(TrialMapCell *cell)
                     placement->route_count = 1;
                     placement->column = TrialEditorCursor[0];
                     placement->row = TrialEditorCursor[1];
-                    placement->route[0] = 0x88;
+                    *(signed char *)placement->route = (signed char)0x88;
                     TrialPlacementCount++;
                     PlaySoundEffect(7, 127);
                 } else {
@@ -63,8 +65,7 @@ void EditTrialActors(TrialMapCell *cell)
         /* The placement lookup precedes the empty-cell check, even for 255. */
         kind = TrialEditorMissionData.placements[cell->placement].kind;
         remove = 0;
-        category = kind & 0xf0;
-        if (cell->placement != 255 && category != 0 &&
+        if (cell->placement != 255 && (category = kind & 0xf0) != 0 &&
             category != 0x10 && category != 0x90) {
             switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case TRIAL_OBJECTIVE_REACH:
@@ -112,15 +113,15 @@ void EditTrialActors(TrialMapCell *cell)
             kind = TrialEditorMissionData.placements[cell->placement].kind;
             if (kind != 0x11 && kind != 0x13 && kind != 0x90 && kind != 0x91 &&
                 kind != 0x92 && kind != 0x93) {
-                placement = &TrialEditorMissionData.placements[cell->placement];
+                placement = &TrialEditorMissionData.placements[(short)cell->placement];
                 TrialEditorPatrolPlacement = cell->placement;
                 TrialEditorPatrolFacing = GetTrialPatrolPosition(
                     cell->placement, placement->route_count, &column, &row);
                 /* These translations narrow before addition to the full vectors. */
                 dx = (column - TrialEditorCursor[0]) * 1000;
+                dz = (row - TrialEditorCursor[1]) * 1000;
                 TrialEditorEye.vx += dx;
                 TrialEditorTarget.vx += dx;
-                dz = (row - TrialEditorCursor[1]) * 1000;
                 TrialEditorEye.vz -= dz;
                 TrialEditorTarget.vz -= dz;
                 TrialEditorCursor[0] = column;
