@@ -24,7 +24,7 @@ int RunTrialMenu(int entry_mode)
     TrialMenuEntryMode = entry_mode;
     objective_changed = 0;
     if (entry_mode == 3) {
-        if (MissionStats->outcome == 255)
+        if (MissionStats->outcome == TRIAL_MISSION_RECORD_DISABLED)
             TrialMenuEntryMode = 8;
         else if (TrialMenuRecordIndex >= 0) {
             LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);

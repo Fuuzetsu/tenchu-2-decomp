@@ -59,7 +59,7 @@ int RunCampaign(void)
         case 0x30:
             result = RunMission();
             if (result < 0) {
-                if (result == -3)
+                if (result == MISSION_RESULT_ABANDONED)
                     break;
                 next = SequenceRecords[CurrentSequence].failure;
                 if (next == 0)

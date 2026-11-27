@@ -200,6 +200,13 @@ ownership for mission, item, actor, map and campaign loading: 89 named strings,
 with four terrain paths shared exactly by TRIAL. This adds 2,269 initialized data
 bytes without changing matching function counts.
 
+The retained save block now names its shared 16-byte mission statistics and
+48-byte campaign exploration bitmap. Direct AI detection writes and the save
+checksum refer to those fields; the GAME/TRIAL statistics pointers and campaign
+map initial state also have matching source ownership. Campaign objectives and
+signed outcomes have names, while trial record suppression remains a separate
+byte value. The original objective fallthrough and outcome narrowing are preserved.
+
 The complete 1,720-byte model-fragment initializer now matches in GAME and TRIAL.
 Its one-based face thresholds retain the fixed 64-fragment pool, strict division
 comparison, original RNG order and repeated writes to the first texture coordinate.

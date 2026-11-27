@@ -239,10 +239,17 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
+The retained save block now names its shared 16-byte mission statistics and
+48-byte campaign exploration bitmap. Direct AI detection writes and the save
+checksum refer to those fields; the GAME/TRIAL statistics pointers and campaign
+map initial state also have matching source ownership. Campaign objectives and
+signed outcomes have names, while trial record suppression remains a separate
+byte value. The original objective fallthrough and outcome narrowing are preserved.
+
 The total of 1,416 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,380 game-code total.
-Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,279 sdata
-and 119,772 data bytes with 182 data-only units. All thirteen images pass exact
+Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,307 sdata
+and 119,772 data bytes with 185 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18584,3 +18591,51 @@ ignored under .build/trial-boundary-review-20261127/. No game runtime checks or
 SDK recovery were added. The full goal remains active: continue the larger
 game/engine matching gaps, source readability and data ownership, followed by
 the remaining module and standalone menu/save/boot work.
+
+
+## Retained mission state and objective humanisation (2026-11-27)
+
+Starting from b865eec, GameSaveState now exposes the actual sixteen-byte mission
+statistics at +0x7e0 and the following 48-byte campaign exploration bitmap.
+Its total 0x828-byte size, carried-selection byte, detection counter, idle timeout
+and checksum offsets are unchanged. The common MissionStatistics definition
+moves to mission_state.h; both executable pointers and the trial's direct view
+refer to the same retained member. AI detection writes now name that member,
+and the three shared checksum builds name the statistics instead of offset 0x7e0.
+The checksum still includes only the original first 24 bytes and those 16 bytes.
+
+Six campaign objective names connect sequence low nibbles, mission completion,
+actor target selection, streaming/audio exceptions and resurrection. Nine signed
+RunMission outcomes name abandonment, detection/death/time failure, pending and
+the five success results. The byte statistics field retains its narrowing. Trial's
+255 marker separately names suppression of best-run insertion and routing to the
+failed-run page; failure-screen choices keep their distinct return meanings.
+The unseen-reach objective still falls through to the reach test, allowing arrival
+to replace a detected outcome. No arithmetic, branch or state transition changes.
+
+Three data-only integrations add 28 sdata bytes: the shared statistics pointer
+in GAME and TRIAL, and main's map-reveal flag, exploration pointer, selection row,
+reveal-command progress and previous draw tick. The selection row remains short;
+the two bytes before the following int are natural compiler alignment. Retained
+RAM is described by types and pointers, not counted as initialized image data.
+
+GAME remains at 486 game matches / 28 drafts and TRIAL at 481 / 42; the full
+matching/humanisation goal stays active. Global coverage remains 1,380 game plus
+36 retained SDK functions, 634,564 C text bytes in 1,046 units, 9,027 rodata and
+119,772 data bytes. Small-data ownership becomes 1,307 bytes with 185 total
+data-only units. No new function matches are claimed.
+
+Static mission-map projection helpers and coordinate aggregates did not improve
+the existing 2,084-byte / 123-word gap. Trial record-copy and save-base forms
+also remain nonmatching; the canonical insertion draft is unchanged apart from
+the named suppression byte. Evidence stays under
+.build/mission-map-projection-20261127/ and .build/trial-record-layout-20261127/.
+Do not repeat these forms without new evidence. Continue the larger main/trial
+matching gaps, readability and game data ownership, then standalone/module work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. Sixteen affected complete draft objects retain identical bytes,
+symbols and relocations. Retained-layout and original-pointer evidence is under
+.build/mission-retained-state-20261127/. No game runtime checks or SDK recovery
+were added.

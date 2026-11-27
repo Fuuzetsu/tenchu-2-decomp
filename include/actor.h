@@ -5,6 +5,7 @@
 #include "pad.h"
 #include "effect.h"
 #include "terrain.h"
+#include "mission_state.h"
 
 typedef struct Actor Actor;
 
@@ -190,13 +191,6 @@ typedef struct ActorLootDefinition {
 typedef struct ActorTexturePlacement {
     short image_x, image_y, clut_x, clut_y;
 } ActorTexturePlacement;
-
-typedef struct MissionStatistics {
-    unsigned char objective, outcome, bosses, guards, civilians;
-    unsigned char killed, stealth_kills, combat_kills, detections, innocents;
-    unsigned short effort;
-    int elapsed_time; /* GAME: tenths of a second; TRIAL: 30 Hz ticks. */
-} MissionStatistics;
 
 struct Actor {
     unsigned int flags;

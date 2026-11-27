@@ -21757,3 +21757,90 @@ a complete image/data ownership denominator.
 The eighteen units add 216 matching text bytes and 27 image-local C bodies.
 Required check-all passes all thirteen exact images; test passes all 37 build-tool
 tests and Python lint/format for 297 files. No game runtime checks run.
+
+
+## Retained statistics, exploration and mission outcomes (2026-11-27)
+
+Primary inputs are hash-checked discs/jp/game.exe (SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`) and
+trial.exe (`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`).
+Previously reviewed source at b865eec supplies RunMission, campaign dispatch,
+item initialization/update, AI input, streaming, resurrection and shared save
+checksum consumers. This increment adopts no sibling implementation or SDK code.
+
+The original initialized MissionStats words at GAME 8008e46c and TRIAL 80083a4c
+both contain 800107e0. The earlier lifecycle and trial audits already identified
+that record; the source now represents the full overlap in GameSaveState instead
+of exposing only its detection byte among unknown arrays. The definition moves
+from actor.h into shared mission_state.h without changing any field width.
+
+| Retained save member | Offset | Size | Evidence |
+| --- | ---: | ---: | --- |
+| mission_statistics | 7e0 | 16 | Both initialized pointers; campaign preparation and trial mission clears |
+| mission_statistics.detections | 7e8 | 1 | Direct main/trial AI increments and pointer-based actor/mission consumers |
+| map_exploration | 7f0 | 48 | Original MapExplorationBits pointer; 48-byte InitMissionItems clear |
+| idle_timeout_seconds | 820 | 4 | Existing menu/game idle consumers, unchanged |
+| checksum | 824 | 4 | Existing save/checksum consumers, unchanged |
+
+The complete save record remains 0x828 bytes. UpdateItems at GAME 800529f4/2488
+clamps projected X to 0..19 and Z to 0..14, then addresses z*3+x/8; the matching
+loop and DrawMissionMap draft establish the fifteen three-byte rows. The last
+three bytes remain cleared and serialized but are outside those exploration
+accesses. The existing layer-search and projection arithmetic are unchanged.
+InitMissionItems at 80052084/1412 now expresses the clear size through this
+member. CalculateSaveChecksum in MENU, SAVE and trial/menulay.bin names the
+statistics member instead of literal offset 7e0, retaining its original six plus
+four word additions and initial 128. It still excludes the exploration bitmap
+and the rest of the save record. No broader checksum or guard is introduced.
+
+Direct SaveState detection writes remain direct accesses, while MissionStats
+consumers retain their original mutable pointer loads. The trial loop's fixed
+TrialMissionStats view derives from the same member; it does not replace those
+pointer-based accesses. The shared type retains GAME elapsed tenths and TRIAL
+elapsed 30 Hz ticks, the unsigned effort field and callers' signed-short casts.
+Retained RAM is not imported into Git or counted as initialized image ownership.
+
+The six CampaignMissionObjective values are verified from the matching RunMission
+body at 80064a34/5588 and its 24-byte switch table at 80013350. Their identities
+come from destination bounds, detection counts, target health, three target
+slots and population/kill comparisons. SequenceKind values now express the
+mission phase combined with those objective bits. Streaming/audio and resurrection
+keep their separate weaken/defeat comparisons and original range tests.
+
+RunMission's signed result names describe -3 abandonment, -2 detection failure,
+-1 death/time failure, zero pending, and positive reach/weaken/defeat/required-kill/
+eliminate results. The unsigned-byte outcome store is unchanged, as are the
+sequence dispatcher's distinct failure-screen choices. In particular, unseen
+reach falls through after detection handling into the destination test, which
+can overwrite -2 with success. Required-kill unseen still breaks before that test.
+The reset path's previously documented uninitialized finish tick is not altered.
+Trial's 255 marker is named separately: the failure prompt's back action in the
+complete mission draft sets it, record insertion at 80057878 suppresses the run,
+and the menu at 80052300 selects its failed-run page. The mission still returns
+zero along that route; the marker is not substituted for the return value.
+
+src/game.exe/mission_state.c owns the two four-byte sdata pointer initializers.
+src/game.exe/item_map_state.c owns twenty sdata bytes at GAME 8008e984..8008e998:
+MissionMapRevealed=0, MapExplorationBits=800107f0, short ItemSelectionRow=0,
+MissionMapRevealProgress=0 and MissionMapLastDrawTick=0. The short's following
+two bytes are compiler alignment before the next int, not a padding variable.
+The item-selection and reveal-command globals remain separate mutable state.
+These three integrations add 28 sdata bytes and no matching function count.
+
+Ignored .build/mission-retained-state-20261127/ records the pinned-compiler
+layout constants, original hashes/pointers, full image comparisons, tool-test
+results and sixteen before/after complete draft-object hashes. All sixteen
+objects are identical, including symbol/relocation content. All thirteen images
+remain exact; 37 build-tool tests and Python lint/format for 297 files pass.
+No game runtime checks run.
+
+Unadopted source probes are retained under .build/mission-map-projection-20261127/
+and .build/trial-record-layout-20261127/. Five natural inline projection helpers
+emit 2084..2092 bytes and fail the original instructions; a long-coordinate
+aggregate emits 2216. The canonical mission map remains 2084 bytes with 123
+word differences. T1 src/main.exe/ITEM.C was consulted read-only at sibling
+revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8, without importing an algorithm.
+Trial record tests of inline/ordinary copies, pointer forms and an external
+save-state base all remain nonmatching at 328..348 bytes. None establishes a
+reason to change the canonical draft or compiler profile. Original function
+roles, source gaps and SDK boundaries are unchanged by these probes.

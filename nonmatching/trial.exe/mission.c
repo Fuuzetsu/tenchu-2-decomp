@@ -517,7 +517,7 @@ short RunTrialMission(void)
                         phase = 3;
                         fade = 48;
                         result = 0;
-                        TrialMissionStats->outcome = 255;
+                        TrialMissionStats->outcome = TRIAL_MISSION_RECORD_DISABLED;
                         PlaySoundEffect(3, 127);
                     }
                 }

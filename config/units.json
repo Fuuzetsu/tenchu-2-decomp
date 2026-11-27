@@ -4721,6 +4721,20 @@
         "start": "0x7d058",
         "size": 10
       }
+    },
+    {
+      "source": "src/game.exe/mission_state.c",
+      "sdata": {
+        "start": "0x7cc6c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/item_map_state.c",
+      "sdata": {
+        "start": "0x7d184",
+        "size": 20
+      }
     }
   ],
   "game/event.bin": [
@@ -9509,6 +9523,13 @@
       "functions": [
         "func_80040658"
       ]
+    },
+    {
+      "source": "src/game.exe/mission_state.c",
+      "sdata": {
+        "start": "0x7224c",
+        "size": 4
+      }
     }
   ],
   "trial/datamng.bin": [

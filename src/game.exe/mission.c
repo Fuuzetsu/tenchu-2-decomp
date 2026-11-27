@@ -35,7 +35,7 @@ short RunMission(void)
     int carried_flags;
 
     SaveState->game_flags &= ~GAME_FLAG_POWER_ATTACK;
-    MissionStats->outcome = 0;
+    MissionStats->outcome = MISSION_RESULT_PENDING;
     PrepareMissionArea();
     ShowMissionLoading(0);
     LoadModule(MissionDataModulePath);
@@ -66,7 +66,7 @@ short RunMission(void)
     reset_ticks = 0;
     if (SaveState->carried_inventory[0] == 0) {
         if (SelectMissionEquipment() != 0) {
-            outcome = -3;
+            outcome = MISSION_RESULT_ABANDONED;
             goto cleanup;
         }
         if (CurrentMap > 1) {
@@ -143,7 +143,7 @@ short RunMission(void)
         Actor *population_actor = Actors[i];
         if (population_actor->health < 0)
             continue;
-        if ((unsigned int)(MissionStats->objective - 3) < 2) {
+        if ((unsigned int)(MissionStats->objective - MISSION_OBJECTIVE_WEAKEN) < 2) {
             if (SequenceRecords[CurrentSequence].parameters[0] != 0 &&
                 population_actor->kind == SequenceRecords[CurrentSequence].parameters[0])
                 MissionTargets[0] = population_actor;
@@ -161,7 +161,7 @@ short RunMission(void)
                 break;
         case 0xe0:
         case 0xf0:
-            if (MissionStats->objective != 3)
+            if (MissionStats->objective != MISSION_OBJECTIVE_WEAKEN)
                 MissionStats->bosses++;
             break;
         case 0x10:
@@ -196,7 +196,7 @@ short RunMission(void)
         break;
     }
     ending = 0;
-    outcome = 0;
+    outcome = MISSION_RESULT_PENDING;
     StoryDamage = 0;
     StoryState = 0;
     GameTick = 0;
@@ -224,7 +224,7 @@ short RunMission(void)
             buttons = 0;
             if (++reset_ticks > 59) {
                 ending = 100;
-                outcome = -3;
+                outcome = MISSION_RESULT_ABANDONED;
                 pause_mode = 0;
             }
         }
@@ -309,7 +309,8 @@ short RunMission(void)
         UpdateActorActivation();
         ComputeActorCollisions();
         if (ending > 0) {
-            if (outcome == -2 && GameTick % 30 == 0 && rand() % 3 == 0) {
+            if (outcome == MISSION_RESULT_DETECTED &&
+                GameTick % 30 == 0 && rand() % 3 == 0) {
                 SoundEffectNote -= rand() % 4;
                 PlaySoundEffect(47, 127);
                 SoundEffectNote = 36;
@@ -328,24 +329,25 @@ short RunMission(void)
         }
         if (PlayerActor->health == 0 || GameTick > 178200) {
             if (PlayerActor->motion.loop != 0)
-                outcome = -1;
+                outcome = MISSION_RESULT_FAILED;
         } else {
             switch (MissionStats->objective) {
-            case 5:
+            case MISSION_OBJECTIVE_ELIMINATE_UNSEEN:
                 if (parameters[0] <= (short)MissionStats->killed)
-                    outcome = 4;
-            case 2:
+                    outcome = MISSION_RESULT_KILL_COUNT;
+            case MISSION_OBJECTIVE_REACH_UNSEEN:
                 if (MissionStats->detections != 0) {
                     Actor *spotter = PlayerSpotter;
-                    outcome = -2;
+                    outcome = MISSION_RESULT_DETECTED;
                     direction = GetVectorDifference(spotter->position, PlayerActor->position);
                     spotter->rotation->vy += GetDirection(direction->vx, direction->vz,
                                                          spotter->rotation->vy);
                     InitCamera(spotter);
                 }
-                if (MissionStats->objective == 5)
+                if (MissionStats->objective == MISSION_OBJECTIVE_ELIMINATE_UNSEEN)
                     break;
-            case 1:
+                /* Reaching the destination below can replace the detected result. */
+            case MISSION_OBJECTIVE_REACH:
                 if (PlayerActor->state != ACTOR_STATE_WATER) {
                     point.vx = PlayerActor->position->vx / 1000;
                     point.vy = PlayerActor->position->vy / 1000;
@@ -353,30 +355,30 @@ short RunMission(void)
                     if (abs(point.vy - parameters[1]) < 3 &&
                         abs(point.vx - parameters[0]) <= parameters[3] &&
                         abs(point.vz - parameters[2]) <= parameters[3])
-                        outcome = 1;
+                        outcome = MISSION_RESULT_REACHED;
                 }
                 break;
-            case 3:
+            case MISSION_OBJECTIVE_WEAKEN:
                 if (MissionTargets[0]->health < MissionTargets[0]->max_health / 2)
-                    outcome = 2;
+                    outcome = MISSION_RESULT_WEAKENED;
                 break;
-            case 4:
+            case MISSION_OBJECTIVE_DEFEAT:
                 j = 0;
                 for (i = 0; i < 3; i++) {
                     if (MissionTargets[i] && MissionTargets[i]->health != 0)
                         j++;
                 }
                 if (j == 0)
-                    outcome = 3;
+                    outcome = MISSION_RESULT_DEFEATED;
                 break;
-            case 6:
+            case MISSION_OBJECTIVE_ELIMINATE_ALL:
                 if (MissionStats->bosses + MissionStats->guards <= MissionStats->killed)
-                    outcome = 5;
+                    outcome = MISSION_RESULT_ELIMINATED;
                 break;
             }
         }
         if (MapStreamingBusy == 0 && XaPlaybackState == -1 && PlayerActor->health != 0) {
-            if ((unsigned int)(MissionStats->objective - 3) < 2) {
+            if ((unsigned int)(MissionStats->objective - MISSION_OBJECTIVE_WEAKEN) < 2) {
                 switch (MissionTargets[0]->kind) {
                 case 0xef:
                 case 0xf2:
@@ -402,7 +404,7 @@ short RunMission(void)
         }
         if (outcome != 0 && PlayerActor->state != ACTOR_STATE_ATTACK) {
             if (outcome < 1) {
-                if (outcome == -2)
+                if (outcome == MISSION_RESULT_DETECTED)
                     ending = 200;
                 else
                     ending = SequenceRecords[CurrentSequence].failure != 0 ? 100 : 300;
@@ -420,7 +422,7 @@ short RunMission(void)
             VSync(0);
     }
     if (PlayerActor->health == 0)
-        outcome = -1;
+        outcome = MISSION_RESULT_FAILED;
     /* The sixty-tick reset path reaches here without assigning finish_tick. */
     SaveState->random_seed += finish_tick / 30;
     SaveState->carried_health = PlayerActor->health;

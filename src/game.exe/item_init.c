@@ -45,7 +45,7 @@ void InitMissionItems(void)
         LoadTimImage(data);
         vfree(data);
     }
-    memset(MapExplorationBits, 0, 48);
+    memset(MapExplorationBits, 0, sizeof(SaveState->map_exploration));
     for (record = 0; record < 11; record++) {
         i = MissionSequenceStarts[CurrentCharacter][record];
         if (CurrentSequence < i || i < 0)

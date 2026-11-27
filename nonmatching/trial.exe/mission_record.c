@@ -10,7 +10,7 @@ void UpdateTrialMissionRecord(void)
     TrialEditorMissionRecord *shift;
 
     TrialMenuRecordIndex = -1;
-    if (MissionStats->outcome == 255)
+    if (MissionStats->outcome == TRIAL_MISSION_RECORD_DISABLED)
         return;
     for (i = 0; i < 3; i++) {
         if (TrialMissionSettingsData.records[i].time_ticks >= 0) {

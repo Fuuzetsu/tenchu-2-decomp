@@ -4,9 +4,10 @@
 #include "audio.h"
 #include "trial_ai.h"
 #include "trial_map.h"
+#include "save_state.h"
 
 /* The trial loop accesses this retained statistics record directly. */
-#define TrialMissionStats ((MissionStatistics *)0x800107e0)
+#define TrialMissionStats (&SaveState->mission_statistics)
 
 enum {
     TRIAL_TICKS_PER_SECOND = 30

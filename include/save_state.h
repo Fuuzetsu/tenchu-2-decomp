@@ -2,6 +2,7 @@
 #define TENCHU2_SAVE_STATE_H
 
 #include "trial_records.h"
+#include "mission_state.h"
 
 /* Shared progression, executable-handoff and mission state. Other bits remain
  * unnamed until their consumers in the remaining executables are reviewed. */
@@ -48,9 +49,12 @@ typedef struct GameSaveState {
     unsigned char carried_inventory[21];
     unsigned char unknown7d5[9];
     unsigned char carried_selected_item;
-    unsigned char unknown7df[9];
-    unsigned char detections;
-    unsigned char unknown7e9[55];
+    unsigned char unknown7df;
+    /* Both game executables point MissionStats at this retained 16-byte record. */
+    MissionStatistics mission_statistics;
+    /* Campaign map: fifteen rows of three bytes; the last three bytes are unused
+     * by exploration drawing but are still cleared and serialized. */
+    unsigned char map_exploration[48];
     int idle_timeout_seconds;
     unsigned int checksum;
 } GameSaveState;

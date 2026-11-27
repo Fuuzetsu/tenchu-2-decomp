@@ -262,7 +262,7 @@ short UpdateCurrentActorInput(void)
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;
-                    SaveState->detections++;
+                    SaveState->mission_statistics.detections++;
                 }
             }
         }
@@ -335,7 +335,7 @@ short UpdateCurrentActorInput(void)
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;
-                    SaveState->detections++;
+                    SaveState->mission_statistics.detections++;
                 }
             }
         }

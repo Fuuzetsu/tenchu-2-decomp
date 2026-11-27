@@ -35,7 +35,8 @@ void UpdateMapStreaming(short reset)
     short end_x, end_z;
     int center_x, center_z;
 
-    if (MissionStats->objective == 3 || MissionStats->objective == 4)
+    if (MissionStats->objective == MISSION_OBJECTIVE_WEAKEN ||
+        MissionStats->objective == MISSION_OBJECTIVE_DEFEAT)
         return;
     if (reset) {
         MapPendingCell = -1;
