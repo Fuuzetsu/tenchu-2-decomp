@@ -21415,3 +21415,14 @@ runtime checks remain outside the work. The full goal is active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+Follow-up after 7fe8333: .build/terrain-chunk-bounds-20261128/ compares direct,
+array/struct literal, compound-literal and ordinary value-helper bounds storage.
+None explains the chunk builder's remaining frame/register differences; no
+extra storage is introduced and its canonical draft stays unchanged.
+.build/terrain-light-predicates-20261128/ compares complete above/equal corner
+predicate helpers using sample values, indices and pointers. These do not recover
+the lighting routine's original table reloads and register allocation. Both
+investigations use only compilation and static full-span comparisons, add no
+matching coverage and import no sibling implementation. The verified code state
+remains 7fe8333 with all thirteen exact images and 37 passing build-tool tests.
