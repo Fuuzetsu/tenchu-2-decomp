@@ -10,7 +10,7 @@ void *ThrowActorShuriken(Actor *actor, VECTOR *direction)
 
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
-    slot->item = 4;
+    slot->item = ITEM_SHURIKEN;
     slot->handler = ITEM_HANDLER_SHURIKEN;
     RegisterItem(slot);
     object = &slot->object;

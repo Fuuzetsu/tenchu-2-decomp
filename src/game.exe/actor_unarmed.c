@@ -102,9 +102,9 @@ short ThinkActorUnarmed(void)
         }
         if (CurrentActorThinking->target_distance > 4000)
         {
-            if (CurrentActor->inventory[1] &&
+            if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                 CurrentActor->health < (CurrentActor->max_health >> 1))
-                input = GetActorItemInput(1);
+                input = GetActorItemInput(ITEM_HEALING_POTION);
             else if (ActorFacingAngle < 500 && GameDifficulty != 3)
                 input = ChooseActorCombatItem(2);
             CurrentActorThinking->phase = 0;
@@ -217,17 +217,17 @@ short ThinkActorUnarmed(void)
                     }
                     else if (rand() & 1)
                         input = GetActorCommandInput(0x910);
-                    else if (CurrentActor->inventory[1] &&
+                    else if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                              CurrentActor->health < (CurrentActor->max_health >> 1))
-                        input = GetActorItemInput(1);
-                    else if (CurrentActor->inventory[4])
-                        input = GetActorItemInput(4);
-                    else if (CurrentActor->inventory[6])
-                        input = GetActorItemInput(6);
-                    else if (CurrentActor->inventory[10])
-                        input = GetActorItemInput(10);
-                    else if (CurrentActor->inventory[8])
-                        input = GetActorItemInput(8);
+                        input = GetActorItemInput(ITEM_HEALING_POTION);
+                    else if (CurrentActor->inventory[ITEM_SHURIKEN])
+                        input = GetActorItemInput(ITEM_SHURIKEN);
+                    else if (CurrentActor->inventory[ITEM_GRENADE])
+                        input = GetActorItemInput(ITEM_GRENADE);
+                    else if (CurrentActor->inventory[ITEM_SMOKE_BOMB])
+                        input = GetActorItemInput(ITEM_SMOKE_BOMB);
+                    else if (CurrentActor->inventory[ITEM_POISON_DART])
+                        input = GetActorItemInput(ITEM_POISON_DART);
                 }
                 else
                 {
@@ -235,10 +235,10 @@ short ThinkActorUnarmed(void)
                         input = (PAD_JUMP | PAD_UP);
                     else if (rand() & 1)
                         input |= PAD_UP;
-                    else if (CurrentActor->inventory[6] && ActorFacingAngle < 500)
-                        input = GetActorItemInput(6);
-                    else if (CurrentActor->inventory[10] && ActorFacingAngle < 500)
-                        input = GetActorItemInput(10);
+                    else if (CurrentActor->inventory[ITEM_GRENADE] && ActorFacingAngle < 500)
+                        input = GetActorItemInput(ITEM_GRENADE);
+                    else if (CurrentActor->inventory[ITEM_SMOKE_BOMB] && ActorFacingAngle < 500)
+                        input = GetActorItemInput(ITEM_SMOKE_BOMB);
                 }
                 CurrentActorThinking->decision_code = 20;
             }

@@ -13,9 +13,9 @@ void StartCurrentActorItem(void)
     }
     if (CurrentAction == 3 || CurrentAction == 0x103)
     {
-        if (CurrentActor->selected == 4)
+        if (CurrentActor->selected == ITEM_SHURIKEN)
             action = 0x803;
-        else if (CurrentActor->selected == 5)
+        else if (CurrentActor->selected == ITEM_CALTROPS)
             action = 0x806;
         if (action != -1 && CurrentActor->inventory[CurrentActor->selected])
         {
@@ -30,50 +30,50 @@ void StartCurrentActorItem(void)
     {
         switch (CurrentActor->active_item)
         {
-        case 0:
-        case 4:
+        case ITEM_GRAPPLE:
+        case ITEM_SHURIKEN:
             action = 0x802;
             break;
-        case 5:
+        case ITEM_CALTROPS:
             action = 0x806;
             break;
 #if !TRIAL_ACTOR_CONTROLS
-        case 6:
-        case 10:
-        case 18:
+        case ITEM_GRENADE:
+        case ITEM_SMOKE_BOMB:
+        case ITEM_SLEEPING_BOMB:
             action = 0x805;
             break;
-        case 11:
+        case ITEM_POISONED_RICE:
             action = 0x807;
             break;
-        case 7:
+        case ITEM_MINE:
 #endif
-        case 12:
+        case ITEM_COLORED_RICE:
             action = 0x808;
             break;
 #if !TRIAL_ACTOR_CONTROLS
-        case 1:
-        case 2:
-        case 15:
+        case ITEM_HEALING_POTION:
+        case ITEM_ANTIDOTE:
+        case ITEM_HEALING_RICE:
             action = 0x809;
             break;
-        case 13:
+        case ITEM_INVISIBILITY:
             action = 0x80a;
             break;
-        case 8:
-        case 14:
+        case ITEM_POISON_DART:
+        case ITEM_CONFUSION_POWDER:
             action = 0x80b;
             break;
-        case 9:
+        case ITEM_FIRE_ARROW:
             action = 0x80c;
             break;
-        case 16:
+        case ITEM_TELEPORT:
             action = 0x80d;
             break;
-        case 17:
+        case ITEM_FIRE_BREATH:
             action = 0x80e;
             break;
-        case 20:
+        case ITEM_RESURRECTION:
             PlayActorSound(0, 6);
 #endif
         default:

@@ -21,7 +21,7 @@ void InitMissionItems(void)
     archive = RelocatePointerBundle(data);
     LoadTimBundle(data);
     /* The bundle upload frees the archive; retail still reads its retained bytes. */
-    for (i = 0; i < 21; i++)
+    for (i = 0; i < ITEM_INVENTORY_COUNT; i++)
         InitEffectSprite(&ItemIcons[i],
             PrepareItemImage((unsigned long *)archive->entries[i + 42]), 0);
     InitEffectSprite(&ItemIcons[21], PrepareItemImage((unsigned long *)archive->entries[63]), 5);
@@ -58,33 +58,33 @@ void InitMissionItems(void)
         MissionMapRevealed = 0;
 
     ItemStorage = valloc(32 * sizeof(ItemSlot));
-    ItemModels[4] = CreateModelInstance(LoadFile(ItemShurikenModelPath));
+    ItemModels[ITEM_SHURIKEN] = CreateModelInstance(LoadFile(ItemShurikenModelPath));
     for (i = 0; i < 32; i++)
-        ItemModels[i] = ItemModels[4];
-    ItemModels[0] = CreateModelInstance(LoadFile(ItemGrappleModelPath));
-    ItemModels[22] = CreateModelInstance(LoadFile(ItemArrowModelPath));
-    ItemModels[5] = CreateModelInstance(LoadFile(ItemCaltropsModelPath));
-    ItemModels[24] = CreateModelInstance(LoadFile(ItemSpearModelPath));
-    ItemModels[30] = CreateModelInstance(LoadFile(ItemKunaiModelPath));
-    ItemModels[23] = CreateModelInstance(LoadFile(ItemGunModelPath));
+        ItemModels[i] = ItemModels[ITEM_SHURIKEN];
+    ItemModels[ITEM_GRAPPLE] = CreateModelInstance(LoadFile(ItemGrappleModelPath));
+    ItemModels[ITEM_ARROW] = CreateModelInstance(LoadFile(ItemArrowModelPath));
+    ItemModels[ITEM_CALTROPS] = CreateModelInstance(LoadFile(ItemCaltropsModelPath));
+    ItemModels[ITEM_SPEAR_TRAP] = CreateModelInstance(LoadFile(ItemSpearModelPath));
+    ItemModels[ITEM_KUNAI] = CreateModelInstance(LoadFile(ItemKunaiModelPath));
+    ItemModels[ITEM_PIPE_MODEL] = CreateModelInstance(LoadFile(ItemGunModelPath));
     ColoredRiceModels[0] = CreateModelInstance(LoadFile(ItemRiceModel1Path));
     ColoredRiceModels[1] = CreateModelInstance(LoadFile(ItemRiceModel2Path));
     ColoredRiceModels[2] = CreateModelInstance(LoadFile(ItemRiceModel3Path));
     ColoredRiceModels[3] = CreateModelInstance(LoadFile(ItemRiceModel4Path));
     ColoredRiceModels[4] = CreateModelInstance(LoadFile(ItemRiceModel5Path));
-    ItemModels[7] = CreateModelInstance(LoadFile(ItemMineModelPath));
-    ItemModels[10] = CreateModelInstance(LoadFile(ItemSmokeBombModelPath));
-    ItemModels[6] = CreateModelInstance(LoadFile(ItemGrenadeModelPath));
-    ItemModels[1] = CreateModelInstance(LoadFile(ItemHealingPotionModelPath));
-    ItemModels[2] = CreateModelInstance(LoadFile(ItemAntidoteModelPath));
-    ItemModels[18] = CreateModelInstance(LoadFile(ItemSleepingBombModelPath));
-    ItemModels[20] = CreateModelInstance(LoadFile(ItemTeleportModelPath));
-    ItemModels[11] = CreateModelInstance(LoadFile(ItemPoisonedRiceModelPath));
-    ItemModels[31] = CreateModelInstance(LoadFile(ItemBoxModelPath));
-    ItemModels[15] = CreateModelInstance(LoadFile(ItemHealingRiceModelPath));
+    ItemModels[ITEM_MINE] = CreateModelInstance(LoadFile(ItemMineModelPath));
+    ItemModels[ITEM_SMOKE_BOMB] = CreateModelInstance(LoadFile(ItemSmokeBombModelPath));
+    ItemModels[ITEM_GRENADE] = CreateModelInstance(LoadFile(ItemGrenadeModelPath));
+    ItemModels[ITEM_HEALING_POTION] = CreateModelInstance(LoadFile(ItemHealingPotionModelPath));
+    ItemModels[ITEM_ANTIDOTE] = CreateModelInstance(LoadFile(ItemAntidoteModelPath));
+    ItemModels[ITEM_SLEEPING_BOMB] = CreateModelInstance(LoadFile(ItemSleepingBombModelPath));
+    ItemModels[ITEM_RESURRECTION] = CreateModelInstance(LoadFile(ItemTeleportModelPath));
+    ItemModels[ITEM_POISONED_RICE] = CreateModelInstance(LoadFile(ItemPoisonedRiceModelPath));
+    ItemModels[ITEM_UNLOCK_BOX] = CreateModelInstance(LoadFile(ItemBoxModelPath));
+    ItemModels[ITEM_HEALING_RICE] = CreateModelInstance(LoadFile(ItemHealingRiceModelPath));
     ConcealmentMode = 0;
-    ItemModels[9] = ItemModels[22];
-    ItemModels[12] = ItemModels[7];
+    ItemModels[ITEM_FIRE_ARROW] = ItemModels[ITEM_ARROW];
+    ItemModels[ITEM_COLORED_RICE] = ItemModels[ITEM_MINE];
     {
         short empty_item = -1;
 

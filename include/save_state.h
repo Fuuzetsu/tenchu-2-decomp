@@ -3,6 +3,7 @@
 
 #include "trial_records.h"
 #include "mission_state.h"
+#include "item_kind.h"
 
 /* Shared progression, executable-handoff and mission state. Other bits remain
  * unnamed until their consumers in the remaining executables are reviewed. */
@@ -46,7 +47,7 @@ typedef struct GameSaveState {
     unsigned char selected_character, selected_mission;
     unsigned char equipment_flags;
     unsigned char carried_health;
-    unsigned char carried_inventory[21];
+    unsigned char carried_inventory[ITEM_INVENTORY_COUNT];
     unsigned char unknown7d5[9];
     unsigned char carried_selected_item;
     unsigned char unknown7df;

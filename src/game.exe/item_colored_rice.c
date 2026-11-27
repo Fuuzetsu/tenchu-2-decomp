@@ -16,7 +16,7 @@ void *PlaceActorColoredRice(Actor *actor)
     if (i >= 5)
         return 0;
     slot = AllocateItem();
-    slot->item = 12;
+    slot->item = ITEM_COLORED_RICE;
     slot->handler = ITEM_HANDLER_COLORED_RICE;
     RegisterItem(slot);
     object = &slot->object;
@@ -30,7 +30,7 @@ void *PlaceActorColoredRice(Actor *actor)
     height = GetTerrainHeight(object->part.coord.coord.t[0],
         object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
     if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & 0x200)) {
-        actor->inventory[12]++;
+        actor->inventory[ITEM_COLORED_RICE]++;
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 6);
         RemoveItem(slot);
         return 0;
@@ -67,7 +67,7 @@ void ControlColoredRice(ItemSlot *slot)
             RemoveItem(slot);
         }
     }
-    ItemModels[12] = ColoredRiceModels[object->state];
+    ItemModels[ITEM_COLORED_RICE] = ColoredRiceModels[object->state];
     DrawItem(slot);
     if (ActorCollisions[object->part.rotation.pad].position.pad) {
         NextModelCollision(0, 0);

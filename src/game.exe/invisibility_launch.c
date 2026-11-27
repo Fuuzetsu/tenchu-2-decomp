@@ -11,7 +11,7 @@ void *UseActorInvisibility(Actor *actor)
     if (ConcealmentMode)
         return 0;
     slot = AllocateItem();
-    slot->item = 13;
+    slot->item = ITEM_INVISIBILITY;
     slot->handler = ITEM_HANDLER_INVISIBILITY;
     RegisterItem(slot);
     object = &slot->object;

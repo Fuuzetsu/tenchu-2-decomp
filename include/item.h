@@ -3,6 +3,19 @@
 
 #include "actor.h"
 
+/* Additional ItemSlot/model-table identities, outside carried inventory.
+ * The pipe model is held while firing a poison dart; gunshots use their own
+ * identity. These are not indices in ItemHandlers. */
+enum ItemObjectKind {
+    ITEM_ARROW = 22,
+    ITEM_PIPE_MODEL = 23,
+    ITEM_SPEAR_TRAP = 24,
+    ITEM_STATUS_CLOUD = 25,
+    ITEM_GUNSHOT = 29,
+    ITEM_KUNAI = 30,
+    ITEM_UNLOCK_BOX = 31
+};
+
 /* Indices in ItemHandlers, shared by GAME and TRIAL. Disabled trial controllers
  * retain their slots. An item's inventory/model identity does not change when
  * its controller changes, such as a shuriken becoming a collectible pickup. */

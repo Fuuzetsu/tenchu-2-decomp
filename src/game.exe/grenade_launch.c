@@ -11,7 +11,7 @@ void *ThrowActorGrenade(Actor *actor, VECTOR *direction)
     int collision;
 
     slot = AllocateItem();
-    slot->item = 6;
+    slot->item = ITEM_GRENADE;
     slot->handler = ITEM_HANDLER_GRENADE;
     RegisterItem(slot);
     object = &slot->object;

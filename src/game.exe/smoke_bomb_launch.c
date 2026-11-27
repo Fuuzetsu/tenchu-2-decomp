@@ -12,7 +12,7 @@ void *ThrowActorSmokeBomb(Actor *actor)
     unsigned short flags, material;
 
     slot = AllocateItem();
-    slot->item = 10;
+    slot->item = ITEM_SMOKE_BOMB;
     slot->handler = ITEM_HANDLER_SMOKE_BOMB;
     RegisterItem(slot);
     object = &slot->object;

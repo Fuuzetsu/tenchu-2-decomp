@@ -60,7 +60,7 @@ void ControlCurrentActorItem(void)
                 }
                 switch (CurrentActor->active_item)
                 {
-                case 0:
+                case ITEM_GRAPPLE:
                     if (CurrentActor != CameraActor)
                         return;
                     CameraMode = CAMERA_WAIT_RECOVERY;
@@ -73,7 +73,7 @@ void ControlCurrentActorItem(void)
                         return;
                     }
                     break;
-                case 4:
+                case ITEM_SHURIKEN:
                     if (CurrentActor == CameraActor)
                         CameraMode = PreviousCameraMode;
                     ThrowActorShuriken(CurrentActor, &direction);
@@ -84,7 +84,7 @@ void ControlCurrentActorItem(void)
                 PlayActorVoice(CurrentActor, 33);
             }
         }
-        else if (CurrentActor->active_item == 0)
+        else if (CurrentActor->active_item == ITEM_GRAPPLE)
         {
             if (CurrentActorMotion->loop > 0)
             {
@@ -153,10 +153,10 @@ void ControlCurrentActorItem(void)
         {
             switch (CurrentActor->active_item)
             {
-            case 7:
+            case ITEM_MINE:
                 PlaceActorMine(CurrentActor);
                 break;
-            case 12:
+            case ITEM_COLORED_RICE:
                 PlaceActorColoredRice(CurrentActor);
                 break;
             }
@@ -172,15 +172,15 @@ void ControlCurrentActorItem(void)
                 HideHeldActorItem();
             switch (CurrentActor->active_item)
             {
-            case 1:
+            case ITEM_HEALING_POTION:
                 UseActorHealingPotion(CurrentActor);
                 SpawnActorHealing(CurrentActor, 0);
                 break;
-            case 2:
+            case ITEM_ANTIDOTE:
                 UseActorAntidote(CurrentActor);
                 SpawnActorHealing(CurrentActor, 1);
                 break;
-            case 15:
+            case ITEM_HEALING_RICE:
                 UseActorHealingRice(CurrentActor);
                 SpawnActorHealing(CurrentActor, 0);
                 break;
@@ -190,7 +190,7 @@ void ControlCurrentActorItem(void)
         }
         break;
     case 6:
-        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == 5)
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == ITEM_CALTROPS)
             SpawnActorCaltrops(CurrentActor);
         break;
 #if !TRIAL_ACTOR_CONTROLS
@@ -200,8 +200,8 @@ void ControlCurrentActorItem(void)
             PlayActorVoice(CurrentActor, 10);
             switch (CurrentActor->active_item)
             {
-            case 6:
-            case 18:
+            case ITEM_GRENADE:
+            case ITEM_SLEEPING_BOMB:
                 if (CurrentActor == CameraActor && CameraMode == CAMERA_LOOK)
                 {
                     direction = ItemAim;
@@ -211,19 +211,19 @@ void ControlCurrentActorItem(void)
                 }
                 else
                     GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
-                if (CurrentActor->active_item == 6)
+                if (CurrentActor->active_item == ITEM_GRENADE)
                     ThrowActorGrenade(CurrentActor, &direction);
                 else
                     ThrowActorSleepingBomb(CurrentActor, &direction);
                 break;
-            case 10:
+            case ITEM_SMOKE_BOMB:
                 ThrowActorSmokeBomb(CurrentActor);
                 break;
             }
         }
         break;
     case 7:
-        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == 11)
+        if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == ITEM_POISONED_RICE)
         {
             ThrowActorPoisonedRice(CurrentActor);
             if (StoryState == 0 && CurrentMap == 18 &&
@@ -242,25 +242,25 @@ void ControlCurrentActorItem(void)
         if (CurrentActorMotion->count == 1)
         {
             PlayActorVoice(CurrentActor, 36);
-            if (CurrentActor->active_item == 13)
+            if (CurrentActor->active_item == ITEM_INVISIBILITY)
                 UseActorInvisibility(CurrentActor);
         }
         break;
     case 11:
         switch (CurrentActor->active_item)
         {
-        case 14:
+        case ITEM_CONFUSION_POWDER:
             if (CurrentActorMotion->count == 15)
             {
                 UseActorConfusionPowder(CurrentActor);
                 PlayActorVoice(CurrentActor, 38);
             }
             break;
-        case 8:
+        case ITEM_POISON_DART:
             if (CurrentActor == PlayerActor)
             {
                 if (CurrentActorMotion->count == 1)
-                    ShowHeldActorItem(23);
+                    ShowHeldActorItem(ITEM_PIPE_MODEL);
                 else if (CurrentActorMotion->loop > 0)
                     HideHeldActorItem();
             }
@@ -303,7 +303,7 @@ void ControlCurrentActorItem(void)
         }
         break;
     case 12:
-        if (CurrentActor->active_item == 9)
+        if (CurrentActor->active_item == ITEM_FIRE_ARROW)
         {
             if (CurrentActorMotion->count == 17 && (CurrentInput & PAD_USE_ITEM))
             {
@@ -346,7 +346,7 @@ void ControlCurrentActorItem(void)
     case 14:
         switch (CurrentActor->active_item)
         {
-        case 16:
+        case ITEM_TELEPORT:
             if (CurrentActorMotion->count == 1)
             {
                 UseActorTeleport(CurrentActor);
@@ -355,7 +355,7 @@ void ControlCurrentActorItem(void)
             else if (CurrentActorMotion->count >= 110)
                 RecoverCurrentActor();
             break;
-        case 17:
+        case ITEM_FIRE_BREATH:
             if (CurrentActorMotion->count == 30)
                 UseActorFireBreath(CurrentActor);
             break;

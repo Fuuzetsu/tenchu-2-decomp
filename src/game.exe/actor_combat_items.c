@@ -10,28 +10,28 @@ short ChooseActorCombatItem(short choices)
         return 0;
     if (choices & 1)
     {
-        if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[6] &&
+        if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_GRENADE] &&
             !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))
-            input = GetActorItemInput(6);
-        else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[10] &&
+            input = GetActorItemInput(ITEM_GRENADE);
+        else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_SMOKE_BOMB] &&
                  !(CurrentActor->target->flags & (ACTOR_ATTACK_CONTACT | ACTOR_BURNING)))
-            input = GetActorItemInput(10);
+            input = GetActorItemInput(ITEM_SMOKE_BOMB);
         if (input)
             return input;
     }
     if (choices & 2)
     {
-        if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[4] &&
+        if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_SHURIKEN] &&
             !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))
-            input = GetActorItemInput(4);
-        else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[8] &&
+            input = GetActorItemInput(ITEM_SHURIKEN);
+        else if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_POISON_DART] &&
                  !(CurrentActor->target->flags & (ACTOR_ATTACK_CONTACT | ACTOR_POISONED)))
-            input = GetActorItemInput(8);
+            input = GetActorItemInput(ITEM_POISON_DART);
         if (input)
             return input;
     }
-    if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[15] &&
+    if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_HEALING_RICE] &&
         CurrentActor->health < CurrentActor->max_health / 2)
-        input = GetActorItemInput(15);
+        input = GetActorItemInput(ITEM_HEALING_RICE);
     return input;
 }

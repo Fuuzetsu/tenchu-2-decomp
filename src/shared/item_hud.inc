@@ -16,8 +16,8 @@ void DrawItemHud(void)
         start = FindActorItem(PlayerActor, PlayerActor->selected, ItemSelectionRow, 1);
         if (!(start & 0x80)) {
             selected = PlayerActor->selected;
-            for (i = 0, first = start; i < 21; i++) {
-                item = (first + i) % 21;
+            for (i = 0, first = start; i < ITEM_INVENTORY_COUNT; i++) {
+                item = (first + i) % ITEM_INVENTORY_COUNT;
                 if (PlayerActor->inventory[item]) {
                     if (item)
                         DrawHudNumber(PlayerActor->inventory[item], x + 8, y + 8, 1);

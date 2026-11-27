@@ -102,9 +102,9 @@ short ThinkActorBlade(void)
         {
             ActorThinking *thinking;
 
-            if (CurrentActor->inventory[1] &&
+            if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                 CurrentActor->health < (CurrentActor->max_health >> 1))
-                input = GetActorItemInput(1);
+                input = GetActorItemInput(ITEM_HEALING_POTION);
             else if (ActorFacingAngle < 500 && GameDifficulty != 3)
                 input = ChooseActorCombatItem(2);
             thinking = CurrentActorThinking;
@@ -233,17 +233,17 @@ short ThinkActorBlade(void)
                 }
                 else if (rand() & 1)
                     input = GetActorCommandInput(0x910);
-                else if (CurrentActor->inventory[1] &&
+                else if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                          CurrentActor->health < (CurrentActor->max_health >> 1))
-                    input = GetActorItemInput(1);
-                else if (CurrentActor->inventory[4])
-                    input = GetActorItemInput(4);
-                else if (CurrentActor->inventory[6])
-                    input = GetActorItemInput(6);
-                else if (CurrentActor->inventory[10])
-                    input = GetActorItemInput(10);
-                else if (CurrentActor->inventory[8])
-                    input = GetActorItemInput(8);
+                    input = GetActorItemInput(ITEM_HEALING_POTION);
+                else if (CurrentActor->inventory[ITEM_SHURIKEN])
+                    input = GetActorItemInput(ITEM_SHURIKEN);
+                else if (CurrentActor->inventory[ITEM_GRENADE])
+                    input = GetActorItemInput(ITEM_GRENADE);
+                else if (CurrentActor->inventory[ITEM_SMOKE_BOMB])
+                    input = GetActorItemInput(ITEM_SMOKE_BOMB);
+                else if (CurrentActor->inventory[ITEM_POISON_DART])
+                    input = GetActorItemInput(ITEM_POISON_DART);
                 CurrentActorThinking->decision_code = 31;
             }
             else

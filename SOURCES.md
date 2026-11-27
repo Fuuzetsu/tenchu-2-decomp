@@ -22015,3 +22015,78 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Coverage remains 1,380 matching game function instances plus 36 retained
 SDK instances. Initialized ownership becomes 122,620 data and 1,396 sdata bytes
 with 194 data-only units; text and rodata totals are unchanged.
+
+
+## Inventory identities and trial objective pickup tables (2026-11-27)
+
+Starting from bfc3764, include/item_kind.h gives the 21 campaign stock/inventory
+slots names established by T2's constructors and consumers. The primary inputs
+remain discs/jp/game.exe, SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`, and
+trial.exe, SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`.
+The values follow the original instruction immediates and data, not T1's enum.
+
+src/shared/actor_item.inc and actor_item_start.inc pair active-item values with
+their creation/healing calls. actor_swimming.inc pairs slot 3 with
+RestoreActorBreath; actor_damage.inc consumes slot 20 before ResurrectActor.
+nonmatching/game/datamng.bin/equipment_select.c converts stock item 19 into
+equipment flag 2. src/game.exe/mission.c selects the armored player models for
+that flag, while actor_damage.inc supplies its damage reduction. These establish
+the breath-restoration, armor and resurrection names independently of guessed
+menu translations. The shared byte inventory and retained save layout keep their
+21-element extent; no field has been widened to an enum.
+
+The names now continue through 52 existing source files: constructors, AI item
+choices, actor item actions, item-model loading, loot, unlock placements and the
+equipment selector. ItemObjectKind names additional table identities separately
+from ItemHandler. In particular the pipe model at 23 is held by the poison-dart
+action; gunshot objects use 29. The utusemi resource is installed at resurrection
+slot 20, independently of teleport slot 16. Existing resource-symbol names are
+retained. Corpse searching still writes 255 to the resurrection inventory byte
+as its searched marker. The selector still clears thirty retained bytes despite
+the carried inventory's twenty-one-byte field; no original overrun is repaired.
+
+TRIAL's InitMissionItems draft binds miisyo, maki1, maki2 and maki3 to stock/model
+indices 1, 7, 8 and 9. Its matching PlaceItemPickup and ControlItemPickup bodies
+confirm the corresponding spawn-position and carrier slots. Those identities
+have explicit TrialItemKind aliases, and the document's player-only pickup
+condition is named without changing it.
+
+| New source | Original address / bytes | Original values |
+| --- | --- | --- |
+| src/trial.exe/item_carrier_kinds.c | 80079594 / 8 data | short 1, 7, 8, 9: document, scrolls 1/2/3 |
+| src/trial.exe/item_placement_kinds.c | 8007a19c / 16 data | int 1, 8, 7, 9: document, scrolls 2/1/3 |
+
+The placement table is selected by kinds 144..147 in the existing mission
+placement draft. Its different scroll order is preserved, not normalized to the
+carrier table. Original table bytes were read from the hash-checked TRIAL image;
+both independently compiled/linked spans match exactly. The three affected
+complete drafts (equipment selector, trial item initialization and trial mission)
+retain identical object hashes, including symbols and relocations. Evidence and
+before/after source snapshots remain ignored under .build/item-identities-20261127/.
+
+T1 was consulted read-only at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+src/main.exe/ITEM.C, item.h and game_types.h. Its inventory ordering and launch
+architecture differ; no implementation or enum values were imported. Searches
+of ../tenchu-decomp-glitch-research at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511
+(docs/tas-search-restrictions.md, docs/tas-native-player-items.md) and
+../tenchu-viewer at 677cdc1f37710eec17b0479e7714dc3be09f2003 supplied no additional
+T2 identity evidence. The previously absent ../tenchu-shinobi-gaisen-pc was not
+needed for this increment. Sibling repositories were not modified.
+
+The preceding static projectile probes are retained separately under
+.build/projectile-coordinate-types-20261127/. Packed signed/unsigned longs,
+point/word unions and point-pair records retain the original frame shortfall or
+introduce further differences. Three separate ScreenPoint locals recover the
+original frames but still differ in twelve words per body. No variant is adopted,
+and the shuriken/kunai/poison-dart gaps remain 28/14/12 words with frames eight
+bytes short. No padding locals, register pins, option changes or game runtime
+checks were used.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for 297
+files. Function coverage remains 1,380 game plus 36 retained SDK instances.
+The two new data-only units add 24 bytes: totals become 122,644 data bytes in
+196 data-only units, with text, rodata and sdata unchanged. Full source matching,
+humanisation and whole-image game-code/data ownership remain incomplete.

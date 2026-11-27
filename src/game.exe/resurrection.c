@@ -34,7 +34,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
             }
         }
     }
-    slot->item = 20;
+    slot->item = ITEM_RESURRECTION;
     slot->handler = ITEM_HANDLER_RESURRECTION;
     RegisterItem(slot);
     object->part.coord.coord = IdentityMatrix;

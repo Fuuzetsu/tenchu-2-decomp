@@ -64,7 +64,7 @@ short RunMission(void)
     ShowMissionLoading(-1);
     SetMasterVolume(-1);
     reset_ticks = 0;
-    if (SaveState->carried_inventory[0] == 0) {
+    if (SaveState->carried_inventory[ITEM_GRAPPLE] == 0) {
         if (SelectMissionEquipment() != 0) {
             outcome = MISSION_RESULT_ABANDONED;
             goto cleanup;

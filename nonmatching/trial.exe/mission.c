@@ -85,10 +85,10 @@ short RunTrialMission(void)
         scroll->unknown15 = 0;
     }
     ShowMissionLoading(8);
-    PlayerActor->inventory[0] = 1;
-    PlayerActor->inventory[4] = 5;
-    PlayerActor->inventory[12] = 5;
-    PlayerActor->inventory[5] = 5;
+    PlayerActor->inventory[ITEM_GRAPPLE] = 1;
+    PlayerActor->inventory[ITEM_SHURIKEN] = 5;
+    PlayerActor->inventory[ITEM_COLORED_RICE] = 5;
+    PlayerActor->inventory[ITEM_CALTROPS] = 5;
     pause_image = LoadFile(TrialPauseImagePath);
     quit_image = LoadFile(TrialQuitImagePath);
     ShowMissionLoading(-1);

@@ -19,7 +19,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     slot = AllocateItem();
     object = &slot->object;
     ActiveGrapple = object;
-    slot->item = 0;
+    slot->item = ITEM_GRAPPLE;
     slot->handler = ITEM_HANDLER_GRAPPLE;
     RegisterItem(slot);
     object->part.coord.coord = IdentityMatrix;

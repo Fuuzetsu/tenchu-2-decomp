@@ -18,7 +18,7 @@ void ControlCurrentActorCrouch(void)
 #if !TRIAL_ACTOR_CONTROLS
         if (CurrentActorMotion->count == 1 - CurrentActorMotion->motion->blend &&
             (body = FindActor(CurrentActor, 1000)) && !body->health &&
-            body->motion.loop == -32768 && !body->inventory[20])
+            body->motion.loop == -32768 && !body->inventory[ITEM_RESURRECTION])
         {
             VECTOR *delta = GetVectorDifference(CurrentActorPosition, body->position);
 
@@ -29,7 +29,7 @@ void ControlCurrentActorCrouch(void)
                 {
                     if (!body->inventory[value])
                         continue;
-                    if (value == 15 || SaveState->stock[CurrentCharacter][value] != 255)
+                    if (value == ITEM_HEALING_RICE || SaveState->stock[CurrentCharacter][value] != 255)
                     {
                         body->inventory[value] /= 2;
                         if (body->inventory[value])
@@ -41,7 +41,8 @@ void ControlCurrentActorCrouch(void)
                         body->inventory[value] = 0;
                     }
                 }
-                body->inventory[20] = 255;
+                /* Corpses reuse the resurrection slot as a searched marker. */
+                body->inventory[ITEM_RESURRECTION] = 255;
                 if (result)
                 {
                     PlayActorSound(CurrentActorPosition, 7);

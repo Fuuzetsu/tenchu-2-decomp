@@ -8,7 +8,7 @@ void *SpawnFireBlast(Actor *owner, VECTOR *position)
     int collision;
 
     slot = AllocateItem();
-    slot->item = 6;
+    slot->item = ITEM_GRENADE;
     slot->handler = ITEM_HANDLER_FIRE_BLAST;
     RegisterItem(slot);
     object = &slot->object;

@@ -23,7 +23,7 @@ ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction)
     int collision;
 
     slot = AllocateItem();
-    slot->item = 25;
+    slot->item = ITEM_STATUS_CLOUD;
     slot->handler = ITEM_HANDLER_STATUS_CLOUD;
     RegisterItem(slot);
     object = &slot->object;

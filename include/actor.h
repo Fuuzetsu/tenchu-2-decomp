@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "terrain.h"
 #include "mission_state.h"
+#include "item_kind.h"
 
 typedef struct Actor Actor;
 
@@ -215,7 +216,7 @@ struct Actor {
     WeaponDefinition *weapon;
     VECTOR foot_points[2]; /* pad stores the floor height for each foot */
     WeaponTrail *weapon_trails[4];
-    unsigned char inventory[21];
+    unsigned char inventory[ITEM_INVENTORY_COUNT];
     unsigned char unknown165[3];
 };
 

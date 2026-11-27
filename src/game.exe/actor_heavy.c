@@ -82,9 +82,9 @@ short ThinkActorHeavy(void)
         {
             ActorThinking *thinking;
 
-            if (CurrentActor->inventory[1] &&
+            if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                 CurrentActor->health < (CurrentActor->max_health >> 1))
-                input = GetActorItemInput(1);
+                input = GetActorItemInput(ITEM_HEALING_POTION);
             thinking = CurrentActorThinking;
             thinking->phase = 0;
             thinking->chase_offset.vx = 0;
@@ -184,9 +184,9 @@ short ThinkActorHeavy(void)
                 }
                 else if (rand() & 1)
                     input = GetActorCommandInput(0x910);
-                else if (CurrentActor->inventory[1] &&
+                else if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                          CurrentActor->health < (CurrentActor->max_health >> 1))
-                    input = GetActorItemInput(1);
+                    input = GetActorItemInput(ITEM_HEALING_POTION);
                 else if (!(rand() & 3))
                     ChangeCurrentActorAction(0x70d, 1);
                 CurrentActorThinking->decision_code = 31;

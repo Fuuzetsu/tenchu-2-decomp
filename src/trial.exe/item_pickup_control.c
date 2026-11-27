@@ -19,25 +19,25 @@ void ControlItemPickup(ItemSlot *slot)
             slot->handler = ITEM_HANDLER_FALLING_PICKUP;
         if (object->part.coord.coord.t[1] > 5000) {
             switch (slot->item) {
-            case 1:
+            case TRIAL_ITEM_DOCUMENT:
                 object->part.coord.coord.t[0] = TrialItemSpawnPositions[0].vx;
                 object->part.coord.coord.t[1] = TrialItemSpawnPositions[0].vy;
                 object->part.coord.coord.t[2] = TrialItemSpawnPositions[0].vz;
                 object->part.coord.flg = 0;
                 break;
-            case 7:
+            case TRIAL_ITEM_SCROLL_1:
                 object->part.coord.coord.t[0] = TrialItemSpawnPositions[1].vx;
                 object->part.coord.coord.t[1] = TrialItemSpawnPositions[1].vy;
                 object->part.coord.coord.t[2] = TrialItemSpawnPositions[1].vz;
                 object->part.coord.flg = 0;
                 break;
-            case 8:
+            case TRIAL_ITEM_SCROLL_2:
                 object->part.coord.coord.t[0] = TrialItemSpawnPositions[2].vx;
                 object->part.coord.coord.t[1] = TrialItemSpawnPositions[2].vy;
                 object->part.coord.coord.t[2] = TrialItemSpawnPositions[2].vz;
                 object->part.coord.flg = 0;
                 break;
-            case 9:
+            case TRIAL_ITEM_SCROLL_3:
                 object->part.coord.coord.t[0] = TrialItemSpawnPositions[3].vx;
                 object->part.coord.coord.t[1] = TrialItemSpawnPositions[3].vy;
                 object->part.coord.coord.t[2] = TrialItemSpawnPositions[3].vz;
@@ -57,7 +57,7 @@ void ControlItemPickup(ItemSlot *slot)
                     CurrentActor = ActorCollisions[collision].owner;
                     if ((CurrentActor->kind & 0xf0) != 0x70 &&
                         CurrentActor->kind != 0xe5 && CurrentActor->kind != 0x1a &&
-                        (slot->item != 1 || CurrentActor == PlayerActor) &&
+                        (slot->item != TRIAL_ITEM_DOCUMENT || CurrentActor == PlayerActor) &&
                         !(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
                         CurrentActor->motion.action != 0x513) {
                         CurrentActorRotation = CurrentActor->rotation;
@@ -68,16 +68,16 @@ void ControlItemPickup(ItemSlot *slot)
                                 (unsigned int)((unsigned short)CurrentActor->motion.action - 0x533) < 3 ?
                                 0x535 : 0x800, 1);
                         switch (slot->item) {
-                        case 1:
+                        case TRIAL_ITEM_DOCUMENT:
                             TrialItemCarriers[0] = CurrentActor;
                             break;
-                        case 7:
+                        case TRIAL_ITEM_SCROLL_1:
                             TrialItemCarriers[1] = CurrentActor;
                             break;
-                        case 8:
+                        case TRIAL_ITEM_SCROLL_2:
                             TrialItemCarriers[2] = CurrentActor;
                             break;
-                        case 9:
+                        case TRIAL_ITEM_SCROLL_3:
                             TrialItemCarriers[3] = CurrentActor;
                             break;
                         default:
@@ -93,7 +93,7 @@ void ControlItemPickup(ItemSlot *slot)
                         RemoveItem(slot);
                     }
                 }
-            } else if ((flags & 0x100) && slot->item == 6) {
+            } else if ((flags & 0x100) && slot->item == ITEM_GRENADE) {
                 slot->handler = ITEM_HANDLER_GRENADE;
                 object->ticks = 0x100;
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x4100;

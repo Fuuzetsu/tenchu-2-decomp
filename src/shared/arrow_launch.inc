@@ -14,12 +14,12 @@ void *SpawnArrow(VECTOR *position, VECTOR *direction)
     int result;
 
     slot = AllocateItem();
-    slot->item = 22;
+    slot->item = ITEM_ARROW;
     slot->handler = ITEM_HANDLER_ARROW;
     object = &slot->object;
 #if ARROW_HAS_FIRE_VARIANT
     if (direction->pad == FIRE_ARROW_DISTANCE) {
-        slot->item = 9;
+        slot->item = ITEM_FIRE_ARROW;
         slot->handler = ITEM_HANDLER_FIRE_ARROW;
     }
 #endif

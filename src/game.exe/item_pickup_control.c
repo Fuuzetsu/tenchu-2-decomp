@@ -51,7 +51,7 @@ void ControlItemPickup(ItemSlot *slot)
                         RemoveItem(slot);
                     }
                 }
-            } else if ((flags & 0x100) && slot->item == 6) {
+            } else if ((flags & 0x100) && slot->item == ITEM_GRENADE) {
                 slot->handler = ITEM_HANDLER_GRENADE;
                 object->ticks = 0x100;
                 ActorCollisions[object->part.rotation.pad].offset.flags |= 0x4100;

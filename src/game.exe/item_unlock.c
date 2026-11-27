@@ -33,7 +33,7 @@ void ControlItemUnlock(ItemSlot *slot)
     int item = slot->item;
     short collision;
 
-    slot->item = 31;
+    slot->item = ITEM_UNLOCK_BOX;
     DrawItem(slot);
     slot->item = item;
     if (ActorCollisions[object->part.rotation.pad].position.pad) {

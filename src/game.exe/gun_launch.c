@@ -11,7 +11,7 @@ void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction)
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
     PlayActorSound(position, 58);
-    slot->item = 29;
+    slot->item = ITEM_GUNSHOT;
     slot->handler = ITEM_HANDLER_GUN;
     RegisterItem(slot);
     object = &slot->object;

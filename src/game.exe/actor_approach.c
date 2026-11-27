@@ -126,7 +126,7 @@ short ThinkActorApproach(void)
         else if (ActorFacingAngle > 1200 && !(ActorPlayerInput & (PAD_ATTACK | PAD_JUMP | PAD_SPECIAL | PAD_USE_ITEM)) &&
                  !(CurrentActor->motion.count & 7))
         {
-            input = GetActorItemInput(5);
+            input = GetActorItemInput(ITEM_CALTROPS);
             CurrentActorThinking->decision_code = 44;
         }
     }

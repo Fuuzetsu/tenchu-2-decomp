@@ -16,7 +16,7 @@ void *SpawnActorCaltrops(Actor *actor)
         0, CameraReferenceView.vrz - CameraReferenceView.vpz);
     for (i = 0; i < 4; i++) {
         slot = AllocateItem();
-        slot->item = 5;
+        slot->item = ITEM_CALTROPS;
         slot->handler = ITEM_HANDLER_CALTROPS;
         RegisterItem(slot);
         object = &slot->object;

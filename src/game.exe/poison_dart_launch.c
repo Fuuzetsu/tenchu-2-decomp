@@ -9,7 +9,7 @@ void *FireActorPoisonDart(Actor *actor, VECTOR *direction)
 
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
-    slot->item = 8;
+    slot->item = ITEM_POISON_DART;
     slot->handler = ITEM_HANDLER_POISON_DART;
     RegisterItem(slot);
     object = &slot->object;

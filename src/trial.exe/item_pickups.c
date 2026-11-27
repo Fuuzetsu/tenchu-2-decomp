@@ -21,16 +21,16 @@ ItemObject *PlaceItemPickup(VECTOR *position, int item)
     ActorCollisions[collision].owner = 0;
     ActorCollisions[collision].offset.flags = item | COLLISION_OBJECT | COLLISION_NON_SOLID;
     switch (item) {
-    case 1:
+    case TRIAL_ITEM_DOCUMENT:
         TrialItemSpawnPositions[0] = *(VECTOR *)object->part.coord.coord.t;
         break;
-    case 7:
+    case TRIAL_ITEM_SCROLL_1:
         TrialItemSpawnPositions[1] = *(VECTOR *)object->part.coord.coord.t;
         break;
-    case 8:
+    case TRIAL_ITEM_SCROLL_2:
         TrialItemSpawnPositions[2] = *(VECTOR *)object->part.coord.coord.t;
         break;
-    case 9:
+    case TRIAL_ITEM_SCROLL_3:
         TrialItemSpawnPositions[3] = *(VECTOR *)object->part.coord.coord.t;
         break;
     }

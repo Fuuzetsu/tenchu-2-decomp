@@ -8,7 +8,7 @@ ItemObject *PlaceActorHealingRice(Actor *actor)
     int height;
 
     slot = AllocateItem();
-    slot->item = 15;
+    slot->item = ITEM_HEALING_RICE;
     slot->handler = ITEM_HANDLER_ACTIVATE_PICKUP;
     RegisterItem(slot);
     object = &slot->object;

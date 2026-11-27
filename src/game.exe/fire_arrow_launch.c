@@ -13,7 +13,7 @@ void *FireActorFireArrow(Actor *actor, VECTOR *direction)
 
     slot = AllocateItem();
     position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
-    slot->item = 9;
+    slot->item = ITEM_FIRE_ARROW;
     slot->handler = ITEM_HANDLER_FIRE_ARROW;
     RegisterItem(slot);
     object = &slot->object;

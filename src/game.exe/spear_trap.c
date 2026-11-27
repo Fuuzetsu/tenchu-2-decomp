@@ -9,7 +9,7 @@ void *SpawnSpearTrap(VECTOR *position, VECTOR *direction)
     int collision;
 
     slot = AllocateItem();
-    slot->item = 24;
+    slot->item = ITEM_SPEAR_TRAP;
     slot->handler = ITEM_HANDLER_SPEAR_TRAP;
     RegisterItem(slot);
     object = &slot->object;

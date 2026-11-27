@@ -18727,3 +18727,44 @@ whole-game matching/humanisation goal remains active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. The verification manifest and both logs accompany the static evidence.
+
+
+## Campaign inventory and trial pickup identities (2026-11-27)
+
+Starting from bfc3764, all 21 campaign inventory identities have verified names
+in item_kind.h. The names continue through constructors, AI item selection,
+actor use, swimming, resurrection, corpse loot, mission unlocks and equipment
+selection. Additional model/projectile identities remain separate from the
+existing ItemHandler dispatch enum. Storage widths, random calls, operation
+order, signedness and inventory extents remain unchanged. Corpse searching's
+reuse of the resurrection slot is documented rather than corrected.
+
+TRIAL explicitly names its document and three scroll aliases at campaign slots
+1, 7, 8 and 9. Its carrier-kind and editor-placement tables now have exact C
+ownership: eight bytes at 80079594 and sixteen at 8007a19c. The carrier order
+is document/scroll 1/scroll 2/scroll 3, while placements swap the first two
+scrolls. Both original orders are retained. The resource initializer, pickup
+respawn, player-only document gate and carrier assignment use the trial names.
+
+Both new data spans match independently; all three affected nonmatching draft
+objects remain byte-identical, including symbols and relocations. Required
+./dev.sh ./Build check-all passes all thirteen exact images, and
+./dev.sh ./Build test passes 37 build-tool tests plus Python lint/format for
+297 files. Evidence is ignored under .build/item-identities-20261127/.
+No game runtime checks or SDK recovery were added or run.
+
+Function counts remain 1,380 game plus 36 retained SDK instances; GAME has 486
+matches / 28 drafts and TRIAL 481 / 42. Initialized data coverage becomes
+122,644 bytes with 196 data-only units, including TRIAL's 29,662 bytes / 40 units.
+Text remains 634,564 bytes / 1,046 units, rodata 9,027 and sdata 1,396 bytes.
+This is humanisation and data recovery, not new matching function coverage.
+
+The preceding projectile coordinate probes remain unadopted under
+.build/projectile-coordinate-types-20261127/. Packed longs, unions, separate
+points and point-pair aggregates do not resolve the three projectile controllers.
+Separate points recover the original frame sizes but still change twelve words
+in each body. The canonical shuriken, kunai and poison-dart drafts retain their
+eight-byte frame gaps and 28/14/12 differing words. Continue the main/trial
+instruction gaps and remaining standalone/module bodies. Full matching,
+humanisation and game-code/data boundary completion remain unfinished; the goal
+stays active.

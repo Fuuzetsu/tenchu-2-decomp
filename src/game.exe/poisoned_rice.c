@@ -14,7 +14,7 @@ void *ThrowActorPoisonedRice(Actor *actor)
     int height, collision;
 
     slot = AllocateItem();
-    slot->item = 11;
+    slot->item = ITEM_POISONED_RICE;
     slot->handler = ITEM_HANDLER_POISONED_RICE;
     RegisterItem(slot);
     object = &slot->object;

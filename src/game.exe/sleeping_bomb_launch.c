@@ -11,7 +11,7 @@ void *ThrowActorSleepingBomb(Actor *actor, VECTOR *direction)
     int collision;
 
     slot = AllocateItem();
-    slot->item = 18;
+    slot->item = ITEM_SLEEPING_BOMB;
     slot->handler = ITEM_HANDLER_SLEEPING_BOMB;
     RegisterItem(slot);
     object = &slot->object;

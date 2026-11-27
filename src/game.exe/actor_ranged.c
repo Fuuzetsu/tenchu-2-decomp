@@ -40,10 +40,10 @@ short ThinkActorRanged(void)
             input = PAD_UP;
             if (CurrentActorThinking->target_distance > 3500)
             {
-                if (CurrentActor->inventory[5] && !(rand() & 3) && !CurrentActorThinking->phase)
+                if (CurrentActor->inventory[ITEM_CALTROPS] && !(rand() & 3) && !CurrentActorThinking->phase)
                 {
                     CurrentActorThinking->decision_code = 4;
-                    input = GetActorItemInput(5);
+                    input = GetActorItemInput(ITEM_CALTROPS);
                     if (!input)
                         input = PAD_UP;
                     else
@@ -81,10 +81,10 @@ short ThinkActorRanged(void)
             input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -200)
             input = PAD_LEFT;
-        else if (CurrentActor->inventory[6] && !(rand() % 10))
-            input = GetActorItemInput(6);
-        else if (CurrentActor->inventory[10] && !(rand() % 10))
-            input = GetActorItemInput(10);
+        else if (CurrentActor->inventory[ITEM_GRENADE] && !(rand() % 10))
+            input = GetActorItemInput(ITEM_GRENADE);
+        else if (CurrentActor->inventory[ITEM_SMOKE_BOMB] && !(rand() % 10))
+            input = GetActorItemInput(ITEM_SMOKE_BOMB);
     }
     if (input & PAD_ATTACK)
     {

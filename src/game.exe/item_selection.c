@@ -7,7 +7,7 @@ short CountActorItems(Actor *actor, short *kinds, int *quantity)
     short count = 0;
     int i;
 
-    for (i = 0; i < 21; i++) {
+    for (i = 0; i < ITEM_INVENTORY_COUNT; i++) {
         if (actor->inventory[i]) {
             count++;
             total += actor->inventory[i];
@@ -27,14 +27,14 @@ unsigned char FindActorItem(Actor *actor, unsigned char current, int count, int 
     if (!count)
         return current;
     if (!previous) {
-        for (i = 1; i <= 21; i++) {
-            item = (current + i) % 21;
+        for (i = 1; i <= ITEM_INVENTORY_COUNT; i++) {
+            item = (current + i) % ITEM_INVENTORY_COUNT;
             if (actor->inventory[item] && --count == 0)
                 return item;
         }
     } else {
-        for (i = 20; i >= 0; i--) {
-            item = (current + i) % 21;
+        for (i = ITEM_INVENTORY_COUNT - 1; i >= 0; i--) {
+            item = (current + i) % ITEM_INVENTORY_COUNT;
             if (actor->inventory[item] && --count == 0)
                 return item;
         }

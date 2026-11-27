@@ -69,7 +69,7 @@ void UpdateItems(void)
             scale = 2048;
             ItemAim.pad = -1;
         }
-        if (PlayerActor->selected != 0) {
+        if (PlayerActor->selected != ITEM_GRAPPLE) {
             color = 0xffffff;
             ScreenOverlaySprite.rotate += 0x4000;
         } else {

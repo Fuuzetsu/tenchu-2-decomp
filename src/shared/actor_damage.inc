@@ -116,7 +116,7 @@ void ControlCurrentActorDamage(void)
                 if (!StoryState)
                 {
                     StoryState = 1;
-                    for (value = 1; value < 21; value++)
+                    for (value = 1; value < ITEM_INVENTORY_COUNT; value++)
                     {
                         CurrentActor->inventory[value] <<= 1;
                         PlayActorSound(0, 1);
@@ -125,7 +125,7 @@ void ControlCurrentActorDamage(void)
                 else
                 {
                     damage = 55;
-                    for (value = 1; value < 21; value++)
+                    for (value = 1; value < ITEM_INVENTORY_COUNT; value++)
                         CurrentActor->inventory[value] = 0;
                 }
             }
@@ -364,9 +364,9 @@ void ControlCurrentActorDamage(void)
     if (knockdown || damage > 20 || CurrentAction == 0x70c || CurrentAction == 0xa13 ||
         CurrentActor->terrain.height > (short)CurrentActor->height)
     {
-        if (!CurrentActor->health && CurrentActor->inventory[20])
+        if (!CurrentActor->health && CurrentActor->inventory[ITEM_RESURRECTION])
         {
-            CurrentActor->inventory[20]--;
+            CurrentActor->inventory[ITEM_RESURRECTION]--;
             if (CurrentWaterDepth == -1)
                 ResurrectActor(CurrentActor, attacker);
             else
@@ -396,9 +396,9 @@ void ControlCurrentActorDamage(void)
     {
         if (!(ActorCollisions[CurrentActor->hit_collision].offset.flags & COLLISION_OBJECT))
             RumbleActor(CurrentActor == PlayerActor ? CurrentActor : attacker, 4, 2);
-        if (CurrentActor->inventory[20])
+        if (CurrentActor->inventory[ITEM_RESURRECTION])
         {
-            CurrentActor->inventory[20]--;
+            CurrentActor->inventory[ITEM_RESURRECTION]--;
             if (CurrentWaterDepth == -1)
                 ResurrectActor(CurrentActor, attacker);
             else

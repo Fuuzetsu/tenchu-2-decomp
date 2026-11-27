@@ -10,7 +10,7 @@ void *PlaceActorMine(Actor *actor)
     int height, collision;
 
     slot = AllocateItem();
-    slot->item = 7;
+    slot->item = ITEM_MINE;
     slot->handler = ITEM_HANDLER_MINE;
     RegisterItem(slot);
     object = &slot->object;
@@ -27,7 +27,7 @@ void *PlaceActorMine(Actor *actor)
     height = GetTerrainHeight(object->part.coord.coord.t[0],
         object->part.coord.coord.t[1] - 1000, object->part.coord.coord.t[2], 2);
     if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & 0x200)) {
-        actor->inventory[7]++;
+        actor->inventory[ITEM_MINE]++;
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 6);
         RemoveItem(slot);
         return 0;

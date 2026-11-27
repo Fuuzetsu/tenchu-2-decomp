@@ -7,7 +7,7 @@ void *UseActorTeleport(Actor *actor)
     VECTOR *position;
 
     slot = AllocateItem();
-    slot->item = 16;
+    slot->item = ITEM_TELEPORT;
     slot->handler = ITEM_HANDLER_TELEPORT;
     RegisterItem(slot);
     object = &slot->object;

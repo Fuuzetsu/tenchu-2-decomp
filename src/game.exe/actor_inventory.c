@@ -11,7 +11,7 @@ void SetupActorInventory(Actor *actor)
 
     memset(actor->inventory, 0, sizeof(actor->inventory));
     if ((actor->kind & 0xf0) == 0x20 || (actor->kind & 0xf0) == 0x30)
-        actor->inventory[15] = rand() % 3;
+        actor->inventory[ITEM_HEALING_RICE] = rand() % 3;
     for (loot = ActorLootDefinitions; loot->kind != -1; loot++)
         if (loot->kind == actor->kind)
             break;

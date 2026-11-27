@@ -192,6 +192,12 @@ while retaining the original timer arithmetic and random transitions.
 Item controllers now use named dispatch states across launch, flight, embedding,
 pickup, falling and dropped-item paths. The shared GAME/TRIAL handler table,
 signed-short field and original next-tick transitions retain their exact bytes.
+The 21 campaign inventory identities now also have names through item creation,
+AI selection, use, loot, unlock placements and equipment selection. Additional
+projectile/model identities remain distinct from dispatch slots. Trial's document
+and three scrolls have explicit aliases for reused campaign slots; matching C
+tables preserve the different carrier and editor-placement orderings. These
+readability changes add no function matches.
 
 Terrain classes, X/Z slopes and the actor's explicit blocker-contact flag now
 have shared names. Partial material-bit tests and the original unscaled blocker

@@ -32,10 +32,10 @@ short SelectMissionEquipment(void)
 
     if ((unsigned short)CurrentMap < 2) {
         memset(SaveState->carried_inventory, 0, 30);
-        SaveState->carried_inventory[0] = 1;
+        SaveState->carried_inventory[ITEM_GRAPPLE] = 1;
         if (CurrentMap == 1) {
-            SaveState->carried_inventory[1] = 1;
-            SaveState->carried_inventory[4] = 5;
+            SaveState->carried_inventory[ITEM_HEALING_POTION] = 1;
+            SaveState->carried_inventory[ITEM_SHURIKEN] = 5;
         }
         return 0;
     }
@@ -61,7 +61,7 @@ short SelectMissionEquipment(void)
     }
     FreePointerBundle(images);
     memset(slots, 0, sizeof(slots));
-    slots[0].item = 0;
+    slots[0].item = ITEM_GRAPPLE;
     slots[0].count = 1;
 
     /* Retail leaves the first button value and command history uninitialized. */
@@ -135,39 +135,39 @@ short SelectMissionEquipment(void)
                                 break;
                             if (slots[i].item == EquipmentCells[selected].item) {
                                 switch (EquipmentCells[selected].item) {
-                                case 12:
+                                case ITEM_COLORED_RICE:
                                     if (slots[i].count == 5)
                                         i = 6;
                                     break;
-                                case 8:
+                                case ITEM_POISON_DART:
                                     if (slots[i].count == 5)
                                         i = 6;
                                     break;
-                                case 18:
+                                case ITEM_SLEEPING_BOMB:
                                     if (slots[i].count == 3)
                                         i = 6;
                                     break;
-                                case 13:
+                                case ITEM_INVISIBILITY:
                                     if (slots[i].count == 3)
                                         i = 6;
                                     break;
-                                case 9:
+                                case ITEM_FIRE_ARROW:
                                     if (slots[i].count == 3)
                                         i = 6;
                                     break;
-                                case 16:
+                                case ITEM_TELEPORT:
                                     if (slots[i].count == 2)
                                         i = 6;
                                     break;
-                                case 17:
+                                case ITEM_FIRE_BREATH:
                                     if (slots[i].count == 1)
                                         i = 6;
                                     break;
-                                case 19:
+                                case ITEM_ARMOR:
                                     if (slots[i].count == 1)
                                         i = 6;
                                     break;
-                                case 20:
+                                case ITEM_RESURRECTION:
                                     if (slots[i].count == 1)
                                         i = 6;
                                     break;
@@ -307,7 +307,7 @@ short SelectMissionEquipment(void)
         if (slots[i].count) {
             if (cancelled) {
                 SaveState->stock[CurrentCharacter][slots[i].item] += slots[i].count;
-            } else if (slots[i].item == 19) {
+            } else if (slots[i].item == ITEM_ARMOR) {
                 SaveState->equipment_flags |= 2;
             } else {
                 SaveState->carried_inventory[slots[i].item] = slots[i].count;

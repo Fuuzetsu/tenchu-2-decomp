@@ -123,7 +123,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
         }
         else if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM) &&
-            CurrentActor == CameraActor && CurrentActor->selected == 0)
+            CurrentActor == CameraActor && CurrentActor->selected == ITEM_GRAPPLE)
         {
             CurrentAction = 0x514;
             CurrentActionSpeed = 1;
@@ -368,7 +368,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
         }
         else if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM) &&
-            CurrentActor->inventory[3] && CurrentActor->selected == 3)
+            CurrentActor->inventory[ITEM_BREATH_RESTORE] && CurrentActor->selected == ITEM_BREATH_RESTORE)
         {
             CurrentAction = 0x537;
             CurrentActionSpeed = 1;
@@ -524,7 +524,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
         }
         else if (CurrentActorMotion->count == 1)
-            CurrentActor->inventory[3]--;
+            CurrentActor->inventory[ITEM_BREATH_RESTORE]--;
         else if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
         {
             RestoreActorBreath(CurrentActor);
