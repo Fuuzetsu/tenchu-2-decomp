@@ -9813,6 +9813,17 @@
       ]
     },
     {
+      "start": "0x46078",
+      "size": 328,
+      "source": "src/trial.exe/mission_record.c",
+      "functions": [
+        "UpdateTrialMissionRecord"
+      ],
+      "gp_externs": [
+        "TrialMenuRecordIndex"
+      ]
+    },
+    {
       "source": "src/trial.exe/menu_copy_ports.c",
       "functions": [],
       "sdata": {

@@ -24829,3 +24829,40 @@ Their source/disassembly comparisons are static; no game runtime checks run.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+
+## Trial mission-record insertion exact source (2026-11-28)
+
+Primary evidence is Japanese TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+UpdateTrialMissionRecord at 80057878..800579c0 now matches all 328 bytes from
+src/trial.exe/mission_record.c with the pinned GCC 2.8.1 / maspsx profile and
+TrialMenuRecordIndex as its sole GP-relative external. No data span is added.
+
+The prior best complete-length candidate differed at nine copy-address words.
+Original 80057920 initializes the copy base at settings+0x10, and the four word
+loads/stores retain record offsets 0x44..0x50 and 0x54..0x60. Indexed traversal
+through the actual settings owner reproduces these addresses; a preadvanced
+record pointer instead folds 0x44 into the base. Both copy the complete existing
+sixteen-byte record. The ordinary saved-game owner accessor also retains the
+original hoisted address of selected_character. The complete output comparison,
+not a presumed original type name or syntax, establishes the match.
+
+The negative play-list and patrol investigations are recorded in PLAN.md. The
+patrol investigation consults docs/matching-cookbook.md section 3.2 in read-only
+../tenchu-decomp-glitch-research at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511. Context inspection of src/main.exe/START.C
+and ITEM.C in ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies no imported T2 implementation
+or justification for its unexplained stack intervals. Sibling sources are
+unchanged; ../tenchu-shinobi-gaisen-pc remains absent.
+
+Ignored evidence is .build/record-owner-cursor-20261128/, including full byte
+comparisons and canonical hashes:
+source 90b8509bfce0e6912e264115b7a3cab0cc5371571bbbdbaf82e254e5935c1c78;
+text 2309787f341ae4d6cc538b45c1e5f5b13148e768027900df55da14c0b78a59ab.
+No game runtime checker is imported or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.

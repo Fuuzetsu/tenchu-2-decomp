@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 496 |
-| TRIAL.EXE | 502 |
+| TRIAL.EXE | 503 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,431 |
+| Total, counting shared functions once per image | 1,432 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -128,9 +128,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 18 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 21 game/engine
+complete game source/data ownership or humanisation. TRIAL has 20 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 502 matching C, 21 drafts and six handwritten functions. Twenty-seven
+entries: 503 matching C, 20 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -308,18 +308,19 @@ horizontal/vertical sprite slicers, centered screen fade and button prompts.
 Its image cache retains 68 slots rather than the standalone menus' 48. The
 button-image paths now have matching source ownership in MENU/SAVE/TRIAL.
 Settings reset, two-byte name trimming/cursor positioning and font-code lookup
-also match. Mission-record insertion is a complete draft; its sixteen-byte
-records now have verified time, effort, character, stealth-kill and name fields.
+also match. Mission-record insertion now matches all 328 bytes, including the
+backward whole-record copies and time/effort ranking. Its sixteen-byte records
+have verified time, effort, character, stealth-kill and name fields.
 Its text-span, centered, time/number and full-width renderers match, as do seven
 card-status notices and their VBlank-driven activity indicator. Three confirmation
 wrappers and yes/no label data also match, together with the complete confirmation
 controller and its per-layout font-colour restoration. The extended
-colour/blend layout renderer and its three page tables match. Card formatting is
-a complete draft, with the original two confirmations and delayed call retained.
+colour/blend layout renderer and its three page tables match. Card formatting
+also matches, with the original two confirmations and delayed call retained.
 Mission filename generation, title preparation, card-title copying and the sampled
 mission checksum now match. Their title/author/password fields have verified
 widths; the password gate and stored checksum are identified in the menu module.
-Cache removal/publication has a complete draft with scheduling differences.
+Cache removal/publication also matches.
 The complete name-entry controller now matches, including category/range selection,
 five-row keyboard navigation, two-byte editing and all cursor/panel rendering.
 Category names are confirmed from the original T2 font archive. The complete
@@ -356,9 +357,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,467 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,431 game-code total.
-Matching C owns 708,128 text bytes in 1,097 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,468 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,432 game-code total.
+Matching C owns 708,456 text bytes in 1,098 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21291,6 +21292,53 @@ unchanged:
 Continue remaining game/trial, standalone and module matches before humanisation.
 SDK recovery and game runtime verification remain outside the work; the full
 source-matching goal stays active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+checks for 297 files. No game runtime checks were added or run.
+
+
+## Complete trial mission-record insertion match (2026-11-28)
+
+Starting from 271e8b5, UpdateTrialMissionRecord at 80057878..800579c0 now
+matches all 328 bytes from src/trial.exe/mission_record.c. The backward copy
+uses an indexed base within the existing settings owner, retaining the record
+member's 0x44 offset and its sixteen-byte stride. This closes the nine remaining
+address differences in the best prior candidate. The ordinary saved-game owner
+accessor preserves the original character-field address materialization.
+No compiler profile, artificial storage, fixed register or gameplay rule changes.
+
+Ranking retains signed time/3 and signed effort comparisons, disabled-run
+suppression, full record copies including names, and later publication of time,
+effort, selected character, stealth kills and the name-entry slot. A byte match
+establishes the implementation; it does not identify the original source spelling.
+Further humanisation remains deferred until the remaining code matches.
+
+Current coverage is 1,432 matching game-function instances plus 36 retained SDK
+instances, with 68 tracked game drafts. TRIAL has 503 game matches, 20 drafts and
+six handwritten game functions. Its C text is 239,460 bytes / 379 units.
+Aggregate C text is 708,456 bytes / 1,098 units. Data totals remain 12,680 rodata,
+1,421 sdata and 125,347 initialized data bytes in 213 data-only units.
+
+Ignored .build/record-owner-cursor-20261128/ retains full-span comparisons,
+source variants, canonical hashes and validation logs. Explicit owner-relative
+member access with the index recomputed inside the copy loop matches; a cursor
+advanced in the loop header retains the old nine-word gap. Ordinary per-record
+copy helpers do not reproduce the original span.
+
+Other static investigations leave their canonical drafts unchanged:
+- .build/play-port-identity-20261128/: the mission-play list retains sixteen
+  differing words in its card request. The diagnostic dump reproduces the
+  canonical object and shows the first scheduler publishing the port before
+  the flag read. Pointer accessors, signed/unsigned flag declarations, local
+  identities and index-publication forms do not close the mismatch.
+- .build/patrol-guard-layout-20261128/: inverted terminal guards, explicit else
+  returns and labels within the rejection guard do not recover the original
+  patrol predicate's shared return layout. These variants remain outside coverage.
+
+Continue the remaining main/trial engine, standalone and module matches before
+humanisation. SDK recovery and game runtime checks remain outside the work.
+The full goal stays active and incomplete.
 
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
