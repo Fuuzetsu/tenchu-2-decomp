@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 494 |
-| TRIAL.EXE | 497 |
+| TRIAL.EXE | 498 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,422 |
+| Total, counting shared functions once per image | 1,423 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -73,6 +73,9 @@ packing and coordinate grouping preserve allocation/fill cap differences, live
 post-footprint reloads and narrowed trap heights across all three grid passes.
 The 324-byte trap-coverage query now also matches, including explicit cell
 addressing, grouped rotated probe coordinates and strict bounds/height tests.
+Trial's 1,128-byte item initializer also matches through shared campaign/trial
+source. The campaign pathname declaration remains in both builds, recovering
+trial's original 296-byte frame without a separate padding local.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -110,9 +113,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 20 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 26 game/engine
+complete game source/data ownership or humanisation. TRIAL has 25 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 497 matching C, 26 drafts and six handwritten functions. Twenty-seven
+entries: 498 matching C, 25 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -336,9 +339,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,458 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,422 game-code total.
-Matching C owns 688,712 text bytes in 1,088 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,459 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,423 game-code total.
+Matching C owns 689,840 text bytes in 1,089 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -20844,3 +20847,48 @@ handwritten game functions, with 225,808 C text bytes in 373 units. GAME remains
 sdata and data remain 12,612 / 1,421 / 125,347 bytes with 213 data-only units.
 Continue the remaining game/engine and standalone/module matches before the
 later humanisation and game source/data boundary work. The goal stays active.
+
+## Matching trial item initialization through shared source (2026-11-28)
+
+Starting from f4988be, InitMissionItems now matches all 1,128 bytes at TRIAL
+8003a374..8003a7dc. GAME's 1,412-byte initializer and following 32-byte teardown
+remain exact. Both original initializer frames are 296 bytes. The previously
+separate trial draft emitted the correct instruction body but a 40-byte frame,
+leaving fourteen stack-size/save-offset words different.
+
+Both builds now compile src/shared/item_init.inc. The campaign-only map-image
+loading and exploration/reveal setup remain conditional, as do the trial-only
+objective icons/models and carrier clearing. The existing campaign path[256]
+local is declared in the shared function and remains reserved in the trial
+compilation. It has a real sprintf/LoadFile use in the campaign branch; retaining
+this shared declaration exactly accounts for trial's frame. This is evidence
+consistent with shared original source, not proof of its original file layout.
+The same ordinary compiler profile now reproduces both full bodies. No runtime
+check, register pin or compiler-profile exception is involved.
+
+Archive relocation/upload and subsequent reads of retained freed bytes, the
+second free, shuriken fallback models, per-image resource order, objective item
+slots, carrier reset and notification clearing remain unchanged. Main and trial
+wrappers select only their existing content differences. The historical trial
+item checker drops its redundant separate draft compilation now that the source
+is loaded from the manifest; it is not executed.
+
+Ignored .build/shared-item-initialization-20261128/ retains the combined-source
+probe, canonical shared source, both full instruction comparisons, source/text
+hashes, verification snapshot, totals and required check logs. Required
+./dev.sh ./Build check-all passes all thirteen exact images; ./dev.sh ./Build test
+passes 37 build-tool tests and Ruff lint/format for 297 files.
+
+There are now 1,423 matching game instances plus 36 retained SDK instances and
+77 tracked game drafts. TRIAL has 498 game matches / 25 drafts / six handwritten
+game functions, with 226,936 C text bytes in 374 units. GAME remains 494 matches /
+20 drafts. Overall C text is 689,840 bytes / 1,089 units; rodata/sdata/data remain
+12,612 / 1,421 / 125,347 bytes with 213 data-only units.
+
+Further ignored .build/trial-footprint-classify-20261128/ probes retain the
+footprint-extension gap: guarded do loops, explicit neighbor inclusion, separate
+edge masks and shape helpers do not close its nineteen A3/T0 words. The compiler
+dump identifies the short-lived column-division temporary competing with the
+initial footprint; no artificial reference or register constraint is adopted.
+Continue the remaining game/engine and standalone/module matches before later
+humanisation and the whole-image game source/data audit. The goal stays active.

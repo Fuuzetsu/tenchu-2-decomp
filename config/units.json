@@ -7670,6 +7670,18 @@
       ]
     },
     {
+      "start": "0x28b74",
+      "size": 1128,
+      "source": "src/trial.exe/item_init.c",
+      "functions": [
+        "InitMissionItems"
+      ],
+      "gp_externs": [
+        "ConcealmentMode",
+        "ItemStorage"
+      ]
+    },
+    {
       "source": "src/trial.exe/item_free.c",
       "start": "0x28fdc",
       "size": 32,

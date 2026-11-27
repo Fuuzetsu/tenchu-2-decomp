@@ -24428,3 +24428,40 @@ and required check logs. All thirteen images compare exactly; 37 build-tool
 tests and Ruff checks for 297 files pass. The historical checker lists only
 lose their redundant draft loader. No game runtime checks, SDK source recovery
 or separate humanisation pass were added or run.
+
+## Matching shared mission-item initialization (2026-11-28)
+
+The complete initializer now comes from src/shared/item_init.inc, selected by
+src/game.exe/item_init.c and src/trial.exe/item_init.c. The trial source moves
+from nonmatching/ to an ordinary G8 unit. Both original initializers use a
+296-byte frame. The campaign's real 256-byte pathname local and its use in
+sprintf/LoadFile are retained in shared source; trial compiles out the campaign
+map-image branch while retaining the declaration and original stack extent.
+This recovers all fourteen remaining trial prologue/epilogue differences. The
+matching bodies support this source organization without establishing the
+original author's file layout or local names.
+
+The source and per-image differences are taken from this repository's
+src/game.exe/item_init.c and nonmatching/trial.exe/item_init.c at f4988be. The
+trial objective slots, sixteen model loads, carrier clearing, archived-image
+reads after upload/free and later free remain unchanged. Main's map image,
+exploration/reveal setup and extra equipment models remain unchanged. No new
+sibling implementation or symbols were imported. T1
+../tenchu-decomp/src/main.exe/ITEM.C::InitializeItem was consulted read-only at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; its resource system differs and does
+not establish T2's local declarations.
+
+| Build span | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GAME 80052084..80052628, initializer plus existing teardown | 1,444 | 88debd8d95643443a4bce4ab1d6c8078fb903e89169fc006032a2a800e0a5bfd |
+| TRIAL 8003a374..8003a7dc, initializer | 1,128 | a00562a952380265ca71dd7f680674dbaf7dcc205e2dd2f784215eac196e4d2c |
+
+Shared-source SHA-256 is
+dcfa6a97b74b3a18b0a2ce0d94038c15b5429af98443558e6de709515663208a.
+Input-image hashes remain pinned in config/images.json. Ordinary pinned GCC
+2.8.1 / maspsx G8 reproduces every instruction and byte in both spans.
+.build/shared-item-initialization-20261128/ retains canonical source/listings,
+evidence.json, verification.json, totals.json and required check logs. All
+thirteen images compare exactly; 37 build-tool tests and Ruff checks for 297
+files pass. The historical checker only drops its redundant draft compilation;
+no game runtime checks, SDK recovery or separate humanisation pass were run.

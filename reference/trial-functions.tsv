@@ -289,7 +289,7 @@
 8003a058	156	NotifyItemPickup	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003a0f4	352	DrawPickupNotifications	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003a254	288	PrepareItemImage	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8003a374	1128	InitMissionItems	Verified trial C draft; archive/editor icons, sixteen models, four retained-state resets; original frame retains 256 extra bytes
+8003a374	1128	InitMissionItems	Exact shared campaign/trial C; the campaign pathname declaration preserves trial's 296-byte frame, with editor icons/models, carrier reset and retained archive reads unchanged
 8003a7dc	32	FreeMissionItems	Verified shared teardown body; resets item ownership without freeing resources; exact target C
 8003a7fc	972	TraceItemAim	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003abc8	1564	UpdateItems	Verified TRIAL variant: held models, live item handlers and aiming; campaign unlock/exploration blocks absent; exact target C

@@ -4,16 +4,14 @@
 Owned archives/models run through real parsing, allocation and reset code. Files,
 GPU upload/sync, world points, aim queries and final drawing are supplied. Carried
 grapples additionally run the actual dispatcher and controller to removal. The
-initializer remains a separate complete C draft, outside exact coverage. The
-grapple controller belongs to the complete exact source set. These instruction/
-state fixtures do not establish ordinary play.
+initializer and grapple controller belong to the complete exact source set.
+These instruction/state fixtures do not establish ordinary play.
 """
 
 import hashlib
 import itertools
 import json
 
-from build import compile_fixture
 from check_geometry import ROOT
 import check_grapple_control as grapple
 import check_grapple_launch as launch
@@ -39,18 +37,8 @@ def main():
     gp = int(spec["gp"], 0)
     sources = independent_sources(symbols)
     images = ((original, ()), (rebuilt, ()), (original, sources))
-    draft = compile_fixture(
-        ROOT / "nonmatching/trial.exe/item_init.c",
-        0x810F0000,
-        ("ItemStorage", "ConcealmentMode"),
-        target="trial.exe",
-    )
-    if len(draft) != 1128:
-        raise ValueError("trial item initializer draft extent changed")
     machines = [
-        resources.ItemResourceMachine(
-            image, symbols=symbols, gp=gp, sources=code, draft=draft if code else None
-        )
+        resources.ItemResourceMachine(image, symbols=symbols, gp=gp, sources=code)
         for image, code in images
     ]
     counts = {"item images": resources.check_images(machines, symbols)}
@@ -68,7 +56,7 @@ def main():
         )
         counts["resource lifetimes"] += 1
     print(
-        f"Trial item resources: {counts} pass including the initializer draft",
+        f"Trial item resources: {counts} pass including the matching initializer",
         flush=True,
     )
     machines = [
