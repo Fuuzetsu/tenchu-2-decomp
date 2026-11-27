@@ -15,7 +15,7 @@
 800d3be8	884	GetStoryPosition	Descriptive name; JP relative-position interpolation, temporary first-key zeroing/restoration and scaled deltas; exact C
 800d3f5c	424	UpdateStoryPositionSpline	Descriptive name; JP EVT relative-position keys, 13-bit times and summed tangents; exact C
 800d4104	432	UpdateStoryRotationSpline	Descriptive name; JP EVT joint/camera rotation keys, 13-bit times and difference tangents; exact C
-800d42b4	2412	UpdateStoryCommands	Descriptive name; exact-frame effects and frame+1 facial records with live cursors; verified C draft, six address-setup instructions differ
+800d42b4	2412	UpdateStoryCommands	Descriptive name; exact-frame effects and frame+1 facial records with live cursors; exact src/game/event.bin/story_commands.c and 152-byte switch table
 800d4c20	1684	DrawStoryPresentation	Descriptive name; fade/tint/warp submission, seven portrait packets and caption countdown; exact C plus 24-byte switch table
 800d52b4	272	StepStoryPresentation	Descriptive name; skipped-draw fade and portrait aging without caption updates; exact C plus 24-byte switch table
 800d53c4	748	UpdateStoryFaces	Descriptive name; 32 archive slots, two cached facial cycles, live held textures and RNG/upload-count rules; exact C
@@ -23,8 +23,8 @@
 800d5758	232	ApplyStoryFaceTexture	Descriptive name; full-word upload counter, reverse model-slot lookup, pixel upload and live mode masking; exact C
 800d5840	52	LoadStoryTextureArchive	Descriptive name; owned file acquisition, nested texture upload and final release; exact C
 800d5874	608	UploadStoryTextureArchive	Descriptive name; nested relative bundles, live remap flags and reverse texture slots; exact C
-800d5ad4	940	LoadStoryCharacter	Descriptive name; signed mode selection, archive upload, retained freed-instance header and live texture slot; verified C draft, compiles to 928 bytes
-800d5e80	760	LoadStoryObject	Descriptive name; sprite-slot texture placement and retained freed-instance face patching; verified C draft, seven register instructions differ
+800d5ad4	940	LoadStoryCharacter	Exact src/game/event.bin/story_character.c; complete 940-byte loader and 128-byte frame; shared resource/index lifetimes, branch-specific uploads and existing texture-owner/region views; retains signed modes, live slots and freed-instance header reads
+800d5e80	760	LoadStoryObject	Descriptive name; sprite-slot texture placement and retained freed-instance face patching; exact src/game/event.bin/story_object.c and original 128-byte frame
 800d6178	560	LoadStorySprite	Descriptive name; optional sprite TIM or flame template, free/sync/init order and signed scale; exact C
 800d63a8	60	LoadStoryClothing	Descriptive name; character-directory model acquisition without temporary instance creation; exact C
 800d63e4	396	SetStoryClothingTexture	Descriptive name; reverse duplicate identity lookup, slot-six alias, independent page Y and signed CLUT/UV patching; exact C
@@ -33,7 +33,7 @@
 800d67e8	288	PrepareStoryPaletteImage	Descriptive name; SDK TIM parsing and conditional palette high-bit preparation; exact C
 800d6908	124	PrepareStoryCaption	Descriptive name; caption preparation followed by live two-byte text cursor advancement; exact C
 800d6984	124	PackStoryCaption	Descriptive name; page toggle, signed count reset and two-byte glyph iteration until a control byte; exact C
-800d6a00	664	DrawStoryCaption	Descriptive name; packed color/blend, signed caption span, repeated region reads, DMA linking and work-buffer publication; verified C draft, 29 instruction differences
+800d6a00	664	DrawStoryCaption	Descriptive name; packed color/blend, signed caption span, repeated region reads, DMA linking and work-buffer publication; exact src/game/event.bin/story_caption_draw.c; inclusive right edge and original color/blend packing
 800d6c98	72	FindStoryGlyph	Descriptive name; first matching custom code or zero-sentinel glyph with no bounds check; exact C
 800d6ce0	152	UploadStoryGlyph	Descriptive name; cached glyph rectangle, sync then BIOS/custom selection, 4-bit expansion and upload; exact C
 800d6d78	96	ExpandStoryGlyph	Descriptive name; 30-byte one-bit glyph to 120 packed bytes and a zero final row; exact C

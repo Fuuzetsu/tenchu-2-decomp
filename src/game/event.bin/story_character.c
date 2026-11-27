@@ -11,7 +11,7 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
     void *data;
     ModelInstance *model;
     ModelFace *face;
-    int image_index, index, vertex;
+    int index, vertex;
     short clut_x, clut_y, x, y;
     unsigned short page;
 
@@ -20,9 +20,9 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
         sprintf(path, StoryFaceArchiveFormat, StoryCharacterDirectory, name);
         data = LoadFile(path);
         bundle = RelocatePointerBundle(data);
-        for (image_index = 0; image_index < (bundle->count & 0x7fffffff); image_index++) {
-            image = PrepareStoryPaletteImage(
-                (unsigned long *)bundle->entries[image_index]);
+        for (index = 0; index < (bundle->count & 0x7fffffff); index++) {
+            data = bundle->entries[index];
+            image = PrepareStoryPaletteImage(data);
             if (!mode) {
                 rect.x = image->px;
                 rect.y = image->py;
@@ -31,9 +31,13 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
                 LoadImage(&rect, image->pixel);
                 rect.x = image->cx;
                 rect.y = image->cy;
+                rect.w = image->cw;
+                rect.h = image->ch;
+                LoadImage(&rect, image->clut);
+                DrawSync(0);
             } else {
                 rect.x = StoryTextureRegions[StoryCharacterTextureSlot].x +
-                         (image->px - StoryTextureRegions[0].x);
+                         (image->px - StoryTextureData.characters[0].x);
                 rect.y = StoryTextureRegions[StoryCharacterTextureSlot].y +
                          (image->py - StoryTextureRegions[0].y);
                 rect.w = image->pw;
@@ -43,11 +47,11 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
                          (image->cx - StoryTextureRegions[0].clut_x);
                 rect.y = StoryTextureRegions[StoryCharacterTextureSlot].clut_y +
                          (image->cy - StoryTextureRegions[0].clut_y);
+                rect.w = image->cw;
+                rect.h = image->ch;
+                LoadImage(&rect, image->clut);
+                DrawSync(0);
             }
-            rect.w = image->cw;
-            rect.h = image->ch;
-            LoadImage(&rect, image->clut);
-            DrawSync(0);
         }
         FreePointerBundle(bundle);
     }

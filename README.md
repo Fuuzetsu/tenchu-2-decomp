@@ -86,7 +86,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,425 matching game C functions across thirteen images**, counting shared
+There are **1,426 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 495 matching game C functions, 19 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -496,7 +496,7 @@ table changes, detection-byte wraparound and repeated pauses. Named save flags
 now describe character unlock, all-Grand-Master progression, gameplay handoff,
 damage display and the power attack's five-health cost / 1,000 damage. No new
 matching function or ordinary-play evidence is claimed by this data/naming work.
-`game/event.bin` adds **38 matching C functions / 23,016 text bytes** and
+`game/event.bin` adds **39 matching C functions / 23,956 text bytes** and
 200 bytes of C-generated switch tables for story
 loading/setup, playback and cleanup, map selection, motion, interpolation, actor
 dispatch, camera updates, retained control reset, drawn/skipped presentation,
@@ -504,7 +504,9 @@ facial animation, image/palette helpers, actor flames, caption preparation/
 glyph conversion, placement and upload, sprite/portrait loading and clothing
 texture assignment and nested texture archive upload.
 Its playback loop includes 48 reviewed inline scratchpad-stack instruction bytes.
-All 39 identified event functions now have reviewed C bodies; 38 match exactly.
+All 39 currently identified event functions now match, including the complete
+940-byte character loader. The module data-ownership audit and humanisation
+remain open.
 The command dispatcher matches all 2,412 text bytes and its 152-byte switch table.
 Named expression tags distinguish animation start/stop, flames and unchanged
 channels. Effects require an exact frame; expressions can run one frame ahead,

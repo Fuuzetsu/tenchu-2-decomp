@@ -24535,3 +24535,39 @@ does not establish T2's unresolved eight-byte intervals. Legitimate edge-value
 helper comparisons and placement-search return comparisons remain negative,
 with results under .build/projectile-value-layout-20261128/ and
 .build/editor-kind-exit-20261128/. No game runtime checks were added or run.
+
+
+## Story character-loader exact source (2026-11-28)
+
+At base revision 35895aa, src/game/event.bin/story_character.c recovers all
+940 bytes of LoadStoryCharacter at 800d5ad4..800d5e80. Existing T2 story dispatch,
+texture uploads and model/header consumers establish its signed mode and resource
+roles. No additional sibling source is imported. Its complete body and 128-byte
+frame now match with the pinned GCC 2.8.1 / maspsx module G0 profile.
+
+The source keeps both upload branches complete, reuses the image/face loop index
+and passes each bundle entry through the existing data pointer. It reads the
+first pixel-origin X through StoryTextureData.characters[0].x and other origin
+fields through StoryTextureRegions. Both exports predate this increment:
+include/story_resource.h defines the owner and region types;
+src/game/event.bin/story_texture_data.c owns the complete 64-byte layout;
+config/game_event.bin.symbols.ld binds both at 800d6f30. This is an existing
+source-owned layout/view relationship, not a new alias to influence compilation.
+
+The distinct first-origin expression keeps its high-address construction inside
+the relocated-upload branch, matching the original register pressure and name/
+mode lifetimes. Every instruction matches, including post-free header reads,
+negative-mode classification, live slot indexing and decrement, unsigned page
+masking, signed palette coordinates and odd-slot UV wrapping. Original source
+spelling remains unknown; exactness establishes this reconstruction's bytes.
+
+.build/story-texture-coordinate-20261128/evidence.json records source SHA-256
+46bac6c6c32870396cba740d8bdf6827ec6c529812c6777059dff7054f6bd686
+and text SHA-256
+0082d8681527cffc950097667ba220385f418ba4f1a49f3b47c7faf420f3dc8e.
+Original/compiled listings, the canonical source, full-image verification and
+coverage totals are retained there. .build/story-character-entry-20261128/
+contains the preceding resource-lifetime comparisons. The historical resource
+checker now reads the matching source path and was not executed. All 39 presently
+identified event bodies match; complete module data ownership and humanisation
+remain open. No game runtime checks were added or run.

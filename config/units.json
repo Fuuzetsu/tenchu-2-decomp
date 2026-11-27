@@ -5054,6 +5054,14 @@
       ]
     },
     {
+      "start": "0x54c4",
+      "size": 940,
+      "source": "src/game/event.bin/story_character.c",
+      "functions": [
+        "LoadStoryCharacter"
+      ]
+    },
+    {
       "start": "0x5870",
       "size": 760,
       "source": "src/game/event.bin/story_object.c",

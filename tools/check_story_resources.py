@@ -64,7 +64,6 @@ SOURCES = (
     (PORTRAIT, "story_portrait_load.c"),
     (PREPARE, "story_palette_image.c"),
 )
-DRAFTS = {CHARACTER}
 OBSERVED = {
     FILE: "file",
     RELOCATE: "bundle",
@@ -576,10 +575,7 @@ def check(machines=None):
             entry,
             CODE + i * 0x1000,
             compile_fixture(
-                ROOT
-                / ("nonmatching" if entry in DRAFTS else "src")
-                / "game/event.bin"
-                / source,
+                ROOT / "src" / "game/event.bin" / source,
                 CODE + i * 0x1000,
                 target="game/event.bin",
             ),

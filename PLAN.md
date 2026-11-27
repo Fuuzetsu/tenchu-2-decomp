@@ -44,7 +44,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | --- | ---: |
 | GAME.EXE | 495 |
 | TRIAL.EXE | 499 |
-| game/event.bin | 38 |
+| game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,425 |
+| Total, counting shared functions once per image | 1,426 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -82,6 +82,9 @@ recovering main's 120-byte frame while retaining its distinct diagonal rules.
 Trial actor model loading now matches all 896 bytes and its 128-byte frame.
 Using the loaded resource pointer for each archive entry recovers the remaining
 model/header registers without changing upload, remapping or resource lifetimes.
+The related story character loader also matches all 940 bytes. Shared resource
+and loop-index lifetimes, complete upload branches and the existing texture
+owner/region views recover its original instructions and 128-byte frame.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -136,9 +139,9 @@ one-based face thresholds, strict comparison and original RNG/UV behavior intact
 Corpse-investigation AI now matches all 760 GAME and 708 trial-module bytes.
 Its shared source names the approach/look-around phases and idle callback slot,
 retaining each image's alert filter and random versus fixed idle callback.
-The event module has one draft; all seven identified game data-module bodies
-now match. The trial map editor has seven drafts and 35 matching functions /
-21,888 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+All 39 currently identified event functions now match. All seven identified
+game data-module bodies also match. The trial map editor has seven drafts and
+35 matching functions / 21,888 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source. The main
@@ -345,9 +348,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,461 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,425 game-code total.
-Matching C owns 692,908 text bytes in 1,091 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,462 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,426 game-code total.
+Matching C owns 693,848 text bytes in 1,092 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -20978,3 +20981,46 @@ active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. The full instruction span is exact; no game runtime checks run.
+
+
+## Story character loader match (2026-11-28)
+
+Starting from 35895aa, LoadStoryCharacter now matches all 940 bytes at
+game/event.bin 800d5ad4..800d5e80 with its original 128-byte frame. Reusing the
+resource pointer for each palette-image entry recovers its final model/header
+registers, as in the newly matching trial loader. A shared image/face loop index
+and complete pixel/CLUT/sync branches retain the original upload control flow.
+
+The first origin-X read uses StoryTextureData.characters[0].x, while remaining
+coordinates use the existing StoryTextureRegions view. These are already defined
+views of the same matching 64-byte allocation at 800d6f30, including the sprite
+origins after its six character rows. No alias, data, padding, forced instruction
+or compiler option was added. This source distinction recovers the original
+branch-local address construction instead of keeping an extra high-address
+value across the loop. All name/mode registers, branches and bytes then match.
+
+The source moves to src/game/event.bin/story_character.c. Signed modes, fixed
+versus relocated uploads, live texture-slot reloads, face palette/page/UV
+changes and header reads through the freed temporary instance remain intact.
+The historical resource checker follows the source move; it was not run.
+
+All 39 currently identified event functions now match: 23,956 C text bytes in
+37 units, 200 switch-table bytes and 656 data bytes in three data-only units.
+Its remaining data ownership, boundary audit and humanisation are still open.
+Overall coverage is 1,426 matching game instances plus 36 retained SDK instances,
+74 tracked game drafts and 693,848 C text bytes in 1,092 units. Other image and
+rodata/sdata/data totals are unchanged. Continue the remaining game, trial,
+standalone and module matches before humanisation; the full goal remains active.
+
+Ignored evidence is in .build/story-character-entry-20261128/ and
+.build/story-texture-coordinate-20261128/: candidate comparisons, canonical
+source, original/compiled instructions and matching text/source hashes. Ordinary
+coordinate helpers also reach the correct 940-byte size but retain three
+address-load scheduling differences; they are not adopted. No game runtime
+checks or new SDK work are included.
+
+The event reference census also corrects three stale draft descriptions for
+previously matched command dispatch, object loading and caption drawing; these
+add no matches. Required ./dev.sh ./Build check-all passes all thirteen exact
+image comparisons. ./dev.sh ./Build test passes all 37 build-tool tests and
+Python lint/format for 297 files. The complete source span is exact.
