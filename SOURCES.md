@@ -23010,3 +23010,44 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 verification.json, unchanged aggregate totals and the six corrected reference
 spans. No new function match, game runtime check or SDK recovery is claimed;
 the full matching/humanisation goal remains incomplete.
+
+
+## T2 shared memory-card poll controller match (2026-11-27)
+
+Primary evidence is the hash-verified JP image set in config/images.json. The
+complete PollMenuMemoryCard copies match from src/menu.exe/card_poll.c at MENU
+80109638, SAVE 80192778 and TRIAL 80057c7c, each 1,268 bytes. Their five-entry
+result switch tables also match at 80100124, 8018e0a0 and 80012fa0 respectively,
+each twenty bytes. Existing shared-service provenance and verified relocation
+bindings are recorded above; no new external implementation or T1 identity is
+imported, and the SDK MemCard calls remain preserved dependencies.
+
+The source's successful-existence branch places pending acceptance before the
+operation assignment and refresh afterward. The new-card branch clears
+the ignore-unformatted bit and marks check-again/refresh before assigning the
+accept request and port, then publishes acceptance. These source orders preserve
+the original two stores without volatile accesses, artificial storage or compiler
+exceptions. The analogous already-matching host file-transfer source supplied the
+local statement-order clue: src/trial.exe/menu_file_transfer.c at 1daf0db.
+Complete matches verify the resulting instruction
+scheduling, register allocation, original 48-byte frame and switch tables.
+
+The controller still prioritizes explicit requests over scans, retains the sixth
+idle poll threshold and alternating-port behavior, calls the completion callback
+before interpreting command/result state, and retains its negative-port rules.
+No card-format, file-transfer or completion behavior is changed. Text recovery
+increases by 3,804 bytes and rodata by sixty; all three reference inventories now
+identify exact C rather than the old 1,248-byte draft.
+
+Independent matcher logs, image/span hashes, candidate source and registration
+metadata are ignored in .build/card-poll-order-20261127/. The negative compiler
+comparison is retained under .build/card-service-compilers-20261127/: default
+GCC 2.8.1 matches every adjacent service body, while GCC 2.7.2 regresses them and
+does not match polling. The committed compiler profiles remain unchanged.
+No SDK body or game runtime check is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored card-poll evidence directory retains both logs,
+verification.json and verified aggregate totals. No game runtime checks or new
+SDK recovery are added or run; remaining matching and humanisation stay open.

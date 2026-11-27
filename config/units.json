@@ -8446,6 +8446,35 @@
       ]
     },
     {
+      "start": "0x4647c",
+      "size": 1268,
+      "source": "src/menu.exe/card_poll.c",
+      "functions": [
+        "PollMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardPort",
+        "MenuCardOperation",
+        "MenuCardLastPort",
+        "MenuCardActivePort",
+        "MenuCardExplicitCheck",
+        "MenuCardScanPort",
+        "MenuCardIdleTicks",
+        "MenuCardActiveOperation",
+        "MenuCardSkipNextScan",
+        "MenuCardCommand",
+        "MenuCardResult",
+        "MenuCardCompletionCallback",
+        "MenuCardTransferBuffer",
+        "MenuCardTransferOffset",
+        "MenuCardTransferBytes"
+      ],
+      "rodata": {
+        "start": "0x17a0",
+        "size": 20
+      }
+    },
+    {
       "start": "0x46970",
       "size": 48,
       "source": "src/menu.exe/card_sync.c",
@@ -11167,6 +11196,35 @@
       ]
     },
     {
+      "start": "0x9e38",
+      "size": 1268,
+      "source": "src/menu.exe/card_poll.c",
+      "functions": [
+        "PollMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardPort",
+        "MenuCardOperation",
+        "MenuCardLastPort",
+        "MenuCardActivePort",
+        "MenuCardExplicitCheck",
+        "MenuCardScanPort",
+        "MenuCardIdleTicks",
+        "MenuCardActiveOperation",
+        "MenuCardSkipNextScan",
+        "MenuCardCommand",
+        "MenuCardResult",
+        "MenuCardCompletionCallback",
+        "MenuCardTransferBuffer",
+        "MenuCardTransferOffset",
+        "MenuCardTransferBytes"
+      ],
+      "rodata": {
+        "start": "0x924",
+        "size": 20
+      }
+    },
+    {
       "start": "0xa32c",
       "size": 48,
       "source": "src/menu.exe/card_sync.c",
@@ -12199,6 +12257,35 @@
       "gp_externs": [
         "MenuCardSkipNextScan"
       ]
+    },
+    {
+      "start": "0x4f78",
+      "size": 1268,
+      "source": "src/menu.exe/card_poll.c",
+      "functions": [
+        "PollMenuMemoryCard"
+      ],
+      "gp_externs": [
+        "MenuCardPort",
+        "MenuCardOperation",
+        "MenuCardLastPort",
+        "MenuCardActivePort",
+        "MenuCardExplicitCheck",
+        "MenuCardScanPort",
+        "MenuCardIdleTicks",
+        "MenuCardActiveOperation",
+        "MenuCardSkipNextScan",
+        "MenuCardCommand",
+        "MenuCardResult",
+        "MenuCardCompletionCallback",
+        "MenuCardTransferBuffer",
+        "MenuCardTransferOffset",
+        "MenuCardTransferBytes"
+      ],
+      "rodata": {
+        "start": "0x8a0",
+        "size": 20
+      }
     },
     {
       "start": "0x546c",

@@ -1,6 +1,6 @@
 #include "menu_card.h"
 
-/* Complete controller; two intermediate flag stores remain unmatched. */
+/* Explicit requests and alternating idle scans share the completion state. */
 int PollMenuMemoryCard(int port)
 {
     int status, accepted = 1, operation;
@@ -77,16 +77,16 @@ int PollMenuMemoryCard(int port)
             case MENU_CARD_RESULT_OK:
                 if (MenuCardFlags[MenuCardActivePort] & MENU_CARD_CHECK_AGAIN) {
                     MenuCardPort = MenuCardActivePort;
-                    MenuCardOperation = MENU_CARD_OP_ACCEPT;
                     MenuCardFlags[MenuCardPort] |= MENU_CARD_ACCEPT_PENDING;
+                    MenuCardOperation = MENU_CARD_OP_ACCEPT;
                     MenuCardFlags[MenuCardActivePort] |= MENU_CARD_REFRESH_PENDING;
                 }
                 break;
             case MENU_CARD_RESULT_NEW:
-                MenuCardOperation = MENU_CARD_OP_ACCEPT;
-                MenuCardPort = MenuCardActivePort;
                 MenuCardFlags[MenuCardActivePort] &= ~MENU_CARD_IGNORE_UNFORMATTED;
                 MenuCardFlags[MenuCardActivePort] |= MENU_CARD_CHECK_AGAIN | MENU_CARD_REFRESH_PENDING;
+                MenuCardOperation = MENU_CARD_OP_ACCEPT;
+                MenuCardPort = MenuCardActivePort;
                 MenuCardFlags[MenuCardPort] |= MENU_CARD_ACCEPT_PENDING;
                 break;
             case MENU_CARD_RESULT_MISSING:

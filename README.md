@@ -61,20 +61,20 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,391 matching game C functions across thirteen images**, counting shared
+There are **1,394 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 490 matching game C functions, 24 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 482 matching game
-functions, 41 complete nonmatching game drafts and six reviewed handwritten
+currently identified game-region boundaries. TRIAL.EXE has 483 matching game
+functions, 40 complete nonmatching game drafts and six reviewed handwritten
 functions, covering all 529 entries in its bounded game-region census. Twenty-seven
 matches are complete original eight-byte stubs: fifteen empty returns and
 twelve zero returns. Their original roles and parameters remain unidentified;
 matching those bodies does not complete humanisation or the whole-image audit.
 Its four null-returning item
 creators, fifteen inert dispatch handlers and full 29-entry item table now match.
-The draft count includes the existing disc-lookup and clamp bodies omitted from
-earlier counts. Its settings reset, two-byte name trimming/cursor helpers and
+The census includes shared engine bodies omitted from earlier counts.
+Its settings reset, two-byte name trimming/cursor helpers and
 font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
 centered, time/number and full-width renderers also match, together with seven
@@ -116,7 +116,7 @@ allocation. The new scene and terrain palette drafts have their original body
 lengths and stack sizes; the scene retains seven arithmetic-scheduling differences.
 Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
-MENU.EXE has 121 matching game
+MENU.EXE has 122 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
 save-options screens, the complete card-load dialog, and audio lifecycle/bank
@@ -127,16 +127,16 @@ tables also match. MENU and SAVE share all five matching Tenchu heap routines.
 The title, records and separate narrated prologue controllers remain complete
 nonmatching drafts. MENU's startup memory-card controller and both switch tables
 also match.
-Its bounded game-text census has 139 entries: 121 matching C, six handwritten
-functions and twelve complete drafts, including shared font selection.
+Its bounded game-text census has 139 entries: 122 matching C, six handwritten
+functions and eleven complete drafts, including shared font selection.
 The mission selector has a complete draft; its layout, motion registry, unlock
 sequences and resource paths match.
 Its music/narration catalogs and prologue paths also match. The full save dialog
 has a readable draft; its memory-card title and yes/no labels and pointer table match.
-SAVE.EXE has 73 matching C functions / 15,632 text bytes. Its startup, executable
+SAVE.EXE has 74 matching C functions / 16,900 text bytes. Its startup, executable
 handoff, screen clearing, shared image/prompt helpers and audio now match. The
-bounded save region has 80 entries: 73 matching C, one handwritten spline,
-six complete drafts. The save-screen
+bounded save region has 80 entries: 74 matching C, one handwritten spline,
+five complete drafts. The save-screen
 controller now has a readable 5,240-byte draft against the original 5,288 bytes.
 Its initial state, file/title and choice data match, together with the shared
 48-message card catalog in MENU/SAVE. Boot has 50 matching C functions. Boot startup, screen
@@ -169,10 +169,12 @@ in the shared presentation routine. The complete glyph-rendering draft emits
 the original 648 bytes but still differs in eight register-allocation words.
 Their shared font-selection draft also emits the original 268 bytes and exact
 palette, with only the unresolved 80-byte stack-frame gap preventing a match.
-Card service initialization, shutdown, synchronization, directory enumeration and save-header
-construction also match in all three images; the shared polling controller is a
-complete nonmatching draft. Trial footprint neighbor and rectangle tables now
-match as C data. The footprint-extension controller remains a draft despite
+Card service initialization, shutdown, synchronization, directory enumeration and
+save-header construction also match in all three images. The shared polling
+controller and 20-byte switch table now match too, preserving the separate
+refresh/accept flag writes around the source's request assignment. Trial footprint
+neighbor and rectangle tables now match as C data. The footprint-extension
+controller remains a draft despite
 matching the original body length and stack-frame size.
 TRIAL's image archive, image-layout renderer, both sprite slicers, centered fade
 and button prompts now match shared menu source. Its archive retains the larger
@@ -515,9 +517,9 @@ body is recovered: setup/cleanup, frame acquisition, double buffering, slice
 callbacks, timeouts, CD retry and volume control. Its MDEC/VLC library remains
 raw coverage. The stream checker passes 536 owned cases, including carried
 open/frame/close and twenty-slice sequences, with device operations supplied.
-TRIAL.EXE contains **482 matching game C functions**, with eighteen retained SDK
-functions tracked separately. Together they account for 203,312 text bytes in
-358 units, 3,630 read-only switch/initializer bytes, 29,662 initialized data bytes
+TRIAL.EXE contains **483 matching game C functions**, with eighteen retained SDK
+functions tracked separately. Together they account for 204,580 text bytes in
+359 units, 3,650 read-only switch/initializer bytes, 29,662 initialized data bytes
 and 468 small-data bytes. These cover file/module
 loading and polling, packed-file lookup, pointer bundles, controller setup and
 decoding, input history/commands, vibration, cleanup registration, motion,

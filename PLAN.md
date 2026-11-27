@@ -37,19 +37,19 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 490 |
-| TRIAL.EXE | 482 |
+| TRIAL.EXE | 483 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 46 |
 | trial/mapmake.bin | 32 |
-| MENU.EXE | 121 |
-| SAVE.EXE | 73 |
+| MENU.EXE | 122 |
+| SAVE.EXE | 74 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,391 |
+| Total, counting shared functions once per image | 1,394 |
 
 Ninety-eight actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -64,15 +64,15 @@ request that can overwrite a failed-grip fall request.
 GAME.EXE also has 24 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 41 game/engine
+complete game source/data ownership or humanisation. TRIAL has 40 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 482 matching C, 41 drafts and six handwritten functions. Twenty-seven
+entries: 483 matching C, 40 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
 whole-image source/data ownership. Four null-returning item
 creators, fifteen inert dispatch handlers and the complete 29-entry item table
-now match. The count of drafts includes two existing shared bodies omitted from
+now match. The census includes existing shared bodies omitted from
 earlier reference counts; source matching has not regressed. The complete
 1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
 one-based face thresholds, strict comparison and original RNG/UV behavior intact.
@@ -102,8 +102,8 @@ options controller and button prompts. Its complete card-load controller and
 switch table now match; the title controller remains a complete nonmatching
 draft. Card initialization, shutdown, synchronization and directory enumeration
 now match in MENU/SAVE/TRIAL, together with the save-file header initializer.
-Their shared poll controller has a complete
-nonmatching draft, with two intermediate flag stores still combined. Centered
+Their shared poll controller and 20-byte switch table now also match in all
+three images, including both separate intermediate flag publications. Centered
 text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
@@ -129,8 +129,8 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 121 matching C, six
-handwritten functions and twelve complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 122 matching C, six
+handwritten functions and eleven complete drafts. The separate narrated
 prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
@@ -142,7 +142,7 @@ and the whole-image audit remain open.
 SAVE's startup, executable handoff, 960-column screen clear and original empty
 ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
 lifecycle/bank/playback reuse exact existing source. The bounded save region
-has 80 reviewed entries: 73 matching C, one handwritten spline and six complete
+has 80 reviewed entries: 74 matching C, one handwritten spline and five complete
 drafts. The 5,288-byte save
 controller has a readable 5,240-byte draft covering creation, overwrite, format,
 continuation without saving and card-insertion retries. Full data ownership and
@@ -280,9 +280,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,427 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,391 game-code total.
-Matching C owns 638,668 text bytes in 1,057 units, plus 9,648 rodata, 1,396 sdata
+The total of 1,430 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,394 game-code total.
+Matching C owns 642,472 text bytes in 1,060 units, plus 9,708 rodata, 1,396 sdata
 and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -19361,3 +19361,36 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 verification.json, unchanged aggregate totals and the six corrected reference
 spans. No new function match, game runtime check or SDK recovery is claimed;
 the full matching/humanisation goal remains incomplete.
+
+
+## Shared game memory-card polling match (2026-11-27)
+
+Starting from 1daf0db, PollMenuMemoryCard now matches all 1,268 text bytes and
+the 20-byte result switch table in MENU, SAVE and TRIAL. The readable controller
+moves from nonmatching/menu.exe/card_poll.c to src/menu.exe/card_poll.c. Explicit
+requests, alternating idle scans, failed submission, callbacks and completion
+flags retain their original instructions. Keeping the accept/refresh writes on
+opposite sides of the request assignment resolves the two merged-store
+gaps, using the default pinned compiler and existing types.
+
+This adds three image-local game-function matches, 3,804 C text bytes / three
+units and sixty rodata bytes. Totals become 1,394 game plus 36 retained SDK
+instances, 642,472 text bytes / 1,060 units, 9,708 rodata, 1,396 sdata and
+124,675 data bytes / 207 data-only units. GAME remains 490 matches / 24 drafts;
+TRIAL becomes 483 / 40, MENU 122 / eleven and SAVE 74 / five. The remaining
+draft total falls from 109 to 106. Humanisation, other matching gaps and complete
+game source/data ownership remain open; the full goal remains active.
+
+The ignored .build/card-poll-order-20261127/ directory retains statement-order
+probes, independent per-image matches and original/span hashes. An older-compiler
+diagnostic also compared the complete neighboring initializer/shutdown, sync,
+directory and save-header bodies: every default-compiler match regressed under
+2.7.2, and polling did not improve. No compiler profile is changed. Those rejected
+diagnostics are ignored under .build/card-service-compilers-20261127/.
+No SDK recovery or game runtime checks are added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The ignored card-poll evidence directory retains both logs,
+verification.json and verified aggregate totals. No game runtime checks or new
+SDK recovery are added or run; remaining matching and humanisation stay open.
