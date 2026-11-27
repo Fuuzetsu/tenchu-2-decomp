@@ -21523,3 +21523,48 @@ and game runtime checks remain outside the work; the full goal remains active.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+
+## Remaining footprint, save and lighting matches (2026-11-28)
+
+Follow-up after b6101c8 keeps matching ahead of humanisation. No further complete
+function matches in this pass, and all tracked implementation, manifest and
+compiler-profile files remain unchanged. Coverage stays at 1,435 matching game
+instances plus 36 retained SDK instances, with 65 tracked game drafts. The full
+goal remains active and incomplete.
+
+- ExtendTrialObjectFootprint: the canonical 1,608-byte body still has nineteen
+  A3/T0 differences. Direct mask views, mask-phase reuse, query interfaces,
+  case ordering/default placement, complete/edge helpers, absolute-coordinate
+  forms and declaration/assignment lifetimes do not close the gap. The existing
+  wider-mask alternative still has twelve initialization differences. Explicit
+  shape trees preserve much of the switch but change comparisons or registers.
+  Evidence: .build/footprint-mask-phases-20261128/. The eighteen inside-loop tree
+  variants rejected for C90 declaration placement are invalid probes, not
+  matching evidence; none is adopted.
+- UpdateTrialProgressSave: an explicit successful-create exit and ordinary
+  phase-publication helper recover the original 5,144-byte length and branch
+  addresses, but leave 109 differing instruction words. The entry ordering,
+  phase-store registers and both payload-copy register sets still differ.
+  Candidate: progress_phase_success_break_value_helper.c under
+  .build/progress-save-phase-20261128/. Entry-result helpers, adjacent menu-state
+  views, phase types and copy-cursor lifetimes do not complete the match.
+  Reusing both copy cursors changes the source register but adds instructions;
+  smaller pointer/type variants do not remove those differences. Failed compiler
+  or linker probes, including the unsupported bcopy call, supply no coverage.
+  The canonical 5,148-byte draft remains unchanged.
+- UpdateTrialTerrainLighting: branch-relative corner/neighbor indices fold back
+  to the existing constant accesses and do not resolve center-address hoisting
+  or height-table reloads. Making the fourth branch explicit adds instructions.
+  Evidence: .build/terrain-light-corner-index-20261128/. The canonical draft and
+  earlier 2,216-byte candidate remain unchanged and outside matching coverage.
+
+Continue from these specific instruction/register boundaries rather than
+repeating the same type and helper variants. Unexplained stack space is still
+not justification for adding padding. SDK recovery and game runtime checks
+remain outside the work. No humanisation pass is included.
+
+This is an evidence-only increment. The implementation is identical to b6101c8;
+its thirteen exact image builds, 37 build-tool tests and 297-file Python checks
+remain the latest implementation validation. This pass runs pinned compilation
+and static complete-function comparisons only, with no game runtime checks.

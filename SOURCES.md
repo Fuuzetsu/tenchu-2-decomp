@@ -24981,3 +24981,29 @@ no game runtime checker is imported or run. No new humanisation pass is included
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 checks for 297 files. No game runtime checks were added or run.
+
+
+## Footprint, progress-save and lighting matching investigations (2026-11-28)
+
+This follow-up to b6101c8 adds no recovered source or matching coverage. Static
+full-span comparisons use the existing JP TRIAL.EXE footprint/lighting bodies
+at 80045c08 / 1,608 and 8004f4ac / 2,236, and trial/menulay.bin's progress-save
+controller at 800d13fc / 5,144 with its 236-byte switch-table span. The ordinary
+pinned compiler profiles and canonical drafts are unchanged.
+
+Ignored evidence is .build/footprint-mask-phases-20261128/,
+.build/progress-save-phase-20261128/ and
+.build/terrain-light-corner-index-20261128/. PLAN.md records the remaining
+boundaries and the 5,144-byte progress-save candidate's 109 different words.
+Rejected compiler/linker inputs are not evidence of a match. No generated
+source, binaries, listings or game data are committed.
+
+Context reads of src/main.exe/START.C, ITEM.C and cd_open.c in read-only
+../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 import no code
+and do not justify the unexplained T2 stack space. The T1 demo main's RECT and
+the recovered retail main's different local storage are not evidence for a T2
+padding local. No sibling repository is modified; ../tenchu-shinobi-gaisen-pc
+remains absent. No SDK source, runtime check or humanisation pass is added.
+
+The tracked implementation remains identical to b6101c8, whose thirteen exact
+images and 37 build-tool tests / 297-file Python checks are the latest validation.
