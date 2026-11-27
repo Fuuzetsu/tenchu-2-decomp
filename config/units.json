@@ -4957,6 +4957,18 @@
       ]
     },
     {
+      "start": "0x3ca4",
+      "size": 2412,
+      "source": "src/game/event.bin/story_commands.c",
+      "functions": [
+        "UpdateStoryCommands"
+      ],
+      "rodata": {
+        "start": "0xa48",
+        "size": 152
+      }
+    },
+    {
       "start": "0x4610",
       "size": 1684,
       "source": "src/game/event.bin/story_presentation.c",
@@ -5010,6 +5022,14 @@
       "source": "src/game/event.bin/story_texture_archive.c",
       "functions": [
         "LoadStoryTextureArchive"
+      ]
+    },
+    {
+      "start": "0x5870",
+      "size": 760,
+      "source": "src/game/event.bin/story_object.c",
+      "functions": [
+        "LoadStoryObject"
       ]
     },
     {

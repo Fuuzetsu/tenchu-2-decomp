@@ -19,8 +19,9 @@ ModelHeader *LoadStoryObject(char *name, int mode)
         data = LoadFile(path);
         bundle = RelocatePointerBundle(data);
         for (index = 0; index < (bundle->count & 0x7fffffff); index++) {
-            image = PrepareStoryPaletteImage(
+            data = PrepareStoryPaletteImage(
                 (unsigned long *)bundle->entries[index]);
+            image = data;
             rect.x = image->px + StorySpriteOrigins[StorySpriteSlot][0];
             rect.y = image->py + StorySpriteOrigins[StorySpriteSlot][1];
             rect.w = image->pw;

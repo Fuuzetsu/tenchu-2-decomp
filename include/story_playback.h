@@ -14,6 +14,14 @@ typedef struct StoryExpression {
     unsigned int channels;
 } StoryExpression;
 
+/* Each of the two low channel bytes selects a texture or one of these commands. */
+enum StoryExpressionKind {
+    STORY_EXPRESSION_FLAMES = 12,
+    STORY_EXPRESSION_START_ANIMATION = 13,
+    STORY_EXPRESSION_STOP_ANIMATION = 14,
+    STORY_EXPRESSION_UNCHANGED = 255
+};
+
 enum StoryCommandKind {
     STORY_SPARKS = 1, STORY_BLOOD, STORY_BLOOD_POOL, STORY_BLOOD_BURST,
     STORY_FADE_IN, STORY_FADE_OUT, STORY_WHITE_IN, STORY_WHITE_OUT,

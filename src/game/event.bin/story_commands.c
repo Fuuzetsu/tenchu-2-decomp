@@ -7,7 +7,6 @@ void UpdateStoryCommands(int frame)
     VECTOR direction;
     SVECTOR velocity;
     SurfaceEffect *pool;
-    StoryFaceState *face;
     int owner;
     unsigned int channels, channel, expression;
 
@@ -203,28 +202,30 @@ void UpdateStoryCommands(int frame)
             }
             StoryEffectCursor++;
         }
+        /* Expressions can run one frame ahead; effects above require an exact frame. */
         while (StoryExpressionCursor->frame <= frame + 1) {
             if (StoryExpressionCursor->model >= 0 &&
                 StoryFaceOwners[StoryExpressionCursor->model] >= 0) {
                 channels = StoryExpressionCursor->channels;
                 channel = 0;
                 owner = StoryFaceOwners[StoryExpressionCursor->model];
-                face = &StoryFaceStates[owner];
                 do {
                     expression = channels & 255;
-                    if (expression == 13) {
-                        face->animation |= 0x80 << (channel * 8);
-                    } else if (expression == 14) {
-                        face->animation &= ~(255 << (channel * 8));
+                    if (expression == STORY_EXPRESSION_START_ANIMATION) {
+                        StoryFaceStates[owner].animation |= 0x80 << (channel * 8);
+                    } else if (expression == STORY_EXPRESSION_STOP_ANIMATION) {
+                        StoryFaceStates[owner].animation &= ~(255 << (channel * 8));
                         ApplyStoryFaceTexture(StoryFaceArchives[owner]->entries[
-                            ((face->channels >> (channel * 8)) & 255) + channel * 16],
+                            ((StoryFaceStates[owner].channels >> (channel * 8)) & 255) + channel * 16],
                             StoryExpressionCursor->model);
-                    } else if (expression == 12) {
+                    } else if (expression == STORY_EXPRESSION_FLAMES) {
+                        /* Each channel can issue this command independently. */
                         SpawnStoryActorFlames(&StoryActorMotions[owner], 1);
-                    } else if (expression != 255) {
+                    } else if (expression != STORY_EXPRESSION_UNCHANGED) {
                         ApplyStoryFaceTexture(StoryFaceArchives[owner]->entries[channel * 16 + expression],
                             StoryExpressionCursor->model);
-                        face->channels = (face->channels & ~(255 << (channel * 8))) |
+                        StoryFaceStates[owner].channels =
+                            (StoryFaceStates[owner].channels & ~(255 << (channel * 8))) |
                             (expression << (channel * 8));
                     }
                     channels >>= 8;

@@ -23944,3 +23944,54 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Logs, verification.json and unchanged totals are retained under
 .build/actor-notice-death-names-20261127/. No game runtime check or SDK recovery
 ran.
+
+
+## Exact story-command dispatch and object loading (2026-11-27)
+
+The two previously complete drafts at base commit
+39b22675036f57d18f74059ecefc956e5087b000 now have exact source ownership in
+src/game/event.bin/{story_commands,story_object}.c. Evidence is the user's JP
+game/event.bin, SHA-256
+2e53ea10431b94e7a9c8aa14aa625de4b400e815b121c2dca5885846c25a6b4a.
+No new external implementation or debug-symbol identity is imported.
+
+UpdateStoryCommands covers 800d42b4..800d4c20, 2,412 bytes / 603 instructions,
+with the original 80-byte frame. Its text SHA-256 is
+857bcb417dd32da10ddf06f3e00d3259baeccbbb170cbc62f55e25319fcf5d09.
+The 152-byte table at 800d1058 has SHA-256
+c9c94b0febbff5c3ef1b1f14d3757c34f008621d87ae1298a8e68dfcfc612b2f.
+Using StoryFaceStates[owner] directly instead of a local state pointer fixes the
+six remaining address-setup words at 800d4a8c..800d4aa4. The existing loader,
+face updater and command instructions establish the shared state and archive
+indices. Expression tags 12/13/14/255 now name flames, animation start,
+animation stop and unchanged respectively. Start/stop modify the selected
+animation byte; stop also reapplies that channel's retained texture. Each of
+the two bytes can issue flames independently. Effects use exact frame equality,
+while expressions consume through frame + 1. All original gates, narrowings,
+state writes, calls and cursor increments remain byte-identical.
+
+LoadStoryObject covers 800d5e80..800d6178, 760 bytes / 190 instructions, with
+its original 128-byte frame. Text SHA-256 is
+77b76d8681e2f93fd2f3a357413aab338b07ea808ddf2095b726e048701b92e1.
+The resource pointer now receives the prepared palette image, with GsIMAGE
+providing its typed view, before it is reused for the final model buffer. This
+resolves the seven S0/S2 register differences without changing the operations.
+The existing relocation, image upload and temporary model helpers establish
+those types. Both image/palette uploads, the count mask, sprite-slot increment
+and decrement, signed palette reconstruction and slot-dependent UV additions
+are unchanged. The freed temporary model instance is still read to patch its
+header; its original behavior is neither repaired nor replaced by a cache.
+
+The isolated normal-profile compiles match text and switch-table bytes exactly.
+Ignored .build/story-event-source-20261127/canonical-evidence.json records the
+image, source and code hashes; sibling files retain the previous source and
+candidate comparisons. Both functions use the existing G0 GCC 2.8.1 module
+profile, with no new compiler flags. Legacy check-script source paths follow
+the moves, but those game runtime scripts are not executed. Character loading
+and caption drawing remain unchanged nonmatching drafts; no runtime or SDK
+recovery is part of this increment.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Logs, verification.json and totals.json are retained under
+.build/story-event-source-20261127/. No game runtime check or SDK recovery ran.

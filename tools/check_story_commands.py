@@ -575,10 +575,7 @@ def check():
             entry,
             CODE + i * 0x2000,
             compile_fixture(
-                ROOT
-                / ("nonmatching" if entry == COMMAND else "src")
-                / "game/event.bin"
-                / file,
+                ROOT / "src" / "game/event.bin" / file,
                 CODE + i * 0x2000,
                 rodata_address=CODE + i * 0x2000 + 0x1000,
                 target="game/event.bin",
