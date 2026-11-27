@@ -20409,3 +20409,34 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 ./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
 files. Logs, verification.json and checked totals are retained in that evidence
 directory. No game runtime check or SDK recovery ran.
+
+
+## Remaining-code matching probes after 3527a9f (2026-11-27)
+
+Matching-first work leaves the committed source and coverage unchanged. The
+UpdateTrialMissionRecord candidate in
+.build/record-addresses-20261127/record_address_cursor_pointer_inline.c emits
+328 bytes with nine differing words, improving on the canonical draft's 56.
+A scalar inline SaveState accessor makes the original 80010000 base hoist and
+register allocation exact. Only the inner structure-copy address forms differ:
+retail starts at settings+10 and loads/stores at 44..60; the candidate starts at
+settings+54 and uses 0..1c. Instruction order, registers, branch destinations and
+all other words agree. The candidate is retained as evidence rather than moved
+into matching coverage. The canonical source still has its original 56-word gap.
+
+The same directory records negative extern-object, copy/fill helper, indexed,
+byte-cursor, temporary-record, loop and settings-accessor forms. None closes the
+nine address words without artificial addressing or constraints. Continue from
+this candidate instead of repeating those probes. No forced register, volatile,
+frame padding or exceptional compiler profile was introduced.
+
+.build/trial-hud-height-20261127/ records scalar height/division and row helpers;
+none recovers the initializer's redundant halfword mask. The canonical 952-byte
+HUD initializer remains against 956 original. .build/attack-global-accessors-20261127/
+records fixed table/character/row/selection accessors; the best remains the
+existing 1,596-byte attack-start draft with eight register differences. No source
+change is adopted for either function. Read-only T1 FILEIO.C and initialise_font.c
+inspection at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies no new T2 match or
+local-layout justification. Existing full-build/test results from 3527a9f still
+cover the unchanged implementation. Continue remaining code matches; standalone
+humanisation stays deferred.
