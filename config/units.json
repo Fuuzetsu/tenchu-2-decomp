@@ -10431,6 +10431,14 @@
       ]
     },
     {
+      "start": "0x1d4",
+      "size": 580,
+      "source": "src/trial/mapmake.bin/actor_choices.c",
+      "functions": [
+        "BuildTrialEditorActorChoices"
+      ]
+    },
+    {
       "start": "0x418",
       "size": 2992,
       "source": "src/trial/mapmake.bin/editor_init.c",

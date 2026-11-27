@@ -23432,3 +23432,37 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored trap-eligibility evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## T2 editor actor-choice builder exact source (2026-11-27)
+
+Primary evidence is JP trial/mapmake.bin pinned in config/images.json, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+Starting from e3342b8, src/trial/mapmake.bin/actor_choices.c matches the complete
+580-byte BuildTrialEditorActorChoices at 800cc49c, file offset 0x1d4. Original
+and linked C span SHA-256 is
+1432e95951af18d4795ea8986f536760d3bdabedcb22003b9ceb3a45b4bcd6e5.
+The unit uses the module's ordinary G0 profile, no GP externs and no secondary
+data span.
+
+InitTrialEditor and RunTrialMapEditor call the builder at 800cc88c and 800cd4cc.
+The existing resident kind lists, mission placement reset and palette/placement
+consumers establish the two-byte choice record, its kind and one-based thumbnail.
+The code preserves the required-placement prefix, elimination-all special case,
+per-objective extra entry and reach objective's map >= 10 override. Both the
+40-byte clear and original unchecked list writes remain unchanged.
+
+The source now assigns the extra-choice offset in separate escort, reach,
+protect, espionage and recover branches. Those assignments merge to the same
+instruction sequence while retaining extra in s3, required in s4 and the choice
+base in s5. The earlier combined condition rotated these three registers across
+seventeen words. No artificial use, register directive, type workaround or
+compiler exception is introduced. No T1 implementation, debug identity or SDK
+source is imported. Candidate comparisons and full original/canonical hashes
+are ignored under .build/editor-selection-branches-20261127/.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored editor-selection evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.

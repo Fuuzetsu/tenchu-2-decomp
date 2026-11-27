@@ -42,14 +42,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 46 |
-| trial/mapmake.bin | 33 |
+| trial/mapmake.bin | 34 |
 | MENU.EXE | 123 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,401 |
+| Total, counting shared functions once per image | 1,402 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -87,14 +87,15 @@ earlier reference counts; source matching has not regressed. The complete
 1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
 one-based face thresholds, strict comparison and original RNG/UV behavior intact.
 The event module has four drafts, the game data module one, and the trial map
-editor nine. The map editor has 33 matching functions / 20,624 text bytes,
+editor eight. The map editor has 34 matching functions / 21,204 text bytes,
 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source. The main
 editor loop has a 1,496-byte draft against 1,508 original; address reuse and
-register allocation remain different. The actor-choice builder and palette
-have only register-allocation differences. The scene now matches all original
+register allocation remain different. The actor-choice builder now matches all
+580 bytes; the palette retains its register-allocation differences.
+The scene now matches all original
 2,108 bytes and its 136-byte frame, including cursor base-height/lift arithmetic;
 the terrain palette draft emits the original 2,232 bytes and 272-byte frame. Patrol
 drawing emits 1,948 against 1,968 bytes with its original 120-byte frame. These
@@ -293,10 +294,10 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,434 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,398 game-code total.
-Matching C owns 646,160 text bytes in 1,064 units, plus 9,708 rodata, 1,396 sdata
-and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
+The total of 1,438 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,402 game-code total.
+Matching C owns 650,028 text bytes in 1,068 units, plus 11,949 rodata, 1,405 sdata
+and 125,023 data bytes with 208 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -19724,4 +19725,42 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Both logs, verification.json and verified aggregate totals are retained
 in the ignored trap-eligibility evidence directory. No game runtime checks or
+SDK recovery ran; the full matching/humanisation goal remains incomplete.
+
+
+## Trial editor actor-choice builder match (2026-11-27)
+
+Starting from e3342b8, BuildTrialEditorActorChoices now matches all 580 bytes at
+trial/mapmake.bin 800cc49c. The source moves to src/trial/mapmake.bin/actor_choices.c
+and its inventory records exact C. Separate escort, reach, protect, espionage
+and recover objective branches retain the original saved-register allocation.
+The combined OR condition had rotated the extra-choice offset, required-count
+and choices-base registers; spelling out the objective cases removes all
+seventeen differing words without adding instructions or changing types.
+
+The initial required-placement reset and 40-byte clear, elimination-all special
+choices, per-map kind list, objective-dependent index-nine entry, reach/map-10
+override, one-based thumbnails and final count retain their original bytes.
+The two fixed elimination-all entries still use the returned required count for
+the following list; no new capacity or sentinel guard is added.
+
+This adds one game-function match and 580 C text bytes / one unit. The editor
+becomes 34 matches / eight drafts and 21,204 text bytes / 34 units. Overall
+coverage is 1,402 game plus 36 retained SDK instances, 650,028 text bytes /
+1,068 units, 11,949 rodata, 1,405 sdata and 125,023 data bytes / 208 data-only
+units. There are 98 remaining draft instances. Data ownership, handwritten
+assembly and the 142 named actor actions do not change.
+
+Ignored .build/editor-selection-branches-20261127/ retains candidate comparisons
+and canonical span hashes. Grouping the escort case separately reduced the gap
+but did not match; all five separate cases do. Duplicating the actor palette's
+preview lookup/call/draw across its existing placement branches still leaves
+ten register words different and is unadopted. Continue the main/trial engine,
+standalone/module matching, humanisation and source/data boundaries; the full
+goal remains active.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Both logs, verification.json and verified aggregate totals are retained
+in the ignored editor-selection evidence directory. No game runtime checks or
 SDK recovery ran; the full matching/humanisation goal remains incomplete.
