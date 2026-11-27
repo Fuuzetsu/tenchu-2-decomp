@@ -18,7 +18,7 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
         for (i = 0; i < limit; i++) {
             height = GetTerrainHeight(position.vx, position.vy - 10, position.vz,
                 TERRAIN_HEIGHT_UNCACHED);
-            if (CameraMode == 13) {
+            if (CameraMode == CAMERA_SWIM) {
                 if (height < floor && (TerrainMaterial & 0x300)) {
                     position.vy += 1000;
                     break;
@@ -44,7 +44,7 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
     step.vy >>= 5;
     step.vz >>= 5;
     near->vx -= step.vx;
-    if (CameraMode != 15)
+    if (CameraMode != CAMERA_STEALTH)
         near->vy -= step.vy;
     near->vz -= step.vz;
     hit = 0;

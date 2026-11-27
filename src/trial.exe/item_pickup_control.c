@@ -62,7 +62,7 @@ void ControlItemPickup(ItemSlot *slot)
                         CurrentActor->motion.action != 0x513) {
                         CurrentActorRotation = CurrentActor->rotation;
                         CurrentActorMotion = &CurrentActor->motion;
-                        if (CameraMode != 19 && CameraMode != 17 &&
+                        if (CameraMode != CAMERA_WAIT_RECOVERY && CameraMode != CAMERA_HOLD &&
                             !(CurrentActor->flags & ACTOR_AIRBORNE))
                             ChangeCurrentActorAction(
                                 (unsigned int)((unsigned short)CurrentActor->motion.action - 0x533) < 3 ?

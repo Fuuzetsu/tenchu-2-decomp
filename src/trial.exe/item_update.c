@@ -24,7 +24,7 @@ void UpdateItems(void)
     while (slot = slot->next)
         ItemHandlers[slot->handler](slot);
 
-    if (CameraMode == 20) {
+    if (CameraMode == CAMERA_ITEM_AIM) {
         ItemAimTicks++;
         setVector(&direction, CameraReferenceView.vrx - CameraReferenceView.vpx,
                   CameraReferenceView.vry - CameraReferenceView.vpy,
@@ -97,7 +97,7 @@ void UpdateItems(void)
             }
         }
         DrawScreenOverlay(scale, color);
-    } else if (CameraMode == 6) {
+    } else if (CameraMode == CAMERA_LOOK) {
         ItemAim.pad = -1;
         setVector(&ItemAim, CameraReferenceView.vrx - CameraReferenceView.vpx,
                   CameraReferenceView.vry - CameraReferenceView.vpy,

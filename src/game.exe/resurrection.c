@@ -67,7 +67,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
     }
     UpdateModelPart(&object->part);
     PlayActorSound((VECTOR *)object->part.coord.coord.t, 52);
-    CameraMode = 22;
+    CameraMode = CAMERA_FREEZE;
     object->floor_height = GetTerrainHeight(object->part.coord.coord.t[0],
         object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
     if (object->floor_height == TERRAIN_MISSING)

@@ -21941,3 +21941,77 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 297 files. This increment leaves 1,380 matching game function instances and
 36 retained SDK instances unchanged. Matching data coverage becomes 1,320 sdata
 bytes with 187 data-only units; text, rodata and data totals are unchanged.
+
+
+## Shared camera settings and state ownership (2026-11-27)
+
+Starting from 745b1b6, the hash-checked GAME and TRIAL inputs establish byte
+identity for their complete 2,788-byte camera table blocks. GAME's previously
+owned src/game.exe/camera_data.c now also builds at TRIAL 80079610..8007a0f4.
+All 44 standard poses, five idle and 32 ready selectors, 28 stealth poses and
+21 model-root origins retain their original widths, ordering and vector pads.
+The trial endpoint, placement, stealth and update callers use the already reviewed
+same table strides. Equal table data does not imply equal camera dispatch:
+the shared update source retains TRIAL's distinct reverse, freeze and death paths.
+
+Primary inputs are discs/jp/game.exe, SHA-256
+`3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b`, and
+trial.exe, SHA-256
+`68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e`.
+The existing T2 consumer source and symbol bindings at 745b1b6 establish state
+widths and uses; none of the initializers comes from captured RAM or a sibling game.
+
+| Source | GAME address / bytes | TRIAL address / bytes | Meaning |
+| --- | --- | --- | --- |
+| camera_data.c | 80084028 / 2788, already owned | 80079610 / 2788 | Five consecutive pose/selector/origin arrays |
+| camera_smoothing_data.c | 80084b0c / 30 | 8007a0f4 / 30 | Look shift 2, eye shift 4, acceleration 14, zero speed and previous vectors |
+| camera_state.c | 8008ebb8 / 36 | 800842a0 / 36 | Orbit, hold, prior/current modes, death style, held yaw, aiming, snap, actor and saved item-view mode |
+| camera_held_action.c | 8008e9a4 / 2 | 80083e24 / 2 | Initial held-action short is zero, despite later -1 release writes |
+
+CameraSmoothing remains a fourteen-byte structure. The pinned compiler naturally
+aligns its two separate initialized objects four-byte-wise, reproducing the
+original sixteen-byte spacing without a fabricated padding member. Each owned
+span ends after the second descriptor; its following two bytes remain preserved.
+The 36-byte state span likewise retains natural alignment before CameraActor,
+and all eleven initial values are zero. CameraSnap remains a short with exact
+zero/one comparisons, not a substituted boolean. The isolated held-action spans
+exclude their following alignment bytes. The BSS reference view/history buffers
+are not counted as initialized-data recovery.
+
+Existing CameraView identities now replace raw mode constants in camera clipping,
+placement and smoothing, actor/item aim and recovery, swimming, ledge/terrain
+handling, resurrection, teleport, training and trial mission scenes. The selectors
+and pose-row comments use the same verified names; unidentified mode three remains
+numeric. Idle's fifteen mask against its five-entry table still reaches adjacent
+ready entries. Snap predicates, action arithmetic, source/destination aliasing,
+shared vector words and unchecked indexes are unchanged. Header comments distinguish
+CameraLastMode (preceding update) from PreviousCameraMode (saved item-aim mode).
+
+Seven independent new data-span comparisons are exact. Eight affected complete
+draft objects have identical before/after hashes, including symbols and relocations;
+no normalization is required. Static evidence is ignored under
+.build/camera-state-20261127/. These seven integrations add 2,848 data bytes and
+76 sdata bytes; they add no function matches or runtime coverage.
+
+The preceding coordinate-aggregate probes remain unadopted under
+.build/camera-coordinate-forms-20261127/. The endpoint baseline is 1,308 bytes
+with a 64-byte frame versus the original 80; value-root and displacement-vector
+forms recover the frame but emit 1,336 and 1,316 bytes. A separate clipped-eye
+vector gives placement its original 144-byte frame but emits 768 instead of 748.
+First-person forward-vector/pair forms emit 1,516 instead of 1,500 and still fail
+the original layout. Canonical endpoint/placement/first-person gaps remain 33,
+eight and 71 stack-related words. No unused locals, padding, pinned registers,
+volatile tricks or compiler-option changes are adopted.
+
+Related T1 context was consulted read-only in ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/CAMERA.C and
+src/main.exe/camera.h. Its scratchpad transforms and view locals guide comparison,
+not T2 symbol or layout claims. No sibling implementation is imported. Historical
+replay requirements in camera draft comments are replaced with the actual remaining
+instruction/stack differences; no game runtime checks are added or executed.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Coverage remains 1,380 matching game function instances plus 36 retained
+SDK instances. Initialized ownership becomes 122,620 data and 1,396 sdata bytes
+with 194 data-only units; text and rodata totals are unchanged.

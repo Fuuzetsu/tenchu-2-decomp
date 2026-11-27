@@ -81,7 +81,7 @@ void ControlColoredRice(ItemSlot *slot)
                         CurrentActor->state != 11) {
                         CurrentActorRotation = CurrentActor->rotation;
                         CurrentActorMotion = &CurrentActor->motion;
-                        if (CameraMode != 19 && CameraMode != 17 &&
+                        if (CameraMode != CAMERA_WAIT_RECOVERY && CameraMode != CAMERA_HOLD &&
                             !(CurrentActor->flags & 0x7000))
                             ChangeCurrentActorAction(0x800, 1);
                         CurrentActor->inventory[slot->item]++;

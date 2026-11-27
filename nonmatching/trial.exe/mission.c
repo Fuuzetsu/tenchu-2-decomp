@@ -280,7 +280,7 @@ short RunTrialMission(void)
                         PlayerActor->position->vz - actor->position->vz,
                         actor->rotation->vy);
                     InitCamera(actor);
-                    CameraMode = 22;
+                    CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                     PlayXaTrack(SaveState->selected_character + 39);
@@ -337,7 +337,7 @@ short RunTrialMission(void)
                         Actors[2]->position->vx - actor->position->vx,
                         Actors[2]->position->vz - actor->position->vz,
                         actor->rotation->vy);
-                    CameraMode = 22;
+                    CameraMode = CAMERA_FREEZE;
                     CameraActor = Actors[2];
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
@@ -368,7 +368,7 @@ short RunTrialMission(void)
                         for (i = 3; i < ActorCount; i++)
                             Actors[i]->flags &= ~ACTOR_AI_ENABLED;
                         InitCamera(Actors[2]);
-                        CameraMode = 22;
+                        CameraMode = CAMERA_FREEZE;
                         StopXaTrack();
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                         PlayXaTrack(101);
@@ -414,7 +414,7 @@ short RunTrialMission(void)
                         Actors[2]->position->vz - actor->position->vz,
                         actor->rotation->vy);
                     InitCamera(Actors[2]);
-                    CameraMode = 22;
+                    CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                     PlayXaTrack(102);
@@ -440,7 +440,7 @@ short RunTrialMission(void)
                         PlayerActor->position->vz - actor->position->vz,
                         actor->rotation->vy);
                     InitCamera(actor);
-                    CameraMode = 22;
+                    CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                     PlayXaTrack(SaveState->selected_character + 107);
@@ -452,7 +452,7 @@ short RunTrialMission(void)
                     TrialItemCarriers[3] == TrialItemCarriers[2] && !dying) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     countdown = 230;
-                    CameraMode = 22;
+                    CameraMode = CAMERA_FREEZE;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
                     for (i = 1; i < ActorCount; i++)
                         Actors[i]->flags &= ~ACTOR_AI_ENABLED;

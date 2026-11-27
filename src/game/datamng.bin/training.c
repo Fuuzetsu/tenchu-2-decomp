@@ -194,7 +194,7 @@ void UpdateMissionTraining(short updating)
             TrainingRepetitions = -1;
         break;
     case 9: /* Look, then wait for narration to finish. */
-        if (CameraMode == 6)
+        if (CameraMode == CAMERA_LOOK)
             TrainingRepetitions = 1;
         if (TrainingRepetitions && XaPlaybackState == -1)
             CurrentTrainingLesson++;

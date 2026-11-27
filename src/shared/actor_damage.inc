@@ -32,7 +32,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor->thinking.functions[0] == IgnoreActorInput)
             return;
         CurrentActor->target = 0;
-        CameraMode = 0;
+        CameraMode = CAMERA_NORMAL;
         switch (CurrentAction)
         {
         case 0x809:

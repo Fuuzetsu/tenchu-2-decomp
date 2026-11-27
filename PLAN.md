@@ -254,10 +254,16 @@ Its original timer, enemy count, mode, protection phase and character pack
 prefixes also have matching C initializers. These readability/data changes add
 no matching functions; the mission and editor drafts still need instruction matching.
 
+GAME and TRIAL now share matching source for all 2,788 bytes of camera poses,
+mode selectors and stealth origins, plus their smoothing defaults and initialized
+camera state. Named camera modes extend through actor/item controls, terrain,
+resurrection, training and trial mission scenes. The camera drafts' unresolved
+stack/register differences remain outside matching coverage.
+
 The total of 1,416 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,380 game-code total.
-Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,320 sdata
-and 119,772 data bytes with 187 data-only units. All thirteen images pass exact
+Matching C owns 634,564 text bytes in 1,046 units, plus 9,027 rodata, 1,396 sdata
+and 122,620 data bytes with 194 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18686,3 +18692,38 @@ Required ./dev.sh ./Build check-all passes all thirteen exact images;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. Logs and the resulting coverage manifest are retained with the static
 evidence above. No additional runtime gate is part of completion.
+
+
+## Shared camera tables, settings and state (2026-11-27)
+
+Starting from 745b1b6, TRIAL's complete 2,788-byte camera table block now reuses
+GAME's matching source. Direct original-image comparison finds no differing
+halfwords. Both images also gain matching source for their two smoothing
+descriptors, 36-byte camera state and isolated held-action short. The existing
+fourteen-byte smoothing type naturally produces the original sixteen-byte global
+spacing; adjacent trailing alignment is preserved outside the owned spans.
+No dummy storage or layout change is needed for these initialized records.
+
+Verified camera-mode names now continue through the camera helpers and their
+actor/item, terrain, resurrection, teleport, training and trial-scene consumers.
+The saved item-view mode and previous-frame mode are documented separately.
+Eight complete draft objects retain identical bytes, symbols and relocations.
+Seven new data spans match independently. Function coverage is unchanged:
+1,380 game plus 36 retained SDK instances, GAME 486 / 28 drafts, TRIAL 481 / 42.
+
+Seven data-only integrations add 2,848 data and 76 sdata bytes. Global totals
+become 634,564 C text bytes in 1,046 units, 9,027 rodata, 1,396 sdata and
+122,620 data bytes with 194 data-only units. Evidence is ignored under
+.build/camera-state-20261127/.
+
+Natural coordinate-aggregate probes did not match the remaining camera bodies.
+Some recover a frame size but introduce loads/stores; the canonical drafts keep
+their original gaps and no matches are claimed. Negative evidence is under
+.build/camera-coordinate-forms-20261127/. No game runtime checks or SDK recovery
+were added or run. Continue the remaining main/trial instruction gaps and data
+ownership, followed by module/standalone source and boundary completion. The
+whole-game matching/humanisation goal remains active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. The verification manifest and both logs accompany the static evidence.

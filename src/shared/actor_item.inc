@@ -31,7 +31,7 @@ void ControlCurrentActorItem(void)
             if (CurrentActor == CameraActor)
             {
                 PreviousCameraMode = CameraMode;
-                CameraMode = 20;
+                CameraMode = CAMERA_ITEM_AIM;
             }
         }
         break;
@@ -41,10 +41,10 @@ void ControlCurrentActorItem(void)
             if (CurrentActorMotion->count >= 4)
             {
                 old_yaw = CurrentActorRotation->vy;
-                if (CurrentActor == CameraActor && CameraMode == 20)
+                if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 {
                     direction = ItemAim;
-                    CameraMode = 19;
+                    CameraMode = CAMERA_WAIT_RECOVERY;
                     CurrentActorRotation->vy +=
                         (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
                 }
@@ -63,7 +63,7 @@ void ControlCurrentActorItem(void)
                 case 0:
                     if (CurrentActor != CameraActor)
                         return;
-                    CameraMode = 19;
+                    CameraMode = CAMERA_WAIT_RECOVERY;
                     LaunchActorGrapple(CurrentActor, &direction);
                     if (GetGrappleStatus() < 0)
                     {
@@ -202,7 +202,7 @@ void ControlCurrentActorItem(void)
             {
             case 6:
             case 18:
-                if (CurrentActor == CameraActor && CameraMode == 6)
+                if (CurrentActor == CameraActor && CameraMode == CAMERA_LOOK)
                 {
                     direction = ItemAim;
                     turn = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy);
@@ -275,7 +275,7 @@ void ControlCurrentActorItem(void)
                 if (CurrentActor == CameraActor)
                 {
                     PreviousCameraMode = CameraMode;
-                    CameraMode = 20;
+                    CameraMode = CAMERA_ITEM_AIM;
                 }
             }
             else if (CurrentActorMotion->loop && CurrentActorMotion->count == 15)
@@ -285,7 +285,7 @@ void ControlCurrentActorItem(void)
             }
             else if (CurrentActorMotion->count == 16)
             {
-                if (CurrentActor == CameraActor && CameraMode == 20)
+                if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 {
                     direction = ItemAim;
                     CurrentActorRotation->vy +=
@@ -316,7 +316,7 @@ void ControlCurrentActorItem(void)
                 if (CurrentActor == CameraActor)
                 {
                     PreviousCameraMode = CameraMode;
-                    CameraMode = 20;
+                    CameraMode = CAMERA_ITEM_AIM;
                 }
             }
             else if (CurrentActorMotion->loop && CurrentActorMotion->count == 18)
@@ -326,7 +326,7 @@ void ControlCurrentActorItem(void)
             }
             else if (CurrentActorMotion->count == 19)
             {
-                if (CurrentActor == CameraActor && CameraMode == 20)
+                if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 {
                     direction = ItemAim;
                     CurrentActorRotation->vy +=
@@ -378,7 +378,7 @@ void ControlCurrentActorItem(void)
             CurrentActor->inventory[CurrentActor->active_item]++;
             PlayActorSound(CurrentActorPosition, 6);
             HideHeldActorItem();
-            if (CurrentActor == CameraActor && CameraMode == 20)
+            if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 CameraMode = PreviousCameraMode;
             CurrentActorMotion->loop = 1;
         }

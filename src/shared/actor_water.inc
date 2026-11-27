@@ -107,7 +107,7 @@ recover:
                 CurrentActorPosition->vz += CurrentActorVelocity->vz * 2;
                 CurrentAction = 0x522;
                 if (CurrentActor == PlayerActor)
-                    CameraMode = 0;
+                    CameraMode = CAMERA_NORMAL;
             }
             break;
         }

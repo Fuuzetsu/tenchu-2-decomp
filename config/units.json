@@ -4735,6 +4735,30 @@
         "start": "0x7d184",
         "size": 20
       }
+    },
+    {
+      "source": "src/game.exe/camera_smoothing_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x7330c",
+        "size": 30
+      }
+    },
+    {
+      "source": "src/game.exe/camera_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d3b8",
+        "size": 36
+      }
+    },
+    {
+      "source": "src/game.exe/camera_held_action.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1a4",
+        "size": 2
+      }
     }
   ],
   "game/event.bin": [
@@ -9545,6 +9569,38 @@
       "sdata": {
         "start": "0x7266c",
         "size": 3
+      }
+    },
+    {
+      "source": "src/game.exe/camera_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x67e10",
+        "size": 2788
+      }
+    },
+    {
+      "source": "src/game.exe/camera_smoothing_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x688f4",
+        "size": 30
+      }
+    },
+    {
+      "source": "src/game.exe/camera_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72aa0",
+        "size": 36
+      }
+    },
+    {
+      "source": "src/game.exe/camera_held_action.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72624",
+        "size": 2
       }
     }
   ],

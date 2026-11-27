@@ -25,7 +25,7 @@ void ControlTeleport(ItemSlot *slot)
                 object->target.actor->position->vy - (direction.vy >> 2);
             object->owner->position->vz =
                 object->target.actor->position->vz - (direction.vz >> 2);
-            CameraMode = 21;
+            CameraMode = CAMERA_REVERSE;
             object->owner->rotation->vy = object->target.actor->rotation->vy;
         }
     }

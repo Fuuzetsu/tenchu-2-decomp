@@ -63,7 +63,7 @@ void UpdateCurrentActorPhysics(void)
         terrain->height / 1000 == 25 && CurrentActorVelocity->vy >= 380)
     {
         if (CurrentActor == PlayerActor)
-            CameraMode = 19;
+            CameraMode = CAMERA_WAIT_RECOVERY;
         goto death;
     }
     else if ((terrain->material & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT &&

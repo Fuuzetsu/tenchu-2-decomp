@@ -41,21 +41,21 @@ void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *differen
         difference->vrx = target->vrx - source->vrx;
         difference->vry = target->vry - source->vry;
         difference->vrz = target->vrz - source->vrz;
-    } else if (CameraMode == 2) {
+    } else if (CameraMode == CAMERA_CLIMB) {
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
             VIEW_LOOK(difference), &CameraLookSmoothing);
         CameraEyeSmoothing.shift = 3;
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
         CameraEyeSmoothing.shift = 4;
-    } else if (CameraMode == 4 && CameraActor->motion.action == 0x211) {
+    } else if (CameraMode == CAMERA_CROUCH && CameraActor->motion.action == 0x211) {
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
             VIEW_LOOK(difference), &CameraLookSmoothing);
         CameraEyeSmoothing.shift = 1;
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
         CameraEyeSmoothing.shift = 4;
-    } else if (CameraMode == 1 && CameraActor->motion.action == 0x104) {
+    } else if (CameraMode == CAMERA_READY && CameraActor->motion.action == 0x104) {
         CameraLookSmoothing.shift = 1;
         CameraEyeSmoothing.shift = 2;
         CameraLookSmoothing.acceleration = 24;
@@ -69,7 +69,7 @@ void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *differen
         CameraLookSmoothing.shift = 2;
         CameraEyeSmoothing.shift = 4;
     } else {
-        if (CameraMode == 14) {
+        if (CameraMode == CAMERA_FALL) {
             SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
                 VIEW_LOOK(difference), &CameraLookSmoothing);
             difference->vry = (target->vry - source->vry) >> 1;

@@ -25,7 +25,7 @@ short GetTerrainEffect(TerrainProbe *probe)
     if (kind == 19) {
         if (CurrentActor == CameraActor && CurrentActor->health < 1 &&
             (CurrentActor->kind < 16 || CurrentActor->kind > 17)) {
-            CameraMode = 19;
+            CameraMode = CAMERA_WAIT_RECOVERY;
         }
         return kind;
     }

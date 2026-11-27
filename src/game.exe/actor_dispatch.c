@@ -63,7 +63,7 @@ int DispatchCurrentActorState(void)
     {
         if (ConcealmentMode == 3)
             CurrentInput = 0;
-        if (CameraMode == 20 || CameraMode == 6)
+        if (CameraMode == CAMERA_ITEM_AIM || CameraMode == CAMERA_LOOK)
             CurrentInput &= ~PAD_DIRECTIONS;
         if ((((CurrentInput & PAD_NEXT_ITEM) && (~CurrentActor->pad.previous & PAD_NEXT_ITEM)) ||
              ((CurrentInput & PAD_PREVIOUS_ITEM) && (~CurrentActor->pad.previous & PAD_PREVIOUS_ITEM))) &&

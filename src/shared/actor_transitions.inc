@@ -137,7 +137,7 @@ void ControlCurrentActorTransitions(void)
         else if (CurrentActorMotion->loop > 0)
         {
             RecoverCurrentActor();
-            if (CurrentActor == CameraActor && CameraMode == 19)
+            if (CurrentActor == CameraActor && CameraMode == CAMERA_WAIT_RECOVERY)
                 CameraMode = CAMERA_NORMAL;
         }
         if ((CurrentInput & PAD_CROUCH) && ((CurrentInput & PAD_JUMP) &&

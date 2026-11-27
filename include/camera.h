@@ -32,12 +32,15 @@ typedef struct CameraPose {
 } CameraPose;
 
 typedef struct CameraSmoothing {
+    /* Maximum step is remaining distance >> shift; speed then accelerates. */
     short shift, acceleration, speed;
     SVECTOR previous;
 } CameraSmoothing;
 
 extern enum CameraView CameraMode;
+/* Saved while entering item aim, then restored by actor/item control. */
 extern enum CameraView PreviousCameraMode;
+/* Mode at the end of the preceding camera update. */
 extern enum CameraView CameraLastMode;
 extern short CameraAimYaw;
 extern short CameraAimPitch;

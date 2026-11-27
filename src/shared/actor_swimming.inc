@@ -190,7 +190,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->count == 1)
         {
             PreviousCameraMode = CameraMode;
-            CameraMode = 20;
+            CameraMode = CAMERA_ITEM_AIM;
             PlayActorVoice(CurrentActor, 32);
         }
         else if (CurrentActorMotion->loop > 0)
@@ -214,7 +214,7 @@ void ControlCurrentActorSwimming(void)
 
         if (CurrentActorMotion->count == 1)
         {
-            CameraMode = 19;
+            CameraMode = CAMERA_WAIT_RECOVERY;
             value = CurrentActorRotation->vy;
             direction = ItemAim;
             CurrentActorRotation->vy +=

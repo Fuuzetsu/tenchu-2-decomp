@@ -215,6 +215,12 @@ Its original timer, enemy count, mode, protection phase and character pack
 prefixes also have matching C initializers. These readability/data changes add
 no matching functions; the mission and editor drafts still need instruction matching.
 
+GAME and TRIAL now share matching source for all 2,788 bytes of camera poses,
+mode selectors and stealth origins, plus their smoothing defaults and initialized
+camera state. Named camera modes extend through actor/item controls, terrain,
+resurrection, training and trial mission scenes. The camera drafts' unresolved
+stack/register differences remain outside matching coverage.
+
 The complete 1,720-byte model-fragment initializer now matches in GAME and TRIAL.
 Its one-based face thresholds retain the fixed 64-fragment pool, strict division
 comparison, original RNG order and repeated writes to the first texture coordinate.

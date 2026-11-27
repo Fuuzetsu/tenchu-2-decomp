@@ -38,8 +38,8 @@ void UpdateCurrentActorLedge(void)
                 CurrentAction = 0x410;
                 CurrentActionSpeed = 1;
             }
-            if (CurrentActor == CameraActor && CameraMode == 19)
-                CameraMode = 0;
+            if (CurrentActor == CameraActor && CameraMode == CAMERA_WAIT_RECOVERY)
+                CameraMode = CAMERA_NORMAL;
         }
         break;
     case 0x401:

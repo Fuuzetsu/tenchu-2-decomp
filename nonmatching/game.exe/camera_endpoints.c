@@ -12,16 +12,16 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
     int index, x, z, offset_x, offset_z;
     long flags;
 
-    if (CameraMode != 15) {
+    if (CameraMode != CAMERA_STEALTH) {
         index = 0;
-        if (CameraMode == 0)
+        if (CameraMode == CAMERA_NORMAL)
             index = GetActorTerrainPitch(CameraActor);
         angles->vx = rotation->vx + index;
         angles->vy = rotation->vy;
         angles->vz = rotation->vz;
         RotMatrixYXZ(angles, matrix);
         matrix->t[0] = CameraActor->position->vx;
-        if (CurrentCharacter != 2 || CameraMode == 13)
+        if (CurrentCharacter != 2 || CameraMode == CAMERA_SWIM)
             matrix->t[1] = CameraActor->position->vy - 1550;
         else
             matrix->t[1] = CameraActor->position->vy - 1850;

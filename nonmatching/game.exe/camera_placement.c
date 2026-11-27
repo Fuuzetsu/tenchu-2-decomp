@@ -1,5 +1,5 @@
 /* Candidate: eight stack instructions differ; the retail frame is 16 bytes larger.
- * Untouched stack words also prevent complete guarded camera replay equivalence. */
+ * The mode-15 copy retains the original unwritten view words. */
 #include "camera.h"
 #include "actor_control.h"
 
@@ -11,7 +11,7 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
     int height;
 
     TransformCameraEndpoints(rotation, pose, points, 1);
-    if (CameraMode == 15) {
+    if (CameraMode == CAMERA_STEALTH) {
         target.vpx = points[3].vx;
         target.vpy = points[3].vy;
         target.vpz = points[3].vz;
@@ -36,11 +36,11 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
         target.vpy -= 1000;
         target.vry += 500;
     }
-    if (CameraMode != 15)
+    if (CameraMode != CAMERA_STEALTH)
         MakeCameraDifference(&CameraReferenceView, &target, difference);
     else
         *difference = target;
-    if (CameraSnap != 1 && CameraMode != 15) {
+    if (CameraSnap != 1 && CameraMode != CAMERA_STEALTH) {
         CameraEyeXHistory[0] = CameraEyeXHistory[1];
         CameraEyeXHistory[1] = CameraEyeXHistory[2];
         CameraEyeXHistory[2] = difference->vpx;

@@ -25,7 +25,7 @@ short GetTerrainEffect(TerrainProbe *probe)
         return -1;
     if (kind == 19) {
         if (CurrentActor == CameraActor && CurrentActor->health < 1) {
-            CameraMode = 19;
+            CameraMode = CAMERA_WAIT_RECOVERY;
             MapAlternateLayout = 1;
         }
         return kind;

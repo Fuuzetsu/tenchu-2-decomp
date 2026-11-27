@@ -4,7 +4,7 @@
  * endpoints followed by the near/far eye endpoints. Keep all vector pads.
  * There are 22 authored rows; the callers retain their unchecked masks. */
 CameraPose CameraPoses[22][2] = {
-    { /* mode 0 */
+    { /* CAMERA_NORMAL */
         {{
             {    0,     0,  -700,     0},
             {    0,   500,     0,     0},
@@ -18,7 +18,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2500,  3500,     0}
         }}
     },
-    { /* mode 1 */
+    { /* CAMERA_READY */
         {{
             {    0,     0,  -700,     0},
             {    0,   500,  -500,     0},
@@ -32,7 +32,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2000,  4000,     0}
         }}
     },
-    { /* mode 2 */
+    { /* CAMERA_CLIMB */
         {{
             {    0,     0,  -700,     0},
             {    0,   500,     0,     0},
@@ -60,7 +60,7 @@ CameraPose CameraPoses[22][2] = {
             {    0,  -300,  1000,     0}
         }}
     },
-    { /* mode 4 */
+    { /* CAMERA_CROUCH */
         {{
             {    0,   500, -1500,     0},
             {    0,   500, -1500,     0},
@@ -88,7 +88,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -3000,  1500,     0}
         }}
     },
-    { /* mode 6 */
+    { /* CAMERA_LOOK */
         {{
             {    0,     0,  -350,     0},
             {    0,   450, -1900,     0},
@@ -102,7 +102,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2600,  4500,     0}
         }}
     },
-    { /* mode 7 */
+    { /* CAMERA_DAMAGE */
         {{
             {    0,   500,  -500,     0},
             {    0,  1500,  -500,     0},
@@ -116,7 +116,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -3000,  3000,     0}
         }}
     },
-    { /* mode 8 */
+    { /* CAMERA_HANG */
         {{
             {    0,     0,  -350,     0},
             {    0,     0,     0,     0},
@@ -130,7 +130,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -1200,  3000,     0}
         }}
     },
-    { /* mode 9 */
+    { /* CAMERA_WALL_LEFT */
         {{
             { 1000,   500, -2000,     0},
             { 1000,   500, -2000,     0},
@@ -144,7 +144,7 @@ CameraPose CameraPoses[22][2] = {
             { 1000,  -300,  3000,     0}
         }}
     },
-    { /* mode 10 */
+    { /* CAMERA_WALL_RIGHT */
         {{
             {-1000,   500, -2000,     0},
             {-1000,   500, -2000,     0},
@@ -158,7 +158,7 @@ CameraPose CameraPoses[22][2] = {
             {-1000,  -300,  3000,     0}
         }}
     },
-    { /* mode 11 */
+    { /* CAMERA_PEEK_LEFT */
         {{
             {-2000,   500, -1000,     0},
             {-2000,   500, -1000,     0},
@@ -172,7 +172,7 @@ CameraPose CameraPoses[22][2] = {
             { 3000,  -300, -1000,     0}
         }}
     },
-    { /* mode 12 */
+    { /* CAMERA_PEEK_RIGHT */
         {{
             { 2000,   500, -1000,     0},
             { 2000,   500, -1000,     0},
@@ -186,7 +186,7 @@ CameraPose CameraPoses[22][2] = {
             {-3000,  -300, -1000,     0}
         }}
     },
-    { /* mode 13 */
+    { /* CAMERA_SWIM */
         {{
             {    0,  1000,  -350,     0},
             {    0,  1300,  -500,     0},
@@ -200,7 +200,7 @@ CameraPose CameraPoses[22][2] = {
             {    0,   700,  4500,     0}
         }}
     },
-    { /* mode 14 */
+    { /* CAMERA_FALL */
         {{
             {    0,   500,  -500,     0},
             {    0,   200,  -500,     0},
@@ -214,7 +214,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -3000,  1000,     0}
         }}
     },
-    { /* mode 15 */
+    { /* CAMERA_STEALTH */
         {{
             {    0,  -100, -6000,     0},
             {    0,  -100, -6000,     0},
@@ -228,7 +228,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2600,  4500,     0}
         }}
     },
-    { /* mode 16 */
+    { /* CAMERA_DEATH */
         {{
             {    0,   500,  -500,     0},
             {    0,   500,     0,     0},
@@ -242,7 +242,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2500,  4000,     0}
         }}
     },
-    { /* mode 17 */
+    { /* CAMERA_HOLD */
         {{
             {    0,  -100,  -700,     0},
             {    0,   500,     0,     0},
@@ -270,7 +270,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -3500,  5000,     0}
         }}
     },
-    { /* mode 19 */
+    { /* CAMERA_WAIT_RECOVERY */
         {{
             {    0,     0,  -350,     0},
             {    0,   450, -1900,     0},
@@ -284,7 +284,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2600,  4500,     0}
         }}
     },
-    { /* mode 20 */
+    { /* CAMERA_ITEM_AIM */
         {{
             {    0,     0,  -350,     0},
             {    0,   450, -1900,     0},
@@ -298,7 +298,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2600,  4500,     0}
         }}
     },
-    { /* mode 21 */
+    { /* CAMERA_REVERSE */
         {{
             {    0,     0,     0,     0},
             {    0,     0,     0,     0},
@@ -317,14 +317,18 @@ CameraPose CameraPoses[22][2] = {
 /* The idle caller masks with 15 despite only five authored entries.
  * Preserve the immediately following ready table and its 32-bit entries. */
 enum CameraView CameraIdleModes[5] = {
-    0, 2, 2, 3, 1
+    CAMERA_NORMAL, CAMERA_CLIMB, CAMERA_CLIMB, 3, CAMERA_READY
 };
 
 enum CameraView CameraReadyModes[32] = {
-    0, 2, 2, 3, 1, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 1, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0
+    CAMERA_NORMAL, CAMERA_CLIMB, CAMERA_CLIMB, 3,
+    CAMERA_READY, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_READY, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL
 };
 
 /* Seven action variants; each has Rikimaru/Ayame/Tatsumaru poses and
