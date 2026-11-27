@@ -22155,3 +22155,47 @@ to 1,382 game plus 36 retained SDK functions, 635,264 text bytes in 1,048 units.
 GAME now has 487 matching game functions and 27 drafts; trial/datamng.bin has
 44 and six, with 21,960 text bytes in 39 units. Initialized-data totals remain
 unchanged. Full game-code matching, humanisation and ownership remain incomplete.
+
+
+## Matching the shared chase-input exit (2026-11-27)
+
+Starting from 6056e3e, src/game.exe/actor_chase_input.c replaces the complete
+nonmatching source for GAME 80032068/412 and trial/datamng.bin 800ceaf4/432.
+Both spans come from the same hash-checked primary GAME and trial AI-module
+inputs recorded in the preceding victory entry. GAME uses the existing GP
+bindings for CurrentActorThinking, ActorThinkingFlags and ActorFacingAngle;
+the trial module uses its existing G0 bindings. No compiler profile changes.
+
+The original GAME branch at 80032090 jumps to the zero-input exit at 80032114
+when there is no target. The target-distance gate also reaches that exit, whose
+delay slot puts zero in v0 before the shared epilogue at 800321e8. Expressing
+that shared return block explicitly, with a used short idle_input value, emits
+the original 48-byte frame and every instruction. A shared label at the end
+instead emits 416 bytes; independent short-return blocks retain the old frame.
+The label is the original early-exit control flow, not an extra runtime guard.
+Neither padding nor unused locals, pinned registers or instruction edits occur.
+
+The code preserves strict abs(x/z) < 500 and target_distance < reach tests;
+the rand() & 2047 angle; narrowing of the cosine-derived lateral component to
+short; cosine before sine; GetMoveVector followed by two arithmetic shifts; and
+the exact PAD_UP additions for terrain/facing. X/Z movement coordinates are
+sampled before the random offset is installed. The later movement call still
+uses those sampled coordinates, rather than immediately incorporating the new
+offset. No validation or arithmetic rearrangement is introduced.
+
+The dormant helper fixture points at the new matching path, and the trial
+perception fixture obtains this function through its registered-source list
+instead of injecting a duplicate nonmatching draft. Neither fixture nor any
+other game runtime check was executed. No SDK implementation or sibling source
+was imported or modified for this increment.
+
+Static evidence remains ignored under .build/scalar-matching-20261127/:
+chase_shared_return_forms.json, the exact main/trial candidate logs and listings,
+and chase-check-all.log, chase-test.log and chase-verification.json. Required
+./dev.sh ./Build check-all passes all thirteen images; ./dev.sh ./Build test
+passes 37 build-tool tests plus Python lint/format for 297 files.
+The two new registrations add 844 text bytes. Coverage is now 1,384 matching
+game function instances plus 36 retained SDK instances, 636,108 C text bytes in
+1,050 units. GAME has 488 matches / 26 drafts; trial/datamng.bin has 45 / 5
+with 22,392 text bytes in 40 units. Data coverage is unchanged, and the full
+matching/humanisation goal remains incomplete.

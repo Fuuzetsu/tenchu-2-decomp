@@ -36,12 +36,12 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 487 |
+| GAME.EXE | 488 |
 | TRIAL.EXE | 481 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
-| trial/datamng.bin | 44 |
+| trial/datamng.bin | 45 |
 | trial/mapmake.bin | 32 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
@@ -49,9 +49,9 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,382 |
+| Total, counting shared functions once per image | 1,384 |
 
-GAME.EXE also has 27 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 26 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 42 game/engine
@@ -18808,3 +18808,32 @@ Those probes are retained under .build/scalar-matching-20261127/ and
 .build/equipment-color-values-20261127/. Do not adopt them as matches. Continue
 main/trial instruction matching, then remaining standalone/module bodies and
 data/boundary ownership. The full matching/humanisation goal remains active.
+
+
+## Exact main and trial chase input (2026-11-27)
+
+Starting from 6056e3e, GetActorChaseInput now matches all 412 bytes at GAME
+80032068 and all 432 bytes at trial/datamng.bin 800ceaf4. The source uses a
+short zero-input return value and shares the missing-target exit with the
+close-target return block. This reproduces both the original 48-byte frame
+and its branch layout; moving the shared exit to the end does not match.
+The complete implementation moves to src/game.exe/actor_chase_input.c and is
+registered in both images. No padding, register pins or compiler flags change.
+
+The original strict distance gates, random-angle mask, short lateral component,
+cosine/sine call order, fixed-point shifts and terrain/facing input additions
+remain. A comment records that movement uses coordinates sampled before a new
+chase offset is chosen, so the new offset affects a later call. Dormant fixture
+tools only update their source path/registration; no runtime checks are run.
+
+These two matches add 844 C text bytes. Totals become 1,384 game plus 36 retained
+SDK instances, 636,108 text bytes / 1,050 units. GAME has 488 game matches / 26
+drafts; the trial AI module has 45 / 5, with 22,392 text bytes in 40 units.
+TRIAL.EXE remains 481 / 42. Initialized-data coverage is unchanged.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. Candidate comparisons, the shared-return experiments, build logs and
+coverage manifest remain ignored under .build/scalar-matching-20261127/.
+Continue the remaining main/trial bodies, standalone/module matching and data
+ownership. Full readable source recovery remains incomplete; the goal stays active.

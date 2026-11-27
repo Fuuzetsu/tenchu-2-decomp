@@ -4770,6 +4770,19 @@
       "gp_externs": [
         "CurrentActorThinking"
       ]
+    },
+    {
+      "start": "0x20868",
+      "size": 412,
+      "source": "src/game.exe/actor_chase_input.c",
+      "functions": [
+        "GetActorChaseInput"
+      ],
+      "gp_externs": [
+        "CurrentActorThinking",
+        "ActorThinkingFlags",
+        "ActorFacingAngle"
+      ]
     }
   ],
   "game/event.bin": [
@@ -10191,6 +10204,14 @@
       "source": "src/game.exe/actor_victory.c",
       "functions": [
         "ThinkActorVictory"
+      ]
+    },
+    {
+      "start": "0x282c",
+      "size": 432,
+      "source": "src/game.exe/actor_chase_input.c",
+      "functions": [
+        "GetActorChaseInput"
       ]
     }
   ],
