@@ -25151,3 +25151,36 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. The complete actor draft comparison remains nonmatching at the
 nineteen documented words. No game runtime checks were added or run.
+
+## Trial record encoder input and padding recovery (2026-11-28)
+
+Primary evidence is Japanese trial/menulay.bin, SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266,
+and BuildTrialRecordCode at 800d09c8..800d0eb8 / 1,264 bytes. Original text SHA-256
+is 3909bfb5a11bb48dc74e4aa58d47ca4a4392f1f28b79ddfde74ab511afce525a. The updated
+nonmatching/trial/menulay.bin/record_code.c retains the original 128-byte frame
+and reduces the complete comparison from 78 to 20 differing instruction words.
+The name pointer now uses S2 and the stealth count spills at SP+0x50. A separate
+guarded fill pointer recovers 800d0ab4..800d0af0 exactly. The byte seed also
+recovers the final return; all 952 bytes from 800d0b00 through the epilogue match.
+
+The remaining words are in 800d0a5c..800d0aa8 and 800d0af0..800d0b00: C initializes
+the name pointer in each input branch rather than once at their join, and the
+seed calculation precedes the character shift/counter reset. Source remains
+outside the manifest and adds no matching-function coverage.
+
+Ignored evidence is .build/record-input-layout-20261128/canonical-evidence.json:
+source SHA-256 226715f249f20970223ee24624f80f6bfa180bf0c88fa719876d540082bd0e45;
+compiled text SHA-256 02617586b2f8961b0dbe68978a39a2ea9fa1b3daab66201f29c9dadccc8e367b.
+The adjacent probes record rejected pointer ownership, input joins, scalar and
+packing lifetimes, and inline helpers. Diagnostic RTL dumps emit identical
+ordinary objects; no compiler-profile change is retained. A read-only search of
+../tenchu-decomp/src and include at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 found trial password entry/verification,
+but supplied no transferable record-code encoder. No sibling source was imported.
+No game runtime checks or humanisation pass were performed.
+
+Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. The encoder remains a nonmatching draft at the twenty documented
+words. No game runtime checks were added or run.

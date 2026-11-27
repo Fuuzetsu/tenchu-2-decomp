@@ -9,6 +9,8 @@ void *memcpy(void *destination, const void *source, unsigned int bytes);
 #define RECORD_BIT(value, bit, place) \
     ((((unsigned char)(value) >> (bit)) & 1) << (place))
 
+/* Complete 1264-byte draft with the original 128-byte frame.
+ * Twenty words still differ in name-pointer setup and seed scheduling. */
 int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed)
 {
     int time;
@@ -17,8 +19,9 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     char name[16];
     unsigned char symbols[32];
     unsigned char stage, character, stealth_kills, low, high, length;
+    char *name_start;
     int i, count;
-    int encoded_seed;
+    unsigned char encoded_seed;
 
     if (!record) {
         stage = TrialMenuSelectedMission;
@@ -27,6 +30,7 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
         stealth_kills = MissionStats->stealth_kills;
         character = SaveState->selected_character;
         memcpy(name, TrialMissionSettingsData.records[TrialMenuRecordIndex].name, 8);
+        name_start = name;
         low = rand() & 15;
         high = rand() & 15;
     } else {
@@ -36,17 +40,24 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
         character = record->character;
         stealth_kills = record->stealth_kills;
         memcpy(name, record->name, 8);
+        name_start = name;
         low = seed & 15;
         high = seed >> 4;
     }
     name[8] = 0;
-    length = strlen(name);
-    for (i = length; i < 8; i++)
-        name[i] = i * low + high;
+    length = strlen(name_start);
+    i = length;
+    if (i < 8) {
+        char *fill = name_start;
+        do {
+            fill[i] = i * low + high;
+            i++;
+        } while (i < 8);
+    }
     /* The code uses three little-endian time bytes and both effort bytes. */
     *(int *)time_bytes = time;
     *(unsigned short *)effort_bytes = effort;
-    encoded_seed = (unsigned char)(low | high << 4);
+    encoded_seed = low | high << 4;
     character = stealth_kills | character << 6;
 
     /* Keep the three checksum nibbles and their byte groupings intact. */

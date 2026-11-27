@@ -212,8 +212,9 @@ header helper, complete preview initializer and briefing page. Title, play-list,
 edit-list, briefing and results layouts, dialog and copy-port state, motion
 registry, unlock sequences, record-code alphabet/buffer and resource paths match.
 The record-code encoder, both play/edit lists and the progress-save controller
-have complete nonmatching drafts. Progress-save state
-and filename/title data also match. All 27 bodies in the provisional census now
+have complete nonmatching drafts. The encoder now differs at 20 instruction
+words, retaining its original 1,264-byte length and 128-byte frame. Progress-save
+state and filename/title data also match. All 27 bodies in the provisional census now
 have source, with four still needing instruction matching. Saved preset records,
 code seeds, availability and editing flags now have verified names and types. All eleven game-side movie functions now match in each of the game, menu
 and opening modules. The opening copy retains its larger acquisition/decoder

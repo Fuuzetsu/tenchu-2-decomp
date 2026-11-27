@@ -339,7 +339,10 @@ The menu-layout module now has 23 matching functions, including its title,
 briefing and results screens, character preview initialization, record-name
 submission, file actions and card transfer. All 27 identified bodies have source;
 the play/edit lists, record-code encoder and progress-save controller remain
-complete nonmatching drafts. The associated layouts, catalogs, state and resource
+complete nonmatching drafts. The encoder now has 20 differing instruction words
+at its original 1,264-byte length and 128-byte frame. Its padding loop and final
+952 bytes match; pointer initialization and seed scheduling remain unresolved.
+The associated layouts, catalogs, state and resource
 paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
@@ -21727,3 +21730,29 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. The complete actor draft comparison remains nonmatching at the
 nineteen documented words. No game runtime checks were added or run.
+
+## Trial record encoder input and padding recovery (2026-11-28)
+
+Starting from 454e43a, BuildTrialRecordCode is reduced from 78 to 20 differing
+instruction words. The complete draft retains its original 1,264-byte length and
+128-byte frame. A retained name pointer, guarded padding loop and byte seed
+recover the original stealth-count spill, padding instructions and return. The
+complete 800d0b00..800d0eb8 suffix now matches. The remaining words concern
+name-pointer initialization before the shared length call and seed scheduling.
+This is an improved draft, not a newly matching function.
+
+Ignored evidence is .build/record-input-layout-20261128/, including complete
+canonical comparisons and rejected lifetime, helper and input-join alternatives.
+Compiler diagnostic dumps reproduce the ordinary objects byte for byte; no
+compiler setting, fixed register, padding local or runtime check is adopted.
+Continue from this closer draft and its two remaining instruction groups.
+
+Coverage remains 1,438 matching game-function instances plus 36 retained SDK
+instances, 62 tracked game drafts and 719,916 C text bytes / 1,104 units. Remaining
+game, trial, standalone and module matches stay ahead of humanisation. SDK
+recovery remains excluded; whole-image game-code/data ownership is still open.
+
+Required ./dev.sh ./Build check-all passes all thirteen image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. The encoder remains a nonmatching draft at the twenty documented
+words. No game runtime checks were added or run.
