@@ -24571,3 +24571,51 @@ contains the preceding resource-lifetime comparisons. The historical resource
 checker now reads the matching source path and was not executed. All 39 presently
 identified event bodies match; complete module data ownership and humanisation
 remain open. No game runtime checks were added or run.
+
+
+## Remaining-match negative evidence (2026-11-28)
+
+Base revision e331239. The following static comparisons use the original Japanese
+image revisions in config/images.json, tools/match.py and the pinned GCC 2.8.1 /
+maspsx profiles. Complete-byte equality remains required; equal lengths or aligned
+instruction subsequences do not establish a match. No candidate in this pass is
+integrated and no original assets or generated outputs are committed.
+
+| Function / image | Original address / bytes | Ignored evidence directory |
+| --- | --- | --- |
+| UpdateTrialMissionPlayList / trial/menulay.bin | 800cce18 / 3,544 | .build/play-list-request-20261128/ |
+| StartCurrentActorAttack / GAME and TRIAL | 80023010 / 1,596; 800230c8 / 1,476 | .build/attack-shared-index-20261128/ |
+| ShadeTrialTerrainModel / TRIAL | 80046524 / 712 | .build/terrain-shade-texture-mode-20261128/ |
+| UpdateTrialTerrainLighting / TRIAL | 8004f4ac / 2,236 | .build/terrain-light-workspace-20261128/ |
+| BuildTrialTerrainChunk / TRIAL | 8004df98 / 4,536 | .build/terrain-chunk-layout-20261128/ |
+| CanTrialPatrolStep / trial/mapmake.bin | 800ce35c / 1,124 | .build/patrol-step-exits-20261128/ |
+| UpdateTrialCardFormat / TRIAL | 80055578 / 1,376 | .build/format-call-scheduling-20261128/ |
+| RunPrologueScreen / MENU | 80110dac / 1,168 | .build/prologue-shade-width-20261128/ |
+
+The terrain-lighting original reloads the current height before its individual
+corner tests and constructs the centre-height address within each corner arm.
+Ordinary reload and pointer spellings also affect base-light table hoisting, so
+matching a local sequence does not settle the complete allocation. Chunk cleanup
+uses the outer-grid counter's register, while its vertex traversal uses a separate
+counter; sharing that source lifetime improves allocation without explaining the
+original local-array interval. No unaccessed vector or padding is inferred from
+the frame size alone.
+
+The prologue instructions at 80111120 and 80111144 load sprite X with LBU after
+the signed-coordinate comparisons. Its arithmetic uses the raw 128-width value
+at 80111128/8011114c; the comparison width is separately sign-extended at
+80110f68..80110f6c. Color stores retain only eight bits. Candidate casts and local
+byte arithmetic therefore preserve the relevant wrapping, but none reproduces
+the entire instruction sequence. This is a source-layout lead, not a newly
+matching or humanised function.
+
+Read-only ../tenchu-decomp/src/main.exe/AdtSelect.c at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted for the remaining debug-menu
+draft. Its paged selection algorithm differs from T2's cached-title/scrolling
+menu; no T1 implementation, name or type was imported. Existing local comparisons
+for disc lookup, font selection and record insertion were also inspected without
+changing their canonical drafts or crediting their unexplained frame/address gaps.
+
+Only documentation changes in this increment. No game runtime checks or SDK
+recovery were performed; e331239's thirteen exact image comparisons and 37 passing
+build-tool tests remain the latest implementation verification.

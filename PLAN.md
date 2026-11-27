@@ -21024,3 +21024,65 @@ previously matched command dispatch, object loading and caption drawing; these
 add no matches. Required ./dev.sh ./Build check-all passes all thirteen exact
 image comparisons. ./dev.sh ./Build test passes all 37 build-tool tests and
 Python lint/format for 297 files. The complete source span is exact.
+
+
+## Remaining-match source investigations (2026-11-28)
+
+Starting from e331239, this pass pursues matching only. None of the candidates
+below matches its complete original span, so no draft moves into src and no
+coverage increases. Counts remain 1,426 game instances, 36 retained SDK instances
+and 74 tracked game drafts. No humanisation pass, SDK recovery or game runtime
+checks are included.
+
+- Trial mission-play list: request-local declarations, reuse of the loop index,
+  flag pointers and publication order leave the original 16-word request-block
+  mismatch unresolved. Evidence: .build/play-list-request-20261128/.
+- Shared attack entry: reusing the actual motion-search index for character,
+  style and action-table indexing does not close the eight lookup-register
+  differences in either image. Evidence: .build/attack-shared-index-20261128/.
+- Trial terrain model shading: texture-mode shifts, switches and helpers do
+  not recover the original local 0x800 loads. The compiler still hoists a shared
+  constant or changes other instructions/registers. Evidence:
+  .build/terrain-shade-texture-mode-20261128/.
+- Trial terrain lighting: the canonical draft's first 532 bytes match. Grouping
+  column/row corner indices, spelling the height-six transition explicitly,
+  using unsigned rotation ranges and separating mask initialisation improve
+  later instruction agreement, but the retained 2,216-byte candidate is still
+  short of 2,236. Per-condition height reloads and explicit height-table pointers
+  change other live values. The original constructs the centre-height address
+  in each corner branch; candidates hoist it into a stack slot. Evidence:
+  .build/terrain-light-workspace-20261128/.
+- Trial terrain chunks: using the outer X counter to free the 64 temporary
+  allocations removes an unnecessary saved-register lifetime from the inner
+  vertex counter. Explicit corner branches and row-expression ordering improve
+  agreement further. Corner-array scope/initialiser forms, row indexing and
+  rotation helpers remain nonmatching. The original's corner copies start at
+  sp+0x608/+0x610; the unused preceding interval is still unexplained. No dummy
+  storage is added. Evidence: .build/terrain-chunk-layout-20261128/.
+- Editor patrol stepping: the first 240 bytes already match. Explicit failure
+  returns within the ramp cases recover much of the later instruction sequence,
+  but shared success/failure tails still differ. Boolean-return, guard, result
+  type and connectivity-helper alternatives are also nonmatching. Evidence:
+  .build/patrol-step-exits-20261128/.
+- Trial format dialog: reusing the prompt local, changing ordinary call
+  declarations and passing message-slot pointers through rendering helpers does
+  not close its two-word notice scheduling difference. Evidence:
+  .build/format-call-scheduling-20261128/.
+- Menu prologue: original fade arithmetic reloads the low byte of sprite X,
+  while the boundary comparisons use the signed coordinate. Both gradient arms
+  subtract using the raw 128-width register; the signed boundary has a separate
+  narrowed register. Operand conversions produce a 1,168-byte candidate, but
+  width lifetimes and registers still differ. Positive-width, byte-arithmetic,
+  promotion and initialisation-order alternatives do not complete the match.
+  Evidence: .build/prologue-shade-width-20261128/.
+
+All candidates use the existing pinned compiler profiles and static byte/
+instruction comparisons. Their source, listings and result files stay ignored;
+aligned instruction subsequences are diagnostic evidence, not matching credit.
+Only this journal and SOURCES.md change, so the implementation/build verification
+from e331239 remains the latest applicable check; build-tool tests are not rerun
+for these documentation-only updates.
+
+Continue the remaining main/trial engine, standalone and module matches. Preserve
+the canonical drafts until complete spans match. Humanisation and the final
+game source/data ownership review remain later work; the goal stays active.
