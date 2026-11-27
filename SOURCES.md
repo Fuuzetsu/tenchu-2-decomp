@@ -22781,3 +22781,46 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored clamp evidence directory retains both logs, verification.json
 and verified aggregate totals. No game runtime checks or SDK recovery were added
 or run; remaining matching and humanisation work stays open.
+
+
+## World-renderer channel accumulator (2026-11-27)
+
+Starting from b5ed3c8, nonmatching/game.exe/map_draw.c retains its complete
+GAME.EXE 8004c764..8004ce34 boundary while expressing each effect-background
+colour stage through a scalar channel temporary. The original instructions at
+8004cd80 / 8004cd8c and 8004cdd4 / 8004cde0 read only the low byte of their
+short red/green fields. The blue tests at 8004cd98 and 8004cdec load signed
+halfwords, add 32 without short narrowing and compare against 247. The following
+selected byte remains the original blue, not the sum. MapRenderSettings and the
+24 existing src/game.exe/map_data.c rows establish the table layout; no table
+values or field types change.
+
+The revised source emits exactly 1,744 bytes and the original 80-byte frame.
+Only ten words differ: 8004cd68, 8004cd70, 8004cd74, 8004cd78, 8004cd7c,
+8004cdbc, 8004cdc4, 8004cdc8, 8004cdcc and 8004cdd0. These exchange temporary
+index/offset registers while calculating MapSettings + ResidentMap * 20; each
+sequence still ends with its setting pointer in V1. Every remaining instruction
+word, including both colour paths, delay slots and branch destinations, is exact.
+The byte comparison deliberately reports nonmatching and the function remains
+outside config/units.json. No register pinning, padding or compiler exception is
+introduced. This adds no matching text or data coverage.
+
+The verified input and complete static instruction comparison are recorded in
+.build/world-channel-accumulator-20261127/canonical-comparison.json, with the
+reproducible comparison script, source probes and logs. Explicit channel loads,
+compound threshold addition and full-width signed comparison account for the
+scheduling improvement. Inline helper, pointer, scalar-type and declaration
+alternatives do not close the final ten words and remain unadopted. The separate
+shared attack-start row-advancement probes likewise remain unadopted under
+.build/attack-row-accumulator-20261127/.
+
+This increment uses the existing T2 source/data and original JP instructions;
+no sibling implementation or symbol identity is imported. No game runtime check
+or SDK recovery is added or run. The remaining renderer match and whole-project
+matching/humanisation work remain open.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored world-channel evidence directory contains both logs and
+verification.json. Matching coverage is unchanged; no game runtime checks or
+SDK recovery were added or run.

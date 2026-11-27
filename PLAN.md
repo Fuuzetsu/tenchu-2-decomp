@@ -291,6 +291,12 @@ menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
 the game-code/data boundary audit so preserved spans cannot hide missing source.
 
+The main world-renderer draft now has the original 1,744-byte length and frame.
+Only ten register-allocation words remain in its two effect-background map-setting
+address calculations. The original byte colour loads, blue threshold, stores,
+instruction scheduling and all other words match; the function remains outside
+matching coverage until those final words agree too.
+
 ## Discovery (2026-11-15)
 
 - Target repository was empty. Reference decomp revision:
@@ -19190,3 +19196,36 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 297 files. The ignored clamp evidence directory retains both logs, verification.json
 and verified aggregate totals. No game runtime checks or SDK recovery were added
 or run; remaining matching and humanisation work stays open.
+
+
+## World-renderer colour scheduling (2026-11-27)
+
+Starting from b5ed3c8, DrawMap's complete draft improves from 1,736 bytes / 48
+differing words to the original 1,744-byte body / ten differing words. Each
+effect-background branch now uses one scalar channel temporary for its red,
+green and blue-threshold stages. Red/green explicitly retain only the low byte;
+the signed blue threshold remains a full-width addition. The original behavior
+still tests blue + 32 but writes unadjusted blue below 247, or 247 otherwise.
+
+All 426 other instruction words, the 80-byte frame, branch targets, byte loads,
+colour-store order and load-delay scheduling now agree. Only the five-word
+map-setting address calculation in each effect branch uses different temporary
+registers. This is a closer nonmatching source draft, not a new function match.
+The source stays in nonmatching/game.exe/map_draw.c with no build registration.
+Coverage remains 1,391 game plus 36 retained SDK instances / 638,668 C text
+bytes / 1,057 units, with data ownership unchanged.
+
+Ignored .build/world-channel-accumulator-20261127/ contains the canonical
+source comparison, verified original hash, all ten differing instruction pairs
+and probe results. Inline colour helpers, explicit row pointers and declaration
+changes do not close the remaining address-register choices. Explicit row-pointer
+advancement also does not improve the shared attack-start lookup; those separate
+probes are ignored in .build/attack-row-accumulator-20261127/. Continue the final
+renderer/register differences, remaining game/engine functions and humanisation.
+The full goal remains active; no SDK recovery or game runtime checks run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored world-channel evidence directory contains both logs and
+verification.json. Matching coverage is unchanged; no game runtime checks or
+SDK recovery were added or run.
