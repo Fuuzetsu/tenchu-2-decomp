@@ -48,14 +48,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 36 |
+| trial/mapmake.bin | 37 |
 | MENU.EXE | 125 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,436 |
+| Total, counting shared functions once per image | 1,437 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -150,8 +150,8 @@ retaining each image's alert filter and random versus fixed idle callback.
 Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
 including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
-game data-module bodies also match. The trial map editor has six drafts and
-36 matching functions / 24,120 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+game data-module bodies also match. The trial map editor has five drafts and
+37 matching functions / 26,088 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source. The main
@@ -163,8 +163,9 @@ The scene now matches all original
 2,108 bytes and its 136-byte frame, including cursor base-height/lift arithmetic;
 the terrain palette now also matches all 2,232 bytes and its 272-byte frame,
 including the retained model-transform pointer and paired height-icon index.
-Patrol drawing remains a 1,948-byte draft against 1,968 original bytes, with
-its original 120-byte frame. Complete data ownership is still open.
+Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
+including route traversal, stacked icons, projected lines and preview progression.
+Complete data ownership and the five remaining editor drafts are still open.
 The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now match as C data.
 The last direction row can read the following command-mode flag; the named actor
@@ -361,9 +362,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,472 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,436 game-code total.
-Matching C owns 716,440 text bytes in 1,102 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,473 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,437 game-code total.
+Matching C owns 718,408 text bytes in 1,103 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -21603,6 +21604,41 @@ Its canonical source remains unchanged. T1 sight/camera/file context does not
 justify the unresolved T2 stack gaps. Continue the remaining game/engine,
 standalone and module matches before humanisation; SDK recovery and game runtime
 checks remain outside this work.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.
+
+
+## Complete editor patrol-rendering match (2026-11-28)
+
+Starting from 8a22196, DrawTrialEditorPatrol now matches all 1,968 bytes at
+800d0d50..800d1500 and its original 120-byte frame. The source moves into
+src/trial/mapmake.bin/patrol_draw.c and the module manifest. Separate initial
+placement branches retain the original lookup registers. Packed byte direction
+is promoted for movement and facing, while the facing selector is reused for the
+one-based action icon. Separate translated icon offsets and lift preserve the
+original coordinate reuse and arithmetic grouping. A scalar action-slot helper
+retains table/index evaluation order; no padding or compiler exception is used.
+
+The match includes stationary-step stacking, unchecked map access, the final
+editing-facing override, reverse preview facing, visible-window gates, projected
+endpoint/depth handling, ten-tick preview progression, closed-route looping,
+open-route reversal and the remaining-command display. All calls and initialized
+data remain unchanged. No separate humanisation pass is included.
+
+Current coverage is 1,437 matching game-function instances plus 36 retained SDK
+instances, with 63 tracked game drafts. The editor has 37 matches / 26,088 text
+bytes and five drafts. Aggregate C text is 718,408 bytes / 1,103 units. Data totals
+remain 12,680 rodata, 1,421 sdata and 125,347 initialized bytes / 213 data-only
+units. Ignored evidence is .build/patrol-draw-lifetimes-20261128/, including
+full-span comparisons, matching helper variants and canonical source/text hashes.
+
+The remaining editor drafts are its main loop, actor editing, terrain-placement
+predicate, patrol-step predicate and placement-kind search. Continue those and
+the remaining main/trial engine, standalone and module matches before returning
+to humanisation. Whole-image game-code/data ownership and the broader goal stay
+open; SDK recovery and game runtime checks remain outside this work.
 
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks

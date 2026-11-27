@@ -86,7 +86,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,436 matching game C functions across thirteen images**, counting shared
+There are **1,437 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 496 matching game C functions, 18 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -143,7 +143,7 @@ resource paths now also have matching C definitions, recovering 315 data bytes.
 Corpse-investigation AI now matches in GAME and the trial AI module, sharing
 named approach/look-around phases while preserving their different alert filters
 and idle-callback choices.
-The trial map editor now has 36 matching functions / 24,120 text bytes,
+The trial map editor now has 37 matching functions / 26,088 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
 prompt, the complete scene renderer, cursor projection, panels, HUD,
 placement-model drawing and smaller control helpers. Its resource strings,
@@ -153,15 +153,16 @@ The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
 lists, editor direction table, initial state and menu path now have matching
 C ownership too. The direction table's last-row overread and the catalog search's
 missing kind-255 terminator are documented without changing their instructions.
-All 42 functions in the provisional census now have complete source: 36 matches
-and six nonmatching drafts. The main loop draft is 1,496 bytes against the
+All 42 functions in the provisional census now have complete source: 37 matches
+and five nonmatching drafts. The main loop draft is 1,496 bytes against the
 original 1,508; the actor-choice builder now matches all 580 original bytes,
 and the actor palette matches all 684 bytes with signed-short placement indexing.
 The 2,108-byte scene renderer now matches its full original body
 and 136-byte frame. The terrain palette now also matches all 2,232 bytes and
 its original 272-byte frame, including the rotating model strip, height icons
 and terrain/object brush preview.
-Patrol drawing emits 1,948 bytes against 1,968, with the original 120-byte frame.
+Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
+including movement/action icons, projected lines, clipping and preview progression.
 Data ownership, boundary review and matching the remaining drafts are unfinished.
 MENU.EXE has 125 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and

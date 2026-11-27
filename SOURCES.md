@@ -25043,3 +25043,35 @@ No new humanisation pass or game runtime check is included.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
 for 297 files. No game runtime checks were added or run.
+
+
+## Editor patrol-rendering exact source (2026-11-28)
+
+Primary evidence is Japanese trial/mapmake.bin, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+DrawTrialEditorPatrol at 800d0d50..800d1500 now matches all 1,968 bytes from
+src/trial/mapmake.bin/patrol_draw.c with the ordinary pinned compiler profile.
+Existing callers at 800cde84/800ce178 and the route model/offset data supply its
+T2 context. No sibling code, library implementation or additional data is imported.
+
+Separate placement-selection branches recover the V1 selector at 800d0dc4.
+Byte-to-short direction promotion retains the original mask at 800d0f90 and
+its movement/facing copies. The original keeps uncentered column/row world
+coordinates in FP/S7; separate icon offsets retain that shared arithmetic.
+The icon lift keeps stacked*40+160 together before subtraction from height.
+The facing selector is reused for the action gate at 800d1280, and its explicit
+unsigned-halfword editing override retains the load at 800d115c. The one-based
+slot helper preserves table setup before decrement/scaling at 800d128c..800d1298.
+All 492 instruction words and the original frame match. This is a recovered
+implementation, not a claim about the developers' exact original source spelling.
+
+Ignored evidence is .build/patrol-draw-lifetimes-20261128/, including complete
+static comparisons and canonical hashes:
+source 9e5d29b91181f2f98ece595c96c82041a28408cd18d50862ba095a239eff4480;
+text eaa81affb6b78428e23f539dee73f9cb88c445f27966d36c3a9e741cd004fc96.
+The helper is inlined within the complete body and adds no separate function
+coverage. No SDK recovery, game runtime check or new humanisation pass is included.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format checks
+for 297 files. No game runtime checks were added or run.

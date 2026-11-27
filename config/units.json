@@ -11035,6 +11035,14 @@
       ]
     },
     {
+      "start": "0x4a88",
+      "size": 1968,
+      "source": "src/trial/mapmake.bin/patrol_draw.c",
+      "functions": [
+        "DrawTrialEditorPatrol"
+      ]
+    },
+    {
       "start": "0x5238",
       "size": 316,
       "source": "src/trial/mapmake.bin/tool_control.c",

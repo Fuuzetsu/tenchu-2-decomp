@@ -4,22 +4,30 @@
 #include "screen_effect.h"
 #include "hud.h"
 
+/* Route actions use one-based icon codes. */
+static inline ModelInstance **PatrolActionModelSlot(int action, ModelInstance **models)
+{
+    action--;
+    return &models[action];
+}
+
 void DrawTrialEditorPatrol(short editing)
 {
     short points[2][2]; /* Current and preceding projected positions. */
     TrialMapPlacement *placement;
     TrialMapCell *cell;
     ModelInstance **icon;
-    int index, column, row, height, step, depth, previous_depth;
-    short facing, action, stationary, stacked = 0;
+    int column, row, height, step, depth, previous_depth;
+    int facing;
+    short stationary, action, stacked = 0;
     unsigned char direction;
+    short move_direction;
 
     if (!editing) {
         cell = &TrialMapLayout[TrialEditorCursor[1]][TrialEditorCursor[0]];
-        index = cell->placement;
+        placement = &TrialMapPlacements[cell->placement];
     } else
-        index = TrialEditorPatrolPlacement;
-    placement = &TrialMapPlacements[index];
+        placement = &TrialMapPlacements[TrialEditorPatrolPlacement];
     column = placement->column;
     row = placement->row;
     cell = &TrialMapLayout[row][column];
@@ -48,20 +56,21 @@ void DrawTrialEditorPatrol(short editing)
         facing = (placement->route[step] & 12) >> 2;
         action = (placement->route[step] & 0x70) >> 4;
         direction = placement->route[step] & 3;
+        move_direction = direction;
         if (!stationary) {
-            if (direction == 0)
+            if (move_direction == 0)
                 row--;
-            else if (direction == 1)
+            else if (move_direction == 1)
                 column++;
-            else if (direction == 2)
+            else if (move_direction == 2)
                 row++;
-            else if (direction == 3)
+            else if (move_direction == 3)
                 column--;
             stacked = 0;
         } else if (editing)
             stacked++;
         if (!stationary)
-            facing = direction;
+            facing = move_direction;
         if (!editing && step == TrialEditorPatrolPreviewStep)
             DrawTrialPlacementDot(0, column - 150, row - 98);
         cell = &TrialMapLayout[row][column];
@@ -76,7 +85,7 @@ void DrawTrialEditorPatrol(short editing)
         TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
         if (step == placement->route_count - 1) {
             if (editing)
-                facing = TrialEditorPatrolFacing;
+                facing = (unsigned short)TrialEditorPatrolFacing;
         } else if (step != 0 && TrialEditorPatrolPreviewDirection <= 0)
             facing = (facing + 2) & 3;
         TrialEditorPatrolMarkerModel->parts[0].rotation.vy = facing << 10;
@@ -96,18 +105,21 @@ void DrawTrialEditorPatrol(short editing)
             if (editing == 1 || (!editing && step == TrialEditorPatrolPreviewStep)) {
                 if (editing == 1 || !stationary)
                     DrawModelInstance(TrialEditorPatrolMarkerModel);
-                if (action) {
+                if ((facing = action)) {
                     int icon_direction;
-                    short icon_index = action - 1;
-                    icon = &TrialEditorRouteModels[icon_index];
+                    int icon_lift;
+                    int offset_x;
+                    int offset_z;
                     icon_direction = (placement->route[step] & 12) >> 2;
+                    icon = PatrolActionModelSlot(facing, TrialEditorRouteModels);
+                    offset_x = TrialEditorRouteIconOffsets[icon_direction][0] - 31000;
                     (*icon)->parts[0].coord.coord.t[0] =
-                        (column * 2000 +
-                         (TrialEditorRouteIconOffsets[icon_direction][0] - 31000)) >> 1;
+                        (column * 2000 + offset_x) >> 1;
+                    offset_z = TrialEditorRouteIconOffsets[icon_direction][1] + 31000;
                     (*icon)->parts[0].coord.coord.t[2] =
-                        ((TrialEditorRouteIconOffsets[icon_direction][1] + 31000) -
-                         row * 2000) >> 1;
-                    (*icon)->parts[0].coord.coord.t[1] = height - (stacked * 40 + 160);
+                        (offset_z - row * 2000) >> 1;
+                    icon_lift = stacked * 40 + 160;
+                    (*icon)->parts[0].coord.coord.t[1] = height - icon_lift;
                     (*icon)->parts[0].rotation.vy = icon_direction << 10;
                     (*icon)->root.coord.flg = 0;
                     UpdateModelPart(&(*icon)->parts[0]);
