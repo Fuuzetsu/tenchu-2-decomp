@@ -43,7 +43,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 494 |
-| TRIAL.EXE | 496 |
+| TRIAL.EXE | 497 |
 | game/event.bin | 38 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -55,7 +55,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,421 |
+| Total, counting shared functions once per image | 1,422 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -71,6 +71,8 @@ The complete 3,820-byte trial map-object initializer now matches too, including
 its original 112-byte frame. Separate object branches, indexed records, target
 packing and coordinate grouping preserve allocation/fill cap differences, live
 post-footprint reloads and narrowed trap heights across all three grid passes.
+The 324-byte trap-coverage query now also matches, including explicit cell
+addressing, grouped rotated probe coordinates and strict bounds/height tests.
 
 One hundred forty-six actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -108,9 +110,9 @@ trial trap-offset tables now have matching C initializers (32 bytes).
 GAME.EXE also has 20 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 27 game/engine
+complete game source/data ownership or humanisation. TRIAL has 26 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 496 matching C, 27 drafts and six handwritten functions. Twenty-seven
+entries: 497 matching C, 26 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -334,9 +336,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,457 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,421 game-code total.
-Matching C owns 688,388 text bytes in 1,087 units, plus 12,612 rodata, 1,421 sdata
+The total of 1,458 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,422 game-code total.
+Matching C owns 688,712 text bytes in 1,088 units, plus 12,612 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -20809,3 +20811,36 @@ story-loader, terrain-shader or record-insertion differences. No source changes
 from those alternatives are adopted. Continue matching the remaining game/engine
 and standalone/module bodies; whole-image game source/data ownership and later
 readability work remain unfinished. The active goal is not complete.
+
+## Matching trial trap coverage (2026-11-28)
+
+Starting from 5028c4c, IsTrialTrapCovered now matches all 324 bytes at TRIAL
+800463e0..80046524. The source moves to src/trial.exe/map_trap_covered.c and is
+built under the ordinary G8 profile, without GP externs. Both inline helpers
+express real operations: locating a cell in the 32-by-32 layout through its
+column/row byte strides, and combining a world distance with the rotated probe
+offset and cell center. The layout helper retains the actual array type.
+
+The coordinate grouping closes 31 of the draft's 41 different words; passing
+the layout into the cell helper and adding the explicit byte offsets closes
+the remaining ten. All 81 words now match, including every strict X/Z boundary
+and height comparison, the first-cover return, empty-count path and loop
+increment. The half-cell coordinates, negative X product and height conversion
+remain unchanged. No fixed registers, compiler exceptions or runtime checks
+are used. The historical checker lists only follow the source's promotion.
+
+Ignored .build/trial-trap-coordinate-20261128/ retains the coordinate/address
+probes, canonical source and assembly, exact hashes, verification snapshot,
+totals and required check logs. Further cutout and bound-expression probes in
+.build/trial-footprint-bounds-20261128/ do not close ExtendTrialObjectFootprint's
+remaining nineteen register words; none is adopted.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 37 build-tool tests and Ruff lint/format for 297
+files. There are now 1,422 matching game instances plus 36 retained SDK instances
+and 78 tracked game drafts. TRIAL has 497 game matches / 26 drafts / six
+handwritten game functions, with 225,808 C text bytes in 373 units. GAME remains
+494 matches / 20 drafts. Overall C text is 688,712 bytes / 1,088 units; rodata,
+sdata and data remain 12,612 / 1,421 / 125,347 bytes with 213 data-only units.
+Continue the remaining game/engine and standalone/module matches before the
+later humanisation and game source/data boundary work. The goal stays active.

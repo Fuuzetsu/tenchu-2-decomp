@@ -108,7 +108,6 @@ DRAFTS = (
     ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
     ("trial.exe/terrain_nodes", "BuildTrialTerrainNodes", ()),
     ("trial.exe/map_trap_target", "FindTrialTrapTarget", ()),
-    ("trial.exe/map_trap_covered", "IsTrialTrapCovered", ()),
     ("trial.exe/map_footprint_extend", "ExtendTrialObjectFootprint", ()),
     ("trial.exe/map_terrain_shade", "ShadeTrialTerrainModel", ()),
 )

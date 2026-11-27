@@ -24400,3 +24400,31 @@ Unadopted actor-model allocation diagnostics also consulted
 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511. No code from it was imported. Previously
 recorded T1/viewer revisions remain 78c1d9725eb5bd7da87b974ab87a3395f36619d8 and
 677cdc1f37710eec17b0479e7714dc3be09f2003; the PC sibling is absent locally.
+
+## Complete matching trial trap-coverage query (2026-11-28)
+
+IsTrialTrapCovered at TRIAL 800463e0..80046524 now matches all 324 text bytes
+under the ordinary pinned GCC 2.8.1 / maspsx G8 profile. Source is
+src/trial.exe/map_trap_covered.c, with its unit in config/units.json. The cell
+helper uses the actual 32-by-32 TrialMapLayout type and its row/column byte
+strides; the probe helper preserves distance + (rotated offset + center).
+Every original instruction, register, branch and delay slot matches. Strict
+rectangle and height tests, first-cover return and empty-count behavior remain
+unchanged.
+
+The prior draft and newly matched src/trial.exe/map_object_init.c were reviewed
+at this repository's 5028c4c. T2's original instructions and current layout/offset
+declarations establish the access and arithmetic order. No sibling code or
+symbols were imported. Trial input SHA-256 remains
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The function text SHA-256 is
+dcfa8030dea47654d9a3730e770eb07aa0425d8e4572b133baf2968ea15dcfc1;
+final source SHA-256 is
+56018d93e16601f2ded96a3010505210a77d5507486c586733034e2e4ecadb9f.
+
+.build/trial-trap-coordinate-20261128/ retains the ignored static candidates,
+canonical source/disassembly, evidence.json, verification.json, totals.json
+and required check logs. All thirteen images compare exactly; 37 build-tool
+tests and Ruff checks for 297 files pass. The historical checker lists only
+lose their redundant draft loader. No game runtime checks, SDK source recovery
+or separate humanisation pass were added or run.

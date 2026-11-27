@@ -923,10 +923,7 @@ def main():
     s["MemoryBase"] = 0x800DB000
     sources = independent_sources(s)
     start = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
-    for stem, function, gp in (
-        ("map_trap_target", "FindTrialTrapTarget", ()),
-        ("map_trap_covered", "IsTrialTrapCovered", ()),
-    ):
+    for stem, function, gp in (("map_trap_target", "FindTrialTrapTarget", ()),):
         code = compile_fixture(
             ROOT / f"nonmatching/trial.exe/{stem}.c", start, gp, target="trial.exe"
         )

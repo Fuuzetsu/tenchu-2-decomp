@@ -598,7 +598,6 @@ def main():
     for stem, name, gp in (
         ("terrain_nodes", "BuildTrialTerrainNodes", ()),
         ("map_trap_target", "FindTrialTrapTarget", ()),
-        ("map_trap_covered", "IsTrialTrapCovered", ()),
         ("map_footprint_extend", "ExtendTrialObjectFootprint", ()),
         ("map_terrain_shade", "ShadeTrialTerrainModel", ()),
     ):

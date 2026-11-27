@@ -8249,6 +8249,14 @@
       ]
     },
     {
+      "start": "0x34be0",
+      "size": 324,
+      "source": "src/trial.exe/map_trap_covered.c",
+      "functions": [
+        "IsTrialTrapCovered"
+      ]
+    },
+    {
       "start": "0x34fec",
       "size": 520,
       "source": "src/trial.exe/map_object_shade.c",
