@@ -62,7 +62,7 @@ now match. The count of drafts includes two existing shared bodies omitted from
 earlier reference counts; source matching has not regressed.
 The event module has four drafts, the game data module one, and the trial map
 editor ten. The map editor has 32 matching functions / 18,516 text bytes,
-221 rodata bytes and 152 data bytes. Its resource initialization/shutdown,
+221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, as do the previously recovered HUD and smaller drawing/control
 functions. All 42 proposed editor bodies now have complete source. The main
@@ -73,6 +73,12 @@ have only register-allocation differences. The scene draft emits the original
 the terrain palette emits the original 2,232 bytes and 272-byte frame. Patrol
 drawing emits 1,948 against 1,968 bytes with its original 120-byte frame. These
 three renderers remain nonmatching, and complete data ownership is still open.
+The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
+lists, editor direction table, initial state and menu path now match as C data.
+The last direction row can read the following command-mode flag; the named actor
+catalog has no kind-255 terminator despite the placement renderer testing for one.
+Both original unchecked accesses remain intact. These data additions do not
+increase the matching function counts.
 Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
@@ -203,7 +209,8 @@ original refresh/accept flag writes.
 
 The total of 1,387 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,351 game-code total.
-Matching C owns 630,908 text bytes in 1,026 units. All thirteen images pass exact
+Matching C owns 630,908 text bytes in 1,026 units, plus 9,027 rodata, 1,259 sdata
+and 98,893 data bytes with 149 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18288,3 +18295,42 @@ in 142 data-only units. Required ./dev.sh ./Build check-all passes exact byte
 comparisons for all thirteen images; ./dev.sh ./Build test passes all 37
 build-tool tests and Python lint/format for 297 files. Evidence stays ignored in
 .build/trial-editor-renderers-20261127/.
+
+
+## Trial editor actor catalogs and initialized data (2026-11-27)
+
+Starting from 3b633ad, seven new data-only units own 1,978 additional bytes:
+1,018 data, 805 rodata and 155 sdata. The resident actor catalog contains 75
+named kind/category records and all their Japanese labels. Twelve per-map kind
+lists and their pointer table preserve objective-specific slots, one-based
+thumbnails, byte sentinels and the duplicate Shiunzai entries. Editor initial
+selection/repeat state, the four-row direction table, command terrain-mode flag,
+terrain-palette rotation and menu executable path also match as readable C.
+
+Static consumers and original data reveal two behaviors that remain unchanged.
+The final direction row's unchecked index 15 reads the adjacent command-mode
+flag; the other rows read the following zero. The placement renderer compares
+catalog kinds against 255, but the 75 named entries have no such terminator;
+following data begins with signed short -1 and remains outside claimed ownership.
+Comments now distinguish the actual data from the renderer's sentinel branch.
+The palette and placement-dot searches retain their original unchecked behavior.
+
+No new function matches are claimed. Scene-expression, actor-choice/palette
+register-allocation and shared-clamp probes did not close their gaps. The main
+GAME count remains 485 matches and 29 drafts, TRIAL remains 453 and 43, and the
+map editor remains 32 and ten. All proposed map-editor bodies have source, but
+matching those drafts and complete data/boundary recovery remain unfinished.
+
+Global matching C coverage remains 1,351 game plus 36 retained SDK functions,
+630,908 text bytes in 1,026 units. Data coverage becomes 98,893 data, 9,027 rodata
+and 1,259 sdata bytes in 149 data-only units. TRIAL owns 26,820 data bytes in
+31 data-only units, 3,630 rodata and 413 sdata; the map module owns 318 data bytes
+in eleven data-only units and 221 rodata. Evidence stays ignored under
+.build/trial-editor-data-20261127/. Continue the remaining game/engine matching
+gaps, humanisation and authored data boundaries; SDK recovery and game runtime
+verification remain outside this work. The full goal is active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. Individual data comparisons also pass for every declared span.
+No game runtime checks were added or run.

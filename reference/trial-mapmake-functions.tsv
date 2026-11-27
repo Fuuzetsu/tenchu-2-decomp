@@ -1,7 +1,7 @@
 # address	size	name	identity evidence
 # Reviewed boundaries; other automatic splits remain provisional.
 800cc3bc	96	PackTrialMap	JP callers 800cd4a8/800cd66c/800cd6b8/800cd6fc; packs 1024 working cells without field masks; exact C
-800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C
+800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C and resident twelve-map kind lists/pointers
 800cc49c	580	BuildTrialEditorActorChoices	JP callers 800cc88c/800cd4cc; required placements, objective/map-specific extra choice and one-based thumbnails; complete 580-byte C draft with 17 register-allocation words remaining
 800cc6e0	2992	InitTrialEditor	JP main entry call 800cd2e4; reset/resume state, stage labels, thumbnail/interface/model archives, camera and cursor setup; exact C and 197 resource-string rodata bytes
 800cd290	1508	RunTrialMapEditor	JP resident session call 80045518; fade/input/tool/commands, settings placement rebuild, save/help/playtest/exit and resume flag; complete 1496-byte C draft, global-address reuse and register allocation remain
@@ -25,7 +25,7 @@
 800d0338	268	DrawTrialPatrolLine	JP route caller 800d1390; blue scratchpad line, packet copy, signed depth and OT publication; exact C
 800d0444	500	DrawTrialPlacementDot	JP HUD/route callers 800d07f8/800d108c; catalog categories to 2x2 marker colors, empty-slot return and null cursor marker; exact C
 800d0638	1124	DrawTrialEditorHUD	JP scene caller 800ce7ec; height bars, placement overview, unclamped cursor box and mode-specific hints; exact C with 12-byte initial RECT/color and eight-short height-bar table
-800d0a9c	692	DrawTrialEditorPlacement	JP scene caller 800cef74; patrol visibility exceptions for catalog kinds 18/19, category models, cell height and first-command facing, larger document kind 144; exact C with 32-byte placement/document scales
+800d0a9c	692	DrawTrialEditorPlacement	JP scene caller 800cef74; patrol visibility exceptions for catalog kinds 18/19, category models, cell height and first-command facing, larger document kind 144; exact C with 32-byte placement/document scales; resident catalog now owned, absent kind-255 terminator preserved
 800d0d50	1968	DrawTrialEditorPatrol	JP tool/command callers 800cde84/800ce178; movement/action route models, projection/visibility and lines, preview progression and command budget; complete 1948-byte C draft, original 120-byte frame, expression reuse and scheduling differ
 800d1500	316	ControlTrialEditorTools	JP caller 800cdde8 supplies current working cell; camera then selected tool/cursor, live exit and mode-switch/validation gates; exact C
 800d163c	2444	EditTrialTerrain	JP caller 800d154c; terrain/object rotation, variant and palette changes, placement/removal and held-input repeat; exact C
@@ -35,7 +35,7 @@
 800d3240	1024	MoveTrialEditorCursor	JP caller 800d1590; cached cardinal directions, live repeat/mode/sound state, edge stops, half-cell eye/target motion and actual view update; exact C
 800d3640	1028	ControlTrialEditorCamera	JP caller 800d1518; exact button chords, terrain-view cycle, yaw/pitch/zoom motion and equality-only post-publication stops; exact C
 800d3a44	220	UpdateTrialEditorView	JP camera/editor calls including 800d2590/800d289c/800d299c/800d39b0; eye-target offset, actual X then Y rotations, live target reads and SDK view publication; exact C
-800d3b20	68	RemapTrialEditorInput	JP input-loop callers 800cd3a0/800cd418; signed orientation, fifteen-word row stride and unchecked four-bit index; exact C
+800d3b20	68	RemapTrialEditorInput	JP input-loop callers 800cd3a0/800cd418; signed orientation, fifteen-word row stride and unchecked four-bit index; exact C and 120-byte table; final-row index 15 reads command-mode flag at 800d40e8
 800d3b64	76	ApplyTrialTerrainVariant	JP callers 800d1d80/800d1f54/800d3d38; byte terrain selection then live definition height/action copies; exact C
 800d3bb0	420	CycleTrialTerrainVariant	JP callers 800d17b0/800d1824/800d1c2c; reversible variant wrap and placement/height gate; exact C
 800d3d54	84	GetTrialEditorCursorPosition	Complete JP leaf; no direct call/aligned pointer found in TRIAL.EXE or this overlay; signed cell coordinates to world X/Z, retains Y/pad; exact C

@@ -75,6 +75,10 @@ including resource initialization/shutdown, its command menu, save-before-exit
 prompt, cursor projection, panels, HUD, placement-model drawing and smaller
 control helpers. Its resource strings, panel/HUD initializers, height/slope
 tables, placement/preview scales and route-icon offsets also match.
+The resident 75-entry actor catalog and Japanese labels, twelve per-map actor
+lists, editor direction table, initial state and menu path now have matching
+C ownership too. The direction table's last-row overread and the catalog search's
+missing kind-255 terminator are documented without changing their instructions.
 All 42 functions in the provisional census now have complete source: 32 matches
 and ten nonmatching drafts. The main loop draft is 1,496 bytes against the
 original 1,508; the actor-choice builder and actor palette differ only in register

@@ -21228,3 +21228,69 @@ Required ./dev.sh ./Build check-all passes for all thirteen images, and
 ./dev.sh ./Build test passes all 37 build-tool tests plus Python lint/format
 for 297 files. The three drafts above are compiled separately for their stated
 sizes/differences and remain excluded from matching coverage.
+
+
+## Trial editor actor catalogs and initialized state (2026-11-27)
+
+Recovered from repository revision 3b633ad using the hash-verified Japanese
+TRIAL.EXE (load 80012000, 2048-byte header, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e) and
+trial/mapmake.bin (load 800cc2c8, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528).
+This increment imports no sibling code or knowledge; identities follow the
+existing T2 consumers, its original table bytes and Japanese strings.
+
+| Source | Original span | Contents and static evidence |
+| --- | --- | --- |
+| src/trial.exe/editor_actor_kinds.c | 8007afa0, 252 data bytes | Twelve byte lists, compiler alignment and pointer table at 8007b06c; FindTrialEditorActorKind, BuildTrialEditorActorChoices and ResetTrialMissionPlacements index by mission map |
+| src/trial.exe/editor_actor_catalog.c | 8007b09c, 600 data bytes; 80013434, 805 rodata bytes; 800840f8, 155 sdata bytes | 75 eight-byte kind/category/name records; Shift-JIS labels with readable Japanese comments; placement, palette and HUD consumers |
+| src/trial/mapmake.bin/menu_path.c | 800cc390, 20 data bytes | MENU.EXE path passed to LaunchExecutable by editor reset-chord paths |
+| src/trial/mapmake.bin/initial_state.c | 800d4058, 22 data bytes | Eleven initial short repeat counters, tool/palette/selection fields, each already bound to T2 accesses |
+| src/trial/mapmake.bin/direction_map.c | 800d4070, 120 data bytes | Four camera-relative rows of fifteen unsigned shorts; RemapTrialEditorInput at 800d3b20 |
+| src/trial/mapmake.bin/command_state.c | 800d40e8, two data bytes | Command-menu terrain-mode flag, initialized to zero and written at command entry |
+| src/trial/mapmake.bin/palette_rotation.c | 800d411c, two data bytes | Selected-model spin retained by the terrain-palette renderer |
+
+The twelve map-list identities follow the existing TrialMenuMapNames order:
+dojo, village, castle, mountain, lake, island, town, bamboo forest, cave, giant
+ship, western castle and office. Entries 0..8 serve mission-required placements;
+entry 9 supplies the map-dependent opponent, and later entries supply optional
+placements. Each byte list really ends with 255. FindTrialEditorActorKind keeps
+its zero-kind special case and its one-based result, including returning one
+for an absent kind. Duplicate 237 entries in the western castle and office lists
+are retained. Normal compiler alignment reproduces the list gaps without padding
+objects or compiler-specific attributes.
+
+Correction to the previous placement-renderer entry: its sentinel branch is
+present in the instructions, but the named resident catalog has no kind-255
+terminator. The final named record at 8007b2ec is kind 147/category 13. The next
+three eight-byte groups at 8007b2f4/8007b2fc/8007b304 begin with signed short -1,
+then zero short/pointer fields; their ownership remains unresolved. The renderer
+uses signed halfword loads and compares against positive 255. Preserve this
+unchecked search/category access, and the unbounded kind searches in the palette
+and placement-dot renderer. This increment does not claim a complete catalog
+termination boundary or introduce a replacement guard.
+
+The direction table also establishes an indexed reader for the adjacent command
+flag despite there being no direct read of its symbol in the overlay. The original
+input remapper uses a fifteen-entry stride and an unchecked four-bit index. All
+four direction bits together select index 15: rows 0..2 read the next row's zero,
+while row 3 reads TrialEditorCommandTerrainMode at 800d40e8. The command menu sets
+that flag to one for terrain mode and zero otherwise. The code, table width and
+adjacency are unchanged; the final-row result therefore retains this dependence.
+Two alignment bytes at 800d406e and 800d411e, plus the ten bytes at
+800d40ea..800d40f4, remain preserved outside this source increment. No speculative
+meaning or initialized-data ownership is assigned to those ten bytes.
+
+Static matching probes for the scene bias expression, actor-choice initialization
+order, actor-palette index width and shared clamp did not produce new function
+matches. Their canonical drafts and coverage counts remain unchanged. Results
+stay ignored under .build/trial-renderer-matching-20261127/; no dummy locals,
+register pinning, volatile accesses or per-function compiler flags were added.
+New data comparisons and required build-tool logs are ignored under
+.build/trial-editor-data-20261127/. No SDK implementations or game runtime checks
+are added or run. Complete game-code/data ownership remains unfinished.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. Individual data comparisons also pass for every declared span.
+No game runtime checks were added or run.

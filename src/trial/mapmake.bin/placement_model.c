@@ -12,6 +12,8 @@ void DrawTrialEditorPlacement(ModelPart *part, TrialMapCell *cell)
         cell->placement != TrialEditorPatrolPlacement &&
         kind != TRIAL_PLACEMENT_KEI && kind != TRIAL_PLACEMENT_SEKIYA)
         return;
+    /* The named catalog has no kind-255 terminator. Retain the original search
+     * and its unchecked category access if the requested kind is absent. */
     for (i = 0; TrialEditorActorDescriptions[i].kind != 255; i++)
         if (TrialEditorActorDescriptions[i].kind == kind)
             break;

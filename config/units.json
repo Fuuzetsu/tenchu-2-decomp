@@ -9276,6 +9276,30 @@
         "start": "0x67d9c",
         "size": 116
       }
+    },
+    {
+      "source": "src/trial.exe/editor_actor_kinds.c",
+      "functions": [],
+      "data": {
+        "start": "0x697a0",
+        "size": 252
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_actor_catalog.c",
+      "functions": [],
+      "data": {
+        "start": "0x6989c",
+        "size": 600
+      },
+      "rodata": {
+        "start": "0x1c34",
+        "size": 805
+      },
+      "sdata": {
+        "start": "0x728f8",
+        "size": 155
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -9908,6 +9932,46 @@
       "data": {
         "start": "0x7e98",
         "size": 16
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/menu_path.c",
+      "functions": [],
+      "data": {
+        "start": "0xc8",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/initial_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7d90",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/direction_map.c",
+      "functions": [],
+      "data": {
+        "start": "0x7da8",
+        "size": 120
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/command_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e20",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/palette_rotation.c",
+      "functions": [],
+      "data": {
+        "start": "0x7e54",
+        "size": 2
       }
     }
   ],

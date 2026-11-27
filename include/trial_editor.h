@@ -101,7 +101,8 @@ extern char *TrialEditorTerrainLabels;
 extern void *TrialEditorFogImageData;
 extern char TrialEditorResourcePath[64];
 extern short TrialEditorResume, TrialEditorCommandSelection;
-/* Written by the command menu; no direct reads found in this overlay. */
+/* Written by the command menu. Also reached by the direction table's unchecked
+ * final-row index 15 when all four direction bits are set. */
 extern short TrialEditorCommandTerrainMode;
 /* Initialized on a fresh editor entry; no other direct overlay accesses found. */
 extern VECTOR TrialEditorAuxiliaryVector0, TrialEditorAuxiliaryVector1;
