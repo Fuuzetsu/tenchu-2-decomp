@@ -37,7 +37,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 485 |
-| TRIAL.EXE | 434 |
+| TRIAL.EXE | 453 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,13 +49,17 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,317 |
+| Total, counting shared functions once per image | 1,336 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 41 game/engine
-drafts and six handwritten game functions; its boundary census is still partial.
+complete game source/data ownership or humanisation. TRIAL has 43 game/engine
+drafts and six handwritten game functions. Its bounded census has 502 reviewed
+entries and 27 remaining unclassified eight-byte bodies. Four null-returning item
+creators, fifteen inert dispatch handlers and the complete 29-entry item table
+now match. The count of drafts includes two existing shared bodies omitted from
+earlier reference counts; source matching has not regressed.
 The event module has four drafts, the game data module one, and the trial map
 editor four. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
@@ -185,9 +189,9 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
-The total of 1,353 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,317 game-code total.
-Matching C owns 620,812 text bytes in 997 units. All thirteen images pass exact
+The total of 1,372 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,336 game-code total.
+Matching C owns 620,964 text bytes in 1,011 units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18099,3 +18103,53 @@ remains active and incomplete. No game runtime checks are added or run.
 Required ./dev.sh ./Build check-all passes all thirteen exact images;
 ./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
 297 files. Matching and humanisation remain the only game completion criteria.
+
+## Trial item dispatch and shared engine gaps (2026-11-27)
+
+Starting from f169e4f, nineteen original trial item bodies add 152 matching text
+bytes. The four grenade/sleeping-bomb/smoke-bomb/poisoned-rice creation entries
+return null, while fifteen item-table handlers are empty. Their retained wall
+controller calls and the item dispatch table establish their roles. These are
+the original disabled trial behaviors, fully represented in C. The shared main
+29-entry ItemHandlers initializer also matches all 116 trial data bytes with
+verified trial bindings. No SDK implementation changes are added.
+
+The CreateModelFragments draft now uses a named fixed fragment count and face
+budget. Both main and trial still emit the original 1,720-byte body and 152-byte
+frame. Eighteen instruction words differ, down from thirty: basis/budget register
+allocation and initial constant scheduling remain. Its ordered RNG calls, repeated
+u0 overwrite, unused midpoint stores and strict face-advance division test are
+unchanged. It remains outside matching coverage; no artificial padding or register
+constraints were introduced.
+
+The trial reference inventory now includes the already known FindDiscFile and
+ClampInt drafts. FindDiscFile's original 1,380-byte body differs from GAME only
+at verified code/data relocations; the newly recorded trial globals permit its
+independent static link. Its C output is 1,384 bytes with a 56-byte frame versus
+64 original. ClampInt's 36 original bytes are identical between images, while
+its shared C draft remains 40 bytes. These omissions correct the trial draft
+count from 41 to 43; they add no matching source.
+
+The bounded 800146c0..800595f8 census now has 502 reviewed entries among 529
+proposals: 453 matching game C functions, 43 complete drafts and six handwritten
+game functions. The other 27 entries are eight-byte bodies with unresolved roles.
+There are no uncovered text gaps or in-region calls without entries. The one
+extent disagreement is the known automatic merge of SystemOut with DebugMenu;
+the reviewed split is retained. This is not a complete image/data ownership audit.
+
+Overall matching C reaches 1,336 game plus 36 retained SDK functions / 620,964
+text bytes in 1,011 units. TRIAL owns 201,340 C text bytes in 338 units and 25,968
+data bytes in 29 data-only units. Overall data becomes 97,723 bytes in 136
+data-only units; rodata and sdata remain 8,001 and 1,104 bytes. GAME, overlays and
+standalone function counts are unchanged.
+
+Static evidence is ignored under .build/engine-matching-20261127/. Continue the
+remaining main/trial matching and humanisation, the 27 trial identities, four
+menu-overlay drafts, standalone gaps and complete readable data ownership. The
+full goal remains active and incomplete. No game runtime checks are added or run.
+
+The three trial modules contain no direct calls or aligned stored pointers to
+the 27 remaining entries. That narrows their static-reference evidence without
+assigning speculative names. Required ./dev.sh ./Build check-all passes all
+thirteen exact images; ./dev.sh ./Build test passes 37 build-tool tests and
+Python lint/format for 297 files.

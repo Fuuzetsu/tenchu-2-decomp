@@ -16,11 +16,12 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
     ModelFragment *fragment;
     ModelHeader *header = model->header;
     ModelFace *face;
-    int i, threshold, random, column, row;
+    int i, face_budget, random, column, row;
+    int fragment_count = 64;
 
     system = valloc(sizeof(*system));
     fragment = system->fragments;
-    system->count = 64;
+    system->count = fragment_count;
     system->gravity = gravity;
     PushMatrix();
     face = header->faces;
@@ -28,8 +29,10 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
     setVector(&center, (bounds[0].vx + bounds[1].vx) >> 1,
               (bounds[0].vy + bounds[1].vy) >> 1,
               (bounds[0].vz + bounds[1].vz) >> 1);
-    threshold = 64;
-    for (i = 0; i < 64; i++) {
+    face_budget = fragment_count;
+    /* Spread the fixed fragment pool over the model faces using the original
+     * integer division and strict boundary test below. */
+    for (i = 0; i < fragment_count; i++) {
         fragment->is_quad = 0;
         setPolyGT3(&fragment->polygon.triangle);
         /* Retail overwrites u0 for all six samples, leaving the other UVs intact. */
@@ -100,9 +103,9 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
         fragment->velocity.vz = (direction.vz * speed) >> 12;
         fragment->velocity.spin = -22;
         fragment++;
-        if (threshold / header->face_count < i) {
+        if (face_budget / header->face_count < i) {
             face++;
-            threshold += 64;
+            face_budget += fragment_count;
         }
     }
     PopMatrix();

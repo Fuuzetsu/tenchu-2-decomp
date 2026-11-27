@@ -20943,3 +20943,91 @@ Address displacements, temporary registers and SaveState base scheduling still
 differ, so this body remains unintegrated. No assembly or image bytes were copied
 into C to obtain either result. All evidence here is static; no runtime check is
 used or required.
+
+## Trial retained item entries and shared engine reconciliation (2026-11-27)
+
+The hash-verified Japanese TRIAL.EXE supplies all new instruction and data
+comparisons. Static evidence is ignored under .build/engine-matching-20261127/.
+Nineteen functions add 152 text bytes: each is an original two-instruction entry,
+either returning null or returning without touching state. No replacement behavior
+or instruction-byte embedding is used.
+
+The existing matching ControlCurrentActorWall source in src/game.exe/actor_wall.c
+and its trial instructions at 80025844..800258a0 identify four retained calls:
+ThrowActorGrenade at 80040560 (call 8002584c, item 6), ThrowActorSleepingBomb at
+80040630 (80025864, item 18), ThrowActorSmokeBomb at 800405b0 (8002587c, item 10)
+and ThrowActorPoisonedRice at 800405c0 (80025894, item 11). Their arguments agree
+with include/item.h and all four original bodies return zero without effects.
+
+The original ItemHandlers table at 8007959c has 29 four-byte entries and ends at
+the separately bound CameraPoses at 80079610. Its verified live handlers anchor
+the same slot order as GAME's src/game.exe/item_dispatch_data.c. That complete
+initializer now reproduces all 116 trial data bytes. UpdateItems dispatches through
+this table using each slot's handler index. The fifteen formerly unowned entries
+are empty functions, retaining their distinct original addresses:
+
+| Handler | Slot | Trial address |
+| --- | ---: | --- |
+| ControlGrenade | 3 | 80040568 |
+| ControlMine | 4 | 80040578 |
+| ControlFireBlast | 23 | 80040588 |
+| ControlPoisonDart | 10 | 80040598 |
+| ControlFireArrow | 7 | 800405a8 |
+| ControlSmokeBomb | 9 | 800405b8 |
+| ControlPoisonedRice | 5 | 800405d0 |
+| ControlInvisibility | 13 | 800405e0 |
+| ControlConfusionPowder | 11 | 800405f0 |
+| ActivateItemPickup | 19 | 80040608 |
+| ControlTeleport | 15 | 80040618 |
+| ControlFireBreath | 12 | 80040628 |
+| ControlSleepingBomb | 14 | 80040638 |
+| ControlResurrection | 21 | 80040650 |
+| ControlItemUnlock | 27 | 80040660 |
+
+The existing mine-placement and resurrection null-return bodies remain exact
+when their adjacent dispatch handlers are placed in the same source units.
+The descriptive identities follow T2 callers and table roles, not debug symbols.
+Other null-return entries between these handlers remain unclassified;
+adjacency alone is not used to assert creator names or signatures.
+
+CreateModelFragments at GAME 80045b98 and TRIAL 80038488 has an improved shared
+nonmatching draft. A fixed integer fragment_count supplies the header, pool loop
+and per-face budget increment; face_budget retains the original division and
+strict comparison. Both outputs remain 1,720 bytes with a 152-byte frame, now
+with eighteen differing instruction words rather than thirty. The remaining
+initial scheduling and basis/budget registers are explicit unresolved work.
+No new main-game matching function is claimed.
+
+Two omitted reference entries are reconciled without claiming a new match.
+The original ClampInt at trial 8002ec28 is byte-identical to GAME 8002f604 for
+all 36 bytes. FindDiscFile at trial 80015bc4 has the same 1,380-byte body as GAME
+800155c0 after the actual call/global/internal-jump relocations. All instruction
+registers, non-address constants and relative branches are unchanged. Its existing
+shared draft now links independently for trial with these verified globals:
+
+- GP+44/48: volume file and directory counts at 80083a88/80083a8c.
+- Directories 80084408, eight 2,048-byte cache pages 80084c08, eight sector words
+  80088c08, eight LRU shorts 80088c28 and disc-file metadata 80088c38.
+- Current page/sector/slot at GP+75c/760/764 (800841a0/800841a4/800841a8),
+  seek-position bytes at 800841ac and the volume path at 80012070.
+
+Both original call targets and these accesses corroborate the relocation map.
+The trial draft emits 1,384 bytes with a 56-byte rather than 64-byte frame;
+its differences still preclude integration. ClampInt remains 40 rather than 36
+C bytes. Accounting for these already existing drafts corrects the trial total
+from 41 to 43. The bounded census now reviews 502 of 529 proposed entries;
+27 remaining eight-byte entries and complete data ownership stay open. The one
+automatic extent conflict is the previously reviewed SystemOut/DebugMenu split.
+
+The reused source is this repository's existing game code at f169e4f; no sibling
+implementation or library implementation is imported. All checks in this increment
+are source/build/disassembly comparisons and build-tool tests, with no game
+runtime validation.
+
+A separate static scan of the three hash-verified trial modules finds no direct
+calls in their declared code regions and no aligned stored pointers anywhere in
+those modules to the 27 remaining unclassified host entries. This does not infer
+roles from absent references or prove absence of computed indirect targets.
+The raw scan result is ignored as unclassified-module-references.json alongside
+the current bounded inventory. All thirteen image comparisons and required
+build-tool tests/lint/format pass for this increment.

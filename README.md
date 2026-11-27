@@ -45,13 +45,16 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,317 matching game C functions across thirteen images**, counting shared
+There are **1,336 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 434 matching game
-functions and 41 complete nonmatching game drafts. Its settings reset, two-byte
-name trimming/cursor helpers and font-code lookup match; mission-record insertion
+currently identified game-region boundaries. TRIAL.EXE has 453 matching game
+functions and 43 complete nonmatching game drafts. Its four null-returning item
+creators, fifteen inert dispatch handlers and full 29-entry item table now match.
+The draft count includes the existing disc-lookup and clamp bodies omitted from
+earlier counts. Its settings reset, two-byte name trimming/cursor helpers and
+font-code lookup match; mission-record insertion
 has a complete draft and the record fields now have verified types. Text-span,
 centered, time/number and full-width renderers also match, together with seven
 card-status notices and their activity indicator. Three confirmation wrappers

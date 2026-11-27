@@ -337,7 +337,7 @@
 80045800	644	DrawSleepGasSpriteEffect	Descriptive name; JP radial X/Z expansion, two-stage color clamp and retained rotation/frame/clock; exact C
 80045a84	172	CreateFragmentEffect	Descriptive name; JP pool registration, fragment allocation arguments and payload layout; exact C
 80045b30	104	DrawFragmentEffect	Descriptive name; JP draw/integrate before post-increment lifetime test and heap/list cleanup; exact C
-80045b98	1720	CreateModelFragments	Reviewed full JP body/callers and nonmatching/game.exe/fragment_init.c; complete behavior-checked C draft, not matching coverage
+80045b98	1720	CreateModelFragments	Complete nonmatching/game.exe/fragment_init.c emits 1720 bytes and original 152-byte frame; fixed fragment count and face budget leave 18 differing instruction words in basis/budget registers and scheduling
 80046250	992	DrawModelFragments	Descriptive name; JP triangle/quad projection packets, cumulative rotation and narrowed gravity; exact C plus 32-byte identity initializer
 80046630	416	SpawnDispersingSmoke	Descriptive name; JP velocity narrowing, color variants and all-eight-slot RNG setup even for a single displayed puff; exact C
 800467d0	964	DrawDispersingSpriteEffect	Descriptive name; JP independent base colors with common fade, three-axis spread, pre-draw animation and emitter integration; exact C

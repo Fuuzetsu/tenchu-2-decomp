@@ -256,7 +256,7 @@
 8003806c	752	SpawnWaterSplash	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038374	172	CreateFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038420	104	DrawFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-80038488	1720	CreateModelFragments	Complete shared GAME.EXE C draft; verified trial calls/data, pending exact register allocation
+80038488	1720	CreateModelFragments	Complete 1720-byte shared GAME.EXE C draft with original 152-byte frame; fixed fragment count and face budget narrowed the gap to 18 instruction words in basis/budget registers and scheduling
 80038b40	992	DrawModelFragments	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038f20	416	SpawnDispersingSmoke	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800390c0	964	DrawDispersingSpriteEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -555,3 +555,27 @@
 # Trial mission save-list and transfer controllers.
 80052e98	4032	UpdateTrialMissionSaveList	Complete nonmatching/trial.exe/menu_save_list.c emits 4016 bytes; eight rows, new-file/overwrite paths, card refresh/scroll state, header/checksum setup and all drawing retained; branching/scheduling/register differences remain
 800568e0	2448	UpdateTrialFileTransfer	Exact C in src/trial.exe/menu_file_transfer.c; directory metadata reads, format/accept/create/write and notices; separate refresh/accept flag writes preserved through original statement order
+
+# Retained trial item creators and inert dispatch entries.
+80040560	8	ThrowActorGrenade	Exact src/trial.exe/item_grenade.c; original null return, retained wall-item caller at 8002584c, item 6; no item object is created
+80040568	8	ControlGrenade	Exact src/trial.exe/item_grenade.c; ItemHandlers[3] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040578	8	ControlMine	Exact src/trial.exe/item_mine.c; ItemHandlers[4] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040588	8	ControlFireBlast	Exact src/trial.exe/fire_blast_control.c; ItemHandlers[23] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040598	8	ControlPoisonDart	Exact src/trial.exe/poison_dart_control.c; ItemHandlers[10] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+800405a8	8	ControlFireArrow	Exact src/trial.exe/fire_arrow_control.c; ItemHandlers[7] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+800405b0	8	ThrowActorSmokeBomb	Exact src/trial.exe/item_smoke_bomb.c; original null return, retained wall-item caller at 8002587c, item 10; no item object is created
+800405b8	8	ControlSmokeBomb	Exact src/trial.exe/item_smoke_bomb.c; ItemHandlers[9] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+800405c0	8	ThrowActorPoisonedRice	Exact src/trial.exe/poisoned_rice_launch.c; original null return, retained wall-item caller at 80025894, item 11; no item object is created
+800405d0	8	ControlPoisonedRice	Exact src/trial.exe/poisoned_rice_control.c; ItemHandlers[5] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+800405e0	8	ControlInvisibility	Exact src/trial.exe/invisibility_control.c; ItemHandlers[13] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+800405f0	8	ControlConfusionPowder	Exact src/trial.exe/confusion_powder_control.c; ItemHandlers[11] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040608	8	ActivateItemPickup	Exact src/trial.exe/item_activate.c; ItemHandlers[19] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040618	8	ControlTeleport	Exact src/trial.exe/teleport_control.c; ItemHandlers[15] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040628	8	ControlFireBreath	Exact src/trial.exe/fire_breath_control.c; ItemHandlers[12] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040630	8	ThrowActorSleepingBomb	Exact src/trial.exe/item_sleeping_bomb.c; original null return, retained wall-item caller at 80025864, item 18; no item object is created
+80040638	8	ControlSleepingBomb	Exact src/trial.exe/item_sleeping_bomb.c; ItemHandlers[14] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040650	8	ControlResurrection	Exact src/trial.exe/actor_resurrect.c; ItemHandlers[21] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+80040660	8	ControlItemUnlock	Exact src/trial.exe/item_unlock.c; ItemHandlers[27] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
+# Existing shared drafts omitted from earlier trial reference counts.
+80015bc4	1380	FindDiscFile	Complete nonmatching/game.exe/file_disc.c; all original differences from GAME are verified code/data relocations; independently linked trial draft emits 1384 bytes with a 56-byte rather than 64-byte frame; original retry/cache/LRU behavior retained
+8002ec28	36	ClampInt	Complete nonmatching/game.exe/clamp_int.c; original is byte-identical to GAME's 36-byte wrapped-subtraction clamp; draft remains 40 bytes with different branches/registers

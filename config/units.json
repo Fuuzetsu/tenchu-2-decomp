@@ -7637,18 +7637,20 @@
     },
     {
       "start": "0x2ed70",
-      "size": 8,
+      "size": 16,
       "source": "src/trial.exe/item_mine.c",
       "functions": [
-        "PlaceActorMine"
+        "PlaceActorMine",
+        "ControlMine"
       ]
     },
     {
       "start": "0x2ee48",
-      "size": 8,
+      "size": 16,
       "source": "src/trial.exe/actor_resurrect.c",
       "functions": [
-        "ResurrectActor"
+        "ResurrectActor",
+        "ControlResurrection"
       ]
     },
     {
@@ -9150,6 +9152,129 @@
       "sdata": {
         "start": "0x72714",
         "size": 12
+      }
+    },
+    {
+      "start": "0x2ed60",
+      "size": 16,
+      "source": "src/trial.exe/item_grenade.c",
+      "functions": [
+        "ThrowActorGrenade",
+        "ControlGrenade"
+      ]
+    },
+    {
+      "start": "0x2ed88",
+      "size": 8,
+      "source": "src/trial.exe/fire_blast_control.c",
+      "functions": [
+        "ControlFireBlast"
+      ]
+    },
+    {
+      "start": "0x2ed98",
+      "size": 8,
+      "source": "src/trial.exe/poison_dart_control.c",
+      "functions": [
+        "ControlPoisonDart"
+      ]
+    },
+    {
+      "start": "0x2eda8",
+      "size": 8,
+      "source": "src/trial.exe/fire_arrow_control.c",
+      "functions": [
+        "ControlFireArrow"
+      ]
+    },
+    {
+      "start": "0x2edb0",
+      "size": 16,
+      "source": "src/trial.exe/item_smoke_bomb.c",
+      "functions": [
+        "ThrowActorSmokeBomb",
+        "ControlSmokeBomb"
+      ]
+    },
+    {
+      "start": "0x2edc0",
+      "size": 8,
+      "source": "src/trial.exe/poisoned_rice_launch.c",
+      "functions": [
+        "ThrowActorPoisonedRice"
+      ]
+    },
+    {
+      "start": "0x2edd0",
+      "size": 8,
+      "source": "src/trial.exe/poisoned_rice_control.c",
+      "functions": [
+        "ControlPoisonedRice"
+      ]
+    },
+    {
+      "start": "0x2ede0",
+      "size": 8,
+      "source": "src/trial.exe/invisibility_control.c",
+      "functions": [
+        "ControlInvisibility"
+      ]
+    },
+    {
+      "start": "0x2edf0",
+      "size": 8,
+      "source": "src/trial.exe/confusion_powder_control.c",
+      "functions": [
+        "ControlConfusionPowder"
+      ]
+    },
+    {
+      "start": "0x2ee08",
+      "size": 8,
+      "source": "src/trial.exe/item_activate.c",
+      "functions": [
+        "ActivateItemPickup"
+      ]
+    },
+    {
+      "start": "0x2ee18",
+      "size": 8,
+      "source": "src/trial.exe/teleport_control.c",
+      "functions": [
+        "ControlTeleport"
+      ]
+    },
+    {
+      "start": "0x2ee28",
+      "size": 8,
+      "source": "src/trial.exe/fire_breath_control.c",
+      "functions": [
+        "ControlFireBreath"
+      ]
+    },
+    {
+      "start": "0x2ee30",
+      "size": 16,
+      "source": "src/trial.exe/item_sleeping_bomb.c",
+      "functions": [
+        "ThrowActorSleepingBomb",
+        "ControlSleepingBomb"
+      ]
+    },
+    {
+      "start": "0x2ee60",
+      "size": 8,
+      "source": "src/trial.exe/item_unlock.c",
+      "functions": [
+        "ControlItemUnlock"
+      ]
+    },
+    {
+      "source": "src/game.exe/item_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x67d9c",
+        "size": 116
       }
     }
   ],

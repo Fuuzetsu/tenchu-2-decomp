@@ -1337,3 +1337,34 @@ PROVIDE(TrialMenuPresetRecords = 0x80083f2c);
 PROVIDE(TrialMenuSelectedCharacter = 0x80083f08);
 PROVIDE(TrialMenuPlayedPreset = 0x80083f2a);
 PROVIDE(TrialMenuPresetCodeSeeds = 0x80083f30);
+
+/* Retained trial item handlers, identified by the 29-slot dispatch table. */
+PROVIDE(ControlGrenade = 0x80040568);
+PROVIDE(ControlMine = 0x80040578);
+PROVIDE(ControlFireBlast = 0x80040588);
+PROVIDE(ControlPoisonDart = 0x80040598);
+PROVIDE(ControlFireArrow = 0x800405a8);
+PROVIDE(ControlSmokeBomb = 0x800405b8);
+PROVIDE(ControlPoisonedRice = 0x800405d0);
+PROVIDE(ControlInvisibility = 0x800405e0);
+PROVIDE(ControlConfusionPowder = 0x800405f0);
+PROVIDE(ActivateItemPickup = 0x80040608);
+PROVIDE(ControlTeleport = 0x80040618);
+PROVIDE(ControlFireBreath = 0x80040628);
+PROVIDE(ControlSleepingBomb = 0x80040638);
+PROVIDE(ControlResurrection = 0x80040650);
+PROVIDE(ControlItemUnlock = 0x80040660);
+
+/* Volume lookup globals, relocated from the complete shared lookup body. */
+PROVIDE(VolumeFileCount = 0x80083a88);
+PROVIDE(VolumeDirectoryCount = 0x80083a8c);
+PROVIDE(VolumeDirectories = 0x80084408);
+PROVIDE(VolumeCache = 0x80084c08);
+PROVIDE(VolumeCacheSectors = 0x80088c08);
+PROVIDE(VolumeCacheLRU = 0x80088c28);
+PROVIDE(VolumeCacheSlot = 0x800841a8);
+PROVIDE(VolumePage = 0x800841a0);
+PROVIDE(VolumeSector = 0x800841a4);
+PROVIDE(VolumeSeekPosition = 0x800841ac);
+PROVIDE(VolumeDiscFile = 0x80088c38);
+PROVIDE(VolumeDiscPath = 0x80012070);
