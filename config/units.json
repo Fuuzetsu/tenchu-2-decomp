@@ -9784,6 +9784,17 @@
         "start": "0x6899c",
         "size": 16
       }
+    },
+    {
+      "start": "0x476b0",
+      "size": 648,
+      "source": "src/menu.exe/font_glyph.c",
+      "functions": [
+        "DrawMenuGlyph"
+      ],
+      "gp_externs": [
+        "MenuFontSprite"
+      ]
     }
   ],
   "trial/datamng.bin": [
@@ -12024,6 +12035,17 @@
         "start": "0xd14",
         "size": 69
       }
+    },
+    {
+      "start": "0xb15c",
+      "size": 648,
+      "source": "src/menu.exe/font_glyph.c",
+      "functions": [
+        "DrawMenuGlyph"
+      ],
+      "gp_externs": [
+        "MenuFontSprite"
+      ]
     }
   ],
   "save.exe": [
@@ -12696,6 +12718,17 @@
         "start": "0x858",
         "size": 69
       }
+    },
+    {
+      "start": "0x4728",
+      "size": 648,
+      "source": "src/menu.exe/font_glyph.c",
+      "functions": [
+        "DrawMenuGlyph"
+      ],
+      "gp_externs": [
+        "MenuFontSprite"
+      ]
     }
   ],
   "slps_030.40": [

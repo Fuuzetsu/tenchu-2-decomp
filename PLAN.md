@@ -37,19 +37,19 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 491 |
-| TRIAL.EXE | 483 |
+| TRIAL.EXE | 484 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 46 |
 | trial/mapmake.bin | 32 |
-| MENU.EXE | 122 |
-| SAVE.EXE | 74 |
+| MENU.EXE | 123 |
+| SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,395 |
+| Total, counting shared functions once per image | 1,398 |
 
 One hundred forty-two actor action codes now have verified names, including the combat
 combo branches, guard/recoil, standing and crouching dodges, crouching turn,
@@ -72,9 +72,9 @@ The downed-to-death handoff still changes the state without replacing the action
 GAME.EXE also has 23 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 40 game/engine
+complete game source/data ownership or humanisation. TRIAL has 39 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 483 matching C, 40 drafts and six handwritten functions. Twenty-seven
+entries: 484 matching C, 39 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -116,8 +116,8 @@ text matches in MENU/SAVE, and the custom
 save checksum matches in MENU/SAVE and the trial menu-layout module. Text drawing,
 extended-glyph lookup, bitmap expansion and font-region initialization match in
 MENU/SAVE/TRIAL, as does the 432-byte glyph allocator. Its per-frame cursor is
-now named in the shared presentation routine. The glyph renderer has a complete
-648-byte draft, with eight register-allocation differences in each image. SAVE
+now named in the shared presentation routine. The complete 648-byte glyph
+renderer now matches in all three images, including its saved registers. SAVE
 also shares the existing region setter. Further screen/control flows, card
 dialogs and complete game-code inventories remain
 outstanding. The eleven game-side movie streaming functions now match in each
@@ -137,8 +137,8 @@ layout/stage-order data match; the records controller is a complete draft.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 122 matching C, six
-handwritten functions and eleven complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 123 matching C, six
+handwritten functions and ten complete drafts. The separate narrated
 prologue has a complete draft. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
 The mission selector has a complete readable draft, with matching layout,
@@ -150,7 +150,7 @@ and the whole-image audit remain open.
 SAVE's startup, executable handoff, 960-column screen clear and original empty
 ordering compactor now match. Its image/cache/sprite/prompt helpers and audio
 lifecycle/bank/playback reuse exact existing source. The bounded save region
-has 80 reviewed entries: 74 matching C, one handwritten spline and five complete
+has 80 reviewed entries: 75 matching C, one handwritten spline and four complete
 drafts. The 5,288-byte save
 controller has a readable 5,240-byte draft covering creation, overwrite, format,
 continuation without saving and card-insertion retries. Full data ownership and
@@ -288,9 +288,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,431 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,395 game-code total.
-Matching C owns 644,216 text bytes in 1,061 units, plus 9,708 rodata, 1,396 sdata
+The total of 1,434 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,398 game-code total.
+Matching C owns 646,160 text bytes in 1,064 units, plus 9,708 rodata, 1,396 sdata
 and 124,675 data bytes with 207 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -19539,3 +19539,45 @@ test passes 37 build-tool tests and Python lint/format for 297 files. Both logs,
 verification.json and totals are retained in the ignored hurt-action evidence
 directory. No game runtime checks or SDK recovery ran. Matching the remaining
 105 draft instances and completing humanisation/source ownership remain open.
+
+
+## Shared glyph renderer match (2026-11-27)
+
+Starting from aabe318, DrawMenuGlyph now matches all 648 bytes in MENU at
+8010a95c, SAVE at 80191f28 and TRIAL at 80058eb0. The shared renderer moves from
+nonmatching/menu.exe/font_glyph.c to src/menu.exe/font_glyph.c and is registered
+for all three images with its existing MenuFontSprite GP access. All three
+function inventories now record exact C.
+
+Compiler intermediate dumps isolate the saved-register swap: the old expanded
+pixel pointer had three references and allocation priority 348, below the
+narrow-mode parameter's 597. Reusing the glyph-data pointer for the ASCII input
+and its expanded buffer raises it to five references / priority 1,162, giving
+it the original s4 while narrow mode occupies s5. Keeping the ASCII atlas base
+in its own scoped byte pointer also preserves the original address/arithmetic
+order. Both pointers carry actual data; no extra operation, helper, storage,
+fixed register or compiler exception is introduced.
+
+This adds three game-function instances and 1,944 text bytes / three units.
+MENU becomes 123 matches / ten drafts, SAVE 75 / four, TRIAL 484 / 39; GAME stays
+491 / 23. Totals become 1,398 game plus 36 retained SDK instances, 646,160 C
+text bytes / 1,064 units, 9,708 rodata, 1,396 sdata and 124,675 data bytes /
+207 data-only units. The remaining draft count falls from 105 to 102; 142
+verified actor-action names and all data/assembly ownership remain unchanged.
+
+Evidence is ignored under .build/glyph-register-trace-20261127/: baseline and
+matching compiler dumps, identical ordinary/diagnostic objects, register-allocation
+reports, readable candidates and independently linked exact comparisons with
+original image/span hashes. The equipment-selector diagnostic still has its
+single 240/-16 immediate difference at 800d17c4; its byte store retains the same
+low byte, but it is not an exact source match. That trace is ignored under
+.build/equipment-colour-trace-20261127/, with no source/type/profile change adopted.
+Continue the remaining game/engine and standalone/module gaps, humanisation and
+full source/data ownership; the goal remains active. No SDK recovery or game
+runtime check is added or run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored glyph-register evidence directory retains both logs,
+verification.json and verified aggregate totals. No game runtime checks or
+SDK recovery ran; the remaining matching/humanisation goal is incomplete.

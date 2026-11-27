@@ -532,7 +532,7 @@
 800581a0	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count
 80058294	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
 800591c0	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
-80058eb0	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
+80058eb0	648	DrawMenuGlyph	Exact shared C at src/menu.exe/font_glyph.c; all 648 bytes and original frame/register allocation; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
 80058b80	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
 # Shared presentation helpers: complete MENU/TRIAL instruction comparisons.
 8005854c	324	SetTrialMenuImageArchive	Exact shared C with 68 cache entries rather than MENU's 48; signed-short relocated archive count, live bounds, sprite/background cleanup and freeing order retained

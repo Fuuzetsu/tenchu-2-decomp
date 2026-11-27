@@ -23224,3 +23224,48 @@ test passes 37 build-tool tests and Python lint/format for 297 files. Both logs,
 verification.json and totals are retained in the ignored hurt-action evidence
 directory. No game runtime checks or SDK recovery ran. Matching the remaining
 105 draft instances and completing humanisation/source ownership remain open.
+
+
+## T2 shared glyph renderer exact source (2026-11-27)
+
+Primary evidence is the hash-verified JP MENU.EXE, SAVE.EXE and TRIAL.EXE from
+config/images.json. DrawMenuGlyph now matches all 648 bytes at 8010a95c,
+80191f28 and 80058eb0 respectively. The single readable source is
+src/menu.exe/font_glyph.c, using the default pinned compiler and the existing
+MenuFontSprite GP extern. config/units.json owns all three spans; image and
+span hashes are recorded in the ignored glyph-register-trace-20261127/matches.json.
+
+The ASCII branch's glyph-data pointer now holds the packed input before it
+receives ExpandMenuGlyph's upload buffer, while a separate byte pointer holds
+the ASCII atlas base. This preserves the original lookup scheduling and gives
+the upload buffer s4, leaving the narrow-mode parameter in s5. The wide branch
+retains its own bitmap pointer and exact Shift-JIS byte swap, BIOS/extended-table
+boundary and expansion call. Width narrowing, glyph allocation, quad coordinates,
+UV/tpage/CLUT packing, rectangle setup, GPU calls and ordering-table publication
+all retain their original instruction words and frame.
+
+Read-only ../tenchu-decomp-glitch-research/docs/compiler-facts.md and
+tools/regalloc.py at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 explain the global
+allocation priorities. Default and -da diagnostic objects are identical for
+both the old draft and matching source. The buffer changes from three references
+with live length 86 (priority 348) to five with the same live length (1,162).
+Narrow mode remains four references / live length 134 (597). The final allocation
+therefore places the buffer ahead of narrow mode, without affecting the other
+saved registers. The original and final dumps and pure analysis results are
+ignored under .build/glyph-register-trace-20261127/; no sibling CLI or build runs.
+
+Read-only ../tenchu-decomp/src/main.exe/draw_glyph_.c, its menu wrapper and
+src/trial.exe/UploadTrialGlyph.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulted for comparison. They use
+different atlas/texture layouts and do not supply this implementation or a
+verified T2 debug identity. Existing T2 reconstruction provenance remains
+applicable. BIOS/GPU/library calls stay opaque dependencies; this adds no SDK
+source. The equipment-selector compiler trace remains negative evidence for its
+one immediate mismatch, not a recovered function. No SDK type or compiler
+profile is changed and no game runtime check is run.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 37 build-tool tests and Python lint/format for
+297 files. The ignored glyph-register evidence directory retains both logs,
+verification.json and verified aggregate totals. No game runtime checks or
+SDK recovery ran; the remaining matching/humanisation goal is incomplete.

@@ -3,10 +3,10 @@
 
 long Krom2RawAdd2(unsigned short code);
 
-/* Complete shared renderer; S4/S5 allocation still differs in eight words. */
 int DrawMenuGlyph(unsigned short code, short x, short y, int narrow)
 {
-    unsigned long *pixels;
+    /* ASCII input bytes are replaced by the expanded upload buffer. */
+    void *glyph_data;
     POLY_FT4 *quad;
     RECT region;
     unsigned short font_x, font_y;
@@ -18,8 +18,8 @@ int DrawMenuGlyph(unsigned short code, short x, short y, int narrow)
         if (code < 33)
             return 0;
         bits = MenuAsciiGlyphs;
-        bits += (code - 33) * 15;
-        pixels = ExpandMenuGlyph(bits, narrow);
+        glyph_data = bits + (code - 33) * 15;
+        glyph_data = ExpandMenuGlyph(glyph_data, narrow);
     } else {
         unsigned char *bits;
         /* DrawMenuText packs the first Shift-JIS byte in the low byte. */
@@ -29,7 +29,7 @@ int DrawMenuGlyph(unsigned short code, short x, short y, int narrow)
             bits = (unsigned char *)Krom2RawAdd2(code);
         else
             bits = FindMenuExtendedGlyph(code);
-        pixels = ExpandMenuGlyph(bits, 0);
+        glyph_data = ExpandMenuGlyph(bits, 0);
     }
     quad = (POLY_FT4 *)GsGetWorkBase();
     setPolyFT4(quad);
@@ -50,7 +50,7 @@ int DrawMenuGlyph(unsigned short code, short x, short y, int narrow)
     region.x = font_x;
     region.y = font_y;
     DrawSync(0);
-    LoadImage(&region, pixels);
+    LoadImage(&region, glyph_data);
     addPrim(CurrentOrderingTable->org + 1, quad);
     GsSetWorkBase((unsigned char *)(quad + 1));
     return 0;

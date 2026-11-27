@@ -112,7 +112,7 @@
 80109b5c	244	ReadMenuCardDirectory	Exact shared C; two fifteen-entry directories, 40-byte stride, signed byte sizes rounded to 8192-byte blocks and live returned count
 80109c50	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
 8010ac6c	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
-8010a95c	648	DrawMenuGlyph	Complete shared C draft at nonmatching/menu.exe/font_glyph.c; original size and sequence, eight S4/S5 instruction differences; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
+8010a95c	648	DrawMenuGlyph	Exact shared C at src/menu.exe/font_glyph.c; all 648 bytes and original frame/register allocation; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
 
 # Menu sound lifecycle and bank ownership.
 801047fc	108	InitAudioSystem	Exact C; matches boot lifecycle after fourteen relocations across initialization/shutdown, with the menu bank-loading entry
