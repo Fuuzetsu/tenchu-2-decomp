@@ -21294,3 +21294,53 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. Individual data comparisons also pass for every declared span.
 No game runtime checks were added or run.
+
+
+## Exact main/trial model-fragment initializer (2026-11-27)
+
+Starting from repository revision 11d37f6, src/game.exe/fragment_init.c now owns
+all 1,720 original bytes of CreateModelFragments in GAME at 80045b98 and TRIAL
+at 80038488. It replaces the shared nonmatching draft. The original inputs are
+hash-verified GAME.EXE (SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b) and
+TRIAL.EXE (SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e),
+both with load 80012000 and 2048-byte PS-X headers. Existing caller, fragment
+record and draw/lifetime source evidence remains applicable.
+
+The prior C explicitly advanced a face budget by 64; its size and 152-byte frame
+matched, but eighteen words differed in the initial scheduling and basis/budget
+registers. The matching source instead holds a one-based face_number and compares
+(face_number * fragment_count) / header->face_count against the fragment index.
+It increments the face number only on the original strict-less-than transition.
+The fixed fragment_count remains 64 and supplies the header and pool loop. The
+pinned compiler converts that multiplication into the original running budget,
+initializes it after the loop's basis addresses and chooses the original registers.
+Every instruction now matches in both images without padding, unused added locals,
+volatile accesses, register constraints, compiler changes or per-function options.
+
+The complete body retains the original unused midpoint calculation, all RNG calls
+in order, six successive writes to triangle.u0, grayscale colour copies, integer
+centroid division, normalized basis, velocity narrowing and spin -22. The original
+signed divide instructions and zero-divisor trap remain identical. Existing SDK
+matrix, normalization, cross-product and RNG calls stay opaque dependencies; this
+increment recovers only the authored initializer. The other fragment effect/draw
+routines were already matching and their coverage is not counted again.
+
+Read-only T1 context searched: ../tenchu-decomp/src/main.exe/3DCTRL.C and its
+src/ and include/ trees at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. No matching T1
+fragment implementation or direct import was used. The source-form correction
+comes from T2's full instructions and the pinned compiler output. No sibling
+repository was modified.
+
+The ordinary count/type/layout probes are ignored under
+.build/main-fragment-budget-20261127/. Most retained eighteen or more instruction
+differences; moving the budget initialization into the loop initializer reduced
+that to seventeen without resolving allocation. The one-based face-number form
+then matched the whole function. Both image unit declarations now select the
+promoted source. Two historical checker source paths were updated only for the
+file move; those game runtime checkers were not run or extended.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. No game runtime checks were added or run.

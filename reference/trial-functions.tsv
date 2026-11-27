@@ -256,7 +256,7 @@
 8003806c	752	SpawnWaterSplash	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038374	172	CreateFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038420	104	DrawFragmentEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-80038488	1720	CreateModelFragments	Complete 1720-byte shared GAME.EXE C draft with original 152-byte frame; fixed fragment count and face budget narrowed the gap to 18 instruction words in basis/budget registers and scheduling
+80038488	1720	CreateModelFragments	Exact complete shared GAME.EXE C, 1720 bytes and original 152-byte frame; one-based face threshold retains strict division comparison, RNG order and repeated u0 writes; no SDK source recovery
 80038b40	992	DrawModelFragments	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80038f20	416	SpawnDispersingSmoke	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800390c0	964	DrawDispersingSpriteEffect	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

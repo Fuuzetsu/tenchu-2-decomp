@@ -2711,6 +2711,14 @@
       ]
     },
     {
+      "start": "0x34398",
+      "size": 1720,
+      "source": "src/game.exe/fragment_init.c",
+      "functions": [
+        "CreateModelFragments"
+      ]
+    },
+    {
       "start": "0x34a50",
       "size": 992,
       "source": "src/game.exe/fragment_draw.c",
@@ -7211,6 +7219,14 @@
       "functions": [
         "CreateFragmentEffect",
         "DrawFragmentEffect"
+      ]
+    },
+    {
+      "start": "0x26c88",
+      "size": 1720,
+      "source": "src/game.exe/fragment_init.c",
+      "functions": [
+        "CreateModelFragments"
       ]
     },
     {

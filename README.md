@@ -45,12 +45,12 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,351 matching game C functions across thirteen images**, counting shared
+There are **1,353 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
-separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
+separately. GAME.EXE has 486 matching game C functions, 28 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
-currently identified game-region boundaries. TRIAL.EXE has 453 matching game
-functions and 43 complete nonmatching game drafts. Its four null-returning item
+currently identified game-region boundaries. TRIAL.EXE has 454 matching game
+functions and 42 complete nonmatching game drafts. Its four null-returning item
 creators, fifteen inert dispatch handlers and full 29-entry item table now match.
 The draft count includes the existing disc-lookup and clamp bodies omitted from
 earlier counts. Its settings reset, two-byte name trimming/cursor helpers and
@@ -179,6 +179,10 @@ ownership for mission, item, actor, map and campaign loading: 89 named strings,
 with four terrain paths shared exactly by TRIAL. This adds 2,269 initialized data
 bytes without changing matching function counts.
 
+The complete 1,720-byte model-fragment initializer now matches in GAME and TRIAL.
+Its one-based face thresholds retain the fixed 64-fragment pool, strict division
+comparison, original RNG order and repeated writes to the first texture coordinate.
+
 Main-game map-object collision registration now matches all 564 bytes. Its
 separate non-solid branches retain the original halfword range test. Within the
 currently bounded main game region, the instruction inventory finds no uncovered
@@ -187,8 +191,8 @@ pointer targets belong to the drafted attack controller's switch table; this
 does not complete the whole-image code/data audit.
 
 All thirteen images rebuild exactly, including preserved unrecovered spans.
-GAME.EXE currently contains **503 recovered
-C functions / 281,060 text bytes**: 485 game-region functions and eighteen SDK
+GAME.EXE currently contains **504 recovered
+C functions / 282,780 text bytes**: 486 game-region functions and eighteen SDK
 functions. It also has 2,338 bytes of C-generated read-only data and 743 bytes of
 small data, alongside 42,962 initialized data bytes. The effect dispatcher includes 48 reviewed
 inline stack-switch instruction bytes within its C unit; the actor frame routine
@@ -201,7 +205,7 @@ Six reviewed handwritten functions / 8,164 text-section bytes are tracked separa
 (including the face renderer's 56-byte dispatch table). Nineteen reviewed SDK entries
 cover rotation, roots, normalization, matrices and stack/transform operations, adding
 3,800 bytes and bringing assembly to 11,964 bytes / twenty-two units;
-another 29 main-game bodies have complete nonmatching C drafts. All 520 currently
+another 28 main-game bodies have complete nonmatching C drafts. All 520 currently
 identified game-code boundaries now have reviewed source. This is the game-region
 census, not a completed SDK, data, indirect-call or whole-image audit.
 The complete `rsin`, `sin_1` and `rcos` bodies and their 1,025-entry quarter-sine
@@ -589,9 +593,9 @@ Carried fragment/quad sequences execute 90 dispatcher ticks, checking 2,647
 fragment packets and 48 supplied quad submissions through natural cleanup.
 Real pool/heap, RNG, matrix stack, normalization, cross products, rotation,
 multiplication and packet routines execute. Terrain replies, camera composition,
-projection and final quad/sprite submissions remain supplied. The complete shared
-fragment initializer remains a nonmatching draft: 1,720 bytes with 30 differing
-instruction words. It is independently executed, separate from exact coverage.
+projection and final quad/sprite submissions remain supplied. The shared
+fragment initializer subsequently reached an exact 1,720-byte C match in GAME
+and TRIAL through static instruction comparison on 2026-11-27.
 Trial's reviewed entries remain a partial census. These checks do not establish
 trial captures or ordinary play.
 Normal, ready and crouching controllers, status, stealth eligibility and item

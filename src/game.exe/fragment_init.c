@@ -16,7 +16,7 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
     ModelFragment *fragment;
     ModelHeader *header = model->header;
     ModelFace *face;
-    int i, face_budget, random, column, row;
+    int i, face_number, random, column, row;
     int fragment_count = 64;
 
     system = valloc(sizeof(*system));
@@ -29,9 +29,9 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
     setVector(&center, (bounds[0].vx + bounds[1].vx) >> 1,
               (bounds[0].vy + bounds[1].vy) >> 1,
               (bounds[0].vz + bounds[1].vz) >> 1);
-    face_budget = fragment_count;
-    /* Spread the fixed fragment pool over the model faces using the original
-     * integer division and strict boundary test below. */
+    face_number = 1;
+    /* Spread the fixed pool over one-based face thresholds. Keep the original
+     * integer division and strict boundary test after each fragment. */
     for (i = 0; i < fragment_count; i++) {
         fragment->is_quad = 0;
         setPolyGT3(&fragment->polygon.triangle);
@@ -103,9 +103,9 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
         fragment->velocity.vz = (direction.vz * speed) >> 12;
         fragment->velocity.spin = -22;
         fragment++;
-        if (face_budget / header->face_count < i) {
+        if ((face_number * fragment_count) / header->face_count < i) {
             face++;
-            face_budget += fragment_count;
+            face_number++;
         }
     }
     PopMatrix();

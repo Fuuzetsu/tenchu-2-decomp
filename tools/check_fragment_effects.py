@@ -693,7 +693,7 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before fragment checks")
-    draft = compile_fixture(ROOT / "nonmatching/game.exe/fragment_init.c", DRAFT)
+    draft = compile_fixture(ROOT / "src/game.exe/fragment_init.c", DRAFT)
     machines = [
         FragmentMachine(original),
         FragmentMachine(rebuilt),

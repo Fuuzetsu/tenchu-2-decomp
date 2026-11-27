@@ -219,7 +219,7 @@ def main():
     sources = independent_sources(symbols)
     images = ((original, ()), (rebuilt, ()), (rebuilt, sources))
     draft = compile_fixture(
-        ROOT / "nonmatching/game.exe/fragment_init.c",
+        ROOT / "src/game.exe/fragment_init.c",
         fragments.DRAFT,
         target="trial.exe",
     )

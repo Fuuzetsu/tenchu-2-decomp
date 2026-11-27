@@ -36,8 +36,8 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 485 |
-| TRIAL.EXE | 453 |
+| GAME.EXE | 486 |
+| TRIAL.EXE | 454 |
 | game/event.bin | 35 |
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
@@ -49,17 +49,19 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,351 |
+| Total, counting shared functions once per image | 1,353 |
 
-GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 28 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 43 game/engine
+complete game source/data ownership or humanisation. TRIAL has 42 game/engine
 drafts and six handwritten game functions. Its bounded census has 502 reviewed
 entries and 27 remaining unclassified eight-byte bodies. Four null-returning item
 creators, fifteen inert dispatch handlers and the complete 29-entry item table
 now match. The count of drafts includes two existing shared bodies omitted from
-earlier reference counts; source matching has not regressed.
+earlier reference counts; source matching has not regressed. The complete
+1,720-byte model-fragment initializer now matches in GAME and TRIAL, with its
+one-based face thresholds, strict comparison and original RNG/UV behavior intact.
 The event module has four drafts, the game data module one, and the trial map
 editor ten. The map editor has 32 matching functions / 18,516 text bytes,
 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
@@ -207,9 +209,9 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
-The total of 1,387 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,351 game-code total.
-Matching C owns 630,908 text bytes in 1,026 units, plus 9,027 rodata, 1,259 sdata
+The total of 1,389 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,353 game-code total.
+Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,259 sdata
 and 98,893 data bytes with 149 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -218,7 +220,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 29 main game/engine matching gaps, readability,
+Prioritize the 28 main game/engine matching gaps, readability,
 game data ownership and indirect-call boundaries, then the remaining game module,
 menu/save/boot and trial/editor code. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete
@@ -18334,3 +18336,32 @@ Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
 for 297 files. Individual data comparisons also pass for every declared span.
 No game runtime checks were added or run.
+
+
+## Main/trial model-fragment initializer matches (2026-11-27)
+
+Starting from 11d37f6, CreateModelFragments now matches its complete 1,720-byte
+body in GAME and TRIAL. A one-based face number expresses the original per-face
+threshold; the compiler reduces its multiplication by the fixed pool count to
+the original running budget. This resolves all eighteen register/scheduling
+differences while retaining the 152-byte frame, strict division comparison,
+original RNG order, repeated first-coordinate writes and remaining body bytes.
+The source moves to src/game.exe/fragment_init.c and both images build it normally.
+
+This adds two image-local game functions and 3,440 C text bytes. GAME now has
+486 matching game functions plus eighteen retained SDK functions, 282,780 C text
+bytes in 382 units, 28 complete game drafts and six handwritten game functions.
+TRIAL has 454 matching game functions plus eighteen retained SDK functions,
+203,060 C text bytes in 339 units, 42 complete game drafts and six handwritten
+game functions. Global matching C coverage is 1,353 game plus 36 retained SDK
+functions, 634,348 text bytes in 1,028 units. Data coverage is unchanged at
+9,027 rodata, 1,259 sdata and 98,893 data bytes in 149 data-only units.
+
+Evidence is ignored under .build/main-fragment-budget-20261127/. No SDK source,
+game runtime checks or compiler-only scaffolding are added. Remaining game/engine
+drafts, humanisation, data ownership and code boundaries stay in scope; continue
+those gaps. The full goal remains active and incomplete.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format
+for 297 files. No game runtime checks were added or run.
