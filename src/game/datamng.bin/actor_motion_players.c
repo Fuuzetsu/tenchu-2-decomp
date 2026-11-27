@@ -81,13 +81,13 @@ MotionRegistry CommonMotionRegistrations[74] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x10, 0x11, 0x12, 0xf3, 0xf4, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87. */
+/* Main-game actor kinds: 0x10, 0x11, 0x12, 0xf3, 0xf4, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87. */
 MotionRegistry SharedActorIdleMotions[2] = {
     {0x0000, 637, 0},
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x00. */
+/* Main-game actor kinds: 0x00. */
 MotionRegistry ActorMotions_rikimaru_00[74] = {
     {0x0000, 61, 0},
     {0x0003, 164, 0},
@@ -165,7 +165,7 @@ MotionRegistry ActorMotions_rikimaru_00[74] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x01. */
+/* Main-game actor kinds: 0x01. */
 MotionRegistry ActorMotions_ayame_01[75] = {
     {0x0000, 897, 0},
     {0x0003, 128, 0},
@@ -244,7 +244,7 @@ MotionRegistry ActorMotions_ayame_01[75] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x02, 0xf9. */
+/* Main-game actor kinds: 0x02, 0xf9. */
 MotionRegistry ActorMotions_tatumaru_02[76] = {
     {0x0000, 162, 0},
     {0x0003, 164, 0},
@@ -324,7 +324,7 @@ MotionRegistry ActorMotions_tatumaru_02[76] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xf8. */
+/* Main-game actor kinds: 0xf8. */
 MotionRegistry ActorMotions_tatu2_f8[31] = {
     {0x0000, 162, 0},
     {0x0003, 164, 0},

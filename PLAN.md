@@ -186,6 +186,15 @@ ownership: 89 named strings in eight source units. The four terrain paths also
 match TRIAL. This recovers 2,269 initialized data bytes, while other resource
 strings, globals and complete source/data ownership remain outstanding.
 
+The trial AI module now owns matching data for 112 actor definitions plus sentinel,
+63 model names and 84 motion-registration tables, alongside shared stealth events
+and weapon timing. Its data coverage is 20,583 bytes in 23 data-only units and the
+existing equipment initializer. Main/trial attack-table pointers now have source
+ownership too. Trial-specific settings, model choices and registration pointers
+remain intact. The motion-table region still has 424 unowned bytes: eleven runs
+of empty registrations and two unassigned tables. These data additions do not
+increase function counts or complete the module.
+
 TRIAL also shares the exact image-archive controller, image-layout renderer,
 horizontal/vertical sprite slicers, centered screen fade and button prompts.
 Its image cache retains 68 slots rather than the standalone menus' 48. The
@@ -221,7 +230,7 @@ original refresh/accept flag writes.
 The total of 1,389 matching C functions includes 36 retained SDK functions,
 eighteen in each main/trial image, excluded from the 1,353 game-code total.
 Matching C owns 634,348 text bytes in 1,028 units, plus 9,027 rodata, 1,265 sdata
-and 98,899 data bytes with 151 data-only units. All thirteen images pass exact
+and 119,480 data bytes with 173 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18443,4 +18452,47 @@ code/data boundaries. The full goal remains active and incomplete.
 Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. The changed shuriken draft object is byte-identical before/after.
+No game runtime checks were added or run.
+
+
+## Trial actor and motion data ownership (2026-11-27)
+
+Starting from 75aa405, twenty-two new trial data-only units recover 20,573 bytes:
+112 actor definitions plus sentinel, 63 model names, 84 motion-registration
+tables, stealth-event sequences/pointers and weapon timing. Existing main-game
+source is reused for identical registration groups and the event/timing data;
+trial story, boss and Kizoku registrations have separate source. Both equipment
+initializers now also own their original null attack-table pointers, adding
+eight bytes across the two modules. This increment adds 20,581 data bytes total.
+
+The 24-byte actor records preserve the trial's own health, equipment, turn speed,
+sight penalty, skill, resource name and registration pointer. Seventy-eight
+records agree with main after resolving pointers; thirty-four differ. Birds
+select the shared idle table despite a resident bird table, kind 7a uses ninken
+with the main inu registration, and kind 82 uses tatumaru with weapon zero.
+Negative health and mutable model/motion caches remain intact. Registration
+arrays stop at their first negative action; extra empty records are not absorbed
+to fill gaps. The motion-table region still has eleven empty-record runs totaling
+136 bytes and two unassigned tables totaling 288 bytes. Model-string tail padding,
+following actor-catalog records and the remaining module state stay unowned.
+
+No new function matches are claimed. Attack-start lookup allocation, trial cache
+publication scheduling and confirmation-panel scheduling probes remain
+nonmatching, with evidence retained to avoid repeating equivalent candidates.
+GAME remains at 486 matching game functions and 28 drafts; TRIAL remains at 454
+and 42. The trial AI module remains at 43 matching functions and seven drafts.
+
+Global matching C coverage remains 1,353 game plus 36 retained SDK functions,
+634,348 text bytes in 1,028 units, 9,027 rodata and 1,265 sdata bytes. Data coverage
+becomes 119,480 bytes with 173 data-only units. The main data module owns 23,909
+data bytes with 22 data-only units; the trial AI module owns 20,583 data bytes
+with 23 data-only units. Both also use the existing equipment initialization unit.
+The full matching/humanisation goal remains active and incomplete. Continue the
+remaining game/engine drafts and data boundaries, then the outstanding standalone
+menu/save/boot and editor bodies; SDK implementations remain outside scope.
+
+All twenty-two new data spans and both initializer text/data pairs match exactly.
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Evidence stays ignored under .build/trial-actor-data-20261127/.
 No game runtime checks were added or run.

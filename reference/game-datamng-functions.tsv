@@ -1,6 +1,6 @@
 # address\tsize\tname\tidentity evidence
 # Reviewed identities/boundaries; matching build coverage is tracked separately in config/units.json.
-800d0c60	48	InitMissionEquipment	Verified main-image module entry; loads the weapon attack table and publishes AttackDefinitions; exact C
+800d0c60	48	InitMissionEquipment	Verified main-image module entry; loads the weapon attack table and publishes AttackDefinitions; exact C and initial pointer at 800d74e0
 800d0c90	3732	SelectMissionEquipment	Complete behavior-checked C draft; six-slot loadout, stock and item limits, command history, presentation and confirm/cancel cleanup; one highlight-color instruction differs
 800d1b24	1020	PrepareEquipmentDescription	T1 SetupTelop adaptation verified against T2 instructions; BIOS glyph expansion, corner shades, VRAM strip and retained textured quad; exact C
 800d1f20	136	DrawEquipmentDescription	Descriptive name; retained textured description quad, signed screen coordinates and GsSortPoly submission; exact C

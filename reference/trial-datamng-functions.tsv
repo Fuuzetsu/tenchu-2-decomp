@@ -1,6 +1,6 @@
 # address	size	name	identity evidence
 # Reviewed trial data-overlay boundaries; four semantic names remain unresolved.
-800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C
+800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C and initial AttackDefinitions pointer at 800d8a2c
 800cc53c	312	LoadMissionActors	Reviewed trial player/AI initialization and sight-range arithmetic; complete C draft differs only in stack offsets
 800cc674	248	SetupActorThinking	Reviewed trial instructions and behavior-table/caller identity; exact C
 800cc76c	6292	UpdateCurrentActorInput	Reviewed complete trial dispatcher and copied-actor perception; behavior-checked C draft, radar branch differs

@@ -75,7 +75,7 @@
 80019420	5832	DrawModelFaces	Verified shared handwritten GAME source; complete trial span matches after target relocation, with trial draw/motion callers and globals checked; counted separately from C
 8001aae8	260	LoadMotion	Exact shared main algorithm with verified trial paths/library/common table; mission caller 80049ab4; actual file allocation, relocation and registration checked
 8001abec	236	LoadTrialMenuMotion	Exact trial C; menulay callers 800cc65c/800ccb90; releases prior library and loads/relocates demo.mot for nonnegative short mode, retaining common registrations; both overlay callers pass an unused short stage argument
-8001acd8	220	SetupMotionRegist	Exact shared main algorithm; callers 8001abd4/8001ade0 and menulay 800cc668; first matching motion id and original null-entry access preserved
+8001acd8	220	SetupMotionRegist	Exact shared main algorithm; callers 8001abd4/8001ade0 and menulay 800cc668; first matching motion id and original null-entry access preserved; 84 resident datamng registration tables now have matching C data
 8001adb4	272	SetupMotionManager	Exact shared main algorithm; constructor 8001c348 and menulay 800cc70c/800ccb68; registry/control allocation and release branches preserved
 8001aec4	748	UpdateMotion	Exact shared main algorithm; constructor, placement, actor-controller and menulay callers; motion selection, common fallback, control setup and rotation normalization preserved
 8001b1b0	460	OverlayMotion	Exact shared main algorithm; caller 8001f8f8; base motion restoration, root/bone masks and retained final-bone overlay checked with distinct control keys
@@ -85,7 +85,7 @@
 8001b83c	320	ActiveMotion	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001b97c	396	UpdateSplineControl	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001bb08	324	GetSpline	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8001bc4c	2036	CreateActor	Exact trial C; mission reset/placement and datamng player-initializer callers; lazy model cache propagation, dimensions, voice-bank remap, motion/AI/collision setup and retained-heap reset checked
+8001bc4c	2036	CreateActor	Exact trial C; mission reset/placement and datamng player-initializer callers; lazy model cache propagation, dimensions, voice-bank remap, motion/AI/collision setup and retained-heap reset; exact 112-entry ActorDefinitions catalog plus sentinel at 800d8a30
 8001c440	8	SetupActorInventory	Exact empty trial body; placement caller 8004bcd8 retains all actor/inventory bytes; main inventory implementation does not apply
 8001c448	896	LoadTrialActorModel	Complete C draft has original size/frame with nine register differences; constructor caller 8001be60; texture slot, archive/TIM uploads, model relocation, freed-temporary reads, palette/page/UV changes and actual allocation lifetimes checked
 8001c7c8	624	FindActor	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

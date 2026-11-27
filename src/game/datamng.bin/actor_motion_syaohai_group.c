@@ -3,7 +3,7 @@
 /* Action, clip identifier, resolved clip cache. The final negative action
  * ends each registration; model/motion loading fills only the cache field. */
 
-/* Actor kinds: 0xe3. */
+/* Main-game actor kinds: 0xe3. */
 MotionRegistry ActorMotions_syaohai_e3[22] = {
     {0x0100, 962, 0},
     {0x0103, 963, 0},
@@ -29,7 +29,7 @@ MotionRegistry ActorMotions_syaohai_e3[22] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xee. */
+/* Main-game actor kinds: 0xee. */
 MotionRegistry ActorMotions_urano_ee[19] = {
     {0x0100, 383, 0},
     {0x0103, 384, 0},
@@ -52,7 +52,7 @@ MotionRegistry ActorMotions_urano_ee[19] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xea. */
+/* Main-game actor kinds: 0xea. */
 MotionRegistry ActorMotions_namekuzi_ea[17] = {
     {0x0100, 399, 0},
     {0x0103, 400, 0},
@@ -73,7 +73,7 @@ MotionRegistry ActorMotions_namekuzi_ea[17] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xeb. */
+/* Main-game actor kinds: 0xeb. */
 MotionRegistry ActorMotions_kutinawa_eb[17] = {
     {0x0100, 409, 0},
     {0x0103, 410, 0},
@@ -94,7 +94,7 @@ MotionRegistry ActorMotions_kutinawa_eb[17] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xec. */
+/* Main-game actor kinds: 0xec. */
 MotionRegistry ActorMotions_kaeru_ec[17] = {
     {0x0100, 425, 0},
     {0x0103, 426, 0},
@@ -115,7 +115,7 @@ MotionRegistry ActorMotions_kaeru_ec[17] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0xe5. */
+/* Main-game actor kinds: 0xe5. */
 MotionRegistry ActorMotions_tora_e5[15] = {
     {0x0100, 1054, 0},
     {0x0103, 1055, 0},

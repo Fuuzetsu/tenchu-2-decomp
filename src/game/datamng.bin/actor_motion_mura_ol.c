@@ -3,7 +3,7 @@
 /* Action, clip identifier, resolved clip cache. The final negative action
  * ends each registration; model/motion loading fills only the cache field. */
 
-/* Actor kinds: 0x66. */
+/* Main-game actor kinds: 0x66. */
 MotionRegistry ActorMotions_mura1_66[15] = {
     {0x0000, 701, 0},
     {0x0003, 702, 0},
@@ -22,7 +22,7 @@ MotionRegistry ActorMotions_mura1_66[15] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x67, 0x6b. */
+/* Main-game actor kinds: 0x67, 0x6b. */
 MotionRegistry ActorMotions_ol_67[16] = {
     {0x0000, 715, 0},
     {0x0003, 716, 0},

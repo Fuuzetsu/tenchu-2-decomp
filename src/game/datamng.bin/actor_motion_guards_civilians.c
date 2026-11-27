@@ -3,7 +3,7 @@
 /* Action, clip identifier, resolved clip cache. The final negative action
  * ends each registration; model/motion loading fills only the cache field. */
 
-/* Actor kinds: 0x1a. */
+/* Main-game actor kinds: 0x1a. */
 MotionRegistry ActorMotions_ninken_1a[9] = {
     {0x0100, 441, 0},
     {0x0103, 442, 0},
@@ -16,7 +16,7 @@ MotionRegistry ActorMotions_ninken_1a[9] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x14, 0x17, 0x20, 0x23, 0x26, 0x29. */
+/* Main-game actor kinds: 0x14, 0x17, 0x20, 0x23, 0x26, 0x29. */
 MotionRegistry ActorMotions_busi_14[26] = {
     {0x0000, 637, 0},
     {0x0003, 638, 0},
@@ -46,7 +46,7 @@ MotionRegistry ActorMotions_busi_14[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x15, 0x18, 0x21, 0x24, 0x27, 0x2a. */
+/* Main-game actor kinds: 0x15, 0x18, 0x21, 0x24, 0x27, 0x2a. */
 MotionRegistry ActorMotions_busi_15[26] = {
     {0x0000, 660, 0},
     {0x0003, 661, 0},
@@ -76,7 +76,7 @@ MotionRegistry ActorMotions_busi_15[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x16, 0x19, 0x22, 0x25, 0x28. */
+/* Main-game actor kinds: 0x16, 0x19, 0x22, 0x25, 0x28. */
 MotionRegistry ActorMotions_busi_16[21] = {
     {0x0000, 682, 0},
     {0x0003, 683, 0},
@@ -101,7 +101,7 @@ MotionRegistry ActorMotions_busi_16[21] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x30. */
+/* Main-game actor kinds: 0x30. */
 MotionRegistry ActorMotions_bannin_30[25] = {
     {0x0000, 660, 0},
     {0x0003, 661, 0},
@@ -130,7 +130,7 @@ MotionRegistry ActorMotions_bannin_30[25] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x31. */
+/* Main-game actor kinds: 0x31. */
 MotionRegistry ActorMotions_chai_31[26] = {
     {0x0000, 637, 0},
     {0x0003, 638, 0},
@@ -160,7 +160,7 @@ MotionRegistry ActorMotions_chai_31[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x32. */
+/* Main-game actor kinds: 0x32. */
 MotionRegistry ActorMotions_chai_32[24] = {
     {0x0000, 1080, 0},
     {0x0003, 1081, 0},
@@ -188,7 +188,7 @@ MotionRegistry ActorMotions_chai_32[24] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x2b, 0x33. */
+/* Main-game actor kinds: 0x2b, 0x33. */
 MotionRegistry ActorMotions_kisi_2b[22] = {
     {0x0000, 1031, 0},
     {0x0003, 1032, 0},
@@ -214,7 +214,7 @@ MotionRegistry ActorMotions_kisi_2b[22] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x34. */
+/* Main-game actor kinds: 0x34. */
 MotionRegistry ActorMotions_touzoku_34[26] = {
     {0x0000, 637, 0},
     {0x0003, 638, 0},
@@ -244,7 +244,7 @@ MotionRegistry ActorMotions_touzoku_34[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x35. */
+/* Main-game actor kinds: 0x35. */
 MotionRegistry ActorMotions_touzoku_35[27] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -275,7 +275,7 @@ MotionRegistry ActorMotions_touzoku_35[27] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x36. */
+/* Main-game actor kinds: 0x36. */
 MotionRegistry ActorMotions_touzoku_36[21] = {
     {0x0000, 682, 0},
     {0x0003, 683, 0},
@@ -300,7 +300,7 @@ MotionRegistry ActorMotions_touzoku_36[21] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x37. */
+/* Main-game actor kinds: 0x37. */
 MotionRegistry ActorMotions_sanzoku_37[27] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -331,7 +331,7 @@ MotionRegistry ActorMotions_sanzoku_37[27] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x38. */
+/* Main-game actor kinds: 0x38. */
 MotionRegistry ActorMotions_sanzoku_38[26] = {
     {0x0000, 660, 0},
     {0x0003, 661, 0},
@@ -361,7 +361,7 @@ MotionRegistry ActorMotions_sanzoku_38[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x39. */
+/* Main-game actor kinds: 0x39. */
 MotionRegistry ActorMotions_sanzoku_39[21] = {
     {0x0000, 682, 0},
     {0x0003, 683, 0},
@@ -386,7 +386,7 @@ MotionRegistry ActorMotions_sanzoku_39[21] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x40, 0x50, 0x5f. */
+/* Main-game actor kinds: 0x40, 0x50, 0x5f. */
 MotionRegistry ActorMotions_hannya_40[30] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -420,7 +420,7 @@ MotionRegistry ActorMotions_hannya_40[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x41, 0x51, 0x5e. */
+/* Main-game actor kinds: 0x41, 0x51, 0x5e. */
 MotionRegistry ActorMotions_hannya_41[31] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -455,7 +455,7 @@ MotionRegistry ActorMotions_hannya_41[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x42, 0x52. */
+/* Main-game actor kinds: 0x42, 0x52. */
 MotionRegistry ActorMotions_hannya_42[23] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -482,7 +482,7 @@ MotionRegistry ActorMotions_hannya_42[23] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4f. */
+/* Main-game actor kinds: 0x4f. */
 MotionRegistry ActorMotions_tutigumo_4f[31] = {
     {0x0000, 518, 0},
     {0x0003, 519, 0},
@@ -517,7 +517,7 @@ MotionRegistry ActorMotions_tutigumo_4f[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x43. */
+/* Main-game actor kinds: 0x43. */
 MotionRegistry ActorMotions_yasha_43[30] = {
     {0x0000, 548, 0},
     {0x0003, 549, 0},
@@ -551,7 +551,7 @@ MotionRegistry ActorMotions_yasha_43[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x44. */
+/* Main-game actor kinds: 0x44. */
 MotionRegistry ActorMotions_yasha_44[31] = {
     {0x0000, 577, 0},
     {0x0003, 549, 0},
@@ -586,7 +586,7 @@ MotionRegistry ActorMotions_yasha_44[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4a. */
+/* Main-game actor kinds: 0x4a. */
 MotionRegistry ActorMotions_mizuhebi_4a[30] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -620,7 +620,7 @@ MotionRegistry ActorMotions_mizuhebi_4a[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4b. */
+/* Main-game actor kinds: 0x4b. */
 MotionRegistry ActorMotions_mizuhebi_4b[31] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -655,7 +655,7 @@ MotionRegistry ActorMotions_mizuhebi_4b[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4c. */
+/* Main-game actor kinds: 0x4c. */
 MotionRegistry ActorMotions_mizuhebi_4c[23] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -682,7 +682,7 @@ MotionRegistry ActorMotions_mizuhebi_4c[23] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4d. */
+/* Main-game actor kinds: 0x4d. */
 MotionRegistry ActorMotions_mizukuno_4d[30] = {
     {0x0000, 548, 0},
     {0x0003, 549, 0},
@@ -716,7 +716,7 @@ MotionRegistry ActorMotions_mizukuno_4d[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x4e. */
+/* Main-game actor kinds: 0x4e. */
 MotionRegistry ActorMotions_mizukuno_4e[31] = {
     {0x0000, 577, 0},
     {0x0003, 549, 0},
@@ -751,7 +751,7 @@ MotionRegistry ActorMotions_mizukuno_4e[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x45, 0x53, 0x5b. */
+/* Main-game actor kinds: 0x45, 0x53, 0x5b. */
 MotionRegistry ActorMotions_karasu_45[32] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -787,7 +787,7 @@ MotionRegistry ActorMotions_karasu_45[32] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x46, 0x54, 0x5c. */
+/* Main-game actor kinds: 0x46, 0x54, 0x5c. */
 MotionRegistry ActorMotions_karasu_46[33] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -824,7 +824,7 @@ MotionRegistry ActorMotions_karasu_46[33] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x47, 0x55, 0x5d. */
+/* Main-game actor kinds: 0x47, 0x55, 0x5d. */
 MotionRegistry ActorMotions_karasu_47[25] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -853,7 +853,7 @@ MotionRegistry ActorMotions_karasu_47[25] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x48. */
+/* Main-game actor kinds: 0x48. */
 MotionRegistry ActorMotions_karakuno_48[32] = {
     {0x0000, 548, 0},
     {0x0003, 549, 0},
@@ -889,7 +889,7 @@ MotionRegistry ActorMotions_karakuno_48[32] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x49. */
+/* Main-game actor kinds: 0x49. */
 MotionRegistry ActorMotions_karakuno_49[33] = {
     {0x0000, 577, 0},
     {0x0003, 549, 0},
@@ -926,7 +926,7 @@ MotionRegistry ActorMotions_karakuno_49[33] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x56, 0x6a. */
+/* Main-game actor kinds: 0x56, 0x6a. */
 MotionRegistry ActorMotions_rouninja_56[30] = {
     {0x0000, 608, 0},
     {0x0003, 609, 0},
@@ -960,7 +960,7 @@ MotionRegistry ActorMotions_rouninja_56[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x57. */
+/* Main-game actor kinds: 0x57. */
 MotionRegistry ActorMotions_rouninja_57[31] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -995,7 +995,7 @@ MotionRegistry ActorMotions_rouninja_57[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x58, 0x6c. */
+/* Main-game actor kinds: 0x58, 0x6c. */
 MotionRegistry ActorMotions_rouninja_58[23] = {
     {0x0000, 476, 0},
     {0x0003, 477, 0},
@@ -1022,7 +1022,7 @@ MotionRegistry ActorMotions_rouninja_58[23] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x59. */
+/* Main-game actor kinds: 0x59. */
 MotionRegistry ActorMotions_roukuno_59[30] = {
     {0x0000, 848, 0},
     {0x0003, 849, 0},
@@ -1056,7 +1056,7 @@ MotionRegistry ActorMotions_roukuno_59[30] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x5a, 0x6e. */
+/* Main-game actor kinds: 0x5a, 0x6e. */
 MotionRegistry ActorMotions_roukuno_5a[31] = {
     {0x0000, 848, 0},
     {0x0003, 849, 0},
@@ -1091,7 +1091,7 @@ MotionRegistry ActorMotions_roukuno_5a[31] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x3a. */
+/* Main-game actor kinds: 0x3a. */
 MotionRegistry ActorMotions_zikei_3a[26] = {
     {0x0000, 660, 0},
     {0x0003, 661, 0},
@@ -1121,7 +1121,7 @@ MotionRegistry ActorMotions_zikei_3a[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x60. */
+/* Main-game actor kinds: 0x60. */
 MotionRegistry ActorMotions_kodomo17_60[13] = {
     {0x0000, 744, 0},
     {0x0003, 745, 0},
@@ -1138,7 +1138,7 @@ MotionRegistry ActorMotions_kodomo17_60[13] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x6d. */
+/* Main-game actor kinds: 0x6d. */
 MotionRegistry ActorMotions_kodomo17_6d[14] = {
     {0x0000, 744, 0},
     {0x0003, 748, 0},
@@ -1156,7 +1156,7 @@ MotionRegistry ActorMotions_kodomo17_6d[14] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x61. */
+/* Main-game actor kinds: 0x61. */
 MotionRegistry ActorMotions_jochu_61[16] = {
     {0x0000, 715, 0},
     {0x0003, 716, 0},
@@ -1176,7 +1176,7 @@ MotionRegistry ActorMotions_jochu_61[16] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x62. */
+/* Main-game actor kinds: 0x62. */
 MotionRegistry ActorMotions_eki1_62[15] = {
     {0x0000, 733, 0},
     {0x0003, 734, 0},
@@ -1195,7 +1195,7 @@ MotionRegistry ActorMotions_eki1_62[15] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x63, 0x6f. */
+/* Main-game actor kinds: 0x63, 0x6f. */
 MotionRegistry ActorMotions_isi_63[15] = {
     {0x0000, 701, 0},
     {0x0003, 702, 0},
@@ -1214,7 +1214,7 @@ MotionRegistry ActorMotions_isi_63[15] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x64. */
+/* Main-game actor kinds: 0x64. */
 MotionRegistry ActorMotions_mati_o_64[15] = {
     {0x0000, 701, 0},
     {0x0003, 702, 0},
@@ -1233,7 +1233,7 @@ MotionRegistry ActorMotions_mati_o_64[15] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x65. */
+/* Main-game actor kinds: 0x65. */
 MotionRegistry ActorMotions_muraa_65[16] = {
     {0x0000, 715, 0},
     {0x0003, 716, 0},

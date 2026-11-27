@@ -70,6 +70,10 @@ label catalogs also match; its stealth and objective bits are named through
 mission, HUD and AI consumers. The file-transfer controller now matches, including its separate refresh and
 accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
+The trial AI module now also owns matching C data for 112 actor definitions,
+63 model names and 84 motion-registration tables, plus shared stealth events
+and weapon timing. Trial-specific settings and table choices are preserved;
+424 bytes within the motion-table region still have unresolved ownership.
 The trial map editor now has 32 matching functions / 18,516 text bytes,
 including resource initialization/shutdown, its command menu, save-before-exit
 prompt, cursor projection, panels, HUD, placement-model drawing and smaller
@@ -418,7 +422,9 @@ Twenty-two data-only units recover **23,905 initialized bytes** in this
 module: 130 actor definitions plus sentinel, 78 model names, 86 motion registries
 and 72 mission/character cast lists, alongside stealth-event sequences, weapon
 timing overrides and loot definitions. Their 1,977 action-to-clip mappings retain
-shared tables and mutable caches. All registries pass two library bindings,
+shared tables and mutable caches. The equipment initializer also owns the
+four-byte initial attack-table pointer, bringing module data coverage to 23,909
+bytes. All registries pass two library bindings,
 2,404 selections and 2,560 carried playback frames with original/rebuilt code
 and independently relocated C data. Clips are authored fixtures; actual model
 assets, matrix publication and ordinary play remain outside these checks.
@@ -1067,8 +1073,17 @@ post-animation distance culling; 1,103 update/module-handoff cases pass. The thr
 trial overlays share the verified 800cc2c8 load slot, and actor input processing
 is called in `trial/datamng.bin`. That overlay now contains **43 matching C
 functions / 21,608 text bytes in 38 units**, plus six read-only initializer bytes.
-These cover AI assignment, controller wrappers, alert/radar helpers, steering,
-wandering, watch/investigation/fleeing, combat dispatch, blade/unarmed/heavy and ranged/dog combat,
+Its **20,583 matching data bytes** include 112 actor definitions plus sentinel,
+63 model names, 84 motion-registration tables, stealth events and weapon timing.
+Twenty-three data-only units own 20,579 bytes; the existing equipment initializer
+owns the four-byte attack-table pointer. Shared main-game tables are reused only
+where the trial bytes agree. Story and boss registrations, health, equipment
+and model choices retain trial differences; birds deliberately select the shared
+idle table. Within the motion-table region, 136 bytes of additional empty records
+and two unassigned tables totaling 288 bytes remain outside claimed ownership.
+The matching functions cover AI assignment, controller wrappers, alert/radar
+helpers, steering, wandering, watch/investigation/fleeing, combat dispatch,
+blade/unarmed/heavy and ranged/dog combat,
 pursuit and terrain sampling. Trial assignment omits the main game's map/difficulty
 overrides; sleep, approach, home guarding, flanking and confusion retain their empty trial
 bodies. The separate trial patrol routine preserves escort following, alert turns,

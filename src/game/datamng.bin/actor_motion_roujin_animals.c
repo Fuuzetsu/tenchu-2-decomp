@@ -3,7 +3,7 @@
 /* Action, clip identifier, resolved clip cache. The final negative action
  * ends each registration; model/motion loading fills only the cache field. */
 
-/* Actor kinds: 0x68. */
+/* Main-game actor kinds: 0x68. */
 MotionRegistry ActorMotions_roujin_68[14] = {
     {0x0000, 726, 0},
     {0x0003, 727, 0},
@@ -21,7 +21,7 @@ MotionRegistry ActorMotions_roujin_68[14] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x69. */
+/* Main-game actor kinds: 0x69. */
 MotionRegistry ActorMotions_rouba_69[14] = {
     {0x0000, 726, 0},
     {0x0003, 727, 0},
@@ -39,7 +39,7 @@ MotionRegistry ActorMotions_rouba_69[14] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x70. */
+/* Main-game actor kinds: 0x70. */
 MotionRegistry ActorMotions_saru_70[26] = {
     {0x0000, 753, 0},
     {0x0003, 754, 0},
@@ -69,7 +69,7 @@ MotionRegistry ActorMotions_saru_70[26] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x79. */
+/* Main-game actor kinds: 0x79. */
 MotionRegistry ActorMotions_wolf_79[23] = {
     {0x0000, 1005, 0},
     {0x0003, 1006, 0},
@@ -96,7 +96,7 @@ MotionRegistry ActorMotions_wolf_79[23] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x7a. */
+/* Main-game actor kinds: 0x7a. */
 MotionRegistry ActorMotions_inu_7a[20] = {
     {0x0000, 438, 0},
     {0x0003, 439, 0},
@@ -120,7 +120,7 @@ MotionRegistry ActorMotions_inu_7a[20] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x71. */
+/* Main-game actor kinds: 0x71. */
 MotionRegistry ActorMotions_kuma_71[20] = {
     {0x0000, 910, 0},
     {0x0003, 911, 0},
@@ -144,7 +144,7 @@ MotionRegistry ActorMotions_kuma_71[20] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x75. */
+/* Main-game actor kinds: 0x75. */
 MotionRegistry ActorMotions_same_75[12] = {
     {0x0000, 765, 0},
     {0x0003, 766, 0},
@@ -160,7 +160,7 @@ MotionRegistry ActorMotions_same_75[12] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x73, 0x74. */
+/* Main-game actor kinds: 0x73, 0x74. */
 MotionRegistry ActorMotions_taka_73[17] = {
     {0x0000, 1190, 0},
     {0x0003, 1191, 0},
@@ -181,7 +181,7 @@ MotionRegistry ActorMotions_taka_73[17] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x78. */
+/* Main-game actor kinds: 0x78. */
 MotionRegistry ActorMotions_horse_78[7] = {
     {0x0000, 776, 0},
     {0x0100, 776, 0},
@@ -192,7 +192,7 @@ MotionRegistry ActorMotions_horse_78[7] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x7b. */
+/* Main-game actor kinds: 0x7b. */
 MotionRegistry ActorMotions_cat_7b[16] = {
     {0x0000, 779, 0},
     {0x0003, 780, 0},
@@ -212,7 +212,7 @@ MotionRegistry ActorMotions_cat_7b[16] = {
     {-1, -1, 0},
 };
 
-/* Actor kinds: 0x72. */
+/* Main-game actor kinds: 0x72. */
 MotionRegistry ActorMotions_niwatori_72[16] = {
     {0x0000, 794, 0},
     {0x0003, 795, 0},

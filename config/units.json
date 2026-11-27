@@ -4992,7 +4992,11 @@
       "source": "src/game/datamng.bin/equipment_init.c",
       "functions": [
         "InitMissionEquipment"
-      ]
+      ],
+      "data": {
+        "start": "0x6ed0",
+        "size": 4
+      }
     },
     {
       "start": "0x1514",
@@ -9333,7 +9337,11 @@
       "size": 48,
       "functions": [
         "InitMissionEquipment"
-      ]
+      ],
+      "data": {
+        "start": "0xc764",
+        "size": 4
+      }
     },
     {
       "source": "src/trial/datamng.bin/actor_thinking_setup.c",
@@ -9647,6 +9655,182 @@
       "functions": [
         "SampleActorSurroundings"
       ]
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_players.c",
+      "functions": [],
+      "data": {
+        "start": "0x820c",
+        "size": 2656
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_syaohai_group.c",
+      "functions": [],
+      "data": {
+        "start": "0x966c",
+        "size": 856
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_guards_civilians.c",
+      "functions": [],
+      "data": {
+        "start": "0x9a6c",
+        "size": 8624
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_mura_ol.c",
+      "functions": [],
+      "data": {
+        "start": "0xbc9c",
+        "size": 248
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/actor_motion_roujin_animals.c",
+      "functions": [],
+      "data": {
+        "start": "0xbe0c",
+        "size": 1480
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_story.c",
+      "functions": [],
+      "data": {
+        "start": "0x8c6c",
+        "size": 168
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_kagami_f2.c",
+      "functions": [],
+      "data": {
+        "start": "0x8d24",
+        "size": 216
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_genbu_e6.c",
+      "functions": [],
+      "data": {
+        "start": "0x8e0c",
+        "size": 208
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_byakko_e4.c",
+      "functions": [],
+      "data": {
+        "start": "0x8ee4",
+        "size": 208
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_suzaku_f6.c",
+      "functions": [],
+      "data": {
+        "start": "0x8fc4",
+        "size": 208
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_siun_ed.c",
+      "functions": [],
+      "data": {
+        "start": "0x90a4",
+        "size": 200
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_garan_e0.c",
+      "functions": [],
+      "data": {
+        "start": "0x9174",
+        "size": 200
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_boron_e1.c",
+      "functions": [],
+      "data": {
+        "start": "0x9244",
+        "size": 192
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_motohide_f1.c",
+      "functions": [],
+      "data": {
+        "start": "0x930c",
+        "size": 200
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_toda_f0.c",
+      "functions": [],
+      "data": {
+        "start": "0x93e4",
+        "size": 208
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_kamadoma_e8.c",
+      "functions": [],
+      "data": {
+        "start": "0x94bc",
+        "size": 200
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_tahai_e2.c",
+      "functions": [],
+      "data": {
+        "start": "0x9594",
+        "size": 216
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_motion_kizoku_6b.c",
+      "functions": [],
+      "data": {
+        "start": "0xbc1c",
+        "size": 128
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_model_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x0",
+        "size": 533
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_definitions.c",
+      "functions": [],
+      "data": {
+        "start": "0xc768",
+        "size": 2712
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/stealth_events.c",
+      "functions": [],
+      "data": {
+        "start": "0xc3d4",
+        "size": 820
+      }
+    },
+    {
+      "source": "src/game/datamng.bin/weapon_motion_frames.c",
+      "functions": [],
+      "data": {
+        "start": "0xc708",
+        "size": 92
+      }
     }
   ],
   "trial/mapmake.bin": [

@@ -21482,3 +21482,123 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons;
 ./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
 297 files. The changed shuriken draft object is byte-identical before/after.
 No game runtime checks were added or run.
+
+
+## Trial actor catalog, motion registrations and shared event data (2026-11-27)
+
+Primary inputs are the existing hash-checked JP modules:
+
+- discs/jp/modules/trial/datamng.bin, load address 800cc2c8, 55,248 bytes,
+  SHA-256 `6dcf98420f36359d7c7c3c2e66971a609ae7542ae1269ad05e177d74b011b674`.
+- discs/jp/modules/game/datamng.bin, load address 800d0610, 35,228 bytes,
+  SHA-256 `e4c5075b7757c1649077c159bcae06f8c22935a23720c967a273511a021e281b`.
+
+The reusable implementation comes from this repository at 75aa405:
+src/game/datamng.bin/actor_motion_players.c, actor_motion_syaohai_group.c,
+actor_motion_guards_civilians.c, actor_motion_mura_ol.c,
+actor_motion_roujin_animals.c, stealth_events.c and weapon_motion_frames.c.
+The shared actor/registry types and main catalog provide comparison context.
+Trial records, pointers and compiled bytes establish the new bindings; no T1
+debug identity or unchanged main-game association is assumed. Shared source
+comments now explicitly describe their main-game actor-kind associations.
+
+The exact trial CreateActor body, src/trial.exe/actor_create.c at
+8001bc4c / 2,036 bytes, consumes 24-byte ActorDefinitions entries. It scans by
+kind, copies health/turn/sight/skill, resolves equipment, loads models lazily,
+propagates model caches by resource-name equality and passes each registration
+pointer to SetupMotionManager. Its call at 8001be60 identifies the resource
+name argument to LoadTrialActorModel at 8001c448; that loader remains a
+nonmatching draft. SetupMotionRegist at 8001acd8 / 220 bytes and the matching
+motion setup/lookup code establish eight-byte action/clip/cache records and the
+negative-action terminator. The host already binds CommonMotionRegistrations
+to 800d44d4. These typed consumers agree with the original module data.
+
+Twenty-two new data-only units compile to the following exact trial spans.
+Filenames are under src/game/datamng.bin for shared rows, otherwise under
+src/trial/datamng.bin. Addresses below are virtual addresses, not file offsets.
+
+| Source | Shared | Address | Bytes |
+| --- | --- | --- | ---: |
+| actor_motion_players.c | yes | 800d44d4 | 2,656 |
+| actor_motion_story.c | no | 800d4f34 | 168 |
+| actor_motion_kagami_f2.c | no | 800d4fec | 216 |
+| actor_motion_genbu_e6.c | no | 800d50d4 | 208 |
+| actor_motion_byakko_e4.c | no | 800d51ac | 208 |
+| actor_motion_suzaku_f6.c | no | 800d528c | 208 |
+| actor_motion_siun_ed.c | no | 800d536c | 200 |
+| actor_motion_garan_e0.c | no | 800d543c | 200 |
+| actor_motion_boron_e1.c | no | 800d550c | 192 |
+| actor_motion_motohide_f1.c | no | 800d55d4 | 200 |
+| actor_motion_toda_f0.c | no | 800d56ac | 208 |
+| actor_motion_kamadoma_e8.c | no | 800d5784 | 200 |
+| actor_motion_tahai_e2.c | no | 800d585c | 216 |
+| actor_motion_syaohai_group.c | yes | 800d5934 | 856 |
+| actor_motion_guards_civilians.c | yes | 800d5d34 | 8,624 |
+| actor_motion_kizoku_6b.c | no | 800d7ee4 | 128 |
+| actor_motion_mura_ol.c | yes | 800d7f64 | 248 |
+| actor_motion_roujin_animals.c | yes | 800d80d4 | 1,480 |
+| actor_model_names.c | no | 800cc2c8 | 533 |
+| actor_definitions.c | no | 800d8a30 | 2,712 |
+| stealth_events.c | yes | 800d869c | 820 |
+| weapon_motion_frames.c | yes | 800d89d0 | 92 |
+
+The 84 named registration tables occupy 16,416 bytes; 112 actor records plus
+sentinel occupy 2,712 bytes, and 63 resource names occupy 533 bytes. Their total
+with event/timing data is 20,573 bytes. The model-name source excludes the final
+three bytes before MissionAttackTablePath at 800cc4e0. The actor sentinel starts
+at 800d94b0 and ends at 800d94c8; following records remain outside this unit.
+
+Seventy-eight trial actor records agree with main after resolving model and
+motion pointers; thirty-four have differing scalar values, model names or
+registration contents. Story actors 10..13 have explicit trial tables. Eleven
+boss registrations differ, and kind 6b selects its own sixteen-entry Kizoku
+table. Saranin kinds 5b/5c retain their trial karasu-table selections and equipment;
+kind 7a uses resource ninken with the registration named inu_7a from main.
+Bird kinds 73/74 select SharedActorIdleMotions even though ActorMotions_taka_73
+is resident. Kind 82 uses tatumaru and weapon zero. Signed negative health,
+original row order, shared pointers and zero initial caches are unchanged.
+
+Two identical 248-byte candidate blocks occur at 800d7dec and 800d7f64. The
+ActorDefinitions pointers distinguish them: the first contains mati_o/muraa
+registrations for kinds 64/65, already in actor_motion_guards_civilians.c;
+the second contains mura1/ol for 66/67 and is the correct actor_motion_mura_ol.c
+span. Byte similarity alone is not used to select its address.
+
+The stealth block's first 736 bytes agree with the main block at 800d7150.
+Its 21 pointer words relocate by 154c, placing StealthEventTables at 800d897c;
+the entire compiled 820-byte source span matches. All 92 WeaponMotionFrames
+bytes agree directly and match from the shared C initializer.
+src/game/datamng.bin/equipment_init.c now also defines the original null
+AttackDefinitions pointer: GAME 800d74e0 and TRIAL 800d8a2c, four data bytes each.
+The same unit's InitMissionEquipment bodies remain exact at 800d0c60 / 48 and
+800cc50c / 48. These eight bytes bring this increment to 20,581 data bytes;
+they add no data-only units or matching functions.
+
+The motion region 800d44d4..800d869c still contains thirteen unowned gaps totaling
+424 bytes. Eleven runs contain extra empty (-1,-1,0) records, totaling 136 bytes;
+array extents are not enlarged beyond the first terminator to absorb them.
+The remaining spans at 800d5c8c / 168 and 800d805c / 120 contain motion-like
+tables, but no ActorDefinitions pointer selects them. Their actor ownership
+remains unresolved. Following actor-catalog data and the remaining initialized
+module state also remain outside the new ownership claims.
+
+The ignored .build/trial-actor-data-20261127/ directory records parsed main/trial
+catalog comparisons, the 22-unit manifest, pointer bindings, registry gaps and
+individual static compile/link/byte-match logs. Every new span matches exactly.
+Required ./dev.sh ./Build check-all passes all thirteen full-image comparisons;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. No game runtime checks or new SDK source were added or run.
+
+Related nonmatching probes remain ignored rather than promoted to source:
+.build/attack-start-structure-20261127/ retains StartCurrentActorAttack's eight
+A0/V1 allocation differences at its stealth-table lookup. Scoped locals and
+inline helper forms do not close that gap. Read-only T1 context was
+../tenchu-decomp/src/main.exe/MOTION.C::AttackControl at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; its different algorithm supplies no
+T2 allocation proof. No sibling repository was modified.
+.build/trial-small-matches-20261127/ retains the cache publisher's two swapped
+load/address instructions, including probes that give its data source ownership.
+The confirmation controller still emits 884 versus 888 bytes because its final
+blue store moves into the sprite call's delay slot. Natural panel/color helpers
+and expression grouping do not restore the original schedule. Existing canonical
+drafts and matching function counts remain unchanged.
