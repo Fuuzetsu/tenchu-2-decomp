@@ -2,10 +2,20 @@
 # Reviewed boundaries; other automatic splits remain provisional.
 800cc3bc	96	PackTrialMap	JP callers 800cd4a8/800cd66c/800cd6b8/800cd6fc; packs 1024 working cells without field masks; exact C
 800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C
+800cc49c	580	BuildTrialEditorActorChoices	JP callers 800cc88c/800cd4cc; required placements, objective/map-specific extra choice and one-based thumbnails; complete 580-byte C draft with 17 register-allocation words remaining
+800cda88	204	ShowTrialEditorHelp	JP caller 800cd690; help.tim background, 0x4000 exit/sound, exact Select+Start sixty-tick menu reset; exact C
+800cdda0	268	UpdateTrialEditorTools	JP callers 800cd3c8/800cd784; live cursor reload after tool control, scene draw and actor/patrol preview state; exact C
 800ce1ac	64	FindFreeTrialPlacement	JP caller 800d21a4; twenty retained mission placements, first kind-255 slot or -1; exact C
 800ce1ec	72	FindTrialPlacementKind	JP caller 800d20e4; first matching byte kind across twenty placements or -1; complete behavior-checked 64-byte C draft, failure tail differs
 800ce234	296	ValidateTrialPatrols	JP callers 800cd48c/800cd664/800cd6b0/800d1618; skips slot zero and command zero, truncates at first rejected move, reloads route count; exact C
 800ce35c	1124	CanTrialPatrolStep	JP calls 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04; destination obstacles and directed ramp/height links, no bounds guard; complete behavior-checked C draft, not matching coverage
+800cf510	128	UpdateTrialEditorVisibleOrigin	JP scene caller 800ce858; 11x11 origin centered on cursor and clamped to 0..21 on both axes; exact C
+800cf590	84	GetTrialEditorHeightIndex	JP terrain-preview callers 800cfa28/800cfb8c; packed signed-short heights to eleven-image index around level five; exact C and eight-short table
+800cfe9c	684	DrawTrialEditorActorPalette	JP scene caller 800ce820; cyclic five-icon palette, selected scale/name, current or patrol placement thumbnail; complete 684-byte C draft with ten register-allocation words remaining
+800d0148	496	DrawTrialEditorBorder	JP HUD callers 800d0820/800d0880; two three-vertex flat polylines with live RECT/color reads and OT insertion; exact C
+800d0338	268	DrawTrialPatrolLine	JP route caller 800d1390; blue scratchpad line, packet copy, signed depth and OT publication; exact C
+800d0444	500	DrawTrialPlacementDot	JP HUD/route callers 800d07f8/800d108c; catalog categories to 2x2 marker colors, empty-slot return and null cursor marker; exact C
+800d0638	1124	DrawTrialEditorHUD	JP scene caller 800ce7ec; height bars, placement overview, unclamped cursor box and mode-specific hints; exact C with 12-byte initial RECT/color and eight-short height-bar table
 800d1500	316	ControlTrialEditorTools	JP caller 800cdde8 supplies current working cell; camera then selected tool/cursor, live exit and mode-switch/validation gates; exact C
 800d163c	2444	EditTrialTerrain	JP caller 800d154c; terrain/object rotation, variant and palette changes, placement/removal and held-input repeat; exact C
 800d1fc8	1956	EditTrialActors	JP caller 800d1564; placement/relocation, mission-aware deletion, facing, palette repeat and patrol-entry transitions; complete behavior-checked 1932-byte C draft, stack/control/register differences remain

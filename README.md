@@ -45,7 +45,7 @@ Units can declare additional `rodata` and `sdata` spans for compiler-generated
 data. Their addresses, sizes and bytes are checked independently of text coverage;
 data lengths exclude the following original padding.
 
-There are **1,336 matching game C functions across thirteen images**, counting shared
+There are **1,344 matching game C functions across thirteen images**, counting shared
 functions separately in each image. Another 36 matching SDK functions are tracked
 separately. GAME.EXE has 485 matching game C functions, 29 complete nonmatching
 game C drafts and six reviewed handwritten game functions, covering all 520
@@ -70,6 +70,12 @@ label catalogs also match; its stealth and objective bits are named through
 mission, HUD and AI consumers. The file-transfer controller now matches, including its separate refresh and
 accept flag writes. The mission save-list remains a complete readable draft;
 the dialog catalogs and initial list state match.
+The trial map editor now has 25 matching functions / 11,644 text bytes,
+including its full HUD, help screen, tool-update wrapper, visible bounds, height
+index, borders, patrol lines and actor markers. Its height tables and HUD
+initializers also match. Six complete drafts and eleven unrecovered bodies
+remain in the 42-function provisional census; the new actor-choice builder and
+actor palette differ only in register allocation.
 MENU.EXE has 120 matching game
 functions, including startup/dispatch, image/fade helpers, parent options and
 button prompts, difficulty, sound-mode, volume, control-type, vibration and
@@ -1071,12 +1077,12 @@ all five new drafts, empty entries and carried victory state; terrain rays and
 nearby cover remain supplied boundaries. These checks do not establish ordinary play.
 This is a partial engine set; the complete trial/editor boundary inventory,
 trial-specific logic and modules remain open.
-The map-building module, `trial/mapmake.bin`, adds **seventeen matching C functions /
+The earlier map-building helper increment in `trial/mapmake.bin` had **seventeen matching C functions /
 8,572 text bytes**: map packing, actor-kind/free-placement lookup, terrain-variant application
 and cycling, cursor coordinates, two vector rotations, packed patrol traversal,
 patrol validation, camera updates/controls, cursor movement, input remapping and
-tool dispatch and complete terrain/patrol editing. Its inventory has 42 provisional entries,
-twenty-one reviewed. Checks compare original, rebuilt and independently linked C
+tool dispatch and complete terrain/patrol editing. At that point its inventory had 42 provisional entries,
+twenty-one reviewed. The historical checks compared original, rebuilt and independently linked C
 across eight full maps, 4,683 actor-kind cases,
 1,568 terrain cases, 96 cursor cases, 384 rotations, 416 patrol cases and 48 carried
 edit/pack calls. Actual SDK sine/cosine execute. Original unchecked indices,

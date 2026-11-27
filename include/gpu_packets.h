@@ -58,6 +58,8 @@ void SetDrawMode(DR_MODE *packet, int draw_in_display, int dither, int tpage, RE
 #define setTile(p) setlen((p), GPU_PACKET_LENGTH(TILE)), setcode((p), 0x60)
 #define setSprt8(p) setlen((p), GPU_PACKET_LENGTH(SPRT_8)), setcode((p), 0x74)
 #define setLineF2(p) setlen((p), GPU_PACKET_LENGTH(LINE_F2)), setcode((p), 0x40)
+#define setLineF3(p) setlen((p), GPU_PACKET_LENGTH(LINE_F3)), \
+    setcode((p), 0x48), (p)->pad = 0x55555555
 #define setLineG2(p) setlen((p), GPU_PACKET_LENGTH(LINE_G2)), setcode((p), 0x50)
 #define setPolyF3(p) setlen((p), GPU_PACKET_LENGTH(POLY_F3)), setcode((p), 0x20)
 #define setPolyF4(p) setlen((p), GPU_PACKET_LENGTH(POLY_F4)), setcode((p), 0x28)

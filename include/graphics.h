@@ -151,6 +151,13 @@ typedef struct LINE_F2 {
     short x0, y0, x1, y1;
 } LINE_F2;
 
+typedef struct LINE_F3 {
+    unsigned long tag;
+    unsigned char r0, g0, b0, code;
+    short x0, y0, x1, y1, x2, y2;
+    unsigned long pad;
+} LINE_F3;
+
 typedef struct POLY_FT4 {
     unsigned long tag;
     unsigned char r0, g0, b0, code;

@@ -42,14 +42,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 6 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 43 |
-| trial/mapmake.bin | 17 |
+| trial/mapmake.bin | 25 |
 | MENU.EXE | 120 |
 | SAVE.EXE | 72 |
 | SLPS_030.40 | 49 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,336 |
+| Total, counting shared functions once per image | 1,344 |
 
 GAME.EXE also has 29 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
@@ -61,7 +61,12 @@ creators, fifteen inert dispatch handlers and the complete 29-entry item table
 now match. The count of drafts includes two existing shared bodies omitted from
 earlier reference counts; source matching has not regressed.
 The event module has four drafts, the game data module one, and the trial map
-editor four. Shared engine C now builds in menu, save and boot. MENU's startup
+editor six. The map editor has 25 matching functions / 11,644 text bytes, 12
+rodata bytes and 32 data bytes. Its full HUD, help screen, tool-update wrapper,
+visible bounds, height-image index, borders, patrol lines and actor markers now
+match. The actor-choice builder and palette have complete drafts with only
+register-allocation differences. Eleven of its 42 proposed bodies remain
+unrecovered. Shared engine C now builds in menu, save and boot. MENU's startup
 and dispatch loop, image/cache/font helpers, fades, difficulty, sound-mode,
 volume, control-type, vibration and save-options screens match, as do the parent
 options controller and button prompts. Its complete card-load controller and
@@ -189,9 +194,9 @@ paths have partial matching data ownership. The host mission save-list remains
 a complete draft; its file-transfer controller now matches, including both
 original refresh/accept flag writes.
 
-The total of 1,372 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,336 game-code total.
-Matching C owns 620,964 text bytes in 1,011 units. All thirteen images pass exact
+The total of 1,380 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,344 game-code total.
+Matching C owns 624,036 text bytes in 1,019 units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
 The unfinished memory/string/RNG library increment is parked outside version
@@ -18153,3 +18158,44 @@ the 27 remaining entries. That narrows their static-reference evidence without
 assigning speculative names. Required ./dev.sh ./Build check-all passes all
 thirteen exact images; ./dev.sh ./Build test passes 37 build-tool tests and
 Python lint/format for 297 files.
+
+
+## Trial map-editor HUD and drawing helpers (2026-11-27)
+
+Starting from 3c72de3, eight newly recovered game functions add 3,072 matching
+text bytes in trial/mapmake.bin: the help screen, per-frame tool/preview wrapper,
+visible-origin clamp, height-image lookup, rectangular border, patrol line,
+placement marker and complete HUD. Their types, names and data bindings follow
+T2 callers and accesses. The HUD's twelve-byte RECT/color initializer and both
+eight-short height tables also match. The height tables deliberately differ for
+value seven; the overview cursor box retains its unclamped coordinates even
+though the rendered 11x11 view clamps its origin.
+
+Two additional complete readable drafts recover the actor-choice builder at
+800cc49c/580 and actor palette at 800cfe9c/684. Both emit the original size and
+frame; seventeen and ten instruction words respectively differ only in register
+allocation. Required mission placements, objective/map filtering, cyclic icon
+selection, selected scaling/names and the current/patrol thumbnail are retained.
+These drafts are outside matching coverage. No compiler-specific padding,
+register constraints or function-specific options are introduced.
+
+The map editor now has 25 matching functions / 11,644 text bytes in 25 units,
+12 rodata bytes and 32 data bytes in two data-only units. Its 42 proposed function
+boundaries have 31 reviewed entries: 25 matches, six complete drafts and eleven
+remaining unrecovered bodies. Initialization, shutdown, the main editor loop,
+command dialogs and larger scene/terrain/patrol rendering remain to recover.
+Names for the unrecovered scene and patrol callees identify their static roles,
+without claiming source coverage.
+
+Overall coverage is 1,344 game plus 36 retained SDK functions, 624,036 C text
+bytes in 1,019 units, 8,013 rodata, 1,104 sdata and 97,755 data bytes in 138
+data-only units. Main GAME/TRIAL and other images' source counts are unchanged.
+The new flat-polyline packet type/macro only supports the authored border code;
+no SDK implementation is recovered in this increment.
+
+Required ./dev.sh ./Build check-all passes all thirteen byte-exact images;
+./dev.sh ./Build test passes all 37 build-tool tests and Python lint/format for
+297 files. Static evidence is ignored under .build/trial-mapmake-20261127/.
+No game runtime checks were added or run. Continue the remaining game/engine,
+editor and standalone matches and readable data ownership; the full goal remains
+active and incomplete.

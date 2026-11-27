@@ -21031,3 +21031,69 @@ roles from absent references or prove absence of computed indirect targets.
 The raw scan result is ignored as unclassified-module-references.json alongside
 the current bounded inventory. All thirteen image comparisons and required
 build-tool tests/lint/format pass for this increment.
+
+
+## Trial map-editor HUD, markers and actor catalog (2026-11-27)
+
+Recovered directly from this repository's hash-verified Japanese trial/mapmake.bin
+(load 800cc2c8, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528),
+starting at repository revision 3c72de3. The original function listings are
+ignored under .build/disasm/trial/mapmake.bin/functions/. The eight matching
+sources are under src/trial/mapmake.bin/:
+
+| Source / function | Original span | Identity evidence |
+| --- | --- | --- |
+| help.c / ShowTrialEditorHelp | 800cda88, 204 bytes | Main editor call 800cd690; background loaded from %shelp.tim at 800cd0c0..800cd100; input exit and reset loop |
+| tools_update.c / UpdateTrialEditorTools | 800cdda0, 268 bytes | Calls 800cd3c8/800cd784; control current cell, reload moved cursor, draw scene and update patrol preview |
+| visible_origin.c / UpdateTrialEditorVisibleOrigin | 800cf510, 128 bytes | Scene call 800ce858; clamp each cursor-minus-five coordinate to 0..21 for an 11x11 view |
+| height_index.c / GetTrialEditorHeightIndex | 800cf590, 84 bytes | Preview calls 800cfa28/800cfb8c; signed packed height to icon index five plus/minus table level |
+| border.c / DrawTrialEditorBorder | 800d0148, 496 bytes | HUD calls 800d0820/800d0880; two LINE_F3 packets cover a RECT's four edges |
+| patrol_line.c / DrawTrialPatrolLine | 800d0338, 268 bytes | Patrol call 800d1390; RGB(16,16,128), scratchpad LINE_F2 copy and supplied signed OT depth |
+| placement_dot.c / DrawTrialPlacementDot | 800d0444, 500 bytes | Overview call 800d07f8 and current preview-step call 800d108c; category-colored 2x2 TILE, empty kind 255 and null marker |
+| hud.c / DrawTrialEditorHUD | 800d0638, 1124 bytes | Scene call 800ce7ec; height bar, 32x32 placement overview, 11x11 cursor outline and mode-specific prompts |
+
+The HUD's local RECT {-150,-98,32,32} and CVECTOR {176,176,176,0} reproduce
+800cc3b0..800cc3bc. height_levels.c owns the eight shorts at 800d410c;
+height_bar_counts.c owns the distinct eight shorts at 800d4150. Both definitions
+match all sixteen original bytes. Value seven maps to preview level five but
+zero HUD bars. The HUD cursor outline uses the cursor minus five directly,
+including at edges; it does not substitute the clamped scene origin.
+
+The original calls and shared host declarations bind pad reading, sound effects,
+background/sprite drawing, frame presentation, font text, executable launch and
+packet-buffer access. The editor-specific globals are recorded in
+config/trial_mapmake.bin.symbols.ld. Init at 800cd0c0..800cd100 identifies the
+help background at 800d43e8; 800cc390 is the menu executable path. The catalog
+at host 8007b09c has eight-byte {short kind, short category, char *name} entries:
+DrawTrialPlacementDot reads the first two fields, while the actor palette reads
+the name pointer. Its mapped strings include the protagonist, Matsunoshin,
+Princess Kiku, Kei, allies, bosses and ordinary placement types. Names/categories
+are established by those T2 records, not imported debug symbols.
+
+nonmatching/trial/mapmake.bin/actor_choices.c recovers BuildTrialEditorActorChoices
+at 800cc49c/580. Its callers are 800cc88c and 800cd4cc. It refreshes required
+placements, clears twenty two-byte choices, preserves the objective-two special
+pair and the objective/map-dependent extra list entry, then writes one-based
+thumbnail indices. A cached map list and later live header reads are distinct.
+The draft emits 580 bytes with the original 56-byte frame; seventeen register
+words remain different. actor_palette.c recovers DrawTrialEditorActorPalette
+at 800cfe9c/684, called from the scene at 800ce820. It preserves live choice
+counts, modulo wrapping, the five-icon strip, selected scaling/name and the
+current or patrol placement preview. All 684 bytes and the original 48-byte
+frame are emitted, with ten register-allocation words still different. Neither
+draft is a matching unit. The scene and patrol renderers at 800ce7c0/800d0d50
+have descriptive callee declarations only and remain unrecovered source.
+
+Read-only context consulted: ../tenchu-decomp/src/trial.exe/mission_editor.h
+and the editor-function references in ../tenchu-decomp/src/trial.exe/ at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. These describe related T1 editor
+concepts; no instruction identity or direct source import is asserted. The
+LINE_F3 declaration and setLineF3 macro extend the existing packet ABI/macros
+solely to express T2's authored border routine, preserving its five-word length,
+0x48 command and 0x55555555 terminator. They add no library implementation.
+
+Individual static comparisons and required check-all/test logs are ignored under
+.build/trial-mapmake-20261127/. All thirteen images rebuild exactly and all
+37 build-tool tests plus Python lint/format pass. Game runtime verification is
+neither performed nor required. Preserved spans remain outside source coverage.

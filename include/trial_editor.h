@@ -32,6 +32,11 @@ typedef struct TrialEditorActorChoice {
     unsigned char kind, thumbnail;
 } TrialEditorActorChoice;
 
+typedef struct TrialEditorActorDescription {
+    short kind, category;
+    char *name;
+} TrialEditorActorDescription;
+
 extern TrialEditorMission TrialEditorMissionData;
 extern TrialEditorActorChoice TrialEditorActorChoices[];
 extern short TrialEditorActorChoiceCount, TrialEditorActorChoiceIndex;
@@ -59,8 +64,30 @@ extern TrialMapCell TrialEditorTerrainPreview;
 extern short TrialEditorPitchStep, TrialEditorYawStep, TrialEditorTiltYawStep;
 extern short TrialEditorZoomStep, TrialEditorZoom;
 extern short TrialEditorTargetZoom, TrialEditorTargetPitch, TrialEditorTargetYaw;
+extern short TrialEditorVisibleOrigin[2]; /* First column/row of the 11x11 view. */
+extern short TrialEditorResetTicks;
+extern GsBG *TrialEditorHelpBackground;
+extern char TrialEditorMenuExecutable[];
+extern TrialEditorActorDescription TrialEditorActorDescriptions[];
+extern short TrialEditorHeightLevels[8];
+extern short TrialEditorHeightBarCounts[8];
+extern GsSPRITE *TrialEditorHeightSprites[2], *TrialEditorModeSprites[2];
+extern GsSPRITE *TrialEditorPaletteBackground, *TrialEditorButtonHints[10];
+extern GsSPRITE *TrialEditorActorThumbnails[20], *TrialEditorPaletteCursor;
 
 void PackTrialMap(void);
+void BuildTrialEditorActorChoices(void);
+void ShowTrialEditorHelp(void);
+short UpdateTrialEditorTools(void);
+void DrawTrialEditorScene(void);
+void DrawTrialEditorPatrol(short editing);
+void UpdateTrialEditorVisibleOrigin(void);
+int GetTrialEditorHeightIndex(short heights);
+void DrawTrialEditorBorder(RECT *rect, CVECTOR *color, short depth);
+void DrawTrialPatrolLine(short x0, short y0, short x1, short y1, short depth);
+void DrawTrialPlacementDot(TrialMapPlacement *placement, short x, short y);
+void DrawTrialEditorHUD(void);
+void DrawTrialEditorActorPalette(void);
 void ResetTrialMissionData(void);
 int ResetTrialMissionPlacements(short reset);
 unsigned char FindTrialEditorActorKind(unsigned char kind);

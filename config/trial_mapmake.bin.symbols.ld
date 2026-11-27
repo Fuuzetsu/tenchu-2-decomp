@@ -1,6 +1,32 @@
 /* JP trial map-building overlay; inherited main-image symbols and GP. */
 INCLUDE "config/trial.exe.symbols.ld"
 
+PROVIDE(BuildTrialEditorActorChoices = 0x800cc49c);
+PROVIDE(ShowTrialEditorHelp = 0x800cda88);
+PROVIDE(UpdateTrialEditorTools = 0x800cdda0);
+PROVIDE(DrawTrialEditorScene = 0x800ce7c0);
+PROVIDE(DrawTrialEditorPatrol = 0x800d0d50);
+PROVIDE(UpdateTrialEditorVisibleOrigin = 0x800cf510);
+PROVIDE(TrialEditorVisibleOrigin = 0x800842fc);
+PROVIDE(TrialEditorResetTicks = 0x800d41ec);
+PROVIDE(TrialEditorHelpBackground = 0x800d43e8);
+PROVIDE(TrialEditorMenuExecutable = 0x800cc390);
+PROVIDE(TrialEditorActorDescriptions = 0x8007b09c);
+PROVIDE(TrialEditorHeightLevels = 0x800d410c);
+PROVIDE(GetTrialEditorHeightIndex = 0x800cf590);
+PROVIDE(DrawTrialEditorBorder = 0x800d0148);
+PROVIDE(DrawTrialPatrolLine = 0x800d0338);
+PROVIDE(DrawTrialPlacementDot = 0x800d0444);
+PROVIDE(DrawTrialEditorHUD = 0x800d0638);
+PROVIDE(TrialEditorHeightBarCounts = 0x800d4150);
+PROVIDE(TrialEditorHeightSprites = 0x800d4300);
+PROVIDE(TrialEditorModeSprites = 0x800d4308);
+PROVIDE(TrialEditorPaletteBackground = 0x800d4310);
+PROVIDE(TrialEditorButtonHints = 0x800d43c0);
+PROVIDE(TrialEditorActorThumbnails = 0x800d4340);
+PROVIDE(TrialEditorPaletteCursor = 0x800d4314);
+PROVIDE(DrawTrialEditorActorPalette = 0x800cfe9c);
+
 PROVIDE(TrialEditorActorChoices = 0x800d41f0);
 PROVIDE(TrialEditorActorChoiceCount = 0x800d41ee);
 PROVIDE(TrialEditorActorChoiceIndex = 0x800d4068);
