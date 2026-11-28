@@ -1,5 +1,37 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Current work: publication (2026-11-28)
+
+The user explicitly paused decompilation and requested public publication as
+Fuuzetsu/tenchu-2-decomp. The decompilation goal is paused and incomplete.
+Game implementation and matching coverage remain at 2f73101: 1,438 matching C
+instances, 62 drafts and 20 reviewed handwritten game functions. No humanisation
+or SDK work is part of this publication pass.
+
+Publication adds disc-free source/tool CI, a text-only Git history guard, secret
+scanning and a game-only objdiff v2 progress artifact. The trial game-code region
+records the already reviewed 800146c0..800595f8 census for reporting; it does not
+claim newly recovered code. The concise README links the preserved detailed
+README snapshot in docs/PROGRESS_HISTORY.md. Exact retail comparisons remain
+local and no game bytes are uploaded as CI artifacts.
+
+Local publication gates pass: all thirteen original image comparisons, 43
+build-tool tests, Ruff checks/format for 302 Python files and actionlint. A fresh
+Git-index export with no discs directory compiles all 1,369 declared C/data/assembly
+units across thirteen images, passes the same tests and generates the report.
+The publication guard checks all staged files and reachable history; Gitleaks
+reports no credentials after the one documented historical prose exception.
+These checks add no game runtime work and do not change matching coverage.
+
+The final ignored matching probes before the pause did not change canonical C:
+210 play-list request statement orders did not improve the earlier thirteen-word
+candidate. Trial progress-save register hints and copy alignment types did not
+improve the 5,144-byte/109-word candidate. Compiler diagnostics identify the copy
+alignment temporaries occupying V0 before global allocation, leaving destination
+and source cursors in the wrong registers. Evidence remains in ignored
+.build/play-request-order-20261128/ and .build/progress-save-rtl-20261128/.
+On resumption, continue matching remaining game code before humanisation.
+
 ## Goal
 
 Complete Tenchu-authored game, menu, ending/save, trial/editor and boot logic,

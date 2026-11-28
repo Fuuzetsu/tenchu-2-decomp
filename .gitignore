@@ -7,3 +7,25 @@ __pycache__/
 *.pyc
 /.ruff_cache/
 /result
+/assets/
+/bios/
+/build/
+/captures/
+/disks/
+/original/
+.env
+.env.*
+# File patterns only: source directories such as src/game.exe remain visible.
+*.[iI][sS][oO]
+*.[cC][uU][eE]
+*.[cC][hH][dD]
+*.[iI][mM][gG]
+*.[zZ][iI][pP]
+*.7z
+*.rar
+*.o
+*.obj
+*.elf
+*.sav
+*.mcr
+*.state

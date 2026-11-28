@@ -74,7 +74,7 @@
       devShells.default = pkgs.pkgsCross.mipsel-linux-gnu.mkShell {
         nativeBuildInputs = [
           cc1 cc1-272 maspsx m2c cpp python pkgs.splat pkgs.spimdisasm
-          pkgs.ripgrep pkgs.git tooling.ruff
+          pkgs.ripgrep pkgs.git tooling.ruff tooling.gitleaks tooling.actionlint
         ];
         LANG = "C.UTF-8";
         shellHook = ''

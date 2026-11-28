@@ -1,5 +1,41 @@
 # Provenance
 
+## Public repository setup (2026-11-28)
+
+Read-only consultation of ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+
+- .github/workflows/report.yml: disc-free progress publication and the
+  jp_report/report.json artifact convention.
+- tools/objdiff-report.py and docs/decomp-dev.md: objdiff v2 report fields,
+  per-image categories and separate matching/SDK scope.
+- .gitignore and decomp.yaml: local original/build exclusions and project layout.
+
+The T2 report generator is implemented against this repository's committed
+source manifests, region metadata and reviewed TSVs. No T1 game code, binaries
+or assets are imported in this pass. The existing trial census in PLAN.md and
+reference/trial-functions.tsv supplies its 800146c0..800595f8 game region.
+
+Schema checked against encounter/objdiff at
+9aeec9cbab1a056ade7dc1f1625aacc41b0f8511,
+objdiff-core/protos/report.proto:
+https://github.com/encounter/objdiff/blob/9aeec9cbab1a056ade7dc1f1625aacc41b0f8511/objdiff-core/protos/report.proto
+
+Workflow actions are pinned to commits verified from their upstream GitHub refs:
+actions/checkout v4 at 11d5960a326750d5838078e36cf38b85af677262;
+cachix/install-nix-action v32.1.0 at 382a9ed9481c7c1f94f68b72ef105b3417c73877;
+actions/upload-artifact v4 at ea165f8d65b6e75b540449e92b4886f43607fa02.
+Read-only contents permission and explicit metadata-only artifact paths follow
+https://docs.github.com/en/actions/reference/security/secure-use .
+Gitleaks and actionlint come from the existing locked nixpkgs-tools input.
+
+Before publication, all 484 existing commits / 6,139 reachable text blobs were
+audited: no binary blobs or forbidden original/generated input paths were found.
+Gitleaks 8.30.1 reported only the ordinary prose position/yaw/health/pad at
+24aad3ff79fa94c4879533c00e7dd815ae3c089a:PLAN.md:8056. The exact historical
+fingerprint is documented in .gitleaksignore; no real credential was found.
+Local detailed reports remain ignored under .build/publication-20261128/.
+
 ## Completion criteria clarification (2026-11-26)
 
 The user's explicit instruction makes matching and humanisation the complete

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Check public Git contents and history
+        run: ./dev.sh python3 tools/check_publication.py --history
+
+      - name: Scan history for secrets
+        run: ./dev.sh gitleaks git . --log-opts=--all --redact --no-banner
+
+      - name: Validate workflow
+        run: ./dev.sh actionlint
+
+      - name: Test build tools and Python formatting
+        run: ./dev.sh ./Build test
+
+      - name: Compile declared source without disc inputs
+        run: ./dev.sh python3 tools/check_sources.py
+
+      - name: Generate committed matching progress
+        run: |
+          ./dev.sh python3 tools/progress.py --summary .build/progress/summary.md
+          cat .build/progress/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Only metadata is uploaded. Never upload the build directory or originals.
+      - name: Upload objdiff progress report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: jp_report
+          path: .build/progress/report.json
+          if-no-files-found: error
