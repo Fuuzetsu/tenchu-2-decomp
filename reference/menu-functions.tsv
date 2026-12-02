@@ -149,7 +149,7 @@
 80102658	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 
 # Complete shared engine drafts; all changed original words are address relocations.
-80102c38	1012	DebugMenu	Complete nonmatching/game.exe/debug_menu.c shared draft; 48 changed original reference words; compiles to 1064 bytes
+80102c38	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 801032a4	240	LoadFilePack	Complete nonmatching/game.exe/file_pack_load.c shared draft; seven changed original reference words; original 112-byte frame versus 32 in C
 80103708	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
 

@@ -52,7 +52,7 @@
 # Remaining boot engine helpers; library callees remain opaque.
 800136c4	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c draft; all twelve changed original words versus GAME are relocated globals/calls/internal jumps
 80013b28	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
-800144d4	1012	DebugMenu	Complete shared nonmatching/game.exe/debug_menu.c draft; all 47 changed original words versus GAME are relocated globals/calls/internal jumps
+800144d4	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 800153c0	108	InitAudioSystem	Exact boot C; initial master-volume mute and existing engine lifecycle, with bank loading left empty by the original boot build
 8001542c	52	ShutdownAudioSystem	Exact boot C; original empty bank entry followed by sound-system shutdown
 80015548	8	LoadMissionSound	Exact C; original boot implementation is an empty return, distinct from main/trial bank loading

@@ -62,6 +62,17 @@
       ]
     },
     {
+      "start": "0x32f0",
+      "size": 1012,
+      "source": "src/game.exe/debug_menu.c",
+      "functions": [
+        "DebugMenu"
+      ],
+      "gp_externs": [
+        "DebugMenuNextTitle"
+      ]
+    },
+    {
       "start": "0x36e4",
       "size": 252,
       "source": "src/game.exe/file_load.c",
@@ -5645,6 +5656,17 @@
       "source": "src/game.exe/save_state.c",
       "functions": [
         "InitSaveState"
+      ]
+    },
+    {
+      "start": "0x38f4",
+      "size": 1012,
+      "source": "src/game.exe/debug_menu.c",
+      "functions": [
+        "DebugMenu"
+      ],
+      "gp_externs": [
+        "DebugMenuNextTitle"
       ]
     },
     {
@@ -11349,6 +11371,17 @@
       ]
     },
     {
+      "start": "0x3438",
+      "size": 1012,
+      "source": "src/game.exe/debug_menu.c",
+      "functions": [
+        "DebugMenu"
+      ],
+      "gp_externs": [
+        "DebugMenuNextTitle"
+      ]
+    },
+    {
       "start": "0x382c",
       "size": 252,
       "source": "src/game.exe/file_load.c",
@@ -13444,6 +13477,17 @@
       "source": "src/game.exe/system_error.c",
       "functions": [
         "SystemOut"
+      ]
+    },
+    {
+      "start": "0x2cd4",
+      "size": 1012,
+      "source": "src/game.exe/debug_menu.c",
+      "functions": [
+        "DebugMenu"
+      ],
+      "gp_externs": [
+        "DebugMenuNextTitle"
       ]
     },
     {

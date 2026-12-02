@@ -1,5 +1,64 @@
 # Provenance
 
+## Matching shared debug-menu loop (2026-12-02)
+
+Starting from dcfba0b, DebugMenu now matches all 1,012 bytes in each of four
+original JP images: GAME.EXE 80014af0, TRIAL.EXE 800150f4, MENU.EXE 80102c38
+and SLPS_030.40 800144d4. The original-image hashes are pinned in
+config/images.json. src/game.exe/debug_menu.c owns all four spans, including
+their 64-byte frames, through the existing per-image symbols and GP bindings.
+
+The displayed entry is indexed by top + index, with one source row counter.
+GCC's loop pass combines the two sum expressions and creates the advancing
+integer index seen in the original. A separately incremented source index had
+instead produced an additional advancing pointer, extra register pressure and
+the wrong invariant placement. This source correction recovers every instruction
+without a register hint, compiler exception, extra scope or dummy operation.
+The sentinel exits directly to frame presentation; the further-row indicator is
+checked only after twenty rows. The original unconditional last-index decrement
+is retained, including its unused result when the entries pointer is null.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md, particularly its indexed
+expression/induction-variable guidance, and src/main.exe/AdtSelect.c were consulted
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. The latter has a different menu
+algorithm and supplies no copied implementation. The decisive evidence is T2's
+original instruction sequence and the pinned compiler's loop report: expressions
+217/247 combine into generated pseudo 219. Diagnostic -da compilation produces
+the same object as ordinary compilation. Counter-postincrement diagnostics and
+the prior two-print branches are rejected; the adopted call has no unsequenced
+counter modification.
+
+Ignored evidence is .build/debug-reasoning-20261202/, including full compiler
+pass output, the individual hypotheses, complete listings and evidence.json.
+Canonical source SHA-256 is
+64ea2e9da8799564197d408b1394a7013bc90762f1a2826bf82804e40f5197bc;
+matching GAME text SHA-256 is
+734e60ee5bf14f5b206ed667d9119722644bf32041d7cf59cfa07f4168053499.
+This adds four game C instances and 4,048 text bytes: 1,447 game matches and 53
+drafts overall. SDK recovery and humanisation coverage do not change.
+All thirteen ./dev.sh ./Build check-all comparisons pass, verifying each shared
+copy at its original address. ./dev.sh ./Build test passes all 43 build-tool
+tests and Ruff lint/format checks for 302 files. No game runtime checks were run.
+
+## Sight frame-layout review (2026-12-02)
+
+Complete fresh comparisons reproduce exactly 37 stack-relative differences in
+CheckActorSight: GAME.EXE 80031748/1,836 bytes and trial/datamng.bin
+800ce1d0/1,840 bytes. All other instructions agree. Both originals leave the
+16-byte interval SP+0x30..0x3f unaccessed before the position at SP+0x40 and step
+at SP+0x50. The current source places those at SP+0x30 and SP+0x40 respectively;
+its frame is 104 versus 120 bytes. No storage identity is inferred from size alone.
+
+Read-only ../tenchu-decomp/src/main.exe/HUMAN.C, SearchTarget and its PSX.SYM
+notes, at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 confirm the related algorithm
+but not this T2 layout. The current source's compiler RTL emits a byte-identical
+ordinary object. A direct aggregate initializer leaves the frame unchanged;
+an inline origin helper returning a local VECTOR adds an unwanted second copy
+and puts its extra storage after the ray step. Both source hypotheses are
+rejected. Ignored .build/sight-reasoning-20261202/evidence.json records both
+complete comparisons and the original stack offsets. No canonical source,
+matching count, compiler setting or runtime check changes.
+
 ## Matching mission-map rendering (2026-12-02)
 
 Starting from 9ffc16f, DrawMissionMap now matches the complete 2,084-byte span

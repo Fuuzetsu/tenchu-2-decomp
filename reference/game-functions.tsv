@@ -10,7 +10,7 @@
 80014870	288	LaunchExecutable	Descriptive name; JP cleanup traversal, CD retries, callback and EXEC stack setup; exact C
 80014990	316	InitSaveState	Complete matching shared C; fixed saved-state defaults and descending byte cursor; full GAME/TRIAL/MENU/boot body comparison differs only at verified memset calls; guarded whole-state and clear-order checks
 80014acc	36	SystemOut	T1 naming reference; JP debug-menu/exit wrapper and exact C
-80014af0	1012	DebugMenu	Descriptive name; JP entry/return and callers establish separate boundary; complete behavior-checked C draft remains nonmatching and adds no C build coverage
+80014af0	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 80014ee4	64	InitFileSystem	Descriptive name; JP CdInit/mode and globals; exact C
 80014f24	128	LoadFile	Descriptive name; JP packed/disc fallback and fatal missing-file path; exact C
 80014fa4	60	FileExists	Descriptive name; JP packed/disc lookup and retry semantics; exact C

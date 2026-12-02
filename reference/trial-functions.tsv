@@ -10,7 +10,7 @@
 80014e74	288	LaunchExecutable	Verified complete shared GAME source; trial mission callers, live cleanup list/count, CD retries, callback order and EXEC stack fields
 80014f94	316	InitSaveState	Complete matching shared C; fixed saved-state defaults and descending byte cursor; full GAME/TRIAL/MENU/boot body comparison differs only at verified memset calls; guarded whole-state and clear-order checks
 800150d0	36	SystemOut	Verified shared GAME source; allocator/file/audio/collision callers, default title, actual diagnostic menu and terminal exit call
-800150f4	1012	DebugMenu	Complete shared GAME C draft; full retail menu/cache/return boundary and relocated calls/globals reviewed; not matching coverage
+800150f4	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 800154e8	64	InitFileSystem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80015528	128	LoadFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155a8	60	FileExists	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

@@ -9,7 +9,7 @@ char *strncpy(char *destination, const char *source, unsigned int size);
 int DebugMenu(char *title, DebugMenuEntry *entries)
 {
     int buttons = 0, repeat = 0;
-    int index, visible, selection, top, last, previous;
+    int index, selection, top, last, previous;
 
     FntLoad(960, 256);
     FntOpen(-144, -104, 288, 208, 0, 2048);
@@ -30,22 +30,27 @@ int DebugMenu(char *title, DebugMenuEntry *entries)
         top = selection - 10;
         if (top < 0)
             top = 0;
-        last--;
     }
-    while (buttons != 0x4000 && buttons != 0x2000) {
+    /* Retail decrements this even when entries is null; the result is
+     * unused on that title-only path. */
+    last--;
+    for (;;) {
+        if (buttons == 0x4000 || buttons == 0x2000)
+            break;
         FntPrint(DebugMenuTitleFormat, title);
+        index = 0;
         if (entries) {
-            for (visible = 0, index = top; entries[index].text; index++) {
+            for (; index < 20; index++) {
+                if (!entries[top + index].text)
+                    goto present;
                 FntPrint(DebugMenuRowFormat,
-                    index == selection ? DebugMenuSelectedPrefix : DebugMenuOtherPrefix,
-                    entries[index].text);
-                if (++visible == 20) {
-                    if (entries[top + visible].text)
-                        FntPrint(DebugMenuMoreText);
-                    break;
-                }
+                    top + index == selection ? DebugMenuSelectedPrefix : DebugMenuOtherPrefix,
+                    entries[top + index].text);
             }
+            if (entries[top + index].text)
+                FntPrint(DebugMenuMoreText);
         }
+    present:
         PresentFrame(0);
         previous = buttons;
         buttons = ReadPadPorts();
