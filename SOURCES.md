@@ -1,5 +1,33 @@
 # Provenance
 
+## Matching shared attack entry (2026-12-02)
+
+Starting from a160ae1, StartCurrentActorAttack now matches both complete original
+spans: GAME.EXE 80023010 / 1,596 bytes and TRIAL.EXE 800230c8 / 1,476 bytes.
+The shared implementation is src/shared/actor_attack_start.inc, with matching
+wrappers in src/{game,trial}.exe/actor_attack_start.c and their existing four GP
+imports. The corresponding nonmatching wrappers are removed.
+
+The local source search below found a grouping loop that changed the eight
+lookup-register words in GAME. That artificial grouping was diagnostic only.
+The adopted source encloses the complete stealth attempt instead: rejected
+height/style selections break to ordinary attack handling, while a completed
+stealth attack returns from the function. These real exits replace the former
+normal-path gotos and justify the single-pass region. Independent full-span
+comparisons prove the same change also closes all eight TRIAL differences.
+The final source uses normal formatting, scalar C, the existing compiler profile
+and no register constraints, padding or instruction substitution.
+
+Target eligibility, weapon drawing before later rejection, direction thresholds,
+campaign kind-two remapping, the trial E0/F0 exclusion, detection penalty,
+event selection and combat adjustment, position/health publication, motion lookup
+and ordinary attack fallback retain their original instructions. This adds two
+game C instances and 3,072 text bytes; SDK recovery and humanisation totals do
+not change. Ignored .build/attack-scope-resume-20261202/ records the source
+variants, complete comparison listings and required build-check results.
+All thirteen images pass ./dev.sh ./Build check-all. ./dev.sh ./Build test
+passes all 43 build-tool tests and Ruff lint/format checks for 302 Python files.
+
 ## Matching resumed and local source search (2026-12-02)
 
 The user renewed the complete game-code matching and humanisation goal after

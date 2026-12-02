@@ -119,7 +119,7 @@
 800227d8	448	TryEnterCurrentActorWall	Descriptive name; JP wall-probe pointer, material/angle/state gates and signed-width clearance query; exact C
 80022998	1100	ControlCurrentActorWater	Descriptive name; JP four water depths, recovery, entry displacement and drowning transitions; exact C
 80022de4	556	StartCurrentActorJump	Descriptive name; JP jump command/input priority, motion fallback and velocity/effect order; exact C
-80023010	1596	StartCurrentActorAttack	Reviewed full JP body/callers and nonmatching/game.exe/actor_attack_start.c; complete behavior-checked C draft, not matching coverage
+80023010	1596	StartCurrentActorAttack	Matching shared C; a single-pass stealth attempt breaks to ordinary attack handling on rejected height/style selection; preserves kind-two remapping, detection penalty and attack setup
 8002364c	600	StartCurrentActorItem	Descriptive name; JP script/input gates, moving overlay, consumption/action/refund order; exact C and dispatch table
 800238a4	1780	ControlCurrentActorNormal	Descriptive name; JP normal-state motion, turning, ledge, footstep, command and input-priority branches; exact C and jump table
 80023f98	2984	ControlCurrentActorReady	Descriptive name; JP ready/guard/dash/carry controls, commands, hidden carry trigger and weapon restrictions; exact C and jump table

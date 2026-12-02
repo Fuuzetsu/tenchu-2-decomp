@@ -20,82 +20,85 @@ void StartCurrentActorAttack(void)
         !(target->flags & 0x2f000) && target->motion.action != ACTOR_ACTION_SLEEP &&
         target->motion.action != ACTOR_ACTION_HURT_SLEEP && !CurrentActor->terrain.blocked)
     {
-        if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
-            EquipCurrentActorWeapon(WEAPON_DRAW);
-        direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
-            CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
-        if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == ACTOR_ACTION_FALL) &&
-            CurrentActorPosition->vy < target->position->vy)
-            style = STEALTH_FALLING;
-        else
-        {
-            if (CurrentActorPosition->vy != target->position->vy ||
-                (CurrentActor->flags & ACTOR_AIRBORNE))
-                goto normal;
-            if (target->motion.action == ACTOR_ACTION_DRAW_WEAPON)
-                style = STEALTH_DRAWING;
-            else if (CurrentActor->state == ACTOR_STATE_CROUCH)
-                style = STEALTH_CROUCHING;
-            else if (abs((int)direction) < 512)
-                style = STEALTH_FRONT;
-            else if (abs((int)direction) > 1536)
-                style = STEALTH_BACK;
-            else if (direction > 0)
-                style = STEALTH_RIGHT;
-            else
-                style = STEALTH_LEFT;
-        }
-#if !TRIAL_ACTOR_CONTROLS
-        if (CurrentActor->kind == 2)
-        {
-            if (CurrentMap == 12)
-            {
-                if (style == STEALTH_FALLING)
-                    goto normal;
-                style = STEALTH_DRAWING;
-            }
+        /* Rejected stealth setups continue with the ordinary attack path. */
+        do {
+            if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
+                EquipCurrentActorWeapon(WEAPON_DRAW);
+            direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
+                CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
+            if ((CurrentActor->state == ACTOR_STATE_JUMP || CurrentAction == ACTOR_ACTION_FALL) &&
+                CurrentActorPosition->vy < target->position->vy)
+                style = STEALTH_FALLING;
             else
             {
-                if ((style == STEALTH_FALLING || style == STEALTH_FRONT || style == STEALTH_BACK) &&
-                    target->kind >= 0x56 && target->kind < 0x5b)
-                    goto normal;
-                if (style == STEALTH_DRAWING)
+                if (CurrentActorPosition->vy != target->position->vy ||
+                    (CurrentActor->flags & ACTOR_AIRBORNE))
+                    break;
+                if (target->motion.action == ACTOR_ACTION_DRAW_WEAPON)
+                    style = STEALTH_DRAWING;
+                else if (CurrentActor->state == ACTOR_STATE_CROUCH)
+                    style = STEALTH_CROUCHING;
+                else if (abs((int)direction) < 512)
+                    style = STEALTH_FRONT;
+                else if (abs((int)direction) > 1536)
                     style = STEALTH_BACK;
+                else if (direction > 0)
+                    style = STEALTH_RIGHT;
+                else
+                    style = STEALTH_LEFT;
             }
-        }
+#if !TRIAL_ACTOR_CONTROLS
+            if (CurrentActor->kind == 2)
+            {
+                if (CurrentMap == 12)
+                {
+                    if (style == STEALTH_FALLING)
+                        break;
+                    style = STEALTH_DRAWING;
+                }
+                else
+                {
+                    if ((style == STEALTH_FALLING || style == STEALTH_FRONT || style == STEALTH_BACK) &&
+                        target->kind >= 0x56 && target->kind < 0x5b)
+                        break;
+                    if (style == STEALTH_DRAWING)
+                        style = STEALTH_BACK;
+                }
+            }
 #endif
-        if ((style == STEALTH_DRAWING || style == STEALTH_FALLING) &&
-            MissionStats->detections && (CurrentActor->flags & 2))
-            MissionStats->detections -= 1;
-        CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
-        if (!CurrentStealthEvent->effect &&
-            (target->flags & ACTOR_AWARENESS_MASK) == ACTOR_AWARENESS_COMBAT)
-            CurrentStealthEvent += 1;
-        CurrentActor->target = target;
-        target->rotation->vy = CurrentActorRotation->vy;
-        target->position->vx = CurrentActorPosition->vx;
-        target->position->vz = CurrentActorPosition->vz;
-        health = target->health;
-        CurrentActionSpeed = 1;
-        target->health = 0;
-        StealthAttackOrigin = *CurrentActorPosition;
-        StoryDamage += (health + 100) * 10;
-        CurrentAction = StealthActions[style][0];
-        SetActorWeapon(target, WEAPON_REMOVE_CONTACTS);
-        SetActorCollision(target, 0);
-        motion_action = StealthActions[style][1];
-        for (index = 0; CurrentActorMotion->registry[index].action != motion_action; index++)
-            ;
-        target->motion.motion = CurrentActorMotion->registry[index].motion;
-        UpdateMotion(&target->motion, -1);
-        target->state = ACTOR_STATE_DEATH;
-        target->motion.action = motion_action;
-        GetMoveSpeed(&target->velocity, target->motion.motion->forward_speed,
-            target->motion.motion->side_speed, target->rotation->vy);
-        RecordActorDefeat(target, CurrentActor);
-        return;
+            if ((style == STEALTH_DRAWING || style == STEALTH_FALLING) &&
+                MissionStats->detections && (CurrentActor->flags & 2))
+                MissionStats->detections -= 1;
+            CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
+            if (!CurrentStealthEvent->effect &&
+                (target->flags & ACTOR_AWARENESS_MASK) == ACTOR_AWARENESS_COMBAT)
+                CurrentStealthEvent += 1;
+            CurrentActor->target = target;
+            target->rotation->vy = CurrentActorRotation->vy;
+            target->position->vx = CurrentActorPosition->vx;
+            target->position->vz = CurrentActorPosition->vz;
+            health = target->health;
+            CurrentActionSpeed = 1;
+            target->health = 0;
+            StealthAttackOrigin = *CurrentActorPosition;
+            StoryDamage += (health + 100) * 10;
+            CurrentAction = StealthActions[style][0];
+            SetActorWeapon(target, WEAPON_REMOVE_CONTACTS);
+            SetActorCollision(target, 0);
+            motion_action = StealthActions[style][1];
+            for (index = 0; CurrentActorMotion->registry[index].action != motion_action; index++)
+                ;
+            target->motion.motion = CurrentActorMotion->registry[index].motion;
+            UpdateMotion(&target->motion, -1);
+            target->state = ACTOR_STATE_DEATH;
+            target->motion.action = motion_action;
+            GetMoveSpeed(&target->velocity, target->motion.motion->forward_speed,
+                target->motion.motion->side_speed, target->rotation->vy);
+            RecordActorDefeat(target, CurrentActor);
+            return;
+        } while (0);
     }
-normal:
+
     if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
     {
         if (CurrentActor->flags & ACTOR_AIRBORNE)
