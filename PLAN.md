@@ -1,6 +1,6 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: matching resumed (2026-12-02)
+## Current work: matching resumed (2026-12-03)
 
 The user renewed the full decompilation and humanisation goal after publication.
 Continue matching all remaining Tenchu-authored game, trial, standalone and
@@ -38,7 +38,12 @@ calls fit a three-SVECTOR workspace, with only two entries used. This inferred
 array layout accounts for the same eight-byte interval in all five bodies;
 no extra operation, volatile access or compiler option is added. The original
 source declaration is unknown, and the unused third slot remains explicit.
-Current game coverage is 1,452 matching C instances, 48 drafts and 20 reviewed
+The complete records menu now also matches all 1,992 text bytes and its eight-byte
+zero-time string. Direct first + row indexing and row * 35 - 50 coordinates let
+GCC generate the original three advancing values. Shared input/drawing indices,
+conditional color assignments and signed-byte arrow values recover the 160-byte
+frame and all instructions. Evidence is .build/records-menu-reasoning-20261203/.
+Current game coverage is 1,453 matching C instances, 47 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -151,13 +156,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
 | trial/mapmake.bin | 39 |
-| MENU.EXE | 126 |
+| MENU.EXE | 127 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 51 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,452 |
+| Total, counting shared functions once per image | 1,453 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -230,12 +235,12 @@ their setup, contact, terrain and actor-physics consumers. Paired trap IDs retai
 ALT labels where their layout distinction remains unresolved. Both four-direction
 trial trap-offset tables now have matching C initializers (32 bytes).
 
-GAME.EXE also has 15 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 12 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
-complete game source/data ownership or humanisation. TRIAL has 15 game/engine
+complete game source/data ownership or humanisation. TRIAL has 13 game/engine
 drafts and six handwritten game functions. Its bounded census has 529 reviewed
-entries: 508 matching C, 15 drafts and six handwritten functions. Twenty-seven
+entries: 510 matching C, 13 drafts and six handwritten functions. Twenty-seven
 matches recover complete original eight-byte bodies, fifteen empty returns
 and twelve zero returns. Their semantic roles and original parameters remain
 unidentified; this closes boundary gaps without completing humanisation or
@@ -253,8 +258,8 @@ retaining each image's alert filter and random versus fixed idle callback.
 Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
 including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
-game data-module bodies also match. The trial map editor has four drafts and
-38 matching functions / 27,596 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+game data-module bodies also match. The trial map editor has three drafts and
+39 matching functions / 27,668 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source.
@@ -268,7 +273,7 @@ the terrain palette now also matches all 2,232 bytes and its 272-byte frame,
 including the retained model-transform pointer and paired height-icon index.
 Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
 including route traversal, stacked icons, projected lines and preview progression.
-Complete data ownership and the four remaining editor drafts are still open.
+Complete data ownership and the three remaining editor drafts are still open.
 Actor editing now emits all 1,956 bytes with 19 instruction words still differing:
 eight frame words and eleven deletion-flag words. It remains outside matching
 coverage; the patrol-entry lookup and camera translations now agree.
@@ -305,19 +310,19 @@ its three larger wait limits; the MDEC/VLC library remains opaque. Boot startup,
 screen clearing, movie playback and the logo controller now match, with the
 shared handwritten spline evaluator counted separately. Boot audio lifecycle,
 sound-effect playback and frame presentation also match. Its bounded game-text
-census has 54 entries: 50 matching C functions, three shared nonmatching drafts
+census has 54 entries: 51 matching C functions, two shared nonmatching drafts
 and one handwritten function. Data ownership and the whole-image audit remain
 outstanding. MENU also has matching model cleanup and motion loading/management,
 plus the six shared handwritten renderer/spline functions. Its shared model-colour
 draft remains nonmatching. The 36-byte integer clamp now matches in all five
 executables, retaining its signed tests of wrapped subtraction and lower-first
 order. The records-number renderer and its screen
-layout/stage-order data match; the records controller is a complete draft.
+layout/stage-order data and complete records controller now match.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 125 matching C, six
-handwritten functions and eight complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 127 matching C, six
+handwritten functions and six complete drafts. The separate narrated
 prologue now matches all 1,168 bytes, including signed panel bounds, byte colour
 arithmetic, narration waits, input/fades and cleanup. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.

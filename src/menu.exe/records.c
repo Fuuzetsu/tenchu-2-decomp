@@ -11,13 +11,14 @@ void RunRecordsMenu(void)
 {
     char message[80];
     GsSPRITE *stage_sprite, *sprite;
+    /* Input snapshots, then the displayed row and stage-name indices. */
+    int row;
     int character, selected, first;
-    int row, mission, y, name_index, stage;
-    MenuImageLayout *layout;
+    int index;
     MissionRecord *record;
 
     DrawRecordNumbers(0, 0, 0);
-    character = selected = first = 0;
+    first = selected = character = 0;
     stage_sprite = CreateSprite(LoadTimImage(OptionsLargeFontData));
     stage_sprite->mx = (stage_sprite->w >>= 1) >> 1;
     stage_sprite->h /= 20;
@@ -35,8 +36,8 @@ void RunRecordsMenu(void)
         MenuPreviousInput = MenuInput;
         MenuInput = ReadPadPorts();
         if (MenuPreviousInput == 0 && MenuFade == 0) {
-            int previous_character = character;
-            int previous_selection = selected;
+            row = character;
+            index = selected;
 
             if (MenuInput == PAD_LEFT) {
                 selected = first = 0;
@@ -62,10 +63,10 @@ void RunRecordsMenu(void)
                 PlaySoundEffect(2, 127);
                 MenuFade = -8;
             }
-            if (previous_character != character) {
+            if (row != character) {
                 RecordImageLayout[0].frame = character;
                 PlaySoundEffect(4, 127);
-            } else if (previous_selection != selected)
+            } else if (index != selected)
                 PlaySoundEffect(4, 127);
         }
         if (MenuFade > 0)
@@ -78,53 +79,59 @@ void RunRecordsMenu(void)
         if (MenuFade)
             ClearMenuScreen(MenuFade);
 
-        for (row = 0, mission = first, y = -50; row < 4; row++, mission++, y += 35) {
-            layout = &RecordImageLayout[row + 3];
-            if (mission >= 11 || RecordStageOrder[character][mission] == 255)
+        for (row = 0; row < 4; row++) {
+            if (first + row >= 11 || RecordStageOrder[character][first + row] == 255)
                 continue;
-            for (name_index = 0; name_index < MenuStageCount; name_index++)
-                if (RecordStageOrder[character][mission] == MenuStageIds[name_index])
+            for (index = 0; index < MenuStageCount; index++)
+                if (RecordStageOrder[character][first + row] == MenuStageIds[index])
                     break;
-            sprite = MenuFontSprite;
-            if (mission == selected)
-                sprite->b = 32;
-            else
-                sprite->b = sprite->r;
-            sprite->g = sprite->b;
-            if (SaveState->records[character][mission].time_tenths == 0) {
-                layout->flags = 0;
+            MenuFontSprite->g = MenuFontSprite->b =
+                first + row != selected ? MenuFontSprite->r : 32;
+            if (SaveState->records[character][first + row].time_tenths == 0) {
+                RecordImageLayout[row + 3].flags = 0;
                 continue;
             }
             /* The original formats the name here without drawing that string. */
-            sprintf(message, RecordNameFormat, MenuStageNames[name_index]);
-            stage = RecordStageOrder[character][mission];
-            stage_sprite->r = stage_sprite->g = stage_sprite->b =
-                (unsigned char)(mission == selected ? 128 : 64);
-            stage_sprite->u = stage < 20 ? 0 : 104;
+            sprintf(message, RecordNameFormat, MenuStageNames[index]);
+            index = RecordStageOrder[character][first + row];
+            if (first + row == selected)
+                stage_sprite->r = stage_sprite->g = stage_sprite->b = 128;
+            else
+                stage_sprite->r = stage_sprite->g = stage_sprite->b = 64;
+            stage_sprite->u = index < 20 ? 0 : 104;
             stage_sprite->x = -62;
-            stage_sprite->y = y;
-            stage_sprite->v = stage % 20 * 12;
+            stage_sprite->y = row * 35 - 50;
+            stage_sprite->v = index % 20 * 12;
             DrawSprite(stage_sprite, 1);
             MenuFontSprite->g = MenuFontSprite->b = MenuFontSprite->r;
-            layout->flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
-            record = &SaveState->records[character][mission];
-            layout->frame = record->rank;
+            record = &SaveState->records[character][first + row];
+            RecordImageLayout[row + 3].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
+            RecordImageLayout[row + 3].frame = record->rank;
             sprintf(message, RecordTimeFormat, record->time_tenths / 600,
                     record->time_tenths % 600 / 10, record->time_tenths % 10);
             if (record->time_tenths == MISSION_RECORD_UNCLEARED)
                 strcpy(message, "00:00.0");
-            DrawRecordNumbers(message, -25, layout->y - 8);
+            DrawRecordNumbers(message, -25, RecordImageLayout[row + 3].y - 8);
             SetMenuFontMode(0);
             sprintf(message, RecordNumberFormat, record->score);
-            DrawRecordNumbers(message, 40, layout->y - 8);
+            DrawRecordNumbers(message, 40, RecordImageLayout[row + 3].y - 8);
             sprintf(message, RecordNumberFormat, record->stealth_kills);
-            DrawRecordNumbers(message, 105, layout->y - 8);
+            DrawRecordNumbers(message, 105, RecordImageLayout[row + 3].y - 8);
         }
-        RecordImageLayout[1].flags = first > 0 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
-        RecordImageLayout[2].flags =
-            RecordStageOrder[character][first + 4] != 255 &&
-            SaveState->records[character][first + 4].time_tenths
-            ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
+        /* Arrow visibility is narrowed to a signed byte before the layout store. */
+        if (first > 0) {
+            signed char up_flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
+            RecordImageLayout[1].flags = up_flags;
+        } else
+            RecordImageLayout[1].flags = 0;
+        {
+            signed char down_flags;
+
+            RecordImageLayout[2].flags = down_flags =
+                RecordStageOrder[character][first + 4] != 255 &&
+                SaveState->records[character][first + 4].time_tenths
+                ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
+        }
         DrawMenuImageLayout(RecordImageLayout);
         DrawMenuButtonPrompts(0x82, -1, -1);
         PresentFrame(0);

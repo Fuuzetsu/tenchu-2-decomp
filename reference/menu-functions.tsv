@@ -138,7 +138,7 @@
 
 # Records screen, atlas renderer and data.
 8010b8c0	640	DrawRecordNumbers	Exact C; atlas allocation/free toggle, original null-text fallthrough read, 16-by-16 quad geometry, repeated UV loads and seven-pixel advance retained
-8010bb40	1992	RunRecordsMenu	Complete C draft in nonmatching/menu.exe/records.c; 1984 compiled bytes and 168-byte frame versus 1992/160; its eight-byte zero-time literal matches but earns no integrated C/data credit
+8010bb40	1992	RunRecordsMenu	Complete matching C in src/menu.exe/records.c, including the 160-byte frame and eight-byte zero-time string; indexed mission/row-position expressions, shared scratch indices, font-color branches and signed-byte arrow values recover every instruction; full-image byte comparison, no runtime checks
 8010b0a4	272	LoadMenuStageNames	Exact C; text-line tokenization, hash-prefixed stage IDs, unchecked final-byte removal and pointer/ID arrays; no direct call or stored entry pointer found
 
 # Shared Tenchu heap; 80012000 base and 3a7fe-word initial payload.

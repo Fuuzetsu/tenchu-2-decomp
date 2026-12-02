@@ -1,5 +1,60 @@
 # Provenance
 
+## Complete records-menu match (2026-12-03)
+
+Starting from ab02a34, RunRecordsMenu now matches MENU.EXE 8010bb40..8010c308
+(1,992 text bytes), its 160-byte frame and the eight-byte zero-time string at
+80139488. The source moves from nonmatching/menu.exe/records.c to
+src/menu.exe/records.c. Primary evidence is the Japanese MENU image pinned in
+config/images.json, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8.
+
+The row index directly selects first + row, the layout row and row * 35 - 50.
+GCC's loop pass creates the three advancing values used by the original. Keeping
+separate source counters or assigning a mission temporary produces different
+induction variables or spills. The input snapshots reuse the row and stage-search
+indices; their declaration and assignment lifetimes recover the original saved
+registers and stack slots. The record pointer precedes the layout publication,
+which also recovers the order of the generated loop increments.
+
+The font's chained global green/blue assignment accounts for the retained pointer
+copy and both byte-store branches. Separate constant-color branches for stage
+labels eliminate the draft's extra reload of the blue field. The scroll-arrow
+values are computed as signed bytes before storage in the unsigned layout field;
+the second chained assignment retains the destination's evaluation lifetime.
+These narrow values reproduce the original -127 immediates without changing the
+stored 0x81 flags or the shared MenuImageLayout declaration. Changing that shared
+field to signed char instead changes the already correct in-row 0x81 instruction,
+so that broader type change is rejected. These are source/type inferences from
+the instructions and compiler output, not a claim of recovered original spelling.
+No extra operation, memory access, padding, volatile qualifier, register binding
+or compiler exception is introduced.
+
+The original still formats each mission name without drawing it, skips empty
+records, resets selection on character changes, gates Tatsumaru on the unlock
+bit and formats uncleared time as zero. All input, scrolling, fade, rendering and
+cleanup instructions agree. No game runtime checks were added or run.
+
+Read-only ../tenchu-decomp/src/menu.exe/OPTIONS.C, including its records screen,
+was consulted at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its separate rank/layout
+algorithm provides context only; no implementation was copied. The same T1
+compiler/induction guidance recorded for DebugMenu remains applicable.
+
+Ignored .build/records-menu-reasoning-20261203/ contains the individual source
+hypotheses, complete disassemblies, RTL passes and evidence.json. Diagnostic -da
+compilation emits the identical ordinary object. Canonical source SHA-256 is
+2414329a120a6fdc30730dcd78b1765a3881777960dbc5cb67581abb661bb377;
+text SHA-256 is
+057f5821f6bde7851bb876c8cc9ef60b93f87d1c651f5e38e64450537d6ebc50;
+sdata SHA-256 is
+c63f4427d958a325ce5f2f0feef21faad6cb7d4c4714cbae1f79caca0cf0e2b5.
+
+This adds one game C instance and 1,992 text bytes, bringing current coverage to
+1,453 matching game instances and 47 drafts. SDK and humanisation coverage are
+unchanged. ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
+for 302 files. Continue the remaining individual matches before humanisation.
+
 ## Projectile trail workspace matches (2026-12-03)
 
 Starting from cb50ec5, five complete game-code spans now match the pinned compiler:

@@ -12705,6 +12705,25 @@
       "gp_externs": [
         "MenuFontSprite"
       ]
+    },
+    {
+      "start": "0xc340",
+      "size": 1992,
+      "source": "src/menu.exe/records.c",
+      "functions": [
+        "RunRecordsMenu"
+      ],
+      "sdata": {
+        "start": "0x39c88",
+        "size": 8
+      },
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuFade",
+        "MenuStageCount",
+        "OptionsLargeFontData"
+      ]
     }
   ],
   "save.exe": [
