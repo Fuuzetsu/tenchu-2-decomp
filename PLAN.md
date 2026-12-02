@@ -53,7 +53,14 @@ record masks require unsigned fields. The ten-byte layout now exposes both views
 of its single flag byte; existing menu code/data still compare exactly. This is
 an inferred representation, not proof of the original declaration. Evidence is
 .build/mission-menu-reasoning-20261203/ and SOURCES.md.
-Current game coverage is 1,454 matching C instances, 46 drafts and 20 reviewed
+CanPlaceTrialTerrain now also matches all 1,120 bytes and its 16-byte frame.
+An ascending neighbor-clear loop is reversed by GCC, retaining the original
+counter/constant lifetimes. Signed height comparisons and shared object/brush
+acceptance/rejection paths recover the branch layout. A typed object-definition
+pointer resolves the final six lookup instructions. Diagnostic RTL and exact
+comparison evidence are in .build/terrain-place-reasoning-20261203/. No padding,
+artificial operation or compiler exception is introduced.
+Current game coverage is 1,455 matching C instances, 45 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -165,14 +172,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 39 |
+| trial/mapmake.bin | 40 |
 | MENU.EXE | 128 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 51 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,454 |
+| Total, counting shared functions once per image | 1,455 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -268,8 +275,8 @@ retaining each image's alert filter and random versus fixed idle callback.
 Bait pursuit AI now matches all 1,712 GAME bytes and its original 80-byte frame,
 including separate perception exclusions, live sight-range reloads and idle input.
 All 39 currently identified event functions now match. All seven identified
-game data-module bodies also match. The trial map editor has three drafts and
-39 matching functions / 27,668 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
+game data-module bodies also match. The trial map editor has two drafts and
+40 matching functions / 28,788 text bytes, 221 rodata bytes and 318 data bytes. Its resource initialization/shutdown,
 command menu, save-before-exit prompt, cursor projection, panels and placement
 renderer now match, together with its complete scene renderer, HUD and smaller
 drawing/control functions. All 42 proposed editor bodies now have complete source.
@@ -283,7 +290,9 @@ the terrain palette now also matches all 2,232 bytes and its 272-byte frame,
 including the retained model-transform pointer and paired height-icon index.
 Patrol drawing now matches all 1,968 bytes and its original 120-byte frame,
 including route traversal, stacked icons, projected lines and preview progression.
-Complete data ownership and the three remaining editor drafts are still open.
+The 1,120-byte terrain-placement predicate now also matches, including its
+compiler-reversed clear loop and shared object/brush acceptance tests.
+Complete data ownership, actor editing and patrol stepping remain open.
 Actor editing now emits all 1,956 bytes with 19 instruction words still differing:
 eight frame words and eleven deletion-flag words. It remains outside matching
 coverage; the patrol-entry lookup and camera translations now agree.

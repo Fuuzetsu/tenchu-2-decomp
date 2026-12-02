@@ -366,7 +366,7 @@ def main():
         }
     )
     code = compile_fixture(
-        ROOT / "nonmatching/trial/mapmake.bin/terrain_place.c",
+        ROOT / "src/trial/mapmake.bin/terrain_place.c",
         SOURCE_ARENA,
         target=MODULE,
     )

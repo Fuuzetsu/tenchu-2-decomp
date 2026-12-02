@@ -1,13 +1,13 @@
 #include "trial_editor.h"
 
-/* Complete predicate draft: 1,112 versus 1,120 retail bytes. */
 short CanPlaceTrialTerrain(short column, short row, short kind)
 {
     TrialMapCell *neighbors[4];
     TrialMapCell *cell = &TrialMapLayout[row][column];
     int i;
+    int allowed; /* Action bits tested by the shared object/brush exit. */
 
-    for (i = 3; i >= 0; i--)
+    for (i = 0; i < 4; i++)
         neighbors[i] = 0;
     /* Only exact edge values suppress neighbors; coordinates are not bounded. */
     if (column != 0)
@@ -46,7 +46,7 @@ short CanPlaceTrialTerrain(short column, short row, short kind)
         }
         return 1;
     } else if (kind == 4 || kind == 8) {
-        if (cell->placement != 255 && (TrialEditorTerrainBrush.heights >> 8) >= 6)
+        if (cell->placement != 255 && (short)(TrialEditorTerrainBrush.heights >> 8) >= 6)
             return 0;
         for (i = 0; i < 4; i++) {
             if (neighbors[i]) {
@@ -59,24 +59,37 @@ short CanPlaceTrialTerrain(short column, short row, short kind)
         }
         return 1;
     } else if (kind == 64) {
-        int flags = TrialObjectDefinitions[
-            TrialTerrainGroups[TrialEditorTerrainGroupIndex].tiles[0]].flags & 0xf000;
+        int index = TrialTerrainGroups[TrialEditorTerrainGroupIndex].tiles[0];
+        TrialObjectDefinition *definition = &TrialObjectDefinitions[index];
+        int flags = definition->flags & 0xf000;
 
         if (flags == 0x1000 || flags == 0x2000)
-            return (cell->action & 0x40) != 0;
-        if (cell->action & 0x4ce)
+            allowed = cell->action & 0x40;
+        else {
+            if (cell->action & 0x4ce) {
+rejected:
+                return 0;
+            }
+            if ((short)(cell->heights >> 8) >= 6)
+                return 0;
+            if (cell->placement != 255)
+                return 0;
+            goto accepted;
+        }
+    } else if (kind == 16) {
+        if (cell->placement != 255)
             return 0;
-        if ((cell->heights >> 8) >= 6)
-            return 0;
-        return cell->placement == 255;
-    } else if (kind == 16)
-        return cell->placement == 255;
-    else {
+        goto accepted;
+    } else {
         if (cell->placement == 255 && cell->object == 63)
-            return 1;
-        if ((TrialEditorTerrainBrush.heights >> 8) >= 6 ||
+            goto accepted;
+        if ((short)(TrialEditorTerrainBrush.heights >> 8) >= 6 ||
             (TrialEditorTerrainBrush.action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH)
             return 0;
-        return (TrialEditorTerrainBrush.action & 0x431) != 0;
+        allowed = TrialEditorTerrainBrush.action & 0x431;
     }
+    if (!allowed)
+        goto rejected;
+accepted:
+    return 1;
 }

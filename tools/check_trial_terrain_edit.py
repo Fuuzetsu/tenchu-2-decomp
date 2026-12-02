@@ -601,7 +601,7 @@ def main():
     sources = independent_sources(s, MODULE)
     address = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     code = compile_fixture(
-        ROOT / "nonmatching/trial/mapmake.bin/terrain_place.c", address, target=MODULE
+        ROOT / "src/trial/mapmake.bin/terrain_place.c", address, target=MODULE
     )
     sources.append((address, code, [(s["CanPlaceTrialTerrain"], 0)]))
     gp = int(specs[MODULE]["gp"], 0)

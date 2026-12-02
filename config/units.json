@@ -11195,6 +11195,14 @@
       ]
     },
     {
+      "start": "0x6b18",
+      "size": 1120,
+      "source": "src/trial/mapmake.bin/terrain_place.c",
+      "functions": [
+        "CanPlaceTrialTerrain"
+      ]
+    },
+    {
       "start": "0x6f78",
       "size": 1024,
       "source": "src/trial/mapmake.bin/cursor_move.c",

@@ -1,5 +1,60 @@
 # Provenance
 
+## Trial terrain-placement predicate match (2026-12-03)
+
+Starting from dca75ce, CanPlaceTrialTerrain now matches trial/mapmake.bin
+800d2de0..800d3240: all 1,120 text bytes and its 16-byte frame. Source moves from
+nonmatching/trial/mapmake.bin/terrain_place.c to src/trial/mapmake.bin/terrain_place.c.
+Primary evidence is the original JP module pinned in config/images.json, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+
+The clear loop is written as for (i = 0; i < 4; i++). GCC's loop dump explicitly
+records its reversal and retains the final index value; the generated descending
+stores match the original, including the later constant-four lifetime. Writing a
+source-level descending loop instead lost that lifetime and changed the row,
+column and neighbor-loop registers. This explains the initial register differences
+without altering parameter types or adding copies. Height comparisons retain the
+signed-short values used by the original signed less-than instructions.
+
+Object and default brush cases share an action-mask test, acceptance exit and
+object-rejection exit. The genuine rejection label remains inside the object
+obstacle guard; moving it to the function end changes the shared return layout.
+Moving it into the first neighbor loop adds an external loop entry and prevents
+its ordinary induction optimization, so that form is rejected. Keeping all
+rejection sites as independent returns instead makes the compiler define the
+return register before the final mask test, causing different allocation and
+scheduling. The adopted exits perform only the original acceptance/rejection
+work; there is no empty fence, artificial operation or extra memory access.
+A local TrialObjectDefinition pointer separates the object lookup from the flag
+read. It recovers the last six load/address instructions; changing the index's
+integer width or reusing its scalar for flags does not.
+
+The original six placement categories, exact-edge-only neighbor suppression,
+unchecked coordinates, signed group/object indices, occupancy exceptions and
+retained brush checks remain. No SDK implementation or game runtime validation
+is added. Two historical checker paths follow the source move; those checkers
+were neither imported nor run.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md, section 3.2 on shared
+returns and cross-jump layout, was consulted at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. It informs compiler analysis only;
+no sibling game implementation is copied. The original module/callers and the
+existing T2 draft supply this function's behavior and types.
+
+Ignored .build/terrain-place-reasoning-20261203/ retains the baseline, individual
+source hypotheses, disassemblies, complete RTL dumps and evidence.json. Diagnostic
+-da compilation emits the identical ordinary G0 object. Canonical source SHA-256
+is e275f870e639fa6f65073ac997872ee8945d323af65177933190edddf7cd9566;
+text SHA-256 is
+9751f87f55740743e703374464c04308be9c125acc74fa7bd87730a98cdd7d00.
+
+This adds one game C instance and 1,120 bytes: 1,455 matching game instances,
+45 drafts and 20 reviewed handwritten functions. The editor module has 40 matches
+and two remaining drafts. SDK and humanisation coverage are unchanged.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. Continue individual matches before the remaining humanisation.
+
 ## Complete mission-selector match (2026-12-03)
 
 Starting from 6f9cc15, RunMissionMenu now matches MENU.EXE 8010ff30..80110dac
