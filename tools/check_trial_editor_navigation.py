@@ -392,7 +392,7 @@ def main():
     sources = independent_sources(s, MODULE)
     address = (sources[-1][0] + len(sources[-1][1]) + 15) & ~15
     code = compile_fixture(
-        ROOT / "nonmatching/trial/mapmake.bin/patrol_step.c", address, target=MODULE
+        ROOT / "src/trial/mapmake.bin/patrol_step.c", address, target=MODULE
     )
     sources.append((address, code, [(s["CanTrialPatrolStep"], 0)]))
     machines = [

@@ -60,7 +60,17 @@ acceptance/rejection paths recover the branch layout. A typed object-definition
 pointer resolves the final six lookup instructions. Diagnostic RTL and exact
 comparison evidence are in .build/terrain-place-reasoning-20261203/. No padding,
 artificial operation or compiler exception is introduced.
-Current game coverage is 1,455 matching C instances, 45 drafts and 20 reviewed
+CanTrialPatrolStep now matches all 1,124 bytes with no frame. The equal-height
+cases use rejection guards followed by the common success return. Height changes
+share a genuine acceptance exit and a rejection exit at the end of their branch;
+GCC then merges the flat ascent/descent orientation checks at the original site.
+The initial obstacle checks remain independent returns, preserving their original
+signed action reload. Compiler jump/RTL evidence explains why merging these
+checks into gotos removes that load. Evidence is
+.build/patrol-step-reasoning-20261203/; no runtime validation is used.
+The only remaining editor-module draft is EditTrialActors: its unexplained
+24-byte frame interval and deletion-flag allocation/narrowing are next.
+Current game coverage is 1,456 matching C instances, 44 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -172,14 +182,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 40 |
+| trial/mapmake.bin | 41 |
 | MENU.EXE | 128 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 51 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,455 |
+| Total, counting shared functions once per image | 1,456 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

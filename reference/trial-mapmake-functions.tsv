@@ -13,7 +13,7 @@
 800ce1ac	64	FindFreeTrialPlacement	JP caller 800d21a4; twenty retained mission placements, first kind-255 slot or -1; exact C
 800ce1ec	72	FindTrialPlacementKind	JP caller 800d20e4; first matching byte kind across twenty placements or signed-short missing result -1; exact C including failure-return narrowing
 800ce234	296	ValidateTrialPatrols	JP callers 800cd48c/800cd664/800cd6b0/800d1618; skips slot zero and command zero, truncates at first rejected move, reloads route count; exact C
-800ce35c	1124	CanTrialPatrolStep	JP calls 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04; destination obstacles and directed ramp/height links, no bounds guard; complete behavior-checked C draft, not matching coverage
+800ce35c	1124	CanTrialPatrolStep	Matching src/trial/mapmake.bin/patrol_step.c; all 1124 bytes, shared height acceptance/rejection and equal-height guards recover return layout; original destination obstacles, signed heights, directed ramp links and unchecked coordinates retained; callers 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04
 800ce7c0	2108	DrawTrialEditorScene	JP callers 800cdba0/800cde18/800ce10c; 11x11 shaded terrain/object view, selected colour banks and cosine cursor, placements and panels; exact C, including cursor base-height/lift arithmetic and original 136-byte frame
 800ceffc	620	DrawTrialEditorCursor	JP scene caller 800cefbc; terrain/action height selection, four slope-adjusted corners, projection, unchecked OT depth plus four and blend packet; exact C and 24-byte slope table
 800cf268	680	DrawTrialEditorPanels	JP scene caller 800cefc4; blue gradient height panel and conditional palette panel, both OT depth 80; original unused border initialization retained; exact C and 12 rodata bytes

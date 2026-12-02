@@ -1,5 +1,59 @@
 # Provenance
 
+## Trial patrol-step predicate match (2026-12-03)
+
+Starting from 74131a7, CanTrialPatrolStep now matches trial/mapmake.bin
+800ce35c..800ce7c0: all 1,124 text bytes with no stack frame. Source moves from
+nonmatching/trial/mapmake.bin/patrol_step.c to src/trial/mapmake.bin/patrol_step.c.
+Primary evidence is the original Japanese module pinned in config/images.json,
+SHA-256 6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528,
+and the original callers recorded in reference/trial-mapmake-functions.tsv.
+
+The equal-height cases use rejection guards and fall through to the final
+success return. This places the shared rejection at the original late position
+and preserves the distinct final return block. For different heights, ordinary
+single-ramp and compatible-ramp cases share an acceptance return in the descent
+branch. The flat ascent rejects at the end of the height-change branch. That
+real shared exit lets GCC merge the ascent/descent orientation tests at 800ce660;
+putting the rejection label inside the equal-height guard instead moves the
+common rejection back to the first obstacle check and does not match.
+
+The early obstacle checks remain literal returns. Turning all failures into
+gotos permits CSE to remove the original signed action reload at 800ce45c and
+reuse a longer-lived unsigned action value throughout the directional checks.
+Nested obstacle conditions do not prevent that optimization. Individual compiler
+RTL/jump dumps and aligned disassemblies isolate these control-flow effects;
+the final complete byte comparison establishes the match. No dummy operation,
+empty fence, padding, fixed register or compiler-profile exception is used.
+The two labels serve actual acceptance/rejection paths, not artificial barriers.
+
+All cell reads, unchecked neighbor coordinates, signed height comparisons,
+obstacle exclusions, directed one/two-height ramp links and orientation wrap are
+retained. The interactive editor checks its edges; ValidateTrialPatrols does not.
+A historical navigation-checker path follows the source move, but that checker
+was neither imported nor run. No game runtime checks or SDK recovery are included.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md section 3.2 at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 informs shared-return/cross-jump analysis.
+No sibling game body was copied. The already downloaded GCC 2.8.1 jump.c in
+.build/trial-input-reasoning-20261202/gcc-2.8.1/ was also consulted: jump_optimize
+and find_cross_jump explain return-chain order and the label/preceding-code
+constraints on tail sharing. This does not change the pinned compiler.
+
+Ignored evidence is .build/patrol-step-reasoning-20261203/: baseline, individual
+source hypotheses, canonical comparison, diagnostic dumps and evidence.json.
+Diagnostic -da compilation emits the identical ordinary object. Canonical source
+SHA-256 is 6e757fc381ae4328a0f128a4be323d9de5959d464dd284b4bd30a361ef6b6d5a;
+text SHA-256 is
+8e96c44596dc5c239ebd4a1c9c85a3aded2f5268c3ada6c856a33e06b293ba74.
+
+This adds one game C instance and 1,124 bytes: 1,456 matching game instances,
+44 drafts and 20 reviewed handwritten functions. The editor module has 41
+matches and one remaining draft, EditTrialActors. SDK and humanisation coverage
+are unchanged. ./dev.sh ./Build check-all passes all thirteen exact image
+comparisons; ./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format
+checks for 302 Python files. Continue individual matches before humanisation.
+
 ## Trial terrain-placement predicate match (2026-12-03)
 
 Starting from dca75ce, CanPlaceTrialTerrain now matches trial/mapmake.bin

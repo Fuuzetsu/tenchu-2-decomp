@@ -1,8 +1,7 @@
 #include "trial_editor.h"
 
-/* Complete 1,124-byte draft; branch sharing and register differences remain.
- * The interactive caller checks map edges; patrol validation does not.
- * This predicate tests destination obstacles and directed ramp/height links. */
+/* Destination obstacles and directed ramp/height links. The interactive caller
+ * checks map edges; patrol validation does not, so coordinates stay unchecked. */
 short CanTrialPatrolStep(short direction, short column, short row)
 {
     short dx = 0, dz = 0;
@@ -33,36 +32,40 @@ short CanTrialPatrolStep(short direction, short column, short row)
             if (!(from->action & 6)) {
                 if ((to->action & 2) && from_height == to_height - 1 &&
                     to->terrain_rotation == direction)
-                    return 1;
-                if ((to->action & 4) && to_height - from_height == 2 &&
-                    to->terrain_rotation == direction)
-                    return 1;
+                    goto accepted;
+                if (!(to->action & 4) || to_height - from_height != 2 ||
+                    to->terrain_rotation != direction)
+                    goto height_rejected;
+                goto accepted;
             } else {
                 if ((to->action & 2) && from_height == to_height - 1 &&
                     to->terrain_rotation == direction &&
                     from->terrain_rotation == to->terrain_rotation)
-                    return 1;
+                    goto accepted;
                 if ((to->action & 4) && (to_height - from_height == 2 ||
                     ((from->action & 2) && to_height - from_height == 1)) &&
                     to->terrain_rotation == direction &&
                     (from->terrain_rotation == to->terrain_rotation ||
-                    ((from->terrain_rotation + 2) & 3) == to->terrain_rotation))
-                    return 1;
+                     ((from->terrain_rotation + 2) & 3) == to->terrain_rotation))
+                    goto accepted;
+                return 0;
             }
         } else {
             if (!(to->action & 6)) {
                 if ((from->action & 2) && to_height == from_height - 1 &&
                     ((from->terrain_rotation + 2) & 3) == direction)
-                    return 1;
-                if ((from->action & 4) && from_height - to_height == 2 &&
-                    ((from->terrain_rotation + 2) & 3) == direction)
-                    return 1;
+                    goto accepted;
+                if (!(from->action & 4) || from_height - to_height != 2 ||
+                    ((from->terrain_rotation + 2) & 3) != direction)
+                    return 0;
+accepted:
+                return 1;
             } else {
                 if ((from->action & 2) && to_height == from_height - 1 &&
                     ((to->terrain_rotation + 2) & 3) == direction &&
                     ((from->terrain_rotation + 2) & 3) ==
                         ((to->terrain_rotation + 2) & 3))
-                    return 1;
+                    goto accepted;
                 if ((from->action & 4) && (from_height - to_height == 2 ||
                     ((to->action & 2) && from_height - to_height == 1)) &&
                     (to->terrain_rotation == direction ||
@@ -71,18 +74,18 @@ short CanTrialPatrolStep(short direction, short column, short row)
                     return 1;
             }
         }
+height_rejected:
+        return 0;
     } else {
         if (from->action & 6) {
-            if (!(to->action & 6))
-                return 1;
-            if (from->terrain_rotation == ((to->terrain_rotation + 2) & 3))
-                return 1;
+            if ((to->action & 6) &&
+                from->terrain_rotation != ((to->terrain_rotation + 2) & 3))
+                return 0;
         } else {
             if ((to->action & 6) &&
                 ((to->terrain_rotation + 2) & 3) != direction)
                 return 0;
-            return 1;
         }
     }
-    return 0;
+    return 1;
 }

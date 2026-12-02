@@ -11059,6 +11059,14 @@
       ]
     },
     {
+      "start": "0x2094",
+      "size": 1124,
+      "source": "src/trial/mapmake.bin/patrol_step.c",
+      "functions": [
+        "CanTrialPatrolStep"
+      ]
+    },
+    {
       "start": "0x24f8",
       "size": 2108,
       "source": "src/trial/mapmake.bin/scene.c",
