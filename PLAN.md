@@ -68,8 +68,14 @@ The initial obstacle checks remain independent returns, preserving their origina
 signed action reload. Compiler jump/RTL evidence explains why merging these
 checks into gotos removes that load. Evidence is
 .build/patrol-step-reasoning-20261203/; no runtime validation is used.
-The only remaining editor-module draft is EditTrialActors: its unexplained
-24-byte frame interval and deletion-flag allocation/narrowing are next.
+The only remaining editor-module draft, EditTrialActors, is now down to eight
+frame words. Reusing the short placement index as the deletion decision prevents
+GCC from treating that variable as exclusively zero/one; a deletion-local kind
+reduces its competing register lifetime. All other 481 instruction words match.
+The unused 24-byte interval above the two coordinate outputs remains unexplained.
+An inline aggregate patrol-endpoint return adds copies and moves the outputs,
+so it is rejected. No storage is fabricated to fill the interval. Evidence is
+.build/actor-edit-reasoning-20261203/; the draft remains outside matching coverage.
 Current game coverage is 1,456 matching C instances, 44 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.

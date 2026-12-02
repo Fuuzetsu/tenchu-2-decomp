@@ -1,5 +1,49 @@
 # Provenance
 
+## Actor editor draft reduced to stack layout (2026-12-03)
+
+Starting from 2e2218f, EditTrialActors in Japanese trial/mapmake.bin at
+800d1fc8..800d276c still emits 1,956 bytes. It now agrees in 481 of 489 instruction
+words: only the eight 40/64-byte frame adjustments and saved-register offsets
+differ. This remains a nonmatching draft and adds no matching coverage. The
+primary module hash and callers remain pinned in config/images.json and
+reference/trial-mapmake-functions.tsv.
+
+The placement index and deletion decision share one short local. GCC 2.8.1's
+combine pass computes possible nonzero bits across the variable's definitions;
+its placement-lookup results prevent the deletion decision from being narrowed
+to a known zero/one range. This retains the original three short-test shifts.
+The protected-placement kind now has its own deletion-local byte. Sharing it
+with the placement/patrol choices had given it priority over the index, assigning
+A1/A2 in the wrong order. Diagnostic local/global allocation and full comparison
+confirm that separating this lifetime recovers all eleven deletion instructions
+without changing any other non-stack word. No fixed register or compiler option
+is introduced.
+
+The original passes its two short coordinate outputs at SP+0x10 and SP+0x12,
+but saves S0/S1/RA at SP+0x30/0x34/0x38. There are no accesses identifying the
+extra 24-byte local interval. A meaningful inline aggregate endpoint query was
+checked as a source hypothesis: it adds structure copies, moves the outputs and
+produces a 48-byte frame, so it is rejected. No dummy array or padding is added.
+The closer draft is retained while this storage boundary remains unresolved.
+
+Read-only ../tenchu-decomp/src/trial.exe/EditTrialCharacters.c at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted again. Its larger editor
+loop has no transferable local layout, and no body is copied. The downloaded
+GCC 2.8.1 combine.c in .build/trial-input-reasoning-20261202/gcc-2.8.1/ explains
+set_nonzero_bits_and_sign_copies; diagnostic dumps reproduce the normal object.
+
+Ignored .build/actor-edit-reasoning-20261203/ records the baseline, individual
+hypotheses, RTL, complete canonical comparison and evidence.json. Canonical
+source SHA-256 is 698ad1495318b8fd3affd3fc007a0686f516a4cb925f203d5a3690cd1956fa9c;
+compiled text SHA-256 is
+552ea9c2d874014ad27ffab0216632cd0dce10349018facb72317719c5fa38f3.
+Game coverage remains 1,456 matching C instances, 44 drafts and 20 reviewed
+handwritten functions. SDK and humanisation coverage are unchanged.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run.
+
 ## Trial patrol-step predicate match (2026-12-03)
 
 Starting from 74131a7, CanTrialPatrolStep now matches trial/mapmake.bin

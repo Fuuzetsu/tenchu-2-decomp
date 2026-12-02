@@ -1,12 +1,12 @@
 #include "trial_editor.h"
 #include "audio.h"
 
-/* Complete 800d1fc8..800d276c body; 19 instruction words still differ:
- * the 40/64-byte frame and the deletion flag's registers/narrowing. */
+/* Complete 800d1fc8..800d276c body; only eight frame words still differ.
+ * The original reserves 64 bytes; the current locals require 40. */
 void EditTrialActors(TrialMapCell *cell)
 {
     TrialMapPlacement *placement;
-    short index, remove;
+    short index;
     unsigned char kind;
     short category;
     short column, row, dx, dz;
@@ -62,32 +62,35 @@ void EditTrialActors(TrialMapCell *cell)
             PlaySoundEffect(6, 127);
         }
     } else if (TrialEditorRawPressedInput == 0x4000) {
+        unsigned char placed_kind;
+
         /* The placement lookup precedes the empty-cell check, even for 255. */
-        kind = TrialEditorMissionData.placements[cell->placement].kind;
-        remove = 0;
-        if (cell->placement != 255 && (category = kind & 0xf0) != 0 &&
+        placed_kind = TrialEditorMissionData.placements[cell->placement].kind;
+        /* Reuse the short placement index for the deletion decision. */
+        index = 0;
+        if (cell->placement != 255 && (category = placed_kind & 0xf0) != 0 &&
             category != 0x10 && category != 0x90) {
             switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case TRIAL_OBJECTIVE_REACH:
-                if (kind == 0xed)
+                if (placed_kind == 0xed)
                     break;
-                remove = 1;
+                index = 1;
                 break;
             case TRIAL_OBJECTIVE_ASSASSINATE:
                 if (category == 0xf0 || category == 0xe0)
                     break;
-                remove = 1;
+                index = 1;
                 break;
             case TRIAL_OBJECTIVE_ELIMINATE_ALL:
                 if (category == 0xf0 || category == 0xe0)
                     break;
-                remove = 1;
+                index = 1;
                 break;
             default:
-                remove = 1;
+                index = 1;
                 break;
             }
-            if (remove) {
+            if (index) {
                 TrialEditorMissionData.placements[cell->placement].kind = 255;
                 cell->placement = 255;
                 TrialPlacementCount--;
