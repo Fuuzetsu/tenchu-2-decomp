@@ -1,9 +1,25 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: publication (2026-11-28)
+## Current work: matching resumed (2026-12-02)
+
+The user renewed the full decompilation and humanisation goal after publication.
+Continue matching all remaining Tenchu-authored game, trial, standalone and
+module code before returning to humanisation. SDK recovery and releases are
+outside this work. The starting coverage remains 1,438 matching game C instances,
+62 drafts and 20 reviewed handwritten game functions; publication added no
+matches. Use source, disassembly and byte comparisons only, with no game runtime
+checks. Initial work reproduces the trial object-footprint extender's remaining
+register differences and investigates the editor patrol-step branches. Both
+canonical drafts remain unchanged. A local source-permutation search now explores
+the close register-allocation matches using the same pinned compiler and linker;
+its scores are diagnostic only, and candidates still require full byte comparison
+and readable source before adoption. Experiments and tool inputs stay in ignored
+.build/. No release work is scheduled.
+
+## Publication checkpoint (2026-11-28)
 
 The user explicitly paused decompilation and requested public publication as
-Fuuzetsu/tenchu-2-decomp. The decompilation goal is paused and incomplete.
+Fuuzetsu/tenchu-2-decomp. The decompilation goal was paused and incomplete.
 Game implementation and matching coverage remain at 2f73101: 1,438 matching C
 instances, 62 drafts and 20 reviewed handwritten game functions. No humanisation
 or SDK work is part of this publication pass.

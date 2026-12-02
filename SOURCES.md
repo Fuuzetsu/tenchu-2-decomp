@@ -1,5 +1,42 @@
 # Provenance
 
+## Matching resumed and local source search (2026-12-02)
+
+The user renewed the complete game-code matching and humanisation goal after
+publication, with matching first, SDK implementations excluded and no release
+work. The starting revision is dba25229c1014032ed91c3cdda7eab55fe021b11.
+
+Fresh pinned-toolchain comparisons reproduce ExtendTrialObjectFootprint at
+TRIAL.EXE 80045c08 / 1,608 bytes: the canonical draft has nineteen differing
+words, all in A3/T0 allocation. The retained wide-mask alternative still has
+twelve initialisation differences. GCC diagnostic objects are byte-identical
+to the normal compile; their allocation records distinguish the mask lifetime
+from the two division temporaries. Sixty further mask/neighbor/type candidates
+remain nonmatching. New explicit and inverted patrol-step exits at mapmake.bin
+800ce35c / 1,124 bytes also remain nonmatching. Canonical C and coverage do not
+change. Evidence is ignored in .build/footprint-resume-20261202/ and
+.build/patrol-exits-resume-20261202/.
+
+Read-only T1 context is src/trial.exe/BuildTrialCollisionMap.c in
+../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its thin-ornament
+mask handling is a different implementation and supplies no instruction match
+or missing T2 local. No sibling source is imported or modified.
+
+Local source-search tooling is simonlindholm/decomp-permuter at
+860b6d95b5350c2677c89b0c195c7bf3bb6bad0b:
+https://github.com/simonlindholm/decomp-permuter/tree/860b6d95b5350c2677c89b0c195c7bf3bb6bad0b .
+README.md, USAGE.md, example_settings.toml and src/{compiler,scorer,objdump}.py
+establish its input and scoring contract. The ignored bridge compiles with
+tools/build.py's existing profile and links at original addresses; its initial
+footprint and attack-entry binaries are identical to the normal build. The local
+Python dependencies are toml 0.10.2, Levenshtein 0.27.3 and RapidFuzz 3.14.7.
+Padding, dummy arithmetic,
+self-assignment, statement deletion and external/function-type mutation passes
+are disabled. Search scores do not establish matching or source quality: inspect
+each useful candidate and compare its full original bytes before integration.
+The tool, dependencies, copied inputs and outputs remain under ignored .build/;
+no runtime checks or distributed search are used.
+
 ## Public repository setup (2026-11-28)
 
 Read-only consultation of ../tenchu-decomp at
