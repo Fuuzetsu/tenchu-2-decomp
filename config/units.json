@@ -3682,6 +3682,20 @@
       ]
     },
     {
+      "start": "0x472e0",
+      "size": 2084,
+      "source": "src/game.exe/mission_map.c",
+      "functions": [
+        "DrawMissionMap"
+      ],
+      "gp_externs": [
+        "MissionMapLastDrawTick",
+        "MissionMapRevealProgress",
+        "MissionMapRevealed",
+        "MapExplorationBits"
+      ]
+    },
+    {
       "start": "0x47b04",
       "size": 472,
       "source": "src/game.exe/item_healing_rice.c",

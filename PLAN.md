@@ -10,11 +10,11 @@ outside this work. The starting coverage remains 1,438 matching game C instances
 matches. Use source, disassembly and byte comparisons only, with no game runtime
 checks. Initial work reproduced the trial object-footprint extender's remaining
 register differences and investigated the editor patrol-step branches. Those
-initial probes left both drafts unchanged. A local source-permutation search explores
-the close register-allocation matches using the same pinned compiler and linker;
-its scores are diagnostic only, and candidates still require full byte comparison
-and readable source before adoption. Experiments and tool inputs stay in ignored
-.build/. No release work is scheduled.
+initial probes left both drafts unchanged. The subsequent local source-permutation
+searches are stopped. Follow the user's instruction to finish one unmatched
+function at a time, reasoning from plausible original source, T1 precedents and
+compiler intermediate output. Scores do not establish correctness or matching.
+Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
 Shared attack entry now matches GAME's 1,596 bytes and TRIAL's 1,476 bytes.
 A single-pass stealth attempt uses real fallback breaks and returns on success,
@@ -23,7 +23,12 @@ lookup-register differences in each image. The 72-byte placement-kind lookup now
 also matches: a signed-short missing result recovers the failure-return narrowing.
 The 1,608-byte trial footprint extender now matches as well. Reusing its unsigned
 footprint value for the final column fold closes all nineteen register differences.
-Current game coverage is 1,442 matching C instances, 58 drafts and 20 reviewed
+DrawMissionMap now matches all 2,084 bytes as well. Local projection dimensions
+and shared coordinate/index lifetimes preserve the original centering arithmetic,
+packet scheduling and register allocation. Diagnostic compiler dumps produce
+identical objects; full byte comparison establishes the match. Evidence is in
+.build/mission-map-reasoning-20261202/ and SOURCES.md.
+Current game coverage is 1,443 matching C instances, 57 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -103,7 +108,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 497 |
+| GAME.EXE | 498 |
 | TRIAL.EXE | 507 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
@@ -116,7 +121,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,442 |
+| Total, counting shared functions once per image | 1,443 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -189,7 +194,7 @@ their setup, contact, terrain and actor-physics consumers. Paired trap IDs retai
 ALT labels where their layout distinction remains unresolved. Both four-direction
 trial trap-offset tables now have matching C initializers (32 bytes).
 
-GAME.EXE also has 17 complete nonmatching game C drafts and six reviewed
+GAME.EXE also has 16 complete nonmatching game C drafts and six reviewed
 handwritten game assembly functions. These account for all 520 currently
 identified game-region boundaries; this is a provisional census, not proof of
 complete game source/data ownership or humanisation. TRIAL has 16 game/engine
@@ -434,9 +439,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,478 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,442 game-code total.
-Matching C owns 724,668 text bytes in 1,108 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,479 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,443 game-code total.
+Matching C owns 726,752 text bytes in 1,109 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -445,7 +450,7 @@ control under `.build/parked-sdk-20261126/`, with its configuration patch and
 source files preserved. Its configuration edits were removed from the worktree;
 no new SDK implementation was committed. Existing committed SDK work is retained.
 
-Prioritize the 17 main game/engine matching gaps and the remaining game module,
+Prioritize the 16 main game/engine matching gaps and the remaining game module,
 menu/save/boot and trial/editor code, then return to humanisation, game data
 ownership and indirect-call boundaries. Preserve library interfaces and behavior
 without treating unresolved SDK bodies as unfinished game functions. Complete

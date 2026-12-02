@@ -16,6 +16,9 @@
 - Match the remaining game, trial, standalone and module code before returning
   to humanisation of already matching code. Defer standalone naming and cleanup
   passes; source/type changes needed to achieve a match remain in scope.
+- Work through unmatched functions one at a time. Reason from the original
+  instructions, plausible source, T1 precedents and compiler intermediate output;
+  do not replace that analysis with broad blind permutation searches.
 - Consult ../tenchu-decomp, ../tenchu-shinobi-gaisen-pc,
   ../tenchu-decomp-glitch-research and ../tenchu-viewer read-only. Record paths
   and revisions for imported code and knowledge in SOURCES.md.

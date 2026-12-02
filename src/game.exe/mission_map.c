@@ -1,11 +1,12 @@
-/* GAME.EXE 80058ae0, 2084 bytes. Same text/frame size; coordinate scheduling
- * and register allocation remain nonmatching. See PLAN.md. */
+/* Draw the explored mission map, player arrow and blinking item markers. */
 #include "item.h"
 #include "mission.h"
 #include "gpu_packets.h"
 
 int DrawMissionMap(Actor *actor)
 {
+    int half_width = 80;
+    int half_height = 60;
     SVECTOR direction;
     SPRT_8 tile;
     DR_MODE mode;
@@ -14,14 +15,13 @@ int DrawMissionMap(Actor *actor)
     unsigned char *packet;
     VECTOR **positions = ItemMarkerPositions;
     CVECTOR *colors = ItemMarkerColors;
-    int previous_tick;
-    int x, y, row, column, layer, marker;
+    int x, y, i, j, marker;
 
     if (CurrentMap == 0)
         return 0;
-    previous_tick = MissionMapLastDrawTick;
+    i = MissionMapLastDrawTick;
     MissionMapLastDrawTick = GameTick;
-    if (GameTick - previous_tick < 4) {
+    if (GameTick - i < 4) {
         int pressed = ~actor->pad.previous & actor->pad.buttons;
 
         if (pressed & MissionMapRevealCommand[MissionMapRevealProgress])
@@ -46,16 +46,16 @@ int DrawMissionMap(Actor *actor)
     *(DR_MODE *)packet = mode;
     addPrim(CurrentOrderingTable->org + 4, packet);
     packet += sizeof(DR_MODE);
-    for (row = 0; row < 15; row++) {
-        unsigned char *explored = MapExplorationBits + row * 3;
+    for (j = 0; j < 15; j++) {
+        unsigned char *explored = MapExplorationBits + j * 3;
 
-        for (column = 0; column < 20; column++) {
-            tile.u0 = column * 8;
-            if ((explored[column >> 3] >> (column & 7) & 1) ||
+        for (i = 0; i < 20; i++) {
+            tile.u0 = i * 8;
+            if ((explored[i >> 3] >> (i & 7) & 1) ||
                 MissionMapRevealed || MissionMapRevealProgress >= 7)
-                tile.v0 = row * 8;
+                tile.v0 = j * 8;
             else
-                tile.v0 = row * 8 + 120;
+                tile.v0 = j * 8 + 120;
             tile.x0 = x;
             tile.y0 = y;
             *(SPRT_8 *)packet = tile;
@@ -67,15 +67,15 @@ int DrawMissionMap(Actor *actor)
         y += 8;
     }
 
-    layer = 0;
-    while (positions[5]->vy / 10 <= MapExplorationLayers[CurrentMap][layer].y)
-        layer++;
-    x = (MapExplorationLayers[CurrentMap][layer].origin & 255) +
-        (((positions[5]->vx / 10 - MapExplorationLayers[CurrentMap][layer].x) *
-          MapExplorationScales[CurrentMap]) >> 16) - 80;
-    y = (MapExplorationLayers[CurrentMap][layer].origin >> 8) -
-        ((((positions[5]->vz / 10 - MapExplorationLayers[CurrentMap][layer].z) *
-           MapExplorationScales[CurrentMap]) >> 16) + 60);
+    j = 0;
+    while (positions[5]->vy / 10 <= MapExplorationLayers[CurrentMap][j].y)
+        j++;
+    x = (MapExplorationLayers[CurrentMap][j].origin & 255) +
+        ((((positions[5]->vx / 10 - MapExplorationLayers[CurrentMap][j].x) *
+           MapExplorationScales[CurrentMap]) >> 16) - half_width);
+    y = (MapExplorationLayers[CurrentMap][j].origin >> 8) -
+        ((((positions[5]->vz / 10 - MapExplorationLayers[CurrentMap][j].z) *
+           MapExplorationScales[CurrentMap]) >> 16) + half_height);
     setRGB0(&arrow, colors[5].r, colors[5].g, colors[5].b);
     GetMoveSpeed(&direction, 4, 0, PlayerActor->rotation->vy);
     arrow.x0 = x + direction.vx;
@@ -93,15 +93,19 @@ int DrawMissionMap(Actor *actor)
     if (GameTick & 8) {
         for (marker = 0; marker < 5; marker++) {
             if (positions[marker]) {
-                layer = 0;
-                while (positions[marker]->vy / 10 <= MapExplorationLayers[CurrentMap][layer].y)
-                    layer++;
-                x = (MapExplorationLayers[CurrentMap][layer].origin & 255) +
-                    (((positions[marker]->vx / 10 - MapExplorationLayers[CurrentMap][layer].x) *
-                      MapExplorationScales[CurrentMap]) >> 16) - 80;
-                y = (MapExplorationLayers[CurrentMap][layer].origin >> 8) -
-                    ((((positions[marker]->vz / 10 - MapExplorationLayers[CurrentMap][layer].z) *
-                       MapExplorationScales[CurrentMap]) >> 16) + 60);
+                int marker_half_width, marker_half_height;
+
+                j = 0;
+                while (positions[marker]->vy / 10 <= MapExplorationLayers[CurrentMap][j].y)
+                    j++;
+                marker_half_width = 80;
+                marker_half_height = 60;
+                x = (MapExplorationLayers[CurrentMap][j].origin & 255) +
+                    ((((positions[marker]->vx / 10 - MapExplorationLayers[CurrentMap][j].x) *
+                       MapExplorationScales[CurrentMap]) >> 16) - marker_half_width);
+                y = (MapExplorationLayers[CurrentMap][j].origin >> 8) -
+                    ((((positions[marker]->vz / 10 - MapExplorationLayers[CurrentMap][j].z) *
+                       MapExplorationScales[CurrentMap]) >> 16) + marker_half_height);
                 setRGB0(&line, colors[marker].r, colors[marker].g, colors[marker].b);
                 line.x0 = x - 2;
                 line.y0 = y - 2;

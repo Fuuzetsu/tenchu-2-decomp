@@ -1,5 +1,56 @@
 # Provenance
 
+## Matching mission-map rendering (2026-12-02)
+
+Starting from 9ffc16f, DrawMissionMap now matches the complete 2,084-byte span
+at GAME.EXE 80058ae0..80059304, including its 144-byte frame. Primary evidence
+is the original JP image, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+the existing reviewed map tables and callers, and the complete linked comparison.
+The matching source moves to src/game.exe/mission_map.c and owns its original
+span in config/units.json.
+
+Named half-width/half-height values preserve the original projection order:
+scale, shift, center, then apply the layer origin. The marker dimensions are
+assigned after its layer scan, so no dimension register is carried through that
+loop. Both phases reuse the grid's X/Y values. The column index also serves the
+initial previous-tick read; the row index serves the subsequent layer scans.
+These real value lifetimes recover the original register allocation without
+extra storage, artificial operations, barriers or compiler exceptions. They
+establish readable matching source, not proof of the developers' exact spelling.
+
+This match follows individual compiler-pass analysis after the user stopped
+broad permutation searches. Read-only ../tenchu-decomp/PLAN.md and
+docs/matching-cookbook.md at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied the method: compare the original
+instructions with RTL, isolate the transformation, and verify a concrete source
+hypothesis. No T1 map implementation or source was imported. Diagnostic -da
+objects were compared byte for byte with ordinary compilation and are identical;
+the pinned compilation settings remain unchanged.
+
+Ignored evidence is .build/mission-map-reasoning-20261202/, including the RTL
+traces, individual source hypotheses, full instruction listings and evidence.json.
+Canonical source SHA-256 is
+4cf8ea6a7c42b0866a3f3591c7b0c2d2a0e69b105b0a3c2247bb218ef5eea4e1;
+matching text SHA-256 is
+1b7e356ea6d1083d0df16d720e2056b48335cdbf5cff589baac2697372f65874.
+This adds one game C instance and 2,084 text bytes: 1,443 game matches and 57
+drafts overall, with 498 matches and sixteen drafts in GAME.EXE. SDK recovery
+and humanisation coverage do not change.
+All thirteen ./dev.sh ./Build check-all image comparisons pass. ./dev.sh ./Build
+test passes 43 build-tool tests and Ruff lint/format checks for 302 Python files.
+No game runtime checks were added or run.
+
+Earlier ignored input, terrain, record, debug and camera experiments produced no
+new exact functions and are not adopted. Evidence remains in
+.build/trial-input-scope-resume-20261202/,
+.build/terrain-results-resume-20261202/,
+.build/record-input-layout-20261128/resume_*.py,
+.build/debug-resume-20261202/ and .build/camera-record-resume-20261202/.
+The completed local searches in .build/source-permuter-20261202/ are stopped;
+invalid and artificial candidates are rejected regardless of their scores.
+Continue one unmatched game function at a time, matching before humanisation.
+
 ## Matching trial footprint extension (2026-12-02)
 
 Starting from 7c6a5e9, ExtendTrialObjectFootprint now matches all 1,608 text bytes

@@ -444,7 +444,7 @@
 800584b0	1128	ControlInvisibility	Descriptive name; JP delayed translucency, projected trail, continued cleanup and 902-tick lifetime; exact C
 80058918	376	UseActorConfusionPowder	Descriptive name; JP bone-two surface snap, forward offset and confusion collision volume; exact C
 80058a90	80	ControlConfusionPowder	Descriptive name; JP postincrement 32-update lifetime and collision removal; exact C
-80058ae0	2084	DrawMissionMap	Reviewed full JP body/callers and nonmatching/game.exe/mission_map.c; complete behavior-checked C draft, not matching coverage
+80058ae0	2084	DrawMissionMap	Exact JP C in src/game.exe/mission_map.c; complete instruction comparison and projection/counter evidence in SOURCES.md
 80059304	460	PlaceActorHealingRice	Descriptive name; JP kind-15 hand attachment, forward/fallback terrain probes and handler-19 setup; exact C
 800594d0	12	ActivateItemPickup	Descriptive name; JP ItemHandlers[19] switches the slot to stationary pickup handler 24; exact C
 800594dc	276	UseActorTeleport	Descriptive name; JP item-sixteen identity/foot-point placement, target selection and paper variant; exact C
