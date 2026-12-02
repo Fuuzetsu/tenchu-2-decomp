@@ -19,9 +19,11 @@ and readable source before adoption. Experiments and tool inputs stay in ignored
 Shared attack entry now matches GAME's 1,596 bytes and TRIAL's 1,476 bytes.
 A single-pass stealth attempt uses real fallback breaks and returns on success,
 replacing the former jumps to the ordinary-attack path. This closes the eight
-lookup-register differences in each image. Current game coverage is 1,440 matching
-C instances, 60 drafts and 20 reviewed handwritten functions. The SDK count and
-humanisation scope are unchanged. Continue the remaining function matches.
+lookup-register differences in each image. The 72-byte placement-kind lookup now
+also matches: a signed-short missing result recovers the failure-return narrowing.
+Current game coverage is 1,441 matching C instances, 59 drafts and 20 reviewed
+handwritten functions. The SDK count and humanisation scope are unchanged.
+Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
 Ruff lint/format checks for 302 Python files.
 
@@ -105,14 +107,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 38 |
+| trial/mapmake.bin | 39 |
 | MENU.EXE | 125 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 50 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,440 |
+| Total, counting shared functions once per image | 1,441 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -430,9 +432,9 @@ camera state. Named camera modes extend through actor/item controls, terrain,
 resurrection, training and trial mission scenes. The camera drafts' unresolved
 stack/register differences remain outside matching coverage.
 
-The total of 1,476 matching C functions includes 36 retained SDK functions,
-eighteen in each main/trial image, excluded from the 1,440 game-code total.
-Matching C owns 722,988 text bytes in 1,106 units, plus 12,680 rodata, 1,421 sdata
+The total of 1,477 matching C functions includes 36 retained SDK functions,
+eighteen in each main/trial image, excluded from the 1,441 game-code total.
+Matching C owns 723,060 text bytes in 1,107 units, plus 12,680 rodata, 1,421 sdata
 and 125,347 data bytes with 213 data-only units. All thirteen images pass exact
 rebuilds, but unrecovered spans still come from the original images.
 
@@ -480,7 +482,7 @@ instance's original read-after-free and slot-dependent palette/UV patching.
 The 664-byte caption renderer and 24 bytes of caption buffer state now match too.
 The per-page counters are named as glyph counts through packing, placement and
 presentation; the overlapping VRAM regions and unchecked cursor are preserved.
-There are 60 remaining nonmatching draft instances across the game-code scope.
+There are 59 remaining nonmatching draft instances across the game-code scope.
 
 ## Discovery (2026-11-15)
 

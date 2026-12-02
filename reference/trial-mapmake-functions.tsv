@@ -11,7 +11,7 @@
 800cdda0	268	UpdateTrialEditorTools	JP callers 800cd3c8/800cd784; live cursor reload after tool control, scene draw and actor/patrol preview state; exact C
 800cdeac	768	UpdateTrialEditorCommands	JP main command phase call 800cd440; six commands, alternate terrain/actor first label, cyclic selection, highlights and patrol preview; exact C
 800ce1ac	64	FindFreeTrialPlacement	JP caller 800d21a4; twenty retained mission placements, first kind-255 slot or -1; exact C
-800ce1ec	72	FindTrialPlacementKind	JP caller 800d20e4; first matching byte kind across twenty placements or -1; complete behavior-checked 64-byte C draft, failure tail differs
+800ce1ec	72	FindTrialPlacementKind	JP caller 800d20e4; first matching byte kind across twenty placements or signed-short missing result -1; exact C including failure-return narrowing
 800ce234	296	ValidateTrialPatrols	JP callers 800cd48c/800cd664/800cd6b0/800d1618; skips slot zero and command zero, truncates at first rejected move, reloads route count; exact C
 800ce35c	1124	CanTrialPatrolStep	JP calls 800ce2b4/800d2b88/800d2bfc/800d2c80/800d2d04; destination obstacles and directed ramp/height links, no bounds guard; complete behavior-checked C draft, not matching coverage
 800ce7c0	2108	DrawTrialEditorScene	JP callers 800cdba0/800cde18/800ce10c; 11x11 shaded terrain/object view, selected colour banks and cosine cursor, placements and panels; exact C, including cursor base-height/lift arithmetic and original 136-byte frame

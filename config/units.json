@@ -10959,6 +10959,14 @@
       ]
     },
     {
+      "start": "0x1f24",
+      "size": 72,
+      "source": "src/trial/mapmake.bin/placement_kind.c",
+      "functions": [
+        "FindTrialPlacementKind"
+      ]
+    },
+    {
       "start": "0x1f6c",
       "size": 296,
       "source": "src/trial/mapmake.bin/patrol_validate.c",

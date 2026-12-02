@@ -1,5 +1,34 @@
 # Provenance
 
+## Matching placement-kind lookup (2026-12-02)
+
+Starting from 31d4bad, FindTrialPlacementKind in trial/mapmake.bin now matches
+all 72 bytes at 800ce1ec. The original image remains
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528.
+The caller at 800d20e4 and the existing draft establish a first-kind search over
+twenty placements with a signed-short index or -1 result.
+
+The local source search found that retaining a typed missing-entry result through
+the loop preserves the original failure-return narrowing. Its unsigned-short
+candidate differed only in loading 65535 instead of -1. A signed-short result
+matches the whole body, including both shifts and the original successful exits.
+The readable source now lives in src/trial/mapmake.bin/placement_kind.c and owns
+the original span in config/units.json. No padding, fixed registers, instruction
+substitution or compiler-profile change is used. This adds one game C instance
+and 72 text bytes, taking the editor module to 39 matches and three drafts.
+
+Ignored .build/placement-result-resume-20261202/ contains the independent full
+comparisons and required check logs. The source-search diagnostic is
+.build/source-permuter-20261202/placement-kind/output-5-1/. Neither the record
+encoder nor footprint/patrol/play-list searches added a match; their drafts stay
+unchanged. Record branch/pointer scopes and patrol exit scopes remain nonmatching
+in .build/record-flow-resume-20261202/ and .build/patrol-scope-resume-20261202/.
+Read-only T1 src/main.exe/AfsFindFile.c and src/trial.exe/main.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supply no transferable layout evidence
+for the unrelated disc-lookup/main frame gaps; no sibling code is imported.
+All thirteen ./dev.sh ./Build check-all image comparisons pass. ./dev.sh ./Build
+test passes 43 build-tool tests and Ruff lint/format checks for 302 Python files.
+
 ## Matching shared attack entry (2026-12-02)
 
 Starting from a160ae1, StartCurrentActorAttack now matches both complete original
