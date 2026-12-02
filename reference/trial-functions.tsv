@@ -301,9 +301,9 @@
 8003b374	36	ShowHeldActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b398	12	HideHeldActorItem	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003b3a4	516	ThrowActorShuriken	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8003b5a8	1524	ControlShuriken	Complete nonmatching/game.exe/shuriken_control.c draft; verified shared handler table and named next-tick pickup transition; relocated main instructions verified, eight-byte stack interval unresolved
+8003b5a8	1524	ControlShuriken	Exact src/game.exe/shuriken_control.c; inferred three-slot trail projection workspace retains repeated-right input and original frame; full pinned-toolchain byte comparison
 8003bb9c	520	ThrowActorKunai	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-8003bda4	1176	ControlKunai	Complete nonmatching/game.exe/kunai_control.c draft; retail handler 1 and relocated main instructions verified; eight-byte stack interval unresolved; owned cases, dispatcher and existing JP CPU records pass
+8003bda4	1176	ControlKunai	Exact src/game.exe/kunai_control.c; inferred three-slot trail projection workspace retains repeated-right input and original frame; full pinned-toolchain byte comparison
 8003c23c	956	LaunchActorGrapple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003c5f8	36	GetGrappleStatus	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8003c61c	32	ReleaseGrapple	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild

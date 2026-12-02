@@ -462,9 +462,7 @@ def main():
         (
             CONTROL,
             CODE + 0x1000,
-            compile_fixture(
-                ROOT / "nonmatching/game.exe/poison_dart_control.c", CODE + 0x1000
-            ),
+            compile_fixture(ROOT / "src/game.exe/poison_dart_control.c", CODE + 0x1000),
         ),
     )
     machines = [

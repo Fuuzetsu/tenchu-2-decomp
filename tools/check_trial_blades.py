@@ -66,7 +66,7 @@ def main():
             raise ValueError(f"trial handler {index} no longer names {name}")
         address = 0x810F0000 + index * 0x1000
         code = compile_fixture(
-            ROOT / f"nonmatching/game.exe/{source}.c", address, target="trial.exe"
+            ROOT / f"src/game.exe/{source}.c", address, target="trial.exe"
         )
         if len(code) != size:
             raise ValueError(f"trial {source} draft extent changed")

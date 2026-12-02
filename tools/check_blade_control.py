@@ -724,9 +724,7 @@ def main():
         (
             entry,
             CODE + i * 0x1000,
-            compile_fixture(
-                ROOT / f"nonmatching/game.exe/{name}_control.c", CODE + i * 0x1000
-            ),
+            compile_fixture(ROOT / f"src/game.exe/{name}_control.c", CODE + i * 0x1000),
         )
         for i, (entry, name) in enumerate(((SHURIKEN, "shuriken"), (KUNAI, "kunai")))
     )

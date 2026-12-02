@@ -32,7 +32,13 @@ DebugMenu now also matches all 1,012 bytes in GAME, TRIAL, MENU and boot.
 Its source indexes each displayed row with top + index; GCC generates the
 original advancing integer index from that sum. Removing the mistaken separate
 source counter resolves the extra pointer, spills and invariant scheduling.
-Current game coverage is 1,447 matching C instances, 53 drafts and 20 reviewed
+The poison-dart controller and both copies of the kunai/shuriken controllers
+now match too: five instances and 6,032 bytes. Their repeated-right projection
+calls fit a three-SVECTOR workspace, with only two entries used. This inferred
+array layout accounts for the same eight-byte interval in all five bodies;
+no extra operation, volatile access or compiler option is added. The original
+source declaration is unknown, and the unused third slot remains explicit.
+Current game coverage is 1,452 matching C instances, 48 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -48,6 +54,21 @@ HUMAN.C/SearchTarget does not identify the missing storage. Preserve this concre
 layout question and its .build/sight-reasoning-20261202/ evidence; no padding or
 source change is adopted. The subsequent individual DebugMenu investigation is
 complete; evidence is in .build/debug-reasoning-20261202/.
+
+The trial AI input review leaves its 6,276-byte draft against the original 6,292
+bytes. The local-alert combat path retains an otherwise unused distance read.
+The original has two static distance-load sites; the straightforward combined
+and sequential conditionals do not reproduce that split. GCC's RTL confirms
+that the shared conditional join loses the category-path fact. No artificial
+read or volatile qualifier is added. Evidence is in
+.build/trial-input-reasoning-20261202/. The complete record-code encoder remains
+at twenty differing words. Its shared name pointer has three weighted references,
+tying the stealth byte in GCC's reload order and spilling S2; the separate input
+assignments give four references and spill S4 instead, but leave an early pointer
+definition. Preserve this allocation cause while finding a natural common input
+layout. Evidence is in .build/record-reasoning-20261202/. A whole VolumeFile lookup
+query is also rejected: it obtains the disc lookup's frame size but moves both
+key words eight bytes beyond their original offsets.
 
 ## Publication checkpoint (2026-11-28)
 
@@ -123,8 +144,8 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 499 |
-| TRIAL.EXE | 508 |
+| GAME.EXE | 502 |
+| TRIAL.EXE | 510 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -136,7 +157,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,447 |
+| Total, counting shared functions once per image | 1,452 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

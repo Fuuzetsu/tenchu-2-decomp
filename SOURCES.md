@@ -1,5 +1,92 @@
 # Provenance
 
+## Projectile trail workspace matches (2026-12-03)
+
+Starting from cb50ec5, five complete game-code spans now match the pinned compiler:
+
+| Function | GAME address / size | TRIAL address / size | Original frame |
+| --- | --- | --- | ---: |
+| ControlPoisonDart | 80056898 / 632 | Already matching empty handler | 112 |
+| ControlKunai | 80053f6c / 1,176 | 8003bda4 / 1,176 | 128 |
+| ControlShuriken | 80053770 / 1,524 | 8003b5a8 / 1,524 | 160 |
+
+Each original reserves eight bytes immediately after the two short trail vectors.
+The shared projection consumes three inputs in the order left, right, right and
+writes three screen points, of which two feed UpdateWeaponTrail. Representing its
+input workspace as SVECTOR trail_vertices[3] reproduces the complete layout in
+all five bodies. Entries zero and one supply the two endpoints; entry two remains
+unused. This is an inferred source storage model, not recovered debug-symbol
+information or proof of the original declaration. The reserved extent, input
+aliasing, accesses, following locals and saved registers are all supported by
+the original instructions. The same declaration is used consistently across the
+controllers. No extra computation, initialization, memory access, volatile
+qualification, fixed register or compiler exception is introduced.
+
+The three sources move from nonmatching/game.exe/ to src/game.exe/, with shared
+manifest ownership for TRIAL's kunai and shuriken. Their flight, impact, collision
+iteration, trail cleanup and shuriken pickup transition retain all instructions.
+Existing historical tool paths are adjusted for the moves; no runtime test is
+added or run. Source SHA-256 values are:
+
+- poison_dart_control.c: 9b29d0ecac7ee8b6684ba3282985b5a514af43ce0d70835fe2fa24011fa61094
+- kunai_control.c: 335afc303bcd0ad4546527748884e8fbb0a4e2f481a2ecdf97bd3b13e9a30c83
+- shuriken_control.c: a190c283d0f889f5d41684ad826d5e16bcc29a4b5d82698872c8890be4d000c4
+
+Primary inputs are the GAME/TRIAL images pinned in config/images.json; all five
+text hashes and full individual comparisons are recorded in ignored
+.build/projectile-reasoning-20261202/evidence.json. Read-only T1
+src/main.exe/ITEM.C, including ProcItemArrow and the shuriken launch, and the
+projection callers in src/main.exe/ and src/trial.exe/ were consulted at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. They supply no copied body or claim
+of T2 local-variable identity. T2's already matching world_line.c and rain_draw.c
+also repeat projection inputs, but use different local layouts; three slots
+are not asserted as a universal requirement of the SDK call.
+
+This adds five game C instances and 6,032 bytes, bringing the current game total
+to 1,452 matching instances and 48 drafts. SDK and humanisation coverage are
+unchanged. ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
+for 302 files. No game runtime checks were run.
+
+### Individual unresolved-source investigations
+
+Trial UpdateCurrentActorInput at 800cc76c / 6,292 bytes retains the original
+6,276-byte canonical draft. The category-10 combat path contains a distance
+load whose value is unused. Separate sequential checks, cached-category checks,
+an eager bitwise predicate and a distance local before the category test do not
+recover its two static load sites. The shared conditional join prevents the
+ordinary CSE path from retaining the category fact. Evidence and compiler dumps
+are in .build/trial-input-reasoning-20261202/; no source change is adopted.
+Read-only T1 src/main.exe/THINK.C::StateTransition has a different alert-distance
+policy and supplies no transferable solution.
+
+BuildTrialRecordCode at 800d09c8 / 1,264 bytes still has twenty differing words.
+Its original input branches spill the stealth byte and establish the name pointer
+at their common continuation. With that common pointer assignment, GCC counts
+three references for it and three for the stealth byte. Reload chooses the lower
+numbered S2 on the tie, spilling the name pointer and then the encoded seed that
+shares S2. The current branch assignments instead give the pointer four references
+and correctly spill S4, but schedule the pointer early. The diagnostic objects
+are identical to ordinary compilation. Reusing the seed parameter, moving the
+input tails, using a source cursor, changing the padding helper boundary, using
+array expressions and indexing padding relative to the name length do not close
+the complete comparison. Canonical source is unchanged. Evidence is in
+.build/record-reasoning-20261202/. T1 docs/matching-cookbook.md supplies compiler
+reasoning guidance only, at the same read-only revision above.
+
+The compiler algorithms were read from GNU gcc-2.8.1.tar.gz at
+https://ftp.gnu.org/gnu/gcc/gcc-2.8.1.tar.gz, SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c:
+cse.c, jump.c, flow.c, global.c, local-alloc.c and reload1.c. In particular,
+reload1.c::order_regs_for_reload and hard_reg_use_compare explain the reference
+count/tie behavior. The downloaded compiler source stays in ignored .build/;
+the pinned game compiler and build flags are unchanged.
+
+A whole VolumeFile query was considered for FindDiscFile. It obtains the 64-byte
+frame but places the key at SP+0x18/+0x1c instead of the original +0x10/+0x14,
+so this source model is rejected. The original 56-byte-frame draft remains.
+Evidence is .build/disc-reasoning-20261202/; no disc-lookup match is claimed.
+
 ## Matching shared debug-menu loop (2026-12-02)
 
 Starting from dcfba0b, DebugMenu now matches all 1,012 bytes in each of four

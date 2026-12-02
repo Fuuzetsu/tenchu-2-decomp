@@ -4929,6 +4929,30 @@
         "CorpseObserverIndex",
         "GameDifficulty"
       ]
+    },
+    {
+      "start": "0x45098",
+      "size": 632,
+      "source": "src/game.exe/poison_dart_control.c",
+      "functions": [
+        "ControlPoisonDart"
+      ]
+    },
+    {
+      "start": "0x4276c",
+      "size": 1176,
+      "source": "src/game.exe/kunai_control.c",
+      "functions": [
+        "ControlKunai"
+      ]
+    },
+    {
+      "start": "0x41f70",
+      "size": 1524,
+      "source": "src/game.exe/shuriken_control.c",
+      "functions": [
+        "ControlShuriken"
+      ]
     }
   ],
   "game/event.bin": [
@@ -10303,6 +10327,22 @@
       ],
       "gp_externs": [
         "MenuFontSprite"
+      ]
+    },
+    {
+      "start": "0x2a5a4",
+      "size": 1176,
+      "source": "src/game.exe/kunai_control.c",
+      "functions": [
+        "ControlKunai"
+      ]
+    },
+    {
+      "start": "0x29da8",
+      "size": 1524,
+      "source": "src/game.exe/shuriken_control.c",
+      "functions": [
+        "ControlShuriken"
       ]
     }
   ],

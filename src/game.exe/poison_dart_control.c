@@ -5,7 +5,8 @@ void ControlPoisonDart(ItemSlot *slot)
 {
     TrailPoint point;
     ScreenPoint screen[3];
-    SVECTOR right, left;
+    /* Three-slot projection workspace; the call repeats the right endpoint. */
+    SVECTOR trail_vertices[3];
     ItemObject *object = &slot->object;
     int result, depth, collision;
 
@@ -26,9 +27,9 @@ void ControlPoisonDart(ItemSlot *slot)
     object->part.coord.flg = 0;
     if (object->state && object->trail) {
         SetEffectTransform((VECTOR *)object->part.coord.coord.t, 0);
-        setVector(&right, object->velocity.vz >> 4, 0, -object->velocity.vx >> 4);
-        setVector(&left, -object->velocity.vz >> 4, 0, object->velocity.vx >> 4);
-        depth = RotTransPers3(&left, &right, &right,
+        setVector(&trail_vertices[0], object->velocity.vz >> 4, 0, -object->velocity.vx >> 4);
+        setVector(&trail_vertices[1], -object->velocity.vz >> 4, 0, object->velocity.vx >> 4);
+        depth = RotTransPers3(&trail_vertices[1], &trail_vertices[0], &trail_vertices[0],
             (long *)&screen[1], (long *)&screen[2], (long *)&screen[0], 0, 0) >> 2;
         if (depth < 1024) {
             point.x0 = screen[0].x;
