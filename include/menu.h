@@ -11,7 +11,13 @@
 /* MENU.EXE's ten-byte image records. The terminating flag can also hide the
  * remaining records while the title draws its selectable entries separately. */
 typedef struct MenuImageLayout {
-    unsigned char flags, image;
+    /* Fixed masks use unsigned bits; scroll-arrow expressions narrow to a
+     * signed byte. Both views occupy the same byte in the image record. */
+    union {
+        unsigned char bits;
+        signed char signed_byte;
+    } flags;
+    unsigned char image;
     short x, y, priority;
     unsigned char divisions, frame;
 } MenuImageLayout;

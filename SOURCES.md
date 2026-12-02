@@ -1,5 +1,63 @@
 # Provenance
 
+## Complete mission-selector match (2026-12-03)
+
+Starting from 6f9cc15, RunMissionMenu now matches MENU.EXE 8010ff30..80110dac
+(3,708 text bytes), including its 440-byte frame. The source moves from
+nonmatching/menu.exe/mission.c to src/menu.exe/mission.c. Primary evidence is
+the Japanese MENU image pinned in config/images.json, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8.
+
+The loaded font resource and subsequent model name share a pointer lifetime.
+The unlock counter, previous selection and row stage share the original scratch
+index. Direct row * 25 - 65 coordinates recover GCC's advancing row position;
+chained row clears recover the two companion-layout offsets. Dividing both
+backdrop widths by two, rather than spelling shifts, preserves the original
+reload and copy scheduling under GCC 2.8.1. The camera target uses the same
+VECTOR view as existing src/game.exe/camera_init.c. The source retains the
+original repeated view-Z initialization and leaves view Y unchanged. Interleaved
+portrait X/Y assignments recover the original turning arithmetic and stores.
+
+The two arrow expressions require signed-byte flag destinations: their 0x81
+bits are materialized as -127. The title and fixed record masks instead require
+unsigned destinations. Replacing every field with signed char breaks those
+existing matches, and temporary-byte assignments change the selector's branch
+or address lifetimes. MenuImageLayout therefore exposes unsigned bits and a
+signed_byte through a one-byte union. Its ten-byte record layout is unchanged;
+existing readers/writers use flags.bits and their data initializers name that
+first union member through braces. The selector's two arrows use signed_byte.
+This makes the required narrowing explicit without extra operations, memory
+accesses, padding, fixed registers or compiler exceptions. It is an inferred
+representation of the observed byte accesses, not a claim that the original
+source declared this union. The earlier records-menu rejection of changing the
+whole flag field's signedness still applies; these separate views preserve its
+unsigned in-row store and both signed arrow values.
+
+The complete resource setup, unlock sequences, selection, animation, rendering,
+cleanup, prologue and game handoff paths agree. The original uninitialized input
+and input-history behavior remains. The full MENU comparison also establishes
+that all previously matching menu code and layout bytes remain unchanged.
+No game runtime checks were added or run.
+
+Read-only ../tenchu-decomp/src/menu.exe/CHARACTER.C was consulted at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, particularly its image half-width
+placement and model/view setup. The algorithm differs and no body was copied.
+T2's existing camera_init.c at 6f9cc15 supplies the local typed-view precedent.
+
+Ignored .build/mission-menu-reasoning-20261203/ contains individual hypotheses,
+original/compiled listings, GCC RTL passes, exact comparisons and evidence.json.
+Diagnostic -da compilation produces an object identical to the ordinary build.
+Canonical source SHA-256 is
+26ed8ea9507b277ca0640ab667f079e24c63f83a5e28bb7badba8cb4bb04e4b3;
+text SHA-256 is
+e3deaa9ffe4318cd1976636ee87320f13b4339833eadca3ef3c82fbba78e848d.
+
+This adds one game C instance and 3,708 bytes: 1,454 matching game instances,
+46 drafts and 20 reviewed handwritten functions. SDK and humanisation coverage
+are unchanged. ./dev.sh ./Build check-all passes all thirteen exact image
+comparisons. ./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format
+checks for 302 Python files. Continue individual matches before humanisation.
+
 ## Complete records-menu match (2026-12-03)
 
 Starting from ab02a34, RunRecordsMenu now matches MENU.EXE 8010bb40..8010c308

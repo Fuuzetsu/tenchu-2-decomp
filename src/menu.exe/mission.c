@@ -22,13 +22,11 @@ void RunMissionMenu(void)
     POLY_FT4 portrait;
     GsSPRITE *sprite, *stage_sprite;
     MotionKey *position;
-    char *model_name;
-    void *file;
+    char *resource;
     int input, previous_input;
     int character, displayed_character, selected;
     int fade, cancelled, first, turn_angle;
     int i, stage, mission;
-    short y;
 
     SetMenuImageArchive(LoadFile(MissionMenuImagePath));
     DrawMenuButtonPrompts(-1, 0, 0);
@@ -57,9 +55,9 @@ void RunMissionMenu(void)
     portrait.y2 = 31;
     portrait.x3 = 142;
     portrait.y3 = 31;
-    selected = 0;
     fade = 240;
     cancelled = 0;
+    selected = 0;
     first = 0;
     turn_angle = 0;
 
@@ -69,26 +67,26 @@ void RunMissionMenu(void)
     backdrop_right.mx = (backdrop_right.w = sprite->w - 256) >> 1;
     backdrop_right.tpage++;
     backdrop_right.u = 0;
-    backdrop_right.x = (sprite->w >> 1) - (backdrop_right.w >> 1);
+    backdrop_right.x = sprite->w / 2 - backdrop_right.w / 2;
     sprite->w = 256;
-    file = LoadFile(MissionMenuFontPath);
-    stage_sprite = CreateSprite(LoadTimImage(file));
+    resource = LoadFile(MissionMenuFontPath);
+    stage_sprite = CreateSprite(LoadTimImage((void *)resource));
     stage_sprite->mx = (stage_sprite->w >>= 1) >> 1;
     stage_sprite->my = (stage_sprite->h /= 20) >> 1;
     stage_sprite->attribute |= 0x50000000;
-    vfree(file);
+    vfree(resource);
 
     LoadMenuMotion(0, 0);
     SetupMotionRegist(MissionMenuMotions);
     for (i = 0; i < 3; i++) {
         switch (i) {
-        case 0: model_name = MissionMenuRikimaruName; break;
-        case 1: model_name = MissionMenuAyameName; break;
-        case 2: model_name = MissionMenuTatsumaruName; break;
+        case 0: resource = MissionMenuRikimaruName; break;
+        case 1: resource = MissionMenuAyameName; break;
+        case 2: resource = MissionMenuTatsumaruName; break;
         }
-        sprintf(path, MissionMenuTextureFormat, MissionMenuModelDirectory, model_name);
+        sprintf(path, MissionMenuTextureFormat, MissionMenuModelDirectory, resource);
         LoadTimBundle(LoadFile(path));
-        sprintf(path, MissionMenuModelFormat, MissionMenuModelDirectory, model_name);
+        sprintf(path, MissionMenuModelFormat, MissionMenuModelDirectory, resource);
         model_data[i] = LoadFile(path);
         models[i] = CreateModelInstance(model_data[i]);
         SetupMotionManager(&motions[i], MissionMenuMotions, models[i]);
@@ -97,8 +95,11 @@ void RunMissionMenu(void)
         models[i]->root.rotation.vx = 50;
     }
     /* The original leaves view Y unchanged and writes view Z twice. */
-    CameraReferenceView.vpx = CameraReferenceView.vpz =
-        CameraReferenceView.vrx = CameraReferenceView.vry = CameraReferenceView.vrz = 0;
+    {
+        VECTOR *target = (VECTOR *)&CameraReferenceView.vrx;
+        CameraReferenceView.vpx = CameraReferenceView.vpz =
+            target->vx = target->vy = target->vz = 0;
+    }
     CameraReferenceView.vpz = -5000;
     GsSetRefView2(&CameraReferenceView);
 
@@ -142,19 +143,19 @@ void RunMissionMenu(void)
                     break;
             if (i == 18) {
                 PlaySoundEffect(2, 127);
-                for (mission = 0, i = 0; i < 3;) {
-                    if (SaveState->records[i][mission].time_tenths == 0)
-                        SaveState->records[i][mission].time_tenths = MISSION_RECORD_UNCLEARED;
-                    if (++mission == 11) {
-                        mission = 0;
+                for (stage = 0, i = 0; i < 3;) {
+                    if (SaveState->records[i][stage].time_tenths == 0)
+                        SaveState->records[i][stage].time_tenths = MISSION_RECORD_UNCLEARED;
+                    if (++stage == 11) {
+                        stage = 0;
                         i++;
                     }
                 }
             }
         }
         if (previous_input == 0 && fade == 0) {
-            int previous_selection = selected;
             i = character;
+            stage = selected;
 
             if (input == PAD_LEFT && character == displayed_character) {
                 selected = first = 0;
@@ -189,7 +190,7 @@ void RunMissionMenu(void)
                 models[character]->root.rotation.vy = 2048;
                 UpdateMotion(&motions[displayed_character], displayed_character + 3);
                 models[displayed_character]->root.rotation.vy = 0;
-            } else if (previous_selection != selected)
+            } else if (stage != selected)
                 PlaySoundEffect(4, 127);
             else if (fade)
                 PlaySoundEffect(2, 127);
@@ -202,26 +203,25 @@ void RunMissionMenu(void)
                 break;
         }
 
-        MissionMenuImageLayout[4].flags =
+        MissionMenuImageLayout[4].flags.signed_byte =
             first > 0 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
-        MissionMenuImageLayout[5].flags =
+        MissionMenuImageLayout[5].flags.signed_byte =
             RecordStageOrder[character][first + 4] != 255 &&
             SaveState->records[character][first + 4].time_tenths
             ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
         GetMenuSprite(6)->rotate += 0x10000;
         MenuFontSprite->r = MenuFontSprite->g = MenuFontSprite->b = 255;
-        for (i = 0, y = -65; i < 4; i++, y += 25) {
-            MissionMenuImageLayout[i].flags = 0;
-            MissionMenuImageLayout[i + 13].flags = 0;
-            MissionMenuImageLayout[i + 9].flags = 0;
+        for (i = 0; i < 4; i++) {
+            MissionMenuImageLayout[i + 9].flags.bits =
+                MissionMenuImageLayout[i + 13].flags.bits = MissionMenuImageLayout[i].flags.bits = 0;
             mission = first + i;
             if (mission >= 11 || RecordStageOrder[character][mission] == 255 ||
                 SaveState->records[character][mission].time_tenths == 0)
                 continue;
-            MissionMenuImageLayout[i].flags = MENU_IMAGE_SPRITE;
+            MissionMenuImageLayout[i].flags.bits = MENU_IMAGE_SPRITE;
             if (SaveState->records[character][mission].rank == 6) {
-                MissionMenuImageLayout[i + 13].flags = MENU_IMAGE_SPRITE;
-                MissionMenuImageLayout[i + 9].flags = MENU_IMAGE_SPRITE;
+                MissionMenuImageLayout[i + 9].flags.bits =
+                    MissionMenuImageLayout[i + 13].flags.bits = MENU_IMAGE_SPRITE;
             }
             stage = RecordStageOrder[character][mission];
             if (mission == selected)
@@ -230,7 +230,7 @@ void RunMissionMenu(void)
                 stage_sprite->r = stage_sprite->g = stage_sprite->b = 32;
             stage_sprite->u = stage < 20 ? 0 : 104;
             stage_sprite->x = -73;
-            stage_sprite->y = y;
+            stage_sprite->y = i * 25 - 65;
             stage_sprite->v = stage % 20 * 12;
             DrawSprite(stage_sprite, 1);
         }
@@ -253,14 +253,14 @@ void RunMissionMenu(void)
             skew = rsin(turn_angle) * 5 >> 12;
             left = 82 - half_width;
             right = 82 + half_width;
-            portrait.y0 = -83 - skew;
-            portrait.y1 = skew - 83;
-            portrait.y2 = skew + 31;
-            portrait.y3 = 31 - skew;
             portrait.x0 = left;
-            portrait.x2 = left;
+            portrait.y0 = -83 - skew;
             portrait.x1 = right;
+            portrait.y1 = skew - 83;
+            portrait.x2 = left;
+            portrait.y2 = skew + 31;
             portrait.x3 = right;
+            portrait.y3 = 31 - skew;
             models[displayed_character]->root.rotation.vy -= 128;
             models[character]->root.rotation.vy -= 128;
             if (!(turn_angle & 2047)) {

@@ -6,7 +6,7 @@ void DrawMenuImageLayout(MenuImageLayout *layout)
     GsSPRITE *sprite;
     GsBG *background;
 
-    while ((flags = layout->flags) != MENU_IMAGE_END) {
+    while ((flags = layout->flags.bits) != MENU_IMAGE_END) {
         if (flags & MENU_IMAGE_SPRITE) {
             sprite = GetMenuSprite(layout->image);
             sprite->attribute &= 0xff3fffff;

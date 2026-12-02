@@ -19,7 +19,7 @@ emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-03: **1,453 matching game C function instances**, **47 nonmatching
+As of 2026-12-03: **1,454 matching game C function instances**, **46 nonmatching
 drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
@@ -28,7 +28,7 @@ matching SDK instances are tracked separately and excluded from these counts.
 | --- | ---: | ---: |
 | GAME.EXE | 502 | 12 |
 | TRIAL.EXE | 510 | 13 |
-| MENU.EXE | 127 | 6 |
+| MENU.EXE | 128 | 5 |
 | SAVE.EXE | 75 | 4 |
 | SLPS_030.40 (boot) | 51 | 2 |
 | game/event.bin | 39 | 0 |

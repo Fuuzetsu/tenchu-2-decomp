@@ -88,7 +88,7 @@ void RunRecordsMenu(void)
             MenuFontSprite->g = MenuFontSprite->b =
                 first + row != selected ? MenuFontSprite->r : 32;
             if (SaveState->records[character][first + row].time_tenths == 0) {
-                RecordImageLayout[row + 3].flags = 0;
+                RecordImageLayout[row + 3].flags.bits = 0;
                 continue;
             }
             /* The original formats the name here without drawing that string. */
@@ -105,7 +105,7 @@ void RunRecordsMenu(void)
             DrawSprite(stage_sprite, 1);
             MenuFontSprite->g = MenuFontSprite->b = MenuFontSprite->r;
             record = &SaveState->records[character][first + row];
-            RecordImageLayout[row + 3].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
+            RecordImageLayout[row + 3].flags.bits = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
             RecordImageLayout[row + 3].frame = record->rank;
             sprintf(message, RecordTimeFormat, record->time_tenths / 600,
                     record->time_tenths % 600 / 10, record->time_tenths % 10);
@@ -121,13 +121,13 @@ void RunRecordsMenu(void)
         /* Arrow visibility is narrowed to a signed byte before the layout store. */
         if (first > 0) {
             signed char up_flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
-            RecordImageLayout[1].flags = up_flags;
+            RecordImageLayout[1].flags.bits = up_flags;
         } else
-            RecordImageLayout[1].flags = 0;
+            RecordImageLayout[1].flags.bits = 0;
         {
             signed char down_flags;
 
-            RecordImageLayout[2].flags = down_flags =
+            RecordImageLayout[2].flags.bits = down_flags =
                 RecordStageOrder[character][first + 4] != 255 &&
                 SaveState->records[character][first + 4].time_tenths
                 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;

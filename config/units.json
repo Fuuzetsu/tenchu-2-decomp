@@ -12276,6 +12276,14 @@
       ]
     },
     {
+      "start": "0x10730",
+      "size": 3708,
+      "source": "src/menu.exe/mission.c",
+      "functions": [
+        "RunMissionMenu"
+      ]
+    },
+    {
       "start": "0x115ac",
       "size": 1168,
       "source": "src/menu.exe/prologue.c",

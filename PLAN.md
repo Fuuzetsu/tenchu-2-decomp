@@ -43,7 +43,17 @@ zero-time string. Direct first + row indexing and row * 35 - 50 coordinates let
 GCC generate the original three advancing values. Shared input/drawing indices,
 conditional color assignments and signed-byte arrow values recover the 160-byte
 frame and all instructions. Evidence is .build/records-menu-reasoning-20261203/.
-Current game coverage is 1,453 matching C instances, 47 drafts and 20 reviewed
+The complete mission selector now matches all 3,708 bytes and its 440-byte frame.
+A shared resource pointer, reused input/row indices and direct row coordinates
+recover its register lifetimes. Dividing the backdrop widths by two preserves
+the original reload; a typed camera-target vector retains the repeated view-Z
+write. Interleaved portrait X/Y assignments recover the rotation schedule.
+The two arrow stores require signed-byte flag fields, while the title and fixed
+record masks require unsigned fields. The ten-byte layout now exposes both views
+of its single flag byte; existing menu code/data still compare exactly. This is
+an inferred representation, not proof of the original declaration. Evidence is
+.build/mission-menu-reasoning-20261203/ and SOURCES.md.
+Current game coverage is 1,454 matching C instances, 46 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -156,13 +166,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
 | trial/mapmake.bin | 39 |
-| MENU.EXE | 127 |
+| MENU.EXE | 128 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 51 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,453 |
+| Total, counting shared functions once per image | 1,454 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -321,12 +331,12 @@ layout/stage-order data and complete records controller now match.
 The menu stage-name loader and its path/delimiter data match, with reachability
 still unresolved. MENU and SAVE also share all five matching Tenchu heap routines
 with their own verified heap base and capacity.
-MENU's bounded game-text census now has 139 entries: 127 matching C, six
-handwritten functions and six complete drafts. The separate narrated
+MENU's bounded game-text census now has 139 entries: 128 matching C, six
+handwritten functions and five complete drafts. The separate narrated
 prologue now matches all 1,168 bytes, including signed panel bounds, byte colour
 arithmetic, narration waits, input/fades and cleanup. The startup card
 controller and both switch tables match. Card saving has a complete readable draft, and its title/choice data match.
-The mission selector has a complete readable draft, with matching layout,
+The complete 3,708-byte mission selector now matches, together with its layout,
 motion registry, unlock sequences, resource paths and all 29 three-line Japanese
 briefings. The catalog's eleven/eleven/seven character split ends immediately
 before the title layout, correcting the previous oversized declaration.

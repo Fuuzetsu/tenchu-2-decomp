@@ -12,9 +12,9 @@ short RunTitleMenu(void)
     int selection, buttons, previous, fade, state, i;
     GsSPRITE *sprite;
 
-    TitleImageLayout[3].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
+    TitleImageLayout[3].flags.bits = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
     SetMenuImageArchive(LoadFile(TitleImageArchivePath));
-    TitleImageLayout[3].flags = MENU_IMAGE_END;
+    TitleImageLayout[3].flags.bits = MENU_IMAGE_END;
     SetDispMask(1);
     selection = 0;
 
