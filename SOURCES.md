@@ -1,5 +1,41 @@
 # Provenance
 
+## Matching trial footprint extension (2026-12-02)
+
+Starting from 7c6a5e9, ExtendTrialObjectFootprint now matches all 1,608 text bytes
+at TRIAL.EXE 80045c08, including the 80-byte frame. The original image is
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The existing callers at 80046374/800463ac and reviewed footprint tables remain
+the T2 evidence for edge clipping, neighboring objects and rectangle reduction.
+
+The local source search found that the unsigned footprint value also serves the
+final occupied-column scan. Its diagnostic copy inside the loop was simplified:
+the adopted source computes the folded column mask directly into footprint
+before the loop, then tests its bits. This changes two expressions, removes no
+operations and closes all nineteen A3/T0 register differences. Independent
+complete comparisons also verify equivalent before-loop and explicit-cast forms.
+The matching source moves to src/trial.exe/map_footprint_extend.c and owns its
+original span in config/units.json. No dummy storage, extra loop, fixed register,
+instruction substitution or compiler-profile change is introduced.
+
+Ignored evidence is .build/footprint-resume-20261202/final_columns.json and its
+full listings; the search diagnostic is
+.build/source-permuter-20261202/footprint/output-0-1/. Rejected clipping scopes
+and cell constants are retained separately in the same ignored evidence tree.
+This adds one game C instance and 1,608 text bytes: 1,442 game matches and 58
+drafts overall, with 507 matches and sixteen drafts in TRIAL.EXE. SDK recovery
+and humanisation coverage do not change.
+All thirteen ./dev.sh ./Build check-all image comparisons pass. ./dev.sh ./Build
+test passes 43 build-tool tests and Ruff lint/format checks for 302 Python files.
+
+The same search leaves a closer progress-save candidate at 5,144 bytes and
+97 differing words. A format-failure text coordinate local recovers its twelve
+entry-scheduling differences; phase publication and payload-copy registers still
+differ. This candidate is not adopted. Full comparisons are retained in ignored
+.build/progress-locals-resume-20261202/. Patrol result/exit variants and mission-play
+single-pass request scopes remain nonmatching too; their canonical drafts stay
+unchanged in favor of the next main game-map and trial-input comparisons.
+
 ## Matching placement-kind lookup (2026-12-02)
 
 Starting from 31d4bad, FindTrialPlacementKind in trial/mapmake.bin now matches

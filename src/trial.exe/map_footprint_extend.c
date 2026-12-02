@@ -113,10 +113,10 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
         }
         /* Fold the four rows together to locate the occupied columns. */
         divisions = raised->division;
-        mask = (divisions & 15) | ((divisions & 0xf0) >> 4) |
+        footprint = (divisions & 15) | ((divisions & 0xf0) >> 4) |
                ((divisions & 0xf00) >> 8) | (divisions >> 12);
         for (i = 0; i < 4; i++) {
-            if ((mask >> i) & 1) {
+            if ((footprint >> i) & 1) {
                 if (left > i)
                     left = i;
                 if (right > 3 - i)

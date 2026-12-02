@@ -8326,6 +8326,14 @@
       ]
     },
     {
+      "start": "0x34408",
+      "size": 1608,
+      "source": "src/trial.exe/map_footprint_extend.c",
+      "functions": [
+        "ExtendTrialObjectFootprint"
+      ]
+    },
+    {
       "start": "0x34a50",
       "size": 400,
       "source": "src/trial.exe/map_surface_finalize.c",
