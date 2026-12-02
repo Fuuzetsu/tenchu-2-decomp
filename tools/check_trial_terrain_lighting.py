@@ -498,11 +498,6 @@ def main():
     sources = independent_sources(s)
     at = (max(at + len(code) for at, code, _ in sources) + 15) & ~15
     for path, name, gp in (
-        (
-            "trial.exe/terrain_lighting",
-            "UpdateTrialTerrainLighting",
-            ("TrialTerrainWorkspace",),
-        ),
         ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
         ("trial.exe/map_theme", "LoadTrialMapTheme", resources.THEME_GP),
         (

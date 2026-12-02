@@ -8740,6 +8740,17 @@
       ]
     },
     {
+      "start": "0x3dcac",
+      "size": 2236,
+      "source": "src/trial.exe/terrain_lighting.c",
+      "functions": [
+        "UpdateTrialTerrainLighting"
+      ],
+      "gp_externs": [
+        "TrialTerrainWorkspace"
+      ]
+    },
+    {
       "source": "src/trial.exe/terrain_face_shade.c",
       "start": "0x3e568",
       "size": 1584,

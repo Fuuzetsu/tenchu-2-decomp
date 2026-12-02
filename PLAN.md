@@ -76,7 +76,17 @@ The unused 24-byte interval above the two coordinate outputs remains unexplained
 An inline aggregate patrol-endpoint return adds copies and moves the outputs,
 so it is rejected. No storage is fabricated to fill the interval. Evidence is
 .build/actor-edit-reasoning-20261203/; the draft remains outside matching coverage.
-Current game coverage is 1,456 matching C instances, 44 drafts and 20 reviewed
+UpdateTrialTerrainLighting now matches all 2,236 bytes and its 184-byte frame.
+Nested above/equal-height tests retain the original loop-invariant decisions:
+neither the centre-height address nor the base-shade pointer is carried through
+the loop. Typed two-short height records recover the original address operands
+and load scheduling. The random shade adjustment is a conditional value, keeping
+its promoted bias across the first RNG call. Separate directional bias cases
+raise that variable's allocation priority; GCC merges their identical arithmetic
+after allocation, recovering the final A3/T0 register pair. Diagnostic RTL and
+full byte evidence are in .build/terrain-light-reasoning-20261203/. No padding,
+barriers, fixed registers or compiler exceptions are introduced.
+Current game coverage is 1,457 matching C instances, 43 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -107,6 +117,14 @@ definition. Preserve this allocation cause while finding a natural common input
 layout. Evidence is in .build/record-reasoning-20261202/. A whole VolumeFile lookup
 query is also rejected: it obtains the disc lookup's frame size but moves both
 key words eight bytes beyond their original offsets.
+The record encoder's follow-up moves its padding pointer into the loop body:
+this fixes which value spills, but allocates the pointer too early and loses the
+original pointer copy. Changing the packing order fixes the four packing words
+while disturbing the input registers. Neither is adopted; evidence remains in
+.build/record-reasoning-20261203/. The play-list follow-up confirms that nested
+request assignments do not retain the early port-address load: scheduling still
+delays it until the flag read. Its canonical sixteen-word gap remains unchanged,
+with diagnostic evidence in .build/play-list-reasoning-20261203/.
 
 ## Publication checkpoint (2026-11-28)
 
@@ -183,7 +201,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 502 |
-| TRIAL.EXE | 510 |
+| TRIAL.EXE | 511 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -195,7 +213,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,456 |
+| Total, counting shared functions once per image | 1,457 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

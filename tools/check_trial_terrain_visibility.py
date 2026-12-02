@@ -469,11 +469,6 @@ def main():
             "PrepareTrialTerrainFaces",
             ("TrialTerrainWorkspace", "TrialTerrainMergeFaces"),
         ),
-        (
-            "trial.exe/terrain_lighting",
-            "UpdateTrialTerrainLighting",
-            ("TrialTerrainWorkspace",),
-        ),
         ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
         ("trial.exe/map_theme", "LoadTrialMapTheme", resources.THEME_GP),
         (

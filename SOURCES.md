@@ -1,5 +1,74 @@
 # Provenance
 
+## Trial terrain-lighting match through nested source control flow (2026-12-03)
+
+Starting from 51b048d, UpdateTrialTerrainLighting now matches all 2,236 bytes at
+8004f4ac..8004fd68 in Japanese TRIAL.EXE, including the complete 184-byte frame.
+Source moves from nonmatching/trial.exe/terrain_lighting.c to
+src/trial.exe/terrain_lighting.c. The original image SHA-256 remains
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e;
+config/images.json and reference/trial-functions.tsv retain the primary image
+and caller evidence. The existing TrialTerrainWorkspace GP binding is unchanged.
+
+The original reloads the height table at each corner test and directly assigns
+the first above-height mask bit. Explicit nested flat/slope and equal-height
+checks recover those operations while changing GCC 2.8.1's intermediate loop
+size. Its loop.c move_movables heuristic compares lifetime/savings with that
+size: the nested source leaves both the centre-height address and base-shade
+pointer inside their original branches. A short layer selector contributes to
+this decision; widening it causes the base pointer to be retained across the
+loop again. No compiler option is changed.
+
+The nine height records each contain two signed shorts. Giving the four corner
+pointers this record type, rather than pointers to scalar shorts, recovers the
+original base/index operand order and load scheduling with the same 36 bytes of
+height storage. This is inferred source representation, not recovered debug
+type information. The first layer still supplies the middle sample channel.
+The shade variation subtracts a conditional random value, which preserves the
+original signed promotion of the bias before the first RNG call and its later
+restoration when no variation is selected.
+
+The final thirty differing words were exclusively a swapped layer/bias register
+pair. Separate cases for masks 1, 8, 2 and 4 increase the bias's weighted references
+from 30 to 42, with its live interval changing from 206 to 210 instructions.
+The layer retains 30 references over 153 instructions. GCC then allocates the
+bias before the layer and merges the duplicate arithmetic after allocation.
+Every final instruction agrees. These are actual directional cases, not dummy
+operations, register constraints, padding or optimization barriers.
+
+Read-only ../tenchu-decomp/src/trial.exe/BuildTrialTerrainModel.c at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted for its older terrain and
+lighting structure; T2's model/cache representation differs and no body was
+imported. GCC 2.8.1 loop.c and the existing global.c were consulted from the
+cached source archive under .build/trial-input-reasoning-20261202/. Diagnostic
+-da compilation emits the identical ordinary pinned object.
+
+Ignored .build/terrain-light-reasoning-20261203/ contains individual hypotheses,
+aligned disassembly comparisons, compiler dumps, canonical comparison and
+evidence.json. Canonical source SHA-256 is
+2f6958e3373dd67391193faf3cf282ac410bc43699760d32d2d2bab8ed4af664;
+text SHA-256 is
+d98471afe45dcf9152fbd0cba153f97c28724fe4ce43e04fa48bb541c978fdd4;
+object and diagnostic-object SHA-256 are
+17624d849508fa910a85832a43124235acac3e1076a4389c9cbf4ae56b5a5ee1.
+
+The preceding record-code and mission-play-list investigations remain drafts.
+Moving the record padding pointer into its loop changes reload selection but
+removes an original copy; rearranging packing changes input register allocation.
+The play-list's nested request assignment emits an early port-address pseudo,
+but instruction scheduling still delays it until the flag read. No probe from
+.build/record-reasoning-20261203/ or .build/play-list-reasoning-20261203/ is adopted.
+
+This adds one game match and 2,236 bytes: 1,457 matching game C instances,
+43 drafts and 20 reviewed handwritten functions. TRIAL has 511 matches and
+12 drafts. SDK and humanisation coverage are unchanged. Historical fixture
+lists only drop the moved draft, now supplied by the matching source manifest;
+none is imported or executed. ./dev.sh ./Build check-all passes all thirteen
+exact image comparisons; ./dev.sh ./Build test passes 43 build-tool tests and
+Ruff lint/format checks for 302 Python files. No game runtime checks were added
+or run. Continue individual matches before
+returning to humanisation.
+
 ## Actor editor draft reduced to stack layout (2026-12-03)
 
 Starting from 2e2218f, EditTrialActors in Japanese trial/mapmake.bin at
