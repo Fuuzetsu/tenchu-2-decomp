@@ -16,6 +16,22 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
+BuildTrialTerrainChunk now has the original 4,536-byte length and agrees in every
+instruction except frame allocation and stack offsets. The improved tracked
+draft has 96 differing words, all explained by a sixteen-byte smaller frame:
+1,664 versus the original 1,680 bytes. Its sixteen-byte corner table is exact.
+Explicit neighbor origins, pointer increments in loop bodies, local corner
+initializers and indexed face references recover the original loops and register
+lifetimes. Separate geometry rejection and slope cases prevent GCC from merging
+the action-comparison constant with the narrow retention flag. This closes the
+last 25 non-stack differences without adding operations or compiler exceptions.
+The unused interval between the tile pointers and bounds remains unexplained;
+do not invent a local to fill it. The source stays in nonmatching/trial.exe/ and
+adds no matching coverage. Evidence, compiler dumps and required-check logs are
+in .build/terrain-chunk-loop-shape-20261204/. All thirteen exact image comparisons,
+43 build-tool tests and Ruff checks pass. Continue individual function matching
+and investigate that frame only from additional source or compiler evidence.
+
 Trial UpdateCurrentActorInput now matches all 6,292 bytes and its 408-byte frame.
 The category-10 branch assigns the radar distance its unchanged value. GCC keeps
 the address live through the store during allocation, then removes that store;

@@ -1,5 +1,68 @@
 # Provenance
 
+## Trial terrain chunk loops and retention branches (2026-12-04)
+
+Starting from 988ceed, the improved BuildTrialTerrainChunk draft in
+nonmatching/trial.exe/terrain_chunk.c emits the original 4,536-byte length at
+TRIAL 8004df98..8004f150. All 96 remaining differing words concern its frame and
+stack offsets. The frame is 1,664 bytes instead of 1,680; every changed local or
+save offset is sixteen bytes lower. All other instructions, including their
+registers, order and branch destinations, compare exactly. This is still a
+nonmatch, and no manifest ownership or matching coverage changes. The former
+tracked draft emits 4,524 bytes with 1,086 positional word differences, including
+the effect of shifted instructions; those counts are not similarity scores.
+
+The individual source and compiler investigations establish the following:
+
+- Reading rotation from bits 8..15 of the cell's first packed word avoids an
+  extra advancing rotation pointer during loop optimization. The later combine
+  pass narrows the expression to the original byte load; the emitted access is
+  not a word load. Local four-short corner initializers restore the original
+  copy/load schedule and emit the exact sixteen small-data bytes at 80083e94.
+  The existing terrain_geometry_data.c ownership remains unchanged while this
+  function stays a draft. The original declaration is not known.
+- A signed-short corner, explicit vertex numbering, pointer increments inside
+  loop bodies and the first tile's separate vertex assignment recover the
+  original lifetimes. Neighbor coordinates subtract one from the chunk origin
+  in a named local before adding the tile coordinate. Merely parenthesizing the
+  sum lets GCC reassociate it and introduces a different induction variable.
+- Indexed temporary-vertex references recover the face-remapping registers.
+  Declaring the final header after the short counters restores their spill order.
+- Geometry rejection precedes separate action-2 and action-4 slope cases.
+  In the seed loop, GCC's loop dump now moves the HI-mode keep flag (instruction
+  695, pseudo 363), while leaving the SI-mode action constant local (instruction
+  707, pseudo 367). combine_movables cannot merge a later wider constant into
+  the earlier narrow one. The old combined predicate placed the wide constant
+  first and merged the keep flag into it. The final fallthrough places the
+  keep/drop stores at their original labels, closing all 25 non-stack words.
+
+The original faces occupy sp+0x18..0x4e7 and its 64 tile pointers occupy
+sp+0x4e8..0x5e7. No access explains sp+0x5e8..0x5f7; bounds start at 0x5f8,
+corner copies at 0x608/0x610, and parameter/reload spills follow at 0x618.
+The draft has the same order without that interval. A helper-local bounds return
+adds actual copies rather than explaining unused storage. No guessed padding or
+dead aggregate is added. Recovering that storage remains necessary for a match.
+
+Read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied
+src/trial.exe/BuildTrialTerrainModel.c and docs/matching-cookbook.md for terrain
+construction and stack-allocation context. Its geometry is different; no sibling
+implementation is imported. Previously cached GNU GCC 2.8.1 loop.c and combine.c
+explain induction variables, constant merging and late byte extraction. The
+compiler and pinned profile are unchanged.
+
+Ignored .build/terrain-chunk-loop-shape-20261204/evidence.json records exact
+comparisons, hashes and all remaining word differences. The diagnostic -da object
+is identical to the ordinary object:
+f893203c597e8000d679c847bdca7de0a52de72819d7fe23d1f4eabdd9e1ae52.
+Source SHA-256 is
+db57519c0f074f8b4f126fb49ad3c5eb9b280ac859ee3d8a8b79b3163170e0c8;
+text SHA-256 is
+3ec8f4c490755c08bc39027c4c13c638aeb1f95dcb460cbcd281e31300387f24.
+All thirteen exact image comparisons and the 43 build-tool tests pass, with
+Ruff lint/format checks for 302 Python files. Game coverage remains 1,465 matching
+C instances, 35 drafts and 20 reviewed handwritten functions, separate from SDK
+recovery. No runtime checks, fixed registers or compiler exceptions are used.
+
 ## Record input, transpose scope and request ordering review (2026-12-04)
 
 Starting from 8baffa1, five individual source hypotheses were compiled with the
