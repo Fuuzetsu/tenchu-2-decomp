@@ -16,23 +16,27 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
-The latest mission-play investigation finds a possible origin for its early
-port-address lifetime: a repeated assignment survives register allocation and
-loses one store afterward. A scalar initialization followed by a typed request
-publication emits 3,544 bytes with ten differing words, but delays the operation
-store until after the flag read and uses T1 instead of T0 for the port address.
-Restoring operation-before-flag ordering loses that early address again. These
-are diagnostic hypotheses, not recovered source; keep the canonical draft.
-Evidence is .build/play-port-conversion-20261204/evidence.json. Continue from the
-two-store allocation/deletion trace and the operation-store dependency, without
-repeating the previously rejected request wrappers.
+UpdateTrialMissionPlayList now matches all 3,544 bytes and its 128-byte frame.
+The request first selects the port and operation, reads the flags, then assigns
+the selected path, republishes the port and commits the pending flag. Both port
+stores survive register allocation; GCC removes one afterward, retaining the
+early T0 address. Assigning the path before the second port store recovers the
+original load-delay scheduling. Plain scalar assignments give the complete
+match without the experimental request types or volatile views. The source now
+lives in src/trial/menulay.bin/play_list.c and owns its span in config/units.json.
+Ordinary and diagnostic objects agree; evidence is
+.build/play-request-dependencies-20261204/. Coverage is now 1,466 matching game
+C instances, 34 drafts and 20 reviewed handwritten functions. The menu overlay
+has 25 matching functions and two drafts. Continue with the edit list and record
+encoder, then the other remaining engine/standalone matches before humanisation.
+All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
+checks pass; logs are in the same evidence directory. No game runtime checks ran.
 
 Separating the edit list's input/drawing count lifetimes still lets CSE reuse
 the promoted count, and reusing the record name cursor for symbol output spills
 the encoded seed. Neither matches or changes tracked implementation. Their
 evidence is .build/edit-list-count-lifetime-20261204/ and
-.build/record-symbol-cursor-20261204/. Coverage remains 1,465 matching game C
-instances, 35 drafts and 20 reviewed handwritten functions. The optional user
+.build/record-symbol-cursor-20261204/. Those investigations added no coverage. The optional user
 question about explicitly documented reserved stack locals has no answer yet;
 continue recovering layouts under the existing rules, with no inferred approval.
 

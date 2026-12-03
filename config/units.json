@@ -13988,6 +13988,14 @@
       ]
     },
     {
+      "start": "0xb50",
+      "size": 3544,
+      "source": "src/trial/menulay.bin/play_list.c",
+      "functions": [
+        "UpdateTrialMissionPlayList"
+      ]
+    },
+    {
       "start": "0x4d98",
       "size": 396,
       "source": "src/trial/menulay.bin/unlock_presets.c",

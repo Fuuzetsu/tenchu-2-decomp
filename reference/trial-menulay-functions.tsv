@@ -1,10 +1,10 @@
 # address	size	name	identity evidence
 # Provisional code census: 27 bodies / 30664 bytes at 800cc550..800d3d18.
-# Twenty-three matching C functions and four complete nonmatching drafts.
+# Twenty-five matching C functions and two complete nonmatching drafts.
 800cc550	1452	InitTrialMenuPreviews	Exact C and 169 rodata bytes; all three preview models/motions, original view reset, saved/default/record-based preset unlocks and available-list rebuild; live view Y and inclusive motion-key termination preserved
 800ccafc	184	FreeTrialMenuPreviews	Exact C; frees preset buffers, three preview models and their motion managers, clears model tables, releases demo motion library; verified main resource/session callers
 800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
-800cce18	3544	UpdateTrialMissionPlayList	Complete readable draft at original byte length; memory-card read setup differs in register allocation/store scheduling; original count snapshot, input clamps, preset loading, list metadata and notices recovered; exact 232-byte state/layout and 42-byte preset paths
+800cce18	3544	UpdateTrialMissionPlayList	Exact complete C and original 128-byte frame; repeated port assignment and path-before-port publication preserve card flag read/write ordering; original count snapshot, input clamps, preset loading, list metadata and notices; exact 232-byte state/layout and 42-byte preset paths
 800cdbf0	5072	UpdateTrialMissionEditList	Complete 5036-byte draft with 128-byte frame; locked-preset rejection and separate delete/copy cases recover selection loads and dispatch; layout/count/table rematerialization, copy-request scheduling and registers still differ; exact 248-byte state/layout
 800cefc0	1708	UpdateTrialBriefingPage	Exact src/trial/menulay.bin/briefing_page.c; signed title-width and panel-coordinate narrowing, character selection/forced-character preview and record display; exact 196-byte state/layout
 800cf66c	864	UpdateTrialResults	Exact C; signed effort, record highlighting, portraits, preset code display and save/replay transitions; exact 272-byte layout

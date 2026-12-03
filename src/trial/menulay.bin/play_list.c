@@ -77,12 +77,17 @@ int UpdateTrialMissionPlayList(void)
                 if (list >= 2) {
                     char *path = TrialMenuCardFileNames
                         [list - 2][selection];
-                    int port = list - 2;
+                    unsigned int flags;
                     TrialMenuPlayListPhase = TRIAL_TRANSFER_ACTIVE | TRIAL_TRANSFER_ACCEPT_READ;
+                    MenuCardPort = list - 2;
                     MenuCardOperation = MENU_CARD_OP_ACCEPT;
-                    MenuCardFlags[port] |= MENU_CARD_ACCEPT_PENDING;
-                    MenuCardPort = port;
+                    flags = MenuCardFlags[list - 2];
                     TrialMenuSelectedPath = path;
+                    /* Republish the port before committing the pending flag.
+                     * GCC removes one store after allocating its address;
+                     * keep both assignments and this read/write ordering. */
+                    MenuCardPort = list - 2;
+                    MenuCardFlags[list - 2] = flags | MENU_CARD_ACCEPT_PENDING;
                     strcpy(MenuCardFileName, TrialMenuSelectedPath);
                     MenuCardTransferBuffer = &TrialEditorMissionData;
                     MenuCardTransferOffset = 0;

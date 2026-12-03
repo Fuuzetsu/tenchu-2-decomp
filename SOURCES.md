@@ -1,5 +1,55 @@
 # Provenance
 
+## Complete mission-play list match (2026-12-04)
+
+Starting at 1009c5547f80206e598efa2b322b9e82fceeaa24, the complete
+UpdateTrialMissionPlayList at 800cce18..800cdbf0 now matches all 3,544 bytes
+and its 128-byte frame. Primary input is JP trial/menulay.bin, SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266,
+already pinned in config/images.json. The source moves to
+src/trial/menulay.bin/play_list.c and config/units.json owns its entire body.
+Its previously matching layout/state and preset-path data stay separately owned.
+
+The repeated port assignment follows the request pattern already present in
+src/trial.exe/menu_save_list.c at the starting revision. The complete source
+order is phase, port, operation, flag read, selected path, port again, then flag
+write and filename copy. GCC 2.8.1 retains both port stores through allocation
+(.i.greg instructions 392 and 423). Between that dump and .i.sched2 it removes
+the second store; the first moves into the original position after the flag
+read while its early T0 address remains. Assigning the selected path before
+the repeated port assignment supplies the load-delay scheduling that the prior
+candidate lacked. No extra store remains in the final machine code.
+
+An indirect flag-pointer hypothesis changed alias dependencies and retained an
+unwanted selected-path reload. Moving path publication before the typed port
+store instead produced an exact diagnostic candidate. A common request-field
+owner then merged the address base and failed two words. Removing both typed
+views entirely retains the full match: the adopted implementation uses ordinary
+scalar assignments and indexed flags. No new resident-state type, volatile view,
+fixed register, padding or compiler exception is needed. The original source
+spelling remains unknown; complete code equality establishes the recovery.
+
+Ignored .build/play-request-dependencies-20261204/evidence.json records each
+source, object and text hash and the rejected hypotheses. Diagnostic -da and
+ordinary objects agree. Final source SHA-256 is
+10b76bd7bd3907bf2eb814c386ffa0f258e519816a5dba5c8b259cee71110e40;
+text SHA-256 is
+63d6def120b4d152b5c8fa8a25651d76afaafa6580f417e83a9756c87ad3a7c5;
+object SHA-256 is
+6eb94d1618cc5d1bdbf25b4a4fd833714189e1302c36e92eea5124f75d2a0469.
+Compiler expr.c and sched.c were read from the previously recorded GNU 2.8.1
+archive (SHA-256 3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c)
+to interpret aggregate accesses and scheduler dependencies. No compiler source
+or sibling implementation is imported or modified.
+
+This adds one matching game function and 3,544 C text bytes, bringing coverage to
+1,466 matching game C instances, 34 drafts and 20 reviewed handwritten functions.
+The menu overlay has 25 matches and two drafts. SDK recovery, humanisation and
+data/boundary coverage are unchanged. No game runtime checks are added or run.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 files. Logs and the updated progress report are in the evidence directory.
+
 ## Card publication and menu lifetime review (2026-12-04)
 
 Starting at 9b262b59f4587cc967706d23aa8cfac32a79f7be, this review adds no complete
