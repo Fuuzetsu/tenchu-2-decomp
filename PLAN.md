@@ -2,6 +2,60 @@
 
 ## Current work: matching resumed (2026-12-04)
 
+The active matching queue is **34 game C instances in 15 source families**.
+Coverage is 1,466 matching C instances and 20 separately reviewed handwritten
+game functions. SDK recovery is excluded. Finish this queue before broad
+humanisation; data ownership and final humanisation remain completion work.
+The chronological notes below preserve earlier findings, including superseded
+counts and next steps. Use this queue and the current manifest when choosing work.
+
+| Source family | Remaining instances | Current unresolved differences |
+| --- | ---: | --- |
+| LoadMissionActors | GAME, trial/datamng (2) | GAME copy/range registers and frame; trial frame; common 64-byte interval unexplained |
+| UpdateCamera | GAME, TRIAL (2) | Reflection registers and frame |
+| UpdateCurrentActorPhysics | GAME, TRIAL (2) | Stack/frame layout |
+| TransformCameraEndpoints | GAME, TRIAL (2) | Stack/frame layout |
+| SolveCameraPlacement | GAME, TRIAL (2) | Stack/frame layout |
+| MakeFirstPersonCameraDifference | GAME, TRIAL (2) | Stack/frame layout |
+| CheckActorSight | GAME, trial/datamng (2) | Stack/frame layout |
+| LoadFilePack | GAME, TRIAL, MENU, SAVE, boot (5) | Stack/frame layout |
+| FindDiscFile | GAME, TRIAL, MENU, SAVE, boot (5) | Stack/frame layout |
+| SetModelColors | GAME, TRIAL, MENU (3) | Unexplained 32-byte frame and resulting delay slot |
+| SelectMenuFont | TRIAL, MENU, SAVE (3) | Stack/frame layout |
+| main | GAME (1) | Stack/frame layout |
+| BuildTrialTerrainChunk | TRIAL (1) | Sixteen-byte frame interval; non-stack instructions and corner data agree |
+| UpdateTrialMissionEditList | trial/menulay (1) | Count promotion, drawing lifetimes and scheduling |
+| BuildTrialRecordCode | trial/menulay (1) | Eighteen words: common name-pointer setup and two packing instructions |
+
+UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
+UpdateTrialMissionPlayList are already matching and are not in this queue.
+
+The record encoder now initializes its symbol count before packing the actor
+byte and seed. This retains an earlier source hypothesis as a verified partial
+improvement: two more words match, no previously matching word changes, and
+all 952 bytes from 800d0b00 through the epilogue remain exact. The original
+1,264-byte length and 128-byte frame are unchanged. The character shift and
+counter clear still exchange places, and the name pointer still starts too
+early in both input branches. This is not a newly matched function. Evidence is
+.build/record-packing-order-20261204/; continue that pointer lifetime from the
+compiler spill evidence, without adding operations or guessing stack locals.
+
+The new address-taking kill-count helper explains the physical SP+0x50 slot
+but changes saved registers and retains a byte mask, so it is rejected.
+Evidence is .build/record-kill-storage-20261204/. Six mission sight-range probes
+also add no match: component helpers and initial-radius stores add operations;
+component pairs, a scalar-array view and a two-step half-distance assignment
+emit the canonical text; a statement macro changes the surrounding schedule.
+Their comparisons are in .build/mission-sight-layout-20261204/. The model-color
+aggregate hypotheses were reviewed, not rerun; they still provide no basis for
+its unused frame. No game runtime checks were added or run.
+
+For this increment, ./dev.sh ./Build check-all passes all thirteen exact image
+comparisons. ./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format
+checks for 302 Python files. Logs are in .build/record-packing-order-20261204/.
+
+### Earlier matching notes (newest first)
+
 The user renewed the full decompilation and humanisation goal after publication.
 Continue matching all remaining Tenchu-authored game, trial, standalone and
 module code before returning to humanisation. SDK recovery and releases are

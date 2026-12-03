@@ -1,5 +1,70 @@
 # Provenance
 
+## Record packing order and remaining-queue audit (2026-12-04)
+
+Starting at 2d91c4c, BuildTrialRecordCode at trial/menulay.bin
+800d09c8..800d0eb8 was compared with its pinned G0 build. The earlier
+.build/record-reasoning-20261203/record_code_initialize_count.c hypothesis is
+now retained as a limited source improvement: initialize the symbol count,
+pack the actor byte, then construct the returned seed. This orders the seed's
+shift and OR exactly at 800d0af8 and 800d0afc. Only four instruction words move;
+two become exact and no previously matching word becomes different. The shift
+of the character and the count clear still exchange places at 800d0af0/800d0af4.
+Sixteen other words still differ around the input/name-pointer join. The source
+remains a nonmatching draft, with eighteen differing words, its original
+1,264-byte length and 128-byte frame. All 952 bytes at 800d0b00..800d0eb8 remain
+literally identical, including branch targets.
+
+The retained nonmatching/trial/menulay.bin/record_code.c source SHA-256 is
+e66e403def547ef842818829e16371297d2aafc7abf81256f6abebe9ee56795a;
+text SHA-256 is
+b9ae6de29a88b60dff0f4930bfda7646d8d653dbd0a308d93b98fd5d0a2177e2.
+The ordinary and diagnostic objects are identical, SHA-256
+74b7cd297187631f1431cbe50bc88fba635f487ebd18289e27bc221c8889bfe1.
+Ignored .build/record-packing-order-20261204/evidence.json records the original
+and revised text, every changed and remaining word, and the unchanged exact
+tail. The input image is hash-checked against config/images.json.
+
+A separate inline packing helper taking the kill-count byte by address places
+that byte at SP+0x50 and retains the common name pointer in S2. It nevertheless
+changes the time/effort/character saved registers and copy scratch registers,
+and emits an additional byte mask. Its 1,268-byte text is rejected. The ordinary
+and diagnostic objects agree, SHA-256
+f1d1517ea4d11e1d6b99dd8f7f9be2ca911ff2bb7631c16e8cc97b740f9b2d51.
+Evidence is .build/record-kill-storage-20261204/. Addressable storage alone does
+not recover the original register lifetimes; no new local storage is retained.
+
+Six individual LoadMissionActors range hypotheses also add no match. A
+three-component setter adds a range-base adjustment (1,072 bytes); initializing
+all three radii before adjusting them retains three extra stores (1,080 bytes).
+Interleaved standing/crouching component pairs, a two-by-three scalar-array
+declaration and a copy-then-halve local all emit the canonical 1,068-byte text.
+A complete range statement macro changes registers and scheduling without
+recovering the original copy scratches. All six sources and comparisons remain
+ignored in .build/mission-sight-layout-20261204/evidence.json. The campaign
+source still has its previously documented 92 differences and 192-byte frame.
+The trial range instructions already agree; the shared frame gap remains open.
+
+Read-only ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted through
+src/main.exe/{WORLD.C,THINK.C} and docs/compiler-facts.md. Existing cached
+GCC 2.8.1 sched.c and local-alloc.c explain the scheduling/allocation comparison;
+no compiler or sibling source is changed. Existing model-color aggregate probes
+were reviewed without rerunning their rejected forms. The manifest also confirms
+that the standalone/menu save controllers and mission-play list are already
+matching; their earlier mismatch reports are historical. PLAN.md now places
+the complete remaining queue before those chronological notes: 34 instances
+across 15 source families. Coverage remains 1,466 matching game C instances and
+20 separately reviewed handwritten game functions. No runtime checks, SDK
+recovery, compiler exception, fixed register or frame padding is introduced.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. Logs and the unchanged coverage report are retained in
+.build/record-packing-order-20261204/. Preserved assembly still supplies this
+unmatched body in the integrated image; the separate comparison above measures
+the draft's remaining differences.
+
 ## Mission actor cast-filter scope and shared frame evidence (2026-12-04)
 
 Starting at dad0b1e, the complete campaign LoadMissionActors at

@@ -10,7 +10,7 @@ void *memcpy(void *destination, const void *source, unsigned int bytes);
     ((((unsigned char)(value) >> (bit)) & 1) << (place))
 
 /* Complete 1264-byte draft with the original 128-byte frame.
- * Twenty words still differ in name-pointer setup and seed scheduling. */
+ * Eighteen words still differ in name-pointer setup and packing scheduling. */
 int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed)
 {
     int time;
@@ -57,15 +57,15 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     /* The code uses three little-endian time bytes and both effort bytes. */
     *(int *)time_bytes = time;
     *(unsigned short *)effort_bytes = effort;
-    encoded_seed = low | high << 4;
+    count = 0;
     character = stealth_kills | character << 6;
+    encoded_seed = low | high << 4;
 
     /* Keep the three checksum nibbles and their byte groupings intact. */
     low |= ((stage + name[0] + name[2] + name[6] + effort_bytes[0] + low) & 15) << 4;
     high |= ((name[1] + character + name[4] + time_bytes[1] + name[3] + high) & 15) << 4;
     length |= ((time_bytes[2] + effort_bytes[1] + time_bytes[0] + name[5] + name[7] + low + high) & 15) << 4;
 
-    count = 0;
     for (i = 0; i < 8; i++) {
         unsigned char symbol = RECORD_BIT(stage ^ low, i, 0) |
             RECORD_BIT(name[0] ^ high, i, 1) | RECORD_BIT(low, i, 2) |
