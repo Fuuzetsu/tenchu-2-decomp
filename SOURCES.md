@@ -26355,3 +26355,43 @@ Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
 ./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
 for 302 Python files. The retained assembly still supplies this nonmatching body;
 the comparison improvement is not counted as a newly matching function.
+
+## Record packing and mission-play scheduling evidence (2026-12-03)
+
+BuildTrialRecordCode at trial/menulay.bin 800d09c8/1264 remains unchanged at
+its canonical twenty differing words. Fresh pinned compiler dumps reproduce
+its ordinary object, SHA-256
+992e8be92f9f842b0df506e55c3a7f3929d90c5536eb6414e63b14628819f3ac.
+The canonical allocation dump gives the kill-count byte three references over
+38 instructions and the mission byte four references over 97. Moving complete
+character packing ahead of seed construction shortens the former lifetime and
+exchanges their allocation order. Initializing the symbol counter before the
+packing expression restores their original registers, but places the counter
+clear before the character shift; this eighteen-word candidate does not match
+and is not adopted. Separating a byte-sized shifted character retains the spill
+but schedules its shift after the seed. A wider intermediate introduces an
+extra byte mask. An inline byte-return packing helper also retains a mask absent
+from the original. Neither is a source recovery.
+
+The common name pointer still ties the kill count at three references in the
+reload cost calculation. Its const-scoped form changes the spilled value and
+shortens the function. Using the pointer directly in the padding loop removes
+the original separate loop-base copy and rotates the saved registers. These
+individual hypotheses and their hashes are recorded in
+.build/record-reasoning-20261203/packing-and-pointer-evidence.json. Existing
+GCC 2.8.1 reload1.c/global.c under .build/trial-input-reasoning-20261202/ explain
+allocation and spill ordering; no compiler source or option is modified.
+
+UpdateTrialMissionPlayList at trial/menulay.bin 800cce18/3544 likewise retains
+its sixteen canonical differing words. Its new diagnostic object is identical
+to ordinary compilation, SHA-256
+0985e3c1f422d8da7fcc7ea031ea51d9a0fd690a069821c784519ba1719ef371.
+The first scheduler treats the scalar MenuCardPort store as independent of the
+indexed MenuCardFlags read and moves it earlier. The previously rejected typed
+request view restores their ordering but still computes the port address too
+late. That old candidate is inspected only; no permutation search is rerun.
+Evidence is .build/play-list-reasoning-20261203/evidence.json and its compiler
+dumps. Both tracked implementations remain unchanged. No new sibling source,
+runtime check, SDK recovery or humanisation pass is included. The thirteen exact
+image comparisons and 43 build-tool tests recorded for 7d6ccec remain the latest
+implementation validation; this increment changes documentation only.

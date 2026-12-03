@@ -168,6 +168,24 @@ nibbles from the returned seed byte adds operations and changes allocation;
 splitting character-bit construction preserves the original spill but schedules
 the shift too late. These individual compiler comparisons remain ignored in
 .build/record-reasoning-20261203/; no record source change is adopted.
+Further packing analysis confirms that the kill-count lifetime changes its
+allocation order relative to the mission number. Initializing the symbol count
+before packing retains the original registers but reverses the initial shift and
+counter-clear instructions; it leaves eighteen differing words overall. Separate
+byte-sized character bits retain the spill but also move the shift too late.
+A const name pointer changes the spill, while directly indexing through that
+pointer removes the original padding-loop base copy and rotates saved registers.
+These are rejected hypotheses, not new coverage. The tracked encoder stays at
+twenty differing words. Continue from the name-pointer spill cost and packing
+dependency together, rather than tuning declaration orders or adding dead work.
+
+The mission-play request's canonical 3,544-byte comparison still has sixteen
+differing words. Fresh compiler dumps agree with the ordinary object and show
+that the first scheduler moves the independent scalar port store before the
+indexed flag read. The prior typed request candidate retains the desired read /
+port-store / flag-store order but does not recover the early port-address load.
+That existing candidate is not rerun or adopted. Evidence is
+.build/play-list-reasoning-20261203/; no implementation change is made.
 
 The mission-edit list's locked-preset rejection now precedes its ordinary
 confirmation cases. This restores the original index reloads and settings-copy
