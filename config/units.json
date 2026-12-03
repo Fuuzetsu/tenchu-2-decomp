@@ -10456,6 +10456,14 @@
       }
     },
     {
+      "source": "src/trial/datamng.bin/actor_input.c",
+      "start": "0x4a4",
+      "size": 6292,
+      "functions": [
+        "UpdateCurrentActorInput"
+      ]
+    },
+    {
       "source": "src/game.exe/actor_alert_damage.c",
       "start": "0x1d38",
       "size": 76,

@@ -1,9 +1,6 @@
 #include "actor_ai.h"
 #include "save_state.h"
 
-/* Complete 6292-byte draft. Two words still differ in the address register
- * for the discarded category-10 radar read. */
-
 int rand(void);
 int abs(int value);
 
@@ -340,10 +337,10 @@ short UpdateCurrentActorInput(void)
     case ACTOR_AWARENESS_COMBAT:
         if (LOCAL_ALERT_ACTOR(CurrentActor))
         {
-            /* Retain the observed discarded read. The original qualifier is
-             * unknown; this local view leaves other distance accesses alone. */
-            const volatile int *distance = &ActorNearestDistance;
-            (void)*distance;
+            /* This category leaves the radar distance unchanged. The matching
+             * compiler removes the store after register allocation, retaining
+             * the original read and its separate address register. */
+            ActorNearestDistance = ActorNearestDistance;
         }
         else if (CurrentActor->target == PlayerActor)
             ActorNearestDistance = 0;

@@ -1,5 +1,55 @@
 # Provenance
 
+## Trial actor-input dispatcher complete match (2026-12-04)
+
+Starting from f99e514, UpdateCurrentActorInput now matches the complete
+800cc76c..800ce000 span in trial/datamng.bin: 6,292 text bytes and the original
+408-byte frame. The authoritative module and its hash remain config/images.json.
+The source moves to src/trial/datamng.bin/actor_input.c and now owns the whole
+function in config/units.json. All 1,573 instruction words agree without
+normalization. No data span changes.
+
+The category-10 combat branch leaves ActorNearestDistance unchanged. An ordinary
+unchanged-value assignment reproduces its observed discarded read. GCC 2.8.1
+retains the load/store pair through local and global allocation: address pseudo
+1063 has three references over six instructions and uses V1; result pseudo 1066
+has two references over four instructions and uses V0. The store is still present
+in greg and deleted before sched2. Its longer address lifetime explains the two
+words the prior volatile-read draft could not reproduce. The assignment remains
+explicit and annotated; the original source spelling is unknown. No volatile
+qualification, register binding, compiler option or added emitted operation is
+needed. A guarded conditional-value expression instead emits 6,288 bytes and
+retains a second category test, so it is rejected.
+
+Ignored .build/trial-radar-store-20261204/ contains the individual hypotheses,
+ordinary comparison, diagnostic RTL, hashes, progress report and required-check
+logs. The diagnostic object is identical to the ordinary pinned G0 object:
+fdfa872d3aa86adece2a0e5f8e298c14b41657298b3e69758902982b758aa144.
+Source SHA-256 is
+f5a65fa45b111c15fbb4ea986100cd9e22ed37a276d0252755cbd4b8a06b4a58;
+text SHA-256 is
+10b1671af32b52255c8a1ba1ddb4841cefb28d24462cf51aaeadc79dce34bdd0.
+
+Read-only T1 references consulted are src/main.exe/{THINK.C,3DCTRL.C,FILEIO.C}
+and docs/{compiler-facts.md,matching-cookbook.md} at ../tenchu-decomp revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. THINK.C's StateTransition has a different
+radar policy; no sibling implementation is imported. The already cached GNU
+GCC 2.8.1 local-alloc.c, reload1.c and sched.c supply compiler-lifetime evidence.
+The mission-play request statement-scope hypothesis tested during this review
+remains rejected: it emits 3,544 bytes with 28 differing words and does not recover
+the early port address. Evidence is .build/play-request-scope-20261204/.
+
+This adds one game C instance and 6,292 code bytes: 1,465 matching instances,
+35 drafts and 20 reviewed handwritten game functions. trial/datamng.bin now has
+48 matches and two drafts, LoadMissionActors and CheckActorSight. SDK recovery,
+data ownership and the broader humanisation scope are unchanged. The historical
+trial-input fixture receives only the moved source path and current extent;
+it is not run. Verification uses image bytes and build-tool tests only.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
+for 302 Python files. No game runtime checks are added or run.
+
 ## Individual compiler hypotheses rejected (2026-12-04)
 
 Starting from 325179b, this review adds no matching coverage and changes no C,

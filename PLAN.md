@@ -1,6 +1,6 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: matching resumed (2026-12-03)
+## Current work: matching resumed (2026-12-04)
 
 The user renewed the full decompilation and humanisation goal after publication.
 Continue matching all remaining Tenchu-authored game, trial, standalone and
@@ -16,8 +16,19 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
-The 2026-12-04 compiler review adds no matches or source changes. A shared radar
-pointer moves trial AI's address into A1 and changes its body length; caching the
+Trial UpdateCurrentActorInput now matches all 6,292 bytes and its 408-byte frame.
+The category-10 branch assigns the radar distance its unchanged value. GCC keeps
+the address live through the store during allocation, then removes that store;
+the retained read consequently has the original V1 address and V0 result.
+This explains the previous two-word gap without a volatile access view. The
+annotated scalar source now lives in src/trial/datamng.bin/actor_input.c and owns
+the complete span in config/units.json. Diagnostic and ordinary objects agree;
+evidence is .build/trial-radar-store-20261204/. Current coverage is 1,465 matching
+game C instances, 35 drafts and 20 reviewed handwritten functions. Continue the
+remaining individual matches before the broader humanisation pass.
+
+The preceding 2026-12-04 compiler review added no matches or source changes.
+A shared radar pointer moves trial AI's address into A1 and changes its body length; caching the
 actor still leaves a second category test. Both fail to explain the canonical
 two-word difference. Camera reflection can recover its seven register words by
 sharing scalar lifetimes, but that moves five action-dispatch words away from
@@ -26,18 +37,8 @@ a 64-bit disc-key view and duplicated record-name preparation also fail complete
 comparison. Keep these negative results in SOURCES.md and ignored
 .build/matching-review-20261204/evidence.json. Continue individual matching from
 the compiler lifetime evidence, without adopting register-specific scaffolding.
-The refreshed manifest report confirms 1,464 game C matches, 36 drafts and
-20 reviewed handwritten functions. Data ownership and humanisation remain open.
-
-The latest trial AI draft now emits the original 6,292 bytes and 408-byte frame.
-A local read view retains the observed, discarded ActorNearestDistance access
-for category-10 combat actors. Exactly two instruction words remain different:
-the address at 800cd64c/800cd650 uses V0 instead of V1. Every other word agrees
-without normalization, including all branches. The original qualifier is unknown;
-this view describes an observed read, not asynchronous state. The function stays
-in nonmatching/ and adds no matching coverage. Diagnostic and ordinary objects
-agree; evidence is .build/trial-input-access-20261203/. Continue from the address
-lifetime at this read, without forcing a register or adding artificial work.
+That review's two-word trial AI boundary is superseded by the unchanged-value
+assignment above. Data ownership and humanisation remain open.
 
 Fresh mission-play, mission-edit and record-code compiler investigations add no
 matches. The typed play request still leaves its port-address load too late;
@@ -146,7 +147,7 @@ case initializes all positions/counts before writing their patrol commands.
 This representation follows the T2 patrol consumers; the original declaration
 is unknown. Evidence is .build/placement-reset-reasoning-20261203/. The shared
 patrol representation also resolves the related actor editor's frame above.
-Current game coverage is 1,464 matching C instances, 36 drafts and 20 reviewed
+Current game coverage is 1,465 matching C instances, 35 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -358,7 +359,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
-| trial/datamng.bin | 47 |
+| trial/datamng.bin | 48 |
 | trial/mapmake.bin | 42 |
 | MENU.EXE | 129 |
 | SAVE.EXE | 76 |
@@ -366,7 +367,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 24 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,464 |
+| Total, counting shared functions once per image | 1,465 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

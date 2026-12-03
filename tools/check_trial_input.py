@@ -474,10 +474,10 @@ def main():
         if symbols.setdefault(name, address) != address:
             raise ValueError(f"conflicting overlay binding: {name}")
     source = compile_fixture(
-        ROOT / "nonmatching/trial/datamng.bin/actor_input.c", CODE, target=MODULE
+        ROOT / "src/trial/datamng.bin/actor_input.c", CODE, target=MODULE
     )
-    if len(source) != 6276:
-        raise ValueError("review changed trial input draft extent")
+    if len(source) != 6292:
+        raise ValueError("review changed trial input extent")
     gp = int(specs[MODULE]["gp"], 0)
     machines = [
         InputMachine(images["trial.exe"][i], images[MODULE][i], symbols, gp)
