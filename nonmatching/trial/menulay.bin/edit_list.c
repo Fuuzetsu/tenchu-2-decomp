@@ -68,43 +68,42 @@ int UpdateTrialMissionEditList(void)
             result = TRIAL_MENU_TITLE;
             TrialMenuTransitionStarted = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            if (TrialMenuEditListIndex != 1 ||
-                TrialMenuMissionLists[1][TrialMenuEditListSelection].records[0].time_ticks >= 0) {
-                if (count > 0) {
-                    PlaySoundEffect(2, 127);
-                    TrialMenuSelectedSettings = &TrialMenuMissionLists
-                        [TrialMenuEditListIndex][TrialMenuEditListSelection];
-                    TrialMenuWorkingSettings = *TrialMenuSelectedSettings;
-                    TrialMenuSettingsChanged = 1;
-                    TrialMenuEditListPhase = TRIAL_EDIT_LIST_ACTION;
-                    TrialMenuSelectedList = TrialMenuEditListIndex;
-                    TrialMenuSelectedMission = TrialMenuEditListSelection;
-                    TrialMenuMissionListTop = TrialMenuEditListFirst;
-                    if (TrialMenuEditListIndex == 1) {
-                        sprintf(TrialMenuMissionPath, TrialMenuPresetPathFormat,
-                                TrialMenuPresetDirectory,
-                                TrialMenuPresetMissionIndices[TrialMenuEditListSelection]);
-                        TrialMenuSelectedPath = 0;
-                        TrialMenuEditListPhase = TRIAL_EDIT_LIST_COPY_PORT;
-                    } else if (TrialMenuEditListIndex >= 2) {
-                        TrialMenuSelectedPort = TrialMenuEditListIndex - 2;
-                        MenuCardPort = TrialMenuSelectedPort;
-                        TrialMenuSelectedPath = TrialMenuCardFileNames
-                            [TrialMenuEditListIndex - 2][TrialMenuEditListSelection];
-                    }
-                } else if (TrialMenuEditListIndex == 0) {
-                    PlaySoundEffect(2, 127);
-                    ResetTrialMissionData();
-                    ResetTrialMenuSettings(&TrialMenuWorkingSettings);
-                    TrialMenuSelectedSettings = 0;
-                    TrialMissionSettingsData.flags = -1;
-                    TrialMenuSelectedList = 0;
-                    TrialMenuSelectedMission = -1;
-                    TrialMenuMissionListTop = 0;
-                    result = TRIAL_MENU_MISSION_SETTINGS;
-                    TrialMenuSettingsChanged = 0;
-                } else
-                    PlaySoundEffect(3, 127);
+            if (TrialMenuEditListIndex == 1 &&
+                TrialMenuMissionLists[1][TrialMenuEditListSelection].records[0].time_ticks < 0)
+                PlaySoundEffect(3, 127);
+            else if (count > 0) {
+                PlaySoundEffect(2, 127);
+                TrialMenuSelectedSettings = &TrialMenuMissionLists
+                    [TrialMenuEditListIndex][TrialMenuEditListSelection];
+                TrialMenuWorkingSettings = *TrialMenuSelectedSettings;
+                TrialMenuSettingsChanged = 1;
+                TrialMenuEditListPhase = TRIAL_EDIT_LIST_ACTION;
+                TrialMenuSelectedList = TrialMenuEditListIndex;
+                TrialMenuSelectedMission = TrialMenuEditListSelection;
+                TrialMenuMissionListTop = TrialMenuEditListFirst;
+                if (TrialMenuEditListIndex == 1) {
+                    sprintf(TrialMenuMissionPath, TrialMenuPresetPathFormat,
+                            TrialMenuPresetDirectory,
+                            TrialMenuPresetMissionIndices[TrialMenuEditListSelection]);
+                    TrialMenuSelectedPath = 0;
+                    TrialMenuEditListPhase = TRIAL_EDIT_LIST_COPY_PORT;
+                } else if (TrialMenuEditListIndex >= 2) {
+                    TrialMenuSelectedPort = TrialMenuEditListIndex - 2;
+                    MenuCardPort = TrialMenuSelectedPort;
+                    TrialMenuSelectedPath = TrialMenuCardFileNames
+                        [TrialMenuEditListIndex - 2][TrialMenuEditListSelection];
+                }
+            } else if (TrialMenuEditListIndex == 0) {
+                PlaySoundEffect(2, 127);
+                ResetTrialMissionData();
+                ResetTrialMenuSettings(&TrialMenuWorkingSettings);
+                TrialMenuSelectedSettings = 0;
+                TrialMissionSettingsData.flags = -1;
+                TrialMenuSelectedList = 0;
+                TrialMenuSelectedMission = -1;
+                TrialMenuMissionListTop = 0;
+                result = TRIAL_MENU_MISSION_SETTINGS;
+                TrialMenuSettingsChanged = 0;
             } else
                 PlaySoundEffect(3, 127);
         } else if (TrialMenuPressedInput & PAD_DOWN)
@@ -185,7 +184,9 @@ int UpdateTrialMissionEditList(void)
                 TrialMenuNameSprite.attribute |= 0x40000000;
                 result = TRIAL_MENU_NAME_ENTRY;
             }
-        } else if (choice == TRIAL_FILE_ACTION_DELETE || choice == TRIAL_FILE_ACTION_COPY)
+        } else if (choice == TRIAL_FILE_ACTION_DELETE)
+            TrialMenuEditListPhase = choice;
+        else if (choice == TRIAL_FILE_ACTION_COPY)
             TrialMenuEditListPhase = choice;
         else if (choice == TRIAL_FILE_ACTION_CANCEL)
             TrialMenuEditListPhase = TRIAL_EDIT_LIST_SELECT;

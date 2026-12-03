@@ -100,6 +100,19 @@ Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
 Ruff lint/format checks for 302 Python files.
 
+The mission-edit list's locked-preset rejection now precedes its ordinary
+confirmation cases. This restores the original index reloads and settings-copy
+address registers. Separate delete/copy cases retain the original equality tests.
+The draft emits 5,036 of the original 5,072 bytes, up from 5,016, and still has
+its 128-byte frame; this adds no matching coverage. The preset drawing path still
+reuses the promoted count and mission-table address where the original rebuilds
+them, and the layout pointer remains live instead of being rematerialized.
+Direct layout calls, alternate row-loop forms and color-helper variants do not
+resolve those differences. A typed card-request view changes the load/store
+dependence but still schedules its address too late; it is not adopted.
+Canonical compiler dumps and the rejected individual hypotheses are retained in
+.build/edit-list-reasoning-20261203/. Continue matching before humanisation.
+
 The next individual review reproduced CheckActorSight's 37 stack-only differences
 in both GAME and trial/datamng.bin. Neither original reads or writes SP+0x30..0x3f;
 the position, ray step and saved registers follow that unexplained 16-byte interval.

@@ -1,5 +1,53 @@
 # Provenance
 
+## Mission-edit list selection and action branches (2026-12-03)
+
+Starting from 958e62f, UpdateTrialMissionEditList at 800cdbf0..800cefc0 in
+Japanese trial/menulay.bin remains nonmatching. Its readable draft now emits
+5,036 bytes against 5,072 original, previously 5,016, with the same 128-byte
+frame. The original module SHA-256 is
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266;
+config/images.json and reference/trial-menulay-functions.tsv retain its image
+and caller evidence. This adds no matching or humanisation coverage.
+
+The locked-preset rejection is an initial case before the ordinary count and
+new-mission cases. GCC then retains the original list-index reload for an empty
+working list and the separate index/selection address materializations after
+the accept sound. The settings-copy source/destination/end registers now agree.
+Separate delete and copy cases preserve the two equality tests; combining their
+conditions produces a range test instead. These are the only adopted changes.
+
+Remaining differences include the live layout pointer (the original rebuilds
+it for each drawing call), count promotion and table-address reuse before the
+preset row loop, saved registers and the copy-request schedule. Direct layout
+arguments produce the wrong delay slots. Loop/body guard inversion, a shared
+wait assignment, an inline preset-row helper, RGB parameter forms and a complete
+statement color macro do not recover the missing structure. The do-loop form
+duplicates the count guard and enlarges the frame. None is adopted. A typed view
+of the three contiguous card-request words changes the port store's dependence
+on the flag load, but still places its address calculation too late; that
+representation also remains a rejected hypothesis.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md sections 3.1, 3.2 and 3.3,
+and src/trial.exe/UpdateTrialRecordSave.c at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 inform control-flow and loop analysis;
+no T1 code is imported. Existing T2 play/save lists and matching color helpers
+provide hypotheses, not source-equivalence claims. Cached GCC 2.8.1 cse.c,
+global.c and reload1.c explain the observed block and allocation decisions.
+The diagnostic -da object is identical to the ordinary pinned G0 object.
+
+Ignored .build/edit-list-reasoning-20261203/ holds individual probes, aligned
+disassemblies, compiler dumps and evidence.json. Canonical source SHA-256 is
+066e85c444ff43639018254716ce03c861f5a682cd52ba98e0ebd6804906af23;
+compiled text SHA-256 is
+e431acda90f759c1272719238e4727d37d5b9090416d69bfb78aa04d9215dc4c;
+ordinary and diagnostic object SHA-256 are
+6cd2fff488cf43276dcfb15195aef835272358831752ad040b1ad29abf283192.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run; SDK recovery and
+humanisation remain deferred.
+
 ## Trial mission save-list match (2026-12-03)
 
 Starting from aee5cf6, UpdateTrialMissionSaveList now matches all 4,032 bytes at
