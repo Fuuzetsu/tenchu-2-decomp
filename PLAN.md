@@ -63,6 +63,19 @@ exact cast-filter instructions, so it is rejected. Evidence is
 .build/mission-half-lifetime-20261204/evidence.json. The first scheduler selects
 ready[0]; later allocation explains the reused-key candidate's shifted arithmetic.
 
+The latest loader follow-up also rejects a volatile notice clear, a working
+distance with a separately preserved forget distance, and explicit fixed-point
+shifting: all three emit canonical text. An incomplete-array depth declaration
+adds an explicit address pseudo but changes the load base to V0, not the original
+A0; it supplies no reason to alter ModelDepthLimit's declaration. Evidence is
+.build/mission-range-access-20261204/evidence.json. For the record encoder,
+direct array expressions reproduce the earlier common-pointer rejection.
+Initializing the fill pointer before its guard makes the name base local to one
+basic block and protects it from spilling, but allocates S0, coalesces away the
+original A0 copy and emits 1,260 bytes. Keep the fourteen-word draft. Evidence is
+.build/{record-array-base,record-padding-pointer-scope}-20261204/evidence.json.
+These investigations change neither implementation nor matching coverage.
+
 New record probes also remain unadopted. A word-sized packed seed still spills
 the name pointer; using the same pointer for the live-record name source gives it
 five references over twelve instructions and the wrong S0 allocation; an int-return

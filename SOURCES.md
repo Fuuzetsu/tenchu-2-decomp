@@ -1,5 +1,50 @@
 # Provenance
 
+## Loader address generation and record pointer allocation (2026-12-04)
+
+Starting at 8ab409e, six individual diagnostic hypotheses were compiled with
+the ordinary pinned profiles and compared over their complete original spans.
+None is adopted. Source, text and object hashes, original/compiled listings,
+sizes and frame comparisons are retained in the ignored evidence directories
+below. Every diagnostic object equals its ordinary compilation. Original input
+hashes are verified against config/images.json; no game runtime checks ran.
+
+For GAME LoadMissionActors at 8002f6f4/1068, a locally volatile notice clear,
+halving the working distance after preserving the forget distance, and spelling
+the fixed-point scale as a shift all emit the canonical text SHA-256
+dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba.
+They retain the 192-byte frame and 92 differing words. A diagnostic incomplete
+array declaration for ModelDepthLimit forces address generation into compiler
+RTL, before assembler expansion, but uses V0 instead of the original A0 as the
+load base and retains the wrong half-distance/copy registers. It has 94 differing
+words and does not justify changing the scalar declaration or compiler profile.
+Evidence is .build/mission-range-access-20261204/evidence.json.
+
+For BuildTrialRecordCode at trial/menulay.bin 800d09c8/1264, direct name-array
+expressions create the same three-reference base as the earlier common-pointer
+candidate and reproduce its rejected 1,256-byte text exactly. Initializing the
+fill pointer before its guard instead confines the name base to block 3: three
+references over six instructions, crossing strlen. Local allocation gives it S0;
+reload adds the local-allocation use-count bonus and spills the kill byte. The
+fill pointer then coalesces into S0, deleting the original A0 copy and rotating
+the seed registers. Its 1,260-byte body is rejected. Both frames remain 128 bytes.
+Evidence is .build/{record-array-base,record-padding-pointer-scope}-20261204/.
+The tracked fourteen-word draft and its exact 968-byte suffix stay unchanged.
+
+Compiler mechanisms were read in cached GCC 2.8.1 sched.c, local-alloc.c,
+global.c, reload1.c::order_regs_for_reload, function.c and config/mips/mips.c;
+the previously recorded GNU archive SHA-256 is unchanged. Read-only T1
+src/main.exe/{WORLD.C,THINK.C}, its headers and docs/{compiler-facts,
+matching-cookbook}.md at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied
+background source/compiler context, with no imported implementation or new
+claim about original T2 declarations. No sibling files were modified.
+
+Only plan/provenance notes change. Implementation checks were not rerun for
+unchanged source. Coverage stays at 1,466 matching game C instances, 34 drafts
+and twenty reviewed handwritten functions, with SDK recovery separate. The
+31 unused-storage candidates still await the existing source-convention
+clarification; this investigation does not resolve it.
+
 ## Exact engine frame candidates and remaining register constraints (2026-12-04)
 
 Starting at 1c364c5, fourteen more ignored candidates reproduce their complete
