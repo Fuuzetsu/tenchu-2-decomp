@@ -1,5 +1,74 @@
 # Provenance
 
+## Card publication and menu lifetime review (2026-12-04)
+
+Starting at 9b262b59f4587cc967706d23aa8cfac32a79f7be, this review adds no complete
+matches and adopts no implementation changes. Coverage remains 1,465 matching
+game C instances, 35 drafts and 20 reviewed handwritten functions, separately
+from retained SDK recovery. All comparisons use the ordinary pinned profiles
+and hash-checked trial/menulay.bin from config/images.json. No game runtime
+checks, SDK recovery or humanisation pass runs.
+
+UpdateTrialMissionPlayList, 800cce18/3,544, still has sixteen differing words in
+its canonical source. Matching src/trial.exe/menu_save_list.c repeats a port
+assignment in its new-save request, providing a concrete reason to investigate
+repeated stores. Selecting the list and then subtracting two in MenuCardPort
+retains both unequal stores and emits 3,548 bytes. Repeating the same scalar
+port value emits 3,544 bytes but changes twenty words. Its compiler trace keeps
+both stores through global allocation; one disappears afterward. Thus a store
+absent from the final body can still affect the address register's lifetime.
+
+A scalar initial port assignment followed by a typed request-field publication
+between the flag read and write retains the early port high and in-place list
+decrement. It emits 3,544 bytes with ten differing words, text SHA-256
+39b395c3c1b0b58a36fa6a33b467166f14cab0f9ed3709bd02c0c0bc983a6978.
+The port high is in T1 instead of T0, and the operation store moves after the
+flag read. A chained local/global port initialization emits identical bytes.
+An operation-first source order or a single-field command access view restores
+the operation ordering but emits the already rejected thirteen-word result,
+with the port address late again. Locally volatile operation/flag accesses
+change the indexed address calculation and add an instruction. No access view,
+duplicate-store source or new resident-state type is adopted. The established
+port/last-port/operation addresses remain 80083fbc/80083fc0/80083fc4; the command
+view experiment establishes no additional object layout. Evidence and hashes
+are .build/play-port-conversion-20261204/evidence.json. Diagnostic objects for
+the scalar repetition, typed publication, command view and operation-first
+cases are identical to ordinary compilation.
+
+BuildTrialRecordCode, 800d09c8/1,264, was examined with a common name-pointer
+initialization and reuse of that cursor for all three symbol-writing loops.
+This retains the pointer in S2 but spills the encoded seed, changing the copy
+temporaries and emitting only 1,248 bytes. Its diagnostic object is identical
+to ordinary compilation. Evidence is
+.build/record-symbol-cursor-20261204/evidence.json. The canonical twenty-word
+mismatch remains unchanged.
+
+UpdateTrialMissionEditList, 800cdbf0/5,072, was examined with separate input and
+drawing count locals. The drawing-count pseudo has two references across 59
+instructions; CSE still replaces the preset-loop promotion with the earlier
+promoted count. The resulting 5,032-byte body does not recover the original
+allocation or rematerialization. Diagnostic and ordinary objects agree.
+Evidence is .build/edit-list-count-lifetime-20261204/evidence.json. Original
+sprite references also confirm the same FP register for the initial row marker
+and later detail icons; they do not support splitting those pointer lifetimes.
+
+The existing camera vector-local and disc-key aggregate probes were reviewed,
+not rerun. They retain extra operations and do not identify the unused frame
+intervals. The user was asked whether documented reserved stack locals should
+be allowed; no answer has been received, so the existing layout-recovery rule
+continues to apply. This review makes no such source additions.
+
+Read-only T1 context at ../tenchu-decomp revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 includes
+src/trial.exe/UpdateTrialCardLoad.c, src/trial.exe/MEMCARD.C,
+src/main.exe/START.C, src/main.exe/THINK.C, src/main.exe/CAMERA.C,
+src/main.exe/FILEIO.C and src/main.exe/initialise_font.c. No sibling source or
+type is imported. The cached GNU GCC 2.8.1 sched.c, cse.c and reload1.c explain
+the dependency, CSE and spill rules; their archive provenance is unchanged.
+Tracked changes are documentation only; git diff --check is the applicable
+check. The last implementation verification remains the successful full build
+and tool-test run recorded with 6aae7e7.
+
 ## Menu register allocation and terrain bounds review (2026-12-04)
 
 Starting from bfe2e4a, these individual compiler comparisons change no tracked

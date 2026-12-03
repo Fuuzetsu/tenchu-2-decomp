@@ -16,6 +16,26 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
+The latest mission-play investigation finds a possible origin for its early
+port-address lifetime: a repeated assignment survives register allocation and
+loses one store afterward. A scalar initialization followed by a typed request
+publication emits 3,544 bytes with ten differing words, but delays the operation
+store until after the flag read and uses T1 instead of T0 for the port address.
+Restoring operation-before-flag ordering loses that early address again. These
+are diagnostic hypotheses, not recovered source; keep the canonical draft.
+Evidence is .build/play-port-conversion-20261204/evidence.json. Continue from the
+two-store allocation/deletion trace and the operation-store dependency, without
+repeating the previously rejected request wrappers.
+
+Separating the edit list's input/drawing count lifetimes still lets CSE reuse
+the promoted count, and reusing the record name cursor for symbol output spills
+the encoded seed. Neither matches or changes tracked implementation. Their
+evidence is .build/edit-list-count-lifetime-20261204/ and
+.build/record-symbol-cursor-20261204/. Coverage remains 1,465 matching game C
+instances, 35 drafts and 20 reviewed handwritten functions. The optional user
+question about explicitly documented reserved stack locals has no answer yet;
+continue recovering layouts under the existing rules, with no inferred approval.
+
 BuildTrialTerrainChunk now has the original 4,536-byte length and agrees in every
 instruction except frame allocation and stack offsets. The improved tracked
 draft has 96 differing words, all explained by a sixteen-byte smaller frame:
