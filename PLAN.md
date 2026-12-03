@@ -16,6 +16,19 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
+The 2026-12-04 compiler review adds no matches or source changes. A shared radar
+pointer moves trial AI's address into A1 and changes its body length; caching the
+actor still leaves a second category test. Both fail to explain the canonical
+two-word difference. Camera reflection can recover its seven register words by
+sharing scalar lifetimes, but that moves five action-dispatch words away from
+retail; the original draft remains preferable. Model-color aggregate returns,
+a 64-bit disc-key view and duplicated record-name preparation also fail complete
+comparison. Keep these negative results in SOURCES.md and ignored
+.build/matching-review-20261204/evidence.json. Continue individual matching from
+the compiler lifetime evidence, without adopting register-specific scaffolding.
+The refreshed manifest report confirms 1,464 game C matches, 36 drafts and
+20 reviewed handwritten functions. Data ownership and humanisation remain open.
+
 The latest trial AI draft now emits the original 6,292 bytes and 408-byte frame.
 A local read view retains the observed, discarded ActorNearestDistance access
 for category-10 combat actors. Exactly two instruction words remain different:
@@ -347,13 +360,13 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
 | trial/mapmake.bin | 42 |
-| MENU.EXE | 128 |
-| SAVE.EXE | 75 |
+| MENU.EXE | 129 |
+| SAVE.EXE | 76 |
 | SLPS_030.40 | 51 |
-| trial/menulay.bin | 23 |
+| trial/menulay.bin | 24 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,461 |
+| Total, counting shared functions once per image | 1,464 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

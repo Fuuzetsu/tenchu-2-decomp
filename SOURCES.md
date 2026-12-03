@@ -1,5 +1,68 @@
 # Provenance
 
+## Individual compiler hypotheses rejected (2026-12-04)
+
+Starting from 325179b, this review adds no matching coverage and changes no C,
+assembly, compiler profile or manifest ownership. The original code and image
+hashes remain those in config/images.json. Full comparisons are retained under
+.build/match/; .build/matching-review-20261204/evidence.json records candidate
+source hashes, sizes, frames and positional differences. Differing lengths shift
+later addresses, so positional counts are not a measure of semantic similarity.
+
+- Trial UpdateCurrentActorInput: a common radar pointer across its three combat
+  paths emits 6,288 bytes with the original 408-byte frame. Its shared address
+  uses A1 and eliminates address reloads that retail retains. A cached Actor
+  pointer with the two ordinary short-circuit guards emits 6,300 bytes and still
+  tests the actor category twice. Both are rejected. Evidence is
+  .build/trial-input-pointer-20261204/. The canonical 6,292-byte draft remains
+  exactly two instruction words short of a complete match.
+- UpdateCamera: a branch-local actor pointer emits the canonical 3,916 bytes,
+  144-byte frame and 21 differing words. Diagnostic compilation gives the same
+  object, SHA-256 01697719a96a2e8e458fe1616acb467f7285e2ee930bfbe5f50733ac3957b030.
+  Local allocation gives the X value three references over five instructions,
+  versus three over twenty for the actor pointer; the retained Y read/store
+  occupies a third temporary before reload removes the self-store. Sharing X
+  with the later color-effect scalar changes that later allocation too. Sharing
+  Y with the action scalar additionally recovers all seven reflection words,
+  but changes five action-dispatch words, leaving nineteen differences including
+  the fourteen frame words. These forms do not replace the canonical source.
+  Evidence is .build/camera-reflection-reasoning-20261204/.
+- BuildTrialRecordCode: duplicating name termination, strlen and padding in both
+  input branches produces 1,368 bytes; duplicating only termination/pointer setup/
+  strlen produces 1,280 bytes. Both keep a 128-byte frame but fail to reproduce
+  the shared original setup. Existing callers in record_name.c, play_list.c and
+  edit_list.c give no new reason to change the current byte-parameter ABI.
+  Evidence is .build/record-branch-reasoning-20261203/.
+- SetModelColors: returning a one-word color record emits the same 304 bytes and
+  no frame as the canonical body. Returning a two-word color pair emits 340 bytes
+  and a 16-byte frame with actual stack copies. A zero-initialized bitfield union
+  return emits 332 bytes with extra masks and no frame. None explains retail's
+  unused 32 bytes. Evidence is .build/model-color-return-reasoning-20261203/.
+- FindDiscFile: spelling unsigned sector division as /128 instead of >>7 leaves
+  the canonical 1,380 bytes, 56-byte frame and 37 stack-only differences unchanged.
+  A union view of the two-word key as a 64-bit value instead keeps it in saved
+  registers and changes the body substantially, without supplying the missing
+  frame interval. Evidence is .build/frame-arithmetic-reasoning-20261203/ and
+  .build/disc-key-representation-20261204/. The authoritative GAME entry for
+  these comparisons is 800155c0, as recorded in config/game.exe.symbols.ld.
+
+Read-only T1 sources consulted are src/menu.exe/OPMOVIE.C,
+src/main.exe/{THINK.C,HUMAN.C,3DCTRL.C,AfsFindFile.c,AfsFilenameFix.c,
+subAfsFindFile.c}, and docs/{compiler-facts.md,matching-cookbook.md}, at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8. The movie
+division/frame precedent motivates the rejected disc-division hypothesis; it
+does not establish a T2 stack declaration. No sibling implementation is imported.
+The already cached GCC 2.8.1 expmed.c, calls.c, function.c, optabs.c, reorg.c,
+expr.c, jump.c, flow.c and local-alloc.c were read without modifying the compiler.
+No SDK recovery, permutation search or game runtime check is performed.
+
+A fresh disc-free manifest report confirms 1,464 matching game C instances,
+36 drafts and 20 reviewed handwritten functions; the current PLAN table now
+includes the three previously committed save-controller matches. No source has
+changed since the passing thirteen-image and 43-tool-test checks recorded for
+325179b. This documentation increment is checked with git diff --check; it does
+not rerun those unchanged implementation checks or claim new matching bytes.
+
 ## Trial input discarded read and remaining controller evidence (2026-12-03)
 
 Starting from f752d79, the trial/datamng.bin UpdateCurrentActorInput draft at
