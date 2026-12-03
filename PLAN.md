@@ -191,6 +191,10 @@ indexed flag read. The prior typed request candidate retains the desired read /
 port-store / flag-store order but does not recover the early port-address load.
 That existing candidate is not rerun or adopted. Evidence is
 .build/play-list-reasoning-20261203/; no implementation change is made.
+A subsequent ordered-access probe splits the flag read from its write and uses
+local volatile flag/port views. It emits 3,548 bytes instead of 3,544: the flag
+store no longer occupies the strcpy delay slot, and the port-address load remains
+too late. It is rejected; the canonical sixteen-word difference is unchanged.
 
 The mission-edit list's locked-preset rejection now precedes its ordinary
 confirmation cases. This restores the original index reloads and settings-copy

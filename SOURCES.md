@@ -50,6 +50,12 @@ Python files. The canonical diagnostic -da object equals the ordinary object,
 SHA-256 ebf25d3b7b3e33c8ee130024926943196e6f7b78c259fb21ba47be900fe3e652.
 Evidence records the source, text and switch-data hashes.
 
+The immediate mission-play follow-up remains nonmatching. Its local volatile
+flag/port views plus split read/write emit 3,548 instead of 3,544 bytes, retain
+the late port-address load and displace the flag store from strcpy's delay slot.
+That probe is rejected without changing the canonical draft. Its source and
+listings are ignored in .build/play-list-reasoning-20261203/ and .build/match/.
+
 ## Menu and standalone save controllers complete matches (2026-12-03)
 
 Starting from a6f64b0, UpdateMenuCardSave now matches all 4,096 bytes at
