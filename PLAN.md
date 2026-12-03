@@ -16,7 +16,20 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
-The latest individual camera and record investigations add no matches. A camera
+The latest edit-list count and camera-helper investigations add no matches.
+Passing the count by reference introduces loop reloads. An unsigned intermediate
+can keep the two promotions separate, but spills the raw count and enlarges the
+frame when the ordinary/error paths retain their original promotion. A promoted
+short inline parameter still lets CSE share the count. Scalar and actor-only
+camera reflection helpers emit the canonical text; shared axis temporaries keep
+an unwanted Y store. Evidence is .build/edit-count-reference-20261204/ and
+.build/camera-reflection-helper-20261204/. Keep the tracked C unchanged. Continue
+from the edit count's CSE modes and the camera's local/global allocation boundary;
+neither helper extraction nor guessed stack storage resolves those differences.
+Coverage remains 1,466 matching game C instances, 34 drafts and 20 reviewed
+handwritten functions. Matching still precedes broad humanisation.
+
+The preceding individual camera and record investigations add no matches. A camera
 reflection helper removes the original Y read; casting the first eye member
 emits the canonical draft. An interleaved local VECTOR recovers the frame size
 but adds three stack stores and retains an extra Y store. Record character-field

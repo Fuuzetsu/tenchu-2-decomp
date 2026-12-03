@@ -1,5 +1,52 @@
 # Provenance
 
+## Edit-count modes and camera scalar lifetimes (2026-12-04)
+
+Starting at 14d6af2, individual hypotheses for UpdateTrialMissionEditList
+(trial/menulay.bin, 800cdbf0/5,072) and UpdateCamera (GAME, 80060ad0/3,916)
+were compiled with the ordinary pinned profiles. None is adopted. Image hashes,
+source/object/text hashes, frame sizes and comparisons are recorded in
+.build/edit-count-reference-20261204/evidence.json and
+.build/camera-reflection-helper-20261204/evidence.json.
+
+Passing the edit count by reference emits 5,060 bytes with a 136-byte frame and
+reloads the count within the loop, contradicting retail's register lifetime.
+An unsigned intermediate separates the two promotions and recovers layout-address
+rematerialization, but loses the first arithmetic shift; it emits 5,068 bytes.
+Using that intermediate for the empty/error paths restores the initial promotion
+but spills the raw count, emitting 5,104 bytes with a 144-byte frame. Also using
+it for the ordinary-row bound recovers the first S2 promotion, but still spills
+the short at SP+0x58 and the preset bound at SP+0x60; this emits 5,092 bytes and
+retains the 144-byte frame. The latter allocation dump counts nine raw-count
+references over 455 instructions and fifteen calls, with layout still in FP.
+These casts are diagnostic hypotheses, not recovered source declarations.
+An old-style inline preset helper with a promoted short parameter still shares
+the first count promotion and stores it before the title draw. Its 5,036-byte
+body retains the canonical layout mismatch. The three traced edit probes have
+identical ordinary and diagnostic objects.
+
+Inline scalar-coordinate and actor-only reflection helpers both emit the
+canonical camera text, SHA-256
+81742f76710f2718243dbe7103062074fcdb3393d7af52ec8e635fe6458e0b21.
+They retain fourteen frame/save differences and seven reflection-register
+differences. Sharing position/eye scalars across components gives actor V1,
+X A0 and eye A1, but retains the Y store and changes load scheduling and Z
+registers: 24 words differ, including the same fourteen frame/save words.
+Its ordinary and diagnostic objects agree, SHA-256
+a06d745f1479ab9f4915f94a990c587242ba817395622a27e40d737bc0c265dc.
+All three camera probes retain the exact sixteen small-data bytes at 8008e9a8.
+
+The cached GCC 2.8.1 cse.c, local-alloc.c and reload1.c were read to distinguish
+mode-sensitive common expressions, allocation and rematerialization. In
+particular, reload records memory or constant equivalences, not a sign-extension
+expression of another pseudo; rebuilding the table address does not explain the
+second count promotion. Read-only T1 docs/{matching-cookbook,compiler-facts}.md
+and src/main.exe/{CAMERA.C,AfsFindFile.c,FILEIO.C} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supply compiler/source context only.
+No sibling implementation is imported. Coverage, SDK recovery and humanisation
+are unchanged; no runtime checks ran. This increment changes documentation only;
+git diff --check applies. The last implementation checks remain those for ceb6c0b.
+
 ## Camera reflection and record-counter hypotheses (2026-12-04)
 
 Starting at 28958f2, five individual source hypotheses were compared with the
