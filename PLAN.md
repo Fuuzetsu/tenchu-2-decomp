@@ -40,6 +40,17 @@ Evidence is .build/physics-contact-reasoning-20261204/ and
 .build/play-request-helper-20261204/. The early card-port address still needs
 an explanation; repeating wrapper extraction does not resolve it.
 
+The next menu review adds no matches. The edit-list color-macro trace shows that
+reload can rebuild the mission-table address even after CSE merged it; repeated
+loads alone therefore do not identify the missing source structure. Preserve the
+count-promotion question and investigate allocation alongside CSE. A drawing
+switch, chained RGB stores and a narrow deletion flag fail complete comparison.
+Record mission-parameter reuse still spills the wrong value. A local terrain
+bounds initializer emits the canonical text and exact constants, retaining the
+same sixteen-byte frame deficit. Sources, hashes and rejected hypotheses are
+recorded in SOURCES.md and the three dated evidence directories it names. No
+implementation changes are adopted; continue the remaining individual matches.
+
 Trial UpdateCurrentActorInput now matches all 6,292 bytes and its 408-byte frame.
 The category-10 branch assigns the radar distance its unchanged value. GCC keeps
 the address live through the store during allocation, then removes that store;

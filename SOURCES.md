@@ -1,5 +1,57 @@
 # Provenance
 
+## Menu register allocation and terrain bounds review (2026-12-04)
+
+Starting from bfe2e4a, these individual compiler comparisons change no tracked
+implementation or matching coverage. Coverage remains 1,465 matching game C
+instances, 35 drafts and 20 reviewed handwritten functions; SDK recovery and
+humanisation are unchanged. All probes use the ordinary pinned compiler profiles
+and hash-checked images in config/images.json. No runtime checks are used.
+
+For UpdateTrialMissionEditList, trial/menulay.bin 800cdbf0/5,072, the canonical
+draft remains 5,036 bytes with a 128-byte frame. Switching the preset/default
+drawing cases emits identical bytes. Chaining the RGB assignments emits 4,892
+bytes and removes font-pointer reloads required by the original; a short deletion
+flag emits 5,040 bytes and introduces an extra instruction. Neither is adopted.
+Evidence is .build/edit-list-loop-reasoning-20261204/evidence.json.
+
+Tracing the existing rejected color-macro probe refines the earlier CSE diagnosis.
+Its second CSE pass still replaces the loop's mission-table address with pseudo
+1167: instruction 3807 copies it to pseudo 1233. Global allocation/reload then
+replaces that copy with the symbol address in S5, using REG_EQUIV. Thus repeated
+address loads alone do not establish a CSE boundary. That diagnostic object is
+identical to the existing ordinary object. Continue from the register lifetimes
+and spill decisions as well as the count-promotion expressions; the original's
+separate count promotion and layout rematerialization remain unexplained.
+
+For BuildTrialRecordCode, trial/menulay.bin 800d09c8/1,264, reusing the mission
+parameter with a common name-pointer initialization emits 1,260 bytes. It moves
+the mission copy into the prologue and still spills the name pointer/encoded
+seed instead of the kill byte. The canonical twenty-word mismatch is unchanged.
+Evidence is .build/record-parameter-lifetime-20261204/evidence.json. The earlier
+branch-tail and complete padding-helper probes were reviewed without rerunning
+them; they do not supply the missing pointer lifetime.
+
+For BuildTrialTerrainChunk, TRIAL 8004df98/4,536, a local four-integer bounds
+initializer emits exactly the canonical draft's text when using the normal
+TrialTerrainMergeFaces GP binding. Its sixteen read-only bytes at 80012e14 and
+sixteen small-data bytes at 80083e94 also compare exactly. The frame remains
+1,664 bytes versus 1,680: local initialization does not explain the unused
+sixteen-byte interval. Evidence is .build/terrain-bounds-origin-20261204/evidence.json;
+no data ownership changes or guessed local storage are introduced.
+
+Read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies
+include/psxsdk/libgpu.h, src/trial.exe/DrawTrialMissionList.c,
+src/trial.exe/BuildTrialTerrainModel.c, src/trial.exe/terrain_geometry.h and
+src/main.exe/HUMAN.C as source
+context. No sibling implementation is imported. Cached GNU GCC 2.8.1 cse.c,
+toplev.c, global.c and reload1.c establish the pass order and allocation rules;
+they come from the previously recorded archive with SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+This is a documentation-only checkpoint. git diff --check passes; the successful
+thirteen-image, 43-test and Ruff checks recorded for 6aae7e7 remain the latest
+implementation validation.
+
 ## Trial terrain chunk loops and retention branches (2026-12-04)
 
 Starting from 988ceed, the improved BuildTrialTerrainChunk draft in
