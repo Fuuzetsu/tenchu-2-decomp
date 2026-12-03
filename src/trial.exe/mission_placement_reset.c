@@ -1,31 +1,7 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 
 void *memset(void *target, int value, unsigned int bytes);
-
-typedef union TrialPatrolCommand {
-    signed char packed;
-    struct {
-        unsigned char direction : 2;
-        unsigned char facing : 2;
-        unsigned char wait : 3;
-        unsigned char stationary : 1;
-    } bits;
-} TrialPatrolCommand;
-
-/* Bit 7 tags a stationary/facing command; the payload is a signed byte. */
-enum { TRIAL_PATROL_STATIONARY = -128 };
-
-static inline int PackTrialPatrolCommand(unsigned char direction,
-                                       unsigned char facing,
-                                       unsigned char wait)
-{
-    TrialPatrolCommand command;
-    command.bits.direction = direction;
-    command.bits.facing = facing;
-    command.bits.wait = wait;
-    command.bits.stationary = 0;
-    return command.packed;
-}
 
 /* Reset placement tags and reserve the player/objective slots. A refresh
  * changes required kinds without clearing positions or patrols. */

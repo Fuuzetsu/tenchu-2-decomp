@@ -11279,6 +11279,14 @@
       ]
     },
     {
+      "start": "0x5d00",
+      "size": 1956,
+      "source": "src/trial/mapmake.bin/actor_edit.c",
+      "functions": [
+        "EditTrialActors"
+      ]
+    },
+    {
       "start": "0x64a4",
       "size": 1652,
       "source": "src/trial/mapmake.bin/patrol_edit.c",

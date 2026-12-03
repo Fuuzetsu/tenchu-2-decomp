@@ -1,8 +1,8 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 #include "audio.h"
 
-/* Complete 800d1fc8..800d276c body; only eight frame words still differ.
- * The original reserves 64 bytes; the current locals require 40. */
+/* Place, delete or turn an actor, or enter patrol editing at its route end. */
 void EditTrialActors(TrialMapCell *cell)
 {
     TrialMapPlacement *placement;
@@ -10,6 +10,7 @@ void EditTrialActors(TrialMapCell *cell)
     unsigned char kind;
     short category;
     short column, row, dx, dz;
+    TrialPatrolCommand command;
 
     if (TrialEditorRawPressedInput == 0x2000) {
         if (cell->placement != 255) {
@@ -34,7 +35,8 @@ void EditTrialActors(TrialMapCell *cell)
                         placement->route_count = 1;
                         placement->column = TrialEditorCursor[0];
                         placement->row = TrialEditorCursor[1];
-                        *(signed char *)placement->route = (signed char)0x88;
+                        placement->route[0] =
+                        PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
                         PlaySoundEffect(7, 127);
                         goto repeat;
                     }
@@ -51,7 +53,8 @@ void EditTrialActors(TrialMapCell *cell)
                     placement->route_count = 1;
                     placement->column = TrialEditorCursor[0];
                     placement->row = TrialEditorCursor[1];
-                    *(signed char *)placement->route = (signed char)0x88;
+                    placement->route[0] =
+                        PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
                     TrialPlacementCount++;
                     PlaySoundEffect(7, 127);
                 } else {
@@ -100,15 +103,22 @@ void EditTrialActors(TrialMapCell *cell)
     } else if (TrialEditorRawPressedInput == 0x1000) {
         if (cell->placement != 255) {
             placement = &TrialMapPlacements[cell->placement];
-            placement->route[0] =
-                (((((placement->route[0] & 12) >> 2) + 1) & 3) << 2) | 0x80;
+            /* Turning starts a fresh stationary command, clearing movement/wait. */
+            command.bits.direction = 0;
+            command.bits.facing = ((placement->route[0] & 12) >> 2) + 1;
+            command.bits.wait = 0;
+            command.bits.stationary = 1;
+            placement->route[0] = command.packed;
             PlaySoundEffect(7, 127);
         }
     } else if (TrialEditorRawPressedInput == 0x8000) {
         if (cell->placement != 255) {
             placement = &TrialMapPlacements[cell->placement];
-            placement->route[0] =
-                (((((placement->route[0] & 12) >> 2) - 1) & 3) << 2) | 0x80;
+            command.bits.direction = 0;
+            command.bits.facing = ((placement->route[0] & 12) >> 2) - 1;
+            command.bits.wait = 0;
+            command.bits.stationary = 1;
+            placement->route[0] = command.packed;
             PlaySoundEffect(7, 127);
         }
     } else if (TrialEditorRawPressedInput == 0x800) {

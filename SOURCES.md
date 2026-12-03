@@ -1,5 +1,54 @@
 # Provenance
 
+## Trial actor editor complete match (2026-12-03)
+
+Starting from 33d3960, EditTrialActors now matches all 1,956 bytes at
+800d1fc8..800d276c in Japanese trial/mapmake.bin, including its 64-byte frame.
+The source moves to src/trial/mapmake.bin/actor_edit.c and config/units.json.
+Primary evidence is the original module pinned in config/images.json, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae1269ad05e177d74b011b674,
+and the dispatcher caller at 800d1564. The previous shared short index and
+deletion-local kind already recovered every non-stack instruction.
+
+The packed patrol representation recovered for placement reset supplies two
+initial facing commands. Those inline calls account for sixteen of the former
+24 missing local bytes without changing any other instruction. A shared local
+TrialPatrolCommand constructs both left/right turns: clear movement, derive
+facing from the old byte with the original mask-before-shift expression, clear
+wait and set stationary. This accounts for the remaining eight bytes and
+recovers every instruction. Turning intentionally discards old movement/wait
+bits; it does not simply update facing in place. Four constructor calls instead
+give a 72-byte frame; mutating a decoded command adds a mask instruction. Those
+individual hypotheses remain ignored.
+
+include/trial_patrol.h now shares the matching union and constructor between
+the actor editor and placement reset. Placement reset still matches its complete
+1,052-byte body and 28-byte table after this move. No arbitrary local extent,
+fixed register, volatile access or compiler-profile change is introduced.
+The inferred representation is grounded in the T2 patrol consumers listed in
+the preceding placement-reset record. Read-only T1 comparison again used
+../tenchu-decomp/src/trial.exe/SetupTrialObjectivePlacements.c and mission.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; its different patrol layout supplies
+no imported body. Cached GCC 2.8.1 integrate.c/expr.c informed the investigation.
+The ordinary pinned G0 object equals the diagnostic -da object.
+
+Ignored .build/actor-edit-reasoning-20261203/ contains the individual hypotheses,
+canonical comparisons, compiler dumps and packed-evidence.json. Canonical hashes:
+source 1db5a4dc82b463852b0b8147d91b2b16ce23cb2e78696453b7e6925af5a04679;
+header 6f810350b24c18e751a5b14b5ed147c1512cd4113b598105381a81050a0b7992;
+text 9c1d2ffadefe2b34646a30a042a465b0c1f67dccc848d5327951593e0b47d773;
+ordinary/diagnostic object
+674944cc34041497dda711a7c89b4464912af4364e777ba7724c673a87ca55c8.
+
+This adds one game match and 1,956 bytes: 1,461 matching game C instances,
+39 drafts and 20 reviewed handwritten functions. All 42 currently reviewed
+trial/mapmake.bin functions match, covering its 31,868-byte game text region.
+Humanisation, data ownership and boundary auditing remain unfinished. SDK
+coverage is unchanged; continue individual remaining matches first.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run.
+
 ## Trial placement reset complete match (2026-12-03)
 
 Starting from bc7e7da, ResetTrialMissionPlacements now matches all 1,052 bytes at

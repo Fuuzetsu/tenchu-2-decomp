@@ -68,14 +68,16 @@ The initial obstacle checks remain independent returns, preserving their origina
 signed action reload. Compiler jump/RTL evidence explains why merging these
 checks into gotos removes that load. Evidence is
 .build/patrol-step-reasoning-20261203/; no runtime validation is used.
-The only remaining editor-module draft, EditTrialActors, is now down to eight
-frame words. Reusing the short placement index as the deletion decision prevents
-GCC from treating that variable as exclusively zero/one; a deletion-local kind
-reduces its competing register lifetime. All other 481 instruction words match.
-The unused 24-byte interval above the two coordinate outputs remains unexplained.
-An inline aggregate patrol-endpoint return adds copies and moves the outputs,
-so it is rejected. No storage is fabricated to fill the interval. Evidence is
-.build/actor-edit-reasoning-20261203/; the draft remains outside matching coverage.
+EditTrialActors now matches all 1,956 bytes and its 64-byte frame. Reusing the
+short placement index as the deletion decision and a deletion-local kind recover
+the original register allocation. Two inlined initial patrol commands and a
+shared local command for both facing changes explain the formerly missing
+24-byte interval above the coordinate outputs. Each turn constructs a new
+stationary command, clearing movement/wait bits. The packed representation is
+shared with placement reset through include/trial_patrol.h. No dummy storage
+is needed. All 42 reviewed functions in trial/mapmake.bin now match; boundary,
+data and humanisation work remains. Evidence is
+.build/actor-edit-reasoning-20261203/; continue remaining individual matches.
 UpdateTrialTerrainLighting now matches all 2,236 bytes and its 184-byte frame.
 Nested above/equal-height tests retain the original loop-invariant decisions:
 neither the centre-height address nor the base-shade pointer is carried through
@@ -111,9 +113,9 @@ constructions account for the compiler's 104-byte local area without padding;
 the stationary tag is added to the signed payload afterward. The three-objective
 case initializes all positions/counts before writing their patrol commands.
 This representation follows the T2 patrol consumers; the original declaration
-is unknown. Evidence is .build/placement-reset-reasoning-20261203/. Investigate
-the related actor editor's remaining frame difference next.
-Current game coverage is 1,460 matching C instances, 40 drafts and 20 reviewed
+is unknown. Evidence is .build/placement-reset-reasoning-20261203/. The shared
+patrol representation also resolves the related actor editor's frame above.
+Current game coverage is 1,461 matching C instances, 39 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -271,14 +273,14 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
 | trial/datamng.bin | 47 |
-| trial/mapmake.bin | 41 |
+| trial/mapmake.bin | 42 |
 | MENU.EXE | 128 |
 | SAVE.EXE | 75 |
 | SLPS_030.40 | 51 |
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,460 |
+| Total, counting shared functions once per image | 1,461 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
