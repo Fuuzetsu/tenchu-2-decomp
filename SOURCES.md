@@ -1,5 +1,54 @@
 # Provenance
 
+## Shared model-color loop recovery (2026-12-03)
+
+Starting from f275361, SetModelColors emits 304 of its original 308 bytes in
+GAME 80017e38, TRIAL 800183ec and MENU 80105e6c. The shared draft remains
+nonmatching/game.exe/model_color_table.c, outside matching coverage. A separate
+RGB source cursor exists only in the supplied-palette branch. Each loop starts
+its own bank pointer with the shared short counter, preserving the original
+argument lifetime, loop-specific registers and grayscale setup order.
+
+All 75 non-stack instructions agree after aligning local destinations. The
+original additionally reserves/restores an otherwise unused 32-byte frame;
+its reservation occupies the branch delay slot where the draft schedules the
+RGB cursor move. That storage remains unexplained. A packed bitfield color
+retains masks absent from the original, and passing a CVECTOR value introduces
+stack copies. Neither is adopted; no dummy extent or compiler exception is used.
+
+The primary images and hashes remain config/images.json. Ignored
+.build/model-colors-reasoning-20261203/ retains all three canonical text copies,
+individual hypotheses, comparison logs, compiler dumps and evidence.json.
+Source SHA-256 is
+11ec5d6f538a4b6fcbe82638738b0e68aa153304490ab78337eb93a92e592868.
+The ordinary pinned G8 object and diagnostic -da object both hash to
+b1d1926696a419c855775a60bc94a6505370212b26fde53c1c9511fa207d6707.
+The diagnostic script uses the same CurrentModelColors GP declaration as the
+normal build; an initial script omission was corrected before this comparison.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies stack/inline-allocation guidance.
+Palette searches in src/main.exe and include establish no equivalent frame.
+src/main.exe/cd_open.c and its 80-byte formatted-path buffer were also reviewed
+as filesystem context, without changing either disc/pack draft or claiming that
+buffer belongs to T2. No sibling implementation is imported.
+
+The separate trial UpdateCurrentActorInput review at 800cc76c / 6,292 bytes
+remains nonmatching. Its category-10 path retains an unused distance load.
+Distance-first alternatives, a cached category, a cached predicate and conditional
+distance selection still produce a shared join and different branches. Cached
+category yields the correct total size without the correct instructions; it is
+not adopted. Cached GCC 2.8.1 integrate.c confirms that ignored ordinary scalar
+inline returns are discarded, giving no basis for inventing a returning helper.
+Evidence is .build/trial-input-reasoning-20261203/. Read-only T1 THINK.C at the
+same revision supplies background context only.
+
+These investigations add no matching, SDK or humanisation coverage. Continue
+the individual remaining game matches; preserve the explicit frame question.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run.
+
 ## Trial actor editor complete match (2026-12-03)
 
 Starting from 33d3960, EditTrialActors now matches all 1,956 bytes at

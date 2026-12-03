@@ -142,6 +142,17 @@ serialization or its terminator does not recover the input register lifetimes.
 These hypotheses remain ignored under .build/*-reasoning-20261203/; no padding,
 fixed registers, compiler exceptions or runtime checks are introduced.
 
+SetModelColors now emits 304 of 308 bytes in GAME, TRIAL and MENU. A branch-local
+RGB cursor preserves the original argument lifetime; each loop initializes its
+own bank pointer alongside the shared short counter. All 75 non-stack instruction
+words then agree after aligning local destinations. The original's unused
+32-byte frame remains unexplained, including the resulting delay-slot placement.
+Packed bitfields retain unwanted masks, while a CVECTOR value introduces copies;
+neither is adopted. Evidence is .build/model-colors-reasoning-20261203/. This adds
+no matching coverage. The separate trial AI combat-branch review still cannot
+recover the original's discarded distance load; cached category/boolean and
+conditional-value forms retain different control flow and remain ignored.
+
 The mission-edit list's locked-preset rejection now precedes its ordinary
 confirmation cases. This restores the original index reloads and settings-copy
 address registers. Separate delete/copy cases retain the original equality tests.

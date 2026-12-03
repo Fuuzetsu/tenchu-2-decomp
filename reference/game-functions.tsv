@@ -60,7 +60,7 @@
 80017cb0	40	DrawBackground	Descriptive name; JP unsigned-short priority and live ordering-table forwarding to GsSortBg; exact C
 80017cd8	92	FreeBackground	Descriptive name; JP cells/index/map/background release order with live map pointer reloads; exact C
 80017d34	260	SetModelColorEffect	Descriptive name; JP two-bank backup, blue saturation and mode transition; exact C
-80017e38	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 292 bytes versus original 308; original 32-byte frame and loop/register allocation remain unresolved; no padding added
+80017e38	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 304/308 bytes; branch-local RGB cursor and per-loop bank initialization recover all non-stack instructions after alignment; original unused 32-byte frame remains unresolved
 80017f6c	100	InitModelPart	T1 coordinate context; JP optional allocation, supplied-record retention and SDK parent linking; exact C
 80017fd0	48	UpdateModelPart	T1 UpdateCoordinate algorithm; JP inline part layout and RotMatrixYXZ; exact C
 80018000	48	UpdateModelPartZYX	T1 UpdateCoordinate2 context; reviewed JP RotMatrixZYX callee and inline layout; exact C

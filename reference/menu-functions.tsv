@@ -133,7 +133,7 @@
 80106b68	824	ProjectModelVerticesClamped	Shared reviewed handwritten GAME assembly; 21 relocated global/jump words, original zero-depth XY clamps retained
 80106ea0	5832	DrawModelFaces	Shared reviewed handwritten GAME assembly; 45 relocated global/jump/table words, complete non-ABI handlers and unchecked seven-mode table retained
 80109f2c	204	EvaluateSpline	Shared reviewed handwritten GAME assembly; all 204 bytes identical, including GTE command and scheduling
-80105e6c	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c draft; ten relocated words in original GAME/MENU comparison, no matching credit
+80105e6c	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 304/308 bytes; branch-local RGB cursor and per-loop bank initialization recover all non-stack instructions after alignment; original unused 32-byte frame remains unresolved
 80109f08	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 
 # Records screen, atlas renderer and data.

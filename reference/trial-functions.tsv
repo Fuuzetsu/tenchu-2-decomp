@@ -59,7 +59,7 @@
 80018260	40	DrawBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018288	92	FreeBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800182e4	264	SetModelColorEffect	Exact shared C with trial blue-channel wrap/zero-to-255 variant; indexed traversal, retained red/green, two-bank backup/restore and repeated mode transitions verified
-800183ec	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 292 bytes versus original 308; original 32-byte frame and loop/register allocation remain unresolved; no padding added
+800183ec	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 304/308 bytes; branch-local RGB cursor and per-loop bank initialization recover all non-stack instructions after alignment; original unused 32-byte frame remains unresolved
 80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018584	48	UpdateModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800185b4	48	UpdateModelPartZYX	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
