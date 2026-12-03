@@ -152,6 +152,12 @@ neither is adopted. Evidence is .build/model-colors-reasoning-20261203/. This ad
 no matching coverage. The separate trial AI combat-branch review still cannot
 recover the original's discarded distance load; cached category/boolean and
 conditional-value forms retain different control flow and remain ignored.
+The record encoder remains at its canonical twenty differing words. Using the
+name-copy return preserves the same early pointer setup. Reading checksum seed
+nibbles from the returned seed byte adds operations and changes allocation;
+splitting character-bit construction preserves the original spill but schedules
+the shift too late. These individual compiler comparisons remain ignored in
+.build/record-reasoning-20261203/; no record source change is adopted.
 
 The mission-edit list's locked-preset rejection now precedes its ordinary
 confirmation cases. This restores the original index reloads and settings-copy

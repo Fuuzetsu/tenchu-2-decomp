@@ -43,6 +43,16 @@ inline returns are discarded, giving no basis for inventing a returning helper.
 Evidence is .build/trial-input-reasoning-20261203/. Read-only T1 THINK.C at the
 same revision supplies background context only.
 
+The further BuildTrialRecordCode comparisons at 800d09c8 / 1,264 bytes retain its
+canonical twenty differing words. Assigning the name-copy return reproduces
+the same early pointer setup. Using the returned seed byte's nibbles in the
+checksum yields 1,272 bytes and changes allocation. Splitting character shift
+and stealth combination preserves the spill choice but schedules the shift
+after seed construction and reverses the OR operands. None is adopted. Ignored
+.build/record-reasoning-20261203/ retains these individual sources/comparisons.
+Read-only ../tenchu-decomp/include/string.h at the same revision confirms its
+ordinary string declarations; no T1 code is imported.
+
 These investigations add no matching, SDK or humanisation coverage. Continue
 the individual remaining game matches; preserve the explicit frame question.
 ./dev.sh ./Build check-all passes all thirteen exact image comparisons;

@@ -36,7 +36,7 @@ void EditTrialActors(TrialMapCell *cell)
                         placement->column = TrialEditorCursor[0];
                         placement->row = TrialEditorCursor[1];
                         placement->route[0] =
-                        PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
+                            PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
                         PlaySoundEffect(7, 127);
                         goto repeat;
                     }
