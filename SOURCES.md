@@ -26319,3 +26319,39 @@ hashes, the candidate text hash and all remaining instructions. Adjacent probes
 reject declaration bounds/types, direct port expressions, pointer owners and
 inline request helpers as complete fixes. No source, linker alias, compiler
 profile, SDK recovery, runtime check or humanisation change is retained.
+
+## Standalone save request ordering (2026-12-03)
+
+Primary evidence is SAVE.EXE UpdateSaveScreen at 80194174..8019561c and its
+26-entry switch tables at 8018e510 and 8018e578. Moving port selection before
+the filename copy in both write paths preserves the original later port reload.
+Marking the card for a directory refresh before publishing the format-completion
+accept request retains both flag stores. These are the same ordinary statement
+ordering relationships already recovered in MENU's UpdateMenuCardSave; no volatile
+access, register constraint or compiler option is added.
+
+The draft now emits 5,288 bytes, the original 104-byte frame and exact 208-byte
+switch data. Exactly 98 words differ, confined to 80194834..801948f4 and
+80194bd8..80194c98. Both ranges rotate destination, source and alignment/end
+registers. GCC allocates the alignment temporary locally before the loop cursors;
+its V0 assignment excludes that register from the cursors' global allocation.
+Using the typed card-header end as the destination produces identical instruction
+listings and does not resolve this issue. The original byte-offset spelling is
+retained, and the function remains nonmatching.
+
+Ignored evidence is .build/save-screen-reasoning-20261203/evidence.json, with the
+individual comparison, instruction listings and compiler dumps beside it. The
+ordinary and diagnostic compiler objects are identical, SHA-256
+89793014188a80af85400c4a13bbff85190d5e32409344787796a88477dbe381.
+The adopted source SHA-256 is
+1d1037228cca7612ae200bd4fc0964f02949930cbe8ed639994dd142415d3ab8.
+Read-only ../tenchu-decomp/docs/matching-cookbook.md and
+src/main.exe/{SaveSI.c,MEMCARD.C}, plus src/menu.exe/MEMCARD.C, at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulted for copy and allocation
+precedents; no sibling implementation or type was imported. No game runtime
+checks or humanisation pass were performed, and matching coverage is unchanged.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
+for 302 Python files. The retained assembly still supplies this nonmatching body;
+the comparison improvement is not counted as a newly matching function.

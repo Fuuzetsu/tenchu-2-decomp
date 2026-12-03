@@ -133,6 +133,16 @@ Typed payloads and explicit chunk loops do not fix it and are not adopted.
 Evidence is .build/card-save-reasoning-20261203/. This adds no matching coverage.
 Continue individual matches, including the related mission-play request sequence.
 
+UpdateSaveScreen now has the same recovered request ordering. Its draft emits
+all 5,288 bytes and exact 208-byte switch data, retaining the 104-byte frame.
+The two write requests and separate post-format flag stores agree with the
+original. Only the two payload-copy ranges differ: 98 words in total, with the
+same pointer/alignment register rotation as the menu controller. Expressing the
+payload address as the end of the typed card header leaves those instructions
+unchanged. Diagnostic compiler output reproduces the ordinary object; evidence
+is .build/save-screen-reasoning-20261203/. This remains a draft and adds no
+matching coverage. No volatile accesses or compiler exceptions are introduced.
+
 The intervening physics, terrain-chunk and record-code reviews add no matches.
 A position snapshot gives physics the wrong frame and extra copies. Terrain's
 first-tile branch structure improves its seed address but leaves a second cell

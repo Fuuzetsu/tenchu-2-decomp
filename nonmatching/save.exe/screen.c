@@ -191,9 +191,9 @@ int UpdateSaveScreen(void)
             InitMenuCardFileHeader((MenuCardFileHeader *)SaveScreenBuffer, MenuSaveTitle);
             /* The unused tail of the 8192-byte allocation is left untouched. */
             memcpy(SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET, SaveState, sizeof(GameSaveState));
+            MenuCardPort = 0;
             memcpy(MenuCardFileName, MenuSaveFileName, sizeof(MenuSaveFileName));
             MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
-            MenuCardPort = 0;
             MenuCardTransferOffset = 0;
             MenuCardOperation = MENU_CARD_OP_WRITE;
             MenuCardTransferBuffer = SaveScreenBuffer;
@@ -257,10 +257,10 @@ int UpdateSaveScreen(void)
             InitMenuCardFileHeader((MenuCardFileHeader *)SaveScreenBuffer, MenuSaveTitle);
             /* The unused tail of the 8192-byte allocation is left untouched. */
             memcpy(SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET, SaveState, sizeof(GameSaveState));
+            MenuCardPort = 0;
             memcpy(MenuCardFileName, MenuSaveFileName, sizeof(MenuSaveFileName));
             MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
             MenuCardOperation = MENU_CARD_OP_WRITE;
-            MenuCardPort = 0;
             MenuCardTransferOffset = 0;
             SaveScreenState = MENU_CARD_SAVE_WRITE;
             MenuCardTransferBuffer = SaveScreenBuffer;
@@ -371,9 +371,9 @@ int UpdateSaveScreen(void)
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = MENU_CARD_SAVE_CREATE_FRAME1;
             PlaySoundEffect(2, 127);
+            MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardPort = 0;
             MenuCardOperation = MENU_CARD_OP_ACCEPT;
-            MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
         }
         break;
