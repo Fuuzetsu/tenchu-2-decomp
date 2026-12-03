@@ -1,5 +1,67 @@
 # Provenance
 
+## Trial mission save-list match (2026-12-03)
+
+Starting from aee5cf6, UpdateTrialMissionSaveList now matches all 4,032 bytes at
+80052e98..80053e58 in Japanese TRIAL.EXE, including its complete 120-byte frame.
+Source moves from nonmatching/trial.exe/menu_save_list.c to
+src/trial.exe/menu_save_list.c. Primary evidence is the original image pinned in
+config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e,
+and its callers recorded in reference/trial-functions.tsv. Existing GP bindings
+and the pinned GCC 2.8.1 / maspsx G8 compiler profile are unchanged.
+
+The directory/row index also receives confirmation results, recovering its
+original saved register. A signed-short wait flag retains the promoted branch
+copy. Both initial wait conditions reach one real wait assignment before skipping
+to transfer processing; this lowers its allocation priority below initial_phase.
+A combined phase/wait drawing guard provides one early return, keeping the menu
+result's priority below the wait flag. Diagnostic global-allocation output
+assigns initial_phase, waiting and result to S4, S5 and S6 respectively, as in
+the original. No fixed register, artificial reference or padding is introduced.
+
+Separate R1/L1 guards retain the original two input tests. Publishing the selected
+list between the pathname and mission assignments shortens its live interval.
+The scrolled new-file list computes its mission-row index after the count guard,
+preserving the address operands and row schedule. Each of the two list paths
+restores its font color before joining the common button-prompt call. Moving
+that restoration outside the branch lets GCC interleave prompt arguments into
+the color stores and does not match. Unknown negative mission counts skip the
+messages and prompts but still clear both arrow flags; the earlier draft's
+return skipped those original stores and is corrected.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 informs the compiler/control-flow analysis;
+no T1 implementation is copied. T2's existing mission play/edit lists and
+src/trial.exe/menu_confirm_prompts.c provide related source hypotheses, checked
+against this function's original instructions. GCC 2.8.1 global.c from the cached
+source in .build/trial-input-reasoning-20261202/gcc-2.8.1/ explains the weighted
+reference/lifetime allocation order. Diagnostic -da compilation produces the
+identical ordinary object; complete byte comparison establishes the match.
+
+Ignored .build/save-list-reasoning-20261203/ retains the individual hypotheses,
+aligned disassembly, compiler dumps, canonical comparison and evidence.json.
+Canonical source SHA-256 is
+b5ffd81d87d72883aa56d0422ee4b55f38815c00485c02d951e1b8dda6f77dd3;
+text SHA-256 is
+dcafb82eda3168d25bea14a4b01648c6d8b3b89c39dae344112d50361a9f5eb9;
+ordinary and diagnostic object SHA-256 are
+72241b4b5c8a1db9ea2c6f0cb0148249d5a4fa4121b404616df20224df4a5b1d.
+
+The preceding record-code hypotheses remain rejected. Reusing the name cursor
+for output extends its lifetime and spills the seed; calculating the first
+checksum read earlier does not preserve that order through scheduling. A natural
+for-loop padding form removes the original pointer copy. No record-code change
+is adopted; evidence remains in .build/record-reasoning-20261203/.
+
+This adds one game match and 4,032 bytes: 1,458 matching game C instances,
+42 drafts and 20 reviewed handwritten functions. TRIAL has 512 matches and
+11 drafts. SDK and humanisation coverage are unchanged.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run. Continue individual
+matches before humanisation.
+
 ## Trial terrain-lighting match through nested source control flow (2026-12-03)
 
 Starting from 51b048d, UpdateTrialTerrainLighting now matches all 2,236 bytes at

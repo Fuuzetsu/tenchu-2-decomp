@@ -580,7 +580,7 @@
 # Mission-settings page (dispatch page 5).
 80053e58	3008	UpdateTrialMissionSettings	Exact C; eight settings rows, text return/copy and 24/16/8 edit limits, live map gates, character/stealth/time rules, complete rendering and matching switch table
 # Trial mission save-list and transfer controllers.
-80052e98	4032	UpdateTrialMissionSaveList	Complete nonmatching/trial.exe/menu_save_list.c emits 4016 bytes; eight rows, new-file/overwrite paths, card refresh/scroll state, header/checksum setup and all drawing retained; branching/scheduling/register differences remain
+80052e98	4032	UpdateTrialMissionSaveList	Matching src/trial.exe/menu_save_list.c; shared wait/drawing exits, confirmation/index lifetime and per-list colour restoration recover the complete 120-byte frame and all 4032 bytes; unrecognized negative counts still clear arrow flags
 800568e0	2448	UpdateTrialFileTransfer	Exact C in src/trial.exe/menu_file_transfer.c; directory metadata reads, format/accept/create/write and notices; separate refresh/accept flag writes preserved through original statement order
 
 # Retained trial item creators and inert dispatch entries.

@@ -9921,6 +9921,33 @@
       }
     },
     {
+      "start": "0x41698",
+      "size": 4032,
+      "source": "src/trial.exe/menu_save_list.c",
+      "functions": [
+        "UpdateTrialMissionSaveList"
+      ],
+      "gp_externs": [
+        "TrialMenuSaveListIndex",
+        "TrialMenuSaveListPhase",
+        "TrialMenuSaveListSelection",
+        "TrialMenuSaveListFirst",
+        "TrialMenuFileSaveMode",
+        "TrialMenuSelectedMission",
+        "TrialMenuMissionListTop",
+        "TrialMenuInitializePage",
+        "TrialMenuSelectedList",
+        "TrialMenuSaveListWait",
+        "TrialMenuSwitchPending",
+        "TrialMenuPressedInput",
+        "TrialMenuSelectedSettings",
+        "TrialMenuSelectedPath",
+        "TrialMenuSelectedPort",
+        "TrialMenuCardWasMissing",
+        "TrialMenuPageBackground"
+      ]
+    },
+    {
       "start": "0x450e0",
       "size": 2448,
       "source": "src/trial.exe/menu_file_transfer.c",

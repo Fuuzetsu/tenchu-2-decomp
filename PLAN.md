@@ -86,7 +86,15 @@ raise that variable's allocation priority; GCC merges their identical arithmetic
 after allocation, recovering the final A3/T0 register pair. Diagnostic RTL and
 full byte evidence are in .build/terrain-light-reasoning-20261203/. No padding,
 barriers, fixed registers or compiler exceptions are introduced.
-Current game coverage is 1,457 matching C instances, 43 drafts and 20 reviewed
+UpdateTrialMissionSaveList now matches all 4,032 bytes and its 120-byte frame.
+The row index also receives confirmation choices; a shared wait assignment and
+combined early drawing exit recover the original saved-register priorities.
+Each list path restores its font color before the common button-prompt call.
+Unknown negative counts still clear both arrow flags, correcting the draft's
+early return. The pinned compiler's diagnostic and ordinary objects agree;
+evidence is in .build/save-list-reasoning-20261203/. No compiler exception or
+artificial operation is introduced.
+Current game coverage is 1,458 matching C instances, 42 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -125,6 +133,10 @@ while disturbing the input registers. Neither is adopted; evidence remains in
 request assignments do not retain the early port-address load: scheduling still
 delays it until the flag read. Its canonical sixteen-word gap remains unchanged,
 with diagnostic evidence in .build/play-list-reasoning-20261203/.
+Reusing the record encoder's name cursor for output extends its lifetime and
+spills the seed; moving the first checksum read before the seed does not survive
+scheduling. A for-loop padding hypothesis removes the original pointer copy.
+None is adopted. Continue with the remaining menu list and game functions.
 
 ## Publication checkpoint (2026-11-28)
 
@@ -201,7 +213,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | Image | Matching game C functions |
 | --- | ---: |
 | GAME.EXE | 502 |
-| TRIAL.EXE | 511 |
+| TRIAL.EXE | 512 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
 | game/movie.bin | 11 |
@@ -213,7 +225,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,457 |
+| Total, counting shared functions once per image | 1,458 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed
@@ -508,9 +520,10 @@ complete nonmatching drafts. The encoder now has 20 differing instruction words
 at its original 1,264-byte length and 128-byte frame. Its padding loop and final
 952 bytes match; pointer initialization and seed scheduling remain unresolved.
 The associated layouts, catalogs, state and resource
-paths have partial matching data ownership. The host mission save-list remains
-a complete draft; its file-transfer controller now matches, including both
-original refresh/accept flag writes.
+paths have partial matching data ownership. The host mission save-list now
+matches all 4,032 bytes, including its new-file row, overwrite/new-file requests,
+waiting exits and arrow cleanup. Its file-transfer controller also matches,
+including both original refresh/accept flag writes.
 
 The retained save block now names its shared 16-byte mission statistics and
 48-byte campaign exploration bitmap. Direct AI detection writes and the save
