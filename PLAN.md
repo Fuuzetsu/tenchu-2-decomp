@@ -47,6 +47,14 @@ increment adds no matching or humanisation coverage.
 All thirteen exact image comparisons, 43 build-tool tests and Python lint/format
 checks pass, with logs in the same evidence directory.
 
+The record encoder's typed input-pointer reuse preserves the aligned record-name
+copy that the earlier character-pointer version lost, but adds an entry argument
+move and assigns the name pointer S0. Its ten references across 21 instructions
+raise its allocation priority too far. The result is 1,268 bytes, remains ignored
+and changes no source or coverage. Evidence and identical diagnostic/ordinary
+objects are in .build/record-input-owner-20261204/. Keep the canonical twenty-word
+draft and investigate a different name-pointer lifetime, preserving input alignment.
+
 Separating the edit list's input/drawing count lifetimes still lets CSE reuse
 the promoted count, and reusing the record name cursor for symbol output spills
 the encoded seed. Neither matches or changes tracked implementation. Their

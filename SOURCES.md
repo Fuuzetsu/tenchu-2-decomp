@@ -1,5 +1,29 @@
 # Provenance
 
+## Record input-pointer lifetime rejection (2026-12-04)
+
+Starting at ceb6c0b, a single BuildTrialRecordCode hypothesis reuses its typed
+TrialEditorMissionRecord pointer for the local name buffer after both input
+branches. Unlike the earlier character-pointer input cursor, this retains the
+original aligned two-word record-name copy. It also spills the stealth byte,
+but assigns the input/name pointer S0 and adds an entry move from A0. The seed
+nibbles consequently use S2/S1 instead of S1/S0. Its body is 1,268 bytes against
+the original 1,264 at 800d09c8, with the same 128-byte frame. GCC's allocation
+dump counts ten pointer references across 21 instructions and one call; that
+shared lifetime has excessive priority. The source is rejected and the tracked
+twenty-word draft is unchanged.
+
+The ordinary and diagnostic -da objects agree. Ignored evidence is
+.build/record-input-owner-20261204/evidence.json, with source SHA-256
+ce9e3c5c2cdec208dd0e962268c2e0f38df5e386f8f39ec1fbf228cc8dacb948
+and text SHA-256
+9b686c8aeb37b64ea80e2fd32134a409f46a81e87b83d734dd2f7e9e3fe83609.
+The input is the hash-checked JP trial/menulay.bin in config/images.json.
+No sibling code, SDK work, runtime check or source change is introduced.
+Coverage remains 1,466 matching game C instances, 34 drafts and 20 reviewed
+handwritten functions. The required implementation checks last passed for
+ceb6c0b; this increment only records compiler evidence.
+
 ## Mission-edit copy-request recovery (2026-12-04)
 
 Starting at 0df6e16, nonmatching/trial/menulay.bin/edit_list.c recovers the two
