@@ -63,6 +63,20 @@ Ruff lint/format checks for 302 Python files. Game coverage remains 1,465 matchi
 C instances, 35 drafts and 20 reviewed handwritten functions, separate from SDK
 recovery. No runtime checks, fixed registers or compiler exceptions are used.
 
+Follow-up from 6aae7e7 recompiles GAME UpdateCurrentActorPhysics at
+8001d1d8/4416 with its ordinary profile. All 32 differences remain stack/frame
+instructions: the 80-byte frame versus 104 is still unresolved. Read-only T1
+src/main.exe/HUMAN.C::DefaultActionHumanoid at the same revision provides no new
+T2 local-storage identity. Evidence is
+.build/physics-contact-reasoning-20261204/evidence.json; source stays unchanged.
+Extracting the complete mission-play accept request into an inline helper also
+fails to change its canonical bytes: 3,544 bytes, 128-byte frame and sixteen
+differing words. Its text SHA-256 remains
+695d45a761470ec4c58b66d864202d0b882da40826a3baa24e881aedc9279ac7.
+The hypothesis is rejected under .build/play-request-helper-20261204/evidence.json.
+These follow-ups add no implementation changes or coverage; the required checks
+above remain the latest implementation validation.
+
 ## Record input, transpose scope and request ordering review (2026-12-04)
 
 Starting from 8baffa1, five individual source hypotheses were compiled with the

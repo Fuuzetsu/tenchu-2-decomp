@@ -32,6 +32,14 @@ in .build/terrain-chunk-loop-shape-20261204/. All thirteen exact image compariso
 43 build-tool tests and Ruff checks pass. Continue individual function matching
 and investigate that frame only from additional source or compiler evidence.
 
+Follow-up comparison confirms that GAME physics already has only its 32 known
+stack/frame differences. A complete inline helper for the mission-play card
+request emits exactly the canonical draft's bytes and retains its sixteen-word
+request mismatch. Neither investigation changes source or matching coverage.
+Evidence is .build/physics-contact-reasoning-20261204/ and
+.build/play-request-helper-20261204/. The early card-port address still needs
+an explanation; repeating wrapper extraction does not resolve it.
+
 Trial UpdateCurrentActorInput now matches all 6,292 bytes and its 408-byte frame.
 The category-10 branch assigns the radar distance its unchanged value. GCC keeps
 the address live through the store during allocation, then removes that store;
