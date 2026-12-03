@@ -1,5 +1,89 @@
 # Provenance
 
+## Unused-frame candidates and edit-list count allocation (2026-12-04)
+
+Starting at b91ffa8, seventeen previously unmatched instances have exact
+diagnostic C candidates using explicitly documented unused byte arrays. They
+remain under ignored .build/ and do not change source, the manifest or coverage.
+The source convention awaits the user's clarification of AGENTS.md's instruction
+to avoid compiler-only scaffolding. The byte matches establish the resulting
+frame/code layout; they do not recover the former locals' types or purposes.
+
+Read-only ../tenchu-decomp at verified revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides a direct precedent:
+docs/matching-cookbook.md section 3.19 prescribes an unused aggregate for main's
+unaccessed frame extent, and src/main.exe/START.C/main declares u8 dead[0xF8].
+This is a source-convention precedent, not evidence of T2's original declarations.
+No sibling files were changed. The earlier unsupported arithmetic explanation
+was also tested: ((kind & 0xff) / 16 * 16) retains GAME main's 24-byte frame and
+narrows its original halfword read, so it is rejected.
+
+The exact candidates add only the following unused declarations to the current
+drafts, with comments identifying the original intervals and unknown purposes:
+
+| Function | Declaration position and extent | Exact instances |
+| --- | --- | --- |
+| GAME main | Eight bytes after int i; SP+0x10..0x17 | GAME 80066244/360 |
+| LoadFilePack | Eighty bytes before index; SP+0x10..0x5f | GAME 8001515c, TRIAL 80015760, MENU 801032a4, SAVE 8018fd64, boot 800136c4; 240 bytes each |
+| FindDiscFile | Eight bytes after FileKey key; SP+0x18..0x1f | GAME 800155c0, TRIAL 80015bc4, MENU 80103708, SAVE 801901c8, boot 80013b28; 1,380 bytes each |
+| SetModelColors | Thirty-two bytes before index; unused leaf frame | GAME 80017e38, TRIAL 800183ec, MENU 80105e6c; 308 bytes each |
+| SelectMenuFont | Eighty bytes before RECT region; SP+0x10..0x5f | MENU 8010a62c, SAVE 80191bf8, TRIAL 80058b80; 268 bytes each |
+
+The review index .build/unused-storage-review-20261204/evidence.json links each
+source, source hash, image revision, complete byte comparison and compiled text
+hash. Main's evidence is .build/game-entry-division-20261204/evidence.json;
+the four shared families have evidence.json in
+.build/{file-pack,disc-lookup,model-color,font}-unused-storage-20261204/.
+Each image has a separate saved comparison. The pinned compiler/assembler and
+existing GP classifications are unchanged. The disc lookup requires all five
+existing GP externs: VolumeFileCount, VolumeDirectoryCount, VolumeCacheSlot,
+VolumePage and VolumeSector. An initial diagnostic omitted the final three;
+its extra address instructions are a command error, not a source discrepancy.
+
+Main's exact text SHA-256 is
+07a07b6e17ae835fabf07cf542e8b991636305ad329cff9135081c97a6fac3bb;
+its ordinary and diagnostic objects agree. The exact 32-byte font palettes at
+MENU 801004f4, SAVE 8018e038 and TRIAL 800133cc have SHA-256
+dcea6252126a1db6e54a8782e98d3e66cb4d164cf63395acd8119077422ad257.
+These candidates receive no integrated matching or humanisation credit pending
+the source-convention decision and required implementation checks.
+
+The independent edit-list investigation is recorded in
+.build/edit-drawing-count-20261204/evidence.json. Starting from the earlier
+unsigned display-count snapshot, separating input/drawing raw short lifetimes
+does not prevent the drawing count from spilling: three references across ninety
+instructions still leave it at SP+0x58, with the row bound at SP+0x60 and a
+144-byte frame. Complete color statement macros instead retain raw count in S6,
+the first S2 signed promotion and the fresh promotion after the title call,
+then place the row bound at the original SP+0x54. The frame is 128 bytes and the
+first 604 bytes agree exactly. Color barriers and different address/register
+lifetimes still yield 5,124 rather than 5,072 bytes, so this is allocation evidence,
+not an adopted implementation or a function match.
+
+Wrapping the whole preset drawing operation retains the late promotion but
+keeps the row bound in S6 and spills the sprite; 5,048 bytes, rejected.
+Comma-expression color assignment restores the 144-byte frame and emits 5,092
+bytes. Changing the inline color argument from int to unsigned char emits the
+earlier path-snapshot text identically, SHA-256
+6a516b2a6df9596408aa9eecc6cbb9e61e143cc83c583ce6023b882ce0df04e6.
+All five new edit-list diagnostic objects equal the ordinary objects. T1's
+docs/compiler-facts.md loop-scope notes and include/psxsdk/libgpu.h comma-expression
+macros were consulted at the same revision; neither establishes T2's source form.
+
+The record encoder's incoming-seed reuse is separately rejected in
+.build/record-seed-ownership-20261204/evidence.json. Its seed pseudo has four
+references across 233 instructions and stays in T7; reload spills both the
+name pointer and kill byte. It emits 1,268 bytes with a 136-byte frame, versus
+the original 1,264/128. Ordinary and diagnostic objects agree. The existing
+fourteen-word record draft and its exact 968-byte suffix remain unchanged.
+
+Only provenance and plan documentation change. The prior implementation checks
+remain applicable to the unchanged implementation; they were not rerun for
+this documentation-only increment. No game runtime checks, SDK recovery or
+release work were performed. Integrated coverage remains 1,466 matching game C
+instances, 34 unmatched instances in fifteen families and twenty separately
+reviewed handwritten game functions.
+
 ## Record input lifetime and complete packing suffix (2026-12-04)
 
 Starting at d823819, BuildTrialRecordCode at trial/menulay.bin

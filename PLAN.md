@@ -30,6 +30,39 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
 
+Seventeen instances now have exact **ignored diagnostic candidates**, using T1's
+explicit unused-local convention: GAME main (1), LoadFilePack (5), FindDiscFile
+(5), SetModelColors (3) and SelectMenuFont (3). Every complete text span agrees;
+all three font palettes also agree. These are not integrated matches. The user
+clarification about this convention is pending because AGENTS.md says to avoid
+compiler-only scaffolding. Do not infer approval from the unanswered question.
+T1's matching-cookbook section 3.19 and START.C/main explicitly use an unused
+byte array for otherwise unexplained frame storage; the candidates document
+the byte intervals without claiming recovered original types or purposes.
+The review index is .build/unused-storage-review-20261204/evidence.json.
+If the convention is accepted, integrate the already exact candidates, run the
+required checks and update coverage; otherwise keep recovering the declarations.
+
+The latest edit-list investigation preserves both original count promotions,
+the raw count in S6, its later bound at SP+0x54 and the 128-byte frame in one
+diagnostic. It combines the previously investigated unsigned display snapshot
+with complete color statement macros. The function still emits 5,124 of 5,072
+bytes because color scheduling and address/register lifetimes differ, so it is
+not adopted. Separating the drawing count still spills it; wrapping the whole
+preset drawing operation spills the sprite instead; comma-expression colors
+restore the larger frame; a byte color parameter emits the prior int-parameter
+text identically. Evidence is .build/edit-drawing-count-20261204/evidence.json.
+The useful next constraint is preserving the two promotions and original
+spills without the color macros' scheduling barriers.
+
+Reusing the record encoder's incoming seed for its packed return value keeps
+that value in T7 and spills both the name pointer and kill byte. Its 1,268-byte
+body and 136-byte frame are rejected; the tracked fourteen-word draft stays
+unchanged. Evidence is .build/record-seed-ownership-20261204/evidence.json.
+GAME main's masked category-division hypothesis also fails: it narrows the load
+and changes the loop while retaining the smaller frame. No implementation or
+coverage changes are made in this investigation; no runtime checks ran.
+
 BuildTrialRecordCode now has fourteen differing words, down from eighteen.
 Both input arms read the kill count before the character; character packing
 precedes counter initialization and seed packing. Four words become exact,
