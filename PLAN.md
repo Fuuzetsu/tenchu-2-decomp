@@ -25,10 +25,44 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | main | GAME (1) | Stack/frame layout |
 | BuildTrialTerrainChunk | TRIAL (1) | Sixteen-byte frame interval; non-stack instructions and corner data agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Count promotion, drawing lifetimes and scheduling |
-| BuildTrialRecordCode | trial/menulay (1) | Eighteen words: common name-pointer setup and two packing instructions |
+| BuildTrialRecordCode | trial/menulay (1) | Fourteen words around record-input loads and the common name-pointer join; packing and complete suffix agree |
 
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
+
+BuildTrialRecordCode now has fourteen differing words, down from eighteen.
+Both input arms read the kill count before the character; character packing
+precedes counter initialization and seed packing. Four words become exact,
+none regress, and all 968 bytes from 800d0af0 to the function end at 800d0eb8
+agree, including branch destinations. The 1,264-byte length and 128-byte frame
+are unchanged. This is draft improvement, not a new matching function. Evidence
+is .build/record-stage-lifetime-20261204/evidence.json.
+
+Compiler dumps explain the improvement: moving the pack alone shortens the kill
+byte's live length from 38 instructions to 36 and exchanges S3/S4. Consistent
+record-field reads restore a 37-instruction lifetime and the original registers.
+Earlier stage-XOR calculation also restores registers but breaks the checksum
+schedule; reading live kills before time/effort changes spills and copy scratches.
+Neither is retained. A common name-pointer assignment still spills that pointer
+instead of the kill byte and emits 1,256 bytes. Continue the fourteen-word input
+join from these allocation constraints, preserving the now-exact packing/suffix.
+
+The LoadMissionActors investigation adds no source change. Actual sched1 traces
+show that named half-distance, reused table-candidate and reused actor-kind forms
+have the same order; global allocation explains the kind variant's later shift
+movement. Earlier AI resets emit canonical text; mutating distance or initializing
+recognition first does not match. GCC 2.8.0 emits the same canonical text as 2.8.1.
+Signed division's discarded correction leaves a compiler-created spill at the
+end of locals, not the original unexplained interval before the start vector.
+Evidence is .build/mission-range-priority-20261204/; retain the compiler profile
+and the 92-word loader draft. These results do not justify guessed frame locals.
+
+For this record increment, ./dev.sh ./Build check-all passes all thirteen exact
+image comparisons. ./dev.sh ./Build test passes 43 build-tool tests and Ruff
+lint/format checks for 302 Python files. Logs and the unchanged coverage report
+are in .build/record-stage-lifetime-20261204/. No game runtime checks ran.
+
+The preceding camera increment follows for context:
 
 UpdateCamera now recovers all seven reflection-register words in both GAME and
 TRIAL. The reflection and final terrain query share scalar eye-coordinate
@@ -46,8 +80,8 @@ not match: the former changes hit-path registers and removes its pointer move;
 the latter widens halfword reads and changes ray/reflection registers. Those
 rejected sources remain in the same ignored evidence directory.
 
-The record encoder retains eighteen differing words. A common name-preparation
-macro avoids the spill but allocates the name pointer to S0 rather than S2.
+At that checkpoint the record encoder retained eighteen differing words. A common
+name-preparation macro avoids the spill but allocates the name pointer to S0 rather than S2.
 GCC 2.8.0 and 2.8.1 emit identical 1,256-byte text for the common-pointer form,
 rejecting that compiler-version explanation. Evidence is in
 .build/record-name-operation-20261204/ and

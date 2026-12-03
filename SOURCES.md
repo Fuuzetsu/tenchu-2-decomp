@@ -1,5 +1,89 @@
 # Provenance
 
+## Record input lifetime and complete packing suffix (2026-12-04)
+
+Starting at d823819, BuildTrialRecordCode at trial/menulay.bin
+800d09c8/1,264 bytes now recovers four more words without regressing a previously
+matching word. The supplied-record arm reads stealth kills before character,
+matching the live-input arm's field order. Character packing then precedes the
+symbol-counter initialization and seed packing. The newly exact words are
+800d0a7c, 800d0a80, 800d0af0 and 800d0af4. All 968 bytes from 800d0af0 through
+800d0eb8 agree, including branches, with SHA-256
+36621e465e97f41111bdd41f1023a928faba52c18f7c81abcc9f808ce8075c51.
+Fourteen differences remain around input loads and the name-pointer join.
+The original 128-byte frame is unchanged; the function remains a draft.
+
+The retained nonmatching/trial/menulay.bin/record_code.c SHA-256 is
+f2bde7d798449626e84fab3265792ebb786de2418abcd708a765a83bb30c0426;
+text SHA-256 is
+5827fcf5df35dabdf2019ef775906dc9725815c2c13439f075dd56567e7d779c.
+The ordinary and diagnostic objects agree, SHA-256
+4ff071c9cba141bf229b6a4c0b160b46fd56ab9f2db5ed0380f0349dcb3c025e.
+Ignored .build/record-stage-lifetime-20261204/evidence.json records image and
+source hashes, every changed/remaining word and the exact suffix comparison.
+
+The compiler evidence separates two effects previously entangled in packing
+order. With character packing before count initialization, the kill byte has
+three references over 36 instructions; the stage byte has four over 97. GCC's
+global priority formula ranks kills first, exchanging S3/S4. Reading the supplied
+kill byte before character extends its life to 37 instructions, reversing that
+priority while retaining the original packing schedule. Its later spill remains
+at SP+0x50. No fixed registers, dummy uses or frame locals are introduced.
+
+Rejected hypotheses in the same directory retain their identical ordinary and
+diagnostic objects. Computing the encoded stage column after the low checksum
+shortens stage life to 70 instructions and restores saved registers, but moves
+the XOR/mask early and changes checksum scheduling. Separating the checksum
+accumulator still moves that column early and emits 1,268 bytes. Reading live
+kills before time/effort extends kill life to 38 but changes load/spill order and
+copy scratches. A common name-pointer assignment after the adopted field-order
+change still spills the pointer and emits 1,256 bytes. The remaining work is the
+input join, not the now-exact packing or suffix.
+
+The accompanying LoadMissionActors investigation retains its 92-word draft.
+Ignored .build/mission-range-priority-20261204/evidence.json includes ordinary
+and diagnostic comparisons for named half-distance, earlier AI resets, a mutable
+working distance, recognition-first field initialization, and retraces of prior
+actor-kind reuse and signed division. The named value survives CSE; actual
+sched1 ready lists show the same instruction order for named half-distance,
+table-candidate reuse and actor-kind reuse. The latter's global allocation makes
+the subsequent shift movement possible; it is not evidence of different sched1
+priorities. Earlier resets emit canonical text. The other new range forms do
+not recover the original registers. No loader source change is retained.
+
+GCC 2.8.0 also emits the canonical loader's 1,068-byte text, SHA-256
+dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba,
+identically to 2.8.1. This diagnostic uses the same cached pinned 2.8.0 binary
+and flags documented in the preceding camera entry; no compiler profile changes.
+The division retrace identifies a combine-generated USE of pseudo 217, whose
+removed sign-correction definition leaves reload allocating SP+160. The eight
+extra frame bytes occur after the locals and do not explain the original
+64-byte interval before the start vector. No reserved storage is invented.
+
+Read-only ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted through
+docs/compiler-facts.md, tools/{schedtrace,sched-deps,rtldump}.py,
+src/main.exe/{WORLD.C,THINK.C}, src/menu.exe/MAIN.C and include/psxsdk/libgte.h.
+The tools were read, not executed. Its documented unused CreateStage image local
+does not establish the missing T2 loader storage. Cached GCC 2.8.1 sched.c,
+global.c, local-alloc.c, reload1.c and expr.c explain the scheduling/allocation
+mechanisms; the source archive SHA-256 is
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+The ../tenchu-viewer README's sight-range context was consulted at
+677cdc1f37710eec17b0479e7714dc3be09f2003; no implementation was imported.
+Read-only ../tenchu-decomp-glitch-research at
+05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 supplied no new matching evidence.
+The ../tenchu-shinobi-gaisen-pc checkout remains unavailable. No sibling files
+were changed, and no game runtime checks or SDK recovery were performed.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. Logs and the coverage report are in
+.build/record-stage-lifetime-20261204/. Coverage remains 1,466 matching game C
+instances, 34 unmatched instances in 15 families and 20 reviewed handwritten
+game functions. The integrated image continues to use preserved assembly for
+this draft; its separate full byte comparison establishes the four-word gain.
+
 ## Camera reflection coordinate lifetimes (2026-12-04)
 
 Starting at a43f478, UpdateCamera was compared in full at GAME

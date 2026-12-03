@@ -16,7 +16,7 @@
 800d081c	220	DrawTrialCopyCardMissing	Exact C; port-number formatting, optional detail line, acknowledge prompt and panel; transfer missing-card state caller
 800d08f8	104	DrawTrialCardCopyFailure	Exact C; Japanese copy-failed message, acknowledge prompt and panel; transfer failure-state caller
 800d0960	104	DrawTrialCardCopyComplete	Exact C; Japanese copy-complete message, acknowledge prompt and panel; transfer success-state caller
-800d09c8	1264	BuildTrialRecordCode	Complete 1264-byte draft with original 128-byte frame; 20 words differ in name-pointer initialization and seed scheduling; padding loop and complete 800d0b00..800d0eb8 suffix match; exact 64-byte alphabet and 32-byte output buffer
+800d09c8	1264	BuildTrialRecordCode	Complete 1264-byte draft with original 128-byte frame; 14 words differ around the record-input/name-pointer join; padding loop and complete 800d0af0..800d0eb8 suffix match; exact 64-byte alphabet and 32-byte output buffer
 800d0eb8	424	DrawTrialRecordCode	Exact C; six-bit glyph atlas, original lowercase-a classification and single wrap after thirteen glyphs
 800d1060	396	CheckTrialPresetUnlockCode	Exact C; held/pressed sequence unlocks presets 0..13 in save and working flags, rebuilds the available preset list and plays confirmation; exact sequence data
 800d11ec	316	CheckTrialOfficePresetUnlockCode	Exact C; second sequence sets preset 15, verified as office-map mission in default.mhd, rebuilds available list and plays confirmation; exact sequence data

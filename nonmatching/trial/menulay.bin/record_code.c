@@ -10,7 +10,7 @@ void *memcpy(void *destination, const void *source, unsigned int bytes);
     ((((unsigned char)(value) >> (bit)) & 1) << (place))
 
 /* Complete 1264-byte draft with the original 128-byte frame.
- * Eighteen words still differ in name-pointer setup and packing scheduling. */
+ * Fourteen words still differ around the record-input/name-pointer join. */
 int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed)
 {
     int time;
@@ -37,8 +37,8 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
         stage = mission;
         time = record->time_ticks;
         effort = record->effort;
-        character = record->character;
         stealth_kills = record->stealth_kills;
+        character = record->character;
         memcpy(name, record->name, 8);
         name_start = name;
         low = seed & 15;
@@ -57,8 +57,8 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     /* The code uses three little-endian time bytes and both effort bytes. */
     *(int *)time_bytes = time;
     *(unsigned short *)effort_bytes = effort;
-    count = 0;
     character = stealth_kills | character << 6;
+    count = 0;
     encoded_seed = low | high << 4;
 
     /* Keep the three checksum nibbles and their byte groupings intact. */
