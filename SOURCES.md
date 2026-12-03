@@ -1,5 +1,60 @@
 # Provenance
 
+## Mission actor cast-filter scope and shared frame evidence (2026-12-04)
+
+Starting at dad0b1e, the complete campaign LoadMissionActors at
+8002f6f4/1,068 was freshly compared with its ordinary pinned G8 profile.
+Its draft had 99 differing words, including copy registers, cast-filter
+allocation, sight-range scheduling and a 192-byte rather than 256-byte frame.
+Keeping the requested kind in a local belonging to the cast-search scope
+recovers the original pre-loop copy and all seven differing filter words.
+The retained source is nonmatching/game.exe/mission_actors.c; the complete
+196-byte span 8002f980..8002fa44 is now literally equal, including branch targets.
+All seven changed words agree with their original positions. The function still
+has 92 differing words and receives no matching-coverage credit.
+
+Source SHA-256 is
+af0bafa76de3a0547c5d3badfb297c1a481a103d5e38b1e69c0b3b3752c9b036;
+text SHA-256 is
+dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba.
+The ordinary and diagnostic -da objects are identical, SHA-256
+2df2f2da59795ae22efa070a021bfc014d002ea143574a50956d4cf42d877e02.
+Ignored .build/mission-actor-layout-20261204/evidence.json records the pinned
+image hashes, sources, comparisons and the seven changed addresses.
+
+The trial module's 312-byte LoadMissionActors at 800cc53c retains the same start
+vector at SP+0x50 as campaign. Its unused SP+0x60..0xe0 interval coincides with
+campaign's live filename buffer. A trial candidate retaining char path[128]
+emits 312 bytes and a 168-byte frame, leaving a 64-byte deficit in both builds.
+This supports a shared declaration surviving the trial's omitted file-loading
+path; it does not explain SP+0x10..0x50 or establish the original full local
+declarations. The candidate remains ignored and no unused storage is added to
+the tracked trial source.
+
+Individual rejected campaign hypotheses narrow the remaining allocation issue.
+A short kind or narrowed comparison shortens the body and changes saved
+registers. An explicitly guarded do loop adds address work. Reusing the outer
+kind for recognition distance recovers the bulk-copy registers and final
+schedule, but changes the filter registers and exchanges the recognition and
+division-constant registers. Reusing the table candidate, moving the notice
+clear, extracting the range initializer and introducing an early half-distance
+local all leave the retained text unchanged. Signed division by two adds eight
+frame bytes and changes the final prefix. No such candidate is adopted.
+
+Read-only ../tenchu-decomp/src/main.exe/WORLD.C::CreateStage at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies lifecycle/local-layout context,
+but its demo symbols do not establish T2's missing 64 bytes. No sibling code or
+type is imported. Compiler evidence comes from the ordinary/diagnostic outputs
+and the already recorded GCC 2.8.1 local-alloc.c source. No profile, SDK source,
+runtime check or humanisation pass is added. Coverage remains 1,466 matching game
+C instances, 34 drafts and 20 reviewed handwritten functions.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. Both logs are retained in the evidence directory. Preserved
+assembly still supplies the unmatched body in the integrated build; the separate
+full-function comparison above establishes this source increment's limited scope.
+
 ## Record input and camera component-selection evidence (2026-12-04)
 
 Starting at f4bc7bd, six individual BuildTrialRecordCode hypotheses were compiled

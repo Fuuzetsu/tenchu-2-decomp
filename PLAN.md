@@ -16,7 +16,23 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
-The latest record-input and camera-selection investigations add no matches.
+The campaign actor-loader draft now recovers its complete 196-byte cast-filter
+sequence at 8002f980..8002fa44. A search key local to the placement's scan retains
+the original pre-loop copy and closes seven differing instruction words. The
+complete 1,068-byte function still has 92 differing words and a 192-byte frame
+instead of 256; copy registers, sight-range setup and frame layout remain open.
+The trial/campaign originals both place the start vector at SP+0x50. Trial also
+reserves the interval occupied by campaign's 128-byte filename buffer. Retaining
+that declaration in a diagnostic trial draft explains 128 of its 192 extra bytes,
+but leaves the common SP+0x10..0x50 interval unexplained; the trial source is not
+changed. Evidence and compiler traces are in .build/mission-actor-layout-20261204/.
+Continue the loader's remaining arithmetic/register lifetimes and shared frame;
+do not count the recovered subsequence as a function match. All thirteen image
+comparisons, 43 build-tool tests and Python lint/format checks pass. Coverage
+remains 1,466 matching game C instances, 34 drafts and 20 reviewed handwritten
+functions, with matching still ahead of broad humanisation.
+
+The preceding record-input and camera-selection investigations add no matches.
 Separate complementary input guards and signed kill-count storage both emit the
 earlier common-pointer record draft. Keeping the pointer through the first
 checksum byte preserves S2 but spills the encoded seed and enlarges the frame.

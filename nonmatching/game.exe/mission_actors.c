@@ -35,9 +35,10 @@ void LoadMissionActors(short character, short map)
         placement = &ActorPlacements[i];
         kind = placement->kind;
         if (kind != -1) {
+            int search_kind = kind;
             placement->kind = -1;
             for (j = 0; (value = MapActorKinds[map][character][j]) != -1; j++) {
-                if (value == kind) {
+                if (value == search_kind) {
                     placement->kind = value;
                     break;
                 }
