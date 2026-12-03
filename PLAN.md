@@ -115,7 +115,7 @@ case initializes all positions/counts before writing their patrol commands.
 This representation follows the T2 patrol consumers; the original declaration
 is unknown. Evidence is .build/placement-reset-reasoning-20261203/. The shared
 patrol representation also resolves the related actor editor's frame above.
-Current game coverage is 1,463 matching C instances, 37 drafts and 20 reviewed
+Current game coverage is 1,464 matching C instances, 36 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -131,9 +131,22 @@ V0 and the alignment/end values use V1. This closes the last 98 differing words
 in each controller. include/save_copy.h describes the aligned and unaligned
 transfer units; allocation tails remain untouched. Both sources move out of
 nonmatching/ into src/ and config/units.json. Evidence is
-.build/card-copy-flow-reasoning-20261203/. Continue with the related trial
-progress-save controller, then the remaining individual matches. No fixed
+.build/card-copy-flow-reasoning-20261203/. The related trial progress-save recovery follows below; continue the remaining
+individual matches. No fixed
 register, dummy operation, compiler exception or runtime check is introduced.
+
+UpdateTrialProgressSave now also matches all 5,144 text bytes, its 236-byte
+switch tables and its 104-byte frame. Applying the recovered payload/cleanup
+cursor lifetimes and expanding the shared preparation into its two real paths
+resolves both copy loops and the creation-path schedule. The final twelve
+opening-word differences require preserving the repeat-tick reset before reading
+the page-initialization flag. Two local volatile views express that observed
+access order without changing other consumers' declarations. Making the shared
+fields globally volatile instead changes RunTrialMenu's signed load and schedule
+and is rejected. This is an inferred local access contract, not evidence of
+asynchronous updates or original variable qualifiers. The source moves to src/
+and config/units.json. Evidence is .build/progress-save-reasoning-20261203/.
+Continue the three remaining trial/menulay.bin drafts and other game matches.
 
 The intervening physics, terrain-chunk and record-code reviews add no matches.
 A position snapshot gives physics the wrong frame and extra copies. Terrain's

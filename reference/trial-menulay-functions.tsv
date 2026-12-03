@@ -22,7 +22,7 @@
 800d11ec	316	CheckTrialOfficePresetUnlockCode	Exact C; second sequence sets preset 15, verified as office-map mission in default.mhd, rebuilds available list and plays confirmation; exact sequence data
 800d1328	164	CheckTrialPresetEditUnlockCode	Exact C; triangle-held sequence enables saved/live preset editing; page-four list cycling skips list one without this flag; exact sequence data
 800d13cc	48	CheckTrialMenuUnlockCodes	Exact C; calls all three handlers from the play-list and edit-list controllers
-800d13fc	5144	UpdateTrialProgressSave	Complete 5148-byte readable draft against 5144 original; full progress-save creation/overwrite/format/retry/abandon flow; entry scheduling and payload-copy registers differ; exact 16-byte state and 35-byte filename/title data
+800d13fc	5144	UpdateTrialProgressSave	Complete matching 5144-byte C and 236-byte switch data in src/trial/menulay.bin/progress_save.c; shared payload/cleanup cursors and ordered entry reset/read; original 104-byte frame; state and filename/title data remain separately owned
 800d2814	676	InitTrialProgressSaveHeader	Exact C; progress-save callers supply header/title format; single-frame flag with all three icon frames copied, reserved bytes untouched; palette/icon asset spans remain preserved
 800d2ab8	108	UpdateTrialResultsSave	Exact C; main page-eight dispatch chooses mission-file or progression saving and returns to play list when finished or saving disabled
 800d2b24	4184	UpdateTrialMenuCardTransfer	Exact C; directory/settings refresh, full mission read/checksum, save/copy/format/create flows, source/destination port restoration and acknowledged notices; original separate refresh/accept writes retained

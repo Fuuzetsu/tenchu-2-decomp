@@ -14237,6 +14237,18 @@
       "functions": [
         "UpdateTrialBriefingPage"
       ]
+    },
+    {
+      "start": "0x5134",
+      "size": 5144,
+      "source": "src/trial/menulay.bin/progress_save.c",
+      "functions": [
+        "UpdateTrialProgressSave"
+      ],
+      "rodata": {
+        "start": "0x100",
+        "size": 236
+      }
     }
   ],
   "menu/movie.bin": [

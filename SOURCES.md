@@ -1,5 +1,55 @@
 # Provenance
 
+## Trial progress-save controller complete match (2026-12-03)
+
+Starting from d909585, UpdateTrialProgressSave matches all 5,144 text bytes at
+800d13fc..800d2814 in Japanese trial/menulay.bin and all 236 switch-data bytes at
+800cc3c8. The 104-byte frame is unchanged. Primary evidence is the original
+module pinned in config/images.json and its already reviewed page dispatcher.
+The source moves to src/trial/menulay.bin/progress_save.c; config/units.json now
+owns its code and both switch tables. Existing state and title/filename units
+remain separate.
+
+The MENU/SAVE recovery applies to both progress-save payload preparations:
+explicit aligned/unaligned sixteen-byte transfers and an eight-byte tail,
+shared destination/data/alignment locals, and reuse of the data cursor for
+buffer cleanup. Expanding the former preparation helper into its two call sites
+also recovers the create-result schedule. The complete nonvolatile candidate is
+5,144 bytes with exact switch data and only twelve different words, all at entry.
+Everything from 800d1434 onward already matches.
+
+The original entry resets the repeat counter before reading the page-init flag.
+GCC 2.8.1 sched.c:830 true_dependence allows the ordinary disjoint accesses to
+exchange order. Two local volatile pointer views preserve the observed reset,
+read and conditional clear sequence; their addresses are ordinary symbol
+references, with no added load, store, barrier instruction or fixed register.
+This is an inferred access contract for this entry sequence, not a claim that
+these variables change asynchronously or were originally declared volatile.
+A broader volatile declaration is rejected: compiling the existing RunTrialMenu
+with it produces 2,216 instead of 2,204 bytes, changes the signed repeat-count
+load and reorders page initialization. The actual shared declarations and the
+matching dispatcher remain unchanged. A nonvolatile typed page-flags view leaves
+the original twelve-word difference unchanged.
+
+Ignored .build/progress-save-reasoning-20261203/ retains the separate candidates,
+complete comparisons, compiler dumps, evidence.json and required-check logs.
+The copied block layouts come from the preceding T2 controller recovery in
+include/save_copy.h. Read-only T1 reference paths and revision are recorded in
+that entry; no additional sibling code is imported here. This recovery does not
+add SDK implementations, compiler options, padding or game runtime checks.
+
+Coverage rises by one game function and 5,144 code bytes to 1,464 matching C
+instances and 36 drafts. trial/menulay.bin now has 24 matching functions and
+three remaining drafts: mission play, mission edit and record-code generation.
+The separate 20 handwritten game functions, 36 retained SDK instances, data
+boundaries and unfinished humanisation scope are unchanged.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format for 302
+Python files. The canonical diagnostic -da object equals the ordinary object,
+SHA-256 ebf25d3b7b3e33c8ee130024926943196e6f7b78c259fb21ba47be900fe3e652.
+Evidence records the source, text and switch-data hashes.
+
 ## Menu and standalone save controllers complete matches (2026-12-03)
 
 Starting from a6f64b0, UpdateMenuCardSave now matches all 4,096 bytes at

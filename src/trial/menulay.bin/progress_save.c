@@ -3,6 +3,7 @@
 #include "memory.h"
 #include "audio.h"
 #include "pad.h"
+#include "save_copy.h"
 
 int sprintf(char *destination, const char *format, ...);
 int strcmp(const char *first, const char *second);
@@ -41,34 +42,22 @@ static inline void DrawProgressSaveFormatting(void)
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_KEEP_INSERTED], 0, -10, -1);
 }
 
-static inline void PrepareProgressSaveWrite(void)
-{
-    TrialProgressSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
-    InitTrialProgressSaveHeader((MenuCardFileHeader *)TrialProgressSaveBuffer,
-                               TrialProgressSaveTitle);
-    /* The rest of the 8 KiB allocation is left untouched. */
-    __builtin_memcpy(TrialProgressSaveBuffer + MENU_SAVE_PAYLOAD_OFFSET,
-                     SaveState, sizeof(GameSaveState));
-    MenuCardPort = 0;
-    __builtin_memcpy(MenuCardFileName, TrialProgressSaveFileName,
-                     sizeof(TrialProgressSaveFileName));
-    MenuCardTransferOffset = 0;
-    MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
-    MenuCardOperation = MENU_CARD_OP_WRITE;
-    MenuCardTransferBuffer = TrialProgressSaveBuffer;
-    MenuCardFlags[MenuCardPort] |= MENU_CARD_WRITE_PENDING;
-}
-
 /* Preset records share the campaign save on card slot one. The results-save
  * dispatcher waits for RETURN_CALLER; the ordinary pending return is page 7. */
 int UpdateTrialProgressSave(void)
 {
     char message[64];
     int file_index;
+    char *destination;
+    const char *data;
+    unsigned int alignment;
+    volatile short *repeat_ticks = &TrialMenuRepeatTicks;
+    volatile int *initialize_page = &TrialMenuInitializePage;
 
-    TrialMenuRepeatTicks = 0;
-    if (TrialMenuInitializePage) {
-        TrialMenuInitializePage = 0;
+    /* Keep the input reset before the page-initialization handoff. */
+    *repeat_ticks = 0;
+    if (*initialize_page) {
+        *initialize_page = 0;
         TrialProgressSavePhase = TRIAL_PROGRESS_INIT;
     }
     DrawBackground(TrialMenuPageBackground, 2047);
@@ -86,8 +75,9 @@ int UpdateTrialProgressSave(void)
         case TRIAL_PROGRESS_FINISHED:
             break;
         default:
-            if (TrialProgressSaveBuffer) {
-                vfree(TrialProgressSaveBuffer);
+            data = TrialProgressSaveBuffer;
+            if (data) {
+                vfree((void *)data);
                 TrialProgressSaveBuffer = 0;
             }
             TrialProgressSavePhase = TRIAL_PROGRESS_MISSING;
@@ -104,8 +94,9 @@ int UpdateTrialProgressSave(void)
     }
     switch (TrialProgressSavePhase) {
     case TRIAL_PROGRESS_INIT:
-        if (TrialProgressSaveBuffer) {
-            vfree(TrialProgressSaveBuffer);
+        data = TrialProgressSaveBuffer;
+        if (data) {
+            vfree((void *)data);
             TrialProgressSaveBuffer = 0;
         }
         /* The live checksum changes before any write confirmation. */
@@ -218,7 +209,40 @@ int UpdateTrialProgressSave(void)
         SyncMenuMemoryCard(0);
         if (!MemCardCreateFile(0, TrialProgressSaveFileName, 1)) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WRITE;
-            PrepareProgressSaveWrite();
+            TrialProgressSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
+            InitTrialProgressSaveHeader((MenuCardFileHeader *)TrialProgressSaveBuffer,
+                                       TrialProgressSaveTitle);
+            /* The rest of the 8 KiB allocation is left untouched. */
+            destination = TrialProgressSaveBuffer + MENU_SAVE_PAYLOAD_OFFSET;
+            data = (const char *)SaveState;
+            alignment = (unsigned int)destination & 3;
+
+            if (alignment) {
+                do {
+                    *(SaveUnalignedCopyBlock *)destination =
+                        *(const SaveUnalignedCopyBlock *)data;
+                    data += sizeof(SaveUnalignedCopyBlock);
+                    destination += sizeof(SaveUnalignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            } else {
+                do {
+                    *(SaveAlignedCopyBlock *)destination =
+                        *(const SaveAlignedCopyBlock *)data;
+                    data += sizeof(SaveAlignedCopyBlock);
+                    destination += sizeof(SaveAlignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            }
+            *(SaveCopyTail *)destination = *(const SaveCopyTail *)data;
+            MenuCardPort = 0;
+            __builtin_memcpy(MenuCardFileName, TrialProgressSaveFileName,
+                             sizeof(TrialProgressSaveFileName));
+            MenuCardTransferOffset = 0;
+            MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
+            MenuCardOperation = MENU_CARD_OP_WRITE;
+            MenuCardTransferBuffer = TrialProgressSaveBuffer;
+            MenuCardFlags[MenuCardPort] |= MENU_CARD_WRITE_PENDING;
         } else
             TrialProgressSavePhase = TRIAL_PROGRESS_FAILED;
         break;
@@ -237,7 +261,40 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSavePhase = TRIAL_PROGRESS_WRITE;
                 TrialProgressSaveChoice = MENU_CARD_NO;
                 PlaySoundEffect(2, 127);
-                PrepareProgressSaveWrite();
+                TrialProgressSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
+                InitTrialProgressSaveHeader((MenuCardFileHeader *)TrialProgressSaveBuffer,
+                                           TrialProgressSaveTitle);
+                /* The rest of the 8 KiB allocation is left untouched. */
+                destination = TrialProgressSaveBuffer + MENU_SAVE_PAYLOAD_OFFSET;
+                data = (const char *)SaveState;
+                alignment = (unsigned int)destination & 3;
+
+                if (alignment) {
+                    do {
+                        *(SaveUnalignedCopyBlock *)destination =
+                            *(const SaveUnalignedCopyBlock *)data;
+                        data += sizeof(SaveUnalignedCopyBlock);
+                        destination += sizeof(SaveUnalignedCopyBlock);
+                    } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                      sizeof(SaveCopyTail));
+                } else {
+                    do {
+                        *(SaveAlignedCopyBlock *)destination =
+                            *(const SaveAlignedCopyBlock *)data;
+                        data += sizeof(SaveAlignedCopyBlock);
+                        destination += sizeof(SaveAlignedCopyBlock);
+                    } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                      sizeof(SaveCopyTail));
+                }
+                *(SaveCopyTail *)destination = *(const SaveCopyTail *)data;
+                MenuCardPort = 0;
+                __builtin_memcpy(MenuCardFileName, TrialProgressSaveFileName,
+                                 sizeof(TrialProgressSaveFileName));
+                MenuCardTransferOffset = 0;
+                MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
+                MenuCardOperation = MENU_CARD_OP_WRITE;
+                MenuCardTransferBuffer = TrialProgressSaveBuffer;
+                MenuCardFlags[MenuCardPort] |= MENU_CARD_WRITE_PENDING;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
                 PlaySoundEffect(3, 127);
@@ -253,7 +310,8 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSavePhase = TRIAL_PROGRESS_COMPLETE;
             else
                 TrialProgressSavePhase = TRIAL_PROGRESS_FAILED;
-            vfree(TrialProgressSaveBuffer);
+            data = TrialProgressSaveBuffer;
+            vfree((void *)data);
             TrialProgressSaveBuffer = 0;
         }
         break;
