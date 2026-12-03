@@ -96,6 +96,21 @@ text identically. Evidence is .build/edit-drawing-count-20261204/evidence.json.
 The useful next constraint is preserving the two promotions and original
 spills without the color macros' scheduling barriers.
 
+The follow-up edit-list probes remain rejected. Separate RGB parameters emit
+the prior display-snapshot text identically; capturing the macro's intensity
+adds eight bytes; ordered font-pointer reads retain the wrong spills. A typed
+pointer-to-pointer color helper reproduces the prior comma-expression result.
+Combining the preset loop's two bounds emits the unchanged canonical 5,036
+bytes, while grouping the selected title does not restore the second promotion.
+Grouping just the preset row loop spills the sprite; naming its table pointer
+rematerializes the table at individual uses instead of the original preheader.
+Evidence is .build/edit-drawing-review-20261204/evidence.json. Both inline and
+macro color forms hoist the same loop invariants, but their later live ranges
+and scheduling differ. Preserve the canonical draft; the remaining constraint
+is the original first-color/loop-font address lifetimes alongside the raw count,
+not a missing row-limit test or a reason to add volatile accesses. No matching
+coverage or implementation changes result from these probes.
+
 Reusing the record encoder's incoming seed for its packed return value keeps
 that value in T7 and spills both the name pointer and kill byte. Its 1,268-byte
 body and 136-byte frame are rejected; the tracked fourteen-word draft stays

@@ -1,5 +1,57 @@
 # Provenance
 
+## Edit-list title, color and loop allocation constraints (2026-12-04)
+
+Starting at 64cfe9b, UpdateTrialMissionEditList in trial/menulay.bin remains
+nonmatching at 800cdbf0/5072. The fresh unchanged canonical snapshot emits
+5,036 bytes with a 128-byte frame, text SHA-256
+093b06caeea0400c32608dbfb1741c12ab707065913119c3ace609901d727a50.
+The original complete span hashes to
+859145c7d273cea85f8cb14073a177a7cd1bf4721bad6bb4efdae9ea04503173.
+The image hash is verified against config/images.json. No draft is promoted.
+
+Ignored .build/edit-drawing-review-20261204/evidence.json collects eight
+individual source hypotheses and the fresh baseline. Each entry records source,
+text and object hashes, complete-span comparison, frame size and retained
+ordinary/diagnostic object equality. The adjacent per-topic directories retain
+source and compiler dumps; original/compiled listings are in .build/match/.
+
+Separate RGB parameters reproduce the prior unsigned display-snapshot text
+exactly (5,092 bytes/frame 144). Capturing a byte intensity inside the color
+statement macro emits 5,132 bytes/frame 128; it retains S6/SP+0x54 for the count
+but not the original font/color registers or marker delay slots. Locally volatile
+font-pointer reads retain the count spill and lose the original branch-delay
+argument. A typed GsSPRITE ** color owner preserves all three pointer reloads,
+but reproduces the rejected comma-expression text exactly (5,092/frame 144).
+These results provide no basis for a volatile declaration or helper change.
+
+Combining the preset row count and four-row limits in its for condition emits
+byte-identical canonical text. Grouping the selected title's color and draw in
+one operation still leaves only one count promotion and different saved
+registers (5,036/frame 128). Grouping just the row loop retains a late promotion
+but spills the sprite (5,048/frame 128). A named row-table pointer assigned after
+the selected-title draw instead rematerializes at individual row uses, retaining
+the count spill and larger frame (5,100/frame 144). None matches.
+
+Compiler loop dumps show the same invariant-hoist decisions for inline and
+macro colors; the later allocation and instruction scheduling differ. The
+original uses a separate first-color address and loop-font base, retains raw
+count through the title call, then stores its signed row bound at SP+0x54.
+The inline display-snapshot form overlaps the raw count with the hoisted table
+pointer; the color-macro form avoids that overlap but has wrong color scheduling.
+This is an allocation constraint, not evidence of missing drawing behavior.
+
+Read-only T1 docs/matching-cookbook.md and include/psxsdk/libgpu.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied loop-hoisting, operation-macro
+and RGB-expression precedents. Cached GCC 2.8.1 cse.c was read for loop-note
+and branch-path boundaries; its GNU archive SHA-256 remains
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+No sibling implementation, compiler option or SDK code is changed. Only these
+plan/provenance notes change, so implementation gates are not rerun. Coverage
+remains 1,466 matching game C instances, 34 drafts and twenty reviewed handwritten
+functions. No runtime checks or humanisation pass ran; the existing unused-stack
+source-convention question remains unanswered.
+
 ## Loader address generation and record pointer allocation (2026-12-04)
 
 Starting at 8ab409e, six individual diagnostic hypotheses were compiled with
