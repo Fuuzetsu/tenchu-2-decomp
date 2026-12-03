@@ -110,6 +110,27 @@ Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
 Ruff lint/format checks for 302 Python files.
 
+UpdateMenuCardSave's request order now recovers both write-submission paths and
+the two separate format-completion flag stores. Selecting the port before the
+filename copy retains the original later port reload; marking the directory for
+refresh before publishing the accept request preserves the intermediate flag
+store. No volatile accesses are needed. The draft now emits the original 4,096
+bytes and exact 184-byte switch data, with 98 differing words confined to its two
+payload copies. GCC allocates the alignment temporary locally in V0 before
+assigning the source/destination cursors, explaining their remaining rotation.
+Typed payloads and explicit chunk loops do not fix it and are not adopted.
+Evidence is .build/card-save-reasoning-20261203/. This adds no matching coverage.
+Continue individual matches, including the related mission-play request sequence.
+
+The intervening physics, terrain-chunk and record-code reviews add no matches.
+A position snapshot gives physics the wrong frame and extra copies. Terrain's
+first-tile branch structure improves its seed address but leaves a second cell
+cursor and an unexplained sixteen-byte frame interval; bitfield and row-offset
+views do not resolve them. Reusing the record encoder's name cursor for time
+serialization or its terminator does not recover the input register lifetimes.
+These hypotheses remain ignored under .build/*-reasoning-20261203/; no padding,
+fixed registers, compiler exceptions or runtime checks are introduced.
+
 The mission-edit list's locked-preset rejection now precedes its ordinary
 confirmation cases. This restores the original index reloads and settings-copy
 address registers. Separate delete/copy cases retain the original equality tests.

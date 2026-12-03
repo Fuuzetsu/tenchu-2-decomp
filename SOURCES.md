@@ -1,5 +1,62 @@
 # Provenance
 
+## Menu save request ordering (2026-12-03)
+
+Starting from 86aaca1, UpdateMenuCardSave at 8010da98..8010ea98 in Japanese
+MENU.EXE now emits the original 4,096-byte size and exact 184-byte switch data.
+The image SHA-256 is
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8.
+The source remains nonmatching/menu.exe/card_save.c: 98 instruction words differ,
+all within 8010e018..8010e0d8 and 8010e3d4..8010e494. This adds no matching,
+SDK or humanisation coverage.
+
+Both write paths select MenuCardPort before copying the filename. GCC's BLKmode
+copy invalidates the known port value during common-subexpression elimination,
+while later scheduling places the store after the copy. This recovers the
+original port reload and complete write-request sequence without volatility.
+The format-completion path marks CHECK_AGAIN before publishing the accept request,
+preserving both flag stores and their original scheduling. These three statement
+moves are the only adopted source changes.
+
+For each remaining payload copy, local allocation puts the alignment temporary
+in V0 before global allocation assigns source/destination cursors to V1/A0.
+The original instead uses V1 for alignment and V0/A0 for destination/source.
+Character payload records, header/payload member assignment, named cursors and
+explicit aligned/unaligned chunk loops do not resolve this. Volatile port access
+reproduces the request sequence but is superseded by ordinary source ordering;
+volatile flags introduce extra loads and are rejected. No new type, helper,
+padding, fixed register or compiler-profile change is retained.
+
+Read-only ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies compiler-method references in
+docs/matching-cookbook.md (memory dependencies, block moves and allocation).
+src/main.exe/MEMCARD.C, SaveSI.c and memcard.h, plus src/trial.exe/card.h, describe
+different card services and provide no imported T2 body. The explicit chunk-copy
+hypothesis follows SaveSI.c but is rejected here. Cached GCC 2.8.1 cse.c,
+local-alloc.c, global.c, expr.c and config/mips/mips.c explain the observed
+invalidation and copy expansion; no SDK implementation is investigated.
+
+Ignored .build/card-save-reasoning-20261203/ retains the individual hypotheses,
+compiler dumps, canonical comparison and evidence.json. Diagnostic -da compilation
+produces the identical ordinary pinned G8 object. Canonical hashes are:
+source d870482ada16a302f4d2ef705a1533c82d14502b7853d99a04eb87f22158e22f;
+text fad54f74b9c4d732d7661ced07c97fee272badeb52612d8d635b599053a09dfc;
+object d61ca73e6b0f3cd87b94d8bbff9014bc6c9f5ebcc39f102683ed3f658783d874.
+
+The preceding individual physics/terrain/record investigations also remain
+nonmatching. Their ignored evidence is .build/physics-reasoning-20261203/,
+.build/terrain-chunk-reasoning-20261203/ and .build/record-reasoning-20261203/.
+T1 src/main.exe/HUMAN.C (DefaultActionHumanoid), src/trial.exe/BuildTrialTerrainModel.c,
+src/main.exe/load_font_image_into_global.c and initialise_font.c at the same
+revision do not establish the unexplained T2 frame storage. No sibling code or
+artificial padding is imported from those reviews. Record pointer/terminator
+experiments retain incorrect register lifetimes. PLAN.md records the remaining
+questions; no game runtime checks are added or run.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. The draft remains outside the matching manifest.
+
 ## Story-map loader complete match (2026-12-03)
 
 Starting from 3233cdd, LoadStoryMap now matches all 4,868 bytes at
