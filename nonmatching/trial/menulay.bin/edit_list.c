@@ -195,9 +195,14 @@ int UpdateTrialMissionEditList(void)
         if (choice == 1) {
             TrialMenuEditListPhase = TRIAL_TRANSFER_ACTIVE | TRIAL_TRANSFER_COPY_ACCEPT_SOURCE;
             if (TrialMenuEditListIndex >= 2) {
+                unsigned int flags;
                 MenuCardPort = TrialMenuEditListIndex - 2;
+                flags = MenuCardFlags[TrialMenuEditListIndex - 2];
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
-                MenuCardFlags[TrialMenuEditListIndex - 2] |= MENU_CARD_ACCEPT_PENDING;
+                /* Keep the port selection and its publication around the
+                 * request setup; one store disappears after allocation. */
+                MenuCardPort = TrialMenuEditListIndex - 2;
+                MenuCardFlags[TrialMenuEditListIndex - 2] = flags | MENU_CARD_ACCEPT_PENDING;
                 SetEditMissionReadBuffer();
             }
             TrialMenuCopyDestinationPort = 0;
@@ -205,9 +210,12 @@ int UpdateTrialMissionEditList(void)
         } else if (choice == 2) {
             TrialMenuEditListPhase = TRIAL_TRANSFER_ACTIVE | TRIAL_TRANSFER_COPY_ACCEPT_SOURCE;
             if (TrialMenuEditListIndex >= 2) {
+                unsigned int flags;
                 MenuCardPort = TrialMenuEditListIndex - 2;
+                flags = MenuCardFlags[TrialMenuEditListIndex - 2];
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
-                MenuCardFlags[TrialMenuEditListIndex - 2] |= MENU_CARD_ACCEPT_PENDING;
+                MenuCardPort = TrialMenuEditListIndex - 2;
+                MenuCardFlags[TrialMenuEditListIndex - 2] = flags | MENU_CARD_ACCEPT_PENDING;
                 SetEditMissionReadBuffer();
             }
             TrialMenuCopyDestinationPort = 1;

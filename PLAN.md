@@ -32,6 +32,21 @@ encoder, then the other remaining engine/standalone matches before humanisation.
 All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
 checks pass; logs are in the same evidence directory. No game runtime checks ran.
 
+The edit-list draft now recovers both card-copy requests with the same repeated
+port-selection pattern. It snapshots the flags before setting the accept
+operation, republishes the port, then writes the pending flag. The 108-byte and
+104-byte request sequences agree exactly at their current draft offsets; all
+59 changed instruction words agree with their corresponding original words,
+including temporary-register improvements outside those sequences. The full
+function still emits 5,036 of 5,072 bytes with its 128-byte frame and remains
+nonmatching. A shared count/choice integer retains only half of the desired
+count extension and is rejected. Evidence is
+.build/edit-copy-publication-20261204/. Continue from the unresolved drawing
+count/table/layout lifetimes and the remaining instruction scheduling; this
+increment adds no matching or humanisation coverage.
+All thirteen exact image comparisons, 43 build-tool tests and Python lint/format
+checks pass, with logs in the same evidence directory.
+
 Separating the edit list's input/drawing count lifetimes still lets CSE reuse
 the promoted count, and reusing the record name cursor for symbol output spills
 the encoded seed. Neither matches or changes tracked implementation. Their

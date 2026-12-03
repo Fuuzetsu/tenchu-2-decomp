@@ -1,5 +1,57 @@
 # Provenance
 
+## Mission-edit copy-request recovery (2026-12-04)
+
+Starting at 0df6e16, nonmatching/trial/menulay.bin/edit_list.c recovers the two
+card-copy request sequences in UpdateTrialMissionEditList, 800cdbf0/5,072.
+The function remains a 5,036-byte draft with a 128-byte frame and receives no
+matching credit. The JP module input is pinned in config/images.json, SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266.
+
+The repeated port assignment recovered in src/trial/menulay.bin/play_list.c
+provides a specific source hypothesis for both early port addresses. Keeping
+the two port stores adjacent apart from the flag read does not recover them.
+Placing the accept-operation write between the stores restores their lifetimes;
+moving the flag snapshot before that operation recovers the first request's
+later operation-address load. Both branches now use plain scalar assignments:
+select port, read flags, set operation, republish port, commit flags, then copy
+the selected filename and set the mission transfer buffer/offset/size. No new
+type view, volatile access, fixed register or compiler exception is introduced.
+
+The original 800ce3fc..800ce468 sequence (108 bytes) equals the draft's
+800ce400..800ce46c; original 800ce494..800ce4fc (104 bytes) equals draft
+800ce498..800ce500. These are literal byte comparisons, including call targets.
+The four-byte displacement is part of the still-unmatched surrounding body.
+The changed temporary-register demand also recovers the original register words
+in settings/sprite copies, result stores and the preset-loop bound. All 59 words
+changed from the preceding draft equal the corresponding original instruction
+words, whose addresses are recorded individually in the evidence. Equal shifted
+subsequences do not establish a complete function match.
+
+An additional hypothesis reuses the action/row integer for the positive-count
+test. That emits 5,040 bytes, retains the left-shifted count in a saved register
+and repeats only the right shift before the title call. It does not explain the original's
+two shifts, layout rematerialization or drawing registers and is not adopted.
+The remaining work concerns those drawing lifetimes and other instruction
+scheduling; the complete source remains in nonmatching/.
+
+Ignored .build/edit-copy-publication-20261204/evidence.json records the inputs,
+individual candidates, changed-word mappings and exact request subsequences.
+Ordinary and diagnostic -da objects agree. Final source SHA-256 is
+4eb9048a165bcdebf5026709d9e5c8df4517264be69633a95b6f395925d830f2;
+text SHA-256 is
+093b06caeea0400c32608dbfb1741c12ab707065913119c3ace609901d727a50;
+object SHA-256 is
+83d6d1ff389e50cfbb5608a2007f4586fb012cec7617f256283c1943dee10ec8.
+No additional sibling code is imported. Compiler cse.c was consulted from the
+previously recorded GNU 2.8.1 archive to interpret count-promotion reuse.
+Coverage remains 1,466 matching game C instances, 34 drafts and 20 reviewed
+handwritten functions. SDK recovery, humanisation and data/boundary work are
+unchanged. No game runtime checks are added or run.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 files. The logs are in the evidence directory.
+
 ## Complete mission-play list match (2026-12-04)
 
 Starting at 1009c5547f80206e598efa2b322b9e82fceeaa24, the complete
