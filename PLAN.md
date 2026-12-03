@@ -16,7 +16,24 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
-The latest edit-list count and camera-helper investigations add no matches.
+The latest record-input and camera-selection investigations add no matches.
+Separate complementary input guards and signed kill-count storage both emit the
+earlier common-pointer record draft. Keeping the pointer through the first
+checksum byte preserves S2 but spills the encoded seed and enlarges the frame.
+Moving the padding cursor into the loop removes the original loop-base copy;
+an inline byte helper does not change that result. Statement-macro input tails
+retain duplicate preparation and give the pointer S0. Camera component-wise
+hit/fallback selection adds branches. All seven hypotheses remain ignored in
+.build/record-input-predicates-20261204/ and
+.build/camera-hit-selection-20261204/, with hashes and comparisons recorded.
+The canonical record draft still differs in twenty words. Its next useful
+constraint is retaining the common name pointer without carrying it through the
+seed definition or losing the padding-base copy. T1's verified 2.8.0 reload
+exception addresses a different mechanism and does not justify a new profile
+here. Keep matching before humanisation; coverage remains 1,466 matching game
+C instances, 34 drafts and 20 reviewed handwritten functions.
+
+The preceding edit-list count and camera-helper investigations add no matches.
 Passing the count by reference introduces loop reloads. An unsigned intermediate
 can keep the two promotions separate, but spills the raw count and enlarges the
 frame when the ordinary/error paths retain their original promotion. A promoted

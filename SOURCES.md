@@ -1,5 +1,49 @@
 # Provenance
 
+## Record input and camera component-selection evidence (2026-12-04)
+
+Starting at f4bc7bd, six individual BuildTrialRecordCode hypotheses were compiled
+against trial/menulay.bin 800d09c8/1,264 with the ordinary pinned G0 profile.
+No implementation change is adopted. Ignored
+.build/record-input-predicates-20261204/evidence.json records the hash-checked
+image, source/object/text hashes, sizes and diagnostic-object comparisons.
+
+Separate complementary input guards emit the same 1,260-byte common-pointer
+text as the earlier draft. Making only the kill-count local signed produces
+that same text: byte truncation removes the sign extension and leaves the name
+pointer and kill count tied at three references for reload's spill cost.
+Statement-macro name preparation after each seed path retains duplicate pointer
+setup, raises its count to six references over twelve instructions and assigns
+S0; the result is 1,276 bytes. This is a rejected source hypothesis, not evidence
+that the developers used such a macro.
+
+Using the name pointer for just the first checksum byte gives it four references
+over 28 instructions and retains S2. It also overlaps encoded-seed construction,
+spills that seed and uses a pointer-relative checksum load instead of the original
+SP-relative load. The result is 1,268 bytes with a 136-byte frame. Declaring the
+padding cursor inside the loop gives four references over sixteen instructions,
+assigns S0 and removes the original separate loop-base copy. An inline helper for
+one padding byte emits identical text. Both are 1,260 bytes with 128-byte frames.
+All five traced probes have identical ordinary and diagnostic objects. The
+canonical 1,264-byte, twenty-word nonmatch remains unchanged.
+
+A separate GAME UpdateCamera hypothesis selects each eye component between the
+hit and reflected fallback values. It emits 3,952 instead of 3,916 bytes because
+it adds component-wise branches and changes saved registers. The frame remains
+144 bytes and all sixteen small-data bytes at 8008e9a8 are exact. It is rejected;
+.build/camera-hit-selection-20261204/evidence.json records the complete comparison.
+
+Read-only T1 docs/{compiler-facts,toolchain}.md, flake.nix and
+src/main.exe/{AdtSelect.c,START.C,CAMERA.C,FILEIO.C} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supply compiler and source context.
+T1's demonstrated GCC 2.8.0 exception concerns an address/value reload self-tie,
+not this record encoder's hard-register spill-cost tie. No compiler version,
+profile or sibling code is changed. Existing copy, packing and camera-value
+probe results were reviewed without rerunning their permutation scripts.
+Coverage, SDK recovery and humanisation are unchanged. No runtime checks ran.
+This is a documentation-only increment; git diff --check applies. The required
+implementation checks last passed for ceb6c0b.
+
 ## Edit-count modes and camera scalar lifetimes (2026-12-04)
 
 Starting at 14d6af2, individual hypotheses for UpdateTrialMissionEditList
