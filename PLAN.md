@@ -30,10 +30,12 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
 
-Seventeen instances now have exact **ignored diagnostic candidates**, using T1's
-explicit unused-local convention: GAME main (1), LoadFilePack (5), FindDiscFile
-(5), SetModelColors (3) and SelectMenuFont (3). Every complete text span agrees;
-all three font palettes also agree. These are not integrated matches. The user
+Thirty-one instances now have exact **ignored diagnostic candidates**, using
+T1's explicit unused-local convention. This includes every stack-only family:
+the previous seventeen standalone/shared instances, all eight camera instances,
+both physics instances, both sight instances, the trial terrain chunk and trial
+actor loader. Every complete text span agrees; the three font palettes, both
+camera initializers and terrain corner data also agree. These are not integrated matches. The user
 clarification about this convention is pending because AGENTS.md says to avoid
 compiler-only scaffolding. Do not infer approval from the unanswered question.
 T1's matching-cookbook section 3.19 and START.C/main explicitly use an unused
@@ -42,6 +44,32 @@ the byte intervals without claiming recovered original types or purposes.
 The review index is .build/unused-storage-review-20261204/evidence.json.
 If the convention is accepted, integrate the already exact candidates, run the
 required checks and update coverage; otherwise keep recovering the declarations.
+
+The fourteen new engine candidates and per-image comparisons are in
+.build/engine-unused-storage-20261204/. Physics requires two distinct intervals:
+sixteen bytes before its previous-position vector and eight after it. First-person
+camera storage precedes the target view; endpoint storage precedes the transform
+flag; placement/update storage follows their existing aggregates. The sight gap
+separates player delta from ray origin. Trial terrain retains sixteen bytes
+between tile pointers and bounds; trial actors retain the common sixty-four-byte
+gap and GAME's unused pathname interval. These are measured layouts, not recovered
+original declarations. T1's camera/sight declarations do not establish their types.
+
+Only three instances still have non-stack instruction differences: GAME
+LoadMissionActors, UpdateTrialMissionEditList and BuildTrialRecordCode. The loader's
+reused scan index and three-parameter range setter emit canonical text. Reusing
+its comparison key recovers the copy scratch registers but changes the already
+exact cast-filter instructions, so it is rejected. Evidence is
+.build/mission-half-lifetime-20261204/evidence.json. The first scheduler selects
+ready[0]; later allocation explains the reused-key candidate's shifted arithmetic.
+
+New record probes also remain unadopted. A word-sized packed seed still spills
+the name pointer; using the same pointer for the live-record name source gives it
+five references over twelve instructions and the wrong S0 allocation; an int-return
+address-taking packer retains the unwanted character mask and changes saved
+registers. Evidence is .build/{record-seed-type,record-name-source-lifetime,
+record-addressed-pack}-20261204/. Keep the fourteen-word record draft and its
+exact 968-byte suffix. No tracked implementation or coverage changes are made.
 
 The latest edit-list investigation preserves both original count promotions,
 the raw count in S6, its later bound at SP+0x54 and the 128-byte frame in one

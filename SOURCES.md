@@ -1,5 +1,86 @@
 # Provenance
 
+## Exact engine frame candidates and remaining register constraints (2026-12-04)
+
+Starting at 1c364c5, fourteen more ignored candidates reproduce their complete
+original code spans. They use the same documented unused-storage convention as
+the seventeen candidates below. The user clarification remains unanswered; no
+candidate is integrated, no original local type is claimed, and coverage remains
+1,466 matching game C instances, 34 drafts and twenty reviewed handwritten functions.
+The combined review index is .build/unused-storage-review-20261204/evidence.json.
+It now records 31 exact candidates, leaving three instances with non-stack
+instruction differences: GAME LoadMissionActors and trial/menulay's edit list
+and record encoder. Final humanisation and data ownership remain separate work.
+
+Each family under .build/engine-unused-storage-20261204/ has evidence.json,
+source/object/text hashes and separate per-image original/compiled listings and
+byte comparisons. The pinned compiler, assembler, GP classifications and image
+hashes are unchanged. All fourteen complete text spans agree, totaling 31,932
+bytes; no instruction differences are masked. The two sixteen-byte camera local
+initializers and the sixteen-byte terrain corner initializer also agree.
+
+| Candidate family | Original spans | Unaccessed intervals and original frame |
+| --- | --- | --- |
+| UpdateCamera | GAME 80060ad0/3916; TRIAL 800428e0/3460 | SP+0x78..0x87, after existing aggregates; frame 160 |
+| TransformCameraEndpoints | GAME 8005f538; TRIAL 80041348; 1308 bytes each | SP+0x10..0x1f, before transform flag; frame 80 |
+| SolveCameraPlacement | GAME 8005ff7c; TRIAL 80041d8c; 748 bytes each | SP+0x70..0x7f, after point array; frame 144 |
+| MakeFirstPersonCameraDifference | GAME 80060314; TRIAL 80042124; 1500 bytes each | SP+0x10..0x1f, before target view; frame 136 |
+| UpdateCurrentActorPhysics | GAME 8001d1d8/4416; TRIAL 8001d4dc/4504 | SP+0x18..0x27 before previous vector, SP+0x38..0x3f after it; frame 104 |
+| CheckActorSight | GAME 80031748/1836; trial/datamng 800ce1d0/1840 | SP+0x30..0x3f, between player delta and ray origin; frame 120 |
+| BuildTrialTerrainChunk | TRIAL 8004df98/4536 | SP+0x5e8..0x5f7, between tile pointers and bounds; frame 1680 |
+| LoadMissionActors | trial/datamng 800cc53c/312 | SP+0x10..0x4f before start vector, SP+0x60..0xdf corresponding to GAME pathname; frame 232 |
+
+The candidates declare precisely those unused byte extents, except that the
+trial loader retains the existing GAME char path[128] counterpart for its second
+interval. That correspondence is layout evidence, not proof of a former trial
+declaration. No values are written to these intervals or to existing unwritten
+aggregate members. The original frame and all accessed offsets agree.
+
+Read-only ../tenchu-decomp at verified revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted again:
+src/main.exe/HUMAN.C::SearchTarget, src/main.exe/CAMERA.C::{MakeCameraPosition,
+CameraType1,CameraDirection}, their PSX.SYM annotations, and
+docs/matching-cookbook.md section 3.19. The camera and sight declarations do not
+identify T2's missing locals. The cookbook and START.C/main supply only the
+already documented source-convention precedent. No sibling files were modified.
+
+The independent GAME loader investigation is recorded in
+.build/mission-half-lifetime-20261204/evidence.json. Reusing the scan index for
+half-distance leaves its prior lifetime eliminated; a complete inline setter
+taking the three standing distances also produces canonical text. Both retain
+SHA-256 dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba,
+1,068 bytes, a 192-byte frame and 92 differing words. Reusing the comparison
+search key instead recovers T4..T7 copy scratches, but assigns key/half-distance
+T1 and changes the already exact cast-filter operands. It is not adopted.
+All three diagnostic objects equal their ordinary objects.
+
+The cached GCC 2.8.1 sched.c, local-alloc.c and reload1.c explain these lifetimes;
+their archive provenance is already recorded below. In particular, the scheduler
+selects ready[0], as its last_scheduled_insn = insn = ready[0] assignment shows.
+The half-distance birth priority leaves it after the notice clear in forward
+sched1 order. Reusing an existing variable changes global allocation and the
+subsequent schedule, rather than fixing that first-scheduler order.
+
+Three new record hypotheses remain ignored, with identical ordinary/diagnostic
+objects and full evidence.json in their respective directories:
+
+- .build/record-seed-type-20261204/: a word-sized packed seed with common name
+  preparation still spills the pointer and adds packing masks; 1,264 bytes,
+  77 differing words. Equal length is not a match.
+- .build/record-name-source-lifetime-20261204/: using the name pointer for only
+  the live-record copy preserves the other branch's aligned copy and the common
+  setup placement. Five references over twelve instructions allocate it to S0,
+  rotating seed and input registers; 1,264 bytes, 73 differing words.
+- .build/record-addressed-pack-20261204/: an int-return address-taking actor
+  packer with the current input/packing order still leaves a character mask,
+  removes the kill pseudo from allocation and rotates input saved registers;
+  1,268 bytes. The existing fourteen-word draft remains preferable.
+
+Only plan/provenance documentation is committed. Required implementation checks
+were not rerun for unchanged implementation; all diagnostic verification here
+uses compiler output and complete byte comparisons. No game runtime checks,
+SDK recovery or release work were performed.
+
 ## Unused-frame candidates and edit-list count allocation (2026-12-04)
 
 Starting at b91ffa8, seventeen previously unmatched instances have exact
