@@ -89,7 +89,7 @@ def source_pack(symbols):
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
         '#include "../../src/trial.exe/menu.c"\n'
-        '#include "../../nonmatching/trial.exe/mission_placement_reset.c"\n'
+        '#include "../../src/trial.exe/mission_placement_reset.c"\n'
         + "".join(f'#include "../../{u["source"]}"\n' for u in selected)
     )
     gp = sorted(set(MENU_GP) | {n for u in selected for n in u.get("gp_externs", ())})

@@ -2,31 +2,56 @@
 
 void *memset(void *target, int value, unsigned int bytes);
 
-/* The original has an unexplained 96-byte stack reservation. Keep the complete
- * scalar body here until its ordinary compiler layout is understood. */
+typedef union TrialPatrolCommand {
+    signed char packed;
+    struct {
+        unsigned char direction : 2;
+        unsigned char facing : 2;
+        unsigned char wait : 3;
+        unsigned char stationary : 1;
+    } bits;
+} TrialPatrolCommand;
+
+/* Bit 7 tags a stationary/facing command; the payload is a signed byte. */
+enum { TRIAL_PATROL_STATIONARY = -128 };
+
+static inline int PackTrialPatrolCommand(unsigned char direction,
+                                       unsigned char facing,
+                                       unsigned char wait)
+{
+    TrialPatrolCommand command;
+    command.bits.direction = direction;
+    command.bits.facing = facing;
+    command.bits.wait = wait;
+    command.bits.stationary = 0;
+    return command.packed;
+}
+
+/* Reset placement tags and reserve the player/objective slots. A refresh
+ * changes required kinds without clearing positions or patrols. */
 int ResetTrialMissionPlacements(short reset)
 {
     TrialMapCell *cell = &TrialMapLayout[0][0];
     TrialMapPlacement *placements = TrialMapPlacements;
-    TrialMapPlacement *placement;
     int count = 0, i;
     unsigned char kind;
 
     if (reset) {
-        for (i = 1023; i >= 0; i--, cell++)
+        for (i = 0; i < 1024; i++, cell++)
             cell->placement = 255;
-        for (i = 0, placement = placements; i < 20; i++, placement++) {
-            placement->kind = 255;
-            placement->route_count = 1;
-            memset(placement->route, 0, sizeof(placement->route));
-            placement->row = 0;
-            placement->column = 0;
+        for (i = 0; i < 20; i++) {
+            placements[i].kind = 255;
+            placements[i].route_count = 1;
+            memset(placements[i].route, 0, sizeof(placements[i].route));
+            placements[i].row = 0;
+            placements[i].column = 0;
         }
         placements[0].kind = 0;
         placements[0].route_count = 1;
         placements[0].column = 4;
         placements[0].row = 2;
-        placements[0].route[0] = 0x88;
+        placements[0].route[0] =
+            PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
     }
     switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
     case TRIAL_OBJECTIVE_REACH:
@@ -36,7 +61,8 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 4;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     case TRIAL_OBJECTIVE_ASSASSINATE:
@@ -47,7 +73,8 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 4;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     case TRIAL_OBJECTIVE_ELIMINATE_ALL:
@@ -58,7 +85,8 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 4;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
             placements[1].kind = kind;
         }
         break;
@@ -72,11 +100,13 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 3;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
             placements[2].column = 6;
             placements[2].row = 7;
             placements[2].route_count = 1;
-            placements[2].route[0] = 0x88;
+            placements[2].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     case TRIAL_OBJECTIVE_PROTECT:
@@ -89,11 +119,13 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 3;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
             placements[2].column = 6;
             placements[2].row = 7;
             placements[2].route_count = 1;
-            placements[2].route[0] = 0x88;
+            placements[2].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     case TRIAL_OBJECTIVE_ESPIONAGE:
@@ -106,11 +138,13 @@ int ResetTrialMissionPlacements(short reset)
             placements[1].column = 3;
             placements[1].row = 7;
             placements[1].route_count = 1;
-            placements[1].route[0] = 0x88;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
             placements[2].column = 6;
             placements[2].row = 7;
             placements[2].route_count = 1;
-            placements[2].route[0] = 0x88;
+            placements[2].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     case TRIAL_OBJECTIVE_RECOVER:
@@ -123,17 +157,20 @@ int ResetTrialMissionPlacements(short reset)
         count = 3;
         if (reset) {
             placements[1].column = 2;
-            placements[2].column = 4;
-            placements[3].column = 6;
-            placements[1].route_count = 1;
-            placements[2].route_count = 1;
-            placements[3].route_count = 1;
             placements[1].row = 7;
+            placements[1].route_count = 1;
+            placements[2].column = 4;
             placements[2].row = 7;
+            placements[2].route_count = 1;
+            placements[3].column = 6;
             placements[3].row = 7;
-            placements[1].route[0] = 0x88;
-            placements[2].route[0] = 0x88;
-            placements[3].route[0] = 0x88;
+            placements[3].route_count = 1;
+            placements[1].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
+            placements[2].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
+            placements[3].route[0] =
+                PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
         }
         break;
     }

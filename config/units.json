@@ -8941,6 +8941,18 @@
       ]
     },
     {
+      "start": "0x406e4",
+      "size": 1052,
+      "source": "src/trial.exe/mission_placement_reset.c",
+      "functions": [
+        "ResetTrialMissionPlacements"
+      ],
+      "rodata": {
+        "start": "0x1628",
+        "size": 28
+      }
+    },
+    {
       "start": "0x4640c",
       "size": 112,
       "source": "src/menu.exe/card_init.c",

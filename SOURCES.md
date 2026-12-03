@@ -1,5 +1,56 @@
 # Provenance
 
+## Trial placement reset complete match (2026-12-03)
+
+Starting from bc7e7da, ResetTrialMissionPlacements now matches all 1,052 bytes at
+80051ee4..80052300 in Japanese TRIAL.EXE, its 28-byte switch table at 80012e28,
+and its 152-byte frame. The source moves to
+src/trial.exe/mission_placement_reset.c and config/units.json. Primary evidence
+is the image pinned in config/images.json, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e,
+and its callers recorded in reference/trial-functions.tsv.
+
+An ascending grid-clear loop is reversed by GCC, retaining the original
+constant/count order. Indexed placement writes remove the draft's separate
+column cursor and recover its saved registers. The patrol byte has two movement
+bits, two facing bits, three wait bits and a stationary tag, as consumed by
+src/trial.exe/mission_patrol.c and src/trial/mapmake.bin/patrol_position.c,
+patrol_draw.c, patrol_edit.c and patrol_validate.c. A local union constructs
+these fields and returns the signed byte promoted to int. Adding the stationary
+tag afterward recovers both isolated -120 constants and shared -128/OR-8 pairs.
+The thirteen inlined constructions produce the compiler's 104-byte local area,
+resolving the frame without dummy storage or operations. This is a matching
+inferred representation, not proof of the original declaration.
+
+The three-actor recovery case writes each actor's coordinates and route count
+before constructing all three initial route commands. This recovers its final
+constant sharing and instruction order. All seven objective branches remain,
+including the eliminate-all refresh path that leaves its kind unchanged.
+No fixed registers, padding, volatile accesses or compiler exception are used.
+
+Read-only ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies indexed-loop and patrol-layout
+comparisons in src/trial.exe/SetupTrialObjectivePlacements.c, EDITORUTIL.C and
+mission.h. T1 has different placement limits, objective coordinates and patrol
+records; no T1 body or type is imported. Cached GCC 2.8.1 integrate.c, function.c
+and expr.c were consulted for local allocation and inline expansion. Diagnostic
+-da compilation produces the identical ordinary pinned G8 object.
+
+Ignored .build/placement-reset-reasoning-20261203/ retains the individual
+hypotheses, compiler dumps, exact comparison and evidence.json. Canonical hashes:
+source 4f6f5fd05d30f3c78e8b43d8bcde6e115f402a544a72abfcb5337676bf9a43de;
+text aae28dfbc82ad135d17d4ce9731acbd965ff0b796b06056894d89397d8d781a9;
+ordinary/diagnostic object
+d4d9d4a8201b5ab72ee507966bc97b6544f07366ede07aef93cff22e90817b65.
+
+This adds one game match and 1,052 bytes: 1,460 matching game C instances,
+40 drafts and 20 reviewed handwritten functions. TRIAL has 513 matches and
+10 drafts. SDK and humanisation coverage are unchanged. Historical fixture files
+only receive the moved source path; neither is imported or executed.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run.
+
 ## Menu save request ordering (2026-12-03)
 
 Starting from 86aaca1, UpdateMenuCardSave at 8010da98..8010ea98 in Japanese

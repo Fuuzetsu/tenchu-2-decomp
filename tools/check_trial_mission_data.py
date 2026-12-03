@@ -350,7 +350,7 @@ def sources(symbols):
         (0, "src/trial.exe/mission_data_reset.c", "ResetTrialMissionData", (), None),
         (
             0x1000,
-            "nonmatching/trial.exe/mission_placement_reset.c",
+            "src/trial.exe/mission_placement_reset.c",
             "ResetTrialMissionPlacements",
             (),
             SOURCE_ARENA + 0xC000,
