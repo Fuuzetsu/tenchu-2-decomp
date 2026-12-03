@@ -27,6 +27,11 @@ evidence is .build/trial-radar-store-20261204/. Current coverage is 1,465 matchi
 game C instances, 35 drafts and 20 reviewed handwritten functions. Continue the
 remaining individual matches before the broader humanisation pass.
 
+The subsequent model-color review adds no match. A helper-local RGB initializer
+reproduces the 32-byte frame but retains stack copies absent from retail; byte
+bitfields add masks and saved registers. Evidence is
+.build/model-color-local-record-20261204/. Keep the canonical draft unchanged.
+
 The preceding 2026-12-04 compiler review added no matches or source changes.
 A shared radar pointer moves trial AI's address into A1 and changes its body length; caching the
 actor still leaves a second category test. Both fail to explain the canonical

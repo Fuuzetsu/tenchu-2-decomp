@@ -50,6 +50,15 @@ it is not run. Verification uses image bytes and build-tool tests only.
 ./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
 for 302 Python files. No game runtime checks are added or run.
 
+The subsequent SetModelColors investigation changes no tracked implementation.
+A helper-local three-integer RGB initializer produces the expected 32-byte frame,
+but emits 404 rather than 308 bytes: its initializer and aggregate copy remain
+as real stack traffic. A four-byte union using unsigned-char bitfields instead
+produces 400 bytes and a 16-byte saved-register frame, with extra masking
+instructions. Both are rejected. Their sources and comparison evidence are
+ignored under .build/model-color-local-record-20261204/. The canonical model-color
+draft still needs an explanation for the otherwise unused 32-byte frame.
+
 ## Individual compiler hypotheses rejected (2026-12-04)
 
 Starting from 325179b, this review adds no matching coverage and changes no C,
