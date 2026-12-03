@@ -94,7 +94,17 @@ Unknown negative counts still clear both arrow flags, correcting the draft's
 early return. The pinned compiler's diagnostic and ordinary objects agree;
 evidence is in .build/save-list-reasoning-20261203/. No compiler exception or
 artificial operation is introduced.
-Current game coverage is 1,458 matching C instances, 42 drafts and 20 reviewed
+LoadStoryMap now matches all 4,868 bytes and its 136-byte frame in GAME.EXE.
+Top-tested region loops retain the original counting and loading branches. The
+loading loop exits to the shared pack-close/object-initialization path, allowing
+GCC to hoist the division constants and generate its secondary coordinate cursor.
+Replacing the draft's do-while-zero statement macros with plain scalar code
+removes extra compiler loop-depth weights, recovering all remaining register and
+spill choices. The existing MapLayoutHeader type resolves the final header-load
+schedule. No padding, explicit secondary cursor or compiler exception is needed.
+Evidence is in .build/story-map-reasoning-20261203/; continue the remaining
+individual matches before humanisation.
+Current game coverage is 1,459 matching C instances, 41 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
@@ -225,7 +235,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 
 | Image | Matching game C functions |
 | --- | ---: |
-| GAME.EXE | 502 |
+| GAME.EXE | 503 |
 | TRIAL.EXE | 512 |
 | game/event.bin | 39 |
 | game/datamng.bin | 7 |
@@ -238,7 +248,7 @@ Current matching game-code counts, including shared save/UI helpers, are:
 | trial/menulay.bin | 23 |
 | menu/movie.bin | 11 |
 | open/movie.bin | 11 |
-| Total, counting shared functions once per image | 1,458 |
+| Total, counting shared functions once per image | 1,459 |
 
 The complete attack playback controller now matches in GAME and TRIAL: 5,592
 and 5,412 text bytes respectively, plus each 92-byte switch table. Separate signed

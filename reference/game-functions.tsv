@@ -356,7 +356,7 @@
 80047fbc	400	LoadMapTextures	Descriptive name; JP resident texture-cache selection, sequence background archives and depth limit; exact C
 8004814c	424	InitMapTextureAnimations	Descriptive name; JP map-configured paired texture/palette copy sequence and timings; exact C
 800482f4	2920	LoadMissionMap	Descriptive name; JP fog/background setup, typed layout header, player-centered limits, sequence gates, resident release and packed/direct cell caching; exact C
-80048e5c	4868	LoadStoryMap	Reviewed full JP body/callers and nonmatching/game.exe/map_story.c; complete behavior-checked C draft, not matching coverage
+80048e5c	4868	LoadStoryMap	Full JP body and callers reviewed; src/game.exe/map_story.c matches all 4868 bytes with the pinned G8 compiler; top-tested region loops, plain scalar bounds/cell traversal and typed layout header
 8004a160	3956	IsMapCellOnScreen	Descriptive name; JP 36-point scratch geometry, RTPT batches and inclusive screen acceptance; exact C with SDK inline GTE stores
 8004b0d4	920	MarkNearbyMapModels	Descriptive name; JP grid rounding, active slot marking and adjacent vertical-cell fallback; exact C
 8004b46c	208	GetMapVectorLength	Descriptive name; separate retail copy of general length helper with identical arithmetic; exact C

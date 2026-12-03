@@ -1,5 +1,60 @@
 # Provenance
 
+## Story-map loader complete match (2026-12-03)
+
+Starting from 3233cdd, LoadStoryMap now matches all 4,868 bytes at
+80048e5c..8004a160 in Japanese GAME.EXE, including its 136-byte frame.
+The source moves to src/game.exe/map_story.c and config/units.json. Primary
+evidence is the original image pinned in config/images.json, SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+and the body/callers recorded in reference/game-functions.tsv. The complete
+fog/sky selection, resource overrides, resident-cell release, bounded cell
+loading, pack closure and object/depth initialization remain present.
+
+The first region-count loop uses a sentinel rejection inside its loop body.
+The loading loop likewise tests the sentinel at the top and exits to the shared
+pack-close/object-initialization path. GCC retains real outer-loop notes without
+rotating its condition, hoists both division constants and automatically derives
+the secondary region cursor at min_y. No explicit extra coordinate pointer is
+needed. The region declaration and paired axis-bound declarations reproduce the
+original scalar-spill order.
+
+The prior draft's two do-while-zero statement macros retained loop notes even
+though the optimizer called them phony loops. Those notes increased weighted
+references during flow analysis, putting the coordinate cursor in a caller-saved
+register and keeping the promoted end-Z value in a saved register. Plain scalar
+code removes those extra depths: start-X changes from 21 weighted references to
+15 over the same 332-instruction interval, and the original saved registers,
+spills and frame follow. This leaves only the layout-count/load schedule.
+Using the existing MapLayoutHeader type, as in src/game.exe/map_load.c, closes
+that final difference. There are no artificial operations, padding, fixed
+registers, extra views of region data or compiler-profile changes.
+
+Read-only ../tenchu-decomp/docs/matching-cookbook.md at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 informs the control-flow/compiler method;
+no T1 code is imported. GCC 2.8.1 flow.c and the diagnostic loop/global-allocation
+dumps explain the loop-depth weights. The cached compiler source is under
+.build/trial-input-reasoning-20261202/gcc-2.8.1/. Diagnostic -da compilation
+produces the identical ordinary pinned G8 object.
+
+Ignored .build/story-map-reasoning-20261203/ contains the individual hypotheses,
+aligned disassemblies, compiler dumps, canonical comparison and evidence.json.
+Canonical source SHA-256 is
+cc34892dedab47f36f1a6a64414a72e56672c1ca79be20b6e7c360b91fccc8e2;
+text SHA-256 is
+b6db96cd8593d4c63ccafe756fd68c22a444ff5fd8a635f66f9fe3671fe58c7d;
+ordinary and diagnostic object SHA-256 are
+1d28f3e20dc0cee33036f9dd5c06ad5167c42b35550f70baeed45c6d71b1c194.
+
+This adds one game match and 4,868 bytes: 1,459 matching game C instances,
+41 drafts and 20 reviewed handwritten functions. GAME has 503 matches and
+11 drafts. SDK and humanisation coverage are unchanged. Historical fixture files
+only receive the moved source path; neither is imported or executed. Continue
+remaining game-code matches before humanisation.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks were added or run.
+
 ## Mission-edit list selection and action branches (2026-12-03)
 
 Starting from 958e62f, UpdateTrialMissionEditList at 800cdbf0..800cefc0 in

@@ -11,42 +11,12 @@ int sprintf(char *destination, const char *format, ...);
 char *strcat(char *destination, const char *source);
 char *strrchr(const char *string, int character);
 
-#define ClampMapBounds() do { \
-    if (start_x < 0) start_x = 0; \
-    if (start_y < 0) start_y = 0; \
-    if (start_z < 0) start_z = 0; \
-    if (end_x > MapCellsX) end_x = MapCellsX; \
-    if (end_y > MapCellsY) end_y = MapCellsY; \
-    if (end_z > MapCellsZ) end_z = MapCellsZ; \
-} while (0)
-
-#define LoadBoundedMapCells() do { \
-    for (x = start_x; x < end_x; x++) { \
-        for (z = start_z; z < end_z; z++) { \
-            for (y = start_y; y < end_y; y++) { \
-                cell = y + (x * MapPlaneSize + z * MapCellsY); \
-                if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) { \
-                    strrchr(MapResourcePath, '\\')[1] = 0; \
-                    sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell); \
-                    FixedFileReadBuffer = 1; \
-                    FileReadBuffer = MapModelScratch; \
-                    data = LoadFile(MapResourcePath); \
-                    if (data) { \
-                        if (data != MapModelScratch) \
-                            memcpy(MapModelScratch, data, DiscFile.size); \
-                        MapCellSlots[cell] = CacheMapModel(DiscFile.size, x, y, z); \
-                    } \
-                } \
-            } \
-        } \
-    } \
-} while (0)
-
 void LoadStoryMap(short map)
 {
-    short i, entry, count, x, y, z, cell;
-    short start_x, start_y, start_z, end_x, end_y, end_z;
     MapBounds *region;
+    short i, entry, count, x, y, z, cell;
+    short start_x, end_x, start_y, end_y, start_z, end_z;
+    MapLayoutHeader *header;
     short *layout;
     unsigned char *data;
 
@@ -127,7 +97,9 @@ void LoadStoryMap(short map)
     }
     region = StoryMapRegions;
     count = 0;
-    while (region->min_x || region->max_x) {
+    while (1) {
+        if (!region->min_x && !region->max_x)
+            break;
         count++;
         region++;
     }
@@ -143,12 +115,13 @@ void LoadStoryMap(short map)
         strcat(MapResourcePath, MapLayoutFile);
         layout = LoadFile(MapResourcePath);
         MapCellCount = ((unsigned int)vsize(layout) >> 2) - 3;
-        MapOriginX = layout[0];
-        MapOriginY = layout[1];
-        MapOriginZ = layout[2];
-        MapCellsX = layout[3];
-        MapCellsY = layout[4];
-        MapCellsZ = layout[5];
+        header = (MapLayoutHeader *)layout;
+        MapOriginX = header->origin_x;
+        MapOriginY = header->origin_y;
+        MapOriginZ = header->origin_z;
+        MapCellsX = header->cells_x;
+        MapCellsY = header->cells_y;
+        MapCellsZ = header->cells_z;
         MapPlaneSize = MapCellsZ * MapCellsY;
         for (i = 0, entry = 3; i < MapCellCount; i++, entry++) {
             MapCellSlots[i] = 0xc000;
@@ -188,7 +161,18 @@ void LoadStoryMap(short map)
     }
     if (CurrentSequence == 38)
         end_z++;
-    ClampMapBounds();
+    if (start_x < 0)
+        start_x = 0;
+    if (start_y < 0)
+        start_y = 0;
+    if (start_z < 0)
+        start_z = 0;
+    if (end_x > MapCellsX)
+        end_x = MapCellsX;
+    if (end_y > MapCellsY)
+        end_y = MapCellsY;
+    if (end_z > MapCellsZ)
+        end_z = MapCellsZ;
     if (ResidentMap == map && count < 2) {
         for (x = 0; x < MapCellsX; x++) {
             for (z = 0; z < MapCellsZ; z++) {
@@ -207,9 +191,30 @@ void LoadStoryMap(short map)
     sprintf(MapResourcePath, MapDirectoryFormat, MapStageDirectory, map);
     ResidentMap = map;
     if (count < 2) {
-        LoadBoundedMapCells();
+        for (x = start_x; x < end_x; x++) {
+            for (z = start_z; z < end_z; z++) {
+                for (y = start_y; y < end_y; y++) {
+                    cell = y + (x * MapPlaneSize + z * MapCellsY);
+                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                        strrchr(MapResourcePath, '\\')[1] = 0;
+                        sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
+                        FixedFileReadBuffer = 1;
+                        FileReadBuffer = MapModelScratch;
+                        data = LoadFile(MapResourcePath);
+                        if (data) {
+                            if (data != MapModelScratch)
+                                memcpy(MapModelScratch, data, DiscFile.size);
+                            MapCellSlots[cell] = CacheMapModel(DiscFile.size, x, y, z);
+                        }
+                    }
+                }
+            }
+        }
     } else {
-        for (region = StoryMapRegions; region->min_x || region->max_x; region++) {
+        region = StoryMapRegions;
+        while (1) {
+            if (!region->min_x && !region->max_x)
+                goto map_cells_loaded;
             start_x = (unsigned int)((short)(region->min_x / 1000) - MapOriginX) >> 4;
             start_z = (unsigned int)((short)(region->min_z / 1000) - MapOriginZ) >> 4;
             end_x = (unsigned int)((short)(region->max_x / 1000) - MapOriginX) >> 4;
@@ -221,10 +226,41 @@ void LoadStoryMap(short map)
                 start_y = ((MapOriginY - (short)(region->max_y / 1000)) >> 4) - 1;
                 end_y = ((MapOriginY - (short)(region->min_y / 1000)) >> 4) + 2;
             }
-            ClampMapBounds();
-            LoadBoundedMapCells();
+            if (start_x < 0)
+                start_x = 0;
+            if (start_y < 0)
+                start_y = 0;
+            if (start_z < 0)
+                start_z = 0;
+            if (end_x > MapCellsX)
+                end_x = MapCellsX;
+            if (end_y > MapCellsY)
+                end_y = MapCellsY;
+            if (end_z > MapCellsZ)
+                end_z = MapCellsZ;
+            for (x = start_x; x < end_x; x++) {
+                for (z = start_z; z < end_z; z++) {
+                    for (y = start_y; y < end_y; y++) {
+                        cell = y + (x * MapPlaneSize + z * MapCellsY);
+                        if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                            strrchr(MapResourcePath, '\\')[1] = 0;
+                            sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
+                            FixedFileReadBuffer = 1;
+                            FileReadBuffer = MapModelScratch;
+                            data = LoadFile(MapResourcePath);
+                            if (data) {
+                                if (data != MapModelScratch)
+                                    memcpy(MapModelScratch, data, DiscFile.size);
+                                MapCellSlots[cell] = CacheMapModel(DiscFile.size, x, y, z);
+                            }
+                        }
+                    }
+                }
+            }
+            region++;
         }
     }
+map_cells_loaded:
     LoadFilePack(0);
     InitMapObjects(map);
     ModelDepthLimit = MapSettings[map].draw_distance >> 4;
@@ -235,6 +271,3 @@ void LoadStoryMap(short map)
     else if (CurrentResource == 23)
         ModelDepthLimit += 500;
 }
-
-#undef ClampMapBounds
-#undef LoadBoundedMapCells

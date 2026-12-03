@@ -2985,6 +2985,40 @@
       ]
     },
     {
+      "start": "0x3765c",
+      "size": 4868,
+      "source": "src/game.exe/map_story.c",
+      "functions": [
+        "LoadStoryMap"
+      ],
+      "gp_externs": [
+        "MapModelSlots",
+        "MapModelScratch",
+        "MapCellSlots",
+        "MapModelData",
+        "ResidentMap",
+        "MapOriginX",
+        "MapOriginY",
+        "MapOriginZ",
+        "MapBackdrop",
+        "MapBackground",
+        "MapSecondBackground",
+        "MapPlaneSize",
+        "MapPresentCells",
+        "MapAllCellsLoaded",
+        "MapCellCount",
+        "MapStreamTrack",
+        "MapStreamingBusy",
+        "MapStreamAudioState",
+        "MapCacheCenterX",
+        "MapCacheCenterZ",
+        "MapCellsX",
+        "MapCellsY",
+        "MapCellsZ",
+        "MapAlternateLayout"
+      ]
+    },
+    {
       "start": "0x38960",
       "size": 3956,
       "source": "src/game.exe/map_screen.c",

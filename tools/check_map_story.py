@@ -478,7 +478,7 @@ def main():
     spec = json.loads((ROOT / "config/images.json").read_text())["game.exe"]
     if hashlib.sha256(original).hexdigest() != spec["sha256"] or rebuilt != original:
         raise ValueError("run the exact GAME.EXE build before story-map checks")
-    draft = compile_fixture(ROOT / "nonmatching/game.exe/map_story.c", DRAFT, GP_NAMES)
+    draft = compile_fixture(ROOT / "src/game.exe/map_story.c", DRAFT, GP_NAMES)
     machines = [
         StoryMachine(original),
         StoryMachine(rebuilt),

@@ -41,7 +41,7 @@ def source_pack(payload):
         (resources.TEXTURES, "src/game.exe/map_textures.c"),
         (models.ANIMATIONS, "src/game.exe/map_texture_animation.c"),
         (culling.CULL, "src/game.exe/map_visibility.c"),
-        (story.LOAD, "nonmatching/game.exe/map_story.c"),
+        (story.LOAD, "src/game.exe/map_story.c"),
         (drawing.DRAW, "src/game.exe/map_draw.c"),
         (loading.LOAD, "src/game.exe/map_load.c"),
         (cells.STREAM, "src/game.exe/map_stream.c"),
