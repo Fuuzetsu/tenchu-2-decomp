@@ -16,6 +16,24 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
+The latest trial AI draft now emits the original 6,292 bytes and 408-byte frame.
+A local read view retains the observed, discarded ActorNearestDistance access
+for category-10 combat actors. Exactly two instruction words remain different:
+the address at 800cd64c/800cd650 uses V0 instead of V1. Every other word agrees
+without normalization, including all branches. The original qualifier is unknown;
+this view describes an observed read, not asynchronous state. The function stays
+in nonmatching/ and adds no matching coverage. Diagnostic and ordinary objects
+agree; evidence is .build/trial-input-access-20261203/. Continue from the address
+lifetime at this read, without forcing a register or adding artificial work.
+
+Fresh mission-play, mission-edit and record-code compiler investigations add no
+matches. The typed play request still leaves its port-address load too late;
+making only its port store volatile emits identical code. The edit list still
+reuses count/table values that retail rebuilds after drawing the selected title.
+Short row indices add narrowing instructions. Record name-copy and padding-helper
+forms change the spill or add operations. These rejected hypotheses are recorded
+in SOURCES.md; their tracked drafts remain unchanged.
+
 Shared attack entry now matches GAME's 1,596 bytes and TRIAL's 1,476 bytes.
 A single-pass stealth attempt uses real fallback breaks and returns on success,
 replacing the former jumps to the ordinary-attack path. This closes the eight
@@ -164,9 +182,10 @@ words then agree after aligning local destinations. The original's unused
 32-byte frame remains unexplained, including the resulting delay-slot placement.
 Packed bitfields retain unwanted masks, while a CVECTOR value introduces copies;
 neither is adopted. Evidence is .build/model-colors-reasoning-20261203/. This adds
-no matching coverage. The separate trial AI combat-branch review still cannot
-recover the original's discarded distance load; cached category/boolean and
-conditional-value forms retain different control flow and remain ignored.
+no matching coverage. The earlier trial AI combat-branch review could not recover
+the original's discarded distance load; cached category/boolean and conditional-
+value forms retain different control flow and remain ignored. The later local-
+read recovery at the top of this plan supersedes that draft's sixteen-byte deficit.
 The record encoder remains at its canonical twenty differing words. Using the
 name-copy return preserves the same early pointer setup. Reading checksum seed
 nibbles from the returned seed byte adds operations and changes allocation;

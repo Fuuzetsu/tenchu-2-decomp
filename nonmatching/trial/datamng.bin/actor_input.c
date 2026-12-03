@@ -1,8 +1,8 @@
 #include "actor_ai.h"
 #include "save_state.h"
 
-/* Retail retains an unused radar load in the category-10 combat branch.
- * This draft is 16 bytes shorter; the other instruction sequences agree. */
+/* Complete 6292-byte draft. Two words still differ in the address register
+ * for the discarded category-10 radar read. */
 
 int rand(void);
 int abs(int value);
@@ -338,13 +338,17 @@ short UpdateCurrentActorInput(void)
         }
         break;
     case ACTOR_AWARENESS_COMBAT:
-        if (!LOCAL_ALERT_ACTOR(CurrentActor))
+        if (LOCAL_ALERT_ACTOR(CurrentActor))
         {
-            if (CurrentActor->target == PlayerActor)
-                ActorNearestDistance = 0;
-            else if (ActorNearestDistance > 0)
-                ActorNearestDistance = -32768;
+            /* Retain the observed discarded read. The original qualifier is
+             * unknown; this local view leaves other distance accesses alone. */
+            const volatile int *distance = &ActorNearestDistance;
+            (void)*distance;
         }
+        else if (CurrentActor->target == PlayerActor)
+            ActorNearestDistance = 0;
+        else if (ActorNearestDistance > 0)
+            ActorNearestDistance = -32768;
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != ACTOR_ACTION_COMBAT_ALERT)
             ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
         if (CurrentActorThinking->behavior == 50)

@@ -1,5 +1,75 @@
 # Provenance
 
+## Trial input discarded read and remaining controller evidence (2026-12-03)
+
+Starting from f752d79, the trial/datamng.bin UpdateCurrentActorInput draft at
+800cc76c..800ce000 now emits 6,292 text bytes, the original size, with only two
+instruction words different. The original module pinned in config/images.json
+is the primary evidence. At 800cd64c/800cd650, retail loads the high address into
+V1 and reads ActorNearestDistance into V0. The draft uses V0 for both. All other
+1,571 words agree exactly, including the branch destinations and 408-byte frame;
+this is an unnormalized comparison, not a count of relocated/aligned matches.
+The source remains nonmatching/trial/datamng.bin/actor_input.c, and preserved
+assembly continues to own the complete function in the build.
+
+Category-10 combat actors perform this read and discard its value. A const
+volatile local pointer preserves that observed access; the other category's
+zeroing/clamping path keeps ordinary distance accesses. No shared declaration is
+changed. This is an inferred local access view, not proof of original qualifiers
+or asynchronous updates. It adds the previously missing read and jump sequence,
+without a fixed register, extra operation or compiler-profile exception. The
+unexplained address-register choice prevents claiming an exact source match.
+
+GCC 2.8.1 sched/lreg/greg dumps show the local address and discarded result both
+allocated to V0. Sharing a read value or view across the branches, or putting the
+read in an inline accessor, leaves the same two differences. Assigning the read
+to the existing player-distance local instead selects S0 for its result. A shared
+guarded read retains a second category test and changes the address lifetimes;
+it is rejected. The complete comparisons, compiler dumps and evidence.json are
+ignored under .build/trial-input-access-20261203/. Diagnostic -da compilation
+reproduces the ordinary object, SHA-256
+ca175c903ef49e55df67b6787436e13acf453868f7f7bd6a9e5148f05ba161d0.
+The adopted source SHA-256 is
+ca893e40bb7e20bff2b8c0935c3ea0e36ff301520bc2c0a96585294a6ff68b51.
+
+The remaining controller investigations are negative evidence:
+
+- Mission play: the earlier typed request candidate was freshly compiled and
+  traced in .build/play-list-reasoning-20261203/. Its flag-read / port-write /
+  flag-write order agrees, but its port-address load remains late. A subsequent
+  volatile view of only the typed port store produces identical instruction
+  bytes. Neither candidate replaces the canonical sixteen-word difference.
+- Mission edit: .build/edit-flow-reasoning-20261203/ retains direct-layout,
+  drawing-switch, row-count and short-index comparisons. CSE2 reuses the promoted
+  count and mission-table base across the selected-title call; retail rebuilds
+  them afterward. A local integer count adds a spill before the call, a short
+  count leaves the canonical output unchanged, and short row indices introduce
+  narrowing operations. No source change is adopted.
+- Record encoding: .build/record-flow-reasoning-20261203/ retains a typed eight-
+  byte name copy and an inlined name-padding/length helper. The copy lengthens
+  the body to 1,280 bytes and rotates saved registers; the helper produces 1,248
+  bytes and a 120-byte frame. Neither recovers the original 1,264-byte body and
+  128-byte frame. Rechecking the older output-cursor candidate confirms its
+  encoded-seed spill and changed output loop; it remains rejected.
+
+Read-only T1 references were src/main.exe/{THINK.C,HUMAN.C,CAMERA.C,cd_open.c,
+AfsFindFile.c,subAfsFindFile.c,AfsFilenameFix.c}, plus docs/{compiler-facts.md,
+matching-cookbook.md}, all under ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. They supply related lifecycle and
+compiler context, but no new transferable frame layout or implementation.
+The cached GCC 2.8.1 local-alloc.c, reload1.c, cse.c, jump.c and sched.c explain
+allocation and scheduling; neither compiler source nor options are modified.
+The earlier file-key construction/record probes were reviewed without rerunning
+their searches or changing the disc-lookup draft. No SDK recovery, humanisation
+pass or game runtime check is performed. Game coverage remains 1,464 matching C
+instances, 36 drafts and 20 reviewed handwritten functions.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. Logs are in .build/trial-input-access-20261203/. These full
+build comparisons retain the original assembly for this draft and do not turn
+the two-word mismatch into source coverage.
+
 ## Trial progress-save controller complete match (2026-12-03)
 
 Starting from d909585, UpdateTrialProgressSave matches all 5,144 text bytes at
