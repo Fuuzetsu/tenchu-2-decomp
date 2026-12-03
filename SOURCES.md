@@ -1,5 +1,45 @@
 # Provenance
 
+## Camera reflection and record-counter hypotheses (2026-12-04)
+
+Starting at 28958f2, five individual source hypotheses were compared with the
+hash-checked images in config/images.json using the ordinary pinned profiles.
+None changes tracked implementation, SDK recovery or matching coverage.
+
+For GAME UpdateCamera, 80060ad0/3,916, passing the actor and view to an inline
+reflection helper removes the original Y-coordinate read at 80061184. The body
+still has 21 differing words and a 144-byte frame. Casting &CameraReferenceView.vpx
+instead of the complete view emits the canonical text, retaining its seven
+reflection-register differences. Filling and publishing a local VECTOR one
+component at a time obtains the original 160-byte frame, but emits 3,928 bytes:
+three local stack stores and a retained Y store contradict the original body.
+All three retain the exact sixteen small-data bytes at 8008e9a8. Their sources,
+hashes and comparisons are in .build/camera-reflection-owner-20261204/evidence.json.
+The helper's ordinary and diagnostic objects agree, SHA-256
+b890ab4942f825c1ce812ee45ebf4f457e1bae83228b48413ba5c668a18333e3.
+
+For trial/menulay.bin BuildTrialRecordCode, 800d09c8/1,264, separating the
+character shift from the kill-bit merge still schedules that shift after seed
+construction and reverses the OR operands. It emits 1,264 bytes with 21 differing
+words. A second hypothesis initializes the symbol counter at function entry,
+sets up the name pointer at the common input continuation and packs the character
+before the seed. GCC retains that counter in S1 across all three calls; its
+allocation dump counts 26 references over 256 instructions. This adds FP to the
+saved registers, retains the kill byte in a register and produces a 120-byte frame
+and 1,260-byte body. Both are rejected. Their ordinary and diagnostic objects
+agree; .build/record-field-packing-20261204/evidence.json records sources, hashes
+and complete comparisons. The canonical twenty-word draft remains unchanged.
+
+Read-only T1 src/main.exe/CAMERA.C::{Camera,CameraType1},
+src/main.exe/AfsFindFile.c and src/main.exe/FILEIO.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulted for camera/local-storage
+and file-search context. No sibling source or type is imported. GCC 2.8.1
+local-alloc.c and reload1.c were read from the previously recorded compiler
+archive; no compiler modification or new profile is introduced. No runtime
+checks ran. Coverage remains 1,466 matching game C instances, 34 drafts and
+20 reviewed handwritten functions. Required implementation checks last passed
+for ceb6c0b; this increment records evidence only.
+
 ## Record input-pointer lifetime rejection (2026-12-04)
 
 Starting at ceb6c0b, a single BuildTrialRecordCode hypothesis reuses its typed

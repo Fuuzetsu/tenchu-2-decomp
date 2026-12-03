@@ -16,6 +16,19 @@ function at a time, reasoning from plausible original source, T1 precedents and
 compiler intermediate output. Scores do not establish correctness or matching.
 Experiments and tool inputs stay in ignored .build/. No release work is scheduled.
 
+The latest individual camera and record investigations add no matches. A camera
+reflection helper removes the original Y read; casting the first eye member
+emits the canonical draft. An interleaved local VECTOR recovers the frame size
+but adds three stack stores and retains an extra Y store. Record character-field
+packing still schedules the shift too late. Initializing its output counter at
+entry keeps the counter in S1 across three calls, changes the frame and fails
+to spill the kill byte. Ordinary/diagnostic objects agree where traced. Evidence
+is .build/camera-reflection-owner-20261204/ and
+.build/record-field-packing-20261204/. Keep both tracked drafts unchanged and
+continue from the allocation/lifetime differences, rather than adopting those
+source forms or inventing stack storage. Coverage remains 1,466 matching game
+C instances, 34 drafts and 20 reviewed handwritten functions.
+
 UpdateTrialMissionPlayList now matches all 3,544 bytes and its 128-byte frame.
 The request first selects the port and operation, reads the flags, then assigns
 the selected path, republishes the port and commits the pending flag. Both port
