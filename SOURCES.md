@@ -1,5 +1,75 @@
 # Provenance
 
+## Camera reflection coordinate lifetimes (2026-12-04)
+
+Starting at a43f478, UpdateCamera was compared in full at GAME
+80060ad0/3,916 bytes and TRIAL 800428e0/3,460 bytes. Sharing the scalar
+eye-coordinate temporaries between the no-hit reflection and final terrain
+query recovers all seven remaining non-stack instruction words in each image.
+The original component access order, Y read, actor-position reload after the
+X store, hit branch and action dispatch all remain exact. No previously matching
+instruction changes. The retained implementation is src/shared/camera_update.inc,
+SHA-256 cf77ca44bfb4e8c5af86aed77026310b50f57f07f033dd544f2a2ab8ca03ce56.
+
+Each draft now differs only at fourteen frame/save instructions, retaining a
+144-byte frame instead of 160. Both sixteen-byte initializer tables agree at
+GAME 8008e9a8 and TRIAL 80083e28. The unused sixteen-byte interval before saved
+registers remains unexplained. The drafts stay outside the source manifest and
+receive no new matching or humanisation coverage. No local storage is added.
+
+GAME text SHA-256 is
+88e4032c95f4cbe478685e565e43c09186f9bb8085fd27c7b6be74d5bcaff884;
+TRIAL text SHA-256 is
+cf3e28ff95359a4882cb3110152aee886691211eeddf0c02a807dca7aee05ec3.
+Ordinary and diagnostic compiler objects agree for each tracked wrapper:
+9b3ea5d29aa961dec84c1ace42a385f930d89a275e3a21b9d52ebdaf49c245d8
+(GAME) and
+905f24bf307e0c1678cd80416283abf3ab94cb4a4bb04e22c80638903abb4411
+(TRIAL). Ignored .build/camera-branch-coordinates-20261204/evidence.json records
+all newly exact and remaining words, image hashes and initializer comparisons.
+The compiler dumps show the coordinate values participating in global allocation
+while the reflection's actor pointer remains local. This explains the register
+recovery without fixed registers or compiler options.
+
+Two preceding coordinate hypotheses are rejected in the same evidence file.
+Sharing the coordinates with the hit branch changes its registers and removes
+the pointer copy, producing 3,912 bytes. Sharing them with the preceding ray
+calculation preserves 3,916 bytes but widens halfword reads and changes the
+ray/reflection registers. Their diagnostic and ordinary objects also agree.
+
+BuildTrialRecordCode remains unchanged at eighteen differing words. A single
+common name-preparation statement macro gives the pointer four references over
+ten instructions. It correctly spills the kill-count byte but promotes the name
+pointer to S0 and rotates low/high to S2/S1. This 1,264-byte form is rejected;
+evidence is .build/record-name-operation-20261204/. A separate comparison of
+identical common-pointer source with GCC 2.8.0 and 2.8.1 emits identical
+1,256-byte text, SHA-256
+22e629dc1b9eceaf7ad0ebd3bacaca8a6bf54154c70e9a58e4c4c490483b1534.
+Both spill the name pointer instead of the kill byte. Evidence is
+.build/record-compiler-origin-20261204/. No compiler profile change is retained.
+
+Read-only ../tenchu-decomp at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted through
+src/main.exe/{CAMERA.C,FILEIO.C}, src/menu.exe/MAIN.C,
+include/{string.h,types.h}, docs/{compiler-facts,toolchain,matching-cookbook}.md
+and flake.nix. Its strlen declaration agrees with the current draft; its
+object-specific GCC 2.8.0 reload exception is not evidence for changing T2's
+profile. The diagnostic older compiler is the existing Nix-store binary from
+that flake's pinned old-gcc 0.17 archive, SHA-256
+1a3c956fe8aea5ebdb251749d95de2c84f023530584d7bd663744b5ec24050b7.
+Cached GCC 2.8.1 local-alloc.c, global.c, reload1.c and expr.c supply the compiler
+mechanism evidence. No sibling source is changed or imported. No game runtime
+checks, SDK recovery, fixed registers or artificial frame padding are added.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks
+for 302 Python files. Logs and the coverage report are in
+.build/camera-branch-coordinates-20261204/. Coverage remains 1,466 matching
+game C instances, 34 unmatched instances across 15 source families and 20
+separately reviewed handwritten game functions. The integrated image still uses
+preserved assembly for these two camera drafts; their separate complete byte
+comparisons above establish the improvement and remaining gap.
+
 ## Record packing order and remaining-queue audit (2026-12-04)
 
 Starting at 2d91c4c, BuildTrialRecordCode at trial/menulay.bin

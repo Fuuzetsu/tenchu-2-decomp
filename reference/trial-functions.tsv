@@ -373,7 +373,7 @@
 80042078	172	RotateVectorS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80042124	1500	MakeFirstPersonCameraDifference	Complete shared main C draft; trial input, aiming, terrain and SDK bindings verified; 71 stack-offset instructions differ, no non-stack differences
 80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
-800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; 14 frame/save and seven reflection-register instructions differ; raw reverse mode reads unwritten local words
+800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; non-stack instructions and 16 small-data bytes match; 14 frame/save instructions differ; raw reverse mode reads unwritten local words
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified

@@ -501,7 +501,7 @@
 80060268	172	RotateVectorS	T1 EFFECT.C 80039a64; compiler relocation-only identity and exact T2 C
 80060314	1500	MakeFirstPersonCameraDifference	Reviewed full JP body/callers and nonmatching/game.exe/camera_first_person.c; complete behavior-checked C draft, not matching coverage
 800608f0	480	SelectStealthCamera	Descriptive name; JP preferred/random seven-pose scan, fallback policy and exact C
-80060ad0	3916	UpdateCamera	Reviewed full JP body/callers and nonmatching/game.exe/camera_update.c; complete behavior-checked C draft, not matching coverage
+80060ad0	3916	UpdateCamera	Complete shared C draft; non-stack instructions and 16 small-data bytes match; 14 frame/save instructions differ, with a sixteen-byte smaller frame
 80061a1c	180	InitCamera	Descriptive name; JP color reset, null-owner policy, overlapping four-word position copies and exact C
 80061ad0	264	InitHud	Descriptive name; JP sprite positions, five health slots and partial quad initialization; exact C
 80061bd8	1284	DrawHud	Descriptive name; JP health, breath, awareness pulse and live enemy slot expiry; exact C

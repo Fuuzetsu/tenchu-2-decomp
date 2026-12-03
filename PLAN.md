@@ -12,7 +12,7 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | Source family | Remaining instances | Current unresolved differences |
 | --- | ---: | --- |
 | LoadMissionActors | GAME, trial/datamng (2) | GAME copy/range registers and frame; trial frame; common 64-byte interval unexplained |
-| UpdateCamera | GAME, TRIAL (2) | Reflection registers and frame |
+| UpdateCamera | GAME, TRIAL (2) | Stack/frame layout; all non-stack instructions and local initializer data agree |
 | UpdateCurrentActorPhysics | GAME, TRIAL (2) | Stack/frame layout |
 | TransformCameraEndpoints | GAME, TRIAL (2) | Stack/frame layout |
 | SolveCameraPlacement | GAME, TRIAL (2) | Stack/frame layout |
@@ -29,6 +29,37 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
+
+UpdateCamera now recovers all seven reflection-register words in both GAME and
+TRIAL. The reflection and final terrain query share scalar eye-coordinate
+temporaries, preserving the original component access order and position reload.
+Each full draft differs only at fourteen frame/save instructions: 144 bytes of
+stack instead of the original 160. All other instructions, branch destinations
+and sixteen bytes of local initializer data agree. No previously matching word
+regresses. This is a verified draft improvement, not two newly matched functions.
+Evidence and compiler dumps are in .build/camera-branch-coordinates-20261204/.
+Continue from the unused sixteen-byte interval before saved registers; no
+padding local or compiler exception is justified by this register recovery.
+
+Sharing the coordinates with the hit path or preceding ray calculation does
+not match: the former changes hit-path registers and removes its pointer move;
+the latter widens halfword reads and changes ray/reflection registers. Those
+rejected sources remain in the same ignored evidence directory.
+
+The record encoder retains eighteen differing words. A common name-preparation
+macro avoids the spill but allocates the name pointer to S0 rather than S2.
+GCC 2.8.0 and 2.8.1 emit identical 1,256-byte text for the common-pointer form,
+rejecting that compiler-version explanation. Evidence is in
+.build/record-name-operation-20261204/ and
+.build/record-compiler-origin-20261204/. Keep the existing compiler profile and
+use the spill/allocation evidence for further source recovery.
+
+For this camera increment, ./dev.sh ./Build check-all passes all thirteen exact
+image comparisons. ./dev.sh ./Build test passes 43 build-tool tests and Ruff
+lint/format checks for 302 Python files. Logs and the unchanged coverage report
+are in .build/camera-branch-coordinates-20261204/. No game runtime checks ran.
+
+The preceding record increment follows for context:
 
 The record encoder now initializes its symbol count before packing the actor
 byte and seed. This retains an earlier source hypothesis as a verified partial

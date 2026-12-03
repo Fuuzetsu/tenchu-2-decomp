@@ -14,6 +14,7 @@ void UpdateCamera(void)
     int drawn, front_left, front_right, back_left, back_right;
     int underwater, action, pose_index;
     short held_yaw;
+    int eye_x, eye_y;
 
     selection = 0;
     drawn = (int)(CameraActor->flags & ACTOR_WEAPON_DRAWN) >> 6;
@@ -163,9 +164,11 @@ void UpdateCamera(void)
                 if (hit) {
                     setVector((VECTOR *)&CameraReferenceView, hit->vx, hit->vy, hit->vz);
                 } else {
+                    eye_x = CameraActor->position->vx;
+                    eye_y = CameraReferenceView.vpy;
                     setVector((VECTOR *)&CameraReferenceView,
-                        CameraActor->position->vx - CameraReferenceView.vpx + CameraActor->position->vx,
-                        CameraReferenceView.vpy,
+                        eye_x - CameraReferenceView.vpx + eye_x,
+                        eye_y,
                         CameraActor->position->vz - CameraReferenceView.vpz + CameraActor->position->vz);
                 }
                 GsSetRefView2(&CameraReferenceView);
@@ -364,7 +367,9 @@ apply:
     CameraReferenceView.vpz += difference.vpz;
     GsSetRefView2(&CameraReferenceView);
     CameraLastMode = CameraMode;
-    GetTerrainHeight(CameraReferenceView.vpx, CameraReferenceView.vpy, CameraReferenceView.vpz,
+    eye_x = CameraReferenceView.vpx;
+    eye_y = CameraReferenceView.vpy;
+    GetTerrainHeight(eye_x, eye_y, CameraReferenceView.vpz,
         TERRAIN_HEIGHT_UNCACHED);
     if ((TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED) {
         underwater = CameraActor->motion.action;
