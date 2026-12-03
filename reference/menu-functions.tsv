@@ -155,7 +155,7 @@
 
 # Reviewed menu-specific boundaries; individual source status follows.
 8010a62c	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
-8010da98	4096	UpdateMenuCardSave	Complete C draft in nonmatching/menu.exe/card_save.c; 4048 compiled bytes and exact 104-byte frame; payload-copy registers, transfer port reloads and merged flag stores remain nonmatching
+8010da98	4096	UpdateMenuCardSave	Complete 4096-byte C and 184-byte switch-data match in src/menu.exe/card_save.c; shared copy cursors and cleanup-pointer lifetime recover payload-copy registers; original 104-byte frame
 8010ea98	2040	PollStartupMemoryCard	Exact C and both switch tables (184 bytes); main caller, private state/buffer, missing-card retry, checksum copy and original format-only states reviewed
 8010ff30	3708	RunMissionMenu	Matching src/menu.exe/mission.c; complete 3708-byte controller and 440-byte frame; indexed rows, shared scratch/resource lifetimes, divided backdrop halves, vector camera target, paired portrait coordinates and signed-byte arrow fields recover all instructions; uninitialized input/history and repeated view-Z write retained
 80110dac	1168	RunPrologueScreen	Exact C in src/menu.exe/prologue.c; original 112-byte frame; signed bounds and byte colour arithmetic, narration, twenty panels, input/fades and disposal retained

@@ -115,33 +115,25 @@ case initializes all positions/counts before writing their patrol commands.
 This representation follows the T2 patrol consumers; the original declaration
 is unknown. Evidence is .build/placement-reset-reasoning-20261203/. The shared
 patrol representation also resolves the related actor editor's frame above.
-Current game coverage is 1,461 matching C instances, 39 drafts and 20 reviewed
+Current game coverage is 1,463 matching C instances, 37 drafts and 20 reviewed
 handwritten functions. The SDK count and humanisation scope are unchanged.
 Continue the remaining function matches.
 All thirteen exact image comparisons and the 43 build-tool tests pass, including
 Ruff lint/format checks for 302 Python files.
 
-UpdateMenuCardSave's request order now recovers both write-submission paths and
-the two separate format-completion flag stores. Selecting the port before the
-filename copy retains the original later port reload; marking the directory for
-refresh before publishing the accept request preserves the intermediate flag
-store. No volatile accesses are needed. The draft now emits the original 4,096
-bytes and exact 184-byte switch data, with 98 differing words confined to its two
-payload copies. GCC allocates the alignment temporary locally in V0 before
-assigning the source/destination cursors, explaining their remaining rotation.
-Typed payloads and explicit chunk loops do not fix it and are not adopted.
-Evidence is .build/card-save-reasoning-20261203/. This adds no matching coverage.
-Continue individual matches, including the related mission-play request sequence.
-
-UpdateSaveScreen now has the same recovered request ordering. Its draft emits
-all 5,288 bytes and exact 208-byte switch data, retaining the 104-byte frame.
-The two write requests and separate post-format flag stores agree with the
-original. Only the two payload-copy ranges differ: 98 words in total, with the
-same pointer/alignment register rotation as the menu controller. Expressing the
-payload address as the end of the typed card header leaves those instructions
-unchanged. Diagnostic compiler output reproduces the ordinary object; evidence
-is .build/save-screen-reasoning-20261203/. This remains a draft and adds no
-matching coverage. No volatile accesses or compiler exceptions are introduced.
+UpdateMenuCardSave and UpdateSaveScreen now match completely: 4,096 and 5,288
+text bytes, respectively, plus their 184- and 208-byte switch tables. Both retain
+the original 104-byte frame. The recovered port/filename/flag ordering is unchanged.
+Explicit sixteen-byte payload transfers and the final eight-byte copy use shared
+working cursors. Reusing the data cursor for buffer cleanup gives it the original
+A0 call preference without carrying it across a call; the destination then uses
+V0 and the alignment/end values use V1. This closes the last 98 differing words
+in each controller. include/save_copy.h describes the aligned and unaligned
+transfer units; allocation tails remain untouched. Both sources move out of
+nonmatching/ into src/ and config/units.json. Evidence is
+.build/card-copy-flow-reasoning-20261203/. Continue with the related trial
+progress-save controller, then the remaining individual matches. No fixed
+register, dummy operation, compiler exception or runtime check is introduced.
 
 The intervening physics, terrain-chunk and record-code reviews add no matches.
 A position snapshot gives physics the wrong frame and extra copies. Terrain's

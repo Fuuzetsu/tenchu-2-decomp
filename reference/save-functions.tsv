@@ -90,4 +90,4 @@
 8018fd64	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c; original frame 112 versus 32 in draft; relocation-only body comparison
 801901c8	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
 80191bf8	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
-80194174	5288	UpdateSaveScreen	Complete original control-flow and two 26-entry switch-table review; readable nonmatching/save.exe/screen.c emits 5288 bytes with exact 104-byte frame and 208-byte switch data; request ordering recovered; 98 differing words remain in two payload-copy register rotations
+80194174	5288	UpdateSaveScreen	Complete 5288-byte C and 208-byte switch-data match in src/save.exe/screen.c; shared copy cursors and cleanup-pointer lifetime recover both payload copies; original 104-byte frame

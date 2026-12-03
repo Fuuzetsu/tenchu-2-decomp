@@ -12258,6 +12258,26 @@
       }
     },
     {
+      "start": "0xe298",
+      "size": 4096,
+      "source": "src/menu.exe/card_save.c",
+      "functions": [
+        "UpdateMenuCardSave"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "MenuCardSaveState",
+        "MenuCardSaveTicks",
+        "MenuCardSaveChoice",
+        "MenuCardSaveBuffer"
+      ],
+      "rodata": {
+        "start": "0xeac",
+        "size": 184
+      }
+    },
+    {
       "start": "0xf298",
       "size": 2040,
       "source": "src/menu.exe/card_startup.c",
@@ -13242,6 +13262,26 @@
       "functions": [
         "DrawCenteredMenuText"
       ]
+    },
+    {
+      "start": "0x6974",
+      "size": 5288,
+      "source": "src/save.exe/screen.c",
+      "functions": [
+        "UpdateSaveScreen"
+      ],
+      "gp_externs": [
+        "MenuPreviousInput",
+        "MenuInput",
+        "SaveScreenState",
+        "SaveScreenTicks",
+        "SaveScreenChoice",
+        "SaveScreenBuffer"
+      ],
+      "rodata": {
+        "start": "0xd10",
+        "size": 208
+      }
     },
     {
       "start": "0x7e1c",

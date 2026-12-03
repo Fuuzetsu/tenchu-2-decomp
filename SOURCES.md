@@ -1,5 +1,63 @@
 # Provenance
 
+## Menu and standalone save controllers complete matches (2026-12-03)
+
+Starting from a6f64b0, UpdateMenuCardSave now matches all 4,096 bytes at
+MENU 8010da98..8010ea98 and its 184-byte switch data at 801006ac.
+UpdateSaveScreen also matches all 5,288 bytes at SAVE 80194174..8019561c
+and its 208-byte switch data at 8018e510. Both retain the original 104-byte
+frame. The original images and SHA-256 hashes are pinned in config/images.json.
+The sources move to src/menu.exe/card_save.c and src/save.exe/screen.c, with
+both code and switch-data ownership added to config/units.json.
+
+The two payload copies were the only remaining differences in each controller.
+A plain builtin memcpy gives its alignment temporary a local V0 allocation,
+forcing the advancing source/destination cursors into V1/A0. Explicit aligned
+and unaligned sixteen-byte transfers, followed by the eight-byte tail, expose
+those cursor lifetimes. Sharing the cursors and alignment value across the two
+write paths first recovers the V0 destination. Using the same data cursor for
+the existing buffer cleanup gives it the A0 call preference without extending
+its value across the call. The source then uses A0 and alignment/end values use
+V1, recovering every instruction, including the filename-address delay slots.
+No work is added: both copies cover exactly sizeof(GameSaveState), and the
+remaining allocation tail is untouched. include/save_copy.h contains only the
+three transfer layouts. The inferred local identities are not a claim to know
+the original declarations.
+
+Read-only T1 context is ../tenchu-decomp/src/main.exe/SaveSI.c and
+../tenchu-decomp/docs/compiler-facts.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. SaveSI supplies a precedent for explicit
+aligned/unaligned chunk transfers; its debug-symbol record does not establish
+these T2 locals. The compiler notes describe local allocation, global argument
+preferences and their conflict constraints. Cached GCC 2.8.1 global.c,
+local-alloc.c and config/mips/mips.c under the earlier ignored reasoning
+folders supply implementation evidence. No sibling file is modified.
+
+Ignored .build/card-copy-flow-reasoning-20261203/ contains the individual source
+hypotheses, complete byte comparisons and diagnostic compiler dumps. Reusing the
+source for checksum or directory traversal instead keeps it across a call and
+selects a saved register; both forms are rejected. Counted byte-offset loops
+retain extra operations, and a separate payload-start pointer retains a copy;
+those are also rejected. No permutation search, fixed register, dummy operation,
+compiler exception or runtime verification is used.
+
+The separate record-encoder review adds no match: an unsigned-byte return and
+assignment-expression name setup leave the preceding common-pointer candidate
+unchanged; widening the character temporary changes allocation and operations.
+Evidence remains .build/record-flow-reasoning-20261203/. A model-color helper with
+three integer components retains six stack writes and a 16-byte frame, rejecting
+that explanation for the original unused 32 bytes; its evidence remains
+.build/color-components-reasoning-20261203/. Neither tracked draft changes.
+
+Game coverage increases by two functions and 9,384 code bytes to 1,463 matching
+C instances and 37 drafts; 20 reviewed handwritten game functions and 36 existing
+SDK instances remain separate. Data boundaries and humanisation remain open.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes all 43 build-tool tests and Ruff lint/format checks
+for 302 Python files. Canonical diagnostic -da objects equal ordinary objects;
+evidence.json records source, object, text and switch-data hashes. No game runtime
+checks were added or run.
+
 ## Shared model-color loop recovery (2026-12-03)
 
 Starting from f275361, SetModelColors emits 304 of its original 308 bytes in

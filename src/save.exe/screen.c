@@ -2,16 +2,20 @@
 #include "memory.h"
 #include "menu_card.h"
 #include "pad.h"
+#include "save_copy.h"
 #include "save_menu.h"
 
 int sprintf(char *destination, const char *format, ...);
 int strcmp(const char *first, const char *second);
-void *memcpy(void *destination, const void *source, unsigned int size);
+void *memcpy(void *destination, const void *data, unsigned int size);
 
 int UpdateSaveScreen(void)
 {
     char message[64];
     int file_index;
+    char *destination;
+    const char *data;
+    unsigned int alignment;
 
     /* Choice zero means yes; every nonzero value follows the no branch. */
 
@@ -27,8 +31,9 @@ int UpdateSaveScreen(void)
         case SAVE_SCREEN_INSERT_CARD:
             break;
         default:
-            if (SaveScreenBuffer) {
-                vfree(SaveScreenBuffer);
+            data = SaveScreenBuffer;
+            if (data) {
+                vfree((void *)data);
                 SaveScreenBuffer = 0;
             }
             SaveScreenState = MENU_CARD_SAVE_MISSING;
@@ -38,8 +43,9 @@ int UpdateSaveScreen(void)
     PollMenuMemoryCard(0);
     switch (SaveScreenState) {
     case MENU_CARD_SAVE_INIT:
-        if (SaveScreenBuffer) {
-            vfree(SaveScreenBuffer);
+        data = SaveScreenBuffer;
+        if (data) {
+            vfree((void *)data);
             SaveScreenBuffer = 0;
         }
         /* The live checksum changes before the user confirms a write. */
@@ -190,7 +196,28 @@ int UpdateSaveScreen(void)
             SaveScreenBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
             InitMenuCardFileHeader((MenuCardFileHeader *)SaveScreenBuffer, MenuSaveTitle);
             /* The unused tail of the 8192-byte allocation is left untouched. */
-            memcpy(SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET, SaveState, sizeof(GameSaveState));
+            destination = SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET;
+            data = (const char *)SaveState;
+            alignment = (unsigned int)destination & 3;
+
+            if (alignment) {
+                do {
+                    *(SaveUnalignedCopyBlock *)destination =
+                        *(const SaveUnalignedCopyBlock *)data;
+                    data += sizeof(SaveUnalignedCopyBlock);
+                    destination += sizeof(SaveUnalignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            } else {
+                do {
+                    *(SaveAlignedCopyBlock *)destination =
+                        *(const SaveAlignedCopyBlock *)data;
+                    data += sizeof(SaveAlignedCopyBlock);
+                    destination += sizeof(SaveAlignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            }
+            *(SaveCopyTail *)destination = *(const SaveCopyTail *)data;
             MenuCardPort = 0;
             memcpy(MenuCardFileName, MenuSaveFileName, sizeof(MenuSaveFileName));
             MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
@@ -256,7 +283,28 @@ int UpdateSaveScreen(void)
             SaveScreenBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
             InitMenuCardFileHeader((MenuCardFileHeader *)SaveScreenBuffer, MenuSaveTitle);
             /* The unused tail of the 8192-byte allocation is left untouched. */
-            memcpy(SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET, SaveState, sizeof(GameSaveState));
+            destination = SaveScreenBuffer + MENU_SAVE_PAYLOAD_OFFSET;
+            data = (const char *)SaveState;
+            alignment = (unsigned int)destination & 3;
+
+            if (alignment) {
+                do {
+                    *(SaveUnalignedCopyBlock *)destination =
+                        *(const SaveUnalignedCopyBlock *)data;
+                    data += sizeof(SaveUnalignedCopyBlock);
+                    destination += sizeof(SaveUnalignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            } else {
+                do {
+                    *(SaveAlignedCopyBlock *)destination =
+                        *(const SaveAlignedCopyBlock *)data;
+                    data += sizeof(SaveAlignedCopyBlock);
+                    destination += sizeof(SaveAlignedCopyBlock);
+                } while (data != (const char *)SaveState + sizeof(GameSaveState) -
+                                  sizeof(SaveCopyTail));
+            }
+            *(SaveCopyTail *)destination = *(const SaveCopyTail *)data;
             MenuCardPort = 0;
             memcpy(MenuCardFileName, MenuSaveFileName, sizeof(MenuSaveFileName));
             MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
@@ -277,7 +325,8 @@ int UpdateSaveScreen(void)
             SaveScreenState = MENU_CARD_SAVE_DONE;
         else
             SaveScreenState = MENU_CARD_SAVE_FAILED;
-        vfree(SaveScreenBuffer);
+        data = SaveScreenBuffer;
+        vfree((void *)data);
         SaveScreenBuffer = 0;
         break;
     case MENU_CARD_SAVE_FAILED:
