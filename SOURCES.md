@@ -1,5 +1,57 @@
 # Provenance
 
+## Record input, transpose scope and request ordering review (2026-12-04)
+
+Starting from 8baffa1, five individual source hypotheses were compiled with the
+ordinary pinned profiles and compared against the complete original spans.
+None matches or changes a tracked implementation. Original images and hashes
+remain those in config/images.json; no function or data ownership is promoted.
+Ignored .build/individual-matching-review-20261204/evidence.json records source
+and output hashes, sizes, frames and positional differences. Positional counts
+for unequal lengths include shifted instructions and are not similarity scores.
+
+- BuildTrialRecordCode, trial/menulay.bin 800d09c8/1264: reusing a byte cursor for
+  the input record and subsequent name preparation emits 1,284 bytes. Its ten
+  references over 22 live instructions give it S0; the record-name copy also
+  becomes unaligned instead of the original two aligned word transfers. The
+  canonical record pointer's alignment and its separate name lifetime must be
+  preserved. Evidence is .build/record-input-cursor-20261204/.
+- A statement macro describing each of the three six-byte-to-eight-symbol
+  transposes emits 1,264 bytes but differs in 163 words. This probe uses the
+  common name pointer to terminate, measure and pad the name. Loop notes raise
+  the low/high nibble reference counts from 22/24 to 30/33; the pointer still
+  wins allocation with four references over eleven instructions and receives
+  S0 instead of S2. The macro does not explain the original spill. Evidence is
+  .build/record-group-scope-20261204/. Both record diagnostic objects are
+  identical to their ordinary objects.
+- UpdateCamera, GAME 80060ad0/3916: a scalar-argument eye setter emits 3,896 bytes
+  with the same deficient 144-byte frame; its sixteen small-data bytes remain
+  exact. Argument evaluation reads both actor coordinates before the first
+  store and removes the second position-pointer load. The original reflection
+  instead writes X before reloading the position for Z. Preserve that sequence
+  when investigating the seven register differences. Evidence and an identical
+  diagnostic object are in .build/camera-eye-assignment-20261204/.
+- UpdateTrialMissionPlayList, trial/menulay.bin 800cce18/3544: locally volatile
+  operation and typed port publications produce exactly the prior typed-request
+  candidate's bytes, retaining thirteen differing words. Publishing a scalar
+  port before the flag update instead retains sixteen differences. Neither
+  reproduces the early port-address high value in T0. These are rejected access
+  hypotheses, not evidence of asynchronous state changes. Evidence is
+  .build/play-request-publication-20261204/.
+
+Read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied
+docs/matching-cookbook.md and src/main.exe/{AfsFindFile.c,AfsFilenameFix.c,CAMERA.C}
+for aggregate, pathname and camera context. A bounded search of its main/trial
+memory-card source supplies no equivalent T2 request wrapper. No sibling body is
+imported. Previously cached GCC 2.8.1 flow.c and reload1.c explain weighted
+reference counts and initial reload costs; the compiler is unchanged.
+
+Coverage remains 1,465 matching game C instances, 35 drafts and 20 reviewed
+handwritten game functions, separate from SDK recovery. This is documentation
+only; the thirteen exact image comparisons, 43 build-tool tests and Ruff checks
+recorded for 193fa14 remain the latest implementation validation. No runtime
+checks, padding, fixed registers or compiler exceptions are added or run.
+
 ## Trial actor-input dispatcher complete match (2026-12-04)
 
 Starting from f99e514, UpdateCurrentActorInput now matches the complete

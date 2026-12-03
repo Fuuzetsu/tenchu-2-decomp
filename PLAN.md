@@ -27,6 +27,18 @@ evidence is .build/trial-radar-store-20261204/. Current coverage is 1,465 matchi
 game C instances, 35 drafts and 20 reviewed handwritten functions. Continue the
 remaining individual matches before the broader humanisation pass.
 
+The subsequent input-cursor, encoding-macro, camera-setter and card-publication
+investigations add no matches. Sharing the record input/name cursor loses the
+original aligned copy. A macro around each six-byte transpose changes allocation
+weights but still gives the name pointer the wrong register. Evaluating camera
+eye components as helper arguments removes the required position reload between
+component stores. Locally ordered card operation/port stores leave the early
+port-address computation unexplained. All five probes remain ignored, with hashes
+and exact comparison results in
+.build/individual-matching-review-20261204/evidence.json. Keep the tracked drafts
+unchanged and continue individual source recovery; no new frame padding, compiler
+profile, SDK work or runtime checks are introduced.
+
 The subsequent model-color review adds no match. A helper-local RGB initializer
 reproduces the 32-byte frame but retains stack copies absent from retail; byte
 bitfields add masks and saved registers. Evidence is
