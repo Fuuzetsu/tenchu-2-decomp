@@ -227,7 +227,7 @@ void ControlCurrentActorDamage(void)
             value = 1;
         else if ((CurrentActor->kind == 0xf2 || CurrentActor->kind == 0xf5 ||
                   CurrentActor->kind == 0xf6 || CurrentActor->kind == 0xe7 ||
-                  (CurrentActor == PlayerActor && (SaveState->equipment_flags & 2))) &&
+                  (CurrentActor == PlayerActor && (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR))) &&
                  CurrentActor->state == ACTOR_STATE_READY)
         {
             if (object_type == 22)
@@ -289,7 +289,7 @@ void ControlCurrentActorDamage(void)
         damage = AttackDefinitions[attacker->attack_index].power;
         if (damage > 0)
         {
-            if (CurrentActor == PlayerActor && (SaveState->equipment_flags & 2))
+            if (CurrentActor == PlayerActor && (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR))
                 damage /= 3;
             else if (GameDifficulty != 3)
                 damage -= damage * (short)(CurrentActor->skill % 5) / 10;

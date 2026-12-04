@@ -33,7 +33,7 @@ int main(void)
     CurrentSequence = MissionSequenceStarts[
         CurrentCharacter = SaveState->selected_character][SaveState->selected_mission];
     if (SaveState->game_flags & GAME_FLAG_SKIP_TO_GAMEPLAY) {
-        while ((SequenceRecords[CurrentSequence].kind & 0xf0) != 0x30)
+        while ((SequenceRecords[CurrentSequence].kind & 0xf0) != SEQUENCE_MISSION_PHASE)
             CurrentSequence++;
     }
     RunCampaign();

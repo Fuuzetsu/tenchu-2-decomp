@@ -26,7 +26,7 @@ short RunMission(void)
     short pixel;
     unsigned long *pause_data;
     int finish_tick, reset_ticks;
-    int i, j, outcome, ending, pause_mode;
+    int i, j, outcome, ending_ticks, pause_mode;
     unsigned int buttons, previous_buttons;
     short *parameters;
     Actor *actor;
@@ -75,25 +75,25 @@ short RunMission(void)
         }
         ShowMissionLoading(-1);
     }
-    if (CurrentCharacter == 0 && CurrentSequence > 93)
-        ActorDefinitions[0].weapon = 0x1000;
-    if (CurrentCharacter == 2) {
+    if (CurrentCharacter == ACTOR_KIND_RIKIMARU && CurrentSequence > 93)
+        ActorDefinitions[ACTOR_KIND_RIKIMARU].weapon = 0x1000;
+    if (CurrentCharacter == ACTOR_KIND_TATSUMARU) {
         if (CurrentMap >= 14)
-            ActorDefinitions[2].model_name = TatsumaruLateModel;
+            ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruLateModel;
         else if (CurrentMap > 11)
-            ActorDefinitions[2].model_name = TatsumaruMapTwelveModel;
+            ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruMapTwelveModel;
     }
-    if (SaveState->equipment_flags & 2) {
+    if (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR) {
         ActorDefinitions[CurrentCharacter].skill = 5;
         switch (CurrentCharacter) {
-        case 0:
-            ActorDefinitions[0].model_name = RikimaruArmoredModel;
+        case ACTOR_KIND_RIKIMARU:
+            ActorDefinitions[ACTOR_KIND_RIKIMARU].model_name = RikimaruArmoredModel;
             break;
-        case 1:
-            ActorDefinitions[1].model_name = AyameArmoredModel;
+        case ACTOR_KIND_AYAME:
+            ActorDefinitions[ACTOR_KIND_AYAME].model_name = AyameArmoredModel;
             break;
-        case 2:
-            ActorDefinitions[2].model_name =
+        case ACTOR_KIND_TATSUMARU:
+            ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name =
                 (unsigned int)((unsigned short)CurrentMap - 12) < 2 ?
                 TatsumaruArmoredMapTwelveModel : TatsumaruArmoredModel;
             break;
@@ -113,15 +113,16 @@ short RunMission(void)
     }
     if (SaveState->carried_health != 0) {
         PlayerActor->health = SaveState->carried_health;
-        if (SaveState->equipment_flags & 4)
+        if (SaveState->equipment_flags & SAVED_EQUIPMENT_POISONED)
             PlayerActor->flags |= ACTOR_POISONED;
-        if ((SaveState->equipment_flags & 1) || SaveState->difficulty_option == 0) {
+        if ((SaveState->equipment_flags & SAVED_EQUIPMENT_WEAPON_DRAWN) ||
+            SaveState->difficulty_option == 0) {
             PlayerActor->state = ACTOR_STATE_READY;
-            UpdateMotion(&PlayerActor->motion, 0x100);
+            UpdateMotion(&PlayerActor->motion, ACTOR_ACTION_READY_IDLE);
             SetActorWeapon(PlayerActor, WEAPON_DRAW);
         }
     }
-    memcpy(PlayerActor->inventory, SaveState->carried_inventory, 21);
+    memcpy(PlayerActor->inventory, SaveState->carried_inventory, ITEM_INVENTORY_COUNT);
     PlayerActor->selected = SaveState->carried_selected_item;
     GameTick = 0;
     InitCamera(PlayerActor);
@@ -136,6 +137,8 @@ short RunMission(void)
         }
     }
     memset(MissionTargets, 0, sizeof(MissionTargets));
+    /* The first target stays the player if no eligible actor is found.
+     * Later actors of the same requested kind replace earlier matches. */
     MissionTargets[0] = PlayerActor;
     MissionStats->objective = SequenceRecords[CurrentSequence].kind & 15;
     parameters = SequenceRecords[CurrentSequence].parameters;
@@ -195,7 +198,7 @@ short RunMission(void)
         PadButtonMapping = GamePadButtonMapping3;
         break;
     }
-    ending = 0;
+    ending_ticks = 0;
     outcome = MISSION_RESULT_PENDING;
     StoryDamage = 0;
     StoryState = 0;
@@ -210,7 +213,7 @@ short RunMission(void)
         UpdateCamera();
         UpdateAndDrawActors();
         DrawMap();
-        if (ending == 0 || ending > 20) {
+        if (ending_ticks == 0 || ending_ticks > 20) {
             UpdateItems();
             DrawHud();
             UpdateMissionScenario(1);
@@ -223,7 +226,7 @@ short RunMission(void)
         else {
             buttons = 0;
             if (++reset_ticks > 59) {
-                ending = 100;
+                ending_ticks = 100;
                 outcome = MISSION_RESULT_ABANDONED;
                 pause_mode = 0;
             }
@@ -308,7 +311,7 @@ short RunMission(void)
         PresentFrame(2);
         UpdateActorActivation();
         ComputeActorCollisions();
-        if (ending > 0) {
+        if (ending_ticks > 0) {
             if (outcome == MISSION_RESULT_DETECTED &&
                 GameTick % 30 == 0 && rand() % 3 == 0) {
                 SoundEffectNote -= rand() % 4;
@@ -318,12 +321,12 @@ short RunMission(void)
             i = 0;
             if (outcome >= 0)
                 i = ((SequenceRecords[(short)SequenceRecords[CurrentSequence].next].kind &
-                      0xf0) == 0x40) << 4;
-            if (--ending <= i)
+                      0xf0) == SEQUENCE_RESULTS) << 4;
+            if (--ending_ticks <= i)
                 break;
-            if (ending < 64) {
-                DrawPatternedScreenBlend((64 - ending) * 4, 0, 2, 0);
-                SetMasterVolume(ending * 2);
+            if (ending_ticks < 64) {
+                DrawPatternedScreenBlend((64 - ending_ticks) * 4, 0, 2, 0);
+                SetMasterVolume(ending_ticks * 2);
             }
             continue;
         }
@@ -364,6 +367,7 @@ short RunMission(void)
                 break;
             case MISSION_OBJECTIVE_DEFEAT:
                 j = 0;
+                /* Negative health still counts as undefeated here. */
                 for (i = 0; i < 3; i++) {
                     if (MissionTargets[i] && MissionTargets[i]->health != 0)
                         j++;
@@ -405,16 +409,16 @@ short RunMission(void)
         if (outcome != 0 && PlayerActor->state != ACTOR_STATE_ATTACK) {
             if (outcome < 1) {
                 if (outcome == MISSION_RESULT_DETECTED)
-                    ending = 200;
+                    ending_ticks = 200;
                 else
-                    ending = SequenceRecords[CurrentSequence].failure != 0 ? 100 : 300;
+                    ending_ticks = SequenceRecords[CurrentSequence].failure != 0 ? 100 : 300;
             } else
-                ending = 100;
+                ending_ticks = 100;
             MissionStats->outcome = outcome;
             finish_tick = GameTick;
             PlayerActor->thinking.functions[0] = IgnoreActorInput;
             for (i = 0; i < ActorCount; i++)
-                Actors[i]->flags &= ~0x10;
+                Actors[i]->flags &= ~ACTOR_AI_ENABLED;
         }
     }
     if (FileReadState != -1) {
@@ -426,12 +430,14 @@ short RunMission(void)
     /* The sixty-tick reset path reaches here without assigning finish_tick. */
     SaveState->random_seed += finish_tick / 30;
     SaveState->carried_health = PlayerActor->health;
+    /* Narrow health to the saved byte and translate the actor weapon bit.
+     * Armor and the unidentified 0x80 bit survive; poison is recomputed. */
     carried_flags = ((PlayerActor->flags >> 6) & 1) |
-                    (SaveState->equipment_flags & 0x82);
+                    (SaveState->equipment_flags & (0x80 | SAVED_EQUIPMENT_ARMOR));
     if (PlayerActor->flags & ACTOR_POISONED)
-        carried_flags |= 4;
+        carried_flags |= SAVED_EQUIPMENT_POISONED;
     SaveState->equipment_flags = carried_flags;
-    memcpy(SaveState->carried_inventory, PlayerActor->inventory, 21);
+    memcpy(SaveState->carried_inventory, PlayerActor->inventory, ITEM_INVENTORY_COUNT);
     SaveState->carried_selected_item = PlayerActor->selected;
     MissionStats->elapsed_time += finish_tick / 30 * 10 + finish_tick % 30 / 3;
 cleanup:

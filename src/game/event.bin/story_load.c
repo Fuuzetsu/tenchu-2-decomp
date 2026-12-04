@@ -108,7 +108,7 @@ void LoadStoryScript(int resource)
         previous_model = -1;
         if (block->animation.model < STORY_CHARACTER_MODEL_COUNT)
         {
-            if (SaveState->equipment_flags & 2)
+            if (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR)
             {
                 switch (SaveState->selected_character)
                 {

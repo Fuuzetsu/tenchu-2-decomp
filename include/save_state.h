@@ -17,6 +17,15 @@ enum GameSaveFlags {
     GAME_FLAG_POWER_ATTACK = 0x80
 };
 
+/* Carried between campaign areas. Armor comes from equipment selection;
+ * weapon/poison state comes from the outgoing player. Bit 0x80 is also set
+ * and retained by the mission lifecycle, but has no established reader. */
+enum SavedEquipmentFlags {
+    SAVED_EQUIPMENT_WEAPON_DRAWN = 0x01,
+    SAVED_EQUIPMENT_ARMOR = 0x02,
+    SAVED_EQUIPMENT_POISONED = 0x04
+};
+
 typedef struct MissionRecord {
     unsigned char rank;
     unsigned char stealth_kills;

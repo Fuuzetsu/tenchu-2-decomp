@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,073 distinct game C files and six distinct assembly
+The manifest currently owns 1,086 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -270,6 +270,20 @@ the review scope, not completed humanisation.
   its 2048-byte active SDK write does not prove the entire 4096-byte interval.
   This reviews the game sound/XA wrappers and affected music interfaces, not
   broader mission flow, standalone audio or SDK implementations.
+
+- Campaign and mission lifecycle: dispatch uses the established phase names;
+  carried armor, poison and drawn-weapon flags agree across equipment selection,
+  mission entry/exit, actor damage and story model selection. Target fallback to
+  the player, duplicate-kind replacement, negative-health objective handling,
+  unseen reach fallthrough, first uninitialized input/history and reset-time use
+  remain intact. Preparation keeps its backward scan and partial carry reset;
+  results keep signed narrowing, unchecked next-record access, special sequence
+  rules and reward RNG order. Seventeen owners add 125 file bytes and 12 BSS bytes
+  for sequence/map/player state, story accumulators, loading, model names, result
+  formats/number sprite, previous area and the three mission targets. Unexplained
+  neighbors and equipment bit 0x80 retain their unresolved status. This reviews
+  the main campaign/mission/preparation/results/failure controllers and their
+  interfaces, not the internals of every actor, renderer or loaded overlay.
 
 ## Known source-recovery debt
 

@@ -1,5 +1,87 @@
 # Provenance
 
+## Campaign, mission lifecycle and retained state (2026-12-05)
+
+Starting at 26d55e6, campaign dispatch and its gameplay scan use the existing
+SequenceKind identities. RunMission uses the reviewed actor IDs, ready-idle
+action, inventory count and AI-enabled flag, with its countdown named by role.
+Saved equipment bits 1/2/4 now name drawn weapon, armor and poison. Selection's
+ITEM_ARMOR branch produces bit two; mission model/skill selection, damage
+reduction and story costume selection consume it. The outgoing actor supplies
+weapon and poison bits; saved health is still narrowed to one byte. Bit 0x80
+continues to be set and carried without an established semantic reader. No new
+reset or mask is added. The seven result milestone rewards use the shared item
+IDs; their counts and order are unchanged.
+
+RunMission's three-target memset and three-entry defeat scan establish the
+twelve-byte pointer array. Target zero initially points to the player, including
+when a requested kind never matches. Population setup skips negative current
+health, accepts zero, and lets later duplicate kinds replace earlier targets.
+Objective evaluation still treats any nonzero target health as undefeated.
+The unseen-reach fallthrough can replace detected with reached; eliminate-unseen
+breaks before that reach check. Reach retains integer division by 1000, strict
+vertical distance below three and inclusive horizontal radius. Weakening stays
+strictly below half maximum health. Result capture waits until the player is
+outside ATTACK. The delayed outcome, sound/RNG order, final dead-player override
+and pending-file drain are unchanged. Reset still reaches carry serialization
+without assigning finish_tick; first input/history contents remain uninitialized.
+No repair, runtime check or replay is introduced.
+
+Preparation retains the decrement even at a matching mission start, unbounded
+short scan, weaken/defeat bypass and partial carry reset on area changes. Loading
+keeps fixed glyph strides, first opaque-run upload and nulling free result.
+Results retain signed-short score/rank narrowing, sequence 207's guard adjustment,
+sequence 211's rank rule and the combined detections/innocents halfword test.
+The next-record access remains unchecked at row/table boundaries. Random rewards
+select 1..21 while replenish/return loops use 0..20; rejection draws and the
+near-cap no-add rule remain unchanged. Failure choices, fades, idle timeout and
+the results screen's caller-held first input also retain their original behavior.
+
+Seventeen data/storage units add 125 file bytes and twelve BSS bytes:
+
+| Definition | GAME address/bytes | TRIAL address/bytes |
+| --- | --- | --- |
+| CurrentSequence, CurrentCharacter | 8008e9bc / 4 | 80083e4c / 4 |
+| CurrentResource, CurrentMap | 8008e9c0 / 4 | CurrentMap only: 80083e52 / 2 |
+| PlayerActor | 8008e9c4 / 4 | 80083e58 / 4 |
+| StoryState | 8008e9c8 / 2 | — |
+| StoryDamage | 8008e9cc / 4 | 80083e54 / 4 |
+| MissionLoadingImage | 8008e9d0 / 4 | 80083e70 / 4 |
+| Six result-number format strings | 8008e9d4 / 28 | — |
+| MissionPackPrefixes | 8008e9f0 / 3 | already owned separately |
+| Six mission model basenames | 8008e9f4 / 46 | — |
+| PreviousMissionArea | 8008ebe0 / 4 | — |
+| ResultNumberSprite | 8008ebe4 / 4 | — |
+| MissionTargets | 800c6c38 / 12 BSS | — |
+
+TRIAL's map default is seven; GAME's resource/map defaults are zero. All other
+new scalar/pointer state is zero in the original payload. MissionTargets remains
+within the GAME startup clear range and gains no initializer or reset beyond the
+existing mission memset. The halfword after StoryState, the byte after the three
+pack prefixes, the two bytes before TRIAL CurrentMap and unexplained storage
+around PreviousMissionArea/ResultNumberSprite stay unowned. In particular, no
+TRIAL CurrentResource is inferred from the gap. String alignment is produced by
+the pinned compiler; no arbitrary padding arrays are added.
+
+Read-only comparison with ../tenchu-decomp/src/main.exe/STAGE.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 covers StartStageSequence's population
+counting and calculate_score. T1 excludes negative maximum health, the player
+pointer and ninja dog, and clamps scoring components differently. T2's current
+health check, actor categories, weaken exclusion and signed score remain its own
+behavior. No T1 code, type identity or presumed function name is imported.
+
+Evidence is .build/mission-flow-humanisation-20261205/: original/linked symbol
+addresses and spans, source hashes, compiler-only size/offset constants, the
+refreshed unowned-span inventory and required check logs. The compiled layouts
+retain 16-byte sequence/statistics records, eight-byte mission records, the
+12-byte target array and saved equipment/health/inventory/selection/statistics
+offsets 7be/7bf/7c0/7de/7e0. All thirteen rebuilt images are exact; 51 build-tool
+tests and Ruff lint/format checks for 302 Python files pass. Thirteen new C files
+bring the review scope to 1,086, without adding function-match credit. This
+increment reviews the main lifecycle and its interfaces, not all invoked overlay,
+actor or renderer bodies; broader trial/standalone review and the three explicit
+source-form debts remain open. SDK implementations remain excluded.
+
 ## Mission sound, ambience and XA state (2026-12-05)
 
 Starting at be49997, PlaySoundEffect names the sixteen-program count, four-bit

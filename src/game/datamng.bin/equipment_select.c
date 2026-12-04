@@ -307,7 +307,7 @@ short SelectMissionEquipment(void)
             if (cancelled) {
                 SaveState->stock[CurrentCharacter][slots[i].item] += slots[i].count;
             } else if (slots[i].item == ITEM_ARMOR) {
-                SaveState->equipment_flags |= 2;
+                SaveState->equipment_flags |= SAVED_EQUIPMENT_ARMOR;
             } else {
                 SaveState->carried_inventory[slots[i].item] = slots[i].count;
             }

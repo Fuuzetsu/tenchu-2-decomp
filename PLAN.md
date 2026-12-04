@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,073 distinct game C sources, six assembly sources and their shared headers
+all 1,086 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,19 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Campaign/mission flow now uses the established phase, actor, item and AI names,
+and carried equipment flags have shared meanings across selection, missions,
+damage and cutscenes. The mission, preparation, results and failure review keeps
+target fallback, unseen-objective fallthrough, uninitialized reset timing, score
+narrowing, unchecked next-record access and reward RNG order intact. Seventeen
+owners add 125 file bytes and 12 BSS bytes for sequence/player/carry-related
+state, loading/model names, result formats and the three objective targets.
+Unknown neighboring bytes and equipment bit 0x80 remain explicit. Evidence is
+.build/mission-flow-humanisation-20261205/. All thirteen exact images, 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. No new function matches are
+claimed. Continue remaining terrain/controllers, trial/editor, standalone and
+storage review; all three source-form debts remain open.
 
 Mission sound/XA review now names the program/tone fields and uses the playback
 states consistently in mission, streaming and resurrection gates. Resume keeps

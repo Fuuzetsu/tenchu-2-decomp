@@ -6119,6 +6119,103 @@
         "size": 64,
         "symbol": "SoundProgramTicks"
       }
+    },
+    {
+      "source": "src/game.exe/sequence_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1bc",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/player_actor.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1c4",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/story_damage.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1cc",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/mission_loading_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1d0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/mission_resource_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1c0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/story_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1c8",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/results_formats.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1d4",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game.exe/mission_model_names.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1f4",
+        "size": 46
+      }
+    },
+    {
+      "source": "src/game.exe/mission_pack_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1f0",
+        "size": 3
+      }
+    },
+    {
+      "source": "src/game.exe/mission_area_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d3e0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/results_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d3e4",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/mission_targets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6c38",
+        "size": 12,
+        "symbol": "MissionTargets"
+      }
     }
   ],
   "game/event.bin": [
@@ -12804,6 +12901,46 @@
         "address": "0x80088cf8",
         "size": 64,
         "symbol": "SoundProgramTicks"
+      }
+    },
+    {
+      "source": "src/game.exe/sequence_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7264c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/player_actor.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72658",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/story_damage.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72654",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/mission_loading_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72670",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/mission_map_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72652",
+        "size": 2
       }
     }
   ],

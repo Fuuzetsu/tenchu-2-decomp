@@ -165,6 +165,7 @@ short RunResults(short dim_only)
         record->score = value;
         record->time_tenths = MissionStats->elapsed_time;
     }
+    /* No end-of-row guard: the last mission reaches the next record table. */
     if (record[1].time_tenths == 0)
         record[1].time_tenths = MISSION_RECORD_UNCLEARED;
     /* Low ranks grant random items; higher ranks replenish eligible stock. */
@@ -172,7 +173,7 @@ short RunResults(short dim_only)
         j = rank + 3;
         while (j > 0) {
             /* Random rewards use 1..21; the replenishment loops below use 0..20. */
-            value = rand() % 21 + 1;
+            value = rand() % ITEM_INVENTORY_COUNT + 1;
             if (SaveState->stock[CurrentCharacter][value] == 255)
                 continue;
             for (i = 0; i < 7; i++) {
@@ -186,7 +187,7 @@ short RunResults(short dim_only)
             j--;
         }
     } else {
-        for (j = 0; j < 21; j++) {
+        for (j = 0; j < ITEM_INVENTORY_COUNT; j++) {
             if (SaveState->stock[CurrentCharacter][j] == 255)
                 continue;
             value = j;
@@ -202,7 +203,7 @@ short RunResults(short dim_only)
         }
     }
     /* Return carried items, preserving unavailable slots and the 99-item cap. */
-    for (j = 0; j < 21; j++) {
+    for (j = 0; j < ITEM_INVENTORY_COUNT; j++) {
         i = SaveState->stock[CurrentCharacter][j];
         if (i != 255) {
             i += SaveState->carried_inventory[j];

@@ -1,4 +1,5 @@
 #include "mission_results.h"
+#include "item_kind.h"
 #include "movie.h"
 #include "sequence.h"
 
@@ -11,7 +12,9 @@ int GameMovieFrameCounts[13] = {
 /* Grand Master totals and their newly available inventory items. The same
  * seven item IDs also select the restricted random/guaranteed reward rules. */
 MissionRankReward MissionRankRewards[7] = {
-    {2, 18}, {4, 13}, {6, 9}, {10, 16}, {15, 19}, {20, 17}, {25, 20}
+    {2, ITEM_SLEEPING_BOMB}, {4, ITEM_INVISIBILITY}, {6, ITEM_FIRE_ARROW},
+    {10, ITEM_TELEPORT}, {15, ITEM_ARMOR}, {20, ITEM_FIRE_BREATH},
+    {25, ITEM_RESURRECTION}
 };
 
 /* Map/image pairs for Rikimaru, Ayame and Tatsumaru. Consumers scan all twelve

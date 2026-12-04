@@ -28,23 +28,23 @@ int RunCampaign(void)
             SaveState->selected_mission = mission;
 
         switch (SequenceRecords[CurrentSequence].kind & 0xf0) {
-        case 0:
+        case SEQUENCE_INTRODUCTION:
             result = RunIntroduction();
             break;
-        case 0x40:
+        case SEQUENCE_RESULTS:
             result = RunResults(0);
             break;
-        case 0x20:
+        case SEQUENCE_MOVIE:
             result = RunMovieSequence();
-            if (next == 0 && (SequenceRecords[CurrentSequence].kind & 0xf0) == 0x20)
+            if (next == 0 && (SequenceRecords[CurrentSequence].kind & 0xf0) == SEQUENCE_MOVIE)
                 result = -2;
             break;
-        case 0x10:
+        case SEQUENCE_EVENT:
             result = RunEventSequence();
             if (result == 1 && next != 0) {
                 for (;;) {
                     short kind = SequenceRecords[next].kind & 0xf0;
-                    if (kind != 0x10 && kind != 0x20)
+                    if (kind != SEQUENCE_EVENT && kind != SEQUENCE_MOVIE)
                         break;
                     next = SequenceRecords[next].next;
                 }
@@ -56,7 +56,7 @@ int RunCampaign(void)
                     result = 1;
             }
             break;
-        case 0x30:
+        case SEQUENCE_MISSION_PHASE:
             result = RunMission();
             if (result < 0) {
                 if (result == MISSION_RESULT_ABANDONED)
@@ -98,7 +98,7 @@ int RunCampaign(void)
             else if (result == -1) {
                 ResidentMap = PreviousMissionArea.map = PreviousMissionArea.character = -1;
                 next = MissionSequenceStarts[CurrentCharacter][SaveState->selected_mission];
-                while ((SequenceRecords[next].kind & 0xf0) != 0x30)
+                while ((SequenceRecords[next].kind & 0xf0) != SEQUENCE_MISSION_PHASE)
                     next++;
             }
         }

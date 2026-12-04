@@ -19,8 +19,8 @@ void PrepareMissionArea(void)
     short sequence, i;
 
     SetMasterVolume(0);
-    if ((SequenceRecords[CurrentSequence].kind & 15) == (SEQUENCE_WEAKEN & 15) ||
-        (SequenceRecords[CurrentSequence].kind & 15) == (SEQUENCE_DEFEAT & 15)) {
+    if ((SequenceRecords[CurrentSequence].kind & 15) == MISSION_OBJECTIVE_WEAKEN ||
+        (SequenceRecords[CurrentSequence].kind & 15) == MISSION_OBJECTIVE_DEFEAT) {
         PreviousMissionArea.map = CurrentMap;
         PreviousMissionArea.character = CurrentCharacter;
         return;
