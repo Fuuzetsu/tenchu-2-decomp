@@ -24,7 +24,7 @@ short GetTerrainEffect(TerrainProbe *probe)
         return MAP_ACTION_NONE;
     if (kind == MAP_ACTION_FATAL_FALL) {
         if (CurrentActor == CameraActor && CurrentActor->health < 1 &&
-            (CurrentActor->kind < 16 || CurrentActor->kind > 17)) {
+            (CurrentActor->kind < ACTOR_KIND_MATSUNOSHIN || CurrentActor->kind > ACTOR_KIND_KIKU)) {
             CameraMode = CAMERA_WAIT_RECOVERY;
         }
         return kind;

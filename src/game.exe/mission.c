@@ -168,7 +168,7 @@ short RunMission(void)
         case 0x60:
             MissionStats->civilians++;
             break;
-        case 0x70:
+        case ACTOR_KIND_GROUP_ANIMAL:
         case 0x80:
         case 0x90:
             break;

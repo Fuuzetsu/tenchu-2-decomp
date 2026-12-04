@@ -1,5 +1,41 @@
 # Provenance
 
+## Actor identities and stealth contact masks (2026-12-04)
+
+Starting at c75336f, the GAME and TRIAL ActorDefinitions tables and their
+ActorModelName strings establish the 21 ActorKind identities now named in
+include/actor.h. Both catalogs agree on the IDs; their existing health, weapon
+and motion differences remain intact. Trial's kind 0x7a uses the ninken model
+with the inu motion registry, while GAME uses the inu model. Kind 0x1a remains
+the separate ninja-dog identity. Trial's editor_actor_catalog.c independently
+names Matsunoshin, Kiku, Kei, Sekiya, the old man, noblewoman and wolf in Japanese.
+The three playable IDs remain distinct from menu character-slot definitions.
+
+Consumers now expose their actual special cases: bear/shark/tiger body collision,
+wolf/dog dimensions, shark water handling, Kiku damage/patrol exceptions and
+Tatsumaru weapon behavior. The 0x70 animal nibble remains a mask comparison,
+including its unused IDs; it is not replaced by an enumeration of known animals.
+The tiger and ninja dog retain their separate exceptions. Creation's 0x68 health
+override remains a mutation of the shared old-man definition, not only the actor.
+
+src/shared/actor_physics.inc establishes the four terrain flags combined in
+ACTOR_STEALTH_TERRAIN_MASK (0x2e000). StartCurrentActorAttack applies those to
+the attacker and adds AIRBORNE for the victim (0x2f000). ControlCurrentActorAttack
+and ControlCurrentActorDeath use the same contact mask for interruption; only
+the falling attacker clears AIRBORNE from that test. The detection correction's
+test of bit 0x2 is named ACTOR_AWARENESS_ALERT_BIT, preserving both COMBAT and SEARCH
+instead of narrowing it to a COMBAT equality. The one-shot stealth setup retains
+its meaningful rejection exits and ordinary-attack fallback.
+
+This increment changes identities/constants and explanatory comments only.
+No sibling code, compiler option, SDK recovery or runtime validation is used.
+Ignored source hashes, affected unit spans and build logs are under
+.build/actor-identities-humanisation-20261204/.
+All thirteen exact image comparisons pass, including 44 units that contain the
+changed C or shared implementations. The required tool checks pass all 43 tests
+and Ruff lint/format for 302 Python files. Matching coverage remains 1,500 game C
+instances; this identity review does not certify whole-controller humanisation.
+
 ## Trial mission format and settings transitions (2026-12-04)
 
 Starting at f20312c, src/trial.exe/{mission_data_reset,menu_settings_reset}.c

@@ -77,10 +77,10 @@ void UpdateActor(Actor *actor)
     }
     VisibleActors[VisibleActorCount++] = CurrentActor;
     CurrentActor->flags |= ACTOR_VISIBLE;
-    if (actor->health == 0 || (actor->kind & 0xf0) == 0x70)
+    if (actor->health == 0 || (actor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL)
         return;
 
-    if (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->kind == 0x1a)
+    if (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         foot = 11;
     else
         foot = 14;

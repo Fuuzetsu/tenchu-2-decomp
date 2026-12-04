@@ -9,7 +9,7 @@ void StartCurrentActorCarry(void)
     if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, 1500)) ||
         (body->kind & 0xf0) >= 0x60 || body->terrain.blocked ||
         body->terrain.steps.all || (body->terrain.material & TERRAIN_CLASS_MASK) ||
-        ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2))
+        ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < ACTOR_KIND_TATSUMARU))
         return;
     model = body->model;
     for (part = 1; part < model->header->part_count; part++)

@@ -4,13 +4,13 @@ void RecordActorDefeat(Actor *victim, Actor *killer)
 {
     switch (victim->kind & 0xf0)
     {
-    case 0x70:
+    case ACTOR_KIND_GROUP_ANIMAL:
         return;
     case 0x10:
     case 0x60:
         if (killer != PlayerActor)
             return;
-        if (killer->kind == 2 && CurrentMap >= 12)
+        if (killer->kind == ACTOR_KIND_TATSUMARU && CurrentMap >= 12)
             MissionStats->combat_kills++;
         else
             MissionStats->innocents++;

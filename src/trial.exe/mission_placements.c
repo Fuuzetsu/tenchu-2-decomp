@@ -52,7 +52,7 @@ void SetupTrialMissionActors(void)
         actor->position->pad = ((placement->route[0] & 12) << 8) + 2048;
         actor->rotation->vy = actor->position->pad;
         actor->home = *actor->position;
-        if (actor->kind == 0x11)
+        if (actor->kind == ACTOR_KIND_KIKU)
             actor->health = actor->max_health = 50;
         group = 0;
         if ((actor->kind & 0xf0) == 0x10) {
@@ -83,7 +83,7 @@ void SetupTrialMissionActors(void)
                 UpdateMotion(&actor->motion, 0);
             break;
         }
-        if (placement->route_count >= 2 || actor->kind == 0x11) {
+        if (placement->route_count >= 2 || actor->kind == ACTOR_KIND_KIKU) {
             if (group == 2)
                 thinking = 0x1518;
             else
@@ -98,13 +98,13 @@ void SetupTrialMissionActors(void)
             thinking = i & 1 ? 0x2113 : 0x2123;
         actor->flags |= SetupActorThinking(&actor->thinking, thinking);
         if (objective == TRIAL_OBJECTIVE_PROTECT) {
-            if (actor->kind == 0x10) {
+            if (actor->kind == ACTOR_KIND_MATSUNOSHIN) {
                 actor->health = actor->max_health = 50;
                 actor->thinking.functions[0] = IgnoreActorInput;
                 actor->flags &= ~ACTOR_AI_ENABLED;
                 actor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS] = 0;
             }
-        } else if (actor->kind == 0x11) {
+        } else if (actor->kind == ACTOR_KIND_KIKU) {
             actor->flags &= ~ACTOR_AI_ENABLED;
             actor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS] = 0;
         }

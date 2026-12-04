@@ -61,6 +61,17 @@ progress-save entry ordering and edit-list color join remains unresolved.
 All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
 checks for 302 Python files pass for this settings increment.
 
+Actor humanisation now names 21 catalog identities used by gameplay special
+cases, the animal-group mask and the stealth-contact masks. The physics writers,
+attack eligibility and both sides' interruption paths agree on the underlying
+bits. Falling attackers retain their airborne exception; the detection decrement
+still tests both combat and search awareness. GAME/TRIAL catalog differences and
+all branch/order quirks remain unchanged. Evidence is retained in
+.build/actor-identities-humanisation-20261204/. Continue controller/interface
+review and the two unresolved menu source shapes before claiming humanisation.
+This actor increment passes all thirteen exact image comparisons, 43 build-tool
+tests and Ruff lint/format for 302 Python files; no runtime checks run.
+
 ## Earlier one-function matching investigation (2026-12-04)
 
 The active matching queue is **1 game C instance in 1 source family**:

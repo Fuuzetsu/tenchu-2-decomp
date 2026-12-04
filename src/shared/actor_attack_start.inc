@@ -10,19 +10,19 @@ void StartCurrentActorAttack(void)
     int health, speed_mode;
     short direction, motion_action, index;
 
-    if (CurrentActor == PlayerActor && !(CurrentActor->flags & 0x2e000) &&
+    if (CurrentActor == PlayerActor && !(CurrentActor->flags & ACTOR_STEALTH_TERRAIN_MASK) &&
         (target = FindActor(CurrentActor, (short)CurrentActor->height)) &&
         IsActorStealthVulnerable(target) &&
 #if TRIAL_ACTOR_CONTROLS
         (target->kind & 0xe0) != 0xe0 &&
 #endif
-        (target->kind & 0xf0) != 0x70 &&
-        !(target->flags & 0x2f000) && target->motion.action != ACTOR_ACTION_SLEEP &&
+        (target->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
+        !(target->flags & ACTOR_STEALTH_CONTACT_MASK) && target->motion.action != ACTOR_ACTION_SLEEP &&
         target->motion.action != ACTOR_ACTION_HURT_SLEEP && !CurrentActor->terrain.blocked)
     {
         /* Rejected stealth setups continue with the ordinary attack path. */
         do {
-            if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < 2)
+            if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < ACTOR_KIND_TATSUMARU)
                 EquipCurrentActorWeapon(WEAPON_DRAW);
             direction = GetDirection(CurrentActorPosition->vx - target->position->vx,
                 CurrentActorPosition->vz - target->position->vz, target->rotation->vy);
@@ -48,7 +48,7 @@ void StartCurrentActorAttack(void)
                     style = STEALTH_LEFT;
             }
 #if !TRIAL_ACTOR_CONTROLS
-            if (CurrentActor->kind == 2)
+            if (CurrentActor->kind == ACTOR_KIND_TATSUMARU)
             {
                 if (CurrentMap == 12)
                 {
@@ -67,7 +67,7 @@ void StartCurrentActorAttack(void)
             }
 #endif
             if ((style == STEALTH_DRAWING || style == STEALTH_FALLING) &&
-                MissionStats->detections && (CurrentActor->flags & 2))
+                MissionStats->detections && (CurrentActor->flags & ACTOR_AWARENESS_ALERT_BIT))
                 MissionStats->detections -= 1;
             CurrentStealthEvent = StealthEventTables[CurrentCharacter][style];
             if (!CurrentStealthEvent->effect &&

@@ -87,7 +87,7 @@ void ControlCurrentActorTransitions(void)
                 {
                     if (GameDifficulty == 1
 #if TRIAL_ACTOR_CONTROLS
-                        || CurrentActor->kind == 0x11
+                        || CurrentActor->kind == ACTOR_KIND_KIKU
 #endif
                     )
                     {
@@ -97,7 +97,8 @@ void ControlCurrentActorTransitions(void)
                         if (CurrentActor != PlayerActor)
                             ShowActorHealth(CurrentActor);
                     }
-                    if (!CurrentActor->health && (CurrentActor->kind & 0xf0) == 0x70)
+                    if (!CurrentActor->health &&
+                        (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL)
                         CurrentAction = ACTOR_ACTION_DEATH_NORMAL;
                     else
                         CurrentAction = (rand() & 1) ? ACTOR_ACTION_HURT_LAND_BACKWARD : ACTOR_ACTION_HURT_LAND_FORWARD;

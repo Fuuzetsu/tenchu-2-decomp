@@ -301,9 +301,9 @@ death:
         return;
     switch (CurrentActor->kind)
     {
-    case 0x71:
-    case 0x75:
-    case 0xe5:
+    case ACTOR_KIND_BEAR:
+    case ACTOR_KIND_SHARK:
+    case ACTOR_KIND_TIGER:
         body = &CurrentActor->model->parts[1];
         break;
     }

@@ -4,14 +4,14 @@ short ControlCurrentActorWater(void)
 {
     short restart = 0;
 
-    if (CurrentActor->kind == 0x75)
+    if (CurrentActor->kind == ACTOR_KIND_SHARK)
         return 0;
     if (CurrentActor->health == 0)
     {
         if (CurrentAction == ACTOR_ACTION_DEATH_DROWN ||
             CurrentAction == ACTOR_ACTION_DEATH_ANIMAL_WATER)
             return 0;
-        CurrentAction = (CurrentActor->kind & 0xf0) == 0x70 ?
+        CurrentAction = (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ?
             ACTOR_ACTION_DEATH_ANIMAL_WATER : ACTOR_ACTION_DEATH_DROWN;
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);

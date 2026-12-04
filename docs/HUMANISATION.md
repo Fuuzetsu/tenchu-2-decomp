@@ -26,6 +26,13 @@ the review scope, not completed humanisation.
   established by its producer, dispatcher and editor caller. The dispatcher and
   page initializer now use the existing named page IDs consistently. This covers
   the settings interface and transition identities, not the entire trial editor.
+- Actor identities and stealth contacts: 21 named actor IDs connect the resident
+  GAME/TRIAL catalogs to creation, physics, combat, water, item and trial patrol
+  special cases. The animal nibble remains distinct from the ninja dog and tiger.
+  Stealth eligibility/interruption names the water, blocker, terrain and airborne
+  bits; falling attackers keep their airborne exception. The alert-bit test still
+  accepts both combat and search awareness. This reviews these identities and
+  predicates, not every actor controller or the remaining actor catalog IDs.
 
 ## Known source-recovery debt
 

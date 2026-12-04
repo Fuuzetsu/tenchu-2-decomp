@@ -169,7 +169,7 @@ void ControlCurrentActorDeath(void)
         if (!PlayerActor->target ||
             (CurrentActorPosition->vy != PlayerActor->position->vy &&
              CurrentActorMotion->action != ACTOR_ACTION_DEATH_STEALTH_FALLING) ||
-            (CurrentActor->flags & 0x2f000))
+            (CurrentActor->flags & ACTOR_STEALTH_CONTACT_MASK))
         {
             CurrentActor->target = 0;
             CurrentAction = 0xb01 + rand() % 5;
@@ -265,7 +265,12 @@ void ControlCurrentActorDeath(void)
             {
                 switch (CurrentActor->kind & 0xf0)
                 {
-                case 0: case 0x10: case 0x60: case 0x70: case 0xe0: case 0xf0:
+                case 0:
+                case 0x10:
+                case 0x60:
+                case ACTOR_KIND_GROUP_ANIMAL:
+                case 0xe0:
+                case 0xf0:
                     break;
                 default:
                     rand();

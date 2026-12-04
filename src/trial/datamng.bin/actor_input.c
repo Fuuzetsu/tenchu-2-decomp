@@ -244,7 +244,7 @@ short UpdateCurrentActorInput(void)
                     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
                 if ((CurrentActor->kind & 0xf0) != 0 &&
                     (CurrentActor->kind & 0xf0) != 0x10 &&
-                    (CurrentActor->kind & 0xf0) != 0x70 &&
+                    (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;
@@ -315,7 +315,7 @@ short UpdateCurrentActorInput(void)
                     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
                 if ((CurrentActor->kind & 0xf0) != 0 &&
                     (CurrentActor->kind & 0xf0) != 0x10 &&
-                    (CurrentActor->kind & 0xf0) != 0x70 &&
+                    (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
                     PlayerSpotter = CurrentActor;

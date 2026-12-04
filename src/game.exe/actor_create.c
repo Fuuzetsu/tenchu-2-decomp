@@ -30,7 +30,7 @@ Actor *CreateActor(short kind, VECTOR *position)
         ;
     actor = valloc(sizeof(Actor));
     memset(actor, 0, sizeof(Actor));
-    if (kind == 0x68)
+    if (kind == ACTOR_KIND_OLD_MAN)
         definition->health = 32767;
     origin.vy -= 10;
     actor->kind = definition->kind;
@@ -51,15 +51,15 @@ Actor *CreateActor(short kind, VECTOR *position)
     size = GetModelDimensions(actor->model);
     switch (actor->kind)
     {
-    case 0x79:
-    case 0x7a:
+    case ACTOR_KIND_WOLF:
+    case ACTOR_KIND_DOG:
         actor->width = 200;
         actor->height = 1000;
         break;
-    case 0x71:
-    case 0x75:
-    case 0xe5:
-        actor->width = actor->height = actor->kind == 0x71
+    case ACTOR_KIND_BEAR:
+    case ACTOR_KIND_SHARK:
+    case ACTOR_KIND_TIGER:
+        actor->width = actor->height = actor->kind == ACTOR_KIND_BEAR
             ? (size->vx + size->vz) * 2 : size->vy;
         collision = SetModelPartCollision(&actor->model->parts[1], 1);
         ActorCollisions[collision].owner = actor;
@@ -67,7 +67,7 @@ Actor *CreateActor(short kind, VECTOR *position)
         setVector(&ActorCollisions[collision].size,
                   (short)actor->width / 2, (short)actor->height / 2,
                   (short)actor->width / 2);
-        if (actor->kind == 0x71)
+        if (actor->kind == ACTOR_KIND_BEAR)
         {
             setVector(&ActorCollisions[collision].offset, 0, -500, 0);
         }
@@ -76,9 +76,9 @@ Actor *CreateActor(short kind, VECTOR *position)
             setVector(&ActorCollisions[collision].offset, 0, 0, -1000);
         }
         break;
-    case 0:
-    case 1:
-    case 2:
+    case ACTOR_KIND_RIKIMARU:
+    case ACTOR_KIND_AYAME:
+    case ACTOR_KIND_TATSUMARU:
     case 0xf6:
     case 0xf8:
     case 0xf9:
@@ -119,7 +119,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     SetActorCollision(actor, 1);
     if ((actor->kind & 0xf0) == 0 && actor->kind < 3)
         FindNearbyCollision(actor->model->parts[1].rotation.pad, actor->position);
-    if (actor->kind == 2 || (actor->kind == 0 && CurrentSequence > 93))
+    if (actor->kind == ACTOR_KIND_TATSUMARU || (actor->kind == ACTOR_KIND_RIKIMARU && CurrentSequence > 93))
     {
         UpdateMotion(&actor->motion, 0x100);
         actor->state = ACTOR_STATE_READY;

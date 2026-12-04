@@ -23,8 +23,8 @@ short ControlCurrentActorLedge(void)
         return 0;
     if (CurrentActor->terrain.height < (short)CurrentActor->height)
         return 0;
-    if ((CurrentActor->kind & 0xf0) == 0x70 ||
-        CurrentActor->kind == 0x11 || CurrentActor->kind == 0x1a)
+    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
+        CurrentActor->kind == ACTOR_KIND_KIKU || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         return 0;
 
     sample_y = CurrentActorPosition->vy - 2300;

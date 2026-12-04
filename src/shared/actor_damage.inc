@@ -195,8 +195,8 @@ void ControlCurrentActorDamage(void)
         RumbleActor(CurrentActor, 4, 1);
         if (hit == -1)
         {
-            if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
-                CurrentActor->kind == 0x1a)
+            if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
+                CurrentActor->kind == ACTOR_KIND_TIGER || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
             {
                 CurrentAction = ACTOR_ACTION_HURT_FRONT;
                 CurrentActionSpeed = 1;
@@ -259,7 +259,7 @@ void ControlCurrentActorDamage(void)
         DamageFocusActor = CurrentActor;
         attacker = ActorCollisions[CurrentActor->hit_collision].owner;
 #if TRIAL_ACTOR_CONTROLS
-        if (CurrentActor->kind == 0x11 && attacker == PlayerActor)
+        if (CurrentActor->kind == ACTOR_KIND_KIKU && attacker == PlayerActor)
             return;
         /* Retail trial still subdivides delta after removing the terrain ray. */
 #endif
@@ -339,7 +339,7 @@ void ControlCurrentActorDamage(void)
         else if (attacker == PlayerActor && IsActorStealthVulnerable(CurrentActor))
             damage = -2;
 #if TRIAL_ACTOR_CONTROLS
-        if (CurrentActor->kind == 0x11)
+        if (CurrentActor->kind == ACTOR_KIND_KIKU)
             damage *= 3;
 #else
         else if (attacker != PlayerActor && CurrentMap < 2)
@@ -492,10 +492,11 @@ void ControlCurrentActorDamage(void)
             CurrentAction = ACTOR_ACTION_HURT_WATER_SURFACE;
         CurrentActionSpeed = 1;
     }
-    if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
-        CurrentActor->kind == 0x1a || CurrentActor->kind == 0x6b)
+    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
+        CurrentActor->kind == ACTOR_KIND_TIGER ||
+        CurrentActor->kind == ACTOR_KIND_NINJA_DOG || CurrentActor->kind == ACTOR_KIND_NOBLEWOMAN)
     {
-        if (!CurrentActor->health && CurrentActor->kind == 0x75)
+        if (!CurrentActor->health && CurrentActor->kind == ACTOR_KIND_SHARK)
         {
             CurrentAction = ACTOR_ACTION_DEATH_ANIMAL_WATER;
             CurrentActionSpeed = 1;

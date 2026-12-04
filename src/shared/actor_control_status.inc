@@ -66,8 +66,8 @@ short UpdateCurrentActorStatus(void)
         RumbleActor(CurrentActor, 4, 1);
         if ((CurrentActor->kind & 0xf0) == 0xe0 || (CurrentActor->kind & 0xf0) == 0xf0)
             CurrentActor->flags &= ~0xf00;
-        if ((CurrentActor->kind & 0xf0) == 0x70 || CurrentActor->kind == 0xe5 ||
-            CurrentActor->kind == 0x1a)
+        if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
+            CurrentActor->kind == ACTOR_KIND_TIGER || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         {
             if (CurrentActor->health == 0)
             {

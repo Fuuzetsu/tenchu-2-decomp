@@ -10,7 +10,7 @@ short ThinkActorUnarmed(void)
 
     if (CurrentActorThinking->forced_input)
         return 0;
-    if (CurrentActor->kind == 0x1a)
+    if (CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         return ThinkActorDog();
     if (CurrentActor->state == ACTOR_STATE_ITEM)
         return 0;

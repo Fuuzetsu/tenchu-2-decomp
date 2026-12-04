@@ -10,6 +10,36 @@
 
 typedef struct Actor Actor;
 
+/* Identities used by gameplay special cases, established by ActorDefinitions
+ * and the resident model names. These are actor IDs, not character-menu slots. */
+enum ActorKind {
+    ACTOR_KIND_RIKIMARU = 0x00,
+    ACTOR_KIND_AYAME = 0x01,
+    ACTOR_KIND_TATSUMARU = 0x02,
+    ACTOR_KIND_MATSUNOSHIN = 0x10,
+    ACTOR_KIND_KIKU = 0x11,
+    ACTOR_KIND_KEI = 0x12,
+    ACTOR_KIND_SEKIYA = 0x13,
+    ACTOR_KIND_NINJA_DOG = 0x1a,
+    ACTOR_KIND_OLD_MAN = 0x68,
+    ACTOR_KIND_NOBLEWOMAN = 0x6b,
+    ACTOR_KIND_MONKEY = 0x70,
+    ACTOR_KIND_BEAR = 0x71,
+    ACTOR_KIND_CHICKEN = 0x72,
+    ACTOR_KIND_HAWK = 0x73,
+    ACTOR_KIND_CROW = 0x74,
+    ACTOR_KIND_SHARK = 0x75,
+    ACTOR_KIND_HORSE = 0x78,
+    ACTOR_KIND_WOLF = 0x79,
+    ACTOR_KIND_DOG = 0x7a,
+    ACTOR_KIND_CAT = 0x7b,
+    ACTOR_KIND_TIGER = 0xe5
+};
+
+/* The animal nibble excludes the separately numbered ninja dog and tiger.
+ * Keep the nibble test: it also accepts the unused IDs within 0x70..0x7f. */
+enum { ACTOR_KIND_GROUP_MASK = 0xf0, ACTOR_KIND_GROUP_ANIMAL = 0x70 };
+
 /* The action's high byte selects this handler in ActorStateHandlers.
  * Keep Actor.state byte-sized; the original dispatch does not bounds-check it. */
 enum ActorState {
@@ -252,7 +282,9 @@ enum ActorAwareness {
     ACTOR_AWARENESS_COMBAT = 2,
     ACTOR_AWARENESS_SEARCH = 3,
     ACTOR_AWARENESS_COUNT = 4,
-    ACTOR_AWARENESS_MASK = 3
+    ACTOR_AWARENESS_MASK = 3,
+    /* Set in both COMBAT and SEARCH, unlike an equality test for COMBAT. */
+    ACTOR_AWARENESS_ALERT_BIT = 2
 };
 
 /* Placement thinking codes select callbacks, not Actor.flags or animation

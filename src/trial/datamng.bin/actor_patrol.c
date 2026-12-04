@@ -8,11 +8,11 @@ short ThinkActorPatrol(void)
     x = PlayerActor->position->vx - CurrentActor->position->vx;
     z = PlayerActor->position->vz - CurrentActor->position->vz;
     distance = SquareRoot0(x * x + z * z);
-    if (CurrentActor->kind == 0x11 ||
-        (CurrentActor->kind == 0x10 &&
+    if (CurrentActor->kind == ACTOR_KIND_KIKU ||
+        (CurrentActor->kind == ACTOR_KIND_MATSUNOSHIN &&
          (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT))
     {
-        if (CurrentActor->kind == 0x10 && TrialProtectionPhase == TRIAL_PROTECT_FACE_PLAYER)
+        if (CurrentActor->kind == ACTOR_KIND_MATSUNOSHIN && TrialProtectionPhase == TRIAL_PROTECT_FACE_PLAYER)
         {
             CurrentActor->thinking.target_angle =
                 GetDirection(x, z, CurrentActor->rotation->vy);
@@ -24,7 +24,7 @@ short ThinkActorPatrol(void)
         }
         if (ActorAlertTimer)
         {
-            if (CurrentActor->kind == 0x11)
+            if (CurrentActor->kind == ACTOR_KIND_KIKU)
                 return input;
             if (!(GameTick % 30))
             {
@@ -43,7 +43,7 @@ short ThinkActorPatrol(void)
         }
         if (__builtin_abs(x) > 8000 || __builtin_abs(z) > 8000)
         {
-            if (CurrentActor->kind == 0x11)
+            if (CurrentActor->kind == ACTOR_KIND_KIKU)
             {
                 if (!(GameTick % 120))
                     PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
@@ -54,7 +54,7 @@ short ThinkActorPatrol(void)
                     PlayerActor->position->vz - CurrentActorPosition->vz) & PAD_HORIZONTAL;
             return input;
         }
-        if (CurrentActor->kind == 0x11 && distance > 750)
+        if (CurrentActor->kind == ACTOR_KIND_KIKU && distance > 750)
         {
             input = GetActorMovementInput(x, z);
             if ((input & PAD_UP) &&

@@ -23,7 +23,7 @@ void UpdateAndDrawActors(void)
         } else
             ModelDrawMode = 0x8001;
         DrawModelInstance(actor->model);
-        if (actor->health > 0 && (actor->kind & 0xf0) != 0x70) {
+        if (actor->health > 0 && (actor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL) {
             SetScratchpadStack((void *)0x1f8003fc);
             DrawActorShadow(actor);
             ResetScratchpadStack();

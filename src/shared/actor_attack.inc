@@ -25,9 +25,9 @@ void ControlCurrentActorAttack(void)
     {
         if (CurrentActorMotion->action >= ACTOR_ACTION_STEALTH_FRONT)
         {
-            i = CurrentActor->flags & 0x2f000;
+            i = CurrentActor->flags & ACTOR_STEALTH_CONTACT_MASK;
             if (CurrentActorMotion->action == ACTOR_ACTION_STEALTH_FALLING)
-                i &= ~0x1000;
+                i &= ~ACTOR_AIRBORNE;
             if ((CurrentActorPosition->vy != CurrentActor->target->position->vy &&
                  CurrentActorMotion->action != ACTOR_ACTION_STEALTH_FALLING) || !CurrentActor->target->target || i)
             {
@@ -39,7 +39,7 @@ void ControlCurrentActorAttack(void)
                 }
                 else
                     RecoverCurrentActor();
-                if (CurrentActor->kind == 2)
+                if (CurrentActor->kind == ACTOR_KIND_TATSUMARU)
                     SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
                 CurrentActor->target = 0;
                 *CurrentActorPosition = StealthAttackOrigin;

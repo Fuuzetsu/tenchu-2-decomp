@@ -315,9 +315,9 @@ void ControlCurrentActorReady(void)
         CurrentActionSpeed = 1;
     }
     if (CurrentAction == ACTOR_ACTION_SHEATHE_WEAPON &&
-        (CurrentActor->kind == 2
+        (CurrentActor->kind == ACTOR_KIND_TATSUMARU
 #if !TRIAL_ACTOR_CONTROLS
-         || (CurrentActor->kind == 0 && CurrentSequence > 93)
+         || (CurrentActor->kind == ACTOR_KIND_RIKIMARU && CurrentSequence > 93)
 #endif
         ))
     {
