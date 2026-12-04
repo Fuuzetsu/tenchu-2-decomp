@@ -20,7 +20,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     if (kind == -1)
     {
         ActorCount = 0;
-        ActorUnknownE7D8 = 5;
+        ActorTextureSlot = ACTOR_TEXTURE_SLOT_COUNT - 1;
         TrackedActor = 0;
         for (index = 0; WeaponDefinitions[index].kind != -1;)
             WeaponDefinitions[index++].model = 0;
@@ -82,7 +82,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     case 0xf6:
     case 0xf8:
     case 0xf9:
-        ActiveActorLimit = 6;
+        ActiveActorLimit = ACTOR_ACTIVE_DEFAULT;
         size->vx = size->vz = 125;
         /* fall through */
     default:

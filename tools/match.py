@@ -43,8 +43,7 @@ def main():
         start < spec["header_size"]
         or start + args.size > len(original)
         or args.size <= 0
-        or (args.section == "text" and args.size % 4)
-        or args.address % 4
+        or (args.section == "text" and (args.size % 4 or args.address % 4))
     ):
         raise ValueError("invalid comparison span in executable payload")
     data_sections = []
@@ -63,7 +62,6 @@ def main():
             data_start < spec["header_size"]
             or data_start + size > len(original)
             or size <= 0
-            or address % 4
             or any(
                 max(data_start, first) < min(data_start + size, last)
                 for first, last in spans
@@ -88,7 +86,7 @@ def main():
     script.write_text(
         f"_gp = {spec['gp']};\n"
         + (f'INCLUDE "{symbols}"\n' if symbols.exists() else "")
-        + f'SECTIONS {{ .{args.section} {args.address:#x} : SUBALIGN(4) {{ "{obj}"(.{args.section}) }}\n'
+        + f'SECTIONS {{ .{args.section} {args.address:#x} : SUBALIGN({4 if args.section == "text" else 1}) {{ "{obj}"(.{args.section}) }}\n'
         + "".join(
             f'  .{section} {address:#x} : SUBALIGN(1) {{ "{obj}"(.{section}) }}\n'
             for section, address, _, _ in data_sections

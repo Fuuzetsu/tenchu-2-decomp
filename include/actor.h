@@ -540,7 +540,16 @@ enum ActorCollisionFlags {
 extern ActorDefinition ActorDefinitions[];
 extern WeaponDefinition WeaponDefinitions[];
 extern AttackDefinition *AttackDefinitions;
-extern short ActorCount, ActiveActorLimit, ActorUnknownE7D8;
+enum ActorActiveLimit {
+    ACTOR_ACTIVE_MIN = 4,
+    ACTOR_ACTIVE_DEFAULT = 6,
+    ACTOR_ACTIVE_MAX = 8
+};
+
+extern short ActorCount, ActiveActorLimit;
+/* Trial allocates texture slots downwards. GAME retains the same initial/reset
+ * value but its resource loader uses a separate, ascending local slot index. */
+extern short ActorTextureSlot;
 extern Actor *Actors[], *TrackedActor;
 extern ActorCollision ActorCollisions[];
 extern short ActorCollisionCount;

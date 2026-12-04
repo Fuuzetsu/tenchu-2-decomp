@@ -253,7 +253,7 @@ def initial_state(machine, kind=3, cached=True, weapons=1, bank=0, parts=PARTS):
     ):
         word(state, s[name], 0)
     half(state, s["FileReadState"], -1)
-    half(state, s["TrialActorTextureSlot"], 5)
+    half(state, s["ActorTextureSlot"], 5)
     half(state, s["ActiveActorLimit"], 3)
     word(state, s["ModelDepthLimit"], 0x12348000)
     word(state, s["CurrentActor"], 0x8017C000)
@@ -606,12 +606,12 @@ def loader_cases(machines):
             struct.pack("<4h", -32760, 32760, -32001, 32001)
             + get(machines[0], table, 6 * 8)
         )
-        half(state, s["TrialActorTextureSlot"], slot)
+        half(state, s["ActorTextureSlot"], slot)
         record = execute(machines, state, "LoadTrialActorModel", kind, NAMES)
         machine = machines[0]
         header = record[0] & 0xFFFFFFFF
         fixed = short(kind) in (0, 1, 2, 0x80, 0x81, 0x82, 0xF8, 0xF9)
-        if read(machine, s["TrialActorTextureSlot"], "<h") != slot - int(not fixed):
+        if read(machine, s["ActorTextureSlot"], "<h") != slot - int(not fixed):
             raise ValueError("model loader changed the wrong texture slot")
         rows = [DIRECTORY + b"fixture.arc"] if slot >= 0 else []
         if record[3] != rows + [DIRECTORY + b"fixture.mdl"]:
@@ -677,7 +677,7 @@ def reset_cases(machines):
         if (
             read(machine, s["ActorCount"], "<h")
             or read(machine, s["TrackedActor"], "<I")
-            or read(machine, s["TrialActorTextureSlot"], "<h") != 5
+            or read(machine, s["ActorTextureSlot"], "<h") != 5
         ):
             raise ValueError("actor reset globals differ")
         for i in range(3):
@@ -760,12 +760,10 @@ def boundary_cases(machines):
 
         def change_slot(machine, name, index):
             if name == boundary and index == 0:
-                store(machine, s["TrialActorTextureSlot"], 2, "<H")
+                store(machine, s["ActorTextureSlot"], 2, "<H")
 
         execute(machines, state, "LoadTrialActorModel", 3, NAMES, callback=change_slot)
-        if any(
-            read(machine, s["TrialActorTextureSlot"], "<h") != 1 for machine in machines
-        ):
+        if any(read(machine, s["ActorTextureSlot"], "<h") != 1 for machine in machines):
             raise ValueError("loader did not decrement the live texture slot")
         count += 1
     return count

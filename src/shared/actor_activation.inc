@@ -12,75 +12,89 @@ int abs(int value);
 
 void UpdateActorActivation(void)
 {
-    Actor *groups[2][36];
+    enum {
+        ACTIVE_GROUP, SUSPENDED_GROUP, GROUP_COUNT,
+        GROUP_CAPACITY = 36,
+        UPDATE_PERIOD = 30,
+        ACTOR_PACKET_BYTES = 5000,
+        PACKET_TARGET = DRAW_BUFFER_BYTES - ACTOR_PACKET_BYTES,
+        OUTER_MARGIN = 4000,
+        TRIAL_SPARSE_ACTOR_COUNT = 12
+    };
+    enum {
+        ACTIVATE_BY_BUDGET,
+        ACTIVATE_MANY_CORPSES,
+        ACTIVATE_FEW_ACTIVE
+    };
+    Actor *groups[GROUP_COUNT][GROUP_CAPACITY];
     VECTOR eye;
-    short counts[2];
+    short counts[GROUP_COUNT];
     Actor *actor;
     VECTOR *home, *look;
     short i, j, quota;
-    int group, value, view_range, outer_range;
-    /* Main fixes this policy at zero; trial selects it after partitioning. */
-    int mode = 0;
+    int selection, distance, action, view_range, outer_range;
+    /* Campaign uses the packet budget; trial can request four replacements. */
+    int policy = ACTIVATE_BY_BUDGET;
 
     eye = *(VECTOR *)&CameraReferenceView;
-    if (GameTick % 30 != 0)
+    if (GameTick % UPDATE_PERIOD != 0)
         return;
-    i = (0x12c78 - DrawPacketBytes) / 5000 - 1;
+    i = (PACKET_TARGET - DrawPacketBytes) / ACTOR_PACKET_BYTES - 1;
     view_range = ModelDepthLimit * 16;
-    outer_range = view_range + 4000;
-    if (ActiveActorLimit < 8 && ActiveActorLimit < i)
+    outer_range = view_range + OUTER_MARGIN;
+    if (ActiveActorLimit < ACTOR_ACTIVE_MAX && ActiveActorLimit < i)
         ActiveActorLimit++;
-    else if (ActiveActorLimit > 4 && ActiveActorLimit > i)
+    else if (ActiveActorLimit > ACTOR_ACTIVE_MIN && ActiveActorLimit > i)
         ActiveActorLimit--;
 
-    counts[0] = counts[1] = 0;
+    counts[ACTIVE_GROUP] = counts[SUSPENDED_GROUP] = 0;
     for (i = 0; i < ActorCount; i++) {
         actor = Actors[i];
         /* ACTOR_SUSPENDED is bit three; preserve the original two-step test. */
-        group = actor->flags >> 3;
-        group &= 1;
-        groups[group][counts[group]++] = actor;
+        selection = actor->flags >> 3;
+        selection &= 1;
+        groups[selection][counts[selection]++] = actor;
     }
     /* Retire corpses first; consider living suspended actors first. */
-    for (i = 0, j = counts[0] - 1; i < j; i++, j--) {
-        while (groups[0][i]->health == 0 && i < j)
+    for (i = 0, j = counts[ACTIVE_GROUP] - 1; i < j; i++, j--) {
+        while (groups[ACTIVE_GROUP][i]->health == 0 && i < j)
             i++;
-        while (groups[0][j]->health != 0 && i < j)
+        while (groups[ACTIVE_GROUP][j]->health != 0 && i < j)
             j--;
         if (i < j) {
-            actor = groups[0][i];
-            groups[0][i] = groups[0][j];
-            groups[0][j] = actor;
+            actor = groups[ACTIVE_GROUP][i];
+            groups[ACTIVE_GROUP][i] = groups[ACTIVE_GROUP][j];
+            groups[ACTIVE_GROUP][j] = actor;
         }
     }
-    for (i = 0, j = counts[1] - 1; i < j; i++, j--) {
-        while (groups[1][i]->health != 0 && i < j)
+    for (i = 0, j = counts[SUSPENDED_GROUP] - 1; i < j; i++, j--) {
+        while (groups[SUSPENDED_GROUP][i]->health != 0 && i < j)
             i++;
-        while (groups[1][j]->health == 0 && i < j)
+        while (groups[SUSPENDED_GROUP][j]->health == 0 && i < j)
             j--;
         if (i < j) {
-            actor = groups[1][i];
-            groups[1][i] = groups[1][j];
-            groups[1][j] = actor;
+            actor = groups[SUSPENDED_GROUP][i];
+            groups[SUSPENDED_GROUP][i] = groups[SUSPENDED_GROUP][j];
+            groups[SUSPENDED_GROUP][j] = actor;
         }
     }
 #if TRIAL_ACTOR_CONTROLS
     if (CameraActor->state != ACTOR_STATE_ATTACK) {
-        for (j = 0, i = 0; i < counts[0]; i++)
-            if (groups[0][i]->health == 0)
+        for (j = 0, i = 0; i < counts[ACTIVE_GROUP]; i++)
+            if (groups[ACTIVE_GROUP][i]->health == 0)
                 j++;
-        if (j > counts[0] / 2)
-            mode = 1;
-        else if (counts[0] < 5)
-            mode = 2;
+        if (j > counts[ACTIVE_GROUP] / 2)
+            policy = ACTIVATE_MANY_CORPSES;
+        else if (counts[ACTIVE_GROUP] < ACTOR_ACTIVE_MIN + 1)
+            policy = ACTIVATE_FEW_ACTIVE;
     }
 #endif
-    if (mode == 1)
-        quota = ActiveActorLimit - 4;
+    if (policy == ACTIVATE_MANY_CORPSES)
+        quota = ActiveActorLimit - ACTOR_ACTIVE_MIN;
     else
-        quota = counts[0] - ActiveActorLimit;
-    for (i = 0; i < counts[0]; i++) {
-        actor = groups[0][i];
+        quota = counts[ACTIVE_GROUP] - ActiveActorLimit;
+    for (i = 0; i < counts[ACTIVE_GROUP]; i++) {
+        actor = groups[ACTIVE_GROUP][i];
         if (actor == CameraActor ||
 #if TRIAL_ACTOR_CONTROLS
             (actor->kind & 0xf0) == 0x10 ||
@@ -89,19 +103,19 @@ void UpdateActorActivation(void)
 #endif
             (actor->kind & 0x80))
             continue;
-        group = 0;
+        selection = 0;
         if (abs(actor->position->vy - eye.vy) < view_range) {
-            value = GetHorizontalDistance(actor->position, &eye);
-            if (value >= outer_range)
-                group = 1;
+            distance = GetHorizontalDistance(actor->position, &eye);
+            if (distance >= outer_range)
+                selection = 1;
             else if (quota > 0 && !(actor->flags & ACTOR_VISIBLE) &&
-                     (value > ACTOR_RETIRE_DISTANCE ||
+                     (distance > ACTOR_RETIRE_DISTANCE ||
                       (actor->health == 0 && actor->motion.loop == MOTION_LOOP_CORPSE))) {
-                group = 1;
+                selection = 1;
                 quota--;
             }
         }
-        if (group) {
+        if (selection) {
             home = &actor->home;
             if (actor->health == 0)
                 actor->home = *actor->position;
@@ -110,8 +124,10 @@ void UpdateActorActivation(void)
                 actor->position->vy = home->vy;
                 actor->position->vz = home->vz;
                 actor->previous = *actor->position;
-                value = (actor->flags & ACTOR_WEAPON_DRAWN) << 2;
-                SetActorAction(actor, value, 1);
+                /* Weapon-drawn bit 0x40 becomes the ready action 0x100;
+                 * otherwise this selects normal idle without changing flags. */
+                action = (actor->flags & ACTOR_WEAPON_DRAWN) << 2;
+                SetActorAction(actor, action, 1);
                 actor->thinking.patrol.wait = 1;
                 actor->thinking.patrol.index = 0;
             }
@@ -120,43 +136,44 @@ void UpdateActorActivation(void)
             SetActorCollision(actor, 0);
         }
     }
-    if (mode)
-        quota = 4;
+    if (policy)
+        quota = ACTOR_ACTIVE_MIN;
     else
-        quota = ActiveActorLimit - counts[0];
+        quota = ActiveActorLimit - counts[ACTIVE_GROUP];
     if (quota > 0) {
         look = (VECTOR *)&CameraReferenceView.vrx;
         j = GetDirection(look->vx - CameraReferenceView.vpx,
                          look->vz - CameraReferenceView.vpz, 0);
     }
-    for (i = 0; i < counts[1]; i++) {
-        actor = groups[1][i];
+    for (i = 0; i < counts[SUSPENDED_GROUP]; i++) {
+        actor = groups[SUSPENDED_GROUP][i];
         if (abs(actor->position->vy - eye.vy) >= view_range)
             continue;
-        group = 0;
-        value = GetHorizontalDistance(actor->position, &eye);
+        selection = 0;
+        distance = GetHorizontalDistance(actor->position, &eye);
 #if TRIAL_ACTOR_CONTROLS
-        if (value < outer_range && value >= view_range) {
-            if (ActorCount < 12)
-                group = 1;
-            else if (counts[0] < ActiveActorLimit + 1) {
-                group = 1;
-                counts[0]++;
+        if (distance < outer_range && distance >= view_range) {
+            if (ActorCount < TRIAL_SPARSE_ACTOR_COUNT)
+                selection = 1;
+            else if (counts[ACTIVE_GROUP] < ActiveActorLimit + 1) {
+                selection = 1;
+                counts[ACTIVE_GROUP]++;
             }
         }
 #else
-        if (value < outer_range && value >= view_range)
-            group = 1;
+        if (distance < outer_range && distance >= view_range)
+            selection = 1;
 #endif
-        else if (quota > 0 && actor->health != 0 && value > ACTOR_RETIRE_DISTANCE) {
-            value = GetDirection(actor->position->vx - eye.vx,
+        else if (quota > 0 && actor->health != 0 && distance > ACTOR_RETIRE_DISTANCE) {
+            /* Behind the camera: distance now measures signed yaw separation. */
+            distance = GetDirection(actor->position->vx - eye.vx,
                                  actor->position->vz - eye.vz, j);
-            if (abs(value) > 1024) {
-                group = 1;
+            if (abs(distance) > 1024) {
+                selection = 1;
                 quota--;
             }
         }
-        if (group) {
+        if (selection) {
             actor->flags &= ~ACTOR_SUSPENDED;
             if (actor->health > 0)
                 SetActorWeapon(actor, WEAPON_ADD_CONTACTS);

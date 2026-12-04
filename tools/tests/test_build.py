@@ -147,16 +147,37 @@ class SourceOwnershipTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "overlapping source span"):
                 owned_spans(units, self.spec)
 
-    def test_readonly_data_must_fit_payload_and_start_alignment(self):
+    def test_readonly_data_must_fit_payload(self):
         for start, size in (
             (0x7FC, 4),
             (0x900, 0),
-            (0x901, 4),
             (0x1FFC, 8),
         ):
             unit = dict(self.unit, rodata={"start": hex(start), "size": size})
             with self.assertRaises(ValueError):
                 owned_spans([unit], self.spec)
+
+    def test_data_can_start_on_byte_and_halfword_boundaries(self):
+        for section in ("rodata", "sdata", "data"):
+            for start, size in ((0x901, 1), (0x902, 2)):
+                unit = {
+                    "source": "scalar.c",
+                    "functions": [],
+                    section: {"start": hex(start), "size": size},
+                }
+                with self.subTest(section=section, start=start):
+                    self.assertEqual(
+                        owned_spans([unit], self.spec),
+                        [(0, "." + section, start, size)],
+                    )
+                    overlapping = dict(self.unit, rodata={"start": "0x900", "size": 4})
+                    with self.assertRaisesRegex(ValueError, "overlapping source span"):
+                        owned_spans([overlapping, unit], self.spec)
+
+    def test_instructions_still_require_word_boundaries(self):
+        for start, size in ((0x1001, 4), (0x1002, 4), (0x1000, 2)):
+            with self.subTest(start=start, size=size), self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, start=hex(start), size=size)], self.spec)
 
     def test_byte_arrays_keep_exact_length_without_owning_padding(self):
         unit = dict(self.unit, rodata={"start": "0x900", "size": 14})
@@ -215,7 +236,6 @@ class SourceOwnershipTest(unittest.TestCase):
         for sdata in (
             {"start": "0x918", "size": 4},
             {"start": "0x1ffc", "size": 5},
-            {"start": "0x942", "size": 6},
             {"start": "0x940", "size": 0},
         ):
             with self.assertRaises(ValueError):
@@ -245,7 +265,6 @@ class SourceOwnershipTest(unittest.TestCase):
             dict(table, size=0),
             {"source": "empty.c"},
             dict(table, data={"start": "0x918", "size": 4}),
-            dict(table, data={"start": "0x1801", "size": 4}),
             dict(table, data={"start": "0x1ffc", "size": 8}),
         ):
             with self.subTest(unit=malformed), self.assertRaises(ValueError):

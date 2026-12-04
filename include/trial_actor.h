@@ -3,7 +3,6 @@
 
 #include "actor.h"
 
-extern short TrialActorTextureSlot;
 extern char TrialMenuMotionPath[];
 
 ModelHeader *LoadTrialActorModel(short kind, char *name);

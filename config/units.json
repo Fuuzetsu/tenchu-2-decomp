@@ -606,7 +606,7 @@
       "gp_externs": [
         "ActorCount",
         "ActiveActorLimit",
-        "ActorUnknownE7D8",
+        "ActorTextureSlot",
         "TrackedActor"
       ]
     },
@@ -5738,6 +5738,38 @@
         "size": 24,
         "symbol": "ActorSightRanges"
       }
+    },
+    {
+      "source": "src/game.exe/actor_visible_count.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cfd2",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/actor_registry_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cfd4",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/actor_control_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cff4",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game.exe/actor_pack_names.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cfe8",
+        "size": 12
+      }
     }
   ],
   "game/event.bin": [
@@ -7053,7 +7085,7 @@
       "gp_externs": [
         "ActorCount",
         "ActiveActorLimit",
-        "TrialActorTextureSlot",
+        "ActorTextureSlot",
         "TrackedActor"
       ]
     },
@@ -7073,7 +7105,7 @@
         "LoadTrialActorModel"
       ],
       "gp_externs": [
-        "TrialActorTextureSlot"
+        "ActorTextureSlot"
       ]
     },
     {
@@ -11989,6 +12021,30 @@
       "sdata": {
         "start": "0x72a48",
         "size": 6
+      }
+    },
+    {
+      "source": "src/game.exe/actor_visible_count.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725b2",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/actor_registry_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725b4",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/actor_control_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725c0",
+        "size": 14
       }
     }
   ],

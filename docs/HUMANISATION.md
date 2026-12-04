@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,010 distinct game C files and six distinct assembly
+The manifest currently owns 1,014 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -181,6 +181,17 @@ the review scope, not completed humanisation.
   and sight ranges gain ten owners: 116 file bytes and 3,640 BSS bytes. This
   reviews those interfaces and storage, not every AI program. Trial's discarded
   radar read remains a source-form debt below.
+
+- Actor activation: the 30-tick packet budget, active/suspended partitions and
+  trial's corpse/sparse policies now have names. Short quotas, unchanged active
+  counts after suspension, vertical rejection and offscreen/home behavior remain
+  intact. The 36-pointer local group stride does not establish either global
+  actor-array capacity. The trial texture cursor also identifies GAME's retained
+  reset slot; campaign still allocates textures with its separate ascending local
+  index. Registry/visibility/control defaults and pack names gain 68 file bytes
+  in seven units. A standalone halfword owner now covers each visible count;
+  adjacent string bytes and padding are left untouched. This reviews activation
+  and these resource/state interfaces, not all controllers or actor-array bounds.
 
 ## Known source-recovery debt
 

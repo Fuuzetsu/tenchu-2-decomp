@@ -1,5 +1,92 @@
 # Provenance
 
+## Actor activation, texture cursor and scalar owners (2026-12-05)
+
+Starting at 71f751c, the shared GAME/TRIAL activation implementation now names
+its active and suspended groups, 30-tick cadence, packet estimate and trial
+policies. The 76920-byte packet target equals the 81920-byte drawing buffer less
+one 5000-byte estimate. The original division and additional minus one remain,
+as does narrowing into a signed short before the limit comparisons. The limit
+moves by one between four and eight and starts at six; it is not recomputed as
+a direct clamped quotient.
+
+The original GAME instructions at 8001e4a8..8001e4b0 compute group * 9 * 16,
+establishing 144-byte rows for two local groups of 36 pointers. The unbounded
+partition writes, signed halfword counts, corpse-first active partition and
+living-first suspended partition remain. This local bound does not prove the
+external arrays' extents: Actors/VisibleActors retain their unsized externs and
+unowned storage boundaries, including the distinct 144/160-byte neighboring
+intervals. No capacity or new overflow checks are invented for those arrays.
+
+Trial selects its corpse policy when corpses exceed half the initial active
+count, or its sparse policy when that count is below five; the camera actor's
+attack state bypasses both. The corpse policy sets its offscreen retirement quota to limit-minus-four;
+normal/sparse policy uses active-count-minus-limit. Outer-range retirement remains
+independent of that quota. Either
+special policy then supplies an activation quota of four. The active count is
+not reduced as actors are suspended. The outer-band activation rule remains
+unconditional in GAME and gated in trial by total count below twelve or active
+count below limit-plus-one. Only the latter trial branch increments the count.
+
+The vertical test still leaves already-active actors outside the vertical range
+alone while rejecting suspended actors there. Far corpses save their current
+location as home; living actors return home only when home itself is outside
+the outer radius. Their weapon bit still produces action 0 or 0x100 by shifting,
+then resets patrol wait/index. Actor identity masks, GAME/TRIAL retirement ranges,
+strict visibility/range tests and contact removal/restoration retain their
+original order. Behind-camera activation keeps a signed angular separation over
+1024, including its reuse of the distance local.
+
+A direct split of the group/index and change-state locals preserved the function
+length but changed allocation. Restoring the shared selection removed those
+differences; a separate angle still changed three words at 8001ea90..8001ea98.
+The adopted readable form keeps selection and distance/yaw reuse, names the
+policies and bounds, and separates the action local without changing bytes.
+Both original function spans remain exact: GAME 8001e318/2092 and TRIAL
+8001e674/2340. Rejected individual forms remain under the ignored evidence path.
+
+ActorTextureSlot now names the trial loader's descending texture cursor and the
+corresponding campaign slot. Both occupy the same position between ActorCount
+and TrackedActor, initialize to five and reset there on CreateActor(-1). Trial
+uses/decrements this field; GAME's recovered readers never consume it and its
+resource loader instead allocates upward with a local cursor. The campaign
+comment records this distinction. The trial fixed-kind exceptions, negative
+slot accesses and use of the freed temporary model remain unchanged. The old
+inactive trial setup script only receives the symbol rename; it is not run.
+
+Seven new file-backed owners define these original extents:
+
+| Object | GAME | TRIAL | Bytes per image |
+| --- | --- | --- | ---: |
+| VisibleActorCount | 8008e7d2 | 80083db2 | 2 |
+| Active limit/count/texture cursor/tracked actor | 8008e7d4 | 80083db4 | 12 |
+| Travel/stealth/damage/ledge context | 8008e7f4 | 80083dc0 | 14 |
+| Map-twelve model and character pack prefixes | 8008e7e8 | absent | 12 |
+
+These add 68 file bytes and no external BSS. Each visible count now has a
+standalone short definition. The build and match tools permit data to begin at
+byte or halfword addresses instead of demanding word alignment; code still
+requires complete aligned instructions. Existing payload, overlap, linked-start,
+section-size and full-image checks remain. The original one-byte gap between
+the final weapon-name string and visible count is not absorbed. Two build-tool
+tests cover valid scalar starts, overlapping data and invalid instruction starts.
+The halfword also passes a direct two-byte match.py comparison. Four new sources
+bring the distinct game C review scope to 1014, without function-matching credit.
+
+Read-only ../tenchu-decomp/src/main.exe/{WORLD.C,HUMAN.C,humanoid.h} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies comparison context. T1's
+ActivateHumans uses the same 5000-byte packet estimate but a 65536-byte buffer,
+a different budget update and 3..6 clamp, and different focus/visibility rules.
+Its symbol-derived HumanGroup[32] is not transferred to T2. No T1 source body,
+type or array capacity is imported. T2 instructions and exact bytes establish
+all recovered names and extents above.
+
+.build/actor-activation-humanisation-20261205/ records the activation comparisons,
+linked data owners, source hashes, refreshed gap inventory and required gates.
+All thirteen exact images, 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. The original three source-form debts and other controllers/storage remain open;
+no runtime checks run.
+
 ## Actor radar, perception and mission-layout storage (2026-12-05)
 
 Starting at 73a8c6f, GetActorRadarValue and its input/HUD/mission/wall callers

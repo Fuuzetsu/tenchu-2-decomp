@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,010 distinct game C sources, six assembly sources and their shared headers
+all 1,014 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -35,10 +35,27 @@ no hidden-boundary precedent. These searches are bounded heuristics, not proofs
 that no other source idiom exists.
 
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
-with the editor compiled from C. `./dev.sh ./Build test` passes 49 build-tool tests
+with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
-The latest actor review names radar outcomes separately from its signed distance
+Actor activation now names its 30-tick update, packet budget, active/suspended
+partitions and trial policies. Separate action selection remains exact; original
+selection and distance/yaw reuse preserve allocation. The 36-pointer local group
+stride is established by original instructions, while the global actor-array
+bounds remain unresolved. The trial descending texture cursor now names GAME's
+corresponding retained reset slot, without changing either loader's behavior.
+Seven owners recover 68 file bytes of registry/visibility/control state and
+campaign pack names. Byte/halfword data owners are now supported by the build
+and span-matching tools; instruction alignment, payload/overlap checks and exact
+link extents remain enforced. Two build-tool tests cover the new data boundaries
+and retained instruction restrictions. Evidence is in
+.build/actor-activation-humanisation-20261205/. All thirteen exact images,
+51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue AI/controller source
+review and unresolved array/data boundaries; the two menu source forms and
+trial discarded radar read are still open.
+
+The radar review names radar outcomes separately from its signed distance
 accumulator, and names standing/crouching perception rows and mission-layout
 capacities. Ten storage units own 116 file bytes and 3,640 external BSS bytes:
 actor/action context in both resident games, GAME input defaults shared with

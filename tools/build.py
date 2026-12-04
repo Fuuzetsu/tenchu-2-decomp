@@ -298,9 +298,8 @@ def owned_spans(units, spec):
             start, size = int(span["start"], 0), span["size"]
             if (
                 start < spec["header_size"]
-                or start % 4
                 or size <= 0
-                or (section == ".text" and size % 4)
+                or (section == ".text" and (start % 4 or size % 4))
             ):
                 raise ValueError(f"invalid source span: {unit['source']} {section}")
             if start + size > spec["size"]:
@@ -400,7 +399,7 @@ def build(target, spec):
     run([PREFIX + "as", *ASFLAGS, "-o", inputs[0], assembly])
     symbols = Path("config") / (target.replace("/", "_") + ".symbols.ld")
     linker = work / "image.ld"
-    # Source starts are validated above; raw gaps after small data may be unaligned.
+    # Data and raw gaps can start between words; only instructions require words.
     linker.write_text(
         "OUTPUT_ARCH(mips)\n"
         + f"_gp = {spec.get('gp', '0')};\n"

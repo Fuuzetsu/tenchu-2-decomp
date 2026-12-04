@@ -34,7 +34,7 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         fixed = 0;
         break;
     }
-    if (TrialActorTextureSlot >= 0)
+    if (ActorTextureSlot >= 0)
     {
         sprintf(path, ActorArchiveFormat, ActorDirectory, name);
         data = LoadFile(path);
@@ -45,16 +45,16 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
             image = LoadTimImage(data);
             if (!fixed)
             {
-                rectangle.x = ActorTexturePlacements[TrialActorTextureSlot].image_x +
+                rectangle.x = ActorTexturePlacements[ActorTextureSlot].image_x +
                               (image->px - ActorTexturePlacements[0].image_x);
-                rectangle.y = ActorTexturePlacements[TrialActorTextureSlot].image_y +
+                rectangle.y = ActorTexturePlacements[ActorTextureSlot].image_y +
                               (image->py - ActorTexturePlacements[0].image_y);
                 rectangle.w = image->pw;
                 rectangle.h = image->ph;
                 LoadImage(&rectangle, image->pixel);
-                rectangle.x = ActorTexturePlacements[TrialActorTextureSlot].clut_x +
+                rectangle.x = ActorTexturePlacements[ActorTextureSlot].clut_x +
                               (image->cx - ActorTexturePlacements[0].clut_x);
-                rectangle.y = ActorTexturePlacements[TrialActorTextureSlot].clut_y +
+                rectangle.y = ActorTexturePlacements[ActorTextureSlot].clut_y +
                               (image->cy - ActorTexturePlacements[0].clut_y);
                 rectangle.w = image->cw;
                 rectangle.h = image->ch;
@@ -72,11 +72,11 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         return data;
     /* Retail reads the freed temporary before another allocation occurs. */
     faces = model->header->faces;
-    page = GetTPage(0, 0, ActorTexturePlacements[TrialActorTextureSlot].image_x,
-                    ActorTexturePlacements[TrialActorTextureSlot].image_y);
-    clut_dx = ActorTexturePlacements[TrialActorTextureSlot].clut_x -
+    page = GetTPage(0, 0, ActorTexturePlacements[ActorTextureSlot].image_x,
+                    ActorTexturePlacements[ActorTextureSlot].image_y);
+    clut_dx = ActorTexturePlacements[ActorTextureSlot].clut_x -
               ActorTexturePlacements[0].clut_x;
-    clut_dy = ActorTexturePlacements[TrialActorTextureSlot].clut_y -
+    clut_dy = ActorTexturePlacements[ActorTextureSlot].clut_y -
               ActorTexturePlacements[0].clut_y;
     for (i = 0; i < model->header->face_count; i++)
     {
@@ -84,11 +84,11 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         image_y = clut_dy + ((short)faces[i].palette >> 6);
         faces[i].palette = (image_x >> 4) | (image_y << 6);
         faces[i].texture_page = page | (faces[i].texture_page & ~31);
-        if (TrialActorTextureSlot & 1)
+        if (ActorTextureSlot & 1)
             for (vertex = 0; vertex < 4; vertex++)
                 faces[i].uv[vertex][1] += 128;
     }
-    TrialActorTextureSlot--;
+    ActorTextureSlot--;
 
     return data;
 }
