@@ -14,6 +14,31 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The latest source-boundary review leaves this queue and both tracked drafts
+unchanged. Sixteen source comparisons and one older-compiler comparison are
+indexed in .build/remaining-source-boundaries-20261204/evidence.json. Computing
+all six loader ranges before publication, naming the array owner, using a
+complete inline initializer, or declaring recognition const all emit canonical
+text. A reused component scalar gives notice, recognition and forgetting one
+register; a stance-pointer walk retains three reloads and an address adjustment.
+Complete statement-operation helpers impose broader scheduling dependencies than
+the original half-distance lifetime, and percentage arithmetic does not reduce
+to the original seven-tenths calculation. None is adopted.
+
+For the edit list, an explicit font-owner pointer separates the first font HIGH
+but retains a full-address adjustment and spills the raw count; a const owner
+returns to canonical text. Passing the owner into a complete inline row helper
+has the same unwanted address/spill effect. An early-return count guard, with
+either a void or ignored row-count result, emits the earlier rejected 5,060-byte
+body. Consuming a selected-settings return retains a join label through loop
+optimization, but post-loop CSE removes it and still reuses the first font HIGH;
+the settings pointer spills and the second count promotion is lost. Existing
+pinned cc1-272 emits 5,496 bytes/frame 160 for the current edit-list source, so it
+provides no compiler-profile fix. Continue recovering the half-distance
+interference and the drawing block boundaries before humanisation. The latest
+full implementation gates remain those of 96ff2b7; this investigation changes
+only documentation and ignored comparison artifacts, and runs no runtime checks.
+
 The edit-list declaration review recovers 34 additional initialized data bytes:
 its four mission-list pointers in TRIAL, and the six-byte font pointer/selection
 state in TRIAL, MENU and SAVE. These are matching data, not additional function

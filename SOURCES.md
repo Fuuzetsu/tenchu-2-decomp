@@ -1,5 +1,58 @@
 # Provenance
 
+## Remaining source boundaries (2026-12-04)
+
+Starting at 96ff2b7, the two function drafts, matching manifest and compiler
+profiles remain unchanged. There are 1,498 matching game C instances, two
+unmatched instances and 20 separately reviewed handwritten functions. Broad
+humanisation remains deferred until these matches are recovered.
+
+.build/remaining-source-boundaries-20261204/evidence.json records complete
+hash-checked comparisons for sixteen source hypotheses and a pinned cc1-272
+comparison of the current edit list. Ordinary and diagnostic objects agree for
+all sixteen source candidates. The older-compiler comparison is not a source
+match or a proposed profile change. These experiments execute compiler/build
+tools only; no game runtime checks or SDK recovery run.
+
+The loader's scalar-publication, named-array-owner, complete inline initializer
+and const-recognition forms emit the canonical 1,068 bytes/frame 256 with 74
+differing words. Naming the recognition member changes memory scheduling but
+retains the wrong half-distance register. Reusing one working scalar for each
+standing/crouching pair gives that pseudo three deaths and a common T0 home for
+all three ranges, unlike retail. Advancing a stance pointer retains three
+standing-field reloads and an extra pointer adjustment. Complete statement
+operations, with either three range parameters or full-radius/recognition
+parameters, constrain the arguments before the loop-entry note and retain an
+extra load-delay slot. Multiplication by 70 followed by division by 100 retains
+different arithmetic instead of becoming seven tenths. These sources are in
+.build/mission-range-publication-20261204/; none is adopted.
+
+The edit-list font-owner local and parameter forms separate the first font HIGH
+but keep a full-address addiu and spill the raw count: 5,100 bytes/frame 144.
+A const owner emits canonical text. Those sources and dumps are in
+.build/edit-row-font-owner-20261204/. The early empty-count return and ignored
+row-count return emit the same 5,060 bytes as the earlier guarded helper.
+Returning selected settings to the details pane instead emits 5,064 bytes/frame
+128 and spills that pointer. Its entry label survives the loop dump but is
+absent from CSE2; the font HIGH is still reused and the second count promotion
+is absent. See .build/edit-preset-early-return-20261204/. The current tracked
+source under pinned cc1-272 emits 5,496 bytes/frame 160, recorded separately in
+.build/edit-compiler-272-20261204/.
+
+Read-only T1 references remain at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: docs/compiler-facts.md,
+docs/matching-cookbook.md and src/main.exe/WORLD.C::leLayoutEnemy. No sibling
+code is imported or modified. Compiler reasoning uses sched.c, local-alloc.c,
+cse.c, jump.c and stmt.c from the previously recorded GCC 2.8.1 archive
+(SHA-256 3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c);
+c-parse.y is additionally extracted under the ignored loader directory.
+The parser expands a for initializer before starting its loop, so merely
+moving the selected-title draw into that initializer would not supply a
+boundary before the draw. expand_decl explicitly disables marking registers
+unchanging solely from a local const declaration. duplicate_loop_exit_test
+refuses blocks containing a call, ruling out that pass as an explanation for
+duplicating a shared title call into the two retail branches.
+
 ## Mission-list and font initializer ownership (2026-12-04)
 
 Starting at 16a60ac, the declaration review for UpdateTrialMissionEditList
