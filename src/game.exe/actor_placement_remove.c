@@ -16,7 +16,7 @@ void RemovePlacedActor(int index)
     ClearActorPlacementRoute(index);
     SetActorCollision(actor, 0);
     SetupMotionManager(&actor->motion, 0, 0);
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < ACTOR_WEAPON_MODEL_COUNT; i++)
         if (actor->weapons[i])
             FreeModelInstance(actor->weapons[i]);
     if (actor->model)
@@ -26,6 +26,7 @@ void RemovePlacedActor(int index)
         if (Actors[i] == actor)
             break;
     if (i < ActorCount) {
+        /* Keep the slot read after decrement, including removal of the tail. */
         Actors[i] = Actors[--ActorCount];
         placement->kind = -1;
         placement = &ActorPlacements[Actors[i]->thinking.id];

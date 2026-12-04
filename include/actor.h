@@ -403,7 +403,9 @@ enum ActorWeaponSwapMode {
  * their absolute indices when passed through PlayActorVoice. */
 enum {
     ACTOR_VOICE_BANK_SHIFT = 4,
-    ACTOR_VOICE_BANK_SIZE = 16
+    ACTOR_VOICE_BANK_SIZE = 16,
+    ACTOR_VOICE_BANK_DEFAULT = 4,
+    ACTOR_VOICE_BANK_CAST_BASE = 5
 };
 
 enum ActorVoiceCue {
@@ -506,7 +508,12 @@ typedef struct ActorLootDefinition {
     unsigned char amount[6];
 } ActorLootDefinition;
 
-enum { ACTOR_TEXTURE_SLOT_COUNT = 6 };
+enum {
+    ACTOR_TEXTURE_SLOT_COUNT = 6,
+    ACTOR_TEXTURE_PAGE_LOCATION_MASK = 31,
+    ACTOR_TEXTURE_ROW_HEIGHT = 128,
+    ACTOR_WEAPON_MODEL_COUNT = 5
+};
 
 typedef struct ActorTexturePlacement {
     short image_x, image_y, clut_x, clut_y;
@@ -526,7 +533,7 @@ struct Actor {
     VECTOR home, destination;
     Actor *target;
     ModelInstance *model;
-    ModelInstance *weapons[5];
+    ModelInstance *weapons[ACTOR_WEAPON_MODEL_COUNT];
     MotionManager motion;
     ActorThinking thinking;
     PadInput pad;

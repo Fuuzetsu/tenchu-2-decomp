@@ -13,8 +13,8 @@ void ImportActorLayout(char *layout)
 
     RemoveAllPlacedActors();
     start = *(VECTOR *)layout;
-    memcpy(ActorPlacements, layout + 16, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
-    memcpy(ActorRoutes, layout + 976, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
+    memcpy(ActorPlacements, layout + ACTOR_LAYOUT_PLACEMENTS_OFFSET, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout + ACTOR_LAYOUT_ROUTES_OFFSET, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
     vfree(layout);
     actor = PlayerActor;
     actor->position->vx = start.vx;
@@ -28,7 +28,7 @@ void ImportActorLayout(char *layout)
     actor->health = actor->max_health;
     memset(&PlayerActor->pad, 0, sizeof(PlayerActor->pad));
     SetActorWeapon(PlayerActor, WEAPON_SHEATHE);
-    UpdateMotion(&PlayerActor->motion, 0);
+    UpdateMotion(&PlayerActor->motion, ACTOR_ACTION_NORMAL_IDLE);
     InitCamera(PlayerActor);
     for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++) {
         placement = &ActorPlacements[i];

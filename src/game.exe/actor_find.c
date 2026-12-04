@@ -18,9 +18,9 @@ Actor *FindActor(Actor *actor, int kind_or_range)
             if (kind_or_range < 0)
             {
                 if (Actors[index] == PlayerActor || Actors[index]->health <= 0 ||
-                    (Actors[index]->kind & 0xf0) == 0x60 ||
-                    (Actors[index]->kind & 0xf0) == 0 ||
-                    (Actors[index]->kind & 0xf0) == 0x10)
+                    (Actors[index]->kind & ACTOR_KIND_GROUP_MASK) == 0x60 ||
+                    (Actors[index]->kind & ACTOR_KIND_GROUP_MASK) == 0 ||
+                    (Actors[index]->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
                     continue;
             }
             setVector(&delta, Actors[index]->position->vx - actor->position->vx,

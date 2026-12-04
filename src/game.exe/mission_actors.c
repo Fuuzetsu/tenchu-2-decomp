@@ -25,8 +25,8 @@ void LoadMissionActors(short character, short map)
     layout = LoadFile(path);
     start = *(VECTOR *)layout;
     ClearActorPlacements();
-    memcpy(ActorPlacements, layout + 16, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
-    memcpy(ActorRoutes, layout + 976, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
+    memcpy(ActorPlacements, layout + ACTOR_LAYOUT_PLACEMENTS_OFFSET, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout + ACTOR_LAYOUT_ROUTES_OFFSET, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
     for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++)
         if (ActorPlacements[i].route != 0)
             ActorRoutes[ActorPlacements[i].route].owner = i;

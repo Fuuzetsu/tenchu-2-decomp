@@ -9,16 +9,16 @@ Actor *CreatePlacedActor(int index, short thinking)
         return 0;
     actor = CreateActor(placement->kind, &ActorPlacementOrigin);
     if (UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
-        UpdateMotion(&actor->motion, 0x100);
+        UpdateMotion(&actor->motion, ACTOR_ACTION_READY_IDLE);
         actor->state = ACTOR_STATE_READY;
         actor->flags |= ACTOR_AWARENESS_COMBAT;
         SetActorWeapon(actor, WEAPON_DRAW);
     } else
-        UpdateMotion(&actor->motion, 0);
+        UpdateMotion(&actor->motion, ACTOR_ACTION_NORMAL_IDLE);
     actor->position->vx = placement->x;
     actor->position->vy = placement->y;
     actor->position->vz = placement->z;
-    if ((unsigned int)(actor->kind - 0x6a) < 5 || (actor->kind & 0xf0) == 0x10)
+    if ((unsigned int)(actor->kind - 0x6a) < 5 || (actor->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
         actor->target = 0;
     else
         actor->target = PlayerActor;

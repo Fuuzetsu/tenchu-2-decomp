@@ -4,9 +4,9 @@ short UsesRelocatedActorTextures(short kind)
 {
     switch (kind)
     {
-    case 0:
-    case 1:
-    case 2:
+    case ACTOR_KIND_RIKIMARU:
+    case ACTOR_KIND_AYAME:
+    case ACTOR_KIND_TATSUMARU:
     case 0x80:
     case 0x81:
     case 0x82:

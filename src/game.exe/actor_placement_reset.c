@@ -20,7 +20,7 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     actor->velocity.vx = 0;
     actor->velocity.vy = 0;
     actor->velocity.vz = 0;
-    if ((unsigned int)(actor->kind - 0x6a) < 5 || (actor->kind & 0xf0) == 0x10)
+    if ((unsigned int)(actor->kind - 0x6a) < 5 || (actor->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
         actor->target = 0;
     else
         actor->target = PlayerActor;
@@ -33,12 +33,12 @@ Actor *ResetPlacedActor(int index, short free_patrol)
     actor->flags = 0;
     actor->flags |= SetupActorThinking(&actor->thinking, placement->thinking);
     if (UpdateMotion(&actor->motion, ACTOR_ACTION_DRAW_WEAPON) < 0) {
-        UpdateMotion(&actor->motion, 0x100);
+        UpdateMotion(&actor->motion, ACTOR_ACTION_READY_IDLE);
         actor->state = ACTOR_STATE_READY;
         actor->flags |= ACTOR_AWARENESS_COMBAT;
         SetActorWeapon(actor, WEAPON_DRAW);
     } else
-        UpdateMotion(&actor->motion, 0);
+        UpdateMotion(&actor->motion, ACTOR_ACTION_NORMAL_IDLE);
     SetActorCollision(actor, 0);
     SetupActorInventory(actor);
     if (placement->route <= 0)

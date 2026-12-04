@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,285 distinct game C files and six distinct assembly
+The manifest currently owns 1,286 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -478,6 +478,15 @@ the review scope, not completed humanisation.
   projectile, music, blood and item-drop differences remain. No storage is added.
   Constructor/catalog/physics edits are interface naming only.
 
+- Actor resources and placement lifecycle: 34 C instances in 29 sources cover
+  creation, model/texture loading, actor/aim lookup, placements, patrols, layouts,
+  labels and mission actor setup. Constructors now share source with the original
+  variant branches. Voice-bank selection, texture placement, weapon-model count
+  and layout offsets have names. Position reads before reset, freed model-header
+  access, negative texture-slot relocation and placement removal's stale tail
+  read remain intact. Four TRIAL resource paths gain a 71-byte owner; their
+  following alignment byte and unresolved global capacities stay separate.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -495,6 +504,7 @@ the review scope, not completed humanisation.
 | Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
+| Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Global actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -510,8 +520,9 @@ The per-function notes and source hashes are recorded in
 `.build/story-movie-humanisation-20261205/function-review.json`,
 `.build/model-motion-render-humanisation-20261205/function-review.json`,
 `.build/engine-state-humanisation-20261205/function-review.json`,
-`.build/actor-movement-humanisation-20261205/function-review.json` and
-`.build/actor-combat-humanisation-20261205/function-review.json`; source
+`.build/actor-movement-humanisation-20261205/function-review.json`,
+`.build/actor-combat-humanisation-20261205/function-review.json` and
+`.build/actor-resources-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

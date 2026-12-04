@@ -1,5 +1,50 @@
 # Provenance
 
+## Actor creation, resources and placement lifecycle (2026-12-05)
+
+Starting at d20bac2, this pass reviews 34 C function instances in 29 sources:
+26 GAME instances (10,632 bytes), seven TRIAL instances (4,476 bytes) and one
+trial actor-module loader (312 bytes), totaling 15,420 exact text bytes. Scope
+covers construction/resource loading, actor and aim lookup, placement/patrol
+lifecycle, layout import/export, placement labels and mission actor setup.
+Original JP images pinned in config/images.json, matching T2 source and callers
+remain authoritative. Evidence and per-function notes are in
+.build/actor-resources-humanisation-20261205/. Earlier activation, perception
+and mission reviews overlap; these are not additive humanisation totals.
+
+GAME/TRIAL constructors share src/shared/actor_create.inc. Each preprocessed
+function body was token-identical to its previous source before naming edits.
+GAME's old-man health override and preloading remain separate from TRIAL's lazy
+model aliases, extra height overrides, narrower special actors and voice-bank
+remap. Both retain the four-word position read before the reset branch, including
+null reset callers. Texture relocation preserves opposite slot order/origins,
+signed palette operations, byte UV wrap and freed temporary-model header reads.
+TRIAL skips image uploads below slot zero but still indexes that slot during
+nonfixed model relocation. These behaviors are preserved, not repaired.
+
+Named layout offsets derive from MissionActorLayout's existing types. Placement
+removal still frees before registry repair and reads the stale tail slot when
+removing the last actor. Route zero, unchecked imported counts, packed waypoint
+actions, retained reset fields and layout/camera/collision ordering remain.
+The resident trial count skips precisely the zero-remainder ticks, and its
+patrol cleanup still leaves freed pointers in actor records. Global actor-array
+and error-buffer capacities remain unproved; no adjacent zero gap is claimed.
+
+One new TRIAL data unit owns ModelFileFormat, WeaponDirectory, ActorArchiveFormat
+and ActorDirectory at 800121c4/800121d0/800121e8/800121f4. The 71-byte section
+includes compiler alignment between strings; the following byte is separate.
+All four linked symbols and the section extent agree with their original
+addresses. There are now 1,286 distinct game C sources; function counts remain
+unchanged. No SDK implementation or game asset is added.
+
+Read-only context uses ../tenchu-decomp/src/main.exe/HUMAN.C::CreateHumanoid at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its allocation/interface, dimensions and
+explicit actor-limit check differ from T2; no implementation, type or array
+capacity is imported, and no sibling is modified. Required check-all passes
+all thirteen exact images, and test passes 51 build-tool tests plus Ruff
+lint/format for 302 Python files. No game runtime checks run. Remaining source,
+storage and three trial source-form debts stay open.
+
 ## Actor combat, damage and death (2026-12-05)
 
 Starting at fd4da20, this pass reviews 28 C function instances in nineteen

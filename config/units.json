@@ -14795,6 +14795,14 @@
         "size": 16,
         "symbol": "VectorDifference"
       }
+    },
+    {
+      "source": "src/trial.exe/actor_resource_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x9c4",
+        "size": 71
+      }
     }
   ],
   "trial/datamng.bin": [

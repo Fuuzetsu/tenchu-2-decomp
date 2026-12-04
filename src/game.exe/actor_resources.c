@@ -59,10 +59,10 @@ void LoadActorResources(void)
                 image_dy = clut_dy + ((short)face[selection].palette >> 6);
                 face[selection].palette = (image_dx >> 4) | (image_dy << 6);
                 face[selection].texture_page =
-                    page | (face[selection].texture_page & ~31);
+                    page | (face[selection].texture_page & ~ACTOR_TEXTURE_PAGE_LOCATION_MASK);
                 if (!(slots & 1))
                     for (index = 0; index < 4; index++)
-                        face[selection].uv[index][1] += 128;
+                        face[selection].uv[index][1] += ACTOR_TEXTURE_ROW_HEIGHT;
             }
             ActorTextureKinds[slots++] = definition->kind;
         }
@@ -108,7 +108,7 @@ void LoadActorResources(void)
         }
         sprintf(path, ActorArchiveFormat, ActorDirectory, definition->model_name);
         archive = RelocatePointerBundle(LoadFile(path));
-        for (index = 0; index < (int)(archive->count & 0x7fffffff); index++)
+        for (index = 0; index < (int)(archive->count & ~POINTER_BUNDLE_RELOCATED); index++)
         {
             image = LoadTimImage((unsigned long *)archive->entries[index]);
             if (selection != ACTOR_TEXTURE_SLOT_COUNT)

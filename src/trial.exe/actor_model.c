@@ -20,9 +20,9 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
 
     switch (kind)
     {
-    case 0:
-    case 1:
-    case 2:
+    case ACTOR_KIND_RIKIMARU:
+    case ACTOR_KIND_AYAME:
+    case ACTOR_KIND_TATSUMARU:
     case 0x80:
     case 0x81:
     case 0x82:
@@ -39,7 +39,7 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         sprintf(path, ActorArchiveFormat, ActorDirectory, name);
         data = LoadFile(path);
         archive = RelocatePointerBundle(data);
-        for (i = 0; i < (int)(archive->count & 0x7fffffff); i++)
+        for (i = 0; i < (int)(archive->count & ~POINTER_BUNDLE_RELOCATED); i++)
         {
             data = archive->entries[i];
             image = LoadTimImage(data);
@@ -83,10 +83,10 @@ ModelHeader *LoadTrialActorModel(short kind, char *name)
         image_x = clut_dx + (faces[i].palette & 0x3f) * 16;
         image_y = clut_dy + ((short)faces[i].palette >> 6);
         faces[i].palette = (image_x >> 4) | (image_y << 6);
-        faces[i].texture_page = page | (faces[i].texture_page & ~31);
+        faces[i].texture_page = page | (faces[i].texture_page & ~ACTOR_TEXTURE_PAGE_LOCATION_MASK);
         if (ActorTextureSlot & 1)
             for (vertex = 0; vertex < 4; vertex++)
-                faces[i].uv[vertex][1] += 128;
+                faces[i].uv[vertex][1] += ACTOR_TEXTURE_ROW_HEIGHT;
     }
     ActorTextureSlot--;
 

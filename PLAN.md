@@ -20,9 +20,22 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,285 distinct game C sources, six assembly sources and their shared headers
+all 1,286 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
+
+The actor creation/resource/layout pass records 34 C instances in 29 sources,
+retaining 15,420 text bytes. GAME/TRIAL now share constructor source with their
+original differences intact; both preprocessed bodies were token-identical
+before the naming edits. Voice banks, texture placement, weapon-model capacity
+and typed layout offsets have names. A new TRIAL owner supplies four resource
+paths and 71 initialized bytes, without absorbing the following alignment byte.
+Placement deletion's stale tail read, freed model-header access and negative
+texture-slot behavior remain. Evidence is
+.build/actor-resources-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue remaining actor/engine reviews, unresolved storage and the three trial
+source forms. Actor-array and layout-error-buffer capacities remain unproved.
 
 The actor combat/damage pass records 28 C instances in nineteen sources,
 retaining 46,488 text bytes: fourteen GAME, thirteen TRIAL and one trial-module

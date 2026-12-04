@@ -112,6 +112,12 @@ typedef struct MissionActorLayout {
     ActorRoute routes[ACTOR_ROUTE_COUNT];
 } MissionActorLayout;
 
+enum {
+    ACTOR_LAYOUT_PLACEMENTS_OFFSET = sizeof(VECTOR),
+    ACTOR_LAYOUT_ROUTES_OFFSET = sizeof(VECTOR) +
+        ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement)
+};
+
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
 extern ActorThinking *CurrentActorThinking;
 extern short ActorAlertTimer;
