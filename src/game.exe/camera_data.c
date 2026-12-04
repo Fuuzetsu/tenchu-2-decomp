@@ -1,9 +1,10 @@
 #include "camera.h"
 
-/* Per mode: weapon sheathed/drawn. Each pose holds the two reference
- * endpoints followed by the near/far eye endpoints. Keep all vector pads.
+/* Most rows pair weapon sheathed/drawn; the swim row pairs surface/dive.
+ * Each pose holds near/far look endpoints, then near/far eye endpoints.
+ * Keep all vector pads.
  * There are 22 authored rows; the callers retain their unchecked masks. */
-CameraPose CameraPoses[22][2] = {
+CameraPose CameraPoses[CAMERA_POSE_COUNT][CAMERA_POSE_VARIANT_COUNT] = {
     { /* CAMERA_NORMAL */
         {{
             {    0,     0,  -700,     0},
@@ -18,7 +19,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2500,  3500,     0}
         }}
     },
-    { /* CAMERA_READY */
+    { /* CAMERA_BACKWARD */
         {{
             {    0,     0,  -700,     0},
             {    0,   500,  -500,     0},
@@ -32,7 +33,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2000,  4000,     0}
         }}
     },
-    { /* CAMERA_CLIMB */
+    { /* CAMERA_TURN */
         {{
             {    0,     0,  -700,     0},
             {    0,   500,     0,     0},
@@ -46,7 +47,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -2500,  4000,     0}
         }}
     },
-    { /* mode 3 */
+    { /* CAMERA_FORWARD */
         {{
             {    0,     0,  -350,     0},
             {    0,   500,  -500,     0},
@@ -214,7 +215,7 @@ CameraPose CameraPoses[22][2] = {
             {    0, -3000,  1000,     0}
         }}
     },
-    { /* CAMERA_STEALTH */
+    { /* CAMERA_POSE_WATER_HIDE; the active mode is CAMERA_SWIM. */
         {{
             {    0,  -100, -6000,     0},
             {    0,  -100, -6000,     0},
@@ -317,15 +318,15 @@ CameraPose CameraPoses[22][2] = {
 /* The idle caller masks with 15 despite only five authored entries.
  * Preserve the immediately following ready table and its 32-bit entries. */
 enum CameraView CameraIdleModes[5] = {
-    CAMERA_NORMAL, CAMERA_CLIMB, CAMERA_CLIMB, 3, CAMERA_READY
+    CAMERA_NORMAL, CAMERA_TURN, CAMERA_TURN, CAMERA_FORWARD, CAMERA_BACKWARD
 };
 
 enum CameraView CameraReadyModes[32] = {
-    CAMERA_NORMAL, CAMERA_CLIMB, CAMERA_CLIMB, 3,
-    CAMERA_READY, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_TURN, CAMERA_TURN, CAMERA_FORWARD,
+    CAMERA_BACKWARD, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
     CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
     CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
-    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_READY, CAMERA_NORMAL,
+    CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_BACKWARD, CAMERA_NORMAL,
     CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
     CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL,
     CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL, CAMERA_NORMAL
@@ -334,7 +335,7 @@ enum CameraView CameraReadyModes[32] = {
 /* Seven action variants; each has Rikimaru/Ayame/Tatsumaru poses and
  * the generic search pose. The action mask and character check are
  * intentionally not bounds validation. */
-SVECTOR StealthCameraPoses[7][4][4] = {
+SVECTOR StealthCameraPoses[STEALTH_CAMERA_STYLE_COUNT][STEALTH_CAMERA_VARIANT_COUNT][CAMERA_POINT_COUNT] = {
     { /* action variant 0 */
         {
             {    0,     0,  -350,     0},
@@ -521,7 +522,7 @@ SVECTOR StealthCameraPoses[7][4][4] = {
 
 /* Offsets from the actor or target model root, by action variant and
  * character. The endpoint routine rotates X/Z and adds Y separately. */
-VECTOR StealthCameraOrigins[7][3] = {
+VECTOR StealthCameraOrigins[STEALTH_CAMERA_STYLE_COUNT][STEALTH_CAMERA_CHARACTER_COUNT] = {
     { /* action variant 0 */
         {    0,   800,   500,     0},
         {    0,   933,     0,     0},

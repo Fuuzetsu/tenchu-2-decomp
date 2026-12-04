@@ -5643,6 +5643,33 @@
         "size": 16,
         "symbol": "TerrainTraversalPosition"
       }
+    },
+    {
+      "source": "src/game.exe/camera_eye_x_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a50",
+        "size": 12,
+        "symbol": "CameraEyeXHistory"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_eye_y_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a60",
+        "size": 12,
+        "symbol": "CameraEyeYHistory"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_eye_z_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a70",
+        "size": 12,
+        "symbol": "CameraEyeZHistory"
+      }
     }
   ],
   "game/event.bin": [
@@ -11851,6 +11878,33 @@
         "address": "0x800b87a0",
         "size": 272,
         "symbol": "TrialCollisionMap"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_eye_x_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba728",
+        "size": 12,
+        "symbol": "CameraEyeXHistory"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_eye_y_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba738",
+        "size": 12,
+        "symbol": "CameraEyeYHistory"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_eye_z_history.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba748",
+        "size": 12,
+        "symbol": "CameraEyeZHistory"
       }
     }
   ],

@@ -1,5 +1,75 @@
 # Provenance
 
+## Gameplay camera modes, interpolation and history (2026-12-05)
+
+Starting at 197c852, CameraIdleModes maps the five normal actions to modes
+0/2/2/3/1: idle, right turn, left turn, forward and backward. CameraReadyModes
+uses the same first five mappings and also assigns mode 1 to the backward dodge.
+The source therefore names modes 1/2/3 BACKWARD/TURN/FORWARD instead of the
+misleading READY/CLIMB/unnamed entries. Backward jumps and the initial campaign
+reverse view still reuse mode/pose 2. No authored row or numeric value changes.
+The five-entry idle table retains its unchecked 15 mask and adjacency to the
+32-entry ready table. The 22 pose rows retain the unchecked 31 mask.
+
+Each pose has near/far look points followed by near/far eye points. These roles
+now name transformation, clipping, interpolation and death-zoom accesses.
+Most variants select sheathed/drawn weapons; the swim pair selects surface/dive.
+Water hiding explicitly uses pose row 15 with mode SWIM. Stealth mode also has
+numeric value 15 but selects its separate pose catalog, so row 15 is no longer
+mislabelled as a stealth pose. The special TRIAL death pair remains Matsunoshin/
+Kiku, and Sekiya's no-target generic stealth-origin exception keeps its exact ID.
+
+SmoothCameraVector computes length from full integer differences, then narrows
+the direction through SVECTOR before alignment and motion calculation. Its
+signed-halfword speed and previous direction remain unchanged when length is
+zero; vector pads are untouched. The default look/eye shifts 2/4 and acceleration
+14, temporary backward acceleration 24, and temporary shifts retain their exact
+store/call/restore order. The history filter retains its signed second-difference
+expression, including intermediate arithmetic and rounding. Snaps and stealth
+leave its previous samples untouched. First-person camera movement bypasses this
+filter and retains separate signed division by four/eight.
+
+Only snap value 1 bypasses interpolation; the field remains a short and existing
+exact comparisons are retained. MakeCameraDifference does not consume the snap
+request. The update branches keep their original reset/retention paths, including
+the GAME/TRIAL differences: TRIAL reverse still applies unwritten local words,
+TRIAL freeze selects a fixed stealth view on entry and clears the actor target,
+and TRIAL death omits campaign orbit/zoom. The held-action release sentinel is
+named but its initial data remains zero. Aim input still lets down/right override
+up/left before the 35-unit step and signed-short updates; the original yaw and
+pitch clamps are unchanged. InitCamera's two four-word stores overlap vrx/rz;
+their order and following explicit roll clear are preserved.
+
+ClipCameraRay still mutates the far ceiling and the near starting point, narrows
+its difference before shifting into 32 steps and probes 34 positions. Retreat
+uses integer quotients before multiplying each axis. Its interpolation fraction
+is not clamped to 0..4096. Stealth selection preserves the conditional first RNG
+call, seven-style search, generic variant and final crouching fallback. The
+three-character upper-bound test and action mask still allow their original
+unchecked indices. Existing unused stack intervals and unused target-view words
+are not assigned invented types or new initializers.
+
+CameraEyeXHistory/YHistory/ZHistory now have twelve-byte definitions at GAME
+800c6a50/800c6a60/800c6a70 and TRIAL 800ba728/800ba738/800ba748. Their three accessed
+indices and prior declarations establish the recovered sample extent; the four
+following bytes at each location remain unowned. Six units add 72 external BSS
+bytes and no file bytes. Three new sources bring the distinct game C review
+scope to 1,004; the 1,500 matching C instances and twenty reviewed handwritten
+instances remain separate from humanisation coverage.
+
+Read-only ../tenchu-decomp/src/main.exe/CAMERA.C (MakeDifSub, MakeDif and
+MakeCameraPosition) and camera.h at 78c1d9725eb5bd7da87b974ab87a3395f36619d8
+supplied comparison context. T1 has related smoothing and endpoint roles but
+different camera state and consumes its snap request inside MakeDif; no code,
+types or reset behavior is imported. T2 action tables, callers, instructions and
+exact image bytes establish the names and preserved behavior above.
+.build/camera-humanisation-20261205/ records source hashes, linked history extents
+and required-check logs. The preceding collision increment's file-span inventory
+remains current because no file-backed owner is added here. All thirteen exact
+images, 49 build-tool tests and Ruff lint/format for 302 Python files pass. No
+runtime checks run; story/editor cameras and the two menu source forms remain
+outside this increment.
+
 ## Collision lifecycle, query state and trial map storage (2026-12-05)
 
 Starting at 7d9697b, the original T2 collision registration, compaction, contact

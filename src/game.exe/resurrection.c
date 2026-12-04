@@ -116,7 +116,7 @@ void ControlResurrection(ItemSlot *slot)
             object->ticks = -1;
             model = object->owner->model;
             MapAlternateLayout = 0;
-            CameraSnap = 1;
+            CameraSnap = CAMERA_SNAP;
             CameraMode = CAMERA_NORMAL;
             ResurrectionReturnTicks = 0;
             face = model->header->faces;

@@ -24,15 +24,15 @@ void UpdateCamera(void)
     if ((CameraActor->pad.buttons & PAD_LOOK) &&
         CameraMode != CAMERA_ITEM_AIM && CameraMode != CAMERA_WAIT_RECOVERY &&
         CameraMode != CAMERA_DAMAGE && CameraMode != CAMERA_DEATH &&
-        CameraMode != CAMERA_FREEZE && CameraSnap == 0 &&
+        CameraMode != CAMERA_FREEZE && CameraSnap == CAMERA_SMOOTH &&
         (CameraActor->motion.action & 0xff00) != ACTOR_ACTION_HURT_BASE)
         CameraMode = CAMERA_LOOK;
 
     if (CameraMode == CAMERA_LOOK || CameraMode == CAMERA_ITEM_AIM) {
         if (CameraLastMode == CAMERA_PEEK_RIGHT)
-            CameraAimYaw = -1024;
+            CameraAimYaw = -CAMERA_LOOK_YAW_LIMIT;
         else if (CameraLastMode == CAMERA_PEEK_LEFT)
-            CameraAimYaw = 1024;
+            CameraAimYaw = CAMERA_LOOK_YAW_LIMIT;
         else if (CameraMode == CAMERA_LOOK && CameraLastMode != CAMERA_LOOK)
             CameraAimYaw = 0;
         MakeFirstPersonCameraDifference(&difference);
@@ -42,7 +42,7 @@ void UpdateCamera(void)
             CameraMode = CAMERA_DAMAGE;
         else if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_DEATH_BASE) {
             CameraMode = CAMERA_DEATH;
-            CameraDeathStyle = 0;
+            CameraDeathStyle = CAMERA_DEATH_ZOOM;
             CameraHoldTicks = 0;
         } else if (!(CameraActor->pad.buttons & PAD_LOOK) && CameraMode == CAMERA_LOOK)
             CameraMode = CAMERA_NORMAL;
@@ -53,11 +53,11 @@ void UpdateCamera(void)
         rotation.vx = CameraActor->rotation->vx;
         rotation.vy = CameraActor->rotation->vy + 2048;
         rotation.vz = CameraActor->rotation->vz;
-        CameraSnap = 1;
+        CameraSnap = CAMERA_SNAP;
         CameraMode = CAMERA_HOLD;
-        CameraHeldAction = -1;
+        CameraHeldAction = CAMERA_NO_HELD_ACTION;
         CameraHoldTicks = 35;
-        SolveCameraPlacement(&rotation, CameraPoses[2][drawn].points, &difference);
+        SolveCameraPlacement(&rotation, CameraPoses[CAMERA_TURN][drawn].points, &difference);
 #endif
         goto apply;
     } else if (CameraMode == CAMERA_FREEZE) {
@@ -65,7 +65,7 @@ void UpdateCamera(void)
         /* Trial picks a fixed view only on entry and drops the actor target. */
         if (CameraLastMode != CAMERA_FREEZE) {
             SetModelColorEffect(0);
-            CameraSnap = 1;
+            CameraSnap = CAMERA_SNAP;
             CameraMode = CAMERA_STEALTH;
             CameraActor->target = 0;
             SelectStealthCamera(&difference, 0);
@@ -97,23 +97,23 @@ void UpdateCamera(void)
     } else if (CameraMode == CAMERA_DEATH) {
 #if TRIAL_CAMERA
         /* Trial omits campaign death zoom/orbit and uses the actor-kind pose. */
-        if (CameraActor->kind - 0x10U >= 2)
-            SolveCameraPlacement(CameraActor->rotation, CameraPoses[16][drawn].points,
+        if (CameraActor->kind - (unsigned int)ACTOR_KIND_MATSUNOSHIN >= 2)
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[CAMERA_DEATH][drawn].points,
                 &difference);
         else
-            SolveCameraPlacement(CameraActor->rotation, CameraPoses[14][0].points,
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[CAMERA_FALL][0].points,
                 &difference);
 #else
-        if (CameraDeathStyle == 0) {
+        if (CameraDeathStyle == CAMERA_DEATH_ZOOM) {
             if (CameraActor->health < 1 && CameraActor->motion.count == 0) {
                 CameraReferenceView.rz += 4096;
                 CameraHoldTicks++;
-                pose = CameraPoses[7][drawn];
-                pose.points[3].vy += (unsigned short)CameraHoldTicks * 8;
-                pose.points[3].vz -= (unsigned short)CameraHoldTicks * 8;
+                pose = CameraPoses[CAMERA_DAMAGE][drawn];
+                pose.points[CAMERA_EYE_FAR].vy += (unsigned short)CameraHoldTicks * 8;
+                pose.points[CAMERA_EYE_FAR].vz -= (unsigned short)CameraHoldTicks * 8;
                 SolveCameraPlacement(CameraActor->rotation, pose.points, &difference);
             } else
-                SolveCameraPlacement(CameraActor->rotation, CameraPoses[7][drawn].points,
+                SolveCameraPlacement(CameraActor->rotation, CameraPoses[CAMERA_DAMAGE][drawn].points,
                     &difference);
         } else {
             if (CameraActor->health < 1 && CameraActor->motion.count == 0) {
@@ -121,9 +121,9 @@ void UpdateCamera(void)
                 CameraOrbitAngle += 8;
                 rotation.vy = CameraActor->rotation->vy + CameraOrbitAngle;
                 rotation.vz = CameraActor->rotation->vz;
-                SolveCameraPlacement(&rotation, CameraPoses[16][drawn].points, &difference);
+                SolveCameraPlacement(&rotation, CameraPoses[CAMERA_DEATH][drawn].points, &difference);
             } else
-                SolveCameraPlacement(CameraActor->rotation, CameraPoses[16][drawn].points,
+                SolveCameraPlacement(CameraActor->rotation, CameraPoses[CAMERA_DEATH][drawn].points,
                     &difference);
         }
 #endif
@@ -135,7 +135,7 @@ void UpdateCamera(void)
                 CameraMode = CAMERA_NORMAL;
                 CameraHoldTicks = 0;
             }
-            CameraHeldAction = -1;
+            CameraHeldAction = CAMERA_NO_HELD_ACTION;
             if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_ATTACK_BASE) {
                 CameraHeldAction = CameraActor->motion.action;
                 CameraHoldTicks = 1;
@@ -160,7 +160,7 @@ void UpdateCamera(void)
                 rotation.vy = CameraReferenceView.vpy - CameraReferenceView.vry;
                 rotation.vz = CameraActor->position->vz - CameraReferenceView.vpz +
                     CameraActor->position->vz - CameraReferenceView.vrz;
-                CameraHeldAction = -1;
+                CameraHeldAction = CAMERA_NO_HELD_ACTION;
                 setVector(&origin, CameraReferenceView.vrx, CameraReferenceView.vry,
                     CameraReferenceView.vrz);
                 hit = TraverseTerrainRay(&origin, &rotation, 0);
@@ -187,14 +187,14 @@ void UpdateCamera(void)
             CameraActor->motion.action == ACTOR_ACTION_CROUCH_TURN ||
             CameraActor->motion.action == ACTOR_ACTION_UNDERWATER_TURN)
             rotation.vy = held_yaw;
-        SolveCameraPlacement(&rotation, CameraPoses[17][drawn].points, &difference);
+        SolveCameraPlacement(&rotation, CameraPoses[CAMERA_HOLD][drawn].points, &difference);
         goto apply;
     }
 
     if ((CameraActor->motion.action & 0xfff0) == ACTOR_ACTION_STEALTH_BASE) {
         if (CameraMode != CAMERA_STEALTH) {
             CameraMode = CAMERA_STEALTH;
-            CameraSnap = 1;
+            CameraSnap = CAMERA_SNAP;
             SelectStealthCamera(&difference, 1);
             CameraReferenceView.vrx = difference.vrx;
             CameraReferenceView.vry = difference.vry;
@@ -216,18 +216,18 @@ stationary:
     if ((CameraActor->motion.action & 0xff00) == ACTOR_ACTION_WATER_BASE) {
         CameraAimPitch = CameraAimYaw = 0;
         if (CameraActor->motion.action == ACTOR_ACTION_WATER_HIDE) {
-            pose_index = 15;
+            pose_index = CAMERA_POSE_WATER_HIDE;
             CameraMode = CAMERA_SWIM;
             SolveCameraPlacement(CameraActor->rotation, CameraPoses[pose_index][0].points, &difference);
         } else if (CameraActor->motion.action <= ACTOR_ACTION_WATER_WADE_BACKWARD) {
             CameraMode = CAMERA_NORMAL;
-            SolveCameraPlacement(CameraActor->rotation, CameraPoses[0][drawn].points, &difference);
+            SolveCameraPlacement(CameraActor->rotation, CameraPoses[CAMERA_NORMAL][drawn].points, &difference);
         } else {
             CameraMode = CAMERA_SWIM;
             selection = CameraActor->motion.action >= ACTOR_ACTION_WATER_DIVE;
             SolveCameraPlacement(CameraActor->rotation, CameraPoses[CameraMode][selection].points,
                 &difference);
-            CameraSnap = 0;
+            CameraSnap = CAMERA_SMOOTH;
             if (CameraActor->motion.action == ACTOR_ACTION_UNDERWATER_TURN) {
                 CameraMode = CAMERA_HOLD;
                 CameraHoldTicks = 1;
@@ -246,7 +246,7 @@ stationary:
         break;
     case ACTOR_ACTION_READY_BASE:
         if (CameraLastMode == CAMERA_STEALTH)
-            CameraSnap = 1;
+            CameraSnap = CAMERA_SNAP;
         CameraMode = CameraReadyModes[CameraActor->motion.action & 31];
         break;
     case ACTOR_ACTION_CROUCH_BASE:
@@ -265,7 +265,7 @@ stationary:
         break;
     case ACTOR_ACTION_JUMP_BASE:
         if (action == ACTOR_ACTION_JUMP_BACKWARD)
-            CameraMode = CAMERA_CLIMB;
+            CameraMode = CAMERA_TURN;
         else
             CameraMode = CAMERA_NORMAL;
         if (CameraActor->motion.action == ACTOR_ACTION_JUMP_TURN) {
@@ -297,9 +297,9 @@ stationary:
             TerrainCurrentNode->x2 * 10 > CameraActor->position->vx + 2000 &&
             TerrainCurrentNode->z1 * 10 < CameraActor->position->vz - 2000 &&
             TerrainCurrentNode->z2 * 10 > CameraActor->position->vz + 2000)
-            CameraDeathStyle = 1;
+            CameraDeathStyle = CAMERA_DEATH_ORBIT;
         else
-            CameraDeathStyle = 0;
+            CameraDeathStyle = CAMERA_DEATH_ZOOM;
         CameraMode = CAMERA_DEATH;
         CameraReferenceView.rz = 0;
         CameraOrbitAngle = 0;
@@ -310,7 +310,7 @@ stationary:
             CameraMode = CAMERA_DEATH;
             CameraOrbitAngle = 0;
             CameraHoldTicks = 0;
-            CameraDeathStyle = 0;
+            CameraDeathStyle = CAMERA_DEATH_ZOOM;
         } else if (action >= ACTOR_ACTION_HURT_LAUNCH_BACKWARD)
             CameraMode = CAMERA_DAMAGE;
         else
@@ -359,7 +359,7 @@ stationary:
     }
     SolveCameraPlacement(CameraActor->rotation, CameraPoses[CameraMode & 31][drawn].points,
         &difference);
-    CameraSnap = 0;
+    CameraSnap = CAMERA_SMOOTH;
 
 apply:
     CameraReferenceView.vrx += difference.vrx;

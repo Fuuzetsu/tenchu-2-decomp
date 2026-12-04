@@ -12,10 +12,12 @@ void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
     dz = target->vz - source->vz;
     length = GetVectorLength(dx, dy, dz);
     if (length == 0) {
+        /* A stationary target leaves the previous speed and direction intact. */
         setVector(difference, 0, 0, 0);
         return;
     }
     limit = length >> info->shift;
+    /* Length uses full differences; alignment and motion use narrowed axes. */
     setVector(&delta, dx, dy, dz);
     alignment = VectorCosineS(&delta, &info->previous);
     speed = info->speed * (alignment + 4096) / 8192;
@@ -34,20 +36,20 @@ void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
 
 void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *difference)
 {
-    if (CameraSnap == 1) {
+    if (CameraSnap == CAMERA_SNAP) {
         difference->vpx = target->vpx - source->vpx;
         difference->vpy = target->vpy - source->vpy;
         difference->vpz = target->vpz - source->vpz;
         difference->vrx = target->vrx - source->vrx;
         difference->vry = target->vry - source->vry;
         difference->vrz = target->vrz - source->vrz;
-    } else if (CameraMode == CAMERA_CLIMB) {
+    } else if (CameraMode == CAMERA_TURN) {
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
             VIEW_LOOK(difference), &CameraLookSmoothing);
         CameraEyeSmoothing.shift = 3;
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
-        CameraEyeSmoothing.shift = 4;
+        CameraEyeSmoothing.shift = CAMERA_EYE_SMOOTH_SHIFT;
     } else if (CameraMode == CAMERA_CROUCH &&
         CameraActor->motion.action == ACTOR_ACTION_CROUCH_DODGE_BACKWARD) {
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
@@ -55,21 +57,21 @@ void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *differen
         CameraEyeSmoothing.shift = 1;
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
-        CameraEyeSmoothing.shift = 4;
-    } else if (CameraMode == CAMERA_READY &&
+        CameraEyeSmoothing.shift = CAMERA_EYE_SMOOTH_SHIFT;
+    } else if (CameraMode == CAMERA_BACKWARD &&
         CameraActor->motion.action == ACTOR_ACTION_READY_BACKWARD) {
         CameraLookSmoothing.shift = 1;
         CameraEyeSmoothing.shift = 2;
-        CameraLookSmoothing.acceleration = 24;
-        CameraEyeSmoothing.acceleration = 24;
+        CameraLookSmoothing.acceleration = CAMERA_BACKWARD_ACCELERATION;
+        CameraEyeSmoothing.acceleration = CAMERA_BACKWARD_ACCELERATION;
         SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),
             VIEW_LOOK(difference), &CameraLookSmoothing);
         SmoothCameraVector(VIEW_EYE(source), VIEW_EYE(target),
             VIEW_EYE(difference), &CameraEyeSmoothing);
-        CameraLookSmoothing.acceleration = 14;
-        CameraEyeSmoothing.acceleration = 14;
-        CameraLookSmoothing.shift = 2;
-        CameraEyeSmoothing.shift = 4;
+        CameraLookSmoothing.acceleration = CAMERA_SMOOTH_ACCELERATION;
+        CameraEyeSmoothing.acceleration = CAMERA_SMOOTH_ACCELERATION;
+        CameraLookSmoothing.shift = CAMERA_LOOK_SMOOTH_SHIFT;
+        CameraEyeSmoothing.shift = CAMERA_EYE_SMOOTH_SHIFT;
     } else {
         if (CameraMode == CAMERA_FALL) {
             SmoothCameraVector(VIEW_LOOK(source), VIEW_LOOK(target),

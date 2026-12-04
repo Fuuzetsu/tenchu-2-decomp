@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,001 distinct game C sources, six assembly sources and their shared headers
+all 1,004 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -253,6 +253,18 @@ ordinary 2.8.1 form remains twelve words away at entry, with the complete suffix
 from 800d1434 exact. Evidence is .build/progress-save-entry-20261205/; both menu
 source-form debts remain open. Continue gameplay/controller review, remaining
 game constants/workspaces and those source forms. SDK recovery remains excluded.
+
+The camera review corrects misleading mode names: values 1/2/3 select backward,
+turning and forward movement views. Water-hide pose row 15 is now distinct from
+the stealth control mode. Endpoint roles, snap/death states, aim limits and
+smoothing defaults have names, while arithmetic, RNG order, unchecked indices
+and GAME/TRIAL branch differences remain intact. The six three-sample eye-history
+arrays gain 72 BSS bytes of source ownership; their following gaps are excluded.
+Three new C files bring the review scope to 1,004, with no new function or file
+byte credit. All thirteen images, 49 build-tool tests and Ruff lint/format for
+302 Python files pass. Evidence is .build/camera-humanisation-20261205/.
+Continue actor/AI/controller review, other game workspaces/constants and the two
+menu source forms; standalone story/editor cameras remain separate review work.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

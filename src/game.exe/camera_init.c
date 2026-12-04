@@ -7,11 +7,12 @@ void InitCamera(Actor *actor)
     if (!actor) {
         CameraReferenceView.rz = 0;
         CameraMode = CAMERA_NORMAL;
-        CameraSnap = 1;
+        CameraSnap = CAMERA_SNAP;
     } else {
         CameraActor = actor;
         CameraMode = CAMERA_NORMAL;
-        CameraSnap = 1;
+        CameraSnap = CAMERA_SNAP;
+        /* The four-word stores overlap vrx and rz; keep their original order. */
         *(VECTOR *)&CameraReferenceView.vpx =
             *(VECTOR *)&CameraReferenceView.vrx = *actor->position;
         CameraReferenceView.rz = 0;

@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,001 distinct game C files and six distinct assembly
+The manifest currently owns 1,004 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -159,6 +159,17 @@ the review scope, not completed humanisation.
   overflow message also gain owners: 132 file bytes and 6,576 BSS bytes across
   21 units. This reviews these engine interfaces and storage, not every collision
   consumer, low-six-bit attack identity or terrain builder.
+
+- Gameplay camera: the action tables establish backward/turn/forward modes,
+  correcting the former ready/climb names. Pose endpoint roles, water-hide row,
+  snap/death states, aim limits and smoothing parameters now have names. The
+  full-distance/narrowed-direction split, zero-distance retained speed, signed
+  history rounding, overlapping initialization stores and retained snap requests
+  remain explicit. GAME/TRIAL death/reverse/freeze differences and stealth RNG
+  ordering are unchanged. Six three-sample history arrays gain 72 BSS bytes;
+  the four bytes after each remain unowned. This reviews the shared gameplay
+  camera and its state interfaces, not the story or map-editor camera handlers.
+  Unaccessed stack storage remains documented without inventing its old types.
 
 ## Known source-recovery debt
 

@@ -29,7 +29,7 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
         matrix->t[2] = CameraActor->position->vz;
     } else {
         index = 0;
-        if (CurrentCharacter < 3)
+        if (CurrentCharacter < STEALTH_CAMERA_CHARACTER_COUNT)
             index = CurrentCharacter;
         if (CameraActor->target) {
             angles->vx = CameraActor->target->rotation->vx;
@@ -47,7 +47,7 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
             matrix->t[1] = origin->vy +
                 StealthCameraOrigins[CameraActor->motion.action & 7][index].vy;
             matrix->t[2] = origin->vz - z;
-        } else if (!preferred && CameraActor->kind == 19) {
+        } else if (!preferred && CameraActor->kind == ACTOR_KIND_SEKIYA) {
             angles->vx = rotation->vx;
             angles->vy = rotation->vy;
             angles->vz = rotation->vz;
@@ -77,7 +77,7 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     RotTrans(pose, points, &flags);
-    RotTrans(pose + 1, points + 1, &flags);
-    RotTrans(pose + 2, points + 2, &flags);
-    RotTrans(pose + 3, points + 3, &flags);
+    RotTrans(pose + CAMERA_LOOK_FAR, points + CAMERA_LOOK_FAR, &flags);
+    RotTrans(pose + CAMERA_EYE_NEAR, points + CAMERA_EYE_NEAR, &flags);
+    RotTrans(pose + CAMERA_EYE_FAR, points + CAMERA_EYE_FAR, &flags);
 }

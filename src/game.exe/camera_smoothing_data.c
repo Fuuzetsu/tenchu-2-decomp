@@ -1,4 +1,8 @@
 #include "camera.h"
 
-CameraSmoothing CameraLookSmoothing = {2, 14, 0, {0, 0, 0, 0}};
-CameraSmoothing CameraEyeSmoothing = {4, 14, 0, {0, 0, 0, 0}};
+CameraSmoothing CameraLookSmoothing = {
+    CAMERA_LOOK_SMOOTH_SHIFT, CAMERA_SMOOTH_ACCELERATION, 0, {0, 0, 0, 0}
+};
+CameraSmoothing CameraEyeSmoothing = {
+    CAMERA_EYE_SMOOTH_SHIFT, CAMERA_SMOOTH_ACCELERATION, 0, {0, 0, 0, 0}
+};

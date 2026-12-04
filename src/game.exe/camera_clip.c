@@ -38,6 +38,7 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
         if (i != limit && far->vy < position.vy)
             far->vy = position.vy;
     }
+    /* Narrow the endpoint difference before dividing it into 32 steps. */
     setVector(&step, far->vx - near->vx, far->vy - near->vy,
               far->vz - near->vz);
     step.vx >>= 5;
@@ -64,6 +65,7 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
         length = GetVectorLength(step.vx, step.vy, step.vz);
         if (length == 0)
             length = 1;
+        /* Retreat scales use integer quotients before multiplying each step. */
         result->vx -= step.vx * (400 / length);
         result->vy -= step.vy * (200 / length);
         result->vz -= step.vz * (400 / length);

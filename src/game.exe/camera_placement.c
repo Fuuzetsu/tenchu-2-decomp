@@ -4,7 +4,7 @@
 int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
 {
     GsRVIEW2 target;
-    VECTOR points[4];
+    VECTOR points[CAMERA_POINT_COUNT];
     /* Unaccessed retail storage at SP+0x70..0x7f. Original type and
      * purpose are unknown. */
     unsigned char unused_stack[16];
@@ -13,17 +13,17 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
 
     TransformCameraEndpoints(rotation, pose, points, 1);
     if (CameraMode == CAMERA_STEALTH) {
-        target.vpx = points[3].vx;
-        target.vpy = points[3].vy;
-        target.vpz = points[3].vz;
-        target.vrx = points[1].vx;
-        target.vry = points[1].vy;
-        target.vrz = points[1].vz;
+        target.vpx = points[CAMERA_EYE_FAR].vx;
+        target.vpy = points[CAMERA_EYE_FAR].vy;
+        target.vpz = points[CAMERA_EYE_FAR].vz;
+        target.vrx = points[CAMERA_LOOK_FAR].vx;
+        target.vry = points[CAMERA_LOOK_FAR].vy;
+        target.vrz = points[CAMERA_LOOK_FAR].vz;
     } else {
-        fraction = ClipCameraRay(&points[2], &points[3], (VECTOR *)&target);
-        target.vrx = ((points[1].vx - points[0].vx) * fraction >> 12) + points[0].vx;
-        target.vry = ((points[1].vy - points[0].vy) * fraction >> 12) + points[0].vy;
-        target.vrz = ((points[1].vz - points[0].vz) * fraction >> 12) + points[0].vz;
+        fraction = ClipCameraRay(&points[CAMERA_EYE_NEAR], &points[CAMERA_EYE_FAR], (VECTOR *)&target);
+        target.vrx = ((points[CAMERA_LOOK_FAR].vx - points[CAMERA_LOOK_NEAR].vx) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vx;
+        target.vry = ((points[CAMERA_LOOK_FAR].vy - points[CAMERA_LOOK_NEAR].vy) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vy;
+        target.vrz = ((points[CAMERA_LOOK_FAR].vz - points[CAMERA_LOOK_NEAR].vz) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vz;
     }
     if (fraction > 1023)
         PushCameraFromWalls((VECTOR *)&target, 500);
@@ -37,11 +37,14 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
         target.vpy -= 1000;
         target.vry += 500;
     }
+    /* Stealth returns an absolute view; other modes return movement deltas. */
     if (CameraMode != CAMERA_STEALTH)
         MakeCameraDifference(&CameraReferenceView, &target, difference);
     else
         *difference = target;
-    if (CameraSnap != 1 && CameraMode != CAMERA_STEALTH) {
+    if (CameraSnap != CAMERA_SNAP && CameraMode != CAMERA_STEALTH) {
+        /* Snaps/stealth leave this history untouched. The signed second
+         * difference below preserves the original arithmetic and rounding. */
         CameraEyeXHistory[0] = CameraEyeXHistory[1];
         CameraEyeXHistory[1] = CameraEyeXHistory[2];
         CameraEyeXHistory[2] = difference->vpx;

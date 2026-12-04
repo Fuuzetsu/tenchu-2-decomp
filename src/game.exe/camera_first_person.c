@@ -14,23 +14,23 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
 
     dx = dy = 0;
     if (CameraActor->pad.buttons & PAD_UP)
-        dy = -35;
+        dy = -CAMERA_LOOK_STEP;
     if (CameraActor->pad.buttons & PAD_DOWN)
-        dy = 35;
+        dy = CAMERA_LOOK_STEP;
     if (CameraActor->pad.buttons & PAD_LEFT)
-        dx = -35;
+        dx = -CAMERA_LOOK_STEP;
     if (CameraActor->pad.buttons & PAD_RIGHT)
-        dx = 35;
+        dx = CAMERA_LOOK_STEP;
     CameraAimPitch -= dy;
     CameraAimYaw += dx;
-    if (CameraAimPitch > 910)
-        CameraAimPitch = 910;
-    else if (CameraAimPitch < -796)
-        CameraAimPitch = -796;
-    if (CameraAimYaw > 1024)
-        CameraAimYaw = 1024;
-    else if (CameraAimYaw < -1024)
-        CameraAimYaw = -1024;
+    if (CameraAimPitch > CAMERA_LOOK_PITCH_MAX)
+        CameraAimPitch = CAMERA_LOOK_PITCH_MAX;
+    else if (CameraAimPitch < CAMERA_LOOK_PITCH_MIN)
+        CameraAimPitch = CAMERA_LOOK_PITCH_MIN;
+    if (CameraAimYaw > CAMERA_LOOK_YAW_LIMIT)
+        CameraAimYaw = CAMERA_LOOK_YAW_LIMIT;
+    else if (CameraAimYaw < -CAMERA_LOOK_YAW_LIMIT)
+        CameraAimYaw = -CAMERA_LOOK_YAW_LIMIT;
 
     forward_x = rsin(CameraActor->rotation->vy) * 600 >> 12;
     forward_z = rcos(CameraActor->rotation->vy) * 600 >> 12;

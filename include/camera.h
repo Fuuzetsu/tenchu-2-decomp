@@ -6,8 +6,9 @@
 
 enum CameraView {
     CAMERA_NORMAL = 0,
-    CAMERA_READY = 1,
-    CAMERA_CLIMB = 2,
+    CAMERA_BACKWARD = 1,
+    CAMERA_TURN = 2,
+    CAMERA_FORWARD = 3,
     CAMERA_CROUCH = 4,
     CAMERA_LOOK = 6,
     CAMERA_DAMAGE = 7,
@@ -27,8 +28,49 @@ enum CameraView {
     CAMERA_FREEZE = 22
 };
 
+enum CameraPoint {
+    CAMERA_LOOK_NEAR,
+    CAMERA_LOOK_FAR,
+    CAMERA_EYE_NEAR,
+    CAMERA_EYE_FAR,
+    CAMERA_POINT_COUNT
+};
+
+/* Most pose rows share their mode index. Water hiding uses row 15 while the
+ * control mode is CAMERA_SWIM; stealth instead uses StealthCameraPoses. */
+enum { CAMERA_POSE_WATER_HIDE = 15 };
+
+enum CameraInterpolation {
+    CAMERA_SMOOTH = 0,
+    CAMERA_SNAP = 1
+};
+
+enum CameraDeathMotion {
+    CAMERA_DEATH_ZOOM = 0,
+    CAMERA_DEATH_ORBIT = 1
+};
+
+enum {
+    CAMERA_POSE_COUNT = 22,
+    CAMERA_POSE_VARIANT_COUNT = 2,
+    CAMERA_EYE_HISTORY_COUNT = 3,
+    STEALTH_CAMERA_STYLE_COUNT = 7,
+    STEALTH_CAMERA_CHARACTER_COUNT = 3,
+    STEALTH_CAMERA_FALLBACK = STEALTH_CAMERA_CHARACTER_COUNT,
+    STEALTH_CAMERA_VARIANT_COUNT = STEALTH_CAMERA_CHARACTER_COUNT + 1,
+    CAMERA_LOOK_SMOOTH_SHIFT = 2,
+    CAMERA_EYE_SMOOTH_SHIFT = 4,
+    CAMERA_SMOOTH_ACCELERATION = 14,
+    CAMERA_BACKWARD_ACCELERATION = 24,
+    CAMERA_NO_HELD_ACTION = -1,
+    CAMERA_LOOK_STEP = 35,
+    CAMERA_LOOK_YAW_LIMIT = 1024,
+    CAMERA_LOOK_PITCH_MAX = 910,
+    CAMERA_LOOK_PITCH_MIN = -796
+};
+
 typedef struct CameraPose {
-    SVECTOR points[4];
+    SVECTOR points[CAMERA_POINT_COUNT];
 } CameraPose;
 
 typedef struct CameraSmoothing {
@@ -44,15 +86,18 @@ extern enum CameraView PreviousCameraMode;
 extern enum CameraView CameraLastMode;
 extern short CameraAimYaw;
 extern short CameraAimPitch;
+/* Only exact value 1 bypasses smoothing; some update paths retain the request. */
 extern short CameraSnap;
 extern GsRVIEW2 CameraReferenceView;
 extern CameraSmoothing CameraLookSmoothing, CameraEyeSmoothing;
-extern VECTOR StealthCameraOrigins[][3];
-extern SVECTOR StealthCameraPoses[][4][4];
-extern int CameraEyeXHistory[3], CameraEyeYHistory[3], CameraEyeZHistory[3];
+extern VECTOR StealthCameraOrigins[][STEALTH_CAMERA_CHARACTER_COUNT];
+extern SVECTOR StealthCameraPoses[][STEALTH_CAMERA_VARIANT_COUNT][CAMERA_POINT_COUNT];
+extern int CameraEyeXHistory[CAMERA_EYE_HISTORY_COUNT];
+extern int CameraEyeYHistory[CAMERA_EYE_HISTORY_COUNT];
+extern int CameraEyeZHistory[CAMERA_EYE_HISTORY_COUNT];
 extern int CameraOrbitAngle, CameraHoldTicks;
 extern short CameraDeathStyle, CameraHeldYaw, CameraHeldAction;
-extern CameraPose CameraPoses[][2];
+extern CameraPose CameraPoses[][CAMERA_POSE_VARIANT_COUNT];
 extern enum CameraView CameraIdleModes[], CameraReadyModes[];
 
 struct Actor;
@@ -63,6 +108,7 @@ void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
 void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *difference);
 void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
                               int preferred);
+/* Mutates both endpoints and returns an unclamped 12-bit interpolation fraction. */
 int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result);
 int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference);
 void MakeFirstPersonCameraDifference(GsRVIEW2 *difference);
