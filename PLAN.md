@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,238 distinct game C sources, six assembly sources and their shared headers
+all 1,239 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,22 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The item-controller review now records 127 GAME/TRIAL function instances in
+68 distinct sources, retaining 57,192 matching text bytes. Shared initialization,
+update/motion, projectiles, explosives, status effects, pickups, medicine,
+invisibility, teleport and resurrection have individual notes. Collision kinds,
+archive slots, motion results, grenade phases and explosion modes now have names.
+Spears still use arrow hit kinds, scaled motion still clears speed before its Y
+rollback and uses X velocity for its splash Z offset, and fire arrows reuse the
+water bit for terrain detonation. TRIAL stubs and all contact/update ordering stay
+intact. One GAME owner adds eight initialized bytes for the two resurrection
+timers. Evidence is .build/item-controller-humanisation-20261205/. All thirteen
+images compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. Continue story/movie code, remaining game reviews, unresolved storage
+and the three overlay source-form debts. Earlier pool/HUD reviews overlap this
+scope; actor-damage/map/story caller naming is interface work, not an additional
+complete-controller review or an additive global humanisation count.
 
 The specialized-effect review now records 117 GAME/TRIAL function instances in
 56 distinct sources, retaining 59,216 matching text bytes. Blood/surface particles,

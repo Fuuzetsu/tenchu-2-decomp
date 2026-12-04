@@ -1,5 +1,51 @@
 # Provenance
 
+## Item controllers and collision identities (2026-12-05)
+
+Starting at 5b81b6a, 127 GAME/TRIAL function instances in 68 distinct sources
+receive recorded reviews: shared initialization/update/motion, projectiles,
+explosives, status clouds, pickups/rice, medicine, invisibility, teleport and
+resurrection. GAME contributes 69 instances and 37,948 text bytes; TRIAL has
+58 and 19,244, totaling 57,192 exact bytes. Original JP images pinned in
+config/images.json, matching implementations and their callers/data are the
+authority. Individual notes, source/image hashes, linked ownership and required
+check results are in .build/item-controller-humanisation-20261205/. Prior item
+pool and HUD reviews overlap; these are not additive global completion counts.
+Actor-damage, map-contact, story-command and explosion changes are interface
+names rather than additional complete-controller reviews.
+
+Low-six-bit collision kinds follow constructors and the damage/status dispatch.
+They remain distinct from item model, inventory and handler indices: both spear
+constructors intentionally select arrow kinds 22/26. Unknown cases 24/25/27/33
+retain numeric identities. Terrain query modes, water-contact latch, motion
+results, grenade blast phase, explosion modes and item archive slots now use
+names established by their consumers. The item payload stays common storage
+with per-controller meanings; no T1 union or speculative archive bound is added.
+
+Scaled motion clears its speed before Y rollback and uses X velocity for the
+splash Z offset. Fire arrows reuse the water-contact bit for dry terrain
+detonation; blast ticks take precedence on subsequent updates. Contact loops
+continue after removals or handler changes, rice can retain stale marker slots,
+and direct placement retains unchecked terrain results. Texture initialization
+still reads the already-freed bundle and frees it again. All RNG/arithmetic,
+timing, collision ownership and GAME/TRIAL differences remain unchanged,
+including retained empty trial callbacks and objective pickup behavior.
+
+One new GAME sdata unit defines ResurrectionVoiceTicks as unsigned and
+ResurrectionReturnTicks as signed, both initialized to zero. These eight bytes
+at 8008e998/8008e99c have real linked definitions and their exact original extent.
+No BSS or neighboring interval is claimed. T1 comparison is read-only
+../tenchu-decomp/src/main.exe/item.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, specifically tag_TItem and its collision
+macro. T1's per-item union and callback layout differ from T2's common payload
+and handler index. No T1 type or implementation is imported; siblings are
+unchanged.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime checks run.
+Story/movie code, remaining game reviews, broader data ownership and the three
+trial-overlay source-form debts remain open; SDK recovery remains excluded.
+
 ## Specialized particles, trails, fragments and screen blending (2026-12-05)
 
 Starting at a06c189, 117 GAME/TRIAL function instances in 56 distinct sources

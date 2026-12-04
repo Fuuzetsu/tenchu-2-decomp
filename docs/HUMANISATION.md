@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,238 distinct game C files and six distinct assembly
+The manifest currently owns 1,239 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -408,6 +408,20 @@ the review scope, not completed humanisation.
   loop stays: straight-line setup loses 52 bytes. Complete item/story controllers
   and wider storage remain separate work.
 
+- Item controllers: 127 GAME/TRIAL instances cover shared initialization,
+  update/motion, projectiles, explosives, status clouds, rice/pickups, medicine,
+  invisibility, teleport and resurrection. Established collision kinds, item
+  archive slots, motion results, grenade phases and explosion modes have names.
+  Model identity remains distinct from collision identity: both spears keep
+  arrow hit kinds. Scaled motion preserves clearing speed before its Y rollback
+  and using X velocity for the splash's Z offset. Fire arrows keep their shared
+  water/detonation bit, with blast ticks taking priority on the next update.
+  Post-removal continuation, stale markers/caches, unchecked terrain results,
+  RNG and all GAME/TRIAL differences remain explicit. One GAME data owner adds
+  eight initialized bytes for the resurrection timers. Unknown contact kinds
+  remain numeric. Prior pool/HUD reviews overlap this scope; changed actor-damage,
+  map-contact and story callers receive interface naming only.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -419,6 +433,7 @@ the review scope, not completed humanisation.
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename-buffer capacity and other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
+| Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -428,8 +443,9 @@ The per-function notes and source hashes are recorded in
 `.build/trial-menu-resident-humanisation-20261205/function-review.json`,
 `.build/standalone-menu-humanisation-20261205/function-review.json`,
 `.build/card-save-boot-humanisation-20261205/function-review.json`,
-`.build/effect-weather-humanisation-20261205/function-review.json` and
-`.build/specialized-effects-humanisation-20261205/function-review.json`; source
+`.build/effect-weather-humanisation-20261205/function-review.json`,
+`.build/specialized-effects-humanisation-20261205/function-review.json` and
+`.build/item-controller-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

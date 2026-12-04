@@ -13,9 +13,9 @@ void ControlSmokeBomb(ItemSlot *slot)
             goto remove;
         if (result) {
             if (!object->state) {
-                if (!(object->flags & 1))
-                    ActorCollisions[object->part.rotation.pad].offset.flags = 0x500a;
-            } else if (!(object->flags & 1)) {
+                if (!(object->flags & ITEM_WATER_CONTACT))
+                    ActorCollisions[object->part.rotation.pad].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_SMOKE;
+            } else if (!(object->flags & ITEM_WATER_CONTACT)) {
                 object->state >>= 1;
                 object->velocity.pad = 16;
                 object->velocity.vx >>= 1;
@@ -39,16 +39,16 @@ remove:
         RemoveItem(slot);
         return;
     }
-    if (object->flags & 1)
+    if (object->flags & ITEM_WATER_CONTACT)
         return;
     if ((ticks & 31) == 8 && ticks < 50) {
         position = *(VECTOR *)object->part.coord.coord.t;
         position.vy -= 600;
-        SpawnSmoke(&position, 2);
+        SpawnSmoke(&position, SMOKE_FAST);
     } else if ((object->ticks & 63) == 16 && object->ticks < 20) {
         position = *(VECTOR *)object->part.coord.coord.t;
         position.vy -= 1500;
-        SpawnSmoke(&position, 1);
+        SpawnSmoke(&position, SMOKE_LARGE);
     }
     if (object->ticks <= 64) {
         if (object->ticks > 32) {

@@ -15,9 +15,9 @@ void ControlSleepingBomb(ItemSlot *slot)
         }
         if (result) {
             if (!object->state) {
-                if (!(object->flags & 1))
-                    ActorCollisions[object->part.rotation.pad].offset.flags = 0x5012;
-            } else if (!(object->flags & 1)) {
+                if (!(object->flags & ITEM_WATER_CONTACT))
+                    ActorCollisions[object->part.rotation.pad].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_SLEEP_GAS;
+            } else if (!(object->flags & ITEM_WATER_CONTACT)) {
                 object->state >>= 1;
                 object->velocity.pad = 16;
                 object->velocity.vx >>= 1;
@@ -39,7 +39,7 @@ contacts:
             }
         }
     } else if (object->ticks <= 95) {
-        if (!(object->flags & 1)) {
+        if (!(object->flags & ITEM_WATER_CONTACT)) {
             if ((object->ticks & 15) == 1)
                 SpawnSleepGas((VECTOR *)object->part.coord.coord.t, (short)object->ticks);
             if (object->ticks > 32) {

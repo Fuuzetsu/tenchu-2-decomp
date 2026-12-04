@@ -22,10 +22,10 @@ ItemObject *PlaceActorHealingRice(Actor *actor)
     height = GetTerrainHeight(
         object->part.coord.coord.t[0] + (object->velocity.vx >> 2) + (object->velocity.vx >> 4),
         object->part.coord.coord.t[1],
-        object->part.coord.coord.t[2] + (object->velocity.vz >> 2) + (object->velocity.vz >> 4), 1);
-    if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & 0x200))
+        object->part.coord.coord.t[2] + (object->velocity.vz >> 2) + (object->velocity.vz >> 4), TERRAIN_HEIGHT_SURFACE);
+    if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & TERRAIN_WATER))
         height = GetTerrainHeight(object->part.coord.coord.t[0],
-            object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+            object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
     else {
         object->part.coord.coord.t[0] += (object->velocity.vx >> 2) + (object->velocity.vx >> 4);
         object->part.coord.coord.t[2] += (object->velocity.vz >> 2) + (object->velocity.vz >> 4);

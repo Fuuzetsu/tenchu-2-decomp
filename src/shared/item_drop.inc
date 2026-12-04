@@ -27,7 +27,7 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item)
     object->velocity.vx >>= 6;
     object->velocity.vz >>= 6;
     height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
     if (height == TERRAIN_MISSING)
         object->floor_height = object->part.coord.coord.t[1];
     else

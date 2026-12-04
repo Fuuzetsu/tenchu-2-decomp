@@ -99,7 +99,7 @@ void UpdateStoryCommands(int frame)
                 SpawnDispersingSmoke(&StoryEffectCursor->position, &direction, DISPERSING_SMOKE_GRAY);
                 break;
             case STORY_EXPLOSION - 1:
-                SpawnExplosion(&StoryEffectCursor->position, 1);
+                SpawnExplosion(&StoryEffectCursor->position, EXPLOSION_SMALL);
                 break;
             case STORY_SMOKE - 1:
                 GetMoveVector(&direction, 1, 0, StoryEffectCursor->heading);

@@ -28,8 +28,8 @@ void *PlaceActorColoredRice(Actor *actor)
     object->part.coord.coord.t[0] += object->velocity.vx >> 3;
     object->part.coord.coord.t[2] += object->velocity.vz >> 3;
     height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
-    if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & 0x200)) {
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
+    if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & TERRAIN_WATER)) {
         actor->inventory[ITEM_COLORED_RICE]++;
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 6);
         RemoveItem(slot);
@@ -47,7 +47,7 @@ void *PlaceActorColoredRice(Actor *actor)
     object->part.rotation.pad = -1;
     i = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[i].size, 200, 400, 200);
-    ActorCollisions[i].offset.flags = 0x120c;
+    ActorCollisions[i].offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID | OBJECT_HIT_COLORED_RICE;
     return object;
 }
 
@@ -58,11 +58,11 @@ void ControlColoredRice(ItemSlot *slot)
     short collision;
 
     height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1] - 300, object->part.coord.coord.t[2], 2);
+        object->part.coord.coord.t[1] - 300, object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
     if (height != TERRAIN_MISSING) {
         object->floor_height = height;
         object->part.coord.coord.t[1] = height;
-        if (TerrainCurrentNode->material & 0x200) {
+        if (TerrainCurrentNode->material & TERRAIN_WATER) {
             SetModelPartCollision(&object->part, 0);
             RemoveItem(slot);
         }

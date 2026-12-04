@@ -17,7 +17,7 @@ void *UseActorFireBreath(Actor *actor)
     *(VECTOR *)object->part.coord.coord.t = *position;
     object->owner = actor;
     object->floor_height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
     object->part.coord.coord.t[1] = object->floor_height;
     GetMoveVector(&direction, 1, 0, actor->rotation->vy);
     object->part.coord.coord.t[0] += direction.vx >> 3;

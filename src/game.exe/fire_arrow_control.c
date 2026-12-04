@@ -26,14 +26,14 @@ remove:
         return;
     }
     /* Water changes the next controller; the current fire-arrow update continues. */
-    if (object->flags & 1)
+    if (object->flags & ITEM_WATER_CONTACT)
         slot->handler = ITEM_HANDLER_ARROW;
     if (result || !object->state) {
-        if (!(object->flags & 1)) {
-            object->flags |= 1;
+        if (!(object->flags & ITEM_WATER_CONTACT)) {
+            object->flags |= ITEM_FIRE_ARROW_DETONATED;
             object->ticks = 1;
             ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
-            SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
+            SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL);
             SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, (VECTOR *)object->part.coord.coord.t);
         } else {
             SetModelPartCollision(&object->part, 0);
@@ -79,7 +79,7 @@ remove:
         NextModelCollision(0, 0);
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             if (!(ActorCollisions[collision].offset.flags & COLLISION_NON_SOLID)) {
-                SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
+                SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL);
                 ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
                 object->ticks = 1;
                 SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,

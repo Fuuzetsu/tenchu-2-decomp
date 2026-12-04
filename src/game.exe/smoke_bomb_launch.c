@@ -19,7 +19,7 @@ void *ThrowActorSmokeBomb(Actor *actor)
     object->part.coord.coord = IdentityMatrix;
     object->part.rotation.vy = actor->rotation->vy;
     object->owner = actor;
-    flags = 0x100a;
+    flags = COLLISION_OBJECT | OBJECT_HIT_SMOKE;
     if ((unsigned int)((unsigned short)actor->motion.action - ACTOR_ACTION_WALL_ITEM_LEFT) < 2) {
         setVector(&sideways, CameraReferenceView.vrx - CameraReferenceView.vpx,
             0, CameraReferenceView.vrz - CameraReferenceView.vpz);
@@ -39,9 +39,9 @@ void *ThrowActorSmokeBomb(Actor *actor)
         object->state = 150;
         object->ticks = 0;
         if (GetTerrainHeight(object->part.coord.coord.t[0],
-                object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1) == TERRAIN_MISSING)
+                object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE) == TERRAIN_MISSING)
             *(VECTOR *)object->part.coord.coord.t = *actor->position;
-        flags = 0x100a;
+        flags = COLLISION_OBJECT | OBJECT_HIT_SMOKE;
     } else {
         *(VECTOR *)object->part.coord.coord.t = *GetModelWorldPoint(&actor->model->parts[1].coord, 0);
         GetMoveVector(&object->velocity, 1, 0, actor->rotation->vy);
@@ -49,10 +49,10 @@ void *ThrowActorSmokeBomb(Actor *actor)
         height = GetTerrainHeight(
             object->part.coord.coord.t[0] + (object->velocity.vx * 3 >> 3),
             object->part.coord.coord.t[1],
-            object->part.coord.coord.t[2] + (object->velocity.vz * 3 >> 3), 1);
+            object->part.coord.coord.t[2] + (object->velocity.vz * 3 >> 3), TERRAIN_HEIGHT_SURFACE);
         if (height == TERRAIN_MISSING) {
             height = GetTerrainHeight(object->part.coord.coord.t[0],
-                object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+                object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
         } else {
             object->part.coord.coord.t[0] += object->velocity.vx * 3 >> 3;
             object->part.coord.coord.t[2] += object->velocity.vz * 3 >> 3;
@@ -61,9 +61,9 @@ void *ThrowActorSmokeBomb(Actor *actor)
         object->part.coord.coord.t[1] = height;
         material = TerrainCurrentNode->material & TERRAIN_CLASS_MASK;
         if (material == TERRAIN_SUBMERGED || material == TERRAIN_WATER)
-            object->flags |= 1;
+            object->flags |= ITEM_WATER_CONTACT;
         else
-            flags = 0x500a;
+            flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_SMOKE;
         object->ticks = 1;
     }
     object->velocity.vx = object->velocity.vx * object->state >> 12;

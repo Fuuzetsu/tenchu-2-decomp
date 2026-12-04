@@ -17,7 +17,7 @@ int UpdateItemScaledMotion(ItemObject *object)
     object->part.coord.coord.t[1] += object->velocity.pad;
     object->part.coord.coord.t[2] += object->velocity.vz * object->state >> 12;
     height = surface = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
     if (object->state) {
         if (object->state > 500) {
             setVector(&direction, object->velocity.vx * object->state >> 12,
@@ -31,6 +31,7 @@ int UpdateItemScaledMotion(ItemObject *object)
         if (height == TERRAIN_MISSING) {
             object->part.coord.coord.t[0] -= object->velocity.vx * object->state >> 12;
             object->part.coord.coord.t[2] -= object->velocity.vz * object->state >> 12;
+            /* The following Y rollback therefore uses zero speed. */
             object->state = 0;
             if (object->part.coord.coord.t[1] > object->floor_height)
                 landed = 1;
@@ -42,7 +43,7 @@ int UpdateItemScaledMotion(ItemObject *object)
                 surface = height;
                 water = 1;
                 height = GetTerrainHeight(object->part.coord.coord.t[0], surface + 300,
-                    object->part.coord.coord.t[2], 2);
+                    object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
                 if (height != TERRAIN_MISSING)
                     object->floor_height = height;
             } else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
@@ -52,13 +53,14 @@ int UpdateItemScaledMotion(ItemObject *object)
         object->floor_height = height;
     if (landed || object->part.coord.coord.t[1] >= object->floor_height) {
         object->part.coord.coord.t[1] = object->floor_height;
-        return 1;
+        return ITEM_MOTION_LANDED;
     }
     if (water) {
-        if (!(object->flags & 1) && object->part.coord.coord.t[1] >= surface) {
-            object->flags |= 1;
+        if (!(object->flags & ITEM_WATER_CONTACT) && object->part.coord.coord.t[1] >= surface) {
+            object->flags |= ITEM_WATER_CONTACT;
             previous.vx = object->part.coord.coord.t[0] + (object->velocity.vx * object->state >> 12);
             previous.vy = object->part.coord.coord.t[1];
+            /* The original splash offset uses X velocity for Z too. */
             previous.vz = object->part.coord.coord.t[2] + (object->velocity.vx * object->state >> 12);
             SpawnWaterRipple(&previous, 30);
             SpawnWaterSplash(&previous, 1024);
@@ -69,7 +71,7 @@ int UpdateItemScaledMotion(ItemObject *object)
         abs(object->part.coord.coord.t[2]) > 0x1000000) {
         object->velocity.pad = 0;
         object->floor_height = object->part.coord.coord.t[1];
-        return -1;
+        return ITEM_MOTION_OUT_OF_BOUNDS;
     }
-    return 0;
+    return ITEM_MOTION_AIRBORNE;
 }

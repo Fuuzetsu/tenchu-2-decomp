@@ -38,7 +38,7 @@ void *ThrowActorPoisonedRice(Actor *actor)
         VectorNormal(&sideways, &object->velocity);
         object->state = 200;
         if (GetTerrainHeight(object->part.coord.coord.t[0],
-                object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2) == TERRAIN_MISSING)
+                object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED) == TERRAIN_MISSING)
             *(VECTOR *)object->part.coord.coord.t = *actor->position;
     } else {
         position = GetModelWorldPoint(&actor->model->parts[11].coord, 0);
@@ -46,7 +46,7 @@ void *ThrowActorPoisonedRice(Actor *actor)
         object->state = 200;
         *(VECTOR *)object->part.coord.coord.t = *position;
         height = GetTerrainHeight(object->part.coord.coord.t[0],
-            object->part.coord.coord.t[1] - 500, object->part.coord.coord.t[2], 2);
+            object->part.coord.coord.t[1] - 500, object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
         if (height == TERRAIN_MISSING)
             *(VECTOR *)object->part.coord.coord.t = *actor->position;
         else {
@@ -60,7 +60,7 @@ void *ThrowActorPoisonedRice(Actor *actor)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = actor;
-    ActorCollisions[collision].offset.flags = 0x500b;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_POISONED_RICE;
     return object;
 }
 
@@ -122,8 +122,8 @@ void ControlPoisonedRice(ItemSlot *slot)
         target = object->target.actor;
         if (!target) {
             result = GetTerrainHeight(object->part.coord.coord.t[0],
-                object->part.coord.coord.t[1], object->part.coord.coord.t[2], 2);
-            if (result != TERRAIN_MISSING && !(TerrainCurrentNode->material & 0x200)) {
+                object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
+            if (result != TERRAIN_MISSING && !(TerrainCurrentNode->material & TERRAIN_WATER)) {
                 target = FindRiceTarget(object->owner, (VECTOR *)object->part.coord.coord.t);
                 object->target.actor = target;
                 if (target && target->state != ACTOR_STATE_DEATH && !(target->flags & ACTOR_AWARENESS_MASK))

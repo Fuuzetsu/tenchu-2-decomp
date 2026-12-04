@@ -8,7 +8,7 @@ void SpawnExplosion(VECTOR *position, int kind)
     int count = 1;
     int i, j;
 
-    if (kind == 0)
+    if (kind == EXPLOSION_LARGE)
         count = 4;
     for (i = 0; i < count; i++)
     {
@@ -43,7 +43,7 @@ void SpawnExplosion(VECTOR *position, int kind)
         sprites->color_step.vy = 0;
         sprites->color_step.vz = 0;
         sprites->spin = 0;
-        if (kind == 0)
+        if (kind == EXPLOSION_LARGE)
         {
             for (j = 0; j < 6; j++)
             {
@@ -65,7 +65,7 @@ void SpawnExplosion(VECTOR *position, int kind)
         }
     }
     count = 4;
-    if (kind == 0)
+    if (kind == EXPLOSION_LARGE)
         count = 8;
     sprites = CreateSpriteEffect();
     sprites->parent = 0;
@@ -89,7 +89,7 @@ void SpawnExplosion(VECTOR *position, int kind)
     sprites->color_step.vy = -4;
     sprites->color_step.vz = -4;
     sprites->spin = 0;
-    if (kind == 0)
+    if (kind == EXPLOSION_LARGE)
     {
         for (j = 0; j < count; j++)
         {
@@ -109,7 +109,7 @@ void SpawnExplosion(VECTOR *position, int kind)
             sprites->offsets[j].vz = (rand() & 1023) - 512;
         }
     }
-    if (kind == 0)
+    if (kind == EXPLOSION_LARGE)
     {
         sprites = CreateSpriteEffect();
         sprites->parent = 0;
@@ -142,6 +142,6 @@ void SpawnExplosion(VECTOR *position, int kind)
         }
         sprites->motion = DrawEmberSpriteEffect;
     }
-    if (kind != 2)
+    if (kind != EXPLOSION_SMALL_SILENT)
         PlayActorSound(position, 51);
 }

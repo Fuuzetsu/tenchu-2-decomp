@@ -12,7 +12,7 @@ void ControlItemPickup(ItemSlot *slot)
     unsigned short flags;
 
     height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1] - 300, object->part.coord.coord.t[2], 2);
+        object->part.coord.coord.t[1] - 300, object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
     if (height != TERRAIN_MISSING) {
         object->floor_height = height;
         if (height != object->part.coord.coord.t[1])
@@ -96,9 +96,9 @@ void ControlItemPickup(ItemSlot *slot)
                 }
             } else if ((flags & COLLISION_BLAST) && slot->item == ITEM_GRENADE) {
                 slot->handler = ITEM_HANDLER_GRENADE;
-                object->ticks = 0x100;
-                ActorCollisions[object->part.rotation.pad].offset.flags |= 0x4100;
-                SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
+                object->ticks = GRENADE_BLAST_START;
+                ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_WEAPON | COLLISION_BLAST;
+                SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL);
                 SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                     (VECTOR *)object->part.coord.coord.t);
             }

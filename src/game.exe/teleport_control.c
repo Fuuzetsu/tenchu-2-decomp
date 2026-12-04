@@ -18,7 +18,7 @@ void ControlTeleport(ItemSlot *slot)
         position = object->target.actor->position;
         if (GetTerrainHeight(position->vx - (direction.vx >> 2),
                 position->vy - (direction.vy >> 2),
-                position->vz - (direction.vz >> 2), 1) != TERRAIN_MISSING) {
+                position->vz - (direction.vz >> 2), TERRAIN_HEIGHT_SURFACE) != TERRAIN_MISSING) {
             object->owner->position->vx =
                 object->target.actor->position->vx - (direction.vx >> 2);
             object->owner->position->vy =

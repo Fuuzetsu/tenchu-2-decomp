@@ -49,6 +49,6 @@ void *FireActorGun(Actor *actor, Actor *target, VECTOR *direction)
     result = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[result].size, 800, 1200, 800);
     ActorCollisions[result].owner = actor;
-    ActorCollisions[result].offset.flags = 0x501d;
+    ActorCollisions[result].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_GUNSHOT;
     return object;
 }

@@ -31,25 +31,25 @@ void InitMissionItems(void)
     /* The bundle upload frees the archive; retail still reads its retained bytes. */
     for (i = 0; i < ITEM_INVENTORY_COUNT; i++)
         InitEffectSprite(&ItemIcons[i],
-            PrepareItemImage((unsigned long *)archive->entries[i + 42]), 0);
-    InitEffectSprite(&ItemIcons[ITEM_SELECTION_ICON], PrepareItemImage((unsigned long *)archive->entries[63]), 5);
-    InitEffectSprite(&HudPlayerFrame, PrepareItemImage((unsigned long *)archive->entries[34]), 0);
-    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_PROXIMITY], PrepareItemImage((unsigned long *)archive->entries[36]), 5);
-    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS], PrepareItemImage((unsigned long *)archive->entries[37]), 5);
-    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_COMBAT], PrepareItemImage((unsigned long *)archive->entries[38]), 5);
-    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_ALERTED], PrepareItemImage((unsigned long *)archive->entries[39]), 5);
-    InitEffectSprite(&HudPlayerFill, PrepareItemImage((unsigned long *)archive->entries[40]), 0);
-    InitEffectSprite(&HudEnemyFrame, PrepareItemImage((unsigned long *)archive->entries[35]), 0);
-    InitEffectSprite(&HudEnemyFill, PrepareItemImage((unsigned long *)archive->entries[41]), 0);
-    InitEffectFlatQuad(&PaperQuad, PrepareItemImage((unsigned long *)archive->entries[64]), 5);
+            PrepareItemImage((unsigned long *)archive->entries[i + ITEM_IMAGE_ICON_BASE]), 0);
+    InitEffectSprite(&ItemIcons[ITEM_SELECTION_ICON], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_SELECTION]), 5);
+    InitEffectSprite(&HudPlayerFrame, PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_PLAYER_FRAME]), 0);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_PROXIMITY], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_PROXIMITY]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_SUSPICIOUS]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_COMBAT], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_COMBAT]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_ALERTED], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_ALERTED]), 5);
+    InitEffectSprite(&HudPlayerFill, PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_PLAYER_FILL]), 0);
+    InitEffectSprite(&HudEnemyFrame, PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_ENEMY_FRAME]), 0);
+    InitEffectSprite(&HudEnemyFill, PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_ENEMY_FILL]), 0);
+    InitEffectFlatQuad(&PaperQuad, PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_PAPER]), 5);
     PaperQuad.r0 = 64;
     PaperQuad.g0 = 96;
     PaperQuad.b0 = 64;
 #if TRIAL_ITEM_RESOURCES
-    InitEffectSprite(&ItemIcons[TRIAL_ITEM_DOCUMENT], PrepareItemImage((unsigned long *)archive->entries[77]), 0);
-    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_1], PrepareItemImage((unsigned long *)archive->entries[75]), 0);
-    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_2], PrepareItemImage((unsigned long *)archive->entries[74]), 0);
-    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_3], PrepareItemImage((unsigned long *)archive->entries[76]), 0);
+    InitEffectSprite(&ItemIcons[TRIAL_ITEM_DOCUMENT], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_TRIAL_DOCUMENT]), 0);
+    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_1], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_TRIAL_SCROLL_1]), 0);
+    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_2], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_TRIAL_SCROLL_2]), 0);
+    InitEffectSprite(&ItemIcons[TRIAL_ITEM_SCROLL_3], PrepareItemImage((unsigned long *)archive->entries[ITEM_IMAGE_TRIAL_SCROLL_3]), 0);
 #endif
     vfree(data);
 

@@ -29,6 +29,6 @@ void *FireActorPoisonDart(Actor *actor, VECTOR *direction)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = actor;
-    ActorCollisions[collision].offset.flags = 0x5008;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_POISON_DART;
     return object;
 }

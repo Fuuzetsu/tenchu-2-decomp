@@ -18,7 +18,7 @@ void *UseActorConfusionPowder(Actor *actor)
     *(VECTOR *)object->part.coord.coord.t = *position;
     object->owner = actor;
     object->floor_height = GetTerrainHeight(object->part.coord.coord.t[0],
-        object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+        object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
     object->part.coord.coord.t[1] = object->floor_height;
     GetMoveVector(&direction, 1, 0, actor->rotation->vy);
     object->part.coord.coord.t[0] += direction.vx >> 3;
@@ -28,7 +28,7 @@ void *UseActorConfusionPowder(Actor *actor)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 1500, 4000, 1500);
     ActorCollisions[collision].owner = actor;
-    ActorCollisions[collision].offset.flags = 0x500e;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_CONFUSION_POWDER;
     SpawnConfusionPowder(position, actor->rotation->vy);
     return object;
 }

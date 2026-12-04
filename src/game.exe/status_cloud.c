@@ -4,7 +4,7 @@ ItemObject *SpawnSmokeTrap(VECTOR *position, VECTOR *direction)
 {
     ItemObject *object = SpawnSpitProjectile(position, direction);
 
-    ActorCollisions[object->part.rotation.pad].offset.flags = 0x500a;
+    ActorCollisions[object->part.rotation.pad].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_SMOKE;
     return object;
 }
 
@@ -12,7 +12,7 @@ ItemObject *SpawnPoisonCloud(VECTOR *position, VECTOR *direction)
 {
     ItemObject *object = SpawnSpitProjectile(position, direction);
 
-    ActorCollisions[object->part.rotation.pad].offset.flags = 0x501c;
+    ActorCollisions[object->part.rotation.pad].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_POISON_CLOUD;
     return object;
 }
 
@@ -36,7 +36,7 @@ ItemObject *SpawnSpitProjectile(VECTOR *position, VECTOR *direction)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 40, 20, 40);
     ActorCollisions[collision].owner = 0;
-    ActorCollisions[collision].offset.flags = 0x5012;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_SLEEP_GAS;
     return object;
 }
 
@@ -51,12 +51,12 @@ void ControlStatusCloud(ItemSlot *slot)
     } else {
         if ((object->ticks & 63) == 1 && object->ticks < 20) {
             unsigned short collision_kind =
-                ActorCollisions[object->part.rotation.pad].offset.flags & 63;
+                ActorCollisions[object->part.rotation.pad].offset.flags & OBJECT_HIT_KIND_MASK;
 
-            if (collision_kind == 10)
+            if (collision_kind == OBJECT_HIT_SMOKE)
                 SpawnDispersingSmoke((VECTOR *)object->part.coord.coord.t,
                     &object->velocity, DISPERSING_SMOKE_GRAY);
-            else if (collision_kind == 28)
+            else if (collision_kind == OBJECT_HIT_POISON_CLOUD)
                 SpawnDispersingSmoke((VECTOR *)object->part.coord.coord.t,
                     &object->velocity, DISPERSING_SMOKE_GREEN);
             else

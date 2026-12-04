@@ -534,6 +534,28 @@ typedef struct ActorCollision {
     unsigned char contact_bits[ACTOR_COLLISION_CAPACITY / 8];
 } ActorCollision;
 
+/* Low six bits of object collision flags select damage/status behavior.
+ * These are separate from inventory, model and item-handler indices. */
+enum ObjectHitKind {
+    OBJECT_HIT_BLADE = 4,
+    OBJECT_HIT_CALTROPS = 5,
+    OBJECT_HIT_GRENADE = 6,
+    OBJECT_HIT_MINE = 7,
+    OBJECT_HIT_POISON_DART = 8,
+    OBJECT_HIT_FIRE_ARROW = 9,
+    OBJECT_HIT_SMOKE = 10,
+    OBJECT_HIT_POISONED_RICE = 11,
+    OBJECT_HIT_COLORED_RICE = 12,
+    OBJECT_HIT_CONFUSION_POWDER = 14,
+    OBJECT_HIT_SLEEP_GAS = 18,
+    /* Both spear-trap constructors also use the corresponding arrow kinds. */
+    OBJECT_HIT_ARROW = 22,
+    OBJECT_HIT_POISON_ARROW = 26,
+    OBJECT_HIT_POISON_CLOUD = 28,
+    OBJECT_HIT_GUNSHOT = 29,
+    OBJECT_HIT_KIND_MASK = 0x3f
+};
+
 enum ActorCollisionFlags {
     /* Projectile impact feedback is selected by collision-slot order. */
     COLLISION_PAIRED_IMPACT = 0x40,

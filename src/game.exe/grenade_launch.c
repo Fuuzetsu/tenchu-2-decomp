@@ -39,7 +39,7 @@ void *ThrowActorGrenade(Actor *actor, VECTOR *direction)
         object->state = 300;
     }
     if (GetTerrainHeight(object->part.coord.coord.t[0],
-            object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1) == TERRAIN_MISSING)
+            object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE) == TERRAIN_MISSING)
         *(VECTOR *)object->part.coord.coord.t = *actor->position;
     object->velocity.vx = object->velocity.vx * object->state >> 12;
     object->velocity.vy = object->velocity.vy * object->state >> 12;
@@ -50,6 +50,6 @@ void *ThrowActorGrenade(Actor *actor, VECTOR *direction)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = actor;
-    ActorCollisions[collision].offset.flags = 0x5006;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_GRENADE;
     return object;
 }

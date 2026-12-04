@@ -71,10 +71,10 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor->state == ACTOR_STATE_HURT && CurrentAction != ACTOR_ACTION_HURT_SLEEP &&
             CurrentActorMotion->count < 4)
             return;
-        hit = ActorCollisions[CurrentActor->hit_collision].offset.flags & 0x3f;
+        hit = ActorCollisions[CurrentActor->hit_collision].offset.flags & OBJECT_HIT_KIND_MASK;
         switch (hit)
         {
-        case 26:
+        case OBJECT_HIT_POISON_ARROW:
             CurrentActor->flags |= ACTOR_POISONED;
         case 33:
             knockdown = 1;
@@ -82,7 +82,7 @@ void ControlCurrentActorDamage(void)
                 (CurrentActor->flags & (ACTOR_VISIBLE | ACTOR_WEAPON_DRAWN)) !=
                 (ACTOR_VISIBLE | ACTOR_WEAPON_DRAWN))
                 return;
-        case 22:
+        case OBJECT_HIT_ARROW:
             damage = 5;
             break;
         case 27:
@@ -90,22 +90,22 @@ void ControlCurrentActorDamage(void)
         case 24:
             damage = 10;
             break;
-        case 4:
+        case OBJECT_HIT_BLADE:
             damage = 15;
             break;
-        case 29:
+        case OBJECT_HIT_GUNSHOT:
             damage = 20;
             break;
-        case 9:
+        case OBJECT_HIT_FIRE_ARROW:
             damage = 25;
             goto burn;
-        case 6:
+        case OBJECT_HIT_GRENADE:
             damage = 30;
         burn:
             SpawnActorBurn(CurrentActor, 0x78000a);
             knockdown = 1;
             break;
-        case 7:
+        case OBJECT_HIT_MINE:
             damage = 35;
             SpawnActorBurn(CurrentActor, 0x78000a);
             knockdown = 1;
@@ -131,7 +131,7 @@ void ControlCurrentActorDamage(void)
             }
 #endif
             break;
-        case 5:
+        case OBJECT_HIT_CALTROPS:
             if (CurrentAction != ACTOR_ACTION_HURT_CALTROPS)
             {
                 damage = 3;
@@ -140,7 +140,7 @@ void ControlCurrentActorDamage(void)
             else
                 hit = -1;
             break;
-        case 8:
+        case OBJECT_HIT_POISON_DART:
             CurrentActor->flags |= ACTOR_POISONED;
             if (!IsActorStealthVulnerable(CurrentActor))
             {
@@ -150,20 +150,20 @@ void ControlCurrentActorDamage(void)
             else
                 damage = -1;
             break;
-        case 28:
+        case OBJECT_HIT_POISON_CLOUD:
             hit = -1;
             CurrentAction = ACTOR_ACTION_HURT_IRRITANT;
             CurrentActionSpeed = 1;
             CurrentActor->flags |= ACTOR_POISONED;
             break;
-        case 10:
+        case OBJECT_HIT_SMOKE:
         case 25:
             hit = -1;
             CurrentAction = ACTOR_ACTION_HURT_IRRITANT;
             CurrentActionSpeed = 1;
             CurrentActor->flags |= ACTOR_BURNING;
             break;
-        case 18:
+        case OBJECT_HIT_SLEEP_GAS:
             if (CurrentAction == ACTOR_ACTION_SLEEP)
                 return;
             hit = -1;
@@ -171,7 +171,7 @@ void ControlCurrentActorDamage(void)
             CurrentActionSpeed = 1;
             CurrentActor->flags = (CurrentActor->flags & ~ACTOR_CONFUSED) | ACTOR_SLEEPING;
             break;
-        case 14:
+        case OBJECT_HIT_CONFUSION_POWDER:
             if (CurrentAction == ACTOR_ACTION_SLEEP)
                 return;
             if (!(CurrentActor->flags & ACTOR_SLEEPING))
@@ -220,8 +220,8 @@ void ControlCurrentActorDamage(void)
         if (damage > 0 && CurrentActor->skill != 0)
             damage /= 2;
         value = 0;
-        object_type = ActorCollisions[CurrentActor->hit_collision].offset.flags & 0x3f;
-        if (object_type == 4 &&
+        object_type = ActorCollisions[CurrentActor->hit_collision].offset.flags & OBJECT_HIT_KIND_MASK;
+        if (object_type == OBJECT_HIT_BLADE &&
             CurrentActor->skill > 4 && rand() % 3 == 0 && abs(angle) < 768 &&
             !(CurrentActor->flags & ACTOR_AIRBORNE))
             value = 1;
@@ -230,9 +230,9 @@ void ControlCurrentActorDamage(void)
                   (CurrentActor == PlayerActor && (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR))) &&
                  CurrentActor->state == ACTOR_STATE_READY)
         {
-            if (object_type == 22)
+            if (object_type == OBJECT_HIT_ARROW)
                 value = 1;
-            else if (object_type == 9)
+            else if (object_type == OBJECT_HIT_FIRE_ARROW)
             {
                 damage /= 2;
                 knockdown = 0;

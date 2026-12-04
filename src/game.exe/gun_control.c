@@ -18,7 +18,7 @@ void ControlGun(ItemSlot *slot)
         } else {
             if (object->state) {
                 result = GetTerrainHeight(object->part.coord.coord.t[0],
-                    object->part.coord.coord.t[1], object->part.coord.coord.t[2], 1);
+                    object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_SURFACE);
                 if (result != TERRAIN_MISSING)
                     object->part.coord.coord.t[1] = result;
             }

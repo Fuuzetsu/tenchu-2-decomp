@@ -45,7 +45,7 @@ void *SpawnSpearTrap(VECTOR *position, VECTOR *direction)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 200, 400);
     ActorCollisions[collision].owner = 0;
-    ActorCollisions[collision].offset.flags = 0x5016;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | OBJECT_HIT_ARROW;
     return object;
 }
 

@@ -16,12 +16,12 @@ void *SpawnFireBlast(Actor *owner, VECTOR *position)
     *(VECTOR *)object->part.coord.coord.t = *position;
     object->owner = owner;
     SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION, (VECTOR *)object->part.coord.coord.t);
-    SpawnExplosion((VECTOR *)object->part.coord.coord.t, 2);
+    SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL_SILENT);
     object->part.rotation.pad = -1;
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 400, 400);
     ActorCollisions[collision].owner = owner;
-    ActorCollisions[collision].offset.flags = 0x5106;
+    ActorCollisions[collision].offset.flags = COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_BLAST | OBJECT_HIT_GRENADE;
     return object;
 }
 

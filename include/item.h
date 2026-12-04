@@ -73,11 +73,50 @@ typedef struct ItemNotification {
     short item, ticks;
 } ItemNotification;
 
-/* Shared payload; unnamed words retain item-specific state. */
+enum ItemMotionResult {
+    ITEM_MOTION_OUT_OF_BOUNDS = -1,
+    ITEM_MOTION_AIRBORNE = 0,
+    ITEM_MOTION_LANDED = 1
+};
+
+/* Water contact is latched; fire arrows reuse the same bit for a terrain
+ * detonation, whose ticks state takes precedence on subsequent updates. */
+enum ItemObjectFlags {
+    ITEM_WATER_CONTACT = 1,
+    ITEM_FIRE_ARROW_DETONATED = ITEM_WATER_CONTACT
+};
+
+enum {
+    GRENADE_BLAST_START = 256,
+    GRENADE_BLAST_END = 260
+};
+
+/* Indices in the item texture archive; no total archive capacity is implied. */
+enum ItemImageSlot {
+    ITEM_IMAGE_PLAYER_FRAME = 34,
+    ITEM_IMAGE_ENEMY_FRAME = 35,
+    ITEM_IMAGE_PROXIMITY = 36,
+    ITEM_IMAGE_SUSPICIOUS = 37,
+    ITEM_IMAGE_COMBAT = 38,
+    ITEM_IMAGE_ALERTED = 39,
+    ITEM_IMAGE_PLAYER_FILL = 40,
+    ITEM_IMAGE_ENEMY_FILL = 41,
+    ITEM_IMAGE_ICON_BASE = 42,
+    ITEM_IMAGE_SELECTION = 63,
+    ITEM_IMAGE_PAPER = 64,
+    ITEM_IMAGE_TRIAL_SCROLL_2 = 74,
+    ITEM_IMAGE_TRIAL_SCROLL_1 = 75,
+    ITEM_IMAGE_TRIAL_SCROLL_3 = 76,
+    ITEM_IMAGE_TRIAL_DOCUMENT = 77
+};
+
+/* Shared payload; words retain item-specific roles rather than one universal
+ * controller state machine. */
 typedef struct ItemObject {
     int ticks;
     unsigned int flags;
     ModelPart part;
+    /* pad is gravity in ordinary motion, extra vertical speed in scaled motion. */
     VECTOR velocity;
     SVECTOR model_rotation;
     Actor *owner;
@@ -85,6 +124,7 @@ typedef struct ItemObject {
         Actor *actor;
         ModelInstance *model;
     } target;
+    /* Flight speed, target distance, marker index or controller-specific state. */
     int state, floor_height;
     WeaponTrail *trail;
 } ItemObject;

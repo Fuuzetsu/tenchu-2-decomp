@@ -22,7 +22,7 @@ void *FireActorFireArrow(Actor *actor, VECTOR *direction)
     VectorNormal(direction, &object->velocity);
     object->velocity.pad = 4;
     object->owner = actor;
-    if (GetTerrainHeight(position->vx, position->vy, position->vz, 1) == TERRAIN_MISSING) {
+    if (GetTerrainHeight(position->vx, position->vy, position->vz, TERRAIN_HEIGHT_SURFACE) == TERRAIN_MISSING) {
         object->state = 0;
         setVector(&object->velocity, 0, 0, 0);
     } else {
@@ -85,7 +85,7 @@ void *FireActorFireArrow(Actor *actor, VECTOR *direction)
     setVector(&ActorCollisions[result].size, 400, 200, 400);
     ActorCollisions[result].owner = actor;
     ActorCollisions[result].offset.flags =
-        COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 9;
+        COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | OBJECT_HIT_FIRE_ARROW;
     SpawnSmoke((VECTOR *)object->part.coord.coord.t, SMOKE_LONG_PUFF);
     PlayActorSound((VECTOR *)object->part.coord.coord.t, 52);
     return object;

@@ -13,11 +13,11 @@ void ControlGrenade(ItemSlot *slot)
     if (result < 0)
         goto remove;
     ticks = object->ticks;
-    if (ticks >= 256) {
-        ticks -= 255;
+    if (ticks >= GRENADE_BLAST_START) {
+        ticks -= GRENADE_BLAST_START - 1;
         setVector(&ActorCollisions[object->part.rotation.pad].size,
             ticks * 512, ticks * 512, ticks * 512);
-        if (++slot->object.ticks < 260)
+        if (++slot->object.ticks < GRENADE_BLAST_END)
             return;
 remove:
         SetModelPartCollision(&slot->object.part, 0);
@@ -28,7 +28,7 @@ remove:
     if (!(ticks & 3))
         SpawnFuseSparks((VECTOR *)object->part.coord.coord.t);
     if (result) {
-        if (object->state && !(object->flags & 1)) {
+        if (object->state && !(object->flags & ITEM_WATER_CONTACT)) {
             object->state >>= 1;
             object->velocity.pad = 16;
             object->velocity.vx >>= 1;
@@ -36,11 +36,11 @@ remove:
             object->velocity.vy = -(object->velocity.vy >> 1);
         } else {
             ActorCollisions[object->part.rotation.pad].owner = 0;
-            if (!(object->flags & 1)) {
+            if (!(object->flags & ITEM_WATER_CONTACT)) {
                 if (rand() & 3) {
-                    object->ticks = 256;
+                    object->ticks = GRENADE_BLAST_START;
                     ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
-                    SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
+                    SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL);
                     SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                         (VECTOR *)object->part.coord.coord.t);
                     goto draw;
@@ -62,9 +62,9 @@ draw:
                 goto explode;
             if (flags & COLLISION_BLAST) {
 explode:
-                object->ticks = 256;
+                object->ticks = GRENADE_BLAST_START;
                 ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
-                SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
+                SpawnExplosion((VECTOR *)object->part.coord.coord.t, EXPLOSION_SMALL);
                 SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                     (VECTOR *)object->part.coord.coord.t);
             } else if (!(flags & COLLISION_NON_SOLID)) {

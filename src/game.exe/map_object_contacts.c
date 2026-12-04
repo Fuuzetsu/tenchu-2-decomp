@@ -203,7 +203,7 @@ void UpdateMapObjectContacts(void)
                          (ActorCollisions[contact].offset.flags & 0x3f) != 10 &&
                          /* Retail indexes this exclusion by the object, not its contact. */
                          (ActorCollisions[i].offset.flags & 0x3f) != 18)) {
-                        SpawnExplosion((VECTOR *)MapDynamicObjects[i].part.coord.coord.t, 0);
+                        SpawnExplosion((VECTOR *)MapDynamicObjects[i].part.coord.coord.t, EXPLOSION_LARGE);
                         MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
                         MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                         ActorCollisions[MapDynamicObjects[i].part.rotation.pad].offset.flags = 0x5007;
