@@ -31,7 +31,7 @@ void *PlaceActorColoredRice(Actor *actor)
         object->part.coord.coord.t[1], object->part.coord.coord.t[2], TERRAIN_HEIGHT_UNCACHED);
     if (height == TERRAIN_MISSING || (TerrainCurrentNode->material & TERRAIN_WATER)) {
         actor->inventory[ITEM_COLORED_RICE]++;
-        PlayActorSound((VECTOR *)object->part.coord.coord.t, 6);
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_ITEM_UNAVAILABLE);
         RemoveItem(slot);
         return 0;
     }

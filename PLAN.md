@@ -24,6 +24,17 @@ all 1,286 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The item-use/feedback pass records 35 C instances in seventeen sources, retaining
+15,292 text bytes: eighteen GAME, ten resident TRIAL and seven trial actor-module
+functions. Item release/hold frames, one-sided aim limit, grapple-release timing,
+sound cues, rumble scales, flame parameters and shadow clipping have names.
+Consume/refund ordering, unsupported TRIAL items, camera/reference asymmetry,
+signed narrowing and negative-depth shadow behavior remain. Evidence is
+.build/actor-item-feedback-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass. No
+storage is added. Continue shared engine/resource/input helpers, remaining data
+ownership and the three trial source-form debts.
+
 The search/perception pass records 29 C instances in nineteen sources, retaining
 19,864 text bytes: sixteen GAME functions and thirteen trial actor-module
 functions. Pursuit and confusion states, scan cadence, sight cones, ray steps

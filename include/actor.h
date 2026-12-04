@@ -415,12 +415,15 @@ enum ActorVoiceCue {
     ACTOR_VOICE_SUSPICIOUS = 7,
     ACTOR_VOICE_ALERT = 8,
     ACTOR_VOICE_SEARCH = 9,
+    ACTOR_VOICE_EXERTION = 10,
     ACTOR_VOICE_HURT = 13,
     ACTOR_VOICE_HURT_ALT = 14,
     ACTOR_VOICE_DEATH = 15
 };
 
 enum ActorSoundCue {
+    /* Absolute cue: rejected or cancelled use, without actor-bank remapping. */
+    ACTOR_SOUND_ITEM_UNAVAILABLE = 6,
     ACTOR_SOUND_TURN = 16,
     ACTOR_SOUND_FOOTSTEP = 17,
     /* Players use the alternate step in both stances; other actors use it ready. */
@@ -443,7 +446,8 @@ enum ActorSoundCue {
     ACTOR_SOUND_ITEM_PLACE = 34,
     ACTOR_SOUND_INVISIBILITY = 36,
     ACTOR_SOUND_TELEPORT = 37,
-    ACTOR_SOUND_BLOW_ITEM = 38
+    ACTOR_SOUND_BLOW_ITEM = 38,
+    ACTOR_SOUND_RESTORATIVE = 54
 };
 
 typedef struct AttackDefinition {

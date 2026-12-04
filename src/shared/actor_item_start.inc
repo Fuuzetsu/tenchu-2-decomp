@@ -8,7 +8,7 @@ void StartCurrentActorItem(void)
     if (ConcealmentMode && CurrentActor->selected)
     {
         if ((CurrentInput & PAD_USE_ITEM) && (~CurrentActor->pad.previous & PAD_USE_ITEM))
-            PlayActorSound(0, 6);
+            PlayActorSound(0, ACTOR_SOUND_ITEM_UNAVAILABLE);
         return;
     }
     if (CurrentAction == ACTOR_ACTION_NORMAL_FORWARD ||
@@ -75,10 +75,11 @@ void StartCurrentActorItem(void)
             action = ACTOR_ACTION_FIRE_BREATH;
             break;
         case ITEM_RESURRECTION:
-            PlayActorSound(0, 6);
+            PlayActorSound(0, ACTOR_SOUND_ITEM_UNAVAILABLE);
 #endif
         default:
-            /* Trial refunds every item outside its smaller supported set. */
+            /* Consumption precedes this dispatch. The byte refund, including
+             * its wrap, also covers TRIAL's smaller supported item set. */
             CurrentActor->inventory[CurrentActor->active_item]++;
             return;
         }

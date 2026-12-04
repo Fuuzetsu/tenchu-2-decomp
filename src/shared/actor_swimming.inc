@@ -203,7 +203,7 @@ void ControlCurrentActorSwimming(void)
         }
         else if (CurrentInput & PAD_ATTACK)
         {
-            PlayActorSound(CurrentActorPosition, 6);
+            PlayActorSound(CurrentActorPosition, ACTOR_SOUND_ITEM_UNAVAILABLE);
             CurrentAction = ACTOR_ACTION_WATER_IDLE;
             CurrentActionSpeed = 1;
             CameraMode = PreviousCameraMode;

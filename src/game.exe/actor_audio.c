@@ -16,7 +16,7 @@ void PlayActorSound(VECTOR *position, short sound)
 {
     VECTOR delta;
     int direction = 0;
-    int volume = 127;
+    int volume = SOUND_MAX_VOLUME;
 
     if (!CameraActor)
         return;
@@ -31,8 +31,8 @@ void PlayActorSound(VECTOR *position, short sound)
         volume = SquareRoot0(delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz) >> 4;
         if (volume >= ModelDepthLimit)
             return;
-        volume = 127 - volume * 127 / ModelDepthLimit;
+        volume = SOUND_MAX_VOLUME - volume * SOUND_MAX_VOLUME / ModelDepthLimit;
         direction = (ratan2(-delta.vx, -delta.vz) - CameraActor->rotation->vy) >> 4;
     }
-    PlaySoundEffect(sound, (direction << 8) | volume);
+    PlaySoundEffect(sound, (direction << SOUND_PAN_SHIFT) | volume);
 }

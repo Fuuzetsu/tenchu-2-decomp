@@ -60,7 +60,7 @@ void ControlCurrentActorJump(void)
         {
             CurrentAction = ACTOR_ACTION_JUMP_WALL_REBOUND;
             CurrentActionSpeed = 0;
-            PlayActorVoice(CurrentActor, 10);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_EXERTION);
             RumbleActor(CurrentActor, 2, 1);
             adjustment = TerrainWallAngles[wall->blocked];
             if (adjustment == -1)

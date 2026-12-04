@@ -5,6 +5,24 @@
 int abs(int value);
 int rand(void);
 
+enum {
+    ITEM_THROW_RELEASE_FRAME = 4,
+    /* This is a one-sided bound; all negative yaw differences still apply. */
+    ITEM_AIM_MAX_POSITIVE_YAW = 1500,
+    GRAPPLE_RELEASE_MAX_STEP = 400,
+    GRAPPLE_RELEASE_UP_SPEED = -100,
+    GRAPPLE_RELEASE_FALL_FRAME = -10,
+    ITEM_CONFUSION_FRAME = 15,
+    ITEM_DART_AIM_FRAME = 14,
+    ITEM_DART_HOLD_FRAME = 15,
+    ITEM_DART_FIRE_FRAME = 16,
+    ITEM_ARROW_AIM_FRAME = 17,
+    ITEM_ARROW_HOLD_FRAME = 18,
+    ITEM_ARROW_FIRE_FRAME = 19,
+    ITEM_TELEPORT_RECOVERY_FRAME = 110,
+    ITEM_FIRE_BREATH_FRAME = 30
+};
+
 void ControlCurrentActorItem(void)
 {
     VECTOR direction;
@@ -36,9 +54,9 @@ void ControlCurrentActorItem(void)
         }
         break;
     case ACTOR_ACTION_RELEASE_THROW - ACTOR_ACTION_ITEM_BASE:
-        if (CurrentActorMotion->loop == 0 && CurrentActorMotion->count <= 4)
+        if (CurrentActorMotion->loop == 0 && CurrentActorMotion->count <= ITEM_THROW_RELEASE_FRAME)
         {
-            if (CurrentActorMotion->count >= 4)
+            if (CurrentActorMotion->count >= ITEM_THROW_RELEASE_FRAME)
             {
                 old_yaw = CurrentActorRotation->vy;
                 if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
@@ -46,7 +64,7 @@ void ControlCurrentActorItem(void)
                     direction = ItemAim;
                     CameraMode = CAMERA_WAIT_RECOVERY;
                     CurrentActorRotation->vy +=
-                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= ITEM_AIM_MAX_POSITIVE_YAW ? value : 0;
                 }
                 else if (CurrentActor == PlayerActor)
                 {
@@ -77,7 +95,7 @@ void ControlCurrentActorItem(void)
                     if (CurrentActor == CameraActor)
                         CameraMode = PreviousCameraMode;
                     ThrowActorShuriken(CurrentActor, &direction);
-                    if ((CurrentActor->kind & 0xf0) == 0x40 && rand() % 3 == 0 && GameDifficulty == 1)
+                    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x40 && rand() % 3 == 0 && GameDifficulty == 1)
                         CurrentActorMotion->count = 0;
                     break;
                 }
@@ -125,7 +143,9 @@ void ControlCurrentActorItem(void)
         {
             ReleaseGrapple();
             direction = ItemAim;
-            while (abs(direction.vx) > 400 || abs(direction.vy) > 400 || abs(direction.vz) > 400)
+            while (abs(direction.vx) > GRAPPLE_RELEASE_MAX_STEP ||
+                   abs(direction.vy) > GRAPPLE_RELEASE_MAX_STEP ||
+                   abs(direction.vz) > GRAPPLE_RELEASE_MAX_STEP)
             {
                 direction.vx >>= 1;
                 direction.vy >>= 1;
@@ -135,12 +155,12 @@ void ControlCurrentActorItem(void)
             CurrentActorPosition->vz -= direction.vz;
             *CurrentActorVelocity = ProjectionOrigin;
             if (abs(direction.vy) > abs(direction.vx) && abs(direction.vy) > abs(direction.vz))
-                CurrentActorVelocity->vy = -100;
+                CurrentActorVelocity->vy = GRAPPLE_RELEASE_UP_SPEED;
             CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 0;
             CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, 0);
-            CurrentActorMotion->count = -10;
+            CurrentActorMotion->count = GRAPPLE_RELEASE_FALL_FRAME;
             return;
         }
         GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
@@ -169,7 +189,7 @@ void ControlCurrentActorItem(void)
             ShowHeldActorItem(CurrentActor->active_item);
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time * 2 / 3)
         {
-            PlayActorSound(CurrentActorPosition, 54);
+            PlayActorSound(CurrentActorPosition, ACTOR_SOUND_RESTORATIVE);
             if (CurrentActor == PlayerActor)
                 HideHeldActorItem();
             switch (CurrentActor->active_item)
@@ -199,7 +219,7 @@ void ControlCurrentActorItem(void)
     case ACTOR_ACTION_THROW_BOMB - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
         {
-            PlayActorVoice(CurrentActor, 10);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_EXERTION);
             switch (CurrentActor->active_item)
             {
             case ITEM_GRENADE:
@@ -252,7 +272,7 @@ void ControlCurrentActorItem(void)
         switch (CurrentActor->active_item)
         {
         case ITEM_CONFUSION_POWDER:
-            if (CurrentActorMotion->count == 15)
+            if (CurrentActorMotion->count == ITEM_CONFUSION_FRAME)
             {
                 UseActorConfusionPowder(CurrentActor);
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_BLOW_ITEM);
@@ -266,7 +286,7 @@ void ControlCurrentActorItem(void)
                 else if (CurrentActorMotion->loop > 0)
                     HideHeldActorItem();
             }
-            if (CurrentActorMotion->count == 14 && (CurrentInput & PAD_USE_ITEM))
+            if (CurrentActorMotion->count == ITEM_DART_AIM_FRAME && (CurrentInput & PAD_USE_ITEM))
             {
                 if (!CurrentActorMotion->loop)
                 {
@@ -280,18 +300,18 @@ void ControlCurrentActorItem(void)
                     CameraMode = CAMERA_ITEM_AIM;
                 }
             }
-            else if (CurrentActorMotion->loop && CurrentActorMotion->count == 15)
+            else if (CurrentActorMotion->loop && CurrentActorMotion->count == ITEM_DART_HOLD_FRAME)
             {
                 if (!(CurrentInput & PAD_USE_ITEM))
                     CurrentActorMotion->loop = 0;
             }
-            else if (CurrentActorMotion->count == 16)
+            else if (CurrentActorMotion->count == ITEM_DART_FIRE_FRAME)
             {
                 if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 {
                     direction = ItemAim;
                     CurrentActorRotation->vy +=
-                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= ITEM_AIM_MAX_POSITIVE_YAW ? value : 0;
                     CameraMode = PreviousCameraMode;
                 }
                 else if (CurrentActor == PlayerActor)
@@ -307,7 +327,7 @@ void ControlCurrentActorItem(void)
     case ACTOR_ACTION_FIRE_ARROW - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActor->active_item == ITEM_FIRE_ARROW)
         {
-            if (CurrentActorMotion->count == 17 && (CurrentInput & PAD_USE_ITEM))
+            if (CurrentActorMotion->count == ITEM_ARROW_AIM_FRAME && (CurrentInput & PAD_USE_ITEM))
             {
                 if (!CurrentActorMotion->loop)
                 {
@@ -321,18 +341,18 @@ void ControlCurrentActorItem(void)
                     CameraMode = CAMERA_ITEM_AIM;
                 }
             }
-            else if (CurrentActorMotion->loop && CurrentActorMotion->count == 18)
+            else if (CurrentActorMotion->loop && CurrentActorMotion->count == ITEM_ARROW_HOLD_FRAME)
             {
                 if (!(CurrentInput & PAD_USE_ITEM))
                     CurrentActorMotion->loop = 0;
             }
-            else if (CurrentActorMotion->count == 19)
+            else if (CurrentActorMotion->count == ITEM_ARROW_FIRE_FRAME)
             {
                 if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 {
                     direction = ItemAim;
                     CurrentActorRotation->vy +=
-                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= 1500 ? value : 0;
+                        (value = GetDirection(direction.vx, direction.vz, CurrentActorRotation->vy)) <= ITEM_AIM_MAX_POSITIVE_YAW ? value : 0;
                     CameraMode = PreviousCameraMode;
                 }
                 else
@@ -354,18 +374,18 @@ void ControlCurrentActorItem(void)
                 UseActorTeleport(CurrentActor);
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_TELEPORT);
             }
-            else if (CurrentActorMotion->count >= 110)
+            else if (CurrentActorMotion->count >= ITEM_TELEPORT_RECOVERY_FRAME)
                 RecoverCurrentActor();
             break;
         case ITEM_FIRE_BREATH:
-            if (CurrentActorMotion->count == 30)
+            if (CurrentActorMotion->count == ITEM_FIRE_BREATH_FRAME)
                 UseActorFireBreath(CurrentActor);
             break;
         }
         break;
 #endif
-    case 0:
-    case 1:
+    case ACTOR_ACTION_PICKUP_ITEM - ACTOR_ACTION_ITEM_BASE:
+    case ACTOR_ACTION_SEARCH_BODY - ACTOR_ACTION_ITEM_BASE:
         if (CurrentActorMotion->count == 1)
             UpdateActorVelocity(-1);
         break;
@@ -377,8 +397,10 @@ void ControlCurrentActorItem(void)
     case ACTOR_ACTION_FIRE_ARROW:
         if (CurrentActorMotion->loop == MOTION_LOOP_STOPPED && (CurrentInput & PAD_ATTACK))
         {
+            /* Cancellation refunds the byte directly, then restores the camera
+             * and finishes the motion through the ordinary recovery below. */
             CurrentActor->inventory[CurrentActor->active_item]++;
-            PlayActorSound(CurrentActorPosition, 6);
+            PlayActorSound(CurrentActorPosition, ACTOR_SOUND_ITEM_UNAVAILABLE);
             HideHeldActorItem();
             if (CurrentActor == CameraActor && CameraMode == CAMERA_ITEM_AIM)
                 CameraMode = PreviousCameraMode;

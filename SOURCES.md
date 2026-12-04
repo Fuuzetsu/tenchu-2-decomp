@@ -1,5 +1,46 @@
 # Provenance
 
+## Actor item use, feedback and remaining small helpers (2026-12-05)
+
+Starting at f6cf780, this pass reviews 35 C instances in seventeen sources:
+eighteen GAME functions (8,956 text bytes), ten resident TRIAL functions (5,844
+bytes) and seven trial actor-module functions (492 bytes). Scope covers item
+entry/playback, actor/camera-relative audio, rumble, flame fan/burn sprites,
+foot shadows, thinking registration, notice position, open range, pad callbacks
+and two retained empty entries. Original JP images pinned in config/images.json
+and matching T2 source/callers remain authoritative. Per-function notes and
+hashes are in .build/actor-item-feedback-humanisation-20261205/. Prior interfaces
+overlap; these are not additive humanisation totals.
+
+Item timing and grapple release values now have names. The positive-only yaw
+limit, consumed-before-dispatch stock, byte refunds, unsupported TRIAL item set,
+compiled-but-normally-unselected trial cases, secret rice event and camera/loop
+handoffs remain unchanged. Absolute unavailable/restorative cues are separate
+from banked effort voices. Other changed item/movement callers receive only
+those cue names, not new full-review credit.
+
+Actor audio keeps signed cue encoding and the full-volume camera-position
+pointer shortcut. Explicit-reference audio still uses that shortcut and omits
+the ordinary axis bounds. Rumble products narrow before the motor threshold.
+Burn sprites retain the fourteen-entry local initializer and pair spacing;
+flame-fan angle multiplication/division retains its order and asymmetry. Foot
+shadows still clip only the first corner, admit nonzero negative depth and use
+the original projection-depth averaging. Thinking registration keeps unchecked
+unshifted-nibble searches and campaign-only sleeping substitutions. The two
+empty entries retain address-derived names without invented identities.
+
+Read-only T1 context used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/main.exe/EFFECT.C::DrawShadow and src/main.exe/MOTION.C::ItemControl.
+T1's shadow is a separate model with terrain/effect handling, and its item entry
+uses a different selection/request interface. These are comparisons, not T2
+implementations or symbol proof; no code is imported.
+
+No new storage, SDK implementation or asset is added. All thirteen image
+comparisons and 51 build-tool tests pass, plus Ruff lint/format for 302 Python
+files. No game runtime checks were run. Shared engine/resource/input reviews,
+broader data ownership and the three trial source-form debts remain open.
+
 ## Actor search, perception and response helpers (2026-12-05)
 
 Starting at 620cd59, this pass reviews 29 C instances in nineteen sources:

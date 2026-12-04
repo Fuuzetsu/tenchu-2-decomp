@@ -50,7 +50,7 @@ void ControlCurrentActorCrouch(void)
                     CurrentActionSpeed = 1;
                 }
                 else
-                    PlayActorSound(CurrentActorPosition, 6);
+                    PlayActorSound(CurrentActorPosition, ACTOR_SOUND_ITEM_UNAVAILABLE);
                 return;
             }
         }

@@ -11,8 +11,10 @@ short SetupActorThinking(ActorThinking *thinking, short code)
     unsigned short flags = 0;
     short slot, index;
 
+    /* Direct input selects one registration. AI codes select four unshifted
+     * nibble codes through the original unchecked registration searches. */
     if (mode < ACTOR_THINK_FIRST_AI)
-        thinking->functions[0] = ActorThinkingRegistrations[(short)mode].function;
+        thinking->functions[ACTOR_AWARENESS_IDLE] = ActorThinkingRegistrations[(short)mode].function;
     else
     {
         for (slot = 0; slot < ACTOR_AWARENESS_COUNT; slot++)

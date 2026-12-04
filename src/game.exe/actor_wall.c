@@ -176,7 +176,7 @@ void ControlCurrentActorWall(void)
                     }
                     else
                     {
-                        PlayActorSound(CurrentActorPosition, 6);
+                        PlayActorSound(CurrentActorPosition, ACTOR_SOUND_ITEM_UNAVAILABLE);
                         CurrentActor->inventory[CurrentActor->active_item]++;
                     }
                 }

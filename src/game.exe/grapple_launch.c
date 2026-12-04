@@ -13,7 +13,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     if (ActiveGrapple)
         return ActiveGrapple;
     if (direction->vy >= 0 || direction->pad < 0 || ItemAimPosition.pad == 0) {
-        PlayActorSound(position, 6);
+        PlayActorSound(position, ACTOR_SOUND_ITEM_UNAVAILABLE);
         return 0;
     }
     slot = AllocateItem();

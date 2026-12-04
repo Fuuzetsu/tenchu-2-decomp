@@ -1,14 +1,18 @@
 #include "actor_damage.h"
 
+enum { ACTOR_BURN_PART_COUNT = 14 };
+
 void SpawnActorBurn(Actor *actor, int parameters)
 {
-    unsigned char parts[14] = {14, 8, 13, 7, 12, 6, 0, 2, 9, 3, 10, 4, 11, 5};
+    unsigned char parts[ACTOR_BURN_PART_COUNT] = {14, 8, 13, 7, 12, 6, 0, 2, 9, 3, 10, 4, 11, 5};
+    /* Low halfword spaces successive part pairs; signed high halfword is the
+     * sprite lifetime. Both fields retain their original narrowing later. */
     int interval = parameters & 65535;
     int duration = parameters >> 16;
     int i, part;
     SpriteEffect *sprites;
 
-    for (i = 0; i < 14; i++)
+    for (i = 0; i < ACTOR_BURN_PART_COUNT; i++)
     {
         part = parts[i];
         if (part < actor->model->header->part_count)
