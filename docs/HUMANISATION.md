@@ -10,6 +10,16 @@ files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
+## Reviewed increments
+
+- Effect classification and dispatch: `Effect.kind` replaces the misleading
+  `priority` name. The thirteen constructor categories and fifteen handler-table
+  indices now have names. Pool reclamation skips kinds below POINT in insertion
+  order; texture scrolling changes its handler after initialization while keeping
+  its kind. GAME/TRIAL constructors, dispatch data, pool operations and texture
+  cleanup retain exact bytes. This reviews the classification/interface portion
+  of the effect system, not every particle or weather renderer.
+
 ## Known source-recovery debt
 
 - `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms

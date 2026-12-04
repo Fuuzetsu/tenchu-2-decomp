@@ -38,6 +38,18 @@ Required `./dev.sh ./Build check-all` passes all thirteen exact image comparison
 with the editor compiled from C. `./dev.sh ./Build test` passes 43 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
+The first humanisation increment names effect kinds and dispatch handlers in
+GAME/TRIAL. The former `Effect.priority` is a category used by reclamation and
+texture cleanup; registration appends without priority sorting. Thirteen named
+kinds, fifteen named handlers and the explicit first-reclaimable kind document
+those separate roles. The scroll initializer changes handler while retaining its
+kind. Fifteen C source files / thirty image units contain the naming changes;
+matching coverage is unchanged. Evidence is
+.build/effect-kinds-humanisation-20261204/evidence.json. Continue the remaining
+engine/gameplay, trial, standalone and data reviews in docs/HUMANISATION.md.
+All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
+checks for 302 Python files pass for this humanisation increment too.
+
 ## Earlier one-function matching investigation (2026-12-04)
 
 The active matching queue is **1 game C instance in 1 source family**:

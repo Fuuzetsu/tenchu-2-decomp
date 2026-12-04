@@ -4,8 +4,8 @@ QuadEffect *CreateQuadEffect(void)
 {
     Effect *effect = AllocateEffect();
     QuadEffect *quads;
-    effect->priority = 11;
-    effect->handler = 12;
+    effect->kind = EFFECT_KIND_QUAD;
+    effect->handler = EFFECT_HANDLER_QUAD;
     quads = (QuadEffect *)effect->data;
     quads->count = 1;
     quads->parent = 0;

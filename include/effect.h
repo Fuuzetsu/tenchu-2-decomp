@@ -12,8 +12,49 @@ enum BloodContact {
     BLOOD_AIR, BLOOD_WALL, BLOOD_GROUND, BLOOD_WATER, BLOOD_SUBMERGED
 };
 
+/* Kinds below POINT survive pool reclamation. This is a category, not list
+ * ordering: RegisterEffect appends every kind to the same list. */
+enum EffectKind {
+    EFFECT_KIND_WEAPON_TRAIL = 0,
+    EFFECT_KIND_TEXTURE_ANIMATION,
+    EFFECT_KIND_TEXTURE_SCROLL,
+    EFFECT_KIND_LINE_TRAIL,
+    EFFECT_KIND_POINT,
+    EFFECT_KIND_RECTANGLE,
+    EFFECT_KIND_SPRITE,
+    EFFECT_KIND_PROJECTED_QUAD,
+    EFFECT_KIND_BLOOD,
+    EFFECT_KIND_BLOOD_POOL,
+    EFFECT_KIND_FRAGMENT,
+    EFFECT_KIND_QUAD,
+    EFFECT_KIND_WATER_RIPPLE,
+    EFFECT_KIND_FIRST_RECLAIMABLE = EFFECT_KIND_POINT
+};
+
+/* Indices into EffectDrawFunctions. A scrolling texture keeps its kind while
+ * changing from the initial VRAM copy to the scrolling handler. */
+enum EffectHandler {
+    EFFECT_HANDLER_UNASSIGNED = -1,
+    EFFECT_HANDLER_WEAPON_TRAIL,
+    EFFECT_HANDLER_POINT,
+    EFFECT_HANDLER_RECTANGLE,
+    EFFECT_HANDLER_LINE_TRAIL,
+    EFFECT_HANDLER_TEXTURE_ANIMATION,
+    EFFECT_HANDLER_TEXTURE_SCROLL_INIT,
+    EFFECT_HANDLER_TEXTURE_SCROLL,
+    EFFECT_HANDLER_SPRITE,
+    EFFECT_HANDLER_PROJECTED_QUAD,
+    EFFECT_HANDLER_BLOOD,
+    EFFECT_HANDLER_BLOOD_POOL,
+    EFFECT_HANDLER_FRAGMENT,
+    EFFECT_HANDLER_QUAD,
+    EFFECT_HANDLER_WATER_RIPPLE,
+    EFFECT_HANDLER_EMPTY,
+    EFFECT_HANDLER_COUNT
+};
+
 typedef struct Effect {
-    int priority, handler;
+    int kind, handler;
     struct Effect *next;
     unsigned char data[236];
 } Effect;
@@ -130,7 +171,7 @@ extern Effect **EffectFreeCursor;
 extern short WeatherEnabled;
 extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);
-extern void (*EffectDrawFunctions[15])(Effect *);
+extern void (*EffectDrawFunctions[EFFECT_HANDLER_COUNT])(Effect *);
 
 void ResetEffectSystem(short map);
 void InitEffects(short map);

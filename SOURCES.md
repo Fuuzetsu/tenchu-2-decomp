@@ -1,5 +1,34 @@
 # Provenance
 
+## Effect kinds and handler humanisation (2026-12-04)
+
+Starting at d7419a4, the thirteen effect constructors establish the values now
+named by EffectKind. src/game.exe/effect_pool.c appends nodes in RegisterEffect
+and skips values below four when reclaiming a node; it does not sort by this
+field. src/game.exe/texture_effect.c independently selects categories one/two
+for texture cleanup. These consumers support renaming Effect.priority to kind.
+The integer layout, offsets, insertion order and existing adjacent-node cleanup
+bug remain unchanged.
+
+src/game.exe/effect_dispatch_data.c establishes all fifteen EffectHandler
+indices. The constructors select those entries, src/shared/effect_dispatch.inc
+calls them, and src/game.exe/texture_scroll_init.c changes the scroll handler
+from initialization to drawing without changing its kind. These are T2-owned
+identities, not imported T1 type layouts. Read-only T1 context at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 comprises
+src/main.exe/EFFECT.C and src/main.exe/effect.h; its packed texture-scroll layout
+differs and supplies no names for T2's two unidentified bytes.
+
+The change affects fifteen C files and thirty manifest units across GAME and
+TRIAL, plus include/effect.h. Source hashes, unit ownership and check logs are
+in .build/effect-kinds-humanisation-20261204/. The header retains integer fields;
+the constants compile to the same values. All thirteen full image comparisons
+pass, with no compiler-profile, SDK recovery or matching-coverage change. This
+is a completed interface/classification cleanup, not a declaration that all
+effect renderers or the whole repository are humanised. No runtime checks run.
+The required build-tool test gate also passes: 43 tests and Ruff lint/format
+checks for 302 Python files. `git diff --check` is clean.
+
 ## Complete edit-list byte match; humanisation remains open (2026-12-04)
 
 Starting at dacef55, UpdateTrialMissionEditList matches all 5,072 original bytes

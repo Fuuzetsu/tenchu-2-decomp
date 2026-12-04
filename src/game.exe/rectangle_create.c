@@ -5,8 +5,8 @@ PointEffect *CreateRectangleEffect(void)
     Effect *effect = AllocateEffect();
     PointEffect *points = (PointEffect *)effect->data;
 
-    effect->priority = 5;
-    effect->handler = 2;
+    effect->kind = EFFECT_KIND_RECTANGLE;
+    effect->handler = EFFECT_HANDLER_RECTANGLE;
     RegisterEffect(effect);
     return points;
 }

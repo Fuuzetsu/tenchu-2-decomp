@@ -6,8 +6,8 @@ FragmentEffect *CreateFragmentEffect(ModelInstance *model, VECTOR *bounds,
 {
     Effect *effect = AllocateEffect();
     FragmentEffect *fragments = (FragmentEffect *)effect->data;
-    effect->priority = 10;
-    effect->handler = 11;
+    effect->kind = EFFECT_KIND_FRAGMENT;
+    effect->handler = EFFECT_HANDLER_FRAGMENT;
     RegisterEffect(effect);
     fragments->age = 0;
     fragments->system = CreateModelFragments(model, bounds, velocity, speed, gravity);

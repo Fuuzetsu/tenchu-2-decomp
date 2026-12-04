@@ -4,8 +4,8 @@ LineTrail *CreateLineTrail(void)
 {
     Effect *effect = AllocateEffect();
     LineTrail *trail = (LineTrail *)effect->data;
-    effect->priority = 3;
-    effect->handler = 3;
+    effect->kind = EFFECT_KIND_LINE_TRAIL;
+    effect->handler = EFFECT_HANDLER_LINE_TRAIL;
     RegisterEffect(effect);
     return trail;
 }

@@ -8,8 +8,8 @@ TextureAnimationEffect *CreateTextureAnimationEffect(void)
 {
     Effect *effect = AllocateEffect();
     TextureAnimationEffect *animation;
-    effect->priority = 1;
-    effect->handler = 4;
+    effect->kind = EFFECT_KIND_TEXTURE_ANIMATION;
+    effect->handler = EFFECT_HANDLER_TEXTURE_ANIMATION;
     animation = (TextureAnimationEffect *)effect->data;
     RegisterEffect(effect);
     return animation;
@@ -19,8 +19,8 @@ TextureScrollEffect *CreateTextureScrollEffect(void)
 {
     Effect *effect = AllocateEffect();
     TextureScrollEffect *scroll;
-    effect->priority = 2;
-    effect->handler = 5;
+    effect->kind = EFFECT_KIND_TEXTURE_SCROLL;
+    effect->handler = EFFECT_HANDLER_TEXTURE_SCROLL_INIT;
     scroll = (TextureScrollEffect *)effect->data;
     RegisterEffect(effect);
     return scroll;
@@ -33,7 +33,8 @@ void RemoveTextureEffects(void)
 
     /* Advancing through removed nodes retains the retail adjacent-node bug. */
     while (previous = current, current = current->next) {
-        if (current->priority == 1 || current->priority == 2) {
+        if (current->kind == EFFECT_KIND_TEXTURE_ANIMATION ||
+            current->kind == EFFECT_KIND_TEXTURE_SCROLL) {
             previous->next = current->next;
             *--EffectFreeCursor = current;
         }

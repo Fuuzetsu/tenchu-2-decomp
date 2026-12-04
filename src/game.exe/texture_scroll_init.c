@@ -17,7 +17,7 @@ void InitTextureScrollEffect(Effect *effect)
         SetDrawMove(packet, &rectangle, scroll->buffer_x, scroll->buffer_y);
         addPrim(CurrentOrderingTable->org, packet);
     } else if (scroll->timer >= 2) {
-        effect->handler = 6;
+        effect->handler = EFFECT_HANDLER_TEXTURE_SCROLL;
         DrawTextureScrollEffect(effect);
         scroll->timer = scroll->interval;
     }

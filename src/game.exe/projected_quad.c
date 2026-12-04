@@ -7,8 +7,8 @@ ProjectedQuadEffect *CreateProjectedQuadEffect(void)
 {
     Effect *effect = AllocateEffect();
     ProjectedQuadEffect *quad = (ProjectedQuadEffect *)effect->data;
-    effect->priority = 7;
-    effect->handler = 8;
+    effect->kind = EFFECT_KIND_PROJECTED_QUAD;
+    effect->handler = EFFECT_HANDLER_PROJECTED_QUAD;
     quad->parent = 0;
     RegisterEffect(effect);
     return quad;

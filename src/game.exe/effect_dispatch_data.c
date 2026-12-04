@@ -2,7 +2,7 @@
 #include "model_fragment.h"
 #include "texture_effect.h"
 
-void (*EffectDrawFunctions[15])(Effect *) = {
+void (*EffectDrawFunctions[EFFECT_HANDLER_COUNT])(Effect *) = {
     DrawWeaponTrail,
     DrawPointEffect,
     DrawRectangleEffect,

@@ -7,7 +7,7 @@ void ResetEffects(void)
     int i;
     for (i = 0; i < 64; i++)
     {
-        EffectStorage[i].handler = -1;
+        EffectStorage[i].handler = EFFECT_HANDLER_UNASSIGNED;
         EffectFreeSlots[i] = &EffectStorage[i];
     }
     EffectList.next = 0;
@@ -25,7 +25,8 @@ Effect *AllocateEffect(void)
     else
     {
         effect = EffectList.next;
-        while (effect->priority < 4)
+        /* Reclaim the first disposable kind in insertion order. */
+        while (effect->kind < EFFECT_KIND_FIRST_RECLAIMABLE)
             effect = effect->next;
         RemoveEffect(effect);
         effect = AllocateEffect();
