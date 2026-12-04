@@ -21,7 +21,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     if (kind == -1)
     {
         ActorCount = 0;
-        TrialActorTextureSlot = 5;
+        TrialActorTextureSlot = ACTOR_TEXTURE_SLOT_COUNT - 1;
         TrackedActor = 0;
         for (index = 0; WeaponDefinitions[index].kind != -1;)
             WeaponDefinitions[index++].model = 0;

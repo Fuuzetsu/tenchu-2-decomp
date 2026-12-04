@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 977 distinct game C files and six distinct assembly
+The manifest currently owns 990 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -133,6 +133,19 @@ the review scope, not completed humanisation.
   now have owners. Model depth/color pointers and shared query vectors complete
   this 441-file-byte / 48-BSS-byte increment. This reviews the motion engine and
   these actor-state interfaces, not every controller or animation resource.
+
+- Effect/item pools and resource slots: the free-pointer stacks initialize all
+  64/32 entries but reclaim at 62/30. Effects remove the first eligible kind;
+  items remove the first active entry after disabling its model-part collision.
+  Their recursive retries and unchecked assumptions remain intact. Item clearing
+  still preserves the final floor-height/trail fields. The four notifications
+  keep their 60-tick duration, blink bit and front-only expiration rule. Named
+  model, trial-objective and actor-texture counts describe distinct resources.
+  Pool state, free stacks, typed sentinels and resource arrays now own 112 file
+  bytes and 1,980 BSS bytes across 23 units. Sentinel sizes remain an inference
+  from the existing types and pool layouts; the following eight/twelve bytes
+  are not absorbed. This reviews allocation/resource interfaces, not every item
+  controller, effect renderer or actor resource field.
 
 ## Known source-recovery debt
 

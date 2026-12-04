@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 977 distinct game C sources, six assembly sources and their shared headers
+all 990 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -218,6 +218,21 @@ SDK spans and assets; it is not a bulk library recovery queue. All thirteen
 images, 49 build-tool tests and Ruff lint/format for 302 Python files pass.
 Continue actor/effect/map workspaces and remaining constants, plus the two menu
 source forms.
+
+Effect/item pools now name their allocation and reclamation limits, notification
+lifetime/blink bit, model counts, trial objective slots and actor texture slots.
+Effects allocate 64 entries but reclaim at 62; items allocate 32 but reclaim at
+30. Their different eviction rules and recursive allocation remain unchanged.
+The item clear still starts at the slot header and leaves floor_height/trail
+untouched. Thirteen new C files / 23 units own 112 file bytes and 1,980 external
+BSS bytes, including pool state, free stacks, typed list sentinels, model and
+notification arrays and trial item carriers/positions. The sentinel extents are
+inferred from the existing typed APIs and pool layouts; their following gaps
+remain unclaimed. All thirteen images, 49 build-tool tests and Ruff lint/format
+for 302 Python files pass. Evidence and the refreshed unowned file-span inventory
+are in .build/pool-humanisation-20261205/. No function credit is added.
+Continue gameplay/controller review, other game constants/workspaces and the two
+menu source forms; unchecked actor arrays still lack justified declared bounds.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

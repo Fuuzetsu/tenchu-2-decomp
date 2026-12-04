@@ -5461,6 +5461,102 @@
         "start": "0x7ccfc",
         "size": 3
       }
+    },
+    {
+      "source": "src/game.exe/effect_pool_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d310",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/effect_list.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c4e10",
+        "size": 248,
+        "symbol": "EffectList"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_free_slots.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c4f10",
+        "size": 256,
+        "symbol": "EffectFreeSlots"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_path.c",
+      "functions": [],
+      "data": {
+        "start": "0x11e4",
+        "size": 34
+      }
+    },
+    {
+      "source": "src/game.exe/item_pool_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d3a8",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game.exe/item_list.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6300",
+        "size": 148,
+        "symbol": "ItemList"
+      }
+    },
+    {
+      "source": "src/game.exe/item_free_slots.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c63a0",
+        "size": 128,
+        "symbol": "ItemFreeSlots"
+      }
+    },
+    {
+      "source": "src/game.exe/item_notifications.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a20",
+        "size": 16,
+        "symbol": "ItemNotifications"
+      }
+    },
+    {
+      "source": "src/game.exe/item_models.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6978",
+        "size": 128,
+        "symbol": "ItemModels"
+      }
+    },
+    {
+      "source": "src/game.exe/colored_rice_models.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c69f8",
+        "size": 20,
+        "symbol": "ColoredRiceModels"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_texture_kinds.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2ea8",
+        "size": 12,
+        "symbol": "ActorTextureKinds"
+      }
     }
   ],
   "game/event.bin": [
@@ -11469,6 +11565,111 @@
       "data": {
         "start": "0x930",
         "size": 75
+      }
+    },
+    {
+      "source": "src/game.exe/effect_pool_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a78",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/effect_list.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9750",
+        "size": 248,
+        "symbol": "EffectList"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_free_slots.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9850",
+        "size": 256,
+        "symbol": "EffectFreeSlots"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_path.c",
+      "functions": [],
+      "data": {
+        "start": "0x1008",
+        "size": 34
+      }
+    },
+    {
+      "source": "src/game.exe/item_pool_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a90",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game.exe/item_list.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9fb8",
+        "size": 148,
+        "symbol": "ItemList"
+      }
+    },
+    {
+      "source": "src/game.exe/item_free_slots.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba058",
+        "size": 128,
+        "symbol": "ItemFreeSlots"
+      }
+    },
+    {
+      "source": "src/game.exe/item_notifications.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba718",
+        "size": 16,
+        "symbol": "ItemNotifications"
+      }
+    },
+    {
+      "source": "src/game.exe/item_models.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba660",
+        "size": 128,
+        "symbol": "ItemModels"
+      }
+    },
+    {
+      "source": "src/game.exe/colored_rice_models.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba6f0",
+        "size": 20,
+        "symbol": "ColoredRiceModels"
+      }
+    },
+    {
+      "source": "src/trial.exe/item_carriers.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba6e0",
+        "size": 16,
+        "symbol": "TrialItemCarriers"
+      }
+    },
+    {
+      "source": "src/trial.exe/item_spawn_positions.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba0f8",
+        "size": 64,
+        "symbol": "TrialItemSpawnPositions"
       }
     }
   ],

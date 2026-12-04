@@ -44,12 +44,12 @@ void LoadActorResources(void)
         model = CreateModelInstance(definition->model);
         FreeModelInstance(model);
         /* Retail still reads this freed temporary's header before any new allocation. */
-        if (UsesRelocatedActorTextures(definition->kind) && slots < 6)
+        if (UsesRelocatedActorTextures(definition->kind) && slots < ACTOR_TEXTURE_SLOT_COUNT)
         {
             clut_dx = ActorTexturePlacements[slots].clut_x -
-                      ActorTexturePlacements[5].clut_x;
+                      ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].clut_x;
             clut_dy = ActorTexturePlacements[slots].clut_y -
-                      ActorTexturePlacements[5].clut_y;
+                      ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].clut_y;
             page = GetTPage(0, 0, ActorTexturePlacements[slots].image_x,
                            ActorTexturePlacements[slots].image_y);
             face = model->header->faces;
@@ -88,30 +88,30 @@ void LoadActorResources(void)
         }
         for (definition = ActorDefinitions; definition->kind != selection; definition++)
             ;
-        selection = 6;
+        selection = ACTOR_TEXTURE_SLOT_COUNT;
         if (UsesRelocatedActorTextures(definition->kind))
         {
-            for (selection = 0; selection < 6; selection++)
+            for (selection = 0; selection < ACTOR_TEXTURE_SLOT_COUNT; selection++)
                 if (ActorTextureKinds[selection] == definition->kind)
                     break;
-            if (selection == 6)
+            if (selection == ACTOR_TEXTURE_SLOT_COUNT)
                 continue;
             ActorTextureKinds[selection] = 0;
             image_dx = ActorTexturePlacements[selection].image_x -
-                       ActorTexturePlacements[5].image_x;
+                       ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].image_x;
             image_dy = ActorTexturePlacements[selection].image_y -
-                       ActorTexturePlacements[5].image_y;
+                       ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].image_y;
             clut_dx = ActorTexturePlacements[selection].clut_x -
-                      ActorTexturePlacements[5].clut_x;
+                      ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].clut_x;
             clut_dy = ActorTexturePlacements[selection].clut_y -
-                      ActorTexturePlacements[5].clut_y;
+                      ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT - 1].clut_y;
         }
         sprintf(path, ActorArchiveFormat, ActorDirectory, definition->model_name);
         archive = RelocatePointerBundle(LoadFile(path));
         for (index = 0; index < (int)(archive->count & 0x7fffffff); index++)
         {
             image = LoadTimImage((unsigned long *)archive->entries[index]);
-            if (selection != 6)
+            if (selection != ACTOR_TEXTURE_SLOT_COUNT)
             {
                 rect.x = image->px + image_dx;
                 rect.y = image->py + image_dy;

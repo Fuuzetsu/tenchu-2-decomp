@@ -478,6 +478,8 @@ typedef struct ActorLootDefinition {
     unsigned char amount[6];
 } ActorLootDefinition;
 
+enum { ACTOR_TEXTURE_SLOT_COUNT = 6 };
+
 typedef struct ActorTexturePlacement {
     short image_x, image_y, clut_x, clut_y;
 } ActorTexturePlacement;
@@ -554,8 +556,8 @@ extern short VisibleActorCount;
 extern int PlayerTravel, CurrentWaterBottom;
 extern short MapActorKinds[][3][16];
 extern char ModelFileFormat[], WeaponDirectory[];
-extern ActorTexturePlacement ActorTexturePlacements[6];
-extern short ActorTextureKinds[6];
+extern ActorTexturePlacement ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT];
+extern short ActorTextureKinds[ACTOR_TEXTURE_SLOT_COUNT];
 extern char ActorDirectory[], ActorArchiveFormat[], ActorPackFormat[], ActorPackDirectory[];
 extern char MapTwelveModelName[];
 extern unsigned char ActorPackPrefixes[];

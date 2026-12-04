@@ -2,7 +2,7 @@
 
 /* Campaign allocation counts toward slot five, the archive's native location.
  * Fields are image X/Y followed by palette X/Y in VRAM words. */
-ActorTexturePlacement ActorTexturePlacements[6] = {
+ActorTexturePlacement ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT] = {
     {576, 384, 416, 424},
     {576, 256, 416, 384},
     {512, 384, 400, 424},

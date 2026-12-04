@@ -6,7 +6,6 @@
 #include "weather.h"
 
 extern short EffectImagesPending;
-extern char EffectArchivePath[];
 extern GsSPRITE ExtraHitSparkSprite, EffectSprite20, ScreenOverlaySprite, SmallDigitSprite;
 
 void InitEffects(short map)
@@ -15,7 +14,7 @@ void InitEffects(short map)
     PointerBundle *images;
     GsIMAGE *image;
 
-    EffectStorage = valloc(sizeof(Effect) * 64);
+    EffectStorage = valloc(sizeof(Effect) * EFFECT_SLOT_COUNT);
     if (EffectImagesPending != 0) {
         EffectImagesPending = 0;
         archive = LoadFile(EffectArchivePath);

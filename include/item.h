@@ -3,6 +3,16 @@
 
 #include "actor.h"
 
+enum {
+    ITEM_SLOT_COUNT = 32,
+    ITEM_RECLAIM_AT = ITEM_SLOT_COUNT - 2,
+    ITEM_MODEL_COUNT = 32,
+    COLORED_RICE_MODEL_COUNT = 5,
+    ITEM_NOTIFICATION_COUNT = 4,
+    ITEM_NOTIFICATION_LIFETIME = 60,
+    ITEM_NOTIFICATION_BLINK_BIT = 2
+};
+
 /* Additional ItemSlot/model-table identities, outside carried inventory.
  * The pipe model is held for poison darts and hiding in water; gunshots use
  * their own identity. These are not indices in ItemHandlers. */
@@ -98,7 +108,7 @@ typedef struct GrappleScreenPoint {
 } GrappleScreenPoint;
 
 extern ItemSlot *ItemStorage, ItemList;
-extern ItemSlot *ItemFreeSlots[32], **ItemFreeCursor;
+extern ItemSlot *ItemFreeSlots[ITEM_SLOT_COUNT], **ItemFreeCursor;
 extern short ItemResetPending;
 extern VECTOR *ItemMarkerPositions[6];
 extern CVECTOR ItemMarkerColors[6];
@@ -150,7 +160,7 @@ ItemObject *DropHeldActorItem(Actor *actor, VECTOR *position, int item);
 ItemObject *PlaceActorHealingRice(Actor *actor);
 void ActivateItemPickup(ItemSlot *slot);
 
-extern ItemNotification ItemNotifications[4];
+extern ItemNotification ItemNotifications[ITEM_NOTIFICATION_COUNT];
 extern VECTOR ItemAim;
 extern VECTOR ItemAimTracePosition;
 extern VECTOR GrappleAimTracePosition;

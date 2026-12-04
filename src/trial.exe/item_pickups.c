@@ -41,7 +41,7 @@ void DropActorTrialItems(Actor *actor)
 {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < TRIAL_OBJECTIVE_ITEM_COUNT; i++) {
         if (TrialItemCarriers[i] == actor) {
             DropHeldActorItem(actor, 0, TrialCarrierItemKinds[i]);
             TrialItemCarriers[i] = 0;

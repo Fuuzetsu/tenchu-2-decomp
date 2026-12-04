@@ -7,7 +7,7 @@ void ResetItems(void)
     int i;
 
     ItemResetPending = 1;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < ITEM_SLOT_COUNT; i++) {
         ItemStorage[i].handler = ITEM_HANDLER_UNASSIGNED;
         ItemFreeSlots[i] = &ItemStorage[i];
     }
@@ -21,14 +21,15 @@ ItemSlot *AllocateItem(void)
 {
     ItemSlot *slot;
 
-    if (ItemFreeCursor < ItemFreeSlots + 30)
+    if (ItemFreeCursor < ItemFreeSlots + ITEM_RECLAIM_AT)
         slot = *ItemFreeCursor++;
     else {
         SetModelPartCollision(&ItemList.next->object.part, 0);
         RemoveItem(ItemList.next);
         slot = AllocateItem();
     }
-    /* The final eight bytes survive allocation. */
+    /* Clear payload-sized bytes starting at the slot header, leaving
+     * object.floor_height and object.trail untouched. */
     memset(slot, 0, sizeof(ItemObject));
     return slot;
 }

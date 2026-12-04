@@ -5,7 +5,7 @@ void *memset(void *target, int value, unsigned int bytes);
 void ResetEffects(void)
 {
     int i;
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < EFFECT_SLOT_COUNT; i++)
     {
         EffectStorage[i].handler = EFFECT_HANDLER_UNASSIGNED;
         EffectFreeSlots[i] = &EffectStorage[i];
@@ -20,7 +20,7 @@ Effect *AllocateEffect(void)
 {
     Effect *effect;
 
-    if (EffectFreeCursor < EffectFreeSlots + 62)
+    if (EffectFreeCursor < EffectFreeSlots + EFFECT_RECLAIM_AT)
         effect = *EffectFreeCursor++;
     else
     {

@@ -12,9 +12,11 @@ enum TrialItemKind {
     TRIAL_ITEM_SCROLL_3 = 9
 };
 
-extern Actor *TrialItemCarriers[4];
+enum { TRIAL_OBJECTIVE_ITEM_COUNT = 4 };
+
+extern Actor *TrialItemCarriers[TRIAL_OBJECTIVE_ITEM_COUNT];
 extern short TrialCarrierItemKinds[];
-extern VECTOR TrialItemSpawnPositions[4];
+extern VECTOR TrialItemSpawnPositions[TRIAL_OBJECTIVE_ITEM_COUNT];
 extern char ItemMiisyoModelPath[], ItemMaki1ModelPath[], ItemMaki2ModelPath[], ItemMaki3ModelPath[];
 
 void DropActorTrialItems(Actor *actor);

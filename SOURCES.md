@@ -1,5 +1,78 @@
 # Provenance
 
+## Effect/item pool semantics and resource storage (2026-12-05)
+
+Starting at 42789a0, ResetEffects/AllocateEffect and ResetItems/AllocateItem
+establish separate allocated and reclaiming limits: 64/62 effects and 32/30
+items. Both use free-pointer stacks and append active entries to linked lists.
+Effects follow insertion order until reaching a reclaimable kind; no null or
+all-protected fallback is added. Items disable the first entry's model-part
+collision, unlink it and retry allocation recursively without a controller
+disposal call. Named constants preserve those limits and the original branches.
+
+The original AllocateEffect entries at GAME 8003b2bc and TRIAL 8002f5bc clear
+0xf8 bytes. AllocateItem at GAME 80053420 and TRIAL 8003b258 clears 0x8c bytes
+from the slot header, rather than the payload address. Compile-only layout
+constants under the pinned compiler establish Effect=248, ItemSlot=148 and
+ItemObject=140 bytes, with floor_height/trail at slot offsets 140/144. Those last
+two fields therefore retain their prior values. The diagnostic object is read
+as data and never executed; no runtime check is involved.
+
+Notifications retain four slots, 60 ticks and blink mask 2. Insertion
+shifts the oldest entry out when full. Drawing decrements each active entry and
+only expires the front while its timer is exactly zero, preserving the fieldwise
+shifts and untouched inactive timers. The 32 model slots initially alias the
+shuriken model before individual overrides; the five colored-rice model slots
+are distinct resources. Four trial objective indices pair documents/three
+scrolls with carriers and spawn positions. Six actor texture placements retain
+GAME's ascending allocation/native row five and TRIAL's descending allocation/
+native row zero. Existing unchecked indices and the freed temporary model-header
+read remain unchanged. Item/model resource externs retain their prior shapes.
+
+The following file-backed owners add 112 bytes across both images:
+
+| Owner | GAME | TRIAL | Bytes per image |
+| --- | --- | --- | ---: |
+| EffectStorage / EffectFreeCursor | 8008eb10 | 80084278 | 8 |
+| EffectArchivePath | 800129e4 | 80012808 | 34 |
+| ItemStorage / ItemFreeCursor / ItemAimTicks / ItemResetPending | 8008eba8 | 80084290 | 14 |
+
+External storage adds 1,980 bytes across seventeen units:
+
+| Owner | GAME | TRIAL | Bytes per image |
+| --- | --- | --- | ---: |
+| EffectList | 800c4e10 | 800b9750 | 248 |
+| EffectFreeSlots | 800c4f10 | 800b9850 | 256 |
+| ItemList | 800c6300 | 800b9fb8 | 148 |
+| ItemFreeSlots | 800c63a0 | 800ba058 | 128 |
+| ItemNotifications | 800c6a20 | 800ba718 | 16 |
+| ItemModels | 800c6978 | 800ba660 | 128 |
+| ColoredRiceModels | 800c69f8 | 800ba6f0 | 20 |
+| ActorTextureKinds | 800c2ea8 | absent | 12 |
+| TrialItemCarriers | absent | 800ba6e0 | 16 |
+| TrialItemSpawnPositions | absent | 800ba0f8 | 64 |
+
+Only the list sentinels' next fields are accessed. Their full Effect/ItemSlot
+definitions follow the existing typed APIs and allocation layouts, and fit
+within the repeated 256/160-byte intervals before the free stacks. Those
+intervals alone do not prove the original sentinel types. Eight/twelve bytes
+after the definitions stay unowned, as do the four bytes following each rice
+model array and GAME's texture-kind array. The adjacent VisibleActors/Actors
+intervals do not establish array bounds; their unchecked writers and unsized
+declarations are left for further review rather than assuming 40/36 entries.
+
+Read-only ../tenchu-decomp/src/main.exe/effect.h::GetFreeEffectSlot and
+ITEM.C::GetFreeItemSlot, with item.h, at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied comparison context. T1 uses
+round-robin selection, a dummy effect fallback and an item disposal callback;
+those mechanisms do not describe T2 and no implementation is imported.
+.build/pool-humanisation-20261205/ records source hashes, layout constants,
+linked storage extents, original data hashes and a refreshed file-span inventory.
+Thirteen new C files bring the review scope to 990; matching coverage stays at
+1,500 C instances and twenty separately reviewed handwritten game instances.
+All thirteen exact image comparisons, 49 build-tool tests and Ruff lint/format
+for 302 Python files pass. SDK bodies and runtime checks remain outside this work.
+
 ## Motion playback semantics and remaining model state (2026-12-05)
 
 Starting at b7d3cc9, the existing matching PlayMotion/SweepMotion/HoldMotion/

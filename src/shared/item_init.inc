@@ -73,9 +73,9 @@ void InitMissionItems(void)
         MissionMapRevealed = 0;
 #endif
 
-    ItemStorage = valloc(32 * sizeof(ItemSlot));
+    ItemStorage = valloc(ITEM_SLOT_COUNT * sizeof(ItemSlot));
     ItemModels[ITEM_SHURIKEN] = CreateModelInstance(LoadFile(ItemShurikenModelPath));
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < ITEM_MODEL_COUNT; i++)
         ItemModels[i] = ItemModels[ITEM_SHURIKEN];
     ItemModels[ITEM_GRAPPLE] = CreateModelInstance(LoadFile(ItemGrappleModelPath));
     ItemModels[ITEM_ARROW] = CreateModelInstance(LoadFile(ItemArrowModelPath));
@@ -107,7 +107,7 @@ void InitMissionItems(void)
 #endif
     ConcealmentMode = 0;
 #if TRIAL_ITEM_RESOURCES
-    for (i = 3; i >= 0; i--)
+    for (i = TRIAL_OBJECTIVE_ITEM_COUNT - 1; i >= 0; i--)
         TrialItemCarriers[i] = 0;
 #else
     ItemModels[ITEM_FIRE_ARROW] = ItemModels[ITEM_ARROW];
@@ -116,7 +116,7 @@ void InitMissionItems(void)
     {
         short empty_item = -1;
 
-        for (i = 3; i >= 0; i--)
+        for (i = ITEM_NOTIFICATION_COUNT - 1; i >= 0; i--)
             ItemNotifications[i].item = empty_item;
     }
     ResetItems();

@@ -12,6 +12,12 @@ enum BloodContact {
     BLOOD_AIR, BLOOD_WALL, BLOOD_GROUND, BLOOD_WATER, BLOOD_SUBMERGED
 };
 
+/* Reset initializes every slot; allocation starts reclaiming with two left. */
+enum {
+    EFFECT_SLOT_COUNT = 64,
+    EFFECT_RECLAIM_AT = EFFECT_SLOT_COUNT - 2
+};
+
 /* Kinds below POINT survive pool reclamation. This is a category, not list
  * ordering: RegisterEffect appends every kind to the same list. */
 enum EffectKind {
@@ -166,8 +172,9 @@ extern POLY_FT4 LeavesQuad, WindDebrisQuad;
 extern POLY_FT4 PaperQuad;
 extern GsSPRITE ScreenOverlaySprite;
 extern Effect *EffectStorage, EffectList;
-extern Effect *EffectFreeSlots[64];
+extern Effect *EffectFreeSlots[EFFECT_SLOT_COUNT];
 extern Effect **EffectFreeCursor;
+extern char EffectArchivePath[];
 extern short WeatherEnabled;
 extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);

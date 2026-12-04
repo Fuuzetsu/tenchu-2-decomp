@@ -2,7 +2,7 @@
 
 /* Trial counts down its slots and uses row zero as the archive's native origin.
  * The row order is the reverse of GAME's, not a shared placement table. */
-ActorTexturePlacement ActorTexturePlacements[6] = {
+ActorTexturePlacement ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT] = {
     {448, 256, 384, 384},
     {448, 384, 384, 424},
     {512, 256, 400, 384},
