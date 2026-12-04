@@ -15,10 +15,11 @@ void DrawSnow(void)
 
     memcpy(&sprite, &SnowSprite, sizeof(sprite));
     memset(&part, 0, sizeof(part));
-    for (i = 0; i < WeatherBlockCount; block++, i += WeatherStride)
+    /* Density limits a prefix of blocks rather than skipping block storage. */
+    for (i = 0; i < WeatherBlockCount; block++, i += WeatherCountStep)
     {
         alive = 0;
-        for (j = 0; j < 16; j++)
+        for (j = 0; j < WEATHER_PARTICLES_PER_BLOCK; j++)
         {
             if (block->time[j]-- > 0)
             {

@@ -6,17 +6,18 @@ int InitSnow(int density)
     WeatherBlock *block;
     int i, j;
 
-    block = valloc(sizeof(WeatherBlock) * (8 << density));
+    block = valloc(sizeof(WeatherBlock) * (WEATHER_BASE_BLOCK_COUNT << density));
     WeatherBlocks = block;
     if (!block)
         return 0;
     WeatherDraw = DrawSnow;
-    for (i = 0; i < (8 << density); block++, i++)
+    /* The existing post-weather callback is retained, including thunder. */
+    for (i = 0; i < (WEATHER_BASE_BLOCK_COUNT << density); block++, i++)
     {
         block->velocity.vx = 0;
         block->velocity.vy = 0;
         block->velocity.vz = 0;
-        for (j = 0; j < 16; j++)
+        for (j = 0; j < WEATHER_PARTICLES_PER_BLOCK; j++)
         {
             block->time[j] = (j + i) * 8 - 128;
             block->position[j].vx = 0;
@@ -24,14 +25,14 @@ int InitSnow(int density)
             block->position[j].vz = 0;
         }
     }
-    WeatherStride = 1;
+    WeatherCountStep = 1;
     WeatherEnabled = 1;
-    WeatherBlockCount = 8 << density;
+    WeatherBlockCount = WEATHER_BASE_BLOCK_COUNT << density;
     return 0;
 }
 
 void SetSnowDensity(int density)
 {
-    if (WeatherBlockCount >= (8 << density))
-        WeatherStride = WeatherBlockCount / (8 << density);
+    if (WeatherBlockCount >= (WEATHER_BASE_BLOCK_COUNT << density))
+        WeatherCountStep = WeatherBlockCount / (WEATHER_BASE_BLOCK_COUNT << density);
 }

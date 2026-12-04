@@ -28,10 +28,11 @@ void DrawRain(void)
     end.vx = -(unsigned short)block->velocity.vx * 2;
     end.vy = -(unsigned short)block->velocity.vy * 2;
     end.vz = -(unsigned short)block->velocity.vz * 2;
-    for (i = 0; i < WeatherBlockCount; block++, i += WeatherStride)
+    /* Density limits a prefix of blocks rather than skipping block storage. */
+    for (i = 0; i < WeatherBlockCount; block++, i += WeatherCountStep)
     {
         alive = 0;
-        for (j = 0; j < 16; j++)
+        for (j = 0; j < WEATHER_PARTICLES_PER_BLOCK; j++)
         {
             if (block->time[j]-- > 0)
             {

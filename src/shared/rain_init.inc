@@ -4,14 +4,16 @@
 #include "sequence.h"
 #endif
 
-int InitRain(int density)
+/* Rain has a fixed allocation; its argument controls the thunder callback. */
+int InitRain(int mode)
 {
     WeatherBlock *block;
     int i, j;
 
-    WeatherThunderMode = density;
-    density = 0;
-    block = WeatherBlocks = valloc(sizeof(WeatherBlock) * 8);
+    WeatherThunderMode = mode;
+    /* After publishing the thunder setting, use the base particle density. */
+    mode = 0;
+    block = WeatherBlocks = valloc(sizeof(WeatherBlock) * WEATHER_BASE_BLOCK_COUNT);
     if (!block)
         return 0;
     WeatherDraw = DrawRain;
@@ -20,12 +22,12 @@ int InitRain(int density)
     if ((SequenceRecords[CurrentSequence].kind & 0xf0) != 0x10 && WeatherThunderMode > 0)
         WeatherAfterUpdate = UpdateThunder;
 #endif
-    for (i = 0; i < (8 << density); block++, i++)
+    for (i = 0; i < (WEATHER_BASE_BLOCK_COUNT << mode); block++, i++)
     {
         block->velocity.vx = 0;
         block->velocity.vy = 0;
         block->velocity.vz = 0;
-        for (j = 0; j < 16; j++)
+        for (j = 0; j < WEATHER_PARTICLES_PER_BLOCK; j++)
         {
             block->time[j] = (j + i) * 2 - 32;
             if (block->time[j] <= 0)
@@ -35,14 +37,14 @@ int InitRain(int density)
             block->position[j].vz = 0;
         }
     }
-    WeatherStride = 1;
+    WeatherCountStep = 1;
     WeatherEnabled = 1;
-    WeatherBlockCount = 8 << density;
+    WeatherBlockCount = WEATHER_BASE_BLOCK_COUNT << mode;
     return 0;
 }
 
 void SetRainDensity(int density)
 {
-    if (WeatherBlockCount >= (8 << density))
-        WeatherStride = WeatherBlockCount / (8 << density);
+    if (WeatherBlockCount >= (WEATHER_BASE_BLOCK_COUNT << density))
+        WeatherCountStep = WeatherBlockCount / (WEATHER_BASE_BLOCK_COUNT << density);
 }

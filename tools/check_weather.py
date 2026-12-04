@@ -61,7 +61,7 @@ MAIN_SYMBOLS = {
     "WeatherBlocks": BLOCKS,
     "WeatherBlockCount": COUNT,
     "WeatherEnabled": ENABLED,
-    "WeatherStride": STRIDE,
+    "WeatherCountStep": STRIDE,
     "WeatherThunderMode": MODE,
     "WeatherDraw": DRAW,
     "WeatherAfterUpdate": AFTER,
@@ -222,7 +222,7 @@ def setup(machines, seed=1, sequence=17, kind=0x31, symbols=MAIN_SYMBOLS):
     for address, value in (
         (symbols["WeatherBlockCount"], 23),
         (symbols["WeatherEnabled"], -7),
-        (symbols["WeatherStride"], 3),
+        (symbols["WeatherCountStep"], 3),
         (symbols["WeatherThunderMode"], 123),
         (symbols["ThunderTime"], 17),
         (symbols["ThunderDelay"], 5),
@@ -329,7 +329,7 @@ def initialize(
                 -4 if entry == symbols["InitRain"] and time <= 0 else time,
             )
     half(expected, symbols["WeatherBlockCount"], count)
-    half(expected, symbols["WeatherStride"], 1)
+    half(expected, symbols["WeatherCountStep"], 1)
     half(expected, symbols["WeatherEnabled"], 1)
     return [("allocate", length)]
 
@@ -398,7 +398,7 @@ def check_controls(machines, symbols=MAIN_SYMBOLS):
         stop, events = None, []
         if count >= requested:
             if requested:
-                half(expected, symbols["WeatherStride"], divide(count, requested))
+                half(expected, symbols["WeatherCountStep"], divide(count, requested))
             else:
                 stop = density_traps(symbols)[entry == symbols["SetSnowDensity"]]
                 events.append(("stop", stop))

@@ -14,7 +14,7 @@ void ResetRainBlock(WeatherBlock *block, int delay)
     block->color[0] = 16;
     block->color[1] = 24;
     block->color[2] = 24;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < WEATHER_PARTICLES_PER_BLOCK; i++)
     {
         block->time[i] = (i + delay) * 2;
         block->position[i].vx = CameraReferenceView.vrx + (rand() & 0x3fff) - 8192;

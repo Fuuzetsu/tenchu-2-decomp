@@ -1,5 +1,63 @@
 # Provenance
 
+## Effect, texture and weather review (2026-12-05)
+
+Starting at e55c055, 94 GAME/TRIAL function instances in 37 distinct source files
+receive recorded reviews covering effect lifecycle/resources, texture animation
+and scrolling, map effects, rain/snow/thunder, generic point/rectangle/sprite/quad
+drawing, transforms and smoke/explosion constructors. Their 32,052 text bytes stay
+exact. This overlaps earlier pool/interface reviews and is not an additive global
+humanisation total. Authority is the original JP GAME/TRIAL images pinned in
+config/images.json, their linked callers/data and the matching implementations.
+Individual notes, source/image hashes, rejected rain simplifications, symbol
+extents and original-byte comparisons are in
+.build/effect-weather-humanisation-20261205/.
+
+Effect archive slots now have names established by InitEffects and their readers;
+unknown slot20 remains explicitly unknown, and no total archive capacity is
+inferred. Five explosion frames use intervals2,2,2,3,4. The sixth initialized
+sprite is the puff used by smoke/explosion/dispersing constructors. It occupies
+GAME800c50ec/TRIAL800b9a2c, exactly 180 bytes after ExplosionSprites. The array owns
+all 216 bytes once; the linker expresses SmokePuffSprite as base+180. This retains
+both existing source views and avoids a second overlapping object. Four flame
+frames and the fifth mutable sprite retain their distinct roles and UV update
+order. Shared resource initialization keeps every image load, partial field write,
+archive free and screen-packet setup in original order.
+
+Weather blocks contain sixteen positions and countdowns; density changes the loop
+counter step while the storage pointer advances by one. Rain publishes the argument
+as its thunder setting and resets it to base density. Replacing the shifted loop
+bounds with constants produced 368/300 bytes instead of 396/316 for the combined
+GAME/TRIAL initialization and setter units. A separate zero-density local matched
+GAME but produced 308 bytes in TRIAL, dropping its retained S0 save/restore and
+changing return setup. The original parameter reuse and shifted expressions remain
+explicit; no compiler profile or function extent is changed. Snow retains the
+existing after-weather callback. Allocation failure, uncleared color/unknown bytes,
+countdown postdecrements, density arithmetic, rain/snow terrain-cache differences,
+zero-delay thunder sound suppression and RNG/projection/packet order are unchanged.
+The legacy weather tools receive identifier-only changes and are not executed.
+
+Read-only ../tenchu-decomp/src/main.exe/effect.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies comparison context. T1's shortened
+SnowParticle and TexScroll layouts, fixed-point scrolling and four-cell VRAM scheme
+differ from these T2 structures and do not establish T2's unidentified fields.
+No sibling code/type is imported and no sibling file is changed.
+
+Eighty new unit instances in forty distinct source files own 64 initialized file
+bytes and 2,952 BSS bytes. Scalar accesses and original values establish retained
+weather/image/mask state; complete helper writes and typed copies establish the
+sprite/quad/packet extents. PaperQuad's full clear comes from InitMissionItems
+through InitEffectFlatQuad; that dependency is recorded without claiming another
+complete item-initializer review. Each new owner links at its original address and
+extent, with a real definition instead of only an absolute address. BSS objects
+stay within the original startup clear range. Inter-object padding is not absorbed. Unknown texture
+bytes14/15 and weather bytes remain unresolved, as do specialized effect/item
+controllers, story/movie code, wider storage and the three overlay source forms.
+SDK implementations and image assets stay outside source recovery.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime check runs.
+
 ## Card/save/boot review and shared scan-suppression state (2026-12-05)
 
 Starting at bf06f59, the game-authored card service/dialogs, standalone SAVE

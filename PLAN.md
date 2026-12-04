@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,195 distinct game C sources, six assembly sources and their shared headers
+all 1,235 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,22 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The effect/texture/weather review now records 94 GAME/TRIAL function instances
+in 37 distinct sources, retaining 32,052 matching text bytes. Archive slots,
+weather block bounds and the density counter step have clearer names. Rain keeps
+its published thunder setting followed by the reset to base density; the original
+shifted bounds and parameter reuse are needed for both exact compiler outputs.
+Snow retains the after-weather callback, and density processes a prefix of blocks
+rather than skipping storage. All RNG, timer, projection and packet ordering stays
+intact. Eighty new owners across forty source files add 64 file bytes and 2,952
+BSS bytes. ExplosionSprites owns five animation frames plus the puff sprite;
+SmokePuffSprite explicitly aliases its last element, without overlapping storage.
+Evidence is .build/effect-weather-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Continue specialized particle/blood/fragment/trail and item controllers,
+story/movie code, unresolved storage and the three overlay source-form debts.
+The scope overlaps prior pool/interface reviews and is not an additive total.
 
 The card/save/boot review now covers 38 function instances in twenty distinct
 sources, retaining 22,960 matching text bytes. This includes game-authored card

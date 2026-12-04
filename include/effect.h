@@ -12,6 +12,50 @@ enum BloodContact {
     BLOOD_AIR, BLOOD_WALL, BLOOD_GROUND, BLOOD_WATER, BLOOD_SUBMERGED
 };
 
+/* Indices in the shared effect image archive, established by its consumers. */
+enum EffectImage {
+    EFFECT_IMAGE_WEAPON_TRAIL = 0,
+    EFFECT_IMAGE_BLOOD_DROP = 1,
+    EFFECT_IMAGE_SURFACE_BLOOD = 2,
+    EFFECT_IMAGE_WALL_BLOOD = 3,
+    EFFECT_IMAGE_BLOOD_POOL = 4,
+    EFFECT_IMAGE_BLOOD_MASK = 5,
+    EFFECT_IMAGE_EXPLOSION_0 = 6,
+    EFFECT_IMAGE_EXPLOSION_1 = 7,
+    EFFECT_IMAGE_EXPLOSION_2 = 8,
+    EFFECT_IMAGE_EXPLOSION_3 = 9,
+    EFFECT_IMAGE_EXPLOSION_4 = 10,
+    EFFECT_IMAGE_FLAME_0 = 12,
+    EFFECT_IMAGE_FLAME_1 = 13,
+    EFFECT_IMAGE_FLAME_2 = 14,
+    EFFECT_IMAGE_FLAME_3 = 15,
+    EFFECT_IMAGE_HIT_SPARK = 16,
+    EFFECT_IMAGE_WATER_RIPPLE = 17,
+    EFFECT_IMAGE_WEAPON_SPARK = 18,
+    EFFECT_IMAGE_DUST = 19,
+    EFFECT_IMAGE_UNKNOWN_20 = 20,
+    EFFECT_IMAGE_HEALING = 21,
+    EFFECT_IMAGE_SMOKE = 22,
+    EFFECT_IMAGE_SMALL_SMOKE = 23,
+    EFFECT_IMAGE_EMBER = 24,
+    EFFECT_IMAGE_SMOKE_PUFF = 25,
+    EFFECT_IMAGE_WIND_DEBRIS = 26,
+    EFFECT_IMAGE_HUD_DIGIT = 27,
+    EFFECT_IMAGE_ACTOR_SHADOW = 28,
+    EFFECT_IMAGE_WATER_SPLASH = 29,
+    EFFECT_IMAGE_SCREEN_OVERLAY = 30,
+    EFFECT_IMAGE_SNOW = 32,
+    EFFECT_IMAGE_RAIN_SPLASH = 33,
+    EFFECT_IMAGE_BUBBLE = 34,
+    EFFECT_IMAGE_LEAVES = 35
+};
+
+enum {
+    EFFECT_EXPLOSION_FRAME_COUNT = 5,
+    EFFECT_EXPLOSION_SMOKE_FRAME = EFFECT_EXPLOSION_FRAME_COUNT,
+    EFFECT_EXPLOSION_SPRITE_COUNT = EFFECT_EXPLOSION_FRAME_COUNT + 1
+};
+
 /* Reset initializes every slot; allocation starts reclaiming with two left. */
 enum {
     EFFECT_SLOT_COUNT = 64,
@@ -164,10 +208,13 @@ extern POLY_FT4 WallBloodQuad;
 extern POLY_FT4 SurfaceBloodQuad;
 extern short BloodMaskX, BloodMaskY;
 extern GsSPRITE WaterSplashSprite, HitSparkSprite, WeaponSparkSprite;
+extern GsSPRITE ExtraHitSparkSprite, EffectSprite20;
 extern GsSPRITE FlameSprites[5];
 extern GsSPRITE DustSprite, SmokeSprite, SmallSmokeSprite, SmokePuffSprite;
 extern GsSPRITE BubbleSprite, HealingSprite;
-extern GsSPRITE ExplosionSprites[6], EmberSprite;
+/* Five explosion frames plus the puff sprite. SmokePuffSprite is a linker
+ * alias for the final element, shared by smoke and explosion constructors. */
+extern GsSPRITE ExplosionSprites[EFFECT_EXPLOSION_SPRITE_COUNT], EmberSprite;
 extern POLY_FT4 LeavesQuad, WindDebrisQuad;
 extern POLY_FT4 PaperQuad;
 extern GsSPRITE ScreenOverlaySprite;
@@ -175,6 +222,7 @@ extern Effect *EffectStorage, EffectList;
 extern Effect *EffectFreeSlots[EFFECT_SLOT_COUNT];
 extern Effect **EffectFreeCursor;
 extern char EffectArchivePath[];
+extern short EffectImagesPending;
 extern short WeatherEnabled;
 extern int BloodPhase;
 extern void (*WeatherAfterUpdate)(void);

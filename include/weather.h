@@ -3,21 +3,27 @@
 
 #include "effect.h"
 
+enum {
+    WEATHER_PARTICLES_PER_BLOCK = 16,
+    WEATHER_BASE_BLOCK_COUNT = 8
+};
+
 typedef struct WeatherBlock {
-    EffectPosition position[16];
+    EffectPosition position[WEATHER_PARTICLES_PER_BLOCK];
     EffectPosition velocity;
     unsigned char color[3], pad;
     unsigned char unknownD0[12];
-    short time[16];
+    short time[WEATHER_PARTICLES_PER_BLOCK];
 } WeatherBlock;
 
 extern WeatherBlock *WeatherBlocks;
-extern short WeatherBlockCount, WeatherStride, WeatherThunderMode;
+/* Density advances only the loop counter; the storage pointer advances by one. */
+extern short WeatherBlockCount, WeatherCountStep, WeatherThunderMode;
 extern short ThunderTime, ThunderDelay;
 extern void (*WeatherDraw)(void);
 extern GsSPRITE RainSplashSprite, SnowSprite;
 
-int InitRain(int density);
+int InitRain(int thunder_mode);
 int InitSnow(int density);
 void SetRainDensity(int density);
 void SetSnowDensity(int density);

@@ -69,7 +69,7 @@ MAIN_SYMBOLS = {
     "ResetRainBlock": RAIN_RESET,
     "ResetSnowBlock": SNOW_RESET,
     "WeatherBlockCount": COUNT,
-    "WeatherStride": STRIDE,
+    "WeatherCountStep": STRIDE,
     "ModelDepthLimit": DEPTH_LIMIT,
     "rsin": SIN,
     "rcos": COS,
@@ -207,7 +207,7 @@ def prepare(
     payload = symbols["MemoryBase"] + 8
     expected = setup(machines, seed=seed, symbols=symbols)
     half(expected, symbols["WeatherBlockCount"], count)
-    half(expected, symbols["WeatherStride"], stride)
+    half(expected, symbols["WeatherCountStep"], stride)
     expected[symbols["ModelDepthLimit"] - 8] = bytearray(
         b"\x69" * 8 + struct.pack("<i", 1000) + b"\x96" * 8
     )
@@ -265,7 +265,7 @@ def expected_tick(
     heights = []
     count, stride = (
         integer(expected, at, "<h")
-        for at in (symbols["WeatherBlockCount"], symbols["WeatherStride"])
+        for at in (symbols["WeatherBlockCount"], symbols["WeatherCountStep"])
     )
     visits = max(0, (count + stride - 1) // stride)
     for block_index in range(visits):

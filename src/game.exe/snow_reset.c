@@ -11,7 +11,7 @@ void ResetSnowBlock(WeatherBlock *block, int delay)
     block->velocity.vx = 0;
     block->velocity.vy = 120;
     block->velocity.vz = 0;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < WEATHER_PARTICLES_PER_BLOCK; i++)
     {
         block->time[i] = (i + delay) * 8;
         block->position[i].vx = CameraReferenceView.vrx + (rand() & 0x3fff) - 8192;

@@ -2585,7 +2585,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride",
+        "WeatherCountStep",
         "WeatherThunderMode",
         "WeatherEnabled",
         "WeatherDraw",
@@ -2602,7 +2602,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride"
+        "WeatherCountStep"
       ]
     },
     {
@@ -2641,7 +2641,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride",
+        "WeatherCountStep",
         "WeatherEnabled",
         "WeatherDraw"
       ]
@@ -2656,7 +2656,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride"
+        "WeatherCountStep"
       ]
     },
     {
@@ -6232,6 +6232,359 @@
         "start": "0x7ccde",
         "size": 2
       }
+    },
+    {
+      "source": "src/game.exe/effect_image_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d110",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/weather_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d114",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/weather_thunder_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d134",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/weather_draw_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d31c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/weather_after_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d324",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/blood_mask_position_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d318",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/blood_mask_clut_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d320",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/effect_weapon_trail_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5410",
+        "size": 52,
+        "symbol": "WeaponTrailQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_actor_shadow_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5510",
+        "size": 52,
+        "symbol": "ActorShadowQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_water_ripple_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5218",
+        "size": 40,
+        "symbol": "WaterRippleQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_blood_pool_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5010",
+        "size": 40,
+        "symbol": "BloodPoolQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_wall_blood_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5110",
+        "size": 40,
+        "symbol": "WallBloodQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_surface_blood_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5328",
+        "size": 40,
+        "symbol": "SurfaceBloodQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_leaves_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5548",
+        "size": 40,
+        "symbol": "LeavesQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_wind_debris_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c54e8",
+        "size": 40,
+        "symbol": "WindDebrisQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_paper_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c54c0",
+        "size": 40,
+        "symbol": "PaperQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_blood_drop_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5290",
+        "size": 36,
+        "symbol": "BloodDropSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_submerged_blood_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5368",
+        "size": 36,
+        "symbol": "SubmergedBloodSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_water_splash_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5570",
+        "size": 36,
+        "symbol": "WaterSplashSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_hit_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5268",
+        "size": 36,
+        "symbol": "HitSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_weapon_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5610",
+        "size": 36,
+        "symbol": "WeaponSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_dust_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5598",
+        "size": 36,
+        "symbol": "DustSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_smoke_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c53c0",
+        "size": 36,
+        "symbol": "SmokeSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_small_smoke_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5448",
+        "size": 36,
+        "symbol": "SmallSmokeSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_bubble_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5498",
+        "size": 36,
+        "symbol": "BubbleSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_healing_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c55e8",
+        "size": 36,
+        "symbol": "HealingSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_ember_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5470",
+        "size": 36,
+        "symbol": "EmberSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_overlay_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c53e8",
+        "size": 36,
+        "symbol": "ScreenOverlaySprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_extra_hit_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c52b8",
+        "size": 36,
+        "symbol": "ExtraHitSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_effect_sprite20_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c55c0",
+        "size": 36,
+        "symbol": "EffectSprite20"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_rain_splash_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c51f0",
+        "size": 36,
+        "symbol": "RainSplashSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_snow_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5240",
+        "size": 36,
+        "symbol": "SnowSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page0_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c52e0",
+        "size": 20,
+        "symbol": "ScreenBlendPage0Left"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page0_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5310",
+        "size": 20,
+        "symbol": "ScreenBlendPage0Right"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_upper_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c52f8",
+        "size": 20,
+        "symbol": "ScreenBlendPage1UpperLeft"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_lower_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5350",
+        "size": 20,
+        "symbol": "ScreenBlendPage1LowerLeft"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_upper_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5390",
+        "size": 20,
+        "symbol": "ScreenBlendPage1UpperRight"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_lower_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c53a8",
+        "size": 20,
+        "symbol": "ScreenBlendPage1LowerRight"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_flame_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5138",
+        "size": 180,
+        "symbol": "FlameSprites"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_explosion_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5038",
+        "size": 216,
+        "symbol": "ExplosionSprites"
+      }
     }
   ],
   "game/event.bin": [
@@ -8820,7 +9173,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride",
+        "WeatherCountStep",
         "WeatherThunderMode",
         "WeatherEnabled",
         "WeatherDraw",
@@ -8837,7 +9190,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride"
+        "WeatherCountStep"
       ]
     },
     {
@@ -8876,7 +9229,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride",
+        "WeatherCountStep",
         "WeatherEnabled",
         "WeatherDraw"
       ]
@@ -8891,7 +9244,7 @@
       "gp_externs": [
         "WeatherBlocks",
         "WeatherBlockCount",
-        "WeatherStride"
+        "WeatherCountStep"
       ]
     },
     {
@@ -13580,6 +13933,359 @@
         "address": "0x800c16b8",
         "size": 1200,
         "symbol": "MenuCardDirectory"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_image_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725ec",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/weather_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725f0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/weather_thunder_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72608",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/weather_draw_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a84",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/weather_after_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a8c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/blood_mask_position_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a80",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/blood_mask_clut_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a88",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/effect_weapon_trail_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9d50",
+        "size": 52,
+        "symbol": "WeaponTrailQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_actor_shadow_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9e50",
+        "size": 52,
+        "symbol": "ActorShadowQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_water_ripple_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9b58",
+        "size": 40,
+        "symbol": "WaterRippleQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_blood_pool_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9950",
+        "size": 40,
+        "symbol": "BloodPoolQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_wall_blood_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9a50",
+        "size": 40,
+        "symbol": "WallBloodQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_surface_blood_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9c68",
+        "size": 40,
+        "symbol": "SurfaceBloodQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_leaves_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9e88",
+        "size": 40,
+        "symbol": "LeavesQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_wind_debris_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9e28",
+        "size": 40,
+        "symbol": "WindDebrisQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_paper_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9e00",
+        "size": 40,
+        "symbol": "PaperQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_blood_drop_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9bd0",
+        "size": 36,
+        "symbol": "BloodDropSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_submerged_blood_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9ca8",
+        "size": 36,
+        "symbol": "SubmergedBloodSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_water_splash_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9eb0",
+        "size": 36,
+        "symbol": "WaterSplashSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_hit_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9ba8",
+        "size": 36,
+        "symbol": "HitSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_weapon_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9f50",
+        "size": 36,
+        "symbol": "WeaponSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_dust_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9ed8",
+        "size": 36,
+        "symbol": "DustSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_smoke_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9d00",
+        "size": 36,
+        "symbol": "SmokeSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_small_smoke_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9d88",
+        "size": 36,
+        "symbol": "SmallSmokeSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_bubble_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9dd8",
+        "size": 36,
+        "symbol": "BubbleSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_healing_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9f28",
+        "size": 36,
+        "symbol": "HealingSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_ember_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9db0",
+        "size": 36,
+        "symbol": "EmberSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_overlay_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9d28",
+        "size": 36,
+        "symbol": "ScreenOverlaySprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_extra_hit_spark_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9bf8",
+        "size": 36,
+        "symbol": "ExtraHitSparkSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_effect_sprite20_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9f00",
+        "size": 36,
+        "symbol": "EffectSprite20"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_rain_splash_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9b30",
+        "size": 36,
+        "symbol": "RainSplashSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_snow_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9b80",
+        "size": 36,
+        "symbol": "SnowSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page0_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9c20",
+        "size": 20,
+        "symbol": "ScreenBlendPage0Left"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page0_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9c50",
+        "size": 20,
+        "symbol": "ScreenBlendPage0Right"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_upper_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9c38",
+        "size": 20,
+        "symbol": "ScreenBlendPage1UpperLeft"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_lower_left_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9c90",
+        "size": 20,
+        "symbol": "ScreenBlendPage1LowerLeft"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_upper_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9cd0",
+        "size": 20,
+        "symbol": "ScreenBlendPage1UpperRight"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_screen_blend_page1_lower_right_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9ce8",
+        "size": 20,
+        "symbol": "ScreenBlendPage1LowerRight"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_flame_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9a78",
+        "size": 180,
+        "symbol": "FlameSprites"
+      }
+    },
+    {
+      "source": "src/game.exe/effect_explosion_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9978",
+        "size": 216,
+        "symbol": "ExplosionSprites"
       }
     }
   ],

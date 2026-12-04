@@ -33,7 +33,7 @@ void SpawnExplosion(VECTOR *position, int kind)
         sprites->parameters.durations[2] = 2;
         sprites->parameters.durations[3] = 3;
         sprites->parameters.durations[4] = 4;
-        sprites->frame_count = 5;
+        sprites->frame_count = EFFECT_EXPLOSION_FRAME_COUNT;
         sprites->count = 6;
         sprites->lifetime = 12;
         sprites->color[0] = 128;

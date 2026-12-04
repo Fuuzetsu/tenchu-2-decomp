@@ -152,7 +152,7 @@ def check_carried(machines, symbols, math_machine):
                 density = "SetRainDensity" if name == "InitRain" else "SetSnowDensity"
                 half(
                     expected,
-                    symbols["WeatherStride"],
+                    symbols["WeatherCountStep"],
                     integer(expected, symbols["WeatherBlockCount"], "<h") // 8,
                 )
                 weather.run(machines, expected, symbols[density], (0,))
