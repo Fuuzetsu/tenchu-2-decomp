@@ -11,7 +11,11 @@ void SetActorCollision(Actor *actor, short enabled)
                   (short)actor->width / 2, (short)actor->height / 2,
                   (short)actor->width / 2);
         if (actor->health == 0)
-            (&ActorCollisions[index].size)->vy /= 4;
+        {
+            SVECTOR *size = &ActorCollisions[index].size;
+
+            size->vy /= 4;
+        }
         ActorCollisions[index].owner = actor;
         ActorCollisions[index].offset.flags = COLLISION_BODY;
     }

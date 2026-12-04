@@ -1,5 +1,52 @@
 # Provenance
 
+## Actor combat, damage and death (2026-12-05)
+
+Starting at fd4da20, this pass reviews 28 C function instances in nineteen
+sources: fourteen GAME instances (23,772 bytes), thirteen TRIAL instances
+(22,640 bytes) and the trial actor-module alert helper (76 bytes), totaling
+46,488 exact text bytes. Scope covers damage/status, hurt/death, stealth
+eligibility/setup, attack playback, equipment/contacts, collision and defeat
+attribution. Original JP images pinned in config/images.json and matching T2
+source/callers remain authoritative. Per-function notes and hashes are in
+.build/actor-combat-humanisation-20261205/. Earlier interface reviews overlap;
+these are not additive global humanisation counts.
+
+Health 32767 bypasses hit damage, without general status/terrain immunity; its
+catalog entries and GAME's old-man constructor override now use that name.
+Negative dart/melee damage markers force defeat before being converted back to
+zero/attack power for later reactions. Five ordinary death alternatives, the
+two adjacent pain cues, death/blood cues, combo window and clash pause have
+names grounded in their T2 consumers. Burn parameters expose the lifetime and
+part-pair stagger decoded by SpawnActorBurn. SetActorCollision's direct compound
+member update grows its 292-byte section by eight bytes; a local SVECTOR pointer
+retains the original code. In the death controller, direct member spelling
+changes four address operands, caching the vector loses twenty bytes, and
+rebinding it retains the size but changes scheduling/registers. Its existing
+vector-address expressions remain. These rejected forms and the matching body
+collision result are recorded in the ignored evidence.
+
+Damage retains halfword arithmetic, guard RNG, defeat-before-resurrection and
+water/animal overrides. TRIAL still subdivides melee delta without GAME's
+terrain ray. Poison still deducts health on its recovery tick, hurt damping can
+cross zero, and death retains otherwise-unused RNG calls. Stealth processes one
+exact-frame event without catch-up, and its interruption preserves alignment,
+target and weapon effects. Weapon swaps, collision iteration, negative pause
+counters, unchecked definition runs and variant-specific projectiles, music,
+blood and item drops remain in their original order.
+
+Read-only T1 context uses the opening portion of
+../tenchu-decomp/src/main.exe/MOTION.C::DamageControl, its ordinary/stealth death
+dispatch and sound.h character cue definitions at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1's cue indices, collision/item format
+and death-event traversal differ. No T1 implementation, cue value or layout is
+imported, and no sibling is modified. Constructor, actor-catalog and physics
+edits are interface naming only; they do not certify those complete controllers.
+No new storage owner or SDK implementation is added. Remaining actor resources,
+storage boundaries and the three trial source-form debts stay open.
+Required check-all passes all thirteen exact images; test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime checks run.
+
 ## Actor movement, water and update dispatch (2026-12-05)
 
 Starting at fa174be, this pass reviews 46 C function instances in 28 sources:

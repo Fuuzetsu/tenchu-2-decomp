@@ -107,7 +107,7 @@ death:
             PlayXaTrack(CurrentActor->kind * 2 + 15);
         }
         else
-            PlayActorVoice(CurrentActor, 15);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_DEATH);
 #if TRIAL_ACTOR_CONTROLS
         DropActorTrialItems(CurrentActor);
 #endif
@@ -337,7 +337,7 @@ death:
             if (CurrentActor->state < ACTOR_STATE_CROUCH &&
                 (unsigned short)other->motion.action - (unsigned int)ACTOR_ACTION_HURT_LAUNCH_BACKWARD < 2)
             {
-                PlayActorVoice(CurrentActor, (rand() & 1) + 13);
+                PlayActorVoice(CurrentActor, (rand() & 1) + ACTOR_VOICE_HURT);
                 CurrentActorMotion->action = -1;
                 /* Retail also uses this angle as the later prop-response gate. */
                 result = GetDirection(other->position->vx - CurrentActorPosition->vx,

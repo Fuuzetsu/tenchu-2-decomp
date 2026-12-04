@@ -31,7 +31,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     actor = valloc(sizeof(Actor));
     memset(actor, 0, sizeof(Actor));
     if (kind == ACTOR_KIND_OLD_MAN)
-        definition->health = 32767;
+        definition->health = ACTOR_HEALTH_IGNORE_HITS;
     origin.vy -= 10;
     actor->kind = definition->kind;
     actor->turn = definition->turn;

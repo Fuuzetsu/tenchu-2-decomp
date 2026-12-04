@@ -254,6 +254,7 @@ enum ActorAction {
     ACTOR_ACTION_DEATH_BASE = ACTOR_STATE_DEATH << 8,
     /* Damage selection tries this before the five 0xb01..b05 variants. */
     ACTOR_ACTION_DEATH_NORMAL = 0xb00,
+    ACTOR_ACTION_DEATH_VARIANT_FIRST = 0xb01,
     /* Earlier death variants use the controller's ordinary-death path. */
     ACTOR_ACTION_DEATH_SPECIAL_BASE = 0xb06,
     /* Fatal zero-damage reaction after a lethal poison-dart hit. */
@@ -360,8 +361,11 @@ enum ActorFlags {
 enum { ACTOR_PHYSICS_RESET_MASK = 0x00cff000 };
 
 enum {
+    /* Bypasses hit damage, but is not a general immunity to status/terrain. */
+    ACTOR_HEALTH_IGNORE_HITS = 32767,
     ACTOR_BREATH_MAX = 100,
-    PLAYER_TRAVEL_EFFORT_STEP = 2000
+    PLAYER_TRAVEL_EFFORT_STEP = 2000,
+    ACTOR_DEATH_VARIANT_COUNT = 5
 };
 
 /* The high nibble selects combat AI; the ranged handler separately inspects
@@ -406,7 +410,10 @@ enum ActorVoiceCue {
     ACTOR_VOICE_DRAW_WEAPON = 0,
     ACTOR_VOICE_SHEATHE_WEAPON = 1,
     ACTOR_VOICE_IDLE_GESTURE = 6,
-    ACTOR_VOICE_ALERT = 8
+    ACTOR_VOICE_ALERT = 8,
+    ACTOR_VOICE_HURT = 13,
+    ACTOR_VOICE_HURT_ALT = 14,
+    ACTOR_VOICE_DEATH = 15
 };
 
 enum ActorSoundCue {
@@ -425,6 +432,7 @@ enum ActorSoundCue {
     ACTOR_SOUND_WATER_MOVE = 26,
     ACTOR_SOUND_UNDERWATER_BUBBLES = 27,
     ACTOR_SOUND_SPLASH = 28,
+    ACTOR_SOUND_BLOOD = 30,
     ACTOR_SOUND_WEAPON_CLASH = 31,
     ACTOR_SOUND_ITEM_AIM = 32,
     ACTOR_SOUND_PROJECTILE_RELEASE = 33,

@@ -172,10 +172,10 @@ void ControlCurrentActorDeath(void)
             (CurrentActor->flags & ACTOR_STEALTH_CONTACT_MASK))
         {
             CurrentActor->target = 0;
-            CurrentAction = 0xb01 + rand() % 5;
+            CurrentAction = ACTOR_ACTION_DEATH_VARIANT_FIRST + rand() % ACTOR_DEATH_VARIANT_COUNT;
             CurrentActionSpeed = 1;
             CurrentActorMotion->mask = MOTION_MASK_ALL;
-            PlayActorVoice(CurrentActor, (rand() & 1) + 13);
+            PlayActorVoice(CurrentActor, (rand() & 1) + ACTOR_VOICE_HURT);
             RumbleActor(PlayerActor, 4, 2);
             return;
         }
@@ -191,6 +191,7 @@ void ControlCurrentActorDeath(void)
 #endif
             return;
         }
+        /* Consume one event at an exact frame; skipped frames do not catch up. */
         if (CurrentStealthEvent->frame == CurrentActorMotion->count)
         {
             switch (CurrentStealthEvent->effect)
@@ -199,7 +200,7 @@ void ControlCurrentActorDeath(void)
                 PlayActorVoice(CurrentActor, CurrentStealthEvent->parameter);
                 break;
             case STEALTH_EFFECT_BLOOD:
-                PlayActorVoice(CurrentActor, 30);
+                PlayActorVoice(CurrentActor, ACTOR_SOUND_BLOOD);
                 i = CurrentActorRotation->vy + (CurrentStealthEvent->parameter >> 6) * 1024;
                 SpawnHitBlood(GetModelWorldPoint(
                     &CurrentActor->model->parts[CurrentStealthEvent->parameter & 0x3f].coord, 0), i);
@@ -263,7 +264,7 @@ void ControlCurrentActorDeath(void)
 #endif
             if (CurrentActorMotion->count == 1)
             {
-                switch (CurrentActor->kind & 0xf0)
+                switch (CurrentActor->kind & ACTOR_KIND_GROUP_MASK)
                 {
                 case 0:
                 case 0x10:
@@ -273,6 +274,7 @@ void ControlCurrentActorDeath(void)
                 case 0xf0:
                     break;
                 default:
+                    /* The unused result still advances the shared RNG. */
                     rand();
                     break;
                 }

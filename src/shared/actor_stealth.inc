@@ -2,7 +2,7 @@
 
 short IsActorStealthVulnerable(Actor *actor)
 {
-    switch (actor->kind & 0xf0)
+    switch (actor->kind & ACTOR_KIND_GROUP_MASK)
     {
     case 0:
     case 0x10:

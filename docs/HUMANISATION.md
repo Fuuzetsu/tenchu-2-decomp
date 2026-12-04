@@ -468,6 +468,16 @@ the review scope, not completed humanisation.
   Changed constructor/HUD/medicine/damage callers receive interface names only;
   damage, hurt/death and other behavior/resource controllers remain separate.
 
+- Actor combat and damage: 28 C instances in nineteen sources cover status/hit
+  damage, hurt/death, stealth setup, attack playback, equipment/contacts, body
+  collision, defeat attribution and alert duration. Hit immunity, fatal-hit
+  markers, ordinary death variants, pain cues, combo and clash timing have names.
+  Body collision setup uses a local vector pointer. Poison recovery still
+  hurts on that tick; hurt damping can cross zero; death preserves unused RNG;
+  stealth retains exact-frame events and interruption behavior. GAME/TRIAL ray,
+  projectile, music, blood and item-drop differences remain. No storage is added.
+  Constructor/catalog/physics edits are interface naming only.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -484,6 +494,7 @@ the review scope, not completed humanisation.
 | Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
 | Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
+| Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -498,8 +509,9 @@ The per-function notes and source hashes are recorded in
 `.build/item-controller-humanisation-20261205/function-review.json`,
 `.build/story-movie-humanisation-20261205/function-review.json`,
 `.build/model-motion-render-humanisation-20261205/function-review.json`,
-`.build/engine-state-humanisation-20261205/function-review.json` and
-`.build/actor-movement-humanisation-20261205/function-review.json`; source
+`.build/engine-state-humanisation-20261205/function-review.json`,
+`.build/actor-movement-humanisation-20261205/function-review.json` and
+`.build/actor-combat-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

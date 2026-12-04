@@ -2,7 +2,7 @@
 
 void RecordActorDefeat(Actor *victim, Actor *killer)
 {
-    switch (victim->kind & 0xf0)
+    switch (victim->kind & ACTOR_KIND_GROUP_MASK)
     {
     case ACTOR_KIND_GROUP_ANIMAL:
         return;

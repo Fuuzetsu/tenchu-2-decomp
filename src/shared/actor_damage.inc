@@ -7,6 +7,13 @@
 int abs(int value);
 int rand(void);
 
+/* These negative damage values force a defeat. The dart becomes a zero-damage
+ * death reaction; melee restores the attack power for the remaining reactions. */
+enum {
+    DAMAGE_FATAL_MELEE = -2,
+    DAMAGE_FATAL_POISON_DART = -1
+};
+
 void ControlCurrentActorDamage(void)
 {
     short damage = 0;
@@ -25,7 +32,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentAction == ACTOR_ACTION_HURT_GET_UP && CurrentActor == PlayerActor)
             return;
     }
-    if (CurrentActor->health <= 0 || CurrentActor->health == 32767)
+    if (CurrentActor->health <= 0 || CurrentActor->health == ACTOR_HEALTH_IGNORE_HITS)
         return;
     if (CurrentActor == PlayerActor)
     {
@@ -50,7 +57,7 @@ void ControlCurrentActorDamage(void)
     {
         switch (CurrentActor->kind)
         {
-        case 2:
+        case ACTOR_KIND_TATSUMARU:
             SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
             break;
         case 0xed:
@@ -102,12 +109,13 @@ void ControlCurrentActorDamage(void)
         case OBJECT_HIT_GRENADE:
             damage = 30;
         burn:
-            SpawnActorBurn(CurrentActor, 0x78000a);
+            /* High half: lifetime; low half: stagger between part pairs. */
+            SpawnActorBurn(CurrentActor, (120 << 16) | 10);
             knockdown = 1;
             break;
         case OBJECT_HIT_MINE:
             damage = 35;
-            SpawnActorBurn(CurrentActor, 0x78000a);
+            SpawnActorBurn(CurrentActor, (120 << 16) | 10);
             knockdown = 1;
 #if !TRIAL_ACTOR_CONTROLS
             if (CurrentMap == 19 && CurrentActorPosition->vx / 1000 == -24 &&
@@ -148,7 +156,7 @@ void ControlCurrentActorDamage(void)
                 blood_part = -1;
             }
             else
-                damage = -1;
+                damage = DAMAGE_FATAL_POISON_DART;
             break;
         case OBJECT_HIT_POISON_CLOUD:
             hit = -1;
@@ -202,7 +210,7 @@ void ControlCurrentActorDamage(void)
                 CurrentActionSpeed = 1;
             }
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-            PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
+            PlayActorVoice(CurrentActor, rand() & 1 ? ACTOR_VOICE_HURT : ACTOR_VOICE_HURT_ALT);
             return;
         }
         NextModelCollision(&CurrentActor->model->parts[0], CurrentActor->hit_collision);
@@ -337,7 +345,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor != PlayerActor && attacker != PlayerActor)
             damage /= 3;
         else if (attacker == PlayerActor && IsActorStealthVulnerable(CurrentActor))
-            damage = -2;
+            damage = DAMAGE_FATAL_MELEE;
 #if TRIAL_ACTOR_CONTROLS
         if (CurrentActor->kind == ACTOR_KIND_KIKU)
             damage *= 3;
@@ -360,7 +368,7 @@ void ControlCurrentActorDamage(void)
     {
         CurrentActor->health = 0;
         if (damage < 0)
-            damage = damage == -1 ? 0 : AttackDefinitions[attacker->attack_index].power;
+            damage = damage == DAMAGE_FATAL_POISON_DART ? 0 : AttackDefinitions[attacker->attack_index].power;
         RecordActorDefeat(CurrentActor, attacker);
     }
     if (knockdown || damage > 20 || CurrentAction == ACTOR_ACTION_SLEEP ||
@@ -380,7 +388,7 @@ void ControlCurrentActorDamage(void)
             return;
         }
         if (CurrentAction != ACTOR_ACTION_HURT_SLEEP)
-            PlayActorVoice(CurrentActor, CurrentActor->health ? 14 : 15);
+            PlayActorVoice(CurrentActor, CurrentActor->health ? ACTOR_VOICE_HURT_ALT : ACTOR_VOICE_DEATH);
         if (abs(angle) < 1024)
         {
             CurrentAction = ACTOR_ACTION_HURT_LAUNCH_BACKWARD;
@@ -415,7 +423,7 @@ void ControlCurrentActorDamage(void)
         {
             CurrentAction = ACTOR_ACTION_DEATH_POISON_DART;
             CurrentActionSpeed = 1;
-            PlayActorVoice(CurrentActor, 13);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_HURT);
         }
         else
         {
@@ -423,10 +431,10 @@ void ControlCurrentActorDamage(void)
             CurrentActionSpeed = 1;
             if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) < 0)
             {
-                CurrentAction = rand() % 5 + 0xb01;
+                CurrentAction = rand() % ACTOR_DEATH_VARIANT_COUNT + ACTOR_ACTION_DEATH_VARIANT_FIRST;
                 CurrentActionSpeed = 1;
             }
-            PlayActorVoice(CurrentActor, 15);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_DEATH);
         }
     }
     else
@@ -469,12 +477,12 @@ void ControlCurrentActorDamage(void)
                 break;
             }
         }
-        else if (hit == 5)
+        else if (hit == OBJECT_HIT_CALTROPS)
         {
             CurrentAction = ACTOR_ACTION_HURT_CALTROPS;
             CurrentActionSpeed = 1;
         }
-        PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
+        PlayActorVoice(CurrentActor, rand() & 1 ? ACTOR_VOICE_HURT : ACTOR_VOICE_HURT_ALT);
     }
     if (CurrentActor != PlayerActor)
     {

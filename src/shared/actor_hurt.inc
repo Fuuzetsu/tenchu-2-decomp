@@ -8,6 +8,7 @@ int rand(void);
 
 static inline void DampenHurtVelocity(void)
 {
+    /* Keep the four-unit steps even when they cross zero. */
     SVECTOR *velocity = CurrentActorVelocity;
     int value = velocity->vx;
 
@@ -53,7 +54,7 @@ static inline void UpdateDownedActor(void)
     Actor *actor;
     short delay = 0;
 
-    if ((CurrentActor->kind & 0xf0) < 0xe0)
+    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) < 0xe0)
     {
         delay = (CurrentActor->flags & ACTOR_SLEEPING) ? -60 :
             -((CurrentActor->max_health - CurrentActor->health) / 2);
@@ -101,21 +102,21 @@ void ControlCurrentActorHurt(void)
     case ACTOR_ACTION_HURT_IRRITANT - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            PlayActorVoice(CurrentActor, 13);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_HURT);
             CurrentActor->flags &= ~ACTOR_BURNING;
         }
         break;
     case ACTOR_ACTION_HURT_POISON - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            PlayActorVoice(CurrentActor, 14);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_HURT_ALT);
             SpawnHitBlood(GetModelWorldPoint(&CurrentActor->model->parts[2].coord, 0),
                 CurrentActorRotation->vy);
         }
         break;
     case ACTOR_ACTION_HURT_SLEEP - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, 13);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_HURT);
         else if (CurrentActorMotion->loop > 0)
         {
             UpdateActorVelocity(-1);
@@ -135,7 +136,7 @@ void ControlCurrentActorHurt(void)
         break;
     case ACTOR_ACTION_HURT_CONFUSION - ACTOR_ACTION_HURT_BASE:
         if (CurrentActorMotion->count == 1)
-            PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
+            PlayActorVoice(CurrentActor, rand() & 1 ? ACTOR_VOICE_HURT : ACTOR_VOICE_HURT_ALT);
         break;
     case ACTOR_ACTION_HURT_LAUNCH_BACKWARD - ACTOR_ACTION_HURT_BASE:
     case ACTOR_ACTION_HURT_LAUNCH_FORWARD - ACTOR_ACTION_HURT_BASE:

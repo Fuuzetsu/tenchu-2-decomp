@@ -24,6 +24,7 @@ short UpdateCurrentActorStatus(void)
             return ACTOR_STATUS_NONE;
         if (rand() % 10 <= CurrentActor->skill)
             CurrentActor->flags &= ~ACTOR_POISONED;
+        /* Recovery clears later poison ticks, but this tick still hurts. */
         CurrentActor->health -= 5;
         if (CurrentActor->health <= 0)
         {
@@ -41,7 +42,7 @@ short UpdateCurrentActorStatus(void)
                 PlayXaTrack(CurrentActor->kind * 2 + 14);
             }
             else
-                PlayActorVoice(CurrentActor, 15);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_DEATH);
         }
         else
         {
@@ -64,7 +65,8 @@ short UpdateCurrentActorStatus(void)
     if (previous != CurrentAction)
     {
         RumbleActor(CurrentActor, 4, 1);
-        if ((CurrentActor->kind & 0xf0) == 0xe0 || (CurrentActor->kind & 0xf0) == 0xf0)
+        if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0xe0 ||
+            (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0xf0)
             CurrentActor->flags &= ~ACTOR_STATUS_MASK;
         if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
             CurrentActor->kind == ACTOR_KIND_TIGER || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)

@@ -5,6 +5,8 @@
 int abs(int value);
 int rand(void);
 
+enum { ATTACK_COMBO_WINDOW = 4, ATTACK_CLASH_PAUSE = 5 };
+
 #define SWAP_WEAPON_AT(hold, release, first, spare) \
     if ((i = CurrentActorMotion->count == (hold)) || \
         CurrentActorMotion->count == (release)) \
@@ -76,7 +78,7 @@ void ControlCurrentActorAttack(void)
         CurrentActor->attack_index = i;
     }
     attack = &AttackDefinitions[CurrentActor->attack_index];
-    combo = abs(CurrentActorMotion->count - attack->combo_frame) < 4 &&
+    combo = abs(CurrentActorMotion->count - attack->combo_frame) < ATTACK_COMBO_WINDOW &&
         (CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK);
     if (CurrentActor->target && CurrentAction != ACTOR_ACTION_GUARD_RECOIL &&
         CurrentActorMotion->count >= 0 && CurrentActorMotion->count < attack->steering)
@@ -400,7 +402,7 @@ void ControlCurrentActorAttack(void)
         if (CurrentAction != ACTOR_ACTION_ATTACK_LAND)
         {
             if (CurrentActor->flags & ACTOR_CONFUSED)
-                PlayActorVoice(CurrentActor, rand() & 1 ? 13 : 14);
+                PlayActorVoice(CurrentActor, rand() & 1 ? ACTOR_VOICE_HURT : ACTOR_VOICE_HURT_ALT);
             else
                 PlayActorVoice(CurrentActor, 2);
         }
@@ -440,8 +442,8 @@ contact_result:
             midpoint.vy = (contact->position.vy + other->position.vy) / 2;
             midpoint.vz = (contact->position.vz + other->position.vz) / 2;
             SpawnHitSparks(&midpoint, HIT_SPARK_IMPACT);
-            other->owner->motion.loop = -5;
-            CurrentActorMotion->loop = -5;
+            other->owner->motion.loop = -ATTACK_CLASH_PAUSE;
+            CurrentActorMotion->loop = -ATTACK_CLASH_PAUSE;
             goto next_contact;
         }
     }

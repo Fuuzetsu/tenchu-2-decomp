@@ -24,6 +24,19 @@ all 1,285 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The actor combat/damage pass records 28 C instances in nineteen sources,
+retaining 46,488 text bytes: fourteen GAME, thirteen TRIAL and one trial-module
+alert helper. Hit-immunity health, fatal damage markers, death variants, pain
+cues, combo timing and weapon-clash pauses now have names. Body collision setup
+uses a local vector pointer. GAME/TRIAL ray, stealth, projectile,
+music and item-drop differences remain intact, as do poison recovery damage,
+negative pause counters and otherwise-unused RNG calls. No storage is added.
+Evidence is .build/actor-combat-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Continue actor lifecycle,
+resources, ledge/wall controllers, unresolved storage and the three trial source
+forms. Constructor/catalog/physics edits in this pass are interface naming only.
+
 The actor movement/water pass records 46 C function instances in 28 sources,
 retaining 59,760 text bytes: 23 GAME, 21 TRIAL and two trial actor-module helpers.
 Physics reset/free-fall flags, missing collision/water states, depth thresholds,
