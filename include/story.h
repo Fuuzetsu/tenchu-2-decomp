@@ -5,13 +5,38 @@
 #include "graphics.h"
 #include "audio.h"
 
+enum {
+    STORY_FACE_ACTOR_COUNT = 32,
+    STORY_JOINT_TRACK_COUNT = 20,
+    STORY_ATTACHMENT_COUNT = 5,
+    STORY_PICTURE_COUNT = 8,
+    STORY_PORTRAIT_COUNT = 7,
+    /* Reset clears eight state bytes; presentation visits seven sprites. */
+    STORY_PORTRAIT_STATE_COUNT = 8,
+    STORY_CHARACTER_TEXTURE_SLOTS = 6,
+    STORY_SPRITE_SLOTS = 4
+};
+
+enum StoryMotionFlags {
+    STORY_FRAME_MASK = 0x1fff,
+    STORY_KEY_LINEAR_SHIFT = 13,
+    STORY_KEY_LINEAR = 1 << STORY_KEY_LINEAR_SHIFT,
+    STORY_KEY_SCALE_SHIFT = 14,
+    STORY_SPLINE_FRAME_LIMIT = 64
+};
+
+enum StoryFaceAnimationFlags {
+    STORY_FACE_ANIMATION_ACTIVE = 0x80,
+    STORY_FACE_ANIMATION_PHASE_MASK = 0x7f
+};
+
 /* EVT offsets are relative to the beginning of this header. */
 typedef struct StoryScriptHeader {
     int actor_count, unknown04, duration, map;
     XaTrack audio;
     MapBounds bounds;
     union {
-        short pictures[8]; /* The retail eight-slot scan overlaps the caption offset. */
+        short pictures[STORY_PICTURE_COUNT]; /* The scan overlaps the caption offset. */
         struct {
             short pictures[6];
             unsigned int caption_offset;
@@ -28,7 +53,9 @@ extern int StoryFrame;
 extern short StoryPaused;
 
 typedef struct StoryMotionKey {
+    /* Position keys hold displacement; rotation keys hold absolute angles. */
     short x, y, z;
+    /* Frame in bits 0..12, linear interpolation in bit 13, position scale in 14..15. */
     unsigned short flags;
 } StoryMotionKey;
 
@@ -61,12 +88,12 @@ typedef struct StoryFaceState {
 typedef struct StoryMotion {
     VECTOR previous;
     int position[3];
-    StorySplineControl control[21]; /* root, then twenty joint/angle tracks */
+    StorySplineControl control[STORY_JOINT_TRACK_COUNT + 1]; /* root, then joints */
     union {
         ModelInstance *model;
         GsSPRITE *sprite;
     } visual;
-    ModelInstance *attachments[5];
+    ModelInstance *attachments[STORY_ATTACHMENT_COUNT];
     StoryAnimation *animation;
     unsigned int unknown1dc;
     int model_id;
@@ -77,7 +104,7 @@ extern StoryMotion StoryCameraMotion;
 extern StoryMotion *StoryActorMotions;
 extern StoryAnimationBlock *StoryCameraAnimation;
 extern StoryAnimationBlock *StoryActorAnimations[];
-extern StoryFaceState StoryFaceStates[32];
+extern StoryFaceState StoryFaceStates[STORY_FACE_ACTOR_COUNT];
 struct StoryExpression;
 struct StoryEffectCommand;
 extern struct StoryExpression *StoryExpressionCursor;

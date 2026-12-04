@@ -6,14 +6,14 @@ void UpdateStoryFaces(int frame)
 {
     unsigned int actor, animation, channel, updated;
 
-    for (actor = 0; actor < 32; actor++) {
+    for (actor = 0; actor < STORY_FACE_ACTOR_COUNT; actor++) {
         if (StoryFaceArchives[actor]) {
             updated = 0;
             animation = StoryFaceStates[actor].animation;
             channel = animation & 255;
-            if ((animation & 0x80) && (StoryFaceStates[actor].channels & 15) != 8) {
-                if (animation & 127) {
-                    switch (animation & 127) {
+            if ((animation & STORY_FACE_ANIMATION_ACTIVE) && (StoryFaceStates[actor].channels & 15) != 8) {
+                if (animation & STORY_FACE_ANIMATION_PHASE_MASK) {
+                    switch (animation & STORY_FACE_ANIMATION_PHASE_MASK) {
                     case 1:
                         ApplyStoryFaceTexture(StoryFaceArchives[actor]->entries[8],
                             StoryActorMotions[actor].model_id);
@@ -27,7 +27,7 @@ void UpdateStoryFaces(int frame)
                     default:
                         ApplyStoryFaceTexture(StoryFaceArchives[actor]->entries[
                             StoryFaceStates[actor].channels & 15], StoryActorMotions[actor].model_id);
-                        channel = 0x80;
+                        channel = STORY_FACE_ANIMATION_ACTIVE;
                         break;
                     }
                 } else if (((StoryFrame >> 3) & 15) == actor && !(rand() & 7)) {
@@ -40,9 +40,9 @@ void UpdateStoryFaces(int frame)
             updated |= channel;
             animation >>= 8;
             channel = animation & 255;
-            if (animation & 0x80) {
-                if (animation & 127) {
-                    switch (animation & 127) {
+            if (animation & STORY_FACE_ANIMATION_ACTIVE) {
+                if (animation & STORY_FACE_ANIMATION_PHASE_MASK) {
+                    switch (animation & STORY_FACE_ANIMATION_PHASE_MASK) {
                     case 3:
                         ApplyStoryFaceTexture(StoryFaceArchives[actor]->entries[24],
                             StoryActorMotions[actor].model_id);
@@ -63,7 +63,7 @@ void UpdateStoryFaces(int frame)
                         ApplyStoryFaceTexture(StoryFaceArchives[actor]->entries[
                             ((StoryFaceStates[actor].channels >> 8) & 255) + 16],
                             StoryActorMotions[actor].model_id);
-                        channel = 0x80;
+                        channel = STORY_FACE_ANIMATION_ACTIVE;
                         break;
                     default:
                         channel++;

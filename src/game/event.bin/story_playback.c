@@ -3,6 +3,7 @@
 #include "effect.h"
 #include "memory.h"
 #include "pad.h"
+#include "menu.h"
 #include "scratchpad.h"
 #include "sequence.h"
 
@@ -48,26 +49,27 @@ int RunEventModule(void)
                 do {
                     VSync(0);
                     buttons = ReadPadPorts();
-                    if (buttons & 8) {
+                    if (buttons & MENU_BUTTON_START) {
                         paused = 0;
                         SetXaVolume(-1);
                         CdControl(CdlReadS, 0, 0);
                     }
                 } while (paused);
-            } else if ((buttons & 9) == 9) {
+            } else if ((buttons & (MENU_BUTTON_SELECT | MENU_BUTTON_START)) ==
+                       (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
                 if (StoryResetHold++ > 60) {
                     result = -3;
                     ClearGameVram();
                     break;
                 }
-            } else if ((~previous & buttons & 0x4000) && StoryFrame > 0) {
-                StoryWarp.kind = 0;
-                StoryTint.kind = 10;
+            } else if ((~previous & buttons & MENU_BUTTON_CANCEL) && StoryFrame > 0) {
+                StoryWarp.kind = STORY_SCREEN_NONE;
+                StoryTint.kind = STORY_SCREEN_CLEAR;
                 StoryPaused = 1;
                 result = 1;
-            } else if ((~previous & buttons & 0x2000) && StoryFrame > 0) {
-                StoryWarp.kind = 0;
-                StoryTint.kind = 10;
+            } else if ((~previous & buttons & MENU_BUTTON_CONFIRM) && StoryFrame > 0) {
+                StoryWarp.kind = STORY_SCREEN_NONE;
+                StoryTint.kind = STORY_SCREEN_CLEAR;
                 StoryPaused = 1;
             } else {
                 StoryResetHold = 0;
@@ -122,7 +124,7 @@ int RunEventModule(void)
                 else
                     StoryNextSequenceKind = 0;
                 if (result) {
-                    while (StoryNextSequenceKind == 0x10) {
+                    while (StoryNextSequenceKind == SEQUENCE_EVENT) {
                         next = (short)SequenceRecords[next].next;
                         if (next)
                             StoryNextSequenceKind = SequenceRecords[next].kind & 0xf0;
@@ -131,10 +133,10 @@ int RunEventModule(void)
                     }
                 }
                 switch (StoryNextSequenceKind) {
-                case 0:
-                case 0x20:
+                case SEQUENCE_INTRODUCTION:
+                case SEQUENCE_MOVIE:
                     if (StoryFade.kind) {
-                        StoryFade.kind = 6;
+                        StoryFade.kind = STORY_FADE_OUT;
                         StoryFade.duration = 16;
                         StoryFade.elapsed = 0;
                     } else {
@@ -142,16 +144,16 @@ int RunEventModule(void)
                         clearLetterboxRows(rectangle, pixels, i);
                     }
                     break;
-                case 0x30:
+                case SEQUENCE_MISSION_PHASE:
                     if ((short)SequenceRecords[next].resource != 1 &&
                         (unsigned int)((SequenceRecords[next].kind & 15) - 3) < 2) {
                         StoryExitFrame = 16;
                         clearLetterboxRows(rectangle, pixels, i);
                     }
                     break;
-                case 0x40:
+                case SEQUENCE_RESULTS:
                     if (StoryFade.kind) {
-                        StoryFade.kind = 6;
+                        StoryFade.kind = STORY_FADE_OUT;
                         StoryFade.duration = StoryResultsFadeDurations[CurrentMap];
                         StoryFade.elapsed = 0;
                     } else {
@@ -164,7 +166,7 @@ int RunEventModule(void)
                     break;
                 }
             }
-            if (StoryNextSequenceKind == 0x30) {
+            if (StoryNextSequenceKind == SEQUENCE_MISSION_PHASE) {
                 setXY4(&bar, -160, -120 - (unsigned short)StoryExitFrame * 2,
                        160, -120 - (unsigned short)StoryExitFrame * 2,
                        -160, -88 - (unsigned short)StoryExitFrame * 2,

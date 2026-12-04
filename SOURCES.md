@@ -1,5 +1,67 @@
 # Provenance
 
+## Story engine and movie wrappers (2026-12-05)
+
+Starting at 0448997, 73 game function instances in 42 distinct sources receive
+recorded reviews: all 39 event functions (23,956 text bytes), 33 instances in the
+three movie modules (5,628 bytes) and GAME's movie sequence (512 bytes). Total
+matching text remains 30,096 bytes. Authority is the original JP images pinned
+in config/images.json and their matching callers, implementations and data.
+Per-function notes, source/image hashes, section extents, linked symbols and the
+rejected direct-flag rewrite are in .build/story-movie-humanisation-20261205/.
+Earlier story resource/interface reviews overlap this complete function scope.
+
+Motion keys encode a 13-bit frame, interpolation selector and two position-scale
+bits. Root keys store displacement; angle tracks store absolute rotations.
+Named extraction positions preserve the explicit shifts: direct bit tests
+shrink rotation from 792 to 788 bytes and position from 884 to 876, so those
+candidates are rejected. Temporary key mutation/restoration, endpoint result
+overrides, untouched VECTOR padding and short tangent/sample narrowing remain.
+Face animation retains two packed channels, original RNG/upload-budget ordering
+and its low-four-bit actor cadence. Presentation modes and portrait ages follow
+their command producers and drawing/step consumers, without unifying their
+different update paths. Movie buffers and macroblock dimensions follow their
+allocations and decoder calls; opening polls remain longer than GAME/MENU.
+
+Resource loading preserves costume/catalog boundaries, in-place relocation,
+freed model/header and archive reads, clothing slot-six overlap, unchecked
+indices and the eight-picture scan across caption_offset. Effects require exact
+frames while expression commands can execute one frame ahead. The fourth radial
+blood emission still uses zero direction. Seven portrait sprites are drawn and
+eight state bytes cleared; the loader's portrait list remains unbounded.
+Caption pages retain their overlap, unbounded glyph counts and custom-font
+terminator overread. Story exit preserves its dormant local pause branch,
+physical-button distinctions, signed campaign links, XA catch-up scheduling
+and repeated letterbox allocations. No runtime validation is added or run.
+
+Thirty new event owners add 3,446 initialized bytes for typed image/sprite,
+glyph, motion, model, face, script/cursor and presentation state. Six owners in
+each movie module add 118 bytes of settings, frame/file/buffer/decoder state and
+a 69,632-byte VLC workspace. Across all four modules this is 48 unit instances
+in 36 distinct sources: 3,800 bytes of game state plus 208,896 bytes allocated
+for preserved Sony routines. Every definition links at its original address
+with exact section extent. No decoder implementation or adjacent padding is
+recovered. StoryActorAnimations' capacity in its 128-byte interval, the 36 bytes
+after the seven drawn portrait descriptors, unexplained zero intervals and the
+three nonzero trailing path bytes remain unresolved. The custom glyph bitmap
+span remains an excluded asset.
+
+Read-only T1 comparison uses ../tenchu-decomp/src/menu.exe/OPMOVIE.C and
+include/psxsdk/libpress.h at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. These support
+ring/macroblock terminology, the volatile local polling counter and the 34,816
+halfword table interface. T2's original DecDCTvlcBuild final loop at
+800d18dc..800d1904 processes halfwords 4 through 0x87ff, corroborating that
+workspace extent. This narrow library inspection establishes an allocation
+boundary only. T1's extra DECENV field, larger buffers, first-slice handling
+and conditional CD-mode setup differ; no implementation/layout is imported and
+no sibling repository is modified.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. Model/motion/render helpers,
+remaining game reviews, broader ownership and the three trial-overlay source
+forms remain for subsequent work. Function matching stays at 1,500 game C
+instances, with SDK implementations excluded from recovery.
+
 ## Item controllers and collision identities (2026-12-05)
 
 Starting at 5b81b6a, 127 GAME/TRIAL function instances in 68 distinct sources

@@ -10,69 +10,69 @@ void DrawStoryPresentation(int frame)
     POLY_F4 *quad;
     DR_TPAGE *page;
 
-    switch ((short)(StoryFade.kind - 5)) {
-    case 0:
+    switch ((short)(StoryFade.kind - STORY_FADE_IN)) {
+    case STORY_FADE_IN - STORY_FADE_IN:
         DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration, 0, 2, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
-            StoryFade.kind = 0;
+            StoryFade.kind = STORY_SCREEN_NONE;
         break;
-    case 1:
+    case STORY_FADE_OUT - STORY_FADE_IN:
         DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration, 0, 2, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.elapsed = StoryFade.duration;
         break;
-    case 2:
+    case STORY_WHITE_IN - STORY_FADE_IN:
         DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration, 0, 1, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
-            StoryFade.kind = 0;
+            StoryFade.kind = STORY_SCREEN_NONE;
         break;
-    case 3:
+    case STORY_WHITE_OUT - STORY_FADE_IN:
         DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration, 0, 1, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.elapsed = StoryFade.duration;
         break;
-    case 5:
+    case STORY_SCREEN_CLEAR - STORY_FADE_IN:
         StoryFade.elapsed = 0;
-        StoryFade.kind = 0;
+        StoryFade.kind = STORY_SCREEN_NONE;
         break;
     }
     switch (StoryTint.kind) {
-    case 27:
+    case STORY_FIXED_TINT:
         DrawColorScreenBlend(0x104050, 0, 1, 1);
         break;
-    case 30:
+    case STORY_TINT:
         DrawColorScreenBlend(StoryTintColor, 0, 1, 1);
         break;
-    case 31:
+    case STORY_SUBTRACT_TINT:
         DrawColorScreenBlend(StoryTintColor, 0, 2, 1);
         break;
     }
     switch (StoryWarp.kind) {
-    case 9:
+    case STORY_WARP:
         DrawScreenBlend(128, 0, 0, 4);
         break;
-    case 32:
+    case STORY_WARP_ALT:
         DrawScreenBlend(96, 0, 1, 4);
         break;
     }
-    for (portrait = 0; portrait < 7; portrait++) {
+    for (portrait = 0; portrait < STORY_PORTRAIT_COUNT; portrait++) {
         if (StoryPortraitStates[portrait]) {
             quad = (POLY_F4 *)GsGetWorkBase();
             setPolyF4(quad);
             setSemiTrans(quad, 1);
             age = StoryPortraitStates[portrait];
-            if ((unsigned char)age < 9) {
+            if ((unsigned char)age < STORY_PORTRAIT_OPAQUE) {
                 StoryPortraitSprites[portrait].r = StoryPortraitSprites[portrait].g =
                     StoryPortraitSprites[portrait].b = age * 16 - 1;
                 setRGB0(quad, StoryPortraitStates[portrait] * 16 - 1,
                     StoryPortraitStates[portrait] * 16 - 1,
                     StoryPortraitStates[portrait] * 16 - 1);
-            } else if ((unsigned char)age >= 83) {
+            } else if ((unsigned char)age >= STORY_PORTRAIT_FADE_OUT + 1) {
                 StoryPortraitSprites[portrait].r = StoryPortraitSprites[portrait].g =
-                    StoryPortraitSprites[portrait].b = (90 - age) * 16;
-                setRGB0(quad, (90 - StoryPortraitStates[portrait]) * 16,
-                    (90 - StoryPortraitStates[portrait]) * 16,
-                    (90 - StoryPortraitStates[portrait]) * 16);
+                    StoryPortraitSprites[portrait].b = (STORY_PORTRAIT_LAST_FRAME - age) * 16;
+                setRGB0(quad, (STORY_PORTRAIT_LAST_FRAME - StoryPortraitStates[portrait]) * 16,
+                    (STORY_PORTRAIT_LAST_FRAME - StoryPortraitStates[portrait]) * 16,
+                    (STORY_PORTRAIT_LAST_FRAME - StoryPortraitStates[portrait]) * 16);
             } else {
                 StoryPortraitSprites[portrait].r = StoryPortraitSprites[portrait].g =
                     StoryPortraitSprites[portrait].b = 128;
@@ -96,7 +96,7 @@ void DrawStoryPresentation(int frame)
             GsSetWorkBase((unsigned char *)(page + 1));
             DrawSprite(&StoryPortraitSprites[portrait], 3);
             StoryPortraitStates[portrait]++;
-            if (StoryPortraitStates[portrait] > 90)
+            if (StoryPortraitStates[portrait] > STORY_PORTRAIT_LAST_FRAME)
                 StoryPortraitStates[portrait] = 0;
         }
     }

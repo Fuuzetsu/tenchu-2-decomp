@@ -8,18 +8,18 @@ void UpdateStoryPositionSpline(StorySplineControl *control, int option)
     StoryMotionKey *following;
     int duration, start_scale, end_scale;
 
-    if (first->flags & 0x1fff)
+    if (first->flags & STORY_FRAME_MASK)
         previous = first - 1;
     following = second;
-    if ((second->flags & 0x1fff) < control->start_tangent.pad)
+    if ((second->flags & STORY_FRAME_MASK) < control->start_tangent.pad)
         following = first + 2;
-    duration = ((second->flags & 0x1fff) - (first->flags & 0x1fff)) * 256;
-    if ((second->flags & 0x1fff) != (previous->flags & 0x1fff))
-        start_scale = duration / ((second->flags & 0x1fff) - (previous->flags & 0x1fff));
+    duration = ((second->flags & STORY_FRAME_MASK) - (first->flags & STORY_FRAME_MASK)) * 256;
+    if ((second->flags & STORY_FRAME_MASK) != (previous->flags & STORY_FRAME_MASK))
+        start_scale = duration / ((second->flags & STORY_FRAME_MASK) - (previous->flags & STORY_FRAME_MASK));
     else
         start_scale = 0;
-    if ((following->flags & 0x1fff) != (first->flags & 0x1fff))
-        end_scale = duration / ((following->flags & 0x1fff) - (first->flags & 0x1fff));
+    if ((following->flags & STORY_FRAME_MASK) != (first->flags & STORY_FRAME_MASK))
+        end_scale = duration / ((following->flags & STORY_FRAME_MASK) - (first->flags & STORY_FRAME_MASK));
     else
         end_scale = 0;
     control->start_tangent.vx = (start_scale * (second->x + first->x)) >> 8;
@@ -38,18 +38,18 @@ void UpdateStoryRotationSpline(StorySplineControl *control, int option)
     StoryMotionKey *following;
     int duration, start_scale, end_scale;
 
-    if (first->flags & 0x1fff)
+    if (first->flags & STORY_FRAME_MASK)
         previous = first - 1;
     following = second;
-    if ((following->flags & 0x1fff) < control->start_tangent.pad)
+    if ((following->flags & STORY_FRAME_MASK) < control->start_tangent.pad)
         following = first + 2;
-    duration = ((second->flags & 0x1fff) - (first->flags & 0x1fff)) * 256;
-    if ((second->flags & 0x1fff) != (previous->flags & 0x1fff))
-        start_scale = duration / ((second->flags & 0x1fff) - (previous->flags & 0x1fff));
+    duration = ((second->flags & STORY_FRAME_MASK) - (first->flags & STORY_FRAME_MASK)) * 256;
+    if ((second->flags & STORY_FRAME_MASK) != (previous->flags & STORY_FRAME_MASK))
+        start_scale = duration / ((second->flags & STORY_FRAME_MASK) - (previous->flags & STORY_FRAME_MASK));
     else
         start_scale = 0;
-    if ((following->flags & 0x1fff) != (first->flags & 0x1fff))
-        end_scale = duration / ((following->flags & 0x1fff) - (first->flags & 0x1fff));
+    if ((following->flags & STORY_FRAME_MASK) != (first->flags & STORY_FRAME_MASK))
+        end_scale = duration / ((following->flags & STORY_FRAME_MASK) - (first->flags & STORY_FRAME_MASK));
     else
         end_scale = 0;
     control->start_tangent.vx = (start_scale * (second->x - previous->x)) >> 8;

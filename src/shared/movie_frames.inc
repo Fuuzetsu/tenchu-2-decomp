@@ -37,6 +37,7 @@ unsigned long *GetNextGameMovieFrame(void)
 
 void SyncGameMovieDecoder(void)
 {
+    /* The callback completes slices asynchronously; retain the retail poll count. */
     volatile unsigned long count = MOVIE_POLL_LIMIT;
 
     while (!GameMovieDecoder.done) {

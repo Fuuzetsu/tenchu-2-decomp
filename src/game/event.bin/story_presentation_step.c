@@ -4,26 +4,26 @@ void StepStoryPresentation(int frame)
 {
     unsigned int portrait;
 
-    switch ((short)(StoryFade.kind - 5)) {
-    case 0:
-    case 2:
+    switch ((short)(StoryFade.kind - STORY_FADE_IN)) {
+    case STORY_FADE_IN - STORY_FADE_IN:
+    case STORY_WHITE_IN - STORY_FADE_IN:
         if (StoryFade.elapsed++ > StoryFade.duration)
-            StoryFade.kind = 0;
+            StoryFade.kind = STORY_SCREEN_NONE;
         break;
-    case 1:
-    case 3:
+    case STORY_FADE_OUT - STORY_FADE_IN:
+    case STORY_WHITE_OUT - STORY_FADE_IN:
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.elapsed = StoryFade.duration;
         break;
-    case 5:
+    case STORY_SCREEN_CLEAR - STORY_FADE_IN:
         StoryFade.elapsed = 0;
-        StoryFade.kind = 0;
+        StoryFade.kind = STORY_SCREEN_NONE;
         break;
     }
-    for (portrait = 0; portrait < 7; portrait++) {
+    for (portrait = 0; portrait < STORY_PORTRAIT_COUNT; portrait++) {
         if (StoryPortraitStates[portrait]) {
             StoryPortraitStates[portrait]++;
-            if (StoryPortraitStates[portrait] > 90)
+            if (StoryPortraitStates[portrait] > STORY_PORTRAIT_LAST_FRAME)
                 StoryPortraitStates[portrait] = 0;
         }
     }

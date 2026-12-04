@@ -1,4 +1,4 @@
-#include "story_resource.h"
+#include "story_playback.h"
 #include "actor.h"
 #include "memory.h"
 #include "save_state.h"
@@ -57,12 +57,12 @@ void LoadStoryScript(int resource)
     memset(&StoryTint, 0, sizeof(StoryTint));
     memset(&StoryWarp, 0, sizeof(StoryWarp));
     memset(StoryPortraitStates, 0, sizeof(StoryPortraitStates));
-    StoryFade.kind = 5;
+    StoryFade.kind = STORY_FADE_IN;
     StoryFade.duration = 8;
     StoryActorMotions = valloc((StoryScript->actor_count - 1) * sizeof(StoryMotion));
     for (actor = 0; actor < StoryScript->actor_count - 1; actor++)
         StoryActorMotions[actor].visual.model = 0;
-    for (actor = 0; actor < 32; actor++)
+    for (actor = 0; actor < STORY_FACE_ACTOR_COUNT; actor++)
     {
         StoryFaceArchives[actor] = 0;
         StoryFaceStates[actor].channels = 0;
@@ -89,14 +89,14 @@ void LoadStoryScript(int resource)
         ((unsigned int)camera->animation->rotation[0] + (unsigned int)StoryCameraAnimation);
     camera->control[0].key = camera->animation->position;
     camera->control[1].key = camera->animation->rotation[0];
-    camera->control[0].start_tangent.pad = camera->animation->flags & 0x1fff;
-    camera->control[1].start_tangent.pad = camera->animation->flags & 0x1fff;
+    camera->control[0].start_tangent.pad = camera->animation->flags & STORY_FRAME_MASK;
+    camera->control[1].start_tangent.pad = camera->animation->flags & STORY_FRAME_MASK;
     UpdateStoryPositionSpline(camera->control, 0);
     UpdateStoryRotationSpline(camera->control + 1, 0);
     UpdateStoryCamera(0);
-    StoryCharacterTextureSlot = 5;
+    StoryCharacterTextureSlot = STORY_CHARACTER_TEXTURE_SLOTS - 1;
     StoryPortraitSlot = 0;
-    StorySpriteSlot = 3;
+    StorySpriteSlot = STORY_SPRITE_SLOTS - 1;
 
     for (actor = 0; actor < StoryScript->actor_count - 1; actor++)
     {
@@ -173,7 +173,7 @@ void LoadStoryScript(int resource)
                 }
             }
             StoryActorMotions[actor].visual.model = StoryVisuals[block->animation.model];
-            StoryFaceStates[actor].animation = 128;
+            StoryFaceStates[actor].animation = STORY_FACE_ANIMATION_ACTIVE;
             dimensions = GetModelDimensions(StoryActorMotions[actor].visual.model);
             StoryActorMotions[actor].shadow_size = dimensions->vx + dimensions->vz;
             if (block->animation.model == STORY_MODEL_ONB_KIKU)
@@ -241,7 +241,7 @@ void LoadStoryScript(int resource)
             ((unsigned int)StoryActorMotions[actor].animation->position + (unsigned int)block);
         StoryActorMotions[actor].control[0].key = StoryActorMotions[actor].animation->position;
         StoryActorMotions[actor].control[0].start_tangent.pad =
-            StoryActorMotions[actor].animation->flags & 0x1fff;
+            StoryActorMotions[actor].animation->flags & STORY_FRAME_MASK;
         UpdateStoryPositionSpline(StoryActorMotions[actor].control, 1);
         if (!StoryActorMotions[actor].is_sprite)
         {
@@ -258,10 +258,10 @@ void LoadStoryScript(int resource)
             StoryActorMotions[actor].control[joint + 1].key =
                 StoryActorMotions[actor].animation->rotation[joint];
             StoryActorMotions[actor].control[joint + 1].start_tangent.pad =
-                StoryActorMotions[actor].animation->flags & 0x1fff;
+                StoryActorMotions[actor].animation->flags & STORY_FRAME_MASK;
             UpdateStoryRotationSpline(StoryActorMotions[actor].control + 1 + joint, 1);
         }
-        for (joint = 4; joint >= 0; joint--)
+        for (joint = STORY_ATTACHMENT_COUNT - 1; joint >= 0; joint--)
             StoryActorMotions[actor].attachments[joint] = 0;
     }
     /* Model 290 (FIRE) loads as clothing but skips the costume texture remap. */
@@ -285,7 +285,7 @@ void LoadStoryScript(int resource)
     }
     for (portrait = StoryPortraitList; *portrait >= 0; portrait++)
         LoadStoryPortrait(StoryCharacterNames[*portrait]);
-    for (actor = 0; actor < 8; actor++)
+    for (actor = 0; actor < STORY_PICTURE_COUNT; actor++)
     {
         if (StoryScript->display.pictures[actor] < 0)
             break;

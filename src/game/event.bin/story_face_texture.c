@@ -4,12 +4,12 @@ GsIMAGE *ApplyStoryFaceTexture(void *image, int model)
 {
     RECT rect;
     short texture_slot = -1;
-    short slot = 5;
+    short slot = STORY_CHARACTER_TEXTURE_SLOTS - 1;
 
     StoryFaceUploadCount++;
     /* Later catalog models use a remapped texture slot. */
     if (model > STORY_MODEL_TATUMARU) {
-        for (slot = 5; slot >= 0; slot--) {
+        for (slot = STORY_CHARACTER_TEXTURE_SLOTS - 1; slot >= 0; slot--) {
             if (model == StoryTextureModels[slot]) {
                 texture_slot = slot;
                 break;

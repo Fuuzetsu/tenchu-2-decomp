@@ -6995,6 +6995,246 @@
         "start": "0x6980",
         "size": 26
       }
+    },
+    {
+      "source": "src/game/event.bin/story_picture_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x6960",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_face_image_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x71d0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_palette_image_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x71f0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_glyph_pixels.c",
+      "functions": [],
+      "data": {
+        "start": "0x7210",
+        "size": 128
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_resource_cursors.c",
+      "functions": [],
+      "data": {
+        "start": "0x7290",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_texture_models.c",
+      "functions": [],
+      "data": {
+        "start": "0x72a0",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_sprite_storage.c",
+      "functions": [],
+      "data": {
+        "start": "0x72b0",
+        "size": 144
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_picture_images.c",
+      "functions": [],
+      "data": {
+        "start": "0x7340",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_picture_sprite.c",
+      "functions": [],
+      "data": {
+        "start": "0x7360",
+        "size": 36
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_caption_cursor.c",
+      "functions": [],
+      "data": {
+        "start": "0x7384",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_portrait_sprites.c",
+      "functions": [],
+      "data": {
+        "start": "0x7388",
+        "size": 252
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_camera_motion.c",
+      "functions": [],
+      "data": {
+        "start": "0x74a8",
+        "size": 488
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_script_pointer.c",
+      "functions": [],
+      "data": {
+        "start": "0x7690",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_map_regions.c",
+      "functions": [],
+      "data": {
+        "start": "0x7718",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_portrait_list.c",
+      "functions": [],
+      "data": {
+        "start": "0x771c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_paused.c",
+      "functions": [],
+      "data": {
+        "start": "0x7720",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_face_archives.c",
+      "functions": [],
+      "data": {
+        "start": "0x7728",
+        "size": 128
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_camera_animation.c",
+      "functions": [],
+      "data": {
+        "start": "0x77a8",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_fade_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x77b0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_tint_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x77d0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_warp_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x77f0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_effect_cursor.c",
+      "functions": [],
+      "data": {
+        "start": "0x780c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_exit_frame.c",
+      "functions": [],
+      "data": {
+        "start": "0x7810",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_portrait_states.c",
+      "functions": [],
+      "data": {
+        "start": "0x7818",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_actor_motions.c",
+      "functions": [],
+      "data": {
+        "start": "0x7820",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_face_states.c",
+      "functions": [],
+      "data": {
+        "start": "0x7828",
+        "size": 256
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_face_owners.c",
+      "functions": [],
+      "data": {
+        "start": "0x7928",
+        "size": 588
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_frame_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7b74",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_visuals.c",
+      "functions": [],
+      "data": {
+        "start": "0x7b80",
+        "size": 1176
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_next_sequence.c",
+      "functions": [],
+      "data": {
+        "start": "0x8018",
+        "size": 2
+      }
     }
   ],
   "game/datamng.bin": [
@@ -7346,6 +7586,54 @@
         "SyncGameMovieDecoder",
         "StartGameMovieRead"
       ]
+    },
+    {
+      "source": "src/game/movie.bin/movie_settings.c",
+      "functions": [],
+      "data": {
+        "start": "0x130c",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_frame_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x22b0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_file.c",
+      "functions": [],
+      "data": {
+        "start": "0x22c0",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_buffers.c",
+      "functions": [],
+      "data": {
+        "start": "0x22d8",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_decoder.c",
+      "functions": [],
+      "data": {
+        "start": "0x22f0",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_vlc_workspace.c",
+      "functions": [],
+      "data": {
+        "start": "0x2320",
+        "size": 69632
+      }
     }
   ],
   "trial.exe": [
@@ -19681,6 +19969,54 @@
         "SyncGameMovieDecoder",
         "StartGameMovieRead"
       ]
+    },
+    {
+      "source": "src/game/movie.bin/movie_settings.c",
+      "functions": [],
+      "data": {
+        "start": "0x130c",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_frame_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x22b0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_file.c",
+      "functions": [],
+      "data": {
+        "start": "0x22c0",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_buffers.c",
+      "functions": [],
+      "data": {
+        "start": "0x22d8",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_decoder.c",
+      "functions": [],
+      "data": {
+        "start": "0x22f0",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_vlc_workspace.c",
+      "functions": [],
+      "data": {
+        "start": "0x2320",
+        "size": 69632
+      }
     }
   ],
   "open/movie.bin": [
@@ -19719,6 +20055,54 @@
         "SyncGameMovieDecoder",
         "StartGameMovieRead"
       ]
+    },
+    {
+      "source": "src/game/movie.bin/movie_settings.c",
+      "functions": [],
+      "data": {
+        "start": "0x130c",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_frame_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x22b0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_file.c",
+      "functions": [],
+      "data": {
+        "start": "0x22c0",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_buffers.c",
+      "functions": [],
+      "data": {
+        "start": "0x22d8",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_decoder.c",
+      "functions": [],
+      "data": {
+        "start": "0x22f0",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/game/movie.bin/movie_vlc_workspace.c",
+      "functions": [],
+      "data": {
+        "start": "0x2320",
+        "size": 69632
+      }
     }
   ]
 }

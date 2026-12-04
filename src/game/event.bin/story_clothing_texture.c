@@ -9,13 +9,13 @@ ModelInstance *SetStoryClothingTexture(ModelInstance *model, int identity)
 
     /* Later catalog models use a remapped texture slot. */
     if (identity > STORY_MODEL_TATUMARU) {
-        for (index = 5; index >= 0; index--)
+        for (index = STORY_CHARACTER_TEXTURE_SLOTS - 1; index >= 0; index--)
             if (identity == StoryTextureModels[index]) {
                 slot = index;
                 break;
             }
     } else {
-        slot = 6;
+        slot = STORY_CHARACTER_TEXTURE_SLOTS;
     }
     face = model->header->faces;
     page = GetTPage(0, 0, StoryTextureRegions[slot].x,

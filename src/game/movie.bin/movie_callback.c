@@ -16,7 +16,7 @@ void GameMovieDecodeCallback(void)
     GameMovieDecoder.slice.x += GameMovieDecoder.slice.w;
     if (GameMovieDecoder.slice.x < GameMovieDecoder.frame.x + GameMovieDecoder.frame.w) {
         DecDCTout((unsigned long *)GameMovieDecoder.image[GameMovieDecoder.image_index],
-            GameMovieDecoder.slice.w * (((GameMovieDecoder.slice.h - 1) / 16 + 1) * 16) / 2);
+            GameMovieDecoder.slice.w * (((GameMovieDecoder.slice.h - 1) / MOVIE_MACROBLOCK_PIXELS + 1) * MOVIE_MACROBLOCK_PIXELS) / 2);
     } else {
         GameMovieDecoder.done = 1;
         GameMovieDecoder.slice.x = GameMovieDecoder.frame.x;

@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,239 distinct game C sources, six assembly sources and their shared headers
+all 1,275 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,22 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The story/movie review now records 73 function instances in 42 distinct sources:
+all 39 event functions, 33 movie-module instances and GAME's movie sequence,
+retaining 30,096 matching text bytes. Track flags, face animation, presentation
+states, portrait ages, input/sequence identities and movie dimensions have names.
+Forty-eight new owners add 3,800 bytes of game state plus three 69,632-byte VLC
+workspaces passed to preserved Sony routines; no SDK implementation is recovered.
+Original script overlap, freed-resource reads, frame/callback ordering and the
+opening module's longer polling limit remain intact. Direct interpolation bit
+tests lost four/eight bytes; the original shift/mask order remains explicitly
+named. Evidence is .build/story-movie-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Story animation-pointer capacity, the 36 zero bytes after seven drawn
+portrait descriptors and other unexplained intervals remain open. Continue
+model/motion/render helpers, remaining game reviews, broader storage and the
+three overlay source-form debts; matching alone remains distinct from completion.
 
 The item-controller review now records 127 GAME/TRIAL function instances in
 68 distinct sources, retaining 57,192 matching text bytes. Shared initialization,

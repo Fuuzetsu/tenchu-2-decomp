@@ -110,12 +110,12 @@ void UpdateStoryActors(int frame, int draw)
                     feet[0] = *GetModelWorldPoint(&StoryActorMotions[actor].visual.model->parts[8].coord, 0);
                     feet[1] = *GetModelWorldPoint(&StoryActorMotions[actor].visual.model->parts[14].coord, 0);
                 }
-                feet[0].pad = GetTerrainHeight(feet[0].vx, feet[0].vy - 500, feet[0].vz, 1);
-                feet[1].pad = GetTerrainHeight(feet[1].vx, feet[1].vy - 500, feet[1].vz, 1);
+                feet[0].pad = GetTerrainHeight(feet[0].vx, feet[0].vy - 500, feet[0].vz, TERRAIN_HEIGHT_SURFACE);
+                feet[1].pad = GetTerrainHeight(feet[1].vx, feet[1].vy - 500, feet[1].vz, TERRAIN_HEIGHT_SURFACE);
                 if (feet[0].pad != TERRAIN_MISSING && feet[1].pad != TERRAIN_MISSING)
                     DrawFootShadow(feet, StoryActorMotions[actor].shadow_size);
             }
-            for (value = 0; value < 5; value++)
+            for (value = 0; value < STORY_ATTACHMENT_COUNT; value++)
                 if (StoryActorMotions[actor].attachments[value])
                     DrawModelInstance(StoryActorMotions[actor].attachments[value]);
         }

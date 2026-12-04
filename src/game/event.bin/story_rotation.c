@@ -13,18 +13,18 @@ short GetStoryRotation(SVECTOR *vector, StorySplineControl *control, short frame
         result = -1;
     }
     key = control->key;
-    if ((key[1].flags & 0x1fff) < frame || frame < (key->flags & 0x1fff))
+    if ((key[1].flags & STORY_FRAME_MASK) < frame || frame < (key->flags & STORY_FRAME_MASK))
     {
-        while (frame < (key->flags & 0x1fff))
+        while (frame < (key->flags & STORY_FRAME_MASK))
             key--;
-        while ((key[1].flags & 0x1fff) < frame)
+        while ((key[1].flags & STORY_FRAME_MASK) < frame)
             key++;
         control->key = key;
         UpdateStoryRotationSpline(control, option);
     }
-    start = key->flags & 0x1fff;
-    end = key[1].flags & 0x1fff;
-    if (!((key[1].flags >> 13) & 1) && end - start < 64)
+    start = key->flags & STORY_FRAME_MASK;
+    end = key[1].flags & STORY_FRAME_MASK;
+    if (!((key[1].flags >> STORY_KEY_LINEAR_SHIFT) & 1) && end - start < STORY_SPLINE_FRAME_LIMIT)
     {
         if (end != start)
             fraction = ((frame - start) * SPLINE_FRACTION_SCALE) / (end - start);

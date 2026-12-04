@@ -12,20 +12,20 @@ int GetStoryPosition(VECTOR *vector, StorySplineControl *control, short frame, i
     if (control->start_tangent.pad < frame)
         return -1;
     key = control->key;
-    if ((key[1].flags & 0x1fff) < frame || frame < (key->flags & 0x1fff))
+    if ((key[1].flags & STORY_FRAME_MASK) < frame || frame < (key->flags & STORY_FRAME_MASK))
     {
-        while (frame < (key->flags & 0x1fff))
+        while (frame < (key->flags & STORY_FRAME_MASK))
             key--;
-        while ((key[1].flags & 0x1fff) < frame)
+        while ((key[1].flags & STORY_FRAME_MASK) < frame)
             key++;
         control->key = key;
         UpdateStoryPositionSpline(control, option);
     }
-    start = key->flags & 0x1fff;
-    end = key[1].flags & 0x1fff;
+    start = key->flags & STORY_FRAME_MASK;
+    end = key[1].flags & STORY_FRAME_MASK;
     flags = key[1].flags;
-    shift = (flags >> 14) & 3;
-    if (!((flags >> 13) & 1) && end - start < 64)
+    shift = (flags >> STORY_KEY_SCALE_SHIFT) & 3;
+    if (!((flags >> STORY_KEY_LINEAR_SHIFT) & 1) && end - start < STORY_SPLINE_FRAME_LIMIT)
     {
         saved = *key;
         key->x = key->y = key->z = 0;

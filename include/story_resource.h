@@ -37,9 +37,16 @@ enum StoryModelId {
 };
 
 typedef struct StoryScreenEffect {
+    /* Only elapsed, kind and duration are used by the presentation controllers. */
     short elapsed, kind;
     int position[3], duration, parameters[2];
 } StoryScreenEffect;
+
+/* Other active screen kinds retain the corresponding StoryCommandKind value. */
+enum StoryScreenKind {
+    STORY_SCREEN_NONE = 0,
+    STORY_SCREEN_CLEAR = 10
+};
 
 typedef struct StoryAttachment {
     short actor, weapon;
@@ -52,8 +59,8 @@ typedef struct StoryTextureRegion {
 /* Clothing slot six reads the first two sprite origins as a texture region.
  * Keep both views in one allocation, including their original adjacency. */
 typedef struct StoryTextureLayout {
-    StoryTextureRegion characters[6];
-    short sprites[4][2];
+    StoryTextureRegion characters[STORY_CHARACTER_TEXTURE_SLOTS];
+    short sprites[STORY_SPRITE_SLOTS][2];
 } StoryTextureLayout;
 
 typedef struct StoryTextureArchive {
@@ -67,9 +74,9 @@ extern char StoryFaceArchiveFormat[], StoryModelFormat[], StoryPictureFormat[];
 extern char StoryMusicPath[], StoryHudPath[];
 extern char StoryCharacterDirectory[], StorySpriteFormat[], StoryPortraitFormat[];
 extern StoryTextureRegion StoryTextureRegions[];
-extern short StorySpriteOrigins[4][2];
+extern short StorySpriteOrigins[STORY_SPRITE_SLOTS][2];
 extern StoryTextureLayout StoryTextureData;
-extern GsSPRITE StorySprites[4];
+extern GsSPRITE StorySprites[STORY_SPRITE_SLOTS];
 extern short StoryMapTable[]; /* Interleaved event and map identities. */
 extern unsigned short StoryCaptionPalette[16];
 extern XaTrack StoryAudioTracks[];
@@ -77,14 +84,14 @@ extern short StoryExitFrame, StoryNextSequenceKind, StoryPicture;
 extern unsigned char *StoryCaptionCursor;
 extern short *StoryPortraitList;
 extern StoryScreenEffect StoryFade, StoryTint, StoryWarp;
-extern unsigned char StoryPortraitStates[8];
-extern PointerBundle *StoryFaceArchives[32];
+extern unsigned char StoryPortraitStates[STORY_PORTRAIT_STATE_COUNT];
+extern PointerBundle *StoryFaceArchives[STORY_FACE_ACTOR_COUNT];
 extern short StoryFaceOwners[STORY_MODEL_COUNT];
 extern void *StoryVisuals[STORY_MODEL_COUNT];
 extern short StoryPortraitSlot, StoryCharacterTextureSlot, StorySpriteSlot;
-extern short StoryTextureModels[6], StoryCostumeModels[];
+extern short StoryTextureModels[STORY_CHARACTER_TEXTURE_SLOTS], StoryCostumeModels[];
 extern char *StoryCharacterNames[], *StoryObjectNames[];
-extern void *StoryPictures[8];
+extern void *StoryPictures[STORY_PICTURE_COUNT];
 
 void LoadStoryScript(int resource);
 void InitStoryScene(void);

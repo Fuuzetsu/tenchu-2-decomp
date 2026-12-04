@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,239 distinct game C files and six distinct assembly
+The manifest currently owns 1,275 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -422,6 +422,20 @@ the review scope, not completed humanisation.
   remain numeric. Prior pool/HUD reviews overlap this scope; changed actor-damage,
   map-contact and story callers receive interface naming only.
 
+- Story and movie playback: all 39 event functions, 33 movie-module instances
+  and the resident GAME movie sequence have individual reviews. Named frame,
+  interpolation, face-animation, screen-state and portrait-age constants retain
+  narrowed arithmetic and the original update order. Position tracks remain
+  displacement keys; rotations remain absolute. The eight-picture scan still
+  overlaps the caption offset. Freed-resource reads, one-frame-ahead expressions,
+  unbounded script indices, zero-direction final blood emission and distinct
+  drawn/catch-up paths remain. Seven portraits draw while eight state bytes are
+  cleared. Forty-eight owners add 3,800 game-state bytes and 208,896 bytes of
+  storage for the preserved Sony VLC routines, not recovered library code. T1
+  supports the movie poll-counter idiom; its different buffer/layout/first-slice
+  behavior is not imported. Opening waits retain their longer limit. Remaining
+  animation-pointer/portrait storage and unclassified neighbors stay explicit.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -434,6 +448,7 @@ the review scope, not completed humanisation.
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
+| Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Animation-pointer array capacity, the 36 bytes after seven drawn portraits and other unexplained storage remain; glyph artwork and Sony implementations stay preserved. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -444,8 +459,9 @@ The per-function notes and source hashes are recorded in
 `.build/standalone-menu-humanisation-20261205/function-review.json`,
 `.build/card-save-boot-humanisation-20261205/function-review.json`,
 `.build/effect-weather-humanisation-20261205/function-review.json`,
-`.build/specialized-effects-humanisation-20261205/function-review.json` and
-`.build/item-controller-humanisation-20261205/function-review.json`; source
+`.build/specialized-effects-humanisation-20261205/function-review.json`,
+`.build/item-controller-humanisation-20261205/function-review.json` and
+`.build/story-movie-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

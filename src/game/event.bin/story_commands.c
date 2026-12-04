@@ -41,33 +41,33 @@ void UpdateStoryCommands(int frame)
                 SpawnDirectionalBlood(&StoryEffectCursor->position, &direction, 0x80, 6);
                 break;
             case STORY_FADE_IN - 1:
-                StoryFade.kind = 5;
+                StoryFade.kind = STORY_FADE_IN;
                 StoryFade.duration = 16;
                 StoryFade.elapsed = 0;
                 break;
             case STORY_FADE_OUT - 1:
-                StoryFade.kind = 6;
+                StoryFade.kind = STORY_FADE_OUT;
                 StoryFade.duration = 16;
                 StoryFade.elapsed = 0;
                 break;
             case STORY_WHITE_IN - 1:
-                StoryFade.kind = 7;
+                StoryFade.kind = STORY_WHITE_IN;
                 StoryFade.duration = 16;
                 StoryFade.elapsed = 0;
                 break;
             case STORY_WHITE_OUT - 1:
-                StoryFade.kind = 8;
+                StoryFade.kind = STORY_WHITE_OUT;
                 StoryFade.duration = 16;
                 StoryFade.elapsed = 0;
                 break;
             case STORY_WARP - 1:
-                StoryWarp.kind = 9;
+                StoryWarp.kind = STORY_WARP;
                 StoryWarp.duration = StoryEffectCursor->position.pad;
                 break;
             case STORY_CLEAR_FADE_WARP - 1:
-                StoryFade.kind = 10;
+                StoryFade.kind = STORY_SCREEN_CLEAR;
                 StoryWarp.elapsed = 0;
-                StoryWarp.kind = 0;
+                StoryWarp.kind = STORY_SCREEN_NONE;
                 break;
             case STORY_DUST - 1:
                 GetMoveSpeed(&velocity, -128, 0, StoryEffectCursor->heading);
@@ -82,10 +82,10 @@ void UpdateStoryCommands(int frame)
                     StoryEffectCursor->position.vx;
                 StoryPortraitSprites[StoryEffectCursor->position.pad - 1].y =
                     StoryEffectCursor->position.vy;
-                StoryPortraitStates[StoryEffectCursor->position.pad - 1] = 1;
+                StoryPortraitStates[StoryEffectCursor->position.pad - 1] = STORY_PORTRAIT_FADE_IN;
                 break;
             case STORY_HIDE_PORTRAIT - 1:
-                StoryPortraitStates[StoryEffectCursor->position.pad - 1] = 82;
+                StoryPortraitStates[StoryEffectCursor->position.pad - 1] = STORY_PORTRAIT_FADE_OUT;
                 break;
             case STORY_LEAVES - 1:
                 GetMoveVector(&direction, 1, 0, StoryEffectCursor->heading);
@@ -106,7 +106,7 @@ void UpdateStoryCommands(int frame)
                 direction.vy = -32;
                 direction.vx >>= 5;
                 direction.vz >>= 5;
-                SpawnSmoke(&StoryEffectCursor->position, 3);
+                SpawnSmoke(&StoryEffectCursor->position, SMOKE_PUFF);
                 break;
             case STORY_PICTURE - 1:
                 StoryPicture = StoryEffectCursor->position.pad;
@@ -116,7 +116,7 @@ void UpdateStoryCommands(int frame)
                 StoryPictureSprite.scalex = 5120;
                 break;
             case STORY_FLASH - 1:
-                StoryFade.kind = 7;
+                StoryFade.kind = STORY_WHITE_IN;
                 StoryFade.duration = 4;
                 StoryFade.elapsed = 0;
                 break;
@@ -137,6 +137,7 @@ void UpdateStoryCommands(int frame)
                 direction.vx = 0;
                 direction.vz = 256;
                 SpawnDirectionalBlood(&StoryEffectCursor->position, &direction, 0x80, 6);
+                /* The fourth emission keeps the original zero direction. */
                 direction.vz = 0;
                 SpawnDirectionalBlood(&StoryEffectCursor->position, &direction, 0x80, 6);
                 break;
@@ -150,26 +151,26 @@ void UpdateStoryCommands(int frame)
                 SpawnDirectionalBlood(&StoryEffectCursor->position, &direction, 0x6000, 6);
                 break;
             case STORY_FIXED_TINT - 1:
-                StoryTint.kind = 27;
+                StoryTint.kind = STORY_FIXED_TINT;
                 break;
             case STORY_CLEAR_TINT - 1:
-                StoryTint.kind = 10;
+                StoryTint.kind = STORY_SCREEN_CLEAR;
                 break;
             case STORY_SLOW_BLOOD - 1:
                 SpawnBlood(&StoryEffectCursor->position, StoryEffectCursor->heading, 36, 6);
                 break;
             case STORY_TINT - 1:
-                StoryTint.kind = 30;
+                StoryTint.kind = STORY_TINT;
                 StoryTintColor = (StoryEffectCursor->heading << 16) |
                     (StoryEffectCursor->parameter0 << 8) | StoryEffectCursor->parameter2;
                 break;
             case STORY_SUBTRACT_TINT - 1:
-                StoryTint.kind = 31;
+                StoryTint.kind = STORY_SUBTRACT_TINT;
                 StoryTintColor = (StoryEffectCursor->heading << 16) |
                     (StoryEffectCursor->parameter0 << 8) | StoryEffectCursor->parameter2;
                 break;
             case STORY_WARP_ALT - 1:
-                StoryWarp.kind = 32;
+                StoryWarp.kind = STORY_WARP_ALT;
                 StoryWarp.duration = StoryEffectCursor->position.pad;
                 break;
             case STORY_PALE_BLOOD - 1:
@@ -212,7 +213,7 @@ void UpdateStoryCommands(int frame)
                 do {
                     expression = channels & 255;
                     if (expression == STORY_EXPRESSION_START_ANIMATION) {
-                        StoryFaceStates[owner].animation |= 0x80 << (channel * 8);
+                        StoryFaceStates[owner].animation |= STORY_FACE_ANIMATION_ACTIVE << (channel * 8);
                     } else if (expression == STORY_EXPRESSION_STOP_ANIMATION) {
                         StoryFaceStates[owner].animation &= ~(255 << (channel * 8));
                         ApplyStoryFaceTexture(StoryFaceArchives[owner]->entries[

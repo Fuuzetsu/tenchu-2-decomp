@@ -5,6 +5,15 @@
 #include "graphics.h"
 #include "movie.h"
 
+enum {
+    MOVIE_RING_SECTORS = 32,
+    MOVIE_SECTOR_BYTES = 2048,
+    MOVIE_VLC_BUFFER_BYTES = 0xf000,
+    MOVIE_IMAGE_BUFFER_BYTES = 0x3000,
+    MOVIE_MACROBLOCK_PIXELS = 16,
+    MOVIE_VLC_TABLE_HALFWORDS = 34816
+};
+
 /* Shared game-side engine in game, menu and opening movie modules.
  * The GameMovie prefix identifies their common source and module-local state. */
 typedef struct MovieDecoder {
@@ -23,7 +32,7 @@ extern short GameMovieSuppressUpload;
 extern CdlFILE GameMovieFile;
 extern unsigned long *GameMovieRing, *GameMovieVlc0, *GameMovieVlc1;
 extern unsigned short *GameMovieImage0, *GameMovieImage1;
-extern unsigned short GameMovieVlcTable[34816];
+extern unsigned short GameMovieVlcTable[MOVIE_VLC_TABLE_HALFWORDS];
 
 void InitGameMovieDecoder(int rgb24);
 void InitGameMovieStream(CdlLOC *position);

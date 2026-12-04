@@ -3,6 +3,7 @@
 #include "graphics.h"
 #include "map_model.h"
 #include "movie.h"
+#include "menu.h"
 #include "pad.h"
 #include "sequence.h"
 
@@ -32,9 +33,9 @@ short RunMovieSequence(void)
         PresentFrame(-1);
         previous = buttons;
         buttons = ReadPadPorts();
-        if (previous == 0 && (buttons == 8 || buttons == 0x2000))
+        if (previous == 0 && (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM))
             result = 1;
-        else if (buttons == 9)
+        else if (buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START))
             result = -3;
         if (result != 0)
             break;

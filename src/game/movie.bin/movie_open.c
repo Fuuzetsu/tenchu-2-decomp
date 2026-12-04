@@ -13,11 +13,11 @@ void OpenGameMovie(char *path, int rgb24)
     ClearImage(&rectangle, BackgroundColor[0], BackgroundColor[1], BackgroundColor[2]);
     DrawSync(0);
     GameMovieSuppressUpload = 0;
-    GameMovieRing = valloc(32 * 2048);
-    GameMovieVlc0 = valloc(0xf000);
-    GameMovieVlc1 = valloc(0xf000);
-    GameMovieImage0 = valloc(0x3000);
-    GameMovieImage1 = valloc(0x3000);
+    GameMovieRing = valloc(MOVIE_RING_SECTORS * MOVIE_SECTOR_BYTES);
+    GameMovieVlc0 = valloc(MOVIE_VLC_BUFFER_BYTES);
+    GameMovieVlc1 = valloc(MOVIE_VLC_BUFFER_BYTES);
+    GameMovieImage0 = valloc(MOVIE_IMAGE_BUFFER_BYTES);
+    GameMovieImage1 = valloc(MOVIE_IMAGE_BUFFER_BYTES);
     while (!CdSearchFile(&GameMovieFile, path))
         ;
     InitGameMovieDecoder(rgb24);
@@ -33,7 +33,7 @@ int DecodeGameMovieFrame(void)
     DecDCTin(GameMovieDecoder.vlc[GameMovieDecoder.vlc_index],
         GameMovieDecoder.rgb24 ? 3 : 2);
     DecDCTout((unsigned long *)GameMovieDecoder.image[GameMovieDecoder.image_index],
-        GameMovieDecoder.slice.w * (((GameMovieDecoder.slice.h - 1) / 16 + 1) * 16) / 2);
+        GameMovieDecoder.slice.w * (((GameMovieDecoder.slice.h - 1) / MOVIE_MACROBLOCK_PIXELS + 1) * MOVIE_MACROBLOCK_PIXELS) / 2);
     if (DecodeNextGameMovieVlc() == -1) {
         if (StGetBackloc(&position) <= 0)
             position = GameMovieFile.pos;
@@ -64,7 +64,7 @@ void SetGameMovieVolume(short volume)
 
 void InitGameMovieDecoder(int rgb24)
 {
-    short width = 16;
+    short width = MOVIE_MACROBLOCK_PIXELS;
 
     GameMovieDecoder.vlc_index = 0;
     GameMovieDecoder.image_index = 0;
@@ -79,7 +79,7 @@ void InitGameMovieDecoder(int rgb24)
     GameMovieDecoder.slice.x = GameMovieOriginX;
     GameMovieDecoder.slice.y = GameMovieOriginY;
     if (rgb24)
-        width = 24;
+        width = MOVIE_MACROBLOCK_PIXELS * 3 / 2;
     GameMovieDecoder.slice.w = width;
 }
 
@@ -87,7 +87,7 @@ void InitGameMovieStream(CdlLOC *position)
 {
     DecDCTReset(0);
     DecDCToutCallback(GameMovieDecodeCallback);
-    StSetRing(GameMovieRing, 32);
+    StSetRing(GameMovieRing, MOVIE_RING_SECTORS);
     StSetStream(GameMovieDecoder.rgb24, 0, -1, 0, 0);
     StartGameMovieRead(position);
 }

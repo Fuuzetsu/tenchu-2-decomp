@@ -8,7 +8,7 @@ int UploadStoryTextureArchive(void *data)
                                             (archive->count << 2) + 4);
     PointerBundle *bundle;
     GsIMAGE *image;
-    int group, index, slot = 5;
+    int group, index, slot = STORY_CHARACTER_TEXTURE_SLOTS - 1;
 
     for (group = 0; group < archive->count; group++) {
         bundle = RelocatePointerBundle((char *)groups +

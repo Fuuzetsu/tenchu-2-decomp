@@ -36,6 +36,13 @@ enum StoryCommandKind {
     STORY_CAPTION, STORY_HIDE_CAPTION
 };
 
+enum StoryPortraitAge {
+    STORY_PORTRAIT_FADE_IN = 1,
+    STORY_PORTRAIT_OPAQUE = 9,
+    STORY_PORTRAIT_FADE_OUT = 82,
+    STORY_PORTRAIT_LAST_FRAME = 90
+};
+
 extern int StoryFaceUploadCount;
 extern unsigned int StoryTintColor;
 extern short StoryMapVisible, StoryResetHold;
@@ -44,7 +51,7 @@ extern short StoryCaptionRemaining;
 extern short StoryCaptionGlyphCounts[2], StoryCaptionPage;
 extern short StoryResultsFadeDurations[];
 extern GsSPRITE StoryPictureSprite;
-extern GsSPRITE StoryPortraitSprites[7];
+extern GsSPRITE StoryPortraitSprites[STORY_PORTRAIT_COUNT];
 extern GsIMAGE StoryFaceImage;
 extern GsIMAGE StoryPaletteImage;
 
