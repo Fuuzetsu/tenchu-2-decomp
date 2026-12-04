@@ -1,5 +1,54 @@
 # Provenance
 
+## Record padding and loader radius allocation follow-up (2026-12-04)
+
+Starting at e9218ca, three individual source/compiler comparisons remain
+unadopted. Their complete text spans are compared against the hash-checked
+images in config/images.json, using the ordinary pinned G0/G8 profiles.
+Diagnostic -da objects equal their ordinary objects in all three cases.
+Ignored .build/remaining-allocation-followup-20261204/evidence.json indexes
+the sources, per-topic evidence, source/text/object hashes and differences.
+
+For BuildTrialRecordCode, trial/menulay.bin 800d09c8/1264:
+
+- .build/record-padding-operation-20261204/record_pad_operation.c places
+  strlen and padding in an inline helper, leaving termination in the caller.
+  The helper's distinct counter and promoted nibble arguments change the
+  allocation: the kill byte remains in S5 instead of spilling, and time moves
+  to FP. The result is 1,260 bytes with a 120-byte frame, so it is rejected.
+- .build/record-alphabet-byte-20261204/record_alphabet_byte.c uses a common
+  name pointer and an unsigned-byte rotated symbol before modulo 64 alphabet
+  lookup. The name pseudo still has three references over ten instructions;
+  reload spills it from S2, then reallocates the packed return seed to S4.
+  The final alphabet loop also changes. The result is 1,256 bytes with the
+  128-byte frame, so this does not resolve the spill or preserve the suffix.
+
+For GAME LoadMissionActors, 8002f6f4/1068,
+.build/mission-shared-radius-20261204/mission_shared_radius.c reuses the cast-table
+value for the full sight radius. Pseudo 89 grows from sixteen weighted references
+over seven instructions to twenty over twenty-eight, and receives T1 instead of
+V0. Reload now uses the original T4..T7 copy scratches, but the cast-filter loads,
+comparisons and store change, as do the range operands. The 1,068-byte result
+retains the 192-byte frame and has 58 differing words. It is rejected despite
+the smaller positional difference count; the existing exact cast filter must
+remain intact.
+
+The current record source hash remains
+f2bde7d798449626e84fab3265792ebb786de2418abcd708a765a83bb30c0426.
+Its retained compiled span was rechecked against the original image: fourteen
+words differ and all 968 suffix bytes from 800d0af0 agree. Coverage stays at
+1,466 matching game C instances, 34 drafts and 20 reviewed handwritten functions.
+
+Read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies
+docs/{compiler-facts,toolchain}.md, include/psxsdk/libgpu.h,
+src/main.exe/{THINK.C,STAGE.C,START.C} and
+src/trial.exe/DrawTrialMissionList.c as context. No sibling code or types are
+imported. Cached GCC 2.8.1 global.c, local-alloc.c, reload1.c and flow.c supply
+the allocation/reference-count rules, with the archive provenance already
+recorded below. No compiler profile, SDK implementation or runtime checks change.
+This documentation-only increment uses git diff --check; unchanged implementation
+does not require another run of the implementation gates.
+
 ## Loader notice-field access follow-up (2026-12-04)
 
 At e1e507e, clearing ActorNoticePosition.pad through a typed long pointer was

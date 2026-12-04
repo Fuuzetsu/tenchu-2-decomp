@@ -81,6 +81,17 @@ canonical loader text (192-byte frame, 92 differing words). The T1 typed-member
 access precedent does not resolve this range schedule. Evidence is
 .build/mission-notice-member-20261204/evidence.json; no source change is adopted.
 
+Reusing the cast-table value for the full sight radius recovers the loader's
+copy scratch registers but moves the table value from V0 to T1, breaking the
+already exact cast filter. The record encoder's padding-only inline helper
+removes the original kill spill and changes the frame to 120 bytes. A byte-sized
+alphabet-index temporary with modulo 64 retains the common name pointer's
+three-reference spill tie and changes the output loop. All three are rejected;
+evidence is .build/remaining-allocation-followup-20261204/evidence.json. The
+tracked fourteen-word record draft and its exact 968-byte suffix are unchanged.
+Continue from the pointer/copy allocation constraints, preserving the matched
+cast filter and encoding suffix; these source forms do not resolve them.
+
 The record allocation follow-up rules out sharing the name address and return
 seed in one scalar: its long lifetime assigns S7 and adds masks. Using the name
 pointer for termination protects it from spilling but assigns S0; pointer-based
