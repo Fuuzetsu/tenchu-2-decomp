@@ -1,5 +1,67 @@
 # Provenance
 
+## Specialized particles, trails, fragments and screen blending (2026-12-05)
+
+Starting at a06c189, 117 GAME/TRIAL function instances in 56 distinct sources
+receive recorded reviews: blood/surface particles, weapon/line trails, fragments,
+specialized sprite callbacks and emitters, paper/wind/ambient particles, screen
+blending and the resident story-sprite helper. GAME contributes 65 instances and
+33,396 text bytes; TRIAL contributes 52 and 25,820, totaling 59,216 exact bytes.
+Authority is the original JP images pinned in config/images.json and their
+matching implementations, callers and data. Individual notes, source/image
+hashes, the rejected fuse simplification, ownership extents and link evidence
+are in .build/specialized-effects-humanisation-20261205/. Changed actor/item/story
+callers receive interface names; they are not extra complete-controller reviews.
+
+Movement dust/splash/bubble, dispersing red/green/gray/puff, impact/weapon spark
+and four paper-motion modes follow their sprite choices and callbacks. Restorative
+health/antidote/breath modes are established by item and swimming callers. Their
+original fallback branches stay unchanged: unknown movement modes take the bubble
+branch without reading velocity; unknown spark values still leave the frame
+unset; only mode 3 selects one puff, but all eight random dispersing offsets are
+still initialized. TRIAL retains the empty smoke callback and healing entry.
+Because a nonnull motion callback replaces generic integration, the empty smoke
+callback also leaves the constructor's particle ages unchanged. No campaign
+implementation or lifetime fix is inserted.
+
+Weapon trails keep sixteen ring entries with one reserved, pre-expiration color
+calculation and in-place widening of the next stored pair. Line trails cap count
+at 47 while continuing to write slot 47; drawing only reaches slot 46. Named limits
+document this distinction. The fixed 64 model-fragment system retains one-based
+face thresholds, the unused midpoint computation, six RNG samples all overwriting
+triangle.u0, original uninitialized UVs/padding, negative-depth acceptance and
+post-draw matrix/velocity updates. Blood retains cached floor in VECTOR.pad,
+unchecked wall-cache and slope accesses, future-step landing, two-pass fading and
+all age/radius/RNG order. The phase alternating velocity and start delays is now
+BloodBurstPhase, with its original zero initializer and both GP references.
+
+Screen blending retains tick -8 and pattern -1 initial values. Named five patterns
+fill exactly 64 ten-byte cells; each has one delay and four corner delays. Invalid
+patterns leave the cells untouched even though the drawing wrapper caches the
+invalid value. Scratchpad addresses, screen chunk selection, elapsed < 9 gating,
+STP/page ordering, byte narrowing and work pointers remain unchanged. The story
+sprite helper still saves full-width scales into shorts before restoration.
+Six new unit instances across three sources own 24 initialized file bytes and
+1,280 BSS bytes. Real linked definitions retain exact addresses/extents, and both
+screen grids lie within the original startup clear ranges. No adjacent padding
+or unknown effect payload interval is claimed.
+
+The fuse emitter's one-iteration loop has an increment/test and index-derived age
+in the matching compiler output and original bytes. Removing that loop and using
+one direct burst changes 428 bytes to 376 under the pinned profile; the candidate
+is rejected. The original loop remains visible, with no profile/extent exception.
+T1 comparison is read-only ../tenchu-decomp/src/main.exe/effect.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its BloodType/GoreType/ExplosionType layouts
+and per-particle phase/brightness semantics differ from T2's four-slot surface
+payload and contact dispatcher. No T1 types, phase names or implementation are
+imported, and no sibling repository is changed.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. The dormant blood fixture tool
+receives a symbol-name update only and is not run. Unknown projected-quad/effect
+fields, other item/story/movie code, wider ownership and three overlay source-form
+debts remain open. SDK implementations and asset bytes stay outside recovery.
+
 ## Effect, texture and weather review (2026-12-05)
 
 Starting at e55c055, 94 GAME/TRIAL function instances in 37 distinct source files

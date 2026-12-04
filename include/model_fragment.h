@@ -4,6 +4,8 @@
 #include "effect.h"
 #include "model.h"
 
+enum { MODEL_FRAGMENT_COUNT = 64 };
+
 typedef struct ModelFragment {
     int is_quad;
     MATRIX matrix;
@@ -14,7 +16,7 @@ typedef struct ModelFragment {
 
 typedef struct ModelFragments {
     short count, gravity;
-    ModelFragment fragments[64];
+    ModelFragment fragments[MODEL_FRAGMENT_COUNT];
 } ModelFragments;
 
 typedef struct FragmentEffect {

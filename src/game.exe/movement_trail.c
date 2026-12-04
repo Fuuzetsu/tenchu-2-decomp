@@ -7,13 +7,13 @@ void SpawnMovementTrail(VECTOR *position, SVECTOR *velocity, int kind)
     SpriteEffect *sprites;
     int i;
 
-    if (kind == 0 && WeatherEnabled)
+    if (kind == MOVEMENT_TRAIL_DUST && WeatherEnabled)
         return;
     sprites = CreateSpriteEffect();
     sprites->parent = 0;
     sprites->position = *(EffectPosition *)position;
     sprites->gravity = 0;
-    if (kind == 0)
+    if (kind == MOVEMENT_TRAIL_DUST)
     {
         sprites->velocity.vx = -velocity->vx >> 1;
         sprites->velocity.vy = 0;
@@ -32,7 +32,7 @@ void SpawnMovementTrail(VECTOR *position, SVECTOR *velocity, int kind)
         }
         sprites->count = 8;
     }
-    else if (kind == 1)
+    else if (kind == MOVEMENT_TRAIL_SPLASH)
     {
         sprites->velocity.vx = -velocity->vx >> 1;
         sprites->velocity.vy = 0;

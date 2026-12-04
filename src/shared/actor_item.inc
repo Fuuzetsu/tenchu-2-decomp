@@ -176,15 +176,15 @@ void ControlCurrentActorItem(void)
             {
             case ITEM_HEALING_POTION:
                 UseActorHealingPotion(CurrentActor);
-                SpawnActorHealing(CurrentActor, 0);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_HEALTH);
                 break;
             case ITEM_ANTIDOTE:
                 UseActorAntidote(CurrentActor);
-                SpawnActorHealing(CurrentActor, 1);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_ANTIDOTE);
                 break;
             case ITEM_HEALING_RICE:
                 UseActorHealingRice(CurrentActor);
-                SpawnActorHealing(CurrentActor, 0);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_HEALTH);
                 break;
             }
             if (CurrentActor != PlayerActor)
@@ -235,7 +235,7 @@ void ControlCurrentActorItem(void)
                 CurrentActor->max_health = 150;
                 CurrentActor->health = 150;
                 CurrentActor->flags &= ~ACTOR_POISONED;
-                SpawnActorHealing(CurrentActor, 0);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_HEALTH);
                 PlayActorSound(0, 1);
             }
         }

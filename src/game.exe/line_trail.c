@@ -40,8 +40,9 @@ short UpdateLineTrail(LineTrail *trail, ScreenPoint *point)
     if (!point)
         trail->finished = 1;
     else {
+        /* Once saturated, the final slot is still written but remains undrawn. */
         trail->points[trail->count] = *point;
-        if (trail->count < 47)
+        if (trail->count < LINE_TRAIL_POINT_COUNT - 1)
             trail->count++;
     }
     return trail->count;

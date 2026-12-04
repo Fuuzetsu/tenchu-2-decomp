@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,235 distinct game C sources, six assembly sources and their shared headers
+all 1,238 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,23 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The specialized-effect review now records 117 GAME/TRIAL function instances in
+56 distinct sources, retaining 59,216 matching text bytes. Blood/surface particles,
+trails, model fragments, sprite callbacks/emitters, paper/wind, ambient effects,
+screen blending and the story-sprite helper have individual notes. Movement,
+colored-smoke, restorative, paper and spark modes now have names at their callers.
+Trail/fragment capacities, screen grid/pattern identities and corner delays are
+explicit. Six new owners add 24 file bytes and 1,280 BSS bytes for the alternating
+blood burst phase and two screen-blend workspaces/state records. Original hidden
+last line-trail slot, in-place ribbon widening, repeated fragment UV writes,
+unchecked slopes/depths, particle RNG and TRIAL's empty smoke/healing entries stay
+intact. A direct single-burst fuse emitter loses the original loop and 52 bytes,
+so it is rejected. Evidence is .build/specialized-effects-humanisation-20261205/.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format for
+302 Python files pass. Continue item controllers, story/movie code, unresolved
+storage and the three overlay source-form debts. Caller naming is interface work,
+not another claim to have fully reviewed all actor/item/story controllers.
 
 The effect/texture/weather review now records 94 GAME/TRIAL function instances
 in 37 distinct sources, retaining 32,052 matching text bytes. Archive slots,

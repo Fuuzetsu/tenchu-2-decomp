@@ -18,9 +18,9 @@ void *UseActorTeleport(Actor *actor)
     object->owner = actor;
     object->target.actor = FindTeleportTarget(actor, 16000);
     if (object->target.actor)
-        SpawnActorPaper(PlayerActor, 2);
+        SpawnActorPaper(PlayerActor, PAPER_EFFECT_BURST);
     else {
-        SpawnActorPaper(PlayerActor, 3);
+        SpawnActorPaper(PlayerActor, PAPER_EFFECT_SCATTERED);
         object->target.actor = 0;
     }
     return object;

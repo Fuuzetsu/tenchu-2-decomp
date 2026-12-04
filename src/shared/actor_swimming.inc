@@ -532,7 +532,7 @@ void ControlCurrentActorSwimming(void)
         else if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
         {
             RestoreActorBreath(CurrentActor);
-            SpawnActorHealing(CurrentActor, 2);
+            SpawnActorHealing(CurrentActor, HEALING_EFFECT_BREATH);
         }
         break;
     }

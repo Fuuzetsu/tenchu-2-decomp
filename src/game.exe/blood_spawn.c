@@ -33,13 +33,13 @@ void SpawnBlood(VECTOR *position, short yaw, int speed, int gravity)
         points->color_step.vz = 0;
         points->blend = 0;
     }
-    BloodPhase = (BloodPhase + 1) & 1;
+    BloodBurstPhase = (BloodBurstPhase + 1) & 1;
     blood = CreateBloodEffect();
     blood->parent = 0;
-    GetMoveSpeed(&blood->velocity[0], speed + (unsigned short)BloodPhase * 32 - rand() % half, 0, yaw - 160);
-    GetMoveSpeed(&blood->velocity[1], speed + (unsigned short)BloodPhase * 32 - rand() % half, 0, yaw + 160);
-    GetMoveSpeed(&blood->velocity[2], speed + (unsigned short)BloodPhase * 32 - rand() % half, 0, yaw - 320);
-    GetMoveSpeed(&blood->velocity[3], speed + (unsigned short)BloodPhase * 32 - rand() % half, 0, yaw + 320);
+    GetMoveSpeed(&blood->velocity[0], speed + (unsigned short)BloodBurstPhase * 32 - rand() % half, 0, yaw - 160);
+    GetMoveSpeed(&blood->velocity[1], speed + (unsigned short)BloodBurstPhase * 32 - rand() % half, 0, yaw + 160);
+    GetMoveSpeed(&blood->velocity[2], speed + (unsigned short)BloodBurstPhase * 32 - rand() % half, 0, yaw - 320);
+    GetMoveSpeed(&blood->velocity[3], speed + (unsigned short)BloodBurstPhase * 32 - rand() % half, 0, yaw + 320);
     blood->lifetime = 180;
     blood->gravity = gravity;
     for (j = 0; j < 4; j++)
@@ -47,9 +47,9 @@ void SpawnBlood(VECTOR *position, short yaw, int speed, int gravity)
     i = rand() & 3;
     for (j = 0; j <= i; j++)
     {
-        blood->velocity[j].vy = -half - (unsigned short)BloodPhase * 32 - rand() % half;
+        blood->velocity[j].vy = -half - (unsigned short)BloodBurstPhase * 32 - rand() % half;
         blood->position[j] = *position;
-        blood->age[j] = -j - (unsigned short)BloodPhase * 4;
+        blood->age[j] = -j - (unsigned short)BloodBurstPhase * 4;
         blood->radial.radius[j] = rand() % 200 + 150;
     }
 }

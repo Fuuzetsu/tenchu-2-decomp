@@ -75,7 +75,7 @@ MAIN_SYMBOLS = {
     "SpawnImpactParticles": IMPACT,
     "SpawnDirectionalBlood": DIRECTED,
     "SpawnNarrowImpactParticles": NARROW,
-    "BloodPhase": PHASE,
+    "BloodBurstPhase": PHASE,
     "VectorNormalS": NORMAL,
     "InitPointBurst": POINT,
     "PointBurstWeights": TABLES,
@@ -137,9 +137,9 @@ def setup(machines, count, seed=1, phase=0, symbols=MAIN_SYMBOLS):
         expected[address - 8] = bytearray(b"\x69" * 8 + data + b"\x96" * 8)
     base = symbols["WeatherEnabled"] - 8
     region = expected[base]
-    end = symbols["BloodPhase"] + 12
+    end = symbols["BloodBurstPhase"] + 12
     region.extend(bytes((i * 17 + 71) & 255 for i in range(end - base - len(region))))
-    word(expected, symbols["BloodPhase"], phase)
+    word(expected, symbols["BloodBurstPhase"], phase)
     expected[symbols["PointBurstWeights"] - 8] = bytearray(
         get(machines[0], symbols["PointBurstWeights"] - 8, 256)
     )
@@ -218,14 +218,14 @@ def blood(
         half(expected, payload + 0xE2, 0)
     word(
         expected,
-        symbols["BloodPhase"],
-        (integer(expected, symbols["BloodPhase"], "<I") + 1) & 1,
+        symbols["BloodBurstPhase"],
+        (integer(expected, symbols["BloodBurstPhase"], "<I") + 1) & 1,
     )
     payload = construct(expected, active, 8, 9, events, symbols=symbols) + 12
     word(expected, payload + 0x94, 0)
     for j, offset in enumerate((-160, 160, -320, 320)):
         value = random15(expected, events, symbols=symbols)
-        phase = integer(expected, symbols["BloodPhase"], "<H")
+        phase = integer(expected, symbols["BloodBurstPhase"], "<H")
         forward = short(speed + phase * 32 - remainder(value, spread))
         angle = short(yaw + offset)
         target = payload + 0x40 + j * 8
@@ -240,7 +240,7 @@ def blood(
     count = random15(expected, events, symbols=symbols) & 3
     for j in range(count + 1):
         value = random15(expected, events, symbols=symbols)
-        phase = integer(expected, symbols["BloodPhase"], "<H")
+        phase = integer(expected, symbols["BloodBurstPhase"], "<H")
         half(
             expected,
             payload + 0x42 + j * 8,

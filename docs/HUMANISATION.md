@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,235 distinct game C files and six distinct assembly
+The manifest currently owns 1,238 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -393,6 +393,21 @@ the review scope, not completed humanisation.
   other item controllers remain separate reviews. Pool/interface coverage overlaps
   earlier increments, so these counts are not an additive humanisation total.
 
+- Specialized effects and screen blending: 117 GAME/TRIAL instances cover
+  blood/drops/pools/ripples, trails, fragments, sprite callbacks/emitters,
+  paper/wind/ambient particles and screen effects. Appearance and restorative
+  modes now have names at actor/item/story callers. The 16-slot weapon ring
+  retains its count limit of 15; the 48-slot line trail still writes its last
+  slot without drawing it. Fragment construction retains six RNG samples written
+  into the same UV field. Blood burst phase, fixed fragment count, 8-by-8 screen
+  grid, pattern identities and corner delays now have explicit roles. Six new
+  owners add 24 file bytes and 1,280 BSS bytes. TRIAL's smoke callback and healing
+  entry stay empty; the callback also bypasses generic sprite aging. Original
+  unknown fields, unchecked slopes/depths, partial writes, RNG/packet ordering
+  and story-sprite scale truncation remain. The original single-iteration fuse
+  loop stays: straight-line setup loses 52 bytes. Complete item/story controllers
+  and wider storage remain separate work.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -402,7 +417,8 @@ the review scope, not completed humanisation.
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Descriptor/path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage/image capacities, default font sprite allocation and remaining state. Card/save/boot controllers and other executable functions are separate scopes. |
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename-buffer capacity and other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
-| Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Specialized blood/fragment/trail/particle controllers and other items; unidentified texture/weather fields and wider storage remain separate. Pool/interface reviews overlap earlier increments. |
+| Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
+| Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -411,8 +427,9 @@ The per-function notes and source hashes are recorded in
 `.build/trial-menu-humanisation-20261205/function-review.json`,
 `.build/trial-menu-resident-humanisation-20261205/function-review.json`,
 `.build/standalone-menu-humanisation-20261205/function-review.json`,
-`.build/card-save-boot-humanisation-20261205/function-review.json` and
-`.build/effect-weather-humanisation-20261205/function-review.json`; source
+`.build/card-save-boot-humanisation-20261205/function-review.json`,
+`.build/effect-weather-humanisation-20261205/function-review.json` and
+`.build/specialized-effects-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

@@ -17,7 +17,7 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
     ModelHeader *header = model->header;
     ModelFace *face;
     int i, face_number, random, column, row;
-    int fragment_count = 64;
+    int fragment_count = MODEL_FRAGMENT_COUNT;
 
     system = valloc(sizeof(*system));
     fragment = system->fragments;

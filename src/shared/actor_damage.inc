@@ -248,7 +248,7 @@ void ControlCurrentActorDamage(void)
                 CurrentActorMotion->loop = -(damage + 8);
                 GetMoveSpeed(CurrentActorVelocity, -(damage * 5 / 2 + 80), 0,
                              CurrentActorRotation->vy += angle);
-                SpawnHitSparks(&ActorCollisions[CurrentActor->hit_collision].position, 0);
+                SpawnHitSparks(&ActorCollisions[CurrentActor->hit_collision].position, HIT_SPARK_IMPACT);
                 PlayActorVoice(CurrentActor, 3);
                 return;
             }
@@ -328,7 +328,7 @@ void ControlCurrentActorDamage(void)
                 CurrentActorMotion->loop = -(damage + 8);
                 GetMoveSpeed(CurrentActorVelocity, -(damage * 5 / 2 + 80), 0,
                              CurrentActorRotation->vy += angle);
-                SpawnHitSparks(&point, 0);
+                SpawnHitSparks(&point, HIT_SPARK_IMPACT);
                 PlayActorVoice(CurrentActor, 3);
                 RumbleActor(CurrentActor == PlayerActor ? CurrentActor : attacker, 2, 2);
                 return;
@@ -348,7 +348,7 @@ void ControlCurrentActorDamage(void)
         point.vx = (point.vx + ActorCollisions[CurrentActor->hit_collision].position.vx) / 2;
         point.vy = (point.vy + ActorCollisions[CurrentActor->hit_collision].position.vy) / 2;
         point.vz = (point.vz + ActorCollisions[CurrentActor->hit_collision].position.vz) / 2;
-        SpawnHitSparks(&point, 1);
+        SpawnHitSparks(&point, HIT_SPARK_WEAPON);
         PlayActorVoice(attacker, damage < 20 ? 4 : 5);
         RumbleActor(CurrentActor == PlayerActor ? CurrentActor : attacker, 4, 1);
     }
@@ -374,7 +374,7 @@ void ControlCurrentActorDamage(void)
                 ResurrectActor(CurrentActor, attacker);
             else
             {
-                SpawnActorHealing(CurrentActor, 0);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_HEALTH);
                 CurrentActor->health = CurrentActor->max_health;
             }
             return;
@@ -406,7 +406,7 @@ void ControlCurrentActorDamage(void)
                 ResurrectActor(CurrentActor, attacker);
             else
             {
-                SpawnActorHealing(CurrentActor, 0);
+                SpawnActorHealing(CurrentActor, HEALING_EFFECT_HEALTH);
                 CurrentActor->health = CurrentActor->max_health;
             }
             return;

@@ -21,11 +21,11 @@ void UpdateWeaponTrail(WeaponTrail *trail, TrailPoint *point)
         return;
     }
     trail->points[trail->next] = *point;
-    trail->next = (trail->next + 1) & 15;
-    if (trail->count < 15)
+    trail->next = (trail->next + 1) & (WEAPON_TRAIL_POINT_COUNT - 1);
+    if (trail->count < WEAPON_TRAIL_POINT_COUNT - 1)
         trail->count++;
     else
-        trail->oldest = (trail->oldest + 1) & 15;
+        trail->oldest = (trail->oldest + 1) & (WEAPON_TRAIL_POINT_COUNT - 1);
 }
 
 void DrawWeaponTrail(Effect *effect)
@@ -46,18 +46,18 @@ void DrawWeaponTrail(Effect *effect)
                 trail->finished = 1;
         }
         else
-            trail->oldest = (trail->oldest + 1) & 15;
+            trail->oldest = (trail->oldest + 1) & (WEAPON_TRAIL_POINT_COUNT - 1);
         if (trail->count > 0)
             trail->count--;
         trail->age = 0;
     }
     if (trail->count >= 2)
     {
-        for (index = (trail->oldest + 1) & 15;
-             ((index + 1) & 15) != trail->next; index = next)
+        for (index = (trail->oldest + 1) & (WEAPON_TRAIL_POINT_COUNT - 1);
+             ((index + 1) & (WEAPON_TRAIL_POINT_COUNT - 1)) != trail->next; index = next)
         {
             first = &trail->points[index];
-            next = (index + 1) & 15;
+            next = (index + 1) & (WEAPON_TRAIL_POINT_COUNT - 1);
             second = &trail->points[next];
             WeaponTrailQuad.x0 = first->x0;
             WeaponTrailQuad.y0 = first->y0;

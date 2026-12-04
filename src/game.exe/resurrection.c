@@ -128,7 +128,7 @@ void ControlResurrection(ItemSlot *slot)
         } else if (object->ticks == 15) {
             position = *(VECTOR *)object->part.coord.coord.t;
             position.vy -= 500;
-            SpawnDispersingSmoke(&position, &object->velocity, 2);
+            SpawnDispersingSmoke(&position, &object->velocity, DISPERSING_SMOKE_GRAY);
         }
     } else {
         if (MissionStats->objective == MISSION_OBJECTIVE_WEAKEN ||

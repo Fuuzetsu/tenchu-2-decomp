@@ -71,7 +71,7 @@ void UpdateStoryCommands(int frame)
                 break;
             case STORY_DUST - 1:
                 GetMoveSpeed(&velocity, -128, 0, StoryEffectCursor->heading);
-                SpawnMovementTrail(&StoryEffectCursor->position, &velocity, 0);
+                SpawnMovementTrail(&StoryEffectCursor->position, &velocity, MOVEMENT_TRAIL_DUST);
                 break;
             case STORY_WATER_SPRAY - 1:
             case STORY_WATER_SPRAY_ALT - 1:
@@ -96,7 +96,7 @@ void UpdateStoryCommands(int frame)
                 direction.vx = 0;
                 direction.vy = -32;
                 direction.vz = 0;
-                SpawnDispersingSmoke(&StoryEffectCursor->position, &direction, 2);
+                SpawnDispersingSmoke(&StoryEffectCursor->position, &direction, DISPERSING_SMOKE_GRAY);
                 break;
             case STORY_EXPLOSION - 1:
                 SpawnExplosion(&StoryEffectCursor->position, 1);

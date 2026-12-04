@@ -165,7 +165,7 @@ void ControlCurrentActorReady(void)
             }
             else
             {
-                SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 0);
+                SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, MOVEMENT_TRAIL_DUST);
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_MOVEMENT_START);
             }
         }

@@ -2571,7 +2571,7 @@
         "SpawnBlood"
       ],
       "gp_externs": [
-        "BloodPhase"
+        "BloodBurstPhase"
       ]
     },
     {
@@ -6585,6 +6585,31 @@
         "size": 216,
         "symbol": "ExplosionSprites"
       }
+    },
+    {
+      "source": "src/game.exe/blood_burst_phase.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d130",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/screen_blend_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d120",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/screen_blend_cells.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c4b90",
+        "size": 640,
+        "symbol": "ScreenBlendCells"
+      }
     }
   ],
   "game/event.bin": [
@@ -9159,7 +9184,7 @@
         "SpawnBlood"
       ],
       "gp_externs": [
-        "BloodPhase"
+        "BloodBurstPhase"
       ]
     },
     {
@@ -14286,6 +14311,31 @@
         "address": "0x800b9978",
         "size": 216,
         "symbol": "ExplosionSprites"
+      }
+    },
+    {
+      "source": "src/game.exe/blood_burst_phase.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72604",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/screen_blend_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725fc",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/screen_blend_cells.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b94d0",
+        "size": 640,
+        "symbol": "ScreenBlendCells"
       }
     }
   ],

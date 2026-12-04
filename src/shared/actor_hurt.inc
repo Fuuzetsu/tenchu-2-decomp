@@ -228,7 +228,7 @@ void ControlCurrentActorHurt(void)
         if ((short)(CurrentActorMotion->count % 5) == 0 && (rand() & 1))
         {
             PlayActorVoice(CurrentActor, ACTOR_SOUND_UNDERWATER_BUBBLES);
-            SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, 2);
+            SpawnMovementTrail(CurrentActorPosition, CurrentActorVelocity, MOVEMENT_TRAIL_BUBBLES);
         }
         if (CurrentActorMotion->loop > 0)
         {

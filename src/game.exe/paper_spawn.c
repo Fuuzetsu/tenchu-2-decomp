@@ -23,7 +23,7 @@ void SpawnActorPaper(Actor *actor, int kind)
         setVector(&quads->corners[1], 80, -80, 0);
         setVector(&quads->corners[2], -80, 80, 0);
         setVector(&quads->corners[3], 80, 80, 0);
-        if (kind == 0) {
+        if (kind == PAPER_EFFECT_OUTWARD) {
             for (j = 0; j < 8; j++) {
                 quads->offsets[j].vx = (rand() & 2047) - 1024;
                 quads->offsets[j].vz = (rand() & 2047) - 1024;
@@ -37,7 +37,7 @@ void SpawnActorPaper(Actor *actor, int kind)
             quads->lifetime = 30;
             quads->age = 0;
             quads->motion = UpdateOutwardPaper;
-        } else if (kind == 1) {
+        } else if (kind == PAPER_EFFECT_RISING) {
             for (j = 0; j < 8; j++) {
                 quads->offsets[j].vy = -(rand() & 2047) + 512;
                 quads->rotation[j].vx = rand() & 4095;
@@ -49,7 +49,7 @@ void SpawnActorPaper(Actor *actor, int kind)
             quads->motion = UpdateRisingPaper;
             quads->age = 0;
             quads->lifetime = 120;
-        } else if (kind == 2) {
+        } else if (kind == PAPER_EFFECT_BURST) {
             position = GetModelWorldPoint(&actor->model->parts[2].coord, 0);
             quads->position = *position;
             for (j = 0; j < 8; j++) {

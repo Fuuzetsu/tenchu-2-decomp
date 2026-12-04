@@ -22,13 +22,13 @@ void DrawPatternedScreenBlend(short intensity, short pattern, short blend, int d
     rect->w = 40;
     rect->h = 30;
     packet = (POLY_G4 *)GsGetWorkBase();
-    for (row = 0; row < 8; row++) {
-        for (column = 0; column < 8; column++) {
+    for (row = 0; row < SCREEN_BLEND_GRID_HEIGHT; row++) {
+        for (column = 0; column < SCREEN_BLEND_GRID_WIDTH; column++) {
             setPolyG4(quad);
             setXYWH(quad, rect->x, rect->y, rect->w, rect->h);
             level = ClampInt(0, 255, intensity - cell->delay * 8);
             for (corner = 0; corner < 4; corner++)
-                color[corner] = ClampInt(0, 255, level - cell->corner[corner] * 8);
+                color[corner] = ClampInt(0, 255, level - cell->corner_delay[corner] * 8);
             setRGB0(quad, color[0], color[0], color[0]);
             setRGB1(quad, color[1], color[1], color[1]);
             setRGB2(quad, color[2], color[2], color[2]);

@@ -439,7 +439,7 @@ contact_result:
             midpoint.vx = (contact->position.vx + other->position.vx) / 2;
             midpoint.vy = (contact->position.vy + other->position.vy) / 2;
             midpoint.vz = (contact->position.vz + other->position.vz) / 2;
-            SpawnHitSparks(&midpoint, 0);
+            SpawnHitSparks(&midpoint, HIT_SPARK_IMPACT);
             other->owner->motion.loop = -5;
             CurrentActorMotion->loop = -5;
             goto next_contact;

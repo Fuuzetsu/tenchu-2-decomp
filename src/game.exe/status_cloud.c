@@ -55,13 +55,13 @@ void ControlStatusCloud(ItemSlot *slot)
 
             if (collision_kind == 10)
                 SpawnDispersingSmoke((VECTOR *)object->part.coord.coord.t,
-                    &object->velocity, 2);
+                    &object->velocity, DISPERSING_SMOKE_GRAY);
             else if (collision_kind == 28)
                 SpawnDispersingSmoke((VECTOR *)object->part.coord.coord.t,
-                    &object->velocity, 1);
+                    &object->velocity, DISPERSING_SMOKE_GREEN);
             else
                 SpawnDispersingSmoke((VECTOR *)object->part.coord.coord.t,
-                    &object->velocity, 0);
+                    &object->velocity, DISPERSING_SMOKE_RED);
         }
         if (object->ticks < 65)
             if (object->ticks > 32)

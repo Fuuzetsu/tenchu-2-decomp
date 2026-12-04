@@ -10,7 +10,7 @@ void SpawnHitSparks(VECTOR *position, int impact)
     sprites->velocity.vy = 0;
     sprites->velocity.vz = 0;
     sprites->gravity = 0;
-    if (impact == 0)
+    if (impact == HIT_SPARK_IMPACT)
     {
         sprites->size[0][0] = 2048;
         sprites->size[0][1] = 2048;
@@ -18,7 +18,7 @@ void SpawnHitSparks(VECTOR *position, int impact)
         sprites->size[1][1] = 512;
         sprites->frames[0] = &HitSparkSprite;
     }
-    else if (impact == 1)
+    else if (impact == HIT_SPARK_WEAPON)
     {
         sprites->size[0][0] = 1536;
         sprites->size[0][1] = 1536;

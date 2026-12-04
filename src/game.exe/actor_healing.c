@@ -32,13 +32,13 @@ void SpawnActorHealing(Actor *actor, int mode)
                 sprites->age[j] = -j * 16;
             sprites->spin = 0;
             sprites->motion = DrawHealingSpriteEffect;
-            if (mode == 0)
+            if (mode == HEALING_EFFECT_HEALTH)
             {
                 sprites->color_step.vx = 2;
                 sprites->color_step.vy = 0;
                 sprites->color_step.vz = 16;
             }
-            else if (mode == 1)
+            else if (mode == HEALING_EFFECT_ANTIDOTE)
             {
                 sprites->color_step.vx = 2;
                 sprites->color_step.vy = 16;
@@ -71,13 +71,13 @@ void SpawnActorHealing(Actor *actor, int mode)
     points->height = 2;
     points->gravity = 0;
     points->lifetime = 32;
-    if (mode == 0)
+    if (mode == HEALING_EFFECT_HEALTH)
     {
         points->color[0] = 96;
         points->color[1] = 96;
         points->color[2] = 128;
     }
-    else if (mode == 1)
+    else if (mode == HEALING_EFFECT_ANTIDOTE)
     {
         points->color[0] = 96;
         points->color[1] = 128;

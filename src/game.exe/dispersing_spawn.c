@@ -17,7 +17,7 @@ void SpawnDispersingSmoke(VECTOR *position, VECTOR *velocity, int kind)
     sprites->size[0][1] = 512;
     sprites->size[1][0] = 4608;
     sprites->size[1][1] = 4608;
-    if (kind == 3)
+    if (kind == DISPERSING_SMOKE_PUFF)
     {
         sprites->frames[0] = &SmokePuffSprite;
         sprites->count = 1;
@@ -29,13 +29,13 @@ void SpawnDispersingSmoke(VECTOR *position, VECTOR *velocity, int kind)
     }
     sprites->frame_count = 1;
     sprites->lifetime = 64;
-    if (kind == 0)
+    if (kind == DISPERSING_SMOKE_RED)
     {
         sprites->color[0] = 64;
         sprites->color[1] = 48;
         sprites->color[2] = 48;
     }
-    else if (kind == 1)
+    else if (kind == DISPERSING_SMOKE_GREEN)
     {
         sprites->color[0] = 48;
         sprites->color[1] = 64;

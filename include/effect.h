@@ -8,6 +8,35 @@ enum SmokeKind {
     SMOKE_DUST, SMOKE_LARGE, SMOKE_FAST, SMOKE_PUFF, SMOKE_LONG_PUFF
 };
 
+enum MovementTrailKind {
+    MOVEMENT_TRAIL_DUST, MOVEMENT_TRAIL_SPLASH, MOVEMENT_TRAIL_BUBBLES
+};
+
+enum DispersingSmokeKind {
+    DISPERSING_SMOKE_RED, DISPERSING_SMOKE_GREEN,
+    DISPERSING_SMOKE_GRAY, DISPERSING_SMOKE_PUFF
+};
+
+enum HealingEffectKind {
+    HEALING_EFFECT_HEALTH, HEALING_EFFECT_ANTIDOTE, HEALING_EFFECT_BREATH
+};
+
+enum PaperEffectKind {
+    PAPER_EFFECT_OUTWARD, PAPER_EFFECT_RISING,
+    PAPER_EFFECT_BURST, PAPER_EFFECT_SCATTERED
+};
+
+enum HitSparkKind {
+    HIT_SPARK_IMPACT, HIT_SPARK_WEAPON
+};
+
+/* Weapon trails reserve one ring slot; line trails stop advancing their count
+ * before the last slot, but continue overwriting that slot on later updates. */
+enum {
+    WEAPON_TRAIL_POINT_COUNT = 16,
+    LINE_TRAIL_POINT_COUNT = 48
+};
+
 enum BloodContact {
     BLOOD_AIR, BLOOD_WALL, BLOOD_GROUND, BLOOD_WATER, BLOOD_SUBMERGED
 };
@@ -177,7 +206,7 @@ typedef struct ScreenPoint {
 } ScreenPoint;
 
 typedef struct LineTrail {
-    ScreenPoint points[48];
+    ScreenPoint points[LINE_TRAIL_POINT_COUNT];
     unsigned char color[3], pad;
     SVECTOR color_step;
     short blend, finished, count;
@@ -193,7 +222,7 @@ typedef struct ProjectedQuadEffect {
 
 typedef struct WeaponTrail {
     /* The same ribbon payload is used for projectile and transformation trails. */
-    TrailPoint points[16];
+    TrailPoint points[WEAPON_TRAIL_POINT_COUNT];
     short age, interval, oldest, next, finished, count;
 } WeaponTrail;
 
@@ -224,7 +253,7 @@ extern Effect **EffectFreeCursor;
 extern char EffectArchivePath[];
 extern short EffectImagesPending;
 extern short WeatherEnabled;
-extern int BloodPhase;
+extern int BloodBurstPhase;
 extern void (*WeatherAfterUpdate)(void);
 extern void (*EffectDrawFunctions[EFFECT_HANDLER_COUNT])(Effect *);
 
