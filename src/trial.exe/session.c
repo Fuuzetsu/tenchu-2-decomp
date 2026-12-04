@@ -11,7 +11,7 @@ void RunTrialSession(void)
         SESSION_EXIT, SESSION_MENU, SESSION_EDITOR, SESSION_PLAYTEST, SESSION_PLAY
     };
     short state = SESSION_MENU;
-    int entry_mode = 0, result;
+    int entry_mode = TRIAL_MENU_TITLE, result;
 
     LoadTrialMenu();
     ResetTrialMissionData();
@@ -34,7 +34,7 @@ void RunTrialSession(void)
             break;
         case SESSION_EDITOR:
             if (RunTrialMapEditor() == -1) {
-                entry_mode = 0;
+                entry_mode = TRIAL_MENU_TITLE;
                 state = SESSION_MENU;
                 LoadTrialMenu();
             } else {
@@ -56,7 +56,7 @@ void RunTrialSession(void)
                 state = SESSION_MENU;
                 UpdateTrialMissionRecord();
                 LoadTrialMenu();
-                entry_mode = 3;
+                entry_mode = TRIAL_MENU_RESULTS;
             }
             break;
         }

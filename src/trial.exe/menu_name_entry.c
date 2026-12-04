@@ -20,7 +20,7 @@ int UpdateTrialNameEntry(void)
 
     SetNameEntryTextColor(0, 0, 0);
     result = TRIAL_MENU_NAME_ENTRY;
-    layout = TrialMenuPage6Layout;
+    layout = TrialMenuKeyboardLayout;
     if (TrialMenuInitializePage) {
         TrialMenuTextCursor = GetTrialMenuTextEnd(TrialMenuName, TrialMenuNameLength);
         TrialMenuKeyboardFirst = 0;
@@ -40,10 +40,10 @@ int UpdateTrialNameEntry(void)
             if (TrialMenuTextCursor > 0) {
                 /* Deletion shifts the whole 64-byte workspace, even when the
                  * edited field's capacity is shorter. */
-                for (i = TrialMenuTextCursor; i < 64; i++)
+                for (i = TrialMenuTextCursor; i < TRIAL_MENU_NAME_BYTES; i++)
                     TrialMenuName[i - 2] = TrialMenuName[i];
-                TrialMenuName[62] = 0x81;
-                TrialMenuName[63] = 0x40;
+                TrialMenuName[TRIAL_MENU_NAME_BYTES - 2] = 0x81;
+                TrialMenuName[TRIAL_MENU_NAME_BYTES - 1] = 0x40;
                 TrialMenuTextCursor -= 2;
             }
         } else {
@@ -89,29 +89,30 @@ int UpdateTrialNameEntry(void)
         result = TRIAL_MENU_RETURN_PREVIOUS;
         TrialMenuNameAccepted = 1;
     } else if (TrialMenuPressedInput & PAD_RIGHT) {
-        TrialMenuKeyboardSelection = previous_selection - 5;
+        TrialMenuKeyboardSelection = previous_selection - TRIAL_KEYBOARD_ROWS;
         if (TrialMenuKeyboardSelection < 0)
             TrialMenuKeyboardSelection = previous_selection;
         else if (TrialMenuKeyboardSelection < TrialMenuKeyboardFirst)
-            TrialMenuKeyboardFirst -= 5;
+            TrialMenuKeyboardFirst -= TRIAL_KEYBOARD_ROWS;
     } else if (TrialMenuPressedInput & PAD_LEFT) {
-        TrialMenuKeyboardSelection = previous_selection + 5;
-        if (TrialMenuKeyboardSelection >= TrialMenuFontGlyphCount / 5 * 5 + 5)
+        TrialMenuKeyboardSelection = previous_selection + TRIAL_KEYBOARD_ROWS;
+        if (TrialMenuKeyboardSelection >=
+            TrialMenuFontGlyphCount / TRIAL_KEYBOARD_ROWS * TRIAL_KEYBOARD_ROWS + TRIAL_KEYBOARD_ROWS)
             TrialMenuKeyboardSelection = previous_selection;
         else if (TrialMenuKeyboardSelection >= TrialMenuFontGlyphCount)
             TrialMenuKeyboardSelection = TrialMenuFontGlyphCount - 1;
-        if (TrialMenuKeyboardSelection >= TrialMenuKeyboardFirst + 65)
-            TrialMenuKeyboardFirst += 5;
+        if (TrialMenuKeyboardSelection >= TrialMenuKeyboardFirst + TRIAL_KEYBOARD_VISIBLE_GLYPHS)
+            TrialMenuKeyboardFirst += TRIAL_KEYBOARD_ROWS;
     } else if (TrialMenuPressedInput & PAD_UP) {
-        TrialMenuKeyboardSelection = (short)((short)previous_selection / 5) * 5
-            + ((short)previous_selection + 4) % 5;
+        TrialMenuKeyboardSelection = (short)((short)previous_selection / TRIAL_KEYBOARD_ROWS) * TRIAL_KEYBOARD_ROWS
+            + ((short)previous_selection + 4) % TRIAL_KEYBOARD_ROWS;
         if (TrialMenuKeyboardSelection >= TrialMenuFontGlyphCount)
             TrialMenuKeyboardSelection = TrialMenuFontGlyphCount - 1;
     } else if (TrialMenuPressedInput & PAD_DOWN) {
-        TrialMenuKeyboardSelection = (short)((short)previous_selection / 5) * 5
-            + ((short)previous_selection + 1) % 5;
+        TrialMenuKeyboardSelection = (short)((short)previous_selection / TRIAL_KEYBOARD_ROWS) * TRIAL_KEYBOARD_ROWS
+            + ((short)previous_selection + 1) % TRIAL_KEYBOARD_ROWS;
         if (TrialMenuKeyboardSelection >= TrialMenuFontGlyphCount)
-            TrialMenuKeyboardSelection = (short)(TrialMenuKeyboardSelection / 5) * 5;
+            TrialMenuKeyboardSelection = (short)(TrialMenuKeyboardSelection / TRIAL_KEYBOARD_ROWS) * TRIAL_KEYBOARD_ROWS;
     } else if (TrialMenuPressedInput & MENU_BUTTON_R1) {
         PlaySoundEffect(5, 127);
         if (!TrialMenuName[TrialMenuTextCursor]) {
@@ -156,28 +157,31 @@ int UpdateTrialNameEntry(void)
 
     DrawBackground(TrialMenuPageBackground, 2047);
     DrawSprite(&TrialMenuNameSprite, 2);
-    TrialMenuPage6Layout[0].x = 104
-        - (TrialMenuKeyboardSelection - TrialMenuKeyboardFirst) / 5 * 18;
-    TrialMenuPage6Layout[0].y = (TrialMenuKeyboardSelection - TrialMenuKeyboardFirst) % 5 * 18 - 21;
+    TrialMenuKeyboardLayout[0].x = 104
+        - (TrialMenuKeyboardSelection - TrialMenuKeyboardFirst) / TRIAL_KEYBOARD_ROWS * 18;
+    TrialMenuKeyboardLayout[0].y =
+        (TrialMenuKeyboardSelection - TrialMenuKeyboardFirst) % TRIAL_KEYBOARD_ROWS * 18 - 21;
     for (i = 6; i < 11; i++)
-        TrialMenuPage6Layout[i].r = TrialMenuPage6Layout[i].g = TrialMenuPage6Layout[i].b = 64;
+        TrialMenuKeyboardLayout[i].r = TrialMenuKeyboardLayout[i].g = TrialMenuKeyboardLayout[i].b = 64;
     i = TrialMenuKeyboardCategory;
     if (i == TRIAL_KEYBOARD_KANJI)
         i = TRIAL_KEYBOARD_KANJI_INDEX;
     i += 6;
-    TrialMenuPage6Layout[i].r = TrialMenuPage6Layout[i].g = TrialMenuPage6Layout[i].b = 160;
+    TrialMenuKeyboardLayout[i].r = TrialMenuKeyboardLayout[i].g = TrialMenuKeyboardLayout[i].b = 160;
     if (TrialMenuKeyboardCategory == TRIAL_KEYBOARD_KANJI) {
-        for (i = 0; i < TrialMenuFontGlyphCount - TrialMenuKeyboardFirst && i < 65; i++)
+        for (i = 0; i < TrialMenuFontGlyphCount - TrialMenuKeyboardFirst &&
+                    i < TRIAL_KEYBOARD_VISIBLE_GLYPHS; i++)
             DrawMenuGlyph(GetTrialMenuFontCode(i + TrialMenuKeyboardFirst),
-                          96 - i / 5 * 18, i % 5 * 18 - 29, 0);
+                          96 - i / TRIAL_KEYBOARD_ROWS * 18, i % TRIAL_KEYBOARD_ROWS * 18 - 29, 0);
     } else {
-        for (i = 0; i < TrialMenuFontGlyphCount - TrialMenuKeyboardFirst && i < 65; i++)
+        for (i = 0; i < TrialMenuFontGlyphCount - TrialMenuKeyboardFirst &&
+                    i < TRIAL_KEYBOARD_VISIBLE_GLYPHS; i++)
             DrawMenuGlyph(TrialMenuFontCodes[i + TrialMenuKeyboardFirst],
-                          96 - i / 5 * 18, i % 5 * 18 - 29, 0);
+                          96 - i / TRIAL_KEYBOARD_ROWS * 18, i % TRIAL_KEYBOARD_ROWS * 18 - 29, 0);
     }
     DrawTrialMenuImageLayout(layout);
-    TrialMenuPage6Layout[4].flags = 0;
-    TrialMenuPage6Layout[5].flags = 0;
+    TrialMenuKeyboardLayout[4].flags = 0;
+    TrialMenuKeyboardLayout[5].flags = 0;
     DrawTrialMenuTextSpan(TrialMenuName, -120, -56, TrialMenuNameLength);
     /* The same full-width underscore marks the red cursor and black cells. */
     SetNameEntryTextColor(128, 64, 64);

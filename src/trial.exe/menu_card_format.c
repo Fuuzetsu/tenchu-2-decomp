@@ -19,7 +19,7 @@ static inline void DrawUnformattedCardNotice(char **messages, char *text)
 
 int UpdateTrialCardFormat(int copy_destination)
 {
-    char *choices[2] = {MenuCardChoices[0], MenuCardChoices[1]};
+    char *choices[2] = {MenuCardChoices[MENU_CARD_YES], MenuCardChoices[MENU_CARD_NO]};
     char **messages = TrialMenuCardMessages;
     char *question = messages[TRIAL_CARD_MESSAGE_FORMAT_PROMPT];
     GsSPRITE *sprite;

@@ -29,7 +29,7 @@ TrialMenuImageLayout TrialMenuSettingsLayout[6] = {
     {MENU_IMAGE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0}},
 };
 
-TrialMenuImageLayout TrialMenuPage6Layout[14] = {
+TrialMenuImageLayout TrialMenuKeyboardLayout[14] = {
     {MENU_IMAGE_SPRITE, 15, 0, 0, 2, 1, 0, 128, 128, 128, 0, {0, 0}},
     {MENU_IMAGE_SPRITE, 28, 0, 8, 3, 1, 0, 128, 128, 128, 0, {0, 0}},
     {MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP, 1, -140, -60, 3, 2, 0, 128, 128, 128, 0, {0, 0}},

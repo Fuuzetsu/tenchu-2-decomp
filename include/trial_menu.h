@@ -4,6 +4,21 @@
 #include "trial_editor.h"
 #include "graphics.h"
 
+enum {
+    TRIAL_MENU_SPRITE_COUNT = 68,
+    TRIAL_MENU_NAME_BYTES = 64,
+    TRIAL_KEYBOARD_ROWS = 5,
+    TRIAL_KEYBOARD_VISIBLE_GLYPHS = 65
+};
+
+/* Zero permits every character; the other values are actor IDs plus one. */
+enum TrialMissionCharacterOption {
+    TRIAL_CHARACTER_ANY = 0,
+    TRIAL_CHARACTER_RIKIMARU = 1,
+    TRIAL_CHARACTER_AYAME = 2,
+    TRIAL_CHARACTER_TATSUMARU = 3
+};
+
 /* The menu copies this entire 0x80-byte slice at mission offset 0x200.
  * Unassigned bytes keep their original storage and behavior. */
 typedef struct TrialMenuMissionSettings {
@@ -30,12 +45,12 @@ typedef struct TrialMenuImageLayout {
     unsigned char unknown0e[2];
 } TrialMenuImageLayout;
 extern TrialMenuImageLayout TrialMenuSaveListLayout[13], TrialMenuSettingsLayout[6];
-extern TrialMenuImageLayout TrialMenuPage6Layout[14];
+extern TrialMenuImageLayout TrialMenuKeyboardLayout[14];
 
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
 extern TrialMenuMissionSettings *TrialMenuSelectedSettings;
 extern char *TrialMenuSelectedPath;
-extern char TrialMenuMissionPath[], TrialMenuName[64], TrialMenuInitialName[8];
+extern char TrialMenuMissionPath[], TrialMenuName[TRIAL_MENU_NAME_BYTES], TrialMenuInitialName[8];
 extern GsSPRITE TrialMenuNameSprite;
 extern short TrialMenuNameLength, TrialMenuRecordIndex, TrialMenuRestoreStatus;
 extern short TrialMenuSettingsChanged;
@@ -46,8 +61,9 @@ extern short TrialMenuRepeatTicks, TrialMenuExitHeldTicks;
 extern unsigned short TrialMenuInput, TrialMenuPreviousInput, TrialMenuPressedInput;
 /* These are the card service flags consumed by the menu transition code. */
 extern unsigned int MenuCardFlags[2];
-extern GsIMAGE TrialMenuImages[68];
-extern GsSPRITE *TrialMenuSprites[68];
+/* Loading follows the archive count; only sprite teardown has a fixed bound. */
+extern GsIMAGE TrialMenuImages[];
+extern GsSPRITE *TrialMenuSprites[TRIAL_MENU_SPRITE_COUNT];
 extern GsBG *TrialMenuBackground, *TrialMenuPageBackground;
 extern char TrialMenuMusicPath[], TrialMenuBackgroundFormat[];
 extern char TrialMenuImageDirectory[], TrialMenuDefaultBackgroundPath[];
@@ -112,6 +128,7 @@ enum TrialMenuDialogResult {
     TRIAL_DIALOG_DECLINE = 2
 };
 extern short TrialMenuConfirmationInputDisabled;
+/* Missing-card paths also reset this shared choice to No. */
 extern short TrialMenuConfirmationChoice;
 extern char *TrialMenuConfirmationMessages[], *TrialMenuFileMessages[8];
 
@@ -170,7 +187,8 @@ enum TrialMenuSettingRow {
 enum {
     TRIAL_PRESET_COUNT = 32,
     TRIAL_PRESET_SET_COUNT = 16,
-    TRIAL_MISSION_LIST_ROWS = 4
+    TRIAL_MISSION_LIST_ROWS = 4,
+    TRIAL_SAVE_LIST_ROWS = 8
 };
 /* Preset missions 4..15 also gate the twelve editable maps. Completing a
  * first-set mission unlocks its partner sixteen entries later. */
@@ -258,7 +276,7 @@ enum TrialMenuSaveListPhase {
 };
 extern short TrialMenuSaveListIndex, TrialMenuSaveListPhase;
 extern short TrialMenuSaveListSelection, TrialMenuSaveListFirst;
-extern short TrialMenuSelectedList, TrialMenuCardWasMissing;
+extern short TrialMenuSelectedList;
 extern int TrialMenuSelectedPort, TrialMenuSaveListWait, TrialMenuTransitionStarted;
 
 void RunTrialSession(void);

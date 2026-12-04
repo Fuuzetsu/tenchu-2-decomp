@@ -3,7 +3,7 @@
 
 #include "graphics.h"
 
-/* The standalone menus cache 48 images; the editor's menu uses 68. */
+/* Standalone sprite teardown visits 48 slots; the trial menu visits 68. */
 #ifndef MENU_IMAGE_COUNT
 #define MENU_IMAGE_COUNT 48
 #endif
@@ -89,7 +89,8 @@ extern char MenuMovieModulePath[], TrialExecutablePath[];
 extern char TitleImageArchivePath[], OpeningMoviePath[], TitleMoviePath[];
 extern short TitleMovieFlags;
 extern MenuImageLayout TitleImageLayout[7];
-extern GsIMAGE MenuImages[MENU_IMAGE_COUNT];
+/* Loading follows the archive count without a capacity check. */
+extern GsIMAGE MenuImages[];
 extern GsSPRITE *MenuSprites[MENU_IMAGE_COUNT];
 extern GsBG *MenuBackground;
 extern GsSPRITE MenuHorizontalSlice, MenuVerticalSlice;

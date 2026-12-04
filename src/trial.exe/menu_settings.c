@@ -53,7 +53,7 @@ int UpdateTrialMissionSettings(void)
             PlaySoundEffect(2, 127);
             switch (TrialMenuSettingRow) {
             case TRIAL_SETTING_TITLE:
-                FillTrialMenuSpaces(TrialMenuName, 64);
+                FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
                 strncpy(TrialMenuName, settings->title, 32);
                 TrialMenuNameSprite = *GetTrialMenuSprite(29);
                 TrialMenuNameSprite.x = 0;
@@ -61,7 +61,7 @@ int UpdateTrialMissionSettings(void)
                 TrialMenuNameSprite.attribute |= 0x40000000;
                 break;
             case TRIAL_SETTING_AUTHOR:
-                FillTrialMenuSpaces(TrialMenuName, 64);
+                FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
                 strncpy(TrialMenuName, settings->author, 16);
                 TrialMenuNameSprite = *GetTrialMenuSprite(23);
                 TrialMenuNameSprite.x = 0;
@@ -69,7 +69,7 @@ int UpdateTrialMissionSettings(void)
                 TrialMenuNameSprite.attribute |= 0x40000000;
                 break;
             case TRIAL_SETTING_PASSWORD:
-                FillTrialMenuSpaces(TrialMenuName, 64);
+                FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
                 strncpy(TrialMenuName, settings->password, 8);
                 TrialMenuNameSprite = *GetTrialMenuSprite(24);
                 TrialMenuNameSprite.x = 0;
@@ -135,22 +135,22 @@ int UpdateTrialMissionSettings(void)
                 if (!(TrialMenuPressedInput & PAD_LEFT)) {
                     if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                         settings->character_option = (settings->character_option + 1) % 4;
-                        if (settings->character_option == 2 && !SaveState->records[1][0].time_tenths)
-                            settings->character_option = 3;
+                        if (settings->character_option == TRIAL_CHARACTER_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                            settings->character_option = TRIAL_CHARACTER_TATSUMARU;
                     } else {
                         settings->character_option = (settings->character_option + 1) % 3;
-                        if (settings->character_option == 2 && !SaveState->records[1][0].time_tenths)
-                            settings->character_option = 0;
+                        if (settings->character_option == TRIAL_CHARACTER_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                            settings->character_option = TRIAL_CHARACTER_ANY;
                     }
                 } else {
                     if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                         settings->character_option = (settings->character_option + 3) % 4;
-                        if (settings->character_option == 2 && !SaveState->records[1][0].time_tenths)
-                            settings->character_option = 1;
+                        if (settings->character_option == TRIAL_CHARACTER_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                            settings->character_option = TRIAL_CHARACTER_RIKIMARU;
                     } else {
                         settings->character_option = (settings->character_option + 2) % 3;
-                        if (settings->character_option == 2 && !SaveState->records[1][0].time_tenths)
-                            settings->character_option = 1;
+                        if (settings->character_option == TRIAL_CHARACTER_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                            settings->character_option = TRIAL_CHARACTER_RIKIMARU;
                     }
                 }
                 break;

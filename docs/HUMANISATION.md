@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,140 distinct game C files and six distinct assembly
+The manifest currently owns 1,164 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -336,19 +336,34 @@ the review scope, not completed humanisation.
   this read-through does not count them as completed humanisation. Resident
   paths/card caches and other menu storage remain outside this increment.
 
-## Module review coverage
+- Resident trial menus: fifty menu, session and mission-file functions have
+  recorded source reviews. Keyboard geometry/layout, one-based character
+  restrictions, repeat inputs and save-list identities now have names. The
+  missing-card write and confirmation choice share address `80083f3a`; removing
+  the misleading CardWasMissing alias exposes the original reset to No. Stale
+  list accesses, whole-workspace name deletion, unchecked font/text operations,
+  format-failure acknowledgement returning ACCEPT and title/record edge behavior
+  remain intact. Twenty-four owners add 666 file bytes and 1,092 BSS bytes for
+  retained state, paths/text constants, name/sprite workspaces and card filenames.
+  The image descriptor capacity stays unresolved: the shipped archive has 65
+  entries, while only sprite teardown establishes a 68-slot bound. Shared glyph
+  and raster helpers, other trial controllers and remaining storage are separate.
 
-| Module | Reviewed function scope | Remaining work in this module |
+## Function review coverage
+
+| Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, partial/write-only state and unexplained zero storage |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
+| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Descriptor/path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
 
-This table records completed module-wide read-throughs. Other reviewed increments
-above remain valid without claiming complete coverage of their parent modules.
+This table records completed read-throughs within the stated scopes. Other
+reviewed increments above remain valid without claiming complete parent modules.
 The per-function notes and source hashes are recorded in
-`.build/trial-editor-humanisation-20261205/function-review.json` and
-`.build/trial-menu-humanisation-20261205/function-review.json`; the source and
-provenance remain tracked even though generated evidence is ignored.
+`.build/trial-editor-humanisation-20261205/function-review.json`,
+`.build/trial-menu-humanisation-20261205/function-review.json` and
+`.build/trial-menu-resident-humanisation-20261205/function-review.json`; source
+and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
 

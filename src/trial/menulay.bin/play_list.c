@@ -183,7 +183,7 @@ process_transfers:
                 TrialMenuMissionCounts[TrialMenuPlayListIndex] = TRIAL_LIST_MISSING;
                 TrialMenuPlayListPhase = TRIAL_PLAY_LIST_SELECT;
                 TrialMenuPlayListSelection = 0;
-                TrialMenuCardWasMissing = 1;
+                TrialMenuConfirmationChoice = MENU_CARD_NO;
             } else if (MenuCardFlags[TrialMenuPlayListIndex - TRIAL_LIST_CARD_1] & MENU_CARD_IGNORE_UNFORMATTED) {
                 TrialMenuMissionCounts[TrialMenuPlayListIndex] = TRIAL_LIST_UNFORMATTED;
                 TrialMenuPlayListPhase = TRIAL_PLAY_LIST_SELECT;

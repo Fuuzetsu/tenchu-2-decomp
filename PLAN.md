@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,140 distinct game C sources, six assembly sources and their shared headers
+all 1,164 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,22 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Fifty resident trial menu/session/mission-file functions now have recorded
+source reviews covering 23,700 text bytes. The missing-card list writes at
+80083f3a reset the shared confirmation choice to No; the misleading separate
+CardWasMissing alias is removed. Keyboard layout/geometry, character options,
+repeat inputs and save-list identities are named without changing original
+ordering or edge behavior. Twenty-four owners add 666 file bytes and 1,092 BSS
+bytes for retained state, paths/text constants, the name workspace/sprite,
+sprite cache and card filenames. The shipped archive has 65 images but teardown
+visits 68 sprite slots; descriptor capacity remains unresolved and its public
+declaration is now unsized. Evidence is
+.build/trial-menu-resident-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Remaining trial storage includes descriptor/path/card-settings/wide-text bounds
+and unnamed constants. Continue the remaining gameplay/controller and standalone
+reviews, data ownership and the three overlay source-form debts.
 
 All 27 owned trial menu-overlay functions now have a recorded source review,
 covering previews, list/briefing/results pages, records, unlock codes and card

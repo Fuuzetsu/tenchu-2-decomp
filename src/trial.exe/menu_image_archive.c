@@ -1,5 +1,8 @@
-/* Shared archive ownership, with the editor's larger image cache. */
-#define MENU_IMAGE_COUNT 68
+#include "trial_menu.h"
+
+/* Only the sprite teardown uses this bound; loading follows the archive. */
+#undef MENU_IMAGE_COUNT
+#define MENU_IMAGE_COUNT TRIAL_MENU_SPRITE_COUNT
 #define SetMenuImageArchive SetTrialMenuImageArchive
 #define MenuImages TrialMenuImages
 #define MenuSprites TrialMenuSprites

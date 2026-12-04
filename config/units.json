@@ -11266,7 +11266,7 @@
         "TrialMenuSelectedSettings",
         "TrialMenuSelectedPath",
         "TrialMenuSelectedPort",
-        "TrialMenuCardWasMissing",
+        "TrialMenuConfirmationChoice",
         "TrialMenuPageBackground"
       ]
     },
@@ -13248,6 +13248,206 @@
         "address": "0x800bad18",
         "size": 128,
         "symbol": "TrialMissionSettingsData"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726cc",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_repeat_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726e2",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_page_flags.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726e4",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_name_length_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726ec",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_name_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x726f0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_transition_wait_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72740",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_font_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72748",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_file_save_mode.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72754",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_settings_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72760",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_keyboard_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7276a",
+        "size": 14
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_card_activity_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72720",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_card_vblank_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72784",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_background_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x728e4",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_page_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72b2c",
+        "size": 10
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_transition_started_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72b4c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_name_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c15e8",
+        "size": 64,
+        "symbol": "TrialMenuName"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_name_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c15c0",
+        "size": 36,
+        "symbol": "TrialMenuNameSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2400",
+        "size": 272,
+        "symbol": "TrialMenuSprites"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_card_filename_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c0240",
+        "size": 720,
+        "symbol": "TrialMenuCardFileNames"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_font_region_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x69184",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_background_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1644",
+        "size": 99
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_archive_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x16b8",
+        "size": 104
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_full_width_codes.c",
+      "functions": [],
+      "data": {
+        "start": "0x68af0",
+        "size": 256
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_digit_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x68ab8",
+        "size": 40
+      },
+      "sdata": {
+        "start": "0x726a4",
+        "size": 39
       }
     }
   ],

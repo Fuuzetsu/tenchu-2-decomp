@@ -14,7 +14,7 @@ static inline void SetConfirmationTextColor(int red, int green, int blue)
  * Each layout restores the text colour before the common panel draw. */
 int UpdateTrialConfirmation(char *message, char *detail, short *choice)
 {
-    char *choices[2] = {MenuCardChoices[0], MenuCardChoices[1]};
+    char *choices[2] = {MenuCardChoices[MENU_CARD_YES], MenuCardChoices[MENU_CARD_NO]};
     int i, result = TRIAL_DIALOG_PENDING;
     GsSPRITE *sprite;
 

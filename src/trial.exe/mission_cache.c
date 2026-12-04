@@ -16,10 +16,10 @@ void UpdateTrialMissionCache(int operation, short port, short index)
     if (operation == TRIAL_CACHE_REMOVE) {
         /* Compact every trailing slot, including unused entries. */
         for (i = index; i < 14; i++) {
-            TrialMenuMissionLists[port + 2][i] = TrialMenuMissionLists[port + 2][i + 1];
-            strncpy(TrialMenuCardFileNames[port][i], TrialMenuCardFileNames[port][i + 1], 24);
+            TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i] = TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i + 1];
+            strncpy(TrialMenuCardFileNames[port][i], TrialMenuCardFileNames[port][i + 1], sizeof(TrialMenuCardFileNames[0][0]));
         }
-        list = port + 2;
+        list = port + TRIAL_LIST_CARD_1;
         TrialMenuMissionCounts[list]--;
         MenuCardDirectoryCounts[port]--;
         MenuCardBlocksUsed[port]--;
@@ -27,7 +27,7 @@ void UpdateTrialMissionCache(int operation, short port, short index)
         if (port < 0) {
             CopyMissionSettings(TrialMenuSelectedSettings, &TrialEditorMissionData);
         } else {
-            CopyMissionSettings(&TrialMenuMissionLists[port + 2][index],
+            CopyMissionSettings(&TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][index],
                                 &TrialEditorMissionData);
         }
     }

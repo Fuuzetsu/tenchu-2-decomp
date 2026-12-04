@@ -176,7 +176,7 @@ int UpdateTrialMissionEditList(void)
                 SetEditMissionReadBuffer();
             } else {
                 TrialMenuEditListPhase = TRIAL_EDIT_LIST_PASSWORD;
-                FillTrialMenuSpaces(TrialMenuName, 64);
+                FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
                 TrialMenuNameSprite = *GetTrialMenuSprite(24);
                 TrialMenuNameSprite.x = 0;
                 TrialMenuNameSprite.y = -88;
@@ -259,7 +259,7 @@ process_transfers:
                 TrialMenuMissionCounts[TrialMenuEditListIndex] = TRIAL_LIST_MISSING;
                 TrialMenuEditListSelection = 0;
                 TrialMenuEditListPhase = TRIAL_EDIT_LIST_SELECT;
-                TrialMenuCardWasMissing = 1;
+                TrialMenuConfirmationChoice = MENU_CARD_NO;
             } else if (MenuCardFlags[TrialMenuEditListIndex - TRIAL_LIST_CARD_1] & MENU_CARD_IGNORE_UNFORMATTED) {
                 TrialMenuMissionCounts[TrialMenuEditListIndex] = TRIAL_LIST_UNFORMATTED;
                 TrialMenuEditListPhase = TRIAL_EDIT_LIST_SELECT;

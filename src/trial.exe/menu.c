@@ -37,7 +37,7 @@ int RunTrialMenu(int entry_mode)
             LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
             PlayXaTrack(3);
             TrialMenuEntryMode = TRIAL_MENU_RECORD_NAME;
-            FillTrialMenuSpaces(TrialMenuName, 64);
+            FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
             strncpy(TrialMenuName, TrialMenuInitialName, 8);
             TrialMenuNameSprite = *GetTrialMenuSprite(23);
             TrialMenuNameSprite.y = -88;
@@ -87,7 +87,8 @@ int RunTrialMenu(int entry_mode)
             TrialMenuInput = 0;
         if (TrialMenuRepeatTicks >= 9) {
             TrialMenuRepeatTicks = 0;
-            TrialMenuPressedInput = TrialMenuInput & (~TrialMenuPreviousInput | 0xcf0);
+            TrialMenuPressedInput = TrialMenuInput &
+                (~TrialMenuPreviousInput | PAD_DIRECTIONS | MENU_BUTTON_L1 | MENU_BUTTON_R1);
         } else {
             TrialMenuPressedInput = TrialMenuInput & ~TrialMenuPreviousInput;
         }

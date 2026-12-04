@@ -1,5 +1,85 @@
 # Provenance
 
+## Resident trial menu review and shared confirmation state (2026-12-05)
+
+Starting at 503c1ea, fifty functions in 29 resident trial sources receive recorded
+reviews: all function-bearing src/trial.exe/menu*.c files, session.c and the
+mission record/cache/filename/title/card-title helpers. They retain 23,700 exact
+text bytes. Authority is JP TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e, together with
+its existing menulay consumers. Shared glyph/raster helpers and other resident
+controllers are not included in this fifty-function claim. Individual findings
+are recorded in .build/trial-menu-resident-humanisation-20261205/function-review.json.
+
+TrialMenuCardWasMissing and TrialMenuConfirmationChoice previously named the
+same halfword at 80083f3a. The former has only writes of one from the three list
+pages when a card is missing; dialogs use the latter as their retained Yes/No
+selection. All three writes now explicitly reset TrialMenuConfirmationChoice to
+MENU_CARD_NO. Its source definition replaces the misleading name in the existing
+card-list state unit, and the duplicate linker alias is removed. The actual
+shared location and initial value are unchanged; no independent missing flag
+is introduced. Link evidence checks the real definition at 80083f3a.
+
+The name-entry page establishes the KeyboardLayout identity, five-row traversal
+and 65 visible glyphs. Deletion still shifts the whole 64-byte workspace; adding
+a character still writes before clamping its cursor. Normal codes and kanji
+ranges retain their distinct byte-swapping rules, negative/empty-range edge
+behavior and category restoration. Space filling still writes a complete pair
+for an odd positive byte count. Centered and bounded text keep their distinct
+copy/terminator positions and unchecked capacities. ASCII expansion retains its
+128-entry conversion table, unsupported codes and unchecked high-byte indexing.
+
+Settings retain the 32-byte title versus 24 editable bytes, preset-gated maps,
+locked map changes, short-narrowed option dispatch and thirty-second time steps.
+Character restrictions use zero for any character and actor IDs plus one for a
+forced choice; Ayame still depends on a nonzero first record. Dispatcher input
+uses Select/Start bit tests, original pending-card guards and direction/L1/R1
+repeat bits. Fade/transition, old-version placement reset, record insertion,
+background/music and final presentation order remain unchanged.
+
+Save-list initialization still accesses the old list/card before correcting its
+index. Eight rows include the optional new-file row; stale-count clamping and
+both lower-bound checks remain. Transfers retain their lower page nibble,
+128-byte settings reads, count publication before completion and unchecked
+directory indices. The absent mission-read-error handler suppresses activity
+then resets. Format failure acknowledgement still returns ACCEPT. Mission cache
+compaction visits unused trailing slots through index fourteen; card-title
+copying can read author/password/record bytes beyond the 32-byte title. Filename
+collisions still increment the full word after only the initial ID is narrowed.
+
+Twenty file-data units add 666 bytes: 112 bytes of retained scalar/input/font
+state, two initial font RECTs (16), seven resource paths/formats (203), the
+ASCII conversion table (256), and ten full-width digit pointers/literals (79).
+The final digit alignment byte stays outside the source unit. Four BSS owners
+add 1,092 bytes: name workspace (64), complete name sprite (36), 68 cached sprite
+pointers (272) and two fifteen-entry 24-byte filename caches (720). Original
+workspace shifts, complete sprite copies, teardown loops and port/entry strides
+establish these extents; neighboring bytes are not absorbed. Real definitions
+and exact section extents are checked, including BSS within startup clearing.
+
+Static disc reads of o:\cdimage\trial\menu\tmenu.arc find 65 image entries,
+size 367,864 and SHA-256
+47a02f42e1b1f61b7ed3a81f4bdbab9f584362ae601dbf5c25efda46c58e3b46.
+The loader follows this count without a capacity check, while teardown visits
+68 sprite slots. Neither establishes the complete image descriptor allocation;
+public MenuImages/TrialMenuImages declarations become unsized and no descriptor
+owner is added. The font table archive is also read only for static metadata;
+both archives remain ignored assets. Resource hashes are recorded in
+.build/trial-menu-resident-humanisation-20261205/resource-metadata.json.
+
+Read-only T1 comparison uses ../tenchu-decomp revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, src/trial.exe/ReadTrialMenuPad.c and
+src/trial.exe/PopulateTrialKeyboard.c. T1's keyboard buffer is row-major and its
+polling interfaces differ from T2's column-wise code traversal. No implementation,
+type or capacity is imported. Mission path, card-settings caches, wide-text
+storage, descriptor bounds and remaining unnamed constants are still unresolved.
+All three overlay source-form debts remain open; SDK recovery stays excluded.
+
+Required check-all passes all thirteen exact images; test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. Definition, alias and span
+evidence is .build/trial-menu-resident-humanisation-20261205/evidence.json.
+No game runtime checks, generated outputs or assets are committed.
+
 ## Trial menu source review and retained state (2026-12-05)
 
 Starting at 8eafc62, all 27 owned functions in trial/menulay.bin receive a source

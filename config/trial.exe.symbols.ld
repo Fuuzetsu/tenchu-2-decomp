@@ -1072,7 +1072,6 @@ PROVIDE(TrialMenuSaveListPhase = 0x80083f5a);
 PROVIDE(TrialMenuSaveListSelection = 0x80083f5c);
 PROVIDE(TrialMenuSaveListFirst = 0x80083f5e);
 PROVIDE(TrialMenuSelectedList = 0x8008433c);
-PROVIDE(TrialMenuCardWasMissing = 0x80083f3a);
 PROVIDE(TrialMenuSelectedPort = 0x80083f10);
 PROVIDE(TrialMenuSaveListWait = 0x80083f40);
 PROVIDE(UpdateTrialResultsSave = 0x800d2ab8);
@@ -1289,7 +1288,7 @@ PROVIDE(TrialMenuFormatPhase = 0x80083f74);
 PROVIDE(MemCardFormat = 0x80075320);
 PROVIDE(TrialMenuSaveListLayout = 0x8007a3f0);
 PROVIDE(TrialMenuSettingsLayout = 0x8007a4c0);
-PROVIDE(TrialMenuPage6Layout = 0x8007a520);
+PROVIDE(TrialMenuKeyboardLayout = 0x8007a520);
 
 /* Mission file metadata and its sampled integrity check. */
 PROVIDE(MakeTrialMissionFileName = 0x80057270);
