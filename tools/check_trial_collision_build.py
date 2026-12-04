@@ -83,7 +83,7 @@ def initial_state(s):
         (CELL - 8, 48),
         (ALTERNATE - 8, 288),
         (s["TrialCollisionMap"] - 8, 288),
-        (s["TrialTerrainBuildScratch"] - 8, 20),
+        (s["TrialCollisionNodes"] - 8, 20),
     ):
         own(state, at, size)
     for name in (
@@ -95,7 +95,7 @@ def initial_state(s):
     ):
         own(state, s[name] - 8, 20)
         word(state, s[name], 0)
-    word(state, s["TrialTerrainBuildScratch"], 0)
+    word(state, s["TrialCollisionNodes"], 0)
     return state
 
 
@@ -310,16 +310,16 @@ class Expected(terrain.Expected):
     def build(self):
         count = self.count_nodes()
         output = self.memory("allocate", count * 16)
-        word(self.state, self.s["TrialTerrainBuildScratch"], output)
+        word(self.state, self.s["TrialCollisionNodes"], output)
         self.clear(output, count * 16)
-        output = self.value(self.s["TrialTerrainBuildScratch"], "<I")
+        output = self.value(self.s["TrialCollisionNodes"], "<I")
         for row in range(4):
             for column in range(4):
                 output += self.nodes(output, column, row) * 16
-        nodes = self.value(self.s["TrialTerrainBuildScratch"], "<I")
+        nodes = self.value(self.s["TrialCollisionNodes"], "<I")
         self.emit("objects", nodes, count)
         self.initialize(nodes, count)
-        self.publish(self.value(self.s["TrialTerrainBuildScratch"], "<I"), count)
+        self.publish(self.value(self.s["TrialCollisionNodes"], "<I"), count)
 
 
 def node_checks(machines, component, s):
@@ -575,7 +575,7 @@ def lifetime_checks(machines, component, s):
             oracle.build()
             oracle.check("BuildTrialCollisionMap", ())
             counts["maps"] += 1
-            nodes = oracle.value(s["TrialTerrainBuildScratch"], "<I")
+            nodes = oracle.value(s["TrialCollisionNodes"], "<I")
             counts["queries"] += query_checks(machines, s, state)
             oracle.install()
             for name in ("MapStaticObjects", "MapDynamicObjects", "MapObjectActions"):

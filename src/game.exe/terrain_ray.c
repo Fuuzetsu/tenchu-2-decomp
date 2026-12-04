@@ -30,6 +30,7 @@ VECTOR *TraceTerrainRay(VECTOR *position, SVECTOR *direction, short count)
                          TerrainRayPosition.vz, TERRAIN_HEIGHT_SURFACE) == TERRAIN_MISSING)
         return &TerrainRayPosition;
     submerged = (TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED;
+    /* The preflight sample is repeated; postdecrement permits count+1 steps. */
     do
     {
         if (GetTerrainHeight(TerrainRayPosition.vx, TerrainRayPosition.vy,
@@ -37,7 +38,7 @@ VECTOR *TraceTerrainRay(VECTOR *position, SVECTOR *direction, short count)
             goto blocked;
         if (submerged)
         {
-            if (!(TerrainCurrentNode->material & 0x200))
+            if (!(TerrainCurrentNode->material & TERRAIN_WATER))
                 goto blocked;
         }
         else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)

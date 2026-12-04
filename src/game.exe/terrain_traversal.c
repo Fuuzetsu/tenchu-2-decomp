@@ -40,12 +40,12 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
                 goto blocked;
             if (submerged)
             {
-                if (!(TerrainCurrentNode->material & 0x200))
+                if (!(TerrainCurrentNode->material & TERRAIN_WATER))
                     goto blocked;
             }
             else if ((TerrainCurrentNode->material & TERRAIN_CLASS_MASK) == TERRAIN_SUBMERGED)
                 goto blocked;
-            if (TerrainCurrentNode->division != 0)
+            if (TerrainCurrentNode->coverage_mask != TERRAIN_COVERAGE_EMPTY)
             {
                 count--;
                 TerrainTraversalPosition.vx += step.vx;
@@ -80,6 +80,7 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
         return 0;
 
     blocked:
+        /* A missing-cell return may retain an earlier cached node. */
         if (TerrainCurrentNode != 0)
         {
             TerrainTraversalPosition.vx -= step.vx;

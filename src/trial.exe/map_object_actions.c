@@ -45,8 +45,9 @@ void UpdateMapObjectActions(void)
                     MapDynamicObjects[target].position.vy - 500,
                     MapDynamicObjects[target].position.vz, 2);
                 if (TerrainCurrentNode) {
-                    TerrainCurrentNode->division = 0;
-                    TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
+                    TerrainCurrentNode->coverage_mask = TERRAIN_COVERAGE_EMPTY;
+                    TerrainCurrentNode->material = (unsigned char)MapObjectActionCount |
+                        TERRAIN_EFFECT | TERRAIN_MASKED_RECTANGLE;
                 }
                 MapObjectActions[i].state = 0;
                 MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
@@ -78,8 +79,9 @@ void UpdateMapObjectActions(void)
                 }
                 if (TerrainCurrentNode) {
                     TerrainCurrentNode->y = 0;
-                    TerrainCurrentNode->division = 0;
-                    TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
+                    TerrainCurrentNode->coverage_mask = TERRAIN_COVERAGE_EMPTY;
+                    TerrainCurrentNode->material = (unsigned char)MapObjectActionCount |
+                        TERRAIN_EFFECT | TERRAIN_MASKED_RECTANGLE;
                 }
                 MapObjectActions[i].state = 0;
                 MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;

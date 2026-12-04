@@ -51,7 +51,7 @@ void ControlCurrentActorJump(void)
         CurrentActorVelocity->vy > 0 &&
         CurrentAction != ACTOR_ACTION_JUMP_WALL_REBOUND && CurrentAction != ACTOR_ACTION_JUMP_TURN)
     {
-        TerrainOptions = 1;
+        TerrainOptions = TERRAIN_PROBE_WALL_REBOUND;
         wall = ProbeTerrain(CurrentActorPosition->vx,
             CurrentActorPosition->vy - (short)CurrentActor->height / 2,
             CurrentActorPosition->vz, (short)(CurrentActor->width + 300), 0);

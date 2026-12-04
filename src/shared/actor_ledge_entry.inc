@@ -103,7 +103,7 @@ short ControlCurrentActorLedge(void)
         }
         else if (valid == 2 && !(angle & 0x200) && center &&
                  (floors[0] > CurrentActorPosition->vy || floors[2] > CurrentActorPosition->vy) &&
-                 center->division == -1 && center->x2 - center->x1 >= 200 &&
+                 center->coverage_mask == TERRAIN_COVERAGE_FULL && center->x2 - center->x1 >= 200 &&
                  center->z2 - center->z1 >= 200)
             valid = LEDGE_SAMPLE_COUNT;
 

@@ -10,14 +10,14 @@ void BuildTrialCollisionMap(void)
     TerrainNode *node;
 
     count = CountTrialTerrainNodes();
-    TrialTerrainBuildScratch = valloc(count * sizeof(TerrainNode));
-    memset(TrialTerrainBuildScratch, 0, count * sizeof(TerrainNode));
-    node = TrialTerrainBuildScratch;
+    TrialCollisionNodes = valloc(count * sizeof(TerrainNode));
+    memset(TrialCollisionNodes, 0, count * sizeof(TerrainNode));
+    node = TrialCollisionNodes;
     for (row = 0; row < rows; row++) {
         for (column = 0; column < columns; column++)
             node += BuildTrialTerrainNodes(node, column, row);
     }
     /* Retail passes the allocated count, including any zero-filled spare nodes. */
-    InitTrialMapObjects(TrialTerrainBuildScratch, count);
-    PublishTrialCollisionMap(TrialTerrainBuildScratch, count);
+    InitTrialMapObjects(TrialCollisionNodes, count);
+    PublishTrialCollisionMap(TrialCollisionNodes, count);
 }

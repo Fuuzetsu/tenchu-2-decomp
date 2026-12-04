@@ -185,7 +185,7 @@ def initial_state(s):
         "PackedFiles",
         "FilePackSize",
         "TrialTerrainWorkspace",
-        "TrialTerrainBuildScratch",
+        "TrialCollisionNodes",
     ):
         word(state, s[name], 0)
     for name in (
@@ -398,7 +398,7 @@ class Expected:
                 i += 1
             self.bundle_free(self.value(s[archive], "<I"))
         for name in (
-            ("TrialTerrainWorkspace", "TrialTerrainBuildScratch")
+            ("TrialTerrainWorkspace", "TrialCollisionNodes")
             if full
             else ("TrialTerrainWorkspace",)
         ):
@@ -648,7 +648,7 @@ def add_chunks(oracle, count=2, scratch=True):
         model = oracle.leaf("CreateModelInstance", header)
         word(oracle.state, s["TrialTerrainModels"] + i * 4, model)
     if scratch:
-        word(oracle.state, s["TrialTerrainBuildScratch"], oracle.leaf("valloc", 384))
+        word(oracle.state, s["TrialCollisionNodes"], oracle.leaf("valloc", 384))
 
 
 def edge_checks(machines, component, s):
@@ -802,8 +802,8 @@ def checks(machines, component, s):
                 oracle.chunks()
                 oracle.check("FreeTrialTerrainModels")
                 counts["chunks"] += 1
-                oracle.leaf("vfree", oracle.value(s["TrialTerrainBuildScratch"], "<I"))
-                word(state, s["TrialTerrainBuildScratch"], 0)
+                oracle.leaf("vfree", oracle.value(s["TrialCollisionNodes"], "<I"))
+                word(state, s["TrialCollisionNodes"], 0)
     counts.update(edge_checks(machines, component, s))
     return dict(counts)
 

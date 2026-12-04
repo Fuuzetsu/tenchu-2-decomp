@@ -6216,6 +6216,14 @@
         "size": 12,
         "symbol": "MissionTargets"
       }
+    },
+    {
+      "source": "src/game.exe/terrain_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1a0",
+        "size": 2
+      }
     }
   ],
   "game/event.bin": [
@@ -9955,7 +9963,7 @@
         "TrialTerrainModelArchive",
         "TrialObjectModelArchive",
         "TrialTerrainWorkspace",
-        "TrialTerrainBuildScratch"
+        "TrialCollisionNodes"
       ]
     },
     {
@@ -10117,7 +10125,7 @@
         "BuildTrialCollisionMap"
       ],
       "gp_externs": [
-        "TrialTerrainBuildScratch"
+        "TrialCollisionNodes"
       ]
     },
     {
@@ -12941,6 +12949,22 @@
       "sdata": {
         "start": "0x72652",
         "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72638",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/collision_nodes_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72678",
+        "size": 4
       }
     }
   ],

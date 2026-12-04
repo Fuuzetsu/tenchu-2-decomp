@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,086 distinct game C files and six distinct assembly
+The manifest currently owns 1,088 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -284,6 +284,18 @@ the review scope, not completed humanisation.
   neighbors and equipment bit 0x80 retain their unresolved status. This reviews
   the main campaign/mission/preparation/results/failure controllers and their
   interfaces, not the internals of every actor, renderer or loaded overlay.
+
+- Terrain queries and coverage: the node's signed 4-by-4 mask replaces the
+  ambiguous division field. Flat holes stop the height search; masked-rectangle
+  holes allow later nodes. The wall-rebound option names its two corner-filter
+  exceptions. Cache retention on early misses, signed coordinate/shift behavior,
+  partial water tests and ray count/retreat differences stay explicit. Trial
+  footprint consumers retain their partial shape-bit tests and narrowing, and
+  collision publication still uses allocated capacity rather than emitted count.
+  The persistent allocation is now named TrialCollisionNodes. Three owners add
+  eight initialized bytes for its pointer and both terrain-effect gates. This
+  reviews common queries and the coverage/construction interface, not all trial
+  terrain rendering, catalog entries or actor controllers.
 
 ## Known source-recovery debt
 

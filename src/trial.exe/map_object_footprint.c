@@ -28,15 +28,15 @@ void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int colum
         return;
     if (kind == TRIAL_FOOTPRINT_CENTER) {
         mask = 0x0660;
-        ground->division = ~mask;
-        ground->material |= 0x4000;
+        ground->coverage_mask = ~mask;
+        ground->material |= TERRAIN_MASKED_RECTANGLE;
     } else if (kind == TRIAL_FOOTPRINT_STRIP) {
         if (rotation == 0 || rotation == 2)
             mask = 0x0ff0;
         else
             mask = 0x6666;
-        ground->division = ~mask;
-        ground->material |= 0x4000;
+        ground->coverage_mask = ~mask;
+        ground->material |= TERRAIN_MASKED_RECTANGLE;
     } else if (kind == TRIAL_FOOTPRINT_HALF) {
         if (rotation == 0)
             mask = 0x00ff;
@@ -46,8 +46,8 @@ void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int colum
             mask = 0xff00;
         else
             mask = 0xcccc;
-        ground->division = ~mask;
-        ground->material |= 0x4000;
+        ground->coverage_mask = ~mask;
+        ground->material |= TERRAIN_MASKED_RECTANGLE;
     }
     height -= TrialObjectDefinitions[model].heights.bytes.height * 10;
     if (height < -600)
@@ -55,8 +55,8 @@ void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int colum
     for (i = 0; i < count; i++) {
         if (nodes[i].x1 < x && x < nodes[i].x2 &&
             nodes[i].z1 < z && z < nodes[i].z2 && nodes[i].y == height) {
-            nodes[i].division = mask;
-            nodes[i].material |= 0x4000;
+            nodes[i].coverage_mask = mask;
+            nodes[i].material |= TERRAIN_MASKED_RECTANGLE;
             return;
         }
     }

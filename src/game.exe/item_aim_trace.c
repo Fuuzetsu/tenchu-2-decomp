@@ -29,7 +29,7 @@ VECTOR *TraceItemAim(VECTOR *position, SVECTOR *direction, short count)
                                   ItemAimTracePosition.vz, TERRAIN_HEIGHT_SURFACE);
         if (height == TERRAIN_MISSING)
             break;
-        if (TerrainCurrentNode->division != 0) {
+        if (TerrainCurrentNode->coverage_mask != TERRAIN_COVERAGE_EMPTY) {
             count--;
             ItemAimTracePosition.vx += step.vx;
             ItemAimTracePosition.vy += step.vy;

@@ -1,5 +1,65 @@
 # Provenance
 
+## Terrain queries, masks and persistent trial nodes (2026-12-05)
+
+Starting at d46cb6d, TerrainNode.division is renamed coverage_mask. The height
+query establishes a signed halfword at offset 14, sampled as a row-major 4-by-4
+grid with Z rows and X columns. Trial's node builder, object-footprint complements,
+neighbor masks and rectangle reduction corroborate that role. Full coverage stays
+signed -1; empty coverage stays zero. The new shape name for 0x4000 describes a
+masked flat rectangle: a zero sample permits later nodes, while shape zero ends
+the search. Existing partial 0x4000 tests still admit the 0xc000 Z-slope shape.
+Broken/sunken floors retain empty coverage and material class EFFECT plus this
+shape, including the original low-byte action-count sentinel.
+
+The common query keeps signed division by ten, short Y/row/column/span narrowing,
+exclusive X/Z upper bounds, unchecked mask shifts and unguarded slope divisions.
+Early cell rejection resets only TerrainMaterial, retaining node pointers and
+index. Later rejection records the old/selected node in TerrainLastNode before
+clearing TerrainCurrentNode. Base mode bypasses coverage/slope and leaves the
+index; a successful cached surface query publishes index zero. Relative height
+still subtracts the quantized short Y before scaling by ten.
+
+TERRAIN_PROBE_WALL_REBOUND names the sole option-bit producer in the jump
+controller. It bypasses corner material transitions and large flat step-ups;
+center transition, missing-floor and exact WATER rejection remain unchanged.
+The matrices' two-bit categories are not given speculative terrain identities.
+Ray queries retain partial WATER tests versus exact SUBMERGED classification,
+normalized and explicit steps, preflight cache use and signed counts. Trace's
+postdecrement still permits count+1 advances. Traverse and item aiming retain
+their zero-mask cell-exit branch and cache-dependent final retreat. No search
+clamp, cache reset, zero-divisor guard or presumed dead-branch removal is added.
+
+TrialTerrainBuildScratch becomes TrialCollisionNodes: publication leaves cell
+pointers inside this allocation until FreeTrialMap frees and nulls it. The
+builder still publishes allocated capacity, including zero-filled spare nodes,
+rather than its emitted count. Publication's chunk ordering, fifty-unit cell
+sorting sequence, unchecked 64-pointer height group and repeated truncated
+quarter increments remain intact. Footprint masks, strict containment, original
+unwritten-mask cases, edge clipping and rectangle search order are unchanged.
+
+Three new initialized owners add eight file bytes: TerrainEffectsDisabled at
+GAME 8008e9a0 and TRIAL 80083e38 (two bytes each), and TrialCollisionNodes at
+TRIAL 80083e78 (four bytes). All are originally zero; no new GAME gate writer,
+reset or allocation is introduced. Neighboring unexplained bytes stay unowned.
+The renamed symbol is updated in its linker binding, GP declarations and three
+legacy scripts. Those scripts receive name substitutions only and are not run.
+
+Read-only ../tenchu-decomp/src/main.exe/{CONFLICT.C,conflict.h} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides ComputeAreaLevel/GetAreaMapLevel
+comparison context. T1's inclusive bounds, added-one spans, unsigned mask test,
+index traversal and mode bits differ from T2. No T1 implementation, type or
+debug-symbol identity is imported.
+
+Evidence is .build/terrain-query-humanisation-20261205/: source hashes, exact
+linked owner spans, compiler-only field/size constants, remaining-span inventory
+and required logs. TerrainNode/Cell/Probe remain 16 bytes; mask offset is 14 and
+the sixteen-cell trial storage remains 272 bytes. All thirteen images compare
+exactly, and 51 build-tool tests plus Ruff lint/format for 302 Python files pass.
+Two new C files bring review scope to 1,088 without new function-match credit.
+Terrain rendering/catalog work and other controllers remain separate; all three
+source-form debts are still open. SDK recovery and runtime checks are excluded.
+
 ## Campaign, mission lifecycle and retained state (2026-12-05)
 
 Starting at 26d55e6, campaign dispatch and its gameplay scan use the existing

@@ -250,7 +250,7 @@ def initial_state(machine, theme, objective):
     # One action-controlled object and one decoration consume real source models.
     for row, column, kind in ((4, 5, 0), (23, 20, 1)):
         patch(state, s["TrialPackedMap"] + (row * 32 + column) * 2 + 1, bytes((kind,)))
-    for name in ("TrialTerrainWorkspace", "TrialTerrainBuildScratch", "CurrentTerrain"):
+    for name in ("TrialTerrainWorkspace", "TrialCollisionNodes", "CurrentTerrain"):
         word(state, s[name], 0)
     for name in ("TrialTerrainChunkCount", "TrialTerrainMergeFaces"):
         half(state, s[name], 0)
@@ -388,7 +388,7 @@ def ready_resources(machine):
         16,
     ):
         raise ValueError("published collision geometry differs")
-    nodes = value("TrialTerrainBuildScratch")
+    nodes = value("TrialCollisionNodes")
     cells = [
         struct.unpack("<6hI", get(machine, s["TrialCollisionMap"] + 16 + i * 16, 16))
         for i in range(16)
@@ -529,7 +529,7 @@ def main():
             read(machines[0], s[name], "<I")
             for name in (
                 "TrialTerrainWorkspace",
-                "TrialTerrainBuildScratch",
+                "TrialCollisionNodes",
                 "LastAllocation",
             )
         ):

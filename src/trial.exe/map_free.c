@@ -21,9 +21,9 @@ void FreeTrialMap(void)
         vfree(TrialTerrainWorkspace);
         TrialTerrainWorkspace = 0;
     }
-    if (TrialTerrainBuildScratch) {
-        vfree(TrialTerrainBuildScratch);
-        TrialTerrainBuildScratch = 0;
+    if (TrialCollisionNodes) {
+        vfree(TrialCollisionNodes);
+        TrialCollisionNodes = 0;
     }
     FreeTrialTerrainModels();
 }

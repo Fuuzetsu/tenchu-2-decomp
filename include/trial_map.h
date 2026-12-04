@@ -111,7 +111,8 @@ extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCo
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
 extern TrialTerrainLightSamples *TrialTerrainWorkspace;
-extern TerrainNode *TrialTerrainBuildScratch;
+/* Cells retain pointers into this allocated node array until FreeTrialMap. */
+extern TerrainNode *TrialCollisionNodes;
 extern TrialCollisionMapStorage TrialCollisionMap;
 extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
 extern unsigned char TrialTerrainLightBase[11];

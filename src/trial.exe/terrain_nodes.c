@@ -7,7 +7,7 @@
     node->z2 = z
 
 #define FINISH_NODE() \
-    node->division = -1; \
+    node->coverage_mask = TERRAIN_COVERAGE_FULL; \
     node++; \
     node_count++
 

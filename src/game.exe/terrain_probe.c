@@ -15,6 +15,7 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
     if (result->steps.all != 0 || result->height >= 2000)
         TerrainCurrentNode = 0;
     result->floor = GetTerrainHeight(x, y, z, TERRAIN_HEIGHT_UNCACHED);
+    /* The old center material remains the transition's source category. */
     if (TerrainBlockedTransitions[(category = (TerrainMaterial >> 12) & 3) |
                                   ((result->material >> 10) & 12)])
         result->floor = TERRAIN_MISSING;
@@ -39,13 +40,13 @@ TerrainProbe *ProbeTerrain(int x, int y, int z, short width, TerrainProbe *resul
         if (TerrainAvoidWater && (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             height = TERRAIN_MISSING;
         if (height == TERRAIN_MISSING ||
-            (!(TerrainOptions & 1) &&
+            (!(TerrainOptions & TERRAIN_PROBE_WALL_REBOUND) &&
              TerrainBlockedTransitions[((TerrainMaterial >> 12) & 3) + category * 4]))
         {
             result->blocked |= bit;
             continue;
         }
-        if (result->height < width * 4 && !(TerrainOptions & 1) &&
+        if (result->height < width * 4 && !(TerrainOptions & TERRAIN_PROBE_WALL_REBOUND) &&
             result->floor - height > 500 &&
             !((result->material | TerrainMaterial) & TERRAIN_SLOPED))
             result->blocked |= bit;

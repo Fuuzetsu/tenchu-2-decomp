@@ -9,7 +9,7 @@ int GetTerrainHeight(int x, int level, int z, short mode)
     int height;
     short column, row, query_y;
     short dx, dz, width, depth;
-    int division_x, division_z;
+    int subcell_x, subcell_z;
 
     TerrainMaterial = 0;
     x /= 10;
@@ -22,7 +22,7 @@ int GetTerrainHeight(int x, int level, int z, short mode)
                        (TerrainCurrentNode->dy > 0 ? TerrainCurrentNode->dy : 0) &&
             TerrainCurrentNode->x1 <= x && x < TerrainCurrentNode->x2 &&
             TerrainCurrentNode->z1 <= z && z < TerrainCurrentNode->z2 &&
-            TerrainCurrentNode->division == -1)
+            TerrainCurrentNode->coverage_mask == TERRAIN_COVERAGE_FULL)
             flags = 1;
     }
 
@@ -38,6 +38,8 @@ int GetTerrainHeight(int x, int level, int z, short mode)
         column = (x - CurrentTerrain->origin_x) / CurrentTerrain->cell_size;
         index = row * CurrentTerrain->columns + column;
         cell = &CurrentTerrain->cells[index];
+        /* This early miss resets only TerrainMaterial, retaining both node
+         * pointers and the previous index. Later misses clear the cache. */
         if (index < 0 || index >= CurrentTerrain->cell_count ||
             cell->nodes == 0 || cell->maximum < query_y)
             return TERRAIN_MISSING;
@@ -62,12 +64,12 @@ int GetTerrainHeight(int x, int level, int z, short mode)
         }
         dz = z - (unsigned short)node->z1;
         depth = (unsigned short)node->z2 - (unsigned short)node->z1;
-        division_z = dz * 4 / depth;
+        subcell_z = dz * TERRAIN_MASK_AXIS_CELLS / depth;
         dx = x - (unsigned short)node->x1;
         width = (unsigned short)node->x2 - (unsigned short)node->x1;
-        division_x = dx * 4 / width;
+        subcell_x = dx * TERRAIN_MASK_AXIS_CELLS / width;
         flags = node->material & TERRAIN_SHAPE_MASK;
-        if ((node->division >> (division_z * 4 + division_x)) & 1)
+        if ((node->coverage_mask >> (subcell_z * TERRAIN_MASK_AXIS_CELLS + subcell_x)) & 1)
         {
             height = node->y;
             switch (flags)
@@ -88,9 +90,11 @@ int GetTerrainHeight(int x, int level, int z, short mode)
                 break;
             }
         }
-        else if (flags == 0)
+        /* A flat hole terminates the search, unlike a masked rectangle. */
+        else if (flags == TERRAIN_FLAT)
             break;
     }
+    /* LastNode keeps the old or selected node even when this result rejects it. */
     TerrainLastNode = TerrainCurrentNode;
     if (level == TERRAIN_MISSING || (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
     {

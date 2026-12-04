@@ -6,17 +6,19 @@ void FinalizeTrialObjectSurfaces(TerrainNode *nodes, int count)
     TerrainNode *ground, *raised;
     int x, z;
 
+    /* Keep the bit test: it also admits Z slopes. The narrowing below skips
+     * empty and full masks without treating other high-bit masks as negative. */
     for (; i < count; i++) {
-        if (!(nodes[i].material & 0x4000) ||
-            (unsigned short)(nodes[i].division + 1) < 2)
+        if (!(nodes[i].material & TERRAIN_MASKED_RECTANGLE) ||
+            (unsigned short)(nodes[i].coverage_mask + 1) < 2)
             continue;
         ground = &nodes[i];
         raised = 0;
         x = ground->x1 + 100;
         z = ground->z1 + 100;
         for (j = i + 1; j < count; j++) {
-            if ((nodes[j].material & 0x4000) &&
-                (unsigned short)(nodes[j].division + 1) >= 2 &&
+            if ((nodes[j].material & TERRAIN_MASKED_RECTANGLE) &&
+                (unsigned short)(nodes[j].coverage_mask + 1) >= 2 &&
                 nodes[j].x1 < x && x < nodes[j].x2 &&
                 nodes[j].z1 < z && z < nodes[j].z2) {
                 raised = &nodes[j];
