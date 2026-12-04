@@ -48,6 +48,30 @@ Ruff lint/format checks for 302 Python files. SDK and humanisation coverage are
 unchanged. Continue matching GAME LoadMissionActors and the trial mission-edit
 list while the unused-storage convention remains unresolved.
 
+The edit-list compiler investigation now separates two effects. Expressing only
+the two preset-row RGB updates as comma expressions creates the loop font base
+before its byte intensity, but ordinary compilation still emits the unchanged
+5,076-byte draft. In a separate causal diagnostic, clearing the compiler's CSE
+state immediately after the selected title's RGB update, together with those
+row expressions, emits 5,072 bytes with only eleven differing words at
+800ce95c..800ce988. All other bytes agree, including the table/font registers,
+both count promotions and the original spill. This deliberately altered compiler
+state is **not a source match** and is not eligible for integration or coverage.
+The remaining eleven words concern selection-address materialization and title
+argument ordering. The selection address stays a HIGH expression through global
+allocation; the later jump2 dump replaces it with a copy of the earlier A2 value.
+Do not attribute that copy to CSE1. Recover the source control-flow or lifetime
+that accounts for these boundaries; a CSE reset alone is not that recovery.
+The complete evidence index is
+.build/edit-cse-row-observation-20261204/evidence.json.
+
+A short return declaration for DrawTrialMenuTextSpan also emits canonical text;
+its matched implementation already narrows the returned width. No declaration
+change is justified. Reusing one pointer for the table, font owner and title
+still fails, and disabling post-loop CSE for direct-count/row-color source
+changes allocations throughout. These comparisons add no match and leave the
+pinned compiler profile and tracked draft unchanged.
+
 Direct observation of the pinned compiler's allocator now confirms the loader's
 local quantities. The half-distance has four references and occupies allocation
 slots 24..58 in V0; the notice-clear address uses V0 at 18..20, and the first

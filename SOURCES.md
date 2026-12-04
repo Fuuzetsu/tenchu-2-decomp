@@ -1,5 +1,53 @@
 # Provenance
 
+## Mission-edit CSE and row-color lifetimes (2026-12-04)
+
+Starting at 20075f2, the evidence index
+.build/edit-cse-row-observation-20261204/evidence.json records six comparisons
+against hash-checked trial/menulay.bin, 800cdbf0/5,072 bytes. Source, object and
+text hashes distinguish ordinary source comparisons from deliberately altered
+compiler-state diagnostics. No tracked implementation or compiler profile changes.
+
+Changing only the two preset-row colors from inline calls to comma expressions
+emits canonical text identically. The loop optimizer now creates the font HIGH
+before the byte intensity; without another lifetime change, CSE still reuses
+the title font base. A separate GDB diagnostic calls the pinned compiler's
+new_basic_block once, before UID 2522 in post-loop CSE. This is an intentional
+compiler-state mutation, unlike the read-only allocator observer below; its
+output cannot count as matching source. On canonical source it emits 5,068 bytes.
+Combined with the row-color expressions it emits 5,072 bytes/frame 128, with only
+eleven differing words in 800ce95c..800ce988. All bytes outside that interval agree.
+Its text SHA-256 is
+810fd685027c171f96e4825b84ba4b8c9ee8ab1fb75efa8a8ca3e522fa2cbde6.
+The compiler executable is the same pinned cc1-281 identified below. Reproducers,
+full dumps and successful GDB logs remain in the two ignored
+.build/edit-cse-{reset,row}-observation-20261204/ directories.
+
+In that diagnostic, selection-address UID 2523 remains HIGH in cse2, combine,
+sched and greg. The jump2 dump instead copies the prior A2 address. This corrects
+the intermediate hypothesis that CSE1 had already replaced it. The final eleven
+differences also include the position of the title arguments; clearing CSE state
+does not recover a source boundary or its scheduling effects.
+
+The other comparisons remain rejected: one table/font/title working pointer
+emits 5,060 bytes, and direct count plus comma row colors with diagnostic
+-fno-rerun-cse-after-loop emits 5,080 bytes with widespread allocation changes.
+A caller-side short return for DrawTrialMenuTextSpan emits identical canonical
+text. Its existing int-return implementation in src/trial.exe/menu_text_draw.c
+already narrows the result; no prototype change follows from this comparison.
+Ordinary and -da objects agree for these four unmutated-compiler comparisons.
+
+Read-only T1 context at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+docs/matching-cookbook.md sections 3.5, 3.10 and 3.11,
+src/trial.exe/DrawTrialMissionList.c and src/main.exe/initialise_font.c.
+The notes explain ignored-return conflicts and the distinction between CSE,
+loop notes and later label removal; they do not establish the missing T2 source
+structure. No sibling implementation or type is imported. Cached GCC 2.8.1
+cse.c, global.c and local-alloc.c retain their previously recorded archive
+provenance. No game code is executed. Matching coverage remains 1,467 game C
+instances with 33 unmatched; fa3c95b's full implementation checks remain current.
+This documentation-only checkpoint is checked with git diff --check.
+
 ## Direct loader allocation observation (2026-12-04)
 
 At c847e94, GDB observes the pinned cc1-281 compiler while it compiles the
