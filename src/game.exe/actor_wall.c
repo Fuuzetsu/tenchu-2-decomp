@@ -3,6 +3,15 @@
 
 int abs(int value);
 
+enum {
+    WALL_SHORT_BLEND = -5,
+    WALL_EXIT_BLEND = -10,
+    WALL_SLIDE_SPEED = 30,
+    WALL_PEEK_EXIT_SPEED = 50,
+    WALL_POSE_BACKSTEP = 300,
+    WALL_SLIDE_PITCH = -105
+};
+
 void ControlCurrentActorWall(void)
 {
     SVECTOR move;
@@ -54,7 +63,7 @@ void ControlCurrentActorWall(void)
                 rotation->y = -angle;
             else
                 rotation->y = 0;
-            GetMoveSpeed(&move, -300, 0, angle);
+            GetMoveSpeed(&move, -WALL_POSE_BACKSTEP, 0, angle);
             CurrentActorMotion->motion->position->x = move.vx;
             CurrentActorMotion->motion->position->z = move.vz;
         }
@@ -69,7 +78,7 @@ void ControlCurrentActorWall(void)
             CurrentActionSpeed = 1;
             CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-            CurrentActorMotion->count = -5;
+            CurrentActorMotion->count = WALL_SHORT_BLEND;
             return;
         }
         if (CurrentActorMotion->loop == MOTION_LOOP_STOPPED)
@@ -100,7 +109,7 @@ void ControlCurrentActorWall(void)
                     }
                     CurrentActorMotion->mask = MOTION_MASK_ALL;
                     ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-                    CurrentActorMotion->count = -5;
+                    CurrentActorMotion->count = WALL_SHORT_BLEND;
                     return;
                 }
                 angle = (model->parts[0].rotation.vy >> 10) & 3;
@@ -116,7 +125,7 @@ void ControlCurrentActorWall(void)
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
                     CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
-                    model->parts[0].rotation.vx = -105;
+                    model->parts[0].rotation.vx = WALL_SLIDE_PITCH;
                     UpdateModelPart(&model->parts[0]);
                 }
             }
@@ -184,7 +193,7 @@ void ControlCurrentActorWall(void)
             CurrentActionSpeed = 1;
             CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-            CurrentActorMotion->count = -5;
+            CurrentActorMotion->count = WALL_SHORT_BLEND;
             return;
         }
         if (CurrentActorMotion->count >= 0)
@@ -205,13 +214,13 @@ void ControlCurrentActorWall(void)
                         UpdateMotion(CurrentActorMotion, CurrentAction = next);
                     }
                     if (CurrentInput & PAD_UP)
-                        GetMoveSpeed(CurrentActorVelocity, 30, 0, CurrentActorRotation->vy);
+                        GetMoveSpeed(CurrentActorVelocity, WALL_SLIDE_SPEED, 0, CurrentActorRotation->vy);
                     else if (CurrentInput & PAD_DOWN)
-                        GetMoveSpeed(CurrentActorVelocity, -30, 0, CurrentActorRotation->vy);
+                        GetMoveSpeed(CurrentActorVelocity, -WALL_SLIDE_SPEED, 0, CurrentActorRotation->vy);
                     else if (CurrentInput & PAD_LEFT)
-                        GetMoveSpeed(CurrentActorVelocity, 0, 30, CurrentActorRotation->vy);
+                        GetMoveSpeed(CurrentActorVelocity, 0, WALL_SLIDE_SPEED, CurrentActorRotation->vy);
                     else if (CurrentInput & PAD_RIGHT)
-                        GetMoveSpeed(CurrentActorVelocity, 0, -30, CurrentActorRotation->vy);
+                        GetMoveSpeed(CurrentActorVelocity, 0, -WALL_SLIDE_SPEED, CurrentActorRotation->vy);
                     yaw = model->parts[0].rotation.vy + CurrentActorRotation->vy;
                     yaw &= 0xfff;
                     CurrentActorPosition->vx += CurrentActorVelocity->vx;
@@ -285,21 +294,21 @@ void ControlCurrentActorWall(void)
         UpdateActorVelocity(-1);
         RecoverCurrentActor();
         CurrentActorMotion->mask = MOTION_MASK_ALL;
-        CurrentActorMotion->count = -5;
+        CurrentActorMotion->count = WALL_SHORT_BLEND;
         if (!(CurrentInput & PAD_UP))
             return;
         angle = CameraMode;
         if (action == ACTOR_ACTION_WALL_SLIDE_LEFT && angle == CAMERA_PEEK_RIGHT)
         {
             CurrentActor->model->parts[0].rotation.vy += 1024;
-            GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
+            GetMoveSpeed(CurrentActorVelocity, WALL_PEEK_EXIT_SPEED, 0, CurrentActorRotation->vy);
             action = ACTOR_ACTION_READY_DODGE_RIGHT;
             CurrentActorRotation->vy -= 1024;
         }
         else if (action == ACTOR_ACTION_WALL_SLIDE_RIGHT && angle == CAMERA_PEEK_LEFT)
         {
             CurrentActor->model->parts[0].rotation.vy -= 1024;
-            GetMoveSpeed(CurrentActorVelocity, 50, 0, CurrentActorRotation->vy);
+            GetMoveSpeed(CurrentActorVelocity, WALL_PEEK_EXIT_SPEED, 0, CurrentActorRotation->vy);
             action = ACTOR_ACTION_READY_DODGE_LEFT;
             CurrentActorRotation->vy += 1024;
         }
@@ -307,23 +316,23 @@ void ControlCurrentActorWall(void)
         {
             if (angle == CAMERA_WALL_RIGHT)
             {
-                GetMoveSpeed(CurrentActorVelocity, 0, -50, CurrentActorRotation->vy);
+                GetMoveSpeed(CurrentActorVelocity, 0, -WALL_PEEK_EXIT_SPEED, CurrentActorRotation->vy);
                 action = ACTOR_ACTION_READY_DODGE_RIGHT;
             }
             else if (angle == CAMERA_WALL_LEFT)
             {
-                GetMoveSpeed(CurrentActorVelocity, 0, 50, CurrentActorRotation->vy);
+                GetMoveSpeed(CurrentActorVelocity, 0, WALL_PEEK_EXIT_SPEED, CurrentActorRotation->vy);
                 action = ACTOR_ACTION_READY_DODGE_LEFT;
             }
         }
-        if ((action >> 8) != 3)
+        if ((action >> 8) != ACTOR_STATE_WALL)
         {
             ModelInstance *released_model;
 
             CurrentAction = action;
             CurrentActionSpeed = 0;
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
-            CurrentActorMotion->count = -10;
+            CurrentActorMotion->count = WALL_EXIT_BLEND;
             released_model = CurrentActor->model;
             released_model->parts[0].coord.coord.t[2] = 0;
             released_model->parts[0].coord.coord.t[0] = 0;
@@ -337,7 +346,7 @@ void ControlCurrentActorWall(void)
         if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) >= 0)
         {
             CurrentActorMotion->mask = MOTION_MASK_ALL;
-            CurrentActorMotion->count = -10;
+            CurrentActorMotion->count = WALL_EXIT_BLEND;
         }
     }
 }

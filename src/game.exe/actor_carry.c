@@ -2,12 +2,14 @@
 
 void StartCurrentActorCarry(void)
 {
+    enum { BODY_DRAG_REACH = 1500 };
     Actor *body;
     ModelInstance *model;
     int part;
 
-    if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, 1500)) ||
-        (body->kind & 0xf0) >= 0x60 || body->terrain.blocked ||
+    /* Test only the nearest actor; rejection does not search for another body. */
+    if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, BODY_DRAG_REACH)) ||
+        (body->kind & ACTOR_KIND_GROUP_MASK) >= 0x60 || body->terrain.blocked ||
         body->terrain.steps.all || (body->terrain.material & TERRAIN_CLASS_MASK) ||
         ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < ACTOR_KIND_TATSUMARU))
         return;

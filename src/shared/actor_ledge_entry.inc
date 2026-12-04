@@ -8,7 +8,15 @@ void *memset(void *destination, int value, unsigned int size);
 
 short ControlCurrentActorLedge(void)
 {
-    enum { LEDGE_SAMPLE_COUNT = 3, LEDGE_EDGE_SEARCH_STEPS = 15 };
+    enum {
+        LEDGE_SAMPLE_COUNT = 3,
+        LEDGE_EDGE_SEARCH_STEPS = 15,
+        LEDGE_PROBE_RISE = 2300,
+        LEDGE_REACH = 2000,
+        LEDGE_SHORT_REACH = 1800,
+        LEDGE_SHORT_ACTOR_HEIGHT = 1600,
+        LEDGE_HEIGHT_TOLERANCE = 400
+    };
     /* Trial uses this record for existing-hang terrain effects. Both builds
      * retain its declaration and the original stack layout. */
     TerrainProbe probe;
@@ -28,20 +36,20 @@ short ControlCurrentActorLedge(void)
         CurrentActor->kind == ACTOR_KIND_KIKU || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         return LEDGE_GRIP_NONE;
 
-    sample_y = CurrentActorPosition->vy - 2300;
+    sample_y = CurrentActorPosition->vy - LEDGE_PROBE_RISE;
     floor = GetTerrainHeight(CurrentActorPosition->vx, sample_y,
                              CurrentActorPosition->vz, TERRAIN_HEIGHT_UNCACHED);
     if (floor == TERRAIN_MISSING || floor <= CurrentActorPosition->vy)
         return LEDGE_GRIP_NONE;
-    reach = 2000;
+    reach = LEDGE_REACH;
 #if TRIAL_LEDGE_ENTRY
     /* Trial only grabs cardinal ledges; there is no diagonal retry. */
     angle = (CurrentActorRotation->vy + 512) & 0xc00;
 #else
     angle = (CurrentActorRotation->vy + 256) & 0xe00;
 #endif
-    if ((short)CurrentActor->height < 1600)
-        reach = 1800;
+    if ((short)CurrentActor->height < LEDGE_SHORT_ACTOR_HEIGHT)
+        reach = LEDGE_SHORT_REACH;
     valid = 0;
 
     if (CurrentActor->state != ACTOR_STATE_LEDGE)
@@ -61,7 +69,7 @@ short ControlCurrentActorLedge(void)
                                          CurrentActorPosition->vz + offset.vz,
                                          TERRAIN_HEIGHT_UNCACHED);
             if (floors[i] != TERRAIN_MISSING &&
-                abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
+                abs(floors[i] - (CurrentActorPosition->vy - reach)) <= LEDGE_HEIGHT_TOLERANCE &&
 #if TRIAL_LEDGE_ENTRY
                 (!(TerrainMaterial & TERRAIN_CLASS_MASK) ||
                  (TerrainMaterial & TERRAIN_CLASS_MASK) == TERRAIN_EFFECT) &&
@@ -94,7 +102,7 @@ short ControlCurrentActorLedge(void)
                                              CurrentActorPosition->vz + offset.vz,
                                              TERRAIN_HEIGHT_UNCACHED);
                 if (floors[i] != TERRAIN_MISSING &&
-                    abs(floors[i] - (CurrentActorPosition->vy - reach)) <= 400 &&
+                    abs(floors[i] - (CurrentActorPosition->vy - reach)) <= LEDGE_HEIGHT_TOLERANCE &&
                     !(TerrainMaterial & TERRAIN_CLASS_MASK) &&
                     !TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                              ((CurrentActor->terrain.material >> 10) & 12)])
@@ -143,7 +151,7 @@ short ControlCurrentActorLedge(void)
         probe.material = TerrainMaterial;
         /* Existing hangs report an effect before testing material eligibility. */
         valid = GetTerrainEffect(&probe) >= 0 ? LEDGE_GRIP_TERRAIN_EFFECT : LEDGE_GRIP_VALID;
-        if (abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
+        if (abs(floor - (CurrentActorPosition->vy - reach)) > LEDGE_HEIGHT_TOLERANCE ||
             ((TerrainMaterial & TERRAIN_CLASS_MASK) && (TerrainMaterial & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])
@@ -152,7 +160,7 @@ short ControlCurrentActorLedge(void)
         return valid;
 #else
         if (floor == TERRAIN_MISSING ||
-            abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
+            abs(floor - (CurrentActorPosition->vy - reach)) > LEDGE_HEIGHT_TOLERANCE ||
             (TerrainMaterial & TERRAIN_CLASS_MASK) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])

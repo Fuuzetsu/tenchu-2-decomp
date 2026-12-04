@@ -2,6 +2,15 @@
 
 void UpdateCurrentActorLedge(void)
 {
+    enum {
+        LEDGE_RECHECK_PERIOD = 30,
+        LEDGE_EFFECT_RECHECK_PERIOD = 5,
+        LEDGE_DROP_SHORT_ACTOR_HEIGHT = 1700,
+        LEDGE_DROP_OFFSET = 300,
+        LEDGE_DROP_SHORT_OFFSET = 600,
+        LEDGE_DROP_SEARCH_STEP = 100,
+        LEDGE_CLIMB_FORWARD_FRAME = 40
+    };
     SVECTOR offset;
     int floors[2];
     int step;
@@ -43,7 +52,8 @@ void UpdateCurrentActorLedge(void)
         }
         break;
     case ACTOR_ACTION_LEDGE_HANG:
-        step = LedgeCheckResult == LEDGE_GRIP_TERRAIN_EFFECT ? 5 : 30;
+        step = LedgeCheckResult == LEDGE_GRIP_TERRAIN_EFFECT ?
+            LEDGE_EFFECT_RECHECK_PERIOD : LEDGE_RECHECK_PERIOD;
         if (GameTick % step == 0)
         {
             LedgeCheckResult = ControlCurrentActorLedge();
@@ -53,12 +63,12 @@ void UpdateCurrentActorLedge(void)
         if (CurrentInput & PAD_DOWN)
         {
             int base_y = CurrentActorPosition->vy;
-            step = base_y + 300;
-            if ((short)CurrentActor->height <= 1700)
-                step = base_y + 600;
+            step = base_y + LEDGE_DROP_OFFSET;
+            if ((short)CurrentActor->height <= LEDGE_DROP_SHORT_ACTOR_HEIGHT)
+                step = base_y + LEDGE_DROP_SHORT_OFFSET;
             do
             {
-                step += 100;
+                step += LEDGE_DROP_SEARCH_STEP;
                 CurrentActorPosition->vy = step;
             } while (ControlCurrentActorLedge());
             CurrentAction = ACTOR_ACTION_FALL;
@@ -114,7 +124,7 @@ void UpdateCurrentActorLedge(void)
             RecoverCurrentActor();
         else if (CurrentActorMotion->count >= 0)
         {
-            GetMoveSpeed(CurrentActorVelocity, CurrentActorMotion->count > 39 ? 120 : 0,
+            GetMoveSpeed(CurrentActorVelocity, CurrentActorMotion->count > LEDGE_CLIMB_FORWARD_FRAME - 1 ? 120 : 0,
                          0, CurrentActorRotation->vy);
             if (CurrentActor->terrain.height > (short)CurrentActor->height)
                 CurrentActorVelocity->vy = -35;

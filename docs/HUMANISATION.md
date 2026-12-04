@@ -487,6 +487,15 @@ the review scope, not completed humanisation.
   read remain intact. Four TRIAL resource paths gain a 71-byte owner; their
   following alignment byte and unresolved global capacities stay separate.
 
+- Wall/ledge/carry and grapple controllers: 26 C instances in eleven sources
+  receive complete read-throughs. Wall transition/slide/exit values, ledge
+  reach/tolerance and recheck/drop timing, and body-drag reach now have names.
+  Shared clip mutation, corner rollback, item refund ordering, failed-shimmy
+  overwrite and nearest-actor rejection remain. GAME/TRIAL ledge and aim-trace
+  variants stay separate; grapple rotation, attachment countdown, rope color
+  and write-before-cap behavior remain intact. No storage is added. Earlier
+  ledge/grapple and terrain interface reviews overlap this scope.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -505,6 +514,7 @@ the review scope, not completed humanisation.
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
 | Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Global actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
+| Wall/ledge/body-drag control and grapple launch/status/flight/rope/aim trace | 26 C instances in 11 distinct sources; 22,756 matching text bytes | Other actor/item input and storage remain separate; unidentified terrain transitions and stack intervals stay explicit. Earlier grapple/ledge interface reviews overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -521,8 +531,9 @@ The per-function notes and source hashes are recorded in
 `.build/model-motion-render-humanisation-20261205/function-review.json`,
 `.build/engine-state-humanisation-20261205/function-review.json`,
 `.build/actor-movement-humanisation-20261205/function-review.json`,
-`.build/actor-combat-humanisation-20261205/function-review.json` and
-`.build/actor-resources-humanisation-20261205/function-review.json`; source
+`.build/actor-combat-humanisation-20261205/function-review.json`,
+`.build/actor-resources-humanisation-20261205/function-review.json` and
+`.build/actor-wall-ledge-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

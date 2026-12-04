@@ -24,6 +24,17 @@ all 1,286 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The wall/ledge/carry and grapple pass records 26 C instances in eleven sources,
+retaining 22,756 text bytes: thirteen functions in each resident game image.
+Wall blend/slide/exit values, grip reach/tolerance, recheck/drop timing and drag
+reach now have names. Shared clip-key mutation, failed-shimmy fall overwrite,
+nearest-actor carry rejection, variant ledge probes and grapple timing/rope
+quirks remain. No storage is added. Evidence is
+.build/actor-wall-ledge-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Earlier ledge/grapple interface reviews overlap. Continue remaining actor/item
+input, engine source, storage and the three trial source-form debts.
+
 The actor creation/resource/layout pass records 34 C instances in 29 sources,
 retaining 15,420 text bytes. GAME/TRIAL now share constructor source with their
 original differences intact; both preprocessed bodies were token-identical

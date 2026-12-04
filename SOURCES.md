@@ -1,5 +1,41 @@
 # Provenance
 
+## Wall, ledge, body dragging and grapple controllers (2026-12-05)
+
+Starting at f4c2ebf, this pass reviews 26 C instances in eleven sources, thirteen
+in each resident game image: 11,640 GAME and 11,116 TRIAL text bytes. Scope covers
+wall entry/playback, ledge acquisition/movement, body-drag setup and grapple
+launch/status/control/rope/aim tracing. Authority is the original JP images in
+config/images.json and matching T2 code/callers. Evidence and per-function notes
+are in .build/actor-wall-ledge-humanisation-20261205/. Earlier grapple/ledge and
+terrain interface reviews overlap; these are not additive completion counts.
+
+Wall alignment retains short yaw rounding and its shared clip-key edits. The
+slide and camera-dependent exit speeds, blend lengths and pose offsets now have
+names. Item consumption still precedes eligibility/refund, and slide rollback
+retains its corner/input distinction. Ledge reach, tolerance, recheck and drop
+steps are explicit. GAME's diagonal retry discards its center node; TRIAL keeps
+cardinal-only acquisition, effect-before-rejection and extra farther-edge probe.
+Release starts after the first drop increment and retains its unbounded search.
+A released shimmy still overwrites a failed-grip fall. Body carrying tests only
+the nearest actor, so a rejected nearer actor can hide a suitable corpse.
+
+Grapple launch keeps the in-place X/Z rotation and counter-based deviation;
+attachment keeps postdecrement timing. Rope blue still uses hand depth at the
+hook endpoint, and trail writes precede its cap. Aim tracing keeps its initial
+sample/postdecrement count, ordered terrain transitions and distinct f00/300
+target masks. No added bounds, safety guards, data owners or SDK implementations
+change these paths. Unidentified transition categories and stack intervals stay
+explicit, as do the three separate trial source-form debts.
+
+Read-only T1 context uses ../tenchu-decomp/src/main.exe/MOTION.C::HangCheck and
+StickonCheck at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. The diagonal wall-start
+restriction is analogous, but terrain representation, ledge samples and action
+handling differ. No implementation, type or numeric constant is imported, and
+no sibling is modified. Required check-all passes all thirteen exact images;
+test passes 51 build-tool tests and Ruff lint/format for 302 Python files. No
+game runtime checks run. Remaining source and storage review continues.
+
 ## Actor creation, resources and placement lifecycle (2026-12-05)
 
 Starting at d20bac2, this pass reviews 34 C function instances in 29 sources:
