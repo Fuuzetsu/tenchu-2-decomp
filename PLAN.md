@@ -44,6 +44,13 @@ the earlier nonmatching address lifetimes, so merely moving the source blocks
 does not solve it. Continue recovering the control-flow layout before broad
 humanisation; no artificial labels or guards are justified.
 
+Style-preparation return helpers do not resolve the layout. A Boolean result
+retains its zero/one materialization and an extra branch (5,096 bytes); returning
+the cached list kind retains a repeated comparison and loses the second count
+promotion (5,044). Sony PsyQ 4.4 reproduces the Boolean helper's native output
+exactly. Evidence is .build/edit-preset-style-result-20261204/evidence.json.
+Keep the ordinary-list-exit draft; neither helper is adopted.
+
 The European menu supplies a second source constraint. Its selected-title setup
 at 800d3ab8 and JP 800ce8f4 share 47 instructions, including every register and
 instruction order. The nineteen differing words comprise sixteen address/call

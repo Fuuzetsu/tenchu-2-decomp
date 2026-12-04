@@ -81,6 +81,19 @@ do not promote the draft. Coverage remains 1,499 matching game C instances,
 one unmatched instance and twenty reviewed handwritten functions. Humanisation
 and data ownership remain completion work. No game runtime checks run.
 
+Two subsequent title-style helpers, investigated after d8f757d, are also
+unadopted. A Boolean result from the preset-color preparation retains a zero/one
+result and an extra branch, producing 5,096 bytes/frame 128. Returning the cached
+list kind instead leaves a repeated comparison after the first color and loses
+the second count promotion, producing 5,044/128. Both ordinary objects equal
+their compiler-dump objects. The previously recorded Sony PsyQ 4.4 C compiler
+reproduces the Boolean helper's native text exactly, SHA-256
+6074adff280b51030c8b99597cad5482caf11650facf375cbb0c918a0a27a452.
+Source/object/text hashes and the Sony comparison are indexed in
+.build/edit-preset-style-result-20261204/evidence.json. No further source or
+profile change is made, and the passing implementation gates remain those of
+d8f757d. This follow-up changes documentation only and passes git diff --check.
+
 ## Regional edit-list comparison (2026-12-04)
 
 Starting at 62a7f89, read-only comparison of the European trial menu adds a
