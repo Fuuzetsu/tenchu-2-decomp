@@ -5159,6 +5159,30 @@
         "start": "0x8a4",
         "size": 92
       }
+    },
+    {
+      "source": "src/game.exe/actor_texture_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71be0",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/game.exe/identity_matrix.c",
+      "functions": [],
+      "data": {
+        "start": "0x72524",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/game.exe/actor_placement_origin.c",
+      "functions": [],
+      "data": {
+        "start": "0x70544",
+        "size": 16
+      }
     }
   ],
   "game/event.bin": [
@@ -10821,6 +10845,82 @@
       "data": {
         "start": "0x8a4",
         "size": 92
+      }
+    },
+    {
+      "source": "src/game.exe/spline_basis.c",
+      "functions": [],
+      "data": {
+        "start": "0x66280",
+        "size": 264
+      }
+    },
+    {
+      "source": "src/game.exe/weapon_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x66388",
+        "size": 5508
+      }
+    },
+    {
+      "source": "src/game.exe/actor_command_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x6793c",
+        "size": 240
+      }
+    },
+    {
+      "source": "src/game.exe/actor_dispatch_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x67a2c",
+        "size": 252
+      }
+    },
+    {
+      "source": "src/game.exe/weapon_model_names.c",
+      "functions": [],
+      "data": {
+        "start": "0x97c",
+        "size": 69
+      },
+      "sdata": {
+        "start": "0x722e0",
+        "size": 721
+      }
+    },
+    {
+      "source": "src/trial.exe/actor_texture_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x6790c",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/game.exe/identity_matrix.c",
+      "functions": [],
+      "data": {
+        "start": "0x67d44",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/trial.exe/actor_spawn_origin.c",
+      "functions": [],
+      "data": {
+        "start": "0x66270",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial.exe/item_marker_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x67d64",
+        "size": 24
       }
     }
   ],

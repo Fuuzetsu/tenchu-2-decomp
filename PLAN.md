@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 929 distinct game C sources, six assembly sources and their shared headers
+all 935 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -123,6 +123,18 @@ paths/tables and scalar state still preserved in primary-image gaps; the ignored
 .build/data-ownership-20261204/unowned-spans.json records addresses and known
 symbols without copying their bytes. SDK regions and embedded artwork stay out
 of the recovery queue. The two menu source-shape issues remain open.
+
+
+Actor-table ownership now adds 7,270 exact bytes in twelve GAME/TRIAL units.
+Trial reuses the complete 153-record weapon table, all 98 model strings, Hermite
+basis, command sequences and actor/terrain dispatch tables after resolving and
+checking its pointers. The six texture placements retain separate reversed
+orders and their different slot-zero/slot-five origins. Spawn origins, the item
+marker registry and the shared identity matrix have typed initializers too.
+All thirteen image comparisons, 43 build-tool tests and Ruff lint/format for
+302 Python files pass. Evidence is .build/actor-table-ownership-20261204/.
+The next data work is the retained actor route/thinking debug tables and other
+primary-image gaps; the menu source-shape debt remains unchanged.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

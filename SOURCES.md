@@ -1,5 +1,44 @@
 # Provenance
 
+## Trial combat tables and actor initialization data (2026-12-04)
+
+Starting at fd82013, twelve data-only units add 7,270 source-owned bytes across
+GAME and TRIAL. This finishes the reuse anticipated by the earlier GAME weapon
+recovery: all 153 trial records at 80077b88 have identical non-pointer bytes to
+GAME's table. Resolving all 98 model names also preserves every string and shared
+pointer identity. Six long names move by 0x3c and 92 small-data names by 0xaa20.
+The unchanged weapon_data.c and weapon_model_names.c own the trial table and
+both name spans; new trial linker aliases are established from the records.
+
+The 264-byte Hermite basis at 80077a80, 240-byte command table at 8007913c and
+252-byte dispatch/terrain group at 8007922c likewise reuse the existing GAME C.
+The twelve handler pointers resolve to the corresponding trial functions; all
+remaining transition, action, angle and probe values agree exactly. The prior
+basis truncation, signed angles, command terminators and unused rows are retained.
+This is same-game source reuse, not a new T1 type or function attribution.
+
+ActorTexturePlacements at GAME 800833e0 and TRIAL 8007910c contain the same six
+VRAM placements in reverse order. LoadActorResources allocates increasing slots
+and subtracts row five as the native archive origin. LoadTrialActorModel counts
+down from five and subtracts row zero. Their opposite odd/even UV adjustments,
+unchecked exhausted-slot behavior and reads through freed temporary instances
+remain unchanged. Separate C tables preserve that ordering.
+
+Both actor-creation origins are zero VECTORs before placement coordinates are
+applied. IdentityMatrix is the game-owned 12-bit unit transform copied by item
+and effect initialization; defining this constant does not recover a library
+routine. Trial's ItemMarkerPositions retains six null pointers: colored rice and
+resurrection inspect five, while ResetItems clears six. The sixth corresponds
+to the campaign map's player marker; no new trial consumer is claimed.
+
+No sibling code or knowledge is imported. Existing source/provenance for the
+reused tables remains above. .build/actor-table-ownership-20261204/ contains
+source/span hashes and successful check logs. All thirteen exact images,
+43 build-tool tests and Ruff lint/format for 302 Python files pass. No runtime
+checks run, and game function coverage remains 1,500 matching C instances.
+The review scope contains 935 distinct game C files; whole-scope humanisation
+and the other data boundaries remain unfinished.
+
 ## Shared engine and audio paths (2026-12-04)
 
 Starting at 2891062, six data-only C sources own 865 more bytes across nine units
